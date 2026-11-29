@@ -426,7 +426,7 @@ export function EncryptTool() {
       } else {
         const parsed = parseContainer(plain)
         if (parsed === null) {
-          setError('That is not a Kontivo .enc container — the bytes do not start with the KENC1 magic. Files from other tools (GPG, OpenSSL, 7-Zip) cannot be opened here.')
+          setError('That is not a ShareOnWeb .enc container — the bytes do not start with the KENC1 magic. Files from other tools (GPG, OpenSSL, 7-Zip) cannot be opened here.')
           return
         }
         if ('badVersion' in parsed) {
@@ -489,7 +489,7 @@ export function EncryptTool() {
         }
         const parsed = parseContainer(bytes)
         if (parsed === null) {
-          setError('That decodes to something that is not a Kontivo container — the bytes do not start with the KENC1 magic.')
+          setError('That decodes to something that is not a ShareOnWeb container — the bytes do not start with the KENC1 magic.')
           return
         }
         if ('badVersion' in parsed) {
@@ -574,7 +574,7 @@ export function EncryptTool() {
             hint={
               direction === 'encrypt'
                 ? 'Any file type — documents, archives, photos. It comes back as <name>.enc.'
-                : 'A Kontivo .enc container made here. Other tools\u2019 formats are refused honestly.'
+                : 'A ShareOnWeb .enc container made here. Other tools\u2019 formats are refused honestly.'
             }
             compact
           />
@@ -601,7 +601,7 @@ export function EncryptTool() {
 
           {direction === 'encrypt' && picked?.name.toLowerCase().endsWith('.enc') && (
             <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
-              That file is already a Kontivo container — encrypting again adds a second layer, which is allowed but rarely what you want.
+              That file is already a ShareOnWeb container — encrypting again adds a second layer, which is allowed but rarely what you want.
             </p>
           )}
         </div>
@@ -837,7 +837,7 @@ export function EncryptTool() {
             </table>
           </div>
           <p className="mt-3 max-w-[62ch] text-xs leading-relaxed text-muted-foreground">
-            Honest notes: this is Kontivo’s own container, not a GPG or OpenSSL format — the
+            Honest notes: this is ShareOnWeb’s own container, not a GPG or OpenSSL format — the
             primitives (AES-256-GCM, PBKDF2-SHA256) are the standard ones browsers use for TLS, but
             only a tool that reads KENC1 opens these files. And GCM’s authentication tag means
             a wrong password or a flipped byte anywhere refuses to decrypt.

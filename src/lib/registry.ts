@@ -1,7 +1,7 @@
-// The Kontivo tool catalog.
+// The ShareOnWeb tool catalog.
 //
 // IMPORTANT DESIGN PRINCIPLES:
-// 1. Kontivo is a HUB of practical tools, organized around human
+// 1. ShareOnWeb is a HUB of practical tools, organized around human
 //    intentions — not around WebRTC capabilities. Nobody searches for a
 //    DataChannel. They search for "send a file from my phone to my laptop
 //    without uploading it." Every entry starts from that intention.
@@ -131,7 +131,7 @@ export const APPS: AppDef[] = [
       'Send. It is already there.',
     ],
     deviceNote:
-      'Keep the tab open on both devices while a transfer runs. If the connection dips, Kontivo reconnects and you can resend anything.',
+      'Keep the tab open on both devices while a transfer runs. If the connection dips, ShareOnWeb reconnects and you can resend anything.',
     variants: [
       {
         id: 'beam',
@@ -3888,7 +3888,7 @@ export const APPS: AppDef[] = [
     status: 'live',
     tagline: 'Real download, upload, ping, jitter and bufferbloat measured in this tab — plus what your line can actually carry, with no app and nothing stored.',
     description:
-      'A connection test with no theater. Parallel streams measure real throughput, tiny probes measure latency and jitter, a probe running during the download exposes bufferbloat, and the whole run is capped at roughly 48 MB down and 12 MB up — with the exact volumes printed in the result. Measurement rides Cloudflare\'s public speed endpoints straight from this browser: no app install, no account, no result stored anywhere, and no Kontivo server in the path. The capacity table turns the numbers into answers: whether 4K streaming, cloud gaming, HD video calls and cloud backups fit on the line that was just measured.',
+      'A connection test with no theater. Parallel streams measure real throughput, tiny probes measure latency and jitter, a probe running during the download exposes bufferbloat, and the whole run is capped at roughly 48 MB down and 12 MB up — with the exact volumes printed in the result. Measurement rides Cloudflare\'s public speed endpoints straight from this browser: no app install, no account, no result stored anywhere, and no ShareOnWeb server in the path. The capacity table turns the numbers into answers: whether 4K streaming, cloud gaming, HD video calls and cloud backups fit on the line that was just measured.',
     icon: 'gauge',
     intents: [
       'internet speed test',

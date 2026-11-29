@@ -21,7 +21,7 @@
  *
  * Endpoints: https://speed.cloudflare.com/__down and /__up — public,
  * CORS-open (Access-Control-Allow-Origin: *), operated by Cloudflare. No
- * Kontivo server is involved; nothing is stored anywhere.
+ * ShareOnWeb server is involved; nothing is stored anywhere.
  *
  * SSR rules respected: no window/performance/crypto at render time; every
  * measurement lives inside the run handler behind a click.
@@ -690,7 +690,7 @@ export function SpeedTestTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="The measurement talks directly to Cloudflare's public speed endpoints from this tab — Kontivo's servers are never in the path, and no result is stored, logged or shared. The only traffic is the test itself, and the page shows you exactly how much it moved." />
+      <PrivacyStrip detail="The measurement talks directly to Cloudflare's public speed endpoints from this tab — ShareOnWeb's servers are never in the path, and no result is stored, logged or shared. The only traffic is the test itself, and the page shows you exactly how much it moved." />
     </section>
   )
 }

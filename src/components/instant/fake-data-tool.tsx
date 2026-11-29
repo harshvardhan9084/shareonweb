@@ -266,7 +266,7 @@ function toCsv(rows: Row[]): string {
 export function FakeDataTool() {
   const [localeId, setLocaleId] = useState('en')
   const [count, setCount] = useState(10)
-  const [seedText, setSeedText] = useState('kontivo')
+  const [seedText, setSeedText] = useState('tooldock')
   const [fieldOn, setFieldOn] = useState<Record<string, boolean>>(
     () => Object.fromEntries(FIELDS.map((f) => [f.key, f.defaultOn])),
   )

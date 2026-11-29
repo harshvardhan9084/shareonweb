@@ -31,6 +31,14 @@ import {
   Moon,
   Sun,
   CornerDownLeft,
+  Keyboard,
+  Info,
+  BookOpen,
+  Newspaper,
+  Star,
+  Lightbulb,
+  ShieldCheck,
+  FileText,
 } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { cn, humanError } from '@/lib/utils'
@@ -253,6 +261,102 @@ export function CommandPalette() {
           >
             <CircleHelp className="text-muted-foreground" />
             <span className="text-sm">Help Center</span>
+          </CommandItem>
+          <CommandItem
+            value="keyboard shortcuts hotkeys"
+            onSelect={() => {
+              setOpen(false)
+              // Imported lazily to keep the palette bundle small.
+              import('@/hooks/use-keyboard-nav').then((m) =>
+                m.useShortcuts.getState().setOpen(true),
+              )
+            }}
+          >
+            <Keyboard className="text-muted-foreground" />
+            <span className="text-sm">Keyboard shortcuts</span>
+            <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground">
+              ?
+            </kbd>
+          </CommandItem>
+          <CommandItem
+            value="about the product"
+            onSelect={() => {
+              setOpen(false)
+              navigate({ name: 'about' })
+            }}
+          >
+            <Info className="text-muted-foreground" />
+            <span className="text-sm">About</span>
+          </CommandItem>
+          <CommandItem
+            value="how to use guide"
+            onSelect={() => {
+              setOpen(false)
+              navigate({ name: 'how-to-use' })
+            }}
+          >
+            <BookOpen className="text-muted-foreground" />
+            <span className="text-sm">How to use</span>
+          </CommandItem>
+          <CommandItem
+            value="blog posts essays"
+            onSelect={() => {
+              setOpen(false)
+              navigate({ name: 'blog' })
+            }}
+          >
+            <Newspaper className="text-muted-foreground" />
+            <span className="text-sm">Blog</span>
+          </CommandItem>
+          <CommandItem
+            value="changelog versions history"
+            onSelect={() => {
+              setOpen(false)
+              navigate({ name: 'changelog' })
+            }}
+          >
+            <History className="text-muted-foreground" />
+            <span className="text-sm">Changelog</span>
+          </CommandItem>
+          <CommandItem
+            value="rate stars feedback"
+            onSelect={() => {
+              setOpen(false)
+              navigate({ name: 'rate' })
+            }}
+          >
+            <Star className="text-muted-foreground" />
+            <span className="text-sm">Rate ShareOnWeb</span>
+          </CommandItem>
+          <CommandItem
+            value="suggest a feature request idea"
+            onSelect={() => {
+              setOpen(false)
+              navigate({ name: 'feature-request' })
+            }}
+          >
+            <Lightbulb className="text-muted-foreground" />
+            <span className="text-sm">Suggest a feature</span>
+          </CommandItem>
+          <CommandItem
+            value="privacy policy"
+            onSelect={() => {
+              setOpen(false)
+              navigate({ name: 'privacy' })
+            }}
+          >
+            <ShieldCheck className="text-muted-foreground" />
+            <span className="text-sm">Privacy</span>
+          </CommandItem>
+          <CommandItem
+            value="terms of use"
+            onSelect={() => {
+              setOpen(false)
+              navigate({ name: 'terms' })
+            }}
+          >
+            <FileText className="text-muted-foreground" />
+            <span className="text-sm">Terms</span>
           </CommandItem>
           <CommandItem
             value="toggle theme dark light"

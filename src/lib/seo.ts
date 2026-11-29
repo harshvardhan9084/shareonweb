@@ -336,7 +336,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
     },
     {
       q: 'What happens if the connection drops mid-transfer?',
-      a: 'Kontivo reconnects on its own, and failed files stay queued on your side so you can resend them with one tap once the link is back.',
+      a: 'ShareOnWeb reconnects on its own, and failed files stay queued on your side so you can resend them with one tap once the link is back.',
     },
     {
       q: 'Do text, files and folders need separate codes?',
@@ -600,7 +600,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
     },
     {
       q: 'Can this page read a QR code too, not just draw one?',
-      a: 'Yes — the Scan tab reads codes from your camera or from an image you drop in. It decodes inside this tab (native BarcodeDetector when your browser has one, a bundled engine otherwise), and parsed payloads get real actions: links open, Wi-Fi payloads reveal their password, vCards unpack their fields, and a Kontivo session QR offers a one-tap join. Frames never leave the device.',
+      a: 'Yes — the Scan tab reads codes from your camera or from an image you drop in. It decodes inside this tab (native BarcodeDetector when your browser has one, a bundled engine otherwise), and parsed payloads get real actions: links open, Wi-Fi payloads reveal their password, vCards unpack their fields, and a ShareOnWeb session QR offers a one-tap join. Frames never leave the device.',
     },
   ],
   pdf: [
@@ -804,7 +804,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
   encrypt: [
     {
       q: 'Is this compatible with OpenSSL, GPG or age?',
-      a: 'No, and it does not pretend to be. The primitives are the standard ones — AES-256-GCM and PBKDF2-SHA256 — but the wiring is Kontivo\u2019s own KENC1 container format, so a .enc file made here opens with this page, not with those tools. The full byte layout is printed on the page, so another developer could implement a reader from the spec.',
+      a: 'No, and it does not pretend to be. The primitives are the standard ones — AES-256-GCM and PBKDF2-SHA256 — but the wiring is ShareOnWeb\u2019s own KENC1 container format, so a .enc file made here opens with this page, not with those tools. The full byte layout is printed on the page, so another developer could implement a reader from the spec.',
     },
     {
       q: 'What happens if I lose the password?',
@@ -2082,7 +2082,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
     },
     {
       q: 'Is anything about my connection stored or shared?',
-      a: 'No. The probes go from this browser tab straight to Cloudflare\u2019s public speed endpoints; Kontivo\u2019s servers are never in the path and there is no result to store, log or share. Closing the tab erases everything, because there is nothing anywhere else to erase.',
+      a: 'No. The probes go from this browser tab straight to Cloudflare\u2019s public speed endpoints; ShareOnWeb\u2019s servers are never in the path and there is no result to store, log or share. Closing the tab erases everything, because there is nothing anywhere else to erase.',
     },
   ],
 
@@ -2154,7 +2154,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
   drop: [
     {
       q: 'What happens if a file fails halfway?',
-      a: 'Kontivo reconnects on its own, and the failed file stays queued on your side so you can resend it with one tap once the link is back.',
+      a: 'ShareOnWeb reconnects on its own, and the failed file stays queued on your side so you can resend it with one tap once the link is back.',
     },
     {
       q: 'Why is there a 50 MB per-file limit?',
@@ -2178,7 +2178,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
     },
     {
       q: 'Does it use Bluetooth?',
-      a: 'No. Pairing runs over the web like everything else on Kontivo: the second device joins through a link or QR, so it works across networks, not just in the same room.',
+      a: 'No. Pairing runs over the web like everything else on ShareOnWeb: the second device joins through a link or QR, so it works across networks, not just in the same room.',
     },
   ],
   'video-call': [
@@ -2308,7 +2308,7 @@ export const HOME_FAQS: Faq[] = [
     a: 'Instant tools (ZIP, PDF, images, JSON, passwords…) are one-device utilities: open the page and the work happens on your device in seconds — no session, no code, no upload. Live tools (Share, Call, Screen, Notepad…) connect two or more devices in real time through a six-character code.',
   },
   {
-    q: 'Is Kontivo really free?',
+    q: 'Is ShareOnWeb really free?',
     a: 'Yes. There are no accounts, no plans and no paywalls: instant tools open ready to use, and a live session starts with one click.',
   },
   {
@@ -2363,7 +2363,7 @@ export function appMeta(app: AppDef): {
   keywords: string[]
 } {
   return {
-    title: `${SEO_TITLES[app.id] ?? app.name} · Kontivo`,
+    title: `${SEO_TITLES[app.id] ?? app.name} · ShareOnWeb`,
     description:
       SEO_DESCRIPTIONS[app.id] ?? `${app.tagline} ${app.description}`.slice(0, 158),
     keywords: [

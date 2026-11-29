@@ -1,7 +1,7 @@
 {
-  "name": "Kontivo — practical tools across your devices",
-  "short_name": "Kontivo",
-  "description": "Send files between your phone and your computer, share text instantly, draw together, run instant polls. No accounts. Sessions expire on their own.",
+  "name": "ShareOnWeb — instant tools on your device, live sessions between them",
+  "short_name": "ShareOnWeb",
+  "description": "Instant tools that run on your device: zip, compress, convert, hash, generate — plus live file, screen and call sessions between browsers with a six-character code. No accounts, nothing uploaded.",
   "id": "/",
   "start_url": "/?source=pwa",
   "scope": "/",
@@ -9,26 +9,54 @@
   "orientation": "any",
   "background_color": "#ffffff",
   "theme_color": "#009966",
-  "categories": ["utilities", "productivity"],
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
     {
       "name": "Send files now",
       "short_name": "Files",
-      "description": "Open a Beam session and move files between devices",
-      "url": "/beam",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+      "description": "Open a share session and move files between devices",
+      "url": "/share",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Call now",
       "short_name": "Call",
       "description": "Open a video call room and share the link",
       "url": "/call",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

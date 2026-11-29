@@ -4,7 +4,7 @@ A map of every useful file in this repository — what each one contains and why
 in the spirit of gitingest: read top to bottom and you understand the whole app without
 opening a single file.
 
-Kontivo is a platform of small web tools. Two families: **Instant** tools run entirely in
+ToolDock is a platform of small web tools. Two families: **Instant** tools run entirely in
 your browser (files never leave the device), **Live** tools connect two or more devices
 through a 6-character session code. One dynamic route serves every tool page and every
 session path; a small socket.io relay forwards events between the devices in a session.
@@ -165,7 +165,7 @@ The only backend besides the Next.js API routes: an independent Bun process.
 | `instant/css-tools-tool.tsx` | CSS Style Studio: gradient (linear/radial/conic, 8 stops, presets), layered box-shadow (6 layers, inset, alpha), per-corner radius — preview styled by the same state that emits the copied CSS. |
 | `instant/meta-tags-tool.tsx` | Meta Tag Studio: escaped <head> snippet (OG + X + canonical + robots), live search-result / X-card / Open-Graph previews, ideal-length guidance. |
 | `instant/barcode-tool.tsx` | Barcode Studio: Code 128 + EAN-13 via JsBarcode into SVG, 3× PNG export, EAN-13 mod-10 check digit computed (12 digits) or verified (13) with exact-position errors. |
-| `instant/qr-scan-panel.tsx` | Scan tab of /qr: camera (BarcodeDetector native → jsQR lazy fallback, torch when supported) + image decode, WIFI/vCard/Kontivo-session payload parsing, session-only history. |
+| `instant/qr-scan-panel.tsx` | Scan tab of /qr: camera (BarcodeDetector native → jsQR lazy fallback, torch when supported) + image decode, WIFI/vCard/ToolDock-session payload parsing, session-only history. |
 
 ## `src/components/ui/` — shadcn/ui primitives
 

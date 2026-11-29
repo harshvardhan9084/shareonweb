@@ -4,9 +4,10 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/platform/theme";
 import { SwRegister } from "@/components/platform/sw-register";
 import { Toaster } from "@/components/ui/sonner";
-import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from "@/lib/site";
+import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, GITHUB_PROFILE_URL } from "@/lib/site";
 import { APPS } from "@/lib/registry";
 import { HOME_FAQS } from "@/lib/seo";
+import { OWNER_LINKS } from "@/lib/links";
 
 // Display face with character (see DESIGN.md): h1, h2, wordmark only.
 const displayFace = Bricolage_Grotesque({
@@ -42,6 +43,12 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   manifest: "/manifest.webmanifest",
   alternates: { canonical: "/" },
+  verification: {
+    google: "iSZS0IZzyfSeczN7ho38cBn4VWD5jcVX_Eu5AIo7hCo",
+    other: {
+      "msvalidate.01": "C8D0B5C3B01F1EBD0E50F00447477926",
+    },
+  },
   robots: {
     index: true,
     follow: true,
@@ -78,7 +85,7 @@ export const metadata: Metadata = {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "Kontivo — instant tools on your device, live sessions between them",
+        alt: "ShareOnWeb — instant tools on your device, live sessions between them",
       },
     ],
   },
@@ -122,6 +129,18 @@ function buildJsonLd(): string {
       inLanguage: "en",
     },
     {
+      // The builder node — the sameAs list is the owner's public URLs
+      // (profile, repos, personal site, social). This is how crawlers and
+      // answer engines connect ShareOnWeb to the person and the other
+      // projects; the user-facing chrome shows only the GitHub links, per
+      // the owner's call, and /links carries the full crawlable list.
+      "@type": "Person",
+      "@id": `${SITE_URL}/#builder`,
+      name: "Harshvardhan",
+      url: GITHUB_PROFILE_URL,
+      sameAs: OWNER_LINKS.map((l) => l.url),
+    },
+    {
       "@type": "WebApplication",
       "@id": `${SITE_URL}/#app`,
       name: SITE_NAME,
@@ -132,11 +151,12 @@ function buildJsonLd(): string {
       description: SITE_DESCRIPTION,
       featureList: liveApps.map((a) => a.name),
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      author: { "@id": `${SITE_URL}/#builder` },
     },
     {
       "@type": "ItemList",
       "@id": `${SITE_URL}/#tools`,
-      name: "Kontivo tools",
+      name: "ShareOnWeb tools",
       itemListElement: APPS.map((a, i) => ({
         "@type": "ListItem",
         position: i + 1,

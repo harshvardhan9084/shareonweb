@@ -1,10 +1,10 @@
-/* Hallmark · shape: app screen · theme: custom Kontivo v2 (tinted paper family, emerald signal) · genre: modern-minimal · surface: app shell · posture: committed · nav: top bar, wordmark and text links, one filled action · footer: mast with wordmark over links · hero: workbench, do-it-first console · redesign: structural de-slop pass per DESIGN.md */
+/* Hallmark · shape: app screen · theme: custom ShareOnWeb v2 (tinted paper family, emerald signal) · genre: modern-minimal · surface: app shell · posture: committed · nav: top bar, wordmark and text links, one filled action · footer: mast with wordmark over links · hero: workbench, do-it-first console · redesign: structural de-slop pass per DESIGN.md */
 /* Hallmark · waive 29 · backdrop-blur glass kept on the sticky app header and video-stage chips · legibility over moving app content is chrome, not decoration */
 /* Hallmark · waive 28b · live screen and camera tiles carry no poster frame · a live stream has no still image; the app already fills empty tiles with skeleton and avatar states */
 /* Hallmark · answered F1 · apostrophes in UI copy use the typographic form · enforced across copy in this round's humanizer pass */
 
 /*
- * Kontivo design tokens — single source of truth for every colour and font.
+ * ShareOnWeb design tokens — single source of truth for every colour and font.
  * Every component reads these through Tailwind theme utilities (bg-background,
  * text-muted-foreground, bg-stage, text-warning, ...). No literal colours in
  * component code; add a token here instead.
@@ -15,6 +15,17 @@
  * - The accent is a signal (one filled control, focus, live dot), not a fill.
  * - Fonts: --font-display (Bricolage Grotesque), --font-body (Hanken Grotesk),
  *   --font-geist-mono stays for codes and figures only.
+ *
+ * ── THE PERMANENT PALETTE (owner directive, 2026-11-30: define once, never drift) ──
+ *   brand cyan   #079fc2  (--brand-node)   share nodes in the mark
+ *   brand green  #00866d  (--brand-edge)   connectors, window outline, wordmark
+ *   brand tint   #f2f9fb  (--brand-tint)   icon tile / OG sheet background
+ *   theme green  #009966  (viewport themeColor, PWA, pre-2026 accent)
+ *   UI signal    oklch(0.55 0.145 163.225)  (--primary, emerald 163h) — buttons, links, live dot
+ *   paper/ink    hue-163 tinted neutral ramp above — never pure white/black
+ *   status       --warning amber 70h · --destructive red 27h · --positive emerald 162h
+ * The brand mark family (#079fc2/#00866d/#f2f9fb) is identity-only: it never
+ * replaces UI chrome colours, and UI chrome never leaks into the mark.
  */
 
 :root {
@@ -75,10 +86,10 @@
   --sidebar-ring: oklch(0.72 0.014 163);
 
   /*
-   * Brand mark (v3 "network diamond") — logo identity colours, not UI chrome.
-   * The UI keeps the emerald signal above; the logo carries the reference
-   * palette (#079fc2 nodes / #00866d edges). Dark mode brightens both so the
-   * mark keeps its contrast on deep surfaces.
+   * Brand mark (v7 "share S") — logo identity colours, not UI chrome.
+   * The UI keeps the emerald signal above; the mark carries the permanent
+   * palette (#079fc2 nodes / #00866d edges). Dark mode brightens both so
+   * the mark keeps its contrast on deep surfaces.
    */
   --brand-node: #079fc2;
   --brand-edge: #00866d;

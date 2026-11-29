@@ -1,0 +1,155 @@
+'use client'
+
+// /how-to-use — the honest manual: first tool, first session, keyboard-first
+// navigation, installing the app. Illustrated with the same ShotFrame
+// previews used on the home page.
+
+import { Button } from '@/components/ui/button'
+import { ContentShell, ProseH2, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
+import { ShotFrame, ShotShare, ShotQR, ShotSpeed } from '@/components/platform/shot-frame'
+import { usePlatform } from '@/lib/store'
+import { spaAnchorProps } from '@/components/platform/spa-anchor'
+import { quickStart } from '@/lib/quick-start'
+import { useCommandPalette } from '@/components/platform/command-palette'
+import { useShortcuts } from '@/hooks/use-keyboard-nav'
+import { ArrowRight, Command, Keyboard, Share2 } from 'lucide-react'
+
+export function HowToUseView() {
+  const navigate = usePlatform((s) => s.navigate)
+  const openJoin = usePlatform((s) => s.openJoin)
+  const openPalette = useCommandPalette((s) => s.setOpen)
+  const openShortcuts = useShortcuts((s) => s.setOpen)
+
+  return (
+    <ContentShell
+      eyebrow="How to use"
+      title="From “I need this right now” to done, in about three clicks"
+      description="There is no setup and nothing to learn up front. This page is the short manual: the two kinds of tools, the code-based sessions, and the keyboard that skips the mouse entirely."
+    >
+      <div className="space-y-4">
+        <ProseH2 id="instant-tools">1. Instant tools: open, use, done</ProseH2>
+        <ProseP>
+          Every tool in the catalog runs at its own address — /zip, /image, /qr, /json
+          and so on. Open one and it is live: pick a file or paste text, get the
+          result. The work happens in your browser, so the network is not in the way.
+        </ProseP>
+        <ProseUL
+          items={[
+            'Type what you want into the home-page search — “compress images for a form”, “make a qr for my wifi” — and press Enter to open the best match.',
+            'Each tool page has its own notes: what it does, what it deliberately will not do, and answers to common questions at the bottom.',
+            'Nothing to clean up afterwards: close the tab and there is nothing left, because nothing was sent anywhere.',
+          ]}
+        />
+        <div className="flex flex-wrap gap-2.5 pt-1">
+          <Button onClick={() => void quickStart('share')}>
+            <Share2 className="size-4" aria-hidden="true" /> Send files between devices now
+          </Button>
+          <Button
+            variant="outline"
+            className="bg-transparent"
+            {...spaAnchorProps('/', () => navigate({ name: 'home' }))}
+          >
+            Browse the catalog <ArrowRight className="size-4" aria-hidden="true" />
+          </Button>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="live-sessions">2. Live sessions: two devices, one code</ProseH2>
+        <ProseP>
+          When the job needs two devices, start a session: you get a six-character
+          code like K7T-29Q. Open the same address on the other device (type the
+          code, scan the QR, or just open the link) and the two browsers connect
+          straight to each other.
+        </ProseP>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <ShotFrame url="shareonweb.vercel.app/share" label="moving a file">
+            <ShotShare />
+          </ShotFrame>
+          <ShotFrame url="shareonweb.vercel.app/share" label="joining by camera">
+            <ShotQR />
+          </ShotFrame>
+        </div>
+        <ProseUL
+          items={[
+            'Join by typing the code at the top of the home page, scanning a QR, or opening the session link the host shares.',
+            'Sessions live for 24 hours and then are gone — including everything that passed through them.',
+            'If the connection dips mid-transfer, the session reconnects and unsent files stay queued on your side.',
+          ]}
+        />
+        <div className="flex flex-wrap gap-2.5 pt-1">
+          <Button onClick={() => openJoin()} variant="outline" className="bg-transparent">
+            <ArrowRight className="size-4" aria-hidden="true" /> I have a code
+          </Button>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="keyboard">3. Without the mouse</ProseH2>
+        <ProseP>
+          Standard buttons cover almost everything: Tab to move, Enter to activate,
+          Esc to close. On top of that, a handful of single keys and the command
+          palette make the whole site keyboard-first.
+        </ProseP>
+        <div className="overflow-hidden rounded-xl border">
+          <table className="w-full text-sm">
+            <tbody className="divide-y">
+              {[
+                ['/ or s', 'Focus the search box on Discover'],
+                ['t', 'Jump to the tool catalog'],
+                ['g then h / s / c', 'Discover / My Sessions / Help Center'],
+                ['m', 'Open the menu (every page is in it)'],
+                ['⌘K or Ctrl K', 'Command palette: start any tool, join a code'],
+                ['?', 'The full shortcuts sheet'],
+              ].map(([keys, what]) => (
+                <tr key={keys}>
+                  <td className="w-40 border-r bg-muted/40 px-3 py-2 font-mono text-xs">
+                    {keys}
+                  </td>
+                  <td className="px-3 py-2 text-muted-foreground">{what}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="flex flex-wrap gap-2.5 pt-1">
+          <Button variant="outline" className="bg-transparent" onClick={() => openShortcuts(true)}>
+            <Keyboard className="size-4" aria-hidden="true" /> Open the shortcuts sheet
+          </Button>
+          <Button variant="outline" className="bg-transparent" onClick={() => openPalette(true)}>
+            <Command className="size-4" aria-hidden="true" /> Open the command palette
+          </Button>
+        </div>
+        <ProseMeta>
+          Single keys never fire while you are typing in a field, so they cannot eat a
+          character you meant for a tool.
+        </ProseMeta>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="measure">4. Check your connection, then trust it</ProseH2>
+        <ProseP>
+          /speed-test measures real throughput from this tab — parallel streams,
+          latency, jitter and bufferbloat — and turns the numbers into answers: will
+          4K streaming, cloud gaming or HD calls fit on this line? Nothing is stored;
+          the test rides public endpoints and prints exactly how much data it moved.
+        </ProseP>
+        <ShotFrame url="shareonweb.vercel.app/speed-test" label="measured here" className="max-w-xl">
+          <ShotSpeed />
+        </ShotFrame>
+        <ProseMeta>Stylized preview — the real gauge runs live at /speed-test.</ProseMeta>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="install">5. Install it like an app</ProseH2>
+        <ProseP>
+          In Chrome or Edge, use the Install button in the header (or browser menu →
+          Install app). On iPhone or iPad, open ShareOnWeb in Safari and choose Add
+          to Home Screen. Installed, the tools open instantly and the shell works
+          offline for tools you have already visited — each one caches its own
+          interface, not your data.
+        </ProseP>
+      </div>
+    </ContentShell>
+  )
+}

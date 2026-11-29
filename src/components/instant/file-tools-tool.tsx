@@ -1408,7 +1408,7 @@ function keeperListText(groups: DupGroup[], checked: Set<string>): string {
     0,
   )
   const lines: string[] = [
-    'Kontivo File Workshop — duplicate keeper list',
+    'ShareOnWeb File Workshop — duplicate keeper list',
     `Generated ${new Date().toISOString()}`,
     `${groups.length} duplicate group${groups.length === 1 ? '' : 's'} · ${fmtSize(wasted)} in extra copies`,
     '',

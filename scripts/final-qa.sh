@@ -1,10 +1,19 @@
 #!/usr/bin/env bash
-# Final QA pass: Kontivo brand, /share rename + unified session modes,
+# Final QA pass: ShareOnWeb brand, /share rename + unified session modes,
 # instant tools (Batch 1 + Batch 2 file tools with REAL fixtures), legacy
 # redirects. Single invocation (sandbox kills ad-hoc processes between tool
 # calls). Run: bash scripts/final-qa.sh
 set -u
 cd /home/z/my-project
+
+# sharp's glibc libvips binary (node_modules/@img/sharp-libvips-linux-x64) has
+# no rpath — the loader only finds it when its directory is on the library
+# path BEFORE the process starts. Export it here so fixture generation and
+# any sharp-using script work in one invocation.
+SHARP_LIBVIPS="node_modules/@img/sharp-libvips-linux-x64"
+if [ -d "$SHARP_LIBVIPS" ]; then
+  export LD_LIBRARY_PATH="$PWD/$SHARP_LIBVIPS:$PWD/$SHARP_LIBVIPS/glib-2.0${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
 
 # The suite outgrew a single command timeout on a cold dev server, so it can
 # run in two phases against the persistent boot server. PHASE defaults to
@@ -16,7 +25,7 @@ PHASE="${PHASE:-all}"
 # shared with every other agent on this machine — two drivers in it interleave
 # navigations, steal each other's pages and corrupt assertions (the source of
 # the migrating QA failures). QA runs in its own named session instead.
-export AGENT_BROWSER_SESSION="${AGENT_BROWSER_SESSION:-kontivo-qa}"
+export AGENT_BROWSER_SESSION="${AGENT_BROWSER_SESSION:-tooldock-qa}"
 
 echo "== fixtures =="
 bun scripts/make-fixtures.mjs > /dev/null 2>&1 || { echo "fixture build failed"; exit 1; }
@@ -34,6 +43,21 @@ if [ "$code" != "200" ]; then
   done
 fi
 echo "dev ready: HTTP $code"
+
+echo "== starting relay (if none is up) =="
+# Session creation, joins and live rooms all need the relay mini-service on
+# :3003. Sandbox recycles can leave it dead; start it here so the suite is
+# self-healing instead of failing every session assertion.
+relay=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3003/ 2>/dev/null || echo 000)
+if [ "$relay" != "200" ] && [ "$relay" != "404" ]; then
+  (cd mini-services/relay-service && setsid bash -c 'bun --hot index.ts' > /dev/null 2>&1 < /dev/null &)
+  for i in $(seq 1 20); do
+    sleep 2
+    relay=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3003/ 2>/dev/null || echo 000)
+    { [ "$relay" = "200" ] || [ "$relay" = "404" ]; } && break
+  done
+fi
+echo "relay ready: HTTP $relay"
 
 echo "== warming routes (curl) =="
 case "$PHASE" in
@@ -100,8 +124,8 @@ sleep 2
 if snap_hit "Every tool you need"; then ok "home hero is hub-accurate"; else bad "home hero"; fi
 if snap_hit "Instant Tools"; then ok "Instant Tools section on home"; else bad "Instant Tools section"; fi
 if snap_hit "PDF Toolkit"; then ok "home lists Batch 2 tools"; else bad "home Batch 2 listing"; fi
-if snap_hit "Kontivo"; then ok "Kontivo brand visible"; else bad "Kontivo brand"; fi
-if agent-browser get title 2>/dev/null | rg -qi "ShareOnWeb"; then bad "old brand in title"; else ok "no old brand in title"; fi
+if snap_hit "ShareOnWeb"; then ok "ShareOnWeb brand visible"; else bad "ShareOnWeb brand"; fi
+if agent-browser get title 2>/dev/null | rg -qi "Toolhive|Kontivo|ToolDock"; then bad "old brand in title"; else ok "no old brand in title"; fi
 
 # 2. /zip tool renders
 open_page "http://localhost:81/zip"
@@ -212,7 +236,7 @@ sleep 2
 agent-browser upload "input[type=file]" "$FX/letter.docx" > /dev/null 2>&1
 sleep 4
 snap=$(agent-browser snapshot -c 2>/dev/null)
-echo "$snap" | rg -q "Word document" && echo "$snap" | rg -q "Kontivo QA Letter" \
+echo "$snap" | rg -q "Word document" && echo "$snap" | rg -q "ShareOnWeb QA Letter" \
   && ok "/office-view DOCX renders (sandboxed)" || bad "/office-view DOCX"
 agent-browser close > /dev/null 2>&1
 
@@ -223,7 +247,7 @@ sleep 2
 agent-browser upload "input[type=file]" "$FX/sample.epub" > /dev/null 2>&1
 sleep 7
 snap=$(agent-browser snapshot -c 2>/dev/null)
-echo "$snap" | rg -q "Kontivo QA Book" && ok "/epub-view opens book with metadata" || bad "/epub-view open"
+echo "$snap" | rg -q "ShareOnWeb QA Book" && ok "/epub-view opens book with metadata" || bad "/epub-view open"
 cbtn=$(echo "$snap" | rg -o 'button "Contents" \[.*ref=(e[0-9]+)\]' -r '$1')
 agent-browser click @$cbtn > /dev/null 2>&1
 agent-browser wait --text "Chapter Two" --timeout 40000 > /dev/null 2>&1
@@ -389,7 +413,7 @@ agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --ti
 agent-browser wait --text "Encrypt text" --timeout 40000 > /dev/null 2>&1
 agent-browser find role tab click --name "Text" > /dev/null 2>&1
 agent-browser wait --text "Text to encrypt" --timeout 20000 > /dev/null 2>&1
-agent-browser find label "Text to encrypt" fill "Kontivo QA secret: launch code 4-7-11." > /dev/null 2>&1
+agent-browser find label "Text to encrypt" fill "ShareOnWeb QA secret: launch code 4-7-11." > /dev/null 2>&1
 agent-browser find label "Password" fill "correct horse battery staple 42" > /dev/null 2>&1
 agent-browser find label "Confirm password" fill "correct horse battery staple 42" > /dev/null 2>&1
 ebtn=$(agent-browser snapshot -c 2>/dev/null | rg -o 'button "Encrypt text" \[.*ref=(e[0-9]+)\]' -r '$1' | tail -1)
@@ -408,7 +432,7 @@ sleep 2
 agent-browser upload "input[type=file]" "$FX/photo-text.png" > /dev/null 2>&1
 agent-browser wait --text "Scrub metadata and verify" --timeout 60000 > /dev/null 2>&1
 snap=$(agent-browser snapshot -c 2>/dev/null)
-echo "$snap" | rg -q "Kontivo QA" && echo "$snap" | rg -q "Software" \
+echo "$snap" | rg -q "ShareOnWeb QA" && echo "$snap" | rg -q "Software" \
   && ok "/meta-scrub decodes PNG tEXt records" || bad "/meta-scrub decode"
 sbtn=$(agent-browser snapshot -c 2>/dev/null | rg -o 'button "Scrub metadata and verify" \[.*ref=(e[0-9]+)\]' -r '$1' | head -1)
 agent-browser click @$sbtn > /dev/null 2>&1
@@ -425,9 +449,9 @@ agent-browser wait --text "Paste a JWT" --timeout 40000 > /dev/null 2>&1
 agent-browser find label "Token" fill "$(cat "$FX/jwt-sample.txt")" > /dev/null 2>&1
 agent-browser wait --text "Decoded payload" --timeout 60000 > /dev/null 2>&1
 snap=$(agent-browser snapshot -c 2>/dev/null)
-echo "$snap" | rg -q "Kontivo QA Token" && echo "$snap" | rg -q "Decoded payload" \
+echo "$snap" | rg -q "ShareOnWeb QA Token" && echo "$snap" | rg -q "Decoded payload" \
   && ok "/jwt decodes header + payload" || bad "/jwt decode"
-agent-browser find label "Shared secret" fill "kontivo-qa-signing-secret" > /dev/null 2>&1
+agent-browser find label "Shared secret" fill "sow-qa-signing-secret" > /dev/null 2>&1
 # Verification runs automatically once a secret is present — no button.
 agent-browser wait --text "Signature verified" --timeout 60000 > /dev/null 2>&1
 snap=$(agent-browser snapshot -c 2>/dev/null)
@@ -882,8 +906,8 @@ agent-browser click @$itab > /dev/null 2>&1
 agent-browser wait --text "Drop a QR image, or click to pick one" --timeout 40000 > /dev/null 2>&1
 agent-browser upload "input[type=file]" "$FX/qr-sample.png" > /dev/null 2>&1
 # First decode lazily imports the jsQR engine — give it a real window.
-agent-browser wait --text "kontivo-scan-check-2026" --timeout 60000 > /dev/null 2>&1
-if snap_hit 'kontivo-scan-check-2026'; then ok "/qr Scan tab decodes an image QR end to end"; else bad "/qr scan decode"; fi
+agent-browser wait --text "shareonweb-scan-check-2026" --timeout 60000 > /dev/null 2>&1
+if snap_hit 'shareonweb-scan-check-2026'; then ok "/qr Scan tab decodes an image QR end to end"; else bad "/qr scan decode"; fi
 if snap_hit 'decoded inside this tab'; then ok "/qr scan privacy line present"; else bad "/qr scan privacy"; fi
 agent-browser close > /dev/null 2>&1
 
@@ -1451,7 +1475,7 @@ if [ "$PHASE" = "13" ]; then
 open_page "http://localhost:81/"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
 
-hl=$(agent-browser eval "(() => { const logo = document.querySelector('header a[aria-label=\"Kontivo home\"]'); if (!logo || logo.getAttribute('href') !== '/') return 'logo:' + (logo ? logo.getAttribute('href') : 'missing'); const navs = Array.from(document.querySelectorAll('header nav[aria-label=\"Main navigation\"] a')).map(function(a){return a.getAttribute('href')}); const want = ['/', '/sessions', '/help']; return want.every(function(h){return navs.indexOf(h) >= 0}) ? 'yes' : 'nav:' + navs.join(',') })()" 2>/dev/null)
+hl=$(agent-browser eval "(() => { const logo = document.querySelector('header a[aria-label=\"ShareOnWeb home\"]'); if (!logo || logo.getAttribute('href') !== '/') return 'logo:' + (logo ? logo.getAttribute('href') : 'missing'); const navs = Array.from(document.querySelectorAll('header nav[aria-label=\"Main navigation\"] a')).map(function(a){return a.getAttribute('href')}); const want = ['/', '/sessions', '/help']; return want.every(function(h){return navs.indexOf(h) >= 0}) ? 'yes' : 'nav:' + navs.join(',') })()" 2>/dev/null)
 echo "$hl" | rg -q 'yes' && ok "header logo + main nav are real anchors (/, /sessions, /help)" || bad "header anchors: $hl"
 
 fe=$(agent-browser eval "(() => { const nav = document.querySelector('footer nav[aria-label=\"Footer navigation\"]'); if (!nav) return 'no-footer-nav'; const hrefs = Array.from(nav.querySelectorAll('a')).map(function(a){return a.getAttribute('href')}); const want = ['/', '/sessions', '/help']; if (!want.every(function(h){return hrefs.indexOf(h) >= 0})) return 'explore:' + hrefs.join(','); const cats = Array.from(document.querySelectorAll('footer nav[aria-label=\"Categories\"] a')).map(function(a){return a.getAttribute('href')}); return cats.length >= 6 && cats.every(function(h){return h.indexOf('/#cat-') === 0}) ? 'yes' : 'cats:' + cats.join(',') })()" 2>/dev/null)
@@ -1560,7 +1584,7 @@ for p in $ALL_LIVE; do
   echo "$h" | rg -q '"@type":"WebApplication"' || { bad "$p: WebApplication JSON-LD"; good=0; }
   echo "$h" | rg -q '"@type":"HowTo"' || { bad "$p: HowTo JSON-LD"; good=0; }
   echo "$h" | rg -q '"@type":"FAQPage"' || { bad "$p: FAQPage JSON-LD"; good=0; }
-  echo "$h" | rg -q '<title>[^<]*· Kontivo</title>' || { bad "$p: title not tool-branded"; good=0; }
+  echo "$h" | rg -q '<title>[^<]*· ShareOnWeb</title>' || { bad "$p: title not tool-branded"; good=0; }
   # old BRAND leak (not the unchanged domain shareonweb.vercel.app, which is
   # legitimately present in canonical/JSON-LD URLs)
   echo "$h" | rg -q '<title>[^<]*(ShareOnWeb|SHAREONWEB)[^<]*</title>' && { bad "$p: old brand in title"; good=0; }

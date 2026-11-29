@@ -27,6 +27,8 @@ import { DiscoverView } from '@/components/platform/discover-view'
 import { AppLandingView } from '@/components/platform/app-landing-view'
 import { InstantSurface } from '@/components/instant/instant-surface'
 import { SessionGate } from '@/components/platform/session-gate'
+import { ShortcutsDialog } from '@/components/platform/shortcuts-dialog'
+import { useKeyboardNav } from '@/hooks/use-keyboard-nav'
 import { humanError } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
@@ -51,6 +53,47 @@ const HelpView = nextDynamic(
   () => import('@/components/platform/help-view').then((m) => m.HelpView),
   { ssr: false },
 )
+// Flat content pages: static prose, code-split so the home bundle stays lean.
+const AboutView = nextDynamic(
+  () => import('@/components/platform/about-view').then((m) => m.AboutView),
+  { ssr: false },
+)
+const HowToUseView = nextDynamic(
+  () => import('@/components/platform/how-to-use-view').then((m) => m.HowToUseView),
+  { ssr: false },
+)
+const BlogView = nextDynamic(
+  () => import('@/components/platform/blog-view').then((m) => m.BlogView),
+  { ssr: false },
+)
+const PostView = nextDynamic(
+  () => import('@/components/platform/post-view').then((m) => m.PostView),
+  { ssr: false },
+)
+const ChangelogView = nextDynamic(
+  () => import('@/components/platform/changelog-view').then((m) => m.ChangelogView),
+  { ssr: false },
+)
+const RateView = nextDynamic(
+  () => import('@/components/platform/rate-view').then((m) => m.RateView),
+  { ssr: false },
+)
+const FeatureRequestView = nextDynamic(
+  () => import('@/components/platform/feature-request-view').then((m) => m.FeatureRequestView),
+  { ssr: false },
+)
+const PrivacyView = nextDynamic(
+  () => import('@/components/platform/privacy-view').then((m) => m.PrivacyView),
+  { ssr: false },
+)
+const TermsView = nextDynamic(
+  () => import('@/components/platform/terms-view').then((m) => m.TermsView),
+  { ssr: false },
+)
+const LinksView = nextDynamic(
+  () => import('@/components/platform/links-view').then((m) => m.LinksView),
+  { ssr: false },
+)
 const JoinDialog = nextDynamic(
   () => import('@/components/platform/join-dialog').then((m) => m.JoinDialog),
   { ssr: false },
@@ -68,6 +111,9 @@ export function AppShell({ initialView }: { initialView?: View }) {
   const openJoin = usePlatform((s) => s.openJoin)
   const loadRecent = usePlatform((s) => s.loadRecent)
   const navigate = usePlatform((s) => s.navigate)
+  // The keyboard layer: /, t, m, ?, and the g-sequences (see the hook and the
+  // ? sheet). Mounted once per shell, side-effect only.
+  useKeyboardNav()
   const [hydratingSession, setHydratingSession] = useState(false)
   const [failedCode, setFailedCode] = useState<string | null>(null)
   // Set right before a popstate-driven URL application; the layout effect
@@ -249,8 +295,17 @@ export function AppShell({ initialView }: { initialView?: View }) {
 
   return (
     <div className="flex min-h-screen flex-col">
+      {/* First Tab stop on every page: the standard skip link, visible only
+          while focused, so keyboard and screen-reader users can step past
+          the header on every view change. */}
+      <a
+        href="#main"
+        className="skip-link sr-only-focusable"
+      >
+        Skip to content
+      </a>
       <Header />
-      <main className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 focus-visible:outline-none">
         {hydratingSession ? (
           <SessionGate
             label="Opening the session"
@@ -289,6 +344,26 @@ export function AppShell({ initialView }: { initialView?: View }) {
           )
         ) : shownView.name === 'sessions' ? (
           <MySessionsView />
+        ) : shownView.name === 'about' ? (
+          <AboutView />
+        ) : shownView.name === 'how-to-use' ? (
+          <HowToUseView />
+        ) : shownView.name === 'blog' ? (
+          <BlogView />
+        ) : shownView.name === 'post' ? (
+          <PostView slug={shownView.slug} />
+        ) : shownView.name === 'changelog' ? (
+          <ChangelogView />
+        ) : shownView.name === 'rate' ? (
+          <RateView />
+        ) : shownView.name === 'feature-request' ? (
+          <FeatureRequestView />
+        ) : shownView.name === 'privacy' ? (
+          <PrivacyView />
+        ) : shownView.name === 'terms' ? (
+          <TermsView />
+        ) : shownView.name === 'links' ? (
+          <LinksView />
         ) : (
           <HelpView />
         )}
@@ -296,6 +371,7 @@ export function AppShell({ initialView }: { initialView?: View }) {
       <Footer />
       <JoinDialog />
       <CommandPalette />
+      <ShortcutsDialog />
     </div>
   )
 }

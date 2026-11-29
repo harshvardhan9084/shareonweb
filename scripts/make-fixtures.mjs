@@ -28,7 +28,7 @@ async function makePdf(name, pages, label) {
     page.drawText(`${label} — page ${i} of ${pages}`, {
       x: 60, y: 760, size: 24, font, color: rgb(0.1, 0.25, 0.3),
     })
-    page.drawText(`Fixture generated for Kontivo browser QA.`, {
+    page.drawText(`Fixture generated for ShareOnWeb browser QA.`, {
       x: 60, y: 720, size: 11, font, color: rgb(0.3, 0.3, 0.3),
     })
     page.drawRectangle({ x: 60, y: 500, width: 200, height: 120, color: rgb(0.9, 0.96, 0.98) })
@@ -39,7 +39,7 @@ async function makePdf(name, pages, label) {
   console.log(`wrote ${name} (${pages} pages, ${bytes.length} B)`)
 }
 
-await makePdf('test-3pages.pdf', 3, 'Kontivo fixture')
+await makePdf('test-3pages.pdf', 3, 'ShareOnWeb fixture')
 await makePdf('test-2pages.pdf', 2, 'Second document')
 
 // ---------------------------------------------------------------- PNG
@@ -79,7 +79,7 @@ zip.file(
   `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
   <w:body>
-    <w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Kontivo QA Letter</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>ShareOnWeb QA Letter</w:t></w:r></w:p>
     <w:p><w:r><w:t>This is the first paragraph of the fixture document. It should render as clean HTML in the sandboxed viewer.</w:t></w:r></w:p>
     <w:p><w:r><w:t>A second paragraph, so text extraction has more than one block to show.</w:t></w:r></w:p>
   </w:body>
@@ -104,8 +104,8 @@ epub.file(
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
     <dc:identifier id="bookid">urn:uuid:toolhive-qa-0001</dc:identifier>
-    <dc:title>Kontivo QA Book</dc:title>
-    <dc:creator>Kontivo Fixtures</dc:creator>
+    <dc:title>ShareOnWeb QA Book</dc:title>
+    <dc:creator>ShareOnWeb Fixtures</dc:creator>
     <dc:language>en</dc:language>
     <meta property="dcterms:modified">2026-11-23T00:00:00Z</meta>
   </metadata>
@@ -194,7 +194,7 @@ console.log('wrote sample.epub')
   const rmSync = (p) => fs.rmSync(p, { recursive: true, force: true })
   rmSync(join(OUT, 'tardir'))
   fs.mkdirSync(join(OUT, 'tardir', 'docs'), { recursive: true })
-  fs.writeFileSync(join(OUT, 'tardir', 'readme.txt'), 'Kontivo archive fixture — top-level file.\n')
+  fs.writeFileSync(join(OUT, 'tardir', 'readme.txt'), 'ShareOnWeb archive fixture — top-level file.\n')
   fs.writeFileSync(join(OUT, 'tardir', 'docs', 'notes.md'), '# Notes\n\nNested inside the docs folder for structure checks.\n')
   execFileSync('tar', ['-czf', join(OUT, 'sample.tar.gz'), '-C', join(OUT, 'tardir'), 'readme.txt', 'docs'])
   rmSync(join(OUT, 'tardir'))
@@ -230,7 +230,7 @@ console.log('wrote sample.epub')
   const iend = img.indexOf(Buffer.from([0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44])) // length 0 + "IEND"
   const out = Buffer.concat([
     img.subarray(0, iend),
-    text('Software', 'Kontivo QA'),
+    text('Software', 'ShareOnWeb QA'),
     text('Comment', 'metadata fixture for the scrubber'),
     img.subarray(iend),
   ])
@@ -247,15 +247,15 @@ console.log('wrote sample.epub')
   const now = Math.floor(Date.now() / 1000)
   const payload = b64url(
     JSON.stringify({
-      sub: 'kontivo-qa',
-      name: 'Kontivo QA Token',
+      sub: 'sow-qa',
+      name: 'ShareOnWeb QA Token',
       role: 'fixture',
       iat: now,
       exp: now + 3600,
-      iss: 'kontivo-fixtures',
+      iss: 'sow-fixtures',
     }),
   )
-  const sig = b64url(createHmac('sha256', 'kontivo-qa-signing-secret').update(`${header}.${payload}`).digest())
+  const sig = b64url(createHmac('sha256', 'sow-qa-signing-secret').update(`${header}.${payload}`).digest())
   fs.writeFileSync(join(OUT, 'jwt-sample.txt'), `${header}.${payload}.${sig}\n`)
   console.log('wrote jwt-sample.txt (HS256, 1 h expiry)')
 }
@@ -265,13 +265,13 @@ console.log('wrote sample.epub')
 // cannot grant a camera).
 {
   const QRCode = (await import('qrcode')).default
-  const png = await QRCode.toBuffer('kontivo-scan-check-2026', {
+  const png = await QRCode.toBuffer('shareonweb-scan-check-2026', {
     width: 480,
     errorCorrectionLevel: 'M',
     margin: 2,
   })
   fs.writeFileSync(join(OUT, 'qr-sample.png'), png)
-  console.log('wrote qr-sample.png (encodes kontivo-scan-check-2026)')
+  console.log('wrote qr-sample.png (encodes shareonweb-scan-check-2026)')
 }
 
 console.log('fixtures ready in ' + OUT)

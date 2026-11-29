@@ -102,6 +102,7 @@ code covers all of them.* Implemented via family panels
 | **Batch R6b — /bg-remove, the unparked sixth tool** | DONE (§20), QA-verified |
 | **Batch R7 — /speed-test as the 100th tool; real anchors on cards; back/forward scroll memory** | DONE (§21), QA-verified |
 | **Batch R7b — real link semantics across the chrome (header, footer, categories deep-link, help)** | DONE (§22), QA-verified |
+| **Batch R8 — fileplume comparison (visual) + rename Kontivo → ToolDock with mark v6, icons/OG rebuild** | DONE (§23), QA-verified |
 
 
 ## 4. THE CHECKLIST (extracted from the owner's list + ChatGPT plan)
@@ -1402,3 +1403,72 @@ Ops (same run, later): the push from this run was initially blocked —
 existed locally. The owner supplied a fresh fine-grained PAT in chat; the
 file was rewritten (URL-style line, chmod 600) and both 9f25050 and this
 note pushed (d8b6774..9f25050 verified at origin, then the follow-up).
+
+
+## 23. Batch R8 — fileplume.com comparison (visually verified) + the rename to ToolDock (this run, 2026-11-27)
+
+Owner asked two things: look at https://fileplume.com visually and call the
+better UI/UX (with the sitemap and the mesh), and rename the site — the
+current name is "not relevant and still taken", the new one must let users
+assume the work and the tools.
+
+**The comparison (screenshots of both homes + their tools hub, Read
+tool-verified).** FilePlume: warm cream surface, crimson accent, floating
+pill navbar, big rounded display type ("Convert any file. In seconds."), a
+from-PDF → to-DOCX drop widget in the first viewport, pastel illustration
+cards below. Genuinely charming marketing surface — better display-type
+personality and illustration warmth than ours. Sitemap: 156 URLs with real
+category hub pages (/tools/documents, /tools/images, …) but tool pages sit
+THREE hops deep (/tools/documents/pdf-merge) and the funnel carries account
+walls (Sign in/Sign up, /account, /login in robots). Our call, honestly:
+**FilePlume wins on visual charm and hero typography; we win on
+architecture** — flat one-hop /<tool> URLs (100 pages, every tool one click
+from home via real anchors), no account wall, 116-link home mesh, live
+device-to-device sessions (they have nothing like it), PWA offline shells,
+and deeper per-tool SEO (JSON-LD graphs, long articles, FAQs). Their 103
+tools vs our 100 — comparable. Borrowable for later: warmer hero display
+type and a visual illustration motif; category HUB PAGES (we only have
+/#cat- anchors today) would close the sitemap gap — noted as future work,
+not done now.
+
+**The rename: Kontivo → ToolDock (fourth name: ShareOnWeb → Toolhive →
+Kontivo → ToolDock).** Candidates probed by DNS/npm before adopting:
+tooldeck.de TAKEN, toolyard.com TAKEN, toolcrate.app TAKEN,
+toolshelf/toolnest .com parked-for-sale at atom.com — **tooldock**
+(.com/.app/.io no DNS, no npm package, no known product) wins, and the
+metaphor matches the product we actually built: a dock of tools, every one
+one click away, one slot open for the next (the mark v6: 2x2 rounded grid,
+three blocks docked in brand cyan, the open slot stroked in brand green —
+same palette, geometry in brand/*.svg mirrored in BrandMark).
+
+Full pipeline swept: 39 files renamed (case-sensitive sed, so the internal
+`kontivo-` localStorage keys — resume drafts, todo checklist, file workshop
+— are PRESERVED verbatim: renaming them would orphan saved user data;
+documented in site.ts). site.ts gets the new rationale comment, tagline
+("a dock of instant web tools: 100 utilities on your device, live sessions
+between them") and description. manifest: new name + honest description +
+the PWA shortcut /beam → /share fixed (legacy redirect). Functional strings
+renamed with care: calendar-link UIDs @kontivo.tools → @shareonweb.vercel.app
+(the real deployment host — UIDs must name a domain we control), JWT sample
+secret/iss, lorem/fake-data default seed, QA fixtures. Icons regenerated via
+brand/build-icons.mjs (sharp needed its missing glibc libvips — fetched
+@img/sharp-libvips-linux-x64@1.2.4 from the registry and final-qa.sh now
+exports LD_LIBRARY_PATH for it), OG cards rebuilt via brand/build-og.mjs
+(Bricolage Grotesque fetched into ~/.fonts first) — og.png had been doubly
+stale (still the v3 diamond + "46 tools"), now the dock glyph + ToolDock +
+"100 tools", plus all 100 per-tool cards.
+
+**Environment damage from the sandbox recycle, found and fixed during QA:**
+the recycle had killed the relay mini-service (:3003) AND wiped the SQLite
+database ("table main.Session does not exist" — session creation was 500ing,
+which is why "Start files now" stopped navigating). final-qa.sh now
+self-heals both (starts the relay if :3003 is dead; db rebuilt with
+`bun run db:push`). Four zombie relay processes from successive runs were
+cleaned up.
+
+QA: PHASE=13 7/0 (the aria-label assertion updated to the new name), PHASE=8
+final sweep **125/0** (all 100 pages, titles + JSON-LD, sw mirror, console
+clean — one 10-minute stall re-run), PHASE=1 core fixtures 22/0 (after the
+db fix; one memory-pressure timeout re-run), lint clean. Browser-verified:
+header renders the dock mark + ToolDock wordmark, title/OG/icon assets all
+serve. sw stays v13 (no precache/strategy change).

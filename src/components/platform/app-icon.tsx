@@ -241,11 +241,14 @@ export function AppIcon({ name, className }: { name: string; className?: string 
   return <Icon className={className} aria-hidden="true" />
 }
 
-// The Kontivo "focus frame" mark (v5): four context brackets around a filled
-// node. Drawn inline (not an <img>) so the
-// favicon, the PWA icons and the in-app marks are the same drawing. Source
-// of truth: brand/*.svg (see brand/README.md); geometry mirrored there —
-// keep both in sync.
+// The ShareOnWeb mark (v7b): "the mirrored share S" — the owner's directive,
+// followed literally this time: two standard 2-line/3-dot share icons,
+// mirrored and staggered, forming an S; the top glyph's target node is a
+// globe (🌐) — the web everything shares through. Top glyph reads "share INTO
+// the web" (devices → globe), bottom glyph reads "the web hands off onward"
+// (sources → node). Drawn inline (not an <img>) so the favicon, the PWA
+// icons and the in-app marks are the same drawing. Source of truth:
+// brand/*.svg (see brand/README.md); geometry mirrored there — keep in sync.
 // Colours come from tokens.css (--brand-node / --brand-edge) so dark mode can
 // brighten them; "mono" swaps everything for currentColor.
 export function BrandMark({
@@ -257,19 +260,27 @@ export function BrandMark({
 }) {
   const node = variant === 'mono' ? 'currentColor' : 'var(--brand-node)'
   const edge = variant === 'mono' ? 'currentColor' : 'var(--brand-edge)'
-  // Kontivo mark (v5): a focus frame — four context brackets around a filled
-  // node. The visual grammar of "context aware": attention drawn to the thing
-  // in the middle, framed by what surrounds it. Keep in sync with
-  // brand/brandmark.svg and brand/brandmark-mono.svg.
   return (
     <svg viewBox="0 0 512 512" className={className} aria-hidden="true" focusable="false">
-      <g fill="none" stroke={edge} strokeWidth="40" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M96 208 L96 96 L208 96" />
-        <path d="M304 96 L416 96 L416 208" />
-        <path d="M416 304 L416 416 L304 416" />
-        <path d="M208 416 L96 416 L96 304" />
+      {/* connectors first so nodes sit on top */}
+      <g stroke={edge} strokeWidth={28} strokeLinecap="round" fill="none">
+        <path d="M300 84 L192 158" />
+        <path d="M300 232 L192 158" />
+        <path d="M212 296 L372 362" />
+        <path d="M212 428 L372 362" />
       </g>
-      <circle cx="256" cy="256" r="64" fill={node} />
+      {/* the globe — the web, where the top share lands */}
+      <g fill="none">
+        <circle cx="160" cy="158" r="46" stroke={edge} strokeWidth={16} />
+        <ellipse cx="160" cy="158" rx="20" ry="46" stroke={node} strokeWidth={13} />
+        <path d="M114 158 H206" stroke={node} strokeWidth={13} />
+      </g>
+      {/* share nodes */}
+      <circle cx="300" cy="84" r="30" fill={node} />
+      <circle cx="300" cy="232" r="30" fill={node} />
+      <circle cx="212" cy="296" r="30" fill={node} />
+      <circle cx="212" cy="428" r="30" fill={node} />
+      <circle cx="372" cy="362" r="30" fill={node} />
     </svg>
   )
 }
@@ -289,7 +300,7 @@ export function BrandLockup({
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
       <BrandMark className={markClassName} />
-      <span className={cn(wordClassName, 'text-[var(--brand-wordmark)]')}>Kontivo</span>
+      <span className={cn(wordClassName, 'text-[var(--brand-wordmark)]')}>ShareOnWeb</span>
     </span>
   )
 }

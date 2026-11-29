@@ -14,25 +14,28 @@ const TINT = '#f2f9fb'
 const INK = '#0e3a30'
 const MUTED = '#55746a'
 
-// The v3 glyph drawn inline so every card matches the favicon exactly.
+// The v7b glyph drawn inline so every card matches the favicon exactly:
+// the mirrored share S — two standard 2-line/3-dot share icons, mirrored
+// and staggered, forming an S; the top glyph's target node is a globe.
 function glyph(x, y, scale) {
   return `
   <g transform="translate(${x} ${y}) scale(${scale})">
-    <g fill="none" stroke="${EDGE}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M256 134 L256 172"/>
-      <path d="M256 172 L136 234"/>
-      <path d="M256 172 L376 234"/>
-      <path d="M136 234 L256 414"/>
-      <path d="M376 234 L256 414"/>
+    <g stroke="${EDGE}" stroke-width="28" stroke-linecap="round" fill="none">
+      <path d="M300 84 L192 158"/>
+      <path d="M300 232 L192 158"/>
+      <path d="M212 296 L372 362"/>
+      <path d="M212 428 L372 362"/>
     </g>
-    <rect x="220" y="62" width="72" height="72" rx="8" fill="${NODE}"/>
-    <rect x="60" y="248" width="72" height="72" rx="8" fill="${NODE}"/>
-    <rect x="380" y="248" width="72" height="72" rx="8" fill="${NODE}"/>
-    <rect x="220" y="378" width="72" height="72" rx="8" fill="${NODE}"/>
-    <rect x="243" y="159" width="26" height="26" rx="6" fill="${EDGE}"/>
-    <rect x="123" y="221" width="26" height="26" rx="6" fill="${EDGE}"/>
-    <rect x="363" y="221" width="26" height="26" rx="6" fill="${EDGE}"/>
-    <circle cx="256" cy="274" r="46" fill="${NODE}"/>
+    <g fill="none">
+      <circle cx="160" cy="158" r="46" stroke="${EDGE}" stroke-width="16"/>
+      <ellipse cx="160" cy="158" rx="20" ry="46" stroke="${NODE}" stroke-width="13"/>
+      <path d="M114 158 H206" stroke="${NODE}" stroke-width="13"/>
+    </g>
+    <circle cx="300" cy="84" r="30" fill="${NODE}"/>
+    <circle cx="300" cy="232" r="30" fill="${NODE}"/>
+    <circle cx="212" cy="296" r="30" fill="${NODE}"/>
+    <circle cx="212" cy="428" r="30" fill="${NODE}"/>
+    <circle cx="372" cy="362" r="30" fill="${NODE}"/>
   </g>`
 }
 

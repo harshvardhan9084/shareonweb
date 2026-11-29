@@ -1,0 +1,89 @@
+// Shared metadata + JSON-LD for the flat content pages (about, blog, legal,
+// …). The tool pages keep their own richer pipeline in seo.ts; these pages
+// are static prose with one canonical URL each. Every claim mirrors the
+// actual page content — nothing here is written for crawlers only.
+
+import type { Metadata } from 'next'
+import { SITE_URL, SITE_NAME, GITHUB_PROFILE_URL } from '@/lib/site'
+import type { BlogPost } from '@/lib/blog'
+
+export function pageMeta(opts: {
+  path: string
+  title: string
+  description: string
+  keywords?: string[]
+}): Metadata {
+  const url = `${SITE_URL}${opts.path}`
+  return {
+    title: opts.title,
+    description: opts.description,
+    ...(opts.keywords ? { keywords: opts.keywords } : {}),
+    alternates: { canonical: url },
+    openGraph: {
+      title: opts.title,
+      description: opts.description,
+      siteName: SITE_NAME,
+      type: 'website',
+      url,
+      locale: 'en_US',
+      images: [{ url: '/og.png', width: 1200, height: 630, alt: opts.title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: opts.title,
+      description: opts.description,
+      images: ['/og.png'],
+    },
+  }
+}
+
+/** WebPage node for a flat content page. */
+export function webPageJsonLd(path: string, name: string, description: string): string {
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${SITE_URL}${path}#page`,
+        url: `${SITE_URL}${path}`,
+        name,
+        description,
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        inLanguage: 'en',
+      },
+    ],
+  })
+}
+
+/** Article node for a blog post — author is the builder (Person, in layout). */
+export function articleJsonLd(post: BlogPost): string {
+  const url = `${SITE_URL}/blog/${post.slug}`
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        '@id': `${url}#article`,
+        headline: post.title,
+        description: post.description,
+        datePublished: post.date,
+        author: {
+          '@type': 'Person',
+          name: 'Harshvardhan',
+          url: GITHUB_PROFILE_URL,
+        },
+        mainEntityOfPage: url,
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        inLanguage: 'en',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/blog` },
+          { '@type': 'ListItem', position: 3, name: post.title, item: url },
+        ],
+      },
+    ],
+  })
+}

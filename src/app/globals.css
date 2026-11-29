@@ -159,3 +159,34 @@
     transform: translateY(-90px);
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Keyboard-first chrome (owner directive 2026-11-30): a real skip     */
+/* link and an always-visible focus ring on every interactive element. */
+/* ------------------------------------------------------------------ */
+
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 0.5rem;
+  z-index: 60;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+  transition: none;
+}
+
+.skip-link:focus-visible {
+  top: 0.5rem;
+}
+
+/* Visible keyboard focus everywhere — never suppressed by resets. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

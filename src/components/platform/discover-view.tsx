@@ -3,7 +3,7 @@
 // Discover — the index. Do-it-first: the working controls (start a session,
 // search the catalog, join with a code) sit in the first viewport. Below the
 // action, the page follows the classic flow — problem, value, how it works,
-// the catalog, trust, answers, one last call — adapted to Kontivo rather
+// the catalog, trust, answers, one last call — adapted to ShareOnWeb rather
 // than copied from a template. The tool directory renders as individual cards
 // on small screens (a dense paragraph of links is unreadable) and as hairline
 // rows on large ones. Doctrine: DESIGN.md at the repo root.
@@ -28,6 +28,7 @@ import { createSession, fetchSession } from '@/lib/api'
 import { normalizeCode } from '@/lib/code'
 import { Button } from '@/components/ui/button'
 import { CodeInput } from '@/components/platform/code-input'
+import { ShotWall } from '@/components/platform/shot-frame'
 import {
   Search,
   CircleAlert,
@@ -200,6 +201,7 @@ export function DiscoverView() {
                 aria-hidden="true"
               />
               <input
+                id="tool-search"
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -355,7 +357,27 @@ export function DiscoverView() {
         </div>
       </section>
 
-      {/* Install suggestion — shown only when this device can actually install. */}
+      {/* Screenshot wall — stylized product previews in real browser frames
+          (the owner's "screen-shots like" objects). Honest by labeling: the
+          real thing starts above, one click away. */}
+      <section className="border-b" aria-labelledby="see-it-heading">
+        <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:py-12">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2
+              id="see-it-heading"
+              className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
+            >
+              What it looks like
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Stylized previews — the real thing is one click above.
+            </p>
+          </div>
+          <div className="mt-5">
+            <ShotWall />
+          </div>
+        </div>
+      </section>
       <div className="px-4">
         <InstallBanner />
       </div>
@@ -371,7 +393,7 @@ export function DiscoverView() {
           </h2>
           <p className="mt-3 max-w-[62ch] text-pretty leading-relaxed text-muted-foreground">
             Moving one photo, sharing one link, meeting for five minutes: each usually drags a
-            cable, an upload or a sign-up behind it. Kontivo strips that back to a single
+            cable, an upload or a sign-up behind it. ShareOnWeb strips that back to a single
             idea: open a session, hand over a code, and the work happens live between the
             browsers in the room.
           </p>

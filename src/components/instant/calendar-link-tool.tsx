@@ -267,7 +267,7 @@ export function CalendarLinkTool() {
 
     // --- .ics --------------------------------------------------------------------
     // Deterministic UID from title + start + kind, so re-downloads replace.
-    const uid = `${fnv1a(`${t}|${start}|${allDay ? 'D' : 'T'}`)}-${allDay ? formatDateBasic(s) : formatFloatingBasic(s)}@kontivo.tools`
+    const uid = `${fnv1a(`${t}|${start}|${allDay ? 'D' : 'T'}`)}-${allDay ? formatDateBasic(s) : formatFloatingBasic(s)}@shareonweb.vercel.app`
     // DTSTAMP is "now" in UTC at the moment this preview is computed; it is
     // recomputed whenever a field changes, which keeps it honest without
     // touching any browser global outside this computation.
@@ -279,7 +279,7 @@ export function CalendarLinkTool() {
     const lines = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//Kontivo//EN',
+      'PRODID:-//ShareOnWeb//EN',
       'CALSCALE:GREGORIAN',
       'BEGIN:VEVENT',
       `UID:${uid}`,

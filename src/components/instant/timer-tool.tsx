@@ -27,8 +27,8 @@ const MODES: Array<{ id: Mode; label: string }> = [
 ]
 
 const PAGE_TITLE = (() => {
-  if (typeof document === 'undefined') return 'Kontivo'
-  return document.title || 'Kontivo'
+  if (typeof document === 'undefined') return 'ShareOnWeb'
+  return document.title || 'ShareOnWeb'
 })()
 
 // ----------------------------------------------------------------- audio -----

@@ -81,7 +81,7 @@ function renderBarcode(
 
 export function BarcodeTool() {
   const [format, setFormat] = useState<Format>('CODE128')
-  const [raw, setRaw] = useState('Kontivo-2026')
+  const [raw, setRaw] = useState('ShareOnWeb-2026')
   const [barWidth, setBarWidth] = useState(2)
   const [height, setHeight] = useState(90)
   const [showValue, setShowValue] = useState(true)
@@ -231,7 +231,7 @@ export function BarcodeTool() {
               id="bc-value"
               value={raw}
               onChange={(e) => setRaw(e.target.value)}
-              placeholder={format === 'EAN13' ? '4006381333931' : 'Kontivo-2026'}
+              placeholder={format === 'EAN13' ? '4006381333931' : 'ShareOnWeb-2026'}
               className={format === 'EAN13' ? 'font-mono' : undefined}
             />
           </div>

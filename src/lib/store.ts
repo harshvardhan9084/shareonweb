@@ -6,6 +6,7 @@ import { getApp, resolveAppId } from '@/lib/registry'
 import { appMeta } from '@/lib/seo'
 import { CODE_PATH_RE } from '@/lib/code'
 import { SITE_NAME, SITE_TITLE } from '@/lib/site'
+import { getPost } from '@/lib/blog'
 
 export type View =
   | { name: 'home' }
@@ -13,6 +14,30 @@ export type View =
   | { name: 'session'; code: string }
   | { name: 'sessions' }
   | { name: 'help' }
+  | { name: 'about' }
+  | { name: 'how-to-use' }
+  | { name: 'blog' }
+  | { name: 'post'; slug: string }
+  | { name: 'changelog' }
+  | { name: 'rate' }
+  | { name: 'feature-request' }
+  | { name: 'privacy' }
+  | { name: 'terms' }
+  | { name: 'links' }
+
+/** The flat content pages, in menu order — one source for parsePath, the
+ * sitemap and the menus. */
+export const CONTENT_PATHS = [
+  '/about',
+  '/how-to-use',
+  '/blog',
+  '/changelog',
+  '/rate',
+  '/feature-request',
+  '/privacy',
+  '/terms',
+  '/links',
+] as const
 
 /**
  * Parse a location pathname into a view. Session codes and tool slugs share
@@ -25,6 +50,21 @@ export function parsePath(pathname: string): View | null {
   if (path === '/') return { name: 'home' }
   if (path === '/sessions') return { name: 'sessions' }
   if (path === '/help') return { name: 'help' }
+  // Blog post slugs share the /blog prefix — checked before the flat paths.
+  if (path.startsWith('/blog/')) {
+    const slug = decodeURIComponent(path.slice('/blog/'.length))
+    if (slug && !slug.includes('/')) return { name: 'post', slug }
+    return null
+  }
+  if (path === '/about') return { name: 'about' }
+  if (path === '/how-to-use') return { name: 'how-to-use' }
+  if (path === '/blog') return { name: 'blog' }
+  if (path === '/changelog') return { name: 'changelog' }
+  if (path === '/rate') return { name: 'rate' }
+  if (path === '/feature-request') return { name: 'feature-request' }
+  if (path === '/privacy') return { name: 'privacy' }
+  if (path === '/terms') return { name: 'terms' }
+  if (path === '/links') return { name: 'links' }
   const slug = decodeURIComponent(path.slice(1))
   if (slug.includes('/')) return null
   const resolved = resolveAppId(slug.toLowerCase())
@@ -50,11 +90,13 @@ const NAME_KEY = 'sow.profile.name'
 const LEGACY_NAME_KEY = 'relay.profile.name'
 const MAX_RECENT = 20
 
-/** Real paths: /share for tools, /K7T29Q for sessions, /help, /sessions. */
+/** Real paths: /share for tools, /K7T29Q for sessions, /blog/<slug>, and
+ * the flat content pages. */
 function urlForView(v: View): string {
   if (v.name === 'home') return '/'
   if (v.name === 'app') return `/${v.appId}`
   if (v.name === 'session') return `/${v.code}`
+  if (v.name === 'post') return `/blog/${v.slug}`
   return `/${v.name}`
 }
 
@@ -73,11 +115,12 @@ function scrollTop() {
 const scrollMemory = new Map<string, number>()
 const SCROLL_MEMORY_MAX = 48
 
-/** Stable key for a view: home, app:<id>, session:<code>, sessions, help. */
+/** Stable key for a view: home, app:<id>, session:<code>, post:<slug>, …. */
 export function viewKey(v: View): string {
   if (v.name === 'home') return 'home'
   if (v.name === 'app') return `app:${v.appId}`
   if (v.name === 'session') return `session:${v.code}`
+  if (v.name === 'post') return `post:${v.slug}`
   return v.name
 }
 
@@ -107,13 +150,31 @@ export function syncTitle(v: View) {
     const app = getApp(v.appId)
     if (app) title = appMeta(app).title
   } else if (v.name === 'session') {
-    title = 'Join a Kontivo session'
+    title = 'Join a ShareOnWeb session'
   } else if (v.name === 'sessions') {
-    title = 'My Sessions · Kontivo'
+    title = 'My Sessions · ShareOnWeb'
   } else if (v.name === 'help') {
     title = `Help Center · ${SITE_NAME}`
+  } else if (v.name === 'post') {
+    const post = getPost(v.slug)
+    title = post ? `${post.title} · ${SITE_NAME}` : `Blog · ${SITE_NAME}`
+  } else if (CONTENT_VIEW_TITLES[v.name]) {
+    title = CONTENT_VIEW_TITLES[v.name]
   }
   document.title = title
+}
+
+/** Client-side titles for the content pages (SPA nav keeps them in lockstep). */
+const CONTENT_VIEW_TITLES: Record<string, string> = {
+  about: `About · ${SITE_NAME}`,
+  'how-to-use': `How to use · ${SITE_NAME}`,
+  blog: `Blog · ${SITE_NAME}`,
+  changelog: `Changelog · ${SITE_NAME}`,
+  rate: `Rate ShareOnWeb · ${SITE_NAME}`,
+  'feature-request': `Suggest a feature · ${SITE_NAME}`,
+  privacy: `Privacy · ${SITE_NAME}`,
+  terms: `Terms · ${SITE_NAME}`,
+  links: `Links · ${SITE_NAME}`,
 }
 
 function loadRecent(): RecentSession[] {

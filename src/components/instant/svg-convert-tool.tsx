@@ -43,7 +43,7 @@ const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240
   <circle cx="104" cy="90" r="8" fill="#ffffff" />
   <circle cx="136" cy="90" r="8" fill="#ffffff" />
   <path d="M98 110 Q120 130 142 110" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round" />
-  <text x="120" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="26" font-weight="700" fill="#065f46">Kontivo</text>
+  <text x="120" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="26" font-weight="700" fill="#065f46">ShareOnWeb</text>
   <text x="120" y="220" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#047857">local SVG rasterizer</text>
 </svg>`
 

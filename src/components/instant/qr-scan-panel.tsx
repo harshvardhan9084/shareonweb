@@ -6,7 +6,7 @@
 // BarcodeDetector when it exists and falls back to jsQR (pure JS, lazy
 // imported) everywhere else — the same code path handles both. Parsed
 // payloads get honest actions: URLs open, Wi-Fi payloads reveal SSID and
-// password, vCards extract their fields, and Kontivo session links offer a
+// password, vCards extract their fields, and ShareOnWeb session links offer a
 // one-tap join. Frames are decoded in-memory and never uploaded.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -99,7 +99,7 @@ interface ParsedPayload {
 function parsePayload(raw: string): ParsedPayload {
   const trimmed = raw.trim()
 
-  // Kontivo session link — the QR codes this site prints for live sessions.
+  // ShareOnWeb session link — the QR codes this site prints for live sessions.
   try {
     const u = new URL(trimmed)
     const seg = u.pathname.split('/').filter(Boolean).pop() ?? ''
@@ -223,7 +223,7 @@ function ResultCard({ record, onOpen }: { record: ScanRecord; onOpen: (code: str
         <div className="px-4 py-3">
           {parsed.kind === 'session' && parsed.sessionCode ? (
             <p className="text-sm">
-              Kontivo session code:{' '}
+              ShareOnWeb session code:{' '}
               <span className="font-mono font-semibold">{parsed.sessionCode}</span> — tap “Join session”.
             </p>
           ) : (

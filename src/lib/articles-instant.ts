@@ -946,7 +946,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
         heading: 'The container, byte by byte',
         paragraphs: [
           'Every operation writes the same layout: the five magic bytes \u201CKENC1\u201D, a one-byte version, the 16-byte salt, the 12-byte IV, then the ciphertext \u2014 the table is printed on the page, and a .enc file and the Base64 text container differ only in transport. Reading the header back is how the page decrypts: salt and IV come first, the key is re-derived from your password, the ciphertext is verified and opened.',
-          'The honest compatibility note: this is Kontivo\u2019s own container, not an OpenSSL or GPG format. The primitives are the standard ones, and the spec is short enough to implement from the page, but a .enc file opens with a KENC1 reader \u2014 this page, today \u2014 and nothing else by default.',
+          'The honest compatibility note: this is ShareOnWeb\u2019s own container, not an OpenSSL or GPG format. The primitives are the standard ones, and the spec is short enough to implement from the page, but a .enc file opens with a KENC1 reader \u2014 this page, today \u2014 and nothing else by default.',
         ],
       },
       {

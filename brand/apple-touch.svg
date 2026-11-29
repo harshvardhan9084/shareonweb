@@ -1,14 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- iOS apple-touch icon: full-bleed brand tint (iOS masks the corners);
-       v5 focus-frame glyph at 80%. -->
+  <!-- v7b apple-touch: full-bleed brand tint, glyph at 80% (iOS pre-composes
+       its own corner radius). -->
   <rect width="512" height="512" fill="#f2f9fb"/>
   <g transform="translate(51.2 51.2) scale(0.8)">
-    <g fill="none" stroke="#00866d" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M96 208 L96 96 L208 96"/>
-      <path d="M304 96 L416 96 L416 208"/>
-      <path d="M416 304 L416 416 L304 416"/>
-      <path d="M208 416 L96 416 L96 304"/>
+    <g stroke="#00866d" stroke-width="28" stroke-linecap="round" fill="none">
+      <path d="M300 84 L192 158"/>
+      <path d="M300 232 L192 158"/>
+      <path d="M212 296 L372 362"/>
+      <path d="M212 428 L372 362"/>
     </g>
-    <circle cx="256" cy="256" r="64" fill="#079fc2"/>
+    <g fill="none">
+      <circle cx="160" cy="158" r="46" stroke="#00866d" stroke-width="16"/>
+      <ellipse cx="160" cy="158" rx="20" ry="46" stroke="#079fc2" stroke-width="13"/>
+      <path d="M114 158 H206" stroke="#079fc2" stroke-width="13"/>
+    </g>
+    <circle cx="300" cy="84" r="30" fill="#079fc2"/>
+    <circle cx="300" cy="232" r="30" fill="#079fc2"/>
+    <circle cx="212" cy="296" r="30" fill="#079fc2"/>
+    <circle cx="212" cy="428" r="30" fill="#079fc2"/>
+    <circle cx="372" cy="362" r="30" fill="#079fc2"/>
   </g>
 </svg>
