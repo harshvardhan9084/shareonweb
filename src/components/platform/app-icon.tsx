@@ -241,16 +241,18 @@ export function AppIcon({ name, className }: { name: string; className?: string 
   return <Icon className={className} aria-hidden="true" />
 }
 
-// The ShareOnWeb mark (v7b): "the mirrored share S" — the owner's directive,
-// followed literally this time: two standard 2-line/3-dot share icons,
-// mirrored and staggered, forming an S; the top glyph's target node is a
-// globe (🌐) — the web everything shares through. Top glyph reads "share INTO
-// the web" (devices → globe), bottom glyph reads "the web hands off onward"
-// (sources → node). Drawn inline (not an <img>) so the favicon, the PWA
-// icons and the in-app marks are the same drawing. Source of truth:
-// brand/*.svg (see brand/README.md); geometry mirrored there — keep in sync.
-// Colours come from tokens.css (--brand-node / --brand-edge) so dark mode can
-// brighten them; "mono" swaps everything for currentColor.
+// The ShareOnWeb mark (v8): "the share-path S" — the owner's directive,
+// followed literally: two standard 2-line/3-dot share icons, mirrored,
+// forming ONE continuous S. The pair shares the middle diagonal, so the
+// mark is 4 nodes + 3 strokes (v7b drew two disconnected chevrons — 6 dots,
+// 4 strokes — which is why it never read as an S). Top icon: lone hub left,
+// paired dots right; bottom icon: its mirror. The top terminal is a globe
+// (🌐) — the web everything shares through; the stroke into it is trimmed
+// so it stops at the hollow ring. Drawn inline (not an <img>) so the
+// favicon, the PWA icons and the in-app marks are the same drawing. Source
+// of truth: brand/*.svg (see brand/README.md); geometry mirrored there —
+// keep in sync. Colours come from tokens.css (--brand-node / --brand-edge)
+// so dark mode can brighten them; "mono" swaps everything for currentColor.
 export function BrandMark({
   className,
   variant = 'color',
@@ -262,25 +264,23 @@ export function BrandMark({
   const edge = variant === 'mono' ? 'currentColor' : 'var(--brand-edge)'
   return (
     <svg viewBox="0 0 512 512" className={className} aria-hidden="true" focusable="false">
-      {/* connectors first so nodes sit on top */}
+      {/* connectors first so nodes sit on top; the top stroke is trimmed
+          before the hollow globe terminal */}
       <g stroke={edge} strokeWidth={28} strokeLinecap="round" fill="none">
-        <path d="M300 84 L192 158" />
-        <path d="M300 232 L192 158" />
-        <path d="M212 296 L372 362" />
-        <path d="M212 428 L372 362" />
+        <path d="M312 101 L120 171" />
+        <path d="M120 171 L392 341" />
+        <path d="M392 341 L144 432" />
       </g>
-      {/* the globe — the web, where the top share lands */}
+      {/* the globe — the web, the S's top terminal (🌐) */}
       <g fill="none">
-        <circle cx="160" cy="158" r="46" stroke={edge} strokeWidth={16} />
-        <ellipse cx="160" cy="158" rx="20" ry="46" stroke={node} strokeWidth={13} />
-        <path d="M114 158 H206" stroke={node} strokeWidth={13} />
+        <ellipse cx={368} cy={80} rx={14} ry={34} stroke={node} strokeWidth={10} />
+        <path d="M334 80 H402" stroke={node} strokeWidth={10} />
+        <circle cx={368} cy={80} r={34} stroke={edge} strokeWidth={12} />
       </g>
       {/* share nodes */}
-      <circle cx="300" cy="84" r="30" fill={node} />
-      <circle cx="300" cy="232" r="30" fill={node} />
-      <circle cx="212" cy="296" r="30" fill={node} />
-      <circle cx="212" cy="428" r="30" fill={node} />
-      <circle cx="372" cy="362" r="30" fill={node} />
+      <circle cx={120} cy={171} r={34} fill={node} />
+      <circle cx={392} cy={341} r={34} fill={node} />
+      <circle cx={144} cy={432} r={34} fill={node} />
     </svg>
   )
 }

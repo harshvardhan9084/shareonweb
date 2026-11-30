@@ -366,7 +366,7 @@ async function importAsymKey(jwk: Record<string, unknown>, info: AsymInfo): Prom
 
 // ------------------------------------------------------------- sample token
 
-const SAMPLE_SECRET = 'tooldock-sample-secret — this signs the sample token only'
+const SAMPLE_SECRET = 'shareonweb-sample-secret — this signs the sample token only'
 
 function uuid(): string {
   if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
@@ -386,7 +386,7 @@ async function buildSampleToken(): Promise<string> {
   const now = Math.floor(Date.now() / 1000)
   const header = { alg: 'HS256', typ: 'JWT' }
   const payload = {
-    iss: 'tooldock.sample',
+    iss: 'shareonweb.sample',
     sub: 'user-1234',
     aud: ['api://demo'],
     iat: now,

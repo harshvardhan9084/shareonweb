@@ -273,7 +273,7 @@ export function LoremTool() {
   const [shape, setShape] = useState<Shape>('paragraphs')
   const [corpus, setCorpus] = useState<Corpus>('latin')
   const [count, setCount] = useState(UNITS.paragraphs.def)
-  const [seedText, setSeedText] = useState('tooldock')
+  const [seedText, setSeedText] = useState('shareonweb')
   const [startClassic, setStartClassic] = useState(true)
   const [htmlMode, setHtmlMode] = useState(false)
   const [copied, setCopied] = useState(false)

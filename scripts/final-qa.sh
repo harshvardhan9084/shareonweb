@@ -25,7 +25,7 @@ PHASE="${PHASE:-all}"
 # shared with every other agent on this machine — two drivers in it interleave
 # navigations, steal each other's pages and corrupt assertions (the source of
 # the migrating QA failures). QA runs in its own named session instead.
-export AGENT_BROWSER_SESSION="${AGENT_BROWSER_SESSION:-tooldock-qa}"
+export AGENT_BROWSER_SESSION="${AGENT_BROWSER_SESSION:-shareonweb-qa}"
 
 echo "== fixtures =="
 bun scripts/make-fixtures.mjs > /dev/null 2>&1 || { echo "fixture build failed"; exit 1; }
@@ -1478,7 +1478,7 @@ agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --ti
 hl=$(agent-browser eval "(() => { const logo = document.querySelector('header a[aria-label=\"ShareOnWeb home\"]'); if (!logo || logo.getAttribute('href') !== '/') return 'logo:' + (logo ? logo.getAttribute('href') : 'missing'); const navs = Array.from(document.querySelectorAll('header nav[aria-label=\"Main navigation\"] a')).map(function(a){return a.getAttribute('href')}); const want = ['/', '/sessions', '/help']; return want.every(function(h){return navs.indexOf(h) >= 0}) ? 'yes' : 'nav:' + navs.join(',') })()" 2>/dev/null)
 echo "$hl" | rg -q 'yes' && ok "header logo + main nav are real anchors (/, /sessions, /help)" || bad "header anchors: $hl"
 
-fe=$(agent-browser eval "(() => { const nav = document.querySelector('footer nav[aria-label=\"Footer navigation\"]'); if (!nav) return 'no-footer-nav'; const hrefs = Array.from(nav.querySelectorAll('a')).map(function(a){return a.getAttribute('href')}); const want = ['/', '/sessions', '/help']; if (!want.every(function(h){return hrefs.indexOf(h) >= 0})) return 'explore:' + hrefs.join(','); const cats = Array.from(document.querySelectorAll('footer nav[aria-label=\"Categories\"] a')).map(function(a){return a.getAttribute('href')}); return cats.length >= 6 && cats.every(function(h){return h.indexOf('/#cat-') === 0}) ? 'yes' : 'cats:' + cats.join(',') })()" 2>/dev/null)
+fe=$(agent-browser eval "(() => { const exp = document.querySelector('footer nav[aria-label=\"Footer — explore\"]'); if (!exp) return 'no-footer-nav'; const hrefs = Array.from(exp.querySelectorAll('a')).map(function(a){return a.getAttribute('href')}); const want = ['/', '/sessions', '/help']; if (!want.every(function(h){return hrefs.indexOf(h) >= 0})) return 'explore:' + hrefs.join(','); const pages = Array.from(document.querySelectorAll('footer nav[aria-label=\"Footer — pages\"] a')).map(function(a){return a.getAttribute('href')}); if (pages.length < 6) return 'pages:' + pages.join(','); const cats = Array.from(document.querySelectorAll('footer nav[aria-label=\"Categories\"] a')).map(function(a){return a.getAttribute('href')}); return cats.length >= 6 && cats.every(function(h){return h.indexOf('/#cat-') === 0}) ? 'yes' : 'cats:' + cats.join(',') })()" 2>/dev/null)
 echo "$fe" | rg -q 'yes' && ok "footer Explore + Sections are real anchors, categories carry /#cat-<id>" || bad "footer anchors: $fe"
 
 cs=$(agent-browser eval "(() => { const ids = ['share','communicate','collaborate','remote','utilities','instant']; const missing = ids.filter(function(id){return !document.getElementById('cat-' + id)}); return missing.length ? 'missing:' + missing.join(',') : 'yes' })()" 2>/dev/null)
@@ -1587,7 +1587,7 @@ for p in $ALL_LIVE; do
   echo "$h" | rg -q '<title>[^<]*· ShareOnWeb</title>' || { bad "$p: title not tool-branded"; good=0; }
   # old BRAND leak (not the unchanged domain shareonweb.vercel.app, which is
   # legitimately present in canonical/JSON-LD URLs)
-  echo "$h" | rg -q '<title>[^<]*(ShareOnWeb|SHAREONWEB)[^<]*</title>' && { bad "$p: old brand in title"; good=0; }
+  echo "$h" | rg -qi '<title>[^<]*(toolhive|kontivo|tooldock)[^<]*</title>' && { bad "$p: old brand in title"; good=0; }
   [ "$good" = "1" ] && ok "$p: title + 3 JSON-LD graphs"
 done
 

@@ -1,20 +1,25 @@
 # ShareOnWeb brand assets
 
-## Current mark (v7b, 2026-11-30) — "the mirrored share S"
+## Current mark (v8, 2026-11-30) — "the share-path S"
 
 Adopted with the return to the ShareOnWeb name (fifth brand event: ShareOnWeb →
-Toolhive → Kontivo → ToolDock → ShareOnWeb). The first v7 attempt (11-node
-diamond + browser window) was rejected by the owner as unfaithful to the
-concept; v7b follows the directive literally: **two standard 2-line/3-dot
-share icons, mirrored and staggered, forming an S — with a globe (🌐) as the
-top glyph's target node**, the web everything shares through.
+Toolhive → Kontivo → ToolDock → ShareOnWeb). Two owner rejections shaped it:
+the first v7 attempt (11-node diamond + browser window) was unfaithful to the
+concept, and v7b drew the two share icons as DISCONNECTED chevrons — 6 dots,
+4 strokes, a visual gap between the halves — which read as two random arrows,
+not an S. v8 follows the directive literally: **two standard 2-line/3-dot
+share icons, mirrored, forming ONE continuous S**. The pair shares the middle
+diagonal, so the mark is 4 nodes + 3 strokes: the top icon is the classic
+share glyph (lone hub left, paired dots right), the bottom icon is its exact
+mirror, and the shared spine is what makes the eye read a single S. The top
+terminal is a globe (🌐) — the web everything shares through.
 
-Geometry (512 viewBox): top glyph — globe at (160,158) r46 (green ring
-stroke 16, cyan meridian ellipse rx20 + equator, stroke 13), source dots
-(300,84)/(300,232) r30, connectors trimmed to the globe edge; bottom glyph —
-source dots (212,296)/(212,428) r30, target dot (372,362) r30. All connectors
-28px round-cap green. The stagger (top mass left, bottom mass right) is what
-makes the S read.
+Geometry (512 viewBox, 180°-rotationally symmetric about the centre):
+terminals/hubs P1(368,80) globe · P2(120,171) hub · P3(392,341) hub ·
+P4(144,432) tip. Strokes 28px round-cap green: P1→P2 (trimmed so the cap
+clears the hollow globe ring), P2→P3 (the shared spine), P3→P4. Nodes 34px:
+P2/P3/P4 solid cyan; the globe is hollow — green ring (12px) over a cyan
+meridian ellipse (rx14) + cyan equator, so the 🌐 reads at every size.
 
 **The permanent palette** (owner directive 2026-11-30: define once, never
 drift — also documented in `src/app/tokens.css`):

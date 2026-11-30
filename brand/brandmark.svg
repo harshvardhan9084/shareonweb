@@ -1,24 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- ShareOnWeb mark (v7b): "the mirrored share S" — the owner's directive:
-       two standard 2-line/3-dot share icons, mirrored and staggered, forming
-       an S; the top glyph's target node is a globe — the web everything
-       shares through. Glyph-only, full colour on transparent. Mirror of the
-       BrandMark component in src/components/platform/app-icon.tsx — keep in
-       sync. Brand cyan #079fc2 · brand green #00866d. -->
-    <g stroke="#00866d" stroke-width="28" stroke-linecap="round" fill="none">
-      <path d="M300 84 L192 158"/>
-      <path d="M300 232 L192 158"/>
-      <path d="M212 296 L372 362"/>
-      <path d="M212 428 L372 362"/>
-    </g>
-    <g fill="none">
-      <circle cx="160" cy="158" r="46" stroke="#00866d" stroke-width="16"/>
-      <ellipse cx="160" cy="158" rx="20" ry="46" stroke="#079fc2" stroke-width="13"/>
-      <path d="M114 158 H206" stroke="#079fc2" stroke-width="13"/>
-    </g>
-    <circle cx="300" cy="84" r="30" fill="#079fc2"/>
-    <circle cx="300" cy="232" r="30" fill="#079fc2"/>
-    <circle cx="212" cy="296" r="30" fill="#079fc2"/>
-    <circle cx="212" cy="428" r="30" fill="#079fc2"/>
-    <circle cx="372" cy="362" r="30" fill="#079fc2"/>
+  <!-- ShareOnWeb mark (v8): "the share-path S" — the owner's directive,
+       followed literally: two standard 2-line/3-dot share icons, mirrored,
+       forming ONE continuous S. The pair shares the middle diagonal, so the
+       mark is 4 nodes + 3 strokes (v7b drew two disconnected chevrons —
+       6 dots, 4 strokes, no shared segment — which is why it did not read
+       as an S). Top icon: lone hub (120,171) left, paired dots right
+       ((368,80) trimmed at the globe, (392,341)). Bottom icon: its mirror —
+       lone hub (392,341) right, paired dots left ((120,171), (144,432)).
+       The top terminal is the globe: the web everything shares through.
+       Glyph-only, full colour on transparent. Mirror of the BrandMark
+       component in src/components/platform/app-icon.tsx — keep in sync.
+       Brand cyan #079fc2 · brand green #00866d. -->
+  <g stroke="#00866d" stroke-width="28" stroke-linecap="round" fill="none">
+    <!-- top icon: hub → globe terminal (stroke trimmed so it stops at the
+         hollow globe's ring, cap edge clears the ring by ~6px) -->
+    <path d="M312 101 L120 171"/>
+    <!-- the shared spine — what makes the two icons one continuous S -->
+    <path d="M120 171 L392 341"/>
+    <!-- bottom icon (the mirror): hub → tip -->
+    <path d="M392 341 L144 432"/>
+  </g>
+  <!-- the globe terminal: meridian + equator painted first, ring on top so
+       their tips terminate exactly at the ring band (like the emoji) -->
+  <g fill="none">
+    <ellipse cx="368" cy="80" rx="14" ry="34" stroke="#079fc2" stroke-width="10"/>
+    <path d="M334 80 H402" stroke="#079fc2" stroke-width="10"/>
+    <circle cx="368" cy="80" r="34" stroke="#00866d" stroke-width="12"/>
+  </g>
+  <!-- share nodes (same size as the globe, per the standard share icon) -->
+  <circle cx="120" cy="171" r="34" fill="#079fc2"/>
+  <circle cx="392" cy="341" r="34" fill="#079fc2"/>
+  <circle cx="144" cy="432" r="34" fill="#079fc2"/>
 </svg>

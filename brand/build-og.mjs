@@ -14,28 +14,26 @@ const TINT = '#f2f9fb'
 const INK = '#0e3a30'
 const MUTED = '#55746a'
 
-// The v7b glyph drawn inline so every card matches the favicon exactly:
-// the mirrored share S — two standard 2-line/3-dot share icons, mirrored
-// and staggered, forming an S; the top glyph's target node is a globe.
+// The v8 glyph drawn inline so every card matches the favicon exactly:
+// the share-path S — two standard 2-line/3-dot share icons, mirrored,
+// forming ONE continuous S (the pair shares the middle diagonal: 4 nodes,
+// 3 strokes); the top terminal is a globe.
 function glyph(x, y, scale) {
   return `
   <g transform="translate(${x} ${y}) scale(${scale})">
     <g stroke="${EDGE}" stroke-width="28" stroke-linecap="round" fill="none">
-      <path d="M300 84 L192 158"/>
-      <path d="M300 232 L192 158"/>
-      <path d="M212 296 L372 362"/>
-      <path d="M212 428 L372 362"/>
+      <path d="M312 101 L120 171"/>
+      <path d="M120 171 L392 341"/>
+      <path d="M392 341 L144 432"/>
     </g>
     <g fill="none">
-      <circle cx="160" cy="158" r="46" stroke="${EDGE}" stroke-width="16"/>
-      <ellipse cx="160" cy="158" rx="20" ry="46" stroke="${NODE}" stroke-width="13"/>
-      <path d="M114 158 H206" stroke="${NODE}" stroke-width="13"/>
+      <ellipse cx="368" cy="80" rx="14" ry="34" stroke="${NODE}" stroke-width="10"/>
+      <path d="M334 80 H402" stroke="${NODE}" stroke-width="10"/>
+      <circle cx="368" cy="80" r="34" stroke="${EDGE}" stroke-width="12"/>
     </g>
-    <circle cx="300" cy="84" r="30" fill="${NODE}"/>
-    <circle cx="300" cy="232" r="30" fill="${NODE}"/>
-    <circle cx="212" cy="296" r="30" fill="${NODE}"/>
-    <circle cx="212" cy="428" r="30" fill="${NODE}"/>
-    <circle cx="372" cy="362" r="30" fill="${NODE}"/>
+    <circle cx="120" cy="171" r="34" fill="${NODE}"/>
+    <circle cx="392" cy="341" r="34" fill="${NODE}"/>
+    <circle cx="144" cy="432" r="34" fill="${NODE}"/>
   </g>`
 }
 

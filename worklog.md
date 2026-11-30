@@ -103,6 +103,7 @@ code covers all of them.* Implemented via family panels
 | **Batch R7 — /speed-test as the 100th tool; real anchors on cards; back/forward scroll memory** | DONE (§21), QA-verified |
 | **Batch R7b — real link semantics across the chrome (header, footer, categories deep-link, help)** | DONE (§22), QA-verified |
 | **Batch R8 — fileplume comparison (visual) + rename Kontivo → ToolDock with mark v6, icons/OG rebuild** | DONE (§23), QA-verified |
+| **Batch R9 — mark redrawn as the owner's literal spec (v8 "share-path S"), site-verification metas verified, ToolDock fixtures purged** | DONE (§24), QA-verified |
 
 
 ## 4. THE CHECKLIST (extracted from the owner's list + ChatGPT plan)
@@ -1472,3 +1473,79 @@ clean — one 10-minute stall re-run), PHASE=1 core fixtures 22/0 (after the
 db fix; one memory-pressure timeout re-run), lint clean. Browser-verified:
 header renders the dock mark + ToolDock wordmark, title/OG/icon assets all
 serve. sw stays v13 (no precache/strategy change).
+
+## 24. Batch R9 — the mark redrawn to the owner's literal spec (this run, 2026-11-30)
+
+**The verdict that drove this run.** The owner rejected the v7b mark
+("worst and nonsense") and restated the spec precisely: the mirrored "S"
+must be built from the STANDARD 2-line/3-dot share icon, with a browser/web
+touch like the globe emoji. Root cause, stated honestly: v7b drew the two
+share icons as two DISCONNECTED chevrons — 6 dots, 4 strokes, a visual gap
+between the halves — so the eye saw two random arrows, never an S. The
+literal reading of the spec requires the pair to SHARE the middle diagonal.
+
+**Mark v8, "the share-path S".** 4 nodes + 3 strokes, one continuous path,
+180°-rotationally symmetric about the centre (512 viewBox): P1(368,80) globe
+terminal top-right · P2(120,171) hub · P3(392,341) hub · P4(144,432) tip.
+Top icon = classic share glyph (lone hub left, paired dots right); bottom
+icon = its exact mirror; the shared spine P2→P3 is what makes it read as a
+single S. The globe (green ring 12px over a cyan meridian ellipse + equator,
+painted ring-last so the tips terminate at the band — the emoji's anatomy)
+is the top terminal: the web everything shares through; the stroke into it
+is trimmed so its cap clears the hollow ring. Geometry updated in all ten
+copies: brand/brandmark.svg, brandmark-mono.svg, logo.svg, apple-touch.svg,
+maskable.svg, the three public mirrors (favicon/icon/logo.svg), the
+BrandMark React component (app-icon.tsx, CSS-var colours), and the inline
+glyph in build-og.mjs; brand/README.md and the tokens.css comment now
+document v8 with the v7b post-mortem. Rendered and EYEBALLED at 512, 128,
+64, 32 and 16 px (the S and globe hold at favicon size) plus the mono
+variant on dark ink, before rebuilding assets.
+
+**Assets rebuilt.** PWA icons (icon-512/192, maskable, apple-touch) via
+build-icons.mjs; og.png + all 100 per-tool OG cards via build-og.mjs. The
+sandbox recycle had wiped ~/.fonts again — Bricolage Grotesque variable TTF
+re-fetched from the google/fonts repo and fc-cache'd first; the rebuilt
+site card renders the true display face (verified by eye). The mark's
+identity colours remain the permanent palette (#079fc2 / #00866d / #f2f9fb)
+defined in tokens.css.
+
+**Site verification.** The owner pasted both verification tags; both were
+already wired in the amended mega-task commit and this run verified them
+RENDERED: served HTML carries <meta name="google-site-verification"
+content="iSZS0IZzyfSeczN7ho38cBn4VWD5jcVX_Eu5AIo7hCo"/> and <meta
+name="msvalidate.01" content="C8D0B5C3B01F1EBD0E50F00447477926"/>, confirmed
+via curl AND in the live DOM via agent-browser. No code change needed —
+recorded so the next run does not re-hunt for it.
+
+**ToolDock purge completed.** The mega-task amend missed the fixture
+strings: lorem and fake-data default seeds, the JWT sample secret + iss,
+and the QA's own browser-session id — all renamed to shareonweb/*;
+FILE_STRUCTURE.md's two live-text ToolDock mentions fixed (the QR scanner
+itself already parsed "ShareOnWeb session" links — the doc, not the code,
+was stale). Historical mentions in site.ts, brand/README.md and this
+worklog are kept on purpose: they record the rename story.
+
+**QA script repaired where the R8 amend's blind sed broke it.** (1) The
+sweep's old-brand check had been rewritten to flag "ShareOnWeb" itself as
+the old brand — contradicting the same loop's requirement that every title
+END in "· ShareOnWeb"; restored the true old-brand list
+(toolhive|kontivo|tooldock, case-insensitive). (2) The phase-13 footer
+assertion still looked for a single nav[aria-label="Footer navigation"],
+but the mega-task footer now has three navs (Footer — explore / Footer —
+pages / Categories); the assertion now checks all three (explore carries
+/, /sessions, /help; pages ≥ 6 anchors; categories 6× /#cat-*). Also
+learned (again): piping the QA run through `tail` swallows all output when
+the tool ceiling kills it — long phases now run detached with output to a
+log file and get polled.
+
+QA: PHASE=8 full sweep **125/0** (titles + 3 JSON-LD graphs on all 100
+pages, sw mirror, session landing, console clean), PHASE=13 chrome **7/0**
+after the assertion fix, lint clean. Browser-verified: header renders the
+v8 mark + ShareOnWeb wordmark beside the real hamburger; both verification
+metas present in the DOM. sw stays v13 (no precache/strategy change).
+
+Honesty note for the record: the previous commit (4b0bd57) carries the R8
+message ("rename to ToolDock") while its CONTENT is the ShareOnWeb
+mega-task — the amend reused the old message. This section is the
+authoritative description of what that commit actually contains; this
+run's commit message states its own contents plainly.

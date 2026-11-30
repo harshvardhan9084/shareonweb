@@ -86,7 +86,7 @@
   --sidebar-ring: oklch(0.72 0.014 163);
 
   /*
-   * Brand mark (v7 "share S") — logo identity colours, not UI chrome.
+   * Brand mark (v8 "share-path S") — logo identity colours, not UI chrome.
    * The UI keeps the emerald signal above; the mark carries the permanent
    * palette (#079fc2 nodes / #00866d edges). Dark mode brightens both so
    * the mark keeps its contrast on deep surfaces.
