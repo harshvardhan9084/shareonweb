@@ -65,12 +65,12 @@ export function ShotFrame({
 /* ------------------------------------------------------------ mini renders */
 
 const TOOL_CHIPS = [
-  { icon: 'share', name: 'Share', tag: 'live' },
+  { icon: 'transfer', name: 'Share', tag: 'live' },
   { icon: 'qr', name: 'QR Studio', tag: 'instant' },
   { icon: 'image', name: 'Image Kit', tag: 'instant' },
-  { icon: 'json', name: 'JSON', tag: 'instant' },
-  { icon: 'call', name: 'Call', tag: 'live' },
-  { icon: 'screen', name: 'Screen', tag: 'live' },
+  { icon: 'file-json', name: 'JSON', tag: 'instant' },
+  { icon: 'video', name: 'Call', tag: 'live' },
+  { icon: 'screencast', name: 'Screen', tag: 'live' },
 ] as const
 
 export function ShotTools() {

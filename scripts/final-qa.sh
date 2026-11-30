@@ -61,7 +61,7 @@ echo "relay ready: HTTP $relay"
 
 echo "== warming routes (curl) =="
 case "$PHASE" in
-  4|4b|4c|5|6|9|10|11|12|13)
+  4|4b|4c|5|6|9|10|11|12|13|14)
     echo "  (skipped — the warm list was printed by the earlier phase of this run)"
     ;;
   *)
@@ -90,7 +90,7 @@ case "$PHASE" in
 esac
 
 pass=0; fail=0
-if { [ "$PHASE" = "2" ] || [ "$PHASE" = "4" ] || [ "$PHASE" = "4b" ] || [ "$PHASE" = "4c" ] || [ "$PHASE" = "5" ] || [ "$PHASE" = "6" ] || [ "$PHASE" = "8" ] || [ "$PHASE" = "9" ] || [ "$PHASE" = "10" ] || [ "$PHASE" = "11" ] || [ "$PHASE" = "12" ] || [ "$PHASE" = "13" ]; } && [ -f /tmp/qa-pass ]; then
+if { [ "$PHASE" = "2" ] || [ "$PHASE" = "4" ] || [ "$PHASE" = "4b" ] || [ "$PHASE" = "4c" ] || [ "$PHASE" = "5" ] || [ "$PHASE" = "6" ] || [ "$PHASE" = "8" ] || [ "$PHASE" = "9" ] || [ "$PHASE" = "10" ] || [ "$PHASE" = "11" ] || [ "$PHASE" = "12" ] || [ "$PHASE" = "13" ] || [ "$PHASE" = "14" ]; } && [ -f /tmp/qa-pass ]; then
   pass=$(cat /tmp/qa-pass); fail=$(cat /tmp/qa-fail)
 fi
 ok()   { echo "  PASS $1"; pass=$((pass+1)); }
@@ -393,7 +393,7 @@ if [ "$PHASE" != "7" ]; then
 # PHASE=8 skips the (already verified in this run) 11g→R4 browser region and
 # runs only the ALL_LIVE JSON-LD sweep, the instant-body check, the sw mirror
 # and the final landing + console sweep, so the sweeps fit one invocation.
-if [ "$PHASE" != "8" ] && [ "$PHASE" != "10" ] && [ "$PHASE" != "11" ] && [ "$PHASE" != "12" ] && [ "$PHASE" != "13" ]; then
+if [ "$PHASE" != "8" ] && [ "$PHASE" != "10" ] && [ "$PHASE" != "11" ] && [ "$PHASE" != "12" ] && [ "$PHASE" != "13" ] && [ "$PHASE" != "14" ]; then
 
 # 11g. /archive: real tar.gz -> entries listed -> ZIP extraction ready
 open_page "http://localhost:81/archive"
@@ -920,7 +920,7 @@ fi
 # PHASE=4b skips the R3 block, PHASE=4c skips the R4 block, and PHASE=9
 # skips R3+R4 — so each batch block can run alone on a memory-tight box
 # without blowing the invocation timeout.
-if [ "$PHASE" != "4b" ] && [ "$PHASE" != "9" ] && [ "$PHASE" != "13" ]; then
+if [ "$PHASE" != "4b" ] && [ "$PHASE" != "9" ] && [ "$PHASE" != "13" ] && [ "$PHASE" != "14" ]; then
 
 # 11u5. Batch R3 — data & text utilities (one real interaction per tool)
 
@@ -1043,7 +1043,7 @@ fi  # end the PHASE=4b/9 skip wrapper around the R3 block
 
 # 11u6. Batch R4 — image & format utilities (one real interaction per tool)
 
-if [ "$PHASE" != "9" ] && [ "$PHASE" != "4c" ] && [ "$PHASE" != "11" ] && [ "$PHASE" != "13" ]; then
+if [ "$PHASE" != "9" ] && [ "$PHASE" != "4c" ] && [ "$PHASE" != "11" ] && [ "$PHASE" != "13" ] && [ "$PHASE" != "14" ]; then
 
 # /cipher: ROT13 default encodes hello → uryyb; Atbash flips to svool; brute panel has 25 rows
 open_page "http://localhost:81/cipher"
@@ -1522,6 +1522,120 @@ exit 0
 
 fi  # end the PHASE=13 links block
 
+# 13c. PHASE=14 — the landing redesign, the permanent palette, the new trust
+#      pages and the machine-readable discovery files. Owner directive
+#      2026-11-30 (batch R10): landing inspired by the named references,
+#      palette deduplicated, applicable slugs from the owner's list shipped.
+if [ "$PHASE" = "14" ]; then
+  # 14a. discovery + sitemap files over the relay (server-rendered statics)
+  l1=$(curl -s "http://localhost:81/llms.txt")
+  echo "$l1" | rg -q '# ShareOnWeb' && ok "/llms.txt names the site" || bad "/llms.txt header"
+  echo "$l1" | rg -q '/share' && ok "/llms.txt lists tools with paths" || bad "/llms.txt tools"
+  lf=$(curl -s "http://localhost:81/llms-full.txt")
+  echo "$lf" | rg -q 'featureList\|Features\|does' && ok "/llms-full.txt carries tool detail" || { echo "$lf" | rg -q 'Zip' && ok "/llms-full.txt carries tool detail" || bad "/llms-full.txt detail"; }
+  echo "$lf" | rg -q '## ' && ok "/llms-full.txt is sectioned" || bad "/llms-full.txt sections"
+  curl -s "http://localhost:81/humans.txt" | rg -q 'harshvardhan9084' && ok "/humans.txt credits the builder" || bad "/humans.txt"
+  sec=$(curl -s "http://localhost:81/.well-known/security.txt")
+  echo "$sec" | rg -q '^Contact:' && ok "/.well-known/security.txt has Contact" || bad "security.txt Contact"
+  echo "$sec" | rg -q '^Expires:' && ok "security.txt has Expires" || bad "security.txt Expires"
+  echo "$sec" | rg -q '^Policy:' && ok "security.txt links the policy" || bad "security.txt Policy"
+  curl -s "http://localhost:81/browserconfig.xml" | rg -q 'TileColor' && ok "/browserconfig.xml valid tile config" || bad "browserconfig"
+  fx=$(curl -s "http://localhost:81/feed.xml")
+  echo "$fx" | rg -q '<rss' && ok "/feed.xml is RSS 2.0" || bad "feed.xml rss"
+  echo "$fx" | rg -q '<item>' && ok "feed.xml has blog items" || bad "feed.xml items"
+  curl -s "http://localhost:81/atom.xml" | rg -q '<feed' && ok "/atom.xml is Atom" || bad "atom.xml"
+  sx=$(curl -s "http://localhost:81/sitemap.xml")
+  echo "$sx" | rg -q 'sitemapindex' && ok "/sitemap.xml is an index" || bad "sitemap.xml index"
+  echo "$sx" | rg -q 'sitemap-pages.xml' && ok "index lists sitemap-pages" || bad "index pages"
+  echo "$sx" | rg -q 'sitemap-posts.xml' && ok "index lists sitemap-posts" || bad "index posts"
+  echo "$sx" | rg -q 'sitemap-images.xml' && ok "index lists sitemap-images" || bad "index images"
+  pcount=$(curl -s "http://localhost:81/sitemap-pages.xml" | rg -c '<url>' || echo 0)
+  [ "$pcount" -ge 110 ] && ok "sitemap-pages.xml carries $pcount urls" || bad "sitemap-pages urls: $pcount"
+  curl -s "http://localhost:81/sitemap-posts.xml" | rg -q '<url>' && ok "sitemap-posts.xml lists posts" || bad "sitemap-posts"
+  curl -s "http://localhost:81/sitemap-images.xml" | rg -q 'image:loc' && ok "sitemap-images.xml has image entries" || bad "sitemap-images"
+  robotsx=$(curl -s "http://localhost:81/robots.txt")
+  echo "$robotsx" | rg -q 'Sitemap.*sitemap.xml' && ok "robots.txt points at the sitemap index" || bad "robots sitemap"
+
+  # Sandbox quirk: Turbopack's RSS grows with every compiled route and the
+  # 4GB sandbox OOM-kills next-server mid-loop once a phase has walked the
+  # whole catalog. The curl section above is cheap; before the browser
+  # section, restart the dev server so the page compiles start from a clean
+  # process. (dev.log records the oom-kill otherwise.)
+  pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; sleep 3
+  (bun run dev >> dev.log 2>&1 &)
+  for i in $(seq 1 30); do
+    sleep 2
+    code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+    { [ "$code" = "200" ] || [ "$code" = "404" ]; } && break
+  done
+  echo "dev server restarted for the phase-14 browser section: HTTP $code"
+
+  # 14b. the new pages: server metadata + real client-rendered content
+  for p in contact security accessibility roadmap press pricing status sitemap; do
+    c=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:81/$p")
+    [ "$c" = "200" ] && ok "/$p answers 200" || bad "/$p status $c"
+    t=$(curl -s "http://localhost:81/$p" | rg -o '<title>[^<]*</title>' | head -1)
+    echo "$t" | rg -q '· ShareOnWeb' || bad "/$p title not branded: $t"
+  done
+  for p in contact security accessibility roadmap press pricing status sitemap; do
+    open_page "http://localhost:81/$p"
+    agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+    sleep 1
+    h1=$(agent-browser eval "document.querySelector('main h1') ? document.querySelector('main h1').textContent.trim().slice(0, 40) : 'no-h1'" 2>/dev/null)
+    echo "$h1" | rg -q 'no-h1' && bad "/$p renders no h1" || ok "/$p renders (h1: $h1)"
+  done
+  agent-browser close > /dev/null 2>&1
+
+  # 14c. press page quotes the deduplicated palette exactly
+  open_page "http://localhost:81/press"
+  agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+  sleep 1
+  pal=$(agent-browser eval "(() => { const t = document.querySelector('main').innerText; const has = ['Signal Green', 'Pool Cyan', '#00866d', '#079fc2', '#f2f9fb', 'oklch(0.553 0.106 173.5)']; return has.filter(function(h){return t.indexOf(h) < 0}).length === 0 ? 'yes' : 'missing' })()" 2>/dev/null)
+  echo "$pal" | rg -q 'yes' && ok "press palette quotes the six permanent swatches" || bad "press palette: $pal"
+  agent-browser close > /dev/null 2>&1
+
+  # 14d. legal pages are standard long-form (numbered sections + TOC)
+  for pg in terms privacy; do
+    open_page "http://localhost:81/$pg"
+    agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+    sleep 1
+    legal=$(agent-browser eval "(() => { const toc = document.querySelectorAll('nav[aria-label=\"On this page\"] a').length; const secs = document.querySelectorAll('main h2[id]').length; const numbered = Array.from(document.querySelectorAll('main h2[id]')).every(function(h){return /^\\d+\\./.test(h.textContent.trim())}); return toc >= 10 && secs >= 10 && numbered ? toc + '/' + secs : 'toc:' + toc + ' secs:' + secs })()" 2>/dev/null | tr -d '"')
+    echo "$legal" | rg -q '^[0-9]+/[0-9]+$' && ok "/$pg long-form: TOC $legal" || bad "/$pg legal structure: $legal"
+  done
+  agent-browser close > /dev/null 2>&1
+
+  # 14e. /links: user-facing story, crawler-speak absent
+  open_page "http://localhost:81/links"
+  agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+  sleep 1
+  links=$(agent-browser eval "(() => { const t = document.querySelector('main').innerText; const story = t.indexOf('Why this page exists') >= 0 && t.indexOf('one developer') >= 0; const crawlerspeak = t.indexOf('sameAs') >= 0 || t.indexOf('schema.org') >= 0 || t.indexOf('crawlers') >= 0; return story && !crawlerspeak ? 'yes' : 'story:' + story + ' crawlerspeak:' + crawlerspeak })()" 2>/dev/null | tr -d '"')
+  echo "$links" | rg -q '^yes$' && ok "/links tells the story, no crawler-speak" || bad "/links copy: $links"
+  agent-browser close > /dev/null 2>&1
+
+  # 14f. the redesigned landing: badge, tab rail, card grid, search, mockup
+  open_page "http://localhost:81/"
+  agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+  sleep 1.5
+  land=$(agent-browser eval "(() => { const badge = !!document.querySelector('section p.inline-flex.rounded-full'); const tabs = document.querySelectorAll('[role=tablist] [role=tab]').length; const cards = document.querySelectorAll('#tools-grid a').length; const search = !!document.getElementById('tool-search'); const mock = !!document.querySelector('figure figcaption'); const nover = document.body.scrollWidth <= window.innerWidth + 20; return badge && tabs === 7 && cards >= 100 && search && mock ? (nover ? 'yes' : 'yes-with-hscroll') : 'badge:' + badge + ' tabs:' + tabs + ' cards:' + cards + ' search:' + search + ' mock:' + mock })()" 2>/dev/null | tr -d '"')
+  echo "$land" | rg -q '^yes' && ok "landing: badge + 7 tabs + 100 cards + search + mockup ($land)" || bad "landing structure: $land"
+  # tab filtering actually filters
+  agent-browser eval "(() => { const t = Array.from(document.querySelectorAll('[role=tab]')).find(function(x){return x.textContent.indexOf('Instant') >= 0}); if (t) t.click(); return 'clicked' })()" > /dev/null 2>&1
+  sleep 1
+  fcount=$(agent-browser eval "String(document.querySelectorAll('#tools-grid a').length)" 2>/dev/null | tr -d '"')
+  echo "$fcount" | rg -q '^8[0-9]$' && ok "Instant tab filters the grid to $fcount cards" || bad "tab filter count: $fcount"
+  agent-browser close > /dev/null 2>&1
+
+  # 14g. verification metas still render in served HTML
+  vh=$(curl -s "http://localhost:81/")
+  echo "$vh" | rg -q 'google-site-verification' && ok "Google verification meta present" || bad "Google meta"
+  echo "$vh" | rg -q 'msvalidate.01' && ok "Bing verification meta present" || bad "Bing meta"
+
+  echo "$pass" > /tmp/qa-pass; echo "$fail" > /tmp/qa-fail
+  echo "== RESULT (phase 14): $pass passed, $fail failed — run PHASE=8 for the final sweeps =="
+  exit 0
+
+fi  # end the PHASE=14 block
+
 # 12. legacy /beam redirects to /share
 r=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "http://localhost:81/beam")
 if [ "$r" = "307 http://localhost:81/share" ]; then ok "/beam 307 -> /share"; else bad "/beam redirect: $r"; fi
@@ -1559,13 +1673,16 @@ g=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:81/garbage123")
 if [ "$g" = "404" ]; then ok "/garbage123 404"; else bad "404: $g"; fi
 
 echo "== SEO + ethic checks (server HTML) =="
-# 17. home: the SIMPLE landing page (reverted per owner) — hero privacy line,
-#     code explanation, problem/process/trust sections, FAQPage JSON-LD present
+# 17. home: the redesigned landing (owner directive 2026-11-30, batch R10) —
+#     hero truth badge + no-upload ethic, code explanation, the problem/
+#     process/trust sections, FAQPage JSON-LD present
 h=$(curl -s http://localhost:81/)
-echo "$h" | rg -q "No accounts, no ads, nothing uploaded" \
+echo "$h" | rg -q "Free, no accounts, nothing uploaded" \
   && ok "home hero states the no-upload ethic" || bad "home ethic line"
-echo "$h" | rg -q "Every session opens with a code like this" \
+echo "$h" | rg -q "every session opens with a code" \
   && ok "hero explains the session code" || bad "hero code explanation"
+echo "$h" | rg -q "free tools — no sign-up, nothing uploaded" \
+  && ok "hero truth badge carries the live tool count" || bad "hero badge"
 echo "$h" | rg -q "The usual ways are heavier than the task" \
   && ok "problem section present" || bad "problem section"
 echo "$h" | rg -q "Three steps, every tool" \

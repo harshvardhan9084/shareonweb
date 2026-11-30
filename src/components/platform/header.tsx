@@ -2,12 +2,12 @@
 
 import { useRouter } from 'next/navigation'
 import { create } from 'zustand'
-import { BrandMark } from '@/components/platform/app-icon'
+import { BrandMark, AppIcon } from '@/components/platform/app-icon'
 import { ThemeToggle } from '@/components/platform/theme'
 import { useCommandPalette } from '@/components/platform/command-palette'
 import { usePwaInstall } from '@/hooks/use-pwa-install'
 import { usePlatform } from '@/lib/store'
-import { INSTANT_START_APPS, getVariant, getLiveApps } from '@/lib/registry'
+import { INSTANT_START_APPS, getVariant, getLiveApps, CATEGORIES } from '@/lib/registry'
 import { quickStart } from '@/lib/quick-start'
 import { GITHUB_PROFILE_URL, GITHUB_REPO_URL } from '@/lib/site'
 import { Button } from '@/components/ui/button'
@@ -27,7 +27,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
-import { Menu, Plus, ChevronDown, Command, Download, Github, Info, BookOpen, Newspaper, History, Star, Lightbulb, ShieldCheck, FileText, LinkIcon, MessagesSquare, Keyboard } from 'lucide-react'
+import { Menu, Plus, ChevronDown, Command, Download, Github, Info, BookOpen, Newspaper, History, Star, Lightbulb, ShieldCheck, FileText, LinkIcon, MessagesSquare, Keyboard, Mail, PersonStanding, Milestone, Megaphone, Tag, Activity, ListTree, LayoutGrid } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
@@ -67,22 +67,45 @@ export function Header() {
   ]
 
   // The full page map, carried by the hamburger so it is reachable from
-  // every view and every viewport. Keyboard shortcut per item shown in the
-  // sheet where one exists.
-  const pages = [
+  // every view and every viewport. Grouped the way a reader thinks: product
+  // first, trust and info next, legal last.
+  const productPages = [
     { label: 'About', href: '/about', icon: Info, action: () => navigate({ name: 'about' }) },
     { label: 'How to use', href: '/how-to-use', icon: BookOpen, action: () => navigate({ name: 'how-to-use' }) },
     { label: 'Blog', href: '/blog', icon: Newspaper, action: () => navigate({ name: 'blog' }) },
     { label: 'Changelog', href: '/changelog', icon: History, action: () => navigate({ name: 'changelog' }) },
+    { label: 'Roadmap', href: '/roadmap', icon: Milestone, action: () => navigate({ name: 'roadmap' }) },
+    { label: 'Pricing', href: '/pricing', icon: Tag, action: () => navigate({ name: 'pricing' }) },
     { label: 'Rate ShareOnWeb', href: '/rate', icon: Star, action: () => navigate({ name: 'rate' }) },
     { label: 'Suggest a feature', href: '/feature-request', icon: Lightbulb, action: () => navigate({ name: 'feature-request' }) },
-    { label: 'Links', href: '/links', icon: LinkIcon, action: () => navigate({ name: 'links' }) },
+  ]
+
+  const trustPages = [
+    { label: 'Contact', href: '/contact', icon: Mail, action: () => navigate({ name: 'contact' }) },
+    { label: 'Security', href: '/security', icon: ShieldCheck, action: () => navigate({ name: 'security' }) },
+    { label: 'Accessibility', href: '/accessibility', icon: PersonStanding, action: () => navigate({ name: 'accessibility' }) },
+    { label: 'Status', href: '/status', icon: Activity, action: () => navigate({ name: 'status' }) },
+    { label: 'Press kit', href: '/press', icon: Megaphone, action: () => navigate({ name: 'press' }) },
+    { label: 'Sitemap', href: '/sitemap', icon: ListTree, action: () => navigate({ name: 'site-map' }) },
   ]
 
   const legal = [
     { label: 'Privacy', href: '/privacy', icon: ShieldCheck, action: () => navigate({ name: 'privacy' }) },
     { label: 'Terms', href: '/terms', icon: FileText, action: () => navigate({ name: 'terms' }) },
+    { label: 'Links', href: '/links', icon: LinkIcon, action: () => navigate({ name: 'links' }) },
   ]
+
+  // Desktop "Categories" dropdown (the owner's reference navbar carries a
+  // mega menu; ours is its honest cousin): the six catalog sections with
+  // their live counts, deep-linking into the home catalog.
+  const goCategory = (id: string) => {
+    navigate({ name: 'home' })
+    window.setTimeout(() => {
+      document
+        .getElementById(`cat-${id}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 80)
+  }
 
   const goHome = () => {
     navigate({ name: 'home' })
@@ -112,7 +135,7 @@ export function Header() {
           <span className="font-display text-lg font-semibold tracking-[-0.01em]">ShareOnWeb</span>
         </a>
 
-        <nav className="ml-3 hidden items-center gap-0.5 sm:flex" aria-label="Main navigation">
+        <nav className="ml-3 hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">
           {nav.map((item) => (
             <a
               key={item.key}
@@ -128,12 +151,49 @@ export function Header() {
               {item.label}
             </a>
           ))}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                className="ml-1 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+                aria-label="Browse tool categories"
+              >
+                <LayoutGrid className="size-3.5" aria-hidden="true" />
+                Categories
+                <ChevronDown className="size-3.5 opacity-70" aria-hidden="true" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-80">
+              <DropdownMenuLabel className="text-xs text-muted-foreground">
+                {getLiveApps().length} tools, in six sections
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <div className="grid grid-cols-2 gap-1 p-1">
+                {CATEGORIES.map((cat) => (
+                  <DropdownMenuItem
+                    key={cat.id}
+                    onClick={() => goCategory(cat.id)}
+                    className="gap-2.5"
+                  >
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10">
+                      <AppIcon name={cat.icon} className="size-4 text-primary" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium">{cat.label}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {cat.purpose}
+                      </span>
+                    </span>
+                  </DropdownMenuItem>
+                ))}
+              </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <button
             onClick={() => openPalette(true)}
-            className="hidden h-9 items-center gap-2 rounded-lg border bg-muted/50 px-3 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:flex"
+            className="hidden h-9 items-center gap-2 rounded-lg border bg-muted/50 px-3 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground xl:flex"
             aria-label="Open quick actions (Command palette)"
             title="Quick actions (⌘K)"
           >
@@ -256,11 +316,31 @@ export function Header() {
                   ))}
                 </ul>
 
-                <p className="px-2.5 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  Pages
+                <p className="px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  Product
                 </p>
                 <ul className="space-y-0.5">
-                  {pages.map((item) => (
+                  {productPages.map((item) => (
+                    <li key={item.href}>
+                      <a
+                        {...spaAnchorProps(item.href, () => {
+                          setMenuOpen(false)
+                          item.action()
+                        })}
+                        className={menuItemClass}
+                      >
+                        <item.icon className="size-4 text-muted-foreground" aria-hidden="true" />
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+
+                <p className="px-2.5 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  Trust &amp; info
+                </p>
+                <ul className="space-y-0.5">
+                  {trustPages.map((item) => (
                     <li key={item.href}>
                       <a
                         {...spaAnchorProps(item.href, () => {

@@ -30,22 +30,32 @@ export function Footer() {
     'transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring'
 
   // The flat content pages — the mesh that connects every page to every page.
+  // Every flat page the product ships is here (17 of them); the list renders
+  // two-up so the mast stays compact.
   const pages = [
     { href: '/about', label: 'About', action: () => navigate({ name: 'about' }) },
     { href: '/how-to-use', label: 'How to use', action: () => navigate({ name: 'how-to-use' }) },
     { href: '/blog', label: 'Blog', action: () => navigate({ name: 'blog' }) },
     { href: '/changelog', label: 'Changelog', action: () => navigate({ name: 'changelog' }) },
+    { href: '/roadmap', label: 'Roadmap', action: () => navigate({ name: 'roadmap' }) },
+    { href: '/pricing', label: 'Pricing', action: () => navigate({ name: 'pricing' }) },
     { href: '/rate', label: 'Rate', action: () => navigate({ name: 'rate' }) },
     { href: '/feature-request', label: 'Suggest a feature', action: () => navigate({ name: 'feature-request' }) },
-    { href: '/links', label: 'Links', action: () => navigate({ name: 'links' }) },
+    { href: '/contact', label: 'Contact', action: () => navigate({ name: 'contact' }) },
+    { href: '/security', label: 'Security', action: () => navigate({ name: 'security' }) },
+    { href: '/accessibility', label: 'Accessibility', action: () => navigate({ name: 'accessibility' }) },
+    { href: '/status', label: 'Status', action: () => navigate({ name: 'status' }) },
+    { href: '/press', label: 'Press kit', action: () => navigate({ name: 'press' }) },
+    { href: '/sitemap', label: 'Sitemap', action: () => navigate({ name: 'site-map' }) },
     { href: '/privacy', label: 'Privacy', action: () => navigate({ name: 'privacy' }) },
     { href: '/terms', label: 'Terms', action: () => navigate({ name: 'terms' }) },
+    { href: '/links', label: 'Links', action: () => navigate({ name: 'links' }) },
   ]
 
   return (
     <footer className="mt-auto border-t bg-muted/40 pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto w-full max-w-6xl px-4 py-10">
-        <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1.6fr_1fr]">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <BrandMark className="size-6" />
@@ -88,7 +98,7 @@ export function Footer() {
 
           <nav aria-label="Footer — pages" className="space-y-2.5 text-sm">
             <p className="font-medium">Pages</p>
-            <ul className="space-y-2 text-muted-foreground">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-muted-foreground">
               {pages.map((p) => (
                 <li key={p.href}>
                   <a {...spaAnchorProps(p.href, p.action)} className={linkClass}>

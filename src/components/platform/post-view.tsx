@@ -71,22 +71,20 @@ export function PostView({ slug }: { slug: string }) {
       ))}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-6">
-        <Button
-          variant="ghost"
-          className="gap-1.5 px-3"
-          {...spaAnchorProps('/blog', () => navigate({ name: 'blog' }))}
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" /> All posts
+        <Button asChild variant="ghost" className="gap-1.5 px-3">
+          <a {...spaAnchorProps('/blog', () => navigate({ name: 'blog' }))}>
+            <ArrowLeft className="size-4" aria-hidden="true" /> All posts
+          </a>
         </Button>
-        <Button
-          variant="outline"
-          className="gap-1.5 bg-transparent"
-          {...spaAnchorProps(`/blog/${next.slug}`, () =>
-            navigate({ name: 'post', slug: next.slug }),
-          )}
-        >
-          Next: {next.title.split(':')[0].slice(0, 34)}
-          <ArrowRight className="size-4" aria-hidden="true" />
+        <Button asChild variant="outline" className="gap-1.5 bg-transparent">
+          <a
+            {...spaAnchorProps(`/blog/${next.slug}`, () =>
+              navigate({ name: 'post', slug: next.slug }),
+            )}
+          >
+            Next: {next.title.split(':')[0].slice(0, 34)}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </a>
         </Button>
       </div>
     </ContentShell>

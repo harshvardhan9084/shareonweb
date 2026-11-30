@@ -33,8 +33,8 @@ function oklchToHex(L: number, C: number, Hdeg: number): string {
   return '#' + [r, g, bl].map((v) => to255(v).toString(16).padStart(2, '0')).join('')
 }
 
-const PRIMARY = oklchToHex(0.596, 0.145, 163.225) // brand green
-const DEEPER = oklchToHex(0.50, 0.135, 163) // gradient stop
+const PRIMARY = '#00866d' // SIGNAL GREEN — the permanent palette anchor (tokens.css)
+const DEEPER = '#005f4c' // SIGNAL GREEN, darkened step (same hue)
 
 /** Waypoints motif centered in a size×size viewBox, stroke scaled by factor. */
 function motif(size: number, scale = 1, pad = 0): string {

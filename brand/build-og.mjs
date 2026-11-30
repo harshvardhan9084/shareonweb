@@ -14,26 +14,43 @@ const TINT = '#f2f9fb'
 const INK = '#0e3a30'
 const MUTED = '#55746a'
 
-// The v8 glyph drawn inline so every card matches the favicon exactly:
-// the share-path S — two standard 2-line/3-dot share icons, mirrored,
-// forming ONE continuous S (the pair shares the middle diagonal: 4 nodes,
-// 3 strokes); the top terminal is a globe.
+// The v9 glyph drawn inline so every card matches the favicon exactly:
+// the S+W share network — seven nodes joined by double parallel lines, two
+// diamonds sharing the hub, the globe at the very center (brandmark.svg is
+// the source of truth; geometry mirrored here — keep in sync).
 function glyph(x, y, scale) {
   return `
   <g transform="translate(${x} ${y}) scale(${scale})">
-    <g stroke="${EDGE}" stroke-width="28" stroke-linecap="round" fill="none">
-      <path d="M312 101 L120 171"/>
-      <path d="M120 171 L392 341"/>
-      <path d="M392 341 L144 432"/>
-    </g>
     <g fill="none">
-      <ellipse cx="368" cy="80" rx="14" ry="34" stroke="${NODE}" stroke-width="10"/>
-      <path d="M334 80 H402" stroke="${NODE}" stroke-width="10"/>
-      <circle cx="368" cy="80" r="34" stroke="${EDGE}" stroke-width="12"/>
+      <ellipse cx="256" cy="256" rx="26" ry="66" stroke="${NODE}" stroke-width="10"/>
+      <path d="M190 256 H322" stroke="${NODE}" stroke-width="10"/>
+      <circle cx="256" cy="256" r="66" stroke="${EDGE}" stroke-width="13"/>
     </g>
-    <circle cx="120" cy="171" r="34" fill="${NODE}"/>
-    <circle cx="392" cy="341" r="34" fill="${NODE}"/>
-    <circle cx="144" cy="432" r="34" fill="${NODE}"/>
+    <g stroke="${EDGE}" stroke-width="13" stroke-linecap="round" fill="none">
+      <path d="M250.7 71.5 L98.7 167.5"/>
+      <path d="M261.3 88.5 L109.3 184.5"/>
+      <path d="M250.7 88.5 L402.7 184.5"/>
+      <path d="M261.3 71.5 L413.3 167.5"/>
+      <path d="M99.3 184.8 L251.3 264.8"/>
+      <path d="M108.7 167.2 L260.7 247.2"/>
+      <path d="M403.3 167.2 L251.3 247.2"/>
+      <path d="M412.7 184.8 L260.7 264.8"/>
+      <path d="M251.3 247.2 L99.3 327.2"/>
+      <path d="M260.7 264.8 L108.7 344.8"/>
+      <path d="M251.3 264.8 L403.3 344.8"/>
+      <path d="M260.7 247.2 L412.7 327.2"/>
+      <path d="M98.7 344.5 L250.7 440.5"/>
+      <path d="M109.3 327.5 L261.3 423.5"/>
+      <path d="M402.7 327.5 L250.7 423.5"/>
+      <path d="M413.3 344.5 L261.3 440.5"/>
+    </g>
+    <circle cx="256" cy="80" r="28" fill="${NODE}"/>
+    <circle cx="104" cy="176" r="28" fill="${NODE}"/>
+    <circle cx="408" cy="176" r="28" fill="${NODE}"/>
+    <circle cx="256" cy="256" r="40" fill="${EDGE}"/>
+    <circle cx="104" cy="336" r="28" fill="${NODE}"/>
+    <circle cx="408" cy="336" r="28" fill="${NODE}"/>
+    <circle cx="256" cy="432" r="28" fill="${NODE}"/>
   </g>`
 }
 

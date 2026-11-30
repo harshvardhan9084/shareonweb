@@ -1549,3 +1549,163 @@ message ("rename to ToolDock") while its CONTENT is the ShareOnWeb
 mega-task — the amend reused the old message. This section is the
 authoritative description of what that commit actually contains; this
 run's commit message states its own contents plainly.
+
+## 25. Batch R10 — the landing the owner asked for, the mark filled, one palette, real pages (this run, 2026-11-30)
+
+Owner verdicts that drove this batch, all quoted from the session: the
+landing page was hated ("i hate the current landing page"), no design was
+borrowed from the named references, the palette had "similar looking but
+accidently created twice colors", the legal pages did not read like real
+websites' (claude/youtube/tinder), the mark was "really good but so empty"
+and got a new outline sketch to adopt (S + W + globe in the very center,
+filled with brand colors), the /links page confused the builder (the owner)
+with site users and narrated crawler mechanics in the DOM, and a long slug
+list was to be implemented "all applicable (do not force irrelevant pages)".
+The Figma design-thinking article was read and applied (human rule,
+re-design rule: borrow from what works, keep it honest).
+
+**Landing redesigned (discover-view.tsx, ~full rewrite).** Hero follows the
+ryzenstudy DNA: truth badge pill ("100 free tools — no sign-up, nothing
+uploaded"), display headline up to 4.1rem bold, subtitle with bold clauses
+and one Signal Green clause, the intention search as the hero's main object
+with its filled Search button inside, helper line, quick-start chips and a
+compact join-by-code row — all in the first viewport. Beside it sits the
+"screen-shot like" object: a ShotFrame of the catalog with two floating fact
+chips (K7T-29Q code chip, "100 tools to explore") and the honesty caption
+under the frame ("Stylized preview — the real catalog opens the moment you
+pick a tool"). The catalog now renders like the page the owner liked best
+(procsctools.in/tools): a category tab rail (All + 6 categories, live
+counts, aria tablist) over a real card grid — icon tile, name, two-line
+tagline, "Open →"; category groups keep their /#cat-<id> ids so the footer
+deep links and fresh-hash loads still land correctly (the hash now also
+activates the matching tab). Problem/detours, three steps, trust strip, FAQ
+and last CTA kept. Fixed along the way: ShotTools chips used invalid icon
+keys (Sparkles fallbacks), the headline's nowrap span overflowed 390px
+viewports (now sm:whitespace-nowrap), the header nav moved to lg: and the
+Quick-actions button to xl: so tablets no longer overflow, and the desktop
+header gained a Categories dropdown (ybtshop DNA) with the six sections and
+their counts. DESIGN.md's structure doctrine was rewritten: the earlier
+refusal of hero scaffolds is superseded by the owner's directive, with the
+honesty rules (labeled previews, no fake screenshots) kept.
+
+**The mark: v9 "S+W share network" (all ten copies).** The owner's outline
+sketch (uploaded PNG, recovered from its alpha channel) was traced
+faithfully: seven share nodes joined by DOUBLE parallel lines (the 2-line/
+3-dot share glyph DNA repeated across eight edges), two diamonds sharing the
+central hub — the serpentine reads S, the mirrored lower pair reads W — and
+the globe at the very center behind the hub, paint order matching the sketch
+(globe first, connectors over it, nodes on top). Filled with the permanent
+palette: six Pool Cyan satellites, Signal Green hub, green connectors/ring,
+cyan meridians. Geometry is computed (±10px perpendicular double strokes,
+13px round caps) and mirrored in: brand/brandmark.svg, brandmark-mono.svg,
+logo.svg, apple-touch.svg, maskable.svg, the three public mirrors
+(favicon/icon/logo.svg), the BrandMark component (path-by-path diffed to
+zero mismatches after a hand-typed first attempt drifted — verify, never
+retype geometry), and build-og.mjs's inline glyph. PWA icons, og.png and
+all 100 per-tool OG cards rebuilt (font re-fetched first; the recycle had
+wiped ~/.fonts again). Eyeballed at 512/128/96/64/32/16 px; at 16 the
+double lines merge — the seven dots + ring carry the shape, same rule as
+v8. brand/README.md rewritten for v9 with the sketch provenance.
+
+**THE PERMANENT PALETTE, deduplicated (owner order).** The audit found five
+near-identical greens in live use: brand green #00866d, theme green #009966
+(viewport/manifest), --primary oklch(0.55 0.145 163.225), --ring hue 162.5,
+--positive hue 162.5 — plus chart-2 at a fourth cyan-ish hue and chart-5 a
+literal duplicate of --warning. All collapsed into one named palette in
+tokens.css: Signal Green #00866d (oklch 0.553 0.106 173.5) is now THE green
+— UI signal, ring, positive, wordmark, mark, browser theme color (was
+#009966); the tinted neutral ramp retinted from hue 163 to the anchor 173;
+Pool Cyan #079fc2 (oklch 0.651 0.118 221.1) for mark nodes; Mist Tint
+#f2f9fb; amber and red unchanged; chart tokens become references into the
+families (green, cyan, amber, red, ink — no new hues; the manifest's pure
+#ffffff background_color replaced with Mist Tint). DESIGN.md gained the
+six-swatch table and the rule: a new colour means a new row here and in
+tokens.css in the same change, or it does not ship. The /press page now
+displays the palette as swatches with exact values (source-of-truth note
+pointing at tokens.css), and scripts/gen-icons.ts was re-anchored to the
+real hexes. Verified in tokens.css, layout.tsx, manifest, gen-icons, the
+two instant tools' decorative tints, press-view, and the brand docs.
+
+**Legal pages rebuilt long-form (subagent task 4-a).** /terms and /privacy
+are now standard numbered-section pages like claude/youtube/tinder: 15
+sections each, an "On this page" anchor TOC, effective date 2026-11-30,
+and every claim verified against the actual code — the real localStorage
+key list (sow.recent.v1, sow.profile.name, sow.pwa.dismissedUntil,
+sow.rating.v1, the kontivo-* tool drafts with the honest historical note,
+theme), the relay's 24h TTL and what room state actually holds, WebRTC
+media as browser-enforced DTLS (no invented E2E claim), the translate API
+touchpoint the old page missed, and the Google/Bing verification metas
+described as non-tracking. No invented courts, emails, or SLAs.
+
+**Nine trust/info pages shipped (subagent task 4-b), wired into the
+chrome.** /contact (GitHub issues is the inbox; no invented email), /security
+(on-device model, relay TTL, security.txt pointer, honest limits), 
+/accessibility (WCAG 2.2 AA aim + the real keyboard features), /roadmap
+(planned tools from the registry — currently an honest empty state, 100/100
+live — plus the last three changelog entries), /press (palette + mark +
+name + type kit), /pricing (one plan, zero dollars, why the architecture
+allows it), /status (a real same-origin check of /api/relay-config with
+round-trip timing, honest fallback-registry state, no fake uptime), 
+/sitemap (human-readable directory: 17 pages, all 100 tools by category,
+posts). The store/shell view registry, hamburger groups (Product / Trust &
+info / Legal), and the footer mesh (17 pages, two columns) all carry them.
+
+**Machine-readable discovery layer.** /llms.txt and /llms-full.txt
+(registry-, FAQ-, changelog-, blog- and links-derived), /feed.xml (RSS 2.0)
+and /atom.xml from POSTS, /sitemap.xml converted to a sitemap INDEX over
+sitemap-pages.xml (home + 100 tools + 17 pages, exact priorities),
+sitemap-posts.xml, and sitemap-images.xml (the 100 OG cards + site card,
+existsSync-guarded, ampersand-escaped), public/humans.txt,
+public/browserconfig.xml, public/.well-known/security.txt (RFC 9116, no
+invented email). app/sitemap.ts was removed for the route-based split.
+robots.txt points at the index unchanged.
+
+**A real bug the new QA found: /robots.txt 500ed.** public/robots.txt and
+app/robots.ts had coexisted as a "conflicting public file and page file" —
+every /robots.txt request returned a 500 error page. The static file is
+deleted (the dynamic one is env-aware and now also carries the Sitemap
+line the static one lacked). This bug predates this batch; PHASE=14 is the
+first check that ever looked at the path.
+
+**/links rewritten for readers (owner's distinction).** The crawler
+narration ("schema.org sameAs… how crawlers verify") is gone from the DOM
+— the sameAs mirror stays in the layout JSON-LD where it belongs. The page
+now opens with a story ("Why this page exists": a faceless-web contrast,
+one person in the open), then groups the same eight verified links as This
+project and the person behind it / More free things from the same builder /
+Elsewhere, and closes with the sponsorship note. No user-facing copy
+speaks to the owner or to crawlers any more.
+
+**sw v14.** The precache list includes favicon.svg and manifest.webmanifest,
+both of which changed with the mark and palette, so VERSION bumps to
+sow-shell-v14 (activation deletes the old cache).
+
+**QA: PHASE=14 added (44/0).** Asserts the discovery files' shapes
+(llms headers, RSS/Atom roots, sitemap index + 120-url pages sitemap,
+image entries, security.txt fields, browserconfig), the eight new pages'
+200s + branded titles + rendered h1s, the press palette's exact six
+swatches, the long-form legal structure (≥10 numbered sections with matching
+TOCs), /links' story without crawler-speak, the redesigned landing (badge,
+7 tabs, 100+ cards, search, mockup, Instant-tab filter → 88 cards), and
+both verification metas. Phase 14 skips the heavy sweep regions and restarts
+the dev server before its browser section — the 4GB sandbox OOM-killed
+next-server (2.6GB RSS) twice mid-run otherwise; both kills are in dmesg.
+Phase-13 also gained a fix: its category-click selector used a nonexistent
+`aref=` attribute (now href=). Check 17's landing assertions updated to the
+new copy; the badge assertion avoids React's SSR comment-marker text-node
+split. The eval-JSON-quotes lesson struck again — four phase-14 captures
+now strip quotes at capture time.
+
+**QA results: PHASE=8 sweep 177/0, PHASE=13 chrome 51/0, PHASE=14
+discovery/trust/landing 44/0, lint clean, tsc clean in app scope (the
+pre-existing scripts/ + instant-tool strictness errors are untouched by
+this batch; four pre-existing platform type errors — Button/spaAnchorProps
+misuse in how-to-use/post-view and ContentShell's string-typed eyebrow —
+were fixed). Browser-verified interactively: hero + tab filtering (Talk &
+Meet → 1 card, All → 100), Categories dropdown deep-link scrolling,
+hamburger groups, search "send photos" → Enter → /share, footer 17 pages,
+press swatches, status live check ("answered in 161 ms"), mobile 390px and
+tablet 768px layouts after the overflow fixes. Honest limits: no dedicated
+category hub routes (the tabbed catalog covers the owner's fileplume
+verdict ask for now), no testimonials/reviews pages (nothing real to put
+there), glossary/docs/API left for a future batch.

@@ -44,12 +44,10 @@ export function HowToUseView() {
           <Button onClick={() => void quickStart('share')}>
             <Share2 className="size-4" aria-hidden="true" /> Send files between devices now
           </Button>
-          <Button
-            variant="outline"
-            className="bg-transparent"
-            {...spaAnchorProps('/', () => navigate({ name: 'home' }))}
-          >
-            Browse the catalog <ArrowRight className="size-4" aria-hidden="true" />
+          <Button asChild variant="outline" className="bg-transparent">
+            <a {...spaAnchorProps('/', () => navigate({ name: 'home' }))}>
+              Browse the catalog <ArrowRight className="size-4" aria-hidden="true" />
+            </a>
           </Button>
         </div>
       </div>

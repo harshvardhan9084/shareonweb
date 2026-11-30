@@ -241,18 +241,21 @@ export function AppIcon({ name, className }: { name: string; className?: string 
   return <Icon className={className} aria-hidden="true" />
 }
 
-// The ShareOnWeb mark (v8): "the share-path S" — the owner's directive,
-// followed literally: two standard 2-line/3-dot share icons, mirrored,
-// forming ONE continuous S. The pair shares the middle diagonal, so the
-// mark is 4 nodes + 3 strokes (v7b drew two disconnected chevrons — 6 dots,
-// 4 strokes — which is why it never read as an S). Top icon: lone hub left,
-// paired dots right; bottom icon: its mirror. The top terminal is a globe
-// (🌐) — the web everything shares through; the stroke into it is trimmed
-// so it stops at the hollow ring. Drawn inline (not an <img>) so the
-// favicon, the PWA icons and the in-app marks are the same drawing. Source
-// of truth: brand/*.svg (see brand/README.md); geometry mirrored there —
-// keep in sync. Colours come from tokens.css (--brand-node / --brand-edge)
-// so dark mode can brighten them; "mono" swaps everything for currentColor.
+// The ShareOnWeb mark (v9): "the S+W share network" — redrawn from the
+// owner's outline inspiration (the SW sketch): seven share nodes joined by
+// DOUBLE parallel lines (the 2-line/3-dot share glyph DNA, repeated), two
+// diamonds sharing the central hub — the serpentine reads S, the mirrored
+// lower pair reads W, and the globe (meridian + equator + ring) sits at the
+// very center of the canvas behind the hub, exactly as the owner described
+// ("contains S and W and the globe icon in very center"). Paint order
+// matches the sketch: globe first, connectors over it (they pass through the
+// ring band and terminate at the hub), nodes on top. The composition fills
+// the canvas far better than v8 (4 nodes + 3 strokes + corner globe) — the
+// owner's "so empty" note. Drawn inline (not an <img>) so the favicon, the
+// PWA icons and the in-app marks are the same drawing. Source of truth:
+// brand/*.svg (see brand/README.md); geometry mirrored there — keep in
+// sync. Colours come from tokens.css (--brand-node / --brand-edge) so dark
+// mode can brighten them; "mono" swaps everything for currentColor.
 export function BrandMark({
   className,
   variant = 'color',
@@ -264,23 +267,39 @@ export function BrandMark({
   const edge = variant === 'mono' ? 'currentColor' : 'var(--brand-edge)'
   return (
     <svg viewBox="0 0 512 512" className={className} aria-hidden="true" focusable="false">
-      {/* connectors first so nodes sit on top; the top stroke is trimmed
-          before the hollow globe terminal */}
-      <g stroke={edge} strokeWidth={28} strokeLinecap="round" fill="none">
-        <path d="M312 101 L120 171" />
-        <path d="M120 171 L392 341" />
-        <path d="M392 341 L144 432" />
-      </g>
-      {/* the globe — the web, the S's top terminal (🌐) */}
+      {/* the globe at the center (painted first: the connectors cross it) */}
       <g fill="none">
-        <ellipse cx={368} cy={80} rx={14} ry={34} stroke={node} strokeWidth={10} />
-        <path d="M334 80 H402" stroke={node} strokeWidth={10} />
-        <circle cx={368} cy={80} r={34} stroke={edge} strokeWidth={12} />
+        <ellipse cx={256} cy={256} rx={26} ry={66} stroke={node} strokeWidth={10} />
+        <path d="M190 256 H322" stroke={node} strokeWidth={10} />
+        <circle cx={256} cy={256} r={66} stroke={edge} strokeWidth={13} />
       </g>
-      {/* share nodes */}
-      <circle cx={120} cy={171} r={34} fill={node} />
-      <circle cx={392} cy={341} r={34} fill={node} />
-      <circle cx={144} cy={432} r={34} fill={node} />
+      {/* the double-line connectors: eight edges, two parallel strokes each */}
+      <g stroke={edge} strokeWidth={13} strokeLinecap="round" fill="none">
+        <path d="M250.7 71.5 L98.7 167.5" />
+        <path d="M261.3 88.5 L109.3 184.5" />
+        <path d="M250.7 88.5 L402.7 184.5" />
+        <path d="M261.3 71.5 L413.3 167.5" />
+        <path d="M99.3 184.8 L251.3 264.8" />
+        <path d="M108.7 167.2 L260.7 247.2" />
+        <path d="M403.3 167.2 L251.3 247.2" />
+        <path d="M412.7 184.8 L260.7 264.8" />
+        <path d="M251.3 247.2 L99.3 327.2" />
+        <path d="M260.7 264.8 L108.7 344.8" />
+        <path d="M251.3 264.8 L403.3 344.8" />
+        <path d="M260.7 247.2 L412.7 327.2" />
+        <path d="M98.7 344.5 L250.7 440.5" />
+        <path d="M109.3 327.5 L261.3 423.5" />
+        <path d="M402.7 327.5 L250.7 423.5" />
+        <path d="M413.3 344.5 L261.3 440.5" />
+      </g>
+      {/* share nodes: six satellites in cyan, the hub in green */}
+      <circle cx={256} cy={80} r={28} fill={node} />
+      <circle cx={104} cy={176} r={28} fill={node} />
+      <circle cx={408} cy={176} r={28} fill={node} />
+      <circle cx={256} cy={256} r={40} fill={edge} />
+      <circle cx={104} cy={336} r={28} fill={node} />
+      <circle cx={408} cy={336} r={28} fill={node} />
+      <circle cx={256} cy={432} r={28} fill={node} />
     </svg>
   )
 }

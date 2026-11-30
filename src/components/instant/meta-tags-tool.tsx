@@ -118,7 +118,7 @@ function SocialCard({ title, description, url, image, variant }: {
       <div className="mt-3 overflow-hidden rounded-xl border">
         <div
           className="flex h-40 items-center justify-center bg-muted"
-          style={image ? undefined : { background: 'repeating-linear-gradient(45deg, transparent 0 12px, oklch(0.95 0.01 163) 12px 24px)' }}
+          style={image ? undefined : { background: 'repeating-linear-gradient(45deg, transparent 0 12px, oklch(0.95 0.01 173) 12px 24px)' }}
         >
           {image ? (
             <img src={image} alt="Preview of the social image" className="h-full w-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />

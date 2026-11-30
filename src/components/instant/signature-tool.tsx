@@ -237,7 +237,7 @@ export function SignatureTool() {
               style={{
                 aspectRatio: `${CSS_W} / ${CSS_H}`,
                 backgroundImage:
-                  'linear-gradient(45deg, oklch(0.93 0.008 163) 25%, transparent 25%), linear-gradient(-45deg, oklch(0.93 0.008 163) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, oklch(0.93 0.008 163) 75%), linear-gradient(-45deg, transparent 75%, oklch(0.93 0.008 163) 75%)',
+                  'linear-gradient(45deg, oklch(0.93 0.008 173) 25%, transparent 25%), linear-gradient(-45deg, oklch(0.93 0.008 173) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, oklch(0.93 0.008 173) 75%), linear-gradient(-45deg, transparent 75%, oklch(0.93 0.008 173) 75%)',
                 backgroundSize: '16px 16px',
                 backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0',
               }}
@@ -352,7 +352,7 @@ export function SignatureTool() {
               className="flex min-h-28 items-center justify-center overflow-hidden rounded-lg border p-4"
               style={{
                 backgroundImage:
-                  'linear-gradient(45deg, oklch(0.93 0.008 163) 25%, transparent 25%), linear-gradient(-45deg, oklch(0.93 0.008 163) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, oklch(0.93 0.008 163) 75%), linear-gradient(-45deg, transparent 75%, oklch(0.93 0.008 163) 75%)',
+                  'linear-gradient(45deg, oklch(0.93 0.008 173) 25%, transparent 25%), linear-gradient(-45deg, oklch(0.93 0.008 173) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, oklch(0.93 0.008 173) 75%), linear-gradient(-45deg, transparent 75%, oklch(0.93 0.008 173) 75%)',
                 backgroundSize: '16px 16px',
                 backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0',
               }}

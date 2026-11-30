@@ -15,7 +15,7 @@ export function ContentShell({
   className,
   wide = false,
 }: {
-  eyebrow: string
+  eyebrow: ReactNode
   title: string
   description?: string
   children: ReactNode

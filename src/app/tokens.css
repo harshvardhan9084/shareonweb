@@ -1,4 +1,4 @@
-/* Hallmark · shape: app screen · theme: custom ShareOnWeb v2 (tinted paper family, emerald signal) · genre: modern-minimal · surface: app shell · posture: committed · nav: top bar, wordmark and text links, one filled action · footer: mast with wordmark over links · hero: workbench, do-it-first console · redesign: structural de-slop pass per DESIGN.md */
+/* Hallmark · shape: app screen · theme: custom ShareOnWeb v3 (tinted paper family, one green, one cyan) · genre: modern-minimal · surface: app shell · posture: committed · nav: top bar, wordmark and text links, one filled action · footer: mast with wordmark over links · hero: workbench, do-it-first console · redesign: structural de-slop pass per DESIGN.md */
 /* Hallmark · waive 29 · backdrop-blur glass kept on the sticky app header and video-stage chips · legibility over moving app content is chrome, not decoration */
 /* Hallmark · waive 28b · live screen and camera tiles carry no poster frame · a live stream has no still image; the app already fills empty tiles with skeleton and avatar states */
 /* Hallmark · answered F1 · apostrophes in UI copy use the typographic form · enforced across copy in this round's humanizer pass */
@@ -9,87 +9,98 @@
  * text-muted-foreground, bg-stage, text-warning, ...). No literal colours in
  * component code; add a token here instead.
  *
- * v2 doctrine (see DESIGN.md at the repo root):
- * - The neutral ramp is tinted toward the anchor hue (163). No pure white,
- *   no untinted grey, no pure black.
- * - The accent is a signal (one filled control, focus, live dot), not a fill.
- * - Fonts: --font-display (Bricolage Grotesque), --font-body (Hanken Grotesk),
- *   --font-geist-mono stays for codes and figures only.
+ * Fonts: --font-display (Bricolage Grotesque), --font-body (Hanken Grotesk),
+ * --font-geist-mono stays for codes and figures only.
  *
- * ── THE PERMANENT PALETTE (owner directive, 2026-11-30: define once, never drift) ──
- *   brand cyan   #079fc2  (--brand-node)   share nodes in the mark
- *   brand green  #00866d  (--brand-edge)   connectors, window outline, wordmark
- *   brand tint   #f2f9fb  (--brand-tint)   icon tile / OG sheet background
- *   theme green  #009966  (viewport themeColor, PWA, pre-2026 accent)
- *   UI signal    oklch(0.55 0.145 163.225)  (--primary, emerald 163h) — buttons, links, live dot
- *   paper/ink    hue-163 tinted neutral ramp above — never pure white/black
- *   status       --warning amber 70h · --destructive red 27h · --positive emerald 162h
- * The brand mark family (#079fc2/#00866d/#f2f9fb) is identity-only: it never
- * replaces UI chrome colours, and UI chrome never leaks into the mark.
+ * ── THE PERMANENT PALETTE (owner directive 2026-11-30, deduplicated) ────────
+ * One hue per family. Every colour below is reachable from exactly one of six
+ * named swatches; the earlier near-duplicates (theme green #009966, UI signal
+ * oklch(0.55 0.145 163), ring/positive at hue 162, chart-2 at hue 185,
+ * chart-5 duplicating warning) are GONE — each resolved into its family.
+ *
+ *  1. SIGNAL GREEN   #00866d  · oklch(0.553 0.106 173.5)
+ *     THE green: filled controls, links, focus, positive status, the mark's
+ *     connectors, the wordmark, the browser theme colour. Dark sibling
+ *     #1cab8d · oklch(0.664 0.121 173.5); wordmark-on-dark steps brighter to
+ *     #3cc9a9 (same hue). There is no second green anywhere.
+ *  2. POOL CYAN      #079fc2  · oklch(0.651 0.118 221.1)
+ *     The mark's share nodes and cyan data accents. Dark sibling #2ab3d6.
+ *  3. MIST TINT      #f2f9fb
+ *     The cyan-family paper: icon tiles, OG sheet background.
+ *  4. PAPER & INK    hue-173 tinted neutral ramp (chroma 0.004–0.02)
+ *     Every surface and text step. No pure white, no pure black, no untinted
+ *     grey — retinted from 163 to the anchor hue 173 in the dedupe pass.
+ *  5. CAUTION AMBER  oklch(0.769 0.188 70.08)  (--warning)
+ *  6. ALERT RED      oklch(0.577 0.245 27.325) (--destructive)
+ *
+ * Charts draw from the same six swatches (green, cyan, amber, red, plus the
+ * ink step) — chart tokens are references, not new colours. The mark family
+ * (#079fc2 / #00866d / #f2f9fb) is identity-only: it never replaces UI chrome
+ * colours, and UI chrome never leaks into the mark.
  */
 
 :root {
   --radius: 0.75rem;
 
-  /* paper and ink, tinted toward hue 163 */
-  --background: oklch(0.977 0.008 163);
-  --foreground: oklch(0.215 0.017 163);
-  --card: oklch(0.995 0.004 163);
-  --card-foreground: oklch(0.215 0.017 163);
-  --popover: oklch(0.995 0.004 163);
-  --popover-foreground: oklch(0.215 0.017 163);
+  /* paper and ink, tinted toward the anchor hue 173 */
+  --background: oklch(0.977 0.008 173);
+  --foreground: oklch(0.215 0.017 173);
+  --card: oklch(0.995 0.004 173);
+  --card-foreground: oklch(0.215 0.017 173);
+  --popover: oklch(0.995 0.004 173);
+  --popover-foreground: oklch(0.215 0.017 173);
 
-  /* accent signal */
-  --primary: oklch(0.55 0.145 163.225);
-  --primary-foreground: oklch(0.985 0.005 163);
-  --ring: oklch(0.60 0.15 162.48);
+  /* accent signal — SIGNAL GREEN, the one green */
+  --primary: oklch(0.553 0.106 173.5);
+  --primary-foreground: oklch(0.985 0.004 173);
+  --ring: oklch(0.553 0.106 173.5);
 
-  /* tinted neutral ramp */
-  --secondary: oklch(0.94 0.014 163);
-  --secondary-foreground: oklch(0.24 0.015 163);
-  --muted: oklch(0.945 0.012 163);
-  --muted-foreground: oklch(0.485 0.022 163);
-  --accent: oklch(0.935 0.016 163);
-  --accent-foreground: oklch(0.24 0.015 163);
+  /* tinted neutral ramp (PAPER & INK family) */
+  --secondary: oklch(0.94 0.014 173);
+  --secondary-foreground: oklch(0.24 0.015 173);
+  --muted: oklch(0.945 0.012 173);
+  --muted-foreground: oklch(0.485 0.022 173);
+  --accent: oklch(0.935 0.016 173);
+  --accent-foreground: oklch(0.24 0.015 173);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.895 0.018 163);
-  --input: oklch(0.895 0.018 163);
+  --border: oklch(0.895 0.018 173);
+  --input: oklch(0.895 0.018 173);
 
   /* video stage: deliberately dark in both modes (camera/screen surfaces) */
-  --stage: oklch(0.16 0.012 163);
-  --stage-soft: oklch(0.215 0.014 163);
-  --stage-raised: oklch(0.27 0.016 163);
-  --stage-foreground: oklch(0.97 0.006 163);
-  --stage-muted: oklch(0.72 0.014 163);
+  --stage: oklch(0.16 0.012 173);
+  --stage-soft: oklch(0.215 0.014 173);
+  --stage-raised: oklch(0.27 0.016 173);
+  --stage-foreground: oklch(0.97 0.006 173);
+  --stage-muted: oklch(0.72 0.014 173);
   --stage-border: oklch(1 0 0 / 12%);
 
-  /* status colours */
+  /* status colours — positive is the green family, not a new colour */
   --warning: oklch(0.769 0.188 70.08);
   --warning-foreground: oklch(0.205 0.02 70);
-  --positive: oklch(0.62 0.16 162.48);
+  --positive: oklch(0.553 0.106 173.5);
 
-  /* charts */
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  /* charts: references into the palette (green, cyan, amber, red, ink) */
+  --chart-1: oklch(0.553 0.106 173.5);
+  --chart-2: oklch(0.651 0.118 221.1);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.577 0.245 27.325);
+  --chart-5: oklch(0.45 0.02 173);
 
   /* sidebar */
-  --sidebar: oklch(0.96 0.01 163);
-  --sidebar-foreground: oklch(0.215 0.017 163);
-  --sidebar-primary: oklch(0.24 0.015 163);
-  --sidebar-primary-foreground: oklch(0.985 0.005 163);
-  --sidebar-accent: oklch(0.935 0.016 163);
-  --sidebar-accent-foreground: oklch(0.24 0.015 163);
-  --sidebar-border: oklch(0.895 0.018 163);
-  --sidebar-ring: oklch(0.72 0.014 163);
+  --sidebar: oklch(0.96 0.01 173);
+  --sidebar-foreground: oklch(0.215 0.017 173);
+  --sidebar-primary: oklch(0.24 0.015 173);
+  --sidebar-primary-foreground: oklch(0.985 0.004 173);
+  --sidebar-accent: oklch(0.935 0.016 173);
+  --sidebar-accent-foreground: oklch(0.24 0.015 173);
+  --sidebar-border: oklch(0.895 0.018 173);
+  --sidebar-ring: oklch(0.72 0.014 173);
 
   /*
-   * Brand mark (v8 "share-path S") — logo identity colours, not UI chrome.
-   * The UI keeps the emerald signal above; the mark carries the permanent
-   * palette (#079fc2 nodes / #00866d edges). Dark mode brightens both so
-   * the mark keeps its contrast on deep surfaces.
+   * Brand mark (v9 "S+W share network") — logo identity colours, taken
+   * verbatim from the palette swatches above, not new colours. Dark mode
+   * brightens within the same hue so the mark keeps its contrast on deep
+   * surfaces.
    */
   --brand-node: #079fc2;
   --brand-edge: #00866d;
@@ -99,44 +110,45 @@
 
 .dark {
   /* dark paper is derived, not inverted: same hue, deep tinted surfaces */
-  --background: oklch(0.16 0.012 163);
-  --foreground: oklch(0.93 0.008 163);
-  --card: oklch(0.20 0.014 163);
-  --card-foreground: oklch(0.93 0.008 163);
-  --popover: oklch(0.205 0.014 163);
-  --popover-foreground: oklch(0.93 0.008 163);
+  --background: oklch(0.16 0.012 173);
+  --foreground: oklch(0.93 0.008 173);
+  --card: oklch(0.20 0.014 173);
+  --card-foreground: oklch(0.93 0.008 173);
+  --popover: oklch(0.205 0.014 173);
+  --popover-foreground: oklch(0.93 0.008 173);
 
-  --primary: oklch(0.70 0.16 163);
-  --primary-foreground: oklch(0.16 0.02 163);
-  --secondary: oklch(0.26 0.014 163);
-  --secondary-foreground: oklch(0.93 0.008 163);
-  --muted: oklch(0.245 0.013 163);
-  --muted-foreground: oklch(0.72 0.016 163);
-  --accent: oklch(0.27 0.015 163);
-  --accent-foreground: oklch(0.93 0.008 163);
+  /* SIGNAL GREEN, brightened within its own hue for dark paper */
+  --primary: oklch(0.664 0.121 173.5);
+  --primary-foreground: oklch(0.16 0.02 173);
+  --secondary: oklch(0.26 0.014 173);
+  --secondary-foreground: oklch(0.93 0.008 173);
+  --muted: oklch(0.245 0.013 173);
+  --muted-foreground: oklch(0.72 0.016 173);
+  --accent: oklch(0.27 0.015 173);
+  --accent-foreground: oklch(0.93 0.008 173);
   --destructive: oklch(0.704 0.191 22.216);
   /* dark-mode warning TEXT must be bright to stay readable on dark paper */
   --warning-foreground: oklch(0.86 0.09 70);
-  --border: oklch(0.80 0.02 163 / 13%);
-  --input: oklch(0.80 0.02 163 / 17%);
-  --ring: oklch(0.70 0.16 163);
+  --border: oklch(0.80 0.02 173 / 13%);
+  --input: oklch(0.80 0.02 173 / 17%);
+  --ring: oklch(0.72 0.11 173.5);
 
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 163);
+  --chart-1: oklch(0.72 0.11 173.5);
+  --chart-2: oklch(0.712 0.121 220.1);
   --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
+  --chart-4: oklch(0.704 0.191 22.216);
+  --chart-5: oklch(0.85 0.01 173);
 
-  --sidebar: oklch(0.20 0.014 163);
-  --sidebar-foreground: oklch(0.93 0.008 163);
-  --sidebar-primary: oklch(0.30 0.016 163);
-  --sidebar-primary-foreground: oklch(0.93 0.008 163);
-  --sidebar-accent: oklch(0.27 0.015 163);
-  --sidebar-accent-foreground: oklch(0.93 0.008 163);
-  --sidebar-border: oklch(0.80 0.02 163 / 13%);
-  --sidebar-ring: oklch(0.556 0.014 163);
+  --sidebar: oklch(0.20 0.014 173);
+  --sidebar-foreground: oklch(0.93 0.008 173);
+  --sidebar-primary: oklch(0.30 0.016 173);
+  --sidebar-primary-foreground: oklch(0.93 0.008 173);
+  --sidebar-accent: oklch(0.27 0.015 173);
+  --sidebar-accent-foreground: oklch(0.93 0.008 173);
+  --sidebar-border: oklch(0.80 0.02 173 / 13%);
+  --sidebar-ring: oklch(0.556 0.014 173);
 
-  /* brand mark on deep surfaces: brightened to keep the reference contrast */
+  /* the mark on deep surfaces: same hues, brighter steps */
   --brand-node: #2ab3d6;
   --brand-edge: #1cab8d;
   --brand-wordmark: #3cc9a9;

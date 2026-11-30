@@ -2,7 +2,11 @@
 
 The locked design system. Every new page or component inherits this instead of
 re-arguing taste. Derived from the installed skills: hallmark (floor + craft),
-impeccable (craft floor + refuse list), humanizer (copy tells).
+impeccable (craft floor + refuse list), humanizer (copy tells), and the
+owner's 2026-11-30 visual direction (fileplume.com, ybtshop.com,
+ryzenstudy.com, usehallmark.com, impeccable.style, procsctools.in/tools —
+studied under the design-thinking rule: start from the user, borrow from what
+already works, keep everything honest).
 
 ## Voice
 
@@ -31,17 +35,29 @@ links: the body face, sentence case, untracked. No tracked caps anywhere.
 
 ## Colour
 
-OKLCH, tinted toward the anchor hue (163, green). No pure-white or pure-black
-surfaces, no untinted grey. The neutrals ramp is tinted 0.008 to 0.02 chroma.
+Six named swatches, one hue per family — THE PERMANENT PALETTE, deduplicated
+on the owner's order (five look-alike greens used to coexist; they do not
+anymore). Source of truth: `src/app/tokens.css`. No component code carries
+colour literals; charts and status tokens are references into these families.
 
-- Paper: light `oklch(0.977 0.008 163)`, dark `oklch(0.16 0.012 163)`
-- Ink: light `oklch(0.215 0.017 163)`, dark `oklch(0.93 0.008 163)`
-- Accent (signal): emerald `oklch(0.55 0.145 163)` light / `oklch(0.70 0.16 163)` dark
-- Body contrast target 7:1, floor 4.5:1. Grey text never sits on a coloured surface.
+| Swatch | Value | Role |
+| --- | --- | --- |
+| Signal Green | `#00866d` · `oklch(0.553 0.106 173.5)` | THE green: filled controls, links, focus, positive status, mark connectors, wordmark, browser theme color |
+| Pool Cyan | `#079fc2` · `oklch(0.651 0.118 221.1)` | The mark's share nodes, cyan data accents |
+| Mist Tint | `#f2f9fb` | Icon tiles, OG sheet background |
+| Paper & Ink | hue-173 tinted ramp, chroma 0.004–0.02 | Every surface and text step; never pure white/black/grey |
+| Caution Amber | `oklch(0.769 0.188 70.08)` | Warnings |
+| Alert Red | `oklch(0.577 0.245 27.325)` | Destructive, alerts |
 
-Never: gradient text, purple-blue or cyan-on-dark, glow shadows, blurred
-orbs, grid backdrops, alpha as a colour definition. Colour literals live only
-in `src/app/tokens.css`.
+Dark mode brightens within the same hue (green → `#1cab8d`/`#3cc9a9`, cyan →
+`#2ab3d6`); it never introduces a new hue. Adding a colour means adding a
+swatch to this table and to tokens.css in the same change — or it does not
+ship. Body contrast target 7:1, floor 4.5:1. Grey text never sits on a
+coloured surface.
+
+Never: gradient text, purple-blue or cyan-on-dark UI chrome, glow shadows,
+blurred orbs, grid backdrops, alpha as a colour definition, and (the reason
+this table exists) a second look-alike of any swatch.
 
 ## Surfaces
 
@@ -65,11 +81,25 @@ bloom plus a translate. Focus rings never animate. Every animation keeps a
 
 ## Structure
 
-- "Do it first": the page's action is the first thing. Marketing scaffolds
-  (hero-metric templates, step cards, icon-plus-heading card grids, eyebrow
-  badges, numbered sections) are refused.
-- The hero: headline, one sentence, the working controls. No badges above the
-  headline, no decorative underline, no backdrop texture.
-- Catalogs render as an **index**: category rail plus hairline rows, not
-  repeated card grids. Live versus planned is a text affordance, never a pill.
+- "Do it first": the page's action is in the first viewport. On the home page
+  the hero carries the working search and quick starts; the join-by-code
+  control stays reachable there too.
+- The marketing surface (owner directive, 2026-11-30 — supersedes the earlier
+  refusal of hero scaffolds): the hero may open with one small truth badge
+  (a quiet pill with the live tool count), the display headline runs larger
+  and warmer, the subtitle may bold its key clauses, and the search field is
+  the hero's main object with its filled button inside. A stylized product
+  mockup ("screen-shot like" object) may sit beside it — always honestly
+  labeled as a preview, never as a live screenshot of a fake session.
+- The catalog renders like the reference the owner named
+  (procsctools.in/tools): a tab rail of categories with counts, then a real
+  card grid — icon tile, name, tagline, open affordance. Live versus planned
+  is text, never a pill. Category deep links (/#cat-<id>) keep working: a
+  fresh load with a hash activates that category's tab.
+- The hero mockup and the card grid are the two places cards are allowed to
+  tile; everywhere else the surface ladder holds: whitespace, hairline,
+  tinted well, card. Never a card in a card, never white cards on the tinted
+  page, never a side stripe, never border plus wide shadow. One shadow at
+  most on the page. Radii: `--radius` 12px, concentric; pills only for small
+  controls.
 - The footer is a mast: wordmark, one honest sentence, links at body weight.

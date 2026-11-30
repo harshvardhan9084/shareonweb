@@ -1,20 +1,24 @@
 'use client'
 
-// Discover — the index. Do-it-first: the working controls (start a session,
-// search the catalog, join with a code) sit in the first viewport. Below the
-// action, the page follows the classic flow — problem, value, how it works,
-// the catalog, trust, answers, one last call — adapted to ShareOnWeb rather
-// than copied from a template. The tool directory renders as individual cards
-// on small screens (a dense paragraph of links is unreadable) and as hairline
-// rows on large ones. Doctrine: DESIGN.md at the repo root.
+// Discover — the index. Do-it-first: the working controls (search the
+// catalog, start a tool, join with a code) sit in the first viewport, beside
+// a stylized product mockup (the "screen-shots like" object the owner asked
+// for). The catalog renders like the directory the owner named as the
+// reference (procsctools.in/tools): a category tab rail over a real card
+// grid, with category deep links (/#cat-<id>) still landing on their group.
+// Visual direction per DESIGN.md (owner directive 2026-11-30): ryzenstudy-style
+// hero — truth badge, warm display headline, bold-clause subtitle, one big
+// search field with its filled button inside, floating fact chips on the
+// mockup. Everything honest: the mockup is labeled as a stylized preview and
+// the real thing starts one click away.
 
 import { useMemo, useRef, useState, useEffect } from 'react'
 import { AppIcon } from '@/components/platform/app-icon'
 import { InstallBanner } from '@/components/platform/install-banner'
 import { usePlatform } from '@/lib/store'
 import { quickStart } from '@/lib/quick-start'
+import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import {
-  APPS,
   CATEGORIES,
   INSTANT_START_APPS,
   appsByCategory,
@@ -24,11 +28,11 @@ import {
   getVariant,
 } from '@/lib/registry'
 import { HOME_FAQS } from '@/lib/seo'
-import { createSession, fetchSession } from '@/lib/api'
+import { fetchSession } from '@/lib/api'
 import { normalizeCode } from '@/lib/code'
 import { Button } from '@/components/ui/button'
 import { CodeInput } from '@/components/platform/code-input'
-import { ShotWall } from '@/components/platform/shot-frame'
+import { ShotFrame, ShotTools, ShotWall } from '@/components/platform/shot-frame'
 import {
   Search,
   CircleAlert,
@@ -37,6 +41,8 @@ import {
   CloudUpload,
   UserPlus,
   Loader2,
+  LayoutGrid,
+  KeyRound,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -100,6 +106,9 @@ export function DiscoverView() {
   const [query, setQuery] = useState('')
   const [focused, setFocused] = useState(false)
   const searchRef = useRef<HTMLDivElement>(null)
+  // The catalog filter: 'all' shows every category group; otherwise the one
+  // category's cards fill the grid.
+  const [activeCat, setActiveCat] = useState<'all' | string>('all')
 
   const [joinCode, setJoinCode] = useState('')
   const [joining, setJoining] = useState(false)
@@ -107,6 +116,7 @@ export function DiscoverView() {
 
   const results = useMemo(() => (query.trim() ? searchApps(query) : []), [query])
   const liveCount = getLiveApps().length
+  const startApps = INSTANT_START_APPS.slice(0, 3)
 
   // Close the suggestion dropdown on outside click.
   useEffect(() => {
@@ -118,12 +128,13 @@ export function DiscoverView() {
   }, [])
 
   // A fresh load of /#cat-<id> — right-click a footer section link, "open in
-  // new tab" — should land on that catalog section, not at the top of the
-  // page. Plain SPA clicks scroll there themselves (footer goCategory); this
-  // covers the URL-is-the-truth case where the section id arrived in the bar.
+  // new tab" — should land on that category: its tab activates and the grid
+  // scrolls into view. Plain SPA clicks scroll there themselves (footer
+  // goCategory); this covers the URL-is-the-truth case.
   useEffect(() => {
     const m = window.location.hash.match(/^#cat-([a-z-]+)$/)
-    if (!m) return
+    if (!m || !CATEGORIES.some((c) => c.id === m[1])) return
+    setActiveCat(m[1])
     const t = window.setTimeout(() => {
       document
         .getElementById(`cat-${m[1]}`)
@@ -131,8 +142,6 @@ export function DiscoverView() {
     }, 120)
     return () => window.clearTimeout(t)
   }, [])
-
-  const startApps = INSTANT_START_APPS.slice(0, 3)
 
   async function joinSession(raw?: string) {
     const normalized = normalizeCode(raw ?? joinCode)
@@ -161,43 +170,39 @@ export function DiscoverView() {
     }
   }
 
+  function openFirstResult() {
+    if (!results[0]) return
+    openApp(results[0].id)
+    setQuery('')
+    setFocused(false)
+  }
+
   return (
     <div>
       {/* ------------------------------------------------------------- hero */}
       <section className="border-b">
-        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:py-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
-          {/* left: the claim and the working controls */}
+        <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-12 sm:py-16 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
+          {/* left: the claim, the search, the one-click starts */}
           <div>
-            <h1 className="max-w-[26ch] font-display text-[clamp(2.5rem,5.2vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.02em]">
-              Every tool you need,
-              <span className="whitespace-nowrap"> already open.</span>
+            <p className="inline-flex items-center gap-2 rounded-full border bg-accent/60 py-1 pl-2.5 pr-3 text-xs font-medium text-foreground">
+              <span aria-hidden="true" className="sow-dot-live size-1.5 rounded-full bg-positive" />
+              {liveCount} free tools — no sign-up, nothing uploaded
+            </p>
+            <h1 className="mt-4 max-w-[24ch] font-display text-[clamp(2.4rem,5.6vw,4.1rem)] font-bold leading-[1.02] tracking-[-0.02em]">
+              Every tool you need,{' '}
+              <span className="sm:whitespace-nowrap">already open.</span>
             </h1>
-            <p className="mt-4 max-w-[52ch] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Zip, convert, compress, hash, format, generate — instantly, right in your browser.
-              Need two devices? Share files, screens and calls live with a code. No accounts,
-              no ads, nothing uploaded.
+            <p className="mt-4 max-w-[54ch] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Zip, convert, compress, hash, format, generate —{' '}
+              <span className="font-semibold text-foreground">{liveCount} tools</span> that run
+              right in your browser. Need two devices? Share files, screens and calls live with a
+              code. <span className="font-semibold text-primary">Free, no accounts, nothing uploaded.</span>
             </p>
 
-            {/* start controls: one filled action, its neighbours quiet */}
-            <div className="mt-7 flex flex-wrap gap-2.5">
-              {startApps.map((id, i) => (
-                <Button
-                  key={id}
-                  size="lg"
-                  variant={i === 0 ? 'default' : 'outline'}
-                  className={cn('h-11 gap-2', i > 0 && 'bg-transparent')}
-                  onClick={() => void quickStart(id)}
-                >
-                  <AppIcon name={startIcon(id)} className="size-4.5" aria-hidden="true" />
-                  {startLabel(id)}
-                </Button>
-              ))}
-            </div>
-
-            {/* intention search */}
+            {/* the search: the hero's main object, filled button inside */}
             <div ref={searchRef} className="relative mt-7 max-w-xl">
               <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 size-4.5 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute left-4.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
               <input
@@ -207,19 +212,24 @@ export function DiscoverView() {
                 onChange={(e) => setQuery(e.target.value)}
                 onFocus={() => setFocused(true)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && results[0]) {
-                    openApp(results[0].id)
-                    setQuery('')
-                  }
+                  if (e.key === 'Enter') openFirstResult()
                   if (e.key === 'Escape') setFocused(false)
                 }}
-                placeholder="What do you want to do? e.g. send photos from my phone to my laptop"
+                placeholder="What do you want to do?"
                 aria-label="Find a tool by describing what you want to do"
-                className="h-12 w-full rounded-lg border bg-card py-3 pl-10 pr-4 text-sm shadow-none transition-colors placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="h-13 w-full rounded-full border bg-card py-3.5 pl-12 pr-32 text-[15px] shadow-none transition-colors placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
               />
+              <Button
+                size="lg"
+                className="absolute right-1.5 top-1/2 h-10 -translate-y-1/2 gap-1.5 rounded-full px-5"
+                onClick={openFirstResult}
+              >
+                Search
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Button>
               {focused && results.length > 0 && (
                 <ul
-                  className="absolute inset-x-0 top-full z-20 mt-2 max-h-80 overflow-y-auto rounded-lg border bg-popover p-1.5 text-left"
+                  className="absolute inset-x-0 top-full z-20 mt-2 max-h-80 overflow-y-auto rounded-xl border bg-popover p-1.5 text-left shadow-sm"
                   role="listbox"
                   aria-label="Matching tools"
                 >
@@ -258,14 +268,11 @@ export function DiscoverView() {
                           // plain click stays in the SPA; modifier clicks pass
                           // through to the browser untouched.
                           <a
-                            href={`/${app.id}`}
-                            onClick={(e) => {
-                              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-                              e.preventDefault()
+                            {...spaAnchorProps(`/${app.id}`, () => {
                               openApp(app.id)
                               setQuery('')
                               setFocused(false)
-                            }}
+                            })}
                             className={itemClass}
                           >
                             {inner}
@@ -288,78 +295,123 @@ export function DiscoverView() {
                 </ul>
               )}
               {focused && query.trim() && results.length === 0 && (
-                <div className="absolute inset-x-0 top-full z-20 mt-2 rounded-lg border bg-popover p-4 text-left text-sm text-muted-foreground">
+                <div className="absolute inset-x-0 top-full z-20 mt-2 rounded-xl border bg-popover p-4 text-left text-sm text-muted-foreground shadow-sm">
                   Nothing matches “{query}” yet. The catalog grows around real intentions. Try
                   “send photos”, “draw together” or “poll”.
                 </div>
               )}
             </div>
-
-            <p className="mt-6 text-sm text-muted-foreground">
-              {APPS.length - liveCount > 0
-                ? `${liveCount} tools live today, ${APPS.length - liveCount} on the way, no accounts needed.`
-                : `${liveCount} tools, no accounts needed.`}
-            </p>
-          </div>
-
-          {/* right: the session code, the product's one real artifact */}
-          <div className="border-t pt-9 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-1">
-            <p
-              className="font-mono text-[clamp(2.75rem,6vw,4.5rem)] font-medium leading-none tracking-tight tabular-nums"
-              translate="no"
-            >
-              K7T<span aria-hidden="true" className="text-primary">-</span>29Q
-            </p>
-            <p className="sr-only">Example session code.</p>
-            <p className="mt-3 max-w-[44ch] text-sm leading-relaxed text-muted-foreground">
-              Every session opens with a code like this. Pass it by link, by QR, or type it in
-              from any browser.
+            <p className="mt-2.5 text-sm text-muted-foreground">
+              Try “send photos”, “compress images” or “poll the room” — or browse the shelf below.
             </p>
 
-            <div className="mt-6 max-w-sm">
-              <CodeInput
-                value={joinCode}
-                onChange={(raw) => {
-                  setJoinCode(raw)
-                  setJoinError(null)
-                }}
-                onComplete={(raw) => void joinSession(raw)}
-                invalid={Boolean(joinError)}
-                disabled={joining}
-              />
+            {/* one-click starts */}
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              {startApps.map((id, i) => (
+                <Button
+                  key={id}
+                  variant={i === 0 ? 'default' : 'outline'}
+                  className={cn('h-10 gap-2', i > 0 && 'bg-transparent')}
+                  onClick={() => void quickStart(id)}
+                >
+                  <AppIcon name={startIcon(id)} className="size-4" aria-hidden="true" />
+                  {startLabel(id)}
+                </Button>
+              ))}
+            </div>
+
+            {/* join row: the product's second door, compact and first-viewport */}
+            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+                <span className="flex items-center gap-1.5 text-sm font-medium">
+                  <KeyRound className="size-4 text-muted-foreground" aria-hidden="true" /> Have a
+                  code?
+                </span>
+                <CodeInput
+                  value={joinCode}
+                  onChange={(raw) => {
+                    setJoinCode(raw)
+                    setJoinError(null)
+                  }}
+                  onComplete={(raw) => void joinSession(raw)}
+                  invalid={Boolean(joinError)}
+                  disabled={joining}
+                  className="max-w-full"
+                />
+              </div>
               {joining && (
                 <p
                   role="status"
-                  className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"
+                  className="flex items-center gap-2 text-xs text-muted-foreground"
                 >
                   <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> Checking the
                   code…
                 </p>
               )}
               {joinError && (
-                <p role="alert" className="mt-2 flex items-start gap-2 text-xs text-destructive">
+                <p role="alert" className="flex items-start gap-2 text-xs text-destructive">
                   <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                   {joinError}
                 </p>
               )}
-            </div>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Or{' '}
               <button
                 onClick={() => openJoin('', true)}
-                className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
               >
-                scan a QR to join
+                or scan a QR
               </button>
-              .
+            </div>
+          </div>
+
+          {/* right: the "screen-shot like" object — a stylized preview of the
+              catalog with floating fact chips; the honesty note sits under
+              the frame so it can never be covered */}
+          <div className="relative mx-auto w-full max-w-md pt-6 lg:max-w-none">
+            <ShotFrame
+              url="shareonweb.vercel.app"
+              className="lg:ml-auto lg:max-w-[27rem]"
+            >
+              <ShotTools />
+            </ShotFrame>
+            <div className="absolute top-0 right-0 flex items-center gap-2.5 rounded-xl border bg-card px-3.5 py-2.5 shadow-sm sm:right-6">
+              <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
+                <KeyRound className="size-4 text-primary" aria-hidden="true" />
+              </span>
+              <span>
+                <span
+                  className="block font-mono text-sm font-semibold leading-none tracking-widest"
+                  translate="no"
+                >
+                  K7T-29Q
+                </span>
+                <span className="mt-1 block text-[10px] leading-none text-muted-foreground">
+                  every session opens with a code
+                </span>
+              </span>
+            </div>
+            <div className="absolute bottom-10 left-0 flex items-center gap-2.5 rounded-xl border bg-card px-3.5 py-2.5 shadow-sm sm:left-2">
+              <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
+                <LayoutGrid className="size-4 text-primary" aria-hidden="true" />
+              </span>
+              <span>
+                <span className="block font-display text-lg font-semibold leading-none">
+                  {liveCount}
+                </span>
+                <span className="mt-1 block text-[10px] leading-none text-muted-foreground">
+                  tools to explore
+                </span>
+              </span>
+            </div>
+            <p className="mt-3 text-center text-xs text-muted-foreground lg:mr-auto lg:max-w-[27rem]">
+              Stylized preview — the real catalog opens the moment you pick a tool.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Screenshot wall — stylized product previews in real browser frames
-          (the owner's "screen-shots like" objects). Honest by labeling: the
-          real thing starts above, one click away. */}
+      {/* Screenshot wall — more stylized product previews in real browser
+          frames (the owner's "screen-shots like" objects). Honest by
+          labeling: the real thing starts above, one click away. */}
       <section className="border-b" aria-labelledby="see-it-heading">
         <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:py-12">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -412,12 +464,7 @@ export function DiscoverView() {
                   {d.fix}
                 </p>
                 <a
-                  href={`/${d.appId}`}
-                  onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-                    e.preventDefault()
-                    openApp(d.appId)
-                  }}
+                  {...spaAnchorProps(`/${d.appId}`, () => openApp(d.appId))}
                   className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   Open {getApp(d.appId)?.name}
@@ -465,88 +512,143 @@ export function DiscoverView() {
 
         {/* ------------------------------------------------------- directory */}
         <section className="border-t py-10 sm:py-12" aria-labelledby="the-tools">
-          <h2
-            id="the-tools"
-            className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
-          >
-            The tools
-          </h2>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2
+              id="the-tools"
+              className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
+            >
+              The tools
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {liveCount} live, free, no account anywhere.
+            </p>
+          </div>
 
-          <div className="mt-4 space-y-9">
+          {/* category rail: filter the grid (the reference directory's tab row) */}
+          <div
+            role="tablist"
+            aria-label="Tool categories"
+            className="mt-5 flex gap-2 overflow-x-auto pb-1.5"
+          >
+            <button
+              role="tab"
+              aria-selected={activeCat === 'all'}
+              onClick={() => setActiveCat('all')}
+              className={cn(
+                'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
+                activeCat === 'all'
+                  ? 'bg-primary font-medium text-primary-foreground'
+                  : 'border bg-card text-foreground hover:bg-accent',
+              )}
+            >
+              All tools
+              <span className={cn('text-xs', activeCat === 'all' ? 'opacity-80' : 'text-muted-foreground')}>
+                {liveCount}
+              </span>
+            </button>
             {CATEGORIES.map((cat) => {
+              const active = activeCat === cat.id
+              const count = appsByCategory(cat.id).filter((a) => a.status === 'live').length
+              return (
+                <button
+                  key={cat.id}
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveCat(cat.id)}
+                  className={cn(
+                    'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
+                    active
+                      ? 'bg-primary font-medium text-primary-foreground'
+                      : 'border bg-card text-foreground hover:bg-accent',
+                  )}
+                >
+                  <AppIcon name={cat.icon} className="size-4" aria-hidden="true" />
+                  {cat.label}
+                  <span className={cn('text-xs', active ? 'opacity-80' : 'text-muted-foreground')}>
+                    {count}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          {/* the grid: every tool a card — icon tile, name, tagline, open.
+              In "all", the cards group under their category headers (each
+              group keeps its /#cat-<id> deep-link target); a filtered tab
+              shows just that category's cards. */}
+          <div
+            id="tools-grid"
+            role="tabpanel"
+            aria-label="Tool catalog"
+            className="mt-6 space-y-9"
+          >
+            {CATEGORIES.filter((cat) => activeCat === 'all' || activeCat === cat.id).map((cat) => {
               const apps = appsByCategory(cat.id)
               return (
                 <div
                   key={cat.id}
                   id={`cat-${cat.id}`}
-                  className="grid scroll-mt-20 gap-3 lg:grid-cols-[210px_1fr] lg:gap-x-10"
+                  className="scroll-mt-24"
                 >
-                  <div>
-                    <h3 className="font-medium">{cat.label}</h3>
-                    <p className="mt-0.5 text-sm text-muted-foreground">{cat.purpose}</p>
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <h3 className="flex items-center gap-2 font-display text-lg font-semibold tracking-[-0.01em]">
+                      <AppIcon name={cat.icon} className="size-4.5 text-primary" aria-hidden="true" />
+                      {cat.label}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">{cat.purpose}</p>
+                    <span className="ml-auto text-xs text-muted-foreground">
+                      {apps.filter((a) => a.status === 'live').length} of {apps.length} live
+                    </span>
                   </div>
-                  {/* Cards on small screens — each tool a real, noticeable target;
-                      hairline rows on large screens. */}
-                  <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:block">
-                    {apps.map((app, i) => {
+                  <ul className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+                    {apps.map((app) => {
                       const live = app.status === 'live'
-                      const cardClass = cn(
-                        'group flex h-full w-full flex-col gap-2 rounded-lg border bg-card p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
-                        'hover:border-foreground/25 active:bg-muted',
-                        'lg:-mx-3 lg:w-[calc(100%+1.5rem)] lg:flex-row lg:items-center lg:gap-4 lg:rounded-md lg:border-0 lg:bg-transparent lg:px-3 lg:py-3',
-                        'lg:hover:bg-accent lg:active:bg-muted',
-                        !live && 'lg:text-muted-foreground',
-                      )
                       const body = (
                         <>
-                          <AppIcon
-                            name={app.icon}
-                            className={cn(
-                              'size-5 shrink-0',
-                              live ? 'text-primary' : 'text-muted-foreground',
-                            )}
-                            aria-hidden="true"
-                          />
+                          <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10">
+                            <AppIcon
+                              name={app.icon}
+                              className={cn('size-5', live ? 'text-primary' : 'text-muted-foreground')}
+                              aria-hidden="true"
+                            />
+                          </span>
                           <span className="min-w-0">
                             <span
                               className={cn(
-                                'block text-[15px] font-medium',
+                                'block text-[15px] font-medium leading-snug',
                                 !live && 'text-muted-foreground',
                               )}
                             >
                               {app.name}
                             </span>
-                            <span className="mt-0.5 line-clamp-2 block text-sm text-muted-foreground lg:mt-0 lg:truncate lg:line-clamp-none">
+                            <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-muted-foreground">
                               {app.tagline}
                             </span>
-                            {app.variants && app.variants.length > 1 && (
-                              <span className="mt-0.5 block text-[11px] text-muted-foreground/80 lg:mt-0.5">
-                                {app.variants.map((v) => v.name).join(' · ')}
-                              </span>
-                            )}
                           </span>
                           <span
                             className={cn(
-                              'mt-auto flex shrink-0 items-center gap-1 text-sm lg:mt-0 lg:ml-auto',
-                              live ? 'text-muted-foreground' : 'text-muted-foreground/70',
+                              'mt-auto inline-flex items-center gap-1 text-sm font-medium',
+                              live ? 'text-primary' : 'text-muted-foreground/70',
                             )}
                           >
                             {live ? (
                               <>
-                                <span className="hidden sm:inline">open</span>
+                                Open
                                 <ArrowRight
-                                  className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+                                  className="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
                                   aria-hidden="true"
                                 />
                               </>
                             ) : (
-                              'planned'
+                              'Planned'
                             )}
                           </span>
                         </>
                       )
+                      const cardClass =
+                        'group flex h-full w-full flex-col gap-3 rounded-lg border bg-card p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none hover:border-foreground/25 hover:bg-accent/50 active:bg-muted'
                       return (
-                        <li key={app.id} className={cn(i > 0 && 'lg:border-t lg:border-border')}>
+                        <li key={app.id}>
                           {live ? (
                             // A real anchor with the tool's own path: the URL
                             // shows in the status bar on hover and the browser
@@ -554,12 +656,7 @@ export function DiscoverView() {
                             // clicks keep their native behavior; a plain click
                             // stays inside the SPA.
                             <a
-                              href={`/${app.id}`}
-                              onClick={(e) => {
-                                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-                                e.preventDefault()
-                                openApp(app.id)
-                              }}
+                              {...spaAnchorProps(`/${app.id}`, () => openApp(app.id))}
                               aria-label={`Open ${app.name}: ${app.tagline}`}
                               className={cardClass}
                             >
@@ -632,7 +729,7 @@ export function DiscoverView() {
 
         {/* ------------------------------------------------------- last CTA */}
         <section className="border-t py-10 sm:py-12" aria-label="Start now">
-          <div className="rounded-lg border bg-card p-6 sm:p-8">
+          <div className="rounded-xl border bg-card p-6 sm:p-8">
             <h2 className="max-w-[30ch] font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
               Start with what you need right now.
             </h2>
@@ -644,7 +741,6 @@ export function DiscoverView() {
               {startApps.map((id, i) => (
                 <Button
                   key={id}
-                  size="lg"
                   variant={i === 0 ? 'default' : 'outline'}
                   className={cn('h-11 gap-2', i > 0 && 'bg-transparent')}
                   onClick={() => void quickStart(id)}
@@ -654,7 +750,6 @@ export function DiscoverView() {
                 </Button>
               ))}
               <Button
-                size="lg"
                 variant="outline"
                 className="h-11 bg-transparent"
                 onClick={() =>

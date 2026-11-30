@@ -1,40 +1,51 @@
 # ShareOnWeb brand assets
 
-## Current mark (v8, 2026-11-30) — "the share-path S"
+## Current mark (v9, 2026-11-30) — "the S+W share network"
 
-Adopted with the return to the ShareOnWeb name (fifth brand event: ShareOnWeb →
-Toolhive → Kontivo → ToolDock → ShareOnWeb). Two owner rejections shaped it:
-the first v7 attempt (11-node diamond + browser window) was unfaithful to the
-concept, and v7b drew the two share icons as DISCONNECTED chevrons — 6 dots,
-4 strokes, a visual gap between the halves — which read as two random arrows,
-not an S. v8 follows the directive literally: **two standard 2-line/3-dot
-share icons, mirrored, forming ONE continuous S**. The pair shares the middle
-diagonal, so the mark is 4 nodes + 3 strokes: the top icon is the classic
-share glyph (lone hub left, paired dots right), the bottom icon is its exact
-mirror, and the shared spine is what makes the eye read a single S. The top
-terminal is a globe (🌐) — the web everything shares through.
+Sixth brand event. v8 ("the share-path S": two mirrored 2-line/3-dot share
+icons forming one continuous S, globe as the top terminal) was accepted by
+the owner — "the current logo is really good" — but read as "so empty". The
+owner supplied an outline sketch (SW_logo_outline_inspiration.png) that
+contains, in their words, "S and W and the globe icon in very center", and
+asked for the inspiration to be adopted with the brand colours filling it.
 
-Geometry (512 viewBox, 180°-rotationally symmetric about the centre):
-terminals/hubs P1(368,80) globe · P2(120,171) hub · P3(392,341) hub ·
-P4(144,432) tip. Strokes 28px round-cap green: P1→P2 (trimmed so the cap
-clears the hollow globe ring), P2→P3 (the shared spine), P3→P4. Nodes 34px:
-P2/P3/P4 solid cyan; the globe is hollow — green ring (12px) over a cyan
-meridian ellipse (rx14) + cyan equator, so the 🌐 reads at every size.
+v9 redraws the sketch faithfully: **seven share nodes joined by DOUBLE
+parallel lines** (the 2-line/3-dot share-glyph DNA, repeated across eight
+edges), arranged as two diamonds sharing the central hub — the serpentine
+trace reads S, the mirrored lower pair reads W — and the **globe sits at the
+very center of the canvas**, behind the hub node, exactly as in the sketch.
+Paint order matches the sketch: globe first, connectors over it (they pass
+through the ring band and terminate at the hub), nodes on top. Filled with
+the permanent palette: six satellites Pool Cyan, the hub Signal Green,
+connectors and ring Signal Green, meridians Pool Cyan.
 
-**The permanent palette** (owner directive 2026-11-30: define once, never
-drift — also documented in `src/app/tokens.css`):
+Geometry (512 viewBox, symmetric about the centre): satellites r28 at
+TC(256,80) · UL(104,176) · UR(408,176) · LL(104,336) · LR(408,336) ·
+BC(256,432); hub r40 at C(256,256); globe ring r66 (13px green stroke) with
+cyan meridian ellipse (rx26) + cyan equator; connectors are PAIRS of 13px
+round-cap green strokes offset ±10 perpendicular, running node-centre to
+node-centre across edges TC-UL, TC-UR, UL-C, UR-C, C-LL, C-LR, LL-BC,
+LR-BC. Legibility eyeballed at 512/128/96/64/32/16 px (at 16 the double
+lines merge into single strokes — the seven dots + ring carry the shape,
+same as v8).
 
-- **brand cyan** `#079fc2` — the share nodes
-- **brand green** `#00866d` — connectors, browser window outline, wordmark
-- **brand tint** `#f2f9fb` — icon tile / OG background
-- **theme green** `#009966` — viewport themeColor / PWA
-- **UI signal** emerald `oklch(0.55 0.145 163.225)` — interface accent, kept
-  separate from the mark (identity colours never leak into UI chrome)
+**The permanent palette** (owner directive 2026-11-30, deduplicated in the
+same pass: the five look-alike greens collapsed into ONE green family —
+full table in `src/app/tokens.css` and `DESIGN.md`):
 
-UI chrome does NOT use the brand family; the interface keeps the emerald
-signal from `src/app/tokens.css`. The mark exposes them through tokens
-(`--brand-node`, `--brand-edge`, `--brand-tint`, `--brand-wordmark`),
-brightened in dark mode so the mark keeps its contrast.
+- **Signal Green** `#00866d` · oklch(0.553 0.106 173.5) — THE green: the
+  mark's hub, connectors and ring, the wordmark, filled controls, links,
+  focus, positive status, the browser theme colour (was `#009966`), and the
+  UI signal (was oklch(0.55 0.145 163)). Dark siblings `#1cab8d`, `#3cc9a9`.
+- **Pool Cyan** `#079fc2` · oklch(0.651 0.118 221.1) — the mark's satellites
+  and meridians. Dark sibling `#2ab3d6`.
+- **Mist Tint** `#f2f9fb` — icon tile / OG background.
+- Paper & Ink, Caution Amber, Alert Red — see tokens.css.
+
+UI chrome reads the same tokens file through theme utilities; the mark
+exposes the identity colours through `--brand-node`, `--brand-edge`,
+`--brand-tint`, `--brand-wordmark`, brightened in dark mode within the same
+hues.
 
 Sources of truth (geometry identical across all of them — keep in sync):
 
@@ -48,9 +59,9 @@ Sources of truth (geometry identical across all of them — keep in sync):
   `variant="color" | "mono"`) and `BrandLockup` (mark + wordmark in the app
   display face)
 
-Historical note: the ToolDock v6 "dock" mark (2×2 blocks, one open slot) was
-replaced wholesale in this rename; its geometry lives in git history
-(commit before 2026-11-30).
+Historical note: v8's geometry (4 nodes + 3 strokes, globe top terminal)
+lives in git history and is described in worklog 24; the v6 "dock" (ToolDock)
+mark lives in the commit before 2026-11-30.
 
 Where each variant is respected:
 

@@ -24,6 +24,14 @@ export type View =
   | { name: 'privacy' }
   | { name: 'terms' }
   | { name: 'links' }
+  | { name: 'contact' }
+  | { name: 'security' }
+  | { name: 'accessibility' }
+  | { name: 'roadmap' }
+  | { name: 'press' }
+  | { name: 'pricing' }
+  | { name: 'status' }
+  | { name: 'site-map' }
 
 /** The flat content pages, in menu order — one source for parsePath, the
  * sitemap and the menus. */
@@ -32,8 +40,16 @@ export const CONTENT_PATHS = [
   '/how-to-use',
   '/blog',
   '/changelog',
+  '/roadmap',
   '/rate',
   '/feature-request',
+  '/contact',
+  '/security',
+  '/accessibility',
+  '/press',
+  '/pricing',
+  '/status',
+  '/sitemap',
   '/privacy',
   '/terms',
   '/links',
@@ -65,6 +81,14 @@ export function parsePath(pathname: string): View | null {
   if (path === '/privacy') return { name: 'privacy' }
   if (path === '/terms') return { name: 'terms' }
   if (path === '/links') return { name: 'links' }
+  if (path === '/contact') return { name: 'contact' }
+  if (path === '/security') return { name: 'security' }
+  if (path === '/accessibility') return { name: 'accessibility' }
+  if (path === '/roadmap') return { name: 'roadmap' }
+  if (path === '/press') return { name: 'press' }
+  if (path === '/pricing') return { name: 'pricing' }
+  if (path === '/status') return { name: 'status' }
+  if (path === '/sitemap') return { name: 'site-map' }
   const slug = decodeURIComponent(path.slice(1))
   if (slug.includes('/')) return null
   const resolved = resolveAppId(slug.toLowerCase())
@@ -97,6 +121,7 @@ function urlForView(v: View): string {
   if (v.name === 'app') return `/${v.appId}`
   if (v.name === 'session') return `/${v.code}`
   if (v.name === 'post') return `/blog/${v.slug}`
+  if (v.name === 'site-map') return '/sitemap'
   return `/${v.name}`
 }
 
@@ -175,6 +200,14 @@ const CONTENT_VIEW_TITLES: Record<string, string> = {
   privacy: `Privacy · ${SITE_NAME}`,
   terms: `Terms · ${SITE_NAME}`,
   links: `Links · ${SITE_NAME}`,
+  contact: `Contact · ${SITE_NAME}`,
+  security: `Security · ${SITE_NAME}`,
+  accessibility: `Accessibility · ${SITE_NAME}`,
+  roadmap: `Roadmap · ${SITE_NAME}`,
+  press: `Press kit · ${SITE_NAME}`,
+  pricing: `Pricing · ${SITE_NAME}`,
+  status: `Status · ${SITE_NAME}`,
+  'site-map': `Sitemap · ${SITE_NAME}`,
 }
 
 function loadRecent(): RecentSession[] {

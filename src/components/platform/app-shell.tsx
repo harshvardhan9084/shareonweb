@@ -94,6 +94,38 @@ const LinksView = nextDynamic(
   () => import('@/components/platform/links-view').then((m) => m.LinksView),
   { ssr: false },
 )
+const ContactView = nextDynamic(
+  () => import('@/components/platform/contact-view').then((m) => m.ContactView),
+  { ssr: false },
+)
+const SecurityView = nextDynamic(
+  () => import('@/components/platform/security-view').then((m) => m.SecurityView),
+  { ssr: false },
+)
+const AccessibilityView = nextDynamic(
+  () => import('@/components/platform/accessibility-view').then((m) => m.AccessibilityView),
+  { ssr: false },
+)
+const RoadmapView = nextDynamic(
+  () => import('@/components/platform/roadmap-view').then((m) => m.RoadmapView),
+  { ssr: false },
+)
+const PressView = nextDynamic(
+  () => import('@/components/platform/press-view').then((m) => m.PressView),
+  { ssr: false },
+)
+const PricingView = nextDynamic(
+  () => import('@/components/platform/pricing-view').then((m) => m.PricingView),
+  { ssr: false },
+)
+const StatusView = nextDynamic(
+  () => import('@/components/platform/status-view').then((m) => m.StatusView),
+  { ssr: false },
+)
+const SiteMapView = nextDynamic(
+  () => import('@/components/platform/site-map-view').then((m) => m.SiteMapView),
+  { ssr: false },
+)
 const JoinDialog = nextDynamic(
   () => import('@/components/platform/join-dialog').then((m) => m.JoinDialog),
   { ssr: false },
@@ -364,6 +396,22 @@ export function AppShell({ initialView }: { initialView?: View }) {
           <TermsView />
         ) : shownView.name === 'links' ? (
           <LinksView />
+        ) : shownView.name === 'contact' ? (
+          <ContactView />
+        ) : shownView.name === 'security' ? (
+          <SecurityView />
+        ) : shownView.name === 'accessibility' ? (
+          <AccessibilityView />
+        ) : shownView.name === 'roadmap' ? (
+          <RoadmapView />
+        ) : shownView.name === 'press' ? (
+          <PressView />
+        ) : shownView.name === 'pricing' ? (
+          <PricingView />
+        ) : shownView.name === 'status' ? (
+          <StatusView />
+        ) : shownView.name === 'site-map' ? (
+          <SiteMapView />
         ) : (
           <HelpView />
         )}

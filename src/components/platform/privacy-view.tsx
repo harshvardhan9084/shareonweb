@@ -1,105 +1,413 @@
 'use client'
 
-// /privacy — the short, honest policy. Every claim mirrors actual behavior:
-// the instant tools compute locally; sessions relay only signaling metadata
-// and expire after 24 hours; a handful of localStorage keys hold preferences.
-// Where third parties are genuinely involved (model CDN, speed endpoints),
-// the page says so.
+// /privacy — long-form privacy policy in numbered legal sections, with an
+// in-page table of contents (plain same-page anchors, keyboard reachable).
+// Every factual claim mirrors code that was read before it was written: the
+// instant tools compute locally; live sessions keep room state (session
+// metadata, shared content, completed files within the cap) on the relay for
+// at most 24 hours, unencrypted at rest; the localStorage keys enumerated in
+// section 6 are the real ones found in src/; the third-party touchpoints are
+// the ones the tools actually use. Nothing here is asserted that the source
+// code cannot back up.
 
 import { ContentShell, ProseH2, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
+import { GITHUB_REPO_URL } from '@/lib/site'
+
+const LINK = 'font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground'
+
+const SECTIONS: { id: string; label: string }[] = [
+  { id: 'p-1', label: 'Introduction and scope' },
+  { id: 'p-2', label: 'The short version' },
+  { id: 'p-3', label: 'What is not collected' },
+  { id: 'p-4', label: 'What never leaves your device' },
+  { id: 'p-5', label: 'What exists on a server during live sessions' },
+  { id: 'p-6', label: 'Storage on your device' },
+  { id: 'p-7', label: 'Service worker and offline cache' },
+  { id: 'p-8', label: 'Third-party touchpoints' },
+  { id: 'p-9', label: 'Data retention' },
+  { id: 'p-10', label: 'Your rights and choices' },
+  { id: 'p-11', label: 'Children' },
+  { id: 'p-12', label: 'Security' },
+  { id: 'p-13', label: 'International transfers' },
+  { id: 'p-14', label: 'Changes to this policy' },
+  { id: 'p-15', label: 'Contact' },
+]
 
 export function PrivacyView() {
   const navigate = usePlatform((s) => s.navigate)
+
   return (
     <ContentShell
       eyebrow="Privacy"
-      title="What moves, what stays, what never exists"
-      description="Last updated 2026-11-30. This policy is short because the architecture makes it short: for the instant tools there is nothing to send and nowhere to send it."
+      title="Privacy policy"
+      description="Last updated 2026-11-30. This policy is written to be checkable: it states exactly what data exists and where, in plain sentences, and the source code that backs every claim is public."
     >
+      <nav aria-label="On this page" className="rounded-xl border bg-card p-4">
+        <p className="text-sm font-semibold text-foreground">On this page</p>
+        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+          {SECTIONS.map((s, i) => (
+            <li key={s.id} className="text-sm">
+              <a href={`#${s.id}`} className={LINK}>
+                {i + 1}. {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
       <div className="space-y-4">
-        <ProseH2>The one-line version</ProseH2>
+        <ProseH2 id="p-1">1. Introduction and scope</ProseH2>
         <ProseP>
-          Instant tools never upload your data — the work runs in your browser. Live
-          sessions connect browsers to each other, keep only room state (codes, not
-          content) on the relay for at most 24 hours, and discard it when the session
-          ends. There are no accounts, no analytics, no trackers, no ad networks.
+          This policy covers the ShareOnWeb website, its instant tools, and its live
+          sessions joined by a six-character code. It is published by the builder,
+          Harshvardhan, who runs the service solo from India. There is no data team
+          and no data operation, because there is barely any data; that is a design
+          decision, not an accident, and this page describes the design.
         </ProseP>
-      </div>
-
-      <div className="space-y-4">
-        <ProseH2>What the instant tools send: nothing</ProseH2>
         <ProseP>
-          Zip, image compression, hashing, JSON formatting, QR generation, unit
-          conversion, calculators and the rest of the catalog compute on your device.
-          Your files and text never leave the tab. Two marked exceptions, disclosed
-          in the tools themselves:
-        </ProseP>
-        <ProseUL
-          items={[
-            'Background removal fetches an AI model (~80 MB, once) from the vendor CDN. Your image still never uploads — the model travels to you, not the reverse.',
-            'Speed test talks to Cloudflare\u2019s public measurement endpoints from your browser, because throughput cannot be measured without moving bytes. The test prints exactly how much data it moved, and no result is stored anywhere.',
-          ]}
-        />
-      </div>
-
-      <div className="space-y-4">
-        <ProseH2>What live sessions keep: room state, for 24 hours</ProseH2>
-        <ProseP>
-          To connect two strangers\u2019 browsers, a relay service handles signaling —
-          the session code, which two browsers are meeting, and the technical
-          hand-off. That room state expires after 24 hours. File, text, screen and
-          call content flows between the browsers (peer-to-peer where the network
-          allows; relayed as an encrypted pipe when it does not). The relay does not
-          store your content, and a session\u2019s contents exist only while it runs.
-        </ProseP>
-      </div>
-
-      <div className="space-y-4">
-        <ProseH2>What stays in your browser</ProseH2>
-        <ProseUL
-          items={[
-            'Your recent session codes and display name, so "My Sessions" works — stored in localStorage on your device.',
-            'The rating you give on the Rate page — localStorage, this browser only.',
-            'Theme preference (light/dark) and per-tool drafts or checklists that tools explicitly save locally.',
-            'Clearing your browser data removes all of it; there is no server copy to delete.',
-          ]}
-        />
-      </div>
-
-      <div className="space-y-4">
-        <ProseH2>What this site does not do</ProseH2>
-        <ProseUL
-          items={[
-            'No cookies for tracking, no fingerprinting, no analytics or telemetry of any kind.',
-            'No accounts, so there is no email, phone number or identity to leak — none is ever asked for.',
-            'No third-party ad scripts, consent banners, or "legitimate interest" toggles — the page loads what it needs to work and nothing else.',
-            'No sale or sharing of data, because for instant tools the site never receives any.',
-          ]}
-        />
-      </div>
-
-      <div className="space-y-4">
-        <ProseH2>Contact</ProseH2>
-        <ProseP>
-          Questions about this policy, or a privacy concern with a specific tool:{' '}
-          <button
-            onClick={() => navigate({ name: 'feature-request' })}
-            className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-          >
-            open an issue on GitHub
-          </button>{' '}
-          — it goes straight to the builder, and the source code is public to audit
-          every claim here.
-        </ProseP>
-        <ProseMeta>
-          See also{' '}
+          The full source code is public at{' '}
+          <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
+            github.com/harshvardhan9084/shareonweb
+          </a>
+          , including the relay service that handles live sessions. That matters for a
+          privacy policy: instead of trusting a summary, you can compare every claim
+          here against what the code actually does. Section 2 gives the short version;
+          the rest of the page is the detail behind it. These pages are companions to
+          the{' '}
           <a
             {...spaAnchorProps('/terms', () => navigate({ name: 'terms' }))}
-            className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+            className={LINK}
           >
-            the Terms of use
+            terms of use
+          </a>
+          .
+        </ProseP>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="p-2">2. The short version</ProseH2>
+        <ProseP>
+          For the instant tools, there is nothing to send and nowhere to send it: the
+          work runs in your browser, so your files and text never leave your device.
+        </ProseP>
+        <ProseP>
+          For live sessions, a relay server holds session state (the code, the
+          participants, the shared content of the session) for the life of the
+          session, at most 24 hours, and then deletes it.
+        </ProseP>
+        <ProseP>
+          Your browser keeps a handful of preferences and drafts on your own device
+          until you clear them. There are no accounts, no analytics, no ads, no
+          trackers, and no cookies set by the app. If you read only this section, you
+          have the policy; the rest is evidence.
+        </ProseP>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="p-3">3. What is not collected</ProseH2>
+        <ProseP>
+          The absence list is the most important part of this policy, so it comes
+          early and plainly:
+        </ProseP>
+        <ProseUL
+          items={[
+            'No accounts, so no names, email addresses, phone numbers or passwords are ever asked for anywhere in the product.',
+            'No analytics, no telemetry and no error-tracking service: the site never reports a visit, a tool run or a crash to anyone.',
+            'No ads, no ad networks and no affiliate scripts.',
+            'No fingerprinting, no tracking pixels, no cross-site tracking of any kind.',
+            'No cookies: the app sets none, which is why there is no consent banner and nothing to consent to.',
+            'No sale or sharing of data with data brokers, because for the instant tools the site never receives any data to sell.',
+          ]}
+        />
+        <ProseP>
+          If one of these ever changes, this section changes with it, and the date at
+          the top of the page moves.
+        </ProseP>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="p-4">4. What never leaves your device</ProseH2>
+        <ProseP>
+          The instant tools compute locally. Zipping a folder, compressing or
+          converting an image, hashing a file to verify a download, formatting JSON,
+          generating QR codes and barcodes, converting units, every calculator, the
+          password generator, merging and splitting PDFs, building a resume,
+          scrubbing metadata from photos, checking a checklist: all of it runs in your
+          tab. Your files and text are processed in the browser and stay in the
+          browser. Close the tab and there is nothing left to clean up.
+        </ProseP>
+        <ProseP>
+          A tool that genuinely needs the network says so on its own page. Two
+          examples, both marked in the interface: background removal fetches its AI
+          model once from the vendor CDN (your image still never uploads; the model
+          travels to you, not the reverse), and the speed test moves real bytes to
+          measure throughput (it prints how much it moved and stores no result).
+        </ProseP>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="p-5">5. What exists on a server during live sessions</ProseH2>
+        <ProseP>
+          Two strangers’ browsers cannot find each other without help, so a live
+          session starts with a registry call: the server allocates a six-character
+          code and stores a small session row containing the code, which tool the
+          session is for, an optional title you set, the creation time, the expiry
+          time (24 hours) and a closed flag.
+        </ProseP>
+        <ProseP>
+          Joining connects your browser to the relay over an encrypted connection.
+          The relay handles signaling: which participants are in the room (your
+          display name and device type), and the technical hand-off that lets browsers
+          set up their own direct connections.
+        </ProseP>
+        <ProseP>
+          In file, text and collaboration sessions, the relay also holds the room
+          state so late joiners and reconnects stay in sync: shared text items, chat
+          messages, whiteboard strokes, polls, the shared note, and files that
+          finished transferring within the persistence cap (20 MB per file by default;
+          larger transfers and in-flight ones live only in memory while the session
+          runs). A file moving through the session is buffered on the relay while it
+          transfers. To be plain about it: this room state is held as ordinary,
+          unencrypted data at rest, though the connections to and from the relay are
+          encrypted in transit.
+        </ProseP>
+        <ProseP>
+          Screen sharing and calls are different: the browsers connect directly to
+          each other over WebRTC, and the media is encrypted by the browser itself,
+          because every WebRTC peer connection uses DTLS encryption as the standard
+          requires. The relay only forwards the connection setup. Google’s public STUN
+          servers help the browsers discover a network path, which means those servers
+          see your IP address during a call or screen share.
+        </ProseP>
+        <ProseP>
+          Everything expires with the session. The code stops working 24 hours after
+          creation and its data is deleted; a room with nobody in it is swept sooner,
+          after 2 hours empty. The practical rule for you: do not put anything into a
+          session that you would not be comfortable with under this architecture.
+        </ProseP>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="p-6">6. Storage on your device</ProseH2>
+        <ProseP>
+          The site keeps preferences and drafts in your browser’s localStorage. These
+          stay on your device until you clear them, and no server copy exists to
+          delete. Here is the complete list of keys the code actually writes, with
+          what each one keeps:
+        </ProseP>
+        <ProseUL
+          items={[
+            'sow.recent.v1: your recent session codes (code, tool, timestamps, optional label), capped at 20, shown on the My Sessions page.',
+            'sow.profile.name: the display name you type for sessions.',
+            'theme: your light or dark choice, written by the theme library.',
+            'sow.pwa.dismissedUntil: when you dismissed the install prompt, so it stops asking.',
+            'sow.rating.v1: the rating you leave on the Rate page; it lives in this browser only.',
+            'kontivo-resume-draft: your Resume Builder draft, autosaved as you type. The name is kept from an earlier version of the codebase on purpose, so saved drafts survive.',
+            'kontivo-checklist-v1: your Checklist tool items, saved the same way.',
+            'sow.loc.v1: your settings for the live location panel in sessions.',
+            'sow.audio.profile: your audio processing choices for calls.',
+            'sow.notes.<code> and sow.present.notes.<code>: notes you write in a call or a presentation, keyed by session code, kept on your device and never transmitted.',
+          ]}
+        />
+        <ProseP>
+          A few legacy keys (relay.recent.v1, relay.profile.name, sow.pwa.dismissed)
+          are read once to migrate older data and are removed when found. One
+          sessionStorage key, sow.client.id, holds a random per-tab identifier so
+          items inside a session can be labeled “mine”; it disappears when the tab
+          closes. Clearing your browser’s site data removes every item above in one
+          step.
+        </ProseP>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="p-7">7. Service worker and offline cache</ProseH2>
+        <ProseP>
+          In production builds the site registers a service worker (currently cache
+          version sow-shell-v13) to make the product work offline. It precaches the
+          app shell, the instant tool pages and the immutable build assets those pages
+          reference, so a repeat visit opens instantly on a weak network and an
+          installed app opens with no connection at all.
+        </ProseP>
+        <ProseP>
+          Live traffic is never touched: session links, the relay socket and every API
+          call pass straight through. A session link opened offline shows an honest
+          offline page, never a fake room. When a new worker version activates, it
+          deletes every older cache, and clearing your browser’s storage clears the
+          cache too. The cache holds the app’s own files, not data about you.
+        </ProseP>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="p-8">8. Third-party touchpoints</ProseH2>
+        <ProseP>
+          The honest list of every place a third party can be involved, beyond the
+          hosting itself:
+        </ProseP>
+        <ProseUL
+          items={[
+            'Background removal: the AI model, about 80 MB fetched once, comes from the vendor’s CDN and is then cached by your browser. Your image is segmented in your tab and never uploads.',
+            'Speed test: talks to Cloudflare’s public measurement endpoints at speed.cloudflare.com, because throughput cannot be measured without moving bytes. No ShareOnWeb server is involved and no result is stored.',
+            'Calls and screen sharing: your browser contacts Google’s public STUN servers to discover a network path, so your IP address is visible to that service during setup. The media itself is DTLS-encrypted by the browser.',
+            'Live caption translation in a session: caption text, in capped batches, is sent to the ShareOnWeb server and forwarded to an AI translation model, then returned to the session. Nothing is stored by that route.',
+            'Hosting: the website runs on Vercel and the relay on its own hosted infrastructure. As with any hosted website, those providers may keep standard request logs. The site sends nothing to any analytics service, so such logs are the only record that a visit happened.',
+            'Search consoles: the page head carries Google and Bing site-verification meta tags. They prove to those consoles that the site owner controls the domain; they are plain meta tags, not cookies and not tracking.',
+          ]}
+        />
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="p-9">9. Data retention</ProseH2>
+        <ProseP>
+          Session registry rows and room state live at most 24 hours from session
+          creation, then are deleted at expiry. A room nobody is in is swept after 2
+          hours empty, and closing a session ends it immediately. The hosted stores
+          behind the relay use matching expiry times, so nothing lingers past the
+          session contract.
+        </ProseP>
+        <ProseP>
+          The localStorage keys in section 6 stay on your device until you clear
+          them; nothing expires behind your back and nothing is uploaded from them.
+          The service worker cache holds the app’s own files until a new version
+          replaces it or you clear your browser storage.
+        </ProseP>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="p-10">10. Your rights and choices</ProseH2>
+        <ProseP>
+          There is no account to delete and no profile to export or correct, because
+          no identity data exists. The choices that matter are all in your hands:
+        </ProseP>
+        <ProseUL
+          items={[
+            'Clear your browser’s site data to remove every localStorage key listed in section 6 at once; the My Sessions page also has its own control for clearing your recent list.',
+            'Close a session to end it immediately, or simply let it expire within 24 hours.',
+            'Clear the display name from the session view if you no longer want it stored.',
+            'Use the tools knowing the instant ones send nothing, and read a tool’s own page when it discloses a network touchpoint.',
+          ]}
+        />
+        <ProseP>
+          If you have a question that this page does not answer, the{' '}
+          <a
+            {...spaAnchorProps('/contact', () => navigate({ name: 'contact' }))}
+            className={LINK}
+          >
+            contact page
+          </a>{' '}
+          reaches the builder directly.
+        </ProseP>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="p-11">11. Children</ProseH2>
+        <ProseP>
+          The service does not knowingly collect personal data from children, because
+          it does not knowingly collect personal data from anyone. There is no age
+          gate, because there is nothing to gate; no birthdate, name or contact
+          detail is ever requested.
+        </ProseP>
+        <ProseP>
+          Live sessions are the one place a young person can meet people they do not
+          know, so parental guidance is genuinely good practice here. A parent or
+          guardian can review the same tools and clear the browser storage in one
+          step; nothing on the server identifies a child or anyone else.
+        </ProseP>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="p-12">12. Security</ProseH2>
+        <ProseP>
+          What is in place: transport encryption for the site and the relay, WebRTC
+          media encrypted by the browser itself, six-character session codes that
+          expire, and a data floor that keeps nothing at rest beyond the 24 hour
+          session window. Since most of the product never touches a server and the
+          rest deletes itself, there is no large database to breach.
+        </ProseP>
+        <ProseP>
+          The honest limits: this is a solo project. There is no SOC 2 report, no ISO
+          certification and no security team, and the relay holds session room content
+          unencrypted at rest, as section 5 states plainly. The strongest control is
+          the architecture, and the strongest verification is the public source code,
+          which lets anyone compare these claims with the actual behavior line by
+          line.
+        </ProseP>
+        <ProseP>
+          If you find a security problem, report it through the{' '}
+          <a
+            {...spaAnchorProps('/contact', () => navigate({ name: 'contact' }))}
+            className={LINK}
+          >
+            contact page
+          </a>
+          . It reaches the builder directly, and it will be taken seriously.
+        </ProseP>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="p-13">13. International transfers</ProseH2>
+        <ProseP>
+          The website and the relay run on commercial hosting platforms that operate
+          in several regions, so the session registry rows and room state described in
+          section 5 may be processed in a country different from yours. Where they
+          run is a deployment fact, and the code does not pin it down.
+        </ProseP>
+        <ProseP>
+          The main safeguard is minimization: instant tools send nothing at all, and
+          live session data is limited to what section 5 lists and expires within 24
+          hours. By design there is very little to transfer.
+        </ProseP>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="p-14">14. Changes to this policy</ProseH2>
+        <ProseP>
+          The date at the top of the page moves whenever this policy changes, and
+          material changes also get an entry in the{' '}
+          <a
+            {...spaAnchorProps('/changelog', () => navigate({ name: 'changelog' }))}
+            className={LINK}
+          >
+            changelog
+          </a>
+          . The date is the version: if the policy you read and the date you see
+          disagree with an older copy you saved, this page is the current one.
+        </ProseP>
+        <ProseP>
+          If a change makes a tool behave differently with your data, that tool’s own
+          page says so too, because the disclosures belong where the behavior lives.
+        </ProseP>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2 id="p-15">15. Contact</ProseH2>
+        <ProseP>
+          Questions about this policy, or a privacy concern with a specific tool? The{' '}
+          <a
+            {...spaAnchorProps('/contact', () => navigate({ name: 'contact' }))}
+            className={LINK}
+          >
+            contact page
+          </a>{' '}
+          routes to GitHub issues, which reach the builder directly. Privacy questions
+          are not a special category here; there is one person to ask and that person
+          wrote the code you are asking about.
+        </ProseP>
+        <ProseMeta>
+          See also the{' '}
+          <a
+            {...spaAnchorProps('/terms', () => navigate({ name: 'terms' }))}
+            className={LINK}
+          >
+            terms of use
+          </a>{' '}
+          and the{' '}
+          <a
+            {...spaAnchorProps('/contact', () => navigate({ name: 'contact' }))}
+            className={LINK}
+          >
+            contact page
           </a>
           .
         </ProseMeta>
