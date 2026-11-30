@@ -15,9 +15,11 @@
 import { useMemo, useRef, useState, useEffect } from 'react'
 import { AppIcon } from '@/components/platform/app-icon'
 import { InstallBanner } from '@/components/platform/install-banner'
+import { HeroNet, LandingMotion } from '@/components/platform/landing-motion'
 import { usePlatform } from '@/lib/store'
 import { quickStart } from '@/lib/quick-start'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
+import { scrollToEl } from '@/lib/lenis-scroll'
 import {
   CATEGORIES,
   INSTANT_START_APPS,
@@ -118,6 +120,14 @@ export function DiscoverView() {
   const liveCount = getLiveApps().length
   const startApps = INSTANT_START_APPS.slice(0, 3)
 
+  // The live stat band: every number on this page derives from the registry
+  // at render time, so when a tool ships, the landing updates itself — the
+  // owner's rule that "100" was never a permanent truth, just the current
+  // count.
+  const sessionToolCount = getLiveApps().filter((a) => a.kind !== 'instant').length
+  const instantToolCount = liveCount - sessionToolCount
+  const themeCount = CATEGORIES.length
+
   // Close the suggestion dropdown on outside click.
   useEffect(() => {
     function onDocClick(e: MouseEvent) {
@@ -136,9 +146,7 @@ export function DiscoverView() {
     if (!m || !CATEGORIES.some((c) => c.id === m[1])) return
     setActiveCat(m[1])
     const t = window.setTimeout(() => {
-      document
-        .getElementById(`cat-${m[1]}`)
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      scrollToEl(document.getElementById(`cat-${m[1]}`))
     }, 120)
     return () => window.clearTimeout(t)
   }, [])
@@ -179,8 +187,12 @@ export function DiscoverView() {
 
   return (
     <div>
+      <LandingMotion />
       {/* ------------------------------------------------------------- hero */}
-      <section className="border-b">
+      <section className="relative isolate overflow-hidden border-b">
+        {/* the three.js share-network constellation — pure backdrop, behind
+            everything, pointer-transparent, masked into the paper */}
+        <HeroNet className="pointer-events-none absolute inset-0 -z-10 size-full opacity-55 [mask-image:radial-gradient(ellipse_at_center,black_52%,transparent_76%)]" />
         <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-12 sm:py-16 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
           {/* left: the claim, the search, the one-click starts */}
           <div>
@@ -409,10 +421,68 @@ export function DiscoverView() {
         </div>
       </section>
 
+      {/* --------------------------------------------------- the live count */}
+      {/* The counters the owner asked for: the tool count is a live stat,
+          not a constant — these numbers are read from the registry at render
+          time and count up once, the first time they scroll into view. */}
+      <section className="border-b" aria-labelledby="live-stat-heading" data-reveal>
+        <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
+          <h2
+            id="live-stat-heading"
+            className="max-w-[46ch] font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
+          >
+            The catalog, counted live
+          </h2>
+          <p className="mt-2 max-w-[64ch] text-pretty text-sm leading-relaxed text-muted-foreground">
+            These numbers are read straight from the tool registry every time this page
+            renders — ShareOnWeb ships {liveCount} free tools today, and the counter moves
+            the day the next one lands.
+          </p>
+          <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
+            <div>
+              <dd
+                className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
+                data-count-to={liveCount}
+              >
+                {liveCount}
+              </dd>
+              <dt className="mt-1 text-sm text-muted-foreground">free tools, all live</dt>
+            </div>
+            <div>
+              <dd
+                className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
+                data-count-to={themeCount}
+              >
+                {themeCount}
+              </dd>
+              <dt className="mt-1 text-sm text-muted-foreground">working themes, from files to calls</dt>
+            </div>
+            <div>
+              <dd
+                className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
+                data-count-to={instantToolCount}
+              >
+                {instantToolCount}
+              </dd>
+              <dt className="mt-1 text-sm text-muted-foreground">run on this device, zero uploads</dt>
+            </div>
+            <div>
+              <dd
+                className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
+                data-count-to={sessionToolCount}
+              >
+                {sessionToolCount}
+              </dd>
+              <dt className="mt-1 text-sm text-muted-foreground">open live rooms between devices</dt>
+            </div>
+          </dl>
+        </div>
+      </section>
+
       {/* Screenshot wall — more stylized product previews in real browser
           frames (the owner's "screen-shots like" objects). Honest by
           labeling: the real thing starts above, one click away. */}
-      <section className="border-b" aria-labelledby="see-it-heading">
+      <section className="border-b" aria-labelledby="see-it-heading" data-reveal>
         <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:py-12">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2
@@ -436,7 +506,7 @@ export function DiscoverView() {
 
       <div className="mx-auto max-w-6xl px-4">
         {/* ------------------------------------------- the problem, answered */}
-        <section className="py-10 sm:py-12" aria-labelledby="why-this-exists">
+        <section className="py-10 sm:py-12" aria-labelledby="why-this-exists" data-reveal>
           <h2
             id="why-this-exists"
             className="max-w-[34ch] font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
@@ -475,7 +545,7 @@ export function DiscoverView() {
         </section>
 
         {/* ---------------------------------------------------- the process */}
-        <section className="border-t py-10 sm:py-12" aria-labelledby="how-it-works">
+        <section className="border-t py-10 sm:py-12" aria-labelledby="how-it-works" data-reveal>
           <h2
             id="how-it-works"
             className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
@@ -511,7 +581,7 @@ export function DiscoverView() {
         </section>
 
         {/* ------------------------------------------------------- directory */}
-        <section className="border-t py-10 sm:py-12" aria-labelledby="the-tools">
+        <section className="border-t py-10 sm:py-12" aria-labelledby="the-tools" data-reveal>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2
               id="the-tools"
@@ -682,7 +752,7 @@ export function DiscoverView() {
         </section>
 
         {/* ---------------------------------------------------------- trust */}
-        <section className="border-t py-10 sm:py-12" aria-labelledby="privacy-strip">
+        <section className="border-t py-10 sm:py-12" aria-labelledby="privacy-strip" data-reveal>
           <h2
             id="privacy-strip"
             className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
@@ -710,7 +780,7 @@ export function DiscoverView() {
         </section>
 
         {/* ------------------------------------------------------------ FAQ */}
-        <section className="border-t py-10 sm:py-12" aria-labelledby="faq">
+        <section className="border-t py-10 sm:py-12" aria-labelledby="faq" data-reveal>
           <h2
             id="faq"
             className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
@@ -728,7 +798,7 @@ export function DiscoverView() {
         </section>
 
         {/* ------------------------------------------------------- last CTA */}
-        <section className="border-t py-10 sm:py-12" aria-label="Start now">
+        <section className="border-t py-10 sm:py-12" aria-label="Start now" data-reveal>
           <div className="rounded-xl border bg-card p-6 sm:p-8">
             <h2 className="max-w-[30ch] font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
               Start with what you need right now.
@@ -752,11 +822,7 @@ export function DiscoverView() {
               <Button
                 variant="outline"
                 className="h-11 bg-transparent"
-                onClick={() =>
-                  document
-                    .getElementById('the-tools')
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                }
+                onClick={() => scrollToEl(document.getElementById('the-tools'))}
               >
                 Browse all {liveCount} tools
               </Button>

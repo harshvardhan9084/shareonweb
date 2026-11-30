@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- ShareOnWeb mark (v9) mono variant: every element currentColor, for
+  <!-- ShareOnWeb mark (v10) mono variant: every element currentColor, for
        one-colour surfaces (install banner tile, chips, dark ink). Mirror of
        BrandMark variant="mono" — keep in sync with brand/brandmark.svg. -->
 <!-- the globe at the center (painted first: the connectors cross it) -->
@@ -22,8 +22,8 @@
     <path d="M260.7 264.8 L108.7 344.8"/>    
     <path d="M251.3 264.8 L403.3 344.8"/>    
     <path d="M260.7 247.2 L412.7 327.2"/>    
-    <path d="M98.7 344.5 L250.7 440.5"/>    
-    <path d="M109.3 327.5 L261.3 423.5"/>    
+    
+    
     <path d="M402.7 327.5 L250.7 423.5"/>    
     <path d="M413.3 344.5 L261.3 440.5"/>
   </g>

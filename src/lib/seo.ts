@@ -2362,10 +2362,20 @@ export function appMeta(app: AppDef): {
   description: string
   keywords: string[]
 } {
+  // The description must make sense to a reader who has never heard of the
+  // site (owner's SERP-context rule): the tool's own tagline carries the
+  // what, and the suffix carries the who/where/how-much. Truncation, when it
+  // happens, lands on a sentence or word boundary — never mid-thought.
+  const fallbackBase = SEO_DESCRIPTIONS[app.id] ?? `${app.tagline} Free on ShareOnWeb — no account, runs entirely in your browser.`
+  const description =
+    fallbackBase.length <= 158
+      ? fallbackBase
+      : (fallbackBase.slice(0, 158).match(/^(.*[.!?])\s/) ?? [
+          fallbackBase.slice(0, 158).replace(/\s+\S*$/, ''),
+        ])[0].trim()
   return {
     title: `${SEO_TITLES[app.id] ?? app.name} · ShareOnWeb`,
-    description:
-      SEO_DESCRIPTIONS[app.id] ?? `${app.tagline} ${app.description}`.slice(0, 158),
+    description,
     keywords: [
       app.name.toLowerCase(),
       ...(app.variants ?? []).map((v) => v.name.toLowerCase()),

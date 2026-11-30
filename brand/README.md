@@ -1,6 +1,16 @@
 # ShareOnWeb brand assets
 
-## Current mark (v9, 2026-11-30) — "the S+W share network"
+## Current mark (v10, 2026-11-30) — "the S+W share network", left arm off
+
+Seventh brand event. v9 was "almost good but with a very little flaw", per
+the owner: the bottom shape read as a full V. The owner's instruction: remove
+the LEFT arm of that bottom V completely (the two parallel strokes from the
+lower-left satellite LL(104,336) to the bottom node BC(256,432)). With that
+arm gone the left side spells S cleanly — one continuous serpentine
+TC → UL → C → LL — and the right side keeps the W half (C → LR → BC). Seven
+edges remain, not eight. Geometry, palette and paint order are otherwise v9's.
+
+## Previous mark (v9, 2026-11-30) — "the S+W share network"
 
 Sixth brand event. v8 ("the share-path S": two mirrored 2-line/3-dot share
 icons forming one continuous S, globe as the top terminal) was accepted by

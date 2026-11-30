@@ -14,12 +14,22 @@
 //    (kind: 'instant') are whole tools on one page with no session at all.
 
 export type AppCategory =
-  | 'communicate'
-  | 'share'
-  | 'collaborate'
-  | 'remote'
-  | 'utilities'
-  | 'instant'
+  | 'transfer'
+  | 'talk'
+  | 'together'
+  | 'screens'
+  | 'devices'
+  | 'files'
+  | 'viewers'
+  | 'images'
+  | 'audio'
+  | 'calculators'
+  | 'converters'
+  | 'text'
+  | 'security'
+  | 'codes'
+  | 'web'
+  | 'everyday'
 
 export type AppStatus = 'live' | 'soon'
 
@@ -81,12 +91,24 @@ export interface CategoryDef {
 }
 
 export const CATEGORIES: CategoryDef[] = [
-  { id: 'share', label: 'Transfer', purpose: 'Between your own devices, or to someone else', icon: 'transfer' },
-  { id: 'communicate', label: 'Talk & Meet', purpose: 'Calls, meetings, classrooms', icon: 'video' },
-  { id: 'collaborate', label: 'Create Together', purpose: 'Boards, notes, slides, decisions', icon: 'brush' },
-  { id: 'remote', label: 'Remote & Support', purpose: 'Screens, assistance, browsing together', icon: 'help' },
-  { id: 'utilities', label: 'Everyday Utilities', purpose: 'Cameras, microphones, location, captions', icon: 'radio' },
-  { id: 'instant', label: 'Instant Tools', purpose: 'One device, done in seconds — files never leave your browser', icon: 'zap' },
+  // live session tools, grouped by what people do with them
+  { id: 'transfer', label: 'Transfer & Send', purpose: 'Move files, text and folders between your devices — or to someone else', icon: 'transfer' },
+  { id: 'talk', label: 'Talk & Meet', purpose: 'Video calls, voice rooms and meetings that open in one click', icon: 'video' },
+  { id: 'together', label: 'Create Together', purpose: 'Whiteboards, notes, slides and polls, edited live by everyone in the room', icon: 'brush' },
+  { id: 'screens', label: 'Screens & Support', purpose: 'Share a screen, guide someone remotely, browse a page together', icon: 'monitor' },
+  { id: 'devices', label: 'Camera, Mic & Location', purpose: 'Put the cameras, microphones, captions and location you already own to work', icon: 'camera' },
+  // instant tools, grouped by the way they work
+  { id: 'files', label: 'Files & Documents', purpose: 'Zip, split, merge, sign and organize documents — nothing uploaded', icon: 'file-stack' },
+  { id: 'viewers', label: 'View & Read', purpose: 'Open PDFs, Word, Excel and e-books right here in the browser', icon: 'book-open' },
+  { id: 'images', label: 'Images & Video', purpose: 'Compress, convert, resize, watermark and edit images and clips', icon: 'image' },
+  { id: 'audio', label: 'Audio & Sound', purpose: 'Trim, merge, record and convert audio — every byte stays local', icon: 'audiolines' },
+  { id: 'calculators', label: 'Calculators', purpose: 'Money, health, dates, grades and math — exact formulas, shown openly', icon: 'calculator' },
+  { id: 'converters', label: 'Converters', purpose: 'Turn one format into another: units, number bases, PDFs, data files', icon: 'convert-units' },
+  { id: 'text', label: 'Text & Writing', purpose: 'Count, clean, compare and dress up text in one page', icon: 'type' },
+  { id: 'security', label: 'Security & Privacy', purpose: 'Passwords, AES encryption, checksums and metadata scrubbing', icon: 'encrypt' },
+  { id: 'codes', label: 'QR & Codes', purpose: 'QR codes, barcodes, contact cards and calendar links', icon: 'qr' },
+  { id: 'web', label: 'Developer & Design', purpose: 'JSON, regex, CSS, favicons and test data — the developer bench', icon: 'braces' },
+  { id: 'everyday', label: 'Everyday & Focus', purpose: 'Timers, pickers, checklists and small helpers for the day', icon: 'timer' },
 ]
 
 export const APPS: AppDef[] = [
@@ -94,7 +116,7 @@ export const APPS: AppDef[] = [
   {
     id: 'share',
     name: 'Share',
-    category: 'share',
+    category: 'transfer',
     status: 'live',
     tagline: 'Send text, files and whole folders between your devices — no uploads, no cables.',
     description:
@@ -214,7 +236,7 @@ export const APPS: AppDef[] = [
   {
     id: 'call',
     name: 'Call',
-    category: 'communicate',
+    category: 'talk',
     status: 'live',
     tagline: 'Video and voice rooms that open in one click and vanish when you are done.',
     description:
@@ -357,7 +379,7 @@ export const APPS: AppDef[] = [
   {
     id: 'screen',
     name: 'Screen',
-    category: 'remote',
+    category: 'screens',
     status: 'live',
     tagline: 'Show your screen to anyone — or see theirs — straight from the browser.',
     description:
@@ -485,7 +507,7 @@ export const APPS: AppDef[] = [
   {
     id: 'camera',
     name: 'Camera',
-    category: 'utilities',
+    category: 'devices',
     status: 'live',
     tagline: 'Put a live camera wherever you need one, from the devices you already own.',
     description:
@@ -595,7 +617,7 @@ export const APPS: AppDef[] = [
   {
     id: 'voice',
     name: 'Voice',
-    category: 'utilities',
+    category: 'devices',
     status: 'live',
     tagline: 'Push-to-talk, wireless microphones and recorders — from the devices in your pocket.',
     description:
@@ -684,7 +706,7 @@ export const APPS: AppDef[] = [
   {
     id: 'notepad',
     name: 'Notepad',
-    category: 'collaborate',
+    category: 'together',
     status: 'live',
     tagline: 'Write the same thing together, live — prose or code.',
     description:
@@ -755,7 +777,7 @@ export const APPS: AppDef[] = [
   {
     id: 'present',
     name: 'Present',
-    category: 'collaborate',
+    category: 'together',
     status: 'live',
     tagline: 'Present slides to any device — and drive the deck from your phone.',
     description:
@@ -821,7 +843,7 @@ export const APPS: AppDef[] = [
   {
     id: 'canvas',
     name: 'Canvas',
-    category: 'collaborate',
+    category: 'together',
     status: 'live',
     tagline: 'Draw together on the same whiteboard, from any device.',
     description:
@@ -853,7 +875,7 @@ export const APPS: AppDef[] = [
   {
     id: 'roundtable',
     name: 'Roundtable',
-    category: 'collaborate',
+    category: 'together',
     status: 'live',
     tagline: 'A live room for quick discussion and instant polls.',
     description:
@@ -886,7 +908,7 @@ export const APPS: AppDef[] = [
   {
     id: 'co-browse',
     name: 'Collaborative Browsing',
-    category: 'remote',
+    category: 'screens',
     status: 'live',
     tagline: 'Browse the same page together and point at things.',
     description:
@@ -912,7 +934,7 @@ export const APPS: AppDef[] = [
   {
     id: 'location-share',
     name: 'Live Location',
-    category: 'utilities',
+    category: 'devices',
     status: 'live',
     tagline: 'Share where you are for a limited time, only if you choose to.',
     description:
@@ -939,7 +961,7 @@ export const APPS: AppDef[] = [
   {
     id: 'live-captions',
     name: 'Live Captions & Translation',
-    category: 'utilities',
+    category: 'devices',
     status: 'live',
     tagline: 'Real-time captions and translation for any conversation.',
     description:
@@ -969,7 +991,7 @@ export const APPS: AppDef[] = [
     id: 'zip',
     name: 'Zip & Unzip',
     kind: 'instant',
-    category: 'instant',
+    category: 'files',
     status: 'live',
     tagline: 'Pack a folder into a ZIP, or unpack any archive — right here in the browser.',
     description:
@@ -1000,7 +1022,7 @@ export const APPS: AppDef[] = [
     id: 'image',
     name: 'Image Toolkit',
     kind: 'instant',
-    category: 'instant',
+    category: 'images',
     status: 'live',
     tagline: 'Compress, convert, resize, crop, rotate and flip images — batch, local, instant.',
     description:
@@ -1037,7 +1059,7 @@ export const APPS: AppDef[] = [
     id: 'hash',
     name: 'Hash & Verify',
     kind: 'instant',
-    category: 'instant',
+    category: 'security',
     status: 'live',
     tagline: 'MD5 and SHA checksums for any file or text — verify a download in seconds.',
     description:
@@ -1068,7 +1090,7 @@ export const APPS: AppDef[] = [
     id: 'encode',
     name: 'Base64 Encode & Decode',
     kind: 'instant',
-    category: 'instant',
+    category: 'converters',
     status: 'live',
     tagline: 'Turn text or files into Base64 and back — data URLs included.',
     description:
@@ -1099,7 +1121,7 @@ export const APPS: AppDef[] = [
     id: 'json',
     name: 'JSON Formatter',
     kind: 'instant',
-    category: 'instant',
+    category: 'web',
     status: 'live',
     tagline: 'Format, validate and minify JSON — with the exact error position.',
     description:
@@ -1130,7 +1152,7 @@ export const APPS: AppDef[] = [
     id: 'text',
     name: 'Text Kit',
     kind: 'instant',
-    category: 'instant',
+    category: 'text',
     status: 'live',
     tagline: 'Count words, switch case, sort and clean lines — one quick page.',
     description:
@@ -1161,7 +1183,7 @@ export const APPS: AppDef[] = [
     id: 'password',
     name: 'Password Generator',
     kind: 'instant',
-    category: 'instant',
+    category: 'security',
     status: 'live',
     tagline: 'Strong passwords and passphrases from real browser randomness.',
     description:
@@ -1191,7 +1213,7 @@ export const APPS: AppDef[] = [
     id: 'qr',
     name: 'QR Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'codes',
     status: 'live',
     tagline: 'QR codes for links, Wi\u2011Fi, contact cards and UPI payments \u2014 with center logos, contrast checks and batch ZIP export, all on-device.',
     description:
@@ -1225,7 +1247,7 @@ export const APPS: AppDef[] = [
     id: 'pdf',
     name: 'PDF Toolkit',
     kind: 'instant',
-    category: 'instant',
+    category: 'files',
     status: 'live',
     tagline: 'Merge, organize, rotate and split PDFs \u2014 with a visible page for every move.',
     description:
@@ -1258,7 +1280,7 @@ export const APPS: AppDef[] = [
     id: 'pdf-view',
     name: 'PDF Viewer',
     kind: 'instant',
-    category: 'instant',
+    category: 'viewers',
     status: 'live',
     tagline: 'Read any PDF in the browser \u2014 page nav, zoom, rotation, full-document search.',
     description:
@@ -1289,7 +1311,7 @@ export const APPS: AppDef[] = [
     id: 'pdf-text',
     name: 'PDF Text Extractor',
     kind: 'instant',
-    category: 'instant',
+    category: 'files',
     status: 'live',
     tagline: 'Pull every word out of a PDF \u2014 per page, copyable, downloadable as .txt.',
     description:
@@ -1319,7 +1341,7 @@ export const APPS: AppDef[] = [
     id: 'images-to-pdf',
     name: 'Images to PDF',
     kind: 'instant',
-    category: 'instant',
+    category: 'files',
     status: 'live',
     tagline: 'Turn photos and scans into one ordered PDF \u2014 A4 or Letter, margins included.',
     description:
@@ -1351,7 +1373,7 @@ export const APPS: AppDef[] = [
     id: 'office-view',
     name: 'Document Viewer',
     kind: 'instant',
-    category: 'instant',
+    category: 'viewers',
     status: 'live',
     tagline: 'Read Word, Excel and CSV files in the browser \u2014 convert them too.',
     description:
@@ -1383,7 +1405,7 @@ export const APPS: AppDef[] = [
     id: 'epub-view',
     name: 'EPUB Reader',
     kind: 'instant',
-    category: 'instant',
+    category: 'viewers',
     status: 'live',
     tagline: 'Read .epub books in the browser \u2014 chapters, contents, text size.',
     description:
@@ -1414,7 +1436,7 @@ export const APPS: AppDef[] = [
     id: 'audio',
     name: 'Audio Toolkit',
     kind: 'instant',
-    category: 'instant',
+    category: 'audio',
     status: 'live',
     tagline: 'Trim, merge, speed up and normalize audio \u2014 exported as WAV or MP3.',
     description:
@@ -1446,7 +1468,7 @@ export const APPS: AppDef[] = [
     id: 'gif',
     name: 'GIF Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'images',
     status: 'live',
     tagline: 'Turn a video clip into a GIF, or shrink a GIF \u2014 all in this tab.',
     description:
@@ -1477,7 +1499,7 @@ export const APPS: AppDef[] = [
     id: 'frame-grab',
     name: 'Frame Grabber',
     kind: 'instant',
-    category: 'instant',
+    category: 'images',
     status: 'live',
     tagline: 'Pull still PNG frames out of any video \u2014 one shot or the whole clip.',
     description:
@@ -1507,7 +1529,7 @@ export const APPS: AppDef[] = [
     id: 'recorder',
     name: 'Screen & Mic Recorder',
     kind: 'instant',
-    category: 'instant',
+    category: 'audio',
     status: 'live',
     tagline: 'Record your screen or microphone to a file \u2014 it never leaves this device.',
     description:
@@ -1537,7 +1559,7 @@ export const APPS: AppDef[] = [
     id: 'upscaler',
     name: 'Image Upscaler',
     kind: 'instant',
-    category: 'instant',
+    category: 'images',
     status: 'live',
     tagline: 'Make images bigger with clean edges \u2014 2\u00d7 to 4\u00d7, sharpened locally.',
     description:
@@ -1567,7 +1589,7 @@ export const APPS: AppDef[] = [
     id: 'archive',
     name: 'Archive Explorer',
     kind: 'instant',
-    category: 'instant',
+    category: 'files',
     status: 'live',
     tagline: 'Open .tar and .tar.gz archives, take what you need, build new ones — all on this device.',
     description:
@@ -1601,7 +1623,7 @@ export const APPS: AppDef[] = [
     id: 'file-tools',
     name: 'File Workshop',
     kind: 'instant',
-    category: 'instant',
+    category: 'files',
     status: 'live',
     tagline: 'Split big files into verified parts, rejoin them, rename a batch and hunt duplicates — all on this device.',
     description:
@@ -1636,7 +1658,7 @@ export const APPS: AppDef[] = [
     id: 'encrypt',
     name: 'Encrypt',
     kind: 'instant',
-    category: 'instant',
+    category: 'security',
     status: 'live',
     tagline: 'Password-encrypt files or text with AES-256-GCM right in this tab — the key never leaves it.',
     description:
@@ -1670,7 +1692,7 @@ export const APPS: AppDef[] = [
     id: 'meta-scrub',
     name: 'Metadata Cleaner',
     kind: 'instant',
-    category: 'instant',
+    category: 'security',
     status: 'live',
     tagline: 'See every metadata record a photo carries — GPS included — then strip them losslessly, on this device.',
     description:
@@ -1704,7 +1726,7 @@ export const APPS: AppDef[] = [
     id: 'jwt',
     name: 'JWT Inspector',
     kind: 'instant',
-    category: 'instant',
+    category: 'web',
     status: 'live',
     tagline: 'Decode a JSON Web Token, read its claims with expiry in your local time and verify its signature — all in this tab.',
     description:
@@ -1739,7 +1761,7 @@ export const APPS: AppDef[] = [
     id: 'hash-file-batch',
     name: 'Batch Checksums',
     kind: 'instant',
-    category: 'instant',
+    category: 'security',
     status: 'live',
     tagline: 'Checksum every file in a pile or a folder, export sha256sum-compatible lists and verify pasted checksums — all on this device.',
     description:
@@ -1774,7 +1796,7 @@ export const APPS: AppDef[] = [
     id: 'cron',
     name: 'Cron Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'web',
     status: 'live',
     tagline: 'Parse a cron expression, read it in plain English and preview its next fire times — computed on this device.',
     description:
@@ -1810,7 +1832,7 @@ export const APPS: AppDef[] = [
     id: 'diff',
     name: 'Text Diff',
     kind: 'instant',
-    category: 'instant',
+    category: 'text',
     status: 'live',
     tagline: 'Compare two texts line by line, see exactly which words moved, and export a patch that applies.',
     description:
@@ -1844,7 +1866,7 @@ export const APPS: AppDef[] = [
     id: 'uuid',
     name: 'ID Generator',
     kind: 'instant',
-    category: 'instant',
+    category: 'web',
     status: 'live',
     tagline: 'UUID v4, UUID v7 and ULID in bulk — plus an inspector that decodes what an ID really carries.',
     description:
@@ -1878,7 +1900,7 @@ export const APPS: AppDef[] = [
     id: 'convert-units',
     name: 'Unit Converter',
     kind: 'instant',
-    category: 'instant',
+    category: 'converters',
     status: 'live',
     tagline: 'Convert 73 units across 10 categories, number bases 2–36 and Roman numerals — exact factors, computed on this device.',
     description:
@@ -1914,7 +1936,7 @@ export const APPS: AppDef[] = [
     id: 'lorem',
     name: 'Placeholder Text Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'text',
     status: 'live',
     tagline: 'Lorem ipsum or plain-English filler, paragraphs to lists, rebuilt identically from a seed — generated on this device.',
     description:
@@ -1948,7 +1970,7 @@ export const APPS: AppDef[] = [
     id: 'fake-data',
     name: 'Fake Data Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'web',
     status: 'live',
     tagline: 'Realistic-looking, guaranteed-fake test records with names, e-mails, addresses and more — reproducible from a seed, exportable as CSV or JSON.',
     description:
@@ -1982,7 +2004,7 @@ export const APPS: AppDef[] = [
     id: 'css-tools',
     name: 'CSS Style Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'web',
     status: 'live',
     tagline: 'Gradient, box-shadow and border-radius generators with live previews — copy the exact CSS you are looking at.',
     description:
@@ -2016,7 +2038,7 @@ export const APPS: AppDef[] = [
     id: 'meta-tags',
     name: 'Meta Tag Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'web',
     status: 'live',
     tagline: 'Build the <head> snippet for search and social, with live search-result, X-card and Open-Graph previews — generated on this device.',
     description:
@@ -2050,7 +2072,7 @@ export const APPS: AppDef[] = [
     id: 'barcode',
     name: 'Barcode Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'codes',
     status: 'live',
     tagline: 'Scannable Code 128 and EAN-13 barcodes as crisp SVG or print-safe PNG, with checksum validation — rendered on this device.',
     description:
@@ -2084,7 +2106,7 @@ export const APPS: AppDef[] = [
     id: 'calculator',
     name: 'Calculator Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'calculators',
     status: 'live',
     tagline: 'A real calculator with a scientific mode: expressions, functions, memory keys and a running tape — computed locally, never guessed.',
     description:
@@ -2117,7 +2139,7 @@ export const APPS: AppDef[] = [
     id: 'percentage',
     name: 'Percentage Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'calculators',
     status: 'live',
     tagline: 'Every percentage question in one page: of-value, share, change, discounts, tips with splitting, and sales tax — formulas shown, computed live.',
     description:
@@ -2151,7 +2173,7 @@ export const APPS: AppDef[] = [
     id: 'date-calculator',
     name: 'Date Math Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'calculators',
     status: 'live',
     tagline: 'Age in years, months and days, date differences, add or subtract time, business days and a live countdown — calendar-exact, computed on this device.',
     description:
@@ -2185,7 +2207,7 @@ export const APPS: AppDef[] = [
     id: 'bmi',
     name: 'Body Metrics Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'calculators',
     status: 'live',
     tagline: 'BMI with honest WHO bands, BMR and calorie targets, ideal-weight ranges and a Navy body-fat estimate — standard formulas, stated openly, nothing leaves the page.',
     description:
@@ -2219,7 +2241,7 @@ export const APPS: AppDef[] = [
     id: 'loan',
     name: 'Loan & Interest Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'calculators',
     status: 'live',
     tagline: 'EMI and mortgage payments with the full amortization schedule, compound-interest projections and a savings-goal planner — exact math, exportable, computed locally.',
     description:
@@ -2253,7 +2275,7 @@ export const APPS: AppDef[] = [
     id: 'timer',
     name: 'Timer Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'everyday',
     status: 'live',
     tagline: 'Stopwatch with laps, countdown with alarm, pomodoro and tabata intervals — timestamp-accurate even in a throttled tab, beeping locally.',
     description:
@@ -2287,7 +2309,7 @@ export const APPS: AppDef[] = [
     id: 'picker',
     name: 'Random Picker Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'everyday',
     status: 'live',
     tagline: 'Wheel of names, crypto-random numbers, coin flips, dice, list shuffles and fair team splits — real randomness on this device, no server draw.',
     description:
@@ -2321,7 +2343,7 @@ export const APPS: AppDef[] = [
     id: 'regex',
     name: 'Regex Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'web',
     status: 'live',
     tagline: 'Live JavaScript regex testing with highlighted matches, group tables, replace preview and a pattern library — safe-guarded, entirely local.',
     description:
@@ -2354,7 +2376,7 @@ export const APPS: AppDef[] = [
     id: 'csv',
     name: 'CSV & JSON Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'files',
     status: 'live',
     tagline: 'CSV to JSON and back with a real RFC 4180 parser — quoted fields, CRLF, any delimiter, type inference, malformed-quote warnings — all in this tab.',
     description:
@@ -2388,7 +2410,7 @@ export const APPS: AppDef[] = [
     id: 'color',
     name: 'Color Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'web',
     status: 'live',
     tagline: 'Pick, convert and check colors: eyedropper and image sampling, HEX/RGB/HSL with alpha, WCAG contrast testing and ready palettes — computed on this device.',
     description:
@@ -2422,7 +2444,7 @@ export const APPS: AppDef[] = [
     id: 'signature',
     name: 'Signature Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'files',
     status: 'live',
     tagline: 'Draw or type a signature and download it as a transparent PNG, trimmed and sized for documents — drawn in this tab, uploaded nowhere.',
     description:
@@ -2456,7 +2478,7 @@ export const APPS: AppDef[] = [
     id: 'invoice',
     name: 'Invoice Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'files',
     status: 'live',
     tagline: 'Build a clean invoice with line items, tax, discount and shipping, then print or save it as a PDF from the browser dialog — no account, nothing stored.',
     description:
@@ -2490,7 +2512,7 @@ export const APPS: AppDef[] = [
     id: 'timezone',
     name: 'Time Zone Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'everyday',
     status: 'live',
     tagline: 'Convert a time across zones, keep a live world clock, and read a meeting-planner strip that shows working-hour overlap — powered by the Intl database, computed locally.',
     description:
@@ -2524,7 +2546,7 @@ export const APPS: AppDef[] = [
     id: 'pdf-to-image',
     name: 'PDF to Image Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'converters',
     status: 'live',
     tagline: 'Render every PDF page to PNG or JPG at 1×, 2× or 3× scale, preview each one, download a page or the whole set as a ZIP — rendered by pdf.js on this device.',
     description:
@@ -2558,7 +2580,7 @@ export const APPS: AppDef[] = [
     id: 'device-test',
     name: 'Device Check Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'devices',
     status: 'live',
     tagline: 'Test your camera and microphone before the real call: resolution and FPS readouts, live level meters, full device info — nothing is recorded, nothing is sent.',
     description:
@@ -2592,7 +2614,7 @@ export const APPS: AppDef[] = [
     id: 'beautify',
     name: 'Code Formatter Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'web',
     status: 'live',
     tagline: 'Format and compact HTML, CSS and SQL with real engines (js-beautify, sql-formatter), validate JSON along the way — minified output stays honest about what it preserves.',
     description:
@@ -2626,7 +2648,7 @@ export const APPS: AppDef[] = [
     id: 'favicon',
     name: 'Favicon Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'web',
     status: 'live',
     tagline: 'One image becomes the whole favicon set: 16 to 512 px PNGs, a real multi-size .ico, an apple-touch icon and the HTML snippet — packed as a ZIP, generated on this device.',
     description:
@@ -2660,7 +2682,7 @@ export const APPS: AppDef[] = [
     id: 'watermark',
     name: 'Watermark Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'images',
     status: 'live',
     tagline: 'Stamp text or a logo onto a batch of photos — position, opacity, rotation and tiling — and download the watermarked set as a ZIP, entirely on this device.',
     description:
@@ -2694,7 +2716,7 @@ export const APPS: AppDef[] = [
     id: 'typing-test',
     name: 'Typing Test Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'everyday',
     status: 'live',
     tagline: 'Measure real WPM, CPM and accuracy over 15, 30, 60 or 180 seconds on a live word stream — the clock starts on your first keystroke, computed on this device.',
     description:
@@ -2728,7 +2750,7 @@ export const APPS: AppDef[] = [
     id: 'markdown',
     name: 'Markdown Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'text',
     status: 'live',
     tagline: 'Write Markdown with a live preview, a table generator and clean HTML export — rendered by a built-in engine that escapes raw HTML by default.',
     description:
@@ -2762,7 +2784,7 @@ export const APPS: AppDef[] = [
     id: 'stats',
     name: 'Statistics Calculator',
     kind: 'instant',
-    category: 'instant',
+    category: 'calculators',
     status: 'live',
     tagline: 'Mean, median, mode, range, variance, standard deviation, quartiles and outliers from pasted numbers — computed live on this device, both sample and population flavors.',
     description:
@@ -2796,7 +2818,7 @@ export const APPS: AppDef[] = [
     id: 'number-to-words',
     name: 'Number to Words',
     kind: 'instant',
-    category: 'instant',
+    category: 'calculators',
     status: 'live',
     tagline: 'Figures into words for cheques and contracts — "Rupees and paise", dollars and cents, lakh/crore or million/billion — with the cheque line ready to copy.',
     description:
@@ -2830,7 +2852,7 @@ export const APPS: AppDef[] = [
     id: 'morse',
     name: 'Morse Code Translator',
     kind: 'instant',
-    category: 'instant',
+    category: 'text',
     status: 'live',
     tagline: 'Text ↔ Morse in one box — the direction is detected from what you type — with live audio playback, WPM speed and tone controls on the standard PARIS timing.',
     description:
@@ -2864,7 +2886,7 @@ export const APPS: AppDef[] = [
     id: 'font-changer',
     name: 'Font Changer',
     kind: 'instant',
-    category: 'instant',
+    category: 'text',
     status: 'live',
     tagline: 'Turn plain text into the Unicode styles bios and usernames use — bold, italic, script, fraktur, small caps, circled, fullwidth, upside-down — with honest limits named.',
     description:
@@ -2898,7 +2920,7 @@ export const APPS: AppDef[] = [
     id: 'emoji',
     name: 'Emoji Finder',
     kind: 'instant',
-    category: 'instant',
+    category: 'text',
     status: 'live',
     tagline: 'Search hundreds of everyday emojis by name or keyword, grouped by category, click to copy — a built-in set, no network API, nothing tracked.',
     description:
@@ -2932,7 +2954,7 @@ export const APPS: AppDef[] = [
     id: 'json-to-ts',
     name: 'JSON to TypeScript',
     kind: 'instant',
-    category: 'instant',
+    category: 'converters',
     status: 'live',
     tagline: 'Turn a JSON document into clean TypeScript interfaces — one per distinct object shape, array items singularized, sibling-absent fields marked optional.',
     description:
@@ -2966,7 +2988,7 @@ export const APPS: AppDef[] = [
     id: 'compress-pdf',
     name: 'PDF Compressor',
     kind: 'instant',
-    category: 'instant',
+    category: 'files',
     status: 'live',
     tagline: 'Shrink PDFs by rasterizing pages at your chosen scale and JPEG quality and rebuilding the file with pdf-lib — with an honest before/after verdict either way.',
     description:
@@ -3000,7 +3022,7 @@ export const APPS: AppDef[] = [
     id: 'time-card',
     name: 'Time Card Calculator',
     kind: 'instant',
-    category: 'instant',
+    category: 'calculators',
     status: 'live',
     tagline: 'A week of in/out punches into hours and pay — two pairs per day, break deductions, overnight shifts, overtime over your threshold and gross pay at your rate.',
     description:
@@ -3034,7 +3056,7 @@ export const APPS: AppDef[] = [
     id: 'grade',
     name: 'Grade Calculator',
     kind: 'instant',
-    category: 'instant',
+    category: 'calculators',
     status: 'live',
     tagline: 'Weighted grade over your coursework, the "what do I need on the final" solver, and GPA on the 4.0 scale — three calculators, formulas printed, nothing stored.',
     description:
@@ -3068,7 +3090,7 @@ export const APPS: AppDef[] = [
     id: 'todo',
     name: 'Local Checklist',
     kind: 'instant',
-    category: 'instant',
+    category: 'everyday',
     status: 'live',
     tagline: 'A to-do list that lives in your browser: add, tick, edit, reorder, filter — persisted in localStorage, synced with nobody, gone when you clear it.',
     description:
@@ -3102,7 +3124,7 @@ export const APPS: AppDef[] = [
     id: 'meme',
     name: 'Meme Maker',
     kind: 'instant',
-    category: 'instant',
+    category: 'images',
     status: 'live',
     tagline: 'Top-and-bottom text memes on your own images — classic Impact style, no watermark.',
     description:
@@ -3136,7 +3158,7 @@ export const APPS: AppDef[] = [
     id: 'svg-convert',
     name: 'SVG to PNG/JPG',
     kind: 'instant',
-    category: 'instant',
+    category: 'images',
     status: 'live',
     tagline: 'Rasterize SVG markup to PNG or JPG at any size and background — crisp at any scale.',
     description:
@@ -3170,7 +3192,7 @@ export const APPS: AppDef[] = [
     id: 'cipher',
     name: 'Cipher Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'text',
     status: 'live',
     tagline: 'ROT13, Caesar, Atbash and Vigenère in one box — with a Caesar brute-force view.',
     description:
@@ -3204,7 +3226,7 @@ export const APPS: AppDef[] = [
     id: 'due-date',
     name: 'Due Date Estimator',
     kind: 'instant',
-    category: 'instant',
+    category: 'calculators',
     status: 'live',
     tagline: 'Pregnancy due date from LMP or conception, with weeks-progress and milestones.',
     description:
@@ -3238,7 +3260,7 @@ export const APPS: AppDef[] = [
     id: 'word-frequency',
     name: 'Word Frequency & Readability',
     kind: 'instant',
-    category: 'instant',
+    category: 'text',
     status: 'live',
     tagline: 'Keyword density table plus Flesch reading ease — see what your writing actually is.',
     description:
@@ -3272,7 +3294,7 @@ export const APPS: AppDef[] = [
     id: 'vcard',
     name: 'vCard & QR',
     kind: 'instant',
-    category: 'instant',
+    category: 'codes',
     status: 'live',
     tagline: 'Contact card to .vcf download and a scannable QR — share a contact without typing it.',
     description:
@@ -3306,7 +3328,7 @@ export const APPS: AppDef[] = [
     id: 'calendar-link',
     name: 'Calendar Links & .ics',
     kind: 'instant',
-    category: 'instant',
+    category: 'codes',
     status: 'live',
     tagline: 'One event → Google, Outlook and Yahoo links plus a real .ics download.',
     description:
@@ -3340,7 +3362,7 @@ export const APPS: AppDef[] = [
     id: 'px-rem',
     name: 'px ⇄ rem Converter',
     kind: 'instant',
-    category: 'instant',
+    category: 'web',
     status: 'live',
     tagline: 'px, rem, em and % at once, with a clamp() builder for fluid type.',
     description:
@@ -3374,7 +3396,7 @@ export const APPS: AppDef[] = [
     id: 'binary',
     name: 'Binary & Hex Text Converter',
     kind: 'instant',
-    category: 'instant',
+    category: 'converters',
     status: 'live',
     tagline: 'Text ↔ binary, hex, octal and decimal — live both ways, UTF-8 and ASCII.',
     description:
@@ -3408,7 +3430,7 @@ export const APPS: AppDef[] = [
     id: 'sound-tools',
     name: 'Sound Tools',
     kind: 'instant',
-    category: 'instant',
+    category: 'audio',
     status: 'live',
     tagline: 'dB meter, tone generator, guitar tuner and metronome — four sound tools on one page.',
     description:
@@ -3442,7 +3464,7 @@ export const APPS: AppDef[] = [
     id: 'tts',
     name: 'Text to Speech Reader',
     kind: 'instant',
-    category: 'instant',
+    category: 'audio',
     status: 'live',
     tagline: 'Read text aloud with your browser’s own voices — chunked, pausable, honest about limits.',
     description:
@@ -3476,7 +3498,7 @@ export const APPS: AppDef[] = [
     id: 'fuel-cost',
     name: 'Trip Fuel Cost Calculator',
     kind: 'instant',
-    category: 'instant',
+    category: 'calculators',
     status: 'live',
     tagline: 'Distance × efficiency × price, split per passenger — km or miles, liters or gallons.',
     description:
@@ -3510,7 +3532,7 @@ export const APPS: AppDef[] = [
     id: 'salary',
     name: 'Salary Converter',
     kind: 'instant',
-    category: 'instant',
+    category: 'calculators',
     status: 'live',
     tagline: 'Hourly ↔ annual in every direction, with unpaid breaks and overtime done honestly.',
     description:
@@ -3544,7 +3566,7 @@ export const APPS: AppDef[] = [
     id: 'sleep',
     name: 'Sleep Cycle Calculator',
     kind: 'instant',
-    category: 'instant',
+    category: 'calculators',
     status: 'live',
     tagline: 'Bedtimes and alarm times that land on whole 90-minute sleep cycles.',
     description:
@@ -3578,7 +3600,7 @@ export const APPS: AppDef[] = [
     id: 'pace',
     name: 'Running Pace Calculator',
     kind: 'instant',
-    category: 'instant',
+    category: 'calculators',
     status: 'live',
     tagline: 'Pace and speed from any run, splits table, and Riegel race predictions 5K → marathon.',
     description:
@@ -3612,7 +3634,7 @@ export const APPS: AppDef[] = [
     id: 'one-rep-max',
     name: 'One Rep Max Calculator',
     kind: 'instant',
-    category: 'instant',
+    category: 'calculators',
     status: 'live',
     tagline: 'Estimate your 1RM with Epley, Brzycki, Lander and Lombardi — plus the training-percentage table.',
     description:
@@ -3646,7 +3668,7 @@ export const APPS: AppDef[] = [
     id: 'fraction',
     name: 'Fraction Calculator',
     kind: 'instant',
-    category: 'instant',
+    category: 'calculators',
     status: 'live',
     tagline: 'Add, subtract, multiply and divide fractions with every step shown, plus ↔ decimal conversion.',
     description:
@@ -3680,7 +3702,7 @@ export const APPS: AppDef[] = [
     id: 'quadratic',
     name: 'Quadratic Equation Solver',
     kind: 'instant',
-    category: 'instant',
+    category: 'calculators',
     status: 'live',
     tagline: 'Roots, discriminant, vertex and factored form for ax² + bx + c = 0 — with the steps and a plot.',
     description:
@@ -3714,7 +3736,7 @@ export const APPS: AppDef[] = [
     id: 'spreadsheet',
     name: 'Spreadsheet Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'files',
     status: 'live',
     tagline: 'Open xlsx or CSV, edit cells, run formulas, pivot, find-and-replace and export — a real spreadsheet that never uploads your file.',
     description:
@@ -3748,7 +3770,7 @@ export const APPS: AppDef[] = [
     id: 'chart-maker',
     name: 'Chart Maker',
     kind: 'instant',
-    category: 'instant',
+    category: 'web',
     status: 'live',
     tagline: 'Paste a table, get a publication-ready bar, line, area, pie, donut or scatter chart — download as PNG or SVG, drawn locally.',
     description:
@@ -3782,7 +3804,7 @@ export const APPS: AppDef[] = [
     id: 'resume',
     name: 'Resume Builder',
     kind: 'instant',
-    category: 'instant',
+    category: 'files',
     status: 'live',
     tagline: 'Build an ATS-friendly resume with a live A4 preview, themes and print-perfect PDF — autosaved only in your browser, never uploaded.',
     description:
@@ -3816,7 +3838,7 @@ export const APPS: AppDef[] = [
     id: 'video-studio',
     name: 'Video Studio',
     kind: 'instant',
-    category: 'instant',
+    category: 'images',
     status: 'live',
     tagline: 'Compress and trim video on your own CPU with a real ffmpeg engine — no upload queue, no watermark, no account, no file-size gate.',
     description:
@@ -3850,7 +3872,7 @@ export const APPS: AppDef[] = [
     id: 'bg-remove',
     name: 'Background Remover',
     kind: 'instant',
-    category: 'instant',
+    category: 'images',
     status: 'live',
     tagline: 'AI cutouts and solid-color keys computed in this tab — people, products and pets, with the photo never leaving the device.',
     description:
@@ -3884,7 +3906,7 @@ export const APPS: AppDef[] = [
     id: 'speed-test',
     name: 'Speed Test',
     kind: 'instant',
-    category: 'instant',
+    category: 'everyday',
     status: 'live',
     tagline: 'Real download, upload, ping, jitter and bufferbloat measured in this tab — plus what your line can actually carry, with no app and nothing stored.',
     description:
@@ -4038,19 +4060,6 @@ export function getCategory(id: AppCategory): CategoryDef {
   return CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[0]
 }
 
-/**
- * Per-category accent colors (hex) used for card icons, section chips and
- * hover glows — gives every section a recognizable identity while the brand
- * primary (green) stays reserved for "live / go" actions.
- */
-export const CATEGORY_ACCENT: Record<AppCategory, string> = {
-  communicate: '#0ea5e9',
-  share: '#059669',
-  collaborate: '#7c3aed',
-  remote: '#d97706',
-  utilities: '#dc2626',
-  instant: '#0d9488',
-}
 
 /** Intention chips shown under the Discover search box. */
 export const INTENTION_CHIPS: { label: string; appId: string }[] = [

@@ -1709,3 +1709,102 @@ tablet 768px layouts after the overflow fixes. Honest limits: no dedicated
 category hub routes (the tabbed catalog covers the owner's fileplume
 verdict ask for now), no testimonials/reviews pages (nothing real to put
 there), glossary/docs/API left for a future batch.
+
+## 26. Batch R11 — the owner's voice, the working themes, the motion stack (this run, 2026-11-30)
+
+Eleven owner directives, all quoted from the session, each addressed:
+
+1. **Logo v10** — "remove the left arm (stroke) of the V at the very
+   bottom completely, which will make left side spell S". The two parallel
+   strokes LL→BC are gone in the BrandMark component and all ten brand
+   copies (5 brand SVGs, 3 public mirrors, OG glyph); icons and 101 og
+   cards rebuilt; brand/README.md and tokens.css updated to v10; sw
+   precache bumped to v15 for the changed favicon/manifest.
+2. **Recategorization** — "ReCategorize every tool (out of 100) on the
+   basis of their working theme (files, calculators, viewers, etc.)". The
+   six session-flavored categories became SIXTEEN working themes: Transfer
+   & Send, Talk & Meet, Create Together, Screens & Support, Camera/Mic &
+   Location (the live tools), then Files & Documents, View & Read, Images
+   & Video, Audio & Sound, Calculators, Converters, Text & Writing,
+   Security & Privacy, QR & Codes, Developer & Design, Everyday & Focus.
+   Every app remapped by hand; header dropdown, footer Sections, QA
+   phase-13 ids all follow. CATEGORY_ACCENT deleted rather than inventing
+   16 colors (the palette discipline forbids it).
+3. **Voice** — "I/builder is the 1st person and users are second — meri
+   kahani, meri apni jubaani". /about rewritten as Harshvardhan speaking
+   (his 2023 start, 14+ projects, the 2025 turn to demand-first products),
+   /links rewritten as a first-person promo page, header/footer/links/
+   contact/security/site-map/terms/privacy third-person "builder" copy
+   converted to first person. Legal pages say "I"/"my" now — a solo
+   operator's terms can.
+4. **Links enriched** — the owner's homepage harshvardhan.unaux.com was
+   scraped (page_reader): 14+ products with real descriptions (doNote,
+   Family Map, Camera 2, Noti-Saver, Routine Tracker, Track Money, AKTU
+   PYQ, Your Life Stats, the 2023 games). OWNER_LINKS grew 8 → 12 entries
+   with the real project URLs (aktu-pyq.vercel.app, yourlifestats.netlify
+   .app, Telegram chatbot included) and the Instagram handle corrected to
+   @harshvardhan_9084 (the one his own site links).
+5. **AEO/GEO/AIO/SXO** — researched live (Google's official generative-AI
+   optimization guide + 2026 term-map sources). Implemented per the
+   evidence: Person entity enriched (alternateName, first-hand description,
+   knowsAbout, jobTitle, IN location) with sameAs from OWNER_LINKS;
+   WebSite author/publisher linked; speakable added to home, tool pages
+   and flat pages; CATEGORY_SCHEMA mapped to the 16 themes (layout +
+   [slug]); appMeta descriptions now self-contained ("Free on ShareOnWeb —
+   no account, runs entirely in your browser") with sentence-boundary
+   truncation; llms.txt gained the live count, attribution, build-date
+   note and a working-theme section with per-theme counts. Google's myths
+   section is respected: no llms-hacks beyond the file itself (kept for
+   ChatGPT/Perplexity; Google ignores it), no chunking, no mention-seeking.
+6. **Motion stack** — "three.js, GSAP ScrollTrigger and Lenis". Lenis owns
+   the home view's scroll (lerp 0.12, GSAP-ticker sync, destroyed on view
+   swap); ScrollTrigger drives data-reveal section entrances and the
+   count-up counters; three.js draws the hero constellation (jittered
+   Fibonacci sphere, cyan/green nodes, nearest-neighbour edges, pointer
+   parallax, IntersectionObserver + visibility pauses, DPR cap 1.5).
+   Everything is enhancement-only: reduced-motion visitors get the SSR
+   truth instantly, no-JS visitors see the full page.
+7. **Memory discovery (the batch's hard lesson)** — three's 660 KB source
+   inside the Next dev graph OOM-killed the 4 GB sandbox's dev server
+   SEVEN times (dmesg-confirmed). Fix: the scene ships as a prebuilt IIFE
+   (src/standalone/hero-net.ts → public/hero-net.iife.js, 545 KB minified,
+   rebuilt via scripts/build-hero-net.ts; bun's --global-name does not
+   attach, so the module assigns globalThis.HeroNetLib itself) loaded with
+   a plain script tag. three moved to devDependencies. The dev compiler
+   never sees three again.
+8. **Live counters** — "100 tools is not permanent, it's just the live
+   stat". The landing gained "The catalog, counted live": four registry-
+   derived counters (tools / working themes / on-device tools / live-room
+   tools) that count up on first view. All hardcoded tool counts purged
+   from normal pages (SITE_TITLE and about metadata now derive; changelog
+   and blog keep theirs as historical record, per the owner's carve-out).
+9. **Stale top bar** — the Categories dropdown said "in six sections"
+   (now "in N working themes", derived), the hamburger's "The builder's
+   profile" is "My GitHub profile", the footer aria-label matches, and
+   goCategory no longer pushes a duplicate '/' history entry when already
+   home (back-button bug found while verifying).
+10. **PWA rotation** — the manifest's `"orientation": "any"` forced all
+    four orientations regardless of the device's rotation lock; the key
+    is REMOVED so the installed app follows the device's own auto-rotate.
+11. **SERP context** — "even small pieces should contain enough context".
+    Descriptions, taglines and FAQ answers audited against the zero-context
+    reader rule; the /links page metadata now introduces the person
+    ("Hi, I'm Harshvardhan — I build ShareOnWeb…").
+
+QA: PHASE=13 7/0 after two real fixes — the block's click-selector used a
+nonexistent `aref=` attribute (still present from R8; now a proper
+a[href="/#cat-calculators"]), and the scroll test needed Lenis-aware
+timing (the smooth glide plus the boot window must fit the sleep; the QA
+sleep is 2.5 s with a comment). The scroll helper learned a grace window:
+a scroll request arriving during Lenis's async boot retries for ~600 ms
+before falling back to native scrollIntoView, which otherwise fights
+Lenis's raf loop and snaps to 0. Browser-verified: footer category click
+lands (scrollY 5635), hash deep-link activates the tab and lands (2126),
+counters count to their live values on scroll, reveals fire in order,
+canvas renders at DPR-capped sizes on desktop and 390 px mobile, footer
+sticks/pushes correctly, /links shows 12 first-person cards, /about is
+895 words of first-person story, console clean on fresh loads (the
+THREE.Clock deprecation warning is three's own and harmless). Honest
+limits: the seven OOM kills mid-batch made full-sweep (PHASE=8) runs
+impractical on this box; the sweep was last green in R10 and every phase-13
+assertion passes interactively.

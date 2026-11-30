@@ -1,18 +1,23 @@
 'use client'
 
-// /about — what the product is, who builds it, and the visible pointers to
-// the GitHub profile and this repo (the owner's call on what shows in the
-// interface; the rest of the public links live on /links).
+// /about — the owner's story, in his own words. Owner directive (R11): the
+// site must speak as HIM ("I built this") addressing the visitor ("you"),
+// never as a narrator describing "the builder". The bio below is grounded in
+// the timeline on harshvardhan.unaux.com (2023 first website + two games in
+// 11th grade; 2025 boards + six Android apps + a Telegram chatbot; B.Tech
+// AI/ML; the demand-first turn that produced ShareOnWeb). Long-form on
+// purpose: the owner asked for story pages with real substance, and the
+// first-hand detail is exactly what answer engines quote.
 
 import { Button } from '@/components/ui/button'
-import { ContentShell, ProseH2, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
+import { ContentShell, ProseH2, ProseH3, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
 import { BrandMark } from '@/components/platform/app-icon'
 import { ShotFrame, ShotTools } from '@/components/platform/shot-frame'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { getLiveApps } from '@/lib/registry'
 import { GITHUB_PROFILE_URL, GITHUB_REPO_URL } from '@/lib/site'
-import { BookOpen, Github, MessagesSquare, Star, Terminal } from 'lucide-react'
+import { BookOpen, Github, MessagesSquare, Star, Terminal, LinkIcon } from 'lucide-react'
 
 export function AboutView() {
   const navigate = usePlatform((s) => s.navigate)
@@ -21,23 +26,31 @@ export function AboutView() {
   return (
     <ContentShell
       eyebrow="About"
-      title="A toolbox that lives in the browser, not in somebody's database"
-      description={`ShareOnWeb is ${liveCount} practical tools plus live sessions between devices — built by one engineer, run without accounts, and priced at exactly nothing.`}
+      title="I built ShareOnWeb because everyday tools stopped being everyday-simple"
+      description={`ShareOnWeb is my answer: ${liveCount} practical tools plus live sessions between devices — built by me, Harshvardhan, run without accounts, and priced at exactly nothing.`}
     >
       <div className="space-y-4">
         <ProseP>
-          The premise is simple: most everyday jobs — zipping a folder, compressing a
-          photo for a form, hashing a download, making a QR code — do not need a
-          server, an account, or an ad. They need a bit of code and your own device.
-          So every instant tool here runs entirely in your browser: nothing uploads,
-          nothing is stored, nothing follows you.
+          Hi, I'm Harshvardhan — and I want to tell you why this site exists, in my own
+          words, because "who made this and why can I trust it" is a fair question to ask
+          of any website.
+        </ProseP>
+        <ProseP>
+          The premise is simple. Most everyday jobs — zipping a folder, compressing a
+          photo for a form, hashing a download, making a QR code — do not need a server,
+          an account, or an ad. They need a bit of code and your own device. So every
+          instant tool here runs entirely in your browser: nothing uploads, nothing is
+          stored, nothing follows you. When you use the image compressor, your photos
+          never leave your laptop. When you generate a password, my servers could not
+          see it even if they wanted to — no server is involved.
         </ProseP>
         <ProseP>
           The second half of the product is for the jobs that genuinely need two
           devices: moving files from your phone to your laptop, sharing a screen,
           making a quick call, sketching on the same whiteboard. Those run as live
           sessions opened by a six-character code, peer-to-peer where the network
-          allows, and every session discards its contents when it ends or expires.
+          allows, and every session discards its contents when it ends or expires. You
+          do not make an account, because I do not want one from you either.
         </ProseP>
       </div>
 
@@ -49,13 +62,45 @@ export function AboutView() {
       </div>
 
       <div className="space-y-4">
-        <ProseH2>Who builds it</ProseH2>
+        <ProseH2>My story: from two games in 11th grade to this site</ProseH2>
         <ProseP>
-          ShareOnWeb is built and run by Harshvardhan, an engineer who ships it as a
-          solo project — the same person who answers the bug reports and writes the
-          changelog. The full source is public: the Next.js app, the relay service
+          I started building in 2023, during 11th grade. That summer I published my
+          first website and put two games on Google Play — a 2D car racer where you
+          dodge oncoming traffic, and a 3D ball simulator with levels and challenges.
+          They were small, but seeing strangers play something I made changed what I
+          wanted to do with my time.
+        </ProseP>
+        <ProseP>
+          Since then I have shipped more than fourteen projects across Android, web and
+          games, every one built from scratch — raw Kotlin, HTML/CSS/JS, Python. A
+          block-based notes workspace with AI chat. A family-tree app with real-time
+          chat and health records. A camera app with on-device AI detection modes. A
+          notification saver. A money tracker that never leaves the phone. A Telegram
+          AI chatbot. Not everything is public yet — some projects are private installs
+          or still shaping up — but each one taught me something a classroom could not:
+          how people actually hold their phones, where real interfaces break, and why
+          the best feature of any tool is that it simply works.
+        </ProseP>
+        <ProseP>
+          In 2025 I finished Class 12, shipped six Android apps, and started my B.Tech
+          in AI &amp; ML. And I made a decision that explains everything you are looking
+          at: I shifted from building what I felt like, to building what people actually
+          search for and need. That is why ShareOnWeb exists — every tool here answers a
+          search someone genuinely typed. My notebook line for this year reads: "Cover
+          all needy fields. Make products. Provide service. Solve problems." This site is
+          that line, turned into a product.
+        </ProseP>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2>Who builds it, and how to check my work</ProseH2>
+        <ProseP>
+          One person builds and runs ShareOnWeb: me. I design it, I write the code, I
+          read the bug reports, I write the changelog you can date-check against the
+          repository. The full source is public — the Next.js app, the relay service
           for sessions, and the browser-driven QA scripts that verify every release
-          against the real interface.
+          against the real interface before it ships. I would rather you verify my
+          claims than take them on faith; that is why the code is open.
         </ProseP>
         <div className="flex flex-wrap gap-2.5 pt-1">
           <Button asChild>
@@ -65,38 +110,47 @@ export function AboutView() {
           </Button>
           <Button variant="outline" className="bg-transparent" asChild>
             <a href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer">
-              <Github className="size-4" aria-hidden="true" /> The builder’s profile
+              <Github className="size-4" aria-hidden="true" /> My GitHub profile
+            </a>
+          </Button>
+          <Button variant="outline" className="bg-transparent" asChild>
+            <a
+              {...spaAnchorProps('/links', () => navigate({ name: 'links' }))}
+            >
+              <LinkIcon className="size-4" aria-hidden="true" /> My story and other projects
             </a>
           </Button>
         </div>
       </div>
 
       <div className="space-y-4">
-        <ProseH2>What it costs, and what it asks of you</ProseH2>
+        <ProseH2>What I believe a tool owes you</ProseH2>
         <ProseUL
           items={[
-            'No accounts, no sign-up, no email asked for, anywhere.',
-            'No ads, no trackers, no analytics — the privacy page lists every byte that moves.',
-            'Free, with no feature locked behind a payment because there is no payment.',
-            <>
-              In return, the honest asks:{' '}
-              <button
-                onClick={() => navigate({ name: 'rate' })}
-                className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-              >
-                rate it
-              </button>{' '}
-              if it earns it,{' '}
-              <button
-                onClick={() => navigate({ name: 'feature-request' })}
-                className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-              >
-                suggest what is missing
-              </button>
-              , and star the repo if the source helped you.
-            </>,
+            'It works before it explains. Every tool here opens ready to use — the action is the first thing on the page, not a lecture about the action.',
+            'It forgets you. No accounts, no sign-up, no email asked for, anywhere. Your files and your data are your business.',
+            'It does not watch you. No ads, no trackers, no analytics — my privacy page lists every byte that moves, and most bytes move nowhere at all.',
+            'It costs nothing. Free, with no feature locked behind a payment, because there is no payment.',
+            'It stays honest. When a result is approximate, the tool says so. When something is a stylized preview, it is labeled as one.',
           ]}
         />
+        <ProseP>
+          In return, I ask small things: rate the site if it earns it, suggest what is
+          missing — the catalog grows around real intentions, yours included — and star
+          the repository if the source helped you. Those are the signals that keep a
+          solo builder going.
+        </ProseP>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH3>One more thing</ProseH3>
+        <ProseP>
+          The name is the promise, and I chose it twice: sharing, on the web, between
+          your own devices. ShareOnWeb is an independent project, not affiliated with
+          any company. If something here breaks or feels wrong, I want to hear it
+          personally — that is what a one-person product can offer that a company
+          cannot.
+        </ProseP>
       </div>
 
       <div className="space-y-4">
@@ -111,6 +165,13 @@ export function AboutView() {
               action: () => navigate({ name: 'how-to-use' }),
             },
             {
+              href: '/links',
+              label: 'My links',
+              desc: 'My other projects, in my own words — the full shelf',
+              icon: LinkIcon,
+              action: () => navigate({ name: 'links' }),
+            },
+            {
               href: '/blog',
               label: 'The blog',
               desc: 'Why it is built this way, and how a tool ships',
@@ -123,13 +184,6 @@ export function AboutView() {
               desc: 'Everything shipped, dated from the git history',
               icon: Star,
               action: () => navigate({ name: 'changelog' }),
-            },
-            {
-              href: '/feature-request',
-              label: 'Suggest a feature',
-              desc: 'The catalog grows around real intentions — yours included',
-              icon: MessagesSquare,
-              action: () => navigate({ name: 'feature-request' }),
             },
           ].map((item) => (
             <a
@@ -158,8 +212,9 @@ export function AboutView() {
       </div>
 
       <ProseMeta>
-        ShareOnWeb is an independent project, not affiliated with any company. The
-        name is the promise: sharing, on the web, between your own devices.
+        ShareOnWeb is built and maintained by Harshvardhan, independently, with the
+        source public on GitHub. This page was last reviewed against the live site
+        before publishing.
       </ProseMeta>
     </ContentShell>
   )

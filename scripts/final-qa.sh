@@ -1481,22 +1481,24 @@ echo "$hl" | rg -q 'yes' && ok "header logo + main nav are real anchors (/, /ses
 fe=$(agent-browser eval "(() => { const exp = document.querySelector('footer nav[aria-label=\"Footer — explore\"]'); if (!exp) return 'no-footer-nav'; const hrefs = Array.from(exp.querySelectorAll('a')).map(function(a){return a.getAttribute('href')}); const want = ['/', '/sessions', '/help']; if (!want.every(function(h){return hrefs.indexOf(h) >= 0})) return 'explore:' + hrefs.join(','); const pages = Array.from(document.querySelectorAll('footer nav[aria-label=\"Footer — pages\"] a')).map(function(a){return a.getAttribute('href')}); if (pages.length < 6) return 'pages:' + pages.join(','); const cats = Array.from(document.querySelectorAll('footer nav[aria-label=\"Categories\"] a')).map(function(a){return a.getAttribute('href')}); return cats.length >= 6 && cats.every(function(h){return h.indexOf('/#cat-') === 0}) ? 'yes' : 'cats:' + cats.join(',') })()" 2>/dev/null)
 echo "$fe" | rg -q 'yes' && ok "footer Explore + Sections are real anchors, categories carry /#cat-<id>" || bad "footer anchors: $fe"
 
-cs=$(agent-browser eval "(() => { const ids = ['share','communicate','collaborate','remote','utilities','instant']; const missing = ids.filter(function(id){return !document.getElementById('cat-' + id)}); return missing.length ? 'missing:' + missing.join(',') : 'yes' })()" 2>/dev/null)
-echo "$cs" | rg -q 'yes' && ok "all 6 catalog category sections expose id=cat-<id>" || bad "category ids: $cs"
+cs=$(agent-browser eval "(() => { const ids = ['transfer','talk','together','screens','devices','files','viewers','images','audio','calculators','converters','text','security','codes','web','everyday']; const missing = ids.filter(function(id){return !document.getElementById('cat-' + id)}); return missing.length ? 'missing:' + missing.join(',') : 'yes' })()" 2>/dev/null)
+echo "$cs" | rg -q 'yes' && ok "all 16 working-theme sections expose id=cat-<id>" || bad "category ids: $cs"
 
 # Plain click on a footer category keeps the SPA and scrolls to the section.
 agent-browser eval "window.scrollTo(0, 0)" > /dev/null 2>&1
-cscroll=$(agent-browser eval "(() => { const a = document.querySelector('footer nav[aria-label=\"Categories\"] a[href=\"/#cat-instant\"]'); if (!a) return 'no-anchor'; a.click(); return 'clicked' })()" 2>/dev/null)
-sleep 1.5
+cscroll=$(agent-browser eval "(() => { const a = document.querySelector('footer nav[aria-label=\"Categories\"] a[href=\"/#cat-calculators\"]'); if (!a) return 'no-anchor'; a.click(); return 'clicked' })()" 2>/dev/null)
+# 2.5s: the Lenis smooth-scroll glide (1.1s) plus its boot window and the
+# category-scroll delay must all fit inside this sleep.
+sleep 2.5
 cy=$(agent-browser eval "String(Math.round(window.scrollY))" 2>/dev/null)
 echo "$cy" | rg -q '[0-9]{3,}' && ok "footer category click stays SPA and lands on the section (scrollY $cy)" || bad "category click scroll: $cscroll / $cy"
 
-# A fresh load of /#cat-instant honors the hash — lands on the section.
-open_page "http://localhost:81/#cat-instant"
+# A fresh load of /#cat-calculators honors the hash — lands on the section.
+open_page "http://localhost:81/#cat-calculators"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
 sleep 1.8
 hy=$(agent-browser eval "String(Math.round(window.scrollY))" 2>/dev/null)
-echo "$hy" | rg -q '[0-9]{3,}' && ok "fresh load of /#cat-instant scrolls to the section (scrollY $hy)" || bad "hash deep-link scroll: $hy"
+echo "$hy" | rg -q '[0-9]{3,}' && ok "fresh load of /#cat-calculators scrolls to the section (scrollY $hy)" || bad "hash deep-link scroll: $hy"
 
 open_page "http://localhost:81/help"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1

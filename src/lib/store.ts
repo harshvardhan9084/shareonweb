@@ -5,6 +5,7 @@ import type { SessionInfo, DeviceType } from '@/lib/types'
 import { getApp, resolveAppId } from '@/lib/registry'
 import { appMeta } from '@/lib/seo'
 import { CODE_PATH_RE } from '@/lib/code'
+import { scrollToTop } from '@/lib/lenis-scroll'
 import { SITE_NAME, SITE_TITLE } from '@/lib/site'
 import { getPost } from '@/lib/blog'
 
@@ -125,9 +126,11 @@ function urlForView(v: View): string {
   return `/${v.name}`
 }
 
-/** Every view change lands at the top of the page — never mid-scroll. */
+/** Every view change lands at the top of the page — never mid-scroll.
+ * Routed through the Lenis-aware helper so the landing's smooth-scroll
+ * layer follows the app's navigation instead of fighting it. */
 function scrollTop() {
-  if (typeof window !== 'undefined') window.scrollTo(0, 0)
+  if (typeof window !== 'undefined') scrollToTop()
 }
 
 /**

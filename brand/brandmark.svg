@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- ShareOnWeb mark (v9): "the S+W share network" — redrawn from the
+  <!-- ShareOnWeb mark (v10): "the S+W share network" with the bottom V's
+       left arm removed (the owner's final note on v9: "remove the left arm
+       of the V at the very bottom — the left side then spells S") — redrawn from the
        owner's outline inspiration (SW_logo_outline_inspiration.png): seven
        share nodes joined by DOUBLE parallel lines (the 2-line/3-dot share
        glyph DNA, repeated), arranged as two diamonds sharing the hub — the
@@ -32,8 +34,8 @@
     <path d="M260.7 264.8 L108.7 344.8"/>    
     <path d="M251.3 264.8 L403.3 344.8"/>    
     <path d="M260.7 247.2 L412.7 327.2"/>    
-    <path d="M98.7 344.5 L250.7 440.5"/>    
-    <path d="M109.3 327.5 L261.3 423.5"/>    
+    
+    
     <path d="M402.7 327.5 L250.7 423.5"/>    
     <path d="M413.3 344.5 L261.3 440.5"/>
   </g>

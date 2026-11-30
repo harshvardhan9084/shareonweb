@@ -10,6 +10,7 @@ import { usePlatform } from '@/lib/store'
 import { INSTANT_START_APPS, getVariant, getLiveApps, CATEGORIES } from '@/lib/registry'
 import { quickStart } from '@/lib/quick-start'
 import { GITHUB_PROFILE_URL, GITHUB_REPO_URL } from '@/lib/site'
+import { scrollToEl } from '@/lib/lenis-scroll'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -96,14 +97,19 @@ export function Header() {
   ]
 
   // Desktop "Categories" dropdown (the owner's reference navbar carries a
-  // mega menu; ours is its honest cousin): the six catalog sections with
+  // mega menu; ours is its honest cousin): the working-theme sections with
   // their live counts, deep-linking into the home catalog.
   const goCategory = (id: string) => {
+    // Already on home? Scroll straight there — a navigate() here would push
+    // a duplicate '/' history entry (the back button would then need two
+    // presses to leave the page) and churn the view state for nothing.
+    if (usePlatform.getState().view.name === 'home' && window.location.pathname === '/') {
+      scrollToEl(document.getElementById(`cat-${id}`))
+      return
+    }
     navigate({ name: 'home' })
     window.setTimeout(() => {
-      document
-        .getElementById(`cat-${id}`)
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      scrollToEl(document.getElementById(`cat-${id}`))
     }, 80)
   }
 
@@ -164,7 +170,7 @@ export function Header() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-80">
               <DropdownMenuLabel className="text-xs text-muted-foreground">
-                {getLiveApps().length} tools, in six sections
+                {getLiveApps().length} tools, in {CATEGORIES.length} working themes
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <div className="grid grid-cols-2 gap-1 p-1">
@@ -434,7 +440,7 @@ export function Header() {
                       className={menuItemClass}
                     >
                       <Github className="size-4 text-muted-foreground" aria-hidden="true" />
-                      The builder’s profile
+                      My GitHub profile
                     </a>
                   </li>
                 </ul>

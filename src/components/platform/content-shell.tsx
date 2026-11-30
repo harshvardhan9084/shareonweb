@@ -56,6 +56,17 @@ export function ProseH2({ children, id }: { children: ReactNode; id?: string }) 
   )
 }
 
+export function ProseH3({ children, id }: { children: ReactNode; id?: string }) {
+  return (
+    <h3
+      id={id}
+      className="scroll-mt-20 text-base font-semibold tracking-tight text-foreground"
+    >
+      {children}
+    </h3>
+  )
+}
+
 export function ProseP({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <p className={cn('text-pretty leading-relaxed text-muted-foreground', className)}>

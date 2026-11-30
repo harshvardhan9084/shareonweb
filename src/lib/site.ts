@@ -8,6 +8,7 @@
 // hostnames work too: "shareonweb.vercel.app" without its scheme used to
 // crash the production build via `new URL(...)` → "Invalid URL" (2026-11-22).
 import { normalizeOriginOr } from '@/lib/normalize-url'
+import { CATEGORIES, getLiveApps } from '@/lib/registry'
 
 const RAW_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || ''
 export const SITE_URL = normalizeOriginOr(RAW_SITE_URL, 'https://shareonweb.vercel.app')
@@ -18,14 +19,21 @@ export const SITE_URL = normalizeOriginOr(RAW_SITE_URL, 'https://shareonweb.verc
 // the term, so the owner called it ("let it ShareOnWeb completely"). The
 // original name describes the product honestly — sharing, on the web, between
 // devices — and the domain has always been shareonweb.vercel.app. The mark
-// (v7) now draws the same story: two mirrored share-node glyphs forming an S,
-// converging into a browser window (the web).
+// (v10) draws the same story: a share-node network whose left side spells S
+// and whose right half reads W, with a globe at the center.
 // Internal storage keys keep their historical "kontivo-" prefixes on purpose:
 // renaming them would orphan saved user data (resume drafts, checklists).
+// The tool count is DERIVED, never hardcoded: the catalog grows over time,
+// and every "N tools" the site prints must be the live registry count (owner
+// directive — "100 tools is not permanent, it's just the live stat"). The
+// only places allowed to carry a fixed number are the changelog and blog
+// posts, where the number is part of the historical record.
 export const SITE_NAME = 'ShareOnWeb'
 
-export const SITE_TITLE =
-  'ShareOnWeb — instant web tools: 100 utilities on your device, live sessions between them'
+export const LIVE_TOOL_COUNT = getLiveApps().length
+export const LIVE_CATEGORY_COUNT = CATEGORIES.length
+
+export const SITE_TITLE = `ShareOnWeb — instant web tools: ${LIVE_TOOL_COUNT} utilities on your device, live sessions between them`
 
 export const SITE_DESCRIPTION =
   'Everyday tools that just work: zip and unzip, compress and convert images, hash and verify files, format JSON, generate passwords and QR codes — all instantly, all on your device. Need two devices? Share files, text, screens and calls live over peer-to-peer sessions with a six-character code. No accounts, no uploads, no ads — every tool is one click away and forgets everything when you leave.'

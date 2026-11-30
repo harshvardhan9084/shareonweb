@@ -18,6 +18,7 @@ import {
 } from '@/lib/store'
 import { fetchSession } from '@/lib/api'
 import { normalizeCode } from '@/lib/code'
+import { scrollToTop, scrollToY } from '@/lib/lenis-scroll'
 import { warmRelay } from '@/lib/relay-endpoint'
 import type { View } from '@/lib/store'
 import { getTopApp } from '@/lib/registry'
@@ -190,7 +191,7 @@ export function AppShell({ initialView }: { initialView?: View }) {
     // (the "opened a feature and landed at the bottom" bug).
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
 
-    const toTop = () => window.scrollTo(0, 0)
+    const toTop = () => scrollToTop()
 
     async function openSessionByCode(rawCode: string): Promise<boolean> {
       const code = normalizeCode(rawCode)
@@ -322,7 +323,7 @@ export function AppShell({ initialView }: { initialView?: View }) {
     if (!pendingRestoreRef.current) return
     pendingRestoreRef.current = false
     const saved = recallScroll(view)
-    window.scrollTo(0, saved ?? 0)
+    scrollToY(saved ?? 0)
   }, [view, bootView])
 
   return (

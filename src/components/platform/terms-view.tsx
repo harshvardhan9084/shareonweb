@@ -60,7 +60,8 @@ export function TermsView() {
       <div className="space-y-4">
         <ProseH2 id="t-1">1. Acceptance of terms</ProseH2>
         <ProseP>
-          These terms are an agreement between you and the builder of ShareOnWeb. They
+          These terms are an agreement between you and me, Harshvardhan, the person
+          who builds ShareOnWeb. They
           govern the website, every tool in the catalog, and every live session opened
           with a six-character code. Together with the{' '}
           <a
@@ -94,13 +95,13 @@ export function TermsView() {
           >
             contact page
           </a>
-          . That channel goes straight to the builder and is the intended way to
+          . That channel goes straight to me and is the intended way to
           report a bug, a broken tool, an abusive session or a question about these
           terms. The full source code is public at{' '}
           <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
             github.com/harshvardhan9084/shareonweb
           </a>
-          , and the builder’s public profile is{' '}
+          , and my public profile is{' '}
           <a href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
             github.com/harshvardhan9084
           </a>
@@ -210,7 +211,7 @@ export function TermsView() {
           ]}
         />
         <ProseP>
-          The builder may rate-limit, suspend or block use that breaks these rules or
+          I may rate-limit, suspend or block use that breaks these rules or
           the law, as described in section 13.
         </ProseP>
       </div>
@@ -278,7 +279,7 @@ export function TermsView() {
         <ProseH2 id="t-10">10. Intellectual property</ProseH2>
         <ProseP>
           The design, text, interface and branding of the site, and the ShareOnWeb
-          name and marks, belong to the builder. The open-source license grants rights
+          name and marks, belong to me. The open-source license grants rights
           to the source code only, not to the brand. You may not present a modified
           fork as an official ShareOnWeb release or use the name and marks in a way
           that suggests endorsement.
@@ -310,10 +311,10 @@ export function TermsView() {
       <div className="space-y-4">
         <ProseH2 id="t-12">12. Limitation of liability</ProseH2>
         <ProseP>
-          To the maximum extent the law allows, the builder is not liable for any
+          To the maximum extent the law allows, I am not liable for any
           indirect, incidental, special or consequential damages, or for lost data,
           lost profits or lost time, arising from your use of or inability to use the
-          service. If the law still permits a monetary cap, the builder’s total
+          service. If the law still permits a monetary cap, my total
           liability for any claim is limited to the maximum the law allows.
         </ProseP>
         <ProseP>
@@ -333,7 +334,7 @@ export function TermsView() {
           what clearing removes.
         </ProseP>
         <ProseP>
-          The builder may rate-limit, end a session, or block access that breaks these
+          I may rate-limit, end a session, or block access that breaks these
           terms or the law. Any such measure stays at the minimum interference that
           does the job: a single abusive session can be closed without touching
           anything else, and there are no accounts to suspend because there are no
@@ -377,7 +378,7 @@ export function TermsView() {
           >
             contact page
           </a>{' '}
-          routes to GitHub issues, which reach the builder directly. Bug reports,
+          routes to GitHub issues, which reach me directly. Bug reports,
           feature ideas and legal questions all use the same door.
         </ProseP>
         <ProseMeta>
@@ -393,7 +394,7 @@ export function TermsView() {
             {...spaAnchorProps('/contact', () => navigate({ name: 'contact' }))}
             className={LINK}
           >
-            contact the builder
+            contact me
           </a>
           .
         </ProseMeta>

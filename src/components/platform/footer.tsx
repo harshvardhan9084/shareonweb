@@ -4,6 +4,7 @@ import { BrandMark } from '@/components/platform/app-icon'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { usePlatform } from '@/lib/store'
 import { CATEGORIES } from '@/lib/registry'
+import { scrollToEl } from '@/lib/lenis-scroll'
 import { GITHUB_PROFILE_URL, GITHUB_REPO_URL } from '@/lib/site'
 import { Github } from 'lucide-react'
 
@@ -18,11 +19,16 @@ export function Footer() {
   // section; discover-view honors the hash), plain clicks stay in the SPA and
   // scroll there after the view change.
   const goCategory = (id: string) => {
+    // Already on home? Scroll straight there — a navigate() here would push
+    // a duplicate '/' history entry (the back button would then need two
+    // presses to leave the page) and churn the view state for nothing.
+    if (usePlatform.getState().view.name === 'home' && window.location.pathname === '/') {
+      scrollToEl(document.getElementById(`cat-${id}`))
+      return
+    }
     navigate({ name: 'home' })
     window.setTimeout(() => {
-      document
-        .getElementById(`cat-${id}`)
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      scrollToEl(document.getElementById(`cat-${id}`))
     }, 80)
   }
 
@@ -146,7 +152,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-              aria-label="The builder's GitHub profile"
+              aria-label="My GitHub profile"
             >
               <Github className="size-3.5" aria-hidden="true" /> Profile
             </a>

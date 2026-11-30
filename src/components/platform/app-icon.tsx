@@ -241,18 +241,17 @@ export function AppIcon({ name, className }: { name: string; className?: string 
   return <Icon className={className} aria-hidden="true" />
 }
 
-// The ShareOnWeb mark (v9): "the S+W share network" — redrawn from the
-// owner's outline inspiration (the SW sketch): seven share nodes joined by
-// DOUBLE parallel lines (the 2-line/3-dot share glyph DNA, repeated), two
-// diamonds sharing the central hub — the serpentine reads S, the mirrored
-// lower pair reads W, and the globe (meridian + equator + ring) sits at the
-// very center of the canvas behind the hub, exactly as the owner described
-// ("contains S and W and the globe icon in very center"). Paint order
-// matches the sketch: globe first, connectors over it (they pass through the
-// ring band and terminate at the hub), nodes on top. The composition fills
-// the canvas far better than v8 (4 nodes + 3 strokes + corner globe) — the
-// owner's "so empty" note. Drawn inline (not an <img>) so the favicon, the
-// PWA icons and the in-app marks are the same drawing. Source of truth:
+// The ShareOnWeb mark (v10): v9's S+W share network with ONE stroke removed,
+// per the owner's final note on it — the bottom shape used to be a full V
+// (two arms converging on the bottom node); its LEFT arm is gone entirely,
+// so the left side now spells S cleanly: top node → upper-left → hub →
+// lower-left, one continuous double-line serpentine, nothing else on the
+// left edge. The right side keeps the W half: lower-left → hub → lower-right
+// → bottom node. The globe (meridian + equator + ring) stays at the very
+// center behind the hub. Paint order matches the sketch: globe first,
+// connectors over it (they pass through the ring band and terminate at the
+// hub), nodes on top. Drawn inline (not an <img>) so the favicon, the PWA
+// icons and the in-app marks are the same drawing. Source of truth:
 // brand/*.svg (see brand/README.md); geometry mirrored there — keep in
 // sync. Colours come from tokens.css (--brand-node / --brand-edge) so dark
 // mode can brighten them; "mono" swaps everything for currentColor.
@@ -273,7 +272,8 @@ export function BrandMark({
         <path d="M190 256 H322" stroke={node} strokeWidth={10} />
         <circle cx={256} cy={256} r={66} stroke={edge} strokeWidth={13} />
       </g>
-      {/* the double-line connectors: eight edges, two parallel strokes each */}
+      {/* the double-line connectors: seven edges, two parallel strokes each
+          (the bottom V's left arm is intentionally absent — v10) */}
       <g stroke={edge} strokeWidth={13} strokeLinecap="round" fill="none">
         <path d="M250.7 71.5 L98.7 167.5" />
         <path d="M261.3 88.5 L109.3 184.5" />
@@ -287,8 +287,6 @@ export function BrandMark({
         <path d="M260.7 264.8 L108.7 344.8" />
         <path d="M251.3 264.8 L403.3 344.8" />
         <path d="M260.7 247.2 L412.7 327.2" />
-        <path d="M98.7 344.5 L250.7 440.5" />
-        <path d="M109.3 327.5 L261.3 423.5" />
         <path d="M402.7 327.5 L250.7 423.5" />
         <path d="M413.3 344.5 L261.3 440.5" />
       </g>

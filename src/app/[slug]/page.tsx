@@ -18,11 +18,22 @@ import { appMeta, defaultFaqsFor } from '@/lib/seo'
 type Params = Promise<{ slug: string }>
 
 const CATEGORY_SCHEMA: Record<string, string> = {
-  communicate: 'CommunicationApplication',
-  share: 'UtilitiesApplication',
-  collaborate: 'BusinessApplication',
-  remote: 'BusinessApplication',
-  utilities: 'UtilitiesApplication',
+  transfer: 'UtilitiesApplication',
+  talk: 'CommunicationApplication',
+  together: 'BusinessApplication',
+  screens: 'BusinessApplication',
+  devices: 'UtilitiesApplication',
+  files: 'UtilitiesApplication',
+  viewers: 'UtilitiesApplication',
+  images: 'MultimediaApplication',
+  audio: 'MultimediaApplication',
+  calculators: 'UtilitiesApplication',
+  converters: 'UtilitiesApplication',
+  text: 'UtilitiesApplication',
+  security: 'SecurityApplication',
+  codes: 'UtilitiesApplication',
+  web: 'DeveloperApplication',
+  everyday: 'UtilitiesApplication',
 }
 
 export const dynamicParams = true
@@ -62,6 +73,22 @@ function toolJsonLd(appId: string): string {
       featureList: app.features,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       isPartOf: { '@id': `${SITE_URL}/#website` },
+    },
+    {
+      // AEO speakable for the tool page itself: the h1 and the article lede
+      // are written to stand alone (brand + what the tool does), so a voice
+      // assistant or answer engine can quote them without extra context.
+      '@type': 'WebPage',
+      '@id': `${url}#page`,
+      url,
+      name: `${app.name} · ShareOnWeb`,
+      description: app.tagline,
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      inLanguage: 'en',
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['h1', 'article'],
+      },
     },
   ]
   if (app.howItWorks?.length) {

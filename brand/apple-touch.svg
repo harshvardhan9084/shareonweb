@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Apple touch icon: full-bleed brand tint (iOS rounds the corners) + v9 glyph at 80%.
+  <!-- Apple touch icon: full-bleed brand tint (iOS rounds the corners) + v10 glyph at 80%.
        Tile geometry: brand tint at full bleed,
-       v9 glyph at 80% centred (bounding box 76..436 x 52..460).
+       v10 glyph at 80% centred (bounding box 76..436 x 52..460).
        Mirror of brand/brandmark.svg — keep in sync. -->
   <rect width="512" height="512" fill="#f2f9fb"/>
   <g transform="translate(112.0 92.8) scale(0.8)">
@@ -25,8 +25,8 @@
     <path d="M260.7 264.8 L108.7 344.8"/>    
     <path d="M251.3 264.8 L403.3 344.8"/>    
     <path d="M260.7 247.2 L412.7 327.2"/>    
-    <path d="M98.7 344.5 L250.7 440.5"/>    
-    <path d="M109.3 327.5 L261.3 423.5"/>    
+    
+    
     <path d="M402.7 327.5 L250.7 423.5"/>    
     <path d="M413.3 344.5 L261.3 440.5"/>
   </g>

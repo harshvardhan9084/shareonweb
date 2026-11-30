@@ -14,9 +14,9 @@ const TINT = '#f2f9fb'
 const INK = '#0e3a30'
 const MUTED = '#55746a'
 
-// The v9 glyph drawn inline so every card matches the favicon exactly:
+// The v10 glyph drawn inline so every card matches the favicon exactly:
 // the S+W share network — seven nodes joined by double parallel lines, two
-// diamonds sharing the hub, the globe at the very center (brandmark.svg is
+// diamonds sharing the hub, the globe at the very center (v10: the bottom V's left arm removed, per the owner final note; brandmark.svg is
 // the source of truth; geometry mirrored here — keep in sync).
 function glyph(x, y, scale) {
   return `
@@ -39,8 +39,8 @@ function glyph(x, y, scale) {
       <path d="M260.7 264.8 L108.7 344.8"/>
       <path d="M251.3 264.8 L403.3 344.8"/>
       <path d="M260.7 247.2 L412.7 327.2"/>
-      <path d="M98.7 344.5 L250.7 440.5"/>
-      <path d="M109.3 327.5 L261.3 423.5"/>
+      
+      
       <path d="M402.7 327.5 L250.7 423.5"/>
       <path d="M413.3 344.5 L261.3 440.5"/>
     </g>

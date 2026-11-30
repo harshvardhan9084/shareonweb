@@ -61,7 +61,7 @@ export function PrivacyView() {
         <ProseH2 id="p-1">1. Introduction and scope</ProseH2>
         <ProseP>
           This policy covers the ShareOnWeb website, its instant tools, and its live
-          sessions joined by a six-character code. It is published by the builder,
+          sessions joined by a six-character code. It is published by me,
           Harshvardhan, who runs the service solo from India. There is no data team
           and no data operation, because there is barely any data; that is a design
           decision, not an accident, and this page describes the design.
@@ -296,7 +296,7 @@ export function PrivacyView() {
           >
             contact page
           </a>{' '}
-          reaches the builder directly.
+          reaches me directly.
         </ProseP>
       </div>
 
@@ -341,7 +341,7 @@ export function PrivacyView() {
           >
             contact page
           </a>
-          . It reaches the builder directly, and it will be taken seriously.
+          . It reaches me directly, and it will be taken seriously.
         </ProseP>
       </div>
 
@@ -390,7 +390,7 @@ export function PrivacyView() {
           >
             contact page
           </a>{' '}
-          routes to GitHub issues, which reach the builder directly. Privacy questions
+          routes to GitHub issues, which reach me directly. Privacy questions
           are not a special category here; there is one person to ask and that person
           wrote the code you are asking about.
         </ProseP>

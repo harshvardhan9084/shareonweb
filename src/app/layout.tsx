@@ -109,12 +109,22 @@ export const viewport: Viewport = {
 // including planned ones. Rendered on the server so it is present in the
 // first HTML response no matter which view the client later shows.
 const CATEGORY_SCHEMA: Record<string, string> = {
-  communicate: "CommunicationApplication",
-  share: "UtilitiesApplication",
-  collaborate: "BusinessApplication",
-  remote: "BusinessApplication",
-  utilities: "UtilitiesApplication",
-  productivity: "BusinessApplication",
+  transfer: 'UtilitiesApplication',
+  talk: 'CommunicationApplication',
+  together: 'BusinessApplication',
+  screens: 'BusinessApplication',
+  devices: 'UtilitiesApplication',
+  files: 'UtilitiesApplication',
+  viewers: 'UtilitiesApplication',
+  images: 'MultimediaApplication',
+  audio: 'MultimediaApplication',
+  calculators: 'UtilitiesApplication',
+  converters: 'UtilitiesApplication',
+  text: 'UtilitiesApplication',
+  security: 'SecurityApplication',
+  codes: 'UtilitiesApplication',
+  web: 'DeveloperApplication',
+  everyday: 'UtilitiesApplication',
 };
 
 function buildJsonLd(): string {
@@ -127,18 +137,35 @@ function buildJsonLd(): string {
       name: SITE_NAME,
       description: SITE_DESCRIPTION,
       inLanguage: "en",
+      author: { "@id": `${SITE_URL}/#builder` },
+      publisher: { "@id": `${SITE_URL}/#builder` },
     },
     {
       // The builder node — the sameAs list is the owner's public URLs
       // (profile, repos, personal site, social). This is how crawlers and
       // answer engines connect ShareOnWeb to the person and the other
-      // projects; the user-facing chrome shows only the GitHub links, per
-      // the owner's call, and /links carries the full crawlable list.
+      // projects. Enriched per the AEO/GEO pass (R11): alternate name,
+      // first-hand description and knowsAbout give answer engines a
+      // quotable, attributed entity instead of a bare name.
       "@type": "Person",
       "@id": `${SITE_URL}/#builder`,
       name: "Harshvardhan",
+      alternateName: "Harsh Vardhan",
       url: GITHUB_PROFILE_URL,
       sameAs: OWNER_LINKS.map((l) => l.url),
+      jobTitle: "Independent developer",
+      description:
+        "Independent developer building free, no-signup browser tools since 2023 — 14+ shipped projects across Android, web and games, including ShareOnWeb.",
+      knowsAbout: [
+        "WebRTC",
+        "Next.js",
+        "TypeScript",
+        "browser-based tools",
+        "privacy-preserving software",
+        "Android development",
+        "AI/ML",
+      ],
+      homeLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressCountry: "IN" } },
     },
     {
       "@type": "WebApplication",
@@ -183,6 +210,22 @@ function buildJsonLd(): string {
         name: f.q,
         acceptedAnswer: { "@type": "Answer", text: f.a },
       })),
+    },
+    {
+      // AEO speakable: names the elements voice assistants and answer
+      // engines should read aloud — the headline and the self-contained
+      // description. Both carry brand context on their own.
+      "@type": "WebPage",
+      "@id": `${SITE_URL}/#webpage`,
+      url: `${SITE_URL}/`,
+      name: SITE_TITLE,
+      description: SITE_DESCRIPTION,
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      inLanguage: "en",
+      speakable: {
+        "@type": "SpeakableSpecification",
+        cssSelector: ["h1", "main p"],
+      },
     },
   ];
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph });

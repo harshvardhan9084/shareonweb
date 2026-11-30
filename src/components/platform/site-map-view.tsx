@@ -26,7 +26,7 @@ const PAGE_DIRECTORY: Record<
   '/roadmap': { label: 'Roadmap', desc: 'What is planned and what just shipped', view: { name: 'roadmap' } },
   '/rate': { label: 'Rate', desc: 'Give a rating — kept on your device only', view: { name: 'rate' } },
   '/feature-request': { label: 'Suggest a feature', desc: 'Turn an intention into a ready-to-file issue', view: { name: 'feature-request' } },
-  '/contact': { label: 'Contact', desc: 'Reach the builder — the issue tracker is the inbox', view: { name: 'contact' } },
+  '/contact': { label: 'Contact', desc: 'Reach me directly — the issue tracker is the inbox', view: { name: 'contact' } },
   '/security': { label: 'Security', desc: 'The security model and the disclosure path', view: { name: 'security' } },
   '/accessibility': { label: 'Accessibility', desc: 'The accessibility statement and keyboard map', view: { name: 'accessibility' } },
   '/press': { label: 'Press kit', desc: 'Palette, mark, name and type for writing about the product', view: { name: 'press' } },
@@ -35,7 +35,7 @@ const PAGE_DIRECTORY: Record<
   '/sitemap': { label: 'Sitemap', desc: 'This directory', view: { name: 'site-map' } },
   '/privacy': { label: 'Privacy', desc: 'Every byte that moves, listed plainly', view: { name: 'privacy' } },
   '/terms': { label: 'Terms', desc: 'Plain-language terms of use', view: { name: 'terms' } },
-  '/links': { label: 'Links', desc: 'Every public URL connected to the builder', view: { name: 'links' } },
+  '/links': { label: 'Links', desc: 'My story and every project I have made public', view: { name: 'links' } },
 }
 
 export function SiteMapView() {

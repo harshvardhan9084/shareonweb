@@ -50,6 +50,12 @@ export function webPageJsonLd(path: string, name: string, description: string): 
         description,
         isPartOf: { '@id': `${SITE_URL}/#website` },
         inLanguage: 'en',
+        // AEO speakable: the flat pages' headings and prose are written to
+        // stand alone, so a voice assistant can quote them with context.
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['h1', 'article'],
+        },
       },
     ],
   })

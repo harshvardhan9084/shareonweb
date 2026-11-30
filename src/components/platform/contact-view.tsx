@@ -1,10 +1,11 @@
 'use client'
 
-// /contact — how to reach the builder, stated honestly. There is no support
-// desk, no contact form and no email queue (no backend exists to receive
-// one): the GitHub issue tracker is the inbox, and the in-app pages turn a
-// vague wish into a ready-to-file issue. Nothing here is invented — every
-// anchor points at a path that actually exists.
+// /contact — how to reach ME (the owner speaks in first person per the R11
+// voice directive). There is no support desk, no contact form and no email
+// queue (no backend exists to receive one): the GitHub issue tracker is the
+// inbox, and the in-app pages turn a vague wish into a ready-to-file issue.
+// Nothing here is invented — every anchor points at a path that actually
+// exists.
 
 import { Button } from '@/components/ui/button'
 import { ContentShell, ProseH2, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
@@ -25,7 +26,7 @@ export function ContactView() {
     {
       href: GITHUB_ISSUES_URL,
       label: 'GitHub Issues on the repository',
-      desc: 'Bugs, broken behavior, anything that does not work as described. Public, permanent, and read by the builder first.',
+      desc: 'Bugs, broken behavior, anything that does not work as described. Public, permanent, and read by me first.',
       icon: Github,
       external: true,
       action: undefined,
@@ -49,7 +50,7 @@ export function ContactView() {
     {
       href: '/links',
       label: 'The links page',
-      desc: 'Everything else the builder maintains — profile, other projects, the personal site.',
+      desc: 'Everything else I maintain — my profile, my other projects, my personal site.',
       icon: Link2,
       external: false,
       action: () => navigate({ name: 'links' }),
@@ -59,8 +60,8 @@ export function ContactView() {
   return (
     <ContentShell
       eyebrow="Contact"
-      title="Reach the builder"
-      description="ShareOnWeb has no support desk because it has no staff — it is built and run by one engineer. The paths below all reach that person directly; the issue tracker is the inbox everything else funnels into."
+      title="Reach me directly"
+      description="ShareOnWeb has no support desk because it has no staff — I build and run it alone. The paths below all reach me personally; the issue tracker is the inbox everything else funnels into."
     >
       <div className="space-y-4">
         <ProseH2>The fastest paths</ProseH2>
@@ -106,7 +107,7 @@ export function ContactView() {
         <ProseH2>What to expect</ProseH2>
         <ProseUL
           items={[
-            'A solo builder reads everything personally — replies are best-effort, not a service level.',
+            'I read everything personally — replies are best-effort, not a service level.',
             'No support hours are promised, and none should be assumed; time zones and day jobs apply.',
             'Issues are the inbox: a public issue stays searchable and helps the next person with the same problem, which is why it beats any private channel.',
             'There is deliberately no contact form and no email address — nothing here wants your name, and nothing here can lose your message in a mailbox.',
@@ -131,7 +132,7 @@ export function ContactView() {
           {...spaAnchorProps('/links', () => navigate({ name: 'links' }))}
           className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
         >
-          the builder’s other projects
+          my other projects and my story
         </a>
         .
       </ProseMeta>

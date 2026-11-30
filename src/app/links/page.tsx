@@ -4,15 +4,17 @@ import { SITE_NAME, SITE_URL } from '@/lib/site'
 import { pageMeta, webPageJsonLd } from '@/lib/seo-pages'
 import { OWNER_LINKS } from '@/lib/links'
 
-// Links at their own real path — the crawlable backlink page: every public
-// URL connected to the project and its builder, with honest descriptions.
+// Links at their own real path — the crawlable page about the person behind
+// the project. The JSON-LD ItemList mirrors OWNER_LINKS (which also feeds
+// the schema.org sameAs list in the root layout), while the page copy is
+// written in the owner's first-person voice for human readers.
 
 export const metadata: Metadata = pageMeta({
   path: '/links',
   title: `Links · ${SITE_NAME}`,
   description:
-    'Every public URL connected to ShareOnWeb and its builder: the GitHub profile and repository, the other open-source projects (Strip, AKTU Syllabus, Mausam, LLM API Playground), and the personal pages.',
-  keywords: ['harshvardhan projects', 'shareonweb links', 'open source projects'],
+    `Hi, I'm Harshvardhan — I build ShareOnWeb. Here is my story and every project I have made public: my GitHub and its repositories (Strip, AKTU Syllabus API, Mausam, LLM API Playground), my live web apps (AKTU PYQ, Your Life Stats), my homepage, and the social pages where I actually reply.`,
+  keywords: ['harshvardhan projects', 'shareonweb links', 'open source projects', 'who built shareonweb'],
 })
 
 export default function LinksPage() {
@@ -30,7 +32,7 @@ export default function LinksPage() {
                 url: `${SITE_URL}/links`,
                 name: `Links · ${SITE_NAME}`,
                 description:
-                  'The complete, crawlable list of public URLs connected to ShareOnWeb and its builder.',
+                  'The builder of ShareOnWeb introduces himself: his story, his source code, his other projects and every place readers can reach him.',
                 isPartOf: { '@id': `${SITE_URL}/#website` },
                 inLanguage: 'en',
               },

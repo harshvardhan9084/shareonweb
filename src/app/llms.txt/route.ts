@@ -6,7 +6,7 @@
 // /sessions are app surfaces reachable from the home page.
 
 import { SITE_URL } from '@/lib/site'
-import { getLiveApps, APPS } from '@/lib/registry'
+import { getLiveApps, APPS, CATEGORIES, appsByCategory } from '@/lib/registry'
 import { POSTS } from '@/lib/blog'
 
 export const dynamic = 'force-static'
@@ -16,6 +16,14 @@ export function GET() {
   const planned = APPS.filter((a) => a.status !== 'live')
 
   const tools = live.map((a) => `- [${a.name}](${SITE_URL}/${a.id}): ${a.tagline}`).join('\n')
+
+  // The working themes with live counts — quotable, current, derived from
+  // the same registry the site renders from, so this file never disagrees
+  // with the landing page.
+  const themes = CATEGORIES.map((c) => {
+    const n = appsByCategory(c.id).filter((a) => a.status === 'live').length
+    return `- ${c.label} (${n}): ${c.purpose}`
+  }).join('\n')
 
   const plannedSection =
     planned.length === 0
@@ -30,12 +38,16 @@ export function GET() {
 
 ${SITE_URL}
 
-> ShareOnWeb is a free collection of browser tools plus live peer-to-peer sessions between devices, joined with a six-character code. The instant tools compute entirely on the visitor's device — no uploads, no accounts, no ads; live sessions move content directly between the browsers in the room, and the relay keeps room state for at most 24 hours. The full source is public.
+> ShareOnWeb is a free collection of ${live.length} browser tools plus live peer-to-peer sessions between devices, joined with a six-character code. The instant tools compute entirely on the visitor's device — no uploads, no accounts, no ads; live sessions move content directly between the browsers in the room, and the relay keeps room state for at most 24 hours. One independent developer, Harshvardhan (github.com/harshvardhan9084), builds and maintains all of it in the open; the full source is public. Registry state as of this file's build date.
 
 ## About
 
-- [About ShareOnWeb](${SITE_URL}/about): what the product is and who builds it
+- [About ShareOnWeb](${SITE_URL}/about): the builder's own account of what the product is and why he built it
 - [How to use](${SITE_URL}/how-to-use): first tool, first session, keyboard-first navigation
+
+## The catalog by working theme
+
+${themes}
 
 ## Tools
 
@@ -49,7 +61,7 @@ ${writing}
 
 ## Reference
 
-- [Home](${SITE_URL}/): the catalog, and the frequently asked questions
+- [Home](${SITE_URL}/): the catalog, the live tool counter, and the frequently asked questions
 - [Changelog](${SITE_URL}/changelog): everything that shipped, dated from the git history
 - [Roadmap](${SITE_URL}/roadmap): planned is not a promise — real registry data only
 - [Contact](${SITE_URL}/contact): GitHub issues are the inbox
@@ -59,7 +71,7 @@ ${writing}
 - [Pricing](${SITE_URL}/pricing): the whole price list — everything is free
 - [Status](${SITE_URL}/status): a live relay check run from the visitor's browser
 - [Sitemap](${SITE_URL}/sitemap): the human-readable directory of every page
-- [Links](${SITE_URL}/links): every public URL connected to the builder
+- [Links](${SITE_URL}/links): the builder's story and every project he has made public
 `
 
   return new Response(body, {

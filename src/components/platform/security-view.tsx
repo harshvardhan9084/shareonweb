@@ -94,7 +94,7 @@ export function SecurityView() {
                 GitHub issue
               </a>
               , or a private security advisory on the repository if the detail
-              should not be public yet. Both reach the builder directly.
+              should not be public yet. Both reach me directly.
             </>,
           ]}
         />
