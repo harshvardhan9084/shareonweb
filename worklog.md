@@ -2117,3 +2117,17 @@ Still pending from the owner's batches: none of R12/R13 regress with this
 batch — /?s= search page, /themes, slugs.txt, flat request form, 404,
 digit-first codes all stay as shipped in R13; the R12 titles remain in
 place.
+
+## 33. Ops note — credential file restored from the owner-supplied PAT,
+## R15 push landed (this run, 2026-12-01)
+
+Sandbox recycled again: ~/.git-credentials found empty (0 bytes) at the
+start of this run, R15 commit 1d23b67 still local-only. Restored the
+credential file from the owner's fresh PAT (chmod 600), pre-push sanity
+check on the batch confirmed in place: the three heavy-render artifacts
+gone (landing-motion.tsx, hero-net.ts, hero-net.iife.js), gsap/lenis/
+three absent from package.json, install trio present (use-pwa-install.ts,
+install-dialog.tsx, install-banner.tsx), hero mark flex-centered at h-88%
+inside the sow-hero-glow stage in discover-view.tsx. Push landed
+87b56cf..1d23b67 main -> main; Vercel auto-deploy follows. No code changes
+in this run — ops only.
