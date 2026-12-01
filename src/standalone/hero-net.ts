@@ -13,21 +13,25 @@
 //     --outfile public/hero-net.iife.js --format iife \
 //     --global-name HeroNetLib --minify
 //
-// R13 UPGRADE TWO — "it should be visible for both dark and light mode" and
-// "there is no three.js!". Three changes:
+// R14 — THE OWNER'S VERDICT ON THE PAGE-WIDE SCENE: "remove this concept i
+// forced many times, let it around white like it was the last run!" The
+// scroll-morphed, page-wide background (constellation → torus → grid →
+// helix → starfield) and the ambient wash are GONE. What the owner kept is
+// the thing they called the logo: "the 'logo' is really what i asked". So
+// the scene is now ONE object — the share network itself, the mark they
+// drew across v6→v10, living in the hero only:
 //
-//   1. VISIBILITY: bigger points, full-opacity cores, stronger edge lines
-//      and a soft additive glow halo behind every node — the network now
-//      reads at a glance instead of hiding in the paper.
-//   2. MOTION IS OPTIONAL, PRESENCE IS NOT: the mount takes a `motion`
-//      flag. Reduced-motion visitors (and anyone on a device whose OS
-//      demands calm) get the constellation as a HOLD-STILL frame — the
-//      scene renders once and stops. Art, not animation; the 3D layer is
-//      on every device either way. (R11–R12 mystery solved: paint order
-//      buried the canvas, see globals.css — html carries the background
-//      now, body is transparent.)
-//   3. The glow halo shares the node geometry, so it costs no extra CPU
-//      per frame and morphs in lockstep for free.
+//   CENTERED — one formation, centered in the hero canvas, camera locked to
+//   its middle. No scroll reads at all, so it can never drift with the page.
+//   FIT     — the camera distance is derived from the network's real extent
+//   (jitter + wobble + pulse margin), so the sphere fills a fixed fraction
+//   of the canvas's smaller side and NEVER clips or spills; the canvas is
+//   clipped to the hero section, so "fit" is structural, not hopeful.
+//   BIGGER  — that fraction is ~86% of the smaller side with a soft rim
+//   fade, far prouder than the masked whisper this scene began as.
+//
+// Around it: the paper. White in light mode, ink in dark — the object is
+// the only color, which is exactly what "let it around white" asks for.
 
 import * as THREE from 'three'
 
@@ -35,10 +39,6 @@ export interface HeroNetOptions {
   dark: boolean
   /** False = render one still frame, no raf loop, no listeners. */
   motion: boolean
-}
-
-function smoothstep(t: number): number {
-  return t * t * (3 - 2 * t)
 }
 
 export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions) {
@@ -58,21 +58,18 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
 
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200)
-  camera.position.z = 13.5
 
   const isSmall = window.innerWidth < 640
-  const count = isSmall ? 64 : 110
+  const count = isSmall ? 72 : 120
 
   // ------------------------------------------------------------------
-  // Formations — five target layouts for the same set of nodes. Edges keep
-  // their original pairs, so lines stretch through every morph (the network
-  // literally becomes each shape).
+  // The ONE formation — the mark. Nodes scattered on a jittered sphere,
+  // each joined to its nearest neighbours: the share network the owner
+  // drew, standing in 3D. Cyan nodes, green edges, the brand's two hues.
   // ------------------------------------------------------------------
   const golden = Math.PI * (3 - Math.sqrt(5))
-
-  // 1) The constellation: a jittered Fibonacci sphere (the original scene).
-  const sphere = new Float32Array(count * 3)
   const sphereRadius = 4.6
+  const sphere = new Float32Array(count * 3)
   for (let i = 0; i < count; i++) {
     const y = 1 - (i / (count - 1)) * 2
     const r = Math.sqrt(Math.max(0, 1 - y * y))
@@ -83,62 +80,7 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
     sphere[i * 3 + 2] = Math.sin(theta) * r * sphereRadius * jitter
   }
 
-  // 2) The torus: the share circle — one ring with tube thickness.
-  const torus = new Float32Array(count * 3)
-  const torusR = 4.1
-  const torusr = 1.25
-  for (let i = 0; i < count; i++) {
-    const u = (i / count) * Math.PI * 2
-    const v = golden * i
-    const cx = Math.cos(u) * torusR
-    const cz = Math.sin(u) * torusR
-    torus[i * 3] = cx + Math.cos(u) * Math.cos(v) * torusr
-    torus[i * 3 + 1] = Math.sin(v) * torusr
-    torus[i * 3 + 2] = cz + Math.sin(u) * Math.cos(v) * torusr
-  }
-
-  // 3) The grid: a wavy plane — the catalog laid out.
-  const grid = new Float32Array(count * 3)
-  const cols = isSmall ? 8 : 11
-  const spacing = 1.45
-  for (let i = 0; i < count; i++) {
-    const gx = (i % cols) - (cols - 1) / 2
-    const gz = Math.floor(i / cols) - Math.ceil(count / cols - 1) / 2
-    grid[i * 3] = gx * spacing
-    grid[i * 3 + 1] = Math.sin(gx * 0.7 + gz * 0.9) * 0.55
-    grid[i * 3 + 2] = gz * spacing
-  }
-
-  // 4) The double helix: two strands climbing — momentum into the CTA.
-  const helix = new Float32Array(count * 3)
-  const helixR = 3.1
-  for (let i = 0; i < count; i++) {
-    const strand = i % 2
-    const tY = (i / count) * 9 - 4.5
-    const ang = tY * 0.85 + strand * Math.PI
-    helix[i * 3] = Math.cos(ang) * helixR + (strand === 0 ? 0.35 : -0.35)
-    helix[i * 3 + 1] = tY
-    helix[i * 3 + 2] = Math.sin(ang) * helixR
-  }
-
-  // 5) The starfield: wide, calm spread before the fade.
-  const stars = new Float32Array(count * 3)
-  for (let i = 0; i < count; i++) {
-    const y = 1 - (i / (count - 1)) * 2
-    const r = Math.sqrt(Math.max(0, 1 - y * y))
-    const theta = golden * i
-    const spread = 8 + ((i * 37) % 41) / 41 * 6
-    stars[i * 3] = Math.cos(theta) * r * spread
-    stars[i * 3 + 1] = y * spread
-    stars[i * 3 + 2] = Math.sin(theta) * r * spread * 0.7 - 3
-  }
-
-  const FORMATIONS = [sphere, torus, grid, helix, stars]
-  // Scroll windows: [start, holdStart, nextStart] — each formation holds
-  // itself, then morphs into the next across the second half of its window.
-  const STOPS = [0, 0.18, 0.4, 0.62, 0.82, 1.01]
-
-  // Current + target positions and the per-node wobble phase.
+  // Current positions and the per-node wobble phase.
   const positions = new Float32Array(count * 3)
   const colors = new Float32Array(count * 3)
   const phases = new Float32Array(count)
@@ -159,7 +101,7 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
   pointsGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3))
   pointsGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
   const pointsMat = new THREE.PointsMaterial({
-    size: isSmall ? 0.22 : 0.185,
+    size: isSmall ? 0.24 : 0.2,
     vertexColors: true,
     transparent: true,
     opacity: 1,
@@ -169,22 +111,21 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
   const points = new THREE.Points(pointsGeo, pointsMat)
   scene.add(points)
 
-  // The glow halo: same geometry, same morph, bigger + fainter points — a
-  // soft halo behind every node that makes the network read as LIGHT rather
-  // than as scattered pixels (R13 visibility pass).
+  // The glow halo: same geometry, bigger + fainter points — a soft halo
+  // behind every node that makes the network read as LIGHT rather than as
+  // scattered pixels.
   const glowMat = new THREE.PointsMaterial({
-    size: isSmall ? 0.62 : 0.52,
+    size: isSmall ? 0.66 : 0.56,
     vertexColors: true,
     transparent: true,
-    opacity: options.dark ? 0.3 : 0.22,
+    opacity: options.dark ? 0.3 : 0.24,
     sizeAttenuation: true,
     depthWrite: false,
   })
   const glow = new THREE.Points(pointsGeo, glowMat)
   scene.add(glow)
 
-  // Edges: connect each node to its few nearest neighbours on the SPHERE —
-  // those pairs then stretch through every later formation.
+  // Edges: connect each node to its few nearest neighbours on the sphere.
   const linePositions: number[] = []
   const maxDist = 2.35
   const perNode = new Map<number, number>()
@@ -209,7 +150,7 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
   const lineMat = new THREE.LineBasicMaterial({
     color: new THREE.Color(EDGE),
     transparent: true,
-    opacity: options.dark ? 0.46 : 0.36,
+    opacity: options.dark ? 0.5 : 0.42,
     depthWrite: false,
   })
   const lines = new THREE.LineSegments(linesGeo, lineMat)
@@ -246,7 +187,7 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
   // radius get a decaying radial kick; the spring term pulls them home.
   const pulse = { x: 0, y: 0, z: 0, t: -10 }
   const onClick = (e: MouseEvent) => {
-    // Rough unproject: map screen point onto the z≈0 plane the shapes sit in.
+    // Rough unproject: map screen point onto the z≈0 plane the sphere sits in.
     const ndcX = (e.clientX / window.innerWidth) * 2 - 1
     const ndcY = -(e.clientY / window.innerHeight) * 2 + 1
     const halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z
@@ -260,13 +201,28 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
     window.addEventListener('pointerdown', onClick, { passive: true })
   }
 
+  // ------------------------------------------------------------------
+  // FIT, not hope: the camera distance is derived from the network's real
+  // extent so the sphere fills a FIXED fraction of the canvas's SMALLER
+  // side, dead-center, at every size and aspect. A sphere projects to a
+  // circle whose pixel radius is (W / (z·tan(fov/2))) × h/2, so fitting the
+  // smaller side needs z ∝ h/minSide — the sphere is ~86% of the width on a
+  // phone and ~86% of the hero height on a desktop, never clipped, never
+  // spilling. The canvas is clipped to the hero section, so nothing can
+  // ever spill past it.
+  // ------------------------------------------------------------------
+  const MAX_R = 5.7
+  const FIT = 0.86
   const resize = () => {
     const w = parent.clientWidth
     const h = parent.clientHeight
     if (!w || !h) return
     renderer.setSize(w, h, false)
     camera.aspect = w / h
+    camera.position.z =
+      (MAX_R * h) / (FIT * Math.min(w, h) * Math.tan((camera.fov * Math.PI) / 360))
     camera.updateProjectionMatrix()
+    camera.lookAt(0, 0, 0)
     // A still frame must survive resizes too: re-render once at the new size
     // (the loop keeps painting in motion mode, so only the static path cares).
     if (!options.motion) renderer.render(scene, camera)
@@ -275,26 +231,31 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
   const ro = new ResizeObserver(resize)
   ro.observe(parent)
 
-  // Run while mounted and the tab is visible (the canvas is fixed, so the
-  // old scroll-away pause no longer applies).
+  // Run while mounted, the tab is visible, AND the hero is on screen — the
+  // canvas lives inside the hero now, so a scrolled-away hero must cost
+  // nothing (the old page-wide layer needed none of this; it was always
+  // "on", which is one more reason it wore out its welcome).
   let running = !document.hidden
   const onVis = () => {
     running = !document.hidden
   }
   document.addEventListener('visibilitychange', onVis)
+  const io = new IntersectionObserver((entries) => {
+    running = !document.hidden && entries.some((en) => en.isIntersecting)
+  })
+  io.observe(parent)
 
   const clock = new THREE.Clock()
   let raf = 0
-  const tmp = new Float32Array(3)
 
-  // Reduced-motion (motion: false): draw the constellation ONCE, exactly as
-  // it would look mid-wobble, then stop. No loop, no listeners, no battery.
+  // Reduced-motion (motion: false): draw the network ONCE, exactly as it
+  // would look mid-wobble, then stop. No loop, no listeners, no battery.
   if (!options.motion) {
     writeLines()
-    camera.lookAt(0, 0, 0)
     renderer.render(scene, camera)
     return () => {
       ro.disconnect()
+      io.disconnect()
       document.removeEventListener('visibilitychange', onVis)
       pointsGeo.dispose()
       linesGeo.dispose()
@@ -310,73 +271,45 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
     if (!running) return
     const t = clock.getElapsedTime()
 
-    // Scroll progress through the landing (0..1), clamped.
-    const doc = document.documentElement
-    const max = Math.max(1, doc.scrollHeight - window.innerHeight)
-    const p = Math.min(1, Math.max(0, window.scrollY / max))
-
-    // Which formation pair does p sit in? Morph runs across the last 45% of
-    // each window so each shape holds itself before folding onward.
-    let seg = 0
-    for (let s = 0; s < STOPS.length - 1; s++) {
-      if (p >= STOPS[s] && p < STOPS[s + 1]) {
-        seg = s
-        break
-      }
-      seg = STOPS.length - 2
-    }
-    const a = FORMATIONS[seg]
-    const b = FORMATIONS[Math.min(seg + 1, FORMATIONS.length - 1)]
-    const segStart = STOPS[seg]
-    const segEnd = STOPS[seg + 1]
-    const local = (p - segStart) / (segEnd - segStart)
-    const morph = smoothstep(Math.min(1, Math.max(0, (local - 0.55) / 0.45)))
-
-    // Blend node positions + wobble, then apply the click-pulse spring.
-    const dt = t - pulse.t
-    const pulseLife = Math.max(0, 1 - dt / 1.6)
-    const pulseR = dt * 5.2
+    // Gentle breathing: each node drifts on its own phase. No scroll reads
+    // anywhere — the scene has no story but itself.
     for (let i = 0; i < count; i++) {
       const o = i * 3
       const wob = Math.sin(t * 0.9 + phases[i]) * 0.12
-      tmp[0] = a[o] + (b[o] - a[o]) * morph
-      tmp[1] = a[o + 1] + (b[o + 1] - a[o + 1]) * morph + wob
-      tmp[2] = a[o + 2] + (b[o + 2] - a[o + 2]) * morph
-      if (pulseLife > 0) {
-        const dx = tmp[0] - pulse.x
-        const dy = tmp[1] - pulse.y
-        const dz = tmp[2] - pulse.z
+      positions[o] = sphere[o]
+      positions[o + 1] = sphere[o + 1] + wob
+      positions[o + 2] = sphere[o + 2]
+    }
+    // The pulse: a decaying radial kick from the click point, springing home.
+    const dt = t - pulse.t
+    const pulseLife = Math.max(0, 1 - dt / 1.6)
+    const pulseR = dt * 5.2
+    if (pulseLife > 0) {
+      for (let i = 0; i < count; i++) {
+        const o = i * 3
+        const dx = positions[o] - pulse.x
+        const dy = positions[o + 1] - pulse.y
+        const dz = positions[o + 2] - pulse.z
         const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 0.001
         if (Math.abs(d - pulseR) < 1.1) {
           const kick = pulseLife * 0.5 * (1.1 - Math.abs(d - pulseR))
-          tmp[0] += (dx / d) * kick
-          tmp[1] += (dy / d) * kick
-          tmp[2] += (dz / d) * kick
+          positions[o] += (dx / d) * kick
+          positions[o + 1] += (dy / d) * kick
+          positions[o + 2] += (dz / d) * kick
         }
       }
-      positions[o] = tmp[0]
-      positions[o + 1] = tmp[1]
-      positions[o + 2] = tmp[2]
     }
     ;(pointsGeo.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true
     writeLines()
 
-    // The whole group turns with time; the camera leans with the pointer and
-    // drifts slightly back as the story goes on. The glow halo rides the
-    // same rotation — shared geometry means shared transforms.
+    // The whole network turns slowly; the camera leans with the pointer.
+    // The glow halo rides the same rotation — shared geometry means shared
+    // transforms.
     const group = points.rotation
-    group.y = t * 0.055 + mouse.x * 0.16
+    group.y = t * 0.06 + mouse.x * 0.16
     group.x = Math.sin(t * 0.11) * 0.07 + mouse.y * 0.1
     lines.rotation.copy(group)
     glow.rotation.copy(group)
-    camera.position.z = 13.5 + morph * 1.6 + p * 1.2
-    camera.lookAt(0, 0, 0)
-
-    // Fade out over the final stretch so the footer reads cleanly.
-    const fade = p > 0.88 ? 1 - smoothstep((p - 0.88) / 0.12) : 1
-    ;(points.material as THREE.PointsMaterial).opacity = 1 * fade
-    glowMat.opacity = (options.dark ? 0.3 : 0.22) * fade
-    lineMat.opacity = (options.dark ? 0.46 : 0.36) * fade
 
     renderer.render(scene, camera)
   }
@@ -385,6 +318,7 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
   return () => {
     cancelAnimationFrame(raf)
     ro.disconnect()
+    io.disconnect()
     window.removeEventListener('mousemove', onMouse)
     window.removeEventListener('pointerdown', onClick)
     document.removeEventListener('visibilitychange', onVis)

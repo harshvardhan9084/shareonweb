@@ -1,9 +1,9 @@
 'use client'
 
-// The landing's motion layer — the owner asked for the exact stack:
-// Lenis (smooth scrolling), GSAP ScrollTrigger (section reveals + the live
-// counters) and three.js (a slowly turning share-network constellation
-// behind the hero, drawn in the brand's node/edge colors). Three hard rules:
+// The landing's motion layer — the stack: Lenis (smooth scrolling), GSAP
+// ScrollTrigger (section reveals + the live counters) and three.js (the
+// share-network logo, centered in the hero, drawn in the brand's node/edge
+// colors). Three hard rules:
 //
 //  1. Motion is an enhancement. The SSR HTML ships visible content with the
 //     real counter values; JS adds the animation on top. If the dynamic
@@ -15,11 +15,16 @@
 //     hides, and it caps its pixel ratio — a background must never cost
 //     battery.
 //
-// Lenis and GSAP load as normal dynamic chunks. The three.js constellation
-// ships as a PREBUILT IIFE (public/hero-net.iife.js — see
-// src/standalone/hero-net.ts for the why and the rebuild command), loaded
-// with a plain script tag: the dev compiler never sees three's source, the
-// browser caches the file, and the scene code is unchanged.
+// Lenis and GSAP load as normal dynamic chunks. The three.js logo ships as
+// a PREBUILT IIFE (public/hero-net.iife.js — see src/standalone/hero-net.ts
+// for the why and the rebuild command), loaded with a plain script tag: the
+// dev compiler never sees three's source, the browser caches the file, and
+// the scene code is unchanged.
+//
+// R14: the page-wide morphing background and the ambient color wash are
+// GONE (the owner's verdict — "remove this concept i forced many times, let
+// it around white like it was the last run"). What stays is the logo: the
+// share network, centered inside the hero section, fit to its stage.
 //
 // None of this reaches the server bundle or blocks first paint.
 
@@ -258,41 +263,6 @@ export function HeroNet({ className }: { className?: string }) {
       aria-hidden="true"
       className={className}
     />
-  )
-}
-
-/* ------------------------------------------------------------------ */
-/* The ambient wash — three slow color blobs behind the whole page.    */
-/* Pure CSS (see globals.css), token-tinted so both themes read well,  */
-/* GPU-cheap, and visible even when WebGL is unavailable: the landing   */
-/* never again sits on a flat wall of white.                            */
-/* ------------------------------------------------------------------ */
-
-export function AmbientBackdrop() {
-  return (
-    <div className="pointer-events-none fixed inset-0 -z-20 overflow-hidden" aria-hidden="true">
-      <div
-        className="sow-blob-a absolute -left-[15%] -top-[20%] h-[55vmax] w-[55vmax] rounded-full opacity-70 blur-3xl"
-        style={{
-          background:
-            'radial-gradient(circle at center, color-mix(in oklch, var(--primary) 14%, transparent), transparent 62%)',
-        }}
-      />
-      <div
-        className="sow-blob-b absolute -right-[18%] top-[28%] h-[50vmax] w-[50vmax] rounded-full opacity-60 blur-3xl"
-        style={{
-          background:
-            'radial-gradient(circle at center, color-mix(in oklch, var(--positive) 12%, transparent), transparent 62%)',
-        }}
-      />
-      <div
-        className="sow-blob-c absolute -bottom-[25%] left-[12%] h-[48vmax] w-[48vmax] rounded-full opacity-50 blur-3xl"
-        style={{
-          background:
-            'radial-gradient(circle at center, color-mix(in oklch, var(--primary) 10%, transparent) 0%, color-mix(in oklch, var(--positive) 8%, transparent) 45%, transparent 70%)',
-        }}
-      />
-    </div>
   )
 }
 

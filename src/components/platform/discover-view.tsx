@@ -11,11 +11,16 @@
 // search field with its filled button inside, floating fact chips on the
 // mockup. Everything honest: the mockup is labeled as a stylized preview and
 // the real thing starts one click away.
+// R14 (owner verdict): the page-wide 3D background and the ambient wash are
+// REMOVED — "remove this concept i forced many times, let it around white
+// like it was the last run!" The hero keeps its one approved object: the
+// share-network logo in three.js, centered inside the hero, fit to its
+// stage, bigger than it ever was — and around it, the paper.
 
 import { useMemo, useRef, useState, useEffect } from 'react'
 import { AppIcon } from '@/components/platform/app-icon'
 import { InstallBanner } from '@/components/platform/install-banner'
-import { HeroNet, LandingMotion, AmbientBackdrop } from '@/components/platform/landing-motion'
+import { HeroNet, LandingMotion } from '@/components/platform/landing-motion'
 import { usePlatform } from '@/lib/store'
 import { quickStart } from '@/lib/quick-start'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
@@ -97,28 +102,6 @@ const DETOURS: Array<{ detour: string; icon: typeof Cable; fix: string; appId: s
     fix: 'The code is the only ticket. Open the room, share it, done.',
     appId: 'roundtable',
   },
-]
-
-// The hero marquee (R13): the site's verbs, drifting past. Phrases describe
-// jobs, not tools — a visitor reading one line should already picture their
-// own task on screen. The row is rendered twice for a seamless CSS wrap.
-const MARQUEE: string[] = [
-  'send files phone → laptop',
-  'compress 50 images at once',
-  'zip a folder in the browser',
-  'share a screen with a code',
-  'draw on one whiteboard',
-  'start a video call, no install',
-  'sign a PDF locally',
-  'hash a file without uploading it',
-  'poll the room live',
-  'trim audio on this device',
-  'generate a strong password',
-  'make a QR code in one click',
-  'present slides from your phone',
-  'convert units mid-sentence',
-  'write together in one note',
-  'count words while you type',
 ]
 
 export function DiscoverView() {
@@ -219,23 +202,28 @@ export function DiscoverView() {
   return (
     <div>
       <LandingMotion />
-      {/* The ambient wash (R13): three slow, token-tinted color blobs behind
-          the whole page — pure CSS, alive in both themes, and it works even
-          where WebGL does not. The 3D constellation rides on top of it. */}
-      <AmbientBackdrop />
-      {/* The full-page 3D layer: one fixed canvas behind the content (the
-          paint-order fix — html now carries the page background, body is
-          transparent, so the canvas actually SHOWS). The scene reads the
-          scroll position itself and morphs the share network — constellation
-          → torus → grid → helix → starfield — as you move through the page;
-          scrubbing back replays it in reverse. Pointer parallax leans the
-          camera, a click pulses the network, and the layer fades before the
-          footer. Reduced-motion renders one still frame instead of nothing. */}
-      <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
-        <HeroNet className="size-full opacity-85" />
-      </div>
       {/* ------------------------------------------------------------- hero */}
       <section className="relative isolate overflow-hidden border-b">
+        {/* THE 3D LOGO (R14): the page-wide morphing scene is gone — what the
+            owner kept is the share network itself, now ONE centered object
+            inside the hero. The canvas is clipped to this section (fit is
+            structural), the camera derives its distance from the network's
+            real extent so the sphere fills a fixed fraction of the stage and
+            never clips, and a soft radial mask melts the rim into the paper
+            — white around it in light mode, ink in dark. Pointer leans it,
+            a click pulses it, reduced motion holds one still frame. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10"
+          style={{
+            maskImage:
+              'radial-gradient(ellipse closest-side at center, black 72%, rgba(0, 0, 0, 0.45) 88%, transparent 100%)',
+            WebkitMaskImage:
+              'radial-gradient(ellipse closest-side at center, black 72%, rgba(0, 0, 0, 0.45) 88%, transparent 100%)',
+          }}
+        >
+          <HeroNet className="size-full opacity-90" />
+        </div>
         <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-12 sm:py-16 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
           {/* left: the claim, the search, the one-click starts */}
           <div>
@@ -254,17 +242,8 @@ export function DiscoverView() {
               code. <span className="font-semibold text-primary">Free, no accounts, nothing uploaded.</span>
             </p>
 
-            {/* the search: the hero's main object, filled button inside,
-                breathing brand light underneath (R13) */}
+            {/* the search: the hero's main object, filled button inside */}
             <div ref={searchRef} className="relative mt-7 max-w-xl">
-              <div
-                aria-hidden="true"
-                className="sow-hero-glow pointer-events-none absolute -inset-x-6 -inset-y-4 -z-10 rounded-full blur-2xl"
-                style={{
-                  background:
-                    'radial-gradient(ellipse at center, color-mix(in oklch, var(--primary) 16%, transparent), transparent 70%)',
-                }}
-              />
               <Search
                 className="pointer-events-none absolute left-4.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
@@ -368,19 +347,6 @@ export function DiscoverView() {
             <p className="mt-2.5 text-sm text-muted-foreground">
               Try “send photos”, “compress images” or “poll the room” — or browse the shelf below.
             </p>
-
-            {/* the marquee: the site's verbs, drifting (R13). The duplicate
-                row is the seamless wrap; assistive tech reads it once. */}
-            <div className="relative mt-6 max-w-xl overflow-hidden border-y border-border/60 py-2.5 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
-              <div className="sow-marquee flex w-max items-center gap-6 whitespace-nowrap text-sm text-muted-foreground">
-                {[...MARQUEE, ...MARQUEE].map((m, i) => (
-                  <span key={i} className="flex items-center gap-6" aria-hidden={i >= MARQUEE.length}>
-                    {m}
-                    <span aria-hidden="true" className="size-1 rounded-full bg-primary/50" />
-                  </span>
-                ))}
-              </div>
-            </div>
 
             {/* one-click starts */}
             <div className="mt-6 flex flex-wrap gap-2.5">

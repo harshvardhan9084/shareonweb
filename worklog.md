@@ -1983,3 +1983,52 @@ re-asserted) and `git push origin main` ran clean — `ca1e749..a46f0ab main ->
 main`, origin and local in sync (0/0). The dev server and browser sessions
 were closed after verification per the owner's resource rule; nothing heavy
 is left running.
+
+## 31. Batch R14 — the owner's verdict on the landing: the page-wide scene
+## is out, the logo is in the hero, centered, fit, bigger (this run, 2026-12-01)
+
+Owner: "i didn't liked this landing page more! remove this concept i forced
+many times, let it around white like it was the last run! the 'logo' is
+really what i asked but it is not in the center! it drifts a little bottom
+right! make it center and fit, bigger." Reading: the R12/R13 full-viewport
+fixed morphing scene (constellation → torus → grid → helix → starfield) plus
+the ambient wash was the concept to remove; what the owner kept — and called
+the logo — is the share network itself, the mark they drew across v6→v10
+rendered as one three.js object.
+
+Landing changes: `AmbientBackdrop` (three token-tinted CSS blobs) deleted
+from landing-motion.tsx and globals.css with its keyframes; the fixed
+inset-0 canvas deleted; the R13 hero glow and the verb marquee removed —
+the hero returns to the R11 composition the owner calls "the last run"
+(text left, stylized mockup right, paper around everything). The HeroNet
+canvas now mounts INSIDE the hero section (`absolute inset-0 -z-10`, the
+section's isolate + overflow-hidden make fit structural — nothing can spill
+past the hero), behind a soft radial mask (closest-side ellipse, black 72%
+→ 45% at 88% → transparent) that melts the network's rim into the paper,
+white in light mode and ink in dark.
+
+Scene rewrite (src/standalone/hero-net.ts → rebuilt
+public/hero-net.iife.js, bun build --global-name=HeroNetLib — note: bun 1.3.14
+needs the `=` form of --global-name, the space form errors as a second entry
+point): ONE formation, no scroll reads anywhere, so no drift is possible.
+Fit is math, not hope — a sphere projects to a circle of pixel radius
+(W/(z·tan(fov/2)))·h/2, so the camera distance is MAX_R·h/(FIT·min(w,h)·tan)
+with MAX_R=5.7 (jitter 4.6×1.18 + wobble ±0.12 + pulse margin) and FIT=0.86:
+the network fills 86% of the smaller side at every size and aspect, dead
+center. First cut fit only the vertical axis and on a portrait phone the
+sphere ran ~1000px tall and clipped left-right — caught in browser
+verification at 390×844, fixed, re-verified. Presence kept from the R13
+visibility pass (full-opacity cores, glow halo, stronger 0.42–0.5 edge
+lines); the slow turn, pointer lean and click pulse stay; reduced motion
+still renders one held frame; IntersectionObserver now pauses the raf loop
+when the hero is off-screen (the old page-wide layer never could — it was
+always on). sw precache bumped sow-shell-v17 → v18 for the rebuilt IIFE.
+
+QA: lint clean; browser-verified in a fresh session (dev-only Radix
+aria-controls hydration note and three's Clock deprecation warning both
+pre-existing): desktop 1440×900 light — one centered object, rim melting
+into white, catalog band below clean white (no background residue on
+scroll); dark mode — same object, cyan/green on ink; mobile 390×844 —
+sphere fits the width (~335px), centered at the hero's middle; console
+clean; /?s=compress still opens the R13 search page (Search button
+behavior intact), empty query still focuses the field by design.
