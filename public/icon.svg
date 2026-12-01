@@ -4,10 +4,14 @@
        logo.svg in public/ and rasterized to the PWA PNGs
        (brand/build-icons.mjs).
        Tile geometry: brand tint at rx 112 rounded full bleed,
-       v10 glyph at 78% centred (bounding box 76..436 x 52..460).
+       v10 glyph scaled 0.95 about the globe — the globe centre (256,256)
+       maps to the tile centre exactly: translate = 256*(1-s) both axes
+       (the old (512-s*bbox)/2 maths ignored the bbox offset 76/52 and
+       pushed the whole mark bottom-right; the owner caught it).
+       Margins: 62.2 top/bottom, 85 left/right.
        Mirror of brand/brandmark.svg — keep in sync. -->
   <rect width="512" height="512" rx="112" fill="#f2f9fb"/>
-  <g transform="translate(115.6 96.88) scale(0.78)">
+  <g transform="translate(12.8 12.8) scale(0.95)">
 <!-- the globe at the center (painted first: the connectors cross it) -->
   <g fill="none">
     <ellipse cx="256" cy="256" rx="26" ry="66" stroke="#079fc2" stroke-width="10"/>

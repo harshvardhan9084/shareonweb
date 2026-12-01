@@ -8,21 +8,17 @@
 // grid, with category deep links (/#cat-<id>) still landing on their group.
 // Visual direction per DESIGN.md (owner directive 2026-11-30): ryzenstudy-style
 // hero — truth badge, warm display headline, bold-clause subtitle, one big
-// search field with its filled button inside, floating fact chips on the
-// mockup. Everything honest: the mockup is labeled as a stylized preview and
-// the real thing starts one click away.
-// R15 (owner verdict): the three.js logo concept is REMOVED for good —
-// "remove this concept i forced many times" — and with it Lenis, GSAP and
-// every scroll-driven effect: the owner measured a stutter on most scrolls.
-// What the owner kept is the mark itself: the share network rendered as ONE
-// static SVG object (the same drawing as the favicon and the header), dead-
-// center of the hero by flexbox — a layout that cannot drift — sized to fill
-// the smaller side of its stage, with the paper around it: white in light
-// mode, ink in dark. Zero canvas, zero loops, zero jank.
+// search field with its filled button inside, the one-click starts and the
+// code row. Everything honest: the real thing starts one click away.
+// R15: the three.js logo concept was removed for good with Lenis, GSAP and
+// every scroll-driven effect. R16 (owner verdict): the hero object goes too —
+// "I never wanted a logo on the landing page (the big one like today's)" —
+// so the hero is words and search only, and the mark lives in the favicon,
+// the app icons and the header, with the tile centring fixed at the source
+// (the globe on the utmost centre of every icon).
 
 import { useMemo, useRef, useState, useEffect } from 'react'
 import { AppIcon } from '@/components/platform/app-icon'
-import { BrandMark } from '@/components/platform/app-icon'
 import { InstallBanner } from '@/components/platform/install-banner'
 import { usePlatform } from '@/lib/store'
 import { quickStart } from '@/lib/quick-start'
@@ -50,7 +46,6 @@ import {
   CloudUpload,
   UserPlus,
   Loader2,
-  LayoutGrid,
   KeyRound,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -204,9 +199,15 @@ export function DiscoverView() {
   return (
     <div>
       {/* ------------------------------------------------------------- hero */}
+      {/* No hero object. R16: the owner is explicit — "I never wanted a logo
+          on the landing page (the big one like today's)". The share network
+          lives where it belongs: the favicon, the app icons, the header —
+          small, centred, at every size (the tile centring the owner actually
+          asked for is fixed in the brand tile SVGs this batch). The hero is
+          the words and the search, nothing else. */}
       <section className="relative isolate overflow-hidden border-b">
-        <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-12 sm:py-16 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
-          {/* left: the claim, the search, the one-click starts */}
+        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
+          {/* the claim, the search, the one-click starts — the whole hero */}
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border bg-accent/60 py-1 pl-2.5 pr-3 text-xs font-medium text-foreground">
               <span aria-hidden="true" className="sow-dot-live size-1.5 rounded-full bg-positive" />
@@ -387,49 +388,6 @@ export function DiscoverView() {
             </div>
           </div>
 
-          {/* right: THE LOGO (R15) — the owner's mark, the share network they
-              approved ("the logo is really what i asked"), as ONE static SVG:
-              the exact drawing the favicon and the header use. It gets its
-              own clean stage — nothing renders on top of it but its two fact
-              chips — so "center and fit, bigger" is structural: flexbox
-              centers it (a drift is impossible), the stage sizes it (88% of
-              a clamp()ed box), and the soft brand glow melts the rim into
-              the paper — white around it in light mode, ink in dark. The
-              hero's old mockup leaves with the 3D experiment: two hero
-              objects collided; the mark wins the spot it was asked for. */}
-          <div className="relative mx-auto flex aspect-square w-full max-w-[88vw] items-center justify-center sm:max-w-[420px] lg:h-[480px] lg:max-w-none">
-            <div aria-hidden="true" className="sow-hero-glow absolute inset-0" />
-            <BrandMark className="aspect-square h-[88%] opacity-90" />
-            <div className="absolute top-0 right-0 flex items-center gap-2.5 rounded-xl border bg-card px-3.5 py-2.5 shadow-sm sm:-right-2">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
-                <KeyRound className="size-4 text-primary" aria-hidden="true" />
-              </span>
-              <span>
-                <span
-                  className="block font-mono text-sm font-semibold leading-none tracking-widest"
-                  translate="no"
-                >
-                  7K2-T29
-                </span>
-                <span className="mt-1 block text-[10px] leading-none text-muted-foreground">
-                  every session opens with a code
-                </span>
-              </span>
-            </div>
-            <div className="absolute bottom-0 left-0 flex items-center gap-2.5 rounded-xl border bg-card px-3.5 py-2.5 shadow-sm sm:-left-2">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
-                <LayoutGrid className="size-4 text-primary" aria-hidden="true" />
-              </span>
-              <span>
-                <span className="block font-display text-lg font-semibold leading-none">
-                  {liveCount}
-                </span>
-                <span className="mt-1 block text-[10px] leading-none text-muted-foreground">
-                  tools to explore
-                </span>
-              </span>
-            </div>
-          </div>
         </div>
       </section>
 

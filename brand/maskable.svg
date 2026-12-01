@@ -2,10 +2,13 @@
   <!-- Maskable icon: full-bleed brand tint; v10 glyph scaled to 66% so it
        stays inside the 80% safe zone under any Android mask.
        Tile geometry: brand tint at full bleed,
-       v10 glyph at 66% centred (bounding box 76..436 x 52..460).
+       v10 glyph scaled 0.95 about the globe — translate = 256*(1-s), the
+       globe sits at the utmost centre. Farthest glyph point from centre
+       = top node edge 204 units * 0.95 = 193.8, inside the 204.8 safe-zone
+       circle, so every Android mask keeps the mark whole and centred.
        Mirror of brand/brandmark.svg — keep in sync. -->
   <rect width="512" height="512" fill="#f2f9fb"/>
-  <g transform="translate(137.2 121.36) scale(0.66)">
+  <g transform="translate(12.8 12.8) scale(0.95)">
 <!-- the globe at the center (painted first: the connectors cross it) -->
   <g fill="none">
     <ellipse cx="256" cy="256" rx="26" ry="66" stroke="#079fc2" stroke-width="10"/>

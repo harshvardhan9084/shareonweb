@@ -2131,3 +2131,59 @@ install-dialog.tsx, install-banner.tsx), hero mark flex-centered at h-88%
 inside the sow-hero-glow stage in discover-view.tsx. Push landed
 87b56cf..1d23b67 main -> main; Vercel auto-deploy follows. No code changes
 in this run — ops only.
+
+## 34. Batch R16 — the owner's screenshot ended the argument: the drift was
+## never the hero, it was the icon tiles themselves, and the hero never
+## wanted a logo at all (this run, 2026-12-01)
+
+The owner's mobile screenshot of the icon (rounded tint square, the share
+network parked in its bottom-right quadrant) finally decoded three rounds
+of "centered and bigger the logo … drifted into bottom right everywhere":
+the mark was NEVER drifting on screens — the TILE SVGs were drifting the
+mark inside their own 512 canvas, so every rasterized copy of it
+(favicon.svg, icon.svg, logo.svg, icon-192, icon-512, maskable,
+apple-touch) inherited the offset. Root cause, in all three tile sources:
+the glyph was placed with translate((512 - s*bboxW)/2, (512 - s*bboxH)/2)
+— maths that is only correct for a glyph whose bounding box starts at 0,0.
+The v10 glyph's bbox starts at (76, 52), so every copy pushed the drawing
+right by s*76 and down by s*52 — at scale 0.78 that is +59px/+41px, the
+exact bottom-right drift in the screenshot, and the globe landed at
+(315, 297) instead of (256, 256). brandmark.svg and the BrandMark component
+were always correct (bbox centre = globe centre), which is why the header
+mark looked fine while every icon was wrong.
+
+The fix is the shortest possible transform: translate = 256*(1-s) on both
+axes, which maps the glyph centre — the globe — onto the tile centre
+exactly, at any scale. Applied at bigger scales while at it (the owner's
+R14 "center and bigger" finally pointed at the icons): logo.svg 0.78→0.95
+(margins 85 left/right, 62 top/bottom — was 115/97), maskable.svg 0.66→0.95
+(farthest glyph point from centre = 204 units * 0.95 = 193.8, inside the
+204.8 safe-zone circle, so every Android mask keeps the mark whole and
+centre), apple-touch.svg 0.8→0.9. Verified numerically with a sharp pixel
+scan of the rebuilt PNGs: ink margins L/R 85/85 T/B 62/62 (icon-512),
+32/32 23/23 (icon-192), 85/85 62/62 (maskable), 33/33 25/25 (apple-touch)
+— perfectly symmetric — and the centre pixel of every file is the hub
+green #00866d: the web circle at the utmost centre, as ordered. favicon/
+icon/logo mirrors in public/ re-copied; PNGs rebuilt via
+brand/build-icons.mjs; brand/README.md scale notes updated.
+
+And the hero: "I never wanted a logo on the landing page (the big one like
+today's)" — the R15 mark stage (glow, BrandMark, both fact chips) is
+deleted entirely, the grid's second column with it; the hero is now the
+words and the search only, single column, and .sow-hero-glow is gone from
+globals.css. The mark lives where it belongs: favicon, app icons, header.
+QA 14f rewritten to assert the stage's ABSENCE (sow-hero-glow and the
+88%-height hero svg both must be gone; the InstallBanner's small mark
+inside main made a naive "no 512 viewBox svg in main" assertion false-fail,
+so the check targets the stage classes). sw precache v19→v20 for the
+rebuilt icon set.
+
+Pre-existing, noted not chased: a dev-console hydration attribute mismatch
+on the header's radix hover-dropdown trigger reproduces identically on the
+live R15 build — none of this batch's doing (this batch is deletions plus
+SVG transform values); left for a future batch with the component stack
+already captured.
+
+QA: lint clean; local browser pass — desktop 1440×900 and mobile 390×844:
+hero renders words+search only, no glow, no stage, no hscroll; icons
+verified by the pixel scan above. Pending from earlier batches: none new.

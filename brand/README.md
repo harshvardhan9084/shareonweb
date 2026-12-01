@@ -61,10 +61,12 @@ Sources of truth (geometry identical across all of them — keep in sync):
 
 - `brand/brandmark.svg` — full-colour glyph on transparent
 - `brand/brandmark-mono.svg` — every element `currentColor` (mono variant)
-- `brand/logo.svg` — tile version (rounded tint tile + glyph at 78%):
+- `brand/logo.svg` — tile version (rounded tint tile + glyph at 95%,
+  globe on the tile centre: translate = 256*(1-s) both axes):
   favicon.svg, icon.svg, logo.svg in `public/`
-- `brand/maskable.svg` — full-bleed tint, glyph at 66% (Android safe zone)
-- `brand/apple-touch.svg` — full-bleed tint, glyph at 80%
+- `brand/maskable.svg` — full-bleed tint, glyph at 95% (193.8 < 204.8, inside
+  the Android safe-zone circle at every mask)
+- `brand/apple-touch.svg` — full-bleed tint, glyph at 90%
 - `src/components/platform/app-icon.tsx` — `BrandMark` (inline SVG,
   `variant="color" | "mono"`) and `BrandLockup` (mark + wordmark in the app
   display face)

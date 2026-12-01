@@ -122,23 +122,6 @@
   animation: sow-pulse-dot 2s ease-in-out infinite;
 }
 
-/* The hero's paper wash (R15): one soft, static radial glow in the brand
-   tint that melts the static logo's rim into the page — white around it in
-   light mode, ink in dark. No animation, no canvas: it paints once. */
-.sow-hero-glow {
-  background: radial-gradient(
-    closest-side circle at center,
-    color-mix(in oklab, var(--brand-node) 16%, transparent),
-    color-mix(in oklab, var(--brand-node) 7%, transparent) 46%,
-    transparent 78%
-  );
-}
-@media (prefers-reduced-motion: reduce) {
-  .sow-hero-glow {
-    background: none;
-  }
-}
-
 /* Remote-pointer glow on the presentation stage (token-based, no colour literals) */
 .sow-pointer-glow {
   box-shadow: 0 0 16px 6px color-mix(in oklch, var(--positive) 55%, transparent);

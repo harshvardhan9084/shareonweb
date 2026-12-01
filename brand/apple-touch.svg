@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <!-- Apple touch icon: full-bleed brand tint (iOS rounds the corners) + v10 glyph at 80%.
-       Tile geometry: brand tint at full bleed,
-       v10 glyph at 80% centred (bounding box 76..436 x 52..460).
+       Tile geometry: brand tint at full bleed (iOS rounds the corners),
+       v10 glyph scaled 0.9 about the globe — translate = 256*(1-s), the
+       globe sits at the utmost centre.
        Mirror of brand/brandmark.svg — keep in sync. -->
   <rect width="512" height="512" fill="#f2f9fb"/>
-  <g transform="translate(112.0 92.8) scale(0.8)">
+  <g transform="translate(25.6 25.6) scale(0.9)">
 <!-- the globe at the center (painted first: the connectors cross it) -->
   <g fill="none">
     <ellipse cx="256" cy="256" rx="26" ry="66" stroke="#079fc2" stroke-width="10"/>
