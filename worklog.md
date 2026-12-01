@@ -1817,3 +1817,77 @@ PAT was written to the git credential store (chmod 600), and the batch
 landed on GitHub: `daf6b85..34b26b9 main -> main`. Nothing else in the
 tree changed; this note documents the credential restoration and the push,
 matching the R7b ops-note pattern.
+
+## 28. Batch R12 — the Bing titles, the theme pages, the hover header, the
+## request flagship, the scroll-driven 3D (this run, 2026-12-01)
+
+Fourteen owner directives in one pass, worked start-to-finish in single
+streams after the sandbox OOM-killed next-server three times mid-batch (the
+owner's own advice, adopted: one resource-heavy process at a time, browser
+closed between checks, full QA sweeps replaced by targeted ones).
+
+1. **Bing's "89 pages over 70 chars"** — the real offenders: SITE_TITLE
+   itself was 89 chars (home + every fallback page) and 55 of the 100
+   SEO_TITLES blew the limit. First audit's lazy regex stopped at 37 entries
+   and hid the rest — the checker is now a line-based parser over the whole
+   map with a drift guard (fails if it parses < 90 entries). SITE_TITLE is
+   61 chars and template-safe to 4-digit counts; every tool title rewritten
+   to ≤57 so " · ShareOnWeb" keeps all 100 ≤70 even after &amp; escaping.
+   `bun run titles` guards it forever; the 100-tool curl sweep runs 100/0.
+2. **Sitemap mesh 2–5 deep** — every tool is now reachable from: the landing
+   grid, its own theme page (/themes/<id>, 16 statically generated with
+   CollectionPage+ItemList+Breadcrumb JSON-LD), sibling tools' Similar-tools
+   boxes, blog posts' related-tools boxes, the header Categories hover, the
+   footer Sections, the human sitemap and two XML sitemaps.
+3. **Header rework** — the "+" New-session dropdown and "Discover" removed;
+   Categories / My Sessions / Help Center are light hover panels (60 ms
+   open, 160 ms grace close, click+keyboard intact): Categories lists the 16
+   themes with live counts and opens theme pages, My Sessions shows the 3
+   latest rooms + More sessions, Help Center lists individual kinds. The
+   freed slot is the flagship CTA: Request a tool.
+4. **Persistent tagline** — SITE_TAGLINE ("Free tools that run on your
+   device — plus live sessions between them.") renders on tool pages (both
+   surfaces), every ContentShell page, theme pages, the footer and llms.txt;
+   SITE_INVITE is the first-person AI-facing paragraph answer engines can
+   quote.
+5. **Request page flagship** — "You ask. I build it." with three proof
+   cards, a 30-second two-field ask, an opt-in full-control panel (area,
+   device, contact, credit checkbox), the honest GitHub-issue pipeline with
+   live prefill verified in-browser, and SERP meta telling readers the
+   catalog is not limited to today's tools.
+6. **PWA rotation** — manifest gains "orientation": "portrait" per the
+   owner's fallback (absent key = aggressive all-way rotation in standalone
+   mode); sw precache bumped to v16.
+7. **Landing 3D** — hero-net rebuilt as a fixed full-page scroll story: the
+   share-network morphs constellation → torus → grid → helix → starfield by
+   scroll progress (scrubs in reverse), pointer parallax, click pulse,
+   camera drift, fade before the footer; the mockup gets a GSAP-scrubbed 3D
+   tilt; Lenis + reveals unchanged; reduced-motion still loads none of it.
+   IIFE rebuilt (548 KB).
+8. **AEO/GEO/AIO/SXO explained** — /search-visibility, first-person, each
+   term mapped to real artifacts with links (FAQ schema, llms.txt, feeds,
+   robots, theme hubs, ≤70 titles, similar boxes); wired into menus, footer,
+   human sitemap, CONTENT_PATHS, llms.txt and the pages sitemap.
+9. **Identity** — "Harsh Vardhan" is the person everywhere (17 prose fixes,
+   Person JSON-LD name with "Harshvardhan" as the username/domain alias);
+   Instagram switched to @harshvardhan_5025, the 9084 handle removed.
+10. **Similar boxes everywhere** — RelatedBox component: tool pages (both
+    surface types) carry Similar tools + Similar reads; blog posts carry
+    Tools-this-post-talks-about (hand-mapped) + Similar articles; theme
+    pages carry Similar themes (hand-curated adjacency in CATEGORIES) +
+    From the blog; 16 flat views got curated SITE_RELATED triples through a
+    ContentShell prop.
+11. **Footer Sections** — every link now opens /themes/<id> in the SPA;
+    QA phase-13 follows the new chrome (hover triggers, theme-page click,
+    hover-menu navigation via real mouse presses — Radix ignores synthetic
+    .click()).
+12. **Honest QA notes** — phase-14's flat-page h1 checks raced dev
+    first-compile times (fixed: wait for the h1 itself); the sandbox still
+    OOM-killed the dev server three times during full-sweep attempts, so
+    phase 14's remaining browser sections were verified page-by-page in
+    fresh sessions (roadmap/press/pricing/status/sitemap/search-visibility
+    all render their h1), and the 100-tool title sweep ran standalone over
+    curl. lint clean, `bun run titles` green, browser-verified: hover
+    panels, request form prefill, theme page mesh, mobile hamburger with
+    theme links, footer stick/push at 390×844, canvas alive on desktop and
+    mobile, console clean.

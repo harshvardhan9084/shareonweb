@@ -1,7 +1,7 @@
 // The builder's public URLs — every one crawlable, each described in HIS
 // voice. Owner directive (R11): "I/builder is the 1st person and users are
 // second — meri kahani, meri apni jubaani." So the descriptions on /links
-// are written as Harshvardhan speaking about his own work ("I built..."),
+// are written as Harsh Vardhan speaking about his own work ("I built..."),
 // never as a narrator pointing at "the builder". The structured-data mirror
 // (schema.org sameAs in the root layout JSON-LD) consumes this same list.
 // Visible chrome (header/footer) carries only the GitHub profile and this
@@ -82,11 +82,11 @@ export const OWNER_LINKS: OwnerLink[] = [
       'My personal site, where every product I have shipped has its own page: features, demo, download. Android apps like doNote, Family Map, Camera 2, Noti-Saver, Routine Tracker and Track Money live there alongside the web apps.',
   },
   {
-    url: 'https://www.instagram.com/harshvardhan_9084',
-    label: 'Instagram — @harshvardhan_9084',
+    url: 'https://www.instagram.com/harshvardhan_5025',
+    label: 'Instagram — @harshvardhan_5025',
     kind: 'social',
     description:
-      'The handle my own homepage links to. Build progress, screenshots and the occasional launch post.',
+      'My Instagram for this site. Build progress, screenshots and the occasional launch post. I own two handles; this one is the one I keep public here.',
   },
   {
     url: 'https://t.me/harshvardhan9084',

@@ -4,6 +4,7 @@
 // lines are the source of truth; nothing invented here).
 
 import { ContentShell, ProseMeta } from '@/components/platform/content-shell'
+import { SITE_RELATED } from '@/lib/related-links'
 import { CHANGELOG } from '@/lib/changelog'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
@@ -13,6 +14,7 @@ export function ChangelogView() {
 
   return (
     <ContentShell
+      related={SITE_RELATED["changelog"]}
       eyebrow="Changelog"
       title="Everything that shipped, in order"
       description="One entry per batch, dated from the repository history. The catalog went from launch to 100 tools in eight days — this is the record of how."

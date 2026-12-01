@@ -62,7 +62,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                 datePublished: post.date,
                 author: {
                   '@type': 'Person',
-                  name: 'Harshvardhan',
+                  name: 'Harsh Vardhan',
                   url: `${SITE_URL}/about`,
                 },
                 mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,

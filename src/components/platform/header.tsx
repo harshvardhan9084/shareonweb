@@ -1,16 +1,27 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+// The header (R12 rework, owner spec):
+//  - the "+" New-session dropdown is GONE (quick starts live in the command
+//    palette and the hamburger — the header slot is now the flagship CTA:
+//    "Request a tool", the contribution the owner values most);
+//  - "Discover" is GONE — it duplicated the ShareOnWeb logo click;
+//  - Categories / My Sessions / Help Center are LIGHT hover panels: pointer
+//    enter opens in ~60 ms, pointer leave closes after a 160 ms grace gap,
+//    and click + keyboard (Enter, arrows, Escape) behave like any menu.
+//  - Categories items open each theme's own page (/themes/<id>).
+// The hamburger keeps the full page map for every viewport, keyboard-trapped
+// as before.
+
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { create } from 'zustand'
 import { BrandMark, AppIcon } from '@/components/platform/app-icon'
 import { ThemeToggle } from '@/components/platform/theme'
 import { useCommandPalette } from '@/components/platform/command-palette'
 import { usePwaInstall } from '@/hooks/use-pwa-install'
-import { usePlatform } from '@/lib/store'
-import { INSTANT_START_APPS, getVariant, getLiveApps, CATEGORIES } from '@/lib/registry'
-import { quickStart } from '@/lib/quick-start'
+import { navigateView, usePlatform } from '@/lib/store'
+import { CATEGORIES, getLiveApps, getApp } from '@/lib/registry'
+import { fetchSession } from '@/lib/api'
 import { GITHUB_PROFILE_URL, GITHUB_REPO_URL } from '@/lib/site'
-import { scrollToEl } from '@/lib/lenis-scroll'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -28,7 +39,35 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
-import { Menu, Plus, ChevronDown, Command, Download, Github, Info, BookOpen, Newspaper, History, Star, Lightbulb, ShieldCheck, FileText, LinkIcon, MessagesSquare, Keyboard, Mail, PersonStanding, Milestone, Megaphone, Tag, Activity, ListTree, LayoutGrid } from 'lucide-react'
+import {
+  Menu,
+  ChevronDown,
+  Command,
+  Download,
+  Github,
+  Info,
+  BookOpen,
+  Newspaper,
+  History,
+  Star,
+  Lightbulb,
+  ShieldCheck,
+  FileText,
+  LinkIcon,
+  MessagesSquare,
+  Keyboard,
+  Mail,
+  PersonStanding,
+  Milestone,
+  Megaphone,
+  Tag,
+  Activity,
+  ListTree,
+  LayoutGrid,
+  Users,
+  Zap,
+  ArrowRight,
+} from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
@@ -45,27 +84,134 @@ export const useMenu = create<MenuStore>((set) => ({
   setOpen: (open) => set({ open }),
 }))
 
+/* ------------------------------------------------------------------ */
+/* The light hover panel — Radix DropdownMenu under pointer control.   */
+/* Click still toggles; Enter/Space opens; Escape closes; arrows move. */
+/* ------------------------------------------------------------------ */
+
+function HoverMenu({
+  label,
+  icon,
+  ariaLabel,
+  current,
+  children,
+  contentClassName,
+}: {
+  label: string
+  icon: ReactNode
+  ariaLabel: string
+  /** Marks the trigger with aria-current="page" when its view is active. */
+  current?: boolean
+  children: ReactNode
+  contentClassName?: string
+}) {
+  const [open, setOpen] = useState(false)
+  const openTimer = useRef<number | null>(null)
+  const closeTimer = useRef<number | null>(null)
+
+  const clearTimers = () => {
+    if (openTimer.current) window.clearTimeout(openTimer.current)
+    if (closeTimer.current) window.clearTimeout(closeTimer.current)
+    openTimer.current = null
+    closeTimer.current = null
+  }
+  const armOpen = () => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current)
+    closeTimer.current = null
+    if (!open) {
+      if (openTimer.current) window.clearTimeout(openTimer.current)
+      openTimer.current = window.setTimeout(() => setOpen(true), 60)
+    }
+  }
+  const armClose = () => {
+    if (openTimer.current) window.clearTimeout(openTimer.current)
+    openTimer.current = null
+    if (closeTimer.current) window.clearTimeout(closeTimer.current)
+    closeTimer.current = window.setTimeout(() => setOpen(false), 160)
+  }
+  useEffect(() => clearTimers, [])
+
+  return (
+    <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
+      <div
+        className="flex"
+        onPointerEnter={armOpen}
+        onPointerLeave={armClose}
+        onKeyDown={(e) => {
+          // Pointer-free users: Escape after keyboard opening should not wait
+          // for the hover grace timer.
+          if (e.key === 'Escape') clearTimers()
+        }}
+      >
+        <DropdownMenuTrigger asChild>
+          <button
+            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none data-[state=open]:bg-accent data-[state=open]:text-foreground"
+            aria-label={ariaLabel}
+            aria-current={current ? 'page' : undefined}
+            data-active={current || undefined}
+          >
+            {icon}
+            {label}
+            <ChevronDown className="size-3.5 opacity-70" aria-hidden="true" />
+          </button>
+        </DropdownMenuTrigger>
+      </div>
+      <DropdownMenuContent
+        align="start"
+        className={contentClassName}
+        onPointerEnter={clearTimers}
+        onPointerLeave={armClose}
+      >
+        {children}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+
 export function Header() {
   const navigate = usePlatform((s) => s.navigate)
   const view = usePlatform((s) => s.view)
-  const openJoin = usePlatform((s) => s.openJoin)
+  const recent = usePlatform((s) => s.recent)
+  const setActiveSession = usePlatform((s) => s.setActiveSession)
+  const addRecent = usePlatform((s) => s.addRecent)
   const openPalette = useCommandPalette((s) => s.setOpen)
   const menuOpen = useMenu((s) => s.open)
   const setMenuOpen = useMenu((s) => s.setOpen)
   const { canInstall, promptInstall } = usePwaInstall()
-  const router = useRouter()
+  const [rejoining, setRejoining] = useState<string | null>(null)
   const liveApps = getLiveApps()
 
-  const current =
-    view.name === 'sessions' ? 'sessions' : view.name === 'help' ? 'help' : 'home'
+  // Re-sync from localStorage when the bar mounts (same as My Sessions view).
+  useEffect(() => {
+    usePlatform.getState().loadRecent()
+  }, [])
 
-  // Nav items carry real paths: hover shows the URL, right-click offers
-  // open-in-new-tab, direct loads work — plain clicks stay in the SPA.
-  const nav = [
-    { key: 'home', label: 'Discover', href: '/', action: () => navigate({ name: 'home' }) },
-    { key: 'sessions', label: 'My Sessions', href: '/sessions', action: () => navigate({ name: 'sessions' }) },
-    { key: 'help', label: 'Help Center', href: '/help', action: () => navigate({ name: 'help' }) },
-  ]
+  const current =
+    view.name === 'sessions' ? 'sessions' : view.name === 'category' ? 'categories' : 'home'
+
+  // Rejoin a recent room straight from the hover panel.
+  const rejoin = async (code: string) => {
+    setRejoining(code)
+    try {
+      const session = await fetchSession(code)
+      setActiveSession(session)
+      addRecent({
+        code: session.code,
+        appId: session.appId,
+        createdAt: session.createdAt,
+        expiresAt: session.expiresAt,
+        title: session.title,
+      })
+      navigate({ name: 'session', code: session.code })
+    } catch (err) {
+      toast.error('Could not rejoin — that room may have expired. Sessions live 24 h.')
+      void err
+    } finally {
+      setRejoining(null)
+    }
+  }
 
   // The full page map, carried by the hamburger so it is reachable from
   // every view and every viewport. Grouped the way a reader thinks: product
@@ -78,7 +224,7 @@ export function Header() {
     { label: 'Roadmap', href: '/roadmap', icon: Milestone, action: () => navigate({ name: 'roadmap' }) },
     { label: 'Pricing', href: '/pricing', icon: Tag, action: () => navigate({ name: 'pricing' }) },
     { label: 'Rate ShareOnWeb', href: '/rate', icon: Star, action: () => navigate({ name: 'rate' }) },
-    { label: 'Suggest a feature', href: '/feature-request', icon: Lightbulb, action: () => navigate({ name: 'feature-request' }) },
+    { label: 'Request a tool or feature', href: '/feature-request', icon: Lightbulb, action: () => navigate({ name: 'feature-request' }) },
   ]
 
   const trustPages = [
@@ -88,6 +234,7 @@ export function Header() {
     { label: 'Status', href: '/status', icon: Activity, action: () => navigate({ name: 'status' }) },
     { label: 'Press kit', href: '/press', icon: Megaphone, action: () => navigate({ name: 'press' }) },
     { label: 'Sitemap', href: '/sitemap', icon: ListTree, action: () => navigate({ name: 'site-map' }) },
+    { label: 'Search visibility', href: '/search-visibility', icon: ListTree, action: () => navigate({ name: 'search-visibility' }) },
   ]
 
   const legal = [
@@ -95,28 +242,6 @@ export function Header() {
     { label: 'Terms', href: '/terms', icon: FileText, action: () => navigate({ name: 'terms' }) },
     { label: 'Links', href: '/links', icon: LinkIcon, action: () => navigate({ name: 'links' }) },
   ]
-
-  // Desktop "Categories" dropdown (the owner's reference navbar carries a
-  // mega menu; ours is its honest cousin): the working-theme sections with
-  // their live counts, deep-linking into the home catalog.
-  const goCategory = (id: string) => {
-    // Already on home? Scroll straight there — a navigate() here would push
-    // a duplicate '/' history entry (the back button would then need two
-    // presses to leave the page) and churn the view state for nothing.
-    if (usePlatform.getState().view.name === 'home' && window.location.pathname === '/') {
-      scrollToEl(document.getElementById(`cat-${id}`))
-      return
-    }
-    navigate({ name: 'home' })
-    window.setTimeout(() => {
-      scrollToEl(document.getElementById(`cat-${id}`))
-    }, 80)
-  }
-
-  const goHome = () => {
-    navigate({ name: 'home' })
-    router.refresh()
-  }
 
   // One-tap install straight from the chrome — only offered when the browser
   // actually supports the native prompt (hidden everywhere else).
@@ -133,7 +258,7 @@ export function Header() {
     <header className="sticky top-0 z-40 w-full border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4 sm:gap-4">
         <a
-          {...spaAnchorProps('/', goHome)}
+          {...spaAnchorProps('/', () => navigate({ name: 'home' }))}
           className="flex items-center gap-2 rounded-md py-1 pr-2 focus-visible:outline-2 focus-visible:outline-ring"
           aria-label="ShareOnWeb home"
         >
@@ -142,58 +267,143 @@ export function Header() {
         </a>
 
         <nav className="ml-3 hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">
-          {nav.map((item) => (
-            <a
-              key={item.key}
-              {...spaAnchorProps(item.href, item.action)}
-              aria-current={current === item.key ? 'page' : undefined}
-              className={cn(
-                'rounded-md px-2.5 py-1.5 text-sm transition-colors hover:bg-accent/60 hover:text-foreground active:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
-                current === item.key
-                  ? 'bg-accent font-medium text-foreground'
-                  : 'text-muted-foreground',
-              )}
-            >
-              {item.label}
-            </a>
-          ))}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                className="ml-1 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
-                aria-label="Browse tool categories"
-              >
-                <LayoutGrid className="size-3.5" aria-hidden="true" />
-                Categories
-                <ChevronDown className="size-3.5 opacity-70" aria-hidden="true" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-80">
-              <DropdownMenuLabel className="text-xs text-muted-foreground">
-                {getLiveApps().length} tools, in {CATEGORIES.length} working themes
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <div className="grid grid-cols-2 gap-1 p-1">
-                {CATEGORIES.map((cat) => (
+          {/* Categories — the light hover panel; items open theme pages. */}
+          <HoverMenu
+            label="Categories"
+            icon={<LayoutGrid className="size-3.5" aria-hidden="true" />}
+            ariaLabel="Browse tool categories — opens on hover"
+            current={current === 'categories'}
+            contentClassName="w-[26rem]"
+          >
+            <DropdownMenuLabel className="text-xs text-muted-foreground">
+              {liveApps.length} tools, in {CATEGORIES.length} working themes — each theme has
+              its own page
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <div className="grid grid-cols-2 gap-1 p-1">
+              {CATEGORIES.map((cat) => (
+                <DropdownMenuItem
+                  key={cat.id}
+                  onClick={() => navigateView(`/themes/${cat.id}`)}
+                  className="gap-2.5"
+                >
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10">
+                    <AppIcon name={cat.icon} className="size-4 text-primary" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium">{cat.label}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {liveApps.filter((a) => a.category === cat.id).length}{' '}
+                      {liveApps.filter((a) => a.category === cat.id).length === 1 ? 'tool' : 'tools'}
+                    </span>
+                  </span>
+                </DropdownMenuItem>
+              ))}
+            </div>
+          </HoverMenu>
+
+          {/* My Sessions — the three latest on this device, then everything. */}
+          <HoverMenu
+            label="My Sessions"
+            icon={<History className="size-3.5" aria-hidden="true" />}
+            ariaLabel="Your recent sessions — opens on hover"
+            current={current === 'sessions'}
+            contentClassName="w-80"
+          >
+            <DropdownMenuLabel className="text-xs text-muted-foreground">
+              Latest on this device — sessions live 24 h
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            {recent.length === 0 ? (
+              <div className="px-2.5 py-3 text-xs leading-relaxed text-muted-foreground">
+                No sessions yet. Start one from any live tool — files, screens and calls move
+                between devices with a six-character code.
+              </div>
+            ) : (
+              recent.slice(0, 3).map((r) => {
+                const app = getApp(r.appId)
+                return (
                   <DropdownMenuItem
-                    key={cat.id}
-                    onClick={() => goCategory(cat.id)}
+                    key={r.code}
+                    onClick={() => void rejoin(r.code)}
                     className="gap-2.5"
                   >
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10">
-                      <AppIcon name={cat.icon} className="size-4 text-primary" aria-hidden="true" />
+                      <AppIcon
+                        name={app?.icon ?? 'transfer'}
+                        className="size-4 text-primary"
+                        aria-hidden="true"
+                      />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-sm font-medium">{cat.label}</span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {cat.purpose}
+                      <span className="block truncate text-sm font-medium">
+                        {r.title || app?.name || 'Session'}
+                      </span>
+                      <span className="block font-mono text-xs text-muted-foreground">
+                        {r.code}
+                        {rejoining === r.code ? ' · rejoining…' : ''}
                       </span>
                     </span>
                   </DropdownMenuItem>
-                ))}
-              </div>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                )
+              })
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => navigate({ name: 'sessions' })}>
+              <span className="text-sm font-medium">More sessions</span>
+              <span className="ml-auto text-xs text-muted-foreground">
+                {recent.length > 3 ? `${recent.length - 3} more` : 'all'}
+              </span>
+            </DropdownMenuItem>
+          </HoverMenu>
+
+          {/* Help Center — the individual help kinds, on hover. */}
+          <HoverMenu
+            label="Help Center"
+            icon={<BookOpen className="size-3.5" aria-hidden="true" />}
+            ariaLabel="Help and answers — opens on hover"
+            contentClassName="w-72"
+          >
+            <DropdownMenuLabel className="text-xs text-muted-foreground">
+              Help, by kind
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => navigate({ name: 'how-to-use' })}>
+              <BookOpen className="size-4 text-muted-foreground" aria-hidden="true" />
+              <span className="text-sm">How to use — the guide</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => navigate({ name: 'blog' })}>
+              <Newspaper className="size-4 text-muted-foreground" aria-hidden="true" />
+              <span className="text-sm">Blog &amp; explainers</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => navigate({ name: 'feature-request' })}>
+              <Lightbulb className="size-4 text-muted-foreground" aria-hidden="true" />
+              <span className="text-sm">Request a tool or feature</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => navigate({ name: 'contact' })}>
+              <Mail className="size-4 text-muted-foreground" aria-hidden="true" />
+              <span className="text-sm">Contact me</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => navigate({ name: 'status' })}>
+              <Activity className="size-4 text-muted-foreground" aria-hidden="true" />
+              <span className="text-sm">Status of the services</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => navigate({ name: 'accessibility' })}>
+              <PersonStanding className="size-4 text-muted-foreground" aria-hidden="true" />
+              <span className="text-sm">Accessibility &amp; keyboard</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => navigate({ name: 'security' })}>
+              <ShieldCheck className="size-4 text-muted-foreground" aria-hidden="true" />
+              <span className="text-sm">Security &amp; privacy</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => openPalette(true)}>
+              <Keyboard className="size-4 text-muted-foreground" aria-hidden="true" />
+              <span className="text-sm">Quick actions</span>
+              <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground">
+                ⌘K
+              </kbd>
+            </DropdownMenuItem>
+          </HoverMenu>
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
@@ -231,49 +441,15 @@ export function Header() {
             </Button>
           )}
 
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="sm" className="h-9 gap-1.5">
-                <Plus className="size-4" aria-hidden="true" />
-                <span className="hidden xs:inline sm:inline">New session</span>
-                <ChevronDown className="size-3.5 opacity-70" aria-hidden="true" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel className="text-xs text-muted-foreground">
-                Start a live tool in one click
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {INSTANT_START_APPS.map((id) => {
-                const found = getVariant(id)
-                if (!found) return null
-                const { app, variant } = found
-                return (
-                  <DropdownMenuItem key={id} onClick={() => void quickStart(id)}>
-                    <span className="text-sm font-medium">
-                      {app.name}
-                      {app.variants?.length ? (
-                        <span className="ml-1.5 font-normal text-muted-foreground">
-                          · {variant.name}
-                        </span>
-                      ) : null}
-                    </span>
-                    <span className="ml-auto text-xs text-muted-foreground">starts now</span>
-                  </DropdownMenuItem>
-                )
-              })}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => navigate({ name: 'home' })}>
-                <span className="text-sm font-medium">
-                  All {getLiveApps().length} tools
-                </span>
-                <span className="ml-auto text-xs text-muted-foreground">Discover</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => openJoin()}>
-                <span className="text-sm font-medium">I have a code</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {/* The flagship CTA — the owner's most-wanted contribution path. */}
+          <Button
+            size="sm"
+            className="h-9 gap-1.5"
+            onClick={() => navigate({ name: 'feature-request' })}
+          >
+            <Lightbulb className="size-4" aria-hidden="true" />
+            <span className="hidden xs:inline sm:inline">Request a tool</span>
+          </Button>
 
           <ThemeToggle />
 
@@ -306,17 +482,84 @@ export function Header() {
                   Browse
                 </p>
                 <ul className="space-y-0.5">
-                  {nav.map((item) => (
-                    <li key={item.key}>
+                  <li>
+                    <a
+                      {...spaAnchorProps('/', () => {
+                        setMenuOpen(false)
+                        navigate({ name: 'home' })
+                      })}
+                      aria-current={view.name === 'home' ? 'page' : undefined}
+                      className={cn(menuItemClass, view.name === 'home' && 'bg-accent font-medium')}
+                    >
+                      All {liveApps.length} tools
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      {...spaAnchorProps('/sessions', () => {
+                        setMenuOpen(false)
+                        navigate({ name: 'sessions' })
+                      })}
+                      aria-current={view.name === 'sessions' ? 'page' : undefined}
+                      className={cn(menuItemClass, view.name === 'sessions' && 'bg-accent font-medium')}
+                    >
+                      My Sessions
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      {...spaAnchorProps('/help', () => {
+                        setMenuOpen(false)
+                        navigate({ name: 'help' })
+                      })}
+                      className={menuItemClass}
+                    >
+                      Help Center
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      {...spaAnchorProps('/feature-request', () => {
+                        setMenuOpen(false)
+                        navigate({ name: 'feature-request' })
+                      })}
+                      className={cn(menuItemClass, 'text-primary')}
+                    >
+                      <Lightbulb className="size-4" aria-hidden="true" />
+                      Request a tool or feature
+                    </a>
+                  </li>
+                </ul>
+
+                <p className="px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  Themes
+                </p>
+                <ul className="grid grid-cols-2 gap-x-2 space-y-0.5">
+                  {CATEGORIES.slice(0, 8).map((cat) => (
+                    <li key={cat.id}>
                       <a
-                        {...spaAnchorProps(item.href, () => {
+                        {...spaAnchorProps(`/themes/${cat.id}`, () => {
                           setMenuOpen(false)
-                          item.action()
+                          navigateView(`/themes/${cat.id}`)
                         })}
-                        aria-current={current === item.key ? 'page' : undefined}
-                        className={cn(menuItemClass, current === item.key && 'bg-accent font-medium')}
+                        className={cn(menuItemClass, 'truncate px-2.5 text-xs')}
                       >
-                        {item.label}
+                        {cat.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <ul className="grid grid-cols-2 gap-x-2 space-y-0.5">
+                  {CATEGORIES.slice(8).map((cat) => (
+                    <li key={cat.id}>
+                      <a
+                        {...spaAnchorProps(`/themes/${cat.id}`, () => {
+                          setMenuOpen(false)
+                          navigateView(`/themes/${cat.id}`)
+                        })}
+                        className={cn(menuItemClass, 'truncate px-2.5 text-xs')}
+                      >
+                        {cat.label}
                       </a>
                     </li>
                   ))}
@@ -386,7 +629,7 @@ export function Header() {
                       className={menuItemClass}
                       onClick={() => {
                         setMenuOpen(false)
-                        openJoin()
+                        usePlatform.getState().openJoin()
                       }}
                     >
                       <MessagesSquare className="size-4 text-muted-foreground" aria-hidden="true" />

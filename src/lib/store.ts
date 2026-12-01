@@ -2,7 +2,7 @@
 
 import { create } from 'zustand'
 import type { SessionInfo, DeviceType } from '@/lib/types'
-import { getApp, resolveAppId } from '@/lib/registry'
+import { getApp, getCategory, resolveAppId, CATEGORIES } from '@/lib/registry'
 import { appMeta } from '@/lib/seo'
 import { CODE_PATH_RE } from '@/lib/code'
 import { scrollToTop } from '@/lib/lenis-scroll'
@@ -11,6 +11,7 @@ import { getPost } from '@/lib/blog'
 
 export type View =
   | { name: 'home' }
+  | { name: 'category'; categoryId: string }
   | { name: 'app'; appId: string }
   | { name: 'session'; code: string }
   | { name: 'sessions' }
@@ -32,6 +33,7 @@ export type View =
   | { name: 'press' }
   | { name: 'pricing' }
   | { name: 'status' }
+  | { name: 'search-visibility' }
   | { name: 'site-map' }
 
 /** The flat content pages, in menu order — one source for parsePath, the
@@ -50,6 +52,7 @@ export const CONTENT_PATHS = [
   '/press',
   '/pricing',
   '/status',
+  '/search-visibility',
   '/sitemap',
   '/privacy',
   '/terms',
@@ -67,6 +70,15 @@ export function parsePath(pathname: string): View | null {
   if (path === '/') return { name: 'home' }
   if (path === '/sessions') return { name: 'sessions' }
   if (path === '/help') return { name: 'help' }
+  // Theme pages (/themes/<id>) — the working-theme catalog, one page per
+  // category (R12: the footer's Sections links open the category's own page).
+  if (path.startsWith('/themes/')) {
+    const id = decodeURIComponent(path.slice('/themes/'.length))
+    if (id && !id.includes('/') && CATEGORIES.some((c) => c.id === id)) {
+      return { name: 'category', categoryId: id }
+    }
+    return null
+  }
   // Blog post slugs share the /blog prefix — checked before the flat paths.
   if (path.startsWith('/blog/')) {
     const slug = decodeURIComponent(path.slice('/blog/'.length))
@@ -89,6 +101,7 @@ export function parsePath(pathname: string): View | null {
   if (path === '/press') return { name: 'press' }
   if (path === '/pricing') return { name: 'pricing' }
   if (path === '/status') return { name: 'status' }
+  if (path === '/search-visibility') return { name: 'search-visibility' }
   if (path === '/sitemap') return { name: 'site-map' }
   const slug = decodeURIComponent(path.slice(1))
   if (slug.includes('/')) return null
@@ -119,6 +132,7 @@ const MAX_RECENT = 20
  * the flat content pages. */
 function urlForView(v: View): string {
   if (v.name === 'home') return '/'
+  if (v.name === 'category') return `/themes/${v.categoryId}`
   if (v.name === 'app') return `/${v.appId}`
   if (v.name === 'session') return `/${v.code}`
   if (v.name === 'post') return `/blog/${v.slug}`
@@ -146,6 +160,7 @@ const SCROLL_MEMORY_MAX = 48
 /** Stable key for a view: home, app:<id>, session:<code>, post:<slug>, …. */
 export function viewKey(v: View): string {
   if (v.name === 'home') return 'home'
+  if (v.name === 'category') return `category:${v.categoryId}`
   if (v.name === 'app') return `app:${v.appId}`
   if (v.name === 'session') return `session:${v.code}`
   if (v.name === 'post') return `post:${v.slug}`
@@ -177,6 +192,9 @@ export function syncTitle(v: View) {
   if (v.name === 'app') {
     const app = getApp(v.appId)
     if (app) title = appMeta(app).title
+  } else if (v.name === 'category') {
+    const cat = getCategory(v.categoryId as never)
+    title = `${cat.label} tools · ${SITE_NAME}`
   } else if (v.name === 'session') {
     title = 'Join a ShareOnWeb session'
   } else if (v.name === 'sessions') {
@@ -199,7 +217,7 @@ const CONTENT_VIEW_TITLES: Record<string, string> = {
   blog: `Blog · ${SITE_NAME}`,
   changelog: `Changelog · ${SITE_NAME}`,
   rate: `Rate ShareOnWeb · ${SITE_NAME}`,
-  'feature-request': `Suggest a feature · ${SITE_NAME}`,
+  'feature-request': `Request a tool · ${SITE_NAME}`,
   privacy: `Privacy · ${SITE_NAME}`,
   terms: `Terms · ${SITE_NAME}`,
   links: `Links · ${SITE_NAME}`,
@@ -210,6 +228,7 @@ const CONTENT_VIEW_TITLES: Record<string, string> = {
   press: `Press kit · ${SITE_NAME}`,
   pricing: `Pricing · ${SITE_NAME}`,
   status: `Status · ${SITE_NAME}`,
+  'search-visibility': `Search visibility: AEO, GEO, AIO, SXO · ${SITE_NAME}`,
   'site-map': `Sitemap · ${SITE_NAME}`,
 }
 
@@ -349,6 +368,20 @@ export const usePlatform = create<PlatformStore>((set, get) => ({
     set({ recent: [] })
   },
 }))
+
+/** Navigate to any real path from outside the shell's view plumbing: parses
+ * the pathname into a view (tool, theme, blog post, session code, flat page)
+ * and hands it to the store — used by the RelatedBox links and the header
+ * hover panels so every link behaves identically to its server-route twin.
+ * Unknown paths fall back to a full load, which 404s honestly. */
+export function navigateView(href: string) {
+  const v = parsePath(href)
+  if (v) {
+    usePlatform.getState().navigate(v)
+  } else {
+    if (typeof window !== 'undefined') window.location.assign(href)
+  }
+}
 
 /** Replace the URL without adding a history entry (used during hydration). */
 export function replaceUrlForView(v: View) {

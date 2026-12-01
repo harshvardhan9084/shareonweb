@@ -10,6 +10,7 @@
 
 import { Button } from '@/components/ui/button'
 import { ContentShell, ProseH2, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
+import { SITE_RELATED } from '@/lib/related-links'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { GITHUB_REPO_URL } from '@/lib/site'
@@ -20,6 +21,7 @@ export function SecurityView() {
 
   return (
     <ContentShell
+      related={SITE_RELATED["security"]}
       eyebrow="Security"
       title="What this architecture means for your data"
       description="Security here is mostly an absence: no accounts to breach, no uploads to intercept, no database of your content. This page says exactly what does move, where it lives, and how to report a problem."

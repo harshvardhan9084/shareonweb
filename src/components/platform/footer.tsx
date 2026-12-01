@@ -2,10 +2,9 @@
 
 import { BrandMark } from '@/components/platform/app-icon'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
-import { usePlatform } from '@/lib/store'
+import { navigateView, usePlatform } from '@/lib/store'
 import { CATEGORIES } from '@/lib/registry'
-import { scrollToEl } from '@/lib/lenis-scroll'
-import { GITHUB_PROFILE_URL, GITHUB_REPO_URL } from '@/lib/site'
+import { GITHUB_PROFILE_URL, GITHUB_REPO_URL, SITE_TAGLINE } from '@/lib/site'
 import { Github } from 'lucide-react'
 
 // Footer nav items are real anchors: hover shows the URL, right-click offers
@@ -14,23 +13,9 @@ export function Footer() {
   const navigate = usePlatform((s) => s.navigate)
   const openJoin = usePlatform((s) => s.openJoin)
 
-  // Footer categories deep-link into the catalog section: the anchor carries
-  // /#cat-<id> (fresh loads and right-click → open in new tab land on the
-  // section; discover-view honors the hash), plain clicks stay in the SPA and
-  // scroll there after the view change.
-  const goCategory = (id: string) => {
-    // Already on home? Scroll straight there — a navigate() here would push
-    // a duplicate '/' history entry (the back button would then need two
-    // presses to leave the page) and churn the view state for nothing.
-    if (usePlatform.getState().view.name === 'home' && window.location.pathname === '/') {
-      scrollToEl(document.getElementById(`cat-${id}`))
-      return
-    }
-    navigate({ name: 'home' })
-    window.setTimeout(() => {
-      scrollToEl(document.getElementById(`cat-${id}`))
-    }, 80)
-  }
+  // R12: Sections links open each theme's OWN page (/themes/<id>) — the
+  // owner's directive. The theme pages carry the intro, the tool grid, the
+  // similar-themes mesh and the request invitation.
 
   const linkClass =
     'transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring'
@@ -46,7 +31,7 @@ export function Footer() {
     { href: '/roadmap', label: 'Roadmap', action: () => navigate({ name: 'roadmap' }) },
     { href: '/pricing', label: 'Pricing', action: () => navigate({ name: 'pricing' }) },
     { href: '/rate', label: 'Rate', action: () => navigate({ name: 'rate' }) },
-    { href: '/feature-request', label: 'Suggest a feature', action: () => navigate({ name: 'feature-request' }) },
+    { href: '/feature-request', label: 'Request a tool', action: () => navigate({ name: 'feature-request' }) },
     { href: '/contact', label: 'Contact', action: () => navigate({ name: 'contact' }) },
     { href: '/security', label: 'Security', action: () => navigate({ name: 'security' }) },
     { href: '/accessibility', label: 'Accessibility', action: () => navigate({ name: 'accessibility' }) },
@@ -70,8 +55,8 @@ export function Footer() {
               </span>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-              Practical online services that run straight between browsers. A session exists
-              when you open it; when it ends or expires, everything inside it is discarded.
+              {SITE_TAGLINE} A session exists when you open it; when it ends or expires,
+              everything inside it is discarded.
             </p>
             <button
               onClick={() => openJoin()}
@@ -121,7 +106,7 @@ export function Footer() {
               {CATEGORIES.map((c) => (
                 <li key={c.id}>
                   <a
-                    {...spaAnchorProps(`/#cat-${c.id}`, () => goCategory(c.id))}
+                    {...spaAnchorProps(`/themes/${c.id}`, () => navigateView(`/themes/${c.id}`))}
                     className={linkClass}
                   >
                     {c.label}
@@ -134,7 +119,7 @@ export function Footer() {
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t pt-5 text-xs text-muted-foreground">
           <span>
-            © 2026 Harshvardhan. ShareOnWeb works device to device — nothing you share
+            © 2026 Harsh Vardhan. ShareOnWeb works device to device — nothing you share
             is stored beyond the life of its session.
           </span>
           <span className="flex items-center gap-3">

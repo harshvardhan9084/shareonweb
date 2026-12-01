@@ -75,7 +75,7 @@ export function articleJsonLd(post: BlogPost): string {
         datePublished: post.date,
         author: {
           '@type': 'Person',
-          name: 'Harshvardhan',
+          name: 'Harsh Vardhan',
           url: GITHUB_PROFILE_URL,
         },
         mainEntityOfPage: url,

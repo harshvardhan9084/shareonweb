@@ -6,6 +6,9 @@
 
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { RelatedBox, type RelatedEntry } from '@/components/platform/related-box'
+import { BrandMark } from '@/components/platform/app-icon'
+import { SITE_TAGLINE } from '@/lib/site'
 
 export function ContentShell({
   eyebrow,
@@ -14,6 +17,10 @@ export function ContentShell({
   children,
   className,
   wide = false,
+  /** R12 "similar" boxes: every page dead-ends into related places. When
+   * given, a RelatedBox renders after the children. */
+  related,
+  relatedTitle = 'Related on this site',
 }: {
   eyebrow: ReactNode
   title: string
@@ -21,6 +28,8 @@ export function ContentShell({
   children: ReactNode
   className?: string
   wide?: boolean
+  related?: RelatedEntry[]
+  relatedTitle?: string
 }) {
   return (
     <article
@@ -35,12 +44,26 @@ export function ContentShell({
       <h1 className="mt-2 font-display text-[clamp(1.9rem,4vw,2.6rem)] font-semibold leading-tight tracking-[-0.02em]">
         {title}
       </h1>
+      {/* The persistent tagline (R12): the same invitation on every page type,
+          so whoever lands here — human or AI reading for a human — always
+          arrives with the full context of what ShareOnWeb is. */}
+      <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+        <BrandMark className="size-3.5" aria-hidden="true" />
+        <span>
+          <span className="font-medium text-foreground/75">ShareOnWeb</span>
+          <span className="mx-1.5" aria-hidden="true">·</span>
+          {SITE_TAGLINE}
+        </span>
+      </p>
       {description && (
         <p className="mt-3 max-w-[62ch] text-pretty leading-relaxed text-muted-foreground">
           {description}
         </p>
       )}
       <div className="mt-10 space-y-10">{children}</div>
+      {related && related.length > 0 && (
+        <RelatedBox title={relatedTitle} links={related} columns={3} className="mt-12" />
+      )}
     </article>
   )
 }

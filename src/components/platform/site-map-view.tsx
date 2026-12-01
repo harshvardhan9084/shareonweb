@@ -12,6 +12,7 @@ import { CONTENT_PATHS, usePlatform, type View } from '@/lib/store'
 import { CATEGORIES, appsByCategory } from '@/lib/registry'
 import { POSTS } from '@/lib/blog'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
+import { navigateView } from '@/lib/store'
 
 // One explicit map per CONTENT_PATHS entry: label, one-line purpose, and the
 // View to navigate to. Record over the literal union forces exhaustiveness.
@@ -25,7 +26,7 @@ const PAGE_DIRECTORY: Record<
   '/changelog': { label: 'Changelog', desc: 'Everything that shipped, dated from the git history', view: { name: 'changelog' } },
   '/roadmap': { label: 'Roadmap', desc: 'What is planned and what just shipped', view: { name: 'roadmap' } },
   '/rate': { label: 'Rate', desc: 'Give a rating — kept on your device only', view: { name: 'rate' } },
-  '/feature-request': { label: 'Suggest a feature', desc: 'Turn an intention into a ready-to-file issue', view: { name: 'feature-request' } },
+  '/feature-request': { label: 'Request a tool', desc: 'Ask for any tool or feature — the developer builds it', view: { name: 'feature-request' } },
   '/contact': { label: 'Contact', desc: 'Reach me directly — the issue tracker is the inbox', view: { name: 'contact' } },
   '/security': { label: 'Security', desc: 'The security model and the disclosure path', view: { name: 'security' } },
   '/accessibility': { label: 'Accessibility', desc: 'The accessibility statement and keyboard map', view: { name: 'accessibility' } },
@@ -36,6 +37,7 @@ const PAGE_DIRECTORY: Record<
   '/privacy': { label: 'Privacy', desc: 'Every byte that moves, listed plainly', view: { name: 'privacy' } },
   '/terms': { label: 'Terms', desc: 'Plain-language terms of use', view: { name: 'terms' } },
   '/links': { label: 'Links', desc: 'My story and every project I have made public', view: { name: 'links' } },
+  '/search-visibility': { label: 'Search visibility', desc: 'What AEO, GEO, AIO and SXO mean on this site', view: { name: 'search-visibility' } },
 }
 
 export function SiteMapView() {
@@ -68,6 +70,26 @@ export function SiteMapView() {
               </li>
             )
           })}
+        </ul>
+      </div>
+
+      <div className="space-y-4">
+        <ProseH2>Working themes</ProseH2>
+        <ProseP>
+          Each theme has its own page — intro, every tool in it, and the adjacent themes.
+        </ProseP>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {CATEGORIES.map((c) => (
+            <li key={c.id}>
+              <a
+                {...spaAnchorProps(`/themes/${c.id}`, () => navigateView(`/themes/${c.id}`))}
+                className="flex items-baseline justify-between gap-3 rounded-lg border bg-card px-4 py-2.5 transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+              >
+                <span className="text-sm font-medium">{c.label}</span>
+                <span className="font-mono text-[11px] text-muted-foreground">/themes/{c.id}</span>
+              </a>
+            </li>
+          ))}
         </ul>
       </div>
 

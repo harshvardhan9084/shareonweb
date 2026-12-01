@@ -8,6 +8,7 @@
 
 import { Button } from '@/components/ui/button'
 import { ContentShell, ProseH2, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
+import { SITE_RELATED } from '@/lib/related-links'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { GITHUB_REPO_URL } from '@/lib/site'
@@ -29,6 +30,7 @@ export function AccessibilityView() {
 
   return (
     <ContentShell
+      related={SITE_RELATED["accessibility"]}
       eyebrow="Accessibility"
       title="Accessibility statement"
       description="ShareOnWeb aims to meet WCAG 2.2 level AA, is built keyboard-first, and keeps its navigation boring on purpose: standard links, standard focus, standard semantics. This statement is dated and honest — including about what is not done yet."

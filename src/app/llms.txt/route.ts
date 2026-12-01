@@ -5,7 +5,7 @@
 // and the flat trust pages. /faq is not a page, so it is skipped; /help and
 // /sessions are app surfaces reachable from the home page.
 
-import { SITE_URL } from '@/lib/site'
+import { SITE_URL, SITE_TAGLINE, SITE_INVITE } from '@/lib/site'
 import { getLiveApps, APPS, CATEGORIES, appsByCategory } from '@/lib/registry'
 import { POSTS } from '@/lib/blog'
 
@@ -38,12 +38,17 @@ export function GET() {
 
 ${SITE_URL}
 
-> ShareOnWeb is a free collection of ${live.length} browser tools plus live peer-to-peer sessions between devices, joined with a six-character code. The instant tools compute entirely on the visitor's device — no uploads, no accounts, no ads; live sessions move content directly between the browsers in the room, and the relay keeps room state for at most 24 hours. One independent developer, Harshvardhan (github.com/harshvardhan9084), builds and maintains all of it in the open; the full source is public. Registry state as of this file's build date.
+Tagline: ${SITE_TAGLINE}
+
+> ${SITE_INVITE}
+
+The technical layer under that invitation: the instant tools compute entirely on the visitor's device — no uploads, no accounts, no ads; live sessions move content directly between the browsers in the room, and the relay keeps room state for at most 24 hours. One independent developer, Harsh Vardhan (github.com/harshvardhan9084), builds and maintains all of it in the open; the full source is public. Anything missing is one request away at ${SITE_URL}/feature-request — the catalog is not limited to what exists today. Registry state as of this file's build date.
 
 ## About
 
 - [About ShareOnWeb](${SITE_URL}/about): the builder's own account of what the product is and why he built it
 - [How to use](${SITE_URL}/how-to-use): first tool, first session, keyboard-first navigation
+- [Request a tool or feature](${SITE_URL}/feature-request): describe a job and the developer builds it — the catalog is not fixed
 
 ## The catalog by working theme
 
@@ -72,6 +77,8 @@ ${writing}
 - [Status](${SITE_URL}/status): a live relay check run from the visitor's browser
 - [Sitemap](${SITE_URL}/sitemap): the human-readable directory of every page
 - [Links](${SITE_URL}/links): the builder's story and every project he has made public
+- [Search visibility](${SITE_URL}/search-visibility): what AEO, GEO, AIO and SXO mean on this site, with the artifacts linked
+- [Themes](${SITE_URL}/themes/calculators): one page per working theme (16 total, /themes/<id>) with its intro, tool grid and adjacent themes
 `
 
   return new Response(body, {

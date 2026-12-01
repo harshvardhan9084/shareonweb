@@ -3,7 +3,7 @@
 // /links — the owner's page, in his own voice. Owner directive (R11): "no
 // one knows who is speaking! I/builder is the 1st person and users are
 // second — meri kahani, meri apni jubaani." So this page is written as
-// Harshvardhan talking directly to the visitor: I built this, here is
+// Harsh Vardhan talking directly to the visitor: I built this, here is
 // everything I have made public, here is what each thing actually is. It is
 // deliberately promo-adjacent without lying: every description comes from
 // the project's own pages, checked against what shipped. The crawler-facing
@@ -11,6 +11,7 @@
 // this page is for people first.
 
 import { ContentShell, ProseH2, ProseH3, ProseP, ProseMeta } from '@/components/platform/content-shell'
+import { SITE_RELATED } from '@/lib/related-links'
 import { OWNER_LINKS } from '@/lib/links'
 import { Github, Instagram, Globe, FolderGit2, Send, Bot, MessageCircle } from 'lucide-react'
 
@@ -81,8 +82,9 @@ export function LinksView() {
 
   return (
     <ContentShell
+      related={SITE_RELATED["links"]}
       eyebrow="Links"
-      title="Hi — I'm Harshvardhan. I built ShareOnWeb, and this is everything else I've made."
+      title="Hi — I'm Harsh Vardhan. I built ShareOnWeb, and this is everything else I've made."
       description="One person builds this whole site. Here is my story, my source code, my other products, and every place you can actually reach me — each link described honestly, in my own words."
     >
       <div className="space-y-4">
@@ -215,7 +217,7 @@ export function LinksView() {
       </div>
 
       <ProseMeta>
-        This page is maintained by Harshvardhan, the sole builder of ShareOnWeb. It was
+        This page is maintained by Harsh Vardhan, the sole builder of ShareOnWeb. It was
         last reviewed against each project's live pages before publishing.
       </ProseMeta>
     </ContentShell>

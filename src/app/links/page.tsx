@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMeta({
   path: '/links',
   title: `Links · ${SITE_NAME}`,
   description:
-    `Hi, I'm Harshvardhan — I build ShareOnWeb. Here is my story and every project I have made public: my GitHub and its repositories (Strip, AKTU Syllabus API, Mausam, LLM API Playground), my live web apps (AKTU PYQ, Your Life Stats), my homepage, and the social pages where I actually reply.`,
+    `Hi, I'm Harsh Vardhan — I build ShareOnWeb. Here is my story and every project I have made public: my GitHub and its repositories (Strip, AKTU Syllabus API, Mausam, LLM API Playground), my live web apps (AKTU PYQ, Your Life Stats), my homepage, and the social pages where I actually reply.`,
   keywords: ['harshvardhan projects', 'shareonweb links', 'open source projects', 'who built shareonweb'],
 })
 

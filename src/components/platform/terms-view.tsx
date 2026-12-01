@@ -9,6 +9,7 @@
 // public repository.
 
 import { ContentShell, ProseH2, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
+import { SITE_RELATED } from '@/lib/related-links'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { GITHUB_PROFILE_URL, GITHUB_REPO_URL } from '@/lib/site'
@@ -40,6 +41,7 @@ export function TermsView() {
 
   return (
     <ContentShell
+      related={SITE_RELATED["terms"]}
       eyebrow="Terms"
       title="Terms of use"
       description="Last updated 2026-11-30. These terms are written the way the product is built: plainly, with nothing buried. Using ShareOnWeb means you accept them."
@@ -60,7 +62,7 @@ export function TermsView() {
       <div className="space-y-4">
         <ProseH2 id="t-1">1. Acceptance of terms</ProseH2>
         <ProseP>
-          These terms are an agreement between you and me, Harshvardhan, the person
+          These terms are an agreement between you and me, Harsh Vardhan, the person
           who builds ShareOnWeb. They
           govern the website, every tool in the catalog, and every live session opened
           with a six-character code. Together with the{' '}
@@ -82,7 +84,7 @@ export function TermsView() {
       <div className="space-y-4">
         <ProseH2 id="t-2">2. Who provides the service</ProseH2>
         <ProseP>
-          ShareOnWeb is built and operated by Harshvardhan, an independent engineer,
+          ShareOnWeb is built and operated by Harsh Vardhan, an independent engineer,
           as a solo project built in India. It is not a company. There are no
           employees, no support desk and no legal department; there is one person who
           writes the code, ships it and answers the messages.

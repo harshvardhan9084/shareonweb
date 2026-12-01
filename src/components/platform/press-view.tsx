@@ -8,6 +8,7 @@
 // does not invent them.
 
 import { ContentShell, ProseH2, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
+import { SITE_RELATED } from '@/lib/related-links'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { BrandMark } from '@/components/platform/app-icon'
@@ -104,6 +105,7 @@ export function PressView() {
 
   return (
     <ContentShell
+      related={SITE_RELATED["press"]}
       eyebrow="Press kit"
       title="The palette, the mark, the name, the type"
       description="Everything needed to write about ShareOnWeb or embed it in a screenshot: the permanent palette with exact values, the mark at working sizes with downloads, the name rules, and the typefaces. All of it matches what the product actually renders."

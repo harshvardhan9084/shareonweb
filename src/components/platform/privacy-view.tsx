@@ -11,6 +11,7 @@
 // code cannot back up.
 
 import { ContentShell, ProseH2, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
+import { SITE_RELATED } from '@/lib/related-links'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { GITHUB_REPO_URL } from '@/lib/site'
@@ -40,6 +41,7 @@ export function PrivacyView() {
 
   return (
     <ContentShell
+      related={SITE_RELATED["privacy"]}
       eyebrow="Privacy"
       title="Privacy policy"
       description="Last updated 2026-11-30. This policy is written to be checkable: it states exactly what data exists and where, in plain sentences, and the source code that backs every claim is public."
@@ -62,7 +64,7 @@ export function PrivacyView() {
         <ProseP>
           This policy covers the ShareOnWeb website, its instant tools, and its live
           sessions joined by a six-character code. It is published by me,
-          Harshvardhan, who runs the service solo from India. There is no data team
+          Harsh Vardhan, who runs the service solo from India. There is no data team
           and no data operation, because there is barely any data; that is a design
           decision, not an accident, and this page describes the design.
         </ProseP>

@@ -11,7 +11,8 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset",
-    "postinstall": "node scripts/sync-pdf-worker.mjs"
+    "postinstall": "node scripts/sync-pdf-worker.mjs",
+    "titles": "bun scripts/title-check.ts"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",

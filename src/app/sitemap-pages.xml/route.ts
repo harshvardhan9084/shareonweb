@@ -4,7 +4,7 @@
 // are hand-assigned (real pages, real weights — nothing auto-generated).
 
 import { SITE_URL } from '@/lib/site'
-import { getLiveApps } from '@/lib/registry'
+import { getLiveApps, CATEGORIES } from '@/lib/registry'
 
 export const dynamic = 'force-static'
 
@@ -21,7 +21,7 @@ const CONTENT_PAGES: Entry[] = [
   { path: '/changelog', priority: '0.5', freq: 'weekly' },
   { path: '/roadmap', priority: '0.5', freq: 'weekly' },
   { path: '/rate', priority: '0.3', freq: 'monthly' },
-  { path: '/feature-request', priority: '0.4', freq: 'monthly' },
+  { path: '/feature-request', priority: '0.7', freq: 'weekly' },
   { path: '/contact', priority: '0.4', freq: 'monthly' },
   { path: '/security', priority: '0.3', freq: 'monthly' },
   { path: '/accessibility', priority: '0.3', freq: 'monthly' },
@@ -32,6 +32,7 @@ const CONTENT_PAGES: Entry[] = [
   { path: '/privacy', priority: '0.3', freq: 'yearly' },
   { path: '/terms', priority: '0.3', freq: 'yearly' },
   { path: '/links', priority: '0.4', freq: 'monthly' },
+  { path: '/search-visibility', priority: '0.4', freq: 'monthly' },
 ]
 
 export function GET() {
@@ -48,6 +49,8 @@ export function GET() {
     url('/sessions', '0.6', 'weekly'),
     url('/help', '0.7', 'weekly'),
     ...CONTENT_PAGES.map((e) => url(e.path, e.priority, e.freq)),
+    // R12: one real page per working theme — the mesh hubs.
+    ...CATEGORIES.map((c) => url(`/themes/${c.id}`, '0.8', 'weekly')),
   ].join('\n')
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

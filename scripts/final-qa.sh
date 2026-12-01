@@ -1475,23 +1475,22 @@ if [ "$PHASE" = "13" ]; then
 open_page "http://localhost:81/"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
 
-hl=$(agent-browser eval "(() => { const logo = document.querySelector('header a[aria-label=\"ShareOnWeb home\"]'); if (!logo || logo.getAttribute('href') !== '/') return 'logo:' + (logo ? logo.getAttribute('href') : 'missing'); const navs = Array.from(document.querySelectorAll('header nav[aria-label=\"Main navigation\"] a')).map(function(a){return a.getAttribute('href')}); const want = ['/', '/sessions', '/help']; return want.every(function(h){return navs.indexOf(h) >= 0}) ? 'yes' : 'nav:' + navs.join(',') })()" 2>/dev/null)
-echo "$hl" | rg -q 'yes' && ok "header logo + main nav are real anchors (/, /sessions, /help)" || bad "header anchors: $hl"
+hl=$(agent-browser eval "(() => { const logo = document.querySelector('header a[aria-label=\"ShareOnWeb home\"]'); if (!logo || logo.getAttribute('href') !== '/') return 'logo:' + (logo ? logo.getAttribute('href') : 'missing'); const trig = Array.from(document.querySelectorAll('header nav[aria-label=\"Main navigation\"] button')).map(function(b){return b.textContent.trim()}); const want = ['Categories', 'My Sessions', 'Help Center']; return want.every(function(w){return trig.some(function(t){return t.indexOf(w) === 0})}) ? 'yes' : 'triggers:' + trig.join('|') })()" 2>/dev/null)
+echo "$hl" | rg -q 'yes' && ok "header logo is a real anchor and the three hover triggers exist" || bad "header anchors: $hl"
 
-fe=$(agent-browser eval "(() => { const exp = document.querySelector('footer nav[aria-label=\"Footer — explore\"]'); if (!exp) return 'no-footer-nav'; const hrefs = Array.from(exp.querySelectorAll('a')).map(function(a){return a.getAttribute('href')}); const want = ['/', '/sessions', '/help']; if (!want.every(function(h){return hrefs.indexOf(h) >= 0})) return 'explore:' + hrefs.join(','); const pages = Array.from(document.querySelectorAll('footer nav[aria-label=\"Footer — pages\"] a')).map(function(a){return a.getAttribute('href')}); if (pages.length < 6) return 'pages:' + pages.join(','); const cats = Array.from(document.querySelectorAll('footer nav[aria-label=\"Categories\"] a')).map(function(a){return a.getAttribute('href')}); return cats.length >= 6 && cats.every(function(h){return h.indexOf('/#cat-') === 0}) ? 'yes' : 'cats:' + cats.join(',') })()" 2>/dev/null)
-echo "$fe" | rg -q 'yes' && ok "footer Explore + Sections are real anchors, categories carry /#cat-<id>" || bad "footer anchors: $fe"
+fe=$(agent-browser eval "(() => { const exp = document.querySelector('footer nav[aria-label=\"Footer — explore\"]'); if (!exp) return 'no-footer-nav'; const hrefs = Array.from(exp.querySelectorAll('a')).map(function(a){return a.getAttribute('href')}); const want = ['/', '/sessions', '/help']; if (!want.every(function(h){return hrefs.indexOf(h) >= 0})) return 'explore:' + hrefs.join(','); const pages = Array.from(document.querySelectorAll('footer nav[aria-label=\"Footer — pages\"] a')).map(function(a){return a.getAttribute('href')}); if (pages.length < 6) return 'pages:' + pages.join(','); const cats = Array.from(document.querySelectorAll('footer nav[aria-label=\"Categories\"] a')).map(function(a){return a.getAttribute('href')}); return cats.length >= 6 && cats.every(function(h){return h.indexOf('/themes/') === 0}) ? 'yes' : 'cats:' + cats.join(',') })()" 2>/dev/null)
+echo "$fe" | rg -q 'yes' && ok "footer Explore + Sections are real anchors, categories open theme pages" || bad "footer anchors: $fe"
 
 cs=$(agent-browser eval "(() => { const ids = ['transfer','talk','together','screens','devices','files','viewers','images','audio','calculators','converters','text','security','codes','web','everyday']; const missing = ids.filter(function(id){return !document.getElementById('cat-' + id)}); return missing.length ? 'missing:' + missing.join(',') : 'yes' })()" 2>/dev/null)
 echo "$cs" | rg -q 'yes' && ok "all 16 working-theme sections expose id=cat-<id>" || bad "category ids: $cs"
 
 # Plain click on a footer category keeps the SPA and scrolls to the section.
 agent-browser eval "window.scrollTo(0, 0)" > /dev/null 2>&1
-cscroll=$(agent-browser eval "(() => { const a = document.querySelector('footer nav[aria-label=\"Categories\"] a[href=\"/#cat-calculators\"]'); if (!a) return 'no-anchor'; a.click(); return 'clicked' })()" 2>/dev/null)
-# 2.5s: the Lenis smooth-scroll glide (1.1s) plus its boot window and the
-# category-scroll delay must all fit inside this sleep.
-sleep 2.5
-cy=$(agent-browser eval "String(Math.round(window.scrollY))" 2>/dev/null)
-echo "$cy" | rg -q '[0-9]{3,}' && ok "footer category click stays SPA and lands on the section (scrollY $cy)" || bad "category click scroll: $cscroll / $cy"
+cscroll=$(agent-browser eval "(() => { const a = document.querySelector('footer nav[aria-label=\"Categories\"] a[href=\"/themes/calculators\"]'); if (!a) return 'no-anchor'; a.click(); return 'clicked' })()" 2>/dev/null)
+# R12: the footer's Sections links open each theme's OWN page.
+agent-browser wait --fn "location.pathname === '/themes/calculators'" --timeout 15000 > /dev/null 2>&1
+cpath=$(agent-browser eval "location.pathname" 2>/dev/null)
+echo "$cpath" | rg -q '/themes/calculators' && ok "footer category click opens the theme page in the SPA (path $cpath)" || bad "category click: $cscroll / $cpath"
 
 # A fresh load of /#cat-calculators honors the hash — lands on the section.
 open_page "http://localhost:81/#cat-calculators"
@@ -1511,10 +1510,18 @@ echo "$hlp" | rg -q 'yes' && ok "/help footer links are real anchors" || bad "/h
 # Left-click through a header nav anchor still navigates the SPA.
 open_page "http://localhost:81/"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
-hnav=$(agent-browser eval "(() => { const as = Array.from(document.querySelectorAll('header nav[aria-label=\"Main navigation\"] a')); const a = as.find(function(x){return x.getAttribute('href') === '/help'}); if (!a) return 'no-anchor'; a.click(); return 'clicked' })()" 2>/dev/null)
-agent-browser wait --fn "location.pathname === '/help'" --timeout 15000 > /dev/null 2>&1
+hnav=$(agent-browser eval "(() => { const btns = Array.from(document.querySelectorAll('header nav[aria-label=\"Main navigation\"] button')); const b = btns.find(function(x){return x.textContent.indexOf('My Sessions') === 0}); if (!b) return 'no-trigger'; const r = b.getBoundingClientRect(); return Math.round(r.x + r.width/2) + ' ' + Math.round(r.y + r.height/2) })()" 2>/dev/null)
+agent-browser mouse move $(echo "$hnav" | tr -d '"') > /dev/null 2>&1
+agent-browser wait --fn "Array.from(document.querySelectorAll('[role=\"menuitem\"]')).some(function(x){return x.textContent.indexOf('More sessions') >= 0})" --timeout 10000 > /dev/null 2>&1
+# Radix menu items select on real pointer input, not synthetic .click() —
+# drive the actual mouse to the item and press it.
+itemxy=$(agent-browser eval "(() => { const it = Array.from(document.querySelectorAll('[role=\"menuitem\"]')).find(function(x){return x.textContent.indexOf('More sessions') >= 0}); if (!it) return '0 0'; const r = it.getBoundingClientRect(); return Math.round(r.x + r.width/2) + ' ' + Math.round(r.y + r.height/2) })()" 2>/dev/null)
+agent-browser mouse move $(echo "$itemxy" | tr -d '"') > /dev/null 2>&1
+agent-browser mouse down left > /dev/null 2>&1
+agent-browser mouse up left > /dev/null 2>&1
+agent-browser wait --fn "location.pathname === '/sessions'" --timeout 15000 > /dev/null 2>&1
 hpath=$(agent-browser eval "location.pathname" 2>/dev/null)
-echo "$hpath" | rg -q '/help' && ok "header anchor left-click navigates the SPA (path $hpath)" || bad "header SPA nav: $hnav / $hpath"
+echo "$hpath" | rg -q '/sessions' && ok "header hover menu navigates the SPA (path $hpath)" || bad "header SPA nav: $hnav / $hpath"
 
 agent-browser close > /dev/null 2>&1
 
@@ -1582,7 +1589,9 @@ if [ "$PHASE" = "14" ]; then
   for p in contact security accessibility roadmap press pricing status sitemap; do
     open_page "http://localhost:81/$p"
     agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
-    sleep 1
+    # Wait for the view's own h1, not a fixed sleep: a dev first-visit compile
+    # can take seconds, and the view swap lags hydration by one render.
+    agent-browser wait --fn "!!document.querySelector('main h1')" --timeout 30000 > /dev/null 2>&1
     h1=$(agent-browser eval "document.querySelector('main h1') ? document.querySelector('main h1').textContent.trim().slice(0, 40) : 'no-h1'" 2>/dev/null)
     echo "$h1" | rg -q 'no-h1' && bad "/$p renders no h1" || ok "/$p renders (h1: $h1)"
   done

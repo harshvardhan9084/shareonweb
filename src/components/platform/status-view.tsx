@@ -11,6 +11,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { ContentShell, ProseH2, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
+import { SITE_RELATED } from '@/lib/related-links'
 import { Button } from '@/components/ui/button'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
@@ -97,6 +98,7 @@ export function StatusView() {
 
   return (
     <ContentShell
+      related={SITE_RELATED["status"]}
       eyebrow="Status"
       title="What your browser can verify right now"
       description="There is no uptime monitor to page — so instead of pretending, this page runs a real check from your browser: it asks the same-origin config endpoint what relay this deployment is using, and times the round-trip."

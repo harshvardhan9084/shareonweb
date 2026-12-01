@@ -9,9 +9,13 @@
 
 import { AppIcon } from '@/components/platform/app-icon'
 import { BrandMark } from '@/components/platform/app-icon'
-import { getTopApp, type AppDef } from '@/lib/registry'
+import { getTopApp, getCategory, getLiveApps, type AppDef } from '@/lib/registry'
 import { getArticle } from '@/lib/content'
 import { APP_FAQS } from '@/lib/seo'
+import { SITE_TAGLINE } from '@/lib/site'
+import { POSTS } from '@/lib/blog'
+import { RelatedBox, type RelatedEntry } from '@/components/platform/related-box'
+import { Clock } from 'lucide-react'
 import { ZipTool } from '@/components/instant/zip-tool'
 import { ImageTool } from '@/components/instant/image-tool'
 import { HashTool } from '@/components/instant/hash-tool'
@@ -209,6 +213,13 @@ function ToolHeader({ app }: { app: AppDef }) {
         </span>
       </div>
       <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-muted-foreground">{app.tagline}</p>
+      {/* The persistent tagline (R12): the same site invitation on every page
+          type — instant tools included, so 88 of the 100 tool pages carry the
+          full context for whoever (human or AI) lands here. */}
+      <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+        <BrandMark className="size-3" aria-hidden="true" />
+        <span>Part of ShareOnWeb — {SITE_TAGLINE} Built by Harsh Vardhan.</span>
+      </p>
     </header>
   )
 }
@@ -223,6 +234,25 @@ export function InstantSurface({ appId }: { appId: string }) {
   if (!app || app.kind !== 'instant' || !Tool) return null
 
   const faqs = (APP_FAQS[app.id] ?? []).slice(0, 4)
+
+  // The similar boxes (R12): same-theme siblings, live only, never this tool.
+  const similarTools: RelatedEntry[] = getLiveApps()
+    .filter((a) => a.category === app.category && a.id !== app.id)
+    .slice(0, 6)
+    .map((a) => ({
+      href: `/${a.id}`,
+      label: a.name,
+      note: a.tagline,
+      icon: <AppIcon name={a.icon} className="size-4" aria-hidden="true" />,
+      badge: a.kind === 'instant' ? 'on-device' : 'live',
+    }))
+  const similarReads: RelatedEntry[] = POSTS.slice(0, 3).map((p) => ({
+    href: `/blog/${p.slug}`,
+    label: p.title,
+    note: p.description,
+    icon: <Clock className="size-4" aria-hidden="true" />,
+    badge: `${p.readingMinutes} min read`,
+  }))
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6">
@@ -366,6 +396,17 @@ export function InstantSurface({ appId }: { appId: string }) {
             </p>
           </div>
         </aside>
+      </div>
+
+      {/* The similar boxes (R12): instant tool pages never dead-end either —
+          same-theme siblings and the reads, identical to the session tools. */}
+      <div className="mt-12 border-t pt-2">
+        <RelatedBox
+          title={`Similar tools — more in ${getCategory(app.category).label}`}
+          links={similarTools}
+          columns={3}
+        />
+        <RelatedBox title="Similar reads" links={similarReads} columns={3} />
       </div>
     </div>
   )

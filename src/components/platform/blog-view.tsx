@@ -3,6 +3,7 @@
 // /blog — the index of the essays. Cards are real anchors (/blog/<slug>).
 
 import { ContentShell, ProseMeta } from '@/components/platform/content-shell'
+import { SITE_RELATED } from '@/lib/related-links'
 import { POSTS } from '@/lib/blog'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
@@ -13,6 +14,7 @@ export function BlogView() {
 
   return (
     <ContentShell
+      related={SITE_RELATED["blog"]}
       eyebrow="Blog"
       title="How this thing is built, and why"
       description="Short, honest essays about the decisions behind the product — architecture, navigation, and the way tools ship. No growth hacks, no filler."

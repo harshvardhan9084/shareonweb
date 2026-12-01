@@ -6,6 +6,7 @@
 
 import { Button } from '@/components/ui/button'
 import { ContentShell, ProseH2, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
+import { SITE_RELATED } from '@/lib/related-links'
 import { ShotFrame, ShotShare, ShotQR, ShotSpeed } from '@/components/platform/shot-frame'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
@@ -22,6 +23,7 @@ export function HowToUseView() {
 
   return (
     <ContentShell
+      related={SITE_RELATED["how-to-use"]}
       eyebrow="How to use"
       title="From “I need this right now” to done, in about three clicks"
       description="There is no setup and nothing to learn up front. This page is the short manual: the two kinds of tools, the code-based sessions, and the keyboard that skips the mouse entirely."

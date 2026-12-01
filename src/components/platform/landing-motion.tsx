@@ -136,6 +136,29 @@ function useRevealsAndCounters() {
         })
       })
 
+      // The mockup's real 3D tilt, scrubbed by scroll (R12: "3D things with
+      // scroll"). Subtle by design — it reads as depth, not gimmick — and it
+      // scrubs BOTH ways, so scrolling back up reverses the tilt exactly.
+      const mock = document.querySelector<HTMLElement>('[data-mockup3d]')
+      if (mock) {
+        gsap.fromTo(
+          mock,
+          { rotateX: 5, rotateY: -7, scale: 0.965 },
+          {
+            rotateX: -4,
+            rotateY: 6,
+            scale: 1.02,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: mock,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1.1,
+            },
+          },
+        )
+      }
+
       // The catalog grid mounts after hydration; recalculate trigger bounds
       // once fonts and the grid have settled.
       const t = window.setTimeout(() => ScrollTrigger.refresh(), 600)

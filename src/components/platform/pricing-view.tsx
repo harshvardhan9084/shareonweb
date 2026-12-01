@@ -8,6 +8,7 @@
 
 import { Button } from '@/components/ui/button'
 import { ContentShell, ProseH2, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
+import { SITE_RELATED } from '@/lib/related-links'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { GITHUB_REPO_URL, SITE_URL } from '@/lib/site'
@@ -28,6 +29,7 @@ export function PricingView() {
 
   return (
     <ContentShell
+      related={SITE_RELATED["pricing"]}
       eyebrow="Pricing"
       title="Everything here is free. That is the whole price list."
       description="There is one plan, it costs nothing, and every tool is on it. This page explains what free means here, why it can stay true, and how the project stays honest about it."

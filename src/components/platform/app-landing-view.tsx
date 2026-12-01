@@ -11,16 +11,21 @@
 import { useEffect, useState } from 'react'
 import { AppIcon } from '@/components/platform/app-icon'
 import { CodeInput } from '@/components/platform/code-input'
+import { RelatedBox, type RelatedEntry } from '@/components/platform/related-box'
 import { usePlatform } from '@/lib/store'
 import {
   getApp,
   getCategory,
   getVariant,
+  getLiveApps,
   resolveAppId,
   variantsOf,
   type AppVariant,
 } from '@/lib/registry'
+import { POSTS } from '@/lib/blog'
 import { getArticle } from '@/lib/content'
+import { SITE_TAGLINE } from '@/lib/site'
+import { BrandMark } from '@/components/platform/app-icon'
 import { createSession, fetchSession } from '@/lib/api'
 import { quickStart } from '@/lib/quick-start'
 import { normalizeCode, formatCode } from '@/lib/code'
@@ -87,6 +92,26 @@ export function AppLandingView({ appId }: { appId: string }) {
   const relatedLive = (app.relatedLive ?? [])
     .map((id) => getApp(id))
     .filter((a): a is NonNullable<typeof a> => a != null && a.status === 'live')
+
+  // The similar boxes (R12): same-theme siblings, live only, never this tool.
+  const similarTools: RelatedEntry[] = getLiveApps()
+    .filter((a) => a.category === app.category && a.id !== app.id)
+    .slice(0, 6)
+    .map((a) => ({
+      href: `/${a.id}`,
+      label: a.name,
+      note: a.tagline,
+      icon: <AppIcon name={a.icon} className="size-4" aria-hidden="true" />,
+      badge: a.kind === 'instant' ? 'on-device' : 'live',
+    }))
+  // The reads: the blog is where the jobs behind these tools get explained.
+  const similarReads: RelatedEntry[] = POSTS.slice(0, 3).map((p) => ({
+    href: `/blog/${p.slug}`,
+    label: p.title,
+    note: p.description,
+    icon: <Clock className="size-4" aria-hidden="true" />,
+    badge: `${p.readingMinutes} min read`,
+  }))
 
   const mode: AppVariant | undefined = modeId
     ? modes.find((m) => m.id === modeId)
@@ -225,6 +250,15 @@ export function AppLandingView({ appId }: { appId: string }) {
                 {app.name}
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">{app.tagline}</p>
+              {/* The persistent tagline (R12): every tool page carries the same
+                  site invitation, so an AI reading any tool page can tell its
+                  user the whole story — what this is, what it costs, who. */}
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <BrandMark className="size-3" aria-hidden="true" />
+                <span>
+                  Part of ShareOnWeb — {SITE_TAGLINE} Built by Harsh Vardhan.
+                </span>
+              </p>
 
               {/* mode picker — one tool, the ways people actually use it */}
               {mode && (
@@ -538,6 +572,18 @@ export function AppLandingView({ appId }: { appId: string }) {
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{category.purpose}</p>
           </div>
         </aside>
+      </div>
+
+      {/* The similar boxes (owner directive R12): a tool page never dead-ends —
+          similar tools from the same working theme, and the reads that
+          explain the job. Every note stands alone (zero-context rule). */}
+      <div className="mt-12 border-t pt-2">
+        <RelatedBox
+          title={`Similar tools — more in ${category.label}`}
+          links={similarTools}
+          columns={3}
+        />
+        <RelatedBox title="Similar reads" links={similarReads} columns={3} />
       </div>
     </div>
   )

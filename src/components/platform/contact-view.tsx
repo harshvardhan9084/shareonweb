@@ -9,6 +9,7 @@
 
 import { Button } from '@/components/ui/button'
 import { ContentShell, ProseH2, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
+import { SITE_RELATED } from '@/lib/related-links'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { GITHUB_REPO_URL } from '@/lib/site'
@@ -59,6 +60,7 @@ export function ContactView() {
 
   return (
     <ContentShell
+      related={SITE_RELATED["contact"]}
       eyebrow="Contact"
       title="Reach me directly"
       description="ShareOnWeb has no support desk because it has no staff — I build and run it alone. The paths below all reach me personally; the issue tracker is the inbox everything else funnels into."

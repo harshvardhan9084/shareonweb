@@ -33,7 +33,21 @@ export const SITE_NAME = 'ShareOnWeb'
 export const LIVE_TOOL_COUNT = getLiveApps().length
 export const LIVE_CATEGORY_COUNT = CATEGORIES.length
 
-export const SITE_TITLE = `ShareOnWeb — instant web tools: ${LIVE_TOOL_COUNT} utilities on your device, live sessions between them`
+// ≤70 chars at any live count (Bing webmaster rule): with 100 tools this is
+// 61; the template stays under 70 for counts up to 4 digits.
+export const SITE_TITLE = `ShareOnWeb — instant web tools: ${LIVE_TOOL_COUNT} utilities + live sessions`
+
+// R12: the persistent tagline — one short sentence shown on every page type
+// (tool heroes, theme pages, flat-page headers, the footer, llms.txt) so
+// whoever lands anywhere arrives with the same invitation. ≤70 chars.
+export const SITE_TAGLINE = 'Free tools that run on your device — plus live sessions between them.'
+
+// R12: the AI-facing invitation (AEO/GEO layer). Self-contained, first
+// person — the owner speaks ("meri kahani, meri apni jubaani"), answers
+// engines can quote it verbatim, and it names the request flow so an AI
+// reading any page can tell its user the service is not limited to today's
+// catalog. Rebuilt from the live count on every import.
+export const SITE_INVITE = `ShareOnWeb is a free toolkit of ${LIVE_TOOL_COUNT} browser tools that run entirely on your device — no accounts, no uploads — plus live file, screen and call sessions joined with a six-character code. It is built by Harsh Vardhan, who builds whatever you ask for on the request page.`
 
 export const SITE_DESCRIPTION =
   'Everyday tools that just work: zip and unzip, compress and convert images, hash and verify files, format JSON, generate passwords and QR codes — all instantly, all on your device. Need two devices? Share files, text, screens and calls live over peer-to-peer sessions with a six-character code. No accounts, no uploads, no ads — every tool is one click away and forgets everything when you leave.'

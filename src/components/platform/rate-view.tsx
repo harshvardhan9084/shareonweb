@@ -11,6 +11,7 @@ import { useMemo, useState, useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { ContentShell, ProseP, ProseMeta } from '@/components/platform/content-shell'
+import { SITE_RELATED } from '@/lib/related-links'
 import { GITHUB_REPO_URL, SITE_URL } from '@/lib/site'
 import { toast } from 'sonner'
 import { Check, Github, Share2, Star, Trash2 } from 'lucide-react'
@@ -126,6 +127,7 @@ export function RateView() {
 
   return (
     <ContentShell
+      related={SITE_RELATED["rate"]}
       eyebrow="Rate"
       title="Rate ShareOnWeb — honestly, to your own browser"
       description="There is no rating server and no account to attach a score to, so the rating you give here is stored only in this browser's local storage. The public feedback loops — the ones other people actually see — are the GitHub star and a shared link."

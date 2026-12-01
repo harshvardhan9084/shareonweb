@@ -149,8 +149,12 @@ function buildJsonLd(): string {
       // quotable, attributed entity instead of a bare name.
       "@type": "Person",
       "@id": `${SITE_URL}/#builder`,
-      name: "Harshvardhan",
-      alternateName: "Harsh Vardhan",
+      // The owner's exact words (R12): "my name is exactly 'harsh vardhan' in
+      // real, those are 'username' and 'domains' which are 'harshvardhan'."
+      // The real name is the primary entity; the single-word form is the
+      // username/domain alias and stays as alternateName.
+      name: "Harsh Vardhan",
+      alternateName: "Harshvardhan",
       url: GITHUB_PROFILE_URL,
       sameAs: OWNER_LINKS.map((l) => l.url),
       jobTitle: "Independent developer",

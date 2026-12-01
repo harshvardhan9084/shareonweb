@@ -188,11 +188,17 @@ export function DiscoverView() {
   return (
     <div>
       <LandingMotion />
+      {/* The full-page 3D layer (R12): one fixed canvas behind the whole
+          landing. The scene reads the scroll position itself and morphs the
+          share network — constellation → torus → grid → helix → starfield —
+          as you move through the page; scrubbing back replays it in reverse.
+          Pointer parallax leans the camera, a click pulses the network, and
+          the layer fades before the footer. Reduced-motion never loads it. */}
+      <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
+        <HeroNet className="size-full opacity-70" />
+      </div>
       {/* ------------------------------------------------------------- hero */}
       <section className="relative isolate overflow-hidden border-b">
-        {/* the three.js share-network constellation — pure backdrop, behind
-            everything, pointer-transparent, masked into the paper */}
-        <HeroNet className="pointer-events-none absolute inset-0 -z-10 size-full opacity-55 [mask-image:radial-gradient(ellipse_at_center,black_52%,transparent_76%)]" />
         <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-12 sm:py-16 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
           {/* left: the claim, the search, the one-click starts */}
           <div>
@@ -377,14 +383,17 @@ export function DiscoverView() {
 
           {/* right: the "screen-shot like" object — a stylized preview of the
               catalog with floating fact chips; the honesty note sits under
-              the frame so it can never be covered */}
-          <div className="relative mx-auto w-full max-w-md pt-6 lg:max-w-none">
-            <ShotFrame
-              url="shareonweb.vercel.app"
-              className="lg:ml-auto lg:max-w-[27rem]"
-            >
-              <ShotTools />
-            </ShotFrame>
+              the frame so it can never be covered. GSAP scrubs a real 3D
+              tilt through scroll (data-mockup3d, wired in landing-motion). */}
+          <div className="relative mx-auto w-full max-w-md pt-6 lg:max-w-none [perspective:1100px]">
+            <div data-mockup3d className="[transform-style:preserve-3d]">
+              <ShotFrame
+                url="shareonweb.vercel.app"
+                className="lg:ml-auto lg:max-w-[27rem]"
+              >
+                <ShotTools />
+              </ShotFrame>
+            </div>
             <div className="absolute top-0 right-0 flex items-center gap-2.5 rounded-xl border bg-card px-3.5 py-2.5 shadow-sm sm:right-6">
               <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
                 <KeyRound className="size-4 text-primary" aria-hidden="true" />

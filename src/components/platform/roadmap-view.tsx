@@ -8,6 +8,7 @@
 
 import { Button } from '@/components/ui/button'
 import { ContentShell, ProseH2, ProseP, ProseMeta } from '@/components/platform/content-shell'
+import { SITE_RELATED } from '@/lib/related-links'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { APPS, CATEGORIES, appsByCategory } from '@/lib/registry'
@@ -28,6 +29,7 @@ export function RoadmapView() {
 
   return (
     <ContentShell
+      related={SITE_RELATED["roadmap"]}
       eyebrow="Roadmap"
       title="What is next, and what just shipped"
       description="This page reads straight from the registry and the changelog — the same data the catalog and the release notes use. If it is not listed here, it is not planned on paper either."

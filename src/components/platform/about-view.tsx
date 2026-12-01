@@ -11,6 +11,7 @@
 
 import { Button } from '@/components/ui/button'
 import { ContentShell, ProseH2, ProseH3, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
+import { SITE_RELATED } from '@/lib/related-links'
 import { BrandMark } from '@/components/platform/app-icon'
 import { ShotFrame, ShotTools } from '@/components/platform/shot-frame'
 import { usePlatform } from '@/lib/store'
@@ -25,13 +26,14 @@ export function AboutView() {
 
   return (
     <ContentShell
+      related={SITE_RELATED["about"]}
       eyebrow="About"
       title="I built ShareOnWeb because everyday tools stopped being everyday-simple"
-      description={`ShareOnWeb is my answer: ${liveCount} practical tools plus live sessions between devices — built by me, Harshvardhan, run without accounts, and priced at exactly nothing.`}
+      description={`ShareOnWeb is my answer: ${liveCount} practical tools plus live sessions between devices — built by me, Harsh Vardhan, run without accounts, and priced at exactly nothing.`}
     >
       <div className="space-y-4">
         <ProseP>
-          Hi, I'm Harshvardhan — and I want to tell you why this site exists, in my own
+          Hi, I'm Harsh Vardhan — and I want to tell you why this site exists, in my own
           words, because "who made this and why can I trust it" is a fair question to ask
           of any website.
         </ProseP>
@@ -212,7 +214,7 @@ export function AboutView() {
       </div>
 
       <ProseMeta>
-        ShareOnWeb is built and maintained by Harshvardhan, independently, with the
+        ShareOnWeb is built and maintained by Harsh Vardhan, independently, with the
         source public on GitHub. This page was last reviewed against the live site
         before publishing.
       </ProseMeta>

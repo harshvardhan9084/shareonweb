@@ -25,6 +25,8 @@ import { getTopApp } from '@/lib/registry'
 import { Header } from '@/components/platform/header'
 import { Footer } from '@/components/platform/footer'
 import { DiscoverView } from '@/components/platform/discover-view'
+import { CategoryView } from '@/components/platform/category-view'
+import { SearchVisibilityView } from '@/components/platform/search-visibility-view'
 import { AppLandingView } from '@/components/platform/app-landing-view'
 import { InstantSurface } from '@/components/instant/instant-surface'
 import { SessionGate } from '@/components/platform/session-gate'
@@ -363,6 +365,8 @@ export function AppShell({ initialView }: { initialView?: View }) {
           />
         ) : shownView.name === 'home' ? (
           <DiscoverView />
+        ) : shownView.name === 'category' ? (
+          <CategoryView categoryId={shownView.categoryId} />
         ) : shownView.name === 'app' ? (
           getTopApp(shownView.appId)?.kind === 'instant' ? (
             <InstantSurface appId={shownView.appId} />
@@ -411,6 +415,8 @@ export function AppShell({ initialView }: { initialView?: View }) {
           <PricingView />
         ) : shownView.name === 'status' ? (
           <StatusView />
+        ) : shownView.name === 'search-visibility' ? (
+          <SearchVisibilityView />
         ) : shownView.name === 'site-map' ? (
           <SiteMapView />
         ) : (

@@ -88,27 +88,98 @@ export interface CategoryDef {
   label: string
   purpose: string
   icon: string
+  /** The theme page's intro — one first-person sentence about how I group
+   * these tools and when to reach for them (R12: theme pages carry real
+   * context, not just a grid). */
+  intro?: string
+  /** Hand-curated adjacent themes for the "Similar themes" box — the mesh
+   * the owner asked for: every tool reachable from several angles. */
+  related?: AppCategory[]
 }
 
 export const CATEGORIES: CategoryDef[] = [
   // live session tools, grouped by what people do with them
-  { id: 'transfer', label: 'Transfer & Send', purpose: 'Move files, text and folders between your devices — or to someone else', icon: 'transfer' },
-  { id: 'talk', label: 'Talk & Meet', purpose: 'Video calls, voice rooms and meetings that open in one click', icon: 'video' },
-  { id: 'together', label: 'Create Together', purpose: 'Whiteboards, notes, slides and polls, edited live by everyone in the room', icon: 'brush' },
-  { id: 'screens', label: 'Screens & Support', purpose: 'Share a screen, guide someone remotely, browse a page together', icon: 'monitor' },
-  { id: 'devices', label: 'Camera, Mic & Location', purpose: 'Put the cameras, microphones, captions and location you already own to work', icon: 'camera' },
+  {
+    id: 'transfer', label: 'Transfer & Send', purpose: 'Move files, text and folders between your devices — or to someone else', icon: 'transfer',
+    intro: 'When the job is "get this from here to there", these are the tools I reach for. They open a live session between two browsers — your phone and your laptop, or yours and a friend\'s — and move files, text and folders straight across, with nothing parked on a server in between.',
+    related: ['screens', 'together', 'files'],
+  },
+  {
+    id: 'talk', label: 'Talk & Meet', purpose: 'Video calls, voice rooms and meetings that open in one click', icon: 'video',
+    intro: 'A meeting here is a link, not an account. Open a room, send the six-character code or URL, and you are talking — video, voice or chat — in the time it takes the other person to click. I built these because every "quick call" tool I liked wanted a sign-up first.',
+    related: ['together', 'screens', 'devices'],
+  },
+  {
+    id: 'together', label: 'Create Together', purpose: 'Whiteboards, notes, slides and polls, edited live by everyone in the room', icon: 'brush',
+    intro: 'These tools are shared canvases: everyone in the room sees every stroke, keystroke and slide change the moment it happens. Plan a lesson, sketch an idea, run a poll — the room holds the work while it is open, and nothing is stored after it closes.',
+    related: ['talk', 'screens', 'transfer'],
+  },
+  {
+    id: 'screens', label: 'Screens & Support', purpose: 'Share a screen, guide someone remotely, browse a page together', icon: 'monitor',
+    intro: 'Half of remote help is just "show me your screen". These tools put one person\'s screen, or one web page, in front of everyone in the room — live, with pointer and scroll included — so you can guide instead of describe.',
+    related: ['talk', 'transfer', 'together'],
+  },
+  {
+    id: 'devices', label: 'Camera, Mic & Location', purpose: 'Put the cameras, microphones, captions and location you already own to work', icon: 'camera',
+    intro: 'Your devices already have the hardware; these tools put it to unusual work. Turn a phone into a wireless webcam or baby monitor, caption speech live, share where you are — all with the browser\'s own permissions, nothing recorded unless you say so.',
+    related: ['talk', 'audio', 'screens'],
+  },
   // instant tools, grouped by the way they work
-  { id: 'files', label: 'Files & Documents', purpose: 'Zip, split, merge, sign and organize documents — nothing uploaded', icon: 'file-stack' },
-  { id: 'viewers', label: 'View & Read', purpose: 'Open PDFs, Word, Excel and e-books right here in the browser', icon: 'book-open' },
-  { id: 'images', label: 'Images & Video', purpose: 'Compress, convert, resize, watermark and edit images and clips', icon: 'image' },
-  { id: 'audio', label: 'Audio & Sound', purpose: 'Trim, merge, record and convert audio — every byte stays local', icon: 'audiolines' },
-  { id: 'calculators', label: 'Calculators', purpose: 'Money, health, dates, grades and math — exact formulas, shown openly', icon: 'calculator' },
-  { id: 'converters', label: 'Converters', purpose: 'Turn one format into another: units, number bases, PDFs, data files', icon: 'convert-units' },
-  { id: 'text', label: 'Text & Writing', purpose: 'Count, clean, compare and dress up text in one page', icon: 'type' },
-  { id: 'security', label: 'Security & Privacy', purpose: 'Passwords, AES encryption, checksums and metadata scrubbing', icon: 'encrypt' },
-  { id: 'codes', label: 'QR & Codes', purpose: 'QR codes, barcodes, contact cards and calendar links', icon: 'qr' },
-  { id: 'web', label: 'Developer & Design', purpose: 'JSON, regex, CSS, favicons and test data — the developer bench', icon: 'braces' },
-  { id: 'everyday', label: 'Everyday & Focus', purpose: 'Timers, pickers, checklists and small helpers for the day', icon: 'timer' },
+  {
+    id: 'files', label: 'Files & Documents', purpose: 'Zip, split, merge, sign and organize documents — nothing uploaded', icon: 'file-stack',
+    intro: 'Everything in this theme runs on your own CPU: pick files, get results, download — the files never leave the browser tab. Zip and unpack, split and merge, sign and organize; the tool forgets everything the moment you close it.',
+    related: ['viewers', 'images', 'converters'],
+  },
+  {
+    id: 'viewers', label: 'View & Read', purpose: 'Open PDFs, Word, Excel and e-books right here in the browser', icon: 'book-open',
+    intro: 'A file you can only open by installing something is a file you cannot quickly check. These viewers open PDFs, Word, Excel and e-books right in the tab — search, zoom, contents, progress — and keep the document on your device the whole time.',
+    related: ['files', 'converters', 'images'],
+  },
+  {
+    id: 'images', label: 'Images & Video', purpose: 'Compress, convert, resize, watermark and edit images and clips', icon: 'image',
+    intro: 'Image and video work is where "upload it to a converter site" hurts most — the files are big and often personal. These tools compress, convert, resize, watermark and cut out backgrounds locally, in some cases with a real ffmpeg engine running on your own machine.',
+    related: ['files', 'audio', 'converters'],
+  },
+  {
+    id: 'audio', label: 'Audio & Sound', purpose: 'Trim, merge, record and convert audio — every byte stays local', icon: 'audiolines',
+    intro: 'Trim a voice note, merge recordings, clean up a podcast track, tune a guitar. The audio tools decode and re-encode in the browser with Web Audio, so a recording that never leaves your device still gets studio-style editing.',
+    related: ['devices', 'images', 'talk'],
+  },
+  {
+    id: 'calculators', label: 'Calculators', purpose: 'Money, health, dates, grades and math — exact formulas, shown openly', icon: 'calculator',
+    intro: 'A calculator you cannot audit is a calculator you have to trust blindly. Every one here shows its formula and its inputs — EMI schedules, sleep cycles, one-rep-max estimates, quadratic roots — computed live on your device, nothing sent anywhere.',
+    related: ['converters', 'everyday', 'text'],
+  },
+  {
+    id: 'converters', label: 'Converters', purpose: 'Turn one format into another: units, number bases, PDFs, data files', icon: 'convert-units',
+    intro: 'One format in, another out: units, number bases, PDF pages to images, CSV to JSON, SVG to PNG. Conversions happen where the data already is — your browser — so even a 200-megabyte spreadsheet never makes a round trip to a stranger\'s server.',
+    related: ['files', 'calculators', 'text'],
+  },
+  {
+    id: 'text', label: 'Text & Writing', purpose: 'Count, clean, compare and dress up text in one page', icon: 'type',
+    intro: 'Words are the easiest thing to paste into a browser and the easiest thing to lose track of. These tools count, clean, compare, convert and decorate text — diff two drafts, find keyword density, fake up styled fonts — all instantly and locally.',
+    related: ['web', 'converters', 'everyday'],
+  },
+  {
+    id: 'security', label: 'Security & Privacy', purpose: 'Passwords, AES encryption, checksums and metadata scrubbing', icon: 'encrypt',
+    intro: 'The privacy theme is the site\'s spine. Encrypt files with AES-256-GCM in the browser, generate passwords from real randomness, verify checksums, strip EXIF and GPS from photos — the whole point is that the sensitive thing never has to leave your hands.',
+    related: ['files', 'web', 'codes'],
+  },
+  {
+    id: 'codes', label: 'QR & Codes', purpose: 'QR codes, barcodes, contact cards and calendar links', icon: 'qr',
+    intro: 'Codes are how the physical world links to the web. Generate QR codes with logos and contrast checks, print-scannable barcodes, contact cards as .vcf, add-to-calendar links with a real .ics file — drawn in your browser, downloadable on the spot.',
+    related: ['everyday', 'text', 'web'],
+  },
+  {
+    id: 'web', label: 'Developer & Design', purpose: 'JSON, regex, CSS, favicons and test data — the developer bench', icon: 'braces',
+    intro: 'This is my own workbench, left out where you can use it too: format JSON, test regex with live groups, generate interfaces from payloads, build gradients and favicons, fake reproducible test data. Every tool explains what it does to your input.',
+    related: ['text', 'codes', 'security'],
+  },
+  {
+    id: 'everyday', label: 'Everyday & Focus', purpose: 'Timers, pickers, checklists and small helpers for the day', icon: 'timer',
+    intro: 'The small helpers you open twice a day: a stopwatch that stays accurate in a background tab, a wheel of names that is actually fair, a checklist that lives in your browser and nowhere else. Nothing clever — just done properly.',
+    related: ['calculators', 'codes', 'text'],
+  },
 ]
 
 export const APPS: AppDef[] = [
