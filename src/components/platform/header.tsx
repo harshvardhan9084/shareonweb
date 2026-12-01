@@ -18,6 +18,7 @@ import { BrandMark, AppIcon } from '@/components/platform/app-icon'
 import { ThemeToggle } from '@/components/platform/theme'
 import { useCommandPalette } from '@/components/platform/command-palette'
 import { usePwaInstall } from '@/hooks/use-pwa-install'
+import { useInstallDialog } from '@/components/platform/install-dialog'
 import { navigateView, usePlatform } from '@/lib/store'
 import { CATEGORIES, getLiveApps, getApp } from '@/lib/registry'
 import { fetchSession } from '@/lib/api'
@@ -179,7 +180,8 @@ export function Header() {
   const openPalette = useCommandPalette((s) => s.setOpen)
   const menuOpen = useMenu((s) => s.open)
   const setMenuOpen = useMenu((s) => s.setOpen)
-  const { canInstall, promptInstall } = usePwaInstall()
+  const { canInstall, installed, promptInstall } = usePwaInstall()
+  const setInstallOpen = useInstallDialog((s) => s.setOpen)
   const [rejoining, setRejoining] = useState<string | null>(null)
   const liveApps = getLiveApps()
 
@@ -244,12 +246,19 @@ export function Header() {
     { label: 'Links', href: '/links', icon: LinkIcon, action: () => navigate({ name: 'links' }) },
   ]
 
-  // One-tap install straight from the chrome — only offered when the browser
-  // actually supports the native prompt (hidden everywhere else).
+  // The install affordance is ALWAYS present while the app is not installed
+  // (R15, the owner's Android report: gated on the native prompt event, it
+  // could vanish entirely). One tap runs the native prompt when the browser
+  // offers it; otherwise it opens the dialog with the exact manual steps.
   const onHeaderInstall = async () => {
+    if (!canInstall) {
+      setInstallOpen(true)
+      return
+    }
     const outcome = await promptInstall()
     if (outcome === 'accepted')
       toast.success('ShareOnWeb was installed. Find it on your home screen.')
+    else if (outcome === 'unavailable') setInstallOpen(true)
   }
 
   const menuItemClass =
@@ -447,7 +456,7 @@ export function Header() {
             <Command className="size-4" aria-hidden="true" />
           </Button>
 
-          {canInstall && (
+          {!installed && (
             <Button
               variant="outline"
               size="sm"
@@ -455,7 +464,7 @@ export function Header() {
               onClick={() => void onHeaderInstall()}
             >
               <Download className="size-4" aria-hidden="true" />
-              <span className="hidden xs:inline sm:inline">Install</span>
+              <span className="hidden xs:inline sm:inline">Install app</span>
             </Button>
           )}
 
@@ -640,6 +649,18 @@ export function Header() {
                       <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground">
                         ⌘K
                       </kbd>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      className={menuItemClass}
+                      onClick={() => {
+                        setMenuOpen(false)
+                        void onHeaderInstall()
+                      }}
+                    >
+                      <Download className="size-4 text-muted-foreground" aria-hidden="true" />
+                      Install as an app
                     </button>
                   </li>
                   <li>

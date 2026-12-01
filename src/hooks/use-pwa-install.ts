@@ -1,11 +1,25 @@
 'use client'
 
-// Tracks the browser's PWA install affordance (beforeinstallprompt) and whether
-// the app is already running as an installed PWA (standalone display mode).
-// Honest rule: the install suggestion is only shown where an install is
-// actually possible — a real one-tap prompt (Chromium/Android) or the known
-// two-tap path on iOS Safari. Everywhere else it stays out of the way.
-// Dismissal stores a 3-day cooldown so the banner does not nag.
+// Tracks the browser's PWA install affordance and whether the app is already
+// running as an installed PWA. R15 rules, learned from the owner's Android
+// report ("I don't see any 'install as an app' anywhere"):
+//
+//  1. The `beforeinstallprompt` event is captured BEFORE React hydrates — a
+//     plain script in the root layout stashes it on window.__sowInstall and
+//     re-broadcasts it (see layout.tsx). Chrome can fire the event while a
+//     slow phone is still hydrating; a useEffect-registered listener missed
+//     it, and the one-tap install never appeared anywhere. This hook reads
+//     the stash first, then subscribes to the re-broadcast.
+//  2. Android gets an install surface EVEN when Chrome has not handed us the
+//     prompt event (criteria checks and engagement heuristics can delay or
+//     withhold it): the banner and the dialog then teach the two-tap path —
+//     Chrome's menu (⋮) → "Install app" / "Add to Home screen" — instead of
+//     showing nothing.
+//  3. Dismissal stores a 3-day cooldown so the banner does not nag, but the
+//     header button, the hamburger item and the footer link stay available
+//     on every view regardless.
+//  4. Honesty: where an install is genuinely impossible the UI says so via
+//     the dialog's per-browser steps rather than a fake button.
 
 import { useEffect, useState, useCallback } from 'react'
 
@@ -28,13 +42,25 @@ function dismissedRecently(): boolean {
   }
 }
 
+function platformFromUA(): { isIos: boolean; isAndroid: boolean } {
+  const ua = window.navigator.userAgent
+  const isIos =
+    /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document)
+  const isAndroid = /Android/.test(ua)
+  return { isIos, isAndroid }
+}
+
 export function usePwaInstall() {
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null)
   const [installed, setInstalled] = useState(false)
   const [isIos, setIsIos] = useState(false)
+  const [isAndroid, setIsAndroid] = useState(false)
   const [dismissed, setDismissed] = useState(false)
 
   useEffect(() => {
+    // Belt and braces: even if the layout capture script did not run (a
+    // cached page from before it shipped), a listener registered here still
+    // catches the event — just later than ideal.
     const onPrompt = (e: Event) => {
       e.preventDefault()
       setInstallEvent(e as BeforeInstallPromptEvent)
@@ -43,8 +69,15 @@ export function usePwaInstall() {
       setInstalled(true)
       setInstallEvent(null)
     }
+    const onRebroadcast = () => {
+      const stash = (window as unknown as { __sowInstall?: { event?: BeforeInstallPromptEvent | null } })
+        .__sowInstall
+      if (stash?.event) setInstallEvent(stash.event)
+    }
     window.addEventListener('beforeinstallprompt', onPrompt)
     window.addEventListener('appinstalled', onInstalled)
+    window.addEventListener('sow:install-available', onRebroadcast)
+    window.addEventListener('sow:installed', onInstalled)
 
     // Read the environment after the effect settles (avoids cascading renders
     // and keeps the first client render identical to the server output).
@@ -55,13 +88,21 @@ export function usePwaInstall() {
       setInstalled(standalone)
       setDismissed(dismissedRecently())
 
-      const ua = window.navigator.userAgent
-      setIsIos(/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document))
+      const { isIos: ios, isAndroid: android } = platformFromUA()
+      setIsIos(ios)
+      setIsAndroid(android)
+
+      // The stash may already hold an event that fired before hydration.
+      const stash = (window as unknown as { __sowInstall?: { event?: BeforeInstallPromptEvent | null } })
+        .__sowInstall
+      if (stash?.event) setInstallEvent(stash.event)
     })
 
     return () => {
       window.removeEventListener('beforeinstallprompt', onPrompt)
       window.removeEventListener('appinstalled', onInstalled)
+      window.removeEventListener('sow:install-available', onRebroadcast)
+      window.removeEventListener('sow:installed', onInstalled)
     }
   }, [])
 
@@ -77,10 +118,16 @@ export function usePwaInstall() {
 
   const promptInstall = useCallback(async (): Promise<'accepted' | 'dismissed' | 'unavailable'> => {
     if (!installEvent) return 'unavailable'
-    await installEvent.prompt()
-    const { outcome } = await installEvent.userChoice
-    if (outcome === 'accepted') setInstallEvent(null)
-    return outcome
+    try {
+      await installEvent.prompt()
+      const { outcome } = await installEvent.userChoice
+      if (outcome === 'accepted') setInstallEvent(null)
+      return outcome
+    } catch {
+      // Some browsers reject prompt() — a stale event, a missed gesture
+      // requirement. Callers treat 'unavailable' as "show the manual steps".
+      return 'unavailable'
+    }
   }, [installEvent])
 
   const canInstall = installEvent != null && !installed
@@ -89,10 +136,12 @@ export function usePwaInstall() {
     canInstall,
     installed,
     isIos,
-    // Shown only when this device has a real way to install: the native
-    // prompt, or the iOS Add-to-Home-Screen path. Never a vague fallback.
-    bannerVisible: (canInstall || isIos) && !installed && !dismissed,
+    isAndroid,
     dismiss,
     promptInstall,
+    // Shown when this device has a real way to install: the native prompt,
+    // the iOS Add-to-Home-Screen path, or Android's own menu path (taught
+    // step by step when the one-tap prompt has not arrived).
+    bannerVisible: (canInstall || isIos || isAndroid) && !installed && !dismissed,
   }
 }

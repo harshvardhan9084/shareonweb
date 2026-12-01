@@ -2,6 +2,8 @@
 
 import { BrandMark } from '@/components/platform/app-icon'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
+import { usePwaInstall } from '@/hooks/use-pwa-install'
+import { useInstallDialog } from '@/components/platform/install-dialog'
 import { navigateView, usePlatform } from '@/lib/store'
 import { CATEGORIES } from '@/lib/registry'
 import { GITHUB_PROFILE_URL, GITHUB_REPO_URL, SITE_TAGLINE } from '@/lib/site'
@@ -13,6 +15,19 @@ import { Github } from 'lucide-react'
 export function Footer() {
   const navigate = usePlatform((s) => s.navigate)
   const openJoin = usePlatform((s) => s.openJoin)
+  const { canInstall, installed, promptInstall } = usePwaInstall()
+  const setInstallOpen = useInstallDialog((s) => s.setOpen)
+
+  // One-tap when the browser offers its prompt; the dialog's manual steps
+  // otherwise. The link stays visible on every view while not installed.
+  async function onFooterInstall() {
+    if (!canInstall) {
+      setInstallOpen(true)
+      return
+    }
+    const outcome = await promptInstall()
+    if (outcome === 'unavailable') setInstallOpen(true)
+  }
 
   // R12: Sections links open each theme's OWN page (/themes/<id>) — the
   // owner's directive. The theme pages carry the intro, the tool grid, the
@@ -59,12 +74,22 @@ export function Footer() {
               {SITE_TAGLINE} A session exists when you open it; when it ends or expires,
               everything inside it is discarded.
             </p>
-            <button
-              onClick={() => openJoin()}
-              className="whitespace-nowrap text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              Have a code? Join a session
-            </button>
+            <div className="space-y-2.5">
+              <button
+                onClick={() => openJoin()}
+                className="block whitespace-nowrap text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                Have a code? Join a session
+              </button>
+              {!installed && (
+                <button
+                  onClick={() => void onFooterInstall()}
+                  className="flex w-fit items-center gap-1.5 whitespace-nowrap text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  Install as an app
+                </button>
+              )}
+            </div>
           </div>
 
           <nav aria-label="Footer — explore" className="space-y-2.5 text-sm">

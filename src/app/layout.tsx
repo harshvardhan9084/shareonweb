@@ -235,6 +235,29 @@ function buildJsonLd(): string {
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
 }
 
+// The install event is captured HERE, in plain script that runs before
+// React hydrates (R15 fix): Chrome can fire `beforeinstallprompt` while the
+// page is still hydrating on a slow phone, and a listener registered only
+// inside a useEffect misses it — the one-tap install then never appeared
+// anywhere on the owner's Android. The event is stashed on window and
+// re-broadcast, so the React hook always finds it. (A plain inline <script>,
+// not next/script: the beforeInteractive wrapper hydrates with an attribute
+// mismatch warning in dev; a raw script is part of the HTML and just runs.)
+const INSTALL_CAPTURE = `(function(){
+  var w = window;
+  w.__sowInstall = { event: null, installed: false };
+  w.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    w.__sowInstall.event = e;
+    w.dispatchEvent(new Event('sow:install-available'));
+  });
+  w.addEventListener('appinstalled', function () {
+    w.__sowInstall.event = null;
+    w.__sowInstall.installed = true;
+    w.dispatchEvent(new Event('sow:installed'));
+  });
+})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -253,6 +276,10 @@ export default function RootLayout({
           "there is no three.js!". With a transparent body, both fixed layers
           show through and every card keeps its own surface. */}
       <body className="antialiased text-foreground">
+        <script
+          id="sow-install-capture"
+          dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: buildJsonLd() }}

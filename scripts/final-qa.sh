@@ -1623,12 +1623,14 @@ if [ "$PHASE" = "14" ]; then
   echo "$links" | rg -q '^yes$' && ok "/links tells the story, no crawler-speak" || bad "/links copy: $links"
   agent-browser close > /dev/null 2>&1
 
-  # 14f. the redesigned landing: badge, tab rail, card grid, search, mockup
+  # 14f. the redesigned landing: badge, tab rail, card grid, search, the
+  #      hero logo stage (R15: the mockup left the hero; the share-network
+  #      mark owns the spot — a static SVG stage, nothing colliding)
   open_page "http://localhost:81/"
   agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
   sleep 1.5
-  land=$(agent-browser eval "(() => { const badge = !!document.querySelector('section p.inline-flex.rounded-full'); const tabs = document.querySelectorAll('[role=tablist] [role=tab]').length; const cards = document.querySelectorAll('#tools-grid a').length; const search = !!document.getElementById('tool-search'); const mock = !!document.querySelector('figure figcaption'); const nover = document.body.scrollWidth <= window.innerWidth + 20; return badge && tabs === 7 && cards >= 100 && search && mock ? (nover ? 'yes' : 'yes-with-hscroll') : 'badge:' + badge + ' tabs:' + tabs + ' cards:' + cards + ' search:' + search + ' mock:' + mock })()" 2>/dev/null | tr -d '"')
-  echo "$land" | rg -q '^yes' && ok "landing: badge + 7 tabs + 100 cards + search + mockup ($land)" || bad "landing structure: $land"
+  land=$(agent-browser eval "(() => { const badge = !!document.querySelector('section p.inline-flex.rounded-full'); const tabs = document.querySelectorAll('[role=tablist] [role=tab]').length; const cards = document.querySelectorAll('#tools-grid a').length; const search = !!document.getElementById('tool-search'); const mark = !!document.querySelector('main svg[viewBox=\"0 0 512 512\"]'); const nover = document.body.scrollWidth <= window.innerWidth + 20; return badge && tabs === 7 && cards >= 100 && search && mark ? (nover ? 'yes' : 'yes-with-hscroll') : 'badge:' + badge + ' tabs:' + tabs + ' cards:' + cards + ' search:' + search + ' mark:' + mark })()" 2>/dev/null | tr -d '"')
+  echo "$land" | rg -q '^yes' && ok "landing: badge + 7 tabs + 100 cards + search + logo stage ($land)" || bad "landing structure: $land"
   # tab filtering actually filters
   agent-browser eval "(() => { const t = Array.from(document.querySelectorAll('[role=tab]')).find(function(x){return x.textContent.indexOf('Instant') >= 0}); if (t) t.click(); return 'clicked' })()" > /dev/null 2>&1
   sleep 1

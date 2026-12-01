@@ -18,12 +18,13 @@ import {
 } from '@/lib/store'
 import { fetchSession } from '@/lib/api'
 import { normalizeCode, looksLikeSessionCode } from '@/lib/code'
-import { scrollToTop, scrollToY } from '@/lib/lenis-scroll'
+import { scrollToTop, scrollToY } from '@/lib/scroll'
 import { warmRelay } from '@/lib/relay-endpoint'
 import type { View } from '@/lib/store'
 import { getTopApp } from '@/lib/registry'
 import { Header } from '@/components/platform/header'
 import { Footer } from '@/components/platform/footer'
+import { InstallDialog } from '@/components/platform/install-dialog'
 import { DiscoverView } from '@/components/platform/discover-view'
 import { CategoryView } from '@/components/platform/category-view'
 import { ThemesIndexView } from '@/components/platform/themes-index-view'
@@ -343,6 +344,9 @@ export function AppShell({ initialView }: { initialView?: View }) {
 
   return (
     <div className="flex min-h-screen flex-col">
+      {/* The install dialog — mounted once, reachable from the header button,
+          the hamburger, the footer link and the landing banner (R15). */}
+      <InstallDialog />
       {/* First Tab stop on every page: the standard skip link, visible only
           while focused, so keyboard and screen-reader users can step past
           the header on every view change. */}

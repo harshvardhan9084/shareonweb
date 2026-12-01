@@ -122,26 +122,20 @@
   animation: sow-pulse-dot 2s ease-in-out infinite;
 }
 
-/* The floating fact chips on the hero mockup — a slow, small vertical
-   drift; two speeds so the pair never moves in lockstep. */
-@keyframes sow-chip-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
-}
-@keyframes sow-chip-float-alt {
-  0%, 100% { transform: translateY(-4px); }
-  50% { transform: translateY(5px); }
-}
-.sow-chip-float {
-  animation: sow-chip-float 5.5s ease-in-out infinite;
-}
-.sow-chip-float-alt {
-  animation: sow-chip-float-alt 6.5s ease-in-out infinite;
+/* The hero's paper wash (R15): one soft, static radial glow in the brand
+   tint that melts the static logo's rim into the page — white around it in
+   light mode, ink in dark. No animation, no canvas: it paints once. */
+.sow-hero-glow {
+  background: radial-gradient(
+    closest-side circle at center,
+    color-mix(in oklab, var(--brand-node) 16%, transparent),
+    color-mix(in oklab, var(--brand-node) 7%, transparent) 46%,
+    transparent 78%
+  );
 }
 @media (prefers-reduced-motion: reduce) {
-  .sow-chip-float,
-  .sow-chip-float-alt {
-    animation: none;
+  .sow-hero-glow {
+    background: none;
   }
 }
 

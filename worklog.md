@@ -2032,3 +2032,88 @@ scroll); dark mode — same object, cyan/green on ink; mobile 390×844 —
 sphere fits the width (~335px), centered at the hero's middle; console
 clean; /?s=compress still opens the R13 search page (Search button
 behavior intact), empty query still focuses the field by design.
+
+## 32. Batch R15 — the 3D concept is gone for good: the mark as a static SVG
+## stage, Lenis/GSAP/three removed, and "install as an app" finally visible
+## everywhere (this run, 2026-12-01)
+
+Owner: "I asked you to center and bigger the 'logo'. That is drifted into
+bottom right everywhere!" + "the site does not feels heavy in literal but it
+shows a few ms stuck on most scrolls, which makes me doubt. Remove all heavy
+rendering and other possible causes." + "I don't see any 'install as an app'
+anywhere on my mobile when it is not installed in my phone!" (screenshot:
+Android Chrome, the mark sitting low-right inside the masked glow region).
+
+THE LOGO. The three.js experiment is over — the mark (the share network the
+owner drew across v6→v10, "really what i asked") now renders as ONE static
+<BrandMark> SVG, the exact geometry the favicon and header use. It gets its
+own stage: the hero's second grid column (mobile: its own band directly
+under the text column), flex items-center justify-center so a drift is
+structurally impossible, sized h-[88%] of a clamp()ed stage box
+(max-w-[88vw] → sm 420px → lg h-480px). The soft brand-tint radial glow
+(.sow-hero-glow, color-mix on --brand-node) melts the rim into the paper —
+white in light, ink in dark — and the two fact chips (7K2-T29 code, live
+tool count) anchor to the stage corners. The hero's ShotFrame mockup left
+with the 3D experiment: two hero objects collided over the mark's right
+side; the mark wins the spot it was asked for (ShotFrame survives in
+about-view and how-to-use-view). QA phase-14f's figure/figcaption assertion
+updated to check the logo SVG instead.
+
+THE JANK. Owner measured a stutter "on most scrolls" — every scroll-path
+process was removed, not tuned: Lenis smooth-scroll (its lerp loop fights
+native momentum on touch), GSAP ScrollTrigger (section reveals, count-up
+counters, the scrubbed 3D mockup tilt), the three.js raf loop, and the
+two infinite chip-float keyframes. The whole motion stack is deleted:
+landing-motion.tsx, src/standalone/hero-net.ts, public/hero-net.iife.js,
+scripts/build-hero-net.ts, the dead src/components/SplitText.tsx (never
+imported, carried a static gsap import), and the packages themselves
+(gsap, @gsap/react, lenis, three, @types/three — 5 removed). lenis-scroll.ts
+→ scroll.ts: scrollToEl/scrollToTop/scrollToY keep their signatures over
+plain window scroll + scrollIntoView with the sticky-header offset; store,
+app-shell and discover-view call sites unchanged. The live counters now
+render their SSR values directly (they always were the truth — no script
+needed). Verified in DOM: 0 canvas, 0 hero-net scripts, 0 lenis classes,
+0 data-reveal/data-count-to/data-mockup3d. sw precache bumped v18 → v19.
+
+THE INSTALL. Root causes found for "I don't see any install anywhere": (1)
+every affordance was gated on `beforeinstallprompt` — Chrome withholds or
+delays that event (criteria + engagement heuristics), and on the owner's
+Android it evidently never arrived, so the header button, the banner —
+everything — stayed hidden; (2) the hook registered its listener inside
+useEffect, so an event fired during slow hydration was lost forever; (3)
+prompt() rejections crashed the handlers with no fallback. Fixes: a plain
+inline capture script in <body> (layout.tsx, before hydration, stashes the
+event on window.__sowInstall and re-broadcasts; chosen over next/script
+beforeInteractive after that produced a dev hydration-attribute warning),
+the hook reads the stash first then subscribes, isAndroid added so the
+banner shows on Android even without the one-tap event, promptInstall
+catches rejections → 'unavailable' → every caller opens the new
+install-dialog (zustand useInstallDialog): one-tap native prompt when
+available, else exact per-device steps — Android menu (⋮) → "Install app"
+/ "Add to Home screen", iOS Safari Share → "Add to Home Screen", desktop
+address-bar icon — plus the standalone/offline/nothing-uploaded note.
+Surfaces now ALWAYS present while not installed: header "Install app"
+button (every viewport), hamburger "Install as an app", footer
+"Install as an app" link, landing banner (Install / How), one dialog
+mounted app-wide in app-shell. Manifest (icons 192+512+maskable, id,
+start_url, display standalone) and sw fetch handler verified intact —
+installability criteria are met; the UI no longer depends on Chrome's
+timing to say so.
+
+QA: lint clean; browser-verified — desktop 1440×900: mark dead-center of
+its own column, chips at corners, no collisions; mobile 390×844: text
+column then the mark band, centered, ~340px; dark mode: cyan/green on ink
+with the glow; console clean after the capture-script swap (the earlier
+next/script hydration warning eliminated); install dialog opened from the
+header button and the footer link (native prompt path + fallback steps
+both exercised — headless Chrome rejects prompt() without a gesture, which
+is exactly the fallback path the catch now serves); hamburger item
+confirmed; #the-tools native scroll works (scrollY 1847); manifest serves;
+hero-net.iife.js 404s and nothing references it. One sandbox OOM kill
+recorded during recompile churn (next-server 2.8 GB RSS) — dev server
+restarted single-instance per the owner's resource rule.
+
+Still pending from the owner's batches: none of R12/R13 regress with this
+batch — /?s= search page, /themes, slugs.txt, flat request form, 404,
+digit-first codes all stay as shipped in R13; the R12 titles remain in
+place.

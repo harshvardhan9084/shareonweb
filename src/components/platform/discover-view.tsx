@@ -11,20 +11,23 @@
 // search field with its filled button inside, floating fact chips on the
 // mockup. Everything honest: the mockup is labeled as a stylized preview and
 // the real thing starts one click away.
-// R14 (owner verdict): the page-wide 3D background and the ambient wash are
-// REMOVED — "remove this concept i forced many times, let it around white
-// like it was the last run!" The hero keeps its one approved object: the
-// share-network logo in three.js, centered inside the hero, fit to its
-// stage, bigger than it ever was — and around it, the paper.
+// R15 (owner verdict): the three.js logo concept is REMOVED for good —
+// "remove this concept i forced many times" — and with it Lenis, GSAP and
+// every scroll-driven effect: the owner measured a stutter on most scrolls.
+// What the owner kept is the mark itself: the share network rendered as ONE
+// static SVG object (the same drawing as the favicon and the header), dead-
+// center of the hero by flexbox — a layout that cannot drift — sized to fill
+// the smaller side of its stage, with the paper around it: white in light
+// mode, ink in dark. Zero canvas, zero loops, zero jank.
 
 import { useMemo, useRef, useState, useEffect } from 'react'
 import { AppIcon } from '@/components/platform/app-icon'
+import { BrandMark } from '@/components/platform/app-icon'
 import { InstallBanner } from '@/components/platform/install-banner'
-import { HeroNet, LandingMotion } from '@/components/platform/landing-motion'
 import { usePlatform } from '@/lib/store'
 import { quickStart } from '@/lib/quick-start'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
-import { scrollToEl } from '@/lib/lenis-scroll'
+import { scrollToEl } from '@/lib/scroll'
 import {
   CATEGORIES,
   INSTANT_START_APPS,
@@ -39,7 +42,6 @@ import { fetchSession } from '@/lib/api'
 import { normalizeCode } from '@/lib/code'
 import { Button } from '@/components/ui/button'
 import { CodeInput } from '@/components/platform/code-input'
-import { ShotFrame, ShotTools } from '@/components/platform/shot-frame'
 import {
   Search,
   CircleAlert,
@@ -201,29 +203,8 @@ export function DiscoverView() {
 
   return (
     <div>
-      <LandingMotion />
       {/* ------------------------------------------------------------- hero */}
       <section className="relative isolate overflow-hidden border-b">
-        {/* THE 3D LOGO (R14): the page-wide morphing scene is gone — what the
-            owner kept is the share network itself, now ONE centered object
-            inside the hero. The canvas is clipped to this section (fit is
-            structural), the camera derives its distance from the network's
-            real extent so the sphere fills a fixed fraction of the stage and
-            never clips, and a soft radial mask melts the rim into the paper
-            — white around it in light mode, ink in dark. Pointer leans it,
-            a click pulses it, reduced motion holds one still frame. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10"
-          style={{
-            maskImage:
-              'radial-gradient(ellipse closest-side at center, black 72%, rgba(0, 0, 0, 0.45) 88%, transparent 100%)',
-            WebkitMaskImage:
-              'radial-gradient(ellipse closest-side at center, black 72%, rgba(0, 0, 0, 0.45) 88%, transparent 100%)',
-          }}
-        >
-          <HeroNet className="size-full opacity-90" />
-        </div>
         <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-12 sm:py-16 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
           {/* left: the claim, the search, the one-click starts */}
           <div>
@@ -406,20 +387,20 @@ export function DiscoverView() {
             </div>
           </div>
 
-          {/* right: the "screen-shot like" object — a stylized preview of the
-              catalog with floating fact chips; the honesty note sits under
-              the frame so it can never be covered. GSAP scrubs a real 3D
-              tilt through scroll (data-mockup3d, wired in landing-motion). */}
-          <div className="relative mx-auto w-full max-w-md pt-6 lg:max-w-none [perspective:1100px]">
-            <div data-mockup3d className="[transform-style:preserve-3d]">
-              <ShotFrame
-                url="shareonweb.vercel.app"
-                className="lg:ml-auto lg:max-w-[27rem]"
-              >
-                <ShotTools />
-              </ShotFrame>
-            </div>
-            <div className="sow-chip-float absolute top-0 right-0 flex items-center gap-2.5 rounded-xl border bg-card px-3.5 py-2.5 shadow-sm sm:right-6">
+          {/* right: THE LOGO (R15) — the owner's mark, the share network they
+              approved ("the logo is really what i asked"), as ONE static SVG:
+              the exact drawing the favicon and the header use. It gets its
+              own clean stage — nothing renders on top of it but its two fact
+              chips — so "center and fit, bigger" is structural: flexbox
+              centers it (a drift is impossible), the stage sizes it (88% of
+              a clamp()ed box), and the soft brand glow melts the rim into
+              the paper — white around it in light mode, ink in dark. The
+              hero's old mockup leaves with the 3D experiment: two hero
+              objects collided; the mark wins the spot it was asked for. */}
+          <div className="relative mx-auto flex aspect-square w-full max-w-[88vw] items-center justify-center sm:max-w-[420px] lg:h-[480px] lg:max-w-none">
+            <div aria-hidden="true" className="sow-hero-glow absolute inset-0" />
+            <BrandMark className="aspect-square h-[88%] opacity-90" />
+            <div className="absolute top-0 right-0 flex items-center gap-2.5 rounded-xl border bg-card px-3.5 py-2.5 shadow-sm sm:-right-2">
               <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
                 <KeyRound className="size-4 text-primary" aria-hidden="true" />
               </span>
@@ -435,7 +416,7 @@ export function DiscoverView() {
                 </span>
               </span>
             </div>
-            <div className="sow-chip-float-alt absolute bottom-10 left-0 flex items-center gap-2.5 rounded-xl border bg-card px-3.5 py-2.5 shadow-sm sm:left-2">
+            <div className="absolute bottom-0 left-0 flex items-center gap-2.5 rounded-xl border bg-card px-3.5 py-2.5 shadow-sm sm:-left-2">
               <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
                 <LayoutGrid className="size-4 text-primary" aria-hidden="true" />
               </span>
@@ -448,18 +429,17 @@ export function DiscoverView() {
                 </span>
               </span>
             </div>
-            <p className="mt-3 text-center text-xs text-muted-foreground lg:mr-auto lg:max-w-[27rem]">
-              Stylized preview — the real catalog opens the moment you pick a tool.
-            </p>
           </div>
         </div>
       </section>
 
       {/* --------------------------------------------------- the live count */}
-      {/* The counters the owner asked for: the tool count is a live stat,
-          not a constant — these numbers are read from the registry at render
-          time and count up once, the first time they scroll into view. */}
-      <section className="border-b" aria-labelledby="live-stat-heading" data-reveal>
+      {/* The live stat band: every number is read from the registry at render
+          time, so when a tool ships, the landing updates itself — the owner's
+          rule that "100" was never a permanent truth, just the current count.
+          (R15: the count-up animation is gone with GSAP — the truth renders
+          immediately, no script needed.) */}
+      <section className="border-b" aria-labelledby="live-stat-heading">
         <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
           <h2
             id="live-stat-heading"
@@ -476,7 +456,6 @@ export function DiscoverView() {
             <div>
               <dd
                 className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
-                data-count-to={liveCount}
               >
                 {liveCount}
               </dd>
@@ -485,7 +464,6 @@ export function DiscoverView() {
             <div>
               <dd
                 className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
-                data-count-to={themeCount}
               >
                 {themeCount}
               </dd>
@@ -494,7 +472,6 @@ export function DiscoverView() {
             <div>
               <dd
                 className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
-                data-count-to={instantToolCount}
               >
                 {instantToolCount}
               </dd>
@@ -503,7 +480,6 @@ export function DiscoverView() {
             <div>
               <dd
                 className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
-                data-count-to={sessionToolCount}
               >
                 {sessionToolCount}
               </dd>
@@ -523,7 +499,7 @@ export function DiscoverView() {
 
       <div className="mx-auto max-w-6xl px-4">
         {/* ------------------------------------------- the problem, answered */}
-        <section className="py-10 sm:py-12" aria-labelledby="why-this-exists" data-reveal>
+        <section className="py-10 sm:py-12" aria-labelledby="why-this-exists">
           <h2
             id="why-this-exists"
             className="max-w-[34ch] font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
@@ -562,7 +538,7 @@ export function DiscoverView() {
         </section>
 
         {/* ---------------------------------------------------- the process */}
-        <section className="border-t py-10 sm:py-12" aria-labelledby="how-it-works" data-reveal>
+        <section className="border-t py-10 sm:py-12" aria-labelledby="how-it-works">
           <h2
             id="how-it-works"
             className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
@@ -598,7 +574,7 @@ export function DiscoverView() {
         </section>
 
         {/* ------------------------------------------------------- directory */}
-        <section className="relative border-t py-10 sm:py-12" aria-labelledby="the-tools" data-reveal>
+        <section className="relative border-t py-10 sm:py-12" aria-labelledby="the-tools">
           {/* a warm halo behind the catalog (R13): the "quiet white" wall
               under the tool boxes gets a token-tinted wash that both themes
               read as depth — the cards stay crisp on top of it. */}
@@ -780,7 +756,7 @@ export function DiscoverView() {
         </section>
 
         {/* ---------------------------------------------------------- trust */}
-        <section className="border-t py-10 sm:py-12" aria-labelledby="privacy-strip" data-reveal>
+        <section className="border-t py-10 sm:py-12" aria-labelledby="privacy-strip">
           <h2
             id="privacy-strip"
             className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
@@ -808,7 +784,7 @@ export function DiscoverView() {
         </section>
 
         {/* ------------------------------------------------------------ FAQ */}
-        <section className="border-t py-10 sm:py-12" aria-labelledby="faq" data-reveal>
+        <section className="border-t py-10 sm:py-12" aria-labelledby="faq">
           <h2
             id="faq"
             className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
@@ -826,7 +802,7 @@ export function DiscoverView() {
         </section>
 
         {/* ------------------------------------------------------- last CTA */}
-        <section className="border-t py-10 sm:py-12" aria-label="Start now" data-reveal>
+        <section className="border-t py-10 sm:py-12" aria-label="Start now">
           <div className="rounded-xl border bg-card p-6 sm:p-8">
             <h2 className="max-w-[30ch] font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
               Start with what you need right now.
