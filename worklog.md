@@ -1973,3 +1973,13 @@ and at 390×844, with zero console errors in a fresh session.
     are immutable). The sandbox OOM-killed next-server once more mid-batch
     (dmesg, ~2.7 GB RSS) — the known 4 GB ceiling; verification re-ran after
     a clean restart.
+
+## 30. Ops note — R13 push landed with the owner-supplied PAT (this run, 2026-12-01)
+
+Same recycle pattern as R7b and R11: the sandbox session reset wiped
+~/.git-credentials, so commit a46f0ab sat unpushed until the credential file
+was restored from the owner-supplied PAT (chmod 600, credential.helper=store
+re-asserted) and `git push origin main` ran clean — `ca1e749..a46f0ab main ->
+main`, origin and local in sync (0/0). The dev server and browser sessions
+were closed after verification per the owner's resource rule; nothing heavy
+is left running.
