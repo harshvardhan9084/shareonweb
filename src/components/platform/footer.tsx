@@ -5,6 +5,7 @@ import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { navigateView, usePlatform } from '@/lib/store'
 import { CATEGORIES } from '@/lib/registry'
 import { GITHUB_PROFILE_URL, GITHUB_REPO_URL, SITE_TAGLINE } from '@/lib/site'
+import { cn } from '@/lib/utils'
 import { Github } from 'lucide-react'
 
 // Footer nav items are real anchors: hover shows the URL, right-click offers
@@ -103,6 +104,14 @@ export function Footer() {
           <nav aria-label="Categories" className="space-y-2.5 text-sm">
             <p className="font-medium">Sections</p>
             <ul className="space-y-2 text-muted-foreground">
+              <li>
+                <a
+                  {...spaAnchorProps('/themes', () => navigateView('/themes'))}
+                  className={cn(linkClass, 'font-medium text-foreground')}
+                >
+                  All {CATEGORIES.length} themes
+                </a>
+              </li>
               {CATEGORIES.map((c) => (
                 <li key={c.id}>
                   <a

@@ -78,7 +78,9 @@ ${writing}
 - [Sitemap](${SITE_URL}/sitemap): the human-readable directory of every page
 - [Links](${SITE_URL}/links): the builder's story and every project he has made public
 - [Search visibility](${SITE_URL}/search-visibility): what AEO, GEO, AIO and SXO mean on this site, with the artifacts linked
-- [Themes](${SITE_URL}/themes/calculators): one page per working theme (16 total, /themes/<id>) with its intro, tool grid and adjacent themes
+- [Themes](${SITE_URL}/themes): all working themes on one shelf — one page per theme at /themes/<id>, with its intro, tool grid and adjacent themes
+- [Slugs](${SITE_URL}/slugs.txt): every slug and sub-slug on this site, one line each, generated live from the registry
+- [Search](${SITE_URL}/?s=transfer): the search results page — matching tools, themes and reads for any query
 `
 
   return new Response(body, {

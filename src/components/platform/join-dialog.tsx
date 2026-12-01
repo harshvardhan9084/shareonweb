@@ -50,7 +50,7 @@ export function JoinDialog() {
   async function join(raw?: string) {
     const normalized = normalizeCode(raw ?? code)
     if (normalized.length !== 6) {
-      setError('Enter the 6-character code your host shared; it looks like K7T-29Q.')
+      setError('Enter the 6-character code your host shared — it starts with a number, like 7K2-T29.')
       return
     }
     setJoining(true)

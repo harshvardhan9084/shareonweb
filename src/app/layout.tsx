@@ -246,7 +246,13 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${displayFace.variable} ${bodyFace.variable} ${monoFace.variable}`}
     >
-      <body className="antialiased bg-background text-foreground">
+      {/* NO bg class on <body> (R13): html carries the page background
+          (globals.css). An opaque body background paints ABOVE every
+          position:fixed negative-z child — it silently buried the landing's
+          ambient wash and the three.js constellation, the root cause of
+          "there is no three.js!". With a transparent body, both fixed layers
+          show through and every card keeps its own surface. */}
+      <body className="antialiased text-foreground">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: buildJsonLd() }}

@@ -10,7 +10,7 @@
 //    four separate apps — and inside a session every mode is reachable with
 //    the same code. Each variant keeps its legacy session id for old rooms.
 // 3. Every tool lives at its own real URL (/share, /call) and every session
-//    at its own path (/K7T29Q). No query-param orphan links. Instant tools
+//    at its own path (/7K2T29). No query-param orphan links. Instant tools
 //    (kind: 'instant') are whole tools on one page with no session at all.
 
 export type AppCategory =

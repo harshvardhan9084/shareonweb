@@ -11,7 +11,7 @@ import { appMeta, defaultFaqsFor } from '@/lib/seo'
 // One dynamic segment resolves the shared namespace:
 //   /share       -> the Share tool page (statically generated, indexable)
 //   /beam,/drop  -> legacy slugs, redirect to /share
-//   /K7T29Q      -> a session path (private, never indexed, client-hydrated)
+//   /7K2T29      -> a session path (private, never indexed, client-hydrated)
 //   /garbage     -> a real 404
 // Static tool routes take precedence; session paths render dynamically.
 

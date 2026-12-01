@@ -19,7 +19,7 @@ function sanitizeChar(raw: string): string {
     .replace(/[OIL01]/g, '')
 }
 
-/** Accepts a raw code, "K7T-29Q", or a pasted join link — returns what fits. */
+/** Accepts a raw code, "7K2-T29", or a pasted join link — returns what fits. */
 export function extractCode(text: string): string {
   // Old links carry the code as a query param; new links are /CODE paths.
   const param = text.match(/[?&](?:join|s)=([A-Za-z0-9-]+)/)
@@ -35,7 +35,7 @@ export function extractCode(text: string): string {
 }
 
 interface CodeInputProps {
-  /** Normalized raw code, e.g. "K7T29Q". */
+  /** Normalized raw code, e.g. "7K2T29". */
   value: string
   onChange: (raw: string) => void
   /** Fires once when the sixth character lands. */

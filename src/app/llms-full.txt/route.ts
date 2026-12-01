@@ -80,6 +80,10 @@ ${posts}
 ## The builder's public links
 
 ${links}
+
+## Every slug on the site
+
+The complete list — every tool slug, variant sub-slug, theme page, content page, post and system route, one line each — is served at ${SITE_URL}/slugs.txt, generated live from the same registry this document is built from. The themes live at ${SITE_URL}/themes (one page per theme), and the search results page at ${SITE_URL}/?s=<query> matches tools, themes and reads.
 `
 
   return new Response(body, {

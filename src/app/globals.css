@@ -60,9 +60,20 @@
   * {
     @apply border-border outline-ring/50;
   }
-  html,
+  /* THE R13 PAINT-ORDER FIX ("there is no three.js!"): the root element must
+     be the one that carries the page background. If body paints an opaque
+     background too, body's box paints ABOVE any position:fixed z-index:-10
+     child — which silently buried the landing's fixed 3D canvas under a
+     plain wall of background color on every page. The background now lives
+     on <html> only; <body> stays transparent, so fixed backdrops (the
+     ambient wash, the share-network constellation) show through everywhere
+     while every card and section keeps its own surface on top. */
+  html {
+    @apply bg-background;
+  }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    background: transparent;
     overflow-x: clip;
   }
 
@@ -109,6 +120,105 @@
 
 .sow-dot-live {
   animation: sow-pulse-dot 2s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/* The landing's ambient life (R13): the owner asked for momentum behind
+   the catalog — "visible for both dark and light mode". Three drifting
+   color washes painted from the brand tokens with color-mix, so the hues
+   follow the theme automatically. The washes sit BEHIND everything (the
+   fixed ambient layer at -z-20), GPUs handle the transform-only drift,
+   and prefers-reduced-motion freezes the drift without removing the
+   color — a static wash is still a wash. */
+@keyframes sow-blob-a {
+  0%, 100% { transform: translate3d(-6%, -4%, 0) scale(1); }
+  33% { transform: translate3d(8%, 6%, 0) scale(1.12); }
+  66% { transform: translate3d(-4%, 10%, 0) scale(0.94); }
+}
+@keyframes sow-blob-b {
+  0%, 100% { transform: translate3d(6%, 8%, 0) scale(1.05); }
+  40% { transform: translate3d(-8%, -6%, 0) scale(0.92); }
+  70% { transform: translate3d(4%, -10%, 0) scale(1.1); }
+}
+@keyframes sow-blob-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.98); }
+  50% { transform: translate3d(-10%, 8%, 0) scale(1.15); }
+}
+
+.sow-blob-a {
+  animation: sow-blob-a 26s ease-in-out infinite;
+}
+.sow-blob-b {
+  animation: sow-blob-b 34s ease-in-out infinite;
+}
+.sow-blob-c {
+  animation: sow-blob-c 22s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sow-blob-a,
+  .sow-blob-b,
+  .sow-blob-c {
+    animation: none;
+  }
+}
+
+/* The floating fact chips on the hero mockup — a slow, small vertical
+   drift; two speeds so the pair never moves in lockstep. */
+@keyframes sow-chip-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes sow-chip-float-alt {
+  0%, 100% { transform: translateY(-4px); }
+  50% { transform: translateY(5px); }
+}
+.sow-chip-float {
+  animation: sow-chip-float 5.5s ease-in-out infinite;
+}
+.sow-chip-float-alt {
+  animation: sow-chip-float-alt 6.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sow-chip-float,
+  .sow-chip-float-alt {
+    animation: none;
+  }
+}
+
+/* The hero marquee: a whisper of everything the site does, drifting past
+   once and looping seamlessly (the row is duplicated for the wrap). */
+@keyframes sow-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.sow-marquee {
+  animation: sow-marquee 36s linear infinite;
+}
+.sow-marquee:hover,
+.sow-marquee:focus-within {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sow-marquee {
+    animation: none;
+    overflow-x: auto;
+  }
+}
+
+/* A soft breathing glow under the hero search — the "invitation" light. */
+@keyframes sow-hero-glow {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.06); }
+}
+.sow-hero-glow {
+  animation: sow-hero-glow 7s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sow-hero-glow {
+    animation: none;
+    opacity: 0.7;
+  }
 }
 
 /* Remote-pointer glow on the presentation stage (token-based, no colour literals) */

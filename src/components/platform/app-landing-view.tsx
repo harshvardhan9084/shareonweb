@@ -159,7 +159,7 @@ export function AppLandingView({ appId }: { appId: string }) {
   async function joinSession(raw?: string) {
     const normalized = normalizeCode(raw ?? joinCode)
     if (normalized.length < 4) {
-      setJoinError('Enter the 6-character code your host shared; it looks like K7T-29Q.')
+      setJoinError('Enter the 6-character code your host shared — it starts with a number, like 7K2-T29.')
       return
     }
     setJoining(true)

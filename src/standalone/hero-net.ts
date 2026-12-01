@@ -13,30 +13,28 @@
 //     --outfile public/hero-net.iife.js --format iife \
 //     --global-name HeroNetLib --minify
 //
-// R12 UPGRADE — the owner asked for "extraordinary 3D things with scroll" —
-// provocative, interactive, playful. The scene is now a full-page, fixed,
-// scroll-scrubbed story the same share-network tells as you move through the
-// landing:
+// R13 UPGRADE TWO — "it should be visible for both dark and light mode" and
+// "there is no three.js!". Three changes:
 //
-//   hero        → the constellation (the mark, alive)
-//   "one link"  → the network folds into a TORUS — the share circle
-//   catalog     → it spreads into a wavy GRID — a hundred tools laid out
-//   motion      → it twists into a double HELIX — momentum
-//   the end     → a wide slow STARFIELD that fades before the footer
-//
-// It reads window.scrollY every frame (no coupling with Lenis/GSAP — scrubbing
-// backwards replays the morph in reverse, exactly as a scroll story should).
-// Pointer parallax leans the camera; a click drops a pulse through the
-// nearest nodes and they spring back — playful, and it works even though the
-// canvas ignores pointer events (the listener is on window). Everything is
-// derived from the permanent palette (Pool Cyan / Signal Green), DPR-capped,
-// low-power, paused when the tab hides, torn down on unmount. Reduced-motion
-// visitors never load this file at all (the component checks before import).
+//   1. VISIBILITY: bigger points, full-opacity cores, stronger edge lines
+//      and a soft additive glow halo behind every node — the network now
+//      reads at a glance instead of hiding in the paper.
+//   2. MOTION IS OPTIONAL, PRESENCE IS NOT: the mount takes a `motion`
+//      flag. Reduced-motion visitors (and anyone on a device whose OS
+//      demands calm) get the constellation as a HOLD-STILL frame — the
+//      scene renders once and stops. Art, not animation; the 3D layer is
+//      on every device either way. (R11–R12 mystery solved: paint order
+//      buried the canvas, see globals.css — html carries the background
+//      now, body is transparent.)
+//   3. The glow halo shares the node geometry, so it costs no extra CPU
+//      per frame and morphs in lockstep for free.
 
 import * as THREE from 'three'
 
 export interface HeroNetOptions {
   dark: boolean
+  /** False = render one still frame, no raf loop, no listeners. */
+  motion: boolean
 }
 
 function smoothstep(t: number): number {
@@ -160,18 +158,30 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
   const pointsGeo = new THREE.BufferGeometry()
   pointsGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3))
   pointsGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
-  const points = new THREE.Points(
-    pointsGeo,
-    new THREE.PointsMaterial({
-      size: isSmall ? 0.17 : 0.14,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.92,
-      sizeAttenuation: true,
-      depthWrite: false,
-    }),
-  )
+  const pointsMat = new THREE.PointsMaterial({
+    size: isSmall ? 0.22 : 0.185,
+    vertexColors: true,
+    transparent: true,
+    opacity: 1,
+    sizeAttenuation: true,
+    depthWrite: false,
+  })
+  const points = new THREE.Points(pointsGeo, pointsMat)
   scene.add(points)
+
+  // The glow halo: same geometry, same morph, bigger + fainter points — a
+  // soft halo behind every node that makes the network read as LIGHT rather
+  // than as scattered pixels (R13 visibility pass).
+  const glowMat = new THREE.PointsMaterial({
+    size: isSmall ? 0.62 : 0.52,
+    vertexColors: true,
+    transparent: true,
+    opacity: options.dark ? 0.3 : 0.22,
+    sizeAttenuation: true,
+    depthWrite: false,
+  })
+  const glow = new THREE.Points(pointsGeo, glowMat)
+  scene.add(glow)
 
   // Edges: connect each node to its few nearest neighbours on the SPHERE —
   // those pairs then stretch through every later formation.
@@ -199,7 +209,7 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
   const lineMat = new THREE.LineBasicMaterial({
     color: new THREE.Color(EDGE),
     transparent: true,
-    opacity: options.dark ? 0.34 : 0.22,
+    opacity: options.dark ? 0.46 : 0.36,
     depthWrite: false,
   })
   const lines = new THREE.LineSegments(linesGeo, lineMat)
@@ -221,13 +231,16 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
   }
 
   // Pointer parallax (window-level: the canvas ignores pointer events) and
-  // the click pulse that ripples through the nearest nodes.
+  // the click pulse that ripples through the nearest nodes — interaction
+  // only when motion is on; a still frame has nothing to parallax.
   const mouse = { x: 0, y: 0 }
   const onMouse = (e: MouseEvent) => {
     mouse.x = (e.clientX / window.innerWidth - 0.5) * 2
     mouse.y = (e.clientY / window.innerHeight - 0.5) * 2
   }
-  window.addEventListener('mousemove', onMouse, { passive: true })
+  if (options.motion) {
+    window.addEventListener('mousemove', onMouse, { passive: true })
+  }
 
   // The pulse: center in world space + the time it fired. Nodes inside the
   // radius get a decaying radial kick; the spring term pulls them home.
@@ -243,7 +256,9 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
     pulse.z = 0
     pulse.t = clock.getElapsedTime()
   }
-  window.addEventListener('pointerdown', onClick, { passive: true })
+  if (options.motion) {
+    window.addEventListener('pointerdown', onClick, { passive: true })
+  }
 
   const resize = () => {
     const w = parent.clientWidth
@@ -252,6 +267,9 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
+    // A still frame must survive resizes too: re-render once at the new size
+    // (the loop keeps painting in motion mode, so only the static path cares).
+    if (!options.motion) renderer.render(scene, camera)
   }
   resize()
   const ro = new ResizeObserver(resize)
@@ -268,6 +286,24 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
   const clock = new THREE.Clock()
   let raf = 0
   const tmp = new Float32Array(3)
+
+  // Reduced-motion (motion: false): draw the constellation ONCE, exactly as
+  // it would look mid-wobble, then stop. No loop, no listeners, no battery.
+  if (!options.motion) {
+    writeLines()
+    camera.lookAt(0, 0, 0)
+    renderer.render(scene, camera)
+    return () => {
+      ro.disconnect()
+      document.removeEventListener('visibilitychange', onVis)
+      pointsGeo.dispose()
+      linesGeo.dispose()
+      points.material.dispose()
+      glowMat.dispose()
+      lines.material.dispose()
+      renderer.dispose()
+    }
+  }
 
   const loop = () => {
     raf = requestAnimationFrame(loop)
@@ -326,18 +362,21 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
     writeLines()
 
     // The whole group turns with time; the camera leans with the pointer and
-    // drifts slightly back as the story goes on.
+    // drifts slightly back as the story goes on. The glow halo rides the
+    // same rotation — shared geometry means shared transforms.
     const group = points.rotation
     group.y = t * 0.055 + mouse.x * 0.16
     group.x = Math.sin(t * 0.11) * 0.07 + mouse.y * 0.1
     lines.rotation.copy(group)
+    glow.rotation.copy(group)
     camera.position.z = 13.5 + morph * 1.6 + p * 1.2
     camera.lookAt(0, 0, 0)
 
     // Fade out over the final stretch so the footer reads cleanly.
     const fade = p > 0.88 ? 1 - smoothstep((p - 0.88) / 0.12) : 1
-    ;(points.material as THREE.PointsMaterial).opacity = 0.92 * fade
-    lineMat.opacity = (options.dark ? 0.34 : 0.22) * fade
+    ;(points.material as THREE.PointsMaterial).opacity = 1 * fade
+    glowMat.opacity = (options.dark ? 0.3 : 0.22) * fade
+    lineMat.opacity = (options.dark ? 0.46 : 0.36) * fade
 
     renderer.render(scene, camera)
   }
@@ -352,6 +391,7 @@ export function mountHeroNet(canvas: HTMLCanvasElement, options: HeroNetOptions)
     pointsGeo.dispose()
     linesGeo.dispose()
     points.material.dispose()
+    glowMat.dispose()
     lines.material.dispose()
     renderer.dispose()
   }

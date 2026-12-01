@@ -4,7 +4,7 @@
 // Rendered by the server pages; when the URL points at a tool (/beam), the
 // tool's landing view takes part in the server HTML so search engines and
 // answer engines see the real, action-first content of every tool. Session
-// paths (/K7T29Q) hydrate against the session API and fail into an honest
+// paths (/7K2T29) hydrate against the session API and fail into an honest
 // "not available" state instead of a silent redirect. Doctrine: DESIGN.md.
 
 import { useLayoutEffect, useEffect, useRef, useState } from 'react'
@@ -17,7 +17,7 @@ import {
   recallScroll,
 } from '@/lib/store'
 import { fetchSession } from '@/lib/api'
-import { normalizeCode } from '@/lib/code'
+import { normalizeCode, looksLikeSessionCode } from '@/lib/code'
 import { scrollToTop, scrollToY } from '@/lib/lenis-scroll'
 import { warmRelay } from '@/lib/relay-endpoint'
 import type { View } from '@/lib/store'
@@ -26,6 +26,8 @@ import { Header } from '@/components/platform/header'
 import { Footer } from '@/components/platform/footer'
 import { DiscoverView } from '@/components/platform/discover-view'
 import { CategoryView } from '@/components/platform/category-view'
+import { ThemesIndexView } from '@/components/platform/themes-index-view'
+import { SearchView } from '@/components/platform/search-view'
 import { SearchVisibilityView } from '@/components/platform/search-visibility-view'
 import { AppLandingView } from '@/components/platform/app-landing-view'
 import { InstantSurface } from '@/components/instant/instant-surface'
@@ -243,7 +245,18 @@ export function AppShell({ initialView }: { initialView?: View }) {
         const viewParam = params.get('view')
 
         if (s) {
-          await openSessionByCode(s)
+          // R13: /?s= now carries double duty. A digit-first code-shaped value
+          // (sessions open with a number) is a join attempt — QR codes and
+          // bookmarks printed before path routing still resolve. Anything
+          // else is a search query and opens the results page.
+          if (looksLikeSessionCode(s)) {
+            await openSessionByCode(s)
+            return
+          }
+          const next: View = { name: 'search', query: s }
+          usePlatform.setState({ view: next })
+          replaceUrlForView(next)
+          syncTitle(next)
           return
         }
 
@@ -274,7 +287,7 @@ export function AppShell({ initialView }: { initialView?: View }) {
         }
       }
 
-      // Real paths: /beam, /K7T29Q, /help, /sessions, /.
+      // Real paths: /beam, /7K2T29, /help, /sessions, /.
       const fromPath = parsePath(window.location.pathname)
       if (fromPath) {
         if (fromPath.name === 'session') {
@@ -365,6 +378,10 @@ export function AppShell({ initialView }: { initialView?: View }) {
           />
         ) : shownView.name === 'home' ? (
           <DiscoverView />
+        ) : shownView.name === 'search' ? (
+          <SearchView query={shownView.query} />
+        ) : shownView.name === 'themes' ? (
+          <ThemesIndexView />
         ) : shownView.name === 'category' ? (
           <CategoryView categoryId={shownView.categoryId} />
         ) : shownView.name === 'app' ? (

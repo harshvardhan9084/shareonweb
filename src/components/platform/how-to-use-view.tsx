@@ -58,7 +58,7 @@ export function HowToUseView() {
         <ProseH2 id="live-sessions">2. Live sessions: two devices, one code</ProseH2>
         <ProseP>
           When the job needs two devices, start a session: you get a six-character
-          code like K7T-29Q. Open the same address on the other device (type the
+          code like 7K2-T29. Open the same address on the other device (type the
           code, scan the QR, or just open the link) and the two browsers connect
           straight to each other.
         </ProseP>

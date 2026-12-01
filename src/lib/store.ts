@@ -11,6 +11,8 @@ import { getPost } from '@/lib/blog'
 
 export type View =
   | { name: 'home' }
+  | { name: 'search'; query: string }
+  | { name: 'themes' }
   | { name: 'category'; categoryId: string }
   | { name: 'app'; appId: string }
   | { name: 'session'; code: string }
@@ -39,6 +41,7 @@ export type View =
 /** The flat content pages, in menu order — one source for parsePath, the
  * sitemap and the menus. */
 export const CONTENT_PATHS = [
+  '/themes',
   '/about',
   '/how-to-use',
   '/blog',
@@ -61,13 +64,14 @@ export const CONTENT_PATHS = [
 
 /**
  * Parse a location pathname into a view. Session codes and tool slugs share
- * one namespace (/share is a tool, /K7T29Q is a session), resolved here from
+ * one namespace (/share is a tool, /7K2T29 is a session), resolved here from
  * the registry; anything that is neither returns null so callers decide
  * (the server 404s; the shell falls back to home).
  */
 export function parsePath(pathname: string): View | null {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (path === '/') return { name: 'home' }
+  if (path === '/themes') return { name: 'themes' }
   if (path === '/sessions') return { name: 'sessions' }
   if (path === '/help') return { name: 'help' }
   // Theme pages (/themes/<id>) — the working-theme catalog, one page per
@@ -128,10 +132,15 @@ const NAME_KEY = 'sow.profile.name'
 const LEGACY_NAME_KEY = 'relay.profile.name'
 const MAX_RECENT = 20
 
-/** Real paths: /share for tools, /K7T29Q for sessions, /blog/<slug>, and
+/** Real paths: /share for tools, /7K2T29 for sessions, /blog/<slug>, and
  * the flat content pages. */
 function urlForView(v: View): string {
   if (v.name === 'home') return '/'
+  // The search results page lives at /?s=<query> on the hub (R13): the hero's
+  // Search button and every "see all results" jump land here, so the query
+  // is a real, shareable, back/forward-able address.
+  if (v.name === 'search') return `/?s=${encodeURIComponent(v.query)}`
+  if (v.name === 'themes') return '/themes'
   if (v.name === 'category') return `/themes/${v.categoryId}`
   if (v.name === 'app') return `/${v.appId}`
   if (v.name === 'session') return `/${v.code}`
@@ -192,6 +201,13 @@ export function syncTitle(v: View) {
   if (v.name === 'app') {
     const app = getApp(v.appId)
     if (app) title = appMeta(app).title
+  } else if (v.name === 'search') {
+    const q = v.query.trim()
+    title = q
+      ? `Search: ${q.slice(0, 40)} · ${SITE_NAME}`
+      : `Search the tools · ${SITE_NAME}`
+  } else if (v.name === 'themes') {
+    title = `All ${CATEGORIES.length} themes · ${SITE_NAME}`
   } else if (v.name === 'category') {
     const cat = getCategory(v.categoryId as never)
     title = `${cat.label} tools · ${SITE_NAME}`

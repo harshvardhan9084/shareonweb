@@ -160,7 +160,7 @@ export function ShotQR() {
       <div className="min-w-0 space-y-1.5">
         <p className="text-xs font-medium">Scan to join</p>
         <p className="font-mono text-lg font-semibold tracking-[0.18em] text-primary">
-          K7T-29Q
+          7K2-T29
         </p>
         <p className="text-[10px] leading-snug text-muted-foreground">
           The code rides along on every QR — camera join takes a second.

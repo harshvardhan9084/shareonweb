@@ -217,6 +217,7 @@ export function Header() {
   // every view and every viewport. Grouped the way a reader thinks: product
   // first, trust and info next, legal last.
   const productPages = [
+    { label: 'All themes', href: '/themes', icon: LayoutGrid, action: () => navigate({ name: 'themes' }) },
     { label: 'About', href: '/about', icon: Info, action: () => navigate({ name: 'about' }) },
     { label: 'How to use', href: '/how-to-use', icon: BookOpen, action: () => navigate({ name: 'how-to-use' }) },
     { label: 'Blog', href: '/blog', icon: Newspaper, action: () => navigate({ name: 'blog' }) },
@@ -279,6 +280,23 @@ export function Header() {
               {liveApps.length} tools, in {CATEGORIES.length} working themes — each theme has
               its own page
             </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            {/* The dedicated shelf (R13): /themes names all sixteen in one breath. */}
+            <DropdownMenuItem
+              onClick={() => navigateView('/themes')}
+              className="gap-2.5"
+            >
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+                <LayoutGrid className="size-4" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-medium">All {CATEGORIES.length} themes</span>
+                <span className="block text-xs text-muted-foreground">
+                  every theme on one page, sorted by the job
+                </span>
+              </span>
+              <ArrowRight className="ml-auto size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <div className="grid grid-cols-2 gap-1 p-1">
               {CATEGORIES.map((cat) => (

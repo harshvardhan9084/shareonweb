@@ -4,7 +4,7 @@ export type DeviceType = 'phone' | 'tablet' | 'desktop'
 
 export interface SessionInfo {
   id: string
-  code: string // raw 6-character code, e.g. "K7T29Q"
+  code: string // raw 6-character code, e.g. "7K2T29"
   appId: string
   title: string | null
   createdAt: string // ISO

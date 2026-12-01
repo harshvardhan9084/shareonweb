@@ -4,7 +4,7 @@ import { HOME_FAQS } from '@/lib/seo'
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from '@/lib/site'
 
 // Home: the hub. Every tool lives at its own real path (/share, /zip); every
-// session at its own path (/K7T29Q). This page carries the site-level FAQ and
+// session at its own path (/7K2T29). This page carries the site-level FAQ and
 // the narrative a new visitor reads first.
 
 export const metadata: Metadata = {

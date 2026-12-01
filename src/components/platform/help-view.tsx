@@ -9,7 +9,7 @@ const TROUBLESHOOTING = [
   {
     title: 'I cannot join a session',
     steps: [
-      'Double-check the 6-character code, which looks like K7T-29Q. Codes use letters and numbers but never I, L, O, 0 or 1.',
+      'Double-check the 6-character code — it starts with a number and looks like 7K2-T29. Codes use letters and numbers but never I, L, O, 0 or 1.',
       'If you followed a link, open it again in a fresh tab.',
       'Both devices need internet access; corporate networks sometimes block live connections.',
     ],

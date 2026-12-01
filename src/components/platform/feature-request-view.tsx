@@ -5,14 +5,19 @@
 // … make that page really engaging and beautiful … make the form from
 // 'instant to fill' to 'full control optionally'."
 //
+// R13 (owner): "the 'optional' tag on a field works much better than fields
+// hidden in a 'advance' button!" — so the form is now FLAT: every field
+// visible at once, required-ness carried by the tag on the label instead of
+// progressive disclosure. One field is marked (required); everything else
+// wears an honest (optional) and can be skipped past. Nothing is hidden, so
+// a first-time visitor sees the full shape of their ask in one glance — and
+// a power user never has to hunt for a control they were told exists.
+//
 // The page's one job: make any visitor believe the service is not limited to
 // today's catalog — the developer is here to serve, and will build whatever
-// they need. So it leads with proof (every tool here started as a described
-// job), makes the quick path a 30-second two-field ask, and hides the
-// heavyweight fields behind an opt-in "full control" panel. The honest
-// submission pipeline stays: a prefilled GitHub issue on the open repo, or a
-// copyable draft — nothing is hidden, no account is required beyond GitHub's
-// own.
+// they need. The honest submission pipeline stays: a prefilled GitHub issue
+// on the open repo, or a copyable draft — nothing is hidden, no account is
+// required beyond GitHub's own.
 
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -30,10 +35,8 @@ import {
   GitBranch,
   Clock,
   HeartHandshake,
-  ChevronDown,
   Sparkles,
 } from 'lucide-react'
-import { cn } from '@/lib/utils'
 
 const AREAS = [
   'A brand-new tool',
@@ -81,11 +84,10 @@ const related: RelatedEntry[] = [
 ]
 
 export function FeatureRequestView() {
-  // Quick fields — the 30-second path.
+  // Every field, one flat form. The tag on the label (required/optional)
+  // carries the weight — no accordion, no hidden panel (R13).
   const [title, setTitle] = useState('')
   const [details, setDetails] = useState('')
-  // Full-control fields — optional, opt-in.
-  const [expanded, setExpanded] = useState(false)
   const [area, setArea] = useState<string>(AREAS[0])
   const [where, setWhere] = useState<'any' | 'phone' | 'desktop'>('any')
   const [contact, setContact] = useState('')
@@ -149,7 +151,9 @@ export function FeatureRequestView() {
         ))}
       </div>
 
-      {/* The form: quick by default, full control on request. */}
+      {/* The form: flat, honest, one glance = the whole shape of the ask.
+          Only the one-line title is (required); every other field wears an
+          (optional) tag and can be skipped — but none of them is hidden. */}
       <div className="rounded-xl border bg-muted/30 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold tracking-[-0.01em]">
@@ -157,27 +161,29 @@ export function FeatureRequestView() {
             The 30-second ask
           </h2>
           <span className="text-xs text-muted-foreground">
-            two fields — everything else is optional
+            one field required — every other field is optional, and none is hidden
           </span>
         </div>
 
         <div className="mt-4 space-y-4">
           <div>
             <Label htmlFor="fr-title" className="text-sm">
-              What should exist? <span className="text-muted-foreground">(one line)</span>
+              What should exist?{' '}
+              <span className="font-medium text-primary">(required — one line)</span>
             </Label>
             <Input
               id="fr-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Extract pages 3–7 from a PDF as separate files"
-              className="mt-1.5 h-11 bg-card"
+              className="mt-1.5 h-12 bg-card text-[15px]"
               maxLength={120}
             />
           </div>
           <div>
             <Label htmlFor="fr-details" className="text-sm">
-              The job behind it <span className="text-muted-foreground">(a line or two — this is what I really read)</span>
+              The job behind it{' '}
+              <span className="text-muted-foreground">(optional — but this is what I really read)</span>
             </Label>
             <Textarea
               id="fr-details"
@@ -188,31 +194,19 @@ export function FeatureRequestView() {
               maxLength={2000}
             />
           </div>
-        </div>
 
-        {/* Full control — opt-in, never required. */}
-        <button
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-          className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring"
-        >
-          <ChevronDown
-            className={cn('size-4 transition-transform motion-reduce:transition-none', expanded && 'rotate-180')}
-            aria-hidden="true"
-          />
-          {expanded ? 'Hide the full-control options' : 'Want full control of the request?'}
-        </button>
-        {expanded && (
-          <div className="mt-4 grid gap-4 rounded-lg border bg-card p-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
+          {/* The optional half — all visible, all skippable, each with its
+              tag. Desktop lays them in two columns so the form stays short. */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
               <Label htmlFor="fr-area" className="text-sm">
-                Which part of the site?
+                Which part of the site? <span className="text-muted-foreground">(optional)</span>
               </Label>
               <select
                 id="fr-area"
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-md border bg-card px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring"
+                className="mt-1.5 h-11 w-full rounded-md border bg-card px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring"
               >
                 {AREAS.map((a) => (
                   <option key={a} value={a}>
@@ -223,20 +217,20 @@ export function FeatureRequestView() {
             </div>
             <div>
               <Label htmlFor="fr-where" className="text-sm">
-                Where do you need it?
+                Where do you need it? <span className="text-muted-foreground">(optional)</span>
               </Label>
               <select
                 id="fr-where"
                 value={where}
                 onChange={(e) => setWhere(e.target.value as typeof where)}
-                className="mt-1.5 h-10 w-full rounded-md border bg-card px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring"
+                className="mt-1.5 h-11 w-full rounded-md border bg-card px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <option value="any">Phone and desktop, whatever works</option>
                 <option value="phone">Mainly my phone</option>
                 <option value="desktop">Mainly my desktop</option>
               </select>
             </div>
-            <div>
+            <div className="sm:col-span-2">
               <Label htmlFor="fr-contact" className="text-sm">
                 Reach me at <span className="text-muted-foreground">(optional)</span>
               </Label>
@@ -244,7 +238,7 @@ export function FeatureRequestView() {
                 id="fr-contact"
                 value={contact}
                 onChange={(e) => setContact(e.target.value)}
-                placeholder="Telegram handle, email, or leave it empty"
+                placeholder="Telegram handle, email, or leave it empty — issue replies reach you too"
                 className="mt-1.5 bg-card"
                 maxLength={120}
               />
@@ -257,12 +251,15 @@ export function FeatureRequestView() {
                 className="mt-1 size-4 accent-[var(--primary)]"
               />
               <span className="text-muted-foreground">
-                Credit me when this ships — I&apos;ll put your name or handle in the changelog
-                entry and on the tool page.
+                Credit me when this ships{' '}
+                <span className="text-muted-foreground/80">(optional — untick to stay unnamed)</span>
+                <span className="mt-0.5 block text-xs">
+                  I&apos;ll put your name or handle in the changelog entry and on the tool page.
+                </span>
               </span>
             </label>
           </div>
-        )}
+        </div>
 
         {/* What actually gets filed — visible before the click. */}
         <div className="mt-5 rounded-lg border bg-card p-4">

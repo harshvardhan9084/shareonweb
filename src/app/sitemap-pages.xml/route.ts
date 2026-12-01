@@ -49,6 +49,8 @@ export function GET() {
     url('/sessions', '0.6', 'weekly'),
     url('/help', '0.7', 'weekly'),
     ...CONTENT_PAGES.map((e) => url(e.path, e.priority, e.freq)),
+    // R13: the dedicated shelf above the sixteen theme pages.
+    url('/themes', '0.8', 'weekly'),
     // R12: one real page per working theme — the mesh hubs.
     ...CATEGORIES.map((c) => url(`/themes/${c.id}`, '0.8', 'weekly')),
   ].join('\n')

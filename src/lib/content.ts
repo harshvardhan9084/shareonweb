@@ -66,7 +66,7 @@ export const HOME_ARTICLE: HomeArticle = {
     {
       heading: 'What a session is, exactly',
       paragraphs: [
-        'A session is a temporary room with one artifact: a six-character code, rendered like K7T-29Q. It opens with one click on a live tool, and everyone you hand it to joins from their browser by link, QR or the code itself. No account for you, none for them.',
+        'A session is a temporary room with one artifact: a six-character code, rendered like 7K2-T29. It opens with one click on a live tool, and everyone you hand it to joins from their browser by link, QR or the code itself. No account for you, none for them.',
         'Sessions expire after 24 hours at the longest, or end sooner when you end them. Recent rooms are remembered only on your own device, so a mistaken back-click never strands you. When the code no longer works, nothing of the session remains to find.',
       ],
     },

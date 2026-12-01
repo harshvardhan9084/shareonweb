@@ -183,7 +183,7 @@ function useRevealsAndCounters() {
 interface HeroNetLib {
   mountHeroNet: (
     canvas: HTMLCanvasElement,
-    options: { dark: boolean },
+    options: { dark: boolean; motion: boolean },
   ) => () => void
 }
 
@@ -223,7 +223,6 @@ export function HeroNet({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
   useEffect(() => {
-    if (prefersReducedMotion()) return
     const canvas = canvasRef.current
     if (!canvas) return
     let disposed = false
@@ -234,7 +233,13 @@ export function HeroNet({ className }: { className?: string }) {
         const lib = await loadHeroNetLib()
         if (disposed || !canvas) return
         const dark = document.documentElement.classList.contains('dark')
-        teardown = lib.mountHeroNet(canvas, { dark })
+        // R13: reduced-motion visitors still get the scene — as a still
+        // frame. The motion flag (not the mount) is what changes; a
+        // constellation that holds still is art, not motion, and it means
+        // the 3D layer is visible on EVERY device, including the ones whose
+        // OS asks the web to calm down.
+        const motion = !prefersReducedMotion()
+        teardown = lib.mountHeroNet(canvas, { dark, motion })
       } catch {
         // A failed background scene must never break the page; the hero
         // simply renders without the constellation.
@@ -253,6 +258,41 @@ export function HeroNet({ className }: { className?: string }) {
       aria-hidden="true"
       className={className}
     />
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* The ambient wash — three slow color blobs behind the whole page.    */
+/* Pure CSS (see globals.css), token-tinted so both themes read well,  */
+/* GPU-cheap, and visible even when WebGL is unavailable: the landing   */
+/* never again sits on a flat wall of white.                            */
+/* ------------------------------------------------------------------ */
+
+export function AmbientBackdrop() {
+  return (
+    <div className="pointer-events-none fixed inset-0 -z-20 overflow-hidden" aria-hidden="true">
+      <div
+        className="sow-blob-a absolute -left-[15%] -top-[20%] h-[55vmax] w-[55vmax] rounded-full opacity-70 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(circle at center, color-mix(in oklch, var(--primary) 14%, transparent), transparent 62%)',
+        }}
+      />
+      <div
+        className="sow-blob-b absolute -right-[18%] top-[28%] h-[50vmax] w-[50vmax] rounded-full opacity-60 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(circle at center, color-mix(in oklch, var(--positive) 12%, transparent), transparent 62%)',
+        }}
+      />
+      <div
+        className="sow-blob-c absolute -bottom-[25%] left-[12%] h-[48vmax] w-[48vmax] rounded-full opacity-50 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(circle at center, color-mix(in oklch, var(--primary) 10%, transparent) 0%, color-mix(in oklch, var(--positive) 8%, transparent) 45%, transparent 70%)',
+        }}
+      />
+    </div>
   )
 }
 

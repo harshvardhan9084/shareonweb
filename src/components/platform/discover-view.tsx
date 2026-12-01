@@ -15,7 +15,7 @@
 import { useMemo, useRef, useState, useEffect } from 'react'
 import { AppIcon } from '@/components/platform/app-icon'
 import { InstallBanner } from '@/components/platform/install-banner'
-import { HeroNet, LandingMotion } from '@/components/platform/landing-motion'
+import { HeroNet, LandingMotion, AmbientBackdrop } from '@/components/platform/landing-motion'
 import { usePlatform } from '@/lib/store'
 import { quickStart } from '@/lib/quick-start'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
@@ -34,7 +34,7 @@ import { fetchSession } from '@/lib/api'
 import { normalizeCode } from '@/lib/code'
 import { Button } from '@/components/ui/button'
 import { CodeInput } from '@/components/platform/code-input'
-import { ShotFrame, ShotTools, ShotWall } from '@/components/platform/shot-frame'
+import { ShotFrame, ShotTools } from '@/components/platform/shot-frame'
 import {
   Search,
   CircleAlert,
@@ -99,6 +99,28 @@ const DETOURS: Array<{ detour: string; icon: typeof Cable; fix: string; appId: s
   },
 ]
 
+// The hero marquee (R13): the site's verbs, drifting past. Phrases describe
+// jobs, not tools — a visitor reading one line should already picture their
+// own task on screen. The row is rendered twice for a seamless CSS wrap.
+const MARQUEE: string[] = [
+  'send files phone → laptop',
+  'compress 50 images at once',
+  'zip a folder in the browser',
+  'share a screen with a code',
+  'draw on one whiteboard',
+  'start a video call, no install',
+  'sign a PDF locally',
+  'hash a file without uploading it',
+  'poll the room live',
+  'trim audio on this device',
+  'generate a strong password',
+  'make a QR code in one click',
+  'present slides from your phone',
+  'convert units mid-sentence',
+  'write together in one note',
+  'count words while you type',
+]
+
 export function DiscoverView() {
   const openApp = usePlatform((s) => s.openApp)
   const setActiveSession = usePlatform((s) => s.setActiveSession)
@@ -154,7 +176,7 @@ export function DiscoverView() {
   async function joinSession(raw?: string) {
     const normalized = normalizeCode(raw ?? joinCode)
     if (normalized.length !== 6) {
-      setJoinError('Enter the 6-character code your host shared; it looks like K7T-29Q.')
+      setJoinError('Enter the 6-character code your host shared — it starts with a number, like 7K2-T29.')
       return
     }
     setJoining(true)
@@ -178,9 +200,18 @@ export function DiscoverView() {
     }
   }
 
-  function openFirstResult() {
-    if (!results[0]) return
-    openApp(results[0].id)
+  // The Search button and Enter open the real results page at /?s=<query>
+  // (R13, owner directive): the dropdown handles "I already see the tool",
+  // the button handles "show me everything you have for this". The results
+  // page is a real address — shareable, back/forward-able, and when nothing
+  // matches it ends in the request form instead of a dead end.
+  function openSearchPage() {
+    const q = query.trim()
+    if (!q) {
+      document.getElementById('tool-search')?.focus()
+      return
+    }
+    navigate({ name: 'search', query: q })
     setQuery('')
     setFocused(false)
   }
@@ -188,14 +219,20 @@ export function DiscoverView() {
   return (
     <div>
       <LandingMotion />
-      {/* The full-page 3D layer (R12): one fixed canvas behind the whole
-          landing. The scene reads the scroll position itself and morphs the
-          share network — constellation → torus → grid → helix → starfield —
-          as you move through the page; scrubbing back replays it in reverse.
-          Pointer parallax leans the camera, a click pulses the network, and
-          the layer fades before the footer. Reduced-motion never loads it. */}
+      {/* The ambient wash (R13): three slow, token-tinted color blobs behind
+          the whole page — pure CSS, alive in both themes, and it works even
+          where WebGL does not. The 3D constellation rides on top of it. */}
+      <AmbientBackdrop />
+      {/* The full-page 3D layer: one fixed canvas behind the content (the
+          paint-order fix — html now carries the page background, body is
+          transparent, so the canvas actually SHOWS). The scene reads the
+          scroll position itself and morphs the share network — constellation
+          → torus → grid → helix → starfield — as you move through the page;
+          scrubbing back replays it in reverse. Pointer parallax leans the
+          camera, a click pulses the network, and the layer fades before the
+          footer. Reduced-motion renders one still frame instead of nothing. */}
       <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
-        <HeroNet className="size-full opacity-70" />
+        <HeroNet className="size-full opacity-85" />
       </div>
       {/* ------------------------------------------------------------- hero */}
       <section className="relative isolate overflow-hidden border-b">
@@ -217,8 +254,17 @@ export function DiscoverView() {
               code. <span className="font-semibold text-primary">Free, no accounts, nothing uploaded.</span>
             </p>
 
-            {/* the search: the hero's main object, filled button inside */}
+            {/* the search: the hero's main object, filled button inside,
+                breathing brand light underneath (R13) */}
             <div ref={searchRef} className="relative mt-7 max-w-xl">
+              <div
+                aria-hidden="true"
+                className="sow-hero-glow pointer-events-none absolute -inset-x-6 -inset-y-4 -z-10 rounded-full blur-2xl"
+                style={{
+                  background:
+                    'radial-gradient(ellipse at center, color-mix(in oklch, var(--primary) 16%, transparent), transparent 70%)',
+                }}
+              />
               <Search
                 className="pointer-events-none absolute left-4.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
@@ -230,7 +276,7 @@ export function DiscoverView() {
                 onChange={(e) => setQuery(e.target.value)}
                 onFocus={() => setFocused(true)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') openFirstResult()
+                  if (e.key === 'Enter') openSearchPage()
                   if (e.key === 'Escape') setFocused(false)
                 }}
                 placeholder="What do you want to do?"
@@ -240,7 +286,7 @@ export function DiscoverView() {
               <Button
                 size="lg"
                 className="absolute right-1.5 top-1/2 h-10 -translate-y-1/2 gap-1.5 rounded-full px-5"
-                onClick={openFirstResult}
+                onClick={openSearchPage}
               >
                 Search
                 <ArrowRight className="size-4" aria-hidden="true" />
@@ -323,6 +369,19 @@ export function DiscoverView() {
               Try “send photos”, “compress images” or “poll the room” — or browse the shelf below.
             </p>
 
+            {/* the marquee: the site's verbs, drifting (R13). The duplicate
+                row is the seamless wrap; assistive tech reads it once. */}
+            <div className="relative mt-6 max-w-xl overflow-hidden border-y border-border/60 py-2.5 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+              <div className="sow-marquee flex w-max items-center gap-6 whitespace-nowrap text-sm text-muted-foreground">
+                {[...MARQUEE, ...MARQUEE].map((m, i) => (
+                  <span key={i} className="flex items-center gap-6" aria-hidden={i >= MARQUEE.length}>
+                    {m}
+                    <span aria-hidden="true" className="size-1 rounded-full bg-primary/50" />
+                  </span>
+                ))}
+              </div>
+            </div>
+
             {/* one-click starts */}
             <div className="mt-6 flex flex-wrap gap-2.5">
               {startApps.map((id, i) => (
@@ -394,7 +453,7 @@ export function DiscoverView() {
                 <ShotTools />
               </ShotFrame>
             </div>
-            <div className="absolute top-0 right-0 flex items-center gap-2.5 rounded-xl border bg-card px-3.5 py-2.5 shadow-sm sm:right-6">
+            <div className="sow-chip-float absolute top-0 right-0 flex items-center gap-2.5 rounded-xl border bg-card px-3.5 py-2.5 shadow-sm sm:right-6">
               <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
                 <KeyRound className="size-4 text-primary" aria-hidden="true" />
               </span>
@@ -403,14 +462,14 @@ export function DiscoverView() {
                   className="block font-mono text-sm font-semibold leading-none tracking-widest"
                   translate="no"
                 >
-                  K7T-29Q
+                  7K2-T29
                 </span>
                 <span className="mt-1 block text-[10px] leading-none text-muted-foreground">
                   every session opens with a code
                 </span>
               </span>
             </div>
-            <div className="absolute bottom-10 left-0 flex items-center gap-2.5 rounded-xl border bg-card px-3.5 py-2.5 shadow-sm sm:left-2">
+            <div className="sow-chip-float-alt absolute bottom-10 left-0 flex items-center gap-2.5 rounded-xl border bg-card px-3.5 py-2.5 shadow-sm sm:left-2">
               <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
                 <LayoutGrid className="size-4 text-primary" aria-hidden="true" />
               </span>
@@ -488,27 +547,10 @@ export function DiscoverView() {
         </div>
       </section>
 
-      {/* Screenshot wall — more stylized product previews in real browser
-          frames (the owner's "screen-shots like" objects). Honest by
-          labeling: the real thing starts above, one click away. */}
-      <section className="border-b" aria-labelledby="see-it-heading" data-reveal>
-        <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:py-12">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2
-              id="see-it-heading"
-              className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
-            >
-              What it looks like
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Stylized previews — the real thing is one click above.
-            </p>
-          </div>
-          <div className="mt-5">
-            <ShotWall />
-          </div>
-        </div>
-      </section>
+      {/* (R13 trim: the old "What it looks like" screenshot wall is gone —
+          the hero's own stylized mockup already shows the product, and the
+          landing below this line is now the tools themselves. Shorter page,
+          same honesty, nothing static in the space it freed.) */}
       <div className="px-4">
         <InstallBanner />
       </div>
@@ -590,7 +632,18 @@ export function DiscoverView() {
         </section>
 
         {/* ------------------------------------------------------- directory */}
-        <section className="border-t py-10 sm:py-12" aria-labelledby="the-tools" data-reveal>
+        <section className="relative border-t py-10 sm:py-12" aria-labelledby="the-tools" data-reveal>
+          {/* a warm halo behind the catalog (R13): the "quiet white" wall
+              under the tool boxes gets a token-tinted wash that both themes
+              read as depth — the cards stay crisp on top of it. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full"
+            style={{
+              background:
+                'radial-gradient(60% 42% at 50% 0%, color-mix(in oklch, var(--primary) 7%, transparent), transparent 75%), radial-gradient(46% 38% at 82% 58%, color-mix(in oklch, var(--positive) 6%, transparent), transparent 72%)',
+            }}
+          />
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2
               id="the-tools"

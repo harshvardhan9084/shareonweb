@@ -146,8 +146,15 @@ export function CategoryView({ categoryId }: { categoryId: string }) {
       </section>
 
       <p className="mt-8 text-xs text-muted-foreground">
-        {cat.label} is one of {CATEGORIES.length} working themes on {SITE_NAME}. The other
-        themes are in the footer under Sections, or in the header&apos;s Categories menu.
+        {cat.label} is one of {CATEGORIES.length} working themes on {SITE_NAME}. See them all
+        on{' '}
+        <a
+          {...spaAnchorProps('/themes', () => navigate({ name: 'themes' }))}
+          className="font-medium text-foreground underline decoration-primary/50 underline-offset-4 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          the themes page
+        </a>{' '}
+        — or in the footer under Sections, or the header&apos;s Categories menu.
       </p>
     </article>
   )

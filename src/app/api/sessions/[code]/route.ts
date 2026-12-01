@@ -25,7 +25,7 @@ export async function GET(
         return NextResponse.json(
           {
             error:
-              'We could not find that session. Codes look like K7T-29Q; double-check it, or ask for a new code.',
+              'We could not find that session. Codes start with a number and look like 7K2-T29; double-check it, or ask for a new code.',
             reason: 'not_found',
           },
           { status: 404 },

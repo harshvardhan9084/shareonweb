@@ -1891,3 +1891,85 @@ closed between checks, full QA sweeps replaced by targeted ones).
     panels, request form prefill, theme page mesh, mobile hamburger with
     theme links, footer stick/push at 390×844, canvas alive on desktop and
     mobile, console clean.
+
+## 29. Batch R13 — the paint-order fix, the search page, the themes shelf, slugs.txt, the flat request form, the 404, and the digit-first codes (this run, 2026-12-01)
+
+The owner's nine directives, one pass. The headline discovery: **the three.js
+layer was never missing — it was buried.** `layout.tsx` put Tailwind's
+`bg-background` directly on `<body>`, and `globals.css` set it on `html` too;
+an opaque body background paints ABOVE every `position:fixed` negative-z child
+(roots' backgrounds paint first, body's box paints at in-flow level 3, fixed
+-z-10/-z-20 descendants paint at level 2). The R12 ambient wash and the whole
+share-network constellation were rendering every frame behind a wall of paper.
+Both layers now show: the page background lives on `html` only, `<body>` is
+transparent (globals.css documents the paint-order rule in place), and the
+browser-verified result is the constellation visible in light mode, dark mode
+and at 390×844, with zero console errors in a fresh session.
+
+1. **`/?s=` is now the real search page** — the hero's Search button and Enter
+   open `{name:'search', query}` at `/?s=<query>` (store: View union +
+   `urlForView` + `syncTitle`); new `SearchView` scores tools (name, intents,
+   taglines, variant copy, theme labels), themes and reads in one pass and
+   ends in the request form when nothing matches. A digit-first code-shaped
+   query shows a Join banner (formatCode display) inside the results page —
+   SPA path verified; a fresh load of `/?s=<code>` still takes the legacy
+   join path via `looksLikeSessionCode`, so old bookmarks and QRs resolve.
+2. **Session codes START WITH A NUMBER** — `generateCode()` draws the first
+   character from `23456789` (owner: "that's great fix"); new
+   `looksLikeSessionCode()` helper is the ambiguity-breaker for `?s=`.
+   `CODE_PATH_RE` keeps letter-first patterns valid so pre-R13 sessions
+   resolve for their full 24-hour life. Every display example swapped
+   K7T-29Q → 7K2-T29 (16 files), join errors and the API 404 copy now say
+   codes "start with a number".
+3. **`/themes` — the dedicated shelf** — server route with CollectionPage +
+   ItemList + BreadcrumbList JSON-LD, ≤70-char title ("All 16 tool themes ·
+   ShareOnWeb"), and a `ThemesIndexView` card per theme (count, purpose,
+   on-device/live-room split, planned count). Reachable from the header
+   Categories panel (new "All 16 themes" item), the hamburger's first entry,
+   the footer Sections head, and every theme page's closing paragraph.
+4. **`/slugs.txt`** — every slug and sub-slug with one line each, generated
+   live from the registry (100 tools, 26 variant sub-slugs, 16 themes, pages,
+   sessions, search, blog, feeds, API); CONTENT_PATHS is mirrored locally
+   rather than imported because the store module builds the client zustand
+   graph (route handlers should not). Mentioned in llms.txt and llms-full.txt;
+   206 lines verified in-browser.
+5. **Request form flattened** — the "Want full control?" accordion is gone
+   (owner: "the 'optional' tag on a field works much better than fields
+   hidden in a 'advance' button!"). One flat form: title marked
+   (required — one line), details/area/device/contact/credit all visible with
+   (optional) tags, optionals in a two-column grid. Verified: 3 optional tags
+   + required tag in view, no hidden panel.
+6. **404 rebuilt** — brand mark, ghost 404 display type, honest message that
+   teaches the digit-first rule, a plain-HTML GET search form that submits to
+   /?s= (works without JS), four doors (Discover / All themes / Request a
+   tool / Help Center) and five popular tool chips.
+7. **Landing life + length** — AmbientBackdrop: three token-tinted,
+   GPU-transform drifting blobs at -z-20 (pure CSS, both themes, survives no
+   WebGL); the "What it looks like" screenshot wall removed (the hero mockup
+   already shows the product — shorter page); hero gains a breathing brand
+   glow under the search, a drifting verbs marquee (16 job phrases, duplicated
+   row for seamless wrap, pauses on hover, static under reduced-motion) and
+   floating fact chips (two phase-shifted keyframes); the directory section
+   gets a warm radial halo behind the tool boxes. Reveal/counter/motion layers
+   unchanged; every addition freezes gracefully under reduced-motion.
+8. **three.js presence hardening** — mountHeroNet takes `{ dark, motion }`:
+   reduced-motion visitors get a hold-still frame (one render, resize-aware,
+   full teardown) instead of nothing — art, not motion. Bigger points
+   (0.185/0.22), full-opacity cores, stronger edges (0.46 dark / 0.36 light)
+   and a glow halo layer sharing the node geometry (free morphing). IIFE
+   rebuilt (548.7 KB via scripts/build-hero-net.ts). SW cache bumped to
+   sow-shell-v17 so installed PWAs refresh the shell.
+9. **Sitemap mesh** — /themes added to sitemap-pages.xml above the sixteen
+   theme hubs.
+10. **QA** — lint clean; tsc over touched files clean (project skips TS in
+    builds); routes verified: / /themes /themes/calculators /slugs.txt
+    /feature-request /llms.txt 200, unknown path 404; browser-verified in a
+    fresh session with zero errors and a clean console: constellation visible
+    light + dark + mobile, search flow (native-setter typed query → Search
+    button → /?s=compress%20images → 12 matches), code banner on SPA path,
+    themes page, 404, flat request form, no horizontal scroll at 390×844.
+    The recurring dev-only ChunkLoadError after restarts is Turbopack dev
+    cache staleness (cleared by a fresh browser session; production chunks
+    are immutable). The sandbox OOM-killed next-server once more mid-batch
+    (dmesg, ~2.7 GB RSS) — the known 4 GB ceiling; verification re-ran after
+    a clean restart.
