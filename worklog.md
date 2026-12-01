@@ -1808,3 +1808,12 @@ THREE.Clock deprecation warning is three's own and harmless). Honest
 limits: the seven OOM kills mid-batch made full-sweep (PHASE=8) runs
 impractical on this box; the sweep was last green in R10 and every phase-13
 assertion passes interactively.
+
+## 27. Ops note — R11 push landed with the owner-supplied PAT (this run, 2026-11-30)
+
+The credential file had gone empty again (same as the R7b recycle), so the
+R11 commit sat unpushed until the owner sent the fresh PAT in chat. The
+PAT was written to the git credential store (chmod 600), and the batch
+landed on GitHub: `daf6b85..34b26b9 main -> main`. Nothing else in the
+tree changed; this note documents the credential restoration and the push,
+matching the R7b ops-note pattern.
