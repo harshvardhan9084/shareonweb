@@ -24,6 +24,7 @@ import { usePlatform } from '@/lib/store'
 import { quickStart } from '@/lib/quick-start'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { scrollToEl } from '@/lib/scroll'
+import { popularSeeds as POPULAR_SEEDS } from '@/lib/search-seeds'
 import {
   CATEGORIES,
   INSTANT_START_APPS,
@@ -127,7 +128,11 @@ export function DiscoverView() {
   // owner's rule that "100" was never a permanent truth, just the current
   // count.
   const sessionToolCount = getLiveApps().filter((a) => a.kind !== 'instant').length
-  const instantToolCount = liveCount - sessionToolCount
+  // R17: AI tools are instant (no session) but NOT on-device — the extracted
+  // text travels to the AI gateway per run. The "zero uploads" stat counts
+  // true on-device tools only, and the band's paragraph names the exception.
+  const serverAssistedCount = getLiveApps().filter((a) => a.serverAssisted).length
+  const instantToolCount = liveCount - sessionToolCount - serverAssistedCount
   const themeCount = CATEGORIES.length
 
   // Close the suggestion dropdown on outside click.
@@ -330,6 +335,23 @@ export function DiscoverView() {
               Try “send photos”, “compress images” or “poll the room” — or browse the shelf below.
             </p>
 
+            {/* R17 search-SEO mesh: every chip is a real /search/<q> page —
+                server-rendered, crawlable, with genuine matching tools. The
+                strip seeds Google's long-tail (the owner's keyword idea) and
+                doubles as one-tap shortcuts for people. */}
+            <nav className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm" aria-label="Popular searches">
+              <span className="text-muted-foreground">Popular:</span>
+              {POPULAR_SEEDS().map((seed) => (
+                <a
+                  key={seed}
+                  href={`/search/${seed}`}
+                  className="rounded-full border bg-card px-3 py-1 text-xs font-medium text-foreground hover:border-primary/40 hover:bg-accent"
+                >
+                  {seed.replace(/-/g, ' ')}
+                </a>
+              ))}
+            </nav>
+
             {/* one-click starts */}
             <div className="mt-6 flex flex-wrap gap-2.5">
               {startApps.map((id, i) => (
@@ -409,6 +431,14 @@ export function DiscoverView() {
             These numbers are read straight from the tool registry every time this page
             renders — ShareOnWeb ships {liveCount} free tools today, and the counter moves
             the day the next one lands.
+            {serverAssistedCount > 0 && (
+              <>
+                {' '}
+                {serverAssistedCount} of them are the AI tools, which run on
+                ShareOnWeb&apos;s server and never store your text — the rest process on
+                your device or between two devices, as always.
+              </>
+            )}
           </p>
           <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
             <div>

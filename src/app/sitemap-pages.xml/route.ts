@@ -5,6 +5,7 @@
 
 import { SITE_URL } from '@/lib/site'
 import { getLiveApps, CATEGORIES } from '@/lib/registry'
+import { searchSeeds } from '@/lib/search-seeds'
 
 export const dynamic = 'force-static'
 
@@ -53,6 +54,9 @@ export function GET() {
     url('/themes', '0.8', 'weekly'),
     // R12: one real page per working theme — the mesh hubs.
     ...CATEGORIES.map((c) => url(`/themes/${c.id}`, '0.8', 'weekly')),
+    // R17: the crawlable query pages — every seed is a real server-rendered
+    // page with genuine matching tools (the search-keyword long tail).
+    ...searchSeeds().map((s) => url(`/search/${s}`, '0.5', 'weekly')),
   ].join('\n')
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

@@ -2187,3 +2187,88 @@ already captured.
 QA: lint clean; local browser pass — desktop 1440×900 and mobile 390×844:
 hero renders words+search only, no glow, no stage, no hscroll; icons
 verified by the pixel scan above. Pending from earlier batches: none new.
+
+## 35. Batch R17 — the owner's growth thesis becomes the batch: the AI
+## gateway with layered rate limiting, day-1's six high-demand utilities,
+## the first three AI tools, crawlable query pages, and tool embeds
+## (this run, 2026-12-01)
+
+The owner arrived with a product thesis (stop being "a collection of
+converters"; be "Your Free Online Toolbox for Everything"), a 30-tool
+backlog, a 3-day roadmap, two AI providers they will wire through
+environment variables (inceptionlabs mercury-3 for text, Gemini flash-lite
+for multimodal, two keys each), one explicit engineering demand — "do a
+better (better != Less) rate limiting" — and two growth ideas (the porn-site
+search-keyword pattern, and embeddable tools). This batch ships the spine of
+all of it; the rest of the backlog follows once the keys are live.
+
+The AI gateway: /api/ai/[task] (summarize, chat-doc, email) over a provider
+pool (src/lib/ai-providers.ts) that reads AI_T2T_KEY_1/2 + AI_MM_KEY_1/2 from
+the environment, speaks the OpenAI-compatible chat/completions shape to both
+(mercury directly; Gemini through its v1beta/openai surface), round-robins
+each provider's two keys, benches a key for 60s on 429/5xx/timeout and hands
+the task across providers, with AI_MOCK=1 as the documented dev test mode.
+Rate limiting (src/lib/ai-limiter.ts) is layered exactly as "better" should
+mean: a per-instance concurrency gate with a polite queue, an 8/min sliding
+burst window per IP, a 25/day per-IP quota (durable via Upstash REST
+counters when UPSTASH_REDIS_REST_URL/TOKEN are set, memory otherwise,
+fail-open on limiter outages), a 400/day global cost ceiling, payload caps
+(24k/30k chars), and every answer carrying X-RateLimit-* headers with 429s
+carrying Retry-After. /api/ai/status exposes the honest meter the tools
+render. With no keys set, the routes answer 503 "AI is not configured yet"
+and every AI page shows a "not wired up yet" card — nothing pretends to work.
+
+Day-1's six utilities, all on-device: OCR Studio (tesseract.js, 8
+combinable languages, scanned PDFs rendered via pdf.js then read locally,
+engine progress honestly reported, engine+lang files cached from CDN with
+the note printed on the page), Duplicate File Finder (size grouping then
+SHA-256 via Web Crypto, fast-hash badge for >256MB files, CSV checklist
+export — and the honest line that browsers cannot delete files), Citation
+Generator (APA 7/MLA 9/Chicago 17/IEEE over five source types with the
+in-text form and an auto-numbered/alphabetized bibliography), API Tester
+(seven methods, param/header editors, JSON validation, response panel,
+copy-as-cURL, and a CORS explainer that tells the truth about "Failed to
+fetch"), SQL Playground (sql.js WASM from CDN, sample dataset, transactional
+schema applies with line-level errors, results grids, .sqlite in/out), and
+Open Graph Preview (three platform previews from real tags via the new
+/api/og-preview — an SSRF-guarded fetch-once-store-never reader: private/
+loopback hosts blocked, redirects re-validated per hop, 8s timeout, 1MB cap).
+Three AI tools on the new gateway: AI Document Summarizer (PDF/DOCX/TXT
+read locally via pdf.js/mammoth, TL;DR + bullets + "so what" out), Chat with
+PDF (document-constrained answers, 30k-char context, follow-up turns), AI
+Email Assistant (Write/Improve/Reply across six tones). All three carry the
+new serverAssisted registry flag: the stat band's "zero uploads" count now
+excludes them (109 tools, 16 themes, 94 on-device, 12 live rooms) and the
+band's paragraph names the exception — the owner's own rule, "don't promise
+local processing if data actually leaves the device", honored in the data
+model, not just the copy.
+
+The search-keyword pattern, made legit: /search/[q] serves real server-
+rendered pages — 220 static-seeded (curated queries + every tool's name and
+slug) plus dynamic for anything else — each listing genuine matching tools,
+a related-query mesh, canonical URLs, and ≤70-char titles; zero-match pages
+noindex themselves so no thin pages exist. /?s=<query> now redirects to
+/search/<q> (digit-first code-shaped values still join sessions client-side
+— the R13 flow is untouched), and the landing hero carries a "Popular:"
+strip of real search links that doubles as the crawler mesh. The sitemap
+grows the 220 query URLs. And embeds: /embed/[slug] for every instant tool —
+frame-ancestors:* in next.config, a noindex embed page, a small honest badge
+linking home — with a "Embed this tool on your site" snippet + copy button
+on each instant tool's own page. One Turbopack lesson recorded: a map
+exported from a 'use client' module arrives in a server component as an
+opaque client-reference proxy, so the tool map moved to instant-tool-map.ts
+(no directive, shared by both graphs) and the embed page looks the tool up
+through a client child (embed-tool.tsx).
+
+QA: lint clean; the whole new surface type-checks (bunx tsc --noEmit; the
+only remaining errors are pre-existing in old scripts/tools); the limiter
+unit-hammered in isolation (burst blocks at 8 with short Retry-After, other
+IPs untouched); /api/ai/status returns the honest not-configured payload;
+/api/og-preview fetches example.com correctly and refuses localhost;
+sitemap carries 220 /search entries; browser-verified — landing stat band
+reads 109/16/94/12 with the AI sentence, /?s=share redirects to
+/search/share with 11 real tool cards, /ocr-studio shows its embed section,
+/doc-summarizer shows the meter ("AI · N of 25"), the honesty notice and
+the not-wired-up card, no horizontal scroll anywhere. Three sandbox OOM
+kills this run (the 97-module tool-map recompile churn plus lint running
+beside dev) — phased verification adopted: one heavy process at a time.

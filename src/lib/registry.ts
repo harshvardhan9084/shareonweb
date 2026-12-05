@@ -69,6 +69,13 @@ export interface AppDef {
   /** Phrases people would actually type or say. Used by Discover search. */
   intents: string[]
   features: string[]
+  /**
+   * R17: instant tools that call ShareOnWeb's server for AI (the text travels
+   * to the AI provider, nothing stored). They are NOT on-device tools — the
+   * stat band excludes them from the "zero uploads" count and their pages say
+   * what happens to the data. Everything else instant is local, always.
+   */
+  serverAssisted?: boolean
   /** 3 steps for live tools. */
   howItWorks?: string[]
   /** What to expect, for coming-soon tools. */
@@ -4007,6 +4014,336 @@ export const APPS: AppDef[] = [
       'A probe runs while the download saturates the line to expose bufferbloat',
       'Read the numbers, the load grade and the capacity table — or stop early for partials',
     ],
+  },
+
+  /* ------------------------------------------------------------------
+   * R17 catalog expansion — the owner's growth roadmap, day 1 (six
+   * high-demand utilities) plus the first three AI tools on the new
+   * AI gateway. Every new entry states what happens to the data, and
+   * the AI trio carries serverAssisted so the stat band stays honest.
+   * ------------------------------------------------------------------ */
+  {
+    id: 'ocr-studio',
+    name: 'OCR Studio',
+    kind: 'instant',
+    category: 'files',
+    status: 'live',
+    tagline: 'Pull the text out of images and scanned PDFs, in eight languages, right in this tab.',
+    description:
+      'Turn a photo of a page, a screenshot or a scanned PDF into selectable, copyable text — without installing an app or uploading anything. The OCR engine (Tesseract, WebAssembly) runs on this device: images are decoded locally, scanned PDFs are rendered page by page with pdf.js and read locally, and only a one-time engine download comes from a CDN. Eight languages cover English, Hindi, Spanish, French, German, Arabic, Simplified Chinese and Japanese, combinable for mixed-language pages. Progress is the engine\'s own honest percentage, results are labelled per file and per page, and everything exports as plain text.',
+    icon: 'scan-text',
+    intents: [
+      'extract text from image',
+      'image to text converter online',
+      'ocr scanner online free',
+      'scanned pdf to text',
+      'screenshot text extractor',
+      'hindi ocr online',
+      'convert photo of document to text',
+      'copy text from picture',
+    ],
+    features: [
+      'Images (PNG, JPG, WebP, BMP) and scanned PDFs (first 8 pages, rendered at 2x)',
+      'Eight languages, combinable — eng+hin for mixed pages, per-run selection',
+      'Per-file and per-page result labels with word and character counts',
+      'The engine\'s real progress percentage — no fake spinners',
+      'Copy per file, copy everything, or download the whole extraction as .txt',
+      'Runs on-device: the images never leave the browser',
+    ],
+    howItWorks: [
+      'Drop images or a scanned PDF and pick the languages on the page',
+      'The engine downloads once (~a few MB per language), then works offline',
+      'Read, copy or download the text — file by file, page by page',
+    ],
+    deviceNote:
+      'Low-contrast or skewed photos read poorly — straighten and brighten the scan for better text. TIFF cannot be decoded by browsers and needs converting first.',
+  },
+  {
+    id: 'duplicate-file-finder',
+    name: 'Duplicate File Finder',
+    kind: 'instant',
+    category: 'files',
+    status: 'live',
+    tagline: 'Find duplicate files by content hash — pick a folder, see what repeats, keep the space.',
+    description:
+      'Point it at a folder (or a pile of files) and it finds true duplicates by content, not by name: files are grouped by exact size first, then SHA-256 hashed locally through the Web Crypto API, so a rename fools nothing. Groups sort by wasted bytes so the biggest recoverable space is on top, a summary states exactly how much can be freed, and every group exports to CSV with paths, sizes and hashes for the actual cleanup. Browsers cannot delete files, and this tool says so honestly instead of pretending.',
+    icon: 'scan-search',
+    intents: [
+      'find duplicate files online',
+      'duplicate file finder free',
+      'find repeated files by content',
+      'check for duplicate photos and downloads',
+      'disk space cleanup finder',
+      'sha256 duplicate checker',
+      'same file different name finder',
+      'duplicate finder without upload',
+    ],
+    features: [
+      'Content hashing via Web Crypto — size grouping first so big sets stay fast',
+      'Folder scanning through the folder picker (dragged folders cannot be enumerated by browsers)',
+      'Groups sorted by recoverable bytes, with a freeable-space summary',
+      'Files over 256 MB use an honest fast-hash (first+last 16 MB + length), badged as such',
+      'CSV export: path, size and hash for the cleanup',
+      'Cancel at any point; a 5,000-file cap keeps the tab responsive',
+    ],
+    howItWorks: [
+      'Choose files or a folder — sizes group instantly, hashing shows live progress',
+      'Review the duplicate groups and the amount that can be freed',
+      'Download the CSV list and delete the copies in your file manager',
+    ],
+    deviceNote:
+      'Browsers cannot delete files — the tool finds and lists them, the deleting happens in your file manager with the CSV as the checklist.',
+  },
+  {
+    id: 'citation-generator',
+    name: 'Citation Generator',
+    kind: 'instant',
+    category: 'text',
+    status: 'live',
+    tagline: 'APA, MLA, Chicago and IEEE references formatted correctly, with the in-text form too.',
+    description:
+      'Fill in the fields once, get the reference the style guide actually asks for: APA 7th, MLA 9th, Chicago 17th (author–date) and IEEE, across websites, books, journal articles, news pieces and videos. The formatter implements each style\'s real rules — initials vs full names, et al. thresholds, italic containers, access dates, DOI and URL handling — and shows the in-text form alongside the full citation. Build a bibliography as you go: IEEE numbers itself, APA, MLA and Chicago sort alphabetically, and the whole list copies or downloads as text.',
+    icon: 'book-marked',
+    intents: [
+      'apa citation generator',
+      'mla citation generator',
+      'chicago style citation maker',
+      'ieee reference generator',
+      'cite a website apa',
+      'citation machine free no ads',
+      'bibliography generator online',
+      'in text citation maker',
+    ],
+    features: [
+      'Four styles with their genuine rules: APA 7, MLA 9, Chicago 17, IEEE',
+      'Five source types: website, book, journal, news, video',
+      'Repeatable authors with per-style name formatting and et al. thresholds',
+      'The in-text citation shown next to every full reference',
+      'A bibliography list that numbers (IEEE) or alphabetizes (the rest)',
+      'Copy one, copy all, or download the list as .txt',
+    ],
+    howItWorks: [
+      'Pick the style and the source type — the right fields appear',
+      'Fill in what you know; the requirements hint at what the style demands',
+      'Copy the citation or add it to the running bibliography',
+    ],
+  },
+  {
+    id: 'api-tester',
+    name: 'API Tester',
+    kind: 'instant',
+    category: 'web',
+    status: 'live',
+    tagline: 'Fire requests, inspect responses — no app, no account, straight from your browser.',
+    description:
+      'A full request workbench in a tab: seven methods, URL with a query-param editor, header rows, a body editor with inline JSON validation and content-type quick picks, a 30-second timeout you can cancel, and a response panel with status, timing, size, headers and a pretty-printed body — plus copy-as-cURL for handing the exact request to someone else. Requests go from your browser straight to the API; ShareOnWeb never proxies or logs them. The CORS explainer says plainly what "Failed to fetch" usually means, because a developer tool that hides CORS is lying to you.',
+    icon: 'send-horizontal',
+    intents: [
+      'api tester online',
+      'rest api test tool free',
+      'send http request online',
+      'postman alternative no install',
+      'test api endpoint in browser',
+      'check api response headers',
+      'json request tester',
+      'curl generator from request',
+    ],
+    features: [
+      'GET / POST / PUT / PATCH / DELETE / HEAD / OPTIONS with a resolved-URL preview',
+      'Query and header editors; browser-forbidden headers are called out honestly',
+      'Body editor with content-type picks, JSON validation and a format button',
+      'Response: status pill, wall time, size, headers table, Pretty/Raw body viewer',
+      'Copy body, copy as cURL, and a last-10 request history for this session',
+      'Direct-from-browser requests — never proxied, never logged',
+    ],
+    howItWorks: [
+      'Build the request: method, URL, params, headers, body',
+      'Send — cancel anytime; the timer is honest wall-clock time',
+      'Read status, timing, headers and the body; grab it as cURL if needed',
+    ],
+    deviceNote:
+      'Browsers enforce CORS: an API that does not send CORS headers will fail here with "Failed to fetch" even though the API itself is up — that is the browser, not the endpoint.',
+  },
+  {
+    id: 'sql-playground',
+    name: 'SQL Playground',
+    kind: 'instant',
+    category: 'web',
+    status: 'live',
+    tagline: 'A real SQLite database running in this tab — schema, queries, exports, nothing to install.',
+    description:
+      'Actual SQLite via WebAssembly: create tables, load the e-commerce sample with one click, run any query (Ctrl/Cmd+Enter), and read results in a proper grid with sticky headers. Multiple statements run in sequence with real transaction wrapping for schema scripts — a mid-script failure rolls back and tells you the exact line. Open an existing .sqlite file, export the live database, or download any result set as CSV. The database lives in the tab and says so; downloading it is how you keep it.',
+    icon: 'database',
+    intents: [
+      'online sql playground',
+      'sqlite online editor',
+      'practice sql in browser',
+      'sql query tester free',
+      'create table and run queries online',
+      'sqlite browser no install',
+      'learn sql online free no signup',
+      'open sqlite file online',
+    ],
+    features: [
+      'Real SQLite (sql.js on WebAssembly) — the engine loads once from a CDN',
+      'One-click sample dataset: customers, products, orders, a demo join',
+      'Multi-statement runs with transactional schema applies and line-level errors',
+      'Results grid with sticky headers, row counts and per-result CSV export',
+      'Open .sqlite/.db files, export the live database, or start from the sample',
+      'Table rail with columns and row counts; click to insert a SELECT',
+    ],
+    howItWorks: [
+      'Load the sample or write your own CREATE TABLE and apply it',
+      'Run queries — SELECT renders a grid, mutations report rows affected',
+      'Export the database or a result set as CSV when you are done',
+    ],
+    deviceNote:
+      'The database exists only in this tab: closing it clears everything. Download the .sqlite file to keep your work.',
+  },
+  {
+    id: 'og-preview',
+    name: 'Open Graph Preview',
+    kind: 'instant',
+    category: 'web',
+    status: 'live',
+    tagline: 'See a link\'s social card before you post it — Facebook, X and Slack, side by side.',
+    description:
+      'Paste a URL and see exactly what the link will look like when someone shares it: a large Facebook/WhatsApp/LinkedIn-style card, an X/Twitter summary card, and a Slack unfurl, all rendered from the page\'s real Open Graph tags. The tag inspector lists og:title, og:description, og:image, og:url, og:type, og:site_name and the twitter pair with present/missing badges, flags the fix-first gaps (no og:image is the one that ruins shares), and copies everything as JSON. The page is fetched once by the server, meta tags only, stored nowhere.',
+    icon: 'link-2',
+    intents: [
+      'open graph preview tool',
+      'social media preview checker',
+      'og image tester',
+      'link preview debugger',
+      'twitter card validator',
+      'facebook share preview',
+      'check og tags online',
+      'slack link preview test',
+    ],
+    features: [
+      'Three live previews from real tags: large card, X summary, Slack unfurl',
+      'A tag inspector with present/missing badges and fix-first notes',
+      'Missing-tag placeholders drawn as dashed slots so gaps are visible',
+      'Copy the whole tag set as JSON; open the page in a new tab',
+      'Redirects followed (up to 3) with every hop validated; 8s timeout, 1MB cap',
+      'Fetch-once, store-never: only the public meta tags are read',
+    ],
+    howItWorks: [
+      'Paste the link you are about to share',
+      'Compare the three previews and fix what looks broken',
+      'Ship the link knowing the card will render right',
+    ],
+  },
+  {
+    id: 'doc-summarizer',
+    name: 'AI Document Summarizer',
+    kind: 'instant',
+    category: 'viewers',
+    status: 'live',
+    serverAssisted: true,
+    tagline: 'A TL;DR, the key points and the "so what" — from PDFs, DOCX or pasted text, in seconds.',
+    description:
+      'Long documents in, structured summaries out: a one-sentence TL;DR, three to six bullets that carry the substance, and a closing "so what" line. PDFs and DOCX files are read on this device first (pdf.js and mammoth extract the text locally), only the text travels to the AI gateway, and the answer comes back in seconds — nothing stored, no account, the language of the source preserved. The input cap is printed on the page, the free daily limit is shown on a live meter, and when a file is a scan the tool points you to OCR Studio instead of failing silently.',
+    icon: 'bot',
+    intents: [
+      'ai pdf summarizer',
+      'summarize document online free',
+      'docx summarizer',
+      'tl;dr generator',
+      'article summary generator',
+      'long text summary tool',
+      'ai summarize without signup',
+      'executive summary maker',
+    ],
+    features: [
+      'Structured output: TL;DR, 3-6 bullets, the "so what" line',
+      'PDF, DOCX, TXT and MD accepted; text extracted on this device first',
+      '24,000-character input cap, printed honestly on the page',
+      'Live meter: free daily uses left, reset at midnight UTC',
+      'Scan PDFs are refused with a pointer to OCR Studio, not a silent failure',
+      'Copy or download the summary; nothing is stored anywhere',
+    ],
+    howItWorks: [
+      'Drop a PDF/DOCX or paste the text — extraction happens locally',
+      'Press Summarize: the text goes to the AI gateway once, for that answer',
+      'Read, copy or download — the meter shows what is left for today',
+    ],
+    deviceNote:
+      'This is the one toolbox category that is not fully on-device: the extracted text is sent to the AI provider for the answer and never stored. Every AI tool page says so.',
+  },
+  {
+    id: 'chat-with-pdf',
+    name: 'Chat with PDF',
+    kind: 'instant',
+    category: 'viewers',
+    status: 'live',
+    serverAssisted: true,
+    tagline: 'Ask your PDF questions and get answers strictly from the document — not from the internet.',
+    description:
+      'Load a PDF and talk to it: summaries, definitions, "what does section 3 mean", the number on page 12. The document\'s text is extracted on this device and travels with each question to the AI gateway, which is instructed to answer strictly from the document — if it is not in there, the answer says so in one line instead of improvising. Recent turns are kept for follow-up questions, the context cap is shown in the header, and the free daily quota lives on a meter. Nothing from the conversation is stored.',
+    icon: 'message-square-text',
+    intents: [
+      'chat with pdf',
+      'ask questions to pdf ai',
+      'pdf chatbot free no signup',
+      'talk to a document',
+      'ai pdf question answer',
+      'query pdf content',
+      'pdf reader with ai',
+      'chatgpt for pdf free',
+    ],
+    features: [
+      'Answers constrained to the document — no invented facts, no web knowledge',
+      'Up to 30,000 characters of the PDF in context, cap shown in the header',
+      'Follow-ups: the last turns ride along for "what about the other one?"',
+      'Copy any answer; Enter asks, Shift+Enter is a new line',
+      'Scanned PDFs are pointed to OCR Studio first instead of failing quietly',
+      'Live daily meter; nothing about the chat is stored',
+    ],
+    howItWorks: [
+      'Drop the PDF — text extraction runs locally, page by page',
+      'Ask in plain words; the answer quotes the document when it anchors one',
+      'Follow up as long as the question stands; close the doc to start clean',
+    ],
+    deviceNote:
+      'Not fully on-device by nature: the extracted text and your questions go to the AI provider per answer and are never stored. The page keeps saying so.',
+  },
+  {
+    id: 'email-assistant',
+    name: 'AI Email Assistant',
+    kind: 'instant',
+    category: 'text',
+    status: 'live',
+    serverAssisted: true,
+    tagline: 'Write, improve or reply to emails in six tones — drafts you would actually send.',
+    description:
+      'Three jobs, one tool: Write turns a brief into a sendable email, Improve cleans up your draft without touching its intent or facts, and Reply reads the incoming email plus your optional points and drafts the answer. Six tones from Professional to Casual, a regenerate button for a second take, and output that stays prose — no "Here is your email" scaffolding, no fake signatures. The text goes to the AI gateway per run and is never stored; drafts live in the tab only.',
+    icon: 'mail',
+    intents: [
+      'ai email writer',
+      'email reply generator',
+      'professional email writer free',
+      'improve my email draft',
+      'follow up email generator',
+      'polite reminder email maker',
+      'write email with ai no signup',
+      'business email assistant',
+    ],
+    features: [
+      'Write, Improve and Reply modes with the fields each one actually needs',
+      'Six tones: Professional, Friendly, Direct, Apologetic, Persuasive, Casual',
+      'Improve keeps your intent and facts exactly; Reply covers your listed points',
+      'Regenerate for a second take without retyping anything',
+      'Copy the draft; drafts live in the tab, nothing persists',
+      'Live daily meter with the midnight-UTC reset stated plainly',
+    ],
+    howItWorks: [
+      'Pick the job — write, improve or reply — and give it the raw material',
+      'Choose the tone and run; the draft comes back as plain sendable prose',
+      'Copy it out, tweak the two words only you would phrase differently, send',
+    ],
+    deviceNote:
+      'Not fully on-device: the brief, draft or incoming email travels to the AI provider per run and is never stored. The notice under the tool says so every time.',
   },
 ]
 
