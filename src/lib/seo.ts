@@ -116,6 +116,33 @@ const SEO_TITLES: Record<string, string> = {
   'video-studio': 'Video Studio — compress and trim with real ffmpeg',
   'bg-remove': 'Background Remover — AI cutouts on this device',
   'speed-test': 'Internet Speed Test — download, upload, ping, jitter',
+  // --------------------------------------------------- R17 batch (101–126)
+  'doc-summarizer': 'AI Document Summarizer — TL;DR, key points and the "so what"',
+  'chat-with-pdf': 'Chat with PDF — answers strictly from your document',
+  'ocr-studio': 'OCR Studio — text from images & scanned PDFs, 8 languages',
+  'email-assistant': 'AI Email Assistant — write, improve or reply, six tones',
+  'meeting-notes': 'AI Meeting Notes Generator — transcripts to clean minutes',
+  'ai-translator': 'AI Translator — 23 languages, natural or faithful style',
+  'grammar-studio': 'Grammar & Paraphrasing Studio — fix grammar or paraphrase',
+  flashcards: 'AI Flashcard Generator — notes to cards, Anki-ready CSV',
+  'mini-crm': 'Mini CRM — a five-stage pipeline for freelancers, CSV',
+  quotation: 'Quotation Generator — line items, GST/VAT, total in words',
+  'expense-tracker': 'Expense Tracker — month totals, categories, budget line',
+  'appointment-scheduler': 'Appointment Scheduler — slot grids with .ics & Calendar invites',
+  'inventory-manager': 'Inventory Manager — stock by SKU, low-stock alerts, value',
+  'payment-reminder': 'Payment Reminder Generator — gentle, firm and final tones',
+  'proposal-builder': 'Proposal Builder — client-ready proposals, Save as PDF',
+  'profit-loss-calculator': 'Profit & Loss Calculator — gross, margins, bottom line',
+  'citation-generator': 'Citation Generator — APA, MLA, Chicago, IEEE + in-text',
+  'quiz-generator': 'Quiz Generator — notes to MCQs, take it in the page',
+  'study-planner': 'Study Planner — day-by-day plan with spaced revision',
+  'math-solver': 'Math Solver — step-by-step solutions, working shown',
+  'mind-map': 'Mind Map Maker — outline to map, drag, SVG & PNG export',
+  'flowchart-maker': 'Diagram & Flowchart Maker — real shapes, arrows, SVG export',
+  'api-tester': 'API Tester — send requests, inspect responses, copy as cURL',
+  'sql-playground': 'SQL Playground — real SQLite in the tab, sample data',
+  'og-preview': 'Open Graph Preview — see the social card before you post',
+  'duplicate-file-finder': 'Duplicate File Finder — find duplicates by content hash',
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -320,6 +347,59 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
     'AI cutouts and solid-color background keys computed in this tab — transparent PNG out, checkerboard compare slider, and your photo never leaves the device.',
   'speed-test':
     'Measure real download, upload, ping, jitter and bufferbloat right in this tab — then see what your line can carry, from 4K streaming to HD calls. No app, nothing stored.',
+  // --------------------------------------------------- R17 batch (101–126)
+  'doc-summarizer':
+    'PDFs, DOCX or pasted text become a TL;DR, 3–6 key bullets and a "so what" line. Files are read on this device; only the text travels to the AI gateway.',
+  'chat-with-pdf':
+    'Ask your PDF questions and get answers strictly from the document. Text is read on this device, recent turns ride along for follow-ups, nothing stored.',
+  'ocr-studio':
+    'Pull text from images and scanned PDFs in eight languages. The OCR engine runs in this tab — photos, screenshots and scans never leave your device.',
+  'email-assistant':
+    'Write from a brief, improve your draft, or reply to an incoming email — six tones, one-tap regenerate. Drafts are AI-written from your text, never stored.',
+  'meeting-notes':
+    'Drop a messy transcript and get clean minutes — overview, decisions, action items with owners, open questions, next steps. Nothing invented, nothing stored.',
+  'ai-translator':
+    'Translate into 23 languages or any you name — Natural or Faithful style, formatting preserved. Text goes to the AI gateway and is never stored.',
+  'grammar-studio':
+    'Fix grammar only, or paraphrase in Standard, Formal, Simple or Concise — your facts stay facts. Word counts and a "shorter by" percent show the edit.',
+  flashcards:
+    'Paste notes and get recall-testing flashcards — flip in the tab, shuffle for revision, export a Question/Answer CSV that Anki imports. Notes read locally first.',
+  'mini-crm':
+    'A freelancer-sized pipeline: deals from Lead to Won with values and notes, live open and won totals, search and CSV backup — all on this device.',
+  quotation:
+    'Line items, discount before tax, GST or VAT at your rate, the grand total in words — Indian numbering for rupees. A print-ready sheet; quotes saved locally.',
+  'expense-tracker':
+    'Log spends in seconds and watch month totals, category bars and your budget line update live. Kept in this browser, CSV out when you outgrow it.',
+  'appointment-scheduler':
+    'Set services and working hours; any date becomes a slot grid. Bookings give Google Calendar links, .ics files and invite text — kept in this browser.',
+  'inventory-manager':
+    'Track stock by SKU with one-tap stock in/out, low-stock items surfaced on top and live total value. Persists in this browser; CSV export included.',
+  'payment-reminder':
+    'Unpaid invoices become ready-to-send reminders in three tones — gentle, firm, final — as email or WhatsApp text, with days overdue computed live.',
+  'proposal-builder':
+    'Fill a form; the client proposal lands on a live printable sheet — overview, scope, timeline, investment, terms, acceptance block. Print gives a clean PDF.',
+  'profit-loss-calculator':
+    'Name revenue lines, split costs into cost-of-goods and operating, and the P&L builds itself — gross, operating and net profit with margins, print-ready.',
+  'citation-generator':
+    'APA 7, MLA 9, Chicago 17 and IEEE references for websites, books, journals, news and videos — each style\'s real rules, with the in-text citation shown alongside.',
+  'quiz-generator':
+    'Paste notes, choose count and difficulty, get a multiple-choice quiz you take right in the page — score, per-question explanations and a CSV answer key.',
+  'study-planner':
+    'Topics, weights and confidence in, exam date in — a day-by-day plan front-loading weak topics, with spaced revision passes and a buffer day before the exam.',
+  'math-solver':
+    'Paste an equation, percentage or word problem and get the full working, step by step, ending in a clear final answer. Quick mode when you only need the result.',
+  'mind-map':
+    'Paste an indented outline and the map builds itself; add, rename and drag nodes, tidy in one click. SVG and 2x PNG exports, auto-saved in this browser.',
+  'flowchart-maker':
+    'Build flowcharts with real shapes — process boxes, decision diamonds, start/end pills — label branches, drag, tidy in one click, export SVG or 2x PNG.',
+  'api-tester':
+    'Fire GET/POST/PATCH and more straight from the browser, inspect status, timing, headers and the pretty-printed body, then copy the exact request as cURL.',
+  'sql-playground':
+    'Real SQLite (sql.js) in the tab — create tables, load the sample dataset, run queries into a results grid, open or export .sqlite files. Nothing to install.',
+  'og-preview':
+    'See a link\'s real social card before you post — Facebook, X and Slack previews from the actual OG tags, with an inspector that flags what to fix.',
+  'duplicate-file-finder':
+    'Find true duplicates by SHA-256 content hash, not name. Groups sort by wasted bytes, a CSV report included. Your files never leave this device.',
 }
 
 /**
@@ -2297,6 +2377,447 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'Are my slides uploaded anywhere?',
       a: 'No. Slides travel through the live session at full quality and exist only on the devices in it.',
+    },
+  ],
+  // --------------------------------------------------- R17 batch (101–126)
+  'doc-summarizer': [
+    {
+      q: 'Is my document uploaded?',
+      a: 'The file never leaves this device — pdf.js and mammoth extract the text locally. Only the extracted text travels to the AI gateway, and nothing is stored.',
+    },
+    {
+      q: 'What does the summary look like?',
+      a: 'A one-sentence TL;DR, three to six bullets carrying the substance, and a closing "so what" line — the same structure on every document, in the language of the source.',
+    },
+    {
+      q: 'How much can I summarize at once?',
+      a: '24,000 characters of text — the cap is printed on the page. Scanned PDFs are pointed to OCR Studio first instead of failing quietly.',
+    },
+    {
+      q: 'Is there a usage limit?',
+      a: 'A free daily meter on the page shows the uses left and resets at midnight UTC. No account needed.',
+    },
+  ],
+  'chat-with-pdf': [
+    {
+      q: 'Does my PDF get uploaded?',
+      a: 'The file itself is read on this device; the extracted text travels with each question to the AI gateway, which is instructed to answer strictly from the document. Nothing is stored.',
+    },
+    {
+      q: 'What if the answer is not in the PDF?',
+      a: 'It says so in one line instead of improvising. The model is constrained to the document — no invented facts, no outside knowledge.',
+    },
+    {
+      q: 'Can I ask follow-up questions?',
+      a: 'Yes — the recent turns ride along, so "what about the other one?" works. The 30,000-character context cap is shown in the header.',
+    },
+    {
+      q: 'What about scanned PDFs?',
+      a: 'Scanned pages hold images, not text. They are pointed to OCR Studio first — it converts the pages to text on this device, then chat works on that.',
+    },
+  ],
+  'ocr-studio': [
+    {
+      q: 'Is my document uploaded anywhere?',
+      a: 'No. The OCR engine (Tesseract, WebAssembly) runs in this tab — images decode locally and scanned PDFs render page by page locally. Only the one-time engine download comes from a CDN.',
+    },
+    {
+      q: 'Which languages does it read?',
+      a: 'Eight, combinable per run — English, Hindi, Spanish, French, German, Arabic, Simplified Chinese and Japanese — so eng+hin handles mixed-language pages.',
+    },
+    {
+      q: 'How big a scan can it take?',
+      a: 'Images (PNG, JPG, WebP, BMP) go one by one; scanned PDFs render their first 8 pages at 2x for accuracy. Progress is the engine\'s real percentage, not a fake spinner.',
+    },
+    {
+      q: 'Can I use the extracted text?',
+      a: 'Yes — copy per file or per page, with word and character counts on every result label, or download everything as .txt.',
+    },
+  ],
+  'email-assistant': [
+    {
+      q: 'What can it actually do?',
+      a: 'Three jobs: Write turns a brief into a sendable email, Improve cleans your draft without touching intent or facts, and Reply reads the incoming email plus your points and drafts the answer.',
+    },
+    {
+      q: 'Which tones are there?',
+      a: 'Professional, Friendly, Direct, Apologetic, Persuasive and Casual — pick one per run, and regenerate for a second take without retyping anything.',
+    },
+    {
+      q: 'Is my email text stored?',
+      a: 'It goes to the AI gateway for the one reply and is not stored. Output stays prose — no "Here is your email" scaffolding, no fake signatures.',
+    },
+  ],
+  'meeting-notes': [
+    {
+      q: 'What input does it take?',
+      a: 'The raw transcript in any form — Zoom exports, voice-recorder text, your own shorthand — pasted, or as TXT, MD, DOCX and PDF files read locally first.',
+    },
+    {
+      q: 'What do the minutes look like?',
+      a: 'A two-sentence overview, the decisions actually made, action items with owners (or an honest Unassigned), the questions left open, and next steps.',
+    },
+    {
+      q: 'Will it invent names or numbers?',
+      a: 'It is told not to: names keep their spelling, numbers keep their value, and unclear points land in Open questions instead of being smoothed over.',
+    },
+    {
+      q: 'Where does the transcript go?',
+      a: 'Only to the AI gateway, for the one pass — never stored. Copy or download the minutes when they land.',
+    },
+  ],
+  'ai-translator': [
+    {
+      q: 'Which languages can it translate into?',
+      a: 'Twenty-three presets cover the languages people really translate into from here — English, Hindi, Spanish, French, German, Arabic, Chinese, Japanese and more — and "Other…" takes any language you type.',
+    },
+    {
+      q: 'What is the difference between Natural and Faithful?',
+      a: 'Natural reads as if it were written in the target language; Faithful mirrors the original structure sentence by sentence. You choose per run — neither changes the facts.',
+    },
+    {
+      q: 'Does formatting survive the translation?',
+      a: 'Yes. Line breaks, lists, numbering, code snippets and URLs are kept, and proper nouns stay proper rather than being transliterated.',
+    },
+    {
+      q: 'Is my text stored anywhere?',
+      a: 'It travels to the AI gateway for the one translation and is never stored — no account, no history. The daily-use meter lives on the page.',
+    },
+  ],
+  'grammar-studio': [
+    {
+      q: 'Will it rewrite my meaning?',
+      a: 'No. Fix grammar deliberately touches nothing else; the four paraphrase modes (Standard, Formal, Simple, Concise) keep every fact and claim exactly.',
+    },
+    {
+      q: 'What is Concise mode good for?',
+      a: 'Tightening. It reports a "shorter by" percentage so you see what the edit actually did, alongside live word counts on both sides.',
+    },
+    {
+      q: 'How much text fits in one run?',
+      a: '24,000 characters — the cap is printed on the page. Copy or download the edited text, and the free daily quota lives on a meter.',
+    },
+  ],
+  flashcards: [
+    {
+      q: 'How many cards per run?',
+      a: 'You choose, from 4 to 24, before the run. Questions stay specific and unambiguous; answers are brief and self-contained.',
+    },
+    {
+      q: 'Can I use the cards in Anki?',
+      a: 'Yes — the CSV export is (Question, Answer), which Anki imports directly. Any other app that reads CSV takes it too.',
+    },
+    {
+      q: 'Are my notes uploaded?',
+      a: 'Files are read on this device first (TXT, MD, DOCX, PDF); only the text goes to the AI gateway. Nothing stored, and the daily meter lives on the page.',
+    },
+    {
+      q: 'What if a run comes back untidy?',
+      a: 'The parser is defensive: a malformed run shows the raw text honestly instead of fake cards — regenerate and it usually cleans up.',
+    },
+  ],
+  'mini-crm': [
+    {
+      q: 'Who is it for?',
+      a: 'Freelancers and one-person businesses who need a deal pipeline without a CRM subscription: five stages, deal values, and a note on each card saying what actually happened.',
+    },
+    {
+      q: 'Where does my pipeline data live?',
+      a: 'In this browser, on this device — no account, no server. CSV export is the backup, and the day you outgrow it, the spreadsheet takes over.',
+    },
+    {
+      q: 'What do the totals mean?',
+      a: 'Open pipeline sums the deals still moving; Won sums the closed-won values. Both compute live from the card values as you edit them.',
+    },
+    {
+      q: 'Can I find a deal later?',
+      a: 'Search covers deal names, clients, contacts and notes, and every card moves stages with one select.',
+    },
+  ],
+  quotation: [
+    {
+      q: 'How is the discount applied?',
+      a: 'Before tax, as every accountant expects: the discount comes off the subtotal first, then GST or VAT computes on the discounted base.',
+    },
+    {
+      q: 'What is the total in words?',
+      a: 'The grand total is spelled out — Indian numbering (lakh, crore) for rupees, international thousands for the rest. The label follows the currency you pick.',
+    },
+    {
+      q: 'Can I reuse a quote?',
+      a: 'Quotes save in this browser with client, number and total, and reload with one click. The sheet prints as the clean PDF a client expects, with validity date and your terms.',
+    },
+    {
+      q: 'What about non-rupee currencies?',
+      a: 'Set any currency and the tax label follows; a 0% rate removes the tax line entirely.',
+    },
+  ],
+  'expense-tracker': [
+    {
+      q: 'Where does my expense data live?',
+      a: 'In this browser, on this device — auto-saved after every entry, no account, no cloud. CSV export moves the ledger into any spreadsheet whenever you want it out.',
+    },
+    {
+      q: 'Can I set a monthly budget?',
+      a: 'Yes — a budget per month with a live progress line that warns you before you cross it.',
+    },
+    {
+      q: 'Which categories are there?',
+      a: 'Twelve colored categories covering the usual spends, plus a note field for context. Month totals, category bars and the top spend recompute on every keystroke.',
+    },
+    {
+      q: 'Can I delete entries?',
+      a: 'Delete or re-add freely — the totals recompute immediately, and other months stay untouched in their tabs.',
+    },
+  ],
+  'appointment-scheduler': [
+    {
+      q: 'Where are my services and bookings kept?',
+      a: 'In this browser, on this device — no account, no server. Clearing browser data clears the register, so use the .ics export as your backup.',
+    },
+    {
+      q: 'What exactly does a client receive?',
+      a: 'A Google Calendar link that pre-fills the event, a downloadable .ics their app imports, and copy-ready invite text for WhatsApp or email.',
+    },
+    {
+      q: 'How long can a service be?',
+      a: 'Any duration you choose — a 15-minute slot or a two-hour workshop. Working hours shape the grid, taken slots grey out, and past dates lock.',
+    },
+  ],
+  'inventory-manager': [
+    {
+      q: 'Where is my inventory stored?',
+      a: 'In this browser on this device — every change auto-saves. CSV export hands the sheet to your accountant; clearing browser data clears the register.',
+    },
+    {
+      q: 'How does low-stock work?',
+      a: 'You set a reorder level per item. Anything at or below it surfaces at the top of the list; the rest stays quiet until you need it.',
+    },
+    {
+      q: 'Can I see the value of my stock?',
+      a: 'Yes — the total inventory value computes live from quantity × cost of what you actually hold, and updates on every stock in and out.',
+    },
+    {
+      q: 'How big can it get?',
+      a: 'It is sized for small shops and home stockrooms: search by name or SKU keeps it navigable, and CSV export moves it to a spreadsheet when you outgrow it.',
+    },
+  ],
+  'payment-reminder': [
+    {
+      q: 'What do I enter?',
+      a: 'The unpaid invoice: client, invoice number, amount and due date. Days overdue compute live from the due date as time passes.',
+    },
+    {
+      q: 'What are the three tones?',
+      a: 'Gentle for the first nudge, firm for the follow-up, final notice for the one that has waited too long — each a complete, sendable message.',
+    },
+    {
+      q: 'How do I send a reminder?',
+      a: 'One tap copies the email subject and body, or the WhatsApp-ready text; mailto: and wa.me links come prefilled with your message.',
+    },
+    {
+      q: 'Does it track what I sent?',
+      a: 'Yes — sent badges on each invoice show who has been nudged, and how hard.',
+    },
+  ],
+  'proposal-builder': [
+    {
+      q: 'What sections does a proposal have?',
+      a: 'Overview, scope of work, timeline, investment and terms — each a plain field that lands in its right place on the live sheet, with the acceptance block and signature lines at the foot.',
+    },
+    {
+      q: 'How do I send it to the client?',
+      a: 'Print — the browser dialog offers Save as PDF — and attach. The layout, the part freelancers usually lose hours to, is already done.',
+    },
+    {
+      q: 'Does it keep scope honest?',
+      a: 'Deliverable bullets and milestone lines are part of the sheet, so both sides agree on what is included before signatures.',
+    },
+  ],
+  'profit-loss-calculator': [
+    {
+      q: 'What does it compute?',
+      a: 'From your revenue and cost lines: gross profit, operating profit and net profit, each with its margin as a percentage — updating on every keystroke.',
+    },
+    {
+      q: 'Why split costs into two groups?',
+      a: 'Cost-of-goods and operating costs produce gross and operating profit separately — the breakdown owners get asked for at banks and reviews.',
+    },
+    {
+      q: 'Can I print it?',
+      a: 'Yes — the statement prints as a clean document (the browser dialog also offers Save as PDF), with a period label — month, quarter, financial year — keeping the run honest.',
+    },
+  ],
+  'citation-generator': [
+    {
+      q: 'Which citation styles are supported?',
+      a: 'APA 7th, MLA 9th, Chicago 17th (author–date) and IEEE — each implementing its style guide\'s real rules, not a loose approximation.',
+    },
+    {
+      q: 'Does it give the in-text citation too?',
+      a: 'Yes — the in-text form shows next to every full reference, with each style\'s own name formatting and et al. thresholds applied.',
+    },
+    {
+      q: 'Which source types can I cite?',
+      a: 'Websites, books, journal articles, news pieces and videos, with repeatable authors formatted per style.',
+    },
+    {
+      q: 'Can I build a whole bibliography?',
+      a: 'Yes — entries collect into a list that numbers for IEEE and alphabetizes for the rest. Copy one, copy all, or download it as .txt.',
+    },
+  ],
+  'quiz-generator': [
+    {
+      q: 'What do the questions look like?',
+      a: 'Multiple choice, four options each, with distractors drawn from the material\'s own near-misses — not generic filler. You pick the count and the difficulty: easy, medium or hard.',
+    },
+    {
+      q: 'Can I take the quiz here?',
+      a: 'Yes — take it inside the page, submit, and see the score with a one-line explanation per question. The CSV answer key loads into any quiz or LMS tool.',
+    },
+    {
+      q: 'Are my notes uploaded?',
+      a: 'The notes travel to the AI gateway to generate the quiz and are not stored. No account; the free daily meter is on the page.',
+    },
+    {
+      q: 'What material works best?',
+      a: 'Chapters, lecture notes and definition lists — anything factual. A few sentences give the model little to test against.',
+    },
+  ],
+  'study-planner': [
+    {
+      q: 'How is the plan ordered?',
+      a: 'Weak topics come first with the longer blocks — weight × inverse-confidence priority — and every topic gets a second, lighter pass days later: spaced repetition, scheduled instead of aspirational.',
+    },
+    {
+      q: 'What if I miss a day?',
+      a: 'Tick sessions off as you finish; the progress bar shows the truth. Regenerate anytime and the plan adapts to what is left.',
+    },
+    {
+      q: 'Where does the plan live?',
+      a: 'In this browser — no account. The checklist, the hours per day you set and the buffer day before the exam all persist locally.',
+    },
+  ],
+  'math-solver': [
+    {
+      q: 'What kinds of problems does it handle?',
+      a: 'Algebra, arithmetic, percentages, ratios and word problems in plain words — typed or pasted, ending in a clear final answer with a quick verification when cheap.',
+    },
+    {
+      q: 'Does it show the working?',
+      a: 'Yes — full steps, not just the result. Quick mode skips the steps when you only need the answer.',
+    },
+    {
+      q: 'Can I solve homework from a photo?',
+      a: 'Go through OCR Studio first: it turns the image into text on this device, then the solver works on the text. The chain is honest about where each part runs.',
+    },
+    {
+      q: 'Is my problem stored anywhere?',
+      a: 'The text travels to the AI gateway for the one solution and is not stored. No account; the daily meter is on the page.',
+    },
+  ],
+  'mind-map': [
+    {
+      q: 'How fast can I build a map?',
+      a: 'Paste an indented outline — indentation is depth — and the whole map builds itself in one paste. Or work node by node: select, add child, rename.',
+    },
+    {
+      q: 'What if I drag everything into spaghetti?',
+      a: 'Tidy restores a clean layered layout in one click, branch colors inherit down the tree, and Undo covers the last 24 states.',
+    },
+    {
+      q: 'Does it save my work?',
+      a: 'The map auto-saves to this browser between visits — no account, nothing uploaded.',
+    },
+    {
+      q: 'What exports are there?',
+      a: 'SVG for crisp scaling and editing, and a 2x-resolution PNG for slides and documents.',
+    },
+  ],
+  'flowchart-maker': [
+    {
+      q: 'Which shapes are there?',
+      a: 'The ones that mean things in real flowcharts: rounded pills for start/end, rectangles for processes, diamonds for decisions — with labeled arrows between.',
+    },
+    {
+      q: 'How do I connect two shapes?',
+      a: 'Switch to Connect mode, click the first node, then the second — the arrow appears with an editable label for the yes/no branches.',
+    },
+    {
+      q: 'Does it auto-save?',
+      a: 'Yes — the diagram persists in this browser between visits. Undo covers the last 24 moves, and Tidy restores a layered layout after a free-form dragging session.',
+    },
+    {
+      q: 'What can I export?',
+      a: 'SVG for editing or crisp print, and a 2x PNG for slides and docs.',
+    },
+  ],
+  'api-tester': [
+    {
+      q: 'Do my API requests go through ShareOnWeb servers?',
+      a: 'No — requests fire from your browser straight to the API you name. Anything reachable from your machine stays reachable here.',
+    },
+    {
+      q: 'Why does a request fail here but work in Postman?',
+      a: 'Browsers enforce CORS: the API must answer with permissive headers. The tool names the real blocker instead of hiding it, and browser-forbidden headers are called out honestly.',
+    },
+    {
+      q: 'Can I share the exact request with a teammate?',
+      a: 'Yes — copy-as-cURL puts the full request on your clipboard as a curl command they can run in a terminal unchanged.',
+    },
+  ],
+  'sql-playground': [
+    {
+      q: 'Is this real SQL?',
+      a: 'Real SQLite, via sql.js on WebAssembly — the same engine running in your tab. Multi-statement scripts wrap in a transaction: a mid-script failure rolls back and names the exact line.',
+    },
+    {
+      q: 'Can I practice on sample data?',
+      a: 'One click loads a customers-products-orders dataset with a demo join, so you can practice SELECT, JOIN and GROUP BY before touching your own schema.',
+    },
+    {
+      q: 'Where is my database?',
+      a: 'In this tab. Open an existing .sqlite file, export the live database, or download any result as CSV — nothing uploads, nothing to install.',
+    },
+    {
+      q: 'How do I run a query?',
+      a: 'Ctrl/Cmd+Enter runs the editor\'s content; results land in a proper grid with sticky headers, row counts and per-result CSV export.',
+    },
+  ],
+  'og-preview': [
+    {
+      q: 'What does it check on a link?',
+      a: 'The real Open Graph tags: og:title, og:description, og:image, og:url, og:type, og:site_name and the twitter pair — each with a present/missing badge and fix-first notes for the gaps.',
+    },
+    {
+      q: 'Which previews do I get?',
+      a: 'Three, side by side, rendered from the page\'s actual tags: a Facebook/WhatsApp/LinkedIn-style large card, an X/Twitter summary card and a Slack unfurl.',
+    },
+    {
+      q: 'What if tags are missing?',
+      a: 'The previews draw dashed placeholder slots so the gaps are visible — exactly what a shared link would look like empty.',
+    },
+    {
+      q: 'Does it work on any URL?',
+      a: 'It fetches the page once through a guarded meta reader and follows redirects up to a limit; private or non-responding hosts come back with an honest error.',
+    },
+  ],
+  'duplicate-file-finder': [
+    {
+      q: 'How are duplicates detected?',
+      a: 'By content: files group by exact size first, then SHA-256 hash locally through the Web Crypto API. Identical hashes mean identical bytes — a rename fools nothing.',
+    },
+    {
+      q: 'Do my files get uploaded?',
+      a: 'No — hashing happens in this tab. Files over 256 MB use an honest fast-hash (first and last 16 MB plus length), badged as such.',
+    },
+    {
+      q: 'Why can\'t I drag a whole folder in?',
+      a: 'Browsers cannot enumerate dragged folders, so use the folder picker — it grants exactly the folder you chose, nothing more.',
+    },
+    {
+      q: 'How do I know what I can free?',
+      a: 'Groups sort by wasted bytes with a recoverable-space summary on top, and every group exports to CSV with paths, sizes and hashes. A 5,000-file cap keeps the tab responsive.',
     },
   ],
 }
