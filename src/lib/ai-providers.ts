@@ -31,6 +31,8 @@ export type AiTask =
   | 'translate'
   | 'grammar'
   | 'flashcards'
+  | 'quiz'
+  | 'math'
 
 interface ProviderConfig {
   name: 't2t' | 'mm'

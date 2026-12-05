@@ -43,6 +43,12 @@ const CURATED: string[] = [
   'paraphrasing', 'grammar checker', 'flashcard maker', 'study cards',
   'crm', 'pipeline tracker', 'quotation generator', 'price quote',
   'appointment scheduler', 'booking slots', 'ics file', 'mind map',
+  'expense tracker', 'budget tracker', 'inventory manager', 'stock register',
+  'payment reminder', 'invoice reminder', 'proposal template', 'proposal builder',
+  'profit and loss', 'p and l statement', 'net profit calculator',
+  'quiz generator', 'mcq generator', 'practice test', 'math solver',
+  'step by step math', 'study planner', 'revision timetable', 'flowchart maker',
+  'flowchart', 'diagram maker', 'decision tree', 'process flow',
 ]
 
 export function slugifyQuery(q: string): string {

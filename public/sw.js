@@ -9,7 +9,7 @@
 //
 // Bump VERSION whenever the precache list or a strategy changes; activation
 // deletes every older cache.
-const VERSION = 'sow-shell-v20'
+const VERSION = 'sow-shell-v21'
 
 // Instant tools open and run entirely in the browser, so their page shells
 // (the server HTML plus every /_next/static asset the HTML references) are
@@ -38,6 +38,13 @@ const INSTANT_TOOLS = [
   '/pace', '/one-rep-max', '/fraction', '/quadratic',
   '/spreadsheet', '/chart-maker', '/resume', '/video-studio',
   '/bg-remove', '/speed-test',
+  '/ocr-studio', '/duplicate-file-finder', '/citation-generator', '/api-tester', '/sql-playground',
+  '/og-preview', '/doc-summarizer', '/chat-with-pdf', '/email-assistant',
+  '/meeting-notes', '/ai-translator', '/grammar-studio', '/flashcards',
+  '/mini-crm', '/quotation', '/appointment-scheduler', '/mind-map',
+  '/expense-tracker', '/inventory-manager', '/payment-reminder', '/proposal-builder',
+  '/profit-loss-calculator', '/quiz-generator', '/study-planner', '/math-solver',
+  '/flowchart-maker',
 ]
 
 const SHELL_ASSETS = [

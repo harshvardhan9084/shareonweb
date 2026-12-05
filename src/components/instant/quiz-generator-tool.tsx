@@ -1,0 +1,338 @@
+'use client'
+
+// AI Quiz Generator — notes in, a multiple-choice quiz out. The model returns
+// strict JSON (the system prompt demands it); the client parses defensively
+// and, if the parse fails, shows the raw text instead of pretending. The quiz
+// is taken right here: pick options, submit, see the score with explanations.
+// CSV export carries the quiz into any LMS or quiz app.
+
+import { useCallback, useState } from 'react'
+import { Download, Loader2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
+import { DropZone, downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
+import { callAiTask, AiCallError } from '@/lib/ai-usage'
+import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
+import { cn } from '@/lib/utils'
+
+const MAX_CHARS = 24_000
+
+interface Question {
+  q: string
+  options: string[]
+  answer: number // 0-based index into options
+  explain: string
+}
+
+async function notesToText(file: File): Promise<string> {
+  const name = file.name.toLowerCase()
+  if (name.endsWith('.pdf')) {
+    const pdfjs = await getPdfjs()
+    const doc = await pdfjs.getDocument({ data: await fileToPdfData(file), isEvalSupported: false }).promise
+    let out = ''
+    const pages = Math.min(doc.numPages, 25)
+    for (let n = 1; n <= pages; n++) {
+      const page = await doc.getPage(n)
+      const content = await page.getTextContent()
+      out += content.items.map((item) => ('str' in item ? item.str : '')).join(' ')
+      out += '\n\n'
+      page.cleanup()
+    }
+    void doc.destroy()
+    return out
+  }
+  if (name.endsWith('.docx')) {
+    const mammoth = (await import('mammoth/mammoth.browser.min.js')).default
+    const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })
+    return result.value
+  }
+  return file.text()
+}
+
+/** Defensive parse: strips markdown fences, finds the JSON array, keeps only
+ *  questions with a stem, exactly 4 options and a valid answer index. */
+function parseQuiz(raw: string): Question[] | null {
+  let s = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '')
+  const start = s.indexOf('[')
+  const end = s.lastIndexOf(']')
+  if (start === -1 || end === -1 || end <= start) return null
+  s = s.slice(start, end + 1)
+  try {
+    const arr = JSON.parse(s) as unknown
+    if (!Array.isArray(arr)) return null
+    const questions = arr
+      .map((c) => (typeof c === 'object' && c !== null ? (c as Record<string, unknown>) : null))
+      .filter((c): c is Record<string, unknown> => Boolean(c))
+      .map((c) => ({
+        q: String(c.q ?? '').trim(),
+        options: Array.isArray(c.options) ? (c.options as unknown[]).map((o) => String(o ?? '').trim()) : [],
+        answer: Number(c.answer),
+        explain: String(c.explain ?? '').trim(),
+      }))
+      .filter((c) => c.q && c.options.length === 4 && c.options.every((o) => o) && Number.isInteger(c.answer) && c.answer >= 0 && c.answer < 4)
+      .map((c) => ({ ...c, explain: c.explain || 'The correct option is highlighted.' }))
+    return questions.length > 0 ? questions : null
+  } catch {
+    return null
+  }
+}
+
+function toCsv(qs: Question[]): string {
+  const esc = (v: string) => `"${v.replace(/"/g, '""')}"`
+  const head = 'Question,Option A,Option B,Option C,Option D,Correct,Explanation'
+  return (
+    head +
+    '\n' +
+    qs
+      .map((q) => [q.q, ...q.options, q.options[q.answer] ?? '', q.explain].map(esc).join(','))
+      .join('\n')
+  )
+}
+
+const LETTERS = ['A', 'B', 'C', 'D'] as const
+
+export function QuizGeneratorTool() {
+  const [text, setText] = useState('')
+  const [count, setCount] = useState(10)
+  const [level, setLevel] = useState<'easy' | 'medium' | 'hard'>('medium')
+  const [running, setRunning] = useState(false)
+  const [questions, setQuestions] = useState<Question[]>([])
+  const [raw, setRaw] = useState<string | null>(null)
+  const [picks, setPicks] = useState<Array<number | null>>([])
+  const [submitted, setSubmitted] = useState(false)
+  const [error, setError] = useState<AiCallError | null>(null)
+  const [readError, setReadError] = useState<string | null>(null)
+  const [reading, setReading] = useState(false)
+
+  const onFiles = useCallback(async (files: File[]) => {
+    const file = files[0]
+    if (!file) return
+    setReading(true)
+    setReadError(null)
+    setQuestions([])
+    setRaw(null)
+    setSubmitted(false)
+    try {
+      const extracted = await notesToText(file)
+      if (extracted.trim().length < 80) {
+        setReadError('That file carries too little text to quiz from — if it is a scan, run it through OCR Studio first.')
+      } else {
+        setText(extracted.slice(0, MAX_CHARS))
+      }
+    } catch {
+      setReadError('That file could not be read on this device.')
+    } finally {
+      setReading(false)
+    }
+  }, [])
+
+  const run = useCallback(async () => {
+    if (text.trim().length < 80) return
+    setRunning(true)
+    setError(null)
+    setQuestions([])
+    setRaw(null)
+    setSubmitted(false)
+    setPicks([])
+    try {
+      const result = await callAiTask('quiz', { text, count, level })
+      const parsed = parseQuiz(result.text)
+      if (parsed) {
+        setQuestions(parsed)
+        setPicks(parsed.map(() => null))
+      } else {
+        setRaw(result.text)
+      }
+    } catch (err) {
+      setError(err instanceof AiCallError ? err : new AiCallError('Something went wrong.', 'error'))
+    } finally {
+      setRunning(false)
+    }
+  }, [text, count, level])
+
+  const submit = useCallback(() => setSubmitted(true), [])
+
+  const overCap = text.length > MAX_CHARS
+  const ready = text.trim().length >= 80 && !overCap
+  const answered = picks.filter((p) => p !== null).length
+  const score = submitted ? picks.filter((p, i) => p !== null && questions[i] && p === questions[i].answer).length : 0
+
+  return (
+    <div>
+      <AiSetupCard />
+      <div className="flex flex-wrap items-center gap-2">
+        <AiMeter />
+      </div>
+      <div className="mt-4">
+        <DropZone
+          onFiles={(f) => void onFiles(f)}
+          accept=".txt,.md,.docx,.pdf"
+          multiple={false}
+          title="Drop your notes (TXT, MD, DOCX, PDF)"
+          hint="or paste the study material below — the file is read on this device first"
+        />
+      </div>
+      {reading && (
+        <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Reading the file on this device…
+        </p>
+      )}
+      {readError && <p className="mt-3 text-sm text-destructive">{readError}</p>}
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+        <div>
+          <Label htmlFor="qz-in" className="text-xs font-medium text-muted-foreground">Study material</Label>
+          <Textarea
+            id="qz-in"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Paste a chapter, lecture notes, definitions — the material the quiz should come from"
+            aria-label="Study material"
+            className="mt-1.5 min-h-40 text-sm"
+          />
+          <p className={`mt-1 text-xs ${overCap ? 'text-destructive' : 'text-muted-foreground'}`}>
+            {text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()} characters
+            {overCap ? ' — trim it down a little' : ''}
+          </p>
+        </div>
+        <div>
+          <Label htmlFor="qz-count" className="text-xs font-medium text-muted-foreground">Questions</Label>
+          <select
+            id="qz-count"
+            value={count}
+            onChange={(e) => setCount(Number(e.target.value))}
+            className="mt-1.5 h-10 w-full rounded-md border bg-background px-3 text-sm sm:w-24"
+          >
+            {[5, 8, 10, 15, 20].map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <Label htmlFor="qz-level" className="text-xs font-medium text-muted-foreground">Difficulty</Label>
+          <select
+            id="qz-level"
+            value={level}
+            onChange={(e) => setLevel(e.target.value as 'easy' | 'medium' | 'hard')}
+            className="mt-1.5 h-10 w-full rounded-md border bg-background px-3 text-sm sm:w-28"
+          >
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <AiRunButton onClick={() => void run()} running={running} label="Generate quiz" disabled={!ready} />
+        {questions.length > 0 && !submitted && (
+          <Button className="h-11" onClick={submit} disabled={answered === 0}>
+            Submit answers {answered > 0 && `(${answered}/${questions.length})`}
+          </Button>
+        )}
+        {submitted && (
+          <Button
+            variant="outline"
+            className="h-11 gap-2"
+            onClick={() => downloadBlob(new Blob([toCsv(questions)], { type: 'text/csv' }), 'quiz.csv')}
+          >
+            <Download className="size-4" aria-hidden="true" /> CSV (for any quiz app)
+          </Button>
+        )}
+      </div>
+      <AiErrorLine error={error} />
+
+      {raw && (
+        <div className="mt-4 rounded-lg border border-dashed bg-card p-4">
+          <p className="text-sm font-medium">The model did not return a clean quiz this time.</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            This is the raw output — press the button again for another take. Nothing was lost.
+          </p>
+          <pre className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-md bg-muted/40 p-3 text-xs">
+            {raw}
+          </pre>
+        </div>
+      )}
+
+      {submitted && (
+        <div
+          className={cn(
+            'mt-4 rounded-xl border p-4 text-sm font-medium',
+            score / Math.max(questions.length, 1) >= 0.6
+              ? 'border-primary/40 bg-accent/50'
+              : 'border-amber-500/40 bg-amber-500/10',
+          )}
+          role="status"
+        >
+          Score: {score} / {questions.length}
+          {score === questions.length
+            ? ' — clean sweep.'
+            : score / Math.max(questions.length, 1) >= 0.6
+              ? ' — solid. Read the explanations for the misses.'
+              : ' — read the explanations below, then re-study the weak parts.'}
+        </div>
+      )}
+
+      {questions.length > 0 && (
+        <ol className="mt-4 space-y-4">
+          {questions.map((q, qi) => {
+            const pick = picks[qi]
+            return (
+              <li key={`${qi}-${q.q.slice(0, 12)}`} className="rounded-xl border bg-card p-4">
+                <p className="text-sm font-medium">
+                  {qi + 1}. {q.q}
+                </p>
+                <div className="mt-2 grid gap-2">
+                  {q.options.map((opt, oi) => {
+                    const isPick = pick === oi
+                    const isRight = submitted && oi === q.answer
+                    const isWrongPick = submitted && isPick && oi !== q.answer
+                    return (
+                      <button
+                        key={oi}
+                        type="button"
+                        disabled={submitted}
+                        onClick={() =>
+                          setPicks((p) => {
+                            const next = [...p]
+                            next[qi] = oi
+                            return next
+                          })
+                        }
+                        aria-pressed={isPick}
+                        className={cn(
+                          'flex items-start gap-2 rounded-lg border p-2.5 text-left text-sm transition-colors',
+                          isRight && 'border-primary/50 bg-accent/60',
+                          isWrongPick && 'border-destructive/50 bg-destructive/10',
+                          !submitted && isPick && 'border-primary/50 bg-accent/40',
+                          !submitted && !isPick && 'hover:bg-accent/30',
+                          submitted && !isRight && !isWrongPick && 'opacity-70',
+                        )}
+                      >
+                        <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold">
+                          {LETTERS[oi]}
+                        </span>
+                        <span>{opt}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+                {submitted && (
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                    {pick === null && 'Not answered — ' }
+                    {q.explain}
+                  </p>
+                )}
+              </li>
+            )
+          })}
+        </ol>
+      )}
+
+      <AiNotice />
+      <PrivacyStrip detail="Your notes travel to the AI provider once to become questions and are never stored. The quiz lives in this tab — export the CSV to keep it in any quiz app." />
+    </div>
+  )
+}

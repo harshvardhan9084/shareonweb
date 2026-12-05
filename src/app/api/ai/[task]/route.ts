@@ -1,8 +1,8 @@
 // /api/ai/[task] — the AI tools' single gateway. Tasks: summarize, chat-doc,
-// email, meeting-notes, translate, grammar, flashcards. Everything the owner
-// asked of this layer lives here or in the two libs it composes (ai-limiter:
-// layered rate limiting; ai-providers: the dual-key provider pool). Rules of
-// the house:
+// email, meeting-notes, translate, grammar, flashcards, quiz, math. Everything
+// the owner asked of this layer lives here or in the two libs it composes
+// (ai-limiter: layered rate limiting; ai-providers: the dual-key provider
+// pool). Rules of the house:
 //   - the input is capped before it reaches a provider (cost = bounded),
 //   - responses never persist anything (no DB, no logs with content),
 //   - every answer carries X-RateLimit-* headers the UI meters read,
@@ -23,6 +23,8 @@ const MAX_TOKENS: Record<AiTask, number> = {
   translate: 1600,
   grammar: 1600,
   flashcards: 2000,
+  quiz: 2000,
+  math: 1600,
 }
 
 const TASKS: AiTask[] = [
@@ -33,6 +35,8 @@ const TASKS: AiTask[] = [
   'translate',
   'grammar',
   'flashcards',
+  'quiz',
+  'math',
 ]
 
 function clientIp(req: NextRequest): string {
@@ -51,13 +55,14 @@ interface Body {
   docText?: string
   question?: string
   messages?: ChatTurn[]
-  mode?: 'write' | 'improve' | 'reply' | 'fix' | 'standard' | 'formal' | 'simple' | 'concise'
+  mode?: 'write' | 'improve' | 'reply' | 'fix' | 'standard' | 'formal' | 'simple' | 'concise' | 'steps' | 'quick'
   tone?: string
   brief?: string
   incoming?: string
   notes?: string
   target?: string
   count?: number
+  level?: string
 }
 
 const SYSTEMS: Record<AiTask, string> = {
@@ -75,6 +80,10 @@ const SYSTEMS: Record<AiTask, string> = {
     'You are a precise text editor inside ShareOnWeb. In fix mode, correct grammar, spelling and punctuation only — keep the author\'s meaning, voice, formatting and vocabulary unless a word is outright wrong. In paraphrase modes, rewrite the text in the requested style while keeping every fact and claim exactly, without adding new ones. Match the input language. Output only the resulting text — no preamble, no notes, no quotes around it.',
   flashcards:
     'You generate study flashcards inside ShareOnWeb. From the study material, produce question/answer pairs that test real recall: questions specific and unambiguous, answers brief and self-contained (one sentence to a few lines, never "see above"). Cover the material evenly; prefer the concepts over trivia. Output ONLY a valid JSON array of objects with keys "q" and "a" — no markdown fences, no commentary, no trailing commas.',
+  quiz:
+    'You write multiple-choice quizzes inside ShareOnWeb. From the study material, produce questions that test real understanding: stems specific and self-contained, exactly four options each, exactly one correct, and distractors that are plausible (near-misses from the material, not jokes). Keep the material\'s language and terminology. Output ONLY a valid JSON array of objects with keys "q", "options" (array of exactly 4 strings), "answer" (the 0-based index of the correct option, as a number), and "explain" (one sentence saying why the answer is right). No markdown fences, no commentary, no trailing commas.',
+  math:
+    'You are a careful math tutor inside ShareOnWeb. Solve the given problem exactly — never invent numbers, never skip a step silently. Work symbolically where possible, show each step in order with a short reason, and state the final answer on its own line prefixed "Answer:". Where cheap, verify by substitution and say so. If the problem is ambiguous or under-specified, say exactly what is unclear instead of guessing. Keep the user\'s language. Output plain text only — no markdown fences.',
 }
 
 function taskPrompt(task: AiTask, b: Body): string | null {
@@ -160,6 +169,35 @@ ${src.slice(0, TEXT_CAP)}
       const count = Math.min(Math.max(Number(b.count) || 12, 4), 24)
       return `Create ${count} flashcards from this study material. Output ONLY a JSON array like [{"q":"...","a":"..."}]. Questions test recall; answers are brief and self-contained. Cover the whole material.
 
+---
+${src.slice(0, TEXT_CAP)}
+---`
+    }
+    case 'quiz': {
+      const src = (b.text || '').trim()
+      if (src.length < 80) return null
+      const count = Math.min(Math.max(Number(b.count) || 10, 4), 20)
+      const level = ['easy', 'medium', 'hard'].includes((b.level || '').toLowerCase())
+        ? (b.level || 'medium').toLowerCase()
+        : 'medium'
+      return `Create ${count} multiple-choice questions at ${level} difficulty from this study material. Output ONLY a JSON array like [{"q":"...","options":["...","...","...","..."],"answer":0,"explain":"..."}] — exactly 4 options per question, exactly one correct, distractors plausible. Cover the whole material evenly.
+
+---
+${src.slice(0, TEXT_CAP)}
+---`
+    }
+    case 'math': {
+      const src = (b.text || '').trim()
+      if (src.length < 5) return null
+      const level = (b.level || '').trim().slice(0, 120)
+      const mode = b.mode === 'quick' ? 'quick' : 'steps'
+      return `Solve this math problem. ${
+        mode === 'quick'
+          ? 'Give the final answer with at most two lines of working.'
+          : 'Show every step in order, each with a short reason, then a final answer and a quick verification where cheap.'
+      }${level ? ` Context: the student is at ${level} level.` : ''} If the problem is ambiguous, say what is unclear instead of guessing.
+
+PROBLEM:
 ---
 ${src.slice(0, TEXT_CAP)}
 ---`

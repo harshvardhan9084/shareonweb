@@ -113,6 +113,15 @@ import { MiniCrmTool } from '@/components/instant/mini-crm-tool'
 import { QuotationTool } from '@/components/instant/quotation-tool'
 import { AppointmentTool } from '@/components/instant/appointment-tool'
 import { MindMapTool } from '@/components/instant/mind-map-tool'
+import { ExpenseTrackerTool } from '@/components/instant/expense-tracker-tool'
+import { InventoryManagerTool } from '@/components/instant/inventory-manager-tool'
+import { PaymentReminderTool } from '@/components/instant/payment-reminder-tool'
+import { ProposalBuilderTool } from '@/components/instant/proposal-builder-tool'
+import { ProfitLossTool } from '@/components/instant/profit-loss-tool'
+import { QuizGeneratorTool } from '@/components/instant/quiz-generator-tool'
+import { StudyPlannerTool } from '@/components/instant/study-planner-tool'
+import { MathSolverTool } from '@/components/instant/math-solver-tool'
+import { FlowchartMakerTool } from '@/components/instant/flowchart-maker-tool'
 
 export const INSTANT_TOOLS: Record<string, () => React.ReactElement> = {
   zip: ZipTool,
@@ -221,5 +230,14 @@ export const INSTANT_TOOLS: Record<string, () => React.ReactElement> = {
   quotation: QuotationTool,
   'appointment-scheduler': AppointmentTool,
   'mind-map': MindMapTool,
+  'expense-tracker': ExpenseTrackerTool,
+  'inventory-manager': InventoryManagerTool,
+  'payment-reminder': PaymentReminderTool,
+  'proposal-builder': ProposalBuilderTool,
+  'profit-loss-calculator': ProfitLossTool,
+  'quiz-generator': QuizGeneratorTool,
+  'study-planner': StudyPlannerTool,
+  'math-solver': MathSolverTool,
+  'flowchart-maker': FlowchartMakerTool,
 }
 
