@@ -211,17 +211,32 @@ export function InstantSurface({ appId }: { appId: string }) {
               <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
               Private by construction
             </p>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {app.name} runs entirely in this browser tab. Your files are processed on your
-              device and never touch a server — there is no upload step to trust, because there
-              is no upload.
-            </p>
+            {app.serverAssisted ? (
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                The tool itself runs in this browser tab — file reading included. The one honest
+                exception is the AI answer: your text is sent to the AI provider once, used to build
+                the reply, and never stored. No logs, no database.
+              </p>
+            ) : (
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {app.name} runs entirely in this browser tab. Your files are processed on your
+                device and never touch a server — there is no upload step to trust, because there
+                is no upload.
+              </p>
+            )}
           </div>
           <div className="border-t pt-4 text-sm">
             <p className="text-xs font-semibold text-muted-foreground">Free to use</p>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              No account, no watermark, no daily limit. It is a tool, not a trial.
-            </p>
+            {app.serverAssisted ? (
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                No account, no watermark. The free daily AI quota shown on the meter is the only
+                limit, and it resets at midnight UTC.
+              </p>
+            ) : (
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                No account, no watermark, no daily limit. It is a tool, not a trial.
+              </p>
+            )}
           </div>
         </aside>
       </div>

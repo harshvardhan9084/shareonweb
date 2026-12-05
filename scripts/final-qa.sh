@@ -1751,6 +1751,27 @@ for p in $(rg -o "'(/[a-z0-9-]+)'" public/sw.js | tr -d "'" ); do
 done
 [ "$swmiss" = "0" ] && ok "sw.js INSTANT_TOOLS mirror: all paths live"
 
+# 19c. R17 phase 2 batch: the four AI tools, the four on-device freelancer
+# tools, the honest sidebar, and the expanded search mesh — all curl-light.
+for p in meeting-notes ai-translator grammar-studio flashcards mini-crm quotation appointment-scheduler mind-map; do
+  c=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:81/$p")
+  [ "$c" = "200" ] && ok "/$p answers" || bad "/$p: $c"
+done
+curl -s "http://localhost:81/" | rg -q "7 of them are the AI tools" \
+  && ok "landing names the AI exception (7 tools)" || bad "landing AI sentence"
+curl -s "http://localhost:81/" | rg -q "117 free tools" \
+  && ok "landing live counter reads 117" || bad "landing counter"
+curl -s "http://localhost:81/mini-crm" | rg -q "runs entirely in this browser tab" \
+  && ok "/mini-crm sidebar keeps the on-device promise" || bad "/mini-crm sidebar claim"
+curl -s "http://localhost:81/meeting-notes" | rg -q "The one honest" \
+  && ok "/meeting-notes sidebar states the AI exception" || bad "/meeting-notes sidebar honesty"
+c=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://localhost:81/api/ai/meeting-notes" -H 'Content-Type: application/json' -d '{"text":"x"}')
+[ "$c" = "400" ] || [ "$c" = "503" ] && ok "/api/ai/meeting-notes gates short input (or is unconfigured)" || bad "/api/ai/meeting-notes: $c"
+curl -s "http://localhost:81/search/meeting-notes" | rg -q "AI Meeting Notes Generator" \
+  && ok "/search/meeting-notes lists the new tool" || bad "/search/meeting-notes"
+sc=$(curl -s "http://localhost:81/sitemap-pages.xml" | rg -c "/search/")
+[ "${sc:-0}" -ge 240 ] && ok "sitemap carries $sc search seeds" || bad "sitemap search seeds: $sc"
+
 if [ "$PHASE" = "5" ]; then
   echo "$pass" > /tmp/qa-pass; echo "$fail" > /tmp/qa-fail
   echo "== RESULT (phase 5): $pass passed, $fail failed — run PHASE=6 for the last checks =="

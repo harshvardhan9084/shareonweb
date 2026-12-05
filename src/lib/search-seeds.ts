@@ -39,6 +39,10 @@ const CURATED: string[] = [
   'chat with pdf', 'gst calculator', 'salary calculator', 'grade calculator',
   'fraction calculator', 'word frequency', 'vcard', 'calendar link',
   'timezone converter', 'fake data', 'memes', 'charts', 'archive',
+  'meeting notes', 'meeting minutes', 'translator', 'translate',
+  'paraphrasing', 'grammar checker', 'flashcard maker', 'study cards',
+  'crm', 'pipeline tracker', 'quotation generator', 'price quote',
+  'appointment scheduler', 'booking slots', 'ics file', 'mind map',
 ]
 
 export function slugifyQuery(q: string): string {
@@ -78,7 +82,7 @@ export function searchSeeds(): string[] {
     const nameWords = app.name.toLowerCase().split(/\s+/)
     if (nameWords.length > 1) push(nameWords.join(' '))
   }
-  return out.slice(0, 220)
+  return out.slice(0, 260)
 }
 
 /** The landing strip and related-search mesh read from this. */

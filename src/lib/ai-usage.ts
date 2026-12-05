@@ -116,7 +116,7 @@ export function useLocalUsage(): number {
 /** One AI task call. Updates the local meter on success; throws AiCallError
  *  with a human-safe message otherwise. */
 export async function callAiTask(
-  task: 'summarize' | 'chat-doc' | 'email',
+  task: 'summarize' | 'chat-doc' | 'email' | 'meeting-notes' | 'translate' | 'grammar' | 'flashcards',
   payload: Record<string, unknown>,
 ): Promise<AiCallResult> {
   let res: Response

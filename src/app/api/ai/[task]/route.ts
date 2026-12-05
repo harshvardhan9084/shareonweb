@@ -1,7 +1,8 @@
 // /api/ai/[task] — the AI tools' single gateway. Tasks: summarize, chat-doc,
-// email. Everything the owner asked of this layer lives here or in the two
-// libs it composes (ai-limiter: layered rate limiting; ai-providers: the
-// dual-key provider pool). Rules of the house:
+// email, meeting-notes, translate, grammar, flashcards. Everything the owner
+// asked of this layer lives here or in the two libs it composes (ai-limiter:
+// layered rate limiting; ai-providers: the dual-key provider pool). Rules of
+// the house:
 //   - the input is capped before it reaches a provider (cost = bounded),
 //   - responses never persist anything (no DB, no logs with content),
 //   - every answer carries X-RateLimit-* headers the UI meters read,
@@ -18,9 +19,21 @@ const MAX_TOKENS: Record<AiTask, number> = {
   summarize: 1200,
   'chat-doc': 1200,
   email: 1000,
+  'meeting-notes': 1400,
+  translate: 1600,
+  grammar: 1600,
+  flashcards: 2000,
 }
 
-const TASKS: AiTask[] = ['summarize', 'chat-doc', 'email']
+const TASKS: AiTask[] = [
+  'summarize',
+  'chat-doc',
+  'email',
+  'meeting-notes',
+  'translate',
+  'grammar',
+  'flashcards',
+]
 
 function clientIp(req: NextRequest): string {
   const fwd = req.headers.get('x-forwarded-for')
@@ -38,11 +51,13 @@ interface Body {
   docText?: string
   question?: string
   messages?: ChatTurn[]
-  mode?: 'write' | 'improve' | 'reply'
+  mode?: 'write' | 'improve' | 'reply' | 'fix' | 'standard' | 'formal' | 'simple' | 'concise'
   tone?: string
   brief?: string
   incoming?: string
   notes?: string
+  target?: string
+  count?: number
 }
 
 const SYSTEMS: Record<AiTask, string> = {
@@ -52,6 +67,14 @@ const SYSTEMS: Record<AiTask, string> = {
     'You answer questions strictly from the document text the user provides, inside ShareOnWeb. If the answer is not in the document, say so plainly in one short sentence, then stop. Quote short spans when they anchor the answer. Output only the answer.',
   email:
     'You draft emails inside ShareOnWeb. Write clear, natural, professional prose in the requested tone — no placeholders like [Name] unless the brief forces it, no explanations before or after, no subject line unless asked. Output only the email body (plus a subject line first when the mode is "write" and the brief implies one, formatted as "Subject: ..." on its own line).',
+  'meeting-notes':
+    'You write meeting notes inside ShareOnWeb. You receive a raw transcript or rough notes and produce structured minutes: a two-sentence overview, then clear sections — Decisions, Action items (with the owner in parentheses when the transcript names one; write Unassigned otherwise), Open questions, Next steps. Use the meeting\'s own language. Never invent facts, names or numbers that are not in the input; if something was unclear, list it under Open questions. Keep names exactly as spelled. Output only the notes in plain text with simple headings (no markdown fences).',
+  translate:
+    'You are a careful translator inside ShareOnWeb. Translate the user text into the requested language faithfully: keep the meaning, register and formatting (line breaks, lists) intact, keep proper nouns, numbers, code snippets and URLs unchanged, and render idioms naturally rather than literally. Do not add explanations, notes or transliterations the source does not have. Output only the translation.',
+  grammar:
+    'You are a precise text editor inside ShareOnWeb. In fix mode, correct grammar, spelling and punctuation only — keep the author\'s meaning, voice, formatting and vocabulary unless a word is outright wrong. In paraphrase modes, rewrite the text in the requested style while keeping every fact and claim exactly, without adding new ones. Match the input language. Output only the resulting text — no preamble, no notes, no quotes around it.',
+  flashcards:
+    'You generate study flashcards inside ShareOnWeb. From the study material, produce question/answer pairs that test real recall: questions specific and unambiguous, answers brief and self-contained (one sentence to a few lines, never "see above"). Cover the material evenly; prefer the concepts over trivia. Output ONLY a valid JSON array of objects with keys "q" and "a" — no markdown fences, no commentary, no trailing commas.',
 }
 
 function taskPrompt(task: AiTask, b: Body): string | null {
@@ -93,6 +116,53 @@ function taskPrompt(task: AiTask, b: Body): string | null {
         return `Improve this email draft. Tone: ${tone}. Fix grammar and clarity, keep the sender's intent and any facts exactly, do not add new claims.\n\nDRAFT:\n---\n${brief.slice(0, TEXT_CAP)}\n---`
       }
       return `Write an email. Tone: ${tone}. Brief: ${brief.slice(0, TEXT_CAP)}`
+    }
+    case 'meeting-notes': {
+      const src = (b.text || '').trim()
+      if (src.length < 40) return null
+      return `Turn this raw meeting transcript / rough notes into structured minutes. Sections in order: Overview (two sentences), Decisions, Action items (owner in parentheses, or Unassigned), Open questions, Next steps. Keep the source language. Do not invent anything.
+
+---
+${src.slice(0, TEXT_CAP)}
+---`
+    }
+    case 'translate': {
+      const src = (b.text || '').trim()
+      const target = (b.target || '').trim()
+      if (src.length < 2 || target.length < 2) return null
+      const tone = b.tone === 'natural' ? 'natural' : 'faithful'
+      return `Translate the following text into ${target} (${tone} style — faithful keeps the original structure, natural reads as if originally written in ${target}). Preserve line breaks and lists. Keep proper nouns, numbers, code and URLs as-is. Output only the translation.
+
+---
+${src.slice(0, TEXT_CAP)}
+---`
+    }
+    case 'grammar': {
+      const src = (b.text || '').trim()
+      if (src.length < 8) return null
+      const mode = b.mode === 'formal' || b.mode === 'simple' || b.mode === 'concise' ? b.mode : 'fix'
+      const styles: Record<string, string> = {
+        fix: 'Correct grammar, spelling and punctuation only. Keep meaning, voice, formatting and vocabulary exactly.',
+        standard: 'Paraphrase in the same register: clearer sentences, same meaning, similar length.',
+        formal: 'Paraphrase in a formal, professional register. Same meaning, no new claims.',
+        simple: 'Paraphrase in plain, simple words a non-expert understands. Same meaning, no new claims.',
+        concise: 'Paraphrase tighter: cut filler and redundancy, keep every fact. Roughly half the length when possible.',
+      }
+      return `${styles[mode]} Match the input language.
+
+---
+${src.slice(0, TEXT_CAP)}
+---`
+    }
+    case 'flashcards': {
+      const src = (b.text || '').trim()
+      if (src.length < 80) return null
+      const count = Math.min(Math.max(Number(b.count) || 12, 4), 24)
+      return `Create ${count} flashcards from this study material. Output ONLY a JSON array like [{"q":"...","a":"..."}]. Questions test recall; answers are brief and self-contained. Cover the whole material.
+
+---
+${src.slice(0, TEXT_CAP)}
+---`
     }
   }
 }

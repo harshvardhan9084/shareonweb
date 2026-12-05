@@ -23,7 +23,14 @@
 
 import { acquireSlot, releaseSlot } from '@/lib/ai-limiter'
 
-export type AiTask = 'summarize' | 'chat-doc' | 'email'
+export type AiTask =
+  | 'summarize'
+  | 'chat-doc'
+  | 'email'
+  | 'meeting-notes'
+  | 'translate'
+  | 'grammar'
+  | 'flashcards'
 
 interface ProviderConfig {
   name: 't2t' | 'mm'

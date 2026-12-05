@@ -105,6 +105,14 @@ import { OgPreviewTool } from '@/components/instant/og-preview-tool'
 import { DocSummarizerTool } from '@/components/instant/doc-summarizer-tool'
 import { ChatWithPdfTool } from '@/components/instant/chat-with-pdf-tool'
 import { EmailAssistantTool } from '@/components/instant/email-assistant-tool'
+import { MeetingNotesTool } from '@/components/instant/meeting-notes-tool'
+import { TranslatorTool } from '@/components/instant/translator-tool'
+import { GrammarTool } from '@/components/instant/grammar-tool'
+import { FlashcardsTool } from '@/components/instant/flashcards-tool'
+import { MiniCrmTool } from '@/components/instant/mini-crm-tool'
+import { QuotationTool } from '@/components/instant/quotation-tool'
+import { AppointmentTool } from '@/components/instant/appointment-tool'
+import { MindMapTool } from '@/components/instant/mind-map-tool'
 
 export const INSTANT_TOOLS: Record<string, () => React.ReactElement> = {
   zip: ZipTool,
@@ -205,5 +213,13 @@ export const INSTANT_TOOLS: Record<string, () => React.ReactElement> = {
   'doc-summarizer': DocSummarizerTool,
   'chat-with-pdf': ChatWithPdfTool,
   'email-assistant': EmailAssistantTool,
+  'meeting-notes': MeetingNotesTool,
+  'ai-translator': TranslatorTool,
+  'grammar-studio': GrammarTool,
+  flashcards: FlashcardsTool,
+  'mini-crm': MiniCrmTool,
+  quotation: QuotationTool,
+  'appointment-scheduler': AppointmentTool,
+  'mind-map': MindMapTool,
 }
 
