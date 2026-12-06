@@ -5,7 +5,8 @@
 // arithmetic is plain JS in this tab; there is nothing to upload.
 
 import { useMemo, useState } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy, Eraser } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -168,6 +169,8 @@ export function PercentageTool() {
     tax: 'Tax / VAT rate %',
   }
 
+  const clearAll = () => { setA('25'); setB('120'); setTipSplit('4'); setTipRound(false); setTaxExtract(false) }
+
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 sm:p-5">
@@ -190,7 +193,12 @@ export function PercentageTool() {
           ))}
         </div>
 
-        <p className="mt-3 text-sm font-medium">{MODES.find((m) => m.id === mode)!.question}</p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm font-medium">{MODES.find((m) => m.id === mode)!.question}</p>
+          <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
+            <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+          </Button>
+        </div>
 
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <div className="space-y-1.5">

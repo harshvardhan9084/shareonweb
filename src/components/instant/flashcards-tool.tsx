@@ -4,10 +4,13 @@
 // strict JSON (the system prompt demands it); the client parses defensively
 // and, if the parse fails, shows the raw text instead of pretending. Cards
 // flip in place, shuffle for spaced-repetition order, and export as CSV that
-// Anki imports directly.
+// Anki imports directly. The draft (study material, card count and the
+// generated deck) autosaves to this browser's localStorage (key
+// sow-flashcards-v1) — a reload keeps everything; only the study text
+// travels, once, to the AI gateway.
 
 import { useCallback, useState } from 'react'
-import { Copy, Check, Download, Loader2, RotateCcw, Shuffle } from 'lucide-react'
+import { Copy, Check, Download, Eraser, Loader2, RotateCcw, Shuffle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
@@ -15,10 +18,46 @@ import { DropZone, downloadBlob, PrivacyStrip } from '@/components/instant/insta
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
+import { useDraft } from '@/hooks/use-draft'
 
 const MAX_CHARS = 24_000
 
 interface Card { q: string; a: string }
+
+/** The authored state: the study material, the chosen card count and the
+ *  generated deck — one draft object, one key. */
+interface FlashcardsDraft {
+  text: string
+  count: number
+  cards: Card[]
+}
+
+const DRAFT_KEY = 'sow-flashcards-v1'
+
+const SAMPLE_MATERIAL = `Photosynthesis — key points
+
+Photosynthesis is the process plants use to convert light energy into chemical energy, stored as glucose. Chlorophyll in the chloroplasts absorbs mostly red and blue light and reflects green, which is why leaves look green. The light-dependent reactions split water, release oxygen, and produce ATP and NADPH. The Calvin cycle then fixes carbon dioxide into three-carbon sugars using those energy carriers. Stomata are pores that exchange gases but also lose water; plants open them mainly in daylight to balance the trade-off.`
+
+const SAMPLE_CARDS: Card[] = [
+  {
+    q: 'What does photosynthesis convert light energy into, and where is it stored?',
+    a: 'Into chemical energy, stored as glucose.',
+  },
+  {
+    q: 'Why do most leaves look green?',
+    a: 'Chlorophyll absorbs red and blue light and reflects green wavelengths.',
+  },
+  {
+    q: 'What do the light-dependent reactions produce?',
+    a: 'ATP and NADPH, plus oxygen released from split water molecules.',
+  },
+]
+
+const DEFAULT_FLASHCARDS_DRAFT: FlashcardsDraft = {
+  text: SAMPLE_MATERIAL,
+  count: 12,
+  cards: SAMPLE_CARDS,
+}
 
 async function notesToText(file: File): Promise<string> {
   const name = file.name.toLowerCase()
@@ -82,10 +121,9 @@ function toCsv(cards: Card[]): string {
 }
 
 export function FlashcardsTool() {
-  const [text, setText] = useState('')
-  const [count, setCount] = useState(12)
+  const [draft, setDraft, { reset: resetDraft }] = useDraft<FlashcardsDraft>(DRAFT_KEY, DEFAULT_FLASHCARDS_DRAFT)
+  const { text, count, cards } = draft
   const [running, setRunning] = useState(false)
-  const [cards, setCards] = useState<Card[]>([])
   const [raw, setRaw] = useState<string | null>(null)
   const [flipped, setFlipped] = useState<Set<number>>(new Set())
   const [error, setError] = useState<AiCallError | null>(null)
@@ -98,40 +136,44 @@ export function FlashcardsTool() {
     if (!file) return
     setReading(true)
     setReadError(null)
-    setCards([])
+    setDraft((d) => ({ ...d, cards: [] }))
     setRaw(null)
     try {
       const extracted = await notesToText(file)
       if (extracted.trim().length < 80) {
         setReadError('That file carries too little text to study from — if it is a scan, run it through OCR Studio first.')
       } else {
-        setText(extracted.slice(0, MAX_CHARS))
+        setDraft((d) => ({ ...d, text: extracted.slice(0, MAX_CHARS) }))
       }
     } catch {
       setReadError('That file could not be read on this device.')
     } finally {
       setReading(false)
     }
-  }, [])
+  }, [setDraft])
 
   const run = useCallback(async () => {
     if (text.trim().length < 80) return
     setRunning(true)
     setError(null)
-    setCards([])
+    setDraft((d) => ({ ...d, cards: [] }))
     setRaw(null)
     setFlipped(new Set())
     try {
       const result = await callAiTask('flashcards', { text, count })
       const parsed = parseCards(result.text)
-      if (parsed) setCards(parsed)
+      if (parsed) setDraft((d) => ({ ...d, cards: parsed }))
       else setRaw(result.text)
     } catch (err) {
       setError(err instanceof AiCallError ? err : new AiCallError('Something went wrong.', 'error'))
     } finally {
       setRunning(false)
     }
-  }, [text, count])
+  }, [text, count, setDraft])
+
+  /** True empty state — material and deck wiped; the empty draft is kept
+   *  in storage so a reload does not resurrect the sample. */
+  const clearAll = () => setDraft({ text: '', count: 12, cards: [] })
 
   const overCap = text.length > MAX_CHARS
   const ready = text.trim().length >= 80 && !overCap
@@ -164,7 +206,7 @@ export function FlashcardsTool() {
           <Textarea
             id="fc-in"
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => setDraft((d) => ({ ...d, text: e.target.value }))}
             placeholder="Paste a chapter, lecture notes, definitions, a formula sheet — anything you need to memorize"
             aria-label="Study material"
             className="mt-1.5 min-h-40 text-sm"
@@ -179,7 +221,7 @@ export function FlashcardsTool() {
           <select
             id="fc-count"
             value={count}
-            onChange={(e) => setCount(Number(e.target.value))}
+            onChange={(e) => setDraft((d) => ({ ...d, count: Number(e.target.value) }))}
             className="mt-1.5 h-10 w-full rounded-md border bg-background px-3 text-sm sm:w-28"
           >
             {[6, 8, 12, 16, 20, 24].map((n) => (
@@ -191,13 +233,31 @@ export function FlashcardsTool() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <AiRunButton onClick={() => void run()} running={running} label="Make flashcards" disabled={!ready} />
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={resetDraft}
+          aria-label="Restore the sample study material and cards"
+        >
+          <RotateCcw className="size-3.5" aria-hidden="true" /> Load sample
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={clearAll}
+          aria-label="Clear the study material and the generated deck"
+        >
+          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+        </Button>
         {cards.length > 0 && (
           <>
             <Button
               variant="outline"
               className="h-11 gap-2"
               onClick={() => {
-                setCards(shuffled)
+                setDraft((d) => ({ ...d, cards: shuffled(d.cards) }))
                 setFlipped(new Set())
               }}
             >
@@ -286,7 +346,7 @@ export function FlashcardsTool() {
       )}
 
       <AiNotice />
-      <PrivacyStrip detail="Your notes travel to the AI provider once to generate the cards and are never stored. The cards themselves live in this tab — export the CSV to keep them in Anki or anywhere else." />
+      <PrivacyStrip detail="Only the study text travels, once, to the AI gateway to generate the cards — it is never stored on any server, and the file you drop is read entirely in this browser. What does persist is a draft in this browser's localStorage (key sow-flashcards-v1): the material, the card count and the generated deck survive a reload, stay on this device, and Clear all wipes them; Load sample restores the demo deck. Export the CSV to keep the deck in Anki or anywhere else." />
     </div>
   )
 }

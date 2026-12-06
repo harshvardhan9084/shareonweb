@@ -10,6 +10,8 @@
 // computed in this tab on every keystroke — no storage, no network.
 
 import { useState } from 'react'
+import { Eraser } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
@@ -110,8 +112,15 @@ export function FuelCostTool() {
   const equivMpgUS = lPerKm > 0 ? GAL_US_IN_L / (lPerKm * MI_IN_KM) : 0
   const equivMpgUK = lPerKm > 0 ? GAL_UK_IN_L / (lPerKm * MI_IN_KM) : 0
 
+  const clearAll = () => { setDistance('500'); setDistUnit('km'); setCons('8'); setConsUnit('l100'); setPrice('1.50'); setPriceUnit('perL'); setCurrency('$'); setPassengers('1'); setRoundTrip(false) }
+
   return (
     <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
+          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+        </Button>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="fuel-distance">Trip distance</Label>

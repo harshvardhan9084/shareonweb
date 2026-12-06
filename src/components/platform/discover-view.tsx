@@ -29,10 +29,12 @@ import {
   CATEGORIES,
   INSTANT_START_APPS,
   appsByCategory,
+  getAiApps,
   getLiveApps,
   searchApps,
   getApp,
   getVariant,
+  type AppDef,
 } from '@/lib/registry'
 import { HOME_FAQS } from '@/lib/seo'
 import { fetchSession } from '@/lib/api'
@@ -48,6 +50,7 @@ import {
   UserPlus,
   Loader2,
   KeyRound,
+  Sparkles,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -102,6 +105,89 @@ const DETOURS: Array<{ detour: string; icon: typeof Cable; fix: string; appId: s
   },
 ]
 
+// R21: the tool card, shared by the category grid and the "AI tools" tab —
+// one definition so the AI badge lands everywhere the same way. A real anchor
+// with the tool's own path: the URL shows in the status bar on hover and the
+// browser context menu offers "open in new tab". Modifier clicks keep their
+// native behavior; a plain click stays inside the SPA.
+function ToolCard({ app, openApp }: { app: AppDef; openApp: (id: string) => void }) {
+  const live = app.status === 'live'
+  const body = (
+    <>
+      <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10">
+        <AppIcon
+          name={app.icon}
+          className={cn('size-5', live ? 'text-primary' : 'text-muted-foreground')}
+          aria-hidden="true"
+        />
+      </span>
+      <span className="min-w-0">
+        <span
+          className={cn(
+            'flex items-center gap-1.5 text-[15px] font-medium leading-snug',
+            !live && 'text-muted-foreground',
+          )}
+        >
+          {app.name}
+          {app.ai && (
+            <span
+              className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary"
+              title="AI-powered"
+            >
+              <Sparkles className="size-2.5" aria-hidden="true" />
+              AI
+            </span>
+          )}
+        </span>
+        <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-muted-foreground">
+          {app.tagline}
+        </span>
+      </span>
+      <span
+        className={cn(
+          'mt-auto inline-flex items-center gap-1 text-sm font-medium',
+          live ? 'text-primary' : 'text-muted-foreground/70',
+        )}
+      >
+        {live ? (
+          <>
+            Open
+            <ArrowRight
+              className="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+              aria-hidden="true"
+            />
+          </>
+        ) : (
+          'Planned'
+        )}
+      </span>
+    </>
+  )
+  const cardClass =
+    'group flex h-full w-full flex-col gap-3 rounded-lg border bg-card p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none hover:border-foreground/25 hover:bg-accent/50 active:bg-muted'
+  return (
+    <li>
+      {live ? (
+        <a
+          {...spaAnchorProps(`/${app.id}`, () => openApp(app.id))}
+          aria-label={`Open ${app.name}: ${app.tagline}`}
+          className={cardClass}
+        >
+          {body}
+        </a>
+      ) : (
+        <button
+          onClick={() => openApp(app.id)}
+          aria-label={`${app.name}: ${app.tagline} (planned)`}
+          className={cardClass}
+        >
+          {body}
+        </button>
+      )}
+    </li>
+  )
+}
+
 export function DiscoverView() {
   const openApp = usePlatform((s) => s.openApp)
   const setActiveSession = usePlatform((s) => s.setActiveSession)
@@ -139,6 +225,10 @@ export function DiscoverView() {
   const serverAssistedCount = getLiveApps().filter((a) => a.serverAssisted).length
   const instantToolCount = liveCount - sessionToolCount - serverAssistedCount
   const themeCount = CATEGORIES.length
+  // R21: the AI-powered subset — a capability label (nine gateway tools plus
+  // the on-device Background Remover), shown as its own tile and its own
+  // catalog tab. Data-flow honesty stays the paragraph's job.
+  const aiApps = useMemo(() => getAiApps(), [])
 
   // Close the suggestion dropdown on outside click.
   useEffect(() => {
@@ -439,15 +529,27 @@ export function DiscoverView() {
             {serverAssistedCount > 0 && (
               <>
                 {' '}
-                {serverAssistedCount} of them make one stop at ShareOnWeb&apos;s
-                server — the AI answers, and the one cross-origin fetch a
-                browser is not allowed to make itself — and nothing is stored
-                there. Everything else runs on your device or between two
-                devices, as always.
+                The band sums exactly: {instantToolCount} on-device +{' '}
+                {sessionToolCount} live rooms + {serverAssistedCount} with one
+                server stop = {liveCount}. That third bucket makes a single
+                stop at ShareOnWeb&apos;s server — the AI answers, and the one
+                cross-origin fetch a browser is not allowed to make itself —
+                and nothing is stored there. Everything else runs on your
+                device or between two devices, as always.
+                {aiApps.length > 0 && (
+                  <>
+                    {' '}{aiApps.length} of the {liveCount} are AI-powered:
+                    nine of them send the text you choose to the AI gateway for
+                    their answers, and Background Remover runs its model
+                    entirely on your device.
+                  </>
+                )}
               </>
             )}
           </p>
-          <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
+          {/* R21: six tiles now, and they sum — 107 + 13 + 10 = 130, with the
+              AI-powered tile and the themes tile reading as cross-cuts. */}
+          <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
             <div>
               <dd
                 className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
@@ -455,14 +557,6 @@ export function DiscoverView() {
                 {liveCount}
               </dd>
               <dt className="mt-1 text-sm text-muted-foreground">free tools, all live</dt>
-            </div>
-            <div>
-              <dd
-                className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
-              >
-                {themeCount}
-              </dd>
-              <dt className="mt-1 text-sm text-muted-foreground">working themes, from files to calls</dt>
             </div>
             <div>
               <dd
@@ -479,6 +573,30 @@ export function DiscoverView() {
                 {sessionToolCount}
               </dd>
               <dt className="mt-1 text-sm text-muted-foreground">open live rooms between devices</dt>
+            </div>
+            <div>
+              <dd
+                className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
+              >
+                {serverAssistedCount}
+              </dd>
+              <dt className="mt-1 text-sm text-muted-foreground">make one stop at the server</dt>
+            </div>
+            <div>
+              <dd
+                className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
+              >
+                {aiApps.length}
+              </dd>
+              <dt className="mt-1 text-sm text-muted-foreground">AI-powered tools</dt>
+            </div>
+            <div>
+              <dd
+                className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
+              >
+                {themeCount}
+              </dd>
+              <dt className="mt-1 text-sm text-muted-foreground">working themes, from files to calls</dt>
             </div>
           </dl>
         </div>
@@ -615,6 +733,23 @@ export function DiscoverView() {
                 {liveCount}
               </span>
             </button>
+            <button
+              role="tab"
+              aria-selected={activeCat === 'ai'}
+              onClick={() => setActiveCat('ai')}
+              className={cn(
+                'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
+                activeCat === 'ai'
+                  ? 'bg-primary font-medium text-primary-foreground'
+                  : 'border bg-card text-foreground hover:bg-accent',
+              )}
+            >
+              <Sparkles className="size-4" aria-hidden="true" />
+              AI tools
+              <span className={cn('text-xs', activeCat === 'ai' ? 'opacity-80' : 'text-muted-foreground')}>
+                {aiApps.length}
+              </span>
+            </button>
             {CATEGORIES.map((cat) => {
               const active = activeCat === cat.id
               const count = appsByCategory(cat.id).filter((a) => a.status === 'live').length
@@ -651,7 +786,27 @@ export function DiscoverView() {
             aria-label="Tool catalog"
             className="mt-6 space-y-9"
           >
-            {CATEGORIES.filter((cat) => activeCat === 'all' || activeCat === cat.id).map((cat) => {
+            {activeCat === 'ai' ? (
+              // R21: the AI tools tab — the owner asked to show the AI subset
+              // outright, so it gets a tab of its own, same card shape.
+              <div>
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <h3 className="flex items-center gap-2 font-display text-lg font-semibold tracking-[-0.01em]">
+                    <Sparkles className="size-4.5 text-primary" aria-hidden="true" />
+                    AI-powered tools
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    The {aiApps.length} tools with a model in the loop — nine talk to the AI gateway, Background Remover keeps its model on your device.
+                  </p>
+                </div>
+                <ul className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+                  {aiApps.map((app) => (
+                    <ToolCard key={app.id} app={app} openApp={openApp} />
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              CATEGORIES.filter((cat) => activeCat === 'all' || activeCat === cat.id).map((cat) => {
               const apps = appsByCategory(cat.id)
               return (
                 <div
@@ -670,83 +825,14 @@ export function DiscoverView() {
                     </span>
                   </div>
                   <ul className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
-                    {apps.map((app) => {
-                      const live = app.status === 'live'
-                      const body = (
-                        <>
-                          <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10">
-                            <AppIcon
-                              name={app.icon}
-                              className={cn('size-5', live ? 'text-primary' : 'text-muted-foreground')}
-                              aria-hidden="true"
-                            />
-                          </span>
-                          <span className="min-w-0">
-                            <span
-                              className={cn(
-                                'block text-[15px] font-medium leading-snug',
-                                !live && 'text-muted-foreground',
-                              )}
-                            >
-                              {app.name}
-                            </span>
-                            <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-muted-foreground">
-                              {app.tagline}
-                            </span>
-                          </span>
-                          <span
-                            className={cn(
-                              'mt-auto inline-flex items-center gap-1 text-sm font-medium',
-                              live ? 'text-primary' : 'text-muted-foreground/70',
-                            )}
-                          >
-                            {live ? (
-                              <>
-                                Open
-                                <ArrowRight
-                                  className="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-                                  aria-hidden="true"
-                                />
-                              </>
-                            ) : (
-                              'Planned'
-                            )}
-                          </span>
-                        </>
-                      )
-                      const cardClass =
-                        'group flex h-full w-full flex-col gap-3 rounded-lg border bg-card p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none hover:border-foreground/25 hover:bg-accent/50 active:bg-muted'
-                      return (
-                        <li key={app.id}>
-                          {live ? (
-                            // A real anchor with the tool's own path: the URL
-                            // shows in the status bar on hover and the browser
-                            // context menu offers "open in new tab". Modifier
-                            // clicks keep their native behavior; a plain click
-                            // stays inside the SPA.
-                            <a
-                              {...spaAnchorProps(`/${app.id}`, () => openApp(app.id))}
-                              aria-label={`Open ${app.name}: ${app.tagline}`}
-                              className={cardClass}
-                            >
-                              {body}
-                            </a>
-                          ) : (
-                            <button
-                              onClick={() => openApp(app.id)}
-                              aria-label={`${app.name}: ${app.tagline} (planned)`}
-                              className={cardClass}
-                            >
-                              {body}
-                            </button>
-                          )}
-                        </li>
-                      )
-                    })}
+                    {apps.map((app) => (
+                      <ToolCard key={app.id} app={app} openApp={openApp} />
+                    ))}
                   </ul>
                 </div>
               )
-            })}
+            })
+            )}
           </div>
         </section>
 

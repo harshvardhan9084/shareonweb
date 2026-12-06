@@ -3,18 +3,61 @@
 // AI Meeting Notes Generator — a raw transcript or rough notes in, structured
 // minutes out: overview, decisions, action items with owners, open questions,
 // next steps. The file (if any) is read on this device; only the text travels
-// to the AI gateway, once, for that answer.
+// to the AI gateway, once, for that answer. The transcript and the generated
+// minutes autosave to this browser's localStorage (key sow-meeting-notes-v1)
+// — a reload keeps both; Clear all wipes them.
 
 import { useCallback, useState } from 'react'
-import { Copy, Check, Download, Loader2 } from 'lucide-react'
+import { Copy, Check, Download, Eraser, Loader2, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { DropZone, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
+import { useDraft } from '@/hooks/use-draft'
 
 const MAX_CHARS = 24_000
+
+/** The authored state: the raw transcript and the generated minutes — one
+ *  draft object, one key. The uploaded file's name/size label stays
+ *  transient (the file itself is never persisted). */
+interface MeetingNotesDraft {
+  text: string
+  notes: string
+}
+
+const DRAFT_KEY = 'sow-meeting-notes-v1'
+
+const SAMPLE_TRANSCRIPT = `Transcript — sprint planning, 14 Mar
+Priya: Welcome. Last sprint we shipped the CSV export, so this one is about search.
+Diego: Search needs an index rebuild first; I estimate three days for the backend.
+Priya: Decision — we ship fuzzy search behind a feature flag on the 28th.
+Ana: I will draft the beta announcement post by Friday.
+Diego: I will own the index rebuild and the API docs.
+Priya: Open question — do we need moderation for shared workspaces before launch?
+Priya: Next steps: kickoff Monday, flag rollout review on the 28th.`
+
+const SAMPLE_MINUTES = `## Overview
+Sprint planning for the search workstream. Last sprint's CSV export shipped; this sprint focuses on fuzzy search behind a feature flag.
+
+## Decisions
+- Ship fuzzy search behind a feature flag on the 28th.
+
+## Action items
+- Diego — index rebuild and API docs (this sprint).
+- Ana — draft the beta announcement post by Friday.
+
+## Open questions
+- Is moderation for shared workspaces required before launch?
+
+## Next steps
+- Kickoff Monday; flag rollout review on the 28th.`
+
+const DEFAULT_MEETING_NOTES_DRAFT: MeetingNotesDraft = {
+  text: SAMPLE_TRANSCRIPT,
+  notes: SAMPLE_MINUTES,
+}
 
 async function transcriptToText(file: File): Promise<string> {
   const name = file.name.toLowerCase()
@@ -42,11 +85,11 @@ async function transcriptToText(file: File): Promise<string> {
 }
 
 export function MeetingNotesTool() {
-  const [text, setText] = useState('')
+  const [draft, setDraft, { reset: resetDraft }] = useDraft<MeetingNotesDraft>(DRAFT_KEY, DEFAULT_MEETING_NOTES_DRAFT)
+  const { text, notes } = draft
   const [source, setSource] = useState<string | null>(null)
   const [reading, setReading] = useState(false)
   const [running, setRunning] = useState(false)
-  const [notes, setNotes] = useState('')
   const [error, setError] = useState<AiCallError | null>(null)
   const [readError, setReadError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -56,7 +99,7 @@ export function MeetingNotesTool() {
     if (!file) return
     setReading(true)
     setReadError(null)
-    setNotes('')
+    setDraft((d) => ({ ...d, notes: '' }))
     setSource(`${file.name} · ${formatBytes(file.size)}`)
     try {
       const extracted = await transcriptToText(file)
@@ -64,7 +107,7 @@ export function MeetingNotesTool() {
         setReadError('That file carries no extractable text — if it is a scan, run it through OCR Studio first, then paste the text here.')
         setSource(null)
       } else {
-        setText(extracted.slice(0, MAX_CHARS))
+        setDraft((d) => ({ ...d, text: extracted.slice(0, MAX_CHARS) }))
       }
     } catch {
       setReadError('That file could not be read on this device.')
@@ -72,7 +115,7 @@ export function MeetingNotesTool() {
     } finally {
       setReading(false)
     }
-  }, [])
+  }, [setDraft])
 
   const run = useCallback(async () => {
     if (text.trim().length < 40) return
@@ -81,13 +124,17 @@ export function MeetingNotesTool() {
     setCopied(false)
     try {
       const result = await callAiTask('meeting-notes', { text })
-      setNotes(result.text)
+      setDraft((d) => ({ ...d, notes: result.text }))
     } catch (err) {
       setError(err instanceof AiCallError ? err : new AiCallError('Something went wrong.', 'error'))
     } finally {
       setRunning(false)
     }
-  }, [text])
+  }, [text, setDraft])
+
+  /** True empty state — transcript and minutes wiped; the empty draft is
+   *  kept in storage so a reload does not resurrect the sample. */
+  const clearAll = () => setDraft({ text: '', notes: '' })
 
   const overCap = text.length > MAX_CHARS
   const ready = text.trim().length >= 40 && !overCap
@@ -118,7 +165,7 @@ export function MeetingNotesTool() {
       <div className="mt-4">
         <Textarea
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => setDraft((d) => ({ ...d, text: e.target.value }))}
           placeholder={'…or paste the raw transcript / rough notes here.\nAnything works: a Zoom export, voice-recorder text, your own shorthand.'}
           aria-label="Raw meeting transcript or notes"
           className="min-h-44 font-mono text-sm"
@@ -131,6 +178,24 @@ export function MeetingNotesTool() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <AiRunButton onClick={() => void run()} running={running} label="Write the minutes" disabled={!ready} />
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={resetDraft}
+          aria-label="Restore the sample transcript and minutes"
+        >
+          <RotateCcw className="size-3.5" aria-hidden="true" /> Load sample
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={clearAll}
+          aria-label="Clear the transcript and the generated minutes"
+        >
+          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+        </Button>
         {notes && (
           <Button
             variant="outline"
@@ -166,7 +231,7 @@ export function MeetingNotesTool() {
       )}
 
       <AiNotice />
-      <PrivacyStrip detail="Reading the file happens in your browser; only the pasted or extracted text travels to the AI provider to build the minutes, and nothing — transcript or notes — is stored anywhere." />
+      <PrivacyStrip detail="Reading the file happens in your browser, and only the pasted or extracted text travels to the AI gateway, once, to build the minutes — nothing is stored on any server. What does persist is a draft in this browser's localStorage (key sow-meeting-notes-v1): the transcript and the minutes survive a reload, stay on this device, and Clear all wipes them; Load sample restores the demo." />
     </div>
   )
 }

@@ -7,7 +7,7 @@
 // after the tab closes.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { RefreshCw } from 'lucide-react'
+import { RefreshCw, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -291,10 +291,28 @@ export function PickerTool() {
     log(teams.map((tm, i) => `Team ${i + 1}: ${tm.join(', ')}`).join('  ·  '))
   }
 
+  const clearAll = () => {
+    setNames('Alice\nBen\nChen\nDivya\nEmeka\nFatima')
+    setRemoveWinner(false)
+    setPickCount('3')
+    setTeamCount('2')
+    setNumMin('1')
+    setNumMax('100')
+    setNumCount('5')
+    setNumUnique(false)
+    setNumSorted(false)
+    setDiceCount('2')
+    setDiceSides('6')
+    setCoinFlips('1')
+    setWinner(null)
+    setWheelList(null)
+  }
+
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 sm:p-5">
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Picker mode">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Picker mode">
           {MODES.map((m) => (
             <button
               key={m.id}
@@ -310,6 +328,10 @@ export function PickerTool() {
               {m.label}
             </button>
           ))}
+          </div>
+          <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={clearAll}>
+            <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+          </Button>
         </div>
 
         {mode === 'wheel' && (

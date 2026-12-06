@@ -29,8 +29,8 @@ function decodeBase64(value: string): string {
 export function EncodeTool() {
   const [source, setSource] = useState<Source>('text')
   const [dir, setDir] = useState<Dir>('encode')
-  const [input, setInput] = useState('')
-  const [output, setOutput] = useState('')
+  const [input, setInput] = useState('Hello, ShareOnWeb!')
+  const [output, setOutput] = useState(() => encodeBase64('Hello, ShareOnWeb!'))
   const [error, setError] = useState<string | null>(null)
   const [fileInfo, setFileInfo] = useState<{ name: string; size: number } | null>(null)
   const [copied, setCopied] = useState(false)

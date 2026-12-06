@@ -4,10 +4,12 @@
 // strict JSON (the system prompt demands it); the client parses defensively
 // and, if the parse fails, shows the raw text instead of pretending. The quiz
 // is taken right here: pick options, submit, see the score with explanations.
-// CSV export carries the quiz into any LMS or quiz app.
+// CSV export carries the quiz into any LMS or quiz app. The material, the
+// options and the whole quiz state — picks and score included — autosave to
+// localStorage, so a reload hands the quiz back instead of losing it.
 
 import { useCallback, useState } from 'react'
-import { Download, Loader2 } from 'lucide-react'
+import { Download, Eraser, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
@@ -15,6 +17,7 @@ import { DropZone, downloadBlob, PrivacyStrip } from '@/components/instant/insta
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
+import { useDraft } from '@/hooks/use-draft'
 import { cn } from '@/lib/utils'
 
 const MAX_CHARS = 24_000
@@ -24,6 +27,29 @@ interface Question {
   options: string[]
   answer: number // 0-based index into options
   explain: string
+}
+
+const SAMPLE_MATERIAL =
+  'Photosynthesis is the process plants use to make their own food. Chlorophyll inside the leaf captures sunlight, and the plant uses that energy to turn water from the roots and carbon dioxide from the air into glucose, releasing oxygen as a by-product. It happens mostly in the mesophyll cells, inside organelles called chloroplasts. Because light drives the reaction, photosynthesis slows at night, while cellular respiration continues around the clock.'
+
+interface QuizDraft {
+  text: string
+  count: number
+  level: 'easy' | 'medium' | 'hard'
+  questions: Question[]
+  raw: string | null
+  picks: Array<number | null>
+  submitted: boolean
+}
+
+const DEFAULT_DRAFT: QuizDraft = {
+  text: SAMPLE_MATERIAL,
+  count: 10,
+  level: 'medium',
+  questions: [],
+  raw: null,
+  picks: [],
+  submitted: false,
 }
 
 async function notesToText(file: File): Promise<string> {
@@ -94,14 +120,9 @@ function toCsv(qs: Question[]): string {
 const LETTERS = ['A', 'B', 'C', 'D'] as const
 
 export function QuizGeneratorTool() {
-  const [text, setText] = useState('')
-  const [count, setCount] = useState(10)
-  const [level, setLevel] = useState<'easy' | 'medium' | 'hard'>('medium')
+  const [draft, setDraft, { reset: resetDraft }] = useDraft<QuizDraft>('sow-quiz-generator-v1', DEFAULT_DRAFT)
+  const { text, count, level, questions, raw, picks, submitted } = draft
   const [running, setRunning] = useState(false)
-  const [questions, setQuestions] = useState<Question[]>([])
-  const [raw, setRaw] = useState<string | null>(null)
-  const [picks, setPicks] = useState<Array<number | null>>([])
-  const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState<AiCallError | null>(null)
   const [readError, setReadError] = useState<string | null>(null)
   const [reading, setReading] = useState(false)
@@ -111,48 +132,48 @@ export function QuizGeneratorTool() {
     if (!file) return
     setReading(true)
     setReadError(null)
-    setQuestions([])
-    setRaw(null)
-    setSubmitted(false)
+    setDraft((d) => ({ ...d, questions: [], raw: null, picks: [], submitted: false }))
     try {
       const extracted = await notesToText(file)
       if (extracted.trim().length < 80) {
         setReadError('That file carries too little text to quiz from — if it is a scan, run it through OCR Studio first.')
       } else {
-        setText(extracted.slice(0, MAX_CHARS))
+        setDraft((d) => ({ ...d, text: extracted.slice(0, MAX_CHARS) }))
       }
     } catch {
       setReadError('That file could not be read on this device.')
     } finally {
       setReading(false)
     }
-  }, [])
+  }, [setDraft])
 
   const run = useCallback(async () => {
     if (text.trim().length < 80) return
     setRunning(true)
     setError(null)
-    setQuestions([])
-    setRaw(null)
-    setSubmitted(false)
-    setPicks([])
+    setDraft((d) => ({ ...d, questions: [], raw: null, picks: [], submitted: false }))
     try {
       const result = await callAiTask('quiz', { text, count, level })
       const parsed = parseQuiz(result.text)
       if (parsed) {
-        setQuestions(parsed)
-        setPicks(parsed.map(() => null))
+        setDraft((d) => ({ ...d, questions: parsed, picks: parsed.map(() => null), raw: null, submitted: false }))
       } else {
-        setRaw(result.text)
+        setDraft((d) => ({ ...d, raw: result.text, questions: [], picks: [], submitted: false }))
       }
     } catch (err) {
       setError(err instanceof AiCallError ? err : new AiCallError('Something went wrong.', 'error'))
     } finally {
       setRunning(false)
     }
-  }, [text, count, level])
+  }, [text, count, level, setDraft])
 
-  const submit = useCallback(() => setSubmitted(true), [])
+  const submit = useCallback(() => setDraft((d) => ({ ...d, submitted: true })), [setDraft])
+
+  const clearAll = useCallback(() => {
+    resetDraft()
+    setError(null)
+    setReadError(null)
+  }, [resetDraft])
 
   const overCap = text.length > MAX_CHARS
   const ready = text.trim().length >= 80 && !overCap
@@ -187,7 +208,10 @@ export function QuizGeneratorTool() {
           <Textarea
             id="qz-in"
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {
+              const v = e.target.value
+              setDraft((d) => ({ ...d, text: v }))
+            }}
             placeholder="Paste a chapter, lecture notes, definitions — the material the quiz should come from"
             aria-label="Study material"
             className="mt-1.5 min-h-40 text-sm"
@@ -202,7 +226,10 @@ export function QuizGeneratorTool() {
           <select
             id="qz-count"
             value={count}
-            onChange={(e) => setCount(Number(e.target.value))}
+            onChange={(e) => {
+              const v = Number(e.target.value)
+              setDraft((d) => ({ ...d, count: v }))
+            }}
             className="mt-1.5 h-10 w-full rounded-md border bg-background px-3 text-sm sm:w-24"
           >
             {[5, 8, 10, 15, 20].map((n) => (
@@ -215,7 +242,10 @@ export function QuizGeneratorTool() {
           <select
             id="qz-level"
             value={level}
-            onChange={(e) => setLevel(e.target.value as 'easy' | 'medium' | 'hard')}
+            onChange={(e) => {
+              const v = e.target.value as 'easy' | 'medium' | 'hard'
+              setDraft((d) => ({ ...d, level: v }))
+            }}
             className="mt-1.5 h-10 w-full rounded-md border bg-background px-3 text-sm sm:w-28"
           >
             <option value="easy">Easy</option>
@@ -227,6 +257,15 @@ export function QuizGeneratorTool() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <AiRunButton onClick={() => void run()} running={running} label="Generate quiz" disabled={!ready} />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={clearAll}
+          aria-label="Clear all — reset the material and remove the saved quiz, picks and score"
+        >
+          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+        </Button>
         {questions.length > 0 && !submitted && (
           <Button className="h-11" onClick={submit} disabled={answered === 0}>
             Submit answers {answered > 0 && `(${answered}/${questions.length})`}
@@ -295,10 +334,10 @@ export function QuizGeneratorTool() {
                         type="button"
                         disabled={submitted}
                         onClick={() =>
-                          setPicks((p) => {
-                            const next = [...p]
+                          setDraft((d) => {
+                            const next = [...d.picks]
                             next[qi] = oi
-                            return next
+                            return { ...d, picks: next }
                           })
                         }
                         aria-pressed={isPick}
@@ -332,7 +371,7 @@ export function QuizGeneratorTool() {
       )}
 
       <AiNotice />
-      <PrivacyStrip detail="Your notes travel to the AI provider once to become questions and are never stored. The quiz lives in this tab — export the CSV to keep it in any quiz app." />
+      <PrivacyStrip detail="Your input and the last result autosave to this browser's localStorage (key sow-quiz-generator-v1) so a reload does not lose them — Clear all wipes both, quiz picks and score included. Your notes travel to the AI provider once to become questions — the answers make one stop at ShareOnWeb's server on the way, and nothing is stored there. Export the CSV to carry the quiz into any quiz app." />
     </div>
   )
 }

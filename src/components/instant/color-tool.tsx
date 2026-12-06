@@ -6,7 +6,7 @@
 // arithmetic in this tab; images you sample are never uploaded.
 
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { Pipette } from 'lucide-react'
+import { Pipette, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -269,6 +269,9 @@ export function ColorTool() {
             />
             {parsed.error && <p className="text-sm text-destructive" role="alert">{parsed.error}</p>}
             <div className="flex flex-wrap gap-2 pt-1">
+              <Button type="button" variant="ghost" size="sm" onClick={() => { setInput('#0f766e'); setBgInput('#ffffff') }}>
+                <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+              </Button>
               {eyeDropperSupported && (
                 <Button type="button" variant="outline" size="sm" onClick={pickScreen}>
                   <Pipette className="size-3.5" aria-hidden="true" /> Pick from screen

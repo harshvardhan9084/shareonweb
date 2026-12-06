@@ -85,6 +85,15 @@ export interface AppDef {
    * on a non-AI tool.
    */
   serverNote?: string
+  /**
+   * R21: the tool is AI-powered, whatever runs where. Nine of the ten use the
+   * AI gateway (they also carry serverAssisted); bg-remove runs its model
+   * entirely on this device and stays in the zero-upload count. The landing
+   * page's stat band and the "AI tools" catalog tab read this flag — it is a
+   * capability label, not a data-flow claim (the honest data-flow sentence
+   * stays serverAssisted/serverNote's job).
+   */
+  ai?: boolean
   /** 3 steps for live tools. */
   howItWorks?: string[]
   /** What to expect, for coming-soon tools. */
@@ -3961,6 +3970,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'images',
     status: 'live',
+    ai: true,
     tagline: 'AI cutouts and solid-color keys computed in this tab — people, products and pets, with the photo never leaving the device.',
     description:
       'Two honest removal engines, one page. AI cutout runs an ISNet segmentation model in this browser: the model binary is a one-time download from the vendor CDN, then every image — headshots, products, pets — is segmented locally and exported as a transparent PNG. Solid-color key is pure canvas math: it samples the corners to guess the key color, applies your tolerance through a soft alpha ramp, and is instant with zero downloads — the right tool for green screens and white product shots. A drag slider compares original against cutout over a checkerboard so transparency is visible rather than guessed, and the PNG download keeps the alpha channel.',
@@ -4252,6 +4262,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'viewers',
     status: 'live',
+    ai: true,
     serverAssisted: true,
     tagline: 'A TL;DR, the key points and the "so what" — from PDFs, DOCX or pasted text, in seconds.',
     description:
@@ -4289,6 +4300,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'viewers',
     status: 'live',
+    ai: true,
     serverAssisted: true,
     tagline: 'Ask your PDF questions and get answers strictly from the document — not from the internet.',
     description:
@@ -4326,6 +4338,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'text',
     status: 'live',
+    ai: true,
     serverAssisted: true,
     tagline: 'Write, improve or reply to emails in six tones — drafts you would actually send.',
     description:
@@ -4363,6 +4376,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'text',
     status: 'live',
+    ai: true,
     serverAssisted: true,
     tagline: 'A messy transcript becomes clean minutes — decisions, action items, open questions.',
     description:
@@ -4400,6 +4414,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'text',
     status: 'live',
+    ai: true,
     serverAssisted: true,
     tagline: 'Translate into 23 languages (or any language you name) — natural or word-faithful.',
     description:
@@ -4437,6 +4452,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'text',
     status: 'live',
+    ai: true,
     serverAssisted: true,
     tagline: 'Fix grammar only, or paraphrase in four registers — your meaning stays yours.',
     description:
@@ -4474,6 +4490,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'text',
     status: 'live',
+    ai: true,
     serverAssisted: true,
     tagline: 'Notes in, recall-testing cards out — flip in the tab, export CSV for Anki.',
     description:
@@ -4835,6 +4852,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'text',
     status: 'live',
+    ai: true,
     serverAssisted: true,
     tagline: 'Paste your notes, get a multiple-choice quiz — take it right here.',
     description:
@@ -4908,6 +4926,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'calculators',
     status: 'live',
+    ai: true,
     serverAssisted: true,
     tagline: 'Step-by-step solutions to the problem you paste — with the working shown.',
     description:
@@ -5225,6 +5244,12 @@ export function getCreatableAppIds(): string[] {
 
 export function getLiveApps(): AppDef[] {
   return APPS.filter((a) => a.status === 'live')
+}
+
+/** R21: the AI-powered subset — a capability label for the stat band and the
+ *  catalog's "AI tools" tab, not a data-flow claim. */
+export function getAiApps(): AppDef[] {
+  return APPS.filter((a) => a.status === 'live' && a.ai)
 }
 
 export function getLiveAppIds(): string[] {

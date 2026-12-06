@@ -204,7 +204,7 @@ function applyStyle(text: string, style: StyleDef): { out: string; unmapped: str
 }
 
 export function FontChangerTool() {
-  const [text, setText] = useState('')
+  const [text, setText] = useState('Share your work with the world')
   const [copied, setCopied] = useState<string | null>(null)
 
   const results = useMemo(

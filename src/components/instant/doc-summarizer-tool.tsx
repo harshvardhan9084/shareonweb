@@ -3,18 +3,30 @@
 // AI Document Summarizer — the owner's priority #3. PDF, DOCX, TXT/MD or
 // pasted text in; a structured summary out. Extraction runs on this device
 // (pdf.js / mammoth); the summary runs on ShareOnWeb's server against the
-// AI provider, and the notice below says exactly that.
+// AI provider, and the notice below says exactly that. The pasted text and
+// the last summary autosave to localStorage; uploaded files are never kept.
 
 import { useCallback, useState } from 'react'
-import { Copy, Check, FileText, Loader2 } from 'lucide-react'
+import { Copy, Check, Eraser, FileText, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { DropZone, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
+import { useDraft } from '@/hooks/use-draft'
 
 const MAX_CHARS = 24_000
+
+const SAMPLE_TEXT =
+  'Quarterly revenue grew 14 percent to 42 crore rupees, led by the subscription tier, which added 9,000 paying users. Margins tightened slightly because freight costs rose through the second half. The board approved hiring for two engineering roles and deferred the warehouse expansion to the next financial year.'
+
+interface DocSummarizerDraft {
+  text: string
+  summary: string
+}
+
+const DEFAULT_DRAFT: DocSummarizerDraft = { text: SAMPLE_TEXT, summary: '' }
 
 async function docToText(file: File): Promise<string> {
   const name = file.name.toLowerCase()
@@ -44,11 +56,11 @@ async function docToText(file: File): Promise<string> {
 }
 
 export function DocSummarizerTool() {
-  const [text, setText] = useState('')
+  const [draft, setDraft, { reset: resetDraft }] = useDraft<DocSummarizerDraft>('sow-doc-summarizer-v1', DEFAULT_DRAFT)
+  const { text, summary } = draft
   const [source, setSource] = useState<string | null>(null)
   const [reading, setReading] = useState(false)
   const [running, setRunning] = useState(false)
-  const [summary, setSummary] = useState('')
   const [error, setError] = useState<AiCallError | null>(null)
   const [readError, setReadError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -58,7 +70,7 @@ export function DocSummarizerTool() {
     if (!file) return
     setReading(true)
     setReadError(null)
-    setSummary('')
+    setDraft((d) => ({ ...d, summary: '' }))
     setSource(`${file.name} · ${formatBytes(file.size)}`)
     try {
       const extracted = await docToText(file)
@@ -66,7 +78,7 @@ export function DocSummarizerTool() {
         setReadError('That file carries no extractable text — if it is a scan, the OCR Studio tool reads it first, then paste the text here.')
         setSource(null)
       } else {
-        setText(extracted.slice(0, MAX_CHARS))
+        setDraft((d) => ({ ...d, text: extracted.slice(0, MAX_CHARS) }))
       }
     } catch {
       setReadError('That file could not be read on this device.')
@@ -74,7 +86,7 @@ export function DocSummarizerTool() {
     } finally {
       setReading(false)
     }
-  }, [])
+  }, [setDraft])
 
   const run = useCallback(async () => {
     if (text.trim().length < 40) return
@@ -83,13 +95,21 @@ export function DocSummarizerTool() {
     setCopied(false)
     try {
       const result = await callAiTask('summarize', { text })
-      setSummary(result.text)
+      setDraft((d) => ({ ...d, summary: result.text }))
     } catch (err) {
       setError(err instanceof AiCallError ? err : new AiCallError('Something went wrong.', 'error'))
     } finally {
       setRunning(false)
     }
-  }, [text])
+  }, [text, setDraft])
+
+  const clearAll = useCallback(() => {
+    resetDraft()
+    setSource(null)
+    setReadError(null)
+    setError(null)
+    setCopied(false)
+  }, [resetDraft])
 
   const overCap = text.length > MAX_CHARS
   const ready = text.trim().length >= 40 && !overCap
@@ -120,7 +140,10 @@ export function DocSummarizerTool() {
       <div className="mt-4">
         <Textarea
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            const v = e.target.value
+            setDraft((d) => ({ ...d, text: v }))
+          }}
           placeholder="…or paste the text to summarize"
           aria-label="Text to summarize"
           className="min-h-40 font-mono text-sm"
@@ -133,6 +156,15 @@ export function DocSummarizerTool() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <AiRunButton onClick={() => void run()} running={running} label="Summarize" disabled={!ready} />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={clearAll}
+          aria-label="Clear all — reset the text and remove the saved summary"
+        >
+          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+        </Button>
         {summary && (
           <Button
             variant="outline"
@@ -168,7 +200,7 @@ export function DocSummarizerTool() {
       )}
 
       <AiNotice />
-      <PrivacyStrip detail="Reading the file happens in your browser; only the extracted text travels to the AI provider, and nothing is stored anywhere." />
+      <PrivacyStrip detail="Your input and the last result autosave to this browser's localStorage (key sow-doc-summarizer-v1) so a reload does not lose them — Clear all wipes both. Reading the file happens in your browser and the uploaded file itself is never kept: only the extracted text travels to the AI provider — the answers make one stop at ShareOnWeb's server on the way, and nothing is stored there." />
     </div>
   )
 }

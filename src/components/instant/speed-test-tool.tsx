@@ -27,10 +27,11 @@
  * measurement lives inside the run handler behind a click.
  */
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Activity, ArrowDown, ArrowUp, CircleAlert, Gauge, RotateCcw, Timer } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useDraft } from '@/hooks/use-draft'
 
 /* --------------------------------- constants ------------------------------ */
 
@@ -90,6 +91,31 @@ function fmtMbps(v: number | null): string {
   if (v >= 1000) return `${(v / 1000).toFixed(2)} Gbps`
   if (v >= 100) return `${v.toFixed(0)} Mbps`
   return `${v.toFixed(1)} Mbps`
+}
+
+type SpeedUnit = 'mbps' | 'mBps' | 'both'
+
+/* Megabytes per second — the unit a download dialog speaks. 1 MB/s = 8 Mbps,
+   which is precisely the gap between what the internet reports and what
+   users recognise. */
+function fmtMBs(v: number | null): string {
+  if (v == null || !Number.isFinite(v)) return '—'
+  const mBs = v / 8
+  if (mBs >= 1000) return `${(mBs / 1000).toFixed(2)} GB/s`
+  if (mBs >= 100) return `${mBs.toFixed(0)} MB/s`
+  return `${mBs.toFixed(1)} MB/s`
+}
+
+function fmtSpeed(v: number | null, mode: SpeedUnit): string {
+  if (mode === 'mbps') return fmtMbps(v)
+  if (mode === 'mBps') return fmtMBs(v)
+  return `${fmtMbps(v)} · ${fmtMBs(v)}`
+}
+
+/* Fixed-capacity rows always carry a known Mbps figure, so no null case. */
+function fmtMBsPlain(v: number): string {
+  const mBs = v / 8
+  return `${mBs >= 10 ? mBs.toFixed(0) : mBs.toFixed(1)} MB/s`
 }
 
 function fmtMs(v: number | null): string {
@@ -162,6 +188,16 @@ const PHASE_STEPS: Array<{ key: Phase; label: string }> = [
   { key: 'upload', label: 'Upload' },
 ]
 
+const UNIT_MODES: Array<{ key: SpeedUnit; label: string }> = [
+  { key: 'mbps', label: 'Mbps' },
+  { key: 'mBps', label: 'MB/s' },
+  { key: 'both', label: 'Both' },
+]
+
+/* Unit suffix beside the big live number; 'both' carries none because the
+   formatted string itself already names both units. */
+const LIVE_UNIT: Record<SpeedUnit, string> = { mbps: 'Mbps', mBps: 'MB/s', both: '' }
+
 export function SpeedTestTool() {
   const [phase, setPhase] = useState<Phase>('idle')
   const [error, setError] = useState<string | null>(null)
@@ -169,6 +205,16 @@ export function SpeedTestTool() {
   const [liveHint, setLiveHint] = useState('')
   const [progress, setProgress] = useState(0)
   const [result, setResult] = useState<SpeedResult | null>(null)
+
+  // Display units: Mbps (the internet's convention), MB/s (what a download
+  // dialog shows), or both at once. Persisted per browser and flippable
+  // mid-run — the live loops read it through a ref so changing the display
+  // never restarts or disturbs a measurement.
+  const [unitsDraft, setUnitsDraft] = useDraft<'mbps' | 'mBps' | 'both'>('sow-speed-units-v1', 'both')
+  const unitsRef = useRef(unitsDraft)
+  useEffect(() => {
+    unitsRef.current = unitsDraft
+  }, [unitsDraft])
 
   // Guards a run against a stale async tail (stop pressed, second run, or
   // the view unmounting mid-measurement).
@@ -310,7 +356,7 @@ export function SpeedTestTool() {
               downBytes += value.byteLength
               if (stale() || downBytes >= DOWN_MAX_BYTES) controller.abort()
               const el = Math.max(1, performance.now() - downStart)
-              setLiveValue(fmtMbps(((downBytes * 8) / el) / 1000))
+              setLiveValue(fmtSpeed(((downBytes * 8) / el) / 1000, unitsRef.current))
               setProgress(Math.min(1, Math.max(el / DOWN_MAX_MS, downBytes / DOWN_MAX_BYTES)))
             }
           }
@@ -393,7 +439,7 @@ export function SpeedTestTool() {
           if (realFailure && !stale() && upBytes === 0) throw realFailure.reason
 
           const el = Math.max(1, performance.now() - upStart)
-          setLiveValue(fmtMbps(((upBytes * 8) / el) / 1000))
+          setLiveValue(fmtSpeed(((upBytes * 8) / el) / 1000, unitsRef.current))
           setProgress(Math.min(1, Math.max(el / UP_MAX_MS, upBytes / UP_MAX_BYTES)))
         }
       } catch (err) {
@@ -448,40 +494,67 @@ export function SpeedTestTool() {
     <section aria-label="Connection speed measurement" className="space-y-4">
       {/* ------------------------------------------------------------ stage */}
       <div className="rounded-xl border bg-card p-5 sm:p-6" data-testid="speed-stage" data-phase={phase}>
-        {/* phase stepper */}
-        <ol className="flex flex-wrap items-center gap-x-4 gap-y-2" aria-label="Measurement phases">
-          {PHASE_STEPS.map((step, i) => {
-            const active = phase === step.key
-            const done = stepsDone(i)
-            return (
-              <li
-                key={step.key}
-                data-speed-phase={step.key}
-                className={
-                  'flex items-center gap-1.5 text-sm ' +
-                  (active
-                    ? 'font-medium text-foreground'
-                    : done
-                      ? 'text-muted-foreground'
-                      : 'text-muted-foreground/60')
-                }
-              >
-                <span
+        {/* phase stepper + display-units control (flippable mid-run) */}
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+          <ol className="flex flex-wrap items-center gap-x-4 gap-y-2" aria-label="Measurement phases">
+            {PHASE_STEPS.map((step, i) => {
+              const active = phase === step.key
+              const done = stepsDone(i)
+              return (
+                <li
+                  key={step.key}
+                  data-speed-phase={step.key}
                   className={
-                    'flex size-5 items-center justify-center rounded-full border text-[10px] font-semibold ' +
+                    'flex items-center gap-1.5 text-sm ' +
                     (active
-                      ? 'border-primary bg-primary/10 text-primary'
-                      : 'border-border text-muted-foreground/70')
+                      ? 'font-medium text-foreground'
+                      : done
+                        ? 'text-muted-foreground'
+                        : 'text-muted-foreground/60')
                   }
-                  aria-hidden="true"
                 >
-                  {i + 1}
-                </span>
-                {step.label}
-              </li>
-            )
-          })}
-        </ol>
+                  <span
+                    className={
+                      'flex size-5 items-center justify-center rounded-full border text-[10px] font-semibold ' +
+                      (active
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border text-muted-foreground/70')
+                    }
+                    aria-hidden="true"
+                  >
+                    {i + 1}
+                  </span>
+                  {step.label}
+                </li>
+              )
+            })}
+          </ol>
+
+          {/* Mbps is what the internet reports; MB/s is what a download
+              dialog shows. Show either or both — remembered per browser. */}
+          <div className="flex flex-col items-start gap-1 sm:items-end">
+            <div role="group" aria-label="Speed units" data-testid="speed-units" className="flex gap-1.5">
+              {UNIT_MODES.map((mode) => (
+                <button
+                  key={mode.key}
+                  type="button"
+                  data-unit={mode.key}
+                  aria-pressed={unitsDraft === mode.key}
+                  onClick={() => setUnitsDraft(mode.key)}
+                  className={
+                    'inline-flex h-8 items-center rounded-full px-3 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none ' +
+                    (unitsDraft === mode.key
+                      ? 'bg-primary font-medium text-primary-foreground'
+                      : 'border bg-card text-foreground hover:bg-accent')
+                  }
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">1 MB/s = 8 Mbps</p>
+          </div>
+        </div>
 
         {/* live readout */}
         <div className="mt-5 flex min-h-[88px] flex-col justify-center rounded-lg border bg-muted/30 px-5 py-4">
@@ -501,9 +574,11 @@ export function SpeedTestTool() {
                 {liveValue || '…'}
                 {phase === 'latency' ? (
                   <span className="ml-1 text-base font-medium text-muted-foreground">ms</span>
-                ) : (
-                  <span className="ml-1 text-base font-medium text-muted-foreground">Mbps</span>
-                )}
+                ) : LIVE_UNIT[unitsDraft] ? (
+                  <span className="ml-1 text-base font-medium text-muted-foreground">
+                    {LIVE_UNIT[unitsDraft]}
+                  </span>
+                ) : null}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {PHASE_STEPS[phaseIndex]?.label} · {liveHint}
@@ -575,16 +650,26 @@ export function SpeedTestTool() {
                 <ArrowDown className="size-3.5" aria-hidden="true" /> Download
               </dt>
               <dd className="mt-1.5 font-display text-xl font-semibold tabular-nums">
-                {fmtMbps(result.downMbps)}
+                {unitsDraft === 'both' ? fmtMbps(result.downMbps) : fmtSpeed(result.downMbps, unitsDraft)}
               </dd>
+              {unitsDraft === 'both' && (
+                <dd className="mt-0.5 text-xs tabular-nums text-muted-foreground">
+                  {fmtMBs(result.downMbps)}
+                </dd>
+              )}
             </div>
             <div className="rounded-lg border p-3.5" data-testid="speed-up">
               <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                 <ArrowUp className="size-3.5" aria-hidden="true" /> Upload
               </dt>
               <dd className="mt-1.5 font-display text-xl font-semibold tabular-nums">
-                {fmtMbps(result.upMbps)}
+                {unitsDraft === 'both' ? fmtMbps(result.upMbps) : fmtSpeed(result.upMbps, unitsDraft)}
               </dd>
+              {unitsDraft === 'both' && (
+                <dd className="mt-0.5 text-xs tabular-nums text-muted-foreground">
+                  {fmtMBs(result.upMbps)}
+                </dd>
+              )}
             </div>
             <div className="rounded-lg border p-3.5" data-testid="speed-ping">
               <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -666,7 +751,7 @@ export function SpeedTestTool() {
                   <span className="block text-xs text-muted-foreground">{row.note}</span>
                 </span>
                 <span className="shrink-0 text-right text-xs tabular-nums text-muted-foreground">
-                  needs {row.need} Mbps {row.dir}
+                  needs {row.need} Mbps ≈ {fmtMBsPlain(row.need)} {row.dir}
                 </span>
               </li>
             ))}
@@ -690,7 +775,7 @@ export function SpeedTestTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="The measurement talks directly to Cloudflare's public speed endpoints from this tab — ShareOnWeb's servers are never in the path, and no result is stored, logged or shared. The only traffic is the test itself, and the page shows you exactly how much it moved." />
+      <PrivacyStrip detail="The measurement talks directly to Cloudflare's public speed endpoints from this tab — ShareOnWeb's servers are never in the path, and no result is stored, logged or shared. The only traffic is the test itself, and the page shows you exactly how much it moved. Your units choice is remembered in this browser's localStorage — nothing about your connection is stored anywhere." />
     </section>
   )
 }

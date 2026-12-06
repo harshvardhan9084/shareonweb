@@ -11,6 +11,7 @@
 // denominators are clamped to ±2^53 so every product stays exact.
 
 import { useState } from 'react'
+import { Eraser } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -246,8 +247,15 @@ export function FractionTool() {
   // converter: decimal -> fraction
   const decParsed = decimalToFrac(convDec)
 
+  const clearAll = () => { setA1('3'); setA2('4'); setOp('+'); setB1('5'); setB2('6'); setConvFrac('1/7'); setConvDec('0.375') }
+
   return (
     <div className="space-y-6">
+      <div className="flex justify-end">
+        <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
+          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+        </Button>
+      </div>
       <div className="space-y-4">
         <div className="flex flex-wrap items-end justify-center gap-3">
           <div className="flex items-end gap-2">

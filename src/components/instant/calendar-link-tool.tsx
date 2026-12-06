@@ -15,18 +15,53 @@
 // Google's dates=<start>/<end> spec, Outlook's allday=true with YYYY-MM-DD,
 // and DTEND;VALUE=DATE in the .ics. Yahoo has no valid dur=allday keyword —
 // the reliable shape there is st=<start day>&et=<day after end>&dur= (empty).
+//
+// The event draft autosaves to this browser's localStorage (key
+// sow-calendar-link-v1) — a reload keeps what you typed; Clear all wipes it.
 
-import { useMemo, useState } from 'react'
-import { CalendarPlus, Download } from 'lucide-react'
+import { useMemo } from 'react'
+import { CalendarPlus, Download, Eraser, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useDraft } from '@/hooks/use-draft'
 
 const MS_PER_HOUR = 3_600_000
 const MS_PER_DAY = 86_400_000
+
+/** The event fields the user authors — one draft object, one key. */
+interface CalendarDraft {
+  title: string
+  start: string
+  end: string
+  location: string
+  description: string
+  allDay: boolean
+}
+
+const DRAFT_KEY = 'sow-calendar-link-v1'
+
+/** Prefilled sample event so the tool shows real links on first visit. */
+const SAMPLE_EVENT: CalendarDraft = {
+  title: 'Design review — mobile app v2',
+  start: '2027-03-09T10:00',
+  end: '2027-03-09T11:00',
+  location: 'Room 4, or meet.example.com/design-review',
+  description: 'Agenda: onboarding flow walkthrough, icon set sign-off, scope for the next sprint.',
+  allDay: false,
+}
+
+const EMPTY_EVENT: CalendarDraft = {
+  title: '',
+  start: '',
+  end: '',
+  location: '',
+  description: '',
+  allDay: false,
+}
 
 const pad2 = (n: number) => String(n).padStart(2, '0')
 
@@ -162,25 +197,23 @@ interface Built {
 }
 
 export function CalendarLinkTool() {
-  const [title, setTitle] = useState('')
-  const [start, setStart] = useState('')
-  const [end, setEnd] = useState('')
-  const [location, setLocation] = useState('')
-  const [description, setDescription] = useState('')
-  const [allDay, setAllDay] = useState(false)
+  const [draft, setDraft, { reset: resetDraft }] = useDraft<CalendarDraft>(DRAFT_KEY, SAMPLE_EVENT)
+  const { title, start, end, location, description, allDay } = draft
 
   // Swapping input semantics: a datetime-local value is invalid in a
   // type="date" input, so going all-day keeps just the date part; coming
   // back, a bare date gets a 09:00 start so there is a time to edit.
   function toggleAllDay(next: boolean) {
-    setAllDay(next)
-    if (next) {
-      setStart((s) => (s.includes('T') ? s.slice(0, 10) : s))
-      setEnd((s) => (s.includes('T') ? s.slice(0, 10) : s))
-    } else {
-      setStart((s) => (s !== '' && !s.includes('T') ? `${s}T09:00` : s))
-      setEnd((s) => (s !== '' && !s.includes('T') ? `${s}T10:00` : s))
-    }
+    setDraft((d) => ({
+      ...d,
+      allDay: next,
+      start: next
+        ? (d.start.includes('T') ? d.start.slice(0, 10) : d.start)
+        : (d.start !== '' && !d.start.includes('T') ? `${d.start}T09:00` : d.start),
+      end: next
+        ? (d.end.includes('T') ? d.end.slice(0, 10) : d.end)
+        : (d.end !== '' && !d.end.includes('T') ? `${d.end}T10:00` : d.end),
+    }))
   }
 
   const resolved = useMemo<Resolved | null>(() => {
@@ -310,13 +343,33 @@ export function CalendarLinkTool() {
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border bg-card p-4 sm:p-5">
           <div className="space-y-4">
+            <div className="flex items-center justify-end gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={resetDraft}
+                aria-label="Restore the sample event"
+              >
+                <RotateCcw className="size-3.5" aria-hidden="true" /> Load sample
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setDraft(EMPTY_EVENT)}
+                aria-label="Clear all event fields"
+              >
+                <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+              </Button>
+            </div>
             <div>
               <Label htmlFor="cl-title">Event title</Label>
               <Input
                 id="cl-title"
                 type="text"
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))}
                 placeholder="Team review"
                 className="mt-1.5"
               />
@@ -337,7 +390,7 @@ export function CalendarLinkTool() {
                   id="cl-start"
                   type={inputType}
                   value={start}
-                  onChange={(e) => setStart(e.target.value)}
+                  onChange={(e) => setDraft((d) => ({ ...d, start: e.target.value }))}
                   className="mt-1.5"
                 />
               </div>
@@ -349,7 +402,7 @@ export function CalendarLinkTool() {
                   id="cl-end"
                   type={inputType}
                   value={end}
-                  onChange={(e) => setEnd(e.target.value)}
+                  onChange={(e) => setDraft((d) => ({ ...d, end: e.target.value }))}
                   className="mt-1.5"
                 />
               </div>
@@ -361,7 +414,7 @@ export function CalendarLinkTool() {
                 id="cl-loc"
                 type="text"
                 value={location}
-                onChange={(e) => setLocation(e.target.value)}
+                onChange={(e) => setDraft((d) => ({ ...d, location: e.target.value }))}
                 placeholder="Room 4, or a video-call link"
                 className="mt-1.5"
               />
@@ -372,7 +425,7 @@ export function CalendarLinkTool() {
               <Textarea
                 id="cl-desc"
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))}
                 placeholder="Agenda, notes, dial-in details…"
                 className="mt-1.5 min-h-24"
               />
@@ -390,7 +443,7 @@ export function CalendarLinkTool() {
             <div className="rounded-xl border border-dashed bg-muted/30 p-8 text-center">
               <p className="text-sm font-medium">Give the event a title and a start time</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Links and the .ics file appear here the moment both are set — no sample event is filled in for you.
+                Links and the .ics file appear here the moment both are set — Load sample brings back the demo event.
               </p>
             </div>
           )}
@@ -461,7 +514,7 @@ export function CalendarLinkTool() {
         </p>
       </div>
 
-      <PrivacyStrip detail="The event details stay in this tab: links are assembled in page memory and the .ics is generated on click, nothing is sent anywhere." />
+      <PrivacyStrip detail="The event details stay in this tab: links are assembled in page memory, the .ics is generated on click, and nothing is sent anywhere. What does persist is a draft in this browser's localStorage (key sow-calendar-link-v1) — it survives a reload, stays on this device, and Clear all wipes it; Load sample restores the demo event." />
     </div>
   )
 }

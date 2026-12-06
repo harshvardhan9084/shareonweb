@@ -7,7 +7,7 @@
 // the tab.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Download, Sparkles } from 'lucide-react'
+import { Download, Eraser, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -342,6 +342,9 @@ export function MemeTool() {
           <div className="flex flex-wrap items-center gap-3">
             <Button type="button" variant="outline" size="sm" onClick={loadSampleImage}>
               <Sparkles className="size-3.5" aria-hidden="true" /> Load a sample image
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => { setTop('TOP TEXT'); setBottom('BOTTOM TEXT'); setFontSize(48); setUpper(true) }}>
+              <Eraser className="size-3.5" aria-hidden="true" /> Clear all
             </Button>
             <span className="text-xs text-muted-foreground">
               The canvas opens with a generated sample (watermarked “SAMPLE IMAGE”) so you can try captions right away.

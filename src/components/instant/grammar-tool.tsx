@@ -3,16 +3,18 @@
 // Grammar & Paraphrasing Studio — fix grammar only, or paraphrase in four
 // registers. The tool is honest about what AI editing means: the text goes
 // to the gateway once per run and is never stored. A live before/after pair
-// with per-mode word deltas keeps the result readable.
+// with per-mode word deltas keeps the result readable. The text, the chosen
+// mode and the edited result autosave to localStorage across reloads.
 
 import { useCallback, useState } from 'react'
-import { Copy, Check, Download } from 'lucide-react'
+import { Copy, Check, Download, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
+import { useDraft } from '@/hooks/use-draft'
 
 const MAX_CHARS = 24_000
 
@@ -26,16 +28,26 @@ const MODES: Array<{ id: Mode; label: string; blurb: string }> = [
   { id: 'concise', label: 'Concise', blurb: 'Cuts filler and redundancy — roughly half the length.' },
 ]
 
+const SAMPLE_TEXT =
+  'The report were finished yesterday, but their is still three figures missing from the third section. Me and Priya will review it tomorrow, and we have discussed about adding the summary chart also.'
+
+interface GrammarDraft {
+  text: string
+  mode: Mode
+  out: string
+  ranMode: Mode | null
+}
+
+const DEFAULT_DRAFT: GrammarDraft = { text: SAMPLE_TEXT, mode: 'fix', out: '', ranMode: null }
+
 function countWords(s: string): number {
   return s.trim() ? s.trim().split(/\s+/).length : 0
 }
 
 export function GrammarTool() {
-  const [text, setText] = useState('')
-  const [mode, setMode] = useState<Mode>('fix')
+  const [draft, setDraft, { reset: resetDraft }] = useDraft<GrammarDraft>('sow-grammar-v1', DEFAULT_DRAFT)
+  const { text, mode, out, ranMode } = draft
   const [running, setRunning] = useState(false)
-  const [out, setOut] = useState('')
-  const [ranMode, setRanMode] = useState<Mode | null>(null)
   const [error, setError] = useState<AiCallError | null>(null)
   const [copied, setCopied] = useState(false)
 
@@ -46,14 +58,19 @@ export function GrammarTool() {
     setCopied(false)
     try {
       const result = await callAiTask('grammar', { text, mode })
-      setOut(result.text)
-      setRanMode(mode)
+      setDraft((d) => ({ ...d, out: result.text, ranMode: mode }))
     } catch (err) {
       setError(err instanceof AiCallError ? err : new AiCallError('Something went wrong.', 'error'))
     } finally {
       setRunning(false)
     }
-  }, [text, mode])
+  }, [text, mode, setDraft])
+
+  const clearAll = useCallback(() => {
+    resetDraft()
+    setError(null)
+    setCopied(false)
+  }, [resetDraft])
 
   const overCap = text.length > MAX_CHARS
   const ready = text.trim().length >= 8 && !overCap
@@ -75,7 +92,7 @@ export function GrammarTool() {
               type="button"
               role="radio"
               aria-checked={mode === m.id}
-              onClick={() => setMode(m.id)}
+              onClick={() => setDraft((d) => ({ ...d, mode: m.id }))}
               className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
                 mode === m.id
                   ? 'border-primary bg-primary text-primary-foreground'
@@ -95,7 +112,10 @@ export function GrammarTool() {
           <Textarea
             id="gr-in"
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {
+              const v = e.target.value
+              setDraft((d) => ({ ...d, text: v }))
+            }}
             placeholder="Paste the draft — an email, an application, a paragraph of a report"
             aria-label="Text to edit"
             className="mt-1.5 min-h-44 text-sm"
@@ -130,6 +150,15 @@ export function GrammarTool() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <AiRunButton onClick={() => void run()} running={running} label={mode === 'fix' ? 'Fix the text' : 'Paraphrase'} disabled={!ready} />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={clearAll}
+          aria-label="Clear all — reset the text, mode and the saved result"
+        >
+          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+        </Button>
         {out && (
           <Button
             variant="outline"
@@ -157,7 +186,7 @@ export function GrammarTool() {
       <AiErrorLine error={error} />
 
       <AiNotice />
-      <PrivacyStrip detail="Your text travels to the AI provider once per run to be edited, and is never stored. Fix-mode edits are deliberately conservative: meaning, voice and formatting stay yours." />
+      <PrivacyStrip detail="Your input and the last result autosave to this browser's localStorage (key sow-grammar-v1) so a reload does not lose them — Clear all wipes both. Your text travels to the AI provider once per run to be edited — the answers make one stop at ShareOnWeb's server on the way, and nothing is stored there. Fix-mode edits are deliberately conservative: meaning, voice and formatting stay yours." />
     </div>
   )
 }

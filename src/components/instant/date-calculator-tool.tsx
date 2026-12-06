@@ -6,6 +6,8 @@
 // Month arithmetic clamps at the real end of the target month.
 
 import { useEffect, useMemo, useState } from 'react'
+import { Eraser } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -100,7 +102,7 @@ export function DateMathTool() {
   const [yrs, setYrs] = useState('0')
   const [mos, setMos] = useState('0')
   const [wks, setWks] = useState('0')
-  const [ds, setDs] = useState('0')
+  const [ds, setDs] = useState('7')
   const [subtract, setSubtract] = useState(false)
   const [bizDays, setBizDays] = useState('10')
   const [now, setNow] = useState(() => Date.now())
@@ -252,10 +254,13 @@ export function DateMathTool() {
 
   const r = 'stats' in result ? result.stats : null
 
+  const clearAll = () => { setD1('1990-01-01'); setD2(todayYMD()); setExcludeEnd(true); setYrs('0'); setMos('0'); setWks('0'); setDs('7'); setSubtract(false); setBizDays('10') }
+
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 sm:p-5">
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Date mode">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Date mode">
           {MODES.map((m) => (
             <button
               key={m.id}
@@ -271,6 +276,10 @@ export function DateMathTool() {
               {m.label}
             </button>
           ))}
+          </div>
+          <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={clearAll}>
+            <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+          </Button>
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">

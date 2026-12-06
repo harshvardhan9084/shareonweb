@@ -3,15 +3,18 @@
 // SQL Playground — a genuine SQLite database (sql.js compiled to WebAssembly)
 // running in this browser tab. The ~1 MB engine is fetched once from a CDN at
 // runtime instead of shipping inside the main bundle; every query, schema
-// change, sample dataset and export happens locally. Nothing persists between
-// reloads — download the file to keep a database.
+// change, sample dataset and export happens locally. The database itself is
+// memory-only by design — download the file to keep it — but the schema and
+// query editor text autosaves to this browser's localStorage (key
+// sow-sql-playground-v1), so a reload brings your SQL back; Clear all wipes it.
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { Database, FileDown, Loader2, Play, Table2, X } from 'lucide-react'
+import { Database, Eraser, FileDown, Loader2, Play, RotateCcw, Table2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { downloadBlob, DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useDraft } from '@/hooks/use-draft'
 
 // ------------------------------------------------------------- engine types
 
@@ -158,23 +161,62 @@ ${SAMPLE_DDL};
 
 ${SAMPLE_DATA}`
 
-const INITIAL_SCHEMA = `-- Apply runs every statement below as one transaction:
--- if anything fails, nothing is applied.
-CREATE TABLE notes (
-  id INTEGER PRIMARY KEY,
-  body TEXT NOT NULL,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
-);`
-
-const INITIAL_QUERY = `-- Ctrl/Cmd + Enter runs every statement below.
-SELECT sqlite_version() AS sqlite_version, datetime('now') AS now_utc;`
-
 const SAMPLE_QUERY = `-- Orders joined with customers and products:
 SELECT o.id, c.name AS customer, p.name AS product, o.quantity, o.ordered_at, o.status
 FROM orders o
 JOIN customers c ON c.id = o.customer_id
 JOIN products p ON p.id = o.product_id
 ORDER BY o.id;`
+
+/** The schema and query editors on first visit — a tiny, self-contained demo:
+ *  apply the schema (it creates two tables and fills them), then run the
+ *  query to see each member's workload. */
+const SAMPLE_SCHEMA = `-- Apply runs every statement below as one transaction:
+-- if anything fails, nothing is applied.
+CREATE TABLE members (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  role TEXT NOT NULL
+);
+
+CREATE TABLE tasks (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  member_id INTEGER REFERENCES members(id),
+  points INTEGER NOT NULL,
+  done INTEGER NOT NULL DEFAULT 0
+);
+
+INSERT INTO members (id, name, role) VALUES
+  (1, 'Aisha Sharma', 'designer'),
+  (2, 'Ben Okafor', 'engineer'),
+  (3, 'Chen Wei', 'engineer');
+
+INSERT INTO tasks (id, title, member_id, points, done) VALUES
+  (1, 'Onboarding illustrations', 1, 5, 1),
+  (2, 'Search index rebuild', 2, 8, 0),
+  (3, 'CSV export fix', 2, 3, 1),
+  (4, 'Empty-state copy pass', 3, 2, 0);`
+
+const SAMPLE_STARTER_QUERY = `-- Ctrl/Cmd + Enter runs every statement below.
+-- Apply the schema first, then run this to see each member's workload.
+SELECT m.name, m.role, COUNT(t.id) AS tasks, SUM(t.points) AS points
+FROM members m
+LEFT JOIN tasks t ON t.member_id = m.id
+GROUP BY m.id
+ORDER BY points DESC;`
+
+/** The authored editor text — the only part of this tool that persists. */
+interface SqlDraft {
+  schema: string
+  query: string
+}
+
+const DRAFT_KEY = 'sow-sql-playground-v1'
+
+const DEFAULT_SQL_DRAFT: SqlDraft = { schema: SAMPLE_SCHEMA, query: SAMPLE_STARTER_QUERY }
+
+const EMPTY_SQL_DRAFT: SqlDraft = { schema: '', query: '' }
 
 // ---------------------------------------------------------- script machinery
 
@@ -430,8 +472,8 @@ export function SqlPlaygroundTool() {
   const [ready, setReady] = useState(false)
   const [engineError, setEngineError] = useState<string | null>(null)
   const [tables, setTables] = useState<TableInfo[]>([])
-  const [schemaText, setSchemaText] = useState(INITIAL_SCHEMA)
-  const [query, setQuery] = useState(INITIAL_QUERY)
+  const [draft, setDraft, { reset: resetDraft }] = useDraft<SqlDraft>(DRAFT_KEY, DEFAULT_SQL_DRAFT)
+  const { schema: schemaText, query } = draft
   const [outcomes, setOutcomes] = useState<Outcome[]>([])
   const [queryFail, setQueryFail] = useState<FailInfo | null>(null)
   const [schemaFail, setSchemaFail] = useState<string | null>(null)
@@ -439,6 +481,9 @@ export function SqlPlaygroundTool() {
   const [notice, setNotice] = useState<string | null>(null)
   const [fileError, setFileError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+
+  const setSchemaText = (value: string) => setDraft((d) => ({ ...d, schema: value }))
+  const setQuery = (value: string) => setDraft((d) => ({ ...d, query: value }))
 
   const refreshTables = useCallback((db: SqlJsDatabase): TableInfo[] => {
     const infos: TableInfo[] = []
@@ -546,8 +591,7 @@ export function SqlPlaygroundTool() {
         setFileError(`The sample dataset failed — line ${run.failed.line}: ${run.failed.message}`)
         return
       }
-      setSchemaText(SAMPLE_DDL)
-      if (query === INITIAL_QUERY) setQuery(SAMPLE_QUERY)
+      setDraft((d) => ({ ...d, schema: SAMPLE_DDL, query: d.query === DEFAULT_SQL_DRAFT.query ? SAMPLE_QUERY : d.query }))
       const total = infos.reduce((acc, t) => acc + t.rowCount, 0)
       setNotice(`Sample dataset loaded — ${infos.length} tables, ${total.toLocaleString('en-US')} rows (any earlier customers, products or orders tables were replaced).`)
     } catch (e) {
@@ -569,7 +613,7 @@ export function SqlPlaygroundTool() {
       dbRef.current = next
       if (previous) previous.close()
       const infos = refreshTables(next)
-      setSchemaText(dumpDdl(next))
+      setDraft((d) => ({ ...d, schema: dumpDdl(next) }))
       setOutcomes([])
       setQueryFail(null)
       setNotice(`Opened ${file.name} — ${infos.length} table${infos.length === 1 ? '' : 's'}. The previous database was replaced.`)
@@ -603,7 +647,6 @@ export function SqlPlaygroundTool() {
   const insertTableQuery = (name: string) => {
     setQuery(`SELECT * FROM ${quoteIdent(name)} LIMIT 50;`)
   }
-
   const onQueryKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
       e.preventDefault()
@@ -662,18 +705,39 @@ export function SqlPlaygroundTool() {
           />
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          This database lives in this tab only; closing the tab clears it. Download the file to keep it.
+          This database lives in this tab only; closing the tab clears it. Download the file to keep it. Your schema
+          and query text do autosave to this browser, so the editors survive a reload.
         </p>
-        <PrivacyStrip detail="SQLite runs on WebAssembly inside this browser — your queries and data never leave the device." />
+        <PrivacyStrip detail="SQLite runs on WebAssembly inside this browser — your queries and data never leave the device, and the database itself is memory-only: download the file to keep it. The schema and query editor text autosaves to this browser's localStorage (key sow-sql-playground-v1): it survives a reload, stays on this device, and Clear all wipes it; Load sample restores the demo. Nothing is uploaded." />
       </div>
 
       {/* --------------------------------------------- schema editor card */}
       <div className="rounded-xl border bg-card p-4 sm:p-6">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h2 className="text-sm font-semibold">Schema editor</h2>
-          <span className="text-xs text-muted-foreground">
+          <span className="min-w-0 text-xs text-muted-foreground">
             CREATE TABLE statements, semicolon-separated. Applied as one transaction — a failure rolls the whole batch back.
           </span>
+          <div className="ml-auto flex items-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={resetDraft}
+              aria-label="Restore the sample schema and query"
+            >
+              <RotateCcw className="size-3.5" aria-hidden="true" /> Load sample
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setDraft(EMPTY_SQL_DRAFT)}
+              aria-label="Clear both editors (schema and query)"
+            >
+              <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+            </Button>
+          </div>
         </div>
         <Label htmlFor="sql-schema" className="sr-only">
           Schema editor — CREATE TABLE statements
@@ -684,6 +748,7 @@ export function SqlPlaygroundTool() {
           onChange={(e) => setSchemaText(e.target.value)}
           rows={9}
           spellCheck={false}
+          placeholder="-- CREATE TABLE statements go here, semicolon-separated — or press Load sample."
           className="mt-2 font-mono text-xs leading-relaxed"
         />
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -724,6 +789,7 @@ export function SqlPlaygroundTool() {
               onKeyDown={onQueryKeyDown}
               rows={8}
               spellCheck={false}
+              placeholder="-- SELECT statements run here with Ctrl/Cmd + Enter — or press Load sample."
               className="mt-2 font-mono text-xs leading-relaxed"
             />
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -842,8 +908,8 @@ export function SqlPlaygroundTool() {
 
           {outcomes.length === 0 && !queryFail && (
             <p className="text-xs text-muted-foreground">
-              No results yet — run a query to see rows here. Load the sample dataset above, or click a table in the
-              Tables panel to start.
+              No results yet — apply the schema, then run a query to see rows here. Load the sample dataset above, or
+              click a table in the Tables panel to start.
             </p>
           )}
         </div>

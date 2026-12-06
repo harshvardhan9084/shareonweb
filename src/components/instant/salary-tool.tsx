@@ -9,6 +9,8 @@
 // brackets is a lie with extra steps.
 
 import { useState } from 'react'
+import { Eraser } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
@@ -101,8 +103,15 @@ export function SalaryTool() {
     { label: 'Annual', value: annual, hint: `base ${fmt(baseAnnual)} + OT ${fmt(otAnnual)}` },
   ]
 
+  const clearAll = () => { setAmount('25'); setFreq('hour'); setShiftHours('8'); setDaysPerWeek('5'); setBreakMinutes('60'); setOtHours('0'); setOtMultiplier('1.5'); setWeeksPerYear('52') }
+
   return (
     <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
+          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+        </Button>
+      </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="space-y-1.5">
           <Label htmlFor="salary-amount">Pay amount</Label>

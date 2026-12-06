@@ -8,7 +8,7 @@
 // the JSON never leaves the tab.
 
 import { useMemo, useState } from 'react'
-import { Braces, Copy } from 'lucide-react'
+import { Braces, Copy, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
@@ -182,22 +182,22 @@ function generate(value: Json, rootNameRaw: string, useType: boolean, readonly: 
   return `export type ${rootName} = ${root.expr}\n`
 }
 
+const DEFAULT_JSON = JSON.stringify(
+  {
+    id: 42,
+    user: { name: 'Ada', email: 'ada@example.com', admin: false },
+    tags: ['alpha', 'beta'],
+    orders: [
+      { sku: 'KT-100', qty: 2, price: 19.5 },
+      { sku: 'KT-220', qty: 1, price: 42, note: 'gift wrap' },
+    ],
+  },
+  null,
+  2,
+)
+
 export function JsonToTsTool() {
-  const [input, setInput] = useState(
-    JSON.stringify(
-      {
-        id: 42,
-        user: { name: 'Ada', email: 'ada@example.com', admin: false },
-        tags: ['alpha', 'beta'],
-        orders: [
-          { sku: 'KT-100', qty: 2, price: 19.5 },
-          { sku: 'KT-220', qty: 1, price: 42, note: 'gift wrap' },
-        ],
-      },
-      null,
-      2,
-    ),
-  )
+  const [input, setInput] = useState(DEFAULT_JSON)
   const [rootName, setRootName] = useState('OrderPayload')
   const [useType, setUseType] = useState(false)
   const [readonly, setReadonly] = useState(false)
@@ -271,15 +271,25 @@ export function JsonToTsTool() {
           className="mt-2 w-full rounded-md border bg-background px-3.5 py-2.5 font-mono text-xs leading-relaxed"
           aria-label="JSON input"
         />
-        <div className="mt-3">
-          <Label htmlFor="jts-root" className="text-xs text-muted-foreground">Root type name</Label>
-          <input
-            id="jts-root"
-            value={rootName}
-            onChange={(e) => setRootName(e.target.value)}
-            spellCheck={false}
-            className="mt-1 h-9 w-56 rounded-md border bg-background px-3 font-mono text-sm"
-          />
+        <div className="mt-3 flex items-end gap-2">
+          <div>
+            <Label htmlFor="jts-root" className="text-xs text-muted-foreground">Root type name</Label>
+            <input
+              id="jts-root"
+              value={rootName}
+              onChange={(e) => setRootName(e.target.value)}
+              spellCheck={false}
+              className="mt-1 h-9 w-56 rounded-md border bg-background px-3 font-mono text-sm"
+            />
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => { setInput(DEFAULT_JSON); setRootName('OrderPayload'); setUseType(false); setReadonly(false) }}
+          >
+            <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+          </Button>
         </div>
         {!parsed.ok && (
           <p className="mt-2 text-sm text-destructive" role="alert">

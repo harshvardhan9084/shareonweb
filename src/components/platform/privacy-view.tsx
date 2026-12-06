@@ -222,7 +222,9 @@ export function PrivacyView() {
             'sow.loc.v1: your settings for the live location panel in sessions.',
             'sow.audio.profile: your audio processing choices for calls.',
             'sow.notes.<code> and sow.present.notes.<code>: notes you write in a call or a presentation, keyed by session code, kept on your device and never transmitted.',
-            'The business and study tools autosave their drafts locally as sow-<tool>-v1 — mini-crm (sow-mini-crm-v1), quotation (sow-quotes-v1), appointment scheduler (sow-appt-v1), expense tracker, inventory manager, payment reminder, proposal builder, profit & loss (sow-pl-v1), study planner, mind map and flowchart. Each draft lives in this browser only and never uploads.',
+            'The business and instant tools autosave their drafts locally as sow-<tool>-v1 — mini-crm (sow-mini-crm-v1), quotation (sow-quotes-v1), appointment scheduler (sow-appt-v1), expense tracker, inventory manager, payment reminder, proposal builder, profit & loss (sow-pl-v1), study planner, mind map, flowchart, invoice, time card, vCard, calendar link, chart maker, citation list, SQL playground, HTML CSS JS Playground (sow-playground-v1) and Markdown editor (sow-markdown-v1). Each draft lives in this browser only and never uploads.',
+            'The AI tools autosave your input and the last answer the same way (sow-<tool>-v1: translator, document summarizer, email assistant, grammar studio, math solver, quiz generator, flashcards, meeting notes) so an accidental reload does not lose work. The text itself still travels to the AI gateway per run; the draft never leaves the device.',
+            'sow-speed-units-v1: your Mbps / MB/s display choice for the speed test — a preference, not content.',
             'kontivo-ai-usage: the on-device tally of your AI runs that draws the free daily quota meter. It is a local count, not a server record.',
           ]}
         />

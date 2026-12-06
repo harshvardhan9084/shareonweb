@@ -10,6 +10,8 @@
 // supervised true 1RM test.
 
 import { useState } from 'react'
+import { Eraser } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
@@ -73,8 +75,15 @@ export function OneRepMaxTool() {
     { name: 'Lombardi', value: lo, note: 'w × reps^0.10 — the power-law outlier' },
   ]
 
+  const clearAll = () => { setWeight('100'); setUnit('kg'); setReps('5') }
+
   return (
     <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
+          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+        </Button>
+      </div>
       <div className="grid items-end gap-4 sm:grid-cols-3">
         <div className="space-y-1.5">
           <Label htmlFor="orm-weight">Weight lifted</Label>

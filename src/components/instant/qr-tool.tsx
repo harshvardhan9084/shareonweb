@@ -6,7 +6,7 @@
 // encoded payload is always shown so you can verify before you print.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Copy, Check, Download, FileArchive, TriangleAlert, ImagePlus, X } from 'lucide-react'
+import { Copy, Check, Download, Eraser, FileArchive, TriangleAlert, ImagePlus, X } from 'lucide-react'
 import QRLib from 'qrcode'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -112,7 +112,7 @@ function contrastRatio(a: string, b: string): number {
 
 export function QrTool() {
   const [kind, setKind] = useState<Kind>('link')
-  const [link, setLink] = useState('https://')
+  const [link, setLink] = useState('https://example.com/hello-world')
   const [text, setText] = useState('')
   const [ssid, setSsid] = useState('')
   const [wifiPassword, setWifiPassword] = useState('')
@@ -637,6 +637,9 @@ export function QrTool() {
             className="max-w-full"
           />
         </div>
+        <Button type="button" variant="ghost" size="sm" onClick={() => { setLink('https://'); setText(''); setSsid(''); setWifiPassword(''); setHiddenWifi(false); setName(''); setOrg(''); setTitle(''); setPhone(''); setEmail(''); setUrl(''); setAddress(''); setNote(''); setUpiPa(''); setUpiPn(''); setUpiAm(''); setUpiTn('') }}>
+          <Eraser className="size-4" aria-hidden="true" /> Clear all
+        </Button>
         <Button size="sm" onClick={download} disabled={!hasContent} data-testid="qr-download">
           <Download className="size-4" aria-hidden="true" /> Download PNG ({size} px)
         </Button>

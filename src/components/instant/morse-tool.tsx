@@ -96,7 +96,7 @@ type Player = {
 }
 
 export function MorseTool() {
-  const [input, setInput] = useState('')
+  const [input, setInput] = useState('sos')
   const [wpm, setWpm] = useState(15)
   const [hz, setHz] = useState(600)
   const [playing, setPlaying] = useState(false)

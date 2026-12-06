@@ -1,5 +1,12 @@
 'use client'
 
+// Chart Maker — paste a table, pick a chart type, get an SVG you can export
+// as PNG. Everything is drawn locally from the parsed data; nothing uploads.
+// The whole draft (editor text, applied data, chart type, axis options and
+// series visibility) autosaves to this browser's localStorage (key
+// sow-chart-maker-v1), so a reload brings the chart back; Reset sample
+// restores the demo and wipes the stored draft.
+
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   BarChart3,
@@ -18,6 +25,7 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
+import { useDraft } from '@/hooks/use-draft'
 
 /* ---------------------------------- types --------------------------------- */
 
@@ -59,6 +67,34 @@ Mar,1100,1020
 Apr,1500,870
 May,1620,940
 Jun,1810,760`
+
+/** Everything the user authors — one draft object, one key. `applied` is the
+ *  snapshot the chart actually renders (updated on "Render chart"). */
+interface ChartDraft {
+  raw: string
+  applied: string
+  kind: ChartKind
+  opts: Options
+  hidden: Record<number, boolean>
+}
+
+const DRAFT_KEY = 'sow-chart-maker-v1'
+
+const DEFAULT_CHART_DRAFT: ChartDraft = {
+  raw: SAMPLE,
+  applied: SAMPLE,
+  kind: 'bar',
+  opts: {
+    title: 'Savings vs spending — first half of the year',
+    xLabel: 'Month',
+    yLabel: 'Amount',
+    showGrid: true,
+    showLegend: true,
+    yMin: '',
+    yMax: '',
+  },
+  hidden: {},
+}
 
 /* --------------------------------- parsing -------------------------------- */
 
@@ -146,21 +182,14 @@ function arcPath(cx: number, cy: number, r: number, r2: number, a0: number, a1: 
 /* -------------------------------- component ------------------------------- */
 
 export function ChartMakerTool() {
-  const [raw, setRaw] = useState(SAMPLE)
-  const [applied, setApplied] = useState(SAMPLE)
-  const [kind, setKind] = useState<ChartKind>('bar')
-  const [opts, setOpts] = useState<Options>({
-    title: 'Savings vs spending — first half of the year',
-    xLabel: 'Month',
-    yLabel: 'Amount',
-    showGrid: true,
-    showLegend: true,
-    yMin: '',
-    yMax: '',
-  })
-  const [hidden, setHidden] = useState<Record<number, boolean>>({})
+  const [draft, setDraft, { reset: resetDraft }] = useDraft<ChartDraft>(DRAFT_KEY, DEFAULT_CHART_DRAFT)
+  const { raw, applied, kind, opts, hidden } = draft
   const [svgText, setSvgText] = useState('')
   const svgRef = useRef<SVGSVGElement>(null)
+
+  const patchOpts = (patch: Partial<Options>) => setDraft((d) => ({ ...d, opts: { ...d.opts, ...patch } }))
+  const toggleSeries = (i: number, visible: boolean) =>
+    setDraft((d) => ({ ...d, hidden: { ...d.hidden, [i]: !visible } }))
 
   const parsed = useMemo(() => parseData(applied), [applied])
   const isError = 'error' in parsed
@@ -519,7 +548,7 @@ export function ChartMakerTool() {
                 className="min-h-[44px] bg-[#10b981] data-[state=active]:bg-[#10b981] text-white hover:bg-[#0d9668] border-stone-200"
                 data-kind={t.k}
                 aria-pressed={kind === t.k}
-                onClick={() => setKind(t.k)}
+                onClick={() => setDraft((d) => ({ ...d, kind: t.k }))}
               >
                 <t.icon className="mr-1 h-4 w-4" aria-hidden="true" />
                 {t.label}
@@ -598,7 +627,7 @@ export function ChartMakerTool() {
                 checked={s.visible}
                 aria-label={`Show series ${s.name}`}
                 data-testid={`chart-series-toggle-${i}`}
-                onCheckedChange={(v) => setHidden((h) => ({ ...h, [i]: !v }))}
+                onCheckedChange={(v) => toggleSeries(i, v)}
               />
             </label>
           ))}
@@ -629,19 +658,15 @@ export function ChartMakerTool() {
             variant="outline"
             size="sm"
             className="min-h-[44px] border-stone-300"
-            onClick={() => {
-              setRaw(SAMPLE)
-              setApplied(SAMPLE)
-              setHidden({})
-            }}
-            aria-label="Reset chart data to sample"
+            onClick={resetDraft}
+            aria-label="Reset the chart draft to the sample and wipe the saved draft"
           >
             <Trash2 className="mr-1 h-4 w-4" aria-hidden="true" /> Reset sample
           </Button>
         </div>
         <Textarea
           value={raw}
-          onChange={(e) => setRaw(e.target.value)}
+          onChange={(e) => setDraft((d) => ({ ...d, raw: e.target.value }))}
           rows={8}
           className="mt-2 max-h-64 overflow-y-auto font-mono text-xs"
           aria-label="Chart data, CSV, TSV or semicolon separated"
@@ -652,7 +677,7 @@ export function ChartMakerTool() {
           <Button
             size="sm"
             className="min-h-[44px] bg-emerald-600 text-white hover:bg-emerald-700"
-            onClick={() => setApplied(raw)}
+            onClick={() => setDraft((d) => ({ ...d, applied: d.raw }))}
             data-testid="chart-maker-apply"
           >
             Render chart
@@ -667,37 +692,37 @@ export function ChartMakerTool() {
       <div className="grid gap-3 rounded-xl border border-stone-200 bg-white p-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="chart-title">Chart title</Label>
-          <Input id="chart-title" value={opts.title} onChange={(e) => setOpts({ ...opts, title: e.target.value })} data-testid="chart-title-input" className="mt-1" />
+          <Input id="chart-title" value={opts.title} onChange={(e) => patchOpts({ title: e.target.value })} data-testid="chart-title-input" className="mt-1" />
         </div>
         <div>
           <Label htmlFor="chart-x">X axis label</Label>
-          <Input id="chart-x" value={opts.xLabel} onChange={(e) => setOpts({ ...opts, xLabel: e.target.value })} data-testid="chart-x-label" className="mt-1" />
+          <Input id="chart-x" value={opts.xLabel} onChange={(e) => patchOpts({ xLabel: e.target.value })} data-testid="chart-x-label" className="mt-1" />
         </div>
         <div>
           <Label htmlFor="chart-y">Y axis label</Label>
-          <Input id="chart-y" value={opts.yLabel} onChange={(e) => setOpts({ ...opts, yLabel: e.target.value })} data-testid="chart-y-label" className="mt-1" />
+          <Input id="chart-y" value={opts.yLabel} onChange={(e) => patchOpts({ yLabel: e.target.value })} data-testid="chart-y-label" className="mt-1" />
         </div>
         <div className="flex items-end gap-4">
           <div className="flex items-center gap-2">
-            <Switch id="chart-grid" checked={opts.showGrid} onCheckedChange={(v) => setOpts({ ...opts, showGrid: v })} data-testid="chart-grid-toggle" aria-label="Show horizontal grid lines" />
+            <Switch id="chart-grid" checked={opts.showGrid} onCheckedChange={(v) => patchOpts({ showGrid: v })} data-testid="chart-grid-toggle" aria-label="Show horizontal grid lines" />
             <Label htmlFor="chart-grid">Grid lines</Label>
           </div>
           <div className="flex items-center gap-2">
-            <Switch id="chart-legend" checked={opts.showLegend} onCheckedChange={(v) => setOpts({ ...opts, showLegend: v })} aria-label="Show legend" />
+            <Switch id="chart-legend" checked={opts.showLegend} onCheckedChange={(v) => patchOpts({ showLegend: v })} aria-label="Show legend" />
             <Label htmlFor="chart-legend">Legend</Label>
           </div>
         </div>
         <div>
           <Label htmlFor="chart-ymin">Y axis minimum (blank = auto)</Label>
-          <Input id="chart-ymin" value={opts.yMin} onChange={(e) => setOpts({ ...opts, yMin: e.target.value })} inputMode="decimal" data-testid="chart-y-min" className="mt-1" />
+          <Input id="chart-ymin" value={opts.yMin} onChange={(e) => patchOpts({ yMin: e.target.value })} inputMode="decimal" data-testid="chart-y-min" className="mt-1" />
         </div>
         <div>
           <Label htmlFor="chart-ymax">Y axis maximum (blank = auto)</Label>
-          <Input id="chart-ymax" value={opts.yMax} onChange={(e) => setOpts({ ...opts, yMax: e.target.value })} inputMode="decimal" data-testid="chart-y-max" className="mt-1" />
+          <Input id="chart-ymax" value={opts.yMax} onChange={(e) => patchOpts({ yMax: e.target.value })} inputMode="decimal" data-testid="chart-y-max" className="mt-1" />
         </div>
       </div>
 
-      <PrivacyStrip detail="Data stays in this tab — parsing, drawing and PNG/SVG export are all local canvas and Blob work. Nothing uploads." />
+      <PrivacyStrip detail="Parsing, drawing and the PNG/SVG export are all local canvas and Blob work in this tab — nothing uploads. The data table, chart type, axis options and series visibility do autosave to this browser's localStorage (key sow-chart-maker-v1), so an accidental reload brings the chart back; Reset sample restores the demo and wipes the stored draft." />
     </div>
   )
 }

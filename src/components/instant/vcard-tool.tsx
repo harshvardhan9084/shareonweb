@@ -3,17 +3,20 @@
 // Contact card builder → vCard 3.0 text + scannable QR. The card is pure
 // UTF-8 text built locally (non-ASCII names pass through untouched), the QR
 // is rendered by the local `qrcode` library, and the .vcf download comes
-// straight from the browser. Nothing is stored or sent anywhere.
+// straight from the browser — nothing is sent anywhere. The contact draft
+// autosaves to this browser's localStorage (key sow-vcard-v1) so a reload
+// keeps your edits; Clear all wipes it and Load sample restores the demo.
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { Check, Copy, Download, QrCode } from 'lucide-react'
+import { Check, Copy, Download, Eraser, QrCode, RotateCcw } from 'lucide-react'
 import QRLib from 'qrcode'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
+import { useDraft } from '@/hooks/use-draft'
 
 interface CardFields {
   first: string
@@ -24,6 +27,20 @@ interface CardFields {
   email: string
   web: string
   note: string
+}
+
+const DRAFT_KEY = 'sow-vcard-v1'
+
+/** Prefilled sample contact — shows what the tool produces without typing. */
+const SAMPLE_CONTACT: CardFields = {
+  first: 'Aisha',
+  last: 'Sharma',
+  org: 'Northwind Studio',
+  title: 'Product Designer',
+  phone: '+91 98765 43210',
+  email: 'aisha@example.com',
+  web: 'https://example.com/aisha',
+  note: 'Met at the Bengaluru design meetup — follow up about the portfolio review.',
 }
 
 const EMPTY_FIELDS: CardFields = {
@@ -87,7 +104,7 @@ function slugify(v: string): string {
 }
 
 export function VCardTool() {
-  const [fields, setFields] = useState<CardFields>(EMPTY_FIELDS)
+  const [fields, setFields, { reset: resetDraft }] = useDraft<CardFields>(DRAFT_KEY, SAMPLE_CONTACT)
   const [qr, setQr] = useState<string | null>(null)
   const [qrError, setQrError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -150,6 +167,26 @@ export function VCardTool() {
     <div className="space-y-4">
       <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="space-y-4">
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={resetDraft}
+              aria-label="Restore the sample contact"
+            >
+              <RotateCcw className="size-3.5" aria-hidden="true" /> Load sample
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setFields(EMPTY_FIELDS)}
+              aria-label="Clear all contact fields"
+            >
+              <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+            </Button>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor="vc-first">First name</Label>
@@ -256,7 +293,7 @@ export function VCardTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="The card is built as UTF-8 text in this tab, the QR is rendered by a local library, and the .vcf download comes straight from your browser. No contact is stored, logged or sent anywhere." />
+      <PrivacyStrip detail="The card is built as UTF-8 text in this tab, the QR is rendered by a local library, and the .vcf download comes straight from your browser — no contact is logged or sent anywhere. The contact draft does autosave to this browser's localStorage (key sow-vcard-v1), so a reload keeps your edits; Clear all wipes it and Load sample restores the sample contact." />
     </div>
   )
 }

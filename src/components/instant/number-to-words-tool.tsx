@@ -102,7 +102,7 @@ const CURRENCIES: CurrencyStyle[] = [
 const MAX_INT = Number.MAX_SAFE_INTEGER // 9,007,199,254,740,991
 
 export function NumberToWordsTool() {
-  const [input, setInput] = useState('')
+  const [input, setInput] = useState('1234567.89')
   const [system, setSystem] = useState<System>('intl')
   const [currency, setCurrency] = useState('usd')
 

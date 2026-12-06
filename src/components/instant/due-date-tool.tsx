@@ -8,8 +8,9 @@
 // browser-dependent value is touched during render (React 19 purity).
 
 import { useMemo, useState } from 'react'
-import { Baby, CalendarDays } from 'lucide-react'
+import { Baby, CalendarDays, Eraser } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
@@ -254,6 +255,17 @@ export function DueDateTool() {
             </p>
           </TabsContent>
         </Tabs>
+
+        <div className="mt-4 flex justify-end">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => { setLmp(''); setConc(''); setCycleRaw(String(CYCLE_DEFAULT)) }}
+          >
+            <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+          </Button>
+        </div>
       </div>
 
       {!estimate && (

@@ -5,16 +5,22 @@
 // nested lists, GFM tables). Raw HTML is escaped by default — pasted
 // <script> renders as text — with an explicit allow-HTML switch. Exports:
 // standalone styled HTML, HTML fragment, or the .md source. Everything
-// renders in this tab.
+// renders in this tab. The draft autosaves to this browser's localStorage
+// (key sow-markdown-v1, debounced) so an accidental reload never loses the
+// document; Clear all wipes the draft on the spot.
 
-import { useCallback, useMemo, useState } from 'react'
-import { Check, Copy, Download, Table } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Check, Copy, Download, Eraser, Table } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { downloadBlob } from '@/components/instant/instant-kit'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useDraft } from '@/hooks/use-draft'
 import { cn } from '@/lib/utils'
+
+const DRAFT_KEY = 'sow-markdown-v1'
+const AUTOSAVE_DELAY = 600
 
 const SAMPLE = `# Project Notes
 
@@ -293,12 +299,31 @@ ${bodyHtml}
 
 // ---------------------------------------------------------------- component
 
+/** hh:mm clock label for the saved indicator. */
+function clockLabel(ts: number): string {
+  const d = new Date(ts)
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
 export function MarkdownTool() {
-  const [text, setText] = useState(SAMPLE)
+  const [text, setText, { hydrated }] = useDraft(DRAFT_KEY, SAMPLE, { delay: AUTOSAVE_DELAY })
   const [allowHtml, setAllowHtml] = useState(false)
   const [copied, setCopied] = useState('')
   const [tableRows, setTableRows] = useState('3')
   const [tableCols, setTableCols] = useState('3')
+  const [lastSavedAt, setLastSavedAt] = useState<number | null>(null)
+
+  // Mirror of the hook's debounced write: once hydration has happened, flip
+  // the saved clock when the autosave lands (same delay, so the label only
+  // ever claims a save the hook actually performed). Nothing shows until
+  // hydrated, keeping the server render and first paint identical.
+  useEffect(() => {
+    if (!hydrated) return
+    const t = window.setTimeout(() => setLastSavedAt(Date.now()), AUTOSAVE_DELAY)
+    return () => window.clearTimeout(t)
+  }, [text, hydrated])
+
+  const savedLabel = lastSavedAt != null ? clockLabel(lastSavedAt) : null
 
   const html = useMemo(() => renderMarkdown(text, allowHtml), [text, allowHtml])
 
@@ -340,6 +365,9 @@ export function MarkdownTool() {
             <span className="text-xs text-muted-foreground">(off = pasted tags render as text)</span>
           </label>
           <div className="ml-auto flex flex-wrap gap-2">
+            <Button type="button" variant="ghost" size="sm" onClick={() => setText('')}>
+              <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+            </Button>
             <Button type="button" variant="outline" size="sm" onClick={() => copy(text, 'md')}>
               <Copy className="size-3.5" aria-hidden="true" /> {copied === 'md' ? 'Copied' : 'Copy .md'}
             </Button>
@@ -357,7 +385,14 @@ export function MarkdownTool() {
 
         <div className="mt-3 grid gap-3 lg:grid-cols-2">
           <div>
-            <Label htmlFor="md-editor" className="text-xs text-muted-foreground">Markdown</Label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label htmlFor="md-editor" className="text-xs text-muted-foreground">Markdown</Label>
+              {hydrated && (
+                <span className="text-xs text-muted-foreground" aria-live="polite">
+                  {savedLabel ? `Draft saved · ${savedLabel}` : 'Autosaves in this browser'}
+                </span>
+              )}
+            </div>
             <textarea
               id="md-editor"
               value={text}
@@ -414,7 +449,7 @@ export function MarkdownTool() {
         </p>
       </div>
 
-      <PrivacyStrip detail="The renderer, the table generator and the exports all run inside this tab. Your document is never transmitted or stored — close the tab and it exists only in your editor's undo history." />
+      <PrivacyStrip detail="The renderer, the table generator and the exports all run inside this tab — your document is never transmitted anywhere. What does persist is a draft in this browser's localStorage (key sow-markdown-v1), written about half a second after you stop typing, so an accidental reload never costs you the document; Clear all wipes that draft on the spot." />
     </div>
   )
 }

@@ -803,7 +803,7 @@ function relativeFrom(t: Date, nowTs: number): string {
 }
 
 export function CronTool() {
-  const [input, setInput] = useState('')
+  const [input, setInput] = useState('0 9 * * 1-5')
   const [mode, setMode] = useState<Mode>('auto')
   const [count, setCount] = useState<5 | 10 | 20>(10)
   const [copied, setCopied] = useState(false)

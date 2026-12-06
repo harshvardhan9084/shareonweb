@@ -9,7 +9,7 @@
 // the other pane keeps its last good value. All local, nothing stored.
 
 import { useState } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -253,6 +253,16 @@ export function BinaryTool() {
     else runFromBase(baseText, base, e)
   }
 
+  function clearAll() {
+    setBase('bin')
+    setEnc('utf8')
+    setText('Hi')
+    setBaseText('01001000 01101001')
+    setLastEdited('text')
+    setBytes([72, 105])
+    setError(null)
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
@@ -292,6 +302,9 @@ export function BinaryTool() {
           <span className="rounded-full border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground">
             {BASE_LABEL[base]} · {enc === 'utf8' ? 'UTF-8' : 'ASCII'}
           </span>
+          <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
+            <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+          </Button>
         </div>
       </div>
 

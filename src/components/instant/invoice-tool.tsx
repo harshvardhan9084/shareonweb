@@ -3,17 +3,41 @@
 // Invoice Studio — line items, discount, tax-on-the-post-discount-base,
 // shipping, notes; a live printable sheet and a print stylesheet that shows
 // only the invoice when the browser prints (or saves as PDF). All math is
-// plain JS in this tab; nothing is stored or sent.
+// plain JS in this tab, nothing is sent anywhere, and the whole draft
+// autosaves to this browser's localStorage (key sow-invoice-v1) so an
+// accidental reload never costs you an invoice; Clear all restores the
+// sample and wipes the stored draft.
 
-import { useMemo, useState } from 'react'
-import { Plus, Printer, Trash2 } from 'lucide-react'
+import { useMemo } from 'react'
+import { Eraser, Plus, Printer, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useDraft } from '@/hooks/use-draft'
 import { cn } from '@/lib/utils'
 
 interface Item { id: number; desc: string; qty: string; rate: string }
+
+/** Everything the user authors on an invoice — one draft object, one key. */
+interface InvoiceDraft {
+  seller: string
+  buyer: string
+  number: string
+  issue: string
+  due: string
+  currency: string
+  customCurrency: string
+  items: Item[]
+  discountMode: 'percent' | 'flat'
+  discount: string
+  taxRate: string
+  shipping: string
+  notes: string
+  terms: string
+}
+
+const DRAFT_KEY = 'sow-invoice-v1'
 
 const CURRENCIES = [
   { symbol: '$', label: '$ Dollar' },
@@ -27,6 +51,27 @@ const CURRENCIES = [
 
 const today = () => new Date().toISOString().slice(0, 10)
 const daysFromNow = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10)
+
+/** The prefilled sample invoice — kept exactly as the tool always shipped. */
+const defaultDraft = (): InvoiceDraft => ({
+  seller: 'Your name / business\nAddress line\nemail@example.com',
+  buyer: 'Client name\nClient address',
+  number: 'INV-001',
+  issue: today(),
+  due: daysFromNow(14),
+  currency: '$',
+  customCurrency: '',
+  items: [
+    { id: 1, desc: 'Website design', qty: '1', rate: '500' },
+    { id: 2, desc: 'Hosting (12 months)', qty: '1', rate: '120' },
+  ],
+  discountMode: 'percent',
+  discount: '',
+  taxRate: '',
+  shipping: '',
+  notes: 'Thank you for your business.',
+  terms: 'Payment due within 14 days by bank transfer.',
+})
 
 function money(n: number, symbol: string): string {
   return `${symbol}${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -50,23 +95,16 @@ const PRINT_CSS = `
 `
 
 export function InvoiceTool() {
-  const [seller, setSeller] = useState('Your name / business\nAddress line\nemail@example.com')
-  const [buyer, setBuyer] = useState('Client name\nClient address')
-  const [number, setNumber] = useState('INV-001')
-  const [issue, setIssue] = useState(today())
-  const [due, setDue] = useState(daysFromNow(14))
-  const [currency, setCurrency] = useState('$')
-  const [customCurrency, setCustomCurrency] = useState('')
-  const [items, setItems] = useState<Item[]>([
-    { id: 1, desc: 'Website design', qty: '1', rate: '500' },
-    { id: 2, desc: 'Hosting (12 months)', qty: '1', rate: '120' },
-  ])
-  const [discountMode, setDiscountMode] = useState<'percent' | 'flat'>('percent')
-  const [discount, setDiscount] = useState('')
-  const [taxRate, setTaxRate] = useState('')
-  const [shipping, setShipping] = useState('')
-  const [notes, setNotes] = useState('Thank you for your business.')
-  const [terms, setTerms] = useState('Payment due within 14 days by bank transfer.')
+  const [draft, setDraft, { reset: resetDraft }] = useDraft<InvoiceDraft>(DRAFT_KEY, defaultDraft())
+  const { seller, buyer, number, issue, due, currency, customCurrency, items, discountMode, discount, taxRate, shipping, notes, terms } = draft
+
+  const patch = (partial: Partial<InvoiceDraft>) => setDraft((d) => ({ ...d, ...partial }))
+  const patchItem = (id: number, key: keyof Item, value: string) =>
+    setDraft((d) => ({ ...d, items: d.items.map((x) => (x.id === id ? { ...x, [key]: value } : x)) }))
+  const addItem = () =>
+    setDraft((d) => ({ ...d, items: [...d.items, { id: Date.now(), desc: '', qty: '1', rate: '' }] }))
+  const removeItem = (id: number) =>
+    setDraft((d) => ({ ...d, items: d.items.length > 1 ? d.items.filter((x) => x.id !== id) : d.items }))
 
   const symbol = currency === 'custom' ? customCurrency || '$' : currency
 
@@ -89,11 +127,6 @@ export function InvoiceTool() {
     return { subtotal, discountValue, base, tax, ship, total }
   }, [items, discount, discountMode, taxRate, shipping])
 
-  const addItem = () => setItems((xs) => [...xs, { id: Date.now(), desc: '', qty: '1', rate: '' }])
-  const removeItem = (id: number) => setItems((xs) => (xs.length > 1 ? xs.filter((x) => x.id !== id) : xs))
-  const patch = (id: number, key: keyof Item, value: string) =>
-    setItems((xs) => xs.map((x) => (x.id === id ? { ...x, [key]: value } : x)))
-
   const field = 'mt-1.5 block w-full'
   const labelCls = 'text-xs font-medium text-muted-foreground'
 
@@ -105,26 +138,37 @@ export function InvoiceTool() {
         {/* ------------------------------------------------ editor column */}
         <div className="space-y-4">
           <div className="rounded-xl border bg-card p-4 sm:p-5">
-            <h2 className="text-sm font-semibold">Invoice details</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold">Invoice details</h2>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={resetDraft}
+                aria-label="Clear all invoice fields and restore the sample"
+              >
+                <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+              </Button>
+            </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               <div className="sm:col-span-1">
                 <span className={labelCls}>Invoice number</span>
-                <Input id="inv-number" value={number} onChange={(e) => setNumber(e.target.value)} className={field} />
+                <Input id="inv-number" value={number} onChange={(e) => patch({ number: e.target.value })} className={field} />
               </div>
               <div>
                 <span className={labelCls}>Issue date</span>
-                <Input id="inv-issue" type="date" value={issue} onChange={(e) => setIssue(e.target.value)} className={field} />
+                <Input id="inv-issue" type="date" value={issue} onChange={(e) => patch({ issue: e.target.value })} className={field} />
               </div>
               <div>
                 <span className={labelCls}>Due date</span>
-                <Input id="inv-due" type="date" value={due} onChange={(e) => setDue(e.target.value)} className={field} />
+                <Input id="inv-due" type="date" value={due} onChange={(e) => patch({ due: e.target.value })} className={field} />
               </div>
               <div className="sm:col-span-2">
                 <Label htmlFor="inv-currency" className={cn(labelCls, 'mt-3 block')}>Currency</Label>
                 <select
                   id="inv-currency"
                   value={currency}
-                  onChange={(e) => setCurrency(e.target.value)}
+                  onChange={(e) => patch({ currency: e.target.value })}
                   className="mt-1.5 h-9 w-full rounded-md border bg-background px-3 text-sm"
                 >
                   {CURRENCIES.map((c) => (
@@ -136,7 +180,7 @@ export function InvoiceTool() {
               {currency === 'custom' && (
                 <div>
                   <span className={labelCls}>Custom symbol</span>
-                  <Input id="inv-custom-currency" value={customCurrency} onChange={(e) => setCustomCurrency(e.target.value)} className={field} />
+                  <Input id="inv-custom-currency" value={customCurrency} onChange={(e) => patch({ customCurrency: e.target.value })} className={field} />
                 </div>
               )}
             </div>
@@ -148,7 +192,7 @@ export function InvoiceTool() {
               <textarea
                 id="inv-seller"
                 value={seller}
-                onChange={(e) => setSeller(e.target.value)}
+                onChange={(e) => patch({ seller: e.target.value })}
                 rows={4}
                 className="mt-1.5 w-full rounded-md border bg-background p-2.5 text-sm"
               />
@@ -158,7 +202,7 @@ export function InvoiceTool() {
               <textarea
                 id="inv-buyer"
                 value={buyer}
-                onChange={(e) => setBuyer(e.target.value)}
+                onChange={(e) => patch({ buyer: e.target.value })}
                 rows={4}
                 className="mt-1.5 w-full rounded-md border bg-background p-2.5 text-sm"
               />
@@ -179,7 +223,7 @@ export function InvoiceTool() {
                     aria-label={`Item ${i + 1} description`}
                     placeholder="Description"
                     value={it.desc}
-                    onChange={(e) => patch(it.id, 'desc', e.target.value)}
+                    onChange={(e) => patchItem(it.id, 'desc', e.target.value)}
                   />
                   <Input
                     aria-label={`Item ${i + 1} quantity`}
@@ -188,7 +232,7 @@ export function InvoiceTool() {
                     step="any"
                     placeholder="Qty"
                     value={it.qty}
-                    onChange={(e) => patch(it.id, 'qty', e.target.value)}
+                    onChange={(e) => patchItem(it.id, 'qty', e.target.value)}
                     className="font-mono"
                   />
                   <Input
@@ -198,7 +242,7 @@ export function InvoiceTool() {
                     step="any"
                     placeholder="Rate"
                     value={it.rate}
-                    onChange={(e) => patch(it.id, 'rate', e.target.value)}
+                    onChange={(e) => patchItem(it.id, 'rate', e.target.value)}
                     className="font-mono"
                   />
                   <Button
@@ -225,14 +269,14 @@ export function InvoiceTool() {
                     min="0"
                     step="any"
                     value={discount}
-                    onChange={(e) => setDiscount(e.target.value)}
+                    onChange={(e) => patch({ discount: e.target.value })}
                     className="font-mono"
                     placeholder="0"
                   />
                   <select
                     aria-label="Discount type"
                     value={discountMode}
-                    onChange={(e) => setDiscountMode(e.target.value as 'percent' | 'flat')}
+                    onChange={(e) => patch({ discountMode: e.target.value as 'percent' | 'flat' })}
                     className="h-9 rounded-md border bg-background px-2 text-sm"
                   >
                     <option value="percent">%</option>
@@ -248,7 +292,7 @@ export function InvoiceTool() {
                   min="0"
                   step="any"
                   value={taxRate}
-                  onChange={(e) => setTaxRate(e.target.value)}
+                  onChange={(e) => patch({ taxRate: e.target.value })}
                   className={cn(field, 'font-mono')}
                   placeholder="0"
                 />
@@ -261,7 +305,7 @@ export function InvoiceTool() {
                   min="0"
                   step="any"
                   value={shipping}
-                  onChange={(e) => setShipping(e.target.value)}
+                  onChange={(e) => patch({ shipping: e.target.value })}
                   className={cn(field, 'font-mono')}
                   placeholder="0"
                 />
@@ -270,11 +314,11 @@ export function InvoiceTool() {
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <div>
                 <Label htmlFor="inv-notes" className={labelCls}>Notes</Label>
-                <textarea id="inv-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="mt-1.5 w-full rounded-md border bg-background p-2.5 text-sm" />
+                <textarea id="inv-notes" value={notes} onChange={(e) => patch({ notes: e.target.value })} rows={2} className="mt-1.5 w-full rounded-md border bg-background p-2.5 text-sm" />
               </div>
               <div>
                 <Label htmlFor="inv-terms" className={labelCls}>Payment terms</Label>
-                <textarea id="inv-terms" value={terms} onChange={(e) => setTerms(e.target.value)} rows={2} className="mt-1.5 w-full rounded-md border bg-background p-2.5 text-sm" />
+                <textarea id="inv-terms" value={terms} onChange={(e) => patch({ terms: e.target.value })} rows={2} className="mt-1.5 w-full rounded-md border bg-background p-2.5 text-sm" />
               </div>
             </div>
           </div>
@@ -382,7 +426,7 @@ export function InvoiceTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="The invoice is composed and printed entirely in this tab — the Print button calls your own browser, which is also where “Save as PDF” lives. No field ever leaves the device and nothing is stored." />
+      <PrivacyStrip detail="Composed and printed entirely in this tab — the Print button calls your own browser, which is also where “Save as PDF” lives, and no field ever leaves the device. What does persist is a draft in this browser's localStorage (key sow-invoice-v1), written about half a second after you stop typing, so an accidental reload never costs you the invoice; Clear all wipes that stored draft and brings back the sample." />
     </div>
   )
 }

@@ -8,7 +8,7 @@
 // you see is always consistent with the inputs.
 
 import { useState } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -72,6 +72,17 @@ export function PxRemTool() {
       })
   }
 
+  function clearAll() {
+    setRootRaw('16')
+    setCtxRaw('16')
+    setValRaw('24')
+    setUnit('px')
+    setCMinRaw('1')
+    setCIdealRaw('2')
+    setCMaxRaw('3')
+    setCUnit('rem')
+  }
+
   return (
     <div className="space-y-4">
       {/* A — root & context sizes */}
@@ -102,6 +113,9 @@ export function PxRemTool() {
               className="mt-1.5 w-28 font-mono"
             />
           </div>
+          <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={clearAll}>
+            <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+          </Button>
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
           rem always resolves against the root font size (typically 16 px). em and % resolve against the context — the font size an element inherits from its parent. For top-level text, context = root; for nested elements, set the inherited size.

@@ -7,7 +7,7 @@
 // as you type. No account, no grades stored, nothing submitted.
 
 import { useMemo, useState } from 'react'
-import { GraduationCap, Plus, X } from 'lucide-react'
+import { GraduationCap, Plus, X, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
@@ -49,9 +49,9 @@ const parsePct = (s: string): number | null => {
 // ---------------------------------------------------------------- weighted
 function WeightedTab() {
   const [rows, setRows] = useState<Row[]>([
-    { id: 1, name: 'Homework', score: '', weight: '' },
-    { id: 2, name: 'Midterm', score: '', weight: '' },
-    { id: 3, name: 'Final', score: '', weight: '' },
+    { id: 1, name: 'Homework', score: '85', weight: '20' },
+    { id: 2, name: 'Midterm', score: '78', weight: '30' },
+    { id: 3, name: 'Final', score: '', weight: '50' },
   ])
 
   const update = (id: number, patch: Partial<Row>) =>
@@ -128,6 +128,18 @@ function WeightedTab() {
       >
         <Plus className="size-3.5" aria-hidden="true" /> Add assignment
       </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={() => setRows([
+          { id: ++nextId, name: 'Homework', score: '85', weight: '20' },
+          { id: ++nextId, name: 'Midterm', score: '78', weight: '30' },
+          { id: ++nextId, name: 'Final', score: '', weight: '50' },
+        ])}
+      >
+        <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+      </Button>
 
       {grade !== null && (
         <div className="rounded-lg border bg-background p-4" aria-live="polite">
@@ -144,7 +156,7 @@ function WeightedTab() {
 
 // ----------------------------------------------------------- final needed
 function FinalTab() {
-  const [current, setCurrent] = useState('')
+  const [current, setCurrent] = useState('84')
   const [finalWeight, setFinalWeight] = useState('40')
   const [target, setTarget] = useState('90')
 
@@ -183,6 +195,11 @@ function FinalTab() {
           <input id="gr-t" type="number" min={0} max={100} value={target} onChange={(e) => setTarget(e.target.value)} placeholder="e.g. 90" className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" />
         </div>
       </div>
+      <div className="flex justify-end">
+        <Button type="button" variant="ghost" size="sm" onClick={() => { setCurrent('84'); setFinalWeight('40'); setTarget('90') }}>
+          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+        </Button>
+      </div>
       {result && (
         <div className="rounded-lg border bg-background p-4" aria-live="polite">
           <p className="text-xs text-muted-foreground">You need on the final</p>
@@ -200,9 +217,9 @@ function FinalTab() {
 // ------------------------------------------------------------------- GPA
 function GpaTab() {
   const [rows, setRows] = useState<CourseRow[]>([
-    { id: 1, name: '', credits: '3', grade: '' },
-    { id: 2, name: '', credits: '3', grade: '' },
-    { id: 3, name: '', credits: '3', grade: '' },
+    { id: 1, name: 'Calculus', credits: '4', grade: 'A' },
+    { id: 2, name: 'History', credits: '3', grade: 'B+' },
+    { id: 3, name: 'Chemistry', credits: '4', grade: 'A-' },
     { id: 4, name: '', credits: '3', grade: '' },
   ])
 
@@ -281,6 +298,19 @@ function GpaTab() {
           onClick={() => setRows((prev) => [...prev, { id: ++nextId, name: '', credits: '3', grade: '' }])}
         >
           <Plus className="size-3.5" aria-hidden="true" /> Add course
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => setRows([
+            { id: ++nextId, name: 'Calculus', credits: '4', grade: 'A' },
+            { id: ++nextId, name: 'History', credits: '3', grade: 'B+' },
+            { id: ++nextId, name: 'Chemistry', credits: '4', grade: 'A-' },
+            { id: ++nextId, name: '', credits: '3', grade: '' },
+          ])}
+        >
+          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
         </Button>
         <p className="text-xs leading-6 text-muted-foreground">
           Letters: A=4.0, A−=3.7, B+=3.3, B=3.0, … F=0. Percent: converted on the 90/80/70/60 band.

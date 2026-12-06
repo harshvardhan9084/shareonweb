@@ -5,13 +5,16 @@
 // minutes, overnight shifts handled (an out before its in means the shift
 // crossed midnight), weekly total, overtime over the configured threshold,
 // and pay at your hourly rate with the overtime multiplier. Times are typed
-// or stepped in plain HH:MM; every number recomputes as you edit.
+// or stepped in plain HH:MM; every number recomputes as you edit. The week
+// and the pay settings autosave to this browser's localStorage (key
+// sow-time-card-v1) — a reload keeps your punches; nothing is sent anywhere.
 
-import { useMemo, useState } from 'react'
-import { Clock } from 'lucide-react'
+import { useMemo } from 'react'
+import { Clock, Eraser, RotateCcw } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useDraft } from '@/hooks/use-draft'
 
 interface DayRow {
   in1: string
@@ -21,9 +24,29 @@ interface DayRow {
   breakMin: number
 }
 
+/** The week grid plus the pay settings — one draft object, one key. */
+interface TimeCardDraft {
+  rows: DayRow[]
+  otThreshold: number
+  otMultiplier: number
+  rate: string
+}
+
+const DRAFT_KEY = 'sow-time-card-v1'
+
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
 const EMPTY_DAY: DayRow = { in1: '', out1: '', in2: '', out2: '', breakMin: 0 }
+
+const emptyWeek = (): DayRow[] => DAYS.map(() => ({ ...EMPTY_DAY }))
+
+/** Prefilled sample: two worked days — one straight shift, one lunch split. */
+const defaultDraft = (): TimeCardDraft => {
+  const rows = emptyWeek()
+  rows[0] = { in1: '09:00', out1: '17:00', in2: '', out2: '', breakMin: 30 }
+  rows[1] = { in1: '09:00', out1: '12:30', in2: '13:30', out2: '18:00', breakMin: 0 }
+  return { rows, otThreshold: 40, otMultiplier: 1.5, rate: '22.50' }
+}
 
 /** 'HH:MM' → minutes since 00:00. Empty string = not punched. */
 function toMinutes(hhmm: string): number | null {
@@ -56,16 +79,18 @@ function fmtMoney(v: number): string {
 }
 
 export function TimeCardTool() {
-  const [rows, setRows] = useState<DayRow[]>(() => DAYS.map(() => ({ ...EMPTY_DAY })))
-  const [otThreshold, setOtThreshold] = useState(40)
-  const [otMultiplier, setOtMultiplier] = useState(1.5)
-  const [rate, setRate] = useState('')
+  const [draft, setDraft, { reset: resetDraft }] = useDraft<TimeCardDraft>(DRAFT_KEY, defaultDraft())
+  const { rows, otThreshold, otMultiplier, rate } = draft
 
   const update = (i: number, patch: Partial<DayRow>) => {
-    setRows((prev) => prev.map((r, idx) => (idx === i ? { ...r, ...patch } : r)))
+    setDraft((d) => ({ ...d, rows: d.rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r)) }))
   }
 
-  const clearAll = () => setRows(DAYS.map(() => ({ ...EMPTY_DAY })))
+  const setSetting = (patch: Partial<Omit<TimeCardDraft, 'rows'>>) =>
+    setDraft((d) => ({ ...d, ...patch }))
+
+  /** True empty state — punches wiped, pay settings reset; kept in storage. */
+  const clearAll = () => setDraft({ rows: emptyWeek(), otThreshold: 40, otMultiplier: 1.5, rate: '' })
 
   const computed = useMemo(() => {
     const perDay = rows.map((r) => {
@@ -103,9 +128,26 @@ export function TimeCardTool() {
           <h2 className="flex items-center gap-2 text-sm font-semibold">
             <Clock className="size-4 text-primary" aria-hidden="true" /> The week
           </h2>
-          <Button type="button" variant="outline" size="sm" onClick={clearAll}>
-            Clear the week
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={resetDraft}
+              aria-label="Restore the sample week and pay settings"
+            >
+              <RotateCcw className="size-3.5" aria-hidden="true" /> Load sample
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={clearAll}
+              aria-label="Clear all punches and pay settings"
+            >
+              <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+            </Button>
+          </div>
         </div>
 
         <div className="mt-3 overflow-x-auto">
@@ -168,7 +210,7 @@ export function TimeCardTool() {
               min={0}
               step="0.01"
               value={rate}
-              onChange={(e) => setRate(e.target.value)}
+              onChange={(e) => setSetting({ rate: e.target.value })}
               placeholder="e.g. 22.50"
               className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
             />
@@ -181,7 +223,7 @@ export function TimeCardTool() {
               min={0}
               step="0.5"
               value={otThreshold === 0 ? '' : otThreshold}
-              onChange={(e) => setOtThreshold(Math.max(0, Number(e.target.value) || 0))}
+              onChange={(e) => setSetting({ otThreshold: Math.max(0, Number(e.target.value) || 0) })}
               className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
             />
           </div>
@@ -193,7 +235,7 @@ export function TimeCardTool() {
               min={1}
               step="0.1"
               value={otMultiplier}
-              onChange={(e) => setOtMultiplier(Math.max(1, Number(e.target.value) || 1))}
+              onChange={(e) => setSetting({ otMultiplier: Math.max(1, Number(e.target.value) || 1) })}
               className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
             />
           </div>
@@ -235,7 +277,7 @@ export function TimeCardTool() {
         </p>
       </div>
 
-      <PrivacyStrip detail="The whole week lives in this tab: the times you type are page state, the totals are computed here, and nothing is sent, saved or synced anywhere." />
+      <PrivacyStrip detail="Everything here is computed in this tab and nothing is sent, saved or synced anywhere else. The week and the pay settings do autosave to this browser's localStorage (key sow-time-card-v1), so an accidental reload keeps your punches; Clear all wipes that stored draft and Load sample brings the demo week back." />
     </div>
   )
 }

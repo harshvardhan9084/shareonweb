@@ -10,7 +10,7 @@
 // CSV exports come straight from the same arrays the tables render.
 
 import { useMemo, useState } from 'react'
-import { Download } from 'lucide-react'
+import { Download, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -200,10 +200,13 @@ export function LoanTool() {
     downloadBlob(new Blob([`${header}\n${body}\n`], { type: 'text/csv' }), 'compound-projection.csv')
   }
 
+  const clearAll = () => { setAmount('250000'); setRate('6.5'); setYears('25'); setExtra('0'); setMonthly('500'); setFreq('monthly'); setGoalAmount('50000'); setGoalCurrent('5000') }
+
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 sm:p-5">
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Calculator mode">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Calculator mode">
           {MODES.map((m) => (
             <button
               key={m.id}
@@ -219,6 +222,10 @@ export function LoanTool() {
               {m.label}
             </button>
           ))}
+          </div>
+          <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={clearAll}>
+            <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+          </Button>
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

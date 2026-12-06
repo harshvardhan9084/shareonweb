@@ -3,16 +3,20 @@
 // Citation Generator — APA 7th, MLA 9th, Chicago 17th (author–date) and IEEE.
 // The whole formatter is a pure function: buildCitation(style, type, fields)
 // returns the reference list entry (with real italics) and the in-text form.
-// Nothing leaves the page — no network code exists in this file.
+// Nothing leaves the page — no network code exists in this file — and the
+// draft (style, source type, fields, bibliography list) autosaves to this
+// browser's localStorage (key sow-citation-v1) so a reload keeps your work;
+// Clear all wipes it and Load sample restores the sample entries.
 
-import { useMemo, useRef, useState } from 'react'
-import { Check, Copy, Download, Info, ListPlus, Plus, Trash2 } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Check, Copy, Download, Eraser, Info, ListPlus, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
+import { useDraft } from '@/hooks/use-draft'
 
 // --------------------------------------------------------------------- types
 
@@ -240,6 +244,19 @@ function emptyFields(): CiteFields {
     timestamp: '',
   }
 }
+
+// -------------------------------------------------------------------- draft
+
+/** The tool's whole authored state — style, source type, the working form
+ *  and the bibliography list — persisted under one key. */
+interface CitationDraft {
+  style: CiteStyle
+  type: SourceType
+  fields: CiteFields
+  entries: BibEntry[]
+}
+
+const DRAFT_KEY = 'sow-citation-v1'
 
 // ------------------------------------------------------------------ builder
 
@@ -685,6 +702,70 @@ function buildCitation(style: CiteStyle, type: SourceType, fields: CiteFields): 
   }
 }
 
+// ------------------------------------------------------------------- samples
+
+const SAMPLE_WEBSITE_FIELDS: CiteFields = {
+  authors: [{ first: 'Aisha', last: 'Sharma' }],
+  title: 'The quiet rise of local-first software',
+  container: 'The Daily Byte',
+  publisher: '',
+  city: '',
+  edition: '',
+  volume: '',
+  issue: '',
+  pages: '',
+  year: '2025',
+  month: '10',
+  day: '14',
+  url: 'https://example.com/local-first-software',
+  doi: '',
+  accessed: '2026-01-05',
+  timestamp: '',
+}
+
+const SAMPLE_BOOK_FIELDS: CiteFields = {
+  authors: [{ first: 'Kavya', last: 'Rao' }],
+  title: 'Patterns in Offline-First Web Apps',
+  container: '',
+  publisher: 'Riverbend Press',
+  city: 'Portland',
+  edition: '2nd',
+  volume: '',
+  issue: '',
+  pages: '',
+  year: '2023',
+  month: '',
+  day: '',
+  url: '',
+  doi: '10.1234/offline-first.2023',
+  accessed: '',
+  timestamp: '',
+}
+
+function sampleEntry(id: number, type: SourceType, fields: CiteFields): BibEntry {
+  const built = buildCitation('apa', type, fields)
+  return { id, style: 'apa', parts: built.parts, full: built.full }
+}
+
+/** First-visit prefill: the working form carries a real website source and
+ *  the list already shows two formatted APA entries. */
+const DEFAULT_CITATION_DRAFT: CitationDraft = {
+  style: 'apa',
+  type: 'website',
+  fields: SAMPLE_WEBSITE_FIELDS,
+  entries: [
+    sampleEntry(1, 'website', SAMPLE_WEBSITE_FIELDS),
+    sampleEntry(2, 'book', SAMPLE_BOOK_FIELDS),
+  ],
+}
+
+const emptyDraft = (): CitationDraft => ({
+  style: 'apa',
+  type: 'website',
+  fields: emptyFields(),
+  entries: [],
+})
+
 /** Gentle, style-aware nudges — not blockers. */
 function validationHints(style: CiteStyle, type: SourceType, f: CiteFields): string[] {
   const hints: string[] = []
@@ -757,41 +838,52 @@ function CopyButton({ text, label, disabled }: { text: string; label: string; di
 // ------------------------------------------------------------------ the tool
 
 export function CitationTool() {
-  const [style, setStyle] = useState<CiteStyle>('apa')
-  const [type, setType] = useState<SourceType>('website')
-  const [fields, setFields] = useState<CiteFields>(emptyFields)
-  const [entries, setEntries] = useState<BibEntry[]>([])
+  const [draft, setDraft, { reset: resetDraft }] = useDraft<CitationDraft>(DRAFT_KEY, DEFAULT_CITATION_DRAFT)
+  const { style, type, fields, entries } = draft
   const [copiedCite, setCopiedCite] = useState(false)
-  const idRef = useRef(0)
 
   const citation = useMemo(() => buildCitation(style, type, fields), [style, type, fields])
   const hints = useMemo(() => validationHints(style, type, fields), [style, type, fields])
 
   function setField<K extends keyof CiteFields>(key: K, value: CiteFields[K]) {
-    setFields((prev) => ({ ...prev, [key]: value }))
+    setDraft((prev) => ({ ...prev, fields: { ...prev.fields, [key]: value } }))
   }
 
   function updateAuthor(index: number, patch: Partial<CiteAuthor>) {
-    setFields((prev) => ({
+    setDraft((prev) => ({
       ...prev,
-      authors: prev.authors.map((a, i) => (i === index ? { ...a, ...patch } : a)),
+      fields: {
+        ...prev.fields,
+        authors: prev.fields.authors.map((a, i) => (i === index ? { ...a, ...patch } : a)),
+      },
     }))
   }
 
   function addAuthor() {
-    setFields((prev) => ({ ...prev, authors: [...prev.authors, { first: '', last: '' }] }))
+    setDraft((prev) => ({ ...prev, fields: { ...prev.fields, authors: [...prev.fields.authors, { first: '', last: '' }] } }))
   }
 
   function removeAuthor(index: number) {
-    setFields((prev) => ({
+    setDraft((prev) => ({
       ...prev,
-      authors: prev.authors.length > 1 ? prev.authors.filter((_, i) => i !== index) : prev.authors,
+      fields: {
+        ...prev.fields,
+        authors: prev.fields.authors.length > 1
+          ? prev.fields.authors.filter((_, i) => i !== index)
+          : prev.fields.authors,
+      },
     }))
   }
 
   function changeType(next: SourceType) {
-    setType(next)
-    if (next === 'video' && !fields.container.trim()) setField('container', 'YouTube')
+    // Switching to video seeds the container with YouTube when it is empty.
+    setDraft((prev) => ({
+      ...prev,
+      type: next,
+      fields: next === 'video' && !prev.fields.container.trim()
+        ? { ...prev.fields, container: 'YouTube' }
+        : prev.fields,
+    }))
   }
 
   function copyCitation() {
@@ -803,8 +895,18 @@ export function CitationTool() {
 
   function addToList() {
     if (!citation.full) return
-    const id = ++idRef.current
-    setEntries((prev) => [...prev, { id, style, parts: citation.parts, full: citation.full }])
+    setDraft((prev) => ({
+      ...prev,
+      entries: [
+        ...prev.entries,
+        {
+          id: Math.max(0, ...prev.entries.map((e) => e.id)) + 1,
+          style,
+          parts: citation.parts,
+          full: citation.full,
+        },
+      ],
+    }))
   }
 
   // IEEE keeps citation order (it is a numbered style); the rest sort alphabetically.
@@ -825,8 +927,30 @@ export function CitationTool() {
 
   return (
     <div>
+      {/* draft controls: restore the sample, or wipe everything */}
+      <div className="mb-3 flex items-center justify-end gap-2">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={resetDraft}
+          aria-label="Restore the sample citation and bibliography"
+        >
+          <RotateCcw className="size-3.5" aria-hidden="true" /> Load sample
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setDraft(emptyDraft())}
+          aria-label="Clear all citation fields and list entries"
+        >
+          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+        </Button>
+      </div>
+
       {/* style switch */}
-      <Tabs value={style} onValueChange={(v) => setStyle(v as CiteStyle)}>
+      <Tabs value={style} onValueChange={(v) => setDraft((prev) => ({ ...prev, style: v as CiteStyle }))}>
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="apa">APA 7th</TabsTrigger>
           <TabsTrigger value="mla">MLA 9th</TabsTrigger>
@@ -993,13 +1117,21 @@ export function CitationTool() {
               <Button type="button" size="sm" variant="outline" onClick={downloadAll}>
                 <Download className="size-3.5" aria-hidden="true" /> .txt
               </Button>
-              <Button type="button" size="sm" variant="ghost" onClick={() => setEntries([])}>Clear</Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => setDraft((prev) => ({ ...prev, entries: [] }))}
+              >
+                Clear
+              </Button>
             </div>
           )}
         </div>
         {ordered.length === 0 ? (
           <p className="mt-3 text-sm text-muted-foreground">
-            Nothing added yet — build a citation above and press Add to list. Entries stay in this tab
+            Nothing added yet — build a citation above and press Add to list. Entries autosave in this browser and
+            survive a reload
             {style === 'ieee' ? ' and keep citation order.' : ' and sort themselves alphabetically.'}
           </p>
         ) : (
@@ -1018,7 +1150,7 @@ export function CitationTool() {
         )}
       </section>
 
-      <PrivacyStrip detail="Generated entirely in this browser — nothing is sent anywhere." />
+      <PrivacyStrip detail="The formatter is pure local code — nothing is sent anywhere. Your draft (source fields and the bibliography list) autosaves to this browser's localStorage (key sow-citation-v1): it survives a reload, stays on this device, and Clear all wipes it; Load sample restores the two sample entries. The .txt download is generated in this tab too." />
     </div>
   )
 }

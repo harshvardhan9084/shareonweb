@@ -11,6 +11,8 @@
 // algebra always agree.
 
 import { useState } from 'react'
+import { Eraser } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
@@ -150,6 +152,8 @@ export function QuadraticTool() {
         `${opensUp ? 'a > 0 → the parabola opens upward and the vertex is the minimum' : 'a < 0 → the parabola opens downward and the vertex is the maximum'}`,
       ].filter(Boolean)
 
+  const clearAll = () => { setA('1'); setB('-3'); setC('2') }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-4">
@@ -174,6 +178,9 @@ export function QuadraticTool() {
             'Enter real numbers for a, b and c — a cannot be 0.'
           )}
         </p>
+        <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
+          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+        </Button>
       </div>
 
       {!valid && (

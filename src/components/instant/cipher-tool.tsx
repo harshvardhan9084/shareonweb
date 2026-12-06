@@ -7,7 +7,7 @@
 // showing all 25 rotations side by side. Nothing leaves the tab.
 
 import { useMemo, useState } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -211,7 +211,17 @@ export function CipherTool() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div>
-          <Label htmlFor="cipher-input">Your text</Label>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="cipher-input">Your text</Label>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => { setInput('hello'); setShift(3); setKey('KEY') }}
+            >
+              <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+            </Button>
+          </div>
           <Textarea
             id="cipher-input"
             value={input}

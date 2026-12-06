@@ -8,7 +8,7 @@
 // measured as you type: titles 50–60 characters, descriptions 120–158.
 
 import { useMemo, useState } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -137,10 +137,10 @@ function SocialCard({ title, description, url, image, variant }: {
 }
 
 const DEFAULTS = {
-  title: '',
-  description: '',
-  url: '',
-  siteName: '',
+  title: 'How to brew better coffee at home',
+  description: 'A step-by-step guide to brewing better coffee at home — grind size, water temperature, ratios, and the gear actually worth buying.',
+  url: 'https://example.com/guides/coffee',
+  siteName: 'The Morning Ledger',
   image: '',
   ogType: 'website',
   cardType: 'summary_large_image',
@@ -296,7 +296,10 @@ export function MetaTagsTool() {
       <div className="rounded-xl border bg-card">
         <div className="flex items-center gap-2 border-b px-4 py-2.5">
           <span className="text-xs font-medium text-muted-foreground">Paste into your page’s &lt;head&gt;</span>
-          <Button type="button" variant="outline" size="sm" className="ml-auto" onClick={copy}>
+          <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => setForm(DEFAULTS)}>
+            <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={copy}>
             {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
             {copied ? 'Copied' : 'Copy snippet'}
           </Button>

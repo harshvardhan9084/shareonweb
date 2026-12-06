@@ -6,6 +6,8 @@
 // matching happens in this tab — logs and tokens pasted here go nowhere.
 
 import { useMemo, useState } from 'react'
+import { Eraser } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -149,6 +151,13 @@ export function RegexTool() {
     setFlagsOn({ g: f.includes('g'), i: f.includes('i'), m: f.includes('m'), s: f.includes('s'), u: f.includes('u'), y: f.includes('y') })
   }
 
+  const clearAll = () => {
+    setPattern('\\b(\\w+)\\s+\\1\\b')
+    setFlagsOn({ g: true, i: false, m: false, s: false, u: false, y: false })
+    setInput('This sentence has has repeated words that that repeat.\nNames: ada@example.com, site https://example.com/docs')
+    setReplace('$1')
+  }
+
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 sm:p-5">
@@ -189,7 +198,12 @@ export function RegexTool() {
 
         {/* input */}
         <div className="mt-4">
-          <Label htmlFor="rx-input">Test string</Label>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="rx-input">Test string</Label>
+            <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
+              <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+            </Button>
+          </div>
           <Textarea id="rx-input" value={input} onChange={(e) => setInput(e.target.value)} rows={5} className="mt-1.5 font-mono text-sm" spellCheck={false} />
         </div>
 

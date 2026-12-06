@@ -64,7 +64,7 @@ function StatCard({ label, value, hint }: StatCardProps) {
 }
 
 export function StatsTool() {
-  const [text, setText] = useState('')
+  const [text, setText] = useState('78 84 91 77 85, 92\n88.5\n64')
   const [sampleMode, setSampleMode] = useState<'sample' | 'population'>('sample')
 
   const { values, skipped } = useMemo(() => parseNumbers(text), [text])

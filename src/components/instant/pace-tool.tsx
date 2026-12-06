@@ -9,6 +9,8 @@
 // automatically make a 4-hour marathoner.
 
 import { useState } from 'react'
+import { Eraser } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
@@ -93,8 +95,15 @@ export function PaceTool() {
     secs: valid ? totalSecs * Math.pow(r.km / km, 1.06) : NaN,
   }))
 
+  const clearAll = () => { setDistance('5'); setUnit('km'); setHh('0'); setMm('25'); setSs('0') }
+
   return (
     <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
+          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+        </Button>
+      </div>
       <div className="grid items-end gap-4 sm:grid-cols-[1fr_120px_auto_auto_auto]">
         <div className="space-y-1.5">
           <Label htmlFor="pace-dist">Distance</Label>

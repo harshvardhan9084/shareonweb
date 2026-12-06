@@ -13,7 +13,7 @@
 // no upload code on this page.
 
 import { useState } from 'react'
-import { ArrowLeftRight, Check, Copy } from 'lucide-react'
+import { ArrowLeftRight, Check, Copy, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -715,6 +715,16 @@ function UnitsMode() {
   const toError = active === 'right' && rightText.trim() !== '' && !src.ok ? src.why : ''
   const overflow = out !== null && !Number.isFinite(out)
 
+  const resetUnits = () => {
+    setCatId('length')
+    setFromSym(DEFAULT_PAIR.length[0])
+    setToSym(DEFAULT_PAIR.length[1])
+    setLeftText('1')
+    setRightText('')
+    setActive('left')
+    setSig(7)
+  }
+
   return (
     <div>
       {/* category chips */}
@@ -792,6 +802,9 @@ function UnitsMode() {
             onClick={swapUnits}
           >
             <ArrowLeftRight className="size-4" aria-hidden="true" />
+          </Button>
+          <Button type="button" variant="ghost" size="sm" className="ml-3 self-center" onClick={resetUnits}>
+            <Eraser className="size-3.5" aria-hidden="true" /> Clear all
           </Button>
         </div>
 
@@ -943,6 +956,13 @@ function BasesMode() {
     setTexts((prev) => ({ ...prev, [b]: fmtInBase(value, b) }))
   }
 
+  const resetBases = () => {
+    setValue(10)
+    setTexts({ 2: '1010', 8: '12', 10: '10', 16: 'a' })
+    setError(null)
+    setArbBase(36)
+  }
+
   const bits = bitLength(Math.abs(value))
   const bytes = Math.ceil(bits / 8)
   const arbText = texts[arbBase] ?? fmtInBase(value, arbBase)
@@ -1024,6 +1044,12 @@ function BasesMode() {
         </div>
       </div>
 
+      <div className="mt-3 flex justify-end">
+        <Button type="button" variant="ghost" size="sm" onClick={resetBases}>
+          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+        </Button>
+      </div>
+
       {/* shape of the number */}
       <div className="mt-5 rounded-xl border bg-card p-4">
         <p className="text-sm font-semibold">
@@ -1077,6 +1103,8 @@ function RomanMode() {
   const romanOut = numRes.ok && runs ? runs.map((r) => r.tok).join('') : null
 
   const parsed = parseRoman(romanText)
+
+  const resetRoman = () => { setNumText('1987'); setRomanText('MCMLXXXVII') }
 
   return (
     <div className="space-y-4">
@@ -1154,6 +1182,12 @@ function RomanMode() {
           Strict classical grammar — lowercase and spaces are accepted, but anything the grammar
           forbids (IIII, VX, IC…) is rejected with the exact rule it breaks, never guessed at.
         </p>
+      </div>
+
+      <div className="flex justify-end">
+        <Button type="button" variant="ghost" size="sm" onClick={resetRoman}>
+          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+        </Button>
       </div>
 
       <PrivacyStrip detail="Every numeral check is computed in this tab — no session, no upload; nothing is sent anywhere." />

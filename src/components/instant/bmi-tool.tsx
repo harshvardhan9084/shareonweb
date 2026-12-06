@@ -7,6 +7,8 @@
 // population estimates, not a diagnosis. Nothing leaves the tab.
 
 import { useMemo, useState } from 'react'
+import { Eraser } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
@@ -164,6 +166,9 @@ export function BmiTool() {
             <Label htmlFor="bmi-age" className="sr-only">Age</Label>
             <Input id="bmi-age" type="number" min={2} max={120} value={age} onChange={(e) => setAge(e.target.value)} placeholder="Age" aria-label="Age in years" className="font-mono" />
           </div>
+          <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => { setUnits('metric'); setSex('male'); setAge('30'); setCm('175'); setKg('72'); setFt('5'); setInch('9'); setLb('160'); setActivity(1); setNeck('38'); setWaist('85'); setHip('95') }}>
+            <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+          </Button>
         </div>
 
         {units === 'metric' ? (

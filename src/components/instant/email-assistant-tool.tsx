@@ -2,9 +2,11 @@
 
 // AI Email Assistant — write, improve, or reply. Three modes, six tones,
 // one honest notice: the text goes to the AI provider, nothing is stored.
+// The fields and the last generated draft autosave to localStorage, so a
+// reload hands the draft back instead of losing it.
 
 import { useCallback, useState } from 'react'
-import { Check, Copy, RefreshCcw } from 'lucide-react'
+import { Check, Copy, Eraser, RefreshCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -12,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
+import { useDraft } from '@/hooks/use-draft'
 
 const MAX_CHARS = 24_000
 
@@ -26,13 +29,30 @@ const TONES = [
 
 type Mode = 'write' | 'improve' | 'reply'
 
+const SAMPLE_BRIEF =
+  'Write to our landlord about the bedroom heater that has failed twice since November and was reported three weeks ago. Ask for a repair visit before the cold spell forecast for next weekend, keep the tone polite, and mention that a space heater is not a long-term answer.'
+
+interface EmailDraft {
+  mode: Mode
+  tone: string
+  brief: string
+  incoming: string
+  notes: string
+  generated: string
+}
+
+const DEFAULT_DRAFT: EmailDraft = {
+  mode: 'write',
+  tone: 'Professional',
+  brief: SAMPLE_BRIEF,
+  incoming: '',
+  notes: '',
+  generated: '',
+}
+
 export function EmailAssistantTool() {
-  const [mode, setMode] = useState<Mode>('write')
-  const [tone, setTone] = useState<string>('Professional')
-  const [brief, setBrief] = useState('')
-  const [incoming, setIncoming] = useState('')
-  const [notes, setNotes] = useState('')
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft, { reset: resetDraft }] = useDraft<EmailDraft>('sow-email-assistant-v1', DEFAULT_DRAFT)
+  const { mode, tone, brief, incoming, notes, generated } = draft
   const [running, setRunning] = useState(false)
   const [error, setError] = useState<AiCallError | null>(null)
   const [copied, setCopied] = useState(false)
@@ -47,13 +67,19 @@ export function EmailAssistantTool() {
           ? { mode, tone, incoming, notes }
           : { mode, tone, brief }
       const result = await callAiTask('email', payload)
-      setDraft(result.text)
+      setDraft((d) => ({ ...d, generated: result.text }))
     } catch (err) {
       setError(err instanceof AiCallError ? err : new AiCallError('Something went wrong.', 'error'))
     } finally {
       setRunning(false)
     }
-  }, [mode, tone, brief, incoming, notes])
+  }, [mode, tone, brief, incoming, notes, setDraft])
+
+  const clearAll = useCallback(() => {
+    resetDraft()
+    setError(null)
+    setCopied(false)
+  }, [resetDraft])
 
   const ready =
     mode === 'reply' ? incoming.trim().length >= 20 : brief.trim().length >= 10
@@ -67,7 +93,7 @@ export function EmailAssistantTool() {
       </div>
 
       <div className="mt-4">
-        <Tabs value={mode} onValueChange={(v) => setMode(v as Mode)}>
+        <Tabs value={mode} onValueChange={(v) => setDraft((d) => ({ ...d, mode: v as Mode }))}>
           <TabsList className="w-full sm:w-auto">
             <TabsTrigger value="write" className="flex-1 sm:flex-none">Write</TabsTrigger>
             <TabsTrigger value="improve" className="flex-1 sm:flex-none">Improve a draft</TabsTrigger>
@@ -85,7 +111,10 @@ export function EmailAssistantTool() {
             <Textarea
               id="email-brief"
               value={brief}
-              onChange={(e) => setBrief(e.target.value)}
+              onChange={(e) => {
+                const v = e.target.value
+                setDraft((d) => ({ ...d, brief: v }))
+              }}
               placeholder="e.g. Follow up with a client who went quiet two weeks ago after receiving our quotation; remind gently, ask if anything is blocking the decision, offer a quick call."
               className="mt-1.5 min-h-32"
             />
@@ -99,7 +128,10 @@ export function EmailAssistantTool() {
             <Textarea
               id="email-draft"
               value={brief}
-              onChange={(e) => setBrief(e.target.value)}
+              onChange={(e) => {
+                const v = e.target.value
+                setDraft((d) => ({ ...d, brief: v }))
+              }}
               placeholder="Your draft as-is. Facts and intent are kept; grammar, clarity and flow get fixed."
               className="mt-1.5 min-h-32"
             />
@@ -114,7 +146,10 @@ export function EmailAssistantTool() {
               <Textarea
                 id="email-incoming"
                 value={incoming}
-                onChange={(e) => setIncoming(e.target.value)}
+                onChange={(e) => {
+                  const v = e.target.value
+                  setDraft((d) => ({ ...d, incoming: v }))
+                }}
                 placeholder="Paste the sender's email here."
                 className="mt-1.5 min-h-32"
               />
@@ -126,7 +161,10 @@ export function EmailAssistantTool() {
               <Textarea
                 id="email-notes"
                 value={notes}
-                onChange={(e) => setNotes(e.target.value)}
+                onChange={(e) => {
+                  const v = e.target.value
+                  setDraft((d) => ({ ...d, notes: v }))
+                }}
                 placeholder="e.g. agree to the timeline, ask for the missing invoice number, offer a Tuesday call."
                 className="mt-1.5 min-h-24"
               />
@@ -137,7 +175,7 @@ export function EmailAssistantTool() {
         <div className="flex flex-wrap items-end gap-4">
           <div className="w-44">
             <label className="text-sm font-medium" htmlFor="email-tone">Tone</label>
-            <Select value={tone} onValueChange={setTone}>
+            <Select value={tone} onValueChange={(v) => setDraft((d) => ({ ...d, tone: v }))}>
               <SelectTrigger id="email-tone" className="mt-1.5 h-11">
                 <SelectValue />
               </SelectTrigger>
@@ -154,7 +192,7 @@ export function EmailAssistantTool() {
             label={mode === 'improve' ? 'Improve' : mode === 'reply' ? 'Draft reply' : 'Write'}
             disabled={!ready || overCap}
           />
-          {draft && (
+          {generated && (
             <Button
               variant="outline"
               className="h-11 gap-2"
@@ -164,12 +202,21 @@ export function EmailAssistantTool() {
               <RefreshCcw className="size-4" aria-hidden="true" /> Regenerate
             </Button>
           )}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={clearAll}
+            aria-label="Clear all — reset the mode, fields and the saved draft"
+          >
+            <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+          </Button>
         </div>
         {overCap && <p className="text-xs text-destructive">Over the {MAX_CHARS.toLocaleString()}-character cap — trim it down a little.</p>}
         <AiErrorLine error={error} />
       </div>
 
-      {draft && (
+      {generated && (
         <div className="mt-4 rounded-lg border bg-card p-4 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-semibold">Your draft</p>
@@ -178,7 +225,7 @@ export function EmailAssistantTool() {
               size="sm"
               className="gap-1.5"
               onClick={() => {
-                void navigator.clipboard.writeText(draft)
+                void navigator.clipboard.writeText(generated)
                 setCopied(true)
                 window.setTimeout(() => setCopied(false), 1500)
               }}
@@ -188,13 +235,13 @@ export function EmailAssistantTool() {
             </Button>
           </div>
           <pre className="mt-3 max-h-96 overflow-y-auto whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground/90">
-            {draft}
+            {generated}
           </pre>
         </div>
       )}
 
       <AiNotice />
-      <PrivacyStrip detail="Drafts live in this tab only; the text you provide goes to the AI provider for each run and is never stored." />
+      <PrivacyStrip detail="Your input and the last result autosave to this browser's localStorage (key sow-email-assistant-v1) so a reload does not lose them — Clear all wipes both. The text you provide travels to the AI provider for each run — the answers make one stop at ShareOnWeb's server on the way, and nothing is stored there." />
     </div>
   )
 }

@@ -12,7 +12,7 @@
 // and never sent anywhere.
 
 import { useMemo, useState } from 'react'
-import { ArrowLeftRight, Check, Copy, Download } from 'lucide-react'
+import { ArrowLeftRight, Check, Copy, Download, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -434,8 +434,12 @@ function hunkStartB(ops: LineOp[], i: number): number {
 // ---------------------------------------------------------------- component --
 
 export function DiffTool() {
-  const [aText, setAText] = useState('')
-  const [bText, setBText] = useState('')
+  const [aText, setAText] = useState(
+    'The quick brown fox jumps over the lazy dog.\nPack my box with five dozen liquor jugs.\nHow vexingly quick daft zebras jump.',
+  )
+  const [bText, setBText] = useState(
+    'The quick brown fox leaps over the lazy dog.\nPack my box with five dozen liquor jugs.\nHow vexingly quick daft zebras jump!',
+  )
   const [ignoreCase, setIgnoreCase] = useState(false)
   const [ignoreTrail, setIgnoreTrail] = useState(false)
   const [ignoreBlank, setIgnoreBlank] = useState(false)
@@ -548,7 +552,10 @@ export function DiffTool() {
             Ignore blank lines
           </Label>
         </div>
-        <Button variant="outline" size="sm" className="ml-auto" onClick={swap} disabled={!aText && !bText}>
+        <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => { setAText(''); setBText('') }} disabled={!aText && !bText}>
+          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+        </Button>
+        <Button variant="outline" size="sm" onClick={swap} disabled={!aText && !bText}>
           <ArrowLeftRight className="size-3.5" aria-hidden="true" /> Swap sides
         </Button>
       </div>

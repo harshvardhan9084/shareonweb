@@ -92,7 +92,7 @@ function applyLineOp(text: string, op: LineOp): string {
 }
 
 export function TextTool() {
-  const [text, setText] = useState('')
+  const [text, setText] = useState('Share your work with the people who need it. Paste any text here and every transform below runs live, right in this tab.')
   const [find, setFind] = useState('')
   const [replace, setReplace] = useState('')
   const [useRegex, setUseRegex] = useState(false)

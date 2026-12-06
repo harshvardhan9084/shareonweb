@@ -60,7 +60,9 @@ function errorPosition(input: string, err: unknown): { line: number; column: num
 }
 
 export function JsonTool() {
-  const [input, setInput] = useState('')
+  const [input, setInput] = useState(
+    '[\n  { "id": 1, "name": "Ada Lovelace", "role": "engineer", "active": true },\n  { "id": 2, "name": "Grace Hopper", "role": "admiral", "active": true },\n  { "id": 3, "name": "Alan Turing", "role": "mathematician", "active": false }\n]',
+  )
   const [output, setOutput] = useState('')
   const [error, setError] = useState<{ line: number; column: number; message: string } | null>(null)
   const [copied, setCopied] = useState(false)

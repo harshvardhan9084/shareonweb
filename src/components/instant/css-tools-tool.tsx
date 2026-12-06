@@ -7,7 +7,7 @@
 // what you copy is what you saw.
 
 import { useMemo, useState } from 'react'
-import { Check, Copy, Plus, Trash2 } from 'lucide-react'
+import { Check, Copy, Eraser, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -207,6 +207,20 @@ function GradientTab() {
               >
                 <Plus className="size-3.5" aria-hidden="true" /> Add stop
               </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setType('linear')
+                  setAngle(135)
+                  setPosX(50)
+                  setPosY(50)
+                  setStops([{ color: '#059669', pos: 0 }, { color: '#a7f3d0', pos: 100 }])
+                }}
+              >
+                <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+              </Button>
             </div>
           </div>
         </div>
@@ -350,6 +364,14 @@ function ShadowTab() {
             >
               <Plus className="size-3.5" aria-hidden="true" /> Add layer
             </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setLayers([{ x: 0, y: 4, blur: 12, spread: 0, color: '#0000001f', inset: false }])}
+            >
+              <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+            </Button>
           </div>
         </div>
         <CssBlock css={css} onCopy={() => copy(css)} copied={copied} />
@@ -402,6 +424,9 @@ function RadiusTab() {
                 {p.name}
               </Button>
             ))}
+            <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => { setR([16, 16, 16, 16]); setLinked(true) }}>
+              <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+            </Button>
           </div>
           <label className="mt-4 flex items-center gap-2.5 text-sm">
             <Switch checked={linked} onCheckedChange={setLinked} aria-label="Link all corners" />
