@@ -20,7 +20,7 @@ export function GET() {
 
 ${SITE_URL}
 
-> ShareOnWeb is a free collection of browser tools plus live peer-to-peer sessions between devices, joined with a six-character code. The instant tools compute entirely on the visitor's device — no uploads, no accounts, no ads; live sessions move content directly between the browsers in the room, and the relay keeps room state for at most 24 hours. The full source is public.
+> ShareOnWeb is a free collection of browser tools plus live peer-to-peer sessions between devices, joined with a six-character code. Almost every instant tool computes entirely on the visitor's device, and the few server-assisted ones (the AI tools, the link previewer) name that on their pages — no accounts, no ads; live sessions move content directly between the browsers in the room, and the relay keeps room state for at most 24 hours. The full source is public.
 `
 
   // Per-tool blocks from the registry — the same data the catalog renders.

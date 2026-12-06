@@ -64,7 +64,8 @@ export function PostView({ slug }: { slug: string }) {
       label: a.name,
       note: a.tagline,
       icon: <AppIcon name={a.icon} className="size-4" aria-hidden="true" />,
-      badge: a.kind === 'instant' ? 'on-device' : 'live',
+      badge:
+        a.kind === 'instant' ? (a.serverAssisted ? 'server-assisted' : 'on-device') : 'live',
     }))
   const otherPosts: RelatedEntry[] = POSTS.filter((p) => p.slug !== post.slug)
     .slice(0, 3)

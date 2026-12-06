@@ -57,7 +57,9 @@ export function ThemesIndexView() {
           const apps = APPS.filter((a) => a.category === c.id)
           const live = apps.filter((a) => a.status === 'live')
           const liveSessions = live.filter((a) => a.kind !== 'instant').length
-          const liveInstant = live.length - liveSessions
+          // R19: server-assisted instant tools (the AI tools, og-preview) are
+          // not on-device — the shelf label must stay honest.
+          const liveInstant = live.filter((a) => a.kind === 'instant' && !a.serverAssisted).length
           return (
             <li key={c.id}>
               <a

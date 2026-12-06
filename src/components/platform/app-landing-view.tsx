@@ -102,7 +102,8 @@ export function AppLandingView({ appId }: { appId: string }) {
       label: a.name,
       note: a.tagline,
       icon: <AppIcon name={a.icon} className="size-4" aria-hidden="true" />,
-      badge: a.kind === 'instant' ? 'on-device' : 'live',
+      badge:
+        a.kind === 'instant' ? (a.serverAssisted ? 'server-assisted' : 'on-device') : 'live',
     }))
   // The reads: the blog is where the jobs behind these tools get explained.
   const similarReads: RelatedEntry[] = POSTS.slice(0, 3).map((p) => ({

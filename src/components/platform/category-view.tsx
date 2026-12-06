@@ -15,7 +15,7 @@ import { navigateView, usePlatform } from '@/lib/store'
 import { CATEGORIES, getCategory, appsByCategory, getLiveApps, type AppDef } from '@/lib/registry'
 import { POSTS } from '@/lib/blog'
 import { SITE_TAGLINE, SITE_NAME, LIVE_TOOL_COUNT } from '@/lib/site'
-import { ArrowRight, ArrowUpRight, Clock, Zap, Users } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Clock, Zap, Users, Server } from 'lucide-react'
 
 function ToolCard({ app }: { app: AppDef }) {
   const navigate = usePlatform((s) => s.navigate)
@@ -33,11 +33,21 @@ function ToolCard({ app }: { app: AppDef }) {
           <span className="truncate text-sm font-semibold">{app.name}</span>
           <span
             className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
-            title={isSession ? 'Live session between devices' : 'Runs on this device'}
+            title={
+              isSession
+                ? 'Live session between devices'
+                : app.serverAssisted
+                  ? 'One step runs on the server — the tool page says what is sent'
+                  : 'Runs on this device'
+            }
           >
             {isSession ? (
               <>
                 <Users className="size-3" aria-hidden="true" /> live
+              </>
+            ) : app.serverAssisted ? (
+              <>
+                <Server className="size-3" aria-hidden="true" /> server-assisted
               </>
             ) : (
               <>

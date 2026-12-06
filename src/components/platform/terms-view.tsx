@@ -119,11 +119,12 @@ export function TermsView() {
       <div className="space-y-4">
         <ProseH2 id="t-3">3. What the service is</ProseH2>
         <ProseP>
-          ShareOnWeb has two halves. The instant tools are utilities that run entirely
+          ShareOnWeb has two halves. The instant tools are utilities that open right
           in your browser: zip and unzip, image compression and conversion, file
           hashing, JSON formatting, QR codes, unit conversion, calculators, the resume
           builder and the rest of the catalog, currently {liveCount} tools. Your files
-          and text are processed on your device; the privacy policy states exactly
+          and text are processed on your device, and the handful of server-assisted
+          tools say so on their own pages; the privacy policy states exactly
           what moves and what never does.
         </ProseP>
         <ProseP>
@@ -175,8 +176,10 @@ export function TermsView() {
           privacy policy describes.
         </ProseP>
         <ProseP>
-          For the instant tools, your content never uploads; the work happens in your
-          browser. In live sessions, your content moves between the devices in the
+          For almost every instant tool, your content never uploads; the work happens
+          in your browser. The exceptions — the AI tools and the link previewer — send
+          only what their own pages name, once, and store nothing. In live sessions,
+          your content moves between the devices in the
           session. To make that work, the relay temporarily holds session state,
           including shared content in file, text and collaboration sessions, for the
           life of the session and at most 24 hours, after which it is deleted. The{' '}

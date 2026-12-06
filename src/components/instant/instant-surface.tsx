@@ -72,7 +72,8 @@ export function InstantSurface({ appId }: { appId: string }) {
       label: a.name,
       note: a.tagline,
       icon: <AppIcon name={a.icon} className="size-4" aria-hidden="true" />,
-      badge: a.kind === 'instant' ? 'on-device' : 'live',
+      badge:
+        a.kind === 'instant' ? (a.serverAssisted ? 'server-assisted' : 'on-device') : 'live',
     }))
   const similarReads: RelatedEntry[] = POSTS.slice(0, 3).map((p) => ({
     href: `/blog/${p.slug}`,
@@ -211,7 +212,11 @@ export function InstantSurface({ appId }: { appId: string }) {
               <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
               Private by construction
             </p>
-            {app.serverAssisted ? (
+            {app.serverNote ? (
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {app.serverNote}
+              </p>
+            ) : app.serverAssisted ? (
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 The tool itself runs in this browser tab — file reading included. The one honest
                 exception is the AI answer: your text is sent to the AI provider once, used to build
@@ -227,7 +232,7 @@ export function InstantSurface({ appId }: { appId: string }) {
           </div>
           <div className="border-t pt-4 text-sm">
             <p className="text-xs font-semibold text-muted-foreground">Free to use</p>
-            {app.serverAssisted ? (
+            {app.serverAssisted && !app.serverNote ? (
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 No account, no watermark. The free daily AI quota shown on the meter is the only
                 limit, and it resets at midnight UTC.

@@ -1757,10 +1757,16 @@ for p in meeting-notes ai-translator grammar-studio flashcards mini-crm quotatio
   c=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:81/$p")
   [ "$c" = "200" ] && ok "/$p answers" || bad "/$p: $c"
 done
-curl -s "http://localhost:81/" | rg -q "9 of them are the AI tools" \
-  && ok "landing names the AI exception (9 tools)" || bad "landing AI sentence"
+curl -s "http://localhost:81/" | rg -q "of them make one stop at ShareOnWeb's server" \
+  && ok "landing names the server-assisted exception honestly" || bad "landing AI sentence"
 curl -s "http://localhost:81/" | rg -q "130 free tools" \
   && ok "landing live counter reads 130" || bad "landing counter"
+curl -s "http://localhost:81/" | rg -q ">107<" \
+  && ok "landing on-device counter reads 107 (og-preview now server-assisted)" || bad "landing on-device counter"
+curl -s "http://localhost:81/og-preview" | rg -q "because a browser is not allowed" \
+  && ok "/og-preview sidebar states the fetch exception" || bad "/og-preview sidebar honesty"
+curl -s "http://localhost:81/privacy" | rg -q "almost all instant tools keep your data on your device" \
+  && ok "/privacy metadata states the honest split" || bad "/privacy metadata honesty"
 curl -s "http://localhost:81/mini-crm" | rg -q "runs entirely in this browser tab" \
   && ok "/mini-crm sidebar keeps the on-device promise" || bad "/mini-crm sidebar claim"
 curl -s "http://localhost:81/meeting-notes" | rg -q "The one honest" \

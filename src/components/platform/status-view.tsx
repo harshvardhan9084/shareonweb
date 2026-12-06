@@ -162,7 +162,8 @@ export function StatusView() {
         <ProseP>
           A reachable relay means new live sessions will register and pairs can
           find each other. The fallback registry note does not mean the site is
-          broken: instant tools never touch a server, and existing sessions that
+          broken: almost all instant tools never touch a server (the tool page
+          names any exception), and existing sessions that
           are already connected keep working. The milliseconds shown are the rough
           round-trip of the config request itself — a connectivity probe, not a
           benchmark.
@@ -171,7 +172,8 @@ export function StatusView() {
           items={[
             <>
               <MonitorCheck className="mr-1 inline size-3.5 shrink-0 align-[-2px]" aria-hidden="true" />
-              Instant tools: no server involvement, so “always on” is the
+              Instant tools: no server involvement for the overwhelming majority
+              (each tool’s page names any exception), so “always on” is the
               architecture, not a promise with a footnote.
             </>,
             <>

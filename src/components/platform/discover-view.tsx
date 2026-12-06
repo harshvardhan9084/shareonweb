@@ -129,8 +129,13 @@ export function DiscoverView() {
   // count.
   const sessionToolCount = getLiveApps().filter((a) => a.kind !== 'instant').length
   // R17: AI tools are instant (no session) but NOT on-device — the extracted
-  // text travels to the AI gateway per run. The "zero uploads" stat counts
-  // true on-device tools only, and the band's paragraph names the exception.
+  // text travels to the AI gateway per run. R19: the same flag covers the
+  // non-AI server step (og-preview's cross-origin fetch), so the count reads
+  // "server-assisted" honestly rather than "AI". The "zero uploads" stat
+  // counts true on-device tools only, and the paragraph below must name the
+  // exception classes — update its wording when a new server-assisted class
+  // ships (on-device AI like bg-remove does NOT carry the flag and stays in
+  // the zero-upload count, correctly).
   const serverAssistedCount = getLiveApps().filter((a) => a.serverAssisted).length
   const instantToolCount = liveCount - sessionToolCount - serverAssistedCount
   const themeCount = CATEGORIES.length
@@ -434,9 +439,11 @@ export function DiscoverView() {
             {serverAssistedCount > 0 && (
               <>
                 {' '}
-                {serverAssistedCount} of them are the AI tools, which run on
-                ShareOnWeb&apos;s server and never store your text — the rest process on
-                your device or between two devices, as always.
+                {serverAssistedCount} of them make one stop at ShareOnWeb&apos;s
+                server — the AI answers, and the one cross-origin fetch a
+                browser is not allowed to make itself — and nothing is stored
+                there. Everything else runs on your device or between two
+                devices, as always.
               </>
             )}
           </p>

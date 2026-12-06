@@ -9,7 +9,7 @@ export const metadata: Metadata = pageMeta({
   path: '/security',
   title: `Security · ${SITE_NAME}`,
   description:
-    'What the ShareOnWeb architecture means for your data: instant tools compute on-device, session media is browser-encrypted WebRTC, the relay keeps rooms at most 24 hours, and vulnerabilities can be disclosed via security.txt.',
+    'What the ShareOnWeb architecture means for your data: almost all instant tools compute on-device and the exceptions name themselves, session media is browser-encrypted WebRTC, the relay keeps rooms at most 24 hours, and vulnerabilities can be disclosed via security.txt.',
   keywords: ['shareonweb security', 'data protection', 'webrtc encryption', 'security disclosure'],
 })
 

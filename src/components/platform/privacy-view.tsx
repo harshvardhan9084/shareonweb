@@ -44,7 +44,7 @@ export function PrivacyView() {
       related={SITE_RELATED["privacy"]}
       eyebrow="Privacy"
       title="Privacy policy"
-      description="Last updated 2026-11-30. This policy is written to be checkable: it states exactly what data exists and where, in plain sentences, and the source code that backs every claim is public."
+      description="Last updated 2026-12-06. This policy is written to be checkable: it states exactly what data exists and where, in plain sentences, and the source code that backs every claim is public."
     >
       <nav aria-label="On this page" className="rounded-xl border bg-card p-4">
         <p className="text-sm font-semibold text-foreground">On this page</p>
@@ -91,8 +91,11 @@ export function PrivacyView() {
       <div className="space-y-4">
         <ProseH2 id="p-2">2. The short version</ProseH2>
         <ProseP>
-          For the instant tools, there is nothing to send and nowhere to send it: the
-          work runs in your browser, so your files and text never leave your device.
+          For the instant tools, almost everything happens in your browser, so your
+          files and text never leave your device. The handful of server-assisted
+          exceptions — the nine AI tools and the link previewer — send one request
+          to a provider or to the ShareOnWeb server and store nothing; each says so
+          on its own page before you run anything.
         </ProseP>
         <ProseP>
           For live sessions, a relay server holds session state (the code, the
@@ -132,7 +135,7 @@ export function PrivacyView() {
       <div className="space-y-4">
         <ProseH2 id="p-4">4. What never leaves your device</ProseH2>
         <ProseP>
-          The instant tools compute locally. Zipping a folder, compressing or
+          Most instant tools compute locally. Zipping a folder, compressing or
           converting an image, hashing a file to verify a download, formatting JSON,
           generating QR codes and barcodes, converting units, every calculator, the
           password generator, merging and splitting PDFs, building a resume,
@@ -141,11 +144,19 @@ export function PrivacyView() {
           browser. Close the tab and there is nothing left to clean up.
         </ProseP>
         <ProseP>
-          A tool that genuinely needs the network says so on its own page. Two
-          examples, both marked in the interface: background removal fetches its AI
-          model once from the vendor CDN (your image still never uploads; the model
-          travels to you, not the reverse), and the speed test moves real bytes to
-          measure throughput (it prints how much it moved and stores no result).
+          A tool that genuinely needs the network says so on its own page, before
+          you run anything. The full list of instant tools with a network step, so
+          this section stays checkable: the nine AI tools read your file or text
+          locally first and send only the extracted text to the AI provider once to
+          build the answer — nothing stored, a live meter showing the free daily
+          quota; the Open Graph previewer has the page’s meta tags fetched once by
+          the ShareOnWeb server, because a browser cannot read another origin’s
+          page directly — the URL is logged nowhere and stored nowhere; background
+          removal fetches its AI model once from the vendor CDN (your image still
+          never uploads; the model travels to you, not the reverse); and the speed
+          test moves real bytes to measure throughput (it prints how much it moved
+          and stores no result). Every other instant tool has no network step at
+          all, and the tool-page sidebar states it in the same words.
         </ProseP>
       </div>
 
@@ -211,6 +222,8 @@ export function PrivacyView() {
             'sow.loc.v1: your settings for the live location panel in sessions.',
             'sow.audio.profile: your audio processing choices for calls.',
             'sow.notes.<code> and sow.present.notes.<code>: notes you write in a call or a presentation, keyed by session code, kept on your device and never transmitted.',
+            'The business and study tools autosave their drafts locally as sow-<tool>-v1 — mini-crm (sow-mini-crm-v1), quotation (sow-quotes-v1), appointment scheduler (sow-appt-v1), expense tracker, inventory manager, payment reminder, proposal builder, profit & loss (sow-pl-v1), study planner, mind map and flowchart. Each draft lives in this browser only and never uploads.',
+            'kontivo-ai-usage: the on-device tally of your AI runs that draws the free daily quota meter. It is a local count, not a server record.',
           ]}
         />
         <ProseP>
@@ -226,8 +239,9 @@ export function PrivacyView() {
       <div className="space-y-4">
         <ProseH2 id="p-7">7. Service worker and offline cache</ProseH2>
         <ProseP>
-          In production builds the site registers a service worker (currently cache
-          version sow-shell-v13) to make the product work offline. It precaches the
+          In production builds the site registers a service worker (the shell cache
+          is versioned — sow-shell-v22 in this revision) to make the product work
+          offline. It precaches the
           app shell, the instant tool pages and the immutable build assets those pages
           reference, so a repeat visit opens instantly on a weak network and an
           installed app opens with no connection at all.
@@ -253,6 +267,8 @@ export function PrivacyView() {
             'Speed test: talks to Cloudflare’s public measurement endpoints at speed.cloudflare.com, because throughput cannot be measured without moving bytes. No ShareOnWeb server is involved and no result is stored.',
             'Calls and screen sharing: your browser contacts Google’s public STUN servers to discover a network path, so your IP address is visible to that service during setup. The media itself is DTLS-encrypted by the browser.',
             'Live caption translation in a session: caption text, in capped batches, is sent to the ShareOnWeb server and forwarded to an AI translation model, then returned to the session. Nothing is stored by that route.',
+            'The AI tools (summarizer, chat-with-pdf, email assistant, meeting notes, translator, grammar studio, flashcards, quiz and math): the text you provide — or the text extracted locally from your file — is sent once to the AI provider behind the gateway to build the answer. The providers under the hood are Inception Labs and Google’s Gemini API; the answer and the input are not stored, and the free quota is counted by a per-IP counter, not a profile.',
+            'Open Graph Preview: the URL you paste is fetched once by the ShareOnWeb server (browsers cannot read cross-origin pages), so the target site sees a request from the server, not from you. Only the response’s meta tags are read; nothing is logged or stored.',
             'Hosting: the website runs on Vercel and the relay on its own hosted infrastructure. As with any hosted website, those providers may keep standard request logs. The site sends nothing to any analytics service, so such logs are the only record that a visit happened.',
             'Search consoles: the page head carries Google and Bing site-verification meta tags. They prove to those consoles that the site owner controls the domain; they are plain meta tags, not cookies and not tracking.',
           ]}
@@ -287,7 +303,7 @@ export function PrivacyView() {
             'Clear your browser’s site data to remove every localStorage key listed in section 6 at once; the My Sessions page also has its own control for clearing your recent list.',
             'Close a session to end it immediately, or simply let it expire within 24 hours.',
             'Clear the display name from the session view if you no longer want it stored.',
-            'Use the tools knowing the instant ones send nothing, and read a tool’s own page when it discloses a network touchpoint.',
+            'Use the tools knowing almost every instant one sends nothing, and read a tool’s own page when it discloses a network touchpoint — the AI tools and the link previewer are the ones that do.',
           ]}
         />
         <ProseP>
@@ -356,9 +372,11 @@ export function PrivacyView() {
           run is a deployment fact, and the code does not pin it down.
         </ProseP>
         <ProseP>
-          The main safeguard is minimization: instant tools send nothing at all, and
-          live session data is limited to what section 5 lists and expires within 24
-          hours. By design there is very little to transfer.
+          The main safeguard is minimization: almost every instant tool sends
+          nothing at all, and the few server-assisted ones send only what their page
+          names — the AI tools’ extracted text and the link previewer’s URL — with
+          nothing stored. Live session data is limited to what section 5 lists and
+          expires within 24 hours. By design there is very little to transfer.
         </ProseP>
       </div>
 

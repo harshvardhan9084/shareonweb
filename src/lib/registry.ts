@@ -76,6 +76,15 @@ export interface AppDef {
    * what happens to the data. Everything else instant is local, always.
    */
   serverAssisted?: boolean
+  /**
+   * R19: honest privacy sentence for a server-assisted tool that is NOT an AI
+   * tool (today: og-preview, whose cross-origin fetch runs server-side because
+   * browsers cannot read other origins' pages). When present, the tool page's
+   * privacy card shows this sentence instead of the AI-gateway wording, and the
+   * "Free to use" card keeps the no-quota sentence — there is no daily meter
+   * on a non-AI tool.
+   */
+  serverNote?: string
   /** 3 steps for live tools. */
   howItWorks?: string[]
   /** What to expect, for coming-soon tools. */
@@ -4206,6 +4215,9 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'web',
     status: 'live',
+    serverAssisted: true,
+    serverNote:
+      'Rendering, the tag inspector and the JSON copy all run in this tab. The one exception is the fetch itself: the URL you paste goes to ShareOnWeb\'s server once, because a browser is not allowed to read another site\'s pages directly — meta tags only, nothing logged, nothing stored.',
     tagline: 'See a link\'s social card before you post it — Facebook, X and Slack, side by side.',
     description:
       'Paste a URL and see exactly what the link will look like when someone shares it: a large Facebook/WhatsApp/LinkedIn-style card, an X/Twitter summary card, and a Slack unfurl, all rendered from the page\'s real Open Graph tags. The tag inspector lists og:title, og:description, og:image, og:url, og:type, og:site_name and the twitter pair with present/missing badges, flags the fix-first gaps (no og:image is the one that ruins shares), and copies everything as JSON. The page is fetched once by the server, meta tags only, stored nowhere.',

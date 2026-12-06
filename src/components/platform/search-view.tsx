@@ -31,6 +31,7 @@ import {
   KeyRound,
   Loader2,
   Search as SearchIcon,
+  Server,
   Users,
   Zap,
 } from 'lucide-react'
@@ -108,6 +109,9 @@ function ToolHitCard({ app }: { app: AppDef }) {
   const navigate = usePlatform((s) => s.navigate)
   const live = app.status === 'live'
   const isSession = app.kind !== 'instant'
+  // R19 honesty: a server-assisted instant tool (AI tools, og-preview) is not
+  // on-device — the badge says so instead of the old blanket claim.
+  const isServerAssisted = Boolean(app.serverAssisted)
   return (
     <a
       {...spaAnchorProps(`/${app.id}`, () => navigate({ name: 'app', appId: app.id }))}
@@ -129,12 +133,22 @@ function ToolHitCard({ app }: { app: AppDef }) {
           <span className="truncate text-sm font-semibold">{app.name}</span>
           <span
             className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
-            title={isSession ? 'Live session between devices' : 'Runs on this device'}
+            title={
+              isSession
+                ? 'Live session between devices'
+                : isServerAssisted
+                  ? 'One step runs on the server — the tool page says what is sent'
+                  : 'Runs on this device'
+            }
           >
             {live ? (
               isSession ? (
                 <>
                   <Users className="size-3" aria-hidden="true" /> live
+                </>
+              ) : isServerAssisted ? (
+                <>
+                  <Server className="size-3" aria-hidden="true" /> server-assisted
                 </>
               ) : (
                 <>

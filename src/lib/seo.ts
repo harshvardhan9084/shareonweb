@@ -2811,7 +2811,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
     },
     {
       q: 'Does it work on any URL?',
-      a: 'It fetches the page once through a guarded meta reader and follows redirects up to a limit; private or non-responding hosts come back with an honest error.',
+      a: 'It fetches the page once through ShareOnWeb\u2019s guarded meta reader — a browser cannot read another origin\u2019s page directly, so this one step runs on the server, meta tags only, stored nowhere. Redirects are followed up to a limit; private or non-responding hosts come back with an honest error.',
     },
   ],
   'duplicate-file-finder': [
@@ -2914,7 +2914,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
 export const HOME_FAQS: Faq[] = [
   {
     q: 'What is the difference between Instant and Live tools?',
-    a: 'Instant tools (ZIP, PDF, images, JSON, passwords…) are one-device utilities: open the page and the work happens on your device in seconds — no session, no code, no upload. Live tools (Share, Call, Screen, Notepad…) connect two or more devices in real time through a six-character code.',
+    a: 'Instant tools (ZIP, PDF, images, JSON, passwords…) open ready to use — no session, no code, no upload step. Almost all of them compute entirely on your device; the few that need a server for one step say so on their own pages. Live tools (Share, Call, Screen, Notepad…) connect two or more devices in real time through a six-character code.',
   },
   {
     q: 'Is ShareOnWeb really free?',
@@ -2926,7 +2926,7 @@ export const HOME_FAQS: Faq[] = [
   },
   {
     q: 'Where does my content go?',
-    a: 'Nowhere near us. Instant tools compute entirely on your device — the file never leaves it. Live tools pass content directly between the devices in the session, and it is discarded when the session ends or expires. There is no storage bucket and no profile on our side.',
+    a: 'Most of it, nowhere: instant tools compute on your device, and live sessions pass content directly between the devices in the room — discarded when the session ends. The honest exceptions are named on their pages: the AI tools send only the extracted text to the AI provider once, never stored, and the link previewer has the page\u2019s meta tags fetched once by the server, stored nowhere. There is no storage bucket and no profile on our side.',
   },
   {
     q: 'Does it work on phones?',
@@ -2934,7 +2934,7 @@ export const HOME_FAQS: Faq[] = [
   },
   {
     q: 'Can I use it once and leave?',
-    a: 'That is the design. Open the tool, do the thing, close the tab. Instant tools were never connected to anything; live sessions expire on their own and nothing about you is kept.',
+    a: 'That is the design. Open the tool, do the thing, close the tab. Instant tools keep nothing about you and ask for no account — the AI ones connect once per run and store nothing. Live sessions expire on their own and nothing about you is kept.',
   },
   {
     q: 'Is there something to install?',
