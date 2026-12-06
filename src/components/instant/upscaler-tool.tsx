@@ -261,6 +261,12 @@ export function UpscalerTool() {
             </label>
           </div>
 
+          <p className="mt-2 text-xs text-muted-foreground">
+            Resampling, not detail synthesis: enlarging interpolates the pixels already there — a 4× output
+            has four times the area, not four times the detail. The sharpening slider only accentuates edges
+            that exist.
+          </p>
+
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <label className="text-xs font-medium text-muted-foreground">
               Format

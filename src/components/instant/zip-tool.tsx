@@ -4,11 +4,13 @@
 // on this device (JSZip runs in the browser; nothing is uploaded).
 
 import { useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import { FileDown, FileUp, Folder, Loader2, PackageOpen } from 'lucide-react'
 import JSZip from 'jszip'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { DownloadAllButton, DropZone, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
+import { cn } from '@/lib/utils'
 
 type Mode = 'pack' | 'unpack'
 
@@ -25,6 +27,63 @@ interface ZipEntry {
 }
 
 const isZip = (f: File) => /\.zip$/i.test(f.name) || f.type === 'application/zip'
+
+// ---------------------------------------------------------------- drop-anywhere
+// Card-level drag & drop: the whole tool card accepts a drop, not just the
+// inner DropZone. A drop the inner zone already consumed arrives here with
+// defaultPrevented set on the native event and is ignored, so files are never
+// processed twice. The ring + overlay show only while a drag is over the card.
+
+function DropAnywhere({
+  onFiles,
+  testid,
+  className,
+  children,
+}: {
+  onFiles: (files: File[]) => void
+  testid?: string
+  className?: string
+  children: ReactNode
+}) {
+  const [active, setActive] = useState(false)
+  return (
+    <div
+      className={cn(
+        'relative rounded-xl transition-shadow',
+        active && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+        className,
+      )}
+      onDragEnter={(e) => {
+        e.preventDefault()
+        setActive(true)
+      }}
+      onDragOver={(e) => e.preventDefault()}
+      onDragLeave={(e) => {
+        if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
+        setActive(false)
+      }}
+      onDrop={(e) => {
+        setActive(false)
+        if (e.nativeEvent.defaultPrevented) return // the inner DropZone handled it
+        e.preventDefault() // keep the browser from opening the file
+        const files = Array.from(e.dataTransfer.files)
+        if (files.length) onFiles(files)
+      }}
+    >
+      {children}
+      {active && (
+        <div
+          data-testid={testid}
+          className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center rounded-xl border-2 border-dashed border-primary bg-primary/5"
+        >
+          <p className="rounded-full border border-primary/30 bg-background/95 px-4 py-2 text-sm font-medium text-primary shadow-sm">
+            Drop files anywhere on this card
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}
 
 export function ZipTool() {
   const [mode, setMode] = useState<Mode | null>(null)
@@ -145,7 +204,7 @@ export function ZipTool() {
   // ---------------------------------------------------------------- mode pick
   if (mode === null) {
     return (
-      <div>
+      <DropAnywhere onFiles={handleFiles} testid="zip-dropanycard">
         <DropZone
           onFiles={handleFiles}
           title="Drop files, a folder, or a .zip archive"
@@ -164,14 +223,14 @@ export function ZipTool() {
           </p>
         )}
         <PrivacyStrip detail="Archives are built and read entirely on this device with JavaScript. Your files never touch a server." />
-      </div>
+      </DropAnywhere>
     )
   }
 
   // ------------------------------------------------------------------ unpack
   if (mode === 'unpack') {
     return (
-      <div>
+      <DropAnywhere onFiles={handleFiles} testid="zip-dropanycard">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
           <div className="flex min-w-0 items-center gap-3">
             <PackageOpen className="size-5 shrink-0 text-primary" aria-hidden="true" />
@@ -239,13 +298,13 @@ export function ZipTool() {
         )}
 
         <PrivacyStrip detail="The archive is opened in this tab with JavaScript — it is never uploaded anywhere." />
-      </div>
+      </DropAnywhere>
     )
   }
 
   // -------------------------------------------------------------------- pack
   return (
-    <div>
+    <DropAnywhere onFiles={handleFiles} testid="zip-dropanycard">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
         <div className="flex min-w-0 items-center gap-3">
           <FileUp className="size-5 shrink-0 text-primary" aria-hidden="true" />
@@ -311,6 +370,6 @@ export function ZipTool() {
       )}
 
       <PrivacyStrip detail="The archive is built entirely on this device with JavaScript. Your files never touch a server." />
-    </div>
+    </DropAnywhere>
   )
 }

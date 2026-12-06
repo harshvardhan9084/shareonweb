@@ -4,7 +4,7 @@
 // entirely on this device using the Canvas API and the browser's own encoders.
 // Nothing is uploaded.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Image as ImageIcon, Loader2, SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -31,6 +31,8 @@ interface InputImage {
 interface OutputImage {
   name: string
   blob: Blob
+  url: string
+  srcUrl: string
   originalSize: number
   width: number
   height: number
@@ -44,6 +46,9 @@ const MIME_EXT: Record<Target, string> = {
 
 const isImage = (f: File) => f.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name)
 
+const CHECKER =
+  'repeating-conic-gradient(#e7e5e4 0% 25%, #fafaf9 0% 50%) 0 0 / 16px 16px'
+
 async function loadImage(file: File): Promise<ImageBitmap> {
   return createImageBitmap(file)
 }
@@ -54,6 +59,10 @@ export function ImageTool() {
   const [mode, setMode] = useState<Mode>('compress')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Compare view: one processed file at a time, original under the result.
+  const [compareIdx, setCompareIdx] = useState(0)
+  const [comparePos, setComparePos] = useState(50)
+  const outUrlsRef = useRef<string[]>([])
 
   // compress
   const [quality, setQuality] = useState(75)
@@ -78,9 +87,21 @@ export function ImageTool() {
   const originalSize = useMemo(() => images.reduce((s, i) => s + i.file.size, 0), [images])
   const outputSize = useMemo(() => outputs.reduce((s, o) => s + o.blob.size, 0), [outputs])
 
+  const clearOutputs = useCallback(() => {
+    for (const u of outUrlsRef.current) URL.revokeObjectURL(u)
+    outUrlsRef.current = []
+    setOutputs([])
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      for (const u of outUrlsRef.current) URL.revokeObjectURL(u)
+    }
+  }, [])
+
   const handleFiles = useCallback(async (files: File[]) => {
     setError(null)
-    setOutputs([])
+    clearOutputs()
     const imgs = files.filter(isImage)
     if (!imgs.length) {
       setError('None of those files are images. Drop PNG, JPEG, WebP, GIF or BMP files.')
@@ -95,17 +116,19 @@ export function ImageTool() {
     } catch {
       setError('One of the images could not be decoded by this browser.')
     }
-  }, [])
+  }, [clearOutputs])
 
   function reset() {
     setImages([])
-    setOutputs([])
+    clearOutputs()
     setError(null)
     setTargetKB(null)
   }
 
-  /** Encode a bitmap to a blob with the current options. */
-  async function encode(img: InputImage): Promise<OutputImage> {
+  /** Encode a bitmap to a blob with the current options. Object URLs are
+    minted in run() (one owner, revoked on replace/clear) — encode returns
+    the bare result. */
+  async function encode(img: InputImage): Promise<Omit<OutputImage, 'url' | 'srcUrl'>> {
     const w0 = img.bitmap.width
     const h0 = img.bitmap.height
     let w = w0
@@ -212,8 +235,15 @@ export function ImageTool() {
     setError(null)
     try {
       const out: OutputImage[] = []
-      for (const img of images) out.push(await encode(img))
+      for (const img of images) {
+        const o = await encode(img)
+        out.push({ ...o, url: URL.createObjectURL(o.blob), srcUrl: URL.createObjectURL(img.file) })
+      }
+      for (const u of outUrlsRef.current) URL.revokeObjectURL(u)
+      outUrlsRef.current = out.flatMap((o) => [o.url, o.srcUrl])
       setOutputs(out)
+      setCompareIdx(0)
+      setComparePos(50)
     } catch (e) {
       setError(
         e instanceof Error && e.message === 'crop-size'
@@ -226,6 +256,8 @@ export function ImageTool() {
   }
 
   const saving = originalSize > 0 && outputSize > 0 ? Math.max(0, Math.round((1 - outputSize / originalSize) * 100)) : 0
+  const cmpIdx = Math.min(compareIdx, Math.max(0, outputs.length - 1))
+  const cmp = outputs[cmpIdx]
 
   return (
     <div>
@@ -261,7 +293,7 @@ export function ImageTool() {
                 key={m}
                 role="tab"
                 aria-selected={mode === m}
-                onClick={() => { setMode(m); setOutputs([]) }}
+                onClick={() => { setMode(m); clearOutputs() }}
                 className={
                   mode === m
                     ? 'rounded-full bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground'
@@ -429,7 +461,7 @@ export function ImageTool() {
             {outputs.map((o) => (
               <li key={o.name} className="flex items-center gap-3 rounded-xl border bg-card p-3">
                 <img
-                  src={URL.createObjectURL(o.blob)}
+                  src={o.url}
                   alt={`Processed result ${o.name}`}
                   className="size-14 rounded-lg border object-cover"
                   loading="lazy"
@@ -449,6 +481,54 @@ export function ImageTool() {
               </li>
             ))}
           </ul>
+
+          {cmp && (
+            <div className="mt-3 rounded-xl border bg-card p-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <Label htmlFor="img-compare-file">Compare original vs result</Label>
+                {outputs.length > 1 && (
+                  <select
+                    id="img-compare-file"
+                    value={cmpIdx}
+                    onChange={(e) => { setCompareIdx(Number(e.target.value)); setComparePos(50) }}
+                    aria-label="Processed file to compare against its original"
+                    className="h-9 rounded-md border bg-background px-2 text-sm"
+                    data-testid="img-compare-file"
+                  >
+                    {outputs.map((o, i) => (
+                      <option key={`${o.name}-${i}`} value={i}>{o.name}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
+              <div className="relative mt-2 overflow-hidden rounded-lg border" data-testid="img-compare">
+                <img src={cmp.srcUrl} alt={`Original of ${cmp.name}`} className="block w-full" />
+                <img
+                  src={cmp.url}
+                  alt={`Processed result of ${cmp.name}`}
+                  className="absolute inset-0 h-full w-full object-contain"
+                  style={{ clipPath: `inset(0 0 0 ${comparePos}%)`, background: CHECKER }}
+                />
+              </div>
+              <input
+                id="img-compare-slider"
+                type="range"
+                min={0}
+                max={100}
+                value={comparePos}
+                onChange={(e) => setComparePos(Number(e.target.value))}
+                aria-label="Compare position — left of the divider shows the original, right shows the processed result"
+                className="mt-2 w-full cursor-pointer accent-[var(--primary)]"
+                data-testid="img-compare-slider"
+              />
+              <p className="mt-1 text-xs text-muted-foreground">
+                Drag the slider: original on the left, processed result on the right.
+                {mode === 'crop' || mode === 'rotate'
+                  ? ' Crop and 90°/270° rotation change the frame, so the result is letterboxed inside the original\u2019s outline.'
+                  : ''}
+              </p>
+            </div>
+          )}
         </div>
       )}
 

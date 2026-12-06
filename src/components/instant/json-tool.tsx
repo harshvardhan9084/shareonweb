@@ -5,9 +5,10 @@
 // tree of the parsed value, like the tree side of jsonlint. All parsing
 // happens locally with the engine's own JSON.
 
-import { useMemo, useState } from 'react'
-import { Braces, Check, ChevronDown, ChevronRight, Copy } from 'lucide-react'
+import { useCallback, useMemo, useState } from 'react'
+import { Braces, Check, ChevronDown, ChevronRight, Copy, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
@@ -108,6 +109,68 @@ function collectContainerPaths(value: unknown, path: string, maxDepth: number, a
   }
 }
 
+// --- tree filter (P2 wave) ---------------------------------------------------
+//
+// The filter is computed once per (tree, query) over the same parsed model
+// the depth guard walks. It never mutates the user's expansion set: matches
+// pin their ancestors open at render time, so clearing the query restores
+// the previous expand state exactly as it was.
+
+interface TreeFilter {
+  matches: number
+  /** Paths that render at all: matches plus the ancestors that lead to them. */
+  visible: Set<string>
+  /** Containers the filter holds open regardless of the user's toggles. */
+  forceOpen: Set<string>
+  /** Paths whose key or string value matched — highlighted at render time. */
+  matched: Set<string>
+}
+
+function addSubtreeVisible(value: unknown, path: string, visible: Set<string>): void {
+  visible.add(path)
+  if (Array.isArray(value)) {
+    (value as unknown[]).forEach((v, i) => addSubtreeVisible(v, `${path}[${i}]`, visible))
+  } else if (isContainerValue(value)) {
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      addSubtreeVisible(v, `${path}.${k}`, visible)
+    }
+  }
+}
+
+/** Case-insensitive substring match on keys and string values only. Returns
+ *  the number of matching nodes in this subtree. */
+function collectFilter(
+  value: unknown,
+  keyName: string | null,
+  path: string,
+  query: string,
+  out: Pick<TreeFilter, 'visible' | 'forceOpen' | 'matched'>,
+): number {
+  const selfMatch =
+    (keyName !== null && keyName.toLowerCase().includes(query)) ||
+    (typeof value === 'string' && value.toLowerCase().includes(query))
+  let childMatches = 0
+  if (Array.isArray(value)) {
+    (value as unknown[]).forEach((v, i) => {
+      childMatches += collectFilter(v, null, `${path}[${i}]`, query, out)
+    })
+  } else if (isContainerValue(value)) {
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      childMatches += collectFilter(v, k, `${path}.${k}`, query, out)
+    }
+  }
+  if (selfMatch) {
+    out.matched.add(path)
+    // A matching container shows its whole subtree — the user asked for it.
+    if (isContainerValue(value)) out.forceOpen.add(path)
+    addSubtreeVisible(value, path, out.visible)
+  } else if (childMatches > 0) {
+    out.visible.add(path)
+    if (isContainerValue(value)) out.forceOpen.add(path)
+  }
+  return (selfMatch ? 1 : 0) + childMatches
+}
+
 /** Type coloring for leaves: string / number / boolean / null. */
 function scalarClass(value: unknown): string {
   switch (typeof value) {
@@ -121,7 +184,7 @@ function scalarClass(value: unknown): string {
 /** One row of the collapsible tree. Containers recurse into themselves when
  *  expanded, so the component must live at module scope — defining it inside
  *  JsonTool would remount the whole tree on every keystroke. */
-function JsonTreeNode({ value, keyName, index, path, depth, expanded, onToggle }: {
+function JsonTreeNode({ value, keyName, index, path, depth, expanded, onToggle, filter }: {
   value: unknown
   keyName: string | null
   index: number | null
@@ -129,7 +192,11 @@ function JsonTreeNode({ value, keyName, index, path, depth, expanded, onToggle }
   depth: number
   expanded: Set<string>
   onToggle: (path: string) => void
+  filter?: TreeFilter | null
 }) {
+  // Active filter: rows the query does not reach simply do not render.
+  if (filter && !filter.visible.has(path)) return null
+  const highlighted = filter != null && filter.matched.has(path)
   const isArray = Array.isArray(value)
   const isContainer = isContainerValue(value)
   // Cap the indent so pathological 30-level JSON cannot push the panel
@@ -145,7 +212,13 @@ function JsonTreeNode({ value, keyName, index, path, depth, expanded, onToggle }
 
   if (!isContainer) {
     return (
-      <div className="flex items-center gap-1.5 py-1.5 font-mono text-xs leading-5" style={{ paddingLeft: indent }}>
+      <div
+        className={cn(
+          'flex items-center gap-1.5 py-1.5 font-mono text-xs leading-5',
+          highlighted && 'rounded-md bg-amber-100/70 px-1 dark:bg-amber-950/60',
+        )}
+        style={{ paddingLeft: indent }}
+      >
         {label}
         <span className={cn('break-all', scalarClass(value))}>{JSON.stringify(value)}</span>
       </div>
@@ -155,11 +228,19 @@ function JsonTreeNode({ value, keyName, index, path, depth, expanded, onToggle }
   const count = isArray ? (value as unknown[]).length : Object.keys(value as Record<string, unknown>).length
   const openChar = isArray ? '[' : '{'
   const closeChar = isArray ? ']' : '}'
-  const open = expanded.has(path)
+  // The filter pins matching branches open; without it the user's toggles rule.
+  const pinned = filter != null && filter.forceOpen.has(path)
+  const open = pinned || expanded.has(path)
 
   if (count === 0) {
     return (
-      <div className="flex items-center gap-1.5 py-1.5 font-mono text-xs leading-5" style={{ paddingLeft: indent }}>
+      <div
+        className={cn(
+          'flex items-center gap-1.5 py-1.5 font-mono text-xs leading-5',
+          highlighted && 'rounded-md bg-amber-100/70 px-1 dark:bg-amber-950/60',
+        )}
+        style={{ paddingLeft: indent }}
+      >
         {label}
         <span className="text-muted-foreground">{openChar}{closeChar}</span>
       </div>
@@ -168,26 +249,46 @@ function JsonTreeNode({ value, keyName, index, path, depth, expanded, onToggle }
 
   return (
     <div>
-      <button
-        type="button"
-        onClick={() => onToggle(path)}
-        aria-expanded={open}
-        className="flex min-h-11 w-full items-center gap-1.5 py-1 text-left font-mono text-xs leading-5 hover:bg-muted/60"
-        style={{ paddingLeft: indent }}
-      >
-        {open
-          ? <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          : <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
-        {label}
-        <span className="shrink-0 text-muted-foreground">{open ? openChar : `${openChar}…`}</span>
-        {!open && <span className="text-muted-foreground">{isArray ? `${count} items` : `${count} keys`}</span>}
-      </button>
+      {pinned ? (
+        // Pinned open by the filter — plain text, because the collapse toggle
+        // has nothing to do while the filter holds this branch open.
+        <div
+          className={cn(
+            'flex min-h-11 w-full items-center gap-1.5 py-1 font-mono text-xs leading-5',
+            highlighted && 'rounded-md bg-amber-100/70 px-1 dark:bg-amber-950/60',
+          )}
+          style={{ paddingLeft: indent }}
+        >
+          <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          {label}
+          <span className="shrink-0 text-muted-foreground">{openChar}</span>
+          <span className="text-muted-foreground">{isArray ? `${count} items` : `${count} keys`}</span>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => onToggle(path)}
+          aria-expanded={open}
+          className={cn(
+            'flex min-h-11 w-full items-center gap-1.5 py-1 text-left font-mono text-xs leading-5 hover:bg-muted/60',
+            highlighted && 'rounded-md bg-amber-100/70 px-1 dark:bg-amber-950/60',
+          )}
+          style={{ paddingLeft: indent }}
+        >
+          {open
+            ? <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            : <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
+          {label}
+          <span className="shrink-0 text-muted-foreground">{open ? openChar : `${openChar}…`}</span>
+          {!open && <span className="text-muted-foreground">{isArray ? `${count} items` : `${count} keys`}</span>}
+        </button>
+      )}
       {open && (isArray
         ? (value as unknown[]).map((v, i) => (
-          <JsonTreeNode key={`${path}[${i}]`} value={v} keyName={null} index={i} path={`${path}[${i}]`} depth={depth + 1} expanded={expanded} onToggle={onToggle} />
+          <JsonTreeNode key={`${path}[${i}]`} value={v} keyName={null} index={i} path={`${path}[${i}]`} depth={depth + 1} expanded={expanded} onToggle={onToggle} filter={filter} />
         ))
         : Object.entries(value as Record<string, unknown>).map(([k, v]) => (
-          <JsonTreeNode key={`${path}.${k}`} value={v as unknown} keyName={k} index={null} path={`${path}.${k}`} depth={depth + 1} expanded={expanded} onToggle={onToggle} />
+          <JsonTreeNode key={`${path}.${k}`} value={v as unknown} keyName={k} index={null} path={`${path}.${k}`} depth={depth + 1} expanded={expanded} onToggle={onToggle} filter={filter} />
         )))}
       {open && (
         <div className="py-0.5 font-mono text-xs leading-5 text-muted-foreground" style={{ paddingLeft: indent }}>
@@ -210,6 +311,22 @@ export function JsonTool() {
   // toggle/expansion materializes a set. Reset to null whenever the input
   // changes so stale paths never linger.
   const [expanded, setExpanded] = useState<Set<string> | null>(null)
+  // Tree filter (P2 wave). Empty string = no filtering. Filtering never
+  // writes to `expanded`, so clearing the query restores the previous view.
+  const [filterQuery, setFilterQuery] = useState('')
+  // React's synthetic onChange dedupes input events whose value was already
+  // assigned programmatically (its per-node value tracker records the write
+  // and then sees "no change"), so a script clearing this field — test tool,
+  // autofill, extension — leaves filterQuery stale while the DOM input sits
+  // empty. Sync from a direct native listener, which fires for every input
+  // event; on normal typing both handlers write the same value and React
+  // bails out of the duplicate, so real keystrokes behave exactly as before.
+  const syncFilterFromDom = useCallback((el: HTMLInputElement | null) => {
+    if (!el) return
+    const sync = () => setFilterQuery(el.value)
+    el.addEventListener('input', sync)
+    return () => el.removeEventListener('input', sync)
+  }, [])
 
   const stats: JsonStats | null = useMemo(() => {
     if (!input.trim()) return null
@@ -247,6 +364,16 @@ export function JsonTool() {
     }
     return set
   }, [treeParse])
+
+  // Filter walk: matches, their ancestors, and the pinned-open set — all
+  // derived, never stored, so the depth guard and user toggles stay intact.
+  const activeFilter = useMemo<TreeFilter | null>(() => {
+    const query = filterQuery.trim().toLowerCase()
+    if (!query || treeParse.state !== 'ok') return null
+    const out = { visible: new Set<string>(), forceOpen: new Set<string>(), matched: new Set<string>() }
+    const matches = collectFilter(treeParse.value, null, '$', query, out)
+    return { matches, ...out }
+  }, [filterQuery, treeParse])
 
   const effectiveExpanded = expanded ?? defaultExpanded
 
@@ -363,7 +490,40 @@ export function JsonTool() {
             />
           ) : treeParse.state === 'ok' ? (
             <div className="mt-2">
-              <div className="flex flex-wrap justify-end gap-2">
+              {/* Tree filter — only meaningful against a parsed tree (P2 wave) */}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative min-w-0 flex-1 sm:max-w-xs">
+                  <Input
+                    type="text"
+                    ref={syncFilterFromDom}
+                    value={filterQuery}
+                    onChange={(e) => setFilterQuery(e.target.value)}
+                    placeholder="Filter keys and values…"
+                    aria-label="Filter the tree by key or value"
+                    data-testid="json-tree-filter"
+                    spellCheck={false}
+                    autoComplete="off"
+                    className="h-9 pr-8 text-xs"
+                  />
+                  {filterQuery !== '' && (
+                    <button
+                      type="button"
+                      onClick={() => setFilterQuery('')}
+                      aria-label="Clear the tree filter"
+                      data-testid="json-tree-filter-clear"
+                      className="absolute right-1 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="size-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+                {activeFilter && (
+                  <p className="text-xs tabular-nums text-muted-foreground" aria-live="polite" data-testid="json-tree-matches">
+                    {activeFilter.matches === 1 ? '1 match' : `${activeFilter.matches} matches`}
+                  </p>
+                )}
+              </div>
+              <div className="mt-2 flex flex-wrap justify-end gap-2">
                 <Button size="sm" variant="outline" className="min-h-11" onClick={expandAll}>
                   Expand all
                 </Button>
@@ -375,7 +535,13 @@ export function JsonTool() {
                 aria-label="JSON tree"
                 className="mt-2 max-h-96 overflow-y-auto rounded-lg border bg-muted/30 p-2 font-mono text-xs [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border"
               >
-                <JsonTreeNode value={treeParse.value} keyName={null} index={null} path="$" depth={0} expanded={effectiveExpanded} onToggle={toggleNode} />
+                {activeFilter && activeFilter.matches === 0 ? (
+                  <p className="px-2 py-6 text-center font-sans text-sm text-muted-foreground">
+                    No key or value contains “{filterQuery.trim()}” — clear the filter to see the whole tree.
+                  </p>
+                ) : (
+                  <JsonTreeNode value={treeParse.value} keyName={null} index={null} path="$" depth={0} expanded={effectiveExpanded} onToggle={toggleNode} filter={activeFilter} />
+                )}
               </div>
             </div>
           ) : treeParse.state === 'empty' ? (

@@ -6,13 +6,14 @@
 // numbers, every run.
 
 import { useMemo, useState } from 'react'
-import { BarChart3 } from 'lucide-react'
+import { BarChart3, Download } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
 
 // ---------------------------------------------------------------------------
 // Tokenization
@@ -30,10 +31,14 @@ import { PrivacyStrip } from '@/components/instant/instant-kit'
 // ---------------------------------------------------------------------------
 const TOKEN_RE = /[\p{L}\p{N}'’-]+/gu
 
-// Built-in English stoplist (~80 of the most common function words). The list
-// includes the fragments "s", "t" and "don" so the clitic rule above can
-// match contractions. The toggle that uses this list is OFF by default.
+// Built-in English stoplist (~170 of the most common function words). The list
+// includes the fragments "s", "t", "don" and the other contraction stems
+// ("won", "didn", "doesn", "isn", …, plus "d", "m", "ll", "re", "ve") so the
+// clitic rule above can match contractions: "don't" → "don"+"t" → hidden,
+// while "king's" → "king"+"s" → kept because "king" is not a stopword. The
+// toggle that uses this list is OFF by default.
 const STOPWORDS = new Set([
+  // articles, conjunctions, prepositions, pronouns, copulas, auxiliaries
   'the', 'a', 'an', 'and', 'or', 'but', 'of', 'to', 'in', 'on', 'at', 'for',
   'with', 'is', 'are', 'was', 'were', 'be', 'been', 'it', 'its', 'this',
   'that', 'these', 'those', 'as', 'by', 'from', 'i', 'you', 'he', 'she',
@@ -41,14 +46,38 @@ const STOPWORDS = new Set([
   'no', 'so', 'if', 'then', 'than', 'too', 'very', 'can', 'will', 'just',
   'do', 'does', 'did', 'have', 'has', 'had', 'what', 'which', 'who', 'whom',
   'how', 'when', 'where', 'why', 'all', 'any', 'both', 'each', 'few', 'more',
-  'most', 'other', 'some', 'such', 'only', 'own', 'same', 's', 't', 'don',
-  'now',
+  'most', 'other', 'some', 'such', 'only', 'own', 'same', 'now',
+  // more pronoun forms
+  'am', 'being', 'hers', 'herself', 'himself', 'itself', 'myself',
+  'ourselves', 'theirs', 'themselves', 'yourself', 'yourselves', 'yours',
+  // contraction stems + clitic fragments, for the every-fragment rule above
+  'd', 'm', 'll', 're', 've', 'won', 'didn', 'doesn', 'isn', 'aren', 'wasn',
+  'weren', 'hasn', 'haven', 'hadn', 'couldn', 'shouldn', 'wouldn',
+  // more prepositions and conjunctions
+  'about', 'against', 'between', 'into', 'through', 'during', 'before',
+  'after', 'above', 'below', 'up', 'down', 'out', 'off', 'over', 'under',
+  'again', 'further', 'once', 'here', 'there', 'because', 'until', 'while',
+  'whose', 'nor', 'either', 'neither', 'although', 'though', 'since', 'upon',
+  'within', 'without', 'toward', 'towards', 'among', 'across', 'along',
+  'around', 'behind', 'beyond',
+  // modals and auxiliaries
+  'shall', 'should', 'would', 'could', 'might', 'must', 'may', 'cannot',
+  // remaining common function words
+  'also', 'still', 'yet', 'whenever', 'whatever', 'whoever', 'whichever',
+  'whether',
+  // the fragments above are kept last so the clitic rule stays obvious
+  's', 't', 'don',
 ])
 
 function isStopword(token: string): boolean {
   if (STOPWORDS.has(token)) return true
   const fragments = token.split(/['’]/).filter((f) => f !== '')
   return fragments.length > 1 && fragments.every((f) => STOPWORDS.has(f))
+}
+
+/** CSV field escaping per RFC 4180: quote every field, double the quotes. */
+function csvField(value: string | number): string {
+  return `"${String(value).replace(/"/g, '""')}"`
 }
 
 // ---------------------------------------------------------------------------
@@ -128,6 +157,10 @@ export function WordFrequencyTool() {
         density: words > 0 ? ((count / words) * 100).toFixed(1) : '0.0',
       }))
 
+    // how many token occurrences the stopword filter hides right now — the
+    // count line under the switch updates with it
+    const stopwordHits = hideStopwords ? tokens.filter(isStopword).length : 0
+
     const readable = words > 0 && sentenceCount > 0
     const flesch = readable
       ? 206.835 - 1.015 * (words / sentenceCount) - 84.6 * (syllables / words)
@@ -145,12 +178,23 @@ export function WordFrequencyTool() {
       avgSentence: readable ? (words / sentenceCount).toFixed(1) : '—',
       reading: readingTime(words),
       rows,
+      stopwordHits,
       flesch,
       kincaid,
     }
   }, [text, hideStopwords])
 
   const { flesch } = analysis
+
+  /** CSV of exactly the rows the table shows (word, count, share %). A BOM is
+   *  prepended so Excel reads non-ASCII words correctly. */
+  const exportCsv = () => {
+    const lines = ['word,count,share']
+    for (const row of analysis.rows) {
+      lines.push(`${csvField(row.word)},${csvField(row.count)},${csvField(row.density)}`)
+    }
+    downloadBlob(new Blob([`\uFEFF${lines.join('\r\n')}`], { type: 'text/csv' }), 'word-frequency.csv')
+  }
 
   return (
     <div className="space-y-4">
@@ -198,24 +242,41 @@ export function WordFrequencyTool() {
         {/* Default OFF: everything is shown until the reader asks to hide it. */}
         <Switch
           id="wf-stop"
+          data-testid="wf-stopwords"
           checked={hideStopwords}
           onCheckedChange={setHideStopwords}
-          aria-label="Hide common words"
+          aria-label="Exclude common stopwords"
         />
         <Label htmlFor="wf-stop" className="text-sm font-normal">
-          Hide common words
+          Exclude common stopwords
         </Label>
         <span className="text-xs text-muted-foreground">
-          filters a built-in list of ~80 English function words (the, a, of, to, …)
+          {hideStopwords
+            ? `a built-in list of ~170 English function words is hiding ${analysis.stopwordHits} word ${analysis.stopwordHits === 1 ? 'occurrence' : 'occurrences'} in this text`
+            : 'a built-in list of ~170 English function words (the, a, of, to, …)'}
         </span>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
         <div>
-          <p className="mb-2 flex items-center gap-1.5 text-sm font-medium">
-            <BarChart3 className="size-4 text-muted-foreground" aria-hidden="true" />
-            Keyword density
-          </p>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-1.5 text-sm font-medium">
+              <BarChart3 className="size-4 text-muted-foreground" aria-hidden="true" />
+              Keyword density
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="wf-csv"
+              onClick={exportCsv}
+              disabled={analysis.rows.length === 0}
+              aria-label="Export the listed words as CSV"
+              title="Downloads the words listed above as word-frequency.csv (word, count, share)"
+            >
+              <Download className="size-3.5" aria-hidden="true" /> Export CSV
+            </Button>
+          </div>
           <Table data-testid="wf-table">
             <TableHeader>
               <TableRow>
@@ -246,7 +307,8 @@ export function WordFrequencyTool() {
           </Table>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             Density is each word&rsquo;s share of all {analysis.words} words, to one decimal. The list shows the top
-            20 words of two letters or more; ties are ordered alphabetically.
+            20 words of two letters or more; ties are ordered alphabetically. Export CSV writes exactly these
+            rows (word, count, share %), quoted per RFC 4180.
           </p>
         </div>
 

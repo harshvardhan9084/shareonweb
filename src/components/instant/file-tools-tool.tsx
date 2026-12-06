@@ -9,6 +9,7 @@
 // algorithm either way, and they agree byte for byte.
 
 import { useCallback, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import {
   AlertTriangle,
   ArrowRight,
@@ -41,6 +42,7 @@ import {
   PrivacyStrip,
   downloadBlob,
 } from '@/components/instant/instant-kit'
+import { cn } from '@/lib/utils'
 
 // ------------------------------------------------------------------ limits ---
 
@@ -241,6 +243,63 @@ async function partialHashBlob(blob: Blob): Promise<string> {
   both.set(head, 0)
   both.set(tail, head.length)
   return sha256HexWebCrypto(both)
+}
+
+// ---------------------------------------------------------------- drop-anywhere
+// Card-level drag & drop: the whole tool card accepts a drop, not just the
+// inner DropZone. A drop the inner zone already consumed arrives here with
+// defaultPrevented set on the native event and is ignored, so files are never
+// processed twice. The ring + overlay show only while a drag is over the card.
+
+function DropAnywhere({
+  onFiles,
+  testid,
+  className,
+  children,
+}: {
+  onFiles: (files: File[]) => void
+  testid?: string
+  className?: string
+  children: ReactNode
+}) {
+  const [active, setActive] = useState(false)
+  return (
+    <div
+      className={cn(
+        'relative rounded-xl transition-shadow',
+        active && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+        className,
+      )}
+      onDragEnter={(e) => {
+        e.preventDefault()
+        setActive(true)
+      }}
+      onDragOver={(e) => e.preventDefault()}
+      onDragLeave={(e) => {
+        if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
+        setActive(false)
+      }}
+      onDrop={(e) => {
+        setActive(false)
+        if (e.nativeEvent.defaultPrevented) return // the inner DropZone handled it
+        e.preventDefault() // keep the browser from opening the file
+        const files = Array.from(e.dataTransfer.files)
+        if (files.length) onFiles(files)
+      }}
+    >
+      {children}
+      {active && (
+        <div
+          data-testid={testid}
+          className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center rounded-xl border-2 border-dashed border-primary bg-primary/5"
+        >
+          <p className="rounded-full border border-primary/30 bg-background/95 px-4 py-2 text-sm font-medium text-primary shadow-sm">
+            Drop files anywhere on this card
+          </p>
+        </div>
+      )}
+    </div>
+  )
 }
 
 // ------------------------------------------------------------- name helpers --
@@ -497,7 +556,7 @@ interface PartPlan {
   blob: Blob
 }
 
-function SplitTab() {
+function SplitTab({ active }: { active: boolean }) {
   const [file, setFile] = useState<File | null>(null)
   const [by, setBy] = useState<SplitBy>('size')
   const [sizeValue, setSizeValue] = useState('100')
@@ -618,7 +677,7 @@ function SplitTab() {
   }, [file, manifestJson])
 
   return (
-    <div>
+    <DropAnywhere onFiles={pickFile} testid={active ? 'filetools-dropanycard' : undefined}>
       {!file ? (
         <>
           <DropZone
@@ -782,7 +841,7 @@ function SplitTab() {
           )}
         </div>
       )}
-    </div>
+    </DropAnywhere>
   )
 }
 
@@ -796,7 +855,7 @@ interface MergeResult {
   blob: Blob
 }
 
-function MergeTab() {
+function MergeTab({ active }: { active: boolean }) {
   const [manifest, setManifest] = useState<SplitManifest | null>(null)
   const [notes, setNotes] = useState<string[]>([])
   const [parts, setParts] = useState<File[]>([])
@@ -957,7 +1016,7 @@ function MergeTab() {
   }, [ordered.list, manifest])
 
   return (
-    <div>
+    <DropAnywhere onFiles={addFiles} testid={active ? 'filetools-dropanycard' : undefined}>
       <DropZone
         onFiles={addFiles}
         title="Drop the manifest and every part"
@@ -1090,7 +1149,7 @@ function MergeTab() {
           )}
         </div>
       )}
-    </div>
+    </DropAnywhere>
   )
 }
 
@@ -1098,7 +1157,7 @@ function MergeTab() {
 
 type CaseMode = 'keep' | 'lower' | 'upper'
 
-function RenameTab() {
+function RenameTab({ active }: { active: boolean }) {
   const [files, setFiles] = useState<File[]>([])
   const [find, setFind] = useState('')
   const [replace, setReplace] = useState('')
@@ -1151,7 +1210,7 @@ function RenameTab() {
   )
 
   return (
-    <div>
+    <DropAnywhere onFiles={addFiles} testid={active ? 'filetools-dropanycard' : undefined}>
       <DropZone
         onFiles={addFiles}
         title="Drop the files to rename"
@@ -1254,7 +1313,7 @@ function RenameTab() {
           </CopiesNote>
         </>
       )}
-    </div>
+    </DropAnywhere>
   )
 }
 
@@ -1262,7 +1321,7 @@ function RenameTab() {
 
 type ExtCase = 'lower' | 'upper'
 
-function ExtensionTab() {
+function ExtensionTab({ active }: { active: boolean }) {
   const [files, setFiles] = useState<File[]>([])
   const [ext, setExt] = useState('webp')
   const [caseMode, setCaseMode] = useState<ExtCase>('lower')
@@ -1312,7 +1371,7 @@ function ExtensionTab() {
   )
 
   return (
-    <div>
+    <DropAnywhere onFiles={addFiles} testid={active ? 'filetools-dropanycard' : undefined}>
       <DropZone
         onFiles={addFiles}
         title="Drop the files to re-extend"
@@ -1383,7 +1442,7 @@ function ExtensionTab() {
           </CopiesNote>
         </>
       )}
-    </div>
+    </DropAnywhere>
   )
 }
 
@@ -1434,7 +1493,7 @@ function keeperListText(groups: DupGroup[], checked: Set<string>): string {
   return lines.join('\n')
 }
 
-function DuplicatesTab() {
+function DuplicatesTab({ active }: { active: boolean }) {
   const [files, setFiles] = useState<File[]>([])
   const [scanning, setScanning] = useState(false)
   const [status, setStatus] = useState('')
@@ -1592,7 +1651,7 @@ function DuplicatesTab() {
   }, [groups, checked])
 
   return (
-    <div>
+    <DropAnywhere onFiles={addFiles} testid={active ? 'filetools-dropanycard' : undefined}>
       <DropZone
         onFiles={addFiles}
         directory
@@ -1691,7 +1750,7 @@ function DuplicatesTab() {
           No duplicates found — every file is unique by size or content hash.
         </p>
       )}
-    </div>
+    </DropAnywhere>
   )
 }
 
@@ -1706,9 +1765,10 @@ const MODES = [
 ] as const
 
 export function FileToolsTool() {
+  const [tab, setTab] = useState<string>('split')
   return (
     <div>
-      <Tabs defaultValue="split">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit">
           {MODES.map(([value, label]) => (
             <TabsTrigger key={value} value={value} className="h-10 px-3 sm:px-4">
@@ -1717,19 +1777,19 @@ export function FileToolsTool() {
           ))}
         </TabsList>
         <TabsContent value="split" forceMount className="mt-4 data-[state=inactive]:hidden">
-          <SplitTab />
+          <SplitTab active={tab === 'split'} />
         </TabsContent>
         <TabsContent value="merge" forceMount className="mt-4 data-[state=inactive]:hidden">
-          <MergeTab />
+          <MergeTab active={tab === 'merge'} />
         </TabsContent>
         <TabsContent value="rename" forceMount className="mt-4 data-[state=inactive]:hidden">
-          <RenameTab />
+          <RenameTab active={tab === 'rename'} />
         </TabsContent>
         <TabsContent value="extension" forceMount className="mt-4 data-[state=inactive]:hidden">
-          <ExtensionTab />
+          <ExtensionTab active={tab === 'extension'} />
         </TabsContent>
         <TabsContent value="duplicates" forceMount className="mt-4 data-[state=inactive]:hidden">
-          <DuplicatesTab />
+          <DuplicatesTab active={tab === 'duplicates'} />
         </TabsContent>
       </Tabs>
 

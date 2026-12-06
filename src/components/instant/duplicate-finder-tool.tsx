@@ -12,11 +12,13 @@
 // those groups carry a visible "fast hash" badge — a strong hint, not proof.
 // Browsers cannot delete files, so the tool ends with a CSV of the findings.
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { FileDown, Files, Loader2, ScanSearch } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { DropZone, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
+import { cn } from '@/lib/utils'
 
 const FILE_CAP = 5000
 const FAST_THRESHOLD = 256 * 1024 * 1024 // over this, head+tail fast hash
@@ -77,12 +79,18 @@ function csvCell(value: string): string {
   return /[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value
 }
 
+/** Stable review key for one file inside one duplicate group. */
+function markKey(hash: string, index: number): string {
+  return `${hash}#${index}`
+}
+
 export function DuplicateFinderTool() {
   const [phase, setPhase] = useState<'idle' | 'hashing' | 'done'>('idle')
   const [selection, setSelection] = useState<Selection | null>(null)
   const [progress, setProgress] = useState<HashProgress | null>(null)
   const [hashed, setHashed] = useState<number | null>(null)
   const [groups, setGroups] = useState<DupGroup[]>([])
+  const [marked, setMarked] = useState<Set<string>>(new Set())
   const [stopped, setStopped] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const runId = useRef(0)
@@ -92,6 +100,7 @@ export function DuplicateFinderTool() {
     const id = ++runId.current
     stopRef.current = false
     setGroups([])
+    setMarked(new Set())
     setHashed(null)
     setStopped(false)
     setProgress(null)
@@ -187,6 +196,7 @@ export function DuplicateFinderTool() {
     setProgress(null)
     setHashed(null)
     setGroups([])
+    setMarked(new Set())
     setStopped(false)
     setError(null)
   }
@@ -199,8 +209,51 @@ export function DuplicateFinderTool() {
     downloadBlob(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' }), 'duplicate-files.csv')
   }
 
+  function downloadMarkedCsv() {
+    const lines = ['path,size,hash']
+    for (const g of groups) {
+      for (let i = 0; i < g.paths.length; i++) {
+        if (marked.has(markKey(g.hash, i))) lines.push(`${csvCell(g.paths[i])},${g.size},${g.hash}`)
+      }
+    }
+    downloadBlob(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' }), 'marked-for-removal.csv')
+  }
+
+  const toggleMark = useCallback((key: string, on: boolean) => {
+    setMarked((prev) => {
+      const next = new Set(prev)
+      if (on) next.add(key)
+      else next.delete(key)
+      return next
+    })
+  }, [])
+
+  const keepFirstOfEach = useCallback(() => {
+    const next = new Set<string>()
+    for (const g of groups) {
+      for (let i = 1; i < g.paths.length; i++) next.add(markKey(g.hash, i))
+    }
+    setMarked(next)
+  }, [groups])
+
   const freed = groups.reduce((s, g) => s + g.size * (g.paths.length - 1), 0)
   const fastGroups = groups.filter((g) => g.fast).length
+
+  // The review math is real: every marked file contributes its own size.
+  const markedCount = useMemo(() => {
+    let n = 0
+    for (const g of groups) {
+      for (let i = 0; i < g.paths.length; i++) if (marked.has(markKey(g.hash, i))) n += 1
+    }
+    return n
+  }, [groups, marked])
+  const markedBytes = useMemo(() => {
+    let sum = 0
+    for (const g of groups) {
+      for (let i = 0; i < g.paths.length; i++) if (marked.has(markKey(g.hash, i))) sum += g.size
+    }
+    return sum
+  }, [groups, marked])
 
   return (
     <div>
@@ -300,7 +353,7 @@ export function DuplicateFinderTool() {
               </Button>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-              Browsers cannot delete files for you — download the list and clean up in your file manager.
+              Browsers cannot delete files for you — the review below marks copies; you delete them in your own file manager.
             </p>
           </div>
 
@@ -312,30 +365,93 @@ export function DuplicateFinderTool() {
           )}
 
           {groups.length > 0 && (
-            <div className="mt-4 max-h-[36rem] space-y-3 overflow-y-auto pr-1" data-testid="duplicate-groups">
-              {groups.map((g) => (
-                <article key={g.hash} className="rounded-lg border bg-card">
-                  <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-2.5 text-sm">
-                    <span className="font-semibold">{g.paths.length} files</span>
-                    <span className="text-muted-foreground">{formatBytes(g.size)} each</span>
-                    <span className="text-muted-foreground">{formatBytes(g.size * (g.paths.length - 1))} wasted</span>
-                    {g.fast && <Badge variant="outline">fast hash</Badge>}
-                  </header>
-                  <ul className="divide-y">
-                    {g.paths.map((p, i) => (
-                      <li key={`${p}-${i}`} className="truncate px-4 py-2 font-mono text-xs text-muted-foreground" title={p}>
-                        {p}
-                      </li>
-                    ))}
-                  </ul>
-                  {g.fast && (
-                    <p className="border-t px-4 py-2 text-xs leading-relaxed text-muted-foreground">
-                      These files are over 256 MB, so they were matched by a 16 MB head-and-tail fast hash plus their
-                      length — a strong hint, not a full-content guarantee.
-                    </p>
-                  )}
-                </article>
-              ))}
+            <div className="mt-4" data-testid="dup-groups">
+              {/* review summary — the byte math is computed from the actual marks */}
+              <div className="rounded-xl border bg-card p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p role="status" data-testid="dup-summary" aria-live="polite" className="text-sm font-medium">
+                    {groups.length} {groups.length === 1 ? 'group' : 'groups'} · {markedCount}{' '}
+                    {markedCount === 1 ? 'file' : 'files'} marked for removal · ~{formatBytes(markedBytes)} reclaimable
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button type="button" size="sm" variant="outline" onClick={keepFirstOfEach}>
+                      Keep first of each
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setMarked(new Set())}
+                      disabled={markedCount === 0}
+                    >
+                      Clear marks
+                    </Button>
+                    <Button type="button" size="sm" onClick={downloadMarkedCsv} disabled={markedCount === 0}>
+                      <FileDown className="size-4" aria-hidden="true" /> Download removal list (CSV)
+                    </Button>
+                  </div>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  Review before anything else: tick the copies you would remove, keep at least one file in every
+                  group — the tool refuses to mark a whole group. Nothing is deleted automatically: a browser page
+                  cannot remove files from your disk. The removal CSV is the hand-off — work through it in your own
+                  file manager.
+                </p>
+              </div>
+
+              <div className="mt-3 max-h-[36rem] space-y-3 overflow-y-auto pr-1" data-testid="duplicate-groups">
+                {groups.map((g) => (
+                  <article key={g.hash} className="rounded-lg border bg-card">
+                    <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-2.5 text-sm">
+                      <span className="font-semibold">{g.paths.length} files</span>
+                      <span className="text-muted-foreground">{formatBytes(g.size)} each</span>
+                      <span className="text-muted-foreground">{formatBytes(g.size * (g.paths.length - 1))} wasted</span>
+                      {g.fast && <Badge variant="outline">fast hash</Badge>}
+                    </header>
+                    <ul className="divide-y">
+                      {g.paths.map((p, i) => {
+                        const key = markKey(g.hash, i)
+                        const isMarked = marked.has(key)
+                        // The last unmarked file in a group cannot be marked —
+                        // exactly zero keepers would make the review meaningless.
+                        const isLastKeeper = !isMarked && g.paths.every((_, j) => j === i || marked.has(markKey(g.hash, j)))
+                        return (
+                          <li
+                            key={`${p}-${i}`}
+                            className={cn('flex items-center gap-3 px-4 py-2', isMarked && 'bg-destructive/5')}
+                          >
+                            <Checkbox
+                              checked={isMarked}
+                              disabled={isLastKeeper}
+                              onCheckedChange={(v) => toggleMark(key, v === true)}
+                              aria-label={`Mark ${p} for removal`}
+                              className="shrink-0"
+                            />
+                            <span
+                              className={cn(
+                                'min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground',
+                                isMarked && 'line-through',
+                              )}
+                              title={p}
+                            >
+                              {p}
+                            </span>
+                            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                              {formatBytes(g.size)}
+                            </span>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                    {g.fast && (
+                      <p className="border-t px-4 py-2 text-xs leading-relaxed text-muted-foreground">
+                        These files are over 256 MB, so they were matched by a 16 MB head-and-tail fast hash plus their
+                        length — a strong hint, not a full-content guarantee.
+                      </p>
+                    )}
+                  </article>
+                ))}
+              </div>
             </div>
           )}
         </div>

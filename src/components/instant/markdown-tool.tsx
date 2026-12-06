@@ -280,6 +280,11 @@ function renderMarkdownInlineBlock(src: string, allowHtml: boolean): string {
 
 // ------------------------------------------------------------------ exports
 
+// Standalone .html scope note: the wrapped document is deliberately minimal —
+// a readable, self-contained file with the rendered content inline and one
+// small stylesheet. It is not a faithful copy of the app's preview styling,
+// by design; it exists so a document can be opened or emailed without this
+// site.
 function standaloneDoc(bodyHtml: string): string {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -436,13 +441,13 @@ export function MarkdownTool() {
             <Button type="button" variant="outline" size="sm" onClick={() => copy(text, 'md')}>
               <Copy className="size-3.5" aria-hidden="true" /> {copied === 'md' ? 'Copied' : 'Copy .md'}
             </Button>
-            <Button type="button" variant="outline" size="sm" onClick={() => downloadBlob(new Blob([text], { type: 'text/markdown' }), 'document.md')}>
+            <Button type="button" variant="outline" size="sm" data-testid="md-export-md" onClick={() => downloadBlob(new Blob([text], { type: 'text/markdown' }), 'document.md')}>
               <Download className="size-3.5" aria-hidden="true" /> .md
             </Button>
             <Button type="button" variant="outline" size="sm" onClick={() => downloadBlob(new Blob([html], { type: 'text/html' }), 'document.html')}>
               <Download className="size-3.5" aria-hidden="true" /> HTML
             </Button>
-            <Button type="button" size="sm" onClick={() => downloadBlob(new Blob([standaloneDoc(html)], { type: 'text/html' }), 'document-standalone.html')}>
+            <Button type="button" size="sm" data-testid="md-export-html" onClick={() => downloadBlob(new Blob([standaloneDoc(html)], { type: 'text/html' }), 'document-standalone.html')}>
               <Download className="size-3.5" aria-hidden="true" /> Standalone HTML
             </Button>
           </div>

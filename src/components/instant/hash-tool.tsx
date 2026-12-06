@@ -15,6 +15,19 @@ import { DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instan
 type Source = 'file' | 'text'
 type Digests = { md5: string; sha1: string; sha256: string; sha512: string }
 
+// P2 wave: the digest list is a comparison — chips pick which algorithms to
+// show side-by-side, each row carrying its own copy button and byte length.
+// All four are always computed either way; the selection only changes what is
+// displayed, and the verify box below keeps checking every computed digest.
+type AlgoId = keyof Digests
+const ALGO_META: Array<{ id: AlgoId; label: string; bytes: number }> = [
+  { id: 'md5', label: 'MD5', bytes: 16 },
+  { id: 'sha1', label: 'SHA-1', bytes: 20 },
+  { id: 'sha256', label: 'SHA-256', bytes: 32 },
+  { id: 'sha512', label: 'SHA-512', bytes: 64 },
+]
+const ALL_ALGO_IDS: AlgoId[] = ALGO_META.map((a) => a.id)
+
 // ------------------------------------------------------------------- MD5 ---
 function md5(bytes: Uint8Array): string {
   const s = [
@@ -86,6 +99,9 @@ export function HashTool() {
   const [text, setText] = useState('')
   const [fileInfo, setFileInfo] = useState<{ name: string; size: number } | null>(null)
   const [digests, setDigests] = useState<Digests | null>(null)
+  // Which digests the comparison shows. Defaults to all, and resets to all
+  // whenever the input clears, so a fresh job never inherits a half-empty view.
+  const [selected, setSelected] = useState<Set<AlgoId>>(() => new Set(ALL_ALGO_IDS))
   const [expected, setExpected] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -96,6 +112,7 @@ export function HashTool() {
     setFileInfo(null)
     if (!value) {
       setDigests(null)
+      setSelected(new Set(ALL_ALGO_IDS))
       return
     }
     void (async () => {
@@ -126,6 +143,15 @@ export function HashTool() {
     }
   }, [])
 
+  function toggleAlgo(id: AlgoId) {
+    setSelected((cur) => {
+      const next = new Set(cur)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
   function copy(value: string, key: string) {
     void navigator.clipboard?.writeText(value).then(() => {
       setCopied(key)
@@ -150,7 +176,7 @@ export function HashTool() {
             key={s}
             role="tab"
             aria-selected={source === s}
-            onClick={() => { setSource(s); setDigests(null); setFileInfo(null); setError(null) }}
+            onClick={() => { setSource(s); setDigests(null); setFileInfo(null); setError(null); setSelected(new Set(ALL_ALGO_IDS)) }}
             className={
               source === s
                 ? 'rounded-full bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground'
@@ -202,27 +228,54 @@ export function HashTool() {
 
       {digests && (
         <div className="mt-4">
-          <ul className="divide-y rounded-xl border bg-card">
-            {(
-              [
-                ['MD5', digests.md5],
-                ['SHA-1', digests.sha1],
-                ['SHA-256', digests.sha256],
-                ['SHA-512', digests.sha512],
-              ] as const
-            ).map(([label, value]) => (
-              <li key={label} className="flex items-center justify-between gap-3 px-4 py-3">
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
-                  <p className="truncate font-mono text-xs">{value}</p>
-                </div>
-                <Button size="sm" variant="ghost" onClick={() => copy(value, label)}>
-                  {copied === label ? <Check className="size-3.5 text-primary" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
-                  <span className="sr-only">Copy {label} hash</span>
-                </Button>
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Algorithms to show" data-testid="hash-multiselect">
+            <span className="text-xs font-medium text-muted-foreground">Compare</span>
+            {ALGO_META.map((algo) => {
+              const active = selected.has(algo.id)
+              return (
+                <button
+                  key={algo.id}
+                  type="button"
+                  aria-pressed={active}
+                  data-testid={`hash-chip-${algo.id}`}
+                  onClick={() => toggleAlgo(algo.id)}
+                  className={
+                    active
+                      ? 'flex min-h-11 items-center gap-1.5 rounded-full border border-primary bg-primary px-3.5 text-xs font-medium text-primary-foreground'
+                      : 'flex min-h-11 items-center gap-1.5 rounded-full border bg-background px-3.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground'
+                  }
+                >
+                  {active && <Check className="size-3.5" aria-hidden="true" />}
+                  {algo.label}
+                  <span aria-hidden="true" className="text-[10px] opacity-60">{algo.bytes} B</span>
+                </button>
+              )
+            })}
+          </div>
+
+          {ALGO_META.some((a) => selected.has(a.id)) ? (
+            <ul className="mt-3 divide-y rounded-xl border bg-card">
+              {ALGO_META.filter((a) => selected.has(a.id)).map((algo) => (
+                <li key={algo.id} className="flex items-center justify-between gap-3 px-4 py-3" data-testid={`hash-row-${algo.id}`}>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      {algo.label}
+                      <span className="ml-2 font-normal normal-case tracking-normal">{algo.bytes}-byte digest</span>
+                    </p>
+                    <p className="truncate font-mono text-xs">{digests[algo.id]}</p>
+                  </div>
+                  <Button size="sm" variant="ghost" onClick={() => copy(digests[algo.id], algo.label)}>
+                    {copied === algo.label ? <Check className="size-3.5 text-primary" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
+                    <span className="sr-only">Copy {algo.label} hash</span>
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 rounded-lg border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+              No algorithm is selected — tick at least one chip above to compare digests.
+            </p>
+          )}
 
           <div className="mt-4 rounded-xl border bg-card p-4">
             <Label htmlFor="hash-expected">Expected checksum (from the publisher)</Label>

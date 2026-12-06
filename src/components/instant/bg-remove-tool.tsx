@@ -61,6 +61,14 @@ function loadImage(url: string): Promise<HTMLImageElement> {
 const CHECKER =
   'repeating-conic-gradient(#e7e5e4 0% 25%, #fafaf9 0% 50%) 0 0 / 16px 16px'
 
+/* Solid-color background replacement swatches (transparent is the default output). */
+const BG_SWAPS: Array<{ id: string; label: string; color: string }> = [
+  { id: 'transparent', label: 'Transparent', color: 'transparent' },
+  { id: 'white', label: 'White', color: '#ffffff' },
+  { id: 'black', label: 'Black', color: '#000000' },
+  { id: 'red', label: 'Red', color: '#dc2626' },
+]
+
 /* Average color of a w×w patch at (x, y) from a drawn-offscreen canvas. */
 function samplePatch(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): [number, number, number] {
   const d = ctx.getImageData(Math.max(0, x), Math.max(0, y), w, h).data
@@ -89,6 +97,11 @@ export function BgRemoveTool() {
   const [compare, setCompare] = useState(50)
   const [keyColor, setKeyColor] = useState('#ffffff')
   const [tolerance, setTolerance] = useState(28)
+  const [bgChoice, setBgChoice] = useState<string>('transparent')
+  const [bgCustom, setBgCustom] = useState('#ffffff')
+  const [compositeUrl, setCompositeUrl] = useState<string | null>(null)
+  const [compositeBlob, setCompositeBlob] = useState<Blob | null>(null)
+  const compositeUrlRef = useRef<string | null>(null)
 
   const fileRef = useRef<File | null>(null)
   const srcUrlRef = useRef<string | null>(null)
@@ -104,6 +117,51 @@ export function BgRemoveTool() {
       if (resultUrl) URL.revokeObjectURL(resultUrl)
     }
   }, [resultUrl])
+  useEffect(() => {
+    return () => {
+      if (compositeUrlRef.current) URL.revokeObjectURL(compositeUrlRef.current)
+    }
+  }, [])
+
+  /* Bake the cutout over the chosen solid color — an extra output; the
+     transparent PNG above is never modified. */
+  useEffect(() => {
+    let alive = true
+    if (bgChoice === 'transparent' || !resultBlob || !resultUrl) {
+      if (compositeUrlRef.current) {
+        URL.revokeObjectURL(compositeUrlRef.current)
+        compositeUrlRef.current = null
+      }
+      setCompositeBlob(null)
+      setCompositeUrl(null)
+      return
+    }
+    void (async () => {
+      try {
+        const img = await loadImage(resultUrl)
+        const canvas = document.createElement('canvas')
+        canvas.width = img.naturalWidth
+        canvas.height = img.naturalHeight
+        const ctx = canvas.getContext('2d')
+        if (!ctx) return
+        ctx.fillStyle = bgChoice
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+        ctx.drawImage(img, 0, 0)
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+        if (!alive || !blob) return
+        if (compositeUrlRef.current) URL.revokeObjectURL(compositeUrlRef.current)
+        const url = URL.createObjectURL(blob)
+        compositeUrlRef.current = url
+        setCompositeBlob(blob)
+        setCompositeUrl(url)
+      } catch {
+        /* compositing is best-effort; the transparent PNG stays available */
+      }
+    })()
+    return () => {
+      alive = false
+    }
+  }, [bgChoice, resultBlob, resultUrl])
 
   const busy = phase === 'engine' || phase === 'processing'
 
@@ -111,6 +169,11 @@ export function BgRemoveTool() {
     const base = (file?.name ?? 'image').replace(/\.[^.]+$/, '')
     return `${base}-cutout.png`
   }, [file])
+
+  const swapName = useMemo(() => {
+    const base = (file?.name ?? 'image').replace(/\.[^.]+$/, '')
+    return `${base}-on-${bgChoice === 'transparent' ? 'transparent' : bgChoice.replace('#', '')}.png`
+  }, [file, bgChoice])
 
   const setResult = useCallback((blob: Blob) => {
     setResultBlob(blob)
@@ -456,6 +519,84 @@ export function BgRemoveTool() {
               >
                 <Download className="mr-1 h-4 w-4" aria-hidden="true" /> Download PNG
               </a>
+            </div>
+          ) : null}
+
+          {resultBlob && resultUrl ? (
+            <div className="rounded-lg border p-3" data-testid="bg-bgswap">
+              <p className="text-sm font-medium">Solid background</p>
+              <p className="mt-0.5 text-xs text-stone-500">
+                Bake a flat color under the cutout as an extra PNG. The transparent-PNG download above stays untouched.
+              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                {BG_SWAPS.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-pressed={bgChoice === s.color}
+                    onClick={() => setBgChoice(s.color)}
+                    data-testid={`bg-bgswap-${s.id}`}
+                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors ${
+                      bgChoice === s.color
+                        ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
+                        : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-50'
+                    }`}
+                  >
+                    <span
+                      className="size-4 rounded-full border border-stone-300"
+                      style={{ background: s.id === 'transparent' ? CHECKER : s.color }}
+                      aria-hidden="true"
+                    />
+                    {s.label}
+                  </button>
+                ))}
+                <div className="flex items-center gap-2">
+                  <Label htmlFor="bg-bgswap-custom">Custom</Label>
+                  <input
+                    id="bg-bgswap-custom"
+                    type="color"
+                    value={bgCustom}
+                    onChange={(e) => {
+                      setBgCustom(e.target.value)
+                      setBgChoice(e.target.value)
+                    }}
+                    data-testid="bg-bgswap-custom"
+                    aria-label="Custom background color"
+                    className="h-9 w-12 cursor-pointer rounded border border-stone-300 bg-white"
+                  />
+                </div>
+              </div>
+              {bgChoice === 'transparent' ? (
+                <p className="mt-2 text-xs text-stone-500" data-testid="bg-bgswap-idle">
+                  Transparent for now — the cutout keeps its alpha channel. Pick a swatch or a custom color to composite one.
+                </p>
+              ) : compositeUrl ? (
+                <div className="mt-3 flex flex-wrap items-center gap-3" data-testid="bg-bgswap-result">
+                  <img
+                    src={compositeUrl}
+                    alt="Cutout composited on the selected solid background"
+                    className="h-20 w-20 rounded border object-cover"
+                    data-testid="bg-bgswap-preview"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm text-stone-700" data-testid="bg-bgswap-note">
+                      Composite ready — {formatBytes(compositeBlob?.size ?? 0)} PNG. The transparent cutout above is unchanged.
+                    </p>
+                    <a
+                      href={compositeUrl}
+                      download={swapName}
+                      data-testid="bg-bgswap-download"
+                      className="mt-1 inline-flex min-h-[44px] items-center rounded-md bg-emerald-700 px-4 text-sm font-medium text-white hover:bg-emerald-800"
+                    >
+                      <Download className="mr-1 h-4 w-4" aria-hidden="true" /> Download color PNG
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-2 text-xs text-stone-500" data-testid="bg-bgswap-working" aria-live="polite">
+                  Compositing the color under the cutout…
+                </p>
+              )}
             </div>
           ) : null}
         </div>

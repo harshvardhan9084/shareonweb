@@ -165,6 +165,7 @@ export function FaviconTool() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [zipping, setZipping] = useState(false)
   const sourceRef = useRef<File | null>(null)
 
   const cleanup = () => {
@@ -232,17 +233,41 @@ export function FaviconTool() {
     downloadBlob(e.blob, `favicon${suffix}-${e.size}x${e.size}.png`)
   }
 
+  // P2 wave: the manifest ships in the pack because the HTML snippet references
+  // /manifest.webmanifest — leaving it out would hand the user a broken link.
+  // The name is an honest placeholder they must rename before shipping.
+  const webmanifest = JSON.stringify(
+    {
+      name: 'Your site — rename this before shipping',
+      short_name: 'Your site',
+      icons: [
+        { src: '/favicon-192x192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/favicon-512x512.png', sizes: '512x512', type: 'image/png' },
+      ],
+    },
+    null,
+    2,
+  )
+
   const downloadZip = async () => {
-    const { default: JSZip } = await import('jszip')
-    const zip = new JSZip()
-    for (const e of entries) {
-      const suffix = e.size === 180 ? '-apple-touch' : ''
-      zip.file(`favicon${suffix}-${e.size}x${e.size}.png`, e.blob)
+    setZipping(true)
+    try {
+      const { default: JSZip } = await import('jszip')
+      const zip = new JSZip()
+      for (const e of entries) {
+        const suffix = e.size === 180 ? '-apple-touch' : ''
+        zip.file(`favicon${suffix}-${e.size}x${e.size}.png`, e.blob)
+      }
+      if (ico) zip.file('favicon.ico', ico)
+      zip.file('manifest.webmanifest', webmanifest)
+      zip.file('html-snippet.html', snippet)
+      const out = await zip.generateAsync({ type: 'blob' })
+      downloadBlob(out, 'favicon-pack.zip')
+    } catch {
+      setError('The ZIP could not be assembled in this browser — the individual PNG and .ico downloads still work.')
+    } finally {
+      setZipping(false)
     }
-    if (ico) zip.file('favicon.ico', ico)
-    zip.file('html-snippet.html', snippet)
-    const out = await zip.generateAsync({ type: 'blob' })
-    downloadBlob(out, 'favicon-pack.zip')
   }
 
   const snippet = `<!-- paste into the <head> of every page -->
@@ -412,9 +437,13 @@ export function FaviconTool() {
                 </div>
 
                 <div className="mt-4">
-                  <Button type="button" onClick={downloadZip}>
-                    <Download className="size-4" aria-hidden="true" /> Download favicon-pack.zip
+                  <Button type="button" onClick={downloadZip} disabled={zipping} data-testid="favicon-zip">
+                    <Download className="size-4" aria-hidden="true" /> {zipping ? 'Packing…' : 'Download all (.zip)'}
                   </Button>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    The ZIP holds every generated size ({SIZES.length} PNGs), favicon.ico, manifest.webmanifest and
+                    html-snippet.html — assembled here, nothing uploads.
+                  </p>
                 </div>
 
                 <div className="mt-4 rounded-lg border bg-muted/30 p-3.5">

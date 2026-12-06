@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Download, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { DropZone, DownloadAllButton, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
@@ -23,6 +24,48 @@ interface RenderedPage {
 
 const PAGE_CAP = 100
 
+interface PageParse {
+  pages: number[]
+  error: string | null
+}
+
+/** Parse the Pages control: empty = every page (capped), "3" = one page,
+ *  "2-4" = an inclusive range. Bounds are checked against the loaded PDF. */
+function parsePageSpec(spec: string, numPages: number): PageParse {
+  const raw = spec.trim()
+  if (!raw) {
+    return {
+      pages: Array.from({ length: Math.min(numPages, PAGE_CAP) }, (_, i) => i + 1),
+      error: null,
+    }
+  }
+  const range = /^(\d+)\s*-\s*(\d+)$/.exec(raw)
+  if (range) {
+    const a = Number(range[1])
+    const b = Number(range[2])
+    if (a > b) {
+      return { pages: [], error: `The range “${raw}” runs backwards — the first page number must come first.` }
+    }
+    if (a < 1 || b > numPages) {
+      return { pages: [], error: `This document has ${numPages.toLocaleString()} page${numPages === 1 ? '' : 's'} — the range “${raw}” goes outside 1–${numPages.toLocaleString()}.` }
+    }
+    return { pages: Array.from({ length: b - a + 1 }, (_, i) => a + i), error: null }
+  }
+  if (/^\d+$/.test(raw)) {
+    const n = Number(raw)
+    if (n < 1 || n > numPages) {
+      return { pages: [], error: `This document has ${numPages.toLocaleString()} page${numPages === 1 ? '' : 's'} — page ${raw} is outside 1–${numPages.toLocaleString()}.` }
+    }
+    return { pages: [n], error: null }
+  }
+  return { pages: [], error: 'Enter one page (“3”) or a range (“2-4”) — leave the field empty for every page.' }
+}
+
+interface BaseDims {
+  w: number
+  h: number
+}
+
 export function PdfToImageTool() {
   const [fileName, setFileName] = useState('')
   const [pageCount, setPageCount] = useState(0)
@@ -32,6 +75,8 @@ export function PdfToImageTool() {
   const [scale, setScale] = useState(2)
   const [format, setFormat] = useState<'png' | 'jpg'>('png')
   const [quality, setQuality] = useState(0.92)
+  const [pagesSpec, setPagesSpec] = useState('')
+  const [baseDims, setBaseDims] = useState<BaseDims | null>(null)
   const [busy, setBusy] = useState(false)
   const fileRef = useRef<File | null>(null)
   const runId = useRef(0)
@@ -43,7 +88,7 @@ export function PdfToImageTool() {
     })
   }
 
-  const renderAll = useCallback(async (file: File, scale: number, format: 'png' | 'jpg', quality: number) => {
+  const renderAll = useCallback(async (file: File, scale: number, format: 'png' | 'jpg', quality: number, spec: string) => {
     const id = ++runId.current
     setBusy(true)
     setError('')
@@ -52,11 +97,33 @@ export function PdfToImageTool() {
       const pdfjs = await getPdfjs()
       const data = await fileToPdfData(file)
       const doc = await pdfjs.getDocument({ data }).promise
-      const total = Math.min(doc.numPages, PAGE_CAP)
+      // The Pages choice is bounds-checked here, where the real page count is known.
+      const parsed = parsePageSpec(spec, doc.numPages)
+      if (parsed.error) {
+        setError(parsed.error)
+        setPageCount(doc.numPages)
+        setProgress(null)
+        doc.destroy()
+        return
+      }
+      if (parsed.pages.length > PAGE_CAP) {
+        setError(`That range covers ${parsed.pages.length.toLocaleString()} pages — one run renders at most ${PAGE_CAP}. Split it into two passes.`)
+        setPageCount(doc.numPages)
+        setProgress(null)
+        doc.destroy()
+        return
+      }
+      const list = parsed.pages
       setPageCount(doc.numPages)
-      setProgress({ done: 0, total })
+      setProgress({ done: 0, total: list.length })
+      // Base size of the first selected page drives the honest per-page estimate.
+      const first = await doc.getPage(list[0])
+      const baseViewport = first.getViewport({ scale: 1 })
+      setBaseDims({ w: baseViewport.width, h: baseViewport.height })
+      first.cleanup()
       const out: RenderedPage[] = []
-      for (let i = 1; i <= total; i++) {
+      let done = 0
+      for (const i of list) {
         if (runId.current !== id) return // superseded by a newer run
         const page = await doc.getPage(i)
         const viewport = page.getViewport({ scale })
@@ -80,13 +147,14 @@ export function PdfToImageTool() {
           height: canvas.height,
         }
         out.push(entry)
+        done += 1
         if (runId.current === id) {
           setPages([...out])
-          setProgress({ done: i, total })
+          setProgress({ done, total: list.length })
         }
         page.cleanup()
       }
-      if (doc.numPages > PAGE_CAP) {
+      if (!spec.trim() && doc.numPages > PAGE_CAP) {
         setError(`Rendered the first ${PAGE_CAP} of ${doc.numPages} pages — this browser tab's memory is the honest limit. Split the file and run the rest.`)
       }
       doc.destroy()
@@ -107,12 +175,26 @@ export function PdfToImageTool() {
     }
     fileRef.current = file
     setFileName(file.name)
-    void renderAll(file, scale, format, quality)
+    setBaseDims(null)
+    void renderAll(file, scale, format, quality, pagesSpec)
   }
 
-  // Re-render on setting changes when a file is loaded.
-  const rerender = () => {
-    if (fileRef.current) void renderAll(fileRef.current, scale, format, quality)
+  // Re-render on setting changes when a file is loaded. The Pages field only
+  // commits on Enter or blur, so typing a range does not fire a run per keystroke.
+  // Overrides exist because setState in the same handler is not visible yet —
+  // the select handlers pass the value they just set.
+  const rerender = (overrides?: { scale?: number; format?: 'png' | 'jpg'; spec?: string }) => {
+    const file = fileRef.current
+    if (!file) return
+    const nextScale = overrides?.scale ?? scale
+    const nextFormat = overrides?.format ?? format
+    const nextSpec = overrides?.spec ?? pagesSpec
+    const parsed = parsePageSpec(nextSpec, pageCount)
+    if (parsed.error) {
+      setError(parsed.error)
+      return
+    }
+    void renderAll(file, nextScale, nextFormat, quality, nextSpec)
   }
 
   useEffect(() => {
@@ -175,6 +257,7 @@ export function PdfToImageTool() {
                   setPageCount(0)
                   setProgress(null)
                   setError('')
+                  setBaseDims(null)
                   cleanup()
                 }}
               >
@@ -184,11 +267,31 @@ export function PdfToImageTool() {
 
             <div className="mt-3 flex flex-wrap items-end gap-3">
               <div className="space-y-1.5">
+                <Label htmlFor="p2i-pages">Pages</Label>
+                <Input
+                  id="p2i-pages"
+                  data-testid="pdftoimg-pages"
+                  inputMode="numeric"
+                  value={pagesSpec}
+                  placeholder="All pages"
+                  disabled={busy}
+                  onChange={(e) => setPagesSpec(e.target.value.replace(/[^\d\-\s]/g, ''))}
+                  onKeyDown={(e) => { if (e.key === 'Enter') rerender() }}
+                  onBlur={() => rerender()}
+                  aria-describedby="p2i-pages-hint"
+                  className="h-9 w-32"
+                />
+                <p id="p2i-pages-hint" className="text-xs text-muted-foreground">
+                  One page (“3”) or a range (“2-4”); empty = all{pageCount > 0 ? ` ${pageCount.toLocaleString()}` : ''} pages.
+                </p>
+              </div>
+              <div className="space-y-1.5">
                 <Label htmlFor="p2i-scale">Scale</Label>
                 <select
                   id="p2i-scale"
+                  data-testid="pdftoimg-scale"
                   value={scale}
-                  onChange={(e) => { setScale(Number(e.target.value)); rerender() }}
+                  onChange={(e) => { const v = Number(e.target.value); setScale(v); rerender({ scale: v }) }}
                   disabled={busy}
                   className="h-9 rounded-md border bg-background px-3 text-sm"
                 >
@@ -202,7 +305,7 @@ export function PdfToImageTool() {
                 <select
                   id="p2i-format"
                   value={format}
-                  onChange={(e) => { setFormat(e.target.value as 'png' | 'jpg'); rerender() }}
+                  onChange={(e) => { const v = e.target.value as 'png' | 'jpg'; setFormat(v); rerender({ format: v }) }}
                   disabled={busy}
                   className="h-9 rounded-md border bg-background px-3 text-sm"
                 >
@@ -221,14 +324,22 @@ export function PdfToImageTool() {
                     step={0.02}
                     value={quality}
                     onChange={(e) => setQuality(Number(e.target.value))}
-                    onMouseUp={rerender}
-                    onTouchEnd={rerender}
+                    onMouseUp={() => rerender()}
+                    onTouchEnd={() => rerender()}
                     className="w-40"
                   />
                   <span className="ml-1 font-mono text-xs text-muted-foreground">{Math.round(quality * 100)}%</span>
                 </div>
               )}
             </div>
+
+            {baseDims && (
+              <p data-testid="pdftoimg-dims" className="text-xs text-muted-foreground">
+                Estimated output ≈ {Math.round(baseDims.w * scale).toLocaleString()} × {Math.round(baseDims.h * scale).toLocaleString()} px per page at {scale}×
+                — an estimate from the first selected page; page sizes can differ inside a PDF, and each image card
+                below shows its real size.
+              </p>
+            )}
 
             {progress && progress.done < progress.total && (
               <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">

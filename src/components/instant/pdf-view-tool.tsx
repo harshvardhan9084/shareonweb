@@ -7,17 +7,24 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  ChevronLeft, ChevronRight, FileDown, Loader2, RotateCw, Search, ZoomIn, ZoomOut,
+  ChevronLeft, ChevronRight, FileDown, Images, Loader2, RotateCw, Search, ZoomIn, ZoomOut,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { DropZone, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
+import { cn } from '@/lib/utils'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 
 interface Hit { page: number; count: number }
 
 const SCALE_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3]
+
+/** Thumbnails render one at a time (concurrency 1) at a small fixed width;
+ *  the first THUMB_CAP pages are pre-drawn, anything past that renders when
+ *  the page is opened. Keeps the memory story honest for 500-page files. */
+const THUMB_CAP = 120
+const THUMB_WIDTH = 132
 
 export function PdfViewTool() {
   const [file, setFile] = useState<File | null>(null)
@@ -34,12 +41,28 @@ export function PdfViewTool() {
   const [hits, setHits] = useState<Hit[] | null>(null)
   const [searching, setSearching] = useState(false)
 
+  const [railOpen, setRailOpen] = useState(true)
+  const [thumbs, setThumbs] = useState<Record<number, string>>({})
+
   const docRef = useRef<PDFDocumentProxy | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const stageRef = useRef<HTMLDivElement | null>(null)
   const seqRef = useRef(0)
+  const thumbsRef = useRef<Record<number, string>>({})
+  const thumbUrlsRef = useRef<string[]>([])
+  const thumbLoopRef = useRef(0)
 
   useEffect(() => () => { void docRef.current?.destroy() }, [])
+
+  const clearThumbs = useCallback(() => {
+    thumbLoopRef.current += 1
+    for (const url of thumbUrlsRef.current) URL.revokeObjectURL(url)
+    thumbUrlsRef.current = []
+    thumbsRef.current = {}
+    setThumbs({})
+  }, [])
+
+  useEffect(() => clearThumbs, [clearThumbs])
 
   async function handleFiles(files: File[]) {
     const pdf = files.find((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name))
@@ -55,6 +78,8 @@ export function PdfViewTool() {
     setScaleIdx(2)
     setFitWidth(true)
     setFile(pdf)
+    clearThumbs()
+    setPages(0) // gates the render/thumbnail effects until the new doc is ready
     try {
       const pdfjs = await getPdfjs()
       const doc = await pdfjs.getDocument({ data: await fileToPdfData(pdf), isEvalSupported: false }).promise
@@ -98,9 +123,9 @@ export function PdfViewTool() {
 
   useEffect(() => {
     const doc = docRef.current
-    if (!doc) return
+    if (!doc || !file || pages === 0) return
     void renderPage(doc, current, SCALE_STEPS[scaleIdx], viewRotate)
-  }, [current, scaleIdx, viewRotate, fitWidth, renderPage, file])
+  }, [current, scaleIdx, viewRotate, fitWidth, railOpen, renderPage, file, pages])
 
   // Re-fit on window resize while in fit-width mode.
   useEffect(() => {
@@ -111,7 +136,66 @@ export function PdfViewTool() {
     }
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
-  }, [fitWidth, current, scaleIdx, viewRotate, renderPage])
+  }, [fitWidth, current, scaleIdx, viewRotate, railOpen, renderPage])
+
+  /** Render one low-scale page thumbnail into a small blob URL. One page's
+   *  bitmap lives in memory at a time; the loop is strictly sequential. */
+  const renderThumb = useCallback(async (doc: PDFDocumentProxy, n: number): Promise<boolean> => {
+    if (thumbsRef.current[n]) return true
+    try {
+      const page = await doc.getPage(n)
+      const base = page.getViewport({ scale: 1 })
+      const scale = Math.min(1, THUMB_WIDTH / base.width)
+      const viewport = page.getViewport({ scale })
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.floor(viewport.width))
+      canvas.height = Math.max(1, Math.floor(viewport.height))
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return false
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      await page.render({ canvasContext: ctx, viewport }).promise
+      page.cleanup()
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+      if (!blob) return false
+      const url = URL.createObjectURL(blob)
+      thumbUrlsRef.current.push(url)
+      thumbsRef.current = { ...thumbsRef.current, [n]: url }
+      setThumbs(thumbsRef.current)
+      return true
+    } catch {
+      return false
+    }
+  }, [])
+
+  // Sequential pre-render of the first THUMB_CAP thumbnails, one at a time,
+  // only while the rail is open (closing the rail pauses the work). The
+  // pages > 0 gate keeps it from touching a superseded document.
+  useEffect(() => {
+    const doc = docRef.current
+    if (!doc || !file || !railOpen || pages === 0) return
+    const run = ++thumbLoopRef.current
+    void (async () => {
+      const limit = Math.min(doc.numPages, THUMB_CAP)
+      for (let n = 1; n <= limit; n++) {
+        if (thumbLoopRef.current !== run) return
+        const ok = await renderThumb(doc, n)
+        if (!ok || thumbLoopRef.current !== run) return
+      }
+    })()
+    return () => { thumbLoopRef.current += 1 }
+  }, [file, railOpen, pages, renderThumb])
+
+  // On-demand thumbnail: the page you are on gets drawn immediately, even
+  // past the pre-render cap.
+  useEffect(() => {
+    const doc = docRef.current
+    if (!doc || !file || !railOpen || pages === 0) return
+    if (thumbsRef.current[current]) return
+    void (async () => {
+      await renderThumb(doc, current)
+    })()
+  }, [current, file, railOpen, pages, renderThumb])
 
   /** Scan every page's text content for the query. */
   async function runSearch() {
@@ -185,7 +269,7 @@ export function PdfViewTool() {
           <Button size="sm" variant="outline" onClick={() => downloadBlob(file, file.name)}>
             <FileDown className="size-4" aria-hidden="true" /> Save a copy
           </Button>
-          <Button size="sm" variant="outline" onClick={() => { void docRef.current?.destroy(); docRef.current = null; setFile(null); setHits(null); setQuery('') }}>
+          <Button size="sm" variant="outline" onClick={() => { void docRef.current?.destroy(); docRef.current = null; clearThumbs(); setFile(null); setPages(0); setHits(null); setQuery('') }}>
             Close
           </Button>
         </div>
@@ -232,6 +316,17 @@ export function PdfViewTool() {
         <Button size="sm" variant="ghost" aria-label="Rotate view"
           onClick={() => setViewRotate((r) => (r + 90) % 360)}>
           <RotateCw className="size-4" aria-hidden="true" />
+        </Button>
+        <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
+        <Button
+          size="sm"
+          variant="ghost"
+          aria-pressed={railOpen}
+          data-testid="pdfview-rail-toggle"
+          onClick={() => setRailOpen((v) => !v)}
+        >
+          <Images className="size-4" aria-hidden="true" />
+          Thumbnails
         </Button>
         <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
         <div className="flex min-w-0 flex-1 items-center gap-1">
@@ -285,14 +380,59 @@ export function PdfViewTool() {
         </div>
       )}
 
-      <div ref={stageRef} className="mt-3 flex min-h-64 justify-center overflow-auto rounded-xl border bg-muted/30 p-3">
-        <div className="relative">
-          <canvas ref={canvasRef} className="rounded-lg bg-white shadow-sm" aria-label={`Page ${current} of the PDF`} />
-          {rendering && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <Loader2 className="size-5 animate-spin text-muted-foreground" aria-hidden="true" />
+      <div className={cn('mt-3 flex gap-3', railOpen ? 'flex-col md:flex-row' : 'flex-col')}>
+        {railOpen && (
+          <nav aria-label="Page thumbnails" data-testid="pdfview-rail" className="shrink-0 md:w-44">
+            <div className="flex gap-2 overflow-x-auto rounded-xl border bg-card p-2 md:max-h-[36rem] md:flex-col md:overflow-y-auto md:overflow-x-hidden">
+              {Array.from({ length: pages }, (_, i) => i + 1).map((n) => {
+                const url = thumbs[n]
+                const isActive = n === current
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    data-testid={`pdfview-thumb-${n}`}
+                    onClick={() => setCurrent(n)}
+                    aria-label={`Go to page ${n}`}
+                    aria-current={isActive ? 'true' : undefined}
+                    className={cn(
+                      'group relative w-24 shrink-0 rounded-md border p-1 transition-colors md:w-full',
+                      isActive
+                        ? 'border-primary bg-primary/10'
+                        : 'border-transparent hover:bg-muted/60',
+                    )}
+                  >
+                    {url ? (
+                      <img src={url} alt="" className="h-auto w-full rounded-sm" loading="lazy" />
+                    ) : (
+                      <span className="flex aspect-[3/4] w-full items-center justify-center rounded-sm bg-muted/50 text-xs text-muted-foreground">
+                        page {n}
+                      </span>
+                    )}
+                    <span className="absolute bottom-1.5 right-1.5 rounded bg-background/85 px-1 text-[10px] font-medium tabular-nums text-muted-foreground">
+                      {n}
+                    </span>
+                  </button>
+                )
+              })}
             </div>
-          )}
+            {pages > THUMB_CAP && (
+              <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+                Thumbnails draw lazily, one page at a time: the first {THUMB_CAP} pre-render, and
+                any page you open gets its thumbnail on the spot. Jumping still works past that.
+              </p>
+            )}
+          </nav>
+        )}
+        <div ref={stageRef} className="mt-0 flex min-h-64 flex-1 justify-center overflow-auto rounded-xl border bg-muted/30 p-3">
+          <div className="relative">
+            <canvas ref={canvasRef} className="rounded-lg bg-white shadow-sm" aria-label={`Page ${current} of the PDF`} />
+            {rendering && (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <Loader2 className="size-5 animate-spin text-muted-foreground" aria-hidden="true" />
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

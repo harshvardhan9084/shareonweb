@@ -77,7 +77,7 @@ They nail: fully browser-side, drag & drop, preview contents before extraction, 
 works after first load, clear-all.
 Ours: zip / archive / file-tools run on-device ✅ (ezyZip is literally our model).
 - ✅ **P1** zip: list contents with sizes before/after, per-entry extract — verified in zip-tool.tsx: entry list with per-file sizes + total on load, per-row Save extracts a single entry (JSZip); testids on the list (R25 audit).
-- ⬜ **P2** drag-drop zone parity on all three tools (drop anywhere on the card)
+- ✅ **P2** drag-drop zone parity on all three tools (drop anywhere on the card) — root-level dragenter/over/leave with a relatedTarget-aware leave check and a defaultPrevented guard so inner zones are never double-processed; drag-gated overlay "Drop files anywhere on this card" (R26; tts shares the same shape).
 
 ### pdf · pdf-text · compress-pdf · images-to-pdf · pdf-to-image — **iLovePDF**, **Smallpdf**
 They nail: merge, split by ranges, compress with quality choice, convert to/from images, extract text,
@@ -85,14 +85,14 @@ preview before processing, no account.
 Ours: all five tools are on-device (pdf.js / pdf-lib) ✅; meta titles + FAQs shipped R18 ✅.
 - ✅ **P1** compress-pdf: quality presets (screen / ebook / printer) with size-preview — R25 added the Screen/Ebook/Printer preset row (each sets render scale + JPEG quality together, active-state tracked); the Before/After/Change/Pages result cards already gave the size preview.
 - 🔜 **P2** pdf: page thumbnails with reorder + range picker before export
-- ⬜ **P2** pdf-to-image: per-page or all-pages choice + scale control
+- ✅ **P2** pdf-to-image: per-page or all-pages choice + scale control — Pages range input ("3" or "2-4", bounds-checked against the loaded doc, >100 pages refused) beside the already-there 1×/2×/3× scale select; honest per-page dims estimate line; the audit also fixed a pre-existing stale-closure bug in the select handlers (R26).
 - 🔜 **P3** images-to-pdf: drag-to-reorder the image list
 
 ### pdf-view · office-view · epub-view — **onlinedocumentviewer.com**, **epub.to/docx-reader**
 They nail: zoom + navigation, text search, rotate, print/download, thumbnails panel, dark reading.
 Ours: three on-device viewers ✅.
 - ✅ **P1** pdf-view: in-document text search + page number jump — verified: runSearch walks every page's text content, per-page hit chips click-to-jump, page input with Enter-to-go bounds-checked (R25 audit).
-- ⬜ **P2** thumbnail rail on pdf-view
+- ✅ **P2** thumbnail rail on pdf-view — collapsible left rail (strip on mobile), sequential low-res pdf.js renders, first 120 pre-rendered + the current page on demand past the cap, click-to-jump with aria-current, blob URLs revoked on change/unmount (R26).
 - ⬜ **P3** dark-mode reading toggle on epub-view
 
 ### csv · spreadsheet · resume · duplicate-file-finder — **Motifuse CSV-JSON**, **Reactive Resume**
@@ -101,7 +101,7 @@ Ours: csv converter, spreadsheet editor, resume builder (own debounced localStor
 the owner's named example), duplicate finder with Web Crypto hashing + fast-hash badges ✅.
 - ✅ **P1** csv: delimiter auto-detect + first-row-is-header toggle — the header Switch was already there; R25 added Auto-detect (RFC 4180-aware sniff over the first 5 lines outside quotes, modal per-line winner, ties to comma) with a "Detected: X" hint; manual pick always overrides.
 - ⬜ **P2** resume: template/gallery picker (2–3 layout variants) + section reordering
-- ⬜ **P2** duplicate-file-finder: review-and-keep checklist before any delete suggestion
+- ✅ **P2** duplicate-file-finder: review-and-keep checklist before any delete suggestion — per-group Remove marks (the last unmarked file disabled so one copy always stays), Keep-first-of-each/Clear marks, real-byte reclaimable summary, removal-list CSV, honest "nothing is deleted automatically — a browser page cannot remove files from your disk" framing (R26).
 
 ## 4. Images & media
 
@@ -110,24 +110,24 @@ They nail: drag & drop batch, quality sliders with live preview, codec compare s
 before/after size comparison, format conversions (WebP/AVIF), EXIF removal, custom resize.
 Ours: on-device image compress/resize/convert ✅; watermark ✅; svg-convert ✅.
 - ✅ **P1** image: before/after size panel (original vs result, % saved) — the Squoosh moment — verified: totals + per-file `before → after (x%)` lines and a `% smaller` header existed end-to-end (R25 audit).
-- ⬜ **P2** image: side-by-side compare view (drag the divider)
-- 🔜 **P2** watermark: opacity/position presets grid
+- ✅ **P2** image: side-by-side compare view (drag the divider) — bg-remove's slider pattern ported (overlay clip-path + range input), per-file selector when a batch has more than one output, honest object-contain note under crop/rotate; the object-URL leak (createObjectURL at render time) moved into run() with revocation (R26).
+- ✅ **P2** watermark: opacity/position presets grid — the 9 position pills rebuilt as a true 3×3 radiogrid with aria labels, opacity presets 25/50/75/100% (aria-pressed) feeding the same compositing state; the numeric opacity input stays (R26).
 
 ### bg-remove · upscaler — **remove.bg**, **backgroundremove.io**
 They nail: AI edge detection, transparent PNG, background replacement, before/after comparison, no
 account for single images.
 Ours: bg-remove runs an on-device model ✅ (honest "AI on this device" badge); upscaler ✅.
 - ✅ **P1** before/after slider comparison view on bg-remove result — verified: the compare slider overlays the cutout on the original over a checkerboard with a draggable range divider, labeled honestly (R25 audit).
-- ⬜ **P2** bg-remove: solid-color background replacement swatches (white/red/custom)
-- 🔜 **P2** upscaler: scale choice (2x/4x) with size preview
+- ✅ **P2** bg-remove: solid-color background replacement swatches (white/red/custom) — transparent (checkerboard, default) / white / black / red + a custom color input; canvas composite preview + download named <base>-on-<hex>.png; the transparent-PNG download stays untouched (R26).
+- ✅ **P2** upscaler: scale choice (2x/4x) with size preview — audited already-shipped (2×–4× + exact-width, live "→ output W×H", dims+bytes captions, 80 MP guard); surfaced the interpolation caveat ("resampling, not detail synthesis") (R26).
 
 ### gif · frame-grab · meme · video-studio — **Ezgif** (ezgif.com), **Canva GIF**
 They nail: video→GIF trim controls, frame extraction/rearrangement, speed adjustment, text overlays,
 optimization, reverse/loop.
 Ours: gif maker, frame grab, meme maker, video studio — all on-device (ffmpeg.wasm / canvas) ✅.
 - ✅ **P1** gif: start/end trim + speed control — Start/Length trim inputs were already there (end derived, clamped); R25 added the Speed select (0.25–4×) scaling the frame delay, with an honest output-duration hint and a GIF delay-floor caveat.
-- ⬜ **P2** gif: output size optimizer (fps/scale presets with predicted size)
-- 🔜 **P2** frame-grab: filmstrip with click-to-download per frame
+- ✅ **P2** gif: output size optimizer (fps/scale presets with predicted size) — Smaller/Balanced/Sharpest presets (scale+fps, scale+skip) in both panels; the size estimate only extrapolates from a real encode (last run's bytes-per-frame × area ratio × frames) and says "encode once to see the size estimate" until one exists (R26).
+- ✅ **P2** frame-grab: filmstrip with click-to-download per frame — audited already-shipped (thumbnail grid with timestamp + per-frame PNG + ZIP + Clear); surfaced the silent 120-frame tray cap (R26).
 
 ### audio · sound-tools · recorder — **123apps**, **mp3cut.net**
 They nail: precise timeline trimming, fade in/out, volume/speed, format conversion, voice recording,
@@ -143,12 +143,12 @@ pause/resume, document upload.
 Ours: tts on-device via speechSynthesis ✅.
 - ✅ **P1** sentence highlighting during playback — per-sentence utterance queue, live highlight + 'Sentence X of N', click-a-sentence to start there (R23 sweep).
 - ✅ **P1** pause/resume + voice quick-switch — verified: Pause/Resume toggle on the synth, per-utterance voice from the picker, and click-a-sentence restarts the queue in the new voice (R25 audit).
-- ⬜ **P2** document/text-file drop-in as input
+- ✅ **P2** document/text-file drop-in as input — .txt/.md via button + drop-anywhere, 200 KB cap with "paste the section you need instead", non-text honestly refused toward chat-with-pdf/pdf-text, a replace-confirm that stops stale playback, loaded filename + word count line (R26).
 
 ### ocr-studio — **OnlineOCR.net**, **Adobe Scan**
 They nail: multi-language recognition, editable output, image enhancement, batch, export formats.
 Ours: 8 languages, scanned-PDF rendering, editable output ✅ (R17).
-- ⬜ **P2** preprocessing toggle (grayscale/contrast boost) for low-quality scans
+- ✅ **P2** preprocessing toggle (grayscale/contrast boost) for low-quality scans — Grayscale / Contrast ×1.45 / Binarize-140 switches as a CPU ImageData pass (no ctx.filter — identical across browsers) feeding both the image and rendered-PDF branches, preview with honest "off by default — helps faint scans, can hurt clean ones" copy (R26).
 - 🔜 **P3** confidence coloring on low-certainty words (where the engine exposes it)
 
 ## 5. Security
@@ -160,15 +160,15 @@ Ours: pool entropy + honest penalties (dictionary/reversed/de-leeted/keyboard wa
 sequences/years), findings ranked by cost, throttled + offline-GPU crack times, zero network ✅ (R19),
 generator sibling tool ✅, zero persistence on principle ✅.
 - ✅ **P1** cross-link: "Generate a stronger one" pill on findings → opens /password with a generated suggestion (state stays on-device) — R25 built both ends: the pill (16-char mixed-class generation) stashes the value in sessionStorage and openApp('password'); the generator shows a dismissible "Suggested by the strength checker" card with Copy + Use-it, and clears the key.
-- ⬜ **P2** breach-style "never reuse" advisory panel (static copy, no network claims)
+- ✅ **P2** breach-style "never reuse" advisory panel (static copy, no network claims) — amber card with the one-leak-reuse failure mode, manager/passphrase/2FA advice, and the explicit honest line "never queries breach databases … cannot tell you whether a password has already appeared in a leak"; session-scoped dismiss (R26).
 
 ### hash · hash-file-batch · encrypt · meta-scrub — **emn178/online-tools**
 They nail: many algorithms, real-time hash-as-you-type, file + text inputs, hex/base64 outputs, salt,
 copy buttons.
 Ours: text/file/batch hashing (256 MB fast-hash caps, 5,000-file cap), AES encrypt, meta scrub ✅.
 - ✅ **P1** hash: live hash while typing (no submit click) — emn178's core feel — verified: computeAll fires per keystroke on the text input, placeholder even says so (R25 audit).
-- ⬜ **P2** hash: algorithm multi-select to compare digests side-by-side
-- 🔜 **P2** encrypt: salt/IV visibility toggle + copy-everything block
+- ✅ **P2** hash: algorithm multi-select to compare digests side-by-side — toggle chips per algorithm with byte sizes (aria-pressed), digest rows "<ALGO> N-byte digest" with per-row copy; all four still computed so the verify box is untouched; selection resets on clear/source switch (R26).
+- ✅ **P2** encrypt: salt/IV visibility toggle + copy-everything block — Container-details panel after an encrypt (algorithm, KDF params, 16-byte salt / 12-byte IV hex masked until "Show salt / IV"), Copy-everything as honest label:value lines that mark files-mode ciphertext as living in the downloaded .enc (R26).
 
 ## 6. Web & developer
 
@@ -177,7 +177,7 @@ They nail: one-click format, error highlighting with line numbers, collapsible t
 formatted/compact, search within JSON.
 Ours: json formatter/validator ✅, beautify (js/css/html) ✅.
 - ✅ **P1** json: collapsible tree view — Text/Tree toggle, per-node collapse with `{…} N keys` summaries, expand/collapse all, 3000-node depth guard; Text view error highlight untouched (R23 sweep).
-- ⬜ **P2** json: search/filter inside the tree
+- ✅ **P2** json: search/filter inside the tree — case-insensitive substring over keys AND string values, matches highlighted and ancestors pinned open, "N matches" aria-live with a no-result state; derived-only (never mutates the expand set) so clearing restores the exact prior tree (R26).
 
 ### jwt · cron · uuid · fake-data — **jwt.io**, **crontab.guru**
 They nail: color-coded token breakdown (header/payload/signature), plain-English cron explanation,
@@ -186,13 +186,13 @@ Ours: jwt decode, cron studio with plain-English reading + next-runs grid ✅, u
 - ✅ shipped: cron plain-English reading + next-runs grid with a hand-written parser —
   crontab.guru's signature control, already ours (verified in cron-tool.tsx)
 - ✅ **P1** jwt: color-coded header/payload/signature segments (verify the palette is distinct) — verified: proportional color strip (emerald/amber/stone, dark variants) + a per-segment legend with char counts (R25 audit).
-- 🔜 **P2** uuid: bulk generate N + all common formats (upper/no-dashes)
+- ✅ **P2** uuid: bulk generate N + all common formats (upper/no-dashes) — audited already-shipped: count select up to 500, Uppercase + No-hyphens switches applied to every ID, per-row copy + Copy-all, crypto.getRandomValues note (R26).
 
 ### css-tools · px-rem · favicon — **RealFaviconGenerator**, **favicon.io**
 They nail: all favicon sizes at once, cross-device preview, ready HTML snippet, direct zip download.
 Ours: css toolkit, px-rem converter, favicon generator ✅.
 - ✅ **P1** favicon: multi-size preview strip (16/32/48/64) next to the generated icons — verified: 9 sizes (16→512) render at true pixel size; R25 capped the ≥96 previews inside their chips so the big ones stop spilling.
-- ⬜ **P2** favicon: one-zip download of the full icon set
+- ✅ **P2** favicon: one-zip download of the full icon set — the pack existed but shipped an html-snippet referencing a manifest it did not contain: manifest.webmanifest added, Packing… state, honest contents line ("nothing uploads") (R26).
 - 🔜 **P3** px-rem: base-size presets (14/16/18) + live conversion table
 
 ### meta-tags · og-preview — **OpenGraph.xyz**, **MetaTags.io**
@@ -206,7 +206,7 @@ preview, code generation, save/share permalink.
 Ours: regex tester with live match highlighting + flags + samples ✅ (R21 prefill).
 - ✅ shipped: match highlighting inside the test string (regex101's core visual — verified)
 - ✅ **P1** plain-English token breakdown — local lexer renders the pattern as clickable chips with captions under each (regex101's column, rebuilt locally); live on typing, tokenizes even invalid patterns (R23 sweep).
-- ⬜ **P2** substitution (replace) preview + shareable permalink via URL hash
+- ✅ **P2** substitution (replace) preview + shareable permalink via URL hash — the replace preview audited already-shipped ($1/$<name>/String.replace semantics); Share link added as #r= (base64url UTF-8, applied on load then stripped, invalid payloads ignored non-breakingly); required killing the shell's hash-wipe (see the share-state pattern note below) (R26).
 
 ### color · color-palette-extractor — **Coolors** (coolors.co), **Adobe Color**
 They nail: spacebar-generate, lock swatches, harmony rules, contrast/accessibility check, export
@@ -214,8 +214,8 @@ CSS/JSON, HEX/RGB/HSL conversion, share via link.
 Ours: color tool ✅; palette extractor with median-cut over real pixels, dominance share, WCAG text
 color, CSS/JSON export ✅ (R19).
 - ✅ **P1** color: spacebar/click-to-generate + per-swatch lock — generative 5-swatch palette added beside the converter; Space regenerates unlocked swatches (input-safe, dialog-safe), click copies, lock keeps (R23 sweep).
-- ⬜ **P2** palette-extractor: palette share-link (URL hash of swatches)
-- 🔜 **P2** color: harmony-rule presets (complementary/analogous/triadic)
+- ✅ **P2** palette-extractor: palette share-link (URL hash of swatches) — #pal= comma-hex list kept as the shareable state (the Coolors model), read-only Shared-palette view with hex click-to-copy + CSS/JSON exports (dominance % honestly omitted, not invented), "Extract from my own image" exit, Copy share link (R26).
+- ✅ **P2** color: harmony-rule presets (complementary/analogous/triadic) — audited already-shipped: real HSL math (±180/±30/±120 keeping S/L, 0–360 wrap) rendered as "Palettes from this color — real HSL math" rows (R26).
 
 ### api-tester · sql-playground — **Bruno**, **DB Fiddle** (dbfiddle.dev)
 They nail: request building with environments, history, schema visualization, multi-engine SQL.
@@ -249,7 +249,7 @@ They nail: real-time rendering, syntax toolbar, keyboard shortcuts, export to mu
 publishing/sync (out of scope for us — privacy-first), math support, version history.
 Ours: split editor + live render, draft persistence with a live Draft-saved indicator ✅ (R21).
 - ✅ **P1** syntax toolbar — 8 controls (bold/italic/heading/link/code/quote/bullet/numbered) wired to the editor's live selection, line-prefix semantics for block syntax, focus stays in the editor (R23 sweep).
-- ⬜ **P2** export .md and standalone .html file (print-to-PDF already the print loop)
+- ✅ **P2** export .md and standalone .html file (print-to-PDF already the print loop) — audited already-shipped (Blob .md download + a self-contained standalone HTML template, minimal styling by design); testids added (R26).
 - ⬜ **P3** reading-time + word count in the status bar
 
 ## 7. Text & writing
@@ -258,14 +258,14 @@ Ours: split editor + live render, draft persistence with a live Draft-saved indi
 They nail: side-by-side + unified modes, char-level compare, case/whitespace options, share links.
 Ours: text toolkit, diff, word-frequency ✅.
 - ✅ **P1** diff: side-by-side vs unified toggle + ignore-whitespace/case options — verified: Side-by-side/Inline tabs plus Ignore whitespace (collapse runs), Ignore case, and a bonus Ignore blank lines switch (R25 audit).
-- ⬜ **P2** word-frequency: stopword toggle + CSV export
+- ✅ **P2** word-frequency: stopword toggle + CSV export — the built-in list grew 83→172 words (contraction stems + clitic fragments so don't-type tokens stay hidden), the count line reports hidden occurrences, Export CSV = word,count,share with RFC-4180 quoting + BOM (exports exactly the top-20 the table shows, and says so) (R26).
 - 🔜 **P3** text: reading-time estimate (wordcounter.net's favorite stat)
 
 ### lorem · morse · font-changer · emoji · cipher — **LingoJam suite**
 They nail: instant copy, audio playback for morse, many font styles, real-time preview.
 Ours: all five ✅ with samples + Clear all (R21 sweep).
 - ✅ shipped: morse audio playback on a WebAudio oscillator with standard dot/dash timing
-- ⬜ **P2** font-changer: live "paste it anywhere" preview strip
+- ✅ **P2** font-changer: live "paste it anywhere" preview strip — a fixed sample sentence rendered in each generated style (13 rows), per-row copy with keys that cannot collide with the main rows, honest note that styles without digit mappings leave "123" untouched (R26).
 - 🔜 **P3** lorem: modes (paragraphs/words/bytes) + start-with-lorem toggle
 
 ### citation-generator · flashcards · quiz-generator — **MyBib**, **Quizlet**
@@ -294,7 +294,7 @@ Ours: six calculators with worked samples + Clear all ✅ (R21 sweep); deliberat
 doctrine (owner-approved) ✅.
 - ✅ **P1** calculator: session history tape above the keypad — `expr = result` rows, click inserts the result, Clear tape, 60-entry cap; deliberately ephemeral per the persistence doctrine (R23 sweep).
   doctrine) + clear-tape button
-- ⬜ **P2** each calculator footer: "Related tools" cross-link row (calculator.net's SEO glue)
+- ✅ **P2** each calculator footer: "Related tools" cross-link row (calculator.net's SEO glue) — audited already-shipped at the platform level: every instant page carries the RelatedBox pair ("Similar tools — more in <theme>" + "Similar reads"), real anchors with self-contained context lines (R26).
 - 🔜 **P3** formula explainer collapsible under each result
 
 ### loan · fuel-cost · salary · profit-loss-calculator · time-card — **emicalculator.net**, **calculator.net amortization**
@@ -326,7 +326,7 @@ They nail: category grids, live two-way conversion, common presets, interface ge
 Ours: encode (base64 family) ✅, convert-units ✅, binary ✅, json-to-ts ✅ — all sampled + Clear all ✅
 (R21).
 - ✅ **P1** convert-units: most-used categories pinned on top + two-way live fields — two-way conversion (either side editable + swap) was already there; R25 added the pinned Popular row (length/temperature/mass/volume/data/speed) above the full list.
-- ⬜ **P2** binary: bit-grouping display toggle (4/8 bits)
+- ✅ **P2** binary: bit-grouping display toggle (4/8 bits) — nibbles/bytes/none regrouped from the right, display-only (raw state stays canonical byte groups), None = bytes back-to-back with an honest "to re-parse, keep the groups separated" hint (R26).
 - 🔜 **P3** json-to-ts: interface vs type toggle + optional-fields switch
 
 ## 10. Speed test
@@ -413,7 +413,7 @@ Ours: qr ✅, barcode ✅, vCard ✅ (persists ✅ R21), calendar-link ✅ (pers
 4. ✅ **P1 builder controls** — markdown toolbar; playground share-via-URL (R23); citation
    bibliography export-all (verified R25); appointment buffer (R25); webhook custom response
    with the relay-side field (R25).
-5. **P2 polish wave** — everything marked P2 above, bucket by bucket. (next)
+5. **P2 polish wave** — tranche 1 done (R26): 26 lines closed (20 built, 6 audit-passed with file:line evidence) across security/dev-utils, files/docs, images/media and text/web — plus the platform hash-wipe fix the share-state pattern below needed. Tranche 2 next: the live-room items (transfer progress, screen annotation, canvas templates/export), device Space-bar + captions interim toggle, pdf thumbnails-with-reorder, resume templates, audio speed/pitch, recorder meter, og-preview platforms, api-tester history, webhook history filter, playground CDN menu + console copy-all, flashcards learn-mode, quiz print key, doc-summarizer lengths, salary toggle, due-date milestones, pace splits, quadratic discriminant, speed-test history, timezone multi-city, typing-test restart, study-planner ring, expense settle-up, mini-crm drag, appointment timezone, invoice currency, chart-maker templates, qr colors.
 6. **P3** — the long tail, folded into routine touch-ups.
 
 ## Cross-cutting patterns the frontiers all share (site-wide sweep targets)
@@ -423,7 +423,7 @@ Ours: qr ✅, barcode ✅, vCard ✅ (persists ✅ R21), calendar-link ✅ (pers
   shortcuts hint where more than one exists.
 - **Share-state links** — regex101/coolors/diffchecker permalinks: encode small tool state in the
   URL hash so results are shareable without a backend. Candidates: regex, color, palette-extractor,
-  playground, diff, qr.
+  playground, diff, qr. R26 fix: the app shell's hydration URL-sync replaceState'd a hash-less URL on every mount, wiping #r=/#pal=/#p= on any direct load (embeds were immune — no shell; the R24 playground round-trip had been verified through a path that dodged the wipe). The sync now skips when path+search are unchanged and re-attaches the live hash when the URL truly changes.
 - **Before/after or result panels** — Squoosh/bg-remove/iLovePDF: always show what changed (size,
   quality, visual). Candidates: image, bg-remove, compress-pdf, gif.
 - **Templates & presets** — Excalidraw/canvas, mermaid.live, Canva: starters beat blank pages.

@@ -11,7 +11,7 @@
 // crack-time table at two attacker speeds. No network calls, no storage.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Copy, Eye, EyeOff, ListChecks, ShieldCheck, Wand2 } from 'lucide-react'
+import { Check, Copy, Eye, EyeOff, ListChecks, ShieldAlert, ShieldCheck, Wand2, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -184,10 +184,16 @@ function copyToClipboard(text: string): void {
   void navigator.clipboard?.writeText(text)
 }
 
+// P2 wave: session-scoped dismissal for the reuse advisory. A module variable
+// survives the tool unmounting (instant tools mount and unmount as apps open
+// and close) without touching localStorage, which this tool avoids.
+let reuseAdvisoryDismissed = false
+
 export function PasswordStrengthTool() {
   const [pw, setPw] = useState('')
   const [show, setShow] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [advisoryDismissed, setAdvisoryDismissed] = useState(reuseAdvisoryDismissed)
   const inputRef = useRef<HTMLInputElement>(null)
 
   const a = useMemo(() => analyze(pw), [pw])
@@ -329,6 +335,33 @@ export function PasswordStrengthTool() {
                 mix. The remaining strength is just length × pool, which is exactly how it should be.
               </CardContent>
             </Card>
+          )}
+
+          {!advisoryDismissed && (
+            <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4" data-testid="psw-advisory">
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="flex items-center gap-2 text-sm font-semibold">
+                  <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                  Never reuse a password
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => { reuseAdvisoryDismissed = true; setAdvisoryDismissed(true) }}
+                  aria-label="Dismiss the reuse advisory"
+                  data-testid="psw-advisory-dismiss"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+              <ul className="mt-1 list-disc space-y-1 pl-9 text-sm leading-relaxed text-muted-foreground">
+                <li>Reuse is the most common real-world failure: one breached site plus one reused password compromises every account sharing it — attackers replay leaked pairs automatically.</li>
+                <li>Give every account its own password. A passphrase of four or five unrelated words is long, strong and memorable.</li>
+                <li>A password manager does the remembering — you only need one strong master passphrase.</li>
+                <li>Turn on two-factor authentication wherever it is offered; it limits what a leaked password alone can do.</li>
+                <li>This tool checks strength only and never queries breach databases — everything stays on this device — so it cannot tell you whether a password has already appeared in a leak.</li>
+              </ul>
+            </div>
           )}
         </>
       )}

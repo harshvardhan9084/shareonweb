@@ -179,6 +179,10 @@ function bytesToBase64(bytes: Uint8Array): string {
   return btoa(bin)
 }
 
+function bytesToHex(bytes: Uint8Array): string {
+  return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
 function base64ToBytes(input: string): Uint8Array | null {
   const clean = input.replace(/\s+/g, '')
   if (!clean) return null
@@ -204,6 +208,14 @@ function stripEncSuffix(name: string): string {
 type Mode = 'files' | 'text'
 type Direction = 'encrypt' | 'decrypt'
 type PickedFile = { file: File; name: string; size: number }
+
+// P2 wave: what the salt/IV panel remembers about the last successful
+// encryption. Text mode keeps the Base64 container so "Copy everything" can
+// include the ciphertext itself; files mode keeps only where the ciphertext
+// went, because a file cannot fit in a clipboard text block.
+type LastEncrypt =
+  | { kind: 'text'; saltHex: string; ivHex: string; containerB64: string }
+  | { kind: 'file'; saltHex: string; ivHex: string; fileName: string; fileSize: number }
 
 const TONE_CLASS: Record<Strength['tone'], string> = {
   rose: 'text-rose-600 dark:text-rose-400',
@@ -352,6 +364,12 @@ export function EncryptTool() {
   const [output, setOutput] = useState<string | null>(null)
   const [outputLabel, setOutputLabel] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  // Salt/IV panel: documents the last successful encrypt. Salt and IV are
+  // public by design (they ride in the container header) but stay masked
+  // until the visibility toggle is used.
+  const [lastEncrypt, setLastEncrypt] = useState<LastEncrypt | null>(null)
+  const [saltIvShown, setSaltIvShown] = useState(false)
+  const [copiedDetails, setCopiedDetails] = useState(false)
 
   const strength = assessPassword(password)
   const mismatch = direction === 'encrypt' && confirm.length > 0 && confirm !== password
@@ -368,6 +386,7 @@ export function EncryptTool() {
     setOutput(null)
     setOutputLabel(null)
     setCopied(false)
+    setLastEncrypt(null)
   }
 
   function switchDirection(next: Direction) {
@@ -378,6 +397,7 @@ export function EncryptTool() {
     setOutputLabel(null)
     setCopied(false)
     setConfirm('')
+    setLastEncrypt(null)
   }
 
   function takeFile(file: File | undefined) {
@@ -398,6 +418,29 @@ export function EncryptTool() {
     void navigator.clipboard?.writeText(value).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 1600)
+    })
+  }
+
+  // Copy everything (P2 wave): one labeled plaintext block with the details a
+  // support request or a decryption elsewhere actually needs. Honest
+  // label: value lines — the file itself cannot ride along in files mode.
+  function copyEverything() {
+    if (!lastEncrypt) return
+    const lines = [
+      'Algorithm: AES-256-GCM',
+      'Key derivation: PBKDF2-SHA256 (310,000 iterations, 16-byte salt, 12-byte IV)',
+      'Container: KENC1 version 1',
+      `Salt (hex): ${lastEncrypt.saltHex}`,
+      `IV (hex): ${lastEncrypt.ivHex}`,
+    ]
+    if (lastEncrypt.kind === 'text') {
+      lines.push(`Ciphertext (Base64 container): ${lastEncrypt.containerB64}`)
+    } else {
+      lines.push(`Ciphertext: in the downloaded ${lastEncrypt.fileName} (${formatBytes(lastEncrypt.fileSize)}) — the file itself is not part of this text block`)
+    }
+    void navigator.clipboard?.writeText(lines.join('\n')).then(() => {
+      setCopiedDetails(true)
+      setTimeout(() => setCopiedDetails(false), 1600)
     })
   }
 
@@ -422,6 +465,13 @@ export function EncryptTool() {
         const container = await encryptToContainer(password, plain)
         const outName = `${picked.name}.enc`
         downloadBlob(new Blob([container as unknown as ArrayBuffer], { type: 'application/octet-stream' }), outName)
+        setLastEncrypt({
+          kind: 'file',
+          saltHex: bytesToHex(container.slice(MAGIC.length + 1, MAGIC.length + 1 + SALT_BYTES)),
+          ivHex: bytesToHex(container.slice(MAGIC.length + 1 + SALT_BYTES, HEADER_BYTES)),
+          fileName: outName,
+          fileSize: container.length,
+        })
         setDone(`Encrypted ${picked.name} (${formatBytes(picked.size)}) \u2192 ${outName} (${formatBytes(container.length)}), downloaded.`)
       } else {
         const parsed = parseContainer(plain)
@@ -479,6 +529,12 @@ export function EncryptTool() {
       if (direction === 'encrypt') {
         const container = await encryptToContainer(password, new TextEncoder().encode(textInput))
         const b64 = bytesToBase64(container)
+        setLastEncrypt({
+          kind: 'text',
+          saltHex: bytesToHex(container.slice(MAGIC.length + 1, MAGIC.length + 1 + SALT_BYTES)),
+          ivHex: bytesToHex(container.slice(MAGIC.length + 1 + SALT_BYTES, HEADER_BYTES)),
+          containerB64: b64,
+        })
         setOutput(b64)
         setOutputLabel(`Encrypted container — ${b64.length} characters (${formatBytes(container.length)})`)
       } else {
@@ -783,6 +839,48 @@ export function EncryptTool() {
                 This raw Base64 round-trips: paste it into Decrypt and it restores the text.
               </p>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* ------------------------------------------- last-encrypt details (P2 wave) */}
+      {direction === 'encrypt' && lastEncrypt !== null && (
+        <div className="mt-4 rounded-xl border bg-card p-4" data-testid="encrypt-details">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Container details — last encryption
+            </p>
+            <button
+              type="button"
+              onClick={() => setSaltIvShown((s) => !s)}
+              aria-pressed={saltIvShown}
+              data-testid="encrypt-details-toggle"
+              className="flex min-h-11 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              {saltIvShown ? <EyeOff className="size-3.5" aria-hidden="true" /> : <Eye className="size-3.5" aria-hidden="true" />}
+              {saltIvShown ? 'Hide salt / IV' : 'Show salt / IV'}
+            </button>
+          </div>
+          <dl className="mt-2 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-[10rem_1fr]">
+            <dt className="text-muted-foreground">Algorithm</dt>
+            <dd className="font-mono text-xs">AES-256-GCM</dd>
+            <dt className="text-muted-foreground">Key derivation</dt>
+            <dd className="font-mono text-xs">PBKDF2-SHA256 · 310,000 iterations</dd>
+            <dt className="text-muted-foreground">Salt (16 bytes)</dt>
+            <dd className="break-all font-mono text-xs">{saltIvShown ? lastEncrypt.saltHex : '•'.repeat(32)}</dd>
+            <dt className="text-muted-foreground">IV (12 bytes)</dt>
+            <dd className="break-all font-mono text-xs">{saltIvShown ? lastEncrypt.ivHex : '•'.repeat(24)}</dd>
+          </dl>
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <Button size="sm" variant="outline" onClick={copyEverything} data-testid="encrypt-copy-all">
+              {copiedDetails ? <Check className="size-3.5 text-primary" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
+              {copiedDetails ? 'Copied' : 'Copy everything'}
+            </Button>
+            <p className="max-w-[52ch] text-xs text-muted-foreground">
+              Copies a labeled text block: algorithm, parameters, salt, IV and
+              {lastEncrypt.kind === 'text' ? ' the Base64 container itself.' : ' where the ciphertext file went.'}
+              {' '}Salt and IV are public by design — they sit in the container header and decryption needs them.
+            </p>
           </div>
         </div>
       )}

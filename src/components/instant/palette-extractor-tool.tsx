@@ -9,8 +9,8 @@
 // working size (max 262k pixels) before analysis so huge photos stay instant.
 // Everything happens on a local canvas — nothing uploads.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, Copy, Download, RefreshCw } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Check, Copy, Download, Link2, RefreshCw } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -105,6 +105,52 @@ function medianCut(pixels: Array<[number, number, number]>, target: number): Box
   return boxes
 }
 
+// ---------------------------------------------------------------- share links ---
+// The Coolors model: the palette lives in the URL. A normal extraction rewrites
+// the hash (#pal=1a1a2e,16213e,…) via history.replaceState, so the address is
+// always shareable, and opening a #pal= link shows that palette as a read-only
+// view — the link IS the state, so the hash stays until the reader heads back
+// to the extractor. Only hex values travel in the link; dominance shares are
+// not carried at all (omitted rather than invented) and rgb/hsl in the shared
+// view are re-derived from the hex by plain arithmetic.
+const PAL_HASH_PREFIX = '#pal='
+const PAL_MAX_SWATCHES = 16
+
+/** Parse a #pal= hash into hex values (without the leading #), or null when
+ *  the hash is absent, malformed, or oversized — the caller then ignores it
+ *  and the extractor behaves exactly as if no link was pasted. */
+function parsePalHash(hash: string): string[] | null {
+  if (!hash.startsWith(PAL_HASH_PREFIX)) return null
+  const hexes: string[] = []
+  for (const part of hash.slice(PAL_HASH_PREFIX.length).split(',')) {
+    const p = part.trim().toLowerCase().replace(/^#/, '')
+    if (/^[0-9a-f]{6}$/.test(p)) hexes.push(p)
+    else if (/^[0-9a-f]{3}$/.test(p)) hexes.push(p[0] + p[0] + p[1] + p[1] + p[2] + p[2])
+    else return null // one broken entry invalidates the whole link
+  }
+  if (!hexes.length || hexes.length > PAL_MAX_SWATCHES) return null
+  return hexes
+}
+
+/** execCommand fallback for environments where the async clipboard API
+ * rejects (older browsers, some webviews) — select-and-copy off-screen. */
+function legacyCopy(text: string): boolean {
+  try {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.setAttribute('readonly', '')
+    ta.style.position = 'fixed'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.select()
+    const ok = document.execCommand('copy')
+    document.body.removeChild(ta)
+    return ok
+  } catch {
+    return false
+  }
+}
+
 function extract(img: HTMLImageElement, count: number): Swatch[] {
   // downsample to the working cap
   let w = img.naturalWidth || img.width
@@ -160,6 +206,12 @@ export function PaletteExtractorTool() {
   const [busy, setBusy] = useState(false)
   const [copiedHex, setCopiedHex] = useState('')
   const [error, setError] = useState('')
+  // Set once on mount when the URL carries a #pal= link; the component then
+  // renders the read-only shared view instead of the extractor until the
+  // reader heads back.
+  const [sharedHexes, setSharedHexes] = useState<string[] | null>(null)
+  const [copiedExport, setCopiedExport] = useState('')
+  const [copiedShare, setCopiedShare] = useState(false)
   const imgRef = useRef<HTMLImageElement | null>(null)
   const urlRef = useRef<string>('')
 
@@ -230,6 +282,26 @@ export function PaletteExtractorTool() {
     }
   }, [])
 
+  // The hash is browser state, so it is read after mount inside an effect —
+  // never during render — and a malformed or foreign hash is ignored without
+  // breaking anything.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const hexes = parsePalHash(window.location.hash)
+      if (hexes) setSharedHexes(hexes)
+    }, 40)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  // A normal extraction keeps the URL shareable: the hash tracks the current
+  // palette (Coolors model). Skipped while the shared view is up — that view's
+  // hash is the link itself and must not be rewritten by empty state.
+  useEffect(() => {
+    if (!swatches.length || sharedHexes) return
+    const hash = `${PAL_HASH_PREFIX}${swatches.map((s) => s.hex.slice(1)).join(',')}`
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${hash}`)
+  }, [swatches, sharedHexes])
+
   useEffect(() => {
     if (imgRef.current) run(imgRef.current, count)
   }, [count, run])
@@ -257,6 +329,126 @@ export function PaletteExtractorTool() {
 
   const download = (content: string, name: string, type: string) => {
     downloadBlob(new Blob([content], { type }), name)
+  }
+
+  // --- shared-view helpers -------------------------------------------------
+  // The link carries hex only: rgb/hsl are re-derived from the hex (deterministic
+  // conversion) and the dominance share is simply absent, never guessed.
+  const sharedSwatches = useMemo(() => {
+    if (!sharedHexes) return []
+    return sharedHexes.map((hex) => {
+      const r = parseInt(hex.slice(0, 2), 16)
+      const g = parseInt(hex.slice(2, 4), 16)
+      const b = parseInt(hex.slice(4, 6), 16)
+      const [h, s, l] = rgbToHsl(r, g, b)
+      return { hex: `#${hex}`, r, g, b, h, s, l }
+    })
+  }, [sharedHexes])
+
+  const sharedCssOut = `:root {\n${sharedSwatches.map((s, i) => `  --palette-${i + 1}: ${s.hex};`).join('\n')}\n}`
+  const sharedJsonOut = JSON.stringify(
+    sharedSwatches.map((s) => ({ hex: s.hex, rgb: `rgb(${s.r}, ${s.g}, ${s.b})`, hsl: `hsl(${s.h}, ${s.s}%, ${s.l}%)` })),
+    null,
+    2,
+  )
+
+  const copyExport = (value: string, what: 'css' | 'json') => {
+    const done = () => {
+      setCopiedExport(what)
+      window.setTimeout(() => setCopiedExport(''), 1400)
+    }
+    const failed = () => {
+      window.alert('Could not reach the clipboard — select the text below and copy it by hand.')
+    }
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(value).then(done).catch(() => {
+        if (!legacyCopy(value)) failed()
+      })
+    } else if (!legacyCopy(value)) {
+      failed()
+    }
+  }
+
+  const onShareClick = () => {
+    // The hash already tracks the palette, so the address bar IS the link.
+    const url = window.location.href
+    const done = () => {
+      setCopiedShare(true)
+      window.setTimeout(() => setCopiedShare(false), 1600)
+    }
+    const failed = () => {
+      window.alert('Could not reach the clipboard — copy the address from the browser bar instead; the palette is the #pal= part of the link.')
+    }
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(() => {
+        if (!legacyCopy(url)) failed()
+      })
+    } else if (!legacyCopy(url)) {
+      failed()
+    }
+  }
+
+  const exitSharedView = () => {
+    setSharedHexes(null)
+    // the shared palette leaves with its link — the extractor starts clean
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
+  }
+
+  // The shared view replaces the extractor entirely until the reader heads back.
+  if (sharedHexes) {
+    return (
+      <div className="space-y-4" data-testid="pal-shared-view">
+        <Card>
+          <CardContent className="p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold">Shared palette</h2>
+              <Button variant="outline" size="sm" onClick={exitSharedView}>
+                <RefreshCw className="h-4 w-4 mr-1" /> Extract from my own image
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Opened from a share link — the URL carries the hex values only, so the source image is not included. Click a swatch to copy its hex.
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {sharedSwatches.map((s) => (
+                <div key={s.hex} className="rounded-xl overflow-hidden border">
+                  <div className="h-16" style={{ background: s.hex }} />
+                  <div className="p-2" style={{ background: s.hex, color: readableText(s.r, s.g, s.b) }}>
+                    <button
+                      type="button"
+                      onClick={() => copyHex(s.hex)}
+                      className="font-mono text-sm font-semibold flex items-center gap-1 hover:underline"
+                      aria-label={`Copy ${s.hex}`}
+                    >
+                      {s.hex.toUpperCase()}
+                      {copiedHex === s.hex ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3 opacity-60" />}
+                    </button>
+                    <p className="text-xs opacity-80">
+                      rgb({s.r}, {s.g}, {s.b})
+                    </p>
+                    <p className="text-xs opacity-80">
+                      hsl({s.h}, {s.s}%, {s.l}%)
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button variant="outline" size="sm" onClick={() => copyExport(sharedCssOut, 'css')} aria-label="Copy the palette as CSS variables">
+                {copiedExport === 'css' ? <Check className="h-4 w-4 mr-1" /> : <Copy className="h-4 w-4 mr-1" />} Copy CSS
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => copyExport(sharedJsonOut, 'json')} aria-label="Copy the palette as JSON">
+                {copiedExport === 'json' ? <Check className="h-4 w-4 mr-1" /> : <Copy className="h-4 w-4 mr-1" />} Copy JSON
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              The copies carry the hex values and the rgb/hsl readings derived from them; the dominance percentages a normal extraction reports are not part of the link, so they are left out here rather than guessed.
+            </p>
+          </CardContent>
+        </Card>
+        <PrivacyStrip detail="The palette arrived inside the link itself (#pal=…) — nothing was fetched or uploaded; the rgb and hsl values are re-derived from the hex in this tab." />
+      </div>
+    )
   }
 
   return (
@@ -339,6 +531,15 @@ export function PaletteExtractorTool() {
                 }}
               >
                 <Copy className="h-4 w-4 mr-1" /> Copy all hex
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                data-testid="pal-share"
+                onClick={onShareClick}
+                aria-label="Copy a link that shares this palette"
+              >
+                {copiedShare ? <Check className="h-4 w-4 mr-1" /> : <Link2 className="h-4 w-4 mr-1" />} {copiedShare ? 'Copied' : 'Copy share link'}
               </Button>
             </div>
           </CardContent>

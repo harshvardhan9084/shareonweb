@@ -320,6 +320,9 @@ export function FrameGrabTool() {
                   <Trash2 className="size-4" aria-hidden="true" /> Clear
                 </Button>
               </div>
+              <p className="mt-1 text-xs text-muted-foreground" data-testid="grab-capnote">
+                The tray holds at most 120 frames — extra grabs beyond that are dropped. The ZIP export packs whatever the tray holds.
+              </p>
               <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
                 {frames.map((f) => (
                   <li key={`${f.t}-${f.url}`} className="group relative overflow-hidden rounded-lg border bg-muted/30">

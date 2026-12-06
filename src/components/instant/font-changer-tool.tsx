@@ -188,6 +188,12 @@ const STYLES: StyleDef[] = [
   },
 ]
 
+// The paste-anywhere preview renders one fixed sentence in every style — a
+// constant, not user input, so the comparison between styles is honest and
+// identical on every visit. Digits are included on purpose: styles whose
+// Unicode block has no digits leave "123" untouched, and the strip says so.
+const PREVIEW_SAMPLE = 'The quick brown fox 123'
+
 /** Apply one style: map what Unicode provides, keep the rest as-is and count. */
 function applyStyle(text: string, style: StyleDef): { out: string; unmapped: string[] } {
   const unmappedSet = new Set<string>()
@@ -240,6 +246,45 @@ export function FontChangerTool() {
         <p className="mt-2 text-xs text-muted-foreground">
           These are Unicode characters, not installed fonts — they paste anywhere rich text does (Instagram, X, Discord bios), and they keep working when you copy them.
         </p>
+      </div>
+
+      {/* paste-anywhere preview — the fixed sample rendered per style, each
+          row with its own copy so a style can be grabbed without switching the
+          input above. Keys are prefixed "preview:" so these buttons never
+          light up the main rows' copied state. */}
+      <div className="space-y-2" data-testid="font-preview">
+        <p className="text-sm font-semibold">Paste-anywhere preview — fixed sample</p>
+        <p className="text-xs text-muted-foreground">
+          The sentence &ldquo;{PREVIEW_SAMPLE}&rdquo; rendered in every style, so you can see how each one reads in a bio or username before copying it. Styles whose Unicode block has no digits leave &ldquo;123&rdquo; untouched — that is the block&rsquo;s honest limit, not a bug.
+        </p>
+        {STYLES.map((style) => {
+          const key = `preview:${style.id}`
+          const preview = applyStyle(PREVIEW_SAMPLE, style).out
+          return (
+            <div key={style.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-card px-3 py-2">
+              <span className="w-44 shrink-0 text-xs font-medium text-muted-foreground">{style.label}</span>
+              <span className="min-w-0 flex-1 break-words text-lg leading-relaxed">{preview}</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-11 shrink-0"
+                onClick={() => void copy(key, preview)}
+                aria-label={`Copy the fixed preview sentence in ${style.label}`}
+              >
+                {copied === key ? (
+                  <>
+                    <Check className="size-3.5" aria-hidden="true" /> Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="size-3.5" aria-hidden="true" /> Copy
+                  </>
+                )}
+              </Button>
+            </div>
+          )
+        })}
       </div>
 
       <div className="space-y-2">

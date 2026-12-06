@@ -399,8 +399,22 @@ export function navigateView(href: string) {
   }
 }
 
-/** Replace the URL without adding a history entry (used during hydration). */
+/**
+ * Replace the URL without adding a history entry (used during hydration and
+ * back/forward). The tools carry share state in the URL hash (#r=… regex,
+ * #pal=… palette, #p=… playground links) and read it from a mount effect —
+ * AFTER this sync has run — so the sync must never destroy the hash. When the
+ * view's path+search already match the location (the common tool-page case),
+ * nothing is written at all: a same-URL replaceState would only strip the
+ * hash. When the URL does change (aliases, legacy params, session codes), the
+ * current hash is re-attached, read at call time — if a tool has already
+ * stripped its own hash, that read sees the stripped state and nothing is
+ * resurrected.
+ */
 export function replaceUrlForView(v: View) {
   if (typeof window === 'undefined') return
-  window.history.replaceState(null, '', urlForView(v))
+  const next = urlForView(v)
+  const current = window.location.pathname + window.location.search
+  if (next === current) return
+  window.history.replaceState(null, '', next + window.location.hash)
 }

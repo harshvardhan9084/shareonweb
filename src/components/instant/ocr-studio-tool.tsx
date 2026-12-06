@@ -11,11 +11,13 @@
 // OCR'd straight from the rendered canvas. Files are processed one at a time
 // so memory stays flat.
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Copy, FileDown, FileText, Loader2, ScanText, X } from 'lucide-react'
 import { createWorker } from 'tesseract.js'
 import type { LoggerMessage } from 'tesseract.js'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
 import { DropZone, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
 import { cn } from '@/lib/utils'
@@ -67,6 +69,51 @@ interface OcrFileResult {
 
 type OcrWorker = Awaited<ReturnType<typeof createWorker>>
 
+interface PreprocessOpts {
+  gray: boolean
+  contrast: boolean
+  binarize: boolean
+}
+
+/** Pixel pass over a canvas: luma grayscale, a contrast boost around mid-gray
+ *  and a fixed-threshold binarize. Applied before the engine call so faint
+ *  scans read better; a no-op when every toggle is off. Runs on the CPU via
+ *  ImageData — no ctx.filter, so it behaves the same in every browser. */
+function preprocessCanvas(canvas: HTMLCanvasElement, o: PreprocessOpts) {
+  if (!o.gray && !o.contrast && !o.binarize) return
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  const img = ctx.getImageData(0, 0, canvas.width, canvas.height)
+  const d = img.data
+  const k = o.contrast ? 1.45 : 1
+  for (let i = 0; i < d.length; i += 4) {
+    let r = d[i]
+    let g = d[i + 1]
+    let b = d[i + 2]
+    if (o.gray || o.binarize) {
+      const v = 0.299 * r + 0.587 * g + 0.114 * b
+      r = v
+      g = v
+      b = v
+    }
+    if (k !== 1) {
+      r = (r - 128) * k + 128
+      g = (g - 128) * k + 128
+      b = (b - 128) * k + 128
+    }
+    if (o.binarize) {
+      const v = r >= 140 ? 255 : 0
+      r = v
+      g = v
+      b = v
+    }
+    d[i] = r
+    d[i + 1] = g
+    d[i + 2] = b
+  }
+  ctx.putImageData(img, 0, 0)
+}
+
 function isPdf(file: File): boolean {
   return file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
 }
@@ -102,10 +149,18 @@ export function OcrStudioTool() {
   const [cancelled, setCancelled] = useState(false)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
   const [copiedAll, setCopiedAll] = useState(false)
+  const [preGray, setPreGray] = useState(false)
+  const [preContrast, setPreContrast] = useState(false)
+  const [preBinarize, setPreBinarize] = useState(false)
+  const [previewFile, setPreviewFile] = useState<File | null>(null)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const previewRun = useRef(0)
   const runId = useRef(0)
   const workerRef = useRef<OcrWorker | null>(null)
 
-  const run = useCallback(async (queue: File[], langs: string[]) => {
+  const anyPre = preGray || preContrast || preBinarize
+
+  const run = useCallback(async (queue: File[], langs: string[], pre: PreprocessOpts) => {
     if (langs.length === 0) {
       setError('Pick at least one language above, then drop the files again.')
       return
@@ -171,6 +226,7 @@ export function OcrStudioTool() {
               ctx.fillRect(0, 0, canvas.width, canvas.height)
               await page.render({ canvasContext: ctx, viewport }).promise
               page.cleanup()
+              preprocessCanvas(canvas, pre) // same filters as images, before the engine
               const { data } = await worker.recognize(canvas)
               pages.push({ page: n, text: tidy(data.text), confidence: saneConfidence(data.confidence) })
               setProgress(null)
@@ -200,6 +256,7 @@ export function OcrStudioTool() {
             if (!ctx) throw new Error('Canvas is unavailable in this browser')
             ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
             bitmap.close()
+            preprocessCanvas(canvas, pre) // before the data URL is built
             const dataUrl = canvas.toDataURL('image/png')
             const { data } = await worker.recognize(dataUrl)
             setProgress(null)
@@ -259,9 +316,11 @@ export function OcrStudioTool() {
           ? `${files.length - usable.length} of ${files.length} files skipped — not an image or PDF this browser can read.`
           : null,
       )
-      void run(usable, selected)
+      // The preview uses the first real image (PDFs render only during the scan).
+      setPreviewFile(usable.find((f) => IMAGE_TYPES.has(f.type)) ?? null)
+      void run(usable, selected, { gray: preGray, contrast: preContrast, binarize: preBinarize })
     },
-    [run, selected],
+    [run, selected, preGray, preContrast, preBinarize],
   )
 
   function cancelRun() {
@@ -279,6 +338,38 @@ export function OcrStudioTool() {
   function toggleLang(code: string) {
     setSelected((prev) => (prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]))
   }
+
+  // Live preview of the preprocessing filters on the most recent image. It is
+  // only a preview — files already scanned are not re-run until dropped again.
+  useEffect(() => {
+    if (!anyPre || !previewFile) {
+      setPreviewUrl(null)
+      return
+    }
+    const token = ++previewRun.current
+    let alive = true
+    void (async () => {
+      try {
+        const bitmap = await createImageBitmap(previewFile, { imageOrientation: 'from-image' })
+        const scale = Math.min(1, 220 / Math.max(bitmap.width, bitmap.height))
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+        const ctx = canvas.getContext('2d')
+        if (!ctx) throw new Error('Canvas is unavailable in this browser')
+        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+        bitmap.close()
+        preprocessCanvas(canvas, { gray: preGray, contrast: preContrast, binarize: preBinarize })
+        if (!alive || previewRun.current !== token) return
+        setPreviewUrl(canvas.toDataURL('image/png'))
+      } catch {
+        if (alive && previewRun.current === token) setPreviewUrl(null)
+      }
+    })()
+    return () => {
+      alive = false
+    }
+  }, [anyPre, preGray, preContrast, preBinarize, previewFile])
 
   const fileText = (r: OcrFileResult): string =>
     r.pages
@@ -348,6 +439,68 @@ export function OcrStudioTool() {
               </button>
             )
           })}
+        </div>
+
+        <div className="mt-4 rounded-lg border bg-muted/20 px-3 py-3" data-testid="ocr-preprocess">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <span className="text-sm font-medium">Preprocess</span>
+            <span className="text-xs text-muted-foreground">
+              Off by default — helps faint or low-contrast scans, can hurt clean ones.
+            </span>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2.5">
+            <div className="flex items-center gap-2">
+              <Switch
+                id="ocr-pre-gray"
+                checked={preGray}
+                disabled={phase === 'running'}
+                onCheckedChange={setPreGray}
+              />
+              <Label htmlFor="ocr-pre-gray" className="text-sm">Grayscale</Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="ocr-pre-contrast"
+                checked={preContrast}
+                disabled={phase === 'running'}
+                onCheckedChange={setPreContrast}
+              />
+              <Label htmlFor="ocr-pre-contrast" className="text-sm">Contrast boost</Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="ocr-pre-binarize"
+                checked={preBinarize}
+                disabled={phase === 'running'}
+                onCheckedChange={setPreBinarize}
+              />
+              <Label htmlFor="ocr-pre-binarize" className="text-sm">Binarize (threshold 140)</Label>
+            </div>
+          </div>
+          {anyPre && previewUrl && (
+            <figure className="mt-3 flex items-start gap-3" data-testid="ocr-preproc-preview">
+              <img
+                src={previewUrl}
+                alt="Preprocessed preview of the most recent image"
+                className="max-h-32 w-auto max-w-[220px] rounded-md border bg-white"
+              />
+              <figcaption className="text-xs leading-relaxed text-muted-foreground">
+                Preview of “{previewFile?.name}” with the current filters. It is a preview only — the toggles
+                apply to the next drop; files already scanned are not re-run until you drop them again.
+              </figcaption>
+            </figure>
+          )}
+          {anyPre && !previewUrl && !previewFile && (
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              Drop an image to see the preprocessing preview here — PDF pages get the same filters during the scan.
+            </p>
+          )}
+          {anyPre && !previewUrl && previewFile && (
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              The preview for “{previewFile?.name}” could not be drawn in this browser — the filters still apply
+              to the next scan.
+            </p>
+          )}
         </div>
 
         <div className="mt-4">

@@ -8,7 +8,7 @@
 // are reported honestly with the first bad character and its position, and
 // the other pane keeps its last good value. All local, nothing stored.
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Check, Copy, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -29,6 +29,26 @@ const BASE_WIDTH: Record<Base, number> = { bin: 8, hex: 2, oct: 3, dec: 0 }
 function formatGroups(bytes: number[], base: Base): string {
   const width = BASE_WIDTH[base]
   return bytes.map((b) => b.toString(RADIX[base]).padStart(width, '0')).join(' ')
+}
+
+// --- bit grouping (display only) ---------------------------------------------
+// Binary output can be regrouped for readability: every 4 bits, every 8 bits,
+// or None — the bare per-byte concatenation. Pure display: the bytes are
+// untouched. The 4/8-bit forms parse back to exactly the same bytes, because
+// every space is a separator the base pane already accepts; the None form is
+// for reading and copying only — pasting it back as a single run longer than
+// one byte is rejected, so re-parse with the groups separated. Chunking runs
+// from the RIGHT, so the leftmost group may be short and the value semantics
+// never shift.
+type Grouping = 'none' | '4' | '8'
+
+function groupBinaryBits(bytes: number[], bits: number, separator: string): string {
+  const bitString = bytes.map((b) => b.toString(2).padStart(8, '0')).join('')
+  const groups: string[] = []
+  for (let end = bitString.length; end > 0; end -= bits) {
+    groups.unshift(bitString.slice(Math.max(0, end - bits), end))
+  }
+  return groups.join(separator)
 }
 
 function isDigit(ch: string, base: Base): boolean {
@@ -162,10 +182,22 @@ export function BinaryTool() {
   const [lastEdited, setLastEdited] = useState<Side>('text')
   const [base, setBase] = useState<Base>('bin')
   const [enc, setEnc] = useState<Enc>('utf8')
+  const [grouping, setGrouping] = useState<Grouping>('none')
   const [bytes, setBytes] = useState<number[] | null>([72, 105])
   const [error, setError] = useState<string | null>(null)
 
   const charCount = Array.from(text).length
+
+  // What the base pane shows: with bit grouping on (binary only) the bytes are
+  // re-rendered in N-bit chunks — None renders the bare per-byte concatenation.
+  // The state below keeps its raw value — this is a display transform. The
+  // 4/8-bit regrouping still parses to the same bytes; the ungrouped form is
+  // what the reader sees and copies, while the raw state stays canonical.
+  const baseDisplay = useMemo(() => {
+    if (base !== 'bin' || bytes === null || bytes.length === 0) return baseText
+    if (grouping === 'none') return groupBinaryBits(bytes, 8, '')
+    return groupBinaryBits(bytes, grouping === '4' ? 4 : 8, ' ')
+  }, [base, grouping, bytes, baseText])
 
   /** Text pane is the source: encode to bytes, format to base N. */
   function runFromText(v: string, useBase: Base, useEnc: Enc) {
@@ -256,6 +288,7 @@ export function BinaryTool() {
   function clearAll() {
     setBase('bin')
     setEnc('utf8')
+    setGrouping('none')
     setText('Hi')
     setBaseText('01001000 01101001')
     setLastEdited('text')
@@ -292,6 +325,21 @@ export function BinaryTool() {
             </SelectContent>
           </Select>
         </div>
+        {base === 'bin' && (
+          <div className="space-y-1.5">
+            <Label htmlFor="binary-grouping-select">Bit grouping</Label>
+            <Select value={grouping} onValueChange={(v) => setGrouping(v as Grouping)}>
+              <SelectTrigger id="binary-grouping-select" data-testid="bin-grouping" className="w-44">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">None</SelectItem>
+                <SelectItem value="4">4 bits (nibbles)</SelectItem>
+                <SelectItem value="8">8 bits (bytes)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
         <div className="ml-auto flex flex-wrap items-center gap-2" aria-live="polite">
           <span className="rounded-full border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground">
             {bytes === null ? '—' : bytes.length} bytes
@@ -329,11 +377,11 @@ export function BinaryTool() {
         <div>
           <div className="flex items-center justify-between">
             <Label htmlFor="binary-base">{BASE_LABEL[base]} bytes</Label>
-            <CopyButton value={baseText} label={BASE_LABEL[base]} />
+            <CopyButton value={baseDisplay} label={BASE_LABEL[base]} />
           </div>
           <Textarea
             id="binary-base"
-            value={baseText}
+            value={baseDisplay}
             onChange={(e) => runFromBase(e.target.value, base, enc)}
             spellCheck={false}
             placeholder="Paste bytes…"
@@ -343,6 +391,10 @@ export function BinaryTool() {
             {base === 'hex'
               ? 'Separators: spaces, commas, line breaks — a 0x prefix on each group is fine too.'
               : 'Separators: spaces, commas, line breaks — grouping is flexible.'}
+            {base === 'bin' &&
+              (grouping === 'none'
+                ? ' Grouping is off — bytes shown back-to-back, display only. To re-parse, keep the groups separated; a single run longer than one byte is rejected.'
+                : ' Grouped here every ' + (grouping === '4' ? '4' : '8') + ' bits, from the right — display only, the bytes are unchanged and the pane still accepts any separators.')}
           </p>
         </div>
       </div>

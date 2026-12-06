@@ -17,6 +17,8 @@
 // honestly instead of pretending to play.
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import type { ReactNode } from 'react'
+import { FileUp } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
@@ -90,6 +92,76 @@ function buildQueue(sentences: string[]): SpeakChunk[] {
 const SAMPLE =
   'Reading aloud is one of the oldest proofreading tricks. Your ear catches what your eye slides past: the repeated word, the missing comma, the sentence that never ends. Set a slower rate for proofreading, a faster one for getting through an article, and pick the voice that stays clear to you for long stretches.'
 
+/** Text-file drop-in cap: this tool reads plain text only, and the input is
+ *  a textarea, not a document viewer — 200 KB is already ~30k words. */
+const TEXT_FILE_CAP = 200 * 1024
+const TEXT_FILE_CAP_LABEL = '200 KB'
+
+function isTextFile(f: File): boolean {
+  return /\.(txt|md|markdown)$/i.test(f.name) || f.type === 'text/plain' || f.type === 'text/markdown'
+}
+
+function countWords(text: string): number {
+  const trimmed = text.trim()
+  return trimmed ? trimmed.split(/\s+/).length : 0
+}
+
+// ---------------------------------------------------------------- drop-anywhere
+// Card-level drag & drop: the whole tool card accepts a drop, not just a
+// button. The same helper shape the file tools use; a text file dropped
+// anywhere lands in the input after the same checks as the button.
+
+function DropAnywhere({
+  onFiles,
+  testid,
+  className,
+  children,
+}: {
+  onFiles: (files: File[]) => void
+  testid?: string
+  className?: string
+  children: ReactNode
+}) {
+  const [active, setActive] = useState(false)
+  return (
+    <div
+      className={cn(
+        'relative rounded-xl transition-shadow',
+        active && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+        className,
+      )}
+      onDragEnter={(e) => {
+        e.preventDefault()
+        setActive(true)
+      }}
+      onDragOver={(e) => e.preventDefault()}
+      onDragLeave={(e) => {
+        if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
+        setActive(false)
+      }}
+      onDrop={(e) => {
+        setActive(false)
+        if (e.nativeEvent.defaultPrevented) return
+        e.preventDefault() // keep the browser from opening the file
+        const files = Array.from(e.dataTransfer.files)
+        if (files.length) onFiles(files)
+      }}
+    >
+      {children}
+      {active && (
+        <div
+          data-testid={testid}
+          className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center rounded-xl border-2 border-dashed border-primary bg-primary/5"
+        >
+          <p className="rounded-full border border-primary/30 bg-background/95 px-4 py-2 text-sm font-medium text-primary shadow-sm">
+            Drop a .txt or .md file anywhere on this card
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}
+
 /** Capability probe via useSyncExternalStore — the React-19-correct way to
  *  branch on a browser API without reading window during render: the server
  *  snapshot says "not supported", the client snapshot checks the real API,
@@ -106,7 +178,11 @@ export function TtsTool() {
   const [speaking, setSpeaking] = useState(false)
   const [paused, setPaused] = useState(false)
   const [sentenceIndex, setSentenceIndex] = useState(-1)
+  const [loaded, setLoaded] = useState<{ name: string; words: number } | null>(null)
+  const [pendingLoad, setPendingLoad] = useState<{ name: string; text: string } | null>(null)
+  const [fileError, setFileError] = useState<string | null>(null)
   const runRef = useRef(0)
+  const textFileRef = useRef<HTMLInputElement | null>(null)
 
   const supported = useSyncExternalStore(
     noopSubscribe,
@@ -219,10 +295,61 @@ export function TtsTool() {
     }
   }
 
+  // ------------------------------------------------------ text-file drop-in
+
+  function applyLoad(name: string, content: string) {
+    stop() // sentence indices refer to the old text — never let a queue linger
+    setText(content)
+    setLoaded({ name, words: countWords(content) })
+    setPendingLoad(null)
+    setFileError(null)
+  }
+
+  function queueLoad(name: string, content: string) {
+    // Two-step when the input already carries real text (anything beyond the
+    // untouched sample): the confirm below states what will be replaced.
+    if (text.trim().length > 0 && text !== SAMPLE) {
+      setPendingLoad({ name, text: content })
+      return
+    }
+    applyLoad(name, content)
+  }
+
+  function handleTextFiles(files: File[]) {
+    setFileError(null)
+    const f = files.find(isTextFile)
+    if (!f) {
+      setFileError(
+        'Only .txt and .md files load here — PDFs and DOCX are not supported; the document tools (chat-with-pdf, pdf-text) read those formats.',
+      )
+      return
+    }
+    if (f.size > TEXT_FILE_CAP) {
+      const mb = f.size / (1024 * 1024)
+      setFileError(
+        `“${f.name}” is ${mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(f.size / 1024)} KB`} — the limit here is ${TEXT_FILE_CAP_LABEL}. Paste the section you need instead.`,
+      )
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => {
+      const content = typeof reader.result === 'string' ? reader.result : ''
+      if (!content.trim()) {
+        setFileError(`“${f.name}” is empty — there is nothing to read aloud.`)
+        return
+      }
+      queueLoad(f.name, content)
+    }
+    reader.onerror = () => {
+      setFileError(`Could not read “${f.name}” — the browser refused the file.`)
+    }
+    reader.readAsText(f)
+  }
+
   const disabled = support !== 'ok' || sentences.length === 0
 
   return (
-    <div className="space-y-4">
+    <DropAnywhere onFiles={handleTextFiles} testid="tts-dropanycard" className="space-y-4">
       {support === 'none' && (
         <p role="status" data-testid="tts-unsupported" className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
           This browser has no speech synthesis engine — the Web Speech API is not available here, so the page
@@ -246,6 +373,69 @@ export function TtsTool() {
           placeholder="Paste an article, an email, your own draft…"
         />
       </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-11"
+          data-testid="tts-file-input"
+          title="Loading a file replaces the text in the input"
+          onClick={() => textFileRef.current?.click()}
+        >
+          <FileUp className="size-4" aria-hidden="true" />
+          Load a .txt or .md file
+        </Button>
+        <span className="text-xs text-muted-foreground">
+          Up to {TEXT_FILE_CAP_LABEL} · loading replaces the text above · or drop the file anywhere on this card
+        </span>
+        {loaded && (
+          <span
+            data-testid="tts-loaded-name"
+            role="status"
+            className="rounded-full border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground"
+          >
+            Loaded {loaded.name} · {loaded.words.toLocaleString()} words
+          </span>
+        )}
+        <input
+          ref={textFileRef}
+          type="file"
+          accept=".txt,.md,text/plain,text/markdown"
+          className="sr-only"
+          aria-hidden="true"
+          tabIndex={-1}
+          onChange={(e) => {
+            const files = Array.from(e.target.files ?? [])
+            if (files.length) handleTextFiles(files)
+            e.target.value = ''
+          }}
+        />
+      </div>
+
+      {fileError && (
+        <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+          {fileError}
+        </p>
+      )}
+
+      {pendingLoad && (
+        <div role="group" aria-label="Confirm replacing the text" className="rounded-lg border border-amber-600/40 bg-amber-500/10 px-3 py-2.5 text-sm">
+          <p className="text-amber-800 dark:text-amber-300">
+            “{pendingLoad.name}” ({countWords(pendingLoad.text).toLocaleString()}{' '}
+            {countWords(pendingLoad.text) === 1 ? 'word' : 'words'}) will replace the text currently in the input.
+          </p>
+          <div className="mt-2 flex gap-2">
+            <Button type="button" size="sm" onClick={() => applyLoad(pendingLoad.name, pendingLoad.text)}>
+              Replace text
+            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => setPendingLoad(null)}>
+              Keep current text
+            </Button>
+          </div>
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
@@ -384,6 +574,6 @@ export function TtsTool() {
       </p>
 
       <PrivacyStrip detail="Speech runs through the browser's own engine on this device — the text is not uploaded anywhere, and nothing is recorded." />
-    </div>
+    </DropAnywhere>
   )
 }

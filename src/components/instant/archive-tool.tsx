@@ -8,6 +8,7 @@
 // on this page, so an archive never leaves the device.
 
 import { useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import { FileDown, Loader2, PackageOpen, FilePlus2 } from 'lucide-react'
 import JSZip from 'jszip'
 import { Badge } from '@/components/ui/badge'
@@ -17,6 +18,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { DropZone, downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { cn } from '@/lib/utils'
 
 // ------------------------------------------------------------- constants ---
 
@@ -328,6 +330,63 @@ interface PickedItem {
   refused: boolean
 }
 
+// ---------------------------------------------------------------- drop-anywhere
+// Card-level drag & drop: the whole tool card accepts a drop, not just the
+// inner DropZone. A drop the inner zone already consumed arrives here with
+// defaultPrevented set on the native event and is ignored, so files are never
+// processed twice. The ring + overlay show only while a drag is over the card.
+
+function DropAnywhere({
+  onFiles,
+  testid,
+  className,
+  children,
+}: {
+  onFiles: (files: File[]) => void
+  testid?: string
+  className?: string
+  children: ReactNode
+}) {
+  const [active, setActive] = useState(false)
+  return (
+    <div
+      className={cn(
+        'relative rounded-xl transition-shadow',
+        active && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+        className,
+      )}
+      onDragEnter={(e) => {
+        e.preventDefault()
+        setActive(true)
+      }}
+      onDragOver={(e) => e.preventDefault()}
+      onDragLeave={(e) => {
+        if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
+        setActive(false)
+      }}
+      onDrop={(e) => {
+        setActive(false)
+        if (e.nativeEvent.defaultPrevented) return // the inner DropZone handled it
+        e.preventDefault() // keep the browser from opening the file
+        const files = Array.from(e.dataTransfer.files)
+        if (files.length) onFiles(files)
+      }}
+    >
+      {children}
+      {active && (
+        <div
+          data-testid={testid}
+          className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center rounded-xl border-2 border-dashed border-primary bg-primary/5"
+        >
+          <p className="rounded-full border border-primary/30 bg-background/95 px-4 py-2 text-sm font-medium text-primary shadow-sm">
+            Drop files anywhere on this card
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}
+
 // ---------------------------------------------------------------- component ---
 
 const REJECT_REASON =
@@ -350,6 +409,7 @@ function typeBadge(kind: EntryKind) {
 }
 
 export function ArchiveTool() {
+  const [tab, setTab] = useState('open')
   const [openBusy, setOpenBusy] = useState<string | null>(null)
   const [openError, setOpenError] = useState<string | null>(null)
   const [openFile, setOpenFile] = useState<{ name: string; size: number } | null>(null)
@@ -646,7 +706,7 @@ export function ArchiveTool() {
 
   return (
     <div>
-      <Tabs defaultValue="open">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="h-11 w-full justify-start gap-1 p-1 sm:w-fit">
           <TabsTrigger value="open" className="h-10 px-3 sm:px-4">
             Open archive
@@ -661,6 +721,12 @@ export function ArchiveTool() {
 
         {/* --------------------------------------------------- open archive */}
         <TabsContent value="open" className="mt-4">
+          <DropAnywhere
+            testid={tab === 'open' ? 'archive-dropanycard' : undefined}
+            onFiles={(files) => {
+              if (files[0]) void openArchive(files[0])
+            }}
+          >
           {!tarBytes ? (
             <div>
               <DropZone
@@ -800,10 +866,15 @@ export function ArchiveTool() {
           )}
 
           <PrivacyStrip detail="Everything is parsed and rebuilt on this device — no archive is ever uploaded. Checksums are verified per header; corrupt or truncated archives are reported with the byte offset where they broke." />
+          </DropAnywhere>
         </TabsContent>
 
         {/* ---------------------------------------------------- make tar.gz */}
         <TabsContent value="make" className="mt-4">
+          <DropAnywhere
+            testid={tab === 'make' ? 'archive-dropanycard' : undefined}
+            onFiles={addFiles}
+          >
           <DropZone
             onFiles={addFiles}
             multiple
@@ -894,10 +965,17 @@ export function ArchiveTool() {
           )}
 
           <PrivacyStrip detail="Everything is parsed and rebuilt on this device — no archive is ever uploaded. The TAR is assembled here and gzipped with the browser’s native engine before download." />
+          </DropAnywhere>
         </TabsContent>
 
         {/* ------------------------------------------------------ gzip file */}
         <TabsContent value="gz" className="mt-4">
+          <DropAnywhere
+            testid={tab === 'gz' ? 'archive-dropanycard' : undefined}
+            onFiles={(files) => {
+              if (files[0]) void pickGzFile(files[0])
+            }}
+          >
           {!gzFile ? (
             <DropZone
               onFiles={(files) => void pickGzFile(files[0])}
@@ -959,6 +1037,7 @@ export function ArchiveTool() {
           )}
 
           <PrivacyStrip detail="Everything is parsed and rebuilt on this device — no archive is ever uploaded. Compression and decompression stream through the browser’s native gzip engine." />
+          </DropAnywhere>
         </TabsContent>
       </Tabs>
     </div>

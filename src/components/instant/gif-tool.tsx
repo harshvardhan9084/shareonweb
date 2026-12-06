@@ -9,6 +9,7 @@ import { useCallback, useRef, useState } from 'react'
 import { Download, Film, Loader2, Scissors } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { cn } from '@/lib/utils'
 import { downloadBlob, DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
 import { quantize, applyPalette, GIFEncoder } from 'gifenc'
 import { parseGIF, decompressFrames } from 'gifuct-js'
@@ -64,6 +65,19 @@ function encodeFrame(
 // range, then played faster or slower via the per-frame delay.
 const SPEEDS = [0.25, 0.5, 1, 1.5, 2, 3, 4]
 
+// Quality presets — one click sets the two size-driving knobs together.
+const VIDEO_QPRESETS = [
+  { id: 'smaller', label: 'Smaller', width: 320, fps: 8 },
+  { id: 'balanced', label: 'Balanced', width: 480, fps: 10 },
+  { id: 'sharpest', label: 'Sharpest', width: 640, fps: 15 },
+]
+
+const SHRINK_QPRESETS = [
+  { id: 'smaller', label: 'Smaller', scale: 0.5, frameSkip: 3 },
+  { id: 'balanced', label: 'Balanced', scale: 0.75, frameSkip: 2 },
+  { id: 'sharpest', label: 'Sharpest', scale: 1, frameSkip: 1 },
+]
+
 interface GifResult {
   name: string
   blob: Blob
@@ -94,6 +108,12 @@ export function GifTool() {
   const [scale, setScale] = useState(0.5)
   const [frameSkip, setFrameSkip] = useState(2)
 
+  // Size-estimate basis: measured bytes-per-frame of the last real encode.
+  const [vidDims, setVidDims] = useState<{ vw: number; vh: number } | null>(null)
+  const [srcGif, setSrcGif] = useState<{ frames: number; w: number; h: number } | null>(null)
+  const [lastVideo, setLastVideo] = useState<{ bpf: number; w: number; h: number; frames: number } | null>(null)
+  const [lastShrink, setLastShrink] = useState<{ bpf: number; w: number; h: number; frames: number } | null>(null)
+
   const urlRef = useRef<string | null>(null)
 
   const cleanup = () => {
@@ -112,6 +132,10 @@ export function GifTool() {
     setResult(null)
     setBusy('Reading…')
     cleanup()
+    setLastVideo(null)
+    setLastShrink(null)
+    setVidDims(null)
+    setSrcGif(null)
     const isVideo = f.type.startsWith('video/')
     try {
       if (isVideo) {
@@ -133,6 +157,7 @@ export function GifTool() {
         }
         setMode('video')
         setDuration(dur)
+        setVidDims({ vw: video.videoWidth, vh: video.videoHeight })
         setStart(0)
         setClipLen(Math.min(10, Math.max(0.5, dur)))
         ;(window as unknown as { __gifVideo: HTMLVideoElement }).__gifVideo = video
@@ -142,6 +167,7 @@ export function GifTool() {
         const frames = decompressFrames(gif, true)
         if (!frames.length) throw new Error('The GIF contains no frames.')
         setMode('shrink')
+        setSrcGif({ frames: frames.length, w: gif.lsd.width, h: gif.lsd.height })
         ;(window as unknown as { __gifFrames?: { frames: typeof frames; w: number; h: number; name: string; size: number } })
           .__gifFrames = { frames, w: gif.lsd.width, h: gif.lsd.height, name: f.name, size: f.size }
       }
@@ -205,6 +231,7 @@ export function GifTool() {
         width: w,
         height: h,
       })
+      setLastVideo({ bpf: blob.size / frameCount, w, h, frames: frameCount })
       setPreviewUrl(URL.createObjectURL(blob))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'GIF rendering failed.')
@@ -276,6 +303,7 @@ export function GifTool() {
         width: outW,
         height: outH,
       })
+      setLastShrink({ bpf: blob.size / kept, w: outW, h: outH, frames: kept })
       setPreviewUrl(URL.createObjectURL(blob))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Shrinking failed.')
@@ -283,6 +311,25 @@ export function GifTool() {
       setBusy(null)
     }
   }, [scale, frameSkip])
+
+  // Predicted size: measured bytes-per-frame of the last real encode,
+  // rescaled by pixel area and frame count for the current settings.
+  let videoPred: { w: number; h: number; frames: number; bytes: number } | null = null
+  if (lastVideo && vidDims && vidDims.vw > 0) {
+    const w = Math.min(width, vidDims.vw)
+    const h = Math.max(2, Math.round((w / vidDims.vw) * vidDims.vh))
+    const frames = Math.max(1, Math.round(Math.min(clipLen, Math.max(0, duration - start)) * fps))
+    const bytes = lastVideo.bpf * ((w * h) / (lastVideo.w * lastVideo.h)) * frames
+    videoPred = { w, h, frames, bytes }
+  }
+  let shrinkPred: { w: number; h: number; frames: number; bytes: number } | null = null
+  if (lastShrink && srcGif) {
+    const w = Math.max(2, Math.round(srcGif.w * scale))
+    const h = Math.max(2, Math.round(srcGif.h * scale))
+    const frames = Math.max(1, Math.ceil(srcGif.frames / frameSkip))
+    const bytes = lastShrink.bpf * ((w * h) / (lastShrink.w * lastShrink.h)) * frames
+    shrinkPred = { w, h, frames, bytes }
+  }
 
   return (
     <div>
@@ -339,6 +386,34 @@ export function GifTool() {
               </select>
             </label>
           </div>
+          <div className="mt-3">
+            <span className="text-xs font-medium text-muted-foreground">Quality preset — sets width and frame rate together</span>
+            <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Quality preset" data-testid="gif-qpreset">
+              {VIDEO_QPRESETS.map((p) => {
+                const active = width === p.width && fps === p.fps
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => { setWidth(p.width); setFps(p.fps) }}
+                    data-testid={`gif-qpreset-${p.id}`}
+                    className={cn(
+                      'min-h-[44px] rounded-md border px-4 text-sm font-medium transition-colors',
+                      active ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
+                    )}
+                  >
+                    {p.label}
+                  </button>
+                )
+              })}
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground" data-testid="gif-sizeest">
+              {videoPred && lastVideo
+                ? `Estimated size for the current settings: about ${formatBytes(videoPred.bytes)} (${videoPred.frames} frames at ${videoPred.w}×${videoPred.h}) — extrapolated from your last encode of ${lastVideo.frames} frames at ${lastVideo.w}×${lastVideo.h}. Content and dithering shift the real number; treat it as a rough guide.`
+                : 'Encode once to see the size estimate — the prediction extrapolates from a real encode, so it needs one first.'}
+            </p>
+          </div>
           <p className="mt-2 text-xs text-muted-foreground">
             {speed === 1
               ? 'Speed 1× plays the sampled frames at the source pace.'
@@ -391,6 +466,34 @@ export function GifTool() {
                 {[1, 2, 3, 4].map((v) => <option key={v} value={v}>{v === 1 ? 'Keep all frames' : `Keep every ${v}th`}</option>)}
               </select>
             </label>
+          </div>
+          <div className="mt-3">
+            <span className="text-xs font-medium text-muted-foreground">Quality preset — sets scale and frame skip together</span>
+            <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Quality preset" data-testid="gif-qpreset">
+              {SHRINK_QPRESETS.map((p) => {
+                const active = scale === p.scale && frameSkip === p.frameSkip
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => { setScale(p.scale); setFrameSkip(p.frameSkip) }}
+                    data-testid={`gif-qpreset-${p.id}`}
+                    className={cn(
+                      'min-h-[44px] rounded-md border px-4 text-sm font-medium transition-colors',
+                      active ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
+                    )}
+                  >
+                    {p.label}
+                  </button>
+                )
+              })}
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground" data-testid="gif-sizeest">
+              {shrinkPred && lastShrink
+                ? `Estimated size for the current settings: about ${formatBytes(shrinkPred.bytes)} (${shrinkPred.frames} frames kept at ${shrinkPred.w}×${shrinkPred.h}) — extrapolated from your last encode of ${lastShrink.frames} frames at ${lastShrink.w}×${lastShrink.h}. Treat it as a rough guide.`
+                : 'Encode once to see the size estimate — the prediction extrapolates from a real encode, so it needs one first.'}
+            </p>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Button onClick={shrinkGif} disabled={!!busy}>

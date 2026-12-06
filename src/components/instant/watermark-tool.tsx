@@ -33,6 +33,8 @@ const POSITIONS: Array<{ id: Pos; label: string }> = [
   { id: 'bl', label: 'Bottom left' }, { id: 'bc', label: 'Bottom center' }, { id: 'br', label: 'Bottom right' },
 ]
 
+const OPACITY_PRESETS = [0.25, 0.5, 0.75, 1]
+
 const TEXT_COLORS = [
   { id: 'white', label: 'White', color: '#ffffff' },
   { id: 'black', label: 'Black', color: '#111111' },
@@ -402,6 +404,24 @@ export function WatermarkTool() {
                   <div className="space-y-1.5">
                     <Label htmlFor="wm-opacity">Opacity</Label>
                     <Input id="wm-opacity" type="number" min={0.05} max={1} step={0.05} value={opacity} onChange={(e) => setOpacity(Math.max(0.05, Math.min(1, Number(e.target.value) || 0.5)))} className="font-mono" />
+                    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Opacity presets" data-testid="wm-opacity-presets">
+                      {OPACITY_PRESETS.map((v) => (
+                        <button
+                          key={v}
+                          type="button"
+                          aria-pressed={opacity === v}
+                          aria-label={`Set opacity to ${Math.round(v * 100)} percent`}
+                          onClick={() => setOpacity(v)}
+                          data-testid={`wm-opacity-preset-${Math.round(v * 100)}`}
+                          className={cn(
+                            'min-h-[44px] rounded-md border px-3 text-xs font-medium transition-colors',
+                            opacity === v ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
+                          )}
+                        >
+                          {Math.round(v * 100)}%
+                        </button>
+                      ))}
+                    </div>
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="wm-rot">Rotation °</Label>
@@ -415,16 +435,18 @@ export function WatermarkTool() {
 
                 <div className="space-y-1.5">
                   <Label>Position</Label>
-                  <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Watermark position">
+                  <div className="grid w-fit grid-cols-3 gap-1.5" role="radiogroup" aria-label="Watermark position" data-testid="wm-pos-grid">
                     {POSITIONS.map((p) => (
                       <button
                         key={p.id}
                         type="button"
                         role="radio"
                         aria-checked={position === p.id}
+                        aria-label={`Position watermark: ${p.label.toLowerCase()}`}
                         onClick={() => setPosition(p.id)}
+                        data-testid={`wm-pos-${p.id}`}
                         className={cn(
-                          'rounded-full border px-2.5 py-1 text-xs transition-colors',
+                          'flex min-h-[44px] items-center justify-center rounded-md border px-3 text-xs font-medium transition-colors',
                           position === p.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
                         )}
                       >
@@ -432,6 +454,9 @@ export function WatermarkTool() {
                       </button>
                     ))}
                   </div>
+                  <p className="text-xs text-muted-foreground">
+                    Nine-anchor grid. The margin and rotation settings still apply to whichever anchor is active.
+                  </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4">

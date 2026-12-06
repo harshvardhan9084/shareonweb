@@ -7,8 +7,8 @@
 // every token explains itself the way regex101 does. All matching happens in
 // this tab — logs and tokens pasted here go nowhere.
 
-import { useMemo, useState } from 'react'
-import { Eraser } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Check, Eraser, Link2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -59,6 +59,84 @@ const CHEATSHEET: Array<{ group: string; items: Array<[string, string]> }> = [
     items: [['(?=…)', 'lookahead'], ['(?!…)', 'negative lookahead'], ['(?<=…)', 'lookbehind'], ['(?<!…)', 'negative lookbehind']],
   },
 ]
+
+// --- share links -------------------------------------------------------------
+// Permalinks in the URL hash (#r=...): pattern, flags, test string and
+// replacement encode as versioned base64url UTF-8 — no server, nothing
+// transmitted, the link carries the whole state. The '#r=' prefix keeps these
+// links distinct from the playground's '#p=' links. A pasted link wins over
+// the defaults below; the hash is then stripped the same way the playground
+// does it, because the inputs now carry the state and reloads keep it.
+interface RegexSharePayload {
+  v: 1
+  p: string
+  f: string
+  t: string
+  x: string
+}
+
+const SHARE_HASH_PREFIX = '#r='
+const VALID_FLAGS = 'gimsuy'
+
+/** execCommand fallback for environments where the async clipboard API
+ * rejects (older browsers, some webviews) — select-and-copy off-screen. */
+function legacyCopy(text: string): boolean {
+  try {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.setAttribute('readonly', '')
+    ta.style.position = 'fixed'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.select()
+    const ok = document.execCommand('copy')
+    document.body.removeChild(ta)
+    return ok
+  } catch {
+    return false
+  }
+}
+
+function bytesToBase64Url(bytes: Uint8Array): string {
+  // chunked so a long test string cannot blow the argument limit of
+  // String.fromCharCode with a single spread call
+  let bin = ''
+  const CHUNK = 0x8000
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK))
+  }
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+function base64UrlToBytes(s: string): Uint8Array {
+  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'))
+  const bytes = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+  return bytes
+}
+
+function buildShareHash(pattern: string, flags: string, input: string, replace: string): string {
+  const payload: RegexSharePayload = { v: 1, p: pattern, f: flags, t: input, x: replace }
+  const bytes = new TextEncoder().encode(JSON.stringify(payload))
+  return `${SHARE_HASH_PREFIX}${bytesToBase64Url(bytes)}`
+}
+
+/** Returns the state a share link carries, or null when the hash is absent,
+ * malformed, or a version this build does not speak — the caller then simply
+ * ignores it and the page keeps its defaults. Unknown flag letters are
+ * dropped rather than trusted. */
+function parseShareHash(hash: string): RegexSharePayload | null {
+  if (!hash.startsWith(SHARE_HASH_PREFIX)) return null
+  try {
+    const decoded = new TextDecoder().decode(base64UrlToBytes(hash.slice(SHARE_HASH_PREFIX.length)))
+    const p = JSON.parse(decoded) as RegexSharePayload
+    if (p.v !== 1 || typeof p.p !== 'string' || typeof p.f !== 'string' || typeof p.t !== 'string' || typeof p.x !== 'string') return null
+    const flags = Array.from(new Set(p.f.split('').filter((c) => VALID_FLAGS.includes(c)))).join('')
+    return { v: 1, p: p.p, f: flags, t: p.t, x: p.x }
+  } catch {
+    return null
+  }
+}
 
 // --- plain-English tokenizer -------------------------------------------------
 //
@@ -420,6 +498,25 @@ export function RegexTool() {
   const [replace, setReplace] = useState('$1')
   // which chip is selected, by index into the current token list
   const [selectedToken, setSelectedToken] = useState<number | null>(null)
+  const [copiedShare, setCopiedShare] = useState(false)
+
+  // A pasted share link wins over the defaults: opening a link someone sent is
+  // an explicit intent to see THAT pattern, so it is applied once on mount and
+  // the hash is then stripped from the URL. A malformed or foreign hash is
+  // ignored without breaking anything — the defaults simply stay.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const shared = parseShareHash(window.location.hash)
+      if (!shared) return
+      setPattern(shared.p)
+      setFlagsOn({ g: shared.f.includes('g'), i: shared.f.includes('i'), m: shared.f.includes('m'), s: shared.f.includes('s'), u: shared.f.includes('u'), y: shared.f.includes('y') })
+      setInput(shared.t)
+      setReplace(shared.x)
+      setSelectedToken(null)
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }, 40)
+    return () => window.clearTimeout(t)
+  }, [])
 
   const flagStr = FLAGS.filter((f) => flagsOn[f.id]).map((f) => f.id).join('')
 
@@ -470,6 +567,29 @@ export function RegexTool() {
     setPattern(p)
     setSelectedToken(null)
     setFlagsOn({ g: f.includes('g'), i: f.includes('i'), m: f.includes('m'), s: f.includes('s'), u: f.includes('u'), y: f.includes('y') })
+  }
+
+  // Share link: pattern + flags + test string + replacement encode into the
+  // URL hash and the link lands on the clipboard. Same honest failure path as
+  // the playground tool — if the clipboard is unreachable, say so and point
+  // at the browser bar instead of pretending it worked.
+  const onShareClick = () => {
+    const hash = buildShareHash(pattern, flagStr, input, replace)
+    const url = `${window.location.origin}${window.location.pathname}${hash}`
+    const done = () => {
+      setCopiedShare(true)
+      window.setTimeout(() => setCopiedShare(false), 1600)
+    }
+    const failed = () => {
+      window.alert('Could not reach the clipboard — copy the address from the browser bar instead; the shared pattern is the #r= part of the link.')
+    }
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(() => {
+        if (!legacyCopy(url)) failed()
+      })
+    } else if (!legacyCopy(url)) {
+      failed()
+    }
   }
 
   const clearAll = () => {
@@ -635,8 +755,31 @@ export function RegexTool() {
           </div>
 
           {/* replace preview */}
-          <div className="rounded-xl border bg-card p-4 sm:p-5">
-            <h2 className="text-sm font-semibold">Replace preview — String.replace semantics</h2>
+          <div className="rounded-xl border bg-card p-4 sm:p-5" data-testid="regex-subst">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold">Replace preview — String.replace semantics</h2>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                data-testid="regex-share"
+                onClick={onShareClick}
+                aria-label="Copy a share link encoding the pattern, flags, test string and replacement"
+              >
+                {copiedShare ? (
+                  <>
+                    <Check className="size-3.5" aria-hidden="true" /> Copied
+                  </>
+                ) : (
+                  <>
+                    <Link2 className="size-3.5" aria-hidden="true" /> Copy share link
+                  </>
+                )}
+              </Button>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              The share link encodes the pattern, flags, test string and this replacement into the URL (#r=…) — nothing is uploaded.
+            </p>
             <div className="mt-3 grid gap-3 lg:grid-cols-[280px_1fr]">
               <div>
                 <Label htmlFor="rx-replace">Replacement ($1, $&lt;name&gt;, $&amp; …)</Label>
