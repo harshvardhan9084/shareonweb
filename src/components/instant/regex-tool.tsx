@@ -2,8 +2,10 @@
 
 // Regex Studio — live testing against the real JavaScript RegExp engine.
 // Invalid patterns are caught and explained; zero-length matches are stepped
-// past explicitly so /a*/g cannot wedge the page in an infinite loop. All
-// matching happens in this tab — logs and tokens pasted here go nowhere.
+// past explicitly so /a*/g cannot wedge the page in an infinite loop. A small
+// local lexer breaks the pattern into chips with plain-English captions, so
+// every token explains itself the way regex101 does. All matching happens in
+// this tab — logs and tokens pasted here go nowhere.
 
 import { useMemo, useState } from 'react'
 import { Eraser } from 'lucide-react'
@@ -58,6 +60,316 @@ const CHEATSHEET: Array<{ group: string; items: Array<[string, string]> }> = [
   },
 ]
 
+// --- plain-English tokenizer -------------------------------------------------
+//
+// regex101 explains every token; this is the local, dependency-free version.
+// It is a lexer, not a validator: it walks the pattern left to right and
+// captions what it sees, so it keeps working on patterns the RegExp engine
+// rejects. Pure function — pattern in, tokens out, no state — which keeps it
+// trivial to test in isolation.
+
+type TokenKind =
+  | 'literal'
+  | 'escape'
+  | 'class'
+  | 'dot'
+  | 'anchor'
+  | 'quantifier'
+  | 'group'
+  | 'alternation'
+  | 'backref'
+
+export interface RegexToken {
+  text: string
+  kind: TokenKind
+  caption: string
+  detail: string
+}
+
+const ESCAPE_INFO: Record<string, { kind: TokenKind; caption: string; detail: string }> = {
+  d: { kind: 'class', caption: 'digit — 0-9', detail: 'Matches one digit, the same as [0-9].' },
+  D: { kind: 'class', caption: 'non-digit', detail: 'Matches one character that is NOT a digit — the inverse of \\d.' },
+  w: { kind: 'class', caption: 'word character', detail: 'Matches a letter, digit or underscore — great for identifiers, wrong for names with spaces.' },
+  W: { kind: 'class', caption: 'non-word character', detail: 'Matches anything that is not a letter, digit or underscore.' },
+  s: { kind: 'class', caption: 'whitespace', detail: 'Matches one space, tab, newline or similar invisible character.' },
+  S: { kind: 'class', caption: 'non-whitespace', detail: 'Matches one visible character.' },
+  b: { kind: 'anchor', caption: 'word boundary', detail: 'Matches a position, not a character: the edge between a word character and a non-word character.' },
+  B: { kind: 'anchor', caption: 'not a word boundary', detail: 'Matches a position that is NOT at the edge of a word.' },
+  n: { kind: 'escape', caption: 'newline', detail: 'Matches the line-break character.' },
+  t: { kind: 'escape', caption: 'tab', detail: 'Matches the tab character.' },
+  r: { kind: 'escape', caption: 'carriage return', detail: 'Matches the carriage return — the first half of a Windows \\r\\n line break.' },
+  f: { kind: 'escape', caption: 'form feed', detail: 'Matches the form-feed control character.' },
+  v: { kind: 'escape', caption: 'vertical tab', detail: 'Matches the vertical-tab control character.' },
+  0: { kind: 'escape', caption: 'null character', detail: 'Matches the NUL character.' },
+  '\\': { kind: 'escape', caption: 'escaped backslash — matches \\ itself', detail: 'Two backslashes in a row match one literal backslash.' },
+}
+
+export function tokenizePattern(pattern: string): RegexToken[] {
+  const tokens: RegexToken[] = []
+  let groups = 0 // capturing groups seen so far, so $N captions line up
+  let depth = 0 // open parens, so a stray ')' can be called out honestly
+  let lit = '' // consecutive literal characters share one chip
+  let i = 0
+
+  const flushLiteral = () => {
+    if (!lit) return
+    tokens.push({
+      text: lit,
+      kind: 'literal',
+      caption: lit.length === 1 ? 'literal — matches itself' : `literal — matches ${JSON.stringify(lit)} exactly`,
+      detail: `Matches the text ${JSON.stringify(lit)} character for character — nothing in this run is special.`,
+    })
+    lit = ''
+  }
+
+  while (i < pattern.length) {
+    const ch = pattern[i]
+
+    if (ch === '\\') {
+      flushLiteral()
+      const next = pattern[i + 1]
+      if (next === undefined) {
+        tokens.push({ text: '\\', kind: 'escape', caption: 'trailing backslash — pattern is incomplete', detail: 'A backslash at the very end escapes nothing; the RegExp engine will reject this pattern.' })
+        i += 1
+        continue
+      }
+      if (next >= '1' && next <= '9') {
+        tokens.push({
+          text: pattern.slice(i, i + 2),
+          kind: 'backref',
+          caption: `backreference — group ${next}'s text again`,
+          detail: `Matches the exact text capturing group ${next} matched earlier — not the pattern inside it.`,
+        })
+        i += 2
+        continue
+      }
+      if (next === 'k') {
+        tokens.push({ text: pattern.slice(i, i + 2), kind: 'backref', caption: 'named backreference', detail: 'Matches the text a named group (?<name>…) captured, referenced by name.' })
+        i += 2
+        continue
+      }
+      if (next === 'x' || next === 'u') {
+        // \xHH and \uHHHH / \u{HHHH}: pull the hex digits into the same chip
+        let end: number
+        if (next === 'x') {
+          end = Math.min(i + 4, pattern.length)
+        } else if (pattern[i + 2] === '{') {
+          const close = pattern.indexOf('}', i + 3)
+          end = close === -1 ? pattern.length : close + 1
+        } else {
+          end = Math.min(i + 6, pattern.length)
+        }
+        tokens.push({ text: pattern.slice(i, end), kind: 'escape', caption: next === 'x' ? 'hex escape' : 'unicode escape', detail: 'Matches one character chosen by its hexadecimal code point.' })
+        i = end
+        continue
+      }
+      const known = ESCAPE_INFO[next]
+      if (known) {
+        tokens.push({ text: pattern.slice(i, i + 2), kind: known.kind, caption: known.caption, detail: known.detail })
+        i += 2
+        continue
+      }
+      // Unknown escape — sensible generic caption instead of crashing.
+      tokens.push({
+        text: pattern.slice(i, i + 2),
+        kind: 'escape',
+        caption: `escape — matches "${next}" literally`,
+        detail: `The backslash removes any special meaning; this matches the character ${JSON.stringify(next)} itself.`,
+      })
+      i += 2
+      continue
+    }
+
+    if (ch === '.') {
+      flushLiteral()
+      tokens.push({ text: '.', kind: 'dot', caption: 'dot — any character except newline', detail: 'Matches one character of almost any kind; with the s flag it matches line breaks too.' })
+      i += 1
+      continue
+    }
+
+    if (ch === '^' || ch === '$') {
+      flushLiteral()
+      tokens.push({
+        text: ch,
+        kind: 'anchor',
+        caption: ch === '^' ? 'anchor — start of string' : 'anchor — end of string',
+        detail: ch === '^'
+          ? 'The match must begin exactly here. With the m flag, also at the start of every line.'
+          : 'The match must end exactly here. With the m flag, also at the end of every line.',
+      })
+      i += 1
+      continue
+    }
+
+    if (ch === '[') {
+      flushLiteral()
+      // copy through to the closing ], honouring escapes and a leading ^
+      let j = i + 1
+      let negated = false
+      if (pattern[j] === '^') {
+        negated = true
+        j += 1
+      }
+      let closed = false
+      while (j < pattern.length) {
+        if (pattern[j] === '\\') {
+          j += 2
+          continue
+        }
+        if (pattern[j] === ']') {
+          closed = true
+          break
+        }
+        j += 1
+      }
+      const end = closed ? j + 1 : pattern.length
+      const text = pattern.slice(i, end)
+      const content = text.slice(1, closed ? -1 : undefined).replace(/^\^/, '')
+      const shown = content.length > 40 ? `${content.slice(0, 40)}…` : content
+      tokens.push({
+        text,
+        kind: 'class',
+        caption: negated ? 'negated class — one character NOT in the set' : 'character class — one character from the set',
+        detail: `Matches one character ${negated ? 'outside' : 'inside'} ${JSON.stringify(shown)}.${closed ? '' : ' The class never closes, so the RegExp engine will reject this pattern.'} Ranges like a-z and shorthands like \\d work inside.`,
+      })
+      i = end
+      continue
+    }
+
+    if (ch === '{') {
+      flushLiteral()
+      const m = /^\{(\d+)(,(\d+)?)?\}/.exec(pattern.slice(i))
+      if (m) {
+        let text = m[0]
+        let lazy = false
+        if (pattern[i + text.length] === '?') {
+          text += '?'
+          lazy = true
+        }
+        const mode = lazy ? 'lazy' : 'greedy'
+        const caption = m[2] === undefined
+          ? `quantifier — exactly ${m[1]}`
+          : m[3] === undefined
+            ? `quantifier — ${m[1]} or more (${mode})`
+            : `quantifier — ${m[1]} to ${m[3]} (${mode})`
+        tokens.push({ text, kind: 'quantifier', caption, detail: lazy ? 'Repeats the previous item, taking as FEW as possible so the rest of the pattern can still match.' : 'Repeats the previous item, taking as many as the rest of the pattern allows.' })
+        i += text.length
+        continue
+      }
+      // not a valid quantifier — engines read a bare { as a literal character
+      lit += ch
+      i += 1
+      continue
+    }
+
+    if (ch === '*' || ch === '+' || ch === '?') {
+      flushLiteral()
+      let text = ch
+      let lazy = false
+      if (pattern[i + 1] === '?') {
+        text += '?'
+        lazy = true
+      }
+      const words = ch === '*' ? '0 or more' : ch === '+' ? '1 or more' : '0 or 1'
+      tokens.push({
+        text,
+        kind: 'quantifier',
+        caption: `quantifier — ${words} (${lazy ? 'lazy' : 'greedy'})`,
+        detail: lazy
+          ? `Repeats the previous item ${words} times, taking as FEW as possible so the rest of the pattern can still match.`
+          : `Repeats the previous item ${words} times, taking as many as the rest of the pattern allows.`,
+      })
+      i += text.length
+      continue
+    }
+
+    if (ch === '(') {
+      flushLiteral()
+      let text = '('
+      let caption = ''
+      let detail = ''
+      if (pattern.startsWith('(?:', i)) {
+        text = '(?:'
+        caption = 'non-capturing group — groups, saves nothing'
+        detail = 'Keeps parts together for quantifiers and alternation without spending a $N capture slot.'
+      } else if (pattern.startsWith('(?=', i)) {
+        text = '(?='
+        caption = 'lookahead — must match ahead, consumes nothing'
+        detail = 'The pattern inside must match right after this point, but it is not counted as part of the match.'
+      } else if (pattern.startsWith('(?!', i)) {
+        text = '(?!'
+        caption = 'negative lookahead — must NOT match ahead'
+        detail = 'The match only succeeds if the pattern inside does NOT appear right after this point.'
+      } else if (pattern.startsWith('(?<=', i)) {
+        text = '(?<='
+        caption = 'lookbehind — must match behind, consumes nothing'
+        detail = 'The pattern inside must appear immediately before this point, without being included in the match.'
+      } else if (pattern.startsWith('(?<!', i)) {
+        text = '(?<!'
+        caption = 'negative lookbehind — must NOT match behind'
+        detail = 'The match only succeeds if the pattern inside does NOT appear immediately before this point.'
+      } else if (pattern.startsWith('(?<', i) && pattern[i + 3] !== '=' && pattern[i + 3] !== '!') {
+        const close = pattern.indexOf('>', i + 3)
+        if (close !== -1) {
+          text = pattern.slice(i, close + 1)
+          groups += 1
+          caption = `named group — saves as $<${text.slice(3, -1)}>`
+          detail = `Capturing group ${groups} with a name: reuse it as $<${text.slice(3, -1)}> in the replacement or \\k<…> in the pattern.`
+        }
+        // unterminated (?< — falls through to a plain capturing group; the
+        // pattern is invalid either way, but the lexer keeps walking
+      }
+      if (!caption) {
+        groups += 1
+        caption = `capturing group — saves as $${groups}`
+        detail = `Everything matched inside the parentheses is remembered and can be reused as $${groups} in the replacement or \\${groups} in the pattern.`
+      }
+      tokens.push({ text, kind: 'group', caption, detail })
+      depth += 1
+      i += text.length
+      continue
+    }
+
+    if (ch === ')') {
+      flushLiteral()
+      if (depth > 0) {
+        depth -= 1
+        tokens.push({ text: ')', kind: 'group', caption: 'group close — ends the group above', detail: 'Closes the most recent open group; a quantifier after it applies to the whole group.' })
+      } else {
+        tokens.push({ text: ')', kind: 'group', caption: "stray ')' — no group is open", detail: 'There is no matching ( before this, so the RegExp engine will reject the pattern.' })
+      }
+      i += 1
+      continue
+    }
+
+    if (ch === '|') {
+      flushLiteral()
+      tokens.push({ text: '|', kind: 'alternation', caption: 'alternation — either side can match', detail: 'Tries the left branch first; if it fails, backtracks and tries the right branch.' })
+      i += 1
+      continue
+    }
+
+    // everything else is a plain literal character, including ] } / and ,
+    lit += ch
+    i += 1
+  }
+
+  flushLiteral()
+  return tokens
+}
+
+const TOKEN_CLASS: Record<TokenKind, string> = {
+  literal: 'text-foreground',
+  escape: 'text-foreground',
+  class: 'text-emerald-700 dark:text-emerald-400',
+  dot: 'text-emerald-700 dark:text-emerald-400',
+  anchor: 'text-rose-700 dark:text-rose-400',
+  quantifier: 'text-amber-700 dark:text-amber-400',
+  group: 'text-primary',
+  alternation: 'text-primary',
+  backref: 'text-primary',
+}
+
 interface MatchRow {
   index: number
   end: number
@@ -106,6 +418,8 @@ export function RegexTool() {
   const [flagsOn, setFlagsOn] = useState<Record<string, boolean>>({ g: true, i: false, m: false, s: false, u: false, y: false })
   const [input, setInput] = useState('This sentence has has repeated words that that repeat.\nNames: ada@example.com, site https://example.com/docs')
   const [replace, setReplace] = useState('$1')
+  // which chip is selected, by index into the current token list
+  const [selectedToken, setSelectedToken] = useState<number | null>(null)
 
   const flagStr = FLAGS.filter((f) => flagsOn[f.id]).map((f) => f.id).join('')
 
@@ -117,6 +431,12 @@ export function RegexTool() {
       return { ok: false as const, error: e instanceof Error ? e.message.replace(/^Invalid regular expression: /, '') : 'Invalid pattern' }
     }
   }, [pattern, flagStr])
+
+  // The lexer runs on the raw pattern, independent of `compiled` — a lexer,
+  // not a validator, so it keeps explaining tokens even when the RegExp
+  // engine rejects the pattern.
+  const tokens = useMemo(() => tokenizePattern(pattern), [pattern])
+  const selected = selectedToken !== null ? tokens[selectedToken] : undefined
 
   const matches = useMemo(() => {
     if (!compiled.ok || !input) return { rows: [], error: '' }
@@ -148,11 +468,13 @@ export function RegexTool() {
 
   const applyPattern = (p: string, f: string) => {
     setPattern(p)
+    setSelectedToken(null)
     setFlagsOn({ g: f.includes('g'), i: f.includes('i'), m: f.includes('m'), s: f.includes('s'), u: f.includes('u'), y: f.includes('y') })
   }
 
   const clearAll = () => {
     setPattern('\\b(\\w+)\\s+\\1\\b')
+    setSelectedToken(null)
     setFlagsOn({ g: true, i: false, m: false, s: false, u: false, y: false })
     setInput('This sentence has has repeated words that that repeat.\nNames: ada@example.com, site https://example.com/docs')
     setReplace('$1')
@@ -170,7 +492,7 @@ export function RegexTool() {
               <Input
                 id="rx-pattern"
                 value={pattern}
-                onChange={(e) => setPattern(e.target.value)}
+                onChange={(e) => { setPattern(e.target.value); setSelectedToken(null) }}
                 className="h-10 border-0 bg-transparent font-mono focus-visible:ring-0"
                 spellCheck={false}
                 autoComplete="off"
@@ -194,6 +516,45 @@ export function RegexTool() {
         </div>
         {!compiled.ok && compiled.error && (
           <p className="mt-2 text-sm text-destructive" role="alert">Invalid pattern — {compiled.error}</p>
+        )}
+
+        {/* token breakdown — the lexer above walks the raw pattern and captions each chip */}
+        {tokens.length > 0 && (
+          <div className="mt-3 rounded-lg border bg-muted/30 p-3">
+            <div className="flex items-baseline justify-between">
+              <h3 className="text-xs font-semibold">Token breakdown</h3>
+              <span className="text-[10px] text-muted-foreground">click a token for the long version</span>
+            </div>
+            <div
+              className="mt-2 flex max-h-56 flex-wrap items-start gap-x-1.5 gap-y-3 overflow-y-auto [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border"
+              aria-label="Pattern tokens explained"
+            >
+              {tokens.map((t, i) => (
+                <div key={i} className="flex flex-col items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedToken(i === selectedToken ? null : i)}
+                    aria-pressed={selectedToken === i}
+                    className={cn(
+                      'flex min-h-11 w-full items-center justify-center break-all rounded-lg border px-2 py-1 text-center font-mono text-xs leading-4 transition-colors',
+                      selectedToken === i ? 'border-primary bg-primary/10' : 'border-border bg-background hover:bg-muted',
+                      TOKEN_CLASS[t.kind],
+                    )}
+                  >
+                    {t.text}
+                  </button>
+                  <span className="w-28 text-center text-[10px] leading-tight text-muted-foreground">{t.caption}</span>
+                </div>
+              ))}
+            </div>
+            {selected && (
+              <p className="mt-2 border-t pt-2 text-xs leading-relaxed" aria-live="polite">
+                <code className="break-all font-mono font-semibold text-foreground">{selected.text}</code>
+                <span className="font-medium text-foreground"> — {selected.caption}.</span>{' '}
+                <span className="text-muted-foreground">{selected.detail}</span>
+              </p>
+            )}
+          </div>
         )}
 
         {/* input */}

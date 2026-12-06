@@ -1,13 +1,19 @@
 'use client'
 
 // Text-to-speech reader built on the browser's own speechSynthesis engine.
-// Long text is split into sentence chunks before queueing because every
-// major browser silently truncates or stalls a single long utterance —
-// chunking keeps playback stable and gives real progress (chunk i of n,
-// current chunk highlighted). Voice, rate, pitch and volume come from the
-// installed voices; the voice list is loaded in an effect (it arrives
-// asynchronously via the voiceschanged event), never during render. When the
-// browser has no synthesis support, or no installed voices, the page says so
+// The text is split into sentences first, and each sentence is queued as its
+// own utterance whose onend advances to the next one — so the active
+// sentence is exactly known at all times, which is what drives the live
+// highlight in the preview (boundary events, the alternative, are unreliable
+// across browsers). A sentence longer than the utterance cap is hard-split
+// into sub-chunks that share its highlight, because every major browser
+// silently truncates or stalls a single long utterance. Voice, rate, pitch
+// and volume come from the installed voices; the voice list is loaded in an
+// effect (it arrives asynchronously via the voiceschanged event), never
+// during render. Every playback run carries a generation id: stop, a new
+// start and unmount all bump it, so callbacks from a cancelled utterance can
+// never resurrect an old queue midway through a new one. When the browser
+// has no synthesis support, or no installed voices, the page says so
 // honestly instead of pretending to play.
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -18,37 +24,67 @@ import { Button } from '@/components/ui/button'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
 
-/** Sentence-bounded chunks of at most ~220 characters: split on
- *  . ! ? and newlines, accumulate sentences until the cap, then hard-split
- *  any pathological single sentence longer than the cap. */
-function chunkText(text: string, cap = 220): string[] {
+/** Pure sentence splitter: cut after runs of terminal punctuation
+ *  (. ! ? …, so a run like "?!" counts once) only when the punctuation is
+ *  followed by whitespace or the end of the text — which is why "3.5",
+ *  "v1.2" and decimals never split mid-number. Punctuation stays attached
+ *  to the sentence it ends. A fragment with no ending punctuation and fewer
+ *  than ~3 words is merged into the previous sentence ("Hi there. ok" reads
+ *  as one sentence, not a clipped two-word utterance); a lone leading
+ *  fragment has nothing to merge into and stands as-is. Text without any
+ *  terminal punctuation is a single sentence; empty input yields none. */
+export function splitSentences(text: string): string[] {
   const trimmed = text.trim()
   if (!trimmed) return []
-  const sentences = trimmed.split(/(?<=[.!?…])\s+|\n+/)
-  const chunks: string[] = []
-  let current = ''
-  for (const raw of sentences) {
-    const sentence = raw.trim()
-    if (!sentence) continue
-    if (sentence.length > cap) {
-      if (current) {
-        chunks.push(current.trim())
-        current = ''
-      }
-      for (let i = 0; i < sentence.length; i += cap) {
-        chunks.push(sentence.slice(i, i + cap).trim())
-      }
-      continue
-    }
-    if (current && current.length + 1 + sentence.length > cap) {
-      chunks.push(current.trim())
-      current = sentence
+  const raw: string[] = []
+  const cuts = /[.!?…]+(?=\s|$)/g
+  let start = 0
+  let cut: RegExpExecArray | null
+  while ((cut = cuts.exec(trimmed)) !== null) {
+    const end = cut.index + cut[0].length
+    const piece = trimmed.slice(start, end).trim()
+    if (piece) raw.push(piece)
+    start = end
+    while (start < trimmed.length && /\s/.test(trimmed[start])) start += 1
+  }
+  const tail = trimmed.slice(start).trim()
+  if (tail) raw.push(tail)
+  const sentences: string[] = []
+  for (const piece of raw) {
+    const unterminated = !/[.!?…]$/.test(piece)
+    const fewWords = piece.split(/\s+/).length < 3
+    if (sentences.length > 0 && unterminated && fewWords) {
+      sentences[sentences.length - 1] = `${sentences[sentences.length - 1]} ${piece}`
     } else {
-      current = current ? `${current} ${sentence}` : sentence
+      sentences.push(piece)
     }
   }
-  if (current.trim()) chunks.push(current.trim())
-  return chunks
+  return sentences
+}
+
+/** One utterance in the playback queue: the sentence it belongs to (for the
+ *  highlight) and the text actually handed to the engine. */
+interface SpeakChunk {
+  sentence: number
+  text: string
+}
+
+/** Engines truncate or stall one very long utterance, so a sentence beyond
+ *  this cap is hard-split into sub-chunks that all map to the same highlight. */
+const UTTERANCE_CAP = 220
+
+function buildQueue(sentences: string[]): SpeakChunk[] {
+  const queue: SpeakChunk[] = []
+  sentences.forEach((sentence, si) => {
+    if (sentence.length <= UTTERANCE_CAP) {
+      queue.push({ sentence: si, text: sentence })
+      return
+    }
+    for (let i = 0; i < sentence.length; i += UTTERANCE_CAP) {
+      queue.push({ sentence: si, text: sentence.slice(i, i + UTTERANCE_CAP).trim() })
+    }
+  })
+  return queue
 }
 
 const SAMPLE =
@@ -69,8 +105,8 @@ export function TtsTool() {
   const [volume, setVolume] = useState(1)
   const [speaking, setSpeaking] = useState(false)
   const [paused, setPaused] = useState(false)
-  const [chunkIndex, setChunkIndex] = useState(-1)
-  const stoppedRef = useRef(false)
+  const [sentenceIndex, setSentenceIndex] = useState(-1)
+  const runRef = useRef(0)
 
   const supported = useSyncExternalStore(
     noopSubscribe,
@@ -79,7 +115,8 @@ export function TtsTool() {
   )
   const support: 'ok' | 'none' = supported ? 'ok' : 'none'
 
-  const chunks = useMemo(() => chunkText(text), [text])
+  const sentences = useMemo(() => splitSentences(text), [text])
+  const utterances = useMemo(() => buildQueue(sentences), [sentences])
 
   // The voice list arrives asynchronously (voiceschanged event, sometimes
   // only after a short delay) — load it from timeouts and the subscription,
@@ -108,36 +145,46 @@ export function TtsTool() {
       clearTimeout(t0)
       clearTimeout(t1)
       synth.removeEventListener('voiceschanged', load)
+      runRef.current += 1
       synth.cancel()
     }
   }, [supported])
 
   function stop() {
-    stoppedRef.current = true
+    runRef.current += 1
     window.speechSynthesis?.cancel()
     setSpeaking(false)
     setPaused(false)
-    setChunkIndex(-1)
+    setSentenceIndex(-1)
   }
 
-  function read() {
+  /** Start (or restart) playback at a sentence — used by Read aloud
+   *  (sentence 0) and by clicking any line in the preview. The run id
+   *  captured here makes every callback of this queue inert the moment
+   *  stop, another start or unmount bumps it, so a cancelled utterance can
+   *  never advance the queue that replaced it. Pause/resume still operates
+   *  on the current utterance through speechSynthesis itself. */
+  function startFrom(sentence: number) {
     if (support !== 'ok') return
+    if (sentence < 0 || sentence >= sentences.length) return
     const synth = window.speechSynthesis
     synth.cancel()
-    stoppedRef.current = false
+    const run = ++runRef.current
     setSpeaking(true)
     setPaused(false)
-
-    const queue = [...chunks]
+    setSentenceIndex(sentence)
+    const queue = buildQueue(sentences)
+    const first = queue.findIndex((c) => c.sentence >= sentence)
+    if (first === -1) return
     const speakChunk = (i: number) => {
-      if (stoppedRef.current) return
+      if (runRef.current !== run) return
       if (i >= queue.length) {
         setSpeaking(false)
         setPaused(false)
-        setChunkIndex(-1)
+        setSentenceIndex(-1)
         return
       }
-      const u = new SpeechSynthesisUtterance(queue[i])
+      const u = new SpeechSynthesisUtterance(queue[i].text)
       const v = voices.find((x) => x.voiceURI === voiceURI)
       if (v) {
         u.voice = v
@@ -146,13 +193,18 @@ export function TtsTool() {
       u.rate = rate
       u.pitch = pitch
       u.volume = volume
-      u.onstart = () => setChunkIndex(i)
+      u.onstart = () => {
+        if (runRef.current === run) setSentenceIndex(queue[i].sentence)
+      }
       u.onend = () => speakChunk(i + 1)
       u.onerror = () => speakChunk(i + 1)
       synth.speak(u)
     }
-    setChunkIndex(0)
-    speakChunk(0)
+    speakChunk(first)
+  }
+
+  function read() {
+    startFrom(0)
   }
 
   function togglePause() {
@@ -167,7 +219,7 @@ export function TtsTool() {
     }
   }
 
-  const disabled = support !== 'ok' || chunks.length === 0
+  const disabled = support !== 'ok' || sentences.length === 0
 
   return (
     <div className="space-y-4">
@@ -182,7 +234,8 @@ export function TtsTool() {
         <div className="flex items-center justify-between">
           <Label htmlFor="tts-input">Text to read aloud</Label>
           <span data-testid="tts-chunks" className="rounded-full border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground">
-            {chunks.length} {chunks.length === 1 ? 'chunk' : 'chunks'}
+            {sentences.length} {sentences.length === 1 ? 'sentence' : 'sentences'}
+            {utterances.length > sentences.length ? ` · ${utterances.length} utterances` : ''}
           </span>
         </div>
         <Textarea
@@ -275,31 +328,51 @@ export function TtsTool() {
         </Button>
         {speaking && (
           <span data-testid="tts-progress" className="rounded-full border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground" aria-live="polite">
-            {paused ? 'Paused' : 'Speaking'} — chunk {Math.max(chunkIndex + 1, 1)} of {chunks.length}
+            {paused ? 'Paused' : 'Speaking'} — sentence {Math.max(sentenceIndex + 1, 1)} of {sentences.length}
           </span>
         )}
       </div>
 
-      {chunks.length > 1 && (
+      {sentences.length > 1 && (
         <div className="rounded-xl border bg-card p-4">
-          <p className="text-sm font-semibold">How the text will be queued</p>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <p className="text-sm font-semibold">Sentence preview</p>
+            <p className="text-xs text-muted-foreground">Click a line to start reading there</p>
+          </div>
           <ol className="mt-2 max-h-56 space-y-1.5 overflow-y-auto pr-1">
-            {chunks.map((chunk, i) => (
-              <li
-                key={i}
-                className={cn(
-                  'rounded-lg border px-3 py-2 text-[13px] leading-relaxed',
-                  i === chunkIndex ? 'border-primary/50 bg-primary/5 font-medium' : 'text-muted-foreground',
-                )}
-              >
-                <span className="mr-2 font-mono text-xs">{i + 1}</span>
-                {chunk}
-              </li>
-            ))}
+            {sentences.map((sentence, i) => {
+              const current = speaking && i === sentenceIndex
+              const spoken = speaking && sentenceIndex !== -1 && i < sentenceIndex
+              return (
+                <li key={i}>
+                  <button
+                    type="button"
+                    onClick={() => startFrom(i)}
+                    disabled={support !== 'ok'}
+                    aria-current={current ? 'true' : undefined}
+                    title={`Read from sentence ${i + 1}`}
+                    className={cn(
+                      'flex min-h-11 w-full items-start rounded-lg border px-3 py-2.5 text-left text-[13px] leading-relaxed transition-colors',
+                      current
+                        ? 'border-primary/50 bg-primary/5 font-medium'
+                        : spoken
+                          ? 'border-transparent bg-muted/30 text-muted-foreground/70'
+                          : 'text-muted-foreground hover:bg-muted/40',
+                    )}
+                  >
+                    <span className="mr-2 shrink-0 font-mono text-xs">{i + 1}</span>
+                    <span className="min-w-0">{sentence}</span>
+                    <span className="sr-only"> — read from here</span>
+                  </button>
+                </li>
+              )
+            })}
           </ol>
           <p className="mt-2 text-xs text-muted-foreground">
-            Each chunk is spoken as its own utterance because browsers cut off single long utterances — the
-            chunk list is the real playback order, and the highlighted line is the one currently being spoken.
+            Each sentence is spoken as its own utterance, so the accent line is always exactly what you
+            hear — lines already read dim, lines ahead stay plain. Browsers cut off single long
+            utterances, so a sentence longer than {UTTERANCE_CAP} characters is still chunked internally
+            before it reaches the engine.
           </p>
         </div>
       )}

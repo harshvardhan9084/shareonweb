@@ -133,7 +133,7 @@ Ours: gif maker, frame grab, meme maker, video studio — all on-device (ffmpeg.
 They nail: precise timeline trimming, fade in/out, volume/speed, format conversion, voice recording,
 ringtone presets, download formats.
 Ours: audio editor, sound tools, recorder on-device ✅.
-- 🔜 **P1** audio: fade-in/fade-out controls (mp3cut's most-loved control)
+- ✅ **P1** audio: fade-in/fade-out controls — audit passed, they shipped earlier: equal-power fades applied to the render output (R23 sweep audit).
 - ⬜ **P2** audio: speed/pitch slider + waveform-driven selection loop
 - 🔜 **P2** recorder: input level meter + pause/resume
 
@@ -141,7 +141,7 @@ Ours: audio editor, sound tools, recorder on-device ✅.
 They nail: many voices/languages, speed & pitch, MP3/WAV download, text highlighting while speaking,
 pause/resume, document upload.
 Ours: tts on-device via speechSynthesis ✅.
-- ⬜ **P1** sentence highlighting during playback (Luvvoice's signature; absent today)
+- ✅ **P1** sentence highlighting during playback — per-sentence utterance queue, live highlight + 'Sentence X of N', click-a-sentence to start there (R23 sweep).
 - 🔜 **P1** pause/resume + voice quick-switch (verify)
 - ⬜ **P2** document/text-file drop-in as input
 
@@ -177,7 +177,7 @@ Ours: text/file/batch hashing (256 MB fast-hash caps, 5,000-file cap), AES encry
 They nail: one-click format, error highlighting with line numbers, collapsible tree, minify, copy
 formatted/compact, search within JSON.
 Ours: json formatter/validator ✅, beautify (js/css/html) ✅.
-- ⬜ **P1** json: collapsible tree view toggle (absent today) + verify "go to error" line highlight
+- ✅ **P1** json: collapsible tree view — Text/Tree toggle, per-node collapse with `{…} N keys` summaries, expand/collapse all, 3000-node depth guard; Text view error highlight untouched (R23 sweep).
 - ⬜ **P2** json: search/filter inside the tree
 
 ### jwt · cron · uuid · fake-data — **jwt.io**, **crontab.guru**
@@ -206,7 +206,7 @@ They nail: live match highlighting, step-by-step explanation, quick-reference si
 preview, code generation, save/share permalink.
 Ours: regex tester with live match highlighting + flags + samples ✅ (R21 prefill).
 - ✅ shipped: match highlighting inside the test string (regex101's core visual — verified)
-- ⬜ **P1** plain-English explanation panel per token (use a tiny local explainer table)
+- ✅ **P1** plain-English token breakdown — local lexer renders the pattern as clickable chips with captions under each (regex101's column, rebuilt locally); live on typing, tokenizes even invalid patterns (R23 sweep).
 - ⬜ **P2** substitution (replace) preview + shareable permalink via URL hash
 
 ### color · color-palette-extractor — **Coolors** (coolors.co), **Adobe Color**
@@ -214,7 +214,7 @@ They nail: spacebar-generate, lock swatches, harmony rules, contrast/accessibili
 CSS/JSON, HEX/RGB/HSL conversion, share via link.
 Ours: color tool ✅; palette extractor with median-cut over real pixels, dominance share, WCAG text
 color, CSS/JSON export ✅ (R19).
-- ⬜ **P1** color: spacebar/click-to-generate + per-swatch lock (Coolors' DNA)
+- ✅ **P1** color: spacebar/click-to-generate + per-swatch lock — generative 5-swatch palette added beside the converter; Space regenerates unlocked swatches (input-safe, dialog-safe), click copies, lock keeps (R23 sweep).
 - ⬜ **P2** palette-extractor: palette share-link (URL hash of swatches)
 - 🔜 **P2** color: harmony-rule presets (complementary/analogous/triadic)
 
@@ -241,7 +241,7 @@ Ours: three editors + sandboxed srcdoc preview (allow-scripts only) + console br
 + js-beautify + .html download + sample + Ctrl/Cmd+Enter ✅ (R19); single-file mode + Import .html
 (button + drag-drop with style/script splitting) + fullscreen preview with honest exit toggle ✅
 (R21 — the owner's named use cases); draft persistence with PERSIST-MARKER verified ✅ (R21).
-- ⬜ **P1** share-via-URL (encode the three panes into the location hash — CodePen's
+- ✅ **P1** share-via-URL — 'Share link' encodes mode + all panes (or the single file) as base64url UTF-8 into `#p=…`; pasted links win over the stored draft and the hash is stripped after applying; nothing touches a server (R23 sweep).
   "this pen is yours" moment without accounts)
 - ⬜ **P2** quick-add CDN library menu (jQuery/Tailwind/lodash insert a ready script tag)
 - 🔜 **P2** console: copy-all + clear button
@@ -250,7 +250,7 @@ Ours: three editors + sandboxed srcdoc preview (allow-scripts only) + console br
 They nail: real-time rendering, syntax toolbar, keyboard shortcuts, export to multiple formats,
 publishing/sync (out of scope for us — privacy-first), math support, version history.
 Ours: split editor + live render, draft persistence with a live Draft-saved indicator ✅ (R21).
-- ⬜ **P1** syntax toolbar (bold/italic/link/code/list) — StackEdit's most-visible control
+- ✅ **P1** syntax toolbar — 8 controls (bold/italic/heading/link/code/quote/bullet/numbered) wired to the editor's live selection, line-prefix semantics for block syntax, focus stays in the editor (R23 sweep).
 - ⬜ **P2** export .md and standalone .html file (print-to-PDF already the print loop)
 - ⬜ **P3** reading-time + word count in the status bar
 
@@ -294,7 +294,7 @@ serverAssisted honesty ✅ (R20), input+last-answer persistence ✅ (R21), AI ta
 They nail: depth per calculator, related-calculator cross-links, formula references, history tape.
 Ours: six calculators with worked samples + Clear all ✅ (R21 sweep); deliberately unpersisted by
 doctrine (owner-approved) ✅.
-- ⬜ **P1** calculator: session history tape above the keypad (ephemeral — not localStorage, by
+- ✅ **P1** calculator: session history tape above the keypad — `expr = result` rows, click inserts the result, Clear tape, 60-entry cap; deliberately ephemeral per the persistence doctrine (R23 sweep).
   doctrine) + clear-tape button
 - ⬜ **P2** each calculator footer: "Related tools" cross-link row (calculator.net's SEO glue)
 - 🔜 **P3** formula explainer collapsible under each result
@@ -305,7 +305,7 @@ export.
 Ours: loan ✅, fuel-cost ✅, salary ✅, P&L with printable statement ✅ (R17), time-card ✅ — all
 sampled + Clear all ✅ (R21).
 - ✅ shipped: loan amortization schedule + prepayment/lump-sum impact (both verified in code)
-- 🔜 **P1** loan: principal-vs-interest split bar on the schedule (emicalculator's signature visual)
+- ✅ **P1** loan: principal-vs-interest split bar — stacked primary/destructive bar above the schedule with legend, percentages summing to 100, aria-label; agrees with the summary stats it sits beside (R23 sweep).
 - 🔜 **P2** salary: monthly/annual toggle if not present
 
 ### bmi · due-date · sleep · pace · one-rep-max — **calculator.net fitness**, **pregnancy calculators**

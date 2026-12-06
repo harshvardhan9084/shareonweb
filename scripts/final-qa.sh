@@ -1214,8 +1214,8 @@ open_page "http://localhost:81/tts"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
 ttSet=$(agent-browser eval "(() => { const el = document.getElementById('tts-input'); if (!el) return 'no-input'; const s = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set; s.call(el, new Array(15).fill('The cat sat on the mat.').join(' ')); el.dispatchEvent(new Event('input', { bubbles: true })); return 'typed' })()" 2>/dev/null)
 sleep 1
-ttChunks=$(agent-browser eval "(() => { const el = document.querySelector('[data-testid=tts-chunks]'); return el && el.textContent.includes('2 chunks') ? 'yes' : (el ? el.textContent.slice(0, 30) : 'no-el') })()" 2>/dev/null)
-echo "$ttChunks" | rg -q 'yes' && ok "/tts re-chunks the text live into 2 chunks" || bad "/tts chunks: $ttChunks"
+ttChunks=$(agent-browser eval "(() => { const el = document.querySelector('[data-testid=tts-chunks]'); return el && el.textContent.includes('15 sentences') ? 'yes' : (el ? el.textContent.slice(0, 30) : 'no-el') })()" 2>/dev/null)
+echo "$ttChunks" | rg -q 'yes' && ok "/tts splits the text live into 15 sentences" || bad "/tts sentences: $ttChunks"
 ttBtn=$(agent-browser eval "(() => { const b = document.getElementById('tts-read'); return b ? 'present' : 'missing' })()" 2>/dev/null)
 echo "$ttBtn" | rg -q 'present' && ok "/tts Read aloud control present" || bad "/tts button: $ttBtn"
 agent-browser close > /dev/null 2>&1

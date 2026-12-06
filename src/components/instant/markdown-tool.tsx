@@ -9,8 +9,8 @@
 // (key sow-markdown-v1, debounced) so an accidental reload never loses the
 // document; Clear all wipes the draft on the spot.
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Check, Copy, Download, Eraser, Table } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Bold, Check, Code, Copy, Download, Eraser, Heading2, Italic, Link2, List, ListOrdered, Quote, Table } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -305,6 +305,30 @@ function clockLabel(ts: number): string {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
+// ------------------------------------------------------------------ toolbar
+// The syntax toolbar is StackEdit's most-visible control. It is pure data
+// here (module scope, no closures): bold/italic wrap the selection, heading/
+// quote/list prefix every line the selection touches — how real editors treat
+// block syntax — and link wraps the selection as the label of a URL stub the
+// user fills in. The component's runToolbar is the single place that reads
+// the textarea's live selection, splices the change into the draft (which
+// keeps the autosave + saved-clock flow untouched) and restores the selection
+// around the inserted text once the re-render has landed.
+type ToolbarAction =
+  | { kind: 'surround'; label: string; icon: typeof Bold; before: string; after: string; placeholder: string }
+  | { kind: 'prefix'; label: string; icon: typeof Bold; prefix: string | ((index: number) => string) }
+
+const TOOLBAR_ACTIONS: ToolbarAction[] = [
+  { kind: 'surround', label: 'Bold', icon: Bold, before: '**', after: '**', placeholder: 'bold text' },
+  { kind: 'surround', label: 'Italic', icon: Italic, before: '*', after: '*', placeholder: 'italic text' },
+  { kind: 'prefix', label: 'Heading', icon: Heading2, prefix: '## ' },
+  { kind: 'surround', label: 'Link', icon: Link2, before: '[', after: '](https://)', placeholder: 'link text' },
+  { kind: 'surround', label: 'Inline code', icon: Code, before: '`', after: '`', placeholder: 'code' },
+  { kind: 'prefix', label: 'Blockquote', icon: Quote, prefix: '> ' },
+  { kind: 'prefix', label: 'Bullet list', icon: List, prefix: '- ' },
+  { kind: 'prefix', label: 'Numbered list', icon: ListOrdered, prefix: (i) => `${i + 1}. ` },
+]
+
 export function MarkdownTool() {
   const [text, setText, { hydrated }] = useDraft(DRAFT_KEY, SAMPLE, { delay: AUTOSAVE_DELAY })
   const [allowHtml, setAllowHtml] = useState(false)
@@ -312,6 +336,7 @@ export function MarkdownTool() {
   const [tableRows, setTableRows] = useState('3')
   const [tableCols, setTableCols] = useState('3')
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null)
+  const editorRef = useRef<HTMLTextAreaElement>(null)
 
   // Mirror of the hook's debounced write: once hydration has happened, flip
   // the saved clock when the autosave lands (same delay, so the label only
@@ -355,6 +380,46 @@ export function MarkdownTool() {
     }
   }, [])
 
+  // The one ref-reading handler behind every toolbar button. mousedown
+  // preventDefault in the JSX is what keeps the editor's selection alive —
+  // without it the click collapses the selection before the handler runs.
+  const runToolbar = useCallback(
+    (action: ToolbarAction) => {
+      const el = editorRef.current
+      if (!el) return
+      const start = el.selectionStart
+      const end = el.selectionEnd
+      if (action.kind === 'surround') {
+        const selected = text.slice(start, end) || action.placeholder
+        setText(`${text.slice(0, start)}${action.before}${selected}${action.after}${text.slice(end)}`)
+        const sel0 = start + action.before.length
+        requestAnimationFrame(() => {
+          el.focus()
+          el.setSelectionRange(sel0, sel0 + selected.length)
+        })
+        return
+      }
+      const lineStart = text.lastIndexOf('\n', start - 1) + 1
+      let lineEnd = text.indexOf('\n', end)
+      if (lineEnd === -1) lineEnd = text.length
+      const prefixed = text
+        .slice(lineStart, lineEnd)
+        .split('\n')
+        .map((line, i) =>
+          line.trim() === ''
+            ? line
+            : `${typeof action.prefix === 'function' ? action.prefix(i) : action.prefix}${line}`,
+        )
+        .join('\n')
+      setText(`${text.slice(0, lineStart)}${prefixed}${text.slice(lineEnd)}`)
+      requestAnimationFrame(() => {
+        el.focus()
+        el.setSelectionRange(lineStart, lineStart + prefixed.length)
+      })
+    },
+    [text, setText],
+  )
+
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 sm:p-5">
@@ -393,8 +458,28 @@ export function MarkdownTool() {
                 </span>
               )}
             </div>
+            {/* syntax toolbar — StackEdit's most-visible control, wired to the
+                editor's live selection (the R22 frontier map's builder P1) */}
+            <div role="toolbar" aria-label="Markdown formatting" className="mt-1.5 flex flex-wrap gap-1">
+              {TOOLBAR_ACTIONS.map((a) => (
+                <Button
+                  key={a.label}
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-11 text-muted-foreground hover:text-foreground"
+                  title={a.label}
+                  aria-label={a.label}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => runToolbar(a)}
+                >
+                  <a.icon className="size-4" aria-hidden="true" />
+                </Button>
+              ))}
+            </div>
             <textarea
               id="md-editor"
+              ref={editorRef}
               value={text}
               onChange={(e) => setText(e.target.value)}
               spellCheck={false}

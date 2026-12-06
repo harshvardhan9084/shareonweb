@@ -26,7 +26,7 @@
 // missing.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Download, Eraser, Maximize2, Minimize2, Play, RotateCcw, Upload, Wand2 } from 'lucide-react'
+import { Download, Eraser, Link2, Maximize2, Minimize2, Play, RotateCcw, Upload, Wand2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { PrivacyStrip, downloadBlob, useFilePick } from '@/components/instant/instant-kit'
@@ -132,6 +132,91 @@ interface LogLine {
   text: string
 }
 
+// ------------------------------------------------------------- share links
+// CodePen's share-state: the three panes (or the single file) encode into the
+// URL's hash, so a workshop's exact code travels inside the link itself — no
+// server, no database, nothing transmitted. Base64url of UTF-8 keeps every
+// character safe in a URL; the payload is versioned so a future format change
+// can coexist with links already pasted around the internet.
+interface SharePayload {
+  v: 1
+  m: 'split' | 'single'
+  h: string
+  c: string
+  j: string
+  s: string
+  a: 0 | 1
+}
+
+const SHARE_HASH_PREFIX = '#p='
+const SHARE_MAX_CHARS = 60_000
+
+/** execCommand fallback for the environments where the async clipboard API
+ * rejects (older browsers, some webviews) — select-and-copy off-screen. */
+function legacyCopy(text: string): boolean {
+  try {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.setAttribute('readonly', '')
+    ta.style.position = 'fixed'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.select()
+    const ok = document.execCommand('copy')
+    document.body.removeChild(ta)
+    return ok
+  } catch {
+    return false
+  }
+}
+
+function bytesToBase64Url(bytes: Uint8Array): string {
+  // chunked so a large document cannot blow the argument limit of
+  // String.fromCharCode with a single spread call
+  let bin = ''
+  const CHUNK = 0x8000
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK))
+  }
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+function base64UrlToBytes(s: string): Uint8Array {
+  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'))
+  const bytes = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+  return bytes
+}
+
+function buildShareHash(draft: PlaygroundDraft): string {
+  const payload: SharePayload = {
+    v: 1,
+    m: draft.mode,
+    h: draft.html,
+    c: draft.css,
+    j: draft.js,
+    s: draft.single,
+    a: draft.autoRun ? 1 : 0,
+  }
+  const bytes = new TextEncoder().encode(JSON.stringify(payload))
+  return `${SHARE_HASH_PREFIX}${bytesToBase64Url(bytes)}`
+}
+
+/** Returns the draft fields a share link carries, or null when the hash is
+ * absent, malformed, or a version this build does not speak. */
+function parseShareHash(hash: string): Omit<SharePayload, 'v'> | null {
+  if (!hash.startsWith(SHARE_HASH_PREFIX)) return null
+  try {
+    const decoded = new TextDecoder().decode(base64UrlToBytes(hash.slice(SHARE_HASH_PREFIX.length)))
+    const p = JSON.parse(decoded) as SharePayload
+    if (p.v !== 1 || (p.m !== 'split' && p.m !== 'single')) return null
+    if (typeof p.h !== 'string' || typeof p.c !== 'string' || typeof p.j !== 'string' || typeof p.s !== 'string') return null
+    return { m: p.m, h: p.h, c: p.c, j: p.j, s: p.s, a: p.a === 1 ? 1 : 0 }
+  } catch {
+    return null
+  }
+}
+
 const TAB = '  '
 
 function insertTab(el: HTMLTextAreaElement): string {
@@ -172,6 +257,7 @@ export function PlaygroundTool() {
   const [dragOver, setDragOver] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [expanded, setExpanded] = useState(false) // fallback when the Fullscreen API is missing
+  const [copiedShare, setCopiedShare] = useState(false)
   const logId = useRef(0)
   const frameRef = useRef<HTMLIFrameElement>(null)
   const paneRef = useRef<HTMLTextAreaElement | null>(null)
@@ -220,6 +306,30 @@ export function PlaygroundTool() {
   const runNow = useCallback(() => {
     setLogs([])
     setRunTick((n) => n + 1)
+  }, [])
+
+  // A pasted share link wins over the stored draft: opening a link someone
+  // sent is an explicit intent to see THAT code, so it applies after the
+  // draft's own restore (the short delay orders the two timeouts) and the
+  // hash is then stripped from the URL — the code now lives in the draft,
+  // and reloads keep it without the link re-asserting itself.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const shared = parseShareHash(window.location.hash)
+      if (!shared) return
+      setDraft((d) => ({
+        ...d,
+        mode: shared.m,
+        html: shared.h,
+        css: shared.c,
+        js: shared.j,
+        single: shared.s,
+        autoRun: shared.a === 1,
+      }))
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+      setRunTick((n) => n + 1)
+    }, 40)
+    return () => window.clearTimeout(t)
   }, [])
 
   // Fullscreen preview: the real API when present, a much taller iframe when
@@ -285,6 +395,32 @@ export function PlaygroundTool() {
         ? draft.single
         : `<!DOCTYPE html>\n<html>\n<head>\n<meta charset="utf-8">\n<style>\n${draft.css}\n</style>\n</head>\n<body>\n${draft.html}\n<script>\n${draft.js}\n</script>\n</body>\n</html>`
     downloadBlob(new Blob([out], { type: 'text/html' }), 'playground.html')
+  }
+
+  // Share link: the whole editor state encodes into the URL hash and the
+  // link lands on the clipboard. The hash never touches a server; a very
+  // long document still copies (browsers handle multi-megabyte hashes) but
+  // the button says so honestly instead of promising a tidy link.
+  const onShareClick = () => {
+    const hash = buildShareHash(draft)
+    const url = `${window.location.origin}${window.location.pathname}${hash}`
+    const done = () => {
+      setCopiedShare(true)
+      window.setTimeout(() => setCopiedShare(false), 1600)
+    }
+    const failed = () => {
+      window.alert('Could not reach the clipboard — copy the address from the browser bar instead; the shared code is the #p= part of the link.')
+    }
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(() => {
+        if (!legacyCopy(url)) failed()
+      })
+    } else if (!legacyCopy(url)) {
+      failed()
+    }
+    if (hash.length > SHARE_MAX_CHARS) {
+      window.alert(`Link copied — but at ${hash.length.toLocaleString()} characters it is longer than most browsers keep in a URL. Download the .html instead for very large work.`)
+    }
   }
 
   const importFile = async (file: File) => {
@@ -364,6 +500,9 @@ export function PlaygroundTool() {
         {input}
         <Button size="sm" variant="outline" onClick={downloadHtml}>
           <Download className="h-4 w-4 mr-1" /> Download .html
+        </Button>
+        <Button size="sm" variant="outline" onClick={onShareClick}>
+          <Link2 className="h-4 w-4 mr-1" /> {copiedShare ? 'Link copied' : 'Share link'}
         </Button>
         <Button size="sm" variant="ghost" onClick={clearAll}>
           <Eraser className="h-4 w-4 mr-1" /> Clear all
@@ -488,7 +627,7 @@ export function PlaygroundTool() {
         </CardContent>
       </Card>
 
-      <PrivacyStrip detail="Your code autosaves to this browser's localStorage (key sow-playground-v1) so a reload does not lose it — the Clear all and Load sample buttons manage it. The preview runs in a sandboxed iframe with allow-scripts only — no same-origin access either way — so the page you build cannot reach ShareOnWeb, and ShareOnWeb cannot reach it. Formatting loads js-beautify once from the app bundle itself." />
+      <PrivacyStrip detail="Your code autosaves to this browser's localStorage (key sow-playground-v1) so a reload does not lose it — the Clear all and Load sample buttons manage it. A share link encodes the panes into the URL's hash, so the code travels inside the link itself and never touches a server. The preview runs in a sandboxed iframe with allow-scripts only — no same-origin access either way — so the page you build cannot reach ShareOnWeb, and ShareOnWeb cannot reach it. Formatting loads js-beautify once from the app bundle itself." />
     </div>
   )
 }

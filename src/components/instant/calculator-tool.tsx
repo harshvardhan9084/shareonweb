@@ -7,8 +7,8 @@
 // Everything runs in this tab; the tape lives in React state and dies with
 // the page.
 
-import { useMemo, useState } from 'react'
-import { Check, Copy, Delete } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Check, Copy, Delete, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -238,6 +238,12 @@ function fmt(n: number): string {
 
 interface TapeRow { expr: string; result: string }
 
+// EPHEMERAL BY DOCTRINE: the tape lives in React state and is deliberately
+// NOT persisted to localStorage. This repo's rule is that calculators are
+// retypable and session persistence is not required — the tape dies with the
+// tab. Do not "fix" this in a future sweep.
+const TAPE_CAP = 60
+
 // --------------------------------------------------------------------- ui ----
 
 interface Key {
@@ -280,6 +286,13 @@ export function CalculatorTool() {
   const [ans, setAns] = useState<number | null>(null)
   const [tape, setTape] = useState<TapeRow[]>([])
   const [copied, setCopied] = useState(false)
+  // Newest rows sit at the bottom of the tape, so the scroller stays pinned
+  // to the bottom edge whenever a row lands.
+  const tapeListRef = useRef<HTMLUListElement | null>(null)
+  useEffect(() => {
+    const el = tapeListRef.current
+    if (el) el.scrollTop = el.scrollHeight
+  }, [tape])
 
   const live = useMemo(() => {
     const src = expr.trim()
@@ -296,7 +309,9 @@ export function CalculatorTool() {
     if (!live.ok || live.value === null) return
     const resultStr = fmt(live.value)
     setAns(live.value)
-    setTape((t) => [{ expr: expr.trim(), result: resultStr }, ...t].slice(0, 60))
+    // Append at the bottom like a real desk tape, capped at TAPE_CAP rows —
+    // the oldest entries fall off the top.
+    setTape((t) => [...t, { expr: expr.trim(), result: resultStr }].slice(-TAPE_CAP))
     setExpr(resultStr.replace(/,/g, ''))
   }
 
@@ -419,6 +434,39 @@ export function CalculatorTool() {
         <PrivacyStrip detail="Everything is evaluated in this tab by a hand-written parser — no eval(), no server round-trip. The tape below lives in page memory and vanishes when you close the tab." />
       </div>
 
+      {/* ----------------------------------------------------------- tape */}
+      <div className="rounded-xl border bg-card">
+        <div className="flex items-center justify-between border-b px-4 py-2.5">
+          <h2 className="text-sm font-semibold">Tape — this session’s calculations</h2>
+          {tape.length > 0 && (
+            <Button type="button" variant="ghost" size="sm" onClick={() => setTape([])} aria-label="Clear tape">
+              <Trash2 className="size-3.5" aria-hidden="true" /> Clear tape
+            </Button>
+          )}
+        </div>
+        {tape.length === 0 ? (
+          <p className="px-4 py-6 text-center text-sm text-muted-foreground">
+            Committed calculations collect here, newest at the bottom. Tap any row to insert its result into the expression.
+          </p>
+        ) : (
+          <ul ref={tapeListRef} className="max-h-48 overflow-y-auto" aria-label="Calculation tape">
+            {tape.map((row, i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  onClick={() => insert(row.result.replace(/,/g, ''))}
+                  className="flex w-full items-baseline justify-between gap-4 border-b px-4 py-3 text-left last:border-0 hover:bg-muted/40"
+                  aria-label={`Insert result ${row.result} from ${row.expr}`}
+                >
+                  <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">{row.expr}</span>
+                  <span className="shrink-0 font-mono text-sm font-medium tabular-nums">= {row.result}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
       {/* ----------------------------------------------------------- pads */}
       <div className="rounded-xl border bg-card p-4 sm:p-5">
         {scientific && (
@@ -474,39 +522,6 @@ export function CalculatorTool() {
         <p className="mt-3 text-center text-xs text-muted-foreground">
           Keyboard works too: digits, operators, Enter to commit, Backspace, Escape to clear. Postfix % divides by 100; postfix ! is factorial.
         </p>
-      </div>
-
-      {/* ----------------------------------------------------------- tape */}
-      <div className="rounded-xl border bg-card">
-        <div className="flex items-center justify-between border-b px-4 py-2.5">
-          <h2 className="text-sm font-semibold">Tape — this session’s calculations</h2>
-          {tape.length > 0 && (
-            <Button type="button" variant="ghost" size="sm" onClick={() => setTape([])}>
-              Clear tape
-            </Button>
-          )}
-        </div>
-        {tape.length === 0 ? (
-          <p className="px-4 py-6 text-center text-sm text-muted-foreground">
-            Committed calculations collect here. Tap any row to reuse its result.
-          </p>
-        ) : (
-          <ul className="max-h-72 overflow-y-auto" aria-label="Calculation tape">
-            {tape.map((row, i) => (
-              <li key={i}>
-                <button
-                  type="button"
-                  onClick={() => setExpr(row.result.replace(/,/g, ''))}
-                  className="flex w-full items-baseline justify-between gap-4 border-b px-4 py-2 text-left last:border-0 hover:bg-muted/40"
-                  aria-label={`Reuse result ${row.result} from ${row.expr}`}
-                >
-                  <span className="font-mono text-xs text-muted-foreground">{row.expr}</span>
-                  <span className="font-mono text-sm font-medium tabular-nums">= {row.result}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
     </div>
   )

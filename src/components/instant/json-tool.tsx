@@ -1,16 +1,21 @@
 'use client'
 
 // JSON Formatter — format, minify, validate and sort keys, with the exact
-// error position. All parsing happens locally with the engine's own JSON.
+// error position. A Text/Tree toggle next to the result adds a collapsible
+// tree of the parsed value, like the tree side of jsonlint. All parsing
+// happens locally with the engine's own JSON.
 
 import { useMemo, useState } from 'react'
-import { Braces, Check, Copy } from 'lucide-react'
+import { Braces, Check, ChevronDown, ChevronRight, Copy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { cn } from '@/lib/utils'
 
 type Action = 'format2' | 'format4' | 'minify' | 'sort'
+
+type View = 'text' | 'tree'
 
 interface JsonStats {
   bytes: number
@@ -18,6 +23,14 @@ interface JsonStats {
   depth: number
   isArray: boolean
 }
+
+// The tree parses the input live, independently of the transform buttons:
+// 'ok' carries the parsed value, 'empty' is the nothing-pasted-yet case and
+// 'invalid' reuses errorPosition so the guidance matches the Text view.
+type TreeParse =
+  | { state: 'ok'; value: unknown }
+  | { state: 'empty' }
+  | { state: 'invalid'; line: number; column: number; message: string }
 
 function depthOf(value: unknown): number {
   if (Array.isArray(value)) return 1 + Math.max(0, ...value.map(depthOf))
@@ -59,6 +72,132 @@ function errorPosition(input: string, err: unknown): { line: number; column: num
   return { line, column, message }
 }
 
+// --- collapsible tree -------------------------------------------------------
+//
+// Past ~3000 nodes a fully expanded tree means thousands of DOM rows in a
+// single paint, which visibly janks mid-range phones. So when the payload
+// crosses the limit the default expansion drops from two levels to one:
+// only the root opens, its children show as `{…} N keys` summaries, and the
+// Expand all button is there for whoever really wants the whole thing.
+
+const TREE_NODE_LIMIT = 3000
+
+function isContainerValue(value: unknown): boolean {
+  return Array.isArray(value) || (typeof value === 'object' && value !== null)
+}
+
+function countNodes(value: unknown): number {
+  if (Array.isArray(value)) return 1 + value.reduce((s: number, v) => s + countNodes(v), 0)
+  if (isContainerValue(value)) {
+    return 1 + Object.values(value as Record<string, unknown>).reduce((s: number, v) => s + countNodes(v), 0)
+  }
+  return 1
+}
+
+/** Collect the paths of containers, expanding down to maxDepth levels. */
+function collectContainerPaths(value: unknown, path: string, maxDepth: number, acc: Set<string>): void {
+  if (!isContainerValue(value)) return
+  acc.add(path)
+  if (maxDepth <= 1) return
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) collectContainerPaths(value[i], `${path}[${i}]`, maxDepth - 1, acc)
+  } else {
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      collectContainerPaths(v, `${path}.${k}`, maxDepth - 1, acc)
+    }
+  }
+}
+
+/** Type coloring for leaves: string / number / boolean / null. */
+function scalarClass(value: unknown): string {
+  switch (typeof value) {
+    case 'string': return 'text-emerald-700 dark:text-emerald-400'
+    case 'number': return 'text-amber-700 dark:text-amber-400'
+    case 'boolean': return 'text-rose-700 dark:text-rose-400'
+    default: return 'text-muted-foreground italic' // null — the only other JSON leaf type
+  }
+}
+
+/** One row of the collapsible tree. Containers recurse into themselves when
+ *  expanded, so the component must live at module scope — defining it inside
+ *  JsonTool would remount the whole tree on every keystroke. */
+function JsonTreeNode({ value, keyName, index, path, depth, expanded, onToggle }: {
+  value: unknown
+  keyName: string | null
+  index: number | null
+  path: string
+  depth: number
+  expanded: Set<string>
+  onToggle: (path: string) => void
+}) {
+  const isArray = Array.isArray(value)
+  const isContainer = isContainerValue(value)
+  // Cap the indent so pathological 30-level JSON cannot push the panel
+  // sideways on a phone.
+  const indent = Math.min(depth, 12) * 14
+
+  const label = (
+    <>
+      {keyName !== null && <span className="shrink-0 font-medium text-foreground">{JSON.stringify(keyName)}:</span>}
+      {index !== null && <span className="shrink-0 text-muted-foreground">[{index}]</span>}
+    </>
+  )
+
+  if (!isContainer) {
+    return (
+      <div className="flex items-center gap-1.5 py-1.5 font-mono text-xs leading-5" style={{ paddingLeft: indent }}>
+        {label}
+        <span className={cn('break-all', scalarClass(value))}>{JSON.stringify(value)}</span>
+      </div>
+    )
+  }
+
+  const count = isArray ? (value as unknown[]).length : Object.keys(value as Record<string, unknown>).length
+  const openChar = isArray ? '[' : '{'
+  const closeChar = isArray ? ']' : '}'
+  const open = expanded.has(path)
+
+  if (count === 0) {
+    return (
+      <div className="flex items-center gap-1.5 py-1.5 font-mono text-xs leading-5" style={{ paddingLeft: indent }}>
+        {label}
+        <span className="text-muted-foreground">{openChar}{closeChar}</span>
+      </div>
+    )
+  }
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => onToggle(path)}
+        aria-expanded={open}
+        className="flex min-h-11 w-full items-center gap-1.5 py-1 text-left font-mono text-xs leading-5 hover:bg-muted/60"
+        style={{ paddingLeft: indent }}
+      >
+        {open
+          ? <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          : <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
+        {label}
+        <span className="shrink-0 text-muted-foreground">{open ? openChar : `${openChar}…`}</span>
+        {!open && <span className="text-muted-foreground">{isArray ? `${count} items` : `${count} keys`}</span>}
+      </button>
+      {open && (isArray
+        ? (value as unknown[]).map((v, i) => (
+          <JsonTreeNode key={`${path}[${i}]`} value={v} keyName={null} index={i} path={`${path}[${i}]`} depth={depth + 1} expanded={expanded} onToggle={onToggle} />
+        ))
+        : Object.entries(value as Record<string, unknown>).map(([k, v]) => (
+          <JsonTreeNode key={`${path}.${k}`} value={v as unknown} keyName={k} index={null} path={`${path}.${k}`} depth={depth + 1} expanded={expanded} onToggle={onToggle} />
+        )))}
+      {open && (
+        <div className="py-0.5 font-mono text-xs leading-5 text-muted-foreground" style={{ paddingLeft: indent }}>
+          {closeChar}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function JsonTool() {
   const [input, setInput] = useState(
     '[\n  { "id": 1, "name": "Ada Lovelace", "role": "engineer", "active": true },\n  { "id": 2, "name": "Grace Hopper", "role": "admiral", "active": true },\n  { "id": 3, "name": "Alan Turing", "role": "mathematician", "active": false }\n]',
@@ -66,6 +205,11 @@ export function JsonTool() {
   const [output, setOutput] = useState('')
   const [error, setError] = useState<{ line: number; column: number; message: string } | null>(null)
   const [copied, setCopied] = useState(false)
+  const [view, setView] = useState<View>('text')
+  // null = "use the default expansion for the current input"; the first
+  // toggle/expansion materializes a set. Reset to null whenever the input
+  // changes so stale paths never linger.
+  const [expanded, setExpanded] = useState<Set<string> | null>(null)
 
   const stats: JsonStats | null = useMemo(() => {
     if (!input.trim()) return null
@@ -81,6 +225,50 @@ export function JsonTool() {
       return null
     }
   }, [input])
+
+  const treeParse = useMemo<TreeParse>(() => {
+    const value = input.trim()
+    if (!value) return { state: 'empty' }
+    try {
+      return { state: 'ok', value: JSON.parse(value) as unknown }
+    } catch (err) {
+      const pos = errorPosition(input, err) ?? { line: 1, column: 1, message: String(err) }
+      return { state: 'invalid', line: pos.line, column: pos.column, message: pos.message }
+    }
+  }, [input])
+
+  // Default expansion: two levels of structure (root + its direct children).
+  // Huge payloads drop to one level — see TREE_NODE_LIMIT for why.
+  const defaultExpanded = useMemo(() => {
+    const set = new Set<string>()
+    if (treeParse.state === 'ok') {
+      const maxDepth = countNodes(treeParse.value) > TREE_NODE_LIMIT ? 1 : 2
+      collectContainerPaths(treeParse.value, '$', maxDepth, set)
+    }
+    return set
+  }, [treeParse])
+
+  const effectiveExpanded = expanded ?? defaultExpanded
+
+  function toggleNode(path: string) {
+    setExpanded((cur) => {
+      const next = new Set(cur ?? defaultExpanded)
+      if (next.has(path)) next.delete(path)
+      else next.add(path)
+      return next
+    })
+  }
+
+  function expandAll() {
+    if (treeParse.state !== 'ok') return
+    const all = new Set<string>()
+    collectContainerPaths(treeParse.value, '$', Number.POSITIVE_INFINITY, all)
+    setExpanded(all)
+  }
+
+  function collapseAll() {
+    setExpanded(new Set<string>())
+  }
 
   function run(action: Action) {
     setError(null)
@@ -130,29 +318,78 @@ export function JsonTool() {
           <Textarea
             id="json-input"
             value={input}
-            onChange={(e) => { setInput(e.target.value); setOutput(''); setError(null) }}
+            onChange={(e) => { setInput(e.target.value); setOutput(''); setError(null); setExpanded(null) }}
             placeholder='Paste JSON — e.g. {"ok":true,"items":[1,2,3]}'
             className="mt-2 min-h-64 font-mono text-xs"
             spellCheck={false}
           />
         </div>
         <div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Label htmlFor="json-output">Result</Label>
-            {output && (
-              <Button size="sm" variant="ghost" onClick={copyOut}>
-                {copied ? <Check className="size-3.5 text-primary" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />} Copy
-              </Button>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5" role="tablist" aria-label="Result view">
+                {(['text', 'tree'] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    role="tab"
+                    aria-selected={view === v}
+                    onClick={() => setView(v)}
+                    className={cn(
+                      'flex min-h-11 items-center rounded-full border px-4 text-xs font-medium transition-colors',
+                      view === v ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
+                    )}
+                  >
+                    {v === 'text' ? 'Text' : 'Tree'}
+                  </button>
+                ))}
+              </div>
+              {output && (
+                <Button size="sm" variant="ghost" onClick={copyOut}>
+                  {copied ? <Check className="size-3.5 text-primary" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />} Copy
+                </Button>
+              )}
+            </div>
           </div>
-          <Textarea
-            id="json-output"
-            value={output}
-            readOnly
-            placeholder="Formatted result appears here…"
-            className="mt-2 min-h-64 font-mono text-xs"
-            spellCheck={false}
-          />
+          {view === 'text' ? (
+            <Textarea
+              id="json-output"
+              value={output}
+              readOnly
+              placeholder="Formatted result appears here…"
+              className="mt-2 min-h-64 font-mono text-xs"
+              spellCheck={false}
+            />
+          ) : treeParse.state === 'ok' ? (
+            <div className="mt-2">
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button size="sm" variant="outline" className="min-h-11" onClick={expandAll}>
+                  Expand all
+                </Button>
+                <Button size="sm" variant="outline" className="min-h-11" onClick={collapseAll}>
+                  Collapse all
+                </Button>
+              </div>
+              <div
+                aria-label="JSON tree"
+                className="mt-2 max-h-96 overflow-y-auto rounded-lg border bg-muted/30 p-2 font-mono text-xs [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border"
+              >
+                <JsonTreeNode value={treeParse.value} keyName={null} index={null} path="$" depth={0} expanded={effectiveExpanded} onToggle={toggleNode} />
+              </div>
+            </div>
+          ) : treeParse.state === 'empty' ? (
+            <p className="mt-2 rounded-lg border bg-muted/30 px-3 py-3 text-sm text-muted-foreground">
+              Paste JSON on the left — the tree builds itself from it.
+            </p>
+          ) : (
+            <div role="alert" className="mt-2 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
+              <p className="font-semibold">
+                Tree needs valid JSON — line {treeParse.line}, column {treeParse.column}
+              </p>
+              <p className="mt-0.5 text-xs opacity-90">{treeParse.message}</p>
+            </div>
+          )}
         </div>
       </div>
 

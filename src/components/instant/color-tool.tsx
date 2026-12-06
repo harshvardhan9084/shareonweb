@@ -2,11 +2,17 @@
 
 // Color Studio — convert any CSS color into every format, sample colors from
 // an image or the screen (EyeDropper where the browser offers it), test WCAG
-// contrast, and build palettes with real HSL math. All conversions are plain
-// arithmetic in this tab; images you sample are never uploaded.
+// contrast, and build palettes with real HSL math. A Coolors-style generator
+// at the bottom makes five random swatches: hues spread across the wheel
+// with saturation and lightness kept in ranges that never look broken —
+// click a swatch to copy its hex, and the lock keeps a color while Space
+// (outside inputs, and never while a dialog is open) regenerates everything
+// else. All conversions are plain arithmetic in this tab; images you sample
+// are never uploaded, and the generator's palette lives in component state
+// only — it is not persisted anywhere.
 
-import { useCallback, useMemo, useRef, useState } from 'react'
-import { Pipette, Eraser } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Pipette, Eraser, Lock, LockOpen, Shuffle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -154,12 +160,114 @@ function CopyRow({ label, value }: { label: string; value: string }) {
   )
 }
 
+// ---------------------------------------------------- palette generator ---
+
+/** One swatch of the Coolors-style strip: the hex to show and copy, the hue
+ *  it was generated from (so a regenerated swatch can steer clear of a
+ *  locked swatch's hue), and whether the user pinned it. */
+interface PaletteColor {
+  hex: string
+  hue: number
+  locked: boolean
+}
+
+/** Seed palette for the very first render — fixed values so the server HTML
+ *  and the client hydration agree, while every Space press afterwards is
+ *  random. Distinct hues with the same restrained ranges as makeSwatch. */
+const SEED_HSL: Array<[number, number, number]> = [
+  [18, 0.78, 0.56],
+  [43, 0.9, 0.6],
+  [160, 0.62, 0.44],
+  [205, 0.72, 0.55],
+  [315, 0.55, 0.62],
+]
+
+function seedSwatches(): PaletteColor[] {
+  return SEED_HSL.map(([h, s, l]) => {
+    const { r, g, b } = hslToRgb(h, s, l)
+    return { hex: `#${hex2(r)}${hex2(g)}${hex2(b)}`, hue: h, locked: false }
+  })
+}
+
+/** One random swatch. Hues are spread evenly from a random base (one fifth
+ *  of the wheel per position, plus jitter) so adjacent swatches always
+ *  differ, then nudged away from any locked swatch's hue; saturation
+ *  42–78% and lightness 40–66% keep every result clearly visible on both
+ *  light and dark cards — never a near-white swatch on a white card. */
+function makeSwatch(base: number, i: number, lockedHues: number[]): PaletteColor {
+  let hue = (base + i * 72 + (Math.random() * 36 - 18) + 360) % 360
+  for (const lockedHue of lockedHues) {
+    const apart = Math.abs(((hue - lockedHue + 540) % 360) - 180)
+    if (apart < 24) {
+      hue = (hue + 44) % 360
+      break
+    }
+  }
+  const s = 0.42 + Math.random() * 0.36
+  const l = 0.4 + Math.random() * 0.26
+  const { r, g, b } = hslToRgb(hue, s, l)
+  return { hex: `#${hex2(r)}${hex2(g)}${hex2(b)}`, hue, locked: false }
+}
+
+function generatePalette(lockedHues: number[]): PaletteColor[] {
+  const base = Math.random() * 360
+  return Array.from({ length: 5 }, (_, i) => makeSwatch(base, i, lockedHues))
+}
+
+/** Same copy pattern as CopyRow: clipboard write, short-lived "copied" chip.
+ *  The lock row is a 44px-tall toggle with aria-pressed, per the tool's
+ *  mobile-first touch rules. */
+function PaletteSwatch({ swatch, onToggleLock }: { swatch: PaletteColor; onToggleLock: () => void }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <div className={cn('overflow-hidden rounded-lg border', swatch.locked && 'border-primary/50')}>
+      <button
+        type="button"
+        className="relative block h-24 w-full sm:h-28"
+        style={{ backgroundColor: swatch.hex }}
+        aria-label={`Copy ${swatch.hex}`}
+        title={`${swatch.hex} — click to copy`}
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(swatch.hex)
+            setCopied(true)
+            setTimeout(() => setCopied(false), 1400)
+          } catch { /* manual copy still possible */ }
+        }}
+      >
+        <span
+          className={cn(
+            'absolute bottom-1.5 left-1.5 rounded bg-black/40 px-1.5 py-0.5 font-mono text-[10px] text-white',
+            copied && 'font-semibold',
+          )}
+        >
+          {copied ? 'copied' : swatch.hex}
+        </span>
+      </button>
+      <button
+        type="button"
+        onClick={onToggleLock}
+        aria-pressed={swatch.locked}
+        aria-label={swatch.locked ? `Unlock ${swatch.hex}` : `Lock ${swatch.hex}`}
+        className={cn(
+          'flex h-11 w-full items-center justify-center gap-1.5 text-xs font-medium transition-colors',
+          swatch.locked ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted/60',
+        )}
+      >
+        {swatch.locked ? <Lock className="size-3.5" aria-hidden="true" /> : <LockOpen className="size-3.5" aria-hidden="true" />}
+        {swatch.locked ? 'Locked' : 'Lock'}
+      </button>
+    </div>
+  )
+}
+
 export function ColorTool() {
   const [input, setInput] = useState('#0f766e')
   const [bgInput, setBgInput] = useState('#ffffff')
   const [imageMsg, setImageMsg] = useState('')
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [hasImage, setHasImage] = useState(false)
+  const [swatches, setSwatches] = useState<PaletteColor[]>(seedSwatches)
 
   const parsed = useMemo(() => parseColor(input), [input])
   const bgParsed = useMemo(() => parseColor(bgInput), [bgInput])
@@ -202,7 +310,18 @@ export function ColorTool() {
     }
   }, [color])
 
-  const eyeDropperSupported = typeof window !== 'undefined' && 'EyeDropper' in window
+  // EyeDropper support is resolved in an effect, not during render: the
+  // render-time `typeof window !== 'undefined' && 'EyeDropper' in window`
+  // check this replaces made the server paint a <label> while a supporting
+  // browser immediately rendered a <button> — a hydration mismatch on every
+  // visit. Starting false everywhere and flipping after mount keeps the
+  // first client render identical to the server's.
+  const [eyeDropperSupported, setEyeDropperSupported] = useState(false)
+  useEffect(() => {
+    // deferred to a task callback — the repo's SSR-safe restore pattern
+    const t = window.setTimeout(() => setEyeDropperSupported('EyeDropper' in window), 0)
+    return () => window.clearTimeout(t)
+  }, [])
 
   const pickScreen = useCallback(async () => {
     try {
@@ -251,6 +370,37 @@ export function ColorTool() {
     }
     img.src = url
   }, [])
+
+  // Palette studio: regenerate every unlocked swatch, keep the locked ones
+  // verbatim (hue included, so the next roll steers around them).
+  const generateSwatches = useCallback(() => {
+    setSwatches((prev) => {
+      const lockedHues = prev.filter((s) => s.locked).map((s) => s.hue)
+      const fresh = generatePalette(lockedHues)
+      return prev.map((s, i) => (s.locked ? s : fresh[i] ?? s))
+    })
+  }, [])
+
+  const toggleLock = useCallback((index: number) => {
+    setSwatches((prev) => prev.map((s, i) => (i === index ? { ...s, locked: !s.locked } : s)))
+  }, [])
+
+  // Space generates — but never while typing, never with shortcut modifiers,
+  // never on key auto-repeat, and never while a dialog, popover or native
+  // <dialog> has the page. preventDefault keeps the page from scrolling.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' && e.key !== ' ') return
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return
+      if (document.querySelector('[role="dialog"][data-state="open"], dialog[open]')) return
+      e.preventDefault()
+      generateSwatches()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [generateSwatches])
 
   return (
     <div className="space-y-4">
@@ -426,6 +576,29 @@ export function ColorTool() {
           <p className="mt-3 text-xs text-muted-foreground">Click any swatch to make it the working color; hover to see its hex.</p>
         </div>
       )}
+
+      {/* ----------------------------------------------- palette studio */}
+      <div className="rounded-xl border bg-card p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold">Palette</h2>
+          <Button type="button" variant="outline" onClick={generateSwatches} className="h-11 px-4">
+            <Shuffle className="size-3.5" aria-hidden="true" /> Generate
+          </Button>
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Press Space to generate — click a swatch to copy, lock it to keep it.
+        </p>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {swatches.map((s, i) => (
+            <PaletteSwatch key={i} swatch={s} onToggleLock={() => toggleLock(i)} />
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">
+          Five swatches with hues spread across the wheel and saturation and lightness held in ranges that
+          always read clearly. Locked swatches survive every regenerate — this palette lives only in the tab
+          while the page is open, nothing is stored.
+        </p>
+      </div>
     </div>
   )
 }

@@ -4,6 +4,7 @@
 //  · Loan: EMI via the standard annuity formula + a full amortization
 //    schedule built month by month, with an optional extra payment whose
 //    savings are computed by simulating the real schedule, not guessed.
+//    A principal-vs-interest split bar draws straight from the summary totals.
 //  · Compound: principal + monthly contributions at annual/monthly/daily
 //    compounding, year-by-year table.
 //  · Goal: required monthly contribution solved backwards from a target.
@@ -62,6 +63,53 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
       <p className="mt-0.5 font-mono text-lg font-semibold tabular-nums">{value}</p>
       {sub && <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>}
+    </div>
+  )
+}
+
+// Principal-vs-interest split bar — the "where the money goes" visual. It
+// always mirrors the summary stats it sits under: the BASE schedule, without
+// extra payments (that comparison lives in its own stat card). Static and
+// honest by design — plain flex segments, no animation, no estimates.
+function SplitBar({ principal, interest }: { principal: number; interest: number }) {
+  const total = principal + interest
+  // Guard: with no valid schedule there is nothing honest to draw — render
+  // nothing rather than an empty bar.
+  if (!(total > 0)) return null
+  // Whole-percent split: principal rounds, interest takes the remainder, so
+  // the two labels always sum to exactly 100%.
+  const principalPct = Math.round((principal / total) * 100)
+  const interestPct = 100 - principalPct
+  return (
+    <div className="rounded-xl border bg-card p-4 sm:p-5">
+      <h2 className="text-sm font-semibold">Principal vs interest — where the money goes</h2>
+      <div
+        role="img"
+        aria-label={`Principal ${principalPct}%, Interest ${interestPct}% of total payable`}
+        className="mt-3 flex h-4 w-full overflow-hidden rounded-full bg-muted"
+      >
+        {/* principal takes its exact share; interest fills the rest, so the
+            rounded track never shows a rounding gap */}
+        <div className="bg-primary" style={{ width: `${(principal / total) * 100}%` }} />
+        <div className="min-w-0 flex-1 bg-destructive" />
+      </div>
+      <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-sm">
+        <span className="inline-flex items-center gap-2">
+          <span aria-hidden="true" className="size-2.5 rounded-full bg-primary" />
+          <span className="text-muted-foreground">Principal</span>
+          <span className="font-mono tabular-nums">{money(principal)}</span>
+          <span className="text-muted-foreground">({principalPct}%)</span>
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span aria-hidden="true" className="size-2.5 rounded-full bg-destructive" />
+          <span className="text-muted-foreground">Interest</span>
+          <span className="font-mono tabular-nums">{money(interest)}</span>
+          <span className="text-muted-foreground">({interestPct}%)</span>
+        </span>
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Total payable {money(total)} — {money(principal)} borrowed plus {money(interest)} in interest.
+      </p>
     </div>
   )
 }
@@ -281,6 +329,8 @@ export function LoanTool() {
                 sub={loan.withExtra ? `paid off ${loan.base.months - loan.withExtra.months} months earlier` : undefined}
               />
             </div>
+            {/* -------------------------------- principal vs interest split */}
+            <SplitBar principal={loan.P} interest={loan.base.totalInterest} />
             <div className="rounded-xl border bg-card">
               <div className="flex flex-wrap items-center gap-3 border-b px-4 py-2.5">
                 <h2 className="text-sm font-semibold">Amortization schedule — every month</h2>
