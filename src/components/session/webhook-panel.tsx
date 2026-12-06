@@ -9,11 +9,15 @@
 // vanish with the session — the panel shows that honestly in its footer.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Check, ChevronDown, ChevronUp, Copy, Inbox, RotateCcw, Trash2 } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, Copy, FlaskConical, Inbox, RotateCcw, Send, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Switch } from '@/components/ui/switch'
+import { Textarea } from '@/components/ui/textarea'
 import type { AppEvent } from '@/lib/types'
 import type { RoomClient } from '@/lib/room-client'
 import { LOCAL_GATEWAY_RELAY, resolveRelayUrl } from '@/lib/relay-endpoint'
@@ -86,6 +90,33 @@ function curlOf(ev: HookEvent, url: string): string {
   return lines.join(' \\\n')
 }
 
+// -- custom response ---------------------------------------------------------
+// Mirror of the relay's validation: the same statuses, the same content
+// types, so the editor can never save something the relay would refuse.
+interface HookResponseConfig {
+  enabled: boolean
+  status: number
+  body: string
+  contentType: 'application/json' | 'text/plain'
+}
+
+const HOOK_RESPONSE_STATUSES = [200, 201, 202, 204, 400, 401, 403, 404, 418, 422, 429, 500, 502, 503]
+const DEFAULT_CFG: HookResponseConfig = { enabled: false, status: 200, body: '', contentType: 'application/json' }
+
+function configOf(env: AppEvent): HookResponseConfig | null {
+  if (env.type !== 'webhook:config') return null
+  const p = env.payload as Record<string, unknown> | null
+  if (!p || typeof p !== 'object') return null
+  const status = Math.round(Number(p.status))
+  if (!HOOK_RESPONSE_STATUSES.includes(status)) return null
+  return {
+    enabled: p.enabled === true,
+    status,
+    body: typeof p.body === 'string' ? p.body : '',
+    contentType: p.contentType === 'text/plain' ? 'text/plain' : 'application/json',
+  }
+}
+
 interface WebhookPanelProps {
   client: RoomClient | null
   code: string
@@ -101,6 +132,28 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
   const [relayBase, setRelayBase] = useState('')
   const [replaying, setReplaying] = useState('')
   const urlRef = useRef<HTMLInputElement>(null)
+  // Custom response: the applied config is what the relay answers with (the
+  // latest 'webhook:config' event — seeded from the snapshot, updated by the
+  // echo of every save); the draft is the editor's working copy. `touched`
+  // keeps a live echo from clobbering unsaved edits.
+  const latestCfg = (list: AppEvent[]): HookResponseConfig | null => {
+    let found: HookResponseConfig | null = null
+    for (const env of list) {
+      const c = configOf(env)
+      if (c) found = c
+    }
+    return found
+  }
+  const [appliedCfg, setAppliedCfg] = useState<HookResponseConfig | null>(() => latestCfg(initialEvents))
+  const [draft, setDraft] = useState<HookResponseConfig>(() => latestCfg(initialEvents) ?? DEFAULT_CFG)
+  // `touchedRef` guards the echo path (subscription callbacks must not depend
+  // on state); `dirty` mirrors it for render — the ref itself is never read
+  // during render.
+  const touchedRef = useRef(false)
+  const [dirty, setDirty] = useState(false)
+  const [cfgError, setCfgError] = useState('')
+  const [testing, setTesting] = useState(false)
+  const [testResult, setTestResult] = useState<string | null>(null)
   // one apply-path: the snapshot history rides in as a prop; live events
   // subscribe here. Ids are stable (the relay ring is the single source), so
   // a refresh that overlaps the live stream dedupes instead of duplicating.
@@ -145,6 +198,12 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
           for (const ev of eventsRef.current) next.add(ev.id)
           return next
         })
+      } else if (env.type === 'webhook:config') {
+        const c = configOf(env)
+        if (c) {
+          setAppliedCfg(c)
+          setDraft((prev) => (touchedRef.current ? prev : c))
+        }
       }
     })
     return off
@@ -192,6 +251,51 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
     })
     setExpanded(null)
     void client?.sendAppEvent('webhook:clear').catch(() => {})
+  }
+
+  const editCfg = (patch: Partial<HookResponseConfig>) => {
+    touchedRef.current = true
+    setDirty(true)
+    setDraft((prev) => ({ ...prev, ...patch }))
+    setCfgError('')
+  }
+
+  const saveCfg = async () => {
+    if (!client) return
+    if (draft.contentType === 'application/json' && draft.body.trim()) {
+      try {
+        JSON.parse(draft.body)
+      } catch (err) {
+        setCfgError(`Not valid JSON: ${(err as Error).message}`)
+        return
+      }
+    }
+    setCfgError('')
+    try {
+      // persist:true → the relay stores it (late joiners replay it) and the
+      // echo applies it here through the same 'appevent' path as everyone.
+      await client.sendAppEvent('webhook:config', { ...draft }, { persist: true })
+      touchedRef.current = false
+      setDirty(false)
+    } catch {
+      /* the reconnecting badge is the honest signal; the draft stays editable */
+    }
+  }
+
+  const testCfg = async () => {
+    if (!hookUrl) return
+    setTesting(true)
+    setTestResult(null)
+    try {
+      const res = await fetch(hookUrl, { method: 'GET' })
+      const text = await res.text()
+      setTestResult(
+        `GET → ${res.status} ${res.statusText || ''}\ncontent-type: ${res.headers.get('content-type') ?? '—'}\n\n${text.slice(0, 400)}`,
+      )
+    } catch {
+      setTestResult('The request did not complete — is the relay reachable?')
+    }
+    setTesting(false)
   }
 
   const replay = async (ev: HookEvent) => {
@@ -260,6 +364,99 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
             Point the sender at this URL — any method, any content type. The session stays open for 24 hours or until
             you end it.
           </p>
+        </CardContent>
+      </Card>
+
+      <Card data-testid="hook-cfg">
+        <CardContent className="p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold text-sm flex items-center gap-2">
+              <FlaskConical className="h-4 w-4 text-primary" /> Custom response
+            </h3>
+            <div className="flex items-center gap-2">
+              <Switch
+                checked={draft.enabled}
+                onCheckedChange={(v) => editCfg({ enabled: v })}
+                aria-label="Enable custom response"
+                data-testid="hook-cfg-enabled"
+              />
+              <Label className="text-xs text-muted-foreground">enabled</Label>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Answer senders with your own status and body instead of the default ok:true. The config lives in the room —
+            everyone in it sees and can change it, and it survives a late join via the room history.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="hook-cfg-status" className="text-xs font-medium text-muted-foreground">Status</Label>
+              <Select value={String(draft.status)} onValueChange={(v) => editCfg({ status: Number(v) })}>
+                <SelectTrigger id="hook-cfg-status" data-testid="hook-cfg-status" aria-label="Response status code" className="mt-1.5">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {HOOK_RESPONSE_STATUSES.map((s) => (
+                    <SelectItem key={s} value={String(s)}>{s}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="hook-cfg-ctype" className="text-xs font-medium text-muted-foreground">Content type</Label>
+              <Select
+                value={draft.contentType}
+                onValueChange={(v) => editCfg({ contentType: v as HookResponseConfig['contentType'] })}
+              >
+                <SelectTrigger id="hook-cfg-ctype" data-testid="hook-cfg-ctype" aria-label="Response content type" className="mt-1.5">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="application/json">application/json</SelectItem>
+                  <SelectItem value="text/plain">text/plain</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div>
+            <Label htmlFor="hook-cfg-body" className="text-xs font-medium text-muted-foreground">
+              Body {draft.status === 204 && <span className="font-normal">(204 sends no body)</span>}
+            </Label>
+            <Textarea
+              id="hook-cfg-body"
+              data-testid="hook-cfg-body"
+              value={draft.body}
+              onChange={(e) => editCfg({ body: e.target.value })}
+              rows={4}
+              placeholder={draft.contentType === 'application/json' ? '{"received": true}' : 'received'}
+              disabled={draft.status === 204}
+              aria-describedby={cfgError ? 'hook-cfg-err' : undefined}
+              className="mt-1.5 font-mono text-xs"
+            />
+            {cfgError && (
+              <p id="hook-cfg-err" role="alert" className="mt-1 text-xs text-destructive">{cfgError}</p>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" className="h-8 gap-1.5" onClick={() => void saveCfg()} disabled={!connected} data-testid="hook-cfg-save">
+              <Check className="h-3.5 w-3.5" /> Save response
+            </Button>
+            <Button size="sm" variant="outline" className="h-8 gap-1.5" onClick={() => void testCfg()} disabled={!hookUrl || testing} data-testid="hook-cfg-test">
+              <Send className="h-3.5 w-3.5" /> {testing ? 'Sending…' : 'Send a test GET'}
+            </Button>
+            <span className="text-xs text-muted-foreground" data-testid="hook-cfg-live">
+              {appliedCfg
+                ? `Live: ${appliedCfg.enabled ? `${appliedCfg.status} · ${appliedCfg.contentType}` : 'default ok:true'}${dirty ? ' (edited — save to apply)' : ''}`
+                : 'Live: default ok:true'}
+            </span>
+          </div>
+          {testResult && (
+            <pre
+              data-testid="hook-cfg-result"
+              className="max-h-40 overflow-auto rounded border bg-muted/30 p-2 font-mono text-xs whitespace-pre-wrap break-all"
+            >
+              {testResult}
+            </pre>
+          )}
         </CardContent>
       </Card>
 
@@ -345,8 +542,8 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
 
       <p className="text-xs text-muted-foreground">
         How private is this? The relay server holds events in memory while the room exists — up to 400, bodies capped
-        at 32 KB — and writes nothing to disk. When the session ends, the inbox is gone. Anyone with the code can send
-        to the URL, so treat the inbox as a test bench, not a secret channel.
+        at 32 KB — and writes nothing to disk. When the session ends, the inbox and the custom response go with it.
+        Anyone with the code can send to the URL, so treat the inbox as a test bench, not a secret channel.
       </p>
     </div>
   )

@@ -11,10 +11,48 @@ import { Button } from '@/components/ui/button'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
 
+// Ranges the browser reports for a video track. Chromium fills width/height/
+// frameRate with {min, max, step}; Firefox and Safari may return nothing.
+interface RangeCaps {
+  min?: number
+  max?: number
+  step?: number
+}
+interface CamCapabilities {
+  width?: RangeCaps
+  height?: RangeCaps
+  frameRate?: RangeCaps
+}
+
+const COMMON_MODES: Array<{ w: number; h: number }> = [
+  { w: 640, h: 480 },
+  { w: 1280, h: 720 },
+  { w: 1920, h: 1080 },
+  { w: 2560, h: 1440 },
+]
+
+const MIC_SEGMENTS = 20
+
+// A mode counts as supported when it sits inside the reported ranges; a
+// missing range cannot rule anything out.
+const inRange = (r: RangeCaps | undefined, v: number): boolean =>
+  !r || ((r.min === undefined || v >= r.min) && (r.max === undefined || v <= r.max))
+
+const rangeLabel = (r: RangeCaps | undefined): string => {
+  if (!r || r.min === undefined || r.max === undefined) return 'not reported'
+  const step = r.step !== undefined && r.step > 1 ? ` step ${r.step}` : ''
+  return `${r.min}–${r.max}${step}`
+}
+
+// Meter segment bands: green through ~70%, amber to ~90%, red near clipping.
+const segmentBand = (i: number): string =>
+  i < 14 ? 'bg-emerald-500' : i < 18 ? 'bg-amber-500' : 'bg-destructive'
+
 interface CamState {
   running: boolean
   error: string
   settings: { width?: number; height?: number; frameRate?: number; aspectRatio?: number } | null
+  capabilities: CamCapabilities | null
   measuredFps: number | null
   devices: Array<{ label: string; id: string }>
   activeId: string
@@ -28,7 +66,7 @@ interface MicState {
 }
 
 export function DeviceTestTool() {
-  const [cam, setCam] = useState<CamState>({ running: false, error: '', settings: null, measuredFps: null, devices: [], activeId: '' })
+  const [cam, setCam] = useState<CamState>({ running: false, error: '', settings: null, capabilities: null, measuredFps: null, devices: [], activeId: '' })
   const [mic, setMic] = useState<MicState>({ running: false, error: '', level: 0, peak: 0, sampleRate: null })
   const [copied, setCopied] = useState(false)
 
@@ -44,7 +82,7 @@ export function DeviceTestTool() {
     camStream.current?.getTracks().forEach((t) => t.stop())
     camStream.current = null
     if (videoRef.current) videoRef.current.srcObject = null
-    setCam((c) => ({ ...c, running: false, measuredFps: null }))
+    setCam((c) => ({ ...c, running: false, capabilities: null, measuredFps: null }))
   }, [])
 
   const stopMic = useCallback(() => {
@@ -79,6 +117,9 @@ export function DeviceTestTool() {
       if (videoRef.current) videoRef.current.srcObject = stream
       const track = stream.getVideoTracks()[0]
       const settings = track.getSettings()
+      // Chromium exposes width/height/frameRate ranges here; Firefox and
+      // Safari may return undefined — the panel falls back to live settings.
+      const caps = track.getCapabilities?.() as CamCapabilities | undefined
       // enumerate all cameras now that permission exists
       const all = await navigator.mediaDevices.enumerateDevices()
       const cams = all.filter((d) => d.kind === 'videoinput')
@@ -86,6 +127,7 @@ export function DeviceTestTool() {
         running: true,
         error: '',
         settings: { width: settings.width, height: settings.height, frameRate: settings.frameRate, aspectRatio: settings.aspectRatio },
+        capabilities: caps ?? null,
         measuredFps: null,
         devices: cams.map((d) => ({ label: d.label || 'Camera', id: d.deviceId })),
         activeId: settings.deviceId ?? deviceId ?? '',
@@ -187,7 +229,10 @@ export function DeviceTestTool() {
     }
   }
 
-  const barWidth = (v: number) => `${Math.round(Math.min(1, v) * 100)}%`
+  // 20-segment VU meter: how many blocks the current level lights, and
+  // which block carries the held-peak tick (none at 0).
+  const litSegments = Math.round(Math.min(1, Math.max(0, mic.level)) * MIC_SEGMENTS)
+  const peakSegment = Math.min(MIC_SEGMENTS - 1, Math.round(Math.min(1, Math.max(0, mic.peak)) * MIC_SEGMENTS) - 1)
 
   return (
     <div className="space-y-4">
@@ -242,6 +287,49 @@ export function DeviceTestTool() {
                   <dd className="mt-0.5 font-mono">{cam.settings?.aspectRatio ? (Math.round(cam.settings.aspectRatio * 100) / 100).toFixed(2) : '?'}</dd>
                 </div>
               </dl>
+              <div data-testid="cam-capabilities" className="mt-3 rounded-lg border bg-background px-3 py-2.5">
+                <p className="text-xs font-medium text-muted-foreground">Supported modes</p>
+                {cam.capabilities ? (
+                  <>
+                    <div className="mt-2 grid grid-cols-3 gap-2 text-xs">
+                      <div>
+                        <p className="text-muted-foreground">Width</p>
+                        <p className="font-mono">{rangeLabel(cam.capabilities.width)}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Height</p>
+                        <p className="font-mono">{rangeLabel(cam.capabilities.height)}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Frame rate</p>
+                        <p className="font-mono">{rangeLabel(cam.capabilities.frameRate)}</p>
+                      </div>
+                    </div>
+                    <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Common modes checked against the reported ranges">
+                      {COMMON_MODES.map((m) => {
+                        const ok = inRange(cam.capabilities?.width, m.w) && inRange(cam.capabilities?.height, m.h)
+                        return (
+                          <li
+                            key={`${m.w}x${m.h}`}
+                            className={cn(
+                              'rounded-md border px-2 py-1 text-xs',
+                              ok
+                                ? 'border-emerald-600/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
+                                : 'border-border bg-muted/50 text-muted-foreground',
+                            )}
+                          >
+                            <span className="font-mono">{m.w}×{m.h}</span> · {ok ? 'supported' : 'out of range'}
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </>
+                ) : (
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    This browser does not expose the camera&apos;s capability list — showing live settings instead.
+                  </p>
+                )}
+              </div>
               {cam.devices.length > 1 && (
                 <div className="mt-3 space-y-1.5">
                   <label htmlFor="dt-cam" className="text-xs font-medium text-muted-foreground">Switch camera</label>
@@ -282,13 +370,29 @@ export function DeviceTestTool() {
           <div className="mt-3 rounded-lg border bg-background p-4">
             {mic.running ? (
               <>
-                <p className="text-sm text-muted-foreground">Speak normally — the bar tracks your voice level.</p>
-                <div className="mt-3 h-4 w-full overflow-hidden rounded-full bg-muted">
-                  <div className="h-full rounded-full bg-primary transition-[width] duration-75" style={{ width: barWidth(mic.level) }} />
+                <p className="text-sm text-muted-foreground">Speak normally — the segments track your voice level.</p>
+                <div
+                  data-testid="mic-segments"
+                  role="meter"
+                  aria-label="Microphone level"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(mic.level * 100)}
+                  className="mt-3 flex h-4 w-full gap-0.5"
+                >
+                  {Array.from({ length: MIC_SEGMENTS }, (_, i) => (
+                    <div
+                      key={i}
+                      className={cn(
+                        'flex-1 rounded-[2px]',
+                        i < litSegments ? segmentBand(i) : i === peakSegment ? 'bg-foreground/70' : 'bg-muted',
+                      )}
+                    />
+                  ))}
                 </div>
-                <div className="relative mt-1.5 h-2 w-full">
-                  <div className="absolute h-2 w-0.5 rounded bg-foreground/70" style={{ left: barWidth(mic.peak) }} aria-hidden="true" />
-                </div>
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  Green below 70% · amber to 90% · red above — the grey block marks the held peak.
+                </p>
                 <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <dt className="text-xs text-muted-foreground">Level (RMS)</dt>

@@ -11,12 +11,14 @@
 // crack-time table at two attacker speeds. No network calls, no storage.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Copy, Eye, EyeOff, ListChecks, ShieldCheck } from 'lucide-react'
+import { Check, Copy, Eye, EyeOff, ListChecks, ShieldCheck, Wand2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { generatePassword, PW_HANDOFF_KEY } from '@/components/instant/password-tool'
+import { usePlatform } from '@/lib/store'
 
 // --- dictionary: the passwords that fail first in every real leak ------------
 const COMMON = [
@@ -205,6 +207,18 @@ export function PasswordStrengthTool() {
     setCopied(true)
   }
 
+  // Handoff to the generator: a strong 16-char password is produced locally,
+  // stored for the generator tool to pick up, and the generator opens.
+  const generateStronger = () => {
+    const value = generatePassword(16, { upper: true, digits: true, symbols: true, noAmbiguous: true })
+    try {
+      window.sessionStorage.setItem(PW_HANDOFF_KEY, JSON.stringify({ value, at: Date.now() }))
+    } catch {
+      // storage unavailable — still open the generator
+    }
+    usePlatform.getState().openApp('password')
+  }
+
   return (
     <div className="space-y-4">
       <Card>
@@ -236,6 +250,17 @@ export function PasswordStrengthTool() {
               <Badge variant="outline">{a.entropyBits.toFixed(0)} bits of entropy</Badge>
               <Badge variant="outline">{a.length} chars</Badge>
               {a.poolSize > 0 && <Badge variant="outline">pool of {a.poolSize} characters</Badge>}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="ml-auto gap-1.5 rounded-full"
+                data-testid="pw-stronger-pill"
+                onClick={generateStronger}
+              >
+                <Wand2 className="h-4 w-4" aria-hidden="true" />
+                Generate a stronger one
+              </Button>
             </div>
           )}
           {pw.length > 0 && (

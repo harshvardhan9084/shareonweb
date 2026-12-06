@@ -25,6 +25,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
 import { toast } from 'sonner'
 import { formatDistanceToNowStrict } from 'date-fns'
 import {
@@ -32,6 +40,7 @@ import {
   CloudUpload,
   Copy,
   Download,
+  Keyboard,
   Loader2,
   PencilLine,
   Trash2,
@@ -42,6 +51,18 @@ import { cn } from '@/lib/utils'
 const SAVE_DEBOUNCE_MS = 400
 const IDLE_WINDOW_MS = 1400 // remote merge only when local typing paused this long
 const MAX_NOTE_CHARS = 100_000
+
+// Cheat-sheet groups — lists only the shortcuts actually implemented in the
+// key listener below. Clear stays behind its confirmation dialog.
+const SHORTCUT_GROUPS: Array<{ title: string; items: Array<[string, string]> }> = [
+  {
+    title: 'Editing',
+    items: [
+      ['Ctrl S / ⌘ S', 'Save the note right now — skips the autosave pause'],
+      ['Esc', 'Leave the note editor'],
+    ],
+  },
+]
 
 interface NotePanelProps {
   client: RoomClient | null
@@ -68,6 +89,7 @@ export function NotePanel({ client, initialDoc, participants, selfId, connected 
 
   const lastTypedAtRef = useRef(0)
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
   const savingRef = useRef(false)
   const queuedRemoteRef = useRef<NoteDoc | null>(null)
   const stateRef = useRef(state)
@@ -124,6 +146,33 @@ export function NotePanel({ client, initialDoc, participants, selfId, connected 
     setSaved(false)
     saveTimerRef.current = setTimeout(() => void saveNow(), SAVE_DEBOUNCE_MS)
   }, [saveNow])
+
+  // Latest save for the keyboard shortcut below — updated every render, the
+  // same refresh pattern as stateRef above.
+  const saveNowRef = useRef(saveNow)
+  saveNowRef.current = saveNow
+
+  // Keyboard shortcuts. Ctrl/Cmd+S saves immediately, even mid-typing (the
+  // debounce would otherwise wait up to 400 ms more). Esc leaves the editor.
+  // No single-letter shortcuts: keystrokes meant for the note must never be
+  // hijacked, and clearing stays behind its confirmation dialog.
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      const meta = e.metaKey || e.ctrlKey
+      if (!meta) {
+        if (e.key === 'Escape' && e.target === textareaRef.current) {
+          textareaRef.current?.blur()
+        }
+        return
+      }
+      if (!e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') {
+        e.preventDefault()
+        void saveNowRef.current()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   // ------------------------------------------------------------- remote path
   useEffect(() => {
@@ -220,6 +269,47 @@ export function NotePanel({ client, initialDoc, participants, selfId, connected 
       <Card className="overflow-hidden">
         <div className="flex items-center gap-2 border-b bg-muted/40 px-4 py-2.5">
           <p className="text-sm font-semibold">Shared note</p>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-7 gap-1.5 rounded-full px-3 text-xs"
+                data-testid="note-shortcuts"
+                aria-label="Note keyboard shortcuts"
+              >
+                <Keyboard className="size-3" aria-hidden="true" /> Shortcuts
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle className="font-display">Note shortcuts</DialogTitle>
+                <DialogDescription>
+                  Only actions this panel already has, mapped to keys. The note keeps
+                  autosaving as you type, and clearing it always asks first.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4">
+                {SHORTCUT_GROUPS.map((group) => (
+                  <div key={group.title}>
+                    <p className="pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      {group.title}
+                    </p>
+                    <ul className="divide-y overflow-hidden rounded-lg border">
+                      {group.items.map(([keys, what]) => (
+                        <li key={keys} className="flex items-center gap-3 px-3 py-2 text-sm">
+                          <kbd className="min-w-16 shrink-0 rounded border bg-muted px-1.5 py-0.5 text-center font-mono text-xs">
+                            {keys}
+                          </kbd>
+                          <span className="text-muted-foreground">{what}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </DialogContent>
+          </Dialog>
           <span
             className={cn(
               'ml-auto inline-flex items-center gap-1.5 text-[11px] font-medium',
@@ -241,6 +331,7 @@ export function NotePanel({ client, initialDoc, participants, selfId, connected 
         </div>
         <CardContent className="p-0">
           <Textarea
+            ref={textareaRef}
             value={state.text}
             onChange={(e) => onEdit(e.target.value)}
             placeholder={

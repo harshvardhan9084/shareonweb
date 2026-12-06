@@ -60,6 +60,10 @@ function encodeFrame(
   encoder.writeFrame(index, width, height, { palette, delay: delayMs, repeat: 0 })
 }
 
+// Playback speed multipliers — frames are sampled once over the trimmed
+// range, then played faster or slower via the per-frame delay.
+const SPEEDS = [0.25, 0.5, 1, 1.5, 2, 3, 4]
+
 interface GifResult {
   name: string
   blob: Blob
@@ -82,6 +86,7 @@ export function GifTool() {
   const [start, setStart] = useState(0)
   const [clipLen, setClipLen] = useState(5)
   const [fps, setFps] = useState(10)
+  const [speed, setSpeed] = useState(1)
   const [width, setWidth] = useState(480)
   const [dither, setDither] = useState(true)
 
@@ -167,7 +172,8 @@ export function GifTool() {
       if (!ctx) throw new Error('Canvas is unavailable in this browser.')
       const len = Math.min(clipLen, duration - start)
       const frameCount = Math.max(1, Math.round(len * fps))
-      const delayMs = 1000 / fps
+      // speed only changes playback: same sampled frames, shorter delay each
+      const delayMs = Math.round(1000 / (fps * speed))
       const encoder = GIFEncoder()
       for (let i = 0; i < frameCount; i++) {
         const t = start + (i * len) / frameCount
@@ -205,7 +211,7 @@ export function GifTool() {
     } finally {
       setBusy(null)
     }
-  }, [start, clipLen, fps, width, dither, duration])
+  }, [start, clipLen, fps, speed, width, dither, duration])
 
   // ------------------------------------------------------- gif → smaller
   const shrinkGif = useCallback(async () => {
@@ -300,7 +306,7 @@ export function GifTool() {
               Start over
             </Button>
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <label className="text-xs font-medium text-muted-foreground">
               Start (s)
               <Input type="number" className="mt-1 h-9" step={0.1} min={0} max={duration} value={start}
@@ -319,6 +325,13 @@ export function GifTool() {
               </select>
             </label>
             <label className="text-xs font-medium text-muted-foreground">
+              Speed
+              <select data-testid="gif-speed" className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm" value={speed}
+                onChange={(e) => setSpeed(Number(e.target.value))}>
+                {SPEEDS.map((v) => <option key={v} value={v}>{v}×</option>)}
+              </select>
+            </label>
+            <label className="text-xs font-medium text-muted-foreground">
               Width
               <select className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm" value={width}
                 onChange={(e) => setWidth(Number(e.target.value))}>
@@ -326,6 +339,14 @@ export function GifTool() {
               </select>
             </label>
           </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {speed === 1
+              ? 'Speed 1× plays the sampled frames at the source pace.'
+              : `Speed ${speed}× ${speed > 1 ? 'shortens' : 'lengthens'} playback — the same frames play ${speed}× as fast, so the GIF runs about ${(Math.max(0.1, Math.min(clipLen, duration - start)) / speed).toFixed(1)} s.`}
+            {fps * speed > 50
+              ? ' At this frame rate × speed the per-frame delay falls under the GIF format\'s ~20 ms floor, so browsers may play it slower than the math says.'
+              : ''}
+          </p>
           <label className="mt-3 flex items-center gap-2 text-sm">
             <input type="checkbox" className="accent-[oklch(0.55_0.14_190)]" checked={dither}
               onChange={(e) => setDither(e.target.checked)} />

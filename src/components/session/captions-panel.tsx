@@ -32,6 +32,8 @@ import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import {
+  Check,
+  Copy,
   Keyboard,
   Languages,
   Mic,
@@ -164,6 +166,7 @@ export function CaptionsPanel({
   const [translateOn, setTranslateOn] = useState(false)
   const [targetLang, setTargetLang] = useState('en-US')
   const [translations, setTranslations] = useState<Record<string, string>>({})
+  const [copied, setCopied] = useState(false)
 
   // ------------------------------------------------------------- refs (live)
   const clientRef = useRef(client)
@@ -487,6 +490,25 @@ export function CaptionsPanel({
     if (el) el.scrollTop = el.scrollHeight
   }, [lines, interim])
 
+  // ------------------------------------------------------------- copy out
+  async function copyTranscript() {
+    // Same speaker/time/text the feed renders — nothing more, nothing less.
+    const transcript = lines
+      .map((l) => {
+        const who = l.mine ? 'You' : l.by
+        const time = new Date(l.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        return `${who} ${time}\n${l.text}`
+      })
+      .join('\n')
+    try {
+      await navigator.clipboard.writeText(transcript)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      toast.error('Your browser blocked clipboard access, select the lines manually.')
+    }
+  }
+
   // ---------------------------------------------------------------- derived
   const canSend = connected && Boolean(client)
   const showTranslations = translateOn && targetLang !== 'original'
@@ -635,6 +657,25 @@ export function CaptionsPanel({
               <Languages className="size-3" aria-hidden="true" /> translating → {targetLabel}
             </span>
           )}
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-auto h-7 gap-1.5 border-stage-border bg-stage-soft px-2.5 text-[11px] text-stage-foreground hover:bg-stage-raised"
+            onClick={copyTranscript}
+            disabled={lines.length === 0}
+            aria-label="Copy transcript"
+            data-testid="captions-copy"
+          >
+            {copied ? (
+              <>
+                <Check className="size-3" aria-hidden="true" /> Copied
+              </>
+            ) : (
+              <>
+                <Copy className="size-3" aria-hidden="true" /> Copy transcript
+              </>
+            )}
+          </Button>
           <span className="ml-auto rounded-full border border-stage-border bg-stage-soft px-2.5 py-0.5 text-[11px] text-stage-muted">
             {participants.length} in session
           </span>

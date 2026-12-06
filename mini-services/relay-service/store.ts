@@ -101,6 +101,9 @@ export interface SnapshotRoomInput {
   doc: unknown;
   appEvents: unknown[];
   files: Map<string, StoredFile>;
+  /** Webhook Inspector custom response (validated in index.ts); optional so
+   *  older callers without the field keep compiling. */
+  hookResponse?: unknown;
 }
 
 export interface RoomSnapshot {
@@ -113,6 +116,7 @@ export interface RoomSnapshot {
   doc: unknown;
   appEvents: unknown[];
   files: StoredFile[];
+  hookResponse?: unknown;
 }
 
 export interface PersistedState {
@@ -174,6 +178,7 @@ export function buildRoomSnapshot(room: SnapshotRoomInput): RoomSnapshot {
     doc: room.doc ? { ...(room.doc as object) } : null,
     appEvents: room.appEvents.slice(),
     files: [],
+    hookResponse: room.hookResponse ?? null,
   };
 
   // Completed files within the per-file cap carry their chunks; everything
@@ -203,6 +208,7 @@ export function hydrateRoom(snapshot: RoomSnapshot): {
   polls: Map<string, unknown>;
   doc: unknown;
   appEvents: unknown[];
+  hookResponse: unknown;
   emptySince: number;
 } {
   return {
@@ -216,6 +222,7 @@ export function hydrateRoom(snapshot: RoomSnapshot): {
     polls: new Map((snapshot.polls ?? []).map((p) => [(p as { id: string }).id, p])),
     doc: snapshot.doc ?? null,
     appEvents: snapshot.appEvents ?? [],
+    hookResponse: snapshot.hookResponse ?? null,
     emptySince: Date.now(),
   };
 }

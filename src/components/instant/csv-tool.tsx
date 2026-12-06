@@ -25,6 +25,68 @@ const DELIMS: Array<{ id: Delim; label: string }> = [
   { id: '|', label: 'Pipe |' },
 ]
 
+type DelimChoice = Delim | 'auto'
+
+const SNIFF_CANDIDATES: Delim[] = [',', ';', '\t', '|']
+
+const SNIFF_LABEL: Record<Delim, string> = {
+  ',': 'Comma',
+  ';': 'Semicolon',
+  '\t': 'Tab',
+  '|': 'Pipe',
+}
+
+/** Delimiter sniffing for Auto mode: count each candidate across the first
+ *  ~5 non-empty lines, skipping everything inside double quotes (RFC 4180 —
+ *  `""` is an escaped quote, not a quote toggle). The winner is the delimiter
+ *  with the highest consistent per-line count; ties resolve to comma. */
+function sniffDelim(src: string): Delim {
+  const lines: string[] = []
+  for (const raw of src.split(/\r\n|\r|\n/)) {
+    if (raw.trim() !== '') lines.push(raw)
+    if (lines.length === 5) break
+  }
+  if (lines.length === 0) return ','
+  const perLine: Record<Delim, number[]> = { ',': [], ';': [], '\t': [], '|': [] }
+  for (const line of lines) {
+    const counts: Record<Delim, number> = { ',': 0, ';': 0, '\t': 0, '|': 0 }
+    let inQuote = false
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i]
+      if (c === '"') {
+        if (inQuote && line[i + 1] === '"') i++ // escaped "" stays inside the quotes
+        else inQuote = !inQuote
+        continue
+      }
+      if (!inQuote && (c === ',' || c === ';' || c === '\t' || c === '|')) counts[c]++
+    }
+    for (const d of SNIFF_CANDIDATES) perLine[d].push(counts[d])
+  }
+  let best: Delim = ','
+  let bestAgree = 0
+  let bestMode = 0
+  for (const d of SNIFF_CANDIDATES) {
+    // modal count among the lines that actually contain this delimiter
+    const freq = new Map<number, number>()
+    let mode = 0
+    let modeFreq = 0
+    for (const c of perLine[d]) {
+      if (c === 0) continue
+      const f = (freq.get(c) ?? 0) + 1
+      freq.set(c, f)
+      if (f > modeFreq || (f === modeFreq && c > mode)) { mode = c; modeFreq = f }
+    }
+    if (mode === 0) continue
+    const agree = perLine[d].filter((c) => c === mode).length
+    if (agree > bestAgree || (agree === bestAgree && mode > bestMode)) {
+      best = d
+      bestAgree = agree
+      bestMode = mode
+    }
+  }
+  return best
+}
+
 interface ParseResult {
   rows: string[][]
   warnings: string[]
@@ -123,11 +185,16 @@ interface GridResult {
 
 export function CsvTool() {
   const [dir, setDir] = useState<Dir>('csv2json')
-  const [delim, setDelim] = useState<Delim>(',')
+  const [delimChoice, setDelimChoice] = useState<DelimChoice>('auto')
   const [hasHeader, setHasHeader] = useState(true)
   const [inferTypes, setInferTypes] = useState(true)
   const [input, setInput] = useState('name,role,tags\n"Asha, senior",lead,"on-call,\n rotations"\nBen,reviewer,\nChen,reviewer,')
   const [copied, setCopied] = useState(false)
+
+  // Auto mode: sniff the delimiter from the pasted text; a manual choice
+  // always overrides. Recomputed as the text changes.
+  const sniffed = useMemo(() => sniffDelim(input), [input])
+  const delim: Delim = delimChoice === 'auto' ? sniffed : delimChoice
 
   // ----------------------------------------------------------- csv → json --
   const grid = useMemo<GridResult | null>(() => {
@@ -257,18 +324,26 @@ export function CsvTool() {
             </button>
           ))}
           <div className="ml-auto flex flex-wrap items-center gap-x-5 gap-y-2">
-            <div className="flex items-center gap-2">
-              <Label htmlFor="csv-delim" className="text-xs text-muted-foreground">Delimiter</Label>
-              <select
-                id="csv-delim"
-                value={delim}
-                onChange={(e) => setDelim(e.target.value as Delim)}
-                className="h-8 rounded-lg border bg-background px-2 text-xs"
-              >
-                {DELIMS.map((d) => (
-                  <option key={d.id} value={d.id}>{d.label}</option>
-                ))}
-              </select>
+            <div>
+              <div className="flex items-center gap-2">
+                <Label htmlFor="csv-delim" className="text-xs text-muted-foreground">Delimiter</Label>
+                <select
+                  id="csv-delim"
+                  value={delimChoice}
+                  onChange={(e) => setDelimChoice(e.target.value as DelimChoice)}
+                  className="h-8 rounded-lg border bg-background px-2 text-xs"
+                >
+                  <option value="auto">Auto-detect</option>
+                  {DELIMS.map((d) => (
+                    <option key={d.id} value={d.id}>{d.label}</option>
+                  ))}
+                </select>
+              </div>
+              {delimChoice === 'auto' && input.trim() !== '' && (
+                <p data-testid="csv-delim-detected" className="mt-1 text-xs text-muted-foreground">
+                  Detected: {SNIFF_LABEL[sniffed]}
+                </p>
+              )}
             </div>
             {dir === 'csv2json' && (
               <label className="flex items-center gap-2 text-xs">

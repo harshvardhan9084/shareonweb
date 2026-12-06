@@ -15,6 +15,13 @@ import { callAiTask, AiCallError } from '@/lib/ai-usage'
 
 const DOC_CAP = 30_000
 
+const SUGGESTIONS = [
+  'Summarize this document',
+  'What are the key points?',
+  'List all important dates and numbers',
+  'Explain the main sections in simple words',
+]
+
 interface Turn {
   role: 'user' | 'assistant'
   content: string
@@ -70,8 +77,8 @@ export function ChatWithPdfTool() {
     }
   }, [])
 
-  const ask = useCallback(async () => {
-    const q = question.trim()
+  const ask = useCallback(async (override?: string) => {
+    const q = (override ?? question).trim()
     if (!q || !docText || running) return
     const history = turns
     setTurns((prev) => [...prev, { role: 'user', content: q }])
@@ -197,6 +204,21 @@ export function ChatWithPdfTool() {
           </div>
 
           <div className="mt-4">
+            {turns.length === 0 && (
+              <div data-testid="pdf-suggest-chips" aria-label="Suggested questions" className="mb-2.5 flex flex-wrap gap-2">
+                {SUGGESTIONS.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    disabled={running}
+                    onClick={() => void ask(s)}
+                    className="rounded-full border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            )}
             <Textarea
               value={question}
               onChange={(e) => setQuestion(e.target.value)}

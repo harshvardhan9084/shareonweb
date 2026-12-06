@@ -27,7 +27,7 @@ interface Booking {
 
 const LS_KEY = 'sow-appt-v1'
 
-interface Stored { services: Service[]; bookings: Booking[]; start: string; end: string }
+interface Stored { services: Service[]; bookings: Booking[]; start: string; end: string; buffer: number }
 
 const DEFAULTS: Stored = {
   services: [
@@ -37,6 +37,13 @@ const DEFAULTS: Stored = {
   bookings: [],
   start: '10:00',
   end: '18:00',
+  buffer: 0,
+}
+
+/** Buffer is stored in minutes (0–120); anything else falls back to 0. */
+function clampBuffer(v: unknown): number {
+  const n = typeof v === 'number' ? Math.round(v) : Number.NaN
+  return Number.isFinite(n) ? Math.min(Math.max(n, 0), 120) : 0
 }
 
 function loadAppt(): Stored | null {
@@ -44,7 +51,10 @@ function loadAppt(): Stored | null {
     const raw = window.localStorage.getItem(LS_KEY)
     if (raw) {
       const p = JSON.parse(raw) as Stored
-      if (Array.isArray(p.services) && Array.isArray(p.bookings)) return p
+      if (Array.isArray(p.services) && Array.isArray(p.bookings)) {
+        // Older payloads predate `buffer` — normalize rather than trust them.
+        return { ...p, buffer: clampBuffer(p.buffer) }
+      }
     }
   } catch {
     /* ignore */
@@ -167,22 +177,39 @@ export function AppointmentTool() {
   const [copied, setCopied] = useState<string | null>(null)
 
   const service = state.services.find((s) => s.id === serviceId) ?? state.services[0]
+  const buffer = state.buffer
 
   const slots = useMemo(() => {
     if (!service) return []
     const start = hmToMin(state.start || '10:00')
     const end = hmToMin(state.end || '18:00')
-    const step = Math.max(5, service.minutes)
+    // The buffer is breathing room kept free BETWEEN bookings, so it spaces
+    // the grid out — but the last event of the day may still end exactly at
+    // closing time, so only the event itself must fit inside the window.
+    const step = Math.max(5, service.minutes + buffer)
     const out: string[] = []
     for (let t = start; t + service.minutes <= end; t += step) {
       out.push(minToHm(t))
     }
     return out
-  }, [state, service])
+  }, [state, service, buffer])
 
+  // A booking blocks more than its own slot: the padded range
+  // [start − buffer, start + duration + buffer) is untouchable, which also
+  // keeps a longer event from silently double-booking shorter slots.
   const bookedOn = useMemo(() => {
-    return new Set(state.bookings.filter((b) => b.date === date).map((b) => b.start))
-  }, [state, date])
+    const blocked = new Set<string>()
+    for (const b of state.bookings) {
+      if (b.date !== date) continue
+      const from = hmToMin(b.start) - buffer
+      const to = hmToMin(b.start) + b.minutes + buffer
+      for (const t of slots) {
+        const m = hmToMin(t)
+        if (m >= from && m < to) blocked.add(t)
+      }
+    }
+    return blocked
+  }, [state, date, buffer, slots])
 
   const book = useCallback(() => {
     if (!service || !bookStart) return
@@ -293,6 +320,18 @@ export function AppointmentTool() {
               <Label htmlFor="ap-end" className="text-xs font-medium text-muted-foreground">Work until</Label>
               <Input id="ap-end" type="time" value={state.end} onChange={(e) => writeAppt({ ...state, end: e.target.value })} className="mt-1.5" />
             </div>
+            <div className="w-24">
+              <Label htmlFor="ap-buffer" className="text-xs font-medium text-muted-foreground">Buffer (min)</Label>
+              <Input
+                id="ap-buffer"
+                data-testid="appt-buffer"
+                value={String(buffer)}
+                onChange={(e) => writeAppt({ ...state, buffer: clampBuffer(Number(e.target.value) || 0) })}
+                inputMode="numeric"
+                aria-describedby="ap-buffer-hint"
+                className="mt-1.5 font-mono"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -317,6 +356,12 @@ export function AppointmentTool() {
           {service
             ? `Free ${service.name.toLowerCase()} slots on ${prettyDate(date)} — pick one, then press Book.`
             : 'Add a service first.'}
+          {service && buffer > 0 && (
+            <span id="ap-buffer-hint" className="mt-1 block">
+              A {buffer}-minute buffer is kept free between bookings — back-to-back slots are spaced
+              {' '}{service.minutes + buffer} minutes apart, and each event's padded range blocks the slots around it.
+            </span>
+          )}
         </p>
         {slots.length > 0 && (
           <div className="mt-3 grid max-h-56 grid-cols-3 gap-1.5 overflow-y-auto sm:grid-cols-5 lg:grid-cols-8" role="listbox" aria-label="Available time slots">

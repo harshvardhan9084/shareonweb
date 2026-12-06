@@ -25,6 +25,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Separator } from '@/components/ui/separator'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
 
 // ------------------------------------------------------------- formatting ---
@@ -345,6 +346,9 @@ const TEMP_TO_C: Record<string, (v: number) => number> = {
   '°R': (v) => ((v - 491.67) * 5) / 9,
 }
 
+/** The six categories pinned above the full chip list, in display order. */
+const POPULAR_CATEGORY_IDS = ['length', 'temperature', 'mass', 'volume', 'data', 'speed'] as const
+
 const TEMP_FROM_C: Record<string, (v: number) => number> = {
   '°C': (v) => v,
   '°F': (v) => (v * 9) / 5 + 32,
@@ -664,6 +668,22 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 
 // ------------------------------------------------------------- units mode ---
 
+/** One category chip — used by both the popular row and the full list. */
+function CategoryChip({ id, name, active, onPick }: { id: string; name: string; active: boolean; onPick: (id: string) => void }) {
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant={active ? 'default' : 'outline'}
+      aria-pressed={active}
+      onClick={() => onPick(id)}
+      className="min-h-11 rounded-full px-4"
+    >
+      {name}
+    </Button>
+  )
+}
+
 function UnitsMode() {
   const [catId, setCatId] = useState('length')
   const [fromSym, setFromSym] = useState(DEFAULT_PAIR.length[0])
@@ -727,20 +747,20 @@ function UnitsMode() {
 
   return (
     <div>
-      {/* category chips */}
+      {/* pinned popular categories, then the complete list — same chips, same handler */}
+      <div data-testid="units-popular-row" className="space-y-1.5">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Popular</p>
+        <div role="group" aria-label="Popular unit categories" className="flex flex-wrap gap-2">
+          {POPULAR_CATEGORY_IDS.map((id) => {
+            const c = CATEGORIES.find((cat) => cat.id === id)
+            return c ? <CategoryChip key={c.id} id={c.id} name={c.name} active={c.id === catId} onPick={pickCategory} /> : null
+          })}
+        </div>
+      </div>
+      <Separator className="my-3" />
       <div role="group" aria-label="Unit category" className="flex flex-wrap gap-2">
         {CATEGORIES.map((c) => (
-          <Button
-            key={c.id}
-            type="button"
-            size="sm"
-            variant={c.id === catId ? 'default' : 'outline'}
-            aria-pressed={c.id === catId}
-            onClick={() => pickCategory(c.id)}
-            className="min-h-11 rounded-full px-4"
-          >
-            {c.name}
-          </Button>
+          <CategoryChip key={c.id} id={c.id} name={c.name} active={c.id === catId} onPick={pickCategory} />
         ))}
       </div>
 

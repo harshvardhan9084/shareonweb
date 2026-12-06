@@ -75,6 +75,136 @@ function mixedStr(f: Frac): string | null {
   return rem === 0 ? `${sign}${whole}` : `${sign}${whole} ${rem}/${f.d}`
 }
 
+const MAX_WHOLE_PIES = 6
+/** Above this denominator, individual slice lines turn to mush — fall back to
+ *  one exact-proportion wedge instead of drawing thousands of paths. */
+const SLICE_CAP = 24
+
+/** Word form of a denominator for aria labels: 3 → "third"/"thirds". */
+function denomWord(d: number, plural: boolean): string {
+  if (d === 1) return 'whole'
+  const words: Record<number, [string, string]> = {
+    2: ['half', 'halves'],
+    3: ['third', 'thirds'],
+    4: ['quarter', 'quarters'],
+  }
+  const w = words[d]
+  if (w) return plural ? w[1] : w[0]
+  return plural ? `${d}ths` : `${d}th`
+}
+
+/**
+ * Pie picture of the answer: one full pie per whole unit (capped at six, with
+ * an honest "+ N more" beyond that) plus a final pie holding the remainder's
+ * slices. Negative answers draw the absolute shape with an explicit sign
+ * label, never a mirrored or inverted pie.
+ */
+function FractionVisual({ n, d }: { n: number; d: number }) {
+  if (d === 0) return null
+  const an = Math.abs(n)
+  const ad = Math.abs(d)
+  const negative = n < 0
+  const whole = Math.floor(an / ad)
+  const rem = an % ad
+  const shownWhole = Math.min(whole, MAX_WHOLE_PIES)
+  const more = whole - shownWhole
+  const approx = ad > SLICE_CAP
+  // each pie: slices = wedges it is divided into, filled = how many are primary
+  const pies: Array<{ slices: number; filled: number }> = []
+  for (let i = 0; i < shownWhole; i++) pies.push({ slices: 1, filled: 1 })
+  if (rem > 0) pies.push({ slices: ad, filled: rem })
+  if (pies.length === 0) pies.push({ slices: ad, filled: 0 })
+
+  const SIZE = 44
+  const GAP = 10
+  const width = pies.length * SIZE + (pies.length - 1) * GAP
+
+  let label: string
+  if (whole > 0 && rem > 0) {
+    label = `${fmtInt(an)} ${denomWord(ad, true)}: ${whole} whole and ${rem} ${denomWord(ad, false)}`
+  } else if (whole > 0) {
+    label = `${fmtInt(an)} ${denomWord(ad, true)}: ${whole} whole`
+  } else {
+    label = `${fmtInt(an)} ${denomWord(ad, true)}: ${rem} of ${ad} slices filled`
+  }
+  if (negative) label += ' (negative — drawn as the absolute value)'
+
+  return (
+    <div data-testid="frac-visual" className="rounded-xl border bg-card p-4">
+      <p className="text-xs font-medium text-muted-foreground">Pie view</p>
+      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        {negative && (
+          <span aria-hidden="true" className="font-display text-2xl font-semibold leading-none text-destructive">
+            −
+          </span>
+        )}
+        <svg role="img" aria-label={label} width={width} height={SIZE} viewBox={`0 0 ${width} ${SIZE}`} className="max-w-full">
+          {pies.map((pie, pi) => {
+            const cx = pi * (SIZE + GAP) + SIZE / 2
+            const cy = SIZE / 2
+            const r = SIZE / 2 - 1
+            if (pie.slices === 1) {
+              return <circle key={pi} cx={cx} cy={cy} r={r} className="fill-primary" stroke="var(--card)" strokeWidth={1.5} />
+            }
+            if (approx) {
+              // one wedge sweeping the exact proportion — no per-slice lines
+              const sweep = (pie.filled / pie.slices) * 2 * Math.PI
+              const bx = cx + r * Math.cos(sweep - Math.PI / 2)
+              const by = cy + r * Math.sin(sweep - Math.PI / 2)
+              return (
+                <g key={pi}>
+                  <circle cx={cx} cy={cy} r={r} className="fill-muted" stroke="var(--card)" strokeWidth={1.5} />
+                  {pie.filled > 0 && (
+                    <path
+                      d={`M ${cx} ${cy} L ${cx} ${(cy - r).toFixed(2)} A ${r} ${r} 0 ${sweep > Math.PI ? 1 : 0} 1 ${bx.toFixed(2)} ${by.toFixed(2)} Z`}
+                      className="fill-primary"
+                    />
+                  )}
+                </g>
+              )
+            }
+            return (
+              <g key={pi}>
+                {Array.from({ length: pie.slices }, (_, i) => {
+                  const a0 = (i / pie.slices) * 2 * Math.PI - Math.PI / 2
+                  const a1 = ((i + 1) / pie.slices) * 2 * Math.PI - Math.PI / 2
+                  const x0 = cx + r * Math.cos(a0)
+                  const y0 = cy + r * Math.sin(a0)
+                  const x1 = cx + r * Math.cos(a1)
+                  const y1 = cy + r * Math.sin(a1)
+                  const large = a1 - a0 > Math.PI ? 1 : 0
+                  return (
+                    <path
+                      key={i}
+                      d={`M ${cx} ${cy} L ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`}
+                      className={i < pie.filled ? 'fill-primary' : 'fill-muted'}
+                      stroke="var(--card)"
+                      strokeWidth={1.5}
+                    />
+                  )
+                })}
+              </g>
+            )
+          })}
+        </svg>
+        {more > 0 && <span className="text-xs font-medium text-muted-foreground">+ {fmtInt(more)} more</span>}
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">
+        {negative && (
+          <>
+            Negative answer — the picture shows |{fracStr({ n: an, d: ad })}|; a sign is not a shape.{' '}
+          </>
+        )}
+        {approx && rem > 0 && `${fmtInt(ad)} slices are too many to draw as lines — the filled wedge is the exact proportion. `}
+        {more > 0 && `${fmtInt(more)} whole pie${more === 1 ? '' : 's'} not drawn. `}
+        {whole > 0 && rem > 0 && `${fmtInt(whole)} whole pie${whole === 1 ? '' : 's'} plus ${rem} of ${ad} slices in one more.`}
+        {whole > 0 && rem === 0 && `Exactly ${fmtInt(whole)} whole pie${whole === 1 ? '' : 's'}, nothing left over.`}
+        {whole === 0 && `${rem} of ${ad} slices filled.`}
+      </p>
+    </div>
+  )
+}
+
 /** Long division with cycle detection: returns the decimal expansion with
  *  the repeating part parenthesised, or null when the denominator is 0. */
 function longDivide(n: number, d: number): { text: string; repeating: boolean } | null {
@@ -336,6 +466,7 @@ export function FractionTool() {
         )}
 
         {raw && (
+          <>
           <div className="grid gap-3 sm:grid-cols-3" aria-live="polite">
             <div className="rounded-xl border border-primary/40 bg-primary/5 p-4">
               <p className="text-xs font-medium text-muted-foreground">Reduced answer</p>
@@ -365,6 +496,8 @@ export function FractionTool() {
               </p>
             </div>
           </div>
+          <FractionVisual n={raw.n} d={raw.d} />
+          </>
         )}
 
         {steps.length > 0 && raw && (

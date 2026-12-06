@@ -12,6 +12,14 @@ import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { Toggle } from '@/components/ui/toggle'
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -23,12 +31,37 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { toast } from 'sonner'
-import { Download, Eraser, Undo2, Trash2, Pencil } from 'lucide-react'
+import { Download, Eraser, Keyboard, Pencil, Trash2, Undo2 } from 'lucide-react'
 import { cn, humanError } from '@/lib/utils'
 
 const COLORS = ['#18181b', '#059669', '#dc2626', '#d97706', '#7c3aed', '#0ea5e9']
 const CANVAS_BG = '#ffffff'
 const EMIT_INTERVAL_MS = 40
+
+// Cheat-sheet groups — lists only the shortcuts actually implemented in the
+// key listener below. Clear-all is deliberately absent: it stays behind its
+// confirmation dialog.
+const SHORTCUT_GROUPS: Array<{ title: string; items: Array<[string, string]> }> = [
+  {
+    title: 'Tools',
+    items: [
+      ['E', 'Toggle the eraser on or off'],
+      ['1–6', 'Pick a brush color'],
+      ['[ / ]', 'Brush size down / up'],
+    ],
+  },
+  {
+    title: 'Actions',
+    items: [['Ctrl Z / ⌘ Z', 'Undo your last stroke']],
+  },
+]
+
+/** Same rule the platform keyboard layer uses: fields keep their keystrokes. */
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  const tag = target.tagName
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable
+}
 
 interface CanvasPanelProps {
   client: RoomClient | null
@@ -292,6 +325,48 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     }
   }
 
+  // The window key listener below always calls the latest undo — the function
+  // is re-created every render, so keep the ref fresh after each one.
+  const undoRef = useRef(undo)
+  useEffect(() => {
+    undoRef.current = undo
+  })
+
+  // Keyboard shortcuts for the toolbar's non-destructive tools. Same rules of
+  // engagement as the platform keyboard layer: never while typing in a field,
+  // never while a dialog is open; the undo chord works even inside a field.
+  // Clear-all is button-only — it must keep its confirmation dialog.
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      const target = e.target
+      const inDialog =
+        target instanceof HTMLElement && target.closest('[role="dialog"]') != null
+      if (e.metaKey || e.ctrlKey) {
+        if (!inDialog && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z') {
+          e.preventDefault()
+          void undoRef.current()
+        }
+        return
+      }
+      if (e.altKey || inDialog || isTypingTarget(target)) return
+      if (e.key === 'e' || e.key === 'E') {
+        setErase((prev) => !prev)
+      } else if (e.key === '[') {
+        setSize((prev) => Math.max(2, prev - 1))
+      } else if (e.key === ']') {
+        setSize((prev) => Math.min(24, prev + 1))
+      } else if (e.key >= '1' && e.key <= '6') {
+        const c = COLORS[Number(e.key) - 1]
+        if (c) {
+          setErase(false)
+          setColor(c)
+        }
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
   async function clearAll() {
     if (!client) return
     try {
@@ -377,6 +452,48 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
         </div>
 
         <div className="ml-auto flex items-center gap-2">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 gap-1.5 rounded-full"
+                data-testid="canvas-shortcuts"
+                aria-label="Whiteboard keyboard shortcuts"
+              >
+                <Keyboard className="size-4" aria-hidden="true" /> Shortcuts
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle className="font-display">Whiteboard shortcuts</DialogTitle>
+                <DialogDescription>
+                  Only the tools this panel already has, mapped to keys. Single keys never
+                  fire while you are typing in a field, and clearing the board always asks
+                  first.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4">
+                {SHORTCUT_GROUPS.map((group) => (
+                  <div key={group.title}>
+                    <p className="pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      {group.title}
+                    </p>
+                    <ul className="divide-y overflow-hidden rounded-lg border">
+                      {group.items.map(([keys, what]) => (
+                        <li key={keys} className="flex items-center gap-3 px-3 py-2 text-sm">
+                          <kbd className="min-w-16 shrink-0 rounded border bg-muted px-1.5 py-0.5 text-center font-mono text-xs">
+                            {keys}
+                          </kbd>
+                          <span className="text-muted-foreground">{what}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </DialogContent>
+          </Dialog>
           <Button variant="ghost" size="sm" className="h-9 gap-1.5" onClick={undo} disabled={!connected}>
             <Undo2 className="size-4" aria-hidden="true" /> Undo
           </Button>

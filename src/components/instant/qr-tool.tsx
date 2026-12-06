@@ -1,6 +1,6 @@
 'use client'
 
-// QR Studio — link / text / Wi-Fi / contact card / UPI payment QR codes with
+// QR Studio — link / text / Wi-Fi / contact card / UPI / email / phone QR codes with
 // logo embedding, error-correction guidance, contrast checking and CSV-style
 // batch export. Everything renders locally with the `qrcode` library; the
 // encoded payload is always shown so you can verify before you print.
@@ -15,7 +15,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
 import { QrScanPanel } from '@/components/instant/qr-scan-panel'
 
-type Kind = 'link' | 'text' | 'wifi' | 'vcard' | 'upi' | 'scan'
+type Kind = 'link' | 'text' | 'wifi' | 'vcard' | 'upi' | 'email' | 'phone' | 'scan'
 type Ecc = 'L' | 'M' | 'Q' | 'H'
 
 const KINDS: Array<[Kind, string]> = [
@@ -24,6 +24,8 @@ const KINDS: Array<[Kind, string]> = [
   ['wifi', 'Wi-Fi'],
   ['vcard', 'Contact card'],
   ['upi', 'UPI'],
+  ['email', 'Email'],
+  ['phone', 'Phone'],
   ['scan', 'Scan'],
 ]
 
@@ -130,6 +132,9 @@ export function QrTool() {
   const [upiPn, setUpiPn] = useState('')
   const [upiAm, setUpiAm] = useState('')
   const [upiTn, setUpiTn] = useState('')
+  const [emailAddr, setEmailAddr] = useState('')
+  const [emailSubject, setEmailSubject] = useState('')
+  const [phoneNum, setPhoneNum] = useState('')
 
   const [size, setSize] = useState(512)
   const [margin, setMargin] = useState(2)
@@ -187,9 +192,32 @@ export function QrTool() {
         }
         break
       }
+      case 'email': {
+        const addr = emailAddr.trim()
+        if (addr) {
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)) {
+            error = 'Enter an email address like name@example.com — the code opens a pre-addressed message to it.'
+          } else {
+            const subject = emailSubject.trim()
+            value = `mailto:${addr}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`
+          }
+        }
+        break
+      }
+      case 'phone': {
+        const num = phoneNum.replace(/\s+/g, '')
+        if (num) {
+          if (!/^\+?\d+$/.test(num)) {
+            error = 'Enter digits with an optional leading + — spaces are stripped, nothing else is allowed.'
+          } else {
+            value = `tel:${num}`
+          }
+        }
+        break
+      }
     }
     return { value, error }
-  }, [kind, link, text, ssid, wifiPassword, encryption, hiddenWifi, name, org, title, phone, email, url, address, note, upiPa, upiPn, upiAm, upiTn])
+  }, [kind, link, text, ssid, wifiPassword, encryption, hiddenWifi, name, org, title, phone, email, url, address, note, upiPa, upiPn, upiAm, upiTn, emailAddr, emailSubject, phoneNum])
 
   const payload = payloadResult.value
   const formError = payloadResult.error
@@ -476,6 +504,34 @@ export function QrTool() {
               </p>
             </>
           )}
+          {kind === 'email' && (
+            <>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor="qr-email-addr">Email address</Label>
+                  <Input id="qr-email-addr" data-testid="qr-email-addr" value={emailAddr} onChange={(e) => setEmailAddr(e.target.value)} inputMode="email" autoComplete="off" placeholder="hello@example.com" className="mt-2" />
+                </div>
+                <div>
+                  <Label htmlFor="qr-email-subject">Subject (optional)</Label>
+                  <Input id="qr-email-subject" data-testid="qr-email-subject" value={emailSubject} onChange={(e) => setEmailSubject(e.target.value)} autoComplete="off" placeholder="RSVP for Friday" className="mt-2" />
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                A <code>mailto:</code> code opens a new message addressed to you, with the subject filled in — nothing is sent until the scanner writes it.
+              </p>
+            </>
+          )}
+          {kind === 'phone' && (
+            <>
+              <div>
+                <Label htmlFor="qr-phone-num">Phone number</Label>
+                <Input id="qr-phone-num" data-testid="qr-phone-num" value={phoneNum} onChange={(e) => setPhoneNum(e.target.value)} inputMode="tel" autoComplete="off" placeholder="+91 98765 43210" className="mt-2" />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                A <code>tel:</code> code starts a call — spaces are stripped, and a leading + with the country code makes it work abroad.
+              </p>
+            </>
+          )}
 
           {/* design */}
           <div className="space-y-3 border-t pt-4">
@@ -621,7 +677,7 @@ export function QrTool() {
             </div>
           )}
           {!batchAllowed && (
-            <p className="border-t pt-3 text-xs text-muted-foreground">Batch ZIP export works for Link and Text codes; structured payloads (Wi-Fi, contact, UPI) are one-of-a-kind by design.</p>
+            <p className="border-t pt-3 text-xs text-muted-foreground">Batch ZIP export works for Link and Text codes; structured payloads (Wi-Fi, contact card, email, phone, UPI) are one-of-a-kind by design.</p>
           )}
         </div>
       </div>
@@ -637,7 +693,7 @@ export function QrTool() {
             className="max-w-full"
           />
         </div>
-        <Button type="button" variant="ghost" size="sm" onClick={() => { setLink('https://'); setText(''); setSsid(''); setWifiPassword(''); setHiddenWifi(false); setName(''); setOrg(''); setTitle(''); setPhone(''); setEmail(''); setUrl(''); setAddress(''); setNote(''); setUpiPa(''); setUpiPn(''); setUpiAm(''); setUpiTn('') }}>
+        <Button type="button" variant="ghost" size="sm" onClick={() => { setLink('https://'); setText(''); setSsid(''); setWifiPassword(''); setHiddenWifi(false); setName(''); setOrg(''); setTitle(''); setPhone(''); setEmail(''); setUrl(''); setAddress(''); setNote(''); setUpiPa(''); setUpiPn(''); setUpiAm(''); setUpiTn(''); setEmailAddr(''); setEmailSubject(''); setPhoneNum('') }}>
           <Eraser className="size-4" aria-hidden="true" /> Clear all
         </Button>
         <Button size="sm" onClick={download} disabled={!hasContent} data-testid="qr-download">

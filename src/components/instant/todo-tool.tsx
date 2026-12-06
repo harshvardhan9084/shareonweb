@@ -1,27 +1,35 @@
 'use client'
 
 // Checklist — a local to-do list that persists in this browser's
-// localStorage. Inline editing, four filters, drag-to-reorder plus button
-// fallbacks for touch and keyboards, done-counter, clear-completed, and a
-// "copy as Markdown" export. The list lives on this device only — there is
-// no account, no sync, no server round-trip.
+// localStorage. Inline editing, four filters, per-item priority flags with an
+// optional sort-by-priority, drag-to-reorder plus button fallbacks for touch
+// and keyboards, done-counter, clear-completed, and a "copy as Markdown"
+// export. The list lives on this device only — there is no account, no sync,
+// no server round-trip.
 
 import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { ArrowDown, ArrowUp, Check, Copy, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, Copy, Flag, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
+
+type Priority = 'high' | 'normal' | 'low'
 
 interface Item {
   id: string
   text: string
   done: boolean
   createdAt: number
+  priority: Priority
 }
 
 const STORAGE_KEY = 'kontivo-checklist-v1'
 type Filter = 'all' | 'active' | 'done'
+
+/** Sort order for the priority sort: high first, then normal, then low. */
+const PRIORITY_RANK: Record<Priority, number> = { high: 0, normal: 1, low: 2 }
 
 function loadItems(): Item[] | null {
   try {
@@ -42,6 +50,9 @@ function loadItems(): Item[] | null {
           text: (e as Item).text,
           done: (e as Item).done,
           createdAt: typeof (e as Item).createdAt === 'number' ? (e as Item).createdAt : Date.now(),
+          // items stored before priorities existed come back as 'normal'
+          priority:
+            (e as Item).priority === 'high' || (e as Item).priority === 'low' ? (e as Item).priority : 'normal',
         })
       }
     }
@@ -90,6 +101,8 @@ export function TodoTool() {
   // the real persisted list arrives with the client snapshot after hydration.
   const items = useSyncExternalStore(subscribeStore, readStore, () => EMPTY)
   const [filter, setFilter] = useState<Filter>('all')
+  // display-order only — the stored order and manual reorder are untouched
+  const [sortByPriority, setSortByPriority] = useState(false)
   const [draft, setDraft] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingText, setEditingText] = useState('')
@@ -102,7 +115,10 @@ export function TodoTool() {
   const add = () => {
     const text = draft.trim()
     if (!text) return
-    writeStore([...items, { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, text, done: false, createdAt: Date.now() }])
+    writeStore([
+      ...items,
+      { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, text, done: false, createdAt: Date.now(), priority: 'normal' },
+    ])
     setDraft('')
     inputRef.current?.focus()
   }
@@ -111,6 +127,12 @@ export function TodoTool() {
     writeStore(items.map((it) => (it.id === id ? { ...it, done: !it.done } : it)))
 
   const remove = (id: string) => writeStore(items.filter((it) => it.id !== id))
+
+  // high → normal → low → high; a plain flag stored with the item
+  const cyclePriority = (id: string) => {
+    const next: Record<Priority, Priority> = { high: 'normal', normal: 'low', low: 'high' }
+    writeStore(items.map((it) => (it.id === id ? { ...it, priority: next[it.priority] } : it)))
+  }
 
   const startEdit = (it: Item) => {
     setEditingId(it.id)
@@ -147,10 +169,14 @@ export function TodoTool() {
   }
 
   const visible = useMemo(() => {
-    if (filter === 'active') return items.filter((it) => !it.done)
-    if (filter === 'done') return items.filter((it) => it.done)
-    return items
-  }, [items, filter])
+    const base =
+      filter === 'active' ? items.filter((it) => !it.done) : filter === 'done' ? items.filter((it) => it.done) : items
+    if (!sortByPriority) return base
+    // stable: high first, then normal, then low; createdAt breaks ties
+    return [...base].sort(
+      (a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] || a.createdAt - b.createdAt,
+    )
+  }, [items, filter, sortByPriority])
 
   const doneCount = items.filter((it) => it.done).length
 
@@ -211,6 +237,15 @@ export function TodoTool() {
           <span className="ml-auto text-xs text-muted-foreground">
             {items.length === 0 ? 'empty' : `${items.length - doneCount} of ${items.length} open`}
           </span>
+          <label className="flex items-center gap-2.5 text-xs text-muted-foreground">
+            <Switch
+              checked={sortByPriority}
+              onCheckedChange={setSortByPriority}
+              data-testid="todo-sort-priority"
+              aria-label="Sort by priority"
+            />
+            Sort by priority
+          </label>
         </div>
 
         <ul className="mt-3 space-y-1.5" aria-label="Checklist">
@@ -226,7 +261,7 @@ export function TodoTool() {
             visible.map((it) => (
               <li
                 key={it.id}
-                draggable={editingId !== it.id}
+                draggable={editingId !== it.id && !sortByPriority}
                 onDragStart={() => setDraggingId(it.id)}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={() => onDropOver(it.id)}
@@ -273,18 +308,38 @@ export function TodoTool() {
                     {it.text}
                   </span>
                 )}
+                <button
+                  type="button"
+                  onClick={() => cyclePriority(it.id)}
+                  data-testid={`todo-priority-${it.id}`}
+                  aria-label={`${it.text}: priority ${it.priority} — click to change`}
+                  title={`Priority ${it.priority} — click to change`}
+                  className={cn(
+                    'rounded-md p-1.5 transition-colors hover:bg-muted',
+                    it.priority === 'high' && 'text-destructive',
+                    it.priority === 'low' && 'text-muted-foreground',
+                  )}
+                >
+                  <Flag className={cn('size-3.5', it.priority === 'high' && 'fill-current')} aria-hidden="true" />
+                </button>
                 <span className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                   {editingId !== it.id && (
                     <button type="button" onClick={() => startEdit(it)} aria-label={`Edit ${it.text}`} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted">
                       <Pencil className="size-3.5" aria-hidden="true" />
                     </button>
                   )}
-                  <button type="button" onClick={() => move(it.id, -1)} aria-label={`Move ${it.text} up`} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted">
-                    <ArrowUp className="size-3.5" aria-hidden="true" />
-                  </button>
-                  <button type="button" onClick={() => move(it.id, 1)} aria-label={`Move ${it.text} down`} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted">
-                    <ArrowDown className="size-3.5" aria-hidden="true" />
-                  </button>
+                  {/* while the priority sort is on it owns the order, so the
+                      manual move buttons step aside instead of pretending */}
+                  {!sortByPriority && (
+                    <>
+                      <button type="button" onClick={() => move(it.id, -1)} aria-label={`Move ${it.text} up`} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted">
+                        <ArrowUp className="size-3.5" aria-hidden="true" />
+                      </button>
+                      <button type="button" onClick={() => move(it.id, 1)} aria-label={`Move ${it.text} down`} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted">
+                        <ArrowDown className="size-3.5" aria-hidden="true" />
+                      </button>
+                    </>
+                  )}
                   <button type="button" onClick={() => remove(it.id)} aria-label={`Delete ${it.text}`} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive">
                     <Trash2 className="size-3.5" aria-hidden="true" />
                   </button>

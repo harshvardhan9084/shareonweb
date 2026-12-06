@@ -361,30 +361,36 @@ export function FaviconTool() {
             {entries.length > 0 && (
               <>
                 <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {entries.map((e) => (
-                    <div key={e.size} className="rounded-lg border bg-background p-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-xs font-medium">{e.size} × {e.size}</span>
-                        <button
-                          type="button"
-                          onClick={() => downloadOne(e)}
-                          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-                          aria-label={`Download the ${e.size} px icon`}
-                        >
-                          <Download className="size-3" aria-hidden="true" /> PNG
-                        </button>
+                  {entries.map((e) => {
+                    // Chips are 56 px: previews render at true pixel size up to
+                    // 64 px; anything larger is capped to 48 px so it stays
+                    // inside its chip. Labels still state the true size.
+                    const display = e.size <= 64 ? e.size : 48
+                    return (
+                      <div key={e.size} className="rounded-lg border bg-background p-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-xs font-medium">{e.size} × {e.size}</span>
+                          <button
+                            type="button"
+                            onClick={() => downloadOne(e)}
+                            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                            aria-label={`Download the ${e.size} px icon`}
+                          >
+                            <Download className="size-3" aria-hidden="true" /> PNG
+                          </button>
+                        </div>
+                        <div className="mt-2.5 flex items-center justify-center gap-3">
+                          {/* previews on light and dark chips — true size up to 64 px, capped above that */}
+                          <span className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-md border bg-white">
+                            <img src={e.url} alt={`${e.size} px icon on light`} width={display} height={display} style={{ width: display, height: display }} />
+                          </span>
+                          <span className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-md border bg-neutral-900">
+                            <img src={e.url} alt={`${e.size} px icon on dark`} width={display} height={display} style={{ width: display, height: display }} />
+                          </span>
+                        </div>
                       </div>
-                      <div className="mt-2.5 flex items-center justify-center gap-3">
-                        {/* true pixel size previews on light and dark chips */}
-                        <span className="flex h-14 w-14 items-center justify-center rounded-md border bg-white">
-                          <img src={e.url} alt={`${e.size} px icon on light`} width={e.size} height={e.size} style={{ width: e.size, height: e.size }} />
-                        </span>
-                        <span className="flex h-14 w-14 items-center justify-center rounded-md border bg-neutral-900">
-                          <img src={e.url} alt={`${e.size} px icon on dark`} width={e.size} height={e.size} style={{ width: e.size, height: e.size }} />
-                        </span>
-                      </div>
-                    </div>
-                  ))}
+                    )
+                  })}
                   {ico && (
                     <div className="rounded-lg border bg-background p-3">
                       <div className="flex items-center justify-between gap-2">

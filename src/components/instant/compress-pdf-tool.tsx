@@ -18,6 +18,14 @@ import { cn } from '@/lib/utils'
 
 const PAGE_CAP = 100
 
+// Named quality presets: one click sets render scale AND JPEG quality
+// together — the two knobs that decide output size and sharpness.
+const PRESETS: Array<{ name: string; scale: number; quality: number }> = [
+  { name: 'Screen', scale: 1, quality: 0.55 },
+  { name: 'Ebook', scale: 0.75, quality: 0.45 },
+  { name: 'Printer', scale: 1.5, quality: 0.8 },
+]
+
 interface CompressionResult {
   url: string
   beforeBytes: number
@@ -134,6 +142,16 @@ export function PdfCompressTool() {
   const delta = result ? result.afterBytes - result.beforeBytes : 0
   const pct = result && result.beforeBytes > 0 ? Math.round((delta / result.beforeBytes) * 100) : 0
 
+  // A preset is highlighted only while BOTH knobs equal its values; moving
+  // the scale buttons or the quality slider by hand clears the highlight.
+  const activePreset = PRESETS.find((p) => p.scale === scale && p.quality === quality)?.name ?? null
+  const applyPreset = (p: (typeof PRESETS)[number]) => {
+    setScale(p.scale)
+    setQuality(p.quality)
+    // explicit values, like the slider handlers — state may not be applied yet
+    if (fileRef.current && !busy) void compress(fileRef.current, p.scale, p.quality)
+  }
+
   return (
     <div className="space-y-4">
       <DropZone
@@ -146,6 +164,31 @@ export function PdfCompressTool() {
 
       {fileName && (
         <div className="rounded-xl border bg-card p-4 sm:p-5">
+          <div data-testid="pdf-quality-presets" className="mb-3">
+            <p className="text-xs font-medium text-muted-foreground">Quality presets</p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Quality presets">
+              {PRESETS.map((p) => (
+                <button
+                  key={p.name}
+                  type="button"
+                  onClick={() => applyPreset(p)}
+                  aria-pressed={activePreset === p.name}
+                  className={cn(
+                    'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                    activePreset === p.name
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'bg-background hover:bg-muted',
+                  )}
+                >
+                  {p.name}
+                  <span className={cn('ml-1 font-normal', activePreset === p.name ? 'opacity-75' : 'text-muted-foreground')}>
+                    {p.scale}× · {Math.round(p.quality * 100)}%
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 text-xs text-muted-foreground">Presets set render scale + image quality together.</p>
+          </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
             <div className="flex-1 min-w-48">
               <Label htmlFor="cp-scale" className="text-xs text-muted-foreground">

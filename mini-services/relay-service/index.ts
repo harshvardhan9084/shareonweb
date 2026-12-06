@@ -56,6 +56,35 @@ const HOOK_RATE_PER_MIN = 60; // per-IP, per minute
 const HOOK_RATE_WINDOW_MS = 60_000;
 const hookRate = new Map<string, { count: number; reset: number }>();
 
+// -- webhook custom response -------------------------------------------------
+// The room owner can answer senders with their own status + body instead of
+// the default {ok:true}. The config arrives as a persisted 'webhook:config'
+// app event (so late joiners and relay restarts via snapshots restore it);
+// the validated copy lives on the room where /api/hook/:code can answer.
+const HOOK_RESPONSE_BODY_MAX = 20 * 1024; // matches the per-event body budget
+const HOOK_RESPONSE_STATUSES = new Set([
+  200, 201, 202, 204, 400, 401, 403, 404, 405, 409, 410, 418, 422, 429,
+  500, 501, 502, 503, 504,
+]);
+
+interface HookResponseConfig {
+  enabled: boolean;
+  status: number;
+  body: string;
+  contentType: "application/json" | "text/plain";
+}
+
+/** Validate a 'webhook:config' payload; null means "not a usable config". */
+function sanitizeHookResponse(raw: unknown): HookResponseConfig | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const status = Math.round(Number(r.status));
+  if (!HOOK_RESPONSE_STATUSES.has(status)) return null;
+  const body = typeof r.body === "string" ? r.body.slice(0, HOOK_RESPONSE_BODY_MAX) : "";
+  const contentType = r.contentType === "text/plain" ? "text/plain" : "application/json";
+  return { enabled: r.enabled === true, status, body, contentType };
+}
+
 const MAX_APP_EVENTS = 400; // persisted app events per room (late-joiner history)
 const MAX_APP_EVENT_BYTES = 48 * 1024; // per-event payload cap (JSON length)
 
@@ -174,6 +203,7 @@ interface Room {
   polls: Map<string, Poll>;
   doc: NoteDoc | null;
   appEvents: AppEventRow[]; // persisted custom events for late joiners
+  hookResponse: HookResponseConfig | null; // what /api/hook/:code answers with
   emptySince: number | null; // timestamp when participant count went to 0
 }
 
@@ -495,7 +525,24 @@ async function handleControlRequest(req: IncomingMessage, res: ServerResponse): 
     touchRoom(code);
     console.log(`[relay-service] webhook ${method} ${url} -> ${code} (${rawBody.length}B)`);
 
-    sendJson(res, 200, { ok: true, id: payload.id });
+    // Answer the sender: the owner's custom response when enabled, otherwise
+    // the plain ack the inspector has always given. A custom body is sent
+    // verbatim (it was validated when the config was saved); 204 carries no
+    // body by definition.
+    const cfg = room.hookResponse;
+    if (cfg && cfg.enabled) {
+      if (cfg.status === 204) {
+        res.writeHead(204);
+        res.end();
+      } else {
+        res.setHeader("Content-Type", `${cfg.contentType}; charset=utf-8`);
+        res.writeHead(cfg.status);
+        res.end(cfg.contentType === "application/json" && !cfg.body.trim() ? "{}" : cfg.body);
+      }
+      console.log(`[relay-service] webhook custom response ${cfg.status} (${cfg.contentType}) -> ${code}`);
+    } else {
+      sendJson(res, 200, { ok: true, id: payload.id });
+    }
     return true;
   }
 
@@ -629,6 +676,7 @@ function getOrCreateRoom(code: string): Room {
       polls: new Map(),
       doc: null,
       appEvents: [],
+      hookResponse: null,
       emptySince: null,
     };
     rooms.set(code, room);
@@ -1322,6 +1370,18 @@ io.on("connection", (socket) => {
       payload: data,
       at: nowIso(),
     };
+
+    // The Webhook Inspector's custom response rides the same persisted-event
+    // channel: the latest valid 'webhook:config' IS the room's answer config.
+    // Invalid configs are refused (ack error) rather than silently clearing
+    // whatever is live — turning it off is a real enabled:false event.
+    if (type === "webhook:config") {
+      const cfg = sanitizeHookResponse(data);
+      if (!cfg) {
+        return ack({ ok: false, error: "Invalid custom response config (status must be one of the supported codes)" });
+      }
+      ctx.room.hookResponse = cfg;
+    }
 
     if (payload?.persist === true) {
       ctx.room.appEvents.push(envelope);

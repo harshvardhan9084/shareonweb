@@ -4,7 +4,7 @@
 // Math.random), password + memorable passphrase modes, live strength.
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Check, Copy, KeyRound, RefreshCw } from 'lucide-react'
+import { Check, Copy, KeyRound, RefreshCw, Wand2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -59,7 +59,7 @@ function pickChar(pool: string): string {
   return pool[secureRandomInt(pool.length)]
 }
 
-function generatePassword(length: number, opts: { upper: boolean; digits: boolean; symbols: boolean; noAmbiguous: boolean }): string {
+export function generatePassword(length: number, opts: { upper: boolean; digits: boolean; symbols: boolean; noAmbiguous: boolean }): string {
   let pool = LOWER
   if (opts.noAmbiguous) {
     pool = [...pool].filter((c) => !AMBIGUOUS.includes(c)).join('')
@@ -141,6 +141,46 @@ const DEFAULT_OPTIONS: Options = {
   bulk: 1,
 }
 
+// ------------------------------------------------------------------ handoff --
+// The strength checker can suggest a stronger password: it writes one here and
+// opens this tool. Everything stays on this device (sessionStorage), nothing
+// touches the network.
+
+/** SessionStorage contract for the strength-checker → generator handoff:
+ *  key `sow-pw-handoff`, JSON `{ value: string, at: number }`. */
+export const PW_HANDOFF_KEY = 'sow-pw-handoff'
+
+/** Read and clear the handoff written by the password strength checker.
+ *  Returns the suggested password, or null when absent or malformed; the
+ *  key is cleared as soon as it is consumed so it never resurfaces. */
+export function takePwHandoff(): string | null {
+  if (typeof window === 'undefined') return null
+  let raw: string | null = null
+  try {
+    raw = window.sessionStorage.getItem(PW_HANDOFF_KEY)
+    if (raw !== null) window.sessionStorage.removeItem(PW_HANDOFF_KEY)
+  } catch {
+    return null // storage unavailable — no handoff
+  }
+  if (raw === null) return null
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (
+      parsed !== null &&
+      typeof parsed === 'object' &&
+      'value' in parsed &&
+      typeof parsed.value === 'string' &&
+      parsed.value.length > 0 &&
+      parsed.value.length <= 200
+    ) {
+      return parsed.value
+    }
+    return null // wrong shape — key already cleared above
+  } catch {
+    return null // malformed JSON — key already cleared above
+  }
+}
+
 function buildPasswords(o: Options): string[] {
   const count = Math.min(10, Math.max(1, o.bulk))
   const out: string[] = []
@@ -162,6 +202,8 @@ export function PasswordTool() {
   const [opts, setOpts] = useState<Options>(DEFAULT_OPTIONS)
   const [passwords, setPasswords] = useState<string[]>([])
   const [copied, setCopied] = useState<number | null>(null)
+  const [suggested, setSuggested] = useState<string | null>(null)
+  const [copiedHandoff, setCopiedHandoff] = useState(false)
 
   const patch = useCallback((p: Partial<Options>) => {
     setOpts((prev) => {
@@ -176,9 +218,14 @@ export function PasswordTool() {
   }, [opts])
 
   // First client paint fills the list — the page's purpose is visible
-  // immediately, without any server/client mismatch.
+  // immediately, without any server/client mismatch. The same deferred pass
+  // consumes the strength-checker handoff (read-once: the key is cleared).
   useEffect(() => {
-    const t = setTimeout(() => setPasswords(buildPasswords(opts)), 0)
+    const handed = takePwHandoff()
+    const t = setTimeout(() => {
+      setPasswords(buildPasswords(opts))
+      if (handed) setSuggested(handed)
+    }, 0)
     return () => clearTimeout(t)
   }, [])
 
@@ -195,8 +242,47 @@ export function PasswordTool() {
     })
   }
 
+  function copySuggested() {
+    if (!suggested) return
+    void navigator.clipboard?.writeText(suggested).then(() => {
+      setCopiedHandoff(true)
+      setTimeout(() => setCopiedHandoff(false), 1600)
+    })
+  }
+
+  function useSuggested() {
+    if (!suggested) return
+    setPasswords([suggested])
+    setSuggested(null)
+  }
+
   return (
     <div>
+      {suggested && (
+        <div data-testid="pw-handoff-card" className="mb-4 rounded-xl border border-primary/40 bg-primary/5 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-2 text-sm font-medium">
+              <Wand2 className="size-4 text-primary" aria-hidden="true" />
+              Suggested by the strength checker
+            </p>
+            <div className="flex items-center gap-1.5">
+              <Button size="sm" variant="ghost" onClick={copySuggested} aria-label="Copy suggested password">
+                {copiedHandoff ? <Check className="size-4 text-primary" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+                <span className="sr-only">Copy</span>
+              </Button>
+              <Button size="sm" variant="outline" onClick={useSuggested}>Use it</Button>
+              <Button size="sm" variant="ghost" onClick={() => setSuggested(null)} aria-label="Dismiss the suggestion">
+                <X className="size-4" aria-hidden="true" />
+                <span className="sr-only">Dismiss</span>
+              </Button>
+            </div>
+          </div>
+          <code className="mt-2 block min-w-0 truncate font-mono text-sm" aria-label="Suggested password">
+            {suggested}
+          </code>
+        </div>
+      )}
+
       <div className="mb-4 flex gap-1.5 rounded-full border bg-muted/40 p-1 w-fit" role="tablist" aria-label="Generator mode">
         {(['password', 'passphrase'] as Mode[]).map((m) => (
           <button

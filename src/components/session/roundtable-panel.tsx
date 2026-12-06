@@ -3,10 +3,10 @@
 // Live room: chat, polls and presence. Mobile gets tabs; desktop gets a
 // three-column layout. Both use the same subcomponents.
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { RoomClient } from '@/lib/room-client'
 import { uid } from '@/components/platform/session-view'
-import type { ChatMsg, Participant, Poll } from '@/lib/types'
+import type { AppEvent, ChatMsg, Participant, Poll } from '@/lib/types'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -15,6 +15,7 @@ import { toast } from 'sonner'
 import { format, formatDistanceToNowStrict } from 'date-fns'
 import {
   CircleCheck,
+  Hand,
   Monitor,
   Plus,
   Send,
@@ -47,6 +48,48 @@ function initials(name: string) {
 }
 
 export function RoundtablePanel({ client, chat, polls, participants, selfId, connected }: RoundtablePanelProps) {
+  // Raised hands — exact same app-event contract as call-panel ('call:hand'
+  // with {raised, pid}), so both panels interoperate in one room. Volatile
+  // app events are not echoed to the sender, so the self hand is local state
+  // (call-panel does the same).
+  const [hands, setHands] = useState<Map<string, boolean>>(new Map())
+  const [myHand, setMyHand] = useState(false)
+
+  useEffect(() => {
+    if (!client) return
+    return client.on('appevent', (raw) => {
+      const ev = raw as AppEvent
+      if (ev.type !== 'call:hand' || ev.from === selfId) return
+      const s = ev.payload as { raised?: boolean }
+      const pid =
+        (ev.payload as Record<string, unknown> | null)?.pid === undefined
+          ? ev.from
+          : String((ev.payload as Record<string, unknown>).pid)
+      setHands((prev) => {
+        const next = new Map(prev)
+        next.set(pid, Boolean(s?.raised))
+        return next
+      })
+    })
+  }, [client, selfId])
+
+  const toggleHand = useCallback(() => {
+    const next = !myHand
+    setMyHand(next)
+    void client?.sendAppEvent('call:hand', { raised: next, pid: selfId }).catch(() => undefined)
+    toast.success(next ? 'Your hand is up.' : 'Hand lowered.')
+  }, [client, myHand, selfId])
+
+  const raisedHands = useMemo(() => {
+    const names: string[] = []
+    for (const p of participants) {
+      if (p.id === selfId) {
+        if (myHand) names.push(`${p.name} (you)`)
+      } else if (hands.get(p.id)) names.push(p.name)
+    }
+    return names
+  }, [participants, selfId, myHand, hands])
+
   return (
     <>
       {/* mobile: tabs */}
@@ -70,7 +113,15 @@ export function RoundtablePanel({ client, chat, polls, participants, selfId, con
             <PollsColumn client={client} polls={polls} connected={connected} />
           </TabsContent>
           <TabsContent value="people" className="mt-3">
-            <PeopleColumn participants={participants} selfId={selfId} />
+            <PeopleColumn
+              participants={participants}
+              selfId={selfId}
+              hands={hands}
+              myHand={myHand}
+              raisedHands={raisedHands}
+              connected={connected}
+              onToggleHand={toggleHand}
+            />
           </TabsContent>
         </Tabs>
       </div>
@@ -80,7 +131,15 @@ export function RoundtablePanel({ client, chat, polls, participants, selfId, con
         <ChatColumn client={client} chat={chat} connected={connected} />
         <div className="space-y-4">
           <PollsColumn client={client} polls={polls} connected={connected} />
-          <PeopleColumn participants={participants} selfId={selfId} />
+          <PeopleColumn
+            participants={participants}
+            selfId={selfId}
+            hands={hands}
+            myHand={myHand}
+            raisedHands={raisedHands}
+            connected={connected}
+            onToggleHand={toggleHand}
+          />
         </div>
       </div>
     </>
@@ -348,13 +407,57 @@ function PollsColumn({
 
 // ---------------------------------------------------------------- people
 
-function PeopleColumn({ participants, selfId }: { participants: Participant[]; selfId: string }) {
+function PeopleColumn({
+  participants,
+  selfId,
+  hands,
+  myHand,
+  raisedHands,
+  connected,
+  onToggleHand,
+}: {
+  participants: Participant[]
+  selfId: string
+  hands: Map<string, boolean>
+  myHand: boolean
+  raisedHands: string[]
+  connected: boolean
+  onToggleHand: () => void
+}) {
   return (
     <Card>
       <CardContent className="p-4">
-        <p className="flex items-center gap-2 text-sm font-semibold">
-          <Users className="size-4 text-primary" aria-hidden="true" /> In this room ({participants.length})
-        </p>
+        <div className="flex items-center gap-2">
+          <p className="flex items-center gap-2 text-sm font-semibold">
+            <Users className="size-4 text-primary" aria-hidden="true" /> In this room ({participants.length})
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            className={cn(
+              'ml-auto h-8 shrink-0 gap-1.5',
+              myHand && 'border-warning bg-warning/15 text-warning hover:bg-warning/25 hover:text-warning',
+            )}
+            onClick={onToggleHand}
+            disabled={!connected}
+            title={myHand ? 'Lower your hand' : 'Raise your hand'}
+            aria-label={myHand ? 'Lower your hand' : 'Raise your hand'}
+            data-testid="roundtable-hand"
+          >
+            <Hand className="size-3.5" aria-hidden="true" /> {myHand ? 'Hand up' : 'Raise hand'}
+          </Button>
+        </div>
+        {raisedHands.length > 0 && (
+          <p
+            data-testid="roundtable-raised"
+            className="mt-2.5 flex items-start gap-2 rounded-lg border border-warning/60 bg-warning/15 px-3 py-2 text-xs leading-relaxed"
+          >
+            <Hand className="mt-0.5 size-3.5 shrink-0 text-warning" aria-hidden="true" />
+            <span>
+              <span className="font-semibold">Raised hands:</span> {raisedHands.join(', ')}
+            </span>
+          </p>
+        )}
         <ul className="mt-3 space-y-2.5">
           {participants.map((p) => (
             <li key={p.id} className="flex items-center gap-2.5 text-sm">
@@ -369,6 +472,9 @@ function PeopleColumn({ participants, selfId }: { participants: Participant[]; s
               <span className="font-medium">{p.name}</span>
               {p.id === selfId && (
                 <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">you</span>
+              )}
+              {(p.id === selfId ? myHand : hands.get(p.id)) && (
+                <Hand className="size-3.5 shrink-0 text-warning" aria-hidden="true" />
               )}
               <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
                 {deviceGlyph(p.device)}
