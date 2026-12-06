@@ -46,6 +46,16 @@ const MAX_POLL_OPTIONS = 6;
 const MAX_POLL_OPTION_CHARS = 100;
 const MAX_NAME_CHARS = 24;
 const MAX_DOC_CHARS = 100_000;
+// -- webhook inspector ------------------------------------------------------
+// POST /api/hook/:code receives external webhook calls for the room and
+// relays them as persisted app events. Bodies are capped well below the
+// app-event budget so the envelope always fits the room's history ring.
+const HOOK_BODY_MAX = 32 * 1024; // raw request body cap
+const HOOK_EVENT_BODY_MAX = 20 * 1024; // body bytes kept inside the event
+const HOOK_RATE_PER_MIN = 60; // per-IP, per minute
+const HOOK_RATE_WINDOW_MS = 60_000;
+const hookRate = new Map<string, { count: number; reset: number }>();
+
 const MAX_APP_EVENTS = 400; // persisted app events per room (late-joiner history)
 const MAX_APP_EVENT_BYTES = 48 * 1024; // per-event payload cap (JSON length)
 
@@ -314,9 +324,11 @@ function isAuthorized(req: IncomingMessage): boolean {
  *   GET  /api/session/:code    — resolve a code (public; metadata only)
  *   PATCH /api/session/:code   — rename           (x-relay-key)
  *   POST /close/:code          — end session+room (x-relay-key)
+ *   ANY  /api/hook/:code       — webhook inbox (public; relays into the room)
  */
 async function handleControlRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
   const url = (req.url || "/").split("?")[0];
+  const fullUrl = req.url || "/"; // path + query — webhook payloads keep the query
   const method = req.method || "";
 
   // -- liveness -------------------------------------------------------------
@@ -328,6 +340,162 @@ async function handleControlRequest(req: IncomingMessage, res: ServerResponse): 
       sessions: sessions.size,
       store: store.kind,
     });
+    return true;
+  }
+
+  // -- webhook inbox ----------------------------------------------------------
+  // Any method on /api/hook/:code — the public relay target for the Webhook
+  // Inspector. The request is wrapped into a persisted app event
+  // ('webhook:in') that lands in the room's history ring (late joiners
+  // replay it) and broadcasts to every open page. Memory only: events live
+  // in the room and are swept with it — nothing is written to disk.
+  const hookMatch = /^\/api\/hook\/([^/]+)$/.exec(url);
+  if (hookMatch) {
+    // CORS: senders are external services and other people's browsers.
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "*");
+    res.setHeader("Access-Control-Max-Age", "600");
+    if (method === "OPTIONS") {
+      res.writeHead(204);
+      res.end();
+      return true;
+    }
+
+    // per-IP rate limit: webhook loops die here, not in someone's room
+    const ip =
+      (req.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() ||
+      req.socket.remoteAddress ||
+      "?";
+    const rateNow = Date.now();
+    const rateEntry = hookRate.get(ip);
+    if (!rateEntry || rateEntry.reset < rateNow) {
+      hookRate.set(ip, { count: 1, reset: rateNow + HOOK_RATE_WINDOW_MS });
+    } else if (rateEntry.count >= HOOK_RATE_PER_MIN) {
+      sendJson(res, 429, { error: "Webhook rate limit reached (60/min). Slow the sender down." });
+      return true;
+    } else {
+      rateEntry.count += 1;
+    }
+    if (hookRate.size > 10_000) hookRate.clear();
+
+    let rawCode = hookMatch[1];
+    try {
+      rawCode = decodeURIComponent(rawCode);
+    } catch {
+      // normalizeCode strips what it does not understand anyway
+    }
+    const code = normalizeCode(rawCode);
+    const meta = code ? sessions.get(code) : undefined;
+    // Accept a code when EITHER its session row is live here (the hosted
+    // shape: the registry lives on this relay) OR a room with participants
+    // exists (self-hosted/dev: the session registry lives in the Next.js
+    // store while the room — and its viewers — live here). Both mean
+    // somebody is reachable; anything else is honestly 404.
+    const existingRoom = rooms.get(code);
+    const watched = existingRoom !== undefined && existingRoom.participants.size > 0;
+    if (!meta && !watched) {
+      sendJson(res, 404, {
+        error: "Unknown webhook code — the session may have expired. Open the tool again for a fresh URL.",
+      });
+      return true;
+    }
+    if (meta && (meta.closed || new Date(meta.expiresAt).getTime() < rateNow)) {
+      sendJson(res, 410, { error: "This webhook session has ended. The inbox no longer accepts requests." });
+      return true;
+    }
+
+    // raw body of any content type, capped honestly. Oversize bodies are
+    // drained (not destroyed) so the sender gets a clean 413 instead of a
+    // socket reset — real webhook senders log the status they receive.
+    const chunks: Buffer[] = [];
+    let size = 0;
+    let overflow = false;
+    await new Promise<void>((resolve) => {
+      req.on("data", (chunk: Buffer) => {
+        size += chunk.length;
+        if (size > HOOK_BODY_MAX) {
+          overflow = true;
+          chunks.length = 0; // keep draining; nothing past the cap is kept
+        } else if (!overflow) {
+          chunks.push(chunk);
+        }
+      });
+      req.on("end", () => resolve());
+      req.on("error", () => resolve());
+      req.on("close", () => resolve());
+    });
+    if (overflow) {
+      sendJson(res, 413, {
+        error: `Body over ${HOOK_BODY_MAX / 1024} KB — the inspector keeps events small on purpose.`,
+      });
+      return true;
+    }
+    const rawBody = Buffer.concat(chunks);
+    const printable = rawBody.subarray(0, 512).every(
+      (b) => b === 9 || b === 10 || b === 13 || (b >= 32 && b < 127) || b >= 160,
+    );
+    let bodyField: string;
+    let bodyKind: "text" | "base64" | "none";
+    if (!rawBody.length) {
+      bodyField = "";
+      bodyKind = "none";
+    } else if (printable) {
+      bodyKind = "text";
+      bodyField = rawBody.toString("utf8");
+    } else {
+      bodyKind = "base64";
+      bodyField = rawBody.toString("base64");
+    }
+    let truncated = false;
+    if (bodyField.length > HOOK_EVENT_BODY_MAX) {
+      bodyField = bodyField.slice(0, HOOK_EVENT_BODY_MAX);
+      truncated = true;
+    }
+
+    const safeHeaders: Record<string, string> = {};
+    for (const [k, v] of Object.entries(req.headers)) {
+      if (
+        k.startsWith("x-forwarded") ||
+        k === "host" ||
+        k === "connection" ||
+        k === "content-length" ||
+        k === "transfer-encoding"
+      )
+        continue;
+      safeHeaders[k] = String(v).slice(0, 200);
+    }
+
+    const payload = {
+      id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      method,
+      path: fullUrl,
+      headers: safeHeaders,
+      bodyKind,
+      body: bodyField,
+      truncated,
+      size: rawBody.length,
+    };
+    const envelope: AppEventRow = {
+      from: "webhook",
+      name: "Webhook",
+      device: "server",
+      type: "webhook:in",
+      payload,
+      at: nowIso(),
+    };
+
+    const room = getOrCreateRoom(code);
+    if (room.participants.size === 0 && room.emptySince === null) room.emptySince = rateNow; // unviewed rooms still sweep
+    room.appEvents.push(envelope);
+    if (room.appEvents.length > MAX_APP_EVENTS) {
+      room.appEvents.splice(0, room.appEvents.length - MAX_APP_EVENTS);
+    }
+    io.to(code).emit("app:event", envelope);
+    touchRoom(code);
+    console.log(`[relay-service] webhook ${method} ${url} -> ${code} (${rawBody.length}B)`);
+
+    sendJson(res, 200, { ok: true, id: payload.id });
     return true;
   }
 

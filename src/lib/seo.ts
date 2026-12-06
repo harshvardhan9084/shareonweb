@@ -143,6 +143,10 @@ const SEO_TITLES: Record<string, string> = {
   'sql-playground': 'SQL Playground — real SQLite in the tab, sample data',
   'og-preview': 'Open Graph Preview — see the social card before you post',
   'duplicate-file-finder': 'Duplicate File Finder — find duplicates by content hash',
+  'webhook-inspector': 'Webhook Inspector — a live inbox for your webhook requests',
+  'html-css-playground': 'HTML CSS JS Playground — live preview in a sandboxed frame',
+  'color-palette-extractor': 'Color Palette Extractor — an image\'s real colors, hex out',
+  'password-strength': 'Password Strength Analyzer — entropy, patterns, crack time',
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -400,6 +404,14 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
     'See a link\'s real social card before you post — Facebook, X and Slack previews from the actual OG tags, with an inspector that flags what to fix.',
   'duplicate-file-finder':
     'Find true duplicates by SHA-256 content hash, not name. Groups sort by wasted bytes, a CSV report included. Your files never leave this device.',
+  'webhook-inspector':
+    'Start a session, get a webhook URL, and watch Stripe, GitHub or cron requests land live — method, headers, body, copy as cURL. Nothing stored.',
+  'html-css-playground':
+    'Write HTML, CSS and JS side by side with a live, debounced preview and a real console bridge — sandboxed so the page cannot touch this site.',
+  'color-palette-extractor':
+    'Drop an image and a median-cut quantizer returns its real dominant colors — hex, RGB, HSL, each color\'s share of the frame, CSS and JSON out.',
+  'password-strength':
+    'Character-pool entropy plus the penalties that kill real passwords: common lists, keyboard walks, repeats, dates. Crack time at two attacker speeds.',
 }
 
 /**
@@ -2818,6 +2830,82 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'How do I know what I can free?',
       a: 'Groups sort by wasted bytes with a recoverable-space summary on top, and every group exports to CSV with paths, sizes and hashes. A 5,000-file cap keeps the tab responsive.',
+    },
+  ],
+  'webhook-inspector': [
+    {
+      q: 'What is the webhook URL?',
+      a: 'One URL per session, shown on the page as soon as the room opens: the relay host plus /api/hook/ and your six-character code. It accepts any HTTP method and any content type for as long as the room lives.',
+    },
+    {
+      q: 'Are the webhook payloads stored anywhere?',
+      a: 'No. The relay holds events in the room\'s memory — up to 400, bodies capped at 32 KB — and writes nothing to disk. When the session ends or expires, the inbox is gone.',
+    },
+    {
+      q: 'Which services can I point at it?',
+      a: 'Anything that can send an HTTP request: Stripe and GitHub test deliveries, Shopify, a cron job, another app. Test deliveries from services\' dashboards land as fast as the inbox updates live.',
+    },
+    {
+      q: 'How big can a payload be?',
+      a: '32 KB — larger bodies are refused with an honest error. Events also carry a truncated flag when the kept view was capped, so you always know if something was cut.',
+    },
+    {
+      q: 'Can I resend a request I received?',
+      a: 'Yes — Replay fires the same request from your browser at the URL, and Copy as cURL hands you the exact command for a terminal.',
+    },
+  ],
+  'html-css-playground': [
+    {
+      q: 'Is the preview safe to run random code in?',
+      a: 'The preview iframe is sandboxed with allow-scripts only — no same-origin access either way. The page you run cannot read ShareOnWeb\'s data or cookies, and ShareOnWeb cannot reach into it.',
+    },
+    {
+      q: 'Where do console.log and errors go?',
+      a: 'A small bootstrap inside the preview forwards console.log/warn/error and uncaught errors to the parent through postMessage — the Console panel shows them live, with Clear when it gets noisy.',
+    },
+    {
+      q: 'How do I save my work?',
+      a: 'Download as one .html file (styles and script inlined), or copy the panes out. There is no account and nothing is stored — closing the tab clears the playground.',
+    },
+    {
+      q: 'Does it run on a phone?',
+      a: 'Yes — the three panes stack vertically on small screens, and the preview sits below them. The Run button forces a re-render when live preview is off.',
+    },
+  ],
+  'color-palette-extractor': [
+    {
+      q: 'How is the palette computed?',
+      a: 'A median-cut quantizer walks the image\'s real pixels: the color space splits repeatedly on its widest channel until the requested count, then each bucket reports its mean color and its share of the frame, sorted by dominance.',
+    },
+    {
+      q: 'Is my image uploaded?',
+      a: 'No — the image decodes and its pixels are read on a canvas inside this tab. Very large images are downsampled to a working size first so analysis stays instant.',
+    },
+    {
+      q: 'What exports are there?',
+      a: 'CSS variables (one per color, with its share commented), a JSON array with hex/rgb/hsl, or copy all hex values at once. Every value on a swatch is click-to-copy.',
+    },
+    {
+      q: 'What is the text color on each swatch?',
+      a: 'The WCAG relative-luminance math picks the readable text color per swatch — dark text on light colors, white on dark ones — so the values stay legible when you screenshot the palette.',
+    },
+  ],
+  'password-strength': [
+    {
+      q: 'How is strength measured?',
+      a: 'Character-pool entropy is the floor (length × pool size), then the penalties that kill real passwords stack on top: common-password dictionary, keyboard walks, repeats, sequences, years, single character classes.',
+    },
+    {
+      q: 'Does my password leave this device?',
+      a: 'Never. All analysis runs in this tab as you type — no network calls, nothing stored between visits. Paste from your password manager and the network log stays empty.',
+    },
+    {
+      q: 'What are the two attacker speeds?',
+      a: 'A throttled web login (100 guesses/second, what a site that slows you down allows) and an offline rig (100 billion/second — a stolen hash and serious GPUs). The same password is a year against one and centuries against the other.',
+    },
+    {
+      q: 'Why does qwerty123 score so badly?',
+      a: 'It is on the common-password list AND a keyboard walk AND short. Each penalty is reported with what it costs, ranked by damage — fix the first item on the list and the score moves.',
     },
   ],
 }

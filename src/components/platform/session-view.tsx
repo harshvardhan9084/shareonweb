@@ -31,6 +31,7 @@ import { RoundtablePanel } from '@/components/session/roundtable-panel'
 import { CoBrowsePanel } from '@/components/session/cobrowse-panel'
 import { LocationPanel } from '@/components/session/location-panel'
 import { CaptionsPanel } from '@/components/session/captions-panel'
+import { WebhookPanel } from '@/components/session/webhook-panel'
 import {
   MediaFamilyPanel,
   NotepadFamilyPanel,
@@ -1188,6 +1189,14 @@ export function SessionView({ session }: { session: SessionInfo }) {
             isHost={participants[0]?.id === selfId}
             profileName={profileName}
             device={device}
+          />
+        )}
+        {clientReady && roomStateLoaded && rawId === 'webhook-inspector' && (
+          <WebhookPanel
+            client={clientRef.current}
+            code={session.code}
+            initialEvents={initialEvents}
+            connected={connState === 'connected'}
           />
         )}
       </div>

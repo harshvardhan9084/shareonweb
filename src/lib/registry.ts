@@ -4963,6 +4963,147 @@ export const APPS: AppDef[] = [
     deviceNote:
       'The diagram lives in this browser between visits; exports are generated on this device. Nothing is uploaded.',
   },
+  // ---------------------------------------------------- R17 finale (127–130)
+  {
+    id: 'webhook-inspector',
+    name: 'Webhook Inspector',
+    category: 'web',
+    status: 'live',
+    tagline: 'A live webhook inbox: a URL, incoming requests as they arrive, headers and body.',
+    description:
+      'Debugging webhooks usually means logging production requests or wiring a temporary endpoint. This is the honest middle ground: start a session, get a webhook URL, point Stripe, GitHub, Shopify, your cron job — anything — at it, and every request lands in the room as it arrives: method, path, query, headers and body, with JSON pretty-printed and a cURL replay for handing the exact request to someone else. Events relay through the ShareOnWeb relay server for as long as the room lives and are never written to disk — when the session expires, the inbox is gone. The inbox updates live, so the page stays open in one tab while you trigger events from another.',
+    icon: 'webhook',
+    intents: [
+      'webhook tester online',
+      'test webhook url free',
+      'inspect webhook payload',
+      'webhook debugger no install',
+      'stripe webhook test',
+      'github webhook test',
+      'request bin alternative',
+      'see webhook headers and body',
+    ],
+    features: [
+      'A webhook URL per session: point any service at it, no sign-up',
+      'Live inbox: method, path, query, headers and body as requests arrive',
+      'JSON bodies pretty-printed automatically; raw view for the rest',
+      'Copy as cURL — the exact request, ready for a terminal',
+      'Replay a request from the browser to see it land again',
+      'Events live in the room\'s memory and vanish when the session ends',
+    ],
+    howItWorks: [
+      'Open a Webhook Inspector room — a URL appears instantly',
+      'Point the service at that URL (Stripe, GitHub, a cron job, anything)',
+      'Watch requests land live; copy any one as cURL or replay it',
+    ],
+    deviceNote:
+      'The relay server holds events in memory while the room exists (max 400, largest ~48 KB) and nothing is persisted. Senders need a reachable URL — the tool shows the exact one to copy.',
+  },
+  {
+    id: 'html-css-playground',
+    name: 'HTML CSS JS Playground',
+    category: 'web',
+    kind: 'instant',
+    status: 'live',
+    tagline: 'Write HTML, CSS and JS in three panes — live preview in a sandboxed frame.',
+    description:
+      'The scratchpad for front-end experiments: three editors side by side (or stacked on a phone), a preview that re-renders as you type, and a console that catches your script\'s logs and errors through a real postMessage bridge. The preview runs in a sandboxed iframe with no same-origin access — your page cannot touch ShareOnWeb, and ShareOnWeb cannot touch your page. Format the JS with a real beautifier, grab the whole thing as one .html file, or start from a sample and bend it. Everything runs and stays in this browser.',
+    icon: 'braces',
+    intents: [
+      'html css js playground online',
+      'codepen alternative free',
+      'run html in browser online',
+      'javascript playground no install',
+      'live html editor with preview',
+      'frontend sandbox online',
+      'test html css js quickly',
+    ],
+    features: [
+      'Three panes — HTML, CSS, JS — with a live, debounced preview',
+      'Console panel: console.log/warn/error and uncaught errors, via postMessage',
+      'Sandboxed iframe (allow-scripts only) — no same-origin access either way',
+      'Format the JS with js-beautify after a one-time load',
+      'One-click .html download of all three panes',
+      'A sample template to bend; Ctrl/Cmd+Enter runs on demand',
+    ],
+    howItWorks: [
+      'Type in any pane — the preview re-renders after you pause',
+      'Open the console to see what your script logs or throws',
+      'Download the result as one .html file, or keep tinkering',
+    ],
+    deviceNote:
+      'Everything compiles and runs inside this tab; the preview iframe is sandboxed with scripts only. Nothing uploads, and Ctrl/Cmd+Enter always forces a run.',
+  },
+  {
+    id: 'color-palette-extractor',
+    name: 'Color Palette Extractor',
+    category: 'web',
+    kind: 'instant',
+    status: 'live',
+    tagline: 'Drop an image, get its real palette — dominant colors, hex, and CSS out.',
+    description:
+      'The palette a photo actually contains, not the one a filter pretends: drop an image and a median-cut quantizer walks the real pixels, sorts them by how much of the image they own, and hands back the dominant colors with exact hex, RGB and HSL, plus each color\'s share of the frame. Swatches show the readable text color the WCAG math picks; copy any value or the whole set; export as CSS variables or JSON for the design file. Choose 4 to 16 colors, re-extract on any change, and the image never leaves this tab — the pixels are read on a canvas right here.',
+    icon: 'palette',
+    intents: [
+      'extract colors from image',
+      'color palette generator from photo',
+      'image color picker online',
+      'dominant color extractor',
+      'brand colors from logo',
+      'hex codes from image free',
+      'photo to palette',
+    ],
+    features: [
+      'Median-cut quantization over the image\'s real pixels, 4–16 colors',
+      'Each swatch carries its share of the image, sorted by dominance',
+      'HEX, RGB and HSL per color; click any value to copy',
+      'WCAG contrast math picks the readable text color per swatch',
+      'Export the palette as CSS variables or JSON',
+      'The image is read on a local canvas — nothing uploads',
+    ],
+    howItWorks: [
+      'Drop, paste or pick an image',
+      'The quantizer sorts its real pixels into the palette',
+      'Copy values or export the set as CSS / JSON',
+    ],
+    deviceNote:
+      'Extraction runs on this device via canvas pixel data. Very large images are downsampled before analysis so the tab stays responsive.',
+  },
+  {
+    id: 'password-strength',
+    name: 'Password Strength Analyzer',
+    category: 'security',
+    kind: 'instant',
+    status: 'live',
+    tagline: 'Type a password, see the real math: entropy, patterns, and crack time.',
+    description:
+      'The analyzer that says why, not just how much: character-pool entropy is the floor, and the penalties on top are where real passwords die — a common-password dictionary, keyboard walks like qwerty, repeats and sequences, years and dates, leetspeak substitutions that fool nothing. The result is an honest guesses estimate and a crack-time table at two attacker speeds (a throttled web login and a serious offline rig), with the specific findings that cost you the most listed first. Everything is computed in this tab: the password never leaves the device — paste it from your manager and the network log stays empty.',
+    icon: 'gauge',
+    intents: [
+      'password strength checker',
+      'how strong is my password',
+      'password entropy calculator',
+      'password crack time estimator',
+      'is my password safe',
+      'password analyzer offline',
+      'zxcvbn alternative online',
+    ],
+    features: [
+      'Character-pool entropy, then pattern penalties on top — the honest order',
+      'Common-password dictionary, keyboard walks, repeats, sequences, dates, leet',
+      'Crack time at two speeds: throttled web login and offline GPU rig',
+      'Findings ranked by cost — the exact weakness, not a vague score',
+      'Show/hide input; analysis runs on every keystroke, entirely local',
+      'A copyable checklist of what to change first',
+    ],
+    howItWorks: [
+      'Type or paste the password — analysis is instant and local',
+      'Read the findings ranked by how much they cost you',
+      'Fix what the list says first; the score moves as you type',
+    ],
+    deviceNote:
+      'All analysis runs in this tab — Web Crypto, a local dictionary, no network calls. The password is never sent anywhere or stored anywhere.',
+  },
 ]
 
 // ---------------------------------------------------------------------------

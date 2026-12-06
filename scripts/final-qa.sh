@@ -1706,7 +1706,7 @@ echo "$h" | rg -q '"@type":"FAQPage"' && ok "home FAQPage JSON-LD" || bad "home 
 
 # 18. every live tool page: title, WebApplication + HowTo + FAQPage JSON-LD,
 #     no old brand. Instant pages also render the written page below the tool.
-ALL_LIVE="share call screen camera voice notepad present canvas roundtable co-browse location-share live-captions zip image hash encode json text password qr pdf pdf-view pdf-text images-to-pdf office-view epub-view audio gif frame-grab recorder upscaler archive file-tools encrypt meta-scrub jwt hash-file-batch cron diff uuid convert-units lorem fake-data css-tools meta-tags barcode calculator percentage date-calculator bmi loan timer picker regex csv color signature invoice timezone pdf-to-image device-test beautify favicon watermark typing-test markdown stats number-to-words morse font-changer emoji json-to-ts compress-pdf time-card grade todo meme svg-convert cipher due-date word-frequency vcard calendar-link px-rem binary sound-tools tts fuel-cost salary sleep pace one-rep-max fraction quadratic spreadsheet chart-maker resume video-studio bg-remove speed-test ocr-studio duplicate-file-finder citation-generator api-tester sql-playground og-preview doc-summarizer chat-with-pdf email-assistant meeting-notes ai-translator grammar-studio flashcards mini-crm quotation appointment-scheduler mind-map expense-tracker inventory-manager payment-reminder proposal-builder profit-loss-calculator quiz-generator study-planner math-solver flowchart-maker"
+ALL_LIVE="share call screen camera voice notepad present canvas roundtable co-browse location-share live-captions zip image hash encode json text password qr pdf pdf-view pdf-text images-to-pdf office-view epub-view audio gif frame-grab recorder upscaler archive file-tools encrypt meta-scrub jwt hash-file-batch cron diff uuid convert-units lorem fake-data css-tools meta-tags barcode calculator percentage date-calculator bmi loan timer picker regex csv color signature invoice timezone pdf-to-image device-test beautify favicon watermark typing-test markdown stats number-to-words morse font-changer emoji json-to-ts compress-pdf time-card grade todo meme svg-convert cipher due-date word-frequency vcard calendar-link px-rem binary sound-tools tts fuel-cost salary sleep pace one-rep-max fraction quadratic spreadsheet chart-maker resume video-studio bg-remove speed-test ocr-studio duplicate-file-finder citation-generator api-tester sql-playground og-preview doc-summarizer chat-with-pdf email-assistant meeting-notes ai-translator grammar-studio flashcards mini-crm quotation appointment-scheduler mind-map expense-tracker inventory-manager payment-reminder proposal-builder profit-loss-calculator quiz-generator study-planner math-solver flowchart-maker webhook-inspector color-palette-extractor password-strength html-css-playground"
 for p in $ALL_LIVE; do
   h=$(curl -s "http://localhost:81/$p")
   t=$(echo "$h" | rg -o '<title>[^<]*</title>' | head -1)
@@ -1759,8 +1759,8 @@ for p in meeting-notes ai-translator grammar-studio flashcards mini-crm quotatio
 done
 curl -s "http://localhost:81/" | rg -q "9 of them are the AI tools" \
   && ok "landing names the AI exception (9 tools)" || bad "landing AI sentence"
-curl -s "http://localhost:81/" | rg -q "126 free tools" \
-  && ok "landing live counter reads 126" || bad "landing counter"
+curl -s "http://localhost:81/" | rg -q "130 free tools" \
+  && ok "landing live counter reads 130" || bad "landing counter"
 curl -s "http://localhost:81/mini-crm" | rg -q "runs entirely in this browser tab" \
   && ok "/mini-crm sidebar keeps the on-device promise" || bad "/mini-crm sidebar claim"
 curl -s "http://localhost:81/meeting-notes" | rg -q "The one honest" \
@@ -1793,8 +1793,8 @@ curl -s "http://localhost:81/search/expense-tracker" | rg -q "Expense Tracker" \
   && ok "/search/expense-tracker lists the new tool" || bad "/search/expense-tracker"
 curl -s "http://localhost:81/embed/flowchart-maker" | rg -q "flowchart" \
   && ok "/embed/flowchart-maker renders the bare tool" || bad "/embed/flowchart-maker"
-curl -s "http://localhost:81/llms.txt" | rg -q "126" \
-  && ok "llms.txt carries the 126 count" || bad "llms.txt count"
+curl -s "http://localhost:81/llms.txt" | rg -q "130" \
+  && ok "llms.txt carries the 130 count" || bad "llms.txt count"
 
 if [ "$PHASE" = "5" ]; then
   echo "$pass" > /tmp/qa-pass; echo "$fail" > /tmp/qa-fail

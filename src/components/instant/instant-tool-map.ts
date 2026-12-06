@@ -122,6 +122,9 @@ import { QuizGeneratorTool } from '@/components/instant/quiz-generator-tool'
 import { StudyPlannerTool } from '@/components/instant/study-planner-tool'
 import { MathSolverTool } from '@/components/instant/math-solver-tool'
 import { FlowchartMakerTool } from '@/components/instant/flowchart-maker-tool'
+import { PlaygroundTool } from '@/components/instant/playground-tool'
+import { PaletteExtractorTool } from '@/components/instant/palette-extractor-tool'
+import { PasswordStrengthTool } from '@/components/instant/password-strength-tool'
 
 export const INSTANT_TOOLS: Record<string, () => React.ReactElement> = {
   zip: ZipTool,
@@ -239,5 +242,9 @@ export const INSTANT_TOOLS: Record<string, () => React.ReactElement> = {
   'study-planner': StudyPlannerTool,
   'math-solver': MathSolverTool,
   'flowchart-maker': FlowchartMakerTool,
+  // R17 finale (127–130) — the three on-device tools; the Webhook Inspector is a session tool and rides the live path
+  'color-palette-extractor': PaletteExtractorTool,
+  'password-strength': PasswordStrengthTool,
+  'html-css-playground': PlaygroundTool,
 }
 

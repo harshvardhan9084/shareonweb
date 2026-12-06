@@ -1,0 +1,372 @@
+'use client'
+
+// Color Palette Extractor — the palette an image actually contains.
+//
+// Median-cut quantization over the real canvas pixels: the color space is
+// split repeatedly on its widest channel, each split landing at the median,
+// until the requested bucket count. Buckets then report their mean color and
+// their share of the frame, sorted by dominance. Images are downsampled to a
+// working size (max 262k pixels) before analysis so huge photos stay instant.
+// Everything happens on a local canvas — nothing uploads.
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Check, Copy, Download, RefreshCw } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { DropZone, PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
+
+interface Swatch {
+  hex: string
+  r: number
+  g: number
+  b: number
+  h: number
+  s: number
+  l: number
+  share: number // 0..1 of the frame
+}
+
+const WORK_PIXEL_CAP = 262_144
+
+const SAMPLES: Array<{ label: string; css: string }> = [
+  { label: 'Sunset', css: 'linear-gradient(135deg, #ff9a56 0%, #ff6b6b 30%, #b03a86 65%, #2b1055 100%)' },
+  { label: 'Forest', css: 'linear-gradient(135deg, #d9f2d0 0%, #5e9c6b 35%, #2d6a4f 70%, #1b3a2a 100%)' },
+  { label: 'Studio', css: 'linear-gradient(135deg, #f5f1e8 0%, #c9a96b 40%, #6b5a3e 75%, #26221b 100%)' },
+]
+
+function rgbToHex(r: number, g: number, b: number): string {
+  return '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')
+}
+
+function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+  r /= 255
+  g /= 255
+  b /= 255
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const l = (max + min) / 2
+  if (max === min) return [0, 0, Math.round(l * 100)]
+  const d = max - min
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+  let h = 0
+  if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6
+  else if (max === g) h = ((b - r) / d + 2) / 6
+  else h = ((r - g) / d + 4) / 6
+  return [Math.round(h * 360), Math.round(s * 100), Math.round(l * 100)]
+}
+
+/** WCAG-relative luminance → the text color a human can actually read. */
+function readableText(r: number, g: number, b: number): string {
+  const lum = (c: number) => {
+    const v = c / 255
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+  }
+  const L = 0.2126 * lum(r) + 0.7152 * lum(g) + 0.0722 * lum(b)
+  return L > 0.35 ? '#1a1a1a' : '#ffffff'
+}
+
+interface Box {
+  pixels: Array<[number, number, number]>
+}
+
+function medianCut(pixels: Array<[number, number, number]>, target: number): Box[] {
+  let boxes: Box[] = [{ pixels }]
+  while (boxes.length < target) {
+    // split the box with the largest channel range
+    let widest = -1
+    let widestRange = 0
+    let widestChannel = 0
+    boxes.forEach((box, i) => {
+      if (box.pixels.length < 2) return
+      for (let ch = 0; ch < 3; ch++) {
+        let min = 255
+        let max = 0
+        for (const p of box.pixels) {
+          if (p[ch] < min) min = p[ch]
+          if (p[ch] > max) max = p[ch]
+        }
+        const range = max - min
+        if (range > widestRange) {
+          widestRange = range
+          widest = i
+          widestChannel = ch
+        }
+      }
+    })
+    if (widest < 0 || widestRange < 8) break // the space is already tight
+    const box = boxes[widest]
+    const sorted = [...box.pixels].sort((a, b) => a[widestChannel] - b[widestChannel])
+    const mid = Math.floor(sorted.length / 2)
+    const left: Box = { pixels: sorted.slice(0, mid) }
+    const right: Box = { pixels: sorted.slice(mid) }
+    boxes = boxes.filter((_, i) => i !== widest).concat([left, right])
+  }
+  return boxes
+}
+
+function extract(img: HTMLImageElement, count: number): Swatch[] {
+  // downsample to the working cap
+  let w = img.naturalWidth || img.width
+  let h = img.naturalHeight || img.height
+  const scale = Math.min(1, Math.sqrt(WORK_PIXEL_CAP / (w * h)))
+  w = Math.max(1, Math.round(w * scale))
+  h = Math.max(1, Math.round(h * scale))
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return []
+  ctx.drawImage(img, 0, 0, w, h)
+  const data = ctx.getImageData(0, 0, w, h).data
+
+  const pixels: Array<[number, number, number]> = []
+  const total = w * h
+  const stride = Math.max(1, Math.floor(total / 100_000)) // ≤100k samples keeps the cut snappy
+  for (let i = 0; i < total; i += stride) {
+    const o = i * 4
+    if (data[o + 3] < 128) continue // transparent pixels do not own frame space
+    pixels.push([data[o], data[o + 1], data[o + 2]])
+  }
+  if (!pixels.length) return []
+
+  const boxes = medianCut(pixels, count)
+  const sampled = pixels.length
+  const swatches: Swatch[] = boxes
+    .filter((b) => b.pixels.length > 0)
+    .map((b) => {
+      let r = 0
+      let g = 0
+      let bl = 0
+      for (const p of b.pixels) {
+        r += p[0]
+        g += p[1]
+        bl += p[2]
+      }
+      r /= b.pixels.length
+      g /= b.pixels.length
+      bl /= b.pixels.length
+      const [h2, s, l] = rgbToHsl(r, g, bl)
+      return { hex: rgbToHex(r, g, bl), r, g, b: bl, h: h2, s, l, share: b.pixels.length / sampled }
+    })
+    .sort((a, b) => b.share - a.share)
+  return swatches
+}
+
+export function PaletteExtractorTool() {
+  const [count, setCount] = useState(8)
+  const [swatches, setSwatches] = useState<Swatch[]>([])
+  const [imgName, setImgName] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [copiedHex, setCopiedHex] = useState('')
+  const [error, setError] = useState('')
+  const imgRef = useRef<HTMLImageElement | null>(null)
+  const urlRef = useRef<string>('')
+
+  const run = useCallback(
+    (img: HTMLImageElement, n: number) => {
+      setBusy(true)
+      setError('')
+      // yield a frame so the spinner paints before the pixel walk
+      setTimeout(() => {
+        try {
+          setSwatches(extract(img, n))
+        } catch {
+          setError('Could not read that image — it may be from a restricted source or corrupt.')
+        }
+        setBusy(false)
+      }, 20)
+    },
+    [],
+  )
+
+  const loadFile = useCallback(
+    (file: File) => {
+      if (!file.type.startsWith('image/')) {
+        setError('That file is not an image. PNG, JPG, WebP, GIF and BMP work.')
+        return
+      }
+      if (urlRef.current) URL.revokeObjectURL(urlRef.current)
+      const url = URL.createObjectURL(file)
+      urlRef.current = url
+      const img = new Image()
+      img.onload = () => {
+        imgRef.current = img
+        setImgName(file.name)
+        run(img, count)
+      }
+      img.onerror = () => setError('That image could not be decoded.')
+      img.src = url
+    },
+    [count, run],
+  )
+
+  const loadSample = useCallback(
+    (css: string, label: string) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 640
+      canvas.height = 400
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      const grad = ctx.createLinearGradient(0, 0, 640, 400)
+      const stops = css.match(/#[0-9a-fA-F]{6}/g) ?? []
+      stops.forEach((hex, i) => grad.addColorStop(i / Math.max(stops.length - 1, 1), hex))
+      ctx.fillStyle = grad
+      ctx.fillRect(0, 0, 640, 400)
+      const img = new Image()
+      img.onload = () => {
+        imgRef.current = img
+        setImgName(`${label} sample`)
+        run(img, count)
+      }
+      img.src = canvas.toDataURL()
+    },
+    [count, run],
+  )
+
+  useEffect(() => {
+    return () => {
+      if (urlRef.current) URL.revokeObjectURL(urlRef.current)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (imgRef.current) run(imgRef.current, count)
+  }, [count, run])
+
+  const onPaste = useCallback(
+    (e: React.ClipboardEvent) => {
+      const file = Array.from(e.clipboardData.files).find((f) => f.type.startsWith('image/'))
+      if (file) loadFile(file)
+    },
+    [loadFile],
+  )
+
+  const copyHex = (hex: string) => {
+    void navigator.clipboard?.writeText(hex)
+    setCopiedHex(hex)
+    setTimeout(() => setCopiedHex(''), 1200)
+  }
+
+  const cssOut = `:root {\n${swatches.map((s, i) => `  --palette-${i + 1}: ${s.hex}; /* ${Math.round(s.share * 100)}% */`).join('\n')}\n}`
+  const jsonOut = JSON.stringify(
+    swatches.map((s) => ({ hex: s.hex, rgb: `rgb(${Math.round(s.r)}, ${Math.round(s.g)}, ${Math.round(s.b)})`, hsl: `hsl(${s.h}, ${s.s}%, ${s.l}%)`, share: +(s.share * 100).toFixed(1) })),
+    null,
+    2,
+  )
+
+  const download = (content: string, name: string, type: string) => {
+    downloadBlob(new Blob([content], { type }), name)
+  }
+
+  return (
+    <div className="space-y-4" onPaste={onPaste}>
+      {!swatches.length ? (
+        <DropZone
+          onFiles={(files) => loadFile(files[0])}
+          accept="image/*"
+          multiple={false}
+          title="Drop an image to extract its palette"
+          hint="PNG, JPG, WebP, GIF — or paste from the clipboard (Ctrl/Cmd+V)"
+        />
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="outline">{imgName}</Badge>
+          <div className="flex items-center gap-2 ml-auto">
+            <label htmlFor="palette-count" className="text-sm text-muted-foreground">
+              Colors
+            </label>
+            <select
+              id="palette-count"
+              value={count}
+              onChange={(e) => setCount(Number(e.target.value))}
+              className="rounded-md border bg-background px-2 py-1.5 text-sm"
+            >
+              {[4, 6, 8, 10, 12, 16].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+            <Button variant="outline" size="sm" onClick={() => imgRef.current && run(imgRef.current, count)} disabled={busy}>
+              <RefreshCw className={`h-4 w-4 mr-1 ${busy ? 'animate-spin' : ''}`} /> Re-extract
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {error && <p className="text-sm text-destructive">{error}</p>}
+
+      {swatches.length > 0 && (
+        <Card>
+          <CardContent className="p-4 space-y-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {swatches.map((s) => (
+                <div key={s.hex} className="rounded-xl overflow-hidden border" style={{ background: s.hex }}>
+                  <div className="h-16" style={{ background: s.hex }} />
+                  <div className="p-2" style={{ background: s.hex, color: readableText(s.r, s.g, s.b) }}>
+                    <button
+                      type="button"
+                      onClick={() => copyHex(s.hex)}
+                      className="font-mono text-sm font-semibold flex items-center gap-1 hover:underline"
+                      aria-label={`Copy ${s.hex}`}
+                    >
+                      {s.hex.toUpperCase()}
+                      {copiedHex === s.hex ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3 opacity-60" />}
+                    </button>
+                    <p className="text-xs opacity-80">
+                      {Math.round(s.share * 100)}% · rgb({Math.round(s.r)}, {Math.round(s.g)}, {Math.round(s.b)})
+                    </p>
+                    <p className="text-xs opacity-80">
+                      hsl({s.h}, {s.s}%, {s.l}%)
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button variant="outline" size="sm" onClick={() => download(cssOut, 'palette.css', 'text/css')}>
+                <Download className="h-4 w-4 mr-1" /> CSS variables
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => download(jsonOut, 'palette.json', 'application/json')}>
+                <Download className="h-4 w-4 mr-1" /> JSON
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(swatches.map((s) => s.hex).join(', '))
+                }}
+              >
+                <Copy className="h-4 w-4 mr-1" /> Copy all hex
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {!swatches.length && (
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-sm text-muted-foreground mb-2">No image handy? Bend one of these:</p>
+            <div className="flex flex-wrap gap-2">
+              {SAMPLES.map((s) => (
+                <button
+                  key={s.label}
+                  type="button"
+                  onClick={() => loadSample(s.css, s.label)}
+                  className="rounded-lg border px-3 py-2 text-sm hover:bg-accent"
+                  style={{ background: s.css, color: '#fff', textShadow: '0 1px 2px rgba(0,0,0,.6)' }}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <PrivacyStrip detail="The image is decoded and its pixels are read on a canvas inside this tab — nothing uploads, and the palette is computed from the real pixel data with a median-cut quantizer." />
+    </div>
+  )
+}
