@@ -23,7 +23,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const count = getLiveApps().filter((a) => a.category === cat.id).length
   // ≤70 chars at any theme size (Bing rule): "<Label> tools · ShareOnWeb".
   const title = `${cat.label} tools · ${SITE_NAME}`
-  const description = `${cat.label} on ShareOnWeb: ${count} free tools — ${cat.purpose}. Everything runs in your browser or between devices live; nothing is stored.`
+  // R23: the data-flow sentence is per-theme. The default is true of the
+  // fifteen on-device/live themes; the AI theme overrides it with its honest
+  // gateway sentence (CategoryDef.privacyLine) instead of claiming
+  // "everything runs in your browser".
+  const description = `${cat.label} on ShareOnWeb: ${count} free tools — ${cat.purpose}. ${
+    cat.privacyLine ?? 'Everything runs in your browser or between devices live; nothing is stored.'
+  }`
   return pageMeta({
     path: `/themes/${cat.id}`,
     title,

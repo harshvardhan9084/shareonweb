@@ -1,10 +1,11 @@
 'use client'
 
 // /themes — the shelf of every working theme (R13, owner directive: "create
-// a dedicated '/themes' page too"). Sixteen pages exist at /themes/<id>; this
-// is the page that names them all in one breath: one card per theme with its
-// count, its purpose and its neighbors, so a visitor can sweep the whole
-// catalog from altitude — and so engines see the theme mesh as one document.
+// a dedicated '/themes' page too"). Seventeen pages exist at /themes/<id>
+// since R23 added the AI theme; this is the page that names them all in one
+// breath: one card per theme with its count, its purpose and its neighbors,
+// so a visitor can sweep the whole catalog from altitude — and so engines
+// see the theme mesh as one document.
 
 import { AppIcon } from '@/components/platform/app-icon'
 import { RelatedBox, type RelatedEntry } from '@/components/platform/related-box'

@@ -172,6 +172,9 @@ const ICON_MAP: Record<string, LucideIcon> = {
   image: Image,
   fingerprint: Fingerprint,
   braces: Braces,
+  // R23: the AI theme's icon (the category rail, the shelf and the stat
+  // band's child cards all read it from here)
+  sparkles: Sparkles,
   webhook: Webhook,
   type: Type,
   key: KeyRound,

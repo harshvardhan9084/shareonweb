@@ -29,7 +29,6 @@ import {
   CATEGORIES,
   INSTANT_START_APPS,
   appsByCategory,
-  getAiApps,
   getLiveApps,
   searchApps,
   getApp,
@@ -214,21 +213,22 @@ export function DiscoverView() {
   // owner's rule that "100" was never a permanent truth, just the current
   // count.
   const sessionToolCount = getLiveApps().filter((a) => a.kind !== 'instant').length
-  // R17: AI tools are instant (no session) but NOT on-device — the extracted
-  // text travels to the AI gateway per run. R19: the same flag covers the
-  // non-AI server step (og-preview's cross-origin fetch), so the count reads
-  // "server-assisted" honestly rather than "AI". The "zero uploads" stat
-  // counts true on-device tools only, and the paragraph below must name the
-  // exception classes — update its wording when a new server-assisted class
-  // ships (on-device AI like bg-remove does NOT carry the flag and stays in
-  // the zero-upload count, correctly).
-  const serverAssistedCount = getLiveApps().filter((a) => a.serverAssisted).length
-  const instantToolCount = liveCount - sessionToolCount - serverAssistedCount
+  // R23 (owner verdict): the six-tile band had to go. Its four sub-buckets
+  // summed to 140, not 130 — the AI tile double-counted the server-assisted
+  // one — and the "one stop at the server" tile left with them. The band is
+  // now two primary numbers (the whole catalog, the themes it divides into)
+  // and the child cards are the division itself: one card per theme, every
+  // tool counted exactly once, so the row sums to the total by construction.
+  // The AI tools live in their own 'ai' theme since R23, so the AI shelf is
+  // one of the child cards. Data-flow honesty stays the paragraph's job —
+  // with words, not a competing number.
   const themeCount = CATEGORIES.length
-  // R21: the AI-powered subset — a capability label (nine gateway tools plus
-  // the on-device Background Remover), shown as its own tile and its own
-  // catalog tab. Data-flow honesty stays the paragraph's job.
-  const aiApps = useMemo(() => getAiApps(), [])
+  const themeDivisions = CATEGORIES.map((c) => ({
+    id: c.id,
+    label: c.label,
+    icon: c.icon,
+    count: appsByCategory(c.id).filter((a) => a.status === 'live').length,
+  }))
 
   // Close the suggestion dropdown on outside click.
   useEffect(() => {
@@ -525,80 +525,63 @@ export function DiscoverView() {
           <p className="mt-2 max-w-[64ch] text-pretty text-sm leading-relaxed text-muted-foreground">
             These numbers are read straight from the tool registry every time this page
             renders — ShareOnWeb ships {liveCount} free tools today, and the counter moves
-            the day the next one lands.
-            {serverAssistedCount > 0 && (
-              <>
-                {' '}
-                The band sums exactly: {instantToolCount} on-device +{' '}
-                {sessionToolCount} live rooms + {serverAssistedCount} with one
-                server stop = {liveCount}. That third bucket makes a single
-                stop at ShareOnWeb&apos;s server — the AI answers, and the one
-                cross-origin fetch a browser is not allowed to make itself —
-                and nothing is stored there. Everything else runs on your
-                device or between two devices, as always.
-                {aiApps.length > 0 && (
-                  <>
-                    {' '}{aiApps.length} of the {liveCount} are AI-powered:
-                    nine of them send the text you choose to the AI gateway for
-                    their answers, and Background Remover runs its model
-                    entirely on your device.
-                  </>
-                )}
-              </>
-            )}
+            the day the next one lands. The two big numbers are the whole catalog and the
+            themes it divides into; the cards under them are that division itself, one per
+            theme, and they sum exactly to {liveCount} because every tool lives in exactly
+            one theme. Where the work happens: {sessionToolCount} tools open live rooms
+            between devices, most of the rest run entirely on this device, and a few make
+            one honest stop at ShareOnWeb&apos;s server — the AI tools&apos; answers, and
+            the one cross-origin fetch a browser is not allowed to make itself — with
+            nothing stored there.
           </p>
-          {/* R21: six tiles now, and they sum — 107 + 13 + 10 = 130, with the
-              AI-powered tile and the themes tile reading as cross-cuts. */}
-          <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
-            <div>
-              <dd
-                className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
-              >
+          {/* R23: two primary numbers, then the division as child cards — the
+              owner's structure. Each child card is a real link to that
+              theme's page, and the row sums to the total by construction. */}
+          <dl className="mt-6 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-xl border bg-card p-5 sm:p-6">
+              <dd className="font-display text-5xl font-bold tabular-nums tracking-[-0.02em] text-foreground">
                 {liveCount}
               </dd>
-              <dt className="mt-1 text-sm text-muted-foreground">free tools, all live</dt>
+              <dt className="mt-1.5 text-sm text-muted-foreground">
+                free tools, all live — no sign-up anywhere
+              </dt>
             </div>
-            <div>
-              <dd
-                className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
-              >
-                {instantToolCount}
-              </dd>
-              <dt className="mt-1 text-sm text-muted-foreground">run on this device, zero uploads</dt>
-            </div>
-            <div>
-              <dd
-                className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
-              >
-                {sessionToolCount}
-              </dd>
-              <dt className="mt-1 text-sm text-muted-foreground">open live rooms between devices</dt>
-            </div>
-            <div>
-              <dd
-                className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
-              >
-                {serverAssistedCount}
-              </dd>
-              <dt className="mt-1 text-sm text-muted-foreground">make one stop at the server</dt>
-            </div>
-            <div>
-              <dd
-                className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
-              >
-                {aiApps.length}
-              </dd>
-              <dt className="mt-1 text-sm text-muted-foreground">AI-powered tools</dt>
-            </div>
-            <div>
-              <dd
-                className="font-display text-4xl font-bold tabular-nums tracking-[-0.02em] text-foreground"
-              >
+            <div className="rounded-xl border bg-card p-5 sm:p-6">
+              <dd className="font-display text-5xl font-bold tabular-nums tracking-[-0.02em] text-foreground">
                 {themeCount}
               </dd>
-              <dt className="mt-1 text-sm text-muted-foreground">working themes, from files to calls</dt>
+              <dt className="mt-1.5 text-sm text-muted-foreground">
+                working themes — AI is one of them, and it leads the shelf
+              </dt>
             </div>
           </dl>
+          <p className="mt-7 text-sm font-medium text-foreground">
+            The division of the {liveCount}, every tool counted once:
+          </p>
+          <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+            {themeDivisions.map((t) => (
+              <li key={t.id}>
+                <a
+                  {...spaAnchorProps(`/themes/${t.id}`, () =>
+                    navigate({ name: 'category', categoryId: t.id }),
+                  )}
+                  className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2.5 transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+                  aria-label={`${t.label} theme: ${t.count} live tools`}
+                  title={`${t.label} — ${t.count} live tools`}
+                >
+                  <AppIcon
+                    name={t.icon}
+                    className="size-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{t.label}</span>
+                  <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
+                    {t.count}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -733,23 +716,9 @@ export function DiscoverView() {
                 {liveCount}
               </span>
             </button>
-            <button
-              role="tab"
-              aria-selected={activeCat === 'ai'}
-              onClick={() => setActiveCat('ai')}
-              className={cn(
-                'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
-                activeCat === 'ai'
-                  ? 'bg-primary font-medium text-primary-foreground'
-                  : 'border bg-card text-foreground hover:bg-accent',
-              )}
-            >
-              <Sparkles className="size-4" aria-hidden="true" />
-              AI tools
-              <span className={cn('text-xs', activeCat === 'ai' ? 'opacity-80' : 'text-muted-foreground')}>
-                {aiApps.length}
-              </span>
-            </button>
+            {/* R23: the AI tab is a real category now — the registry's 'ai'
+                theme, first in CATEGORIES — so it renders from the same map
+                as every other theme, same prominence, honest count. */}
             {CATEGORIES.map((cat) => {
               const active = activeCat === cat.id
               const count = appsByCategory(cat.id).filter((a) => a.status === 'live').length
@@ -786,27 +755,7 @@ export function DiscoverView() {
             aria-label="Tool catalog"
             className="mt-6 space-y-9"
           >
-            {activeCat === 'ai' ? (
-              // R21: the AI tools tab — the owner asked to show the AI subset
-              // outright, so it gets a tab of its own, same card shape.
-              <div>
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h3 className="flex items-center gap-2 font-display text-lg font-semibold tracking-[-0.01em]">
-                    <Sparkles className="size-4.5 text-primary" aria-hidden="true" />
-                    AI-powered tools
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    The {aiApps.length} tools with a model in the loop — nine talk to the AI gateway, Background Remover keeps its model on your device.
-                  </p>
-                </div>
-                <ul className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
-                  {aiApps.map((app) => (
-                    <ToolCard key={app.id} app={app} openApp={openApp} />
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              CATEGORIES.filter((cat) => activeCat === 'all' || activeCat === cat.id).map((cat) => {
+            {CATEGORIES.filter((cat) => activeCat === 'all' || activeCat === cat.id).map((cat) => {
               const apps = appsByCategory(cat.id)
               return (
                 <div
@@ -831,8 +780,7 @@ export function DiscoverView() {
                   </ul>
                 </div>
               )
-            })
-            )}
+            })}
           </div>
         </section>
 

@@ -30,6 +30,7 @@ export type AppCategory =
   | 'codes'
   | 'web'
   | 'everyday'
+  | 'ai'
 
 export type AppStatus = 'live' | 'soon'
 
@@ -117,12 +118,29 @@ export interface CategoryDef {
    * these tools and when to reach for them (R12: theme pages carry real
    * context, not just a grid). */
   intro?: string
+  /** R23: the theme's own data-flow sentence for its meta description. The
+   * generic template says "everything runs in your browser" — true of fifteen
+   * themes and false of the AI one (nine of its ten tools make the gateway
+   * stop), so a theme can override the sentence with an honest one. */
+  privacyLine?: string
   /** Hand-curated adjacent themes for the "Similar themes" box — the mesh
    * the owner asked for: every tool reachable from several angles. */
   related?: AppCategory[]
 }
 
 export const CATEGORIES: CategoryDef[] = [
+  // R23 (owner directive): the AI tools get a theme of their own, and it
+  // leads the rail — "show AI tools" made literal in the shelf order. The
+  // intro and privacyLine keep the data flow honest: nine of the ten send
+  // the chosen text to the AI gateway for one pass, Background Remover runs
+  // its model entirely on-device. Every tool lives in exactly one theme, so
+  // the per-theme counts still sum to the catalog total.
+  {
+    id: 'ai', label: 'AI', purpose: 'Summarize, translate, rewrite, quiz and solve — tools with a model in the loop', icon: 'sparkles',
+    intro: 'This shelf is the ten tools with a model in the loop. Nine of them send the text you choose to the AI gateway — summarize a long document, translate into 23 languages, tighten the grammar, turn a transcript into meeting minutes, build flashcards and quizzes from your notes, solve a math problem step by step, draft the email you have been putting off — and Background Remover cuts backgrounds with a model that runs entirely on your own device. Nothing you paste or upload is stored: the request is processed, the answer comes back, and the gateway keeps nothing.',
+    privacyLine: 'Nine of these make one stop at the AI gateway — the text you choose travels there for the answer and nothing is stored. Background Remover runs its model entirely on your device.',
+    related: ['text', 'viewers', 'calculators'],
+  },
   // live session tools, grouped by what people do with them
   {
     id: 'transfer', label: 'Transfer & Send', purpose: 'Move files, text and folders between your devices — or to someone else', icon: 'transfer',
@@ -153,12 +171,12 @@ export const CATEGORIES: CategoryDef[] = [
   {
     id: 'files', label: 'Files & Documents', purpose: 'Zip, split, merge, sign and organize documents — nothing uploaded', icon: 'file-stack',
     intro: 'Everything in this theme runs on your own CPU: pick files, get results, download — the files never leave the browser tab. Zip and unpack, split and merge, sign and organize; the tool forgets everything the moment you close it.',
-    related: ['viewers', 'images', 'converters'],
+    related: ['viewers', 'images', 'ai'],
   },
   {
     id: 'viewers', label: 'View & Read', purpose: 'Open PDFs, Word, Excel and e-books right here in the browser', icon: 'book-open',
     intro: 'A file you can only open by installing something is a file you cannot quickly check. These viewers open PDFs, Word, Excel and e-books right in the tab — search, zoom, contents, progress — and keep the document on your device the whole time.',
-    related: ['files', 'converters', 'images'],
+    related: ['files', 'converters', 'ai'],
   },
   {
     id: 'images', label: 'Images & Video', purpose: 'Compress, convert, resize, watermark and edit images and clips', icon: 'image',
@@ -173,7 +191,7 @@ export const CATEGORIES: CategoryDef[] = [
   {
     id: 'calculators', label: 'Calculators', purpose: 'Money, health, dates, grades and math — exact formulas, shown openly', icon: 'calculator',
     intro: 'A calculator you cannot audit is a calculator you have to trust blindly. Every one here shows its formula and its inputs — EMI schedules, sleep cycles, one-rep-max estimates, quadratic roots — computed live on your device, nothing sent anywhere.',
-    related: ['converters', 'everyday', 'text'],
+    related: ['converters', 'everyday', 'ai'],
   },
   {
     id: 'converters', label: 'Converters', purpose: 'Turn one format into another: units, number bases, PDFs, data files', icon: 'convert-units',
@@ -183,7 +201,7 @@ export const CATEGORIES: CategoryDef[] = [
   {
     id: 'text', label: 'Text & Writing', purpose: 'Count, clean, compare and dress up text in one page', icon: 'type',
     intro: 'Words are the easiest thing to paste into a browser and the easiest thing to lose track of. These tools count, clean, compare, convert and decorate text — diff two drafts, find keyword density, fake up styled fonts — all instantly and locally.',
-    related: ['web', 'converters', 'everyday'],
+    related: ['web', 'converters', 'ai'],
   },
   {
     id: 'security', label: 'Security & Privacy', purpose: 'Passwords, AES encryption, checksums and metadata scrubbing', icon: 'encrypt',
@@ -3968,7 +3986,7 @@ export const APPS: AppDef[] = [
     id: 'bg-remove',
     name: 'Background Remover',
     kind: 'instant',
-    category: 'images',
+    category: 'ai',
     status: 'live',
     ai: true,
     tagline: 'AI cutouts and solid-color keys computed in this tab — people, products and pets, with the photo never leaving the device.',
@@ -4260,7 +4278,7 @@ export const APPS: AppDef[] = [
     id: 'doc-summarizer',
     name: 'AI Document Summarizer',
     kind: 'instant',
-    category: 'viewers',
+    category: 'ai',
     status: 'live',
     ai: true,
     serverAssisted: true,
@@ -4298,7 +4316,7 @@ export const APPS: AppDef[] = [
     id: 'chat-with-pdf',
     name: 'Chat with PDF',
     kind: 'instant',
-    category: 'viewers',
+    category: 'ai',
     status: 'live',
     ai: true,
     serverAssisted: true,
@@ -4336,7 +4354,7 @@ export const APPS: AppDef[] = [
     id: 'email-assistant',
     name: 'AI Email Assistant',
     kind: 'instant',
-    category: 'text',
+    category: 'ai',
     status: 'live',
     ai: true,
     serverAssisted: true,
@@ -4374,7 +4392,7 @@ export const APPS: AppDef[] = [
     id: 'meeting-notes',
     name: 'AI Meeting Notes Generator',
     kind: 'instant',
-    category: 'text',
+    category: 'ai',
     status: 'live',
     ai: true,
     serverAssisted: true,
@@ -4412,7 +4430,7 @@ export const APPS: AppDef[] = [
     id: 'ai-translator',
     name: 'AI Translator',
     kind: 'instant',
-    category: 'text',
+    category: 'ai',
     status: 'live',
     ai: true,
     serverAssisted: true,
@@ -4450,7 +4468,7 @@ export const APPS: AppDef[] = [
     id: 'grammar-studio',
     name: 'Grammar & Paraphrasing Studio',
     kind: 'instant',
-    category: 'text',
+    category: 'ai',
     status: 'live',
     ai: true,
     serverAssisted: true,
@@ -4488,7 +4506,7 @@ export const APPS: AppDef[] = [
     id: 'flashcards',
     name: 'AI Flashcard Generator',
     kind: 'instant',
-    category: 'text',
+    category: 'ai',
     status: 'live',
     ai: true,
     serverAssisted: true,
@@ -4850,7 +4868,7 @@ export const APPS: AppDef[] = [
     id: 'quiz-generator',
     name: 'Quiz Generator',
     kind: 'instant',
-    category: 'text',
+    category: 'ai',
     status: 'live',
     ai: true,
     serverAssisted: true,
@@ -4924,7 +4942,7 @@ export const APPS: AppDef[] = [
     id: 'math-solver',
     name: 'Math Solver',
     kind: 'instant',
-    category: 'calculators',
+    category: 'ai',
     status: 'live',
     ai: true,
     serverAssisted: true,
