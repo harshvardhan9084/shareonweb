@@ -18,17 +18,47 @@ import { SITE_TAGLINE, SITE_URL } from '@/lib/site'
 import { POSTS } from '@/lib/blog'
 import { RelatedBox, type RelatedEntry } from '@/components/platform/related-box'
 import { ToolActions } from '@/components/platform/tool-actions'
-import { Clock } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Clock } from 'lucide-react'
 import { Check, ShieldCheck } from 'lucide-react'
+import { usePlatform } from '@/lib/store'
 import { Button } from '@/components/ui/button'
 import { useState } from 'react'
 import { Code2, Copy } from 'lucide-react'
 import { toast } from 'sonner'
 
 function ToolHeader({ app }: { app: AppDef }) {
+  // R30: instant tools get the same breadcrumb the session-tool landing pages
+  // have had since R28 — the header previously offered no way back except the
+  // logo, so keyboard and screen-reader users landed with no anchor.
+  const navigate = usePlatform((s) => s.navigate)
+  const category = getCategory(app.category)
   return (
     <header className="border-b pb-5">
-      <div className="flex items-center gap-3">
+      <nav aria-label="Breadcrumb" className="mb-3">
+        <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+          <li>
+            <button
+              onClick={() => navigate({ name: 'home' })}
+              className="flex items-center gap-1.5 rounded-md px-1 py-0.5 -ml-1 transition-colors hover:text-foreground hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" /> Discover
+            </button>
+          </li>
+          <li aria-hidden="true">
+            <ChevronRight className="size-3.5 text-muted-foreground/60" />
+          </li>
+          <li>{category.label}</li>
+          <li aria-hidden="true">
+            <ChevronRight className="size-3.5 text-muted-foreground/60" />
+          </li>
+          <li aria-current="page" className="font-medium text-foreground">
+            {app.name}
+          </li>
+        </ol>
+      </nav>
+      {/* flex-wrap: at 375px the Pin/Share/Report row can't sit beside the
+          title — wrapping it below keeps the page free of horizontal scroll. */}
+      <div className="flex flex-wrap items-center gap-3">
         <span className="flex size-11 items-center justify-center rounded-xl border bg-card">
           <AppIcon name={app.icon} className="size-5 text-primary" />
         </span>

@@ -201,3 +201,17 @@
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+
+/* Motion clamp: the .sow-* guards above are specific; this catches the rest
+   (animate-spin / animate-pulse / animate-ping, every transition) for people
+   who ask the OS for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

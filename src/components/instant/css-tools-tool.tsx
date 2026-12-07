@@ -308,7 +308,7 @@ function ShadowTab() {
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="size-7"
+                      className="size-9"
                       aria-label={`Remove layer ${i + 1}`}
                       disabled={layers.length <= 1}
                       onClick={() => setLayers((prev) => prev.filter((_, idx) => idx !== i))}

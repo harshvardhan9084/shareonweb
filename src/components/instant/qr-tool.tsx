@@ -6,7 +6,7 @@
 // encoded payload is always shown so you can verify before you print.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Copy, Check, Download, Eraser, FileArchive, FileCode2, TriangleAlert, ImagePlus, X } from 'lucide-react'
+import { Copy, Check, Download, Eraser, FileArchive, FileCode2, Loader2, TriangleAlert, ImagePlus, X } from 'lucide-react'
 import QRLib from 'qrcode'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -152,6 +152,9 @@ export function QrTool() {
 
   const [batch, setBatch] = useState('')
   const [batchStatus, setBatchStatus] = useState('')
+  // Guards the batch ZIP run: rendering up to 200 PNGs takes a while, and a
+  // second click would queue a whole second zip pass on top of the first.
+  const [batchBusy, setBatchBusy] = useState(false)
 
   const [copied, setCopied] = useState(false)
   const [drawError, setDrawError] = useState<string | null>(null)
@@ -297,11 +300,15 @@ export function QrTool() {
 
   function download() {
     if (!payload) return
-    renderOffscreen(size, payload).then((c) => {
-      c.toBlob((blob) => {
-        if (blob) downloadBlob(blob, `qr-${kind}.png`)
-      }, 'image/png')
-    })
+    renderOffscreen(size, payload)
+      .then((c) => {
+        c.toBlob((blob) => {
+          if (blob) downloadBlob(blob, `qr-${kind}.png`)
+        }, 'image/png')
+      })
+      // Same failure the live preview surfaces — while drawError is set the
+      // download buttons sit disabled and the error panel explains why.
+      .catch(() => setDrawError('That content is too long for one QR code — shorten it.'))
   }
 
   // Vector export straight from the QR matrix: one <rect> per dark module
@@ -343,6 +350,7 @@ export function QrTool() {
       return
     }
     setBatchStatus(`Rendering ${lines.length} codes…`)
+    setBatchBusy(true)
     try {
       const JSZip = (await import('jszip')).default
       const zip = new JSZip()
@@ -357,6 +365,8 @@ export function QrTool() {
       setBatchStatus(`Done — ${lines.length} PNG files zipped, nothing left this device.`)
     } catch {
       setBatchStatus('Batch failed — a line may be too long for one QR code.')
+    } finally {
+      setBatchBusy(false)
     }
   }
 
@@ -473,7 +483,7 @@ export function QrTool() {
                   </div>
                 </div>
                 <label className="flex min-h-[44px] items-center gap-2 text-sm text-muted-foreground">
-                  <input type="checkbox" checked={hiddenWifi} onChange={(e) => setHiddenWifi(e.target.checked)} data-testid="qr-wifi-hidden" className="accent-emerald-700" aria-label="Network broadcasts as hidden" />
+                  <input type="checkbox" checked={hiddenWifi} onChange={(e) => setHiddenWifi(e.target.checked)} data-testid="qr-wifi-hidden" className="accent-primary" aria-label="Network broadcasts as hidden" />
                   Hidden network
                 </label>
               </div>
@@ -608,7 +618,7 @@ export function QrTool() {
                     />
                   ))}
                   <label className="flex min-h-[44px] items-center gap-1.5 text-xs text-muted-foreground">
-                    <input type="checkbox" checked={transparent} onChange={(e) => setTransparent(e.target.checked)} data-testid="qr-bg-transparent" className="accent-emerald-700" aria-label="Transparent background" />
+                    <input type="checkbox" checked={transparent} onChange={(e) => setTransparent(e.target.checked)} data-testid="qr-bg-transparent" className="accent-primary" aria-label="Transparent background" />
                     transparent
                   </label>
                 </div>
@@ -684,7 +694,7 @@ export function QrTool() {
                   value={logoPct}
                   onChange={(e) => setLogoPct(Number(e.target.value))}
                   data-testid="qr-logo-size"
-                  className="w-44 accent-emerald-700"
+                  className="w-44 accent-primary"
                   aria-label="Logo size as percent of code width"
                 />
               </div>
@@ -706,8 +716,9 @@ export function QrTool() {
                 aria-label="Batch payloads, one per line"
               />
               <div className="flex items-center gap-3">
-                <Button size="sm" variant="outline" className="min-h-[44px] border-stone-300" onClick={runBatch} disabled={!batch.trim()} data-testid="qr-batch-run">
-                  <FileArchive className="mr-1 h-4 w-4" aria-hidden="true" /> Generate ZIP of PNGs
+                <Button size="sm" variant="outline" className="min-h-[44px] border-stone-300" onClick={runBatch} disabled={!batch.trim() || batchBusy} data-testid="qr-batch-run">
+                  {batchBusy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden="true" /> : <FileArchive className="mr-1 h-4 w-4" aria-hidden="true" />}
+                  {batchBusy ? 'Rendering…' : 'Generate ZIP of PNGs'}
                 </Button>
                 {batchStatus && <span className="text-xs text-muted-foreground" data-testid="qr-batch-status">{batchStatus}</span>}
               </div>
@@ -734,10 +745,10 @@ export function QrTool() {
           <Eraser className="size-4" aria-hidden="true" /> Clear all
         </Button>
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <Button size="sm" onClick={download} disabled={!hasContent} data-testid="qr-download">
+          <Button size="sm" onClick={download} disabled={!hasContent || drawError !== null} data-testid="qr-download">
             <Download className="size-4" aria-hidden="true" /> Download PNG ({size} px)
           </Button>
-          <Button type="button" variant="outline" size="sm" onClick={downloadSvg} disabled={!hasContent} data-testid="qr-svg-download" aria-label="Download the QR code as a vector SVG">
+          <Button type="button" variant="outline" size="sm" onClick={downloadSvg} disabled={!hasContent || drawError !== null} data-testid="qr-svg-download" aria-label="Download the QR code as a vector SVG">
             <FileCode2 className="size-4" aria-hidden="true" /> Download SVG
           </Button>
         </div>
@@ -747,15 +758,15 @@ export function QrTool() {
           </p>
         )}
         {payload && (
-          <div className="w-full max-w-sm rounded-lg border bg-stone-50 p-3">
+          <div className="w-full max-w-sm rounded-lg border bg-muted p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wide text-stone-500">Encoded payload</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Encoded payload</span>
               <Button size="sm" variant="ghost" className="min-h-[36px] px-2" onClick={copyPayload} data-testid="qr-copy-payload" aria-label="Copy encoded payload">
                 {copied ? <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
                 {copied ? 'Copied' : 'Copy'}
               </Button>
             </div>
-            <pre data-testid="qr-payload-preview" className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-stone-700">{payload}</pre>
+            <pre data-testid="qr-payload-preview" className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-foreground">{payload}</pre>
           </div>
         )}
         {formError && (

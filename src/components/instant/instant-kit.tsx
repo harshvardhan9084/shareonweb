@@ -4,8 +4,9 @@
 // result/download patterns. Every instant tool composes these so the pages
 // stay consistent — same spacing, same states, same voice.
 
-import { useCallback, useRef, useState } from 'react'
-import { Download, FolderOpen, ShieldCheck, Upload } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ClipboardPaste, Download, FolderOpen, ShieldCheck, Upload } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -16,6 +17,62 @@ export function PrivacyStrip({ detail }: { detail: string }) {
       <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true" />
       {detail}
     </p>
+  )
+}
+
+/** A subtle "paste from clipboard" icon button for paste-heavy inputs.
+ *
+ *  Reads the clipboard with navigator.clipboard.readText() and hands the text
+ *  to onPaste. Support is probed after mount (the repo's deferred-probe
+ *  pattern, like the color tool's EyeDropper check): these pages are
+ *  server-rendered, and a render-time navigator check would mismatch. When
+ *  the browser has no clipboard-reading API the button renders disabled with
+ *  an explanatory title instead of failing at click time.
+ */
+export function PasteButton({ target, onPaste, className }: {
+  /** Where the text lands, woven into the accessible name — "JSON input",
+   *  "original text", and so on. */
+  target: string
+  onPaste: (text: string) => void
+  className?: string
+}) {
+  const [supported, setSupported] = useState(false)
+  useEffect(() => {
+    const t = window.setTimeout(
+      () =>
+        setSupported(
+          typeof navigator !== 'undefined' &&
+            !!navigator.clipboard &&
+            typeof navigator.clipboard.readText === 'function',
+        ),
+      0,
+    )
+    return () => window.clearTimeout(t)
+  }, [])
+
+  function paste() {
+    navigator.clipboard
+      .readText()
+      .then((text) => {
+        if (text) onPaste(text)
+        else toast.error('The clipboard is empty — nothing to paste.')
+      })
+      .catch(() => toast.error('Clipboard blocked — paste with Ctrl+V instead.'))
+  }
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className={cn('size-9 shrink-0 text-muted-foreground', className)}
+      aria-label={`Paste into ${target}`}
+      title={supported ? undefined : 'Clipboard reading not supported here'}
+      disabled={!supported}
+      onClick={paste}
+    >
+      <ClipboardPaste className="size-4" aria-hidden="true" />
+    </Button>
   )
 }
 

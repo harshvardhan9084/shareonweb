@@ -252,9 +252,13 @@ export function MorseTool() {
           <p className="text-xs font-semibold text-muted-foreground">
             {detected === 'morse' ? 'Decoded text' : 'Morse code'}
           </p>
-          <p className="mt-1.5 min-h-[2rem] break-words font-mono text-lg leading-relaxed tracking-[0.2em]" aria-live="polite" data-testid="morse-out">
-            {outputText || <span className="text-base tracking-normal text-muted-foreground/60">translation appears here as you type</span>}
-          </p>
+          {/* The Morse expansion of a long text runs several times longer than
+              the input — cap the panel and scroll instead of growing the page. */}
+          <div className="mt-1.5 max-h-64 overflow-y-auto">
+            <p className="min-h-[2rem] break-words font-mono text-lg leading-relaxed tracking-[0.2em]" aria-live="polite" data-testid="morse-out">
+              {outputText || <span className="text-base tracking-normal text-muted-foreground/60">translation appears here as you type</span>}
+            </p>
+          </div>
         </div>
 
         {warnings.length > 0 && (

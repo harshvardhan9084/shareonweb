@@ -350,7 +350,7 @@ export function StudyPlannerTool() {
                 <span className="text-xs text-muted-foreground">w{t.weight} · {t.confidence}%</span>
                 <button
                   type="button"
-                  className="flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-destructive"
+                  className="flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-destructive"
                   onClick={() => removeTopic(t.id)}
                   aria-label={`Remove topic ${t.name}`}
                 >

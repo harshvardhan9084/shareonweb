@@ -1199,7 +1199,7 @@ export function BatchHashTool() {
                               size="sm"
                               variant="ghost"
                               onClick={() => copy(value, key)}
-                              className="size-7 shrink-0"
+                              className="size-9 shrink-0"
                             >
                               {copied === key ? (
                                 <Check className="size-3.5 text-primary" aria-hidden="true" />
@@ -1283,7 +1283,7 @@ export function BatchHashTool() {
           value={verifyText}
           onChange={(e) => setVerifyText(e.target.value)}
           placeholder={'ba7816bf8f01cfea414140de5dae2223…  ubuntu-24.04.iso'}
-          className="mt-2 min-h-28 font-mono text-xs"
+          className="mt-2 min-h-28 max-h-64 overflow-y-auto font-mono text-xs"
         />
         {verify && (
           <div className="mt-3">

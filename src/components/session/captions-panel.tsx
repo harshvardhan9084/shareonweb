@@ -556,7 +556,7 @@ export function CaptionsPanel({
                   'h-12 gap-2 px-6 text-base font-semibold',
                   listening
                     ? 'bg-destructive text-white hover:bg-destructive/90'
-                    : 'bg-primary text-black hover:bg-positive',
+                    : 'bg-primary text-primary-foreground hover:bg-positive',
                 )}
                 aria-label={listening ? 'Stop listening' : 'Start listening'}
               >
@@ -780,7 +780,7 @@ export function CaptionsPanel({
             <Button
               size="sm"
               type="submit"
-              className="h-10 bg-primary px-3 text-black hover:bg-positive"
+              className="h-10 bg-primary px-3 text-primary-foreground hover:bg-positive"
               disabled={!canSend || !manualDraft.trim()}
               aria-label="Send caption line"
             >

@@ -11,6 +11,7 @@
 
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
 import { Plus, Trash2, Download, Search, X } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -189,7 +190,26 @@ export function MiniCrmTool() {
   )
 
   const remove = useCallback((id: string) => {
+    const idx = deals.findIndex((d) => d.id === id)
+    if (idx < 0) return
+    const removed = deals[idx]
     persist(deals.filter((d) => d.id !== id))
+    toast('Deal removed', {
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          // Re-insert at the original index; if the board moved on, the deal
+          // lands as close to it as the shorter list allows. The board groups
+          // by stage, so array order is cosmetic anyway.
+          const cur = readCrm()
+          if (cur.some((d) => d.id === removed.id)) return
+          const next = [...cur]
+          next.splice(Math.min(idx, next.length), 0, removed)
+          writeCrm(next)
+        },
+      },
+      duration: 6000,
+    })
   }, [deals, persist])
 
   const stats = useMemo(() => {

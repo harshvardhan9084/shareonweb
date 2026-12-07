@@ -6,6 +6,7 @@
 
 import { useCallback, useRef, useState } from 'react'
 import { Check, Copy, Loader2, Send, X } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
@@ -179,9 +180,13 @@ export function ChatWithPdfTool() {
                       <button
                         className="mt-2 flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                         onClick={() => {
-                          void navigator.clipboard.writeText(t.content)
-                          setCopiedIdx(i)
-                          window.setTimeout(() => setCopiedIdx(null), 1500)
+                          void navigator.clipboard?.writeText(t.content).then(
+                            () => {
+                              setCopiedIdx(i)
+                              window.setTimeout(() => setCopiedIdx(null), 1500)
+                            },
+                            () => toast.error('Copy failed — select and copy manually'),
+                          )
                         }}
                       >
                         {copiedIdx === i ? (

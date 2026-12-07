@@ -116,7 +116,7 @@ export function EmailAssistantTool() {
                 setDraft((d) => ({ ...d, brief: v }))
               }}
               placeholder="e.g. Follow up with a client who went quiet two weeks ago after receiving our quotation; remind gently, ask if anything is blocking the decision, offer a quick call."
-              className="mt-1.5 min-h-32"
+              className="mt-1.5 min-h-32 max-h-64 overflow-y-auto"
             />
           </div>
         )}
@@ -133,7 +133,7 @@ export function EmailAssistantTool() {
                 setDraft((d) => ({ ...d, brief: v }))
               }}
               placeholder="Your draft as-is. Facts and intent are kept; grammar, clarity and flow get fixed."
-              className="mt-1.5 min-h-32"
+              className="mt-1.5 min-h-32 max-h-64 overflow-y-auto"
             />
           </div>
         )}
@@ -151,7 +151,7 @@ export function EmailAssistantTool() {
                   setDraft((d) => ({ ...d, incoming: v }))
                 }}
                 placeholder="Paste the sender's email here."
-                className="mt-1.5 min-h-32"
+                className="mt-1.5 min-h-32 max-h-64 overflow-y-auto"
               />
             </div>
             <div>
@@ -166,7 +166,7 @@ export function EmailAssistantTool() {
                   setDraft((d) => ({ ...d, notes: v }))
                 }}
                 placeholder="e.g. agree to the timeline, ask for the missing invoice number, offer a Tuesday call."
-                className="mt-1.5 min-h-24"
+                className="mt-1.5 min-h-24 max-h-48 overflow-y-auto"
               />
             </div>
           </>

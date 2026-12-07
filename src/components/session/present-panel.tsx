@@ -790,7 +790,7 @@ export function PresentPanel({
           <div
             ref={stageRef}
             className={cn(
-              'sow-present-stage relative aspect-video overflow-hidden rounded-xl border bg-black outline-none transition-shadow',
+              'sow-present-stage relative aspect-video overflow-hidden rounded-xl border bg-black outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-positive',
               dragOver ? 'border-positive ring-2 ring-positive' : 'border-stage-border',
             )}
             tabIndex={0}
@@ -998,7 +998,7 @@ export function PresentPanel({
                           e.stopPropagation()
                           removeSlide(s.id)
                         }}
-                        className="absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition hover:bg-destructive focus-visible:opacity-100 group-hover:opacity-100"
+                        className="absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition hover:bg-destructive focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white group-hover:opacity-100"
                         aria-label={`Remove slide ${i + 1}`}
                       >
                         <X className="size-3" aria-hidden="true" />

@@ -316,7 +316,7 @@ export function VideoStudioTool() {
       )}
 
       {mode === 'compress' ? (
-        <div className="flex flex-col gap-4 rounded-xl border bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm">
           <div>
             <Label htmlFor="video-file">Video to compress</Label>
             <Input
@@ -333,7 +333,7 @@ export function VideoStudioTool() {
               aria-label="Pick a video file to compress"
             />
             {cFile && (
-              <p className="mt-2 text-sm text-stone-600" data-testid="video-info">
+              <p className="mt-2 text-sm text-muted-foreground" data-testid="video-info">
                 {cFile.name} — {formatBytes(cFile.size)}
               </p>
             )}
@@ -370,7 +370,7 @@ export function VideoStudioTool() {
                   value={customCrf}
                   onChange={(e) => setCustomCrf(Number(e.target.value))}
                   data-testid="video-crf"
-                  className="mt-3 w-full accent-emerald-700"
+                  className="mt-3 w-full accent-primary"
                   aria-label="Custom CRF quality slider"
                 />
               </div>
@@ -430,7 +430,7 @@ export function VideoStudioTool() {
               onClick={runCompress}
               disabled={!cFile || busy}
               data-testid="video-compress-run"
-              className="min-h-[44px] bg-emerald-700 text-white hover:bg-emerald-800"
+              className="min-h-[44px]"
             >
               <Zap className="mr-1 h-4 w-4" aria-hidden="true" /> {busy ? 'Compressing…' : 'Compress video'}
             </Button>
@@ -442,7 +442,7 @@ export function VideoStudioTool() {
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-4 rounded-xl border bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm">
           <div>
             <Label htmlFor="video-trim-file">Video to trim</Label>
             <Input
@@ -465,7 +465,7 @@ export function VideoStudioTool() {
               aria-label="Pick a video file to trim"
             />
             {tFile && (
-              <p className="mt-2 text-sm text-stone-600" data-testid="video-trim-info">
+              <p className="mt-2 text-sm text-muted-foreground" data-testid="video-trim-info">
                 {tFile.name} — {formatBytes(tFile.size)} — {duration > 0 ? `${duration.toFixed(1)}s` : 'reading duration…'}
               </p>
             )}
@@ -489,10 +489,10 @@ export function VideoStudioTool() {
                 aria-label="Video preview"
               />
               <div className="flex flex-wrap items-center gap-2">
-                <Button variant="outline" size="sm" className="min-h-[44px] border-stone-300" onClick={() => setStart(clampTime(videoRef.current?.currentTime ?? 0, duration))} data-testid="video-trim-set-start" aria-label="Set start to current playhead">
+                <Button variant="outline" size="sm" className="min-h-[44px] border-border" onClick={() => setStart(clampTime(videoRef.current?.currentTime ?? 0, duration))} data-testid="video-trim-set-start" aria-label="Set start to current playhead">
                   Start ← playhead
                 </Button>
-                <Button variant="outline" size="sm" className="min-h-[44px] border-stone-300" onClick={() => setEnd(clampTime(videoRef.current?.currentTime ?? 0, duration))} data-testid="video-trim-set-end" aria-label="Set end to current playhead">
+                <Button variant="outline" size="sm" className="min-h-[44px] border-border" onClick={() => setEnd(clampTime(videoRef.current?.currentTime ?? 0, duration))} data-testid="video-trim-set-end" aria-label="Set end to current playhead">
                   End ← playhead
                 </Button>
               </div>
@@ -505,7 +505,7 @@ export function VideoStudioTool() {
                   <Label htmlFor="video-end">End (seconds)</Label>
                   <Input id="video-end" type="number" min={0} step={0.1} value={end} onChange={(e) => setEnd(clampTime(Number(e.target.value), duration))} data-testid="video-trim-end" className="mt-1 w-32" />
                 </div>
-                <p className="self-end text-sm text-stone-700" data-testid="video-trim-range">
+                <p className="self-end text-sm text-foreground" data-testid="video-trim-range">
                   Keeping {ts(clampTime(start, duration))} → {ts(clampTime(end, duration))} ({(clampTime(end, duration) - clampTime(start, duration)).toFixed(1)}s)
                 </p>
               </div>
@@ -537,7 +537,7 @@ export function VideoStudioTool() {
               onClick={runTrim}
               disabled={!tFile || busy || duration === 0}
               data-testid="video-trim-run"
-              className="min-h-[44px] bg-emerald-700 text-white hover:bg-emerald-800"
+              className="min-h-[44px]"
             >
               <Scissors className="mr-1 h-4 w-4" aria-hidden="true" /> {busy ? 'Trimming…' : 'Trim video'}
             </Button>
@@ -554,9 +554,9 @@ export function VideoStudioTool() {
             </p>
           )}
           {tResult && (
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2" data-testid="video-trim-result">
-              <span className="text-sm text-emerald-900">Trimmed clip ready — {formatBytes(tResult.size)}</span>
-              <Button size="sm" onClick={() => downloadBlob(tResult.blob, 'trimmed.mp4')} data-testid="video-trim-download" className="min-h-[44px] bg-emerald-700 text-white hover:bg-emerald-800">
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-positive/40 bg-positive/10 px-3 py-2" data-testid="video-trim-result">
+              <span className="text-sm text-positive">Trimmed clip ready — {formatBytes(tResult.size)}</span>
+              <Button size="sm" onClick={() => downloadBlob(tResult.blob, 'trimmed.mp4')} data-testid="video-trim-download" className="min-h-[44px]">
                 <Download className="mr-1 h-4 w-4" aria-hidden="true" /> Download
               </Button>
             </div>
@@ -566,10 +566,10 @@ export function VideoStudioTool() {
 
       {(mode === 'compress' ? busy : busy) && (
         <div data-testid="video-progress">
-          <div className="h-2 w-full overflow-hidden rounded-full bg-stone-200">
-            <div className="h-full bg-emerald-600 transition-[width] duration-200" style={{ width: `${Math.round(progress * 100)}%` }} />
+          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+            <div className="h-full bg-primary transition-[width] duration-200" style={{ width: `${Math.round(progress * 100)}%` }} />
           </div>
-          <p className="mt-1 text-xs text-stone-500">{Math.round(progress * 100)}% — single-threaded on your CPU, so long clips take real time.</p>
+          <p className="mt-1 text-xs text-muted-foreground">{Math.round(progress * 100)}% — single-threaded on your CPU, so long clips take real time.</p>
         </div>
       )}
 
@@ -579,11 +579,11 @@ export function VideoStudioTool() {
         </p>
       )}
       {mode === 'compress' && result && (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2" data-testid="video-compress-result">
-          <span className="text-sm text-emerald-900">
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-positive/40 bg-positive/10 px-3 py-2" data-testid="video-compress-result">
+          <span className="text-sm text-positive">
             Compressed — {formatBytes(result.size)}{cFile ? ` (from ${formatBytes(cFile.size)})` : ''}. {result.note}
           </span>
-          <Button size="sm" onClick={() => downloadBlob(result.blob, 'compressed.mp4')} data-testid="video-download" className="min-h-[44px] bg-emerald-700 text-white hover:bg-emerald-800">
+          <Button size="sm" onClick={() => downloadBlob(result.blob, 'compressed.mp4')} data-testid="video-download" className="min-h-[44px]">
             <Download className="mr-1 h-4 w-4" aria-hidden="true" /> Download
           </Button>
         </div>

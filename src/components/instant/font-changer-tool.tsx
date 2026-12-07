@@ -323,7 +323,7 @@ export function FontChangerTool() {
                   )}
                 </Button>
               </div>
-              <p className="mt-2 min-h-[1.6rem] break-words text-lg leading-relaxed" data-style={style.id} aria-live="polite">
+              <p className="mt-2 min-h-[1.6rem] max-h-32 overflow-y-auto break-words text-lg leading-relaxed" data-style={style.id} aria-live="polite">
                 {hasText ? (
                   out || <span className="text-sm text-muted-foreground/60">nothing maps yet</span>
                 ) : (

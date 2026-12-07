@@ -4,10 +4,11 @@
 
 import { useCallback, useState } from 'react'
 import { ArrowDownUp, Check, Copy, Download } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { DropZone, downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { DropZone, downloadBlob, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 
 type Dir = 'encode' | 'decode'
 type Source = 'text' | 'file'
@@ -93,7 +94,7 @@ export function EncodeTool() {
     void navigator.clipboard?.writeText(output).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 1600)
-    })
+    }).catch(() => toast.error('Copy failed — select the text and copy manually.'))
   }
 
   return (
@@ -140,14 +141,18 @@ export function EncodeTool() {
       {source === 'text' ? (
         <div className="grid gap-4 lg:grid-cols-2">
           <div>
-            <Label htmlFor="enc-input">{dir === 'encode' ? 'Plain text' : 'Base64'}</Label>
+            <div className="flex items-center gap-1">
+              <Label htmlFor="enc-input">{dir === 'encode' ? 'Plain text' : 'Base64'}</Label>
+              <PasteButton target="Base64 input" onPaste={(t) => runText(t, dir)} />
+            </div>
             <Textarea
               id="enc-input"
               value={input}
               onChange={(e) => runText(e.target.value, dir)}
               placeholder={dir === 'encode' ? 'Type or paste text…' : 'Paste Base64…'}
-              className="mt-2 min-h-44 font-mono text-xs"
+              className="mt-2 min-h-44 max-h-80 overflow-y-auto font-mono text-xs"
             />
+            <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">{input.length.toLocaleString()} chars</p>
           </div>
           <div>
             <div className="flex items-center justify-between">
@@ -161,8 +166,9 @@ export function EncodeTool() {
               value={output}
               readOnly
               placeholder="Result appears here as you type…"
-              className="mt-2 min-h-44 font-mono text-xs"
+              className="mt-2 min-h-44 max-h-80 overflow-y-auto font-mono text-xs"
             />
+            <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">{output.length.toLocaleString()} chars</p>
           </div>
         </div>
       ) : (

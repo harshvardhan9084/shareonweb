@@ -3,8 +3,9 @@
 // Text Kit — counts, case conversion, line cleanup and find/replace.
 // Everything is a pure function of the textarea content; nothing is stored.
 
-import { useMemo, useState } from 'react'
-import { Check, Copy, Type } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { Check, Copy, Type, Undo2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -98,6 +99,11 @@ export function TextTool() {
   const [useRegex, setUseRegex] = useState(false)
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // One-level undo for the lossy one-click transforms (Clear, case ops, line
+  // ops): previousRef holds the text the last transform overwrote. Undo
+  // restores it and clears the step — undo never chains, one honest level.
+  const previousRef = useRef<string | null>(null)
+  const [canUndo, setCanUndo] = useState(false)
 
   const stats = useMemo(() => {
     const words = text.trim() ? text.trim().split(/\s+/).length : 0
@@ -114,11 +120,31 @@ export function TextTool() {
     }
   }, [text])
 
+  // Apply a transform, keeping one undo step for the text it overwrites.
+  function applyTransform(next: string) {
+    if (next !== text) {
+      previousRef.current = text
+      setCanUndo(true)
+    }
+    setText(next)
+  }
+
+  function undoTransform() {
+    const prev = previousRef.current
+    if (prev == null) return
+    setText(prev)
+    previousRef.current = null
+    setCanUndo(false)
+  }
+
   function copyOut() {
-    void navigator.clipboard?.writeText(text).then(() => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1600)
-    })
+    void navigator.clipboard?.writeText(text).then(
+      () => {
+        setCopied(true)
+        setTimeout(() => setCopied(false), 1600)
+      },
+      () => toast.error('Copy failed — select and copy manually'),
+    )
   }
 
   function doReplace() {
@@ -167,7 +193,7 @@ export function TextTool() {
           <Label className="text-xs text-muted-foreground">Switch case</Label>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {CASES.map(([mode, label]) => (
-              <Button key={mode} size="sm" variant="outline" disabled={!text} onClick={() => setText(toCase(text, mode))}>
+              <Button key={mode} size="sm" variant="outline" disabled={!text} onClick={() => applyTransform(toCase(text, mode))}>
                 {label}
               </Button>
             ))}
@@ -177,7 +203,7 @@ export function TextTool() {
           <Label className="text-xs text-muted-foreground">Line operations</Label>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {LINE_OPS.map(([op, label]) => (
-              <Button key={op} size="sm" variant="outline" disabled={!text} onClick={() => setText(applyLineOp(text, op))}>
+              <Button key={op} size="sm" variant="outline" disabled={!text} onClick={() => applyTransform(applyLineOp(text, op))}>
                 <Type className="size-3.5" aria-hidden="true" /> {label}
               </Button>
             ))}
@@ -205,8 +231,13 @@ export function TextTool() {
           {copied ? <Check className="size-3.5 text-primary" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
           {copied ? 'Copied' : 'Copy text'}
         </Button>
+        {canUndo && (
+          <Button size="sm" variant="ghost" onClick={undoTransform} title="Undo last transform" aria-label="Undo last transform">
+            <Undo2 className="size-3.5" aria-hidden="true" /> Undo
+          </Button>
+        )}
         {text && (
-          <Button size="sm" variant="ghost" onClick={() => setText('')}>
+          <Button size="sm" variant="ghost" onClick={() => applyTransform('')}>
             Clear
           </Button>
         )}

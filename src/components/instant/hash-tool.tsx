@@ -6,6 +6,7 @@
 
 import { useCallback, useState } from 'react'
 import { Check, Copy, Fingerprint, Loader2, X } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -106,6 +107,9 @@ export function HashTool() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
+  // Digests are 32–128 hex characters — on a phone the row truncates long
+  // SHA-512 digests. Wrap lets each row break onto as many lines as it needs.
+  const [wrap, setWrap] = useState(false)
 
   const handleText = useCallback((value: string) => {
     setText(value)
@@ -156,7 +160,7 @@ export function HashTool() {
     void navigator.clipboard?.writeText(value).then(() => {
       setCopied(key)
       setTimeout(() => setCopied(null), 1600)
-    })
+    }).catch(() => toast.error('Copy failed — select the text and copy manually.'))
   }
 
   const expectedNorm = expected.trim().toLowerCase()
@@ -203,7 +207,7 @@ export function HashTool() {
             value={text}
             onChange={(e) => handleText(e.target.value)}
             placeholder="Paste anything — hashes update as you type"
-            className="mt-2 min-h-28 font-mono text-xs"
+            className="mt-2 min-h-28 max-h-64 overflow-y-auto font-mono text-xs"
           />
         </div>
       )}
@@ -251,6 +255,17 @@ export function HashTool() {
                 </button>
               )
             })}
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className={wrap ? 'ml-auto h-8 bg-accent px-2 text-xs text-primary' : 'ml-auto h-8 px-2 text-xs text-muted-foreground'}
+              aria-pressed={wrap}
+              data-testid="hash-wrap-toggle"
+              onClick={() => setWrap((w) => !w)}
+            >
+              Wrap
+            </Button>
           </div>
 
           {ALGO_META.some((a) => selected.has(a.id)) ? (
@@ -262,7 +277,7 @@ export function HashTool() {
                       {algo.label}
                       <span className="ml-2 font-normal normal-case tracking-normal">{algo.bytes}-byte digest</span>
                     </p>
-                    <p className="truncate font-mono text-xs">{digests[algo.id]}</p>
+                    <p className={wrap ? 'break-all whitespace-normal font-mono text-xs' : 'truncate font-mono text-xs'}>{digests[algo.id]}</p>
                   </div>
                   <Button size="sm" variant="ghost" onClick={() => copy(digests[algo.id], algo.label)}>
                     {copied === algo.label ? <Check className="size-3.5 text-primary" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}

@@ -1205,7 +1205,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                     size="lg"
                     disabled={!consented || phase === 'starting'}
                     onClick={start}
-                    className="mt-1 h-12 gap-2 bg-primary px-8 text-base font-semibold text-black hover:bg-positive"
+                    className="mt-1 h-12 gap-2 bg-primary px-8 text-base font-semibold text-primary-foreground hover:bg-positive"
                   >
                     {phase === 'starting' ? (
                       <Loader2 className="size-5 animate-spin" aria-hidden="true" />
@@ -1230,7 +1230,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                     size="lg"
                     disabled={phase === 'starting'}
                     onClick={start}
-                    className="mt-1 h-12 gap-2 bg-primary px-8 text-base font-semibold text-black hover:bg-positive"
+                    className="mt-1 h-12 gap-2 bg-primary px-8 text-base font-semibold text-primary-foreground hover:bg-positive"
                   >
                     {phase === 'starting' ? (
                       <Loader2 className="size-5 animate-spin" aria-hidden="true" />
@@ -1483,7 +1483,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                     onClick={toggleHand}
                     className={cn(
                       'size-11 rounded-full',
-                      myHand ? 'bg-warning text-black hover:bg-warning/90' : 'bg-stage-raised text-stage-foreground hover:bg-stage-raised',
+                      myHand ? 'bg-warning text-warning-foreground hover:bg-warning/90' : 'bg-stage-raised text-stage-foreground hover:bg-stage-raised',
                     )}
                     title={myHand ? 'Lower your hand' : 'Raise your hand'}
                     aria-label={myHand ? 'Lower your hand' : 'Raise your hand'}
@@ -1695,7 +1695,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                   value={noteText}
                   onChange={(e) => saveNote(e.target.value)}
                   placeholder="Interviewer notes: observations, scores, follow-ups. Never shared, never stored anywhere but this browser."
-                  className="min-h-[220px] w-full resize-y bg-transparent px-4 py-3 text-sm leading-relaxed outline-none"
+                  className="min-h-[220px] w-full resize-y bg-transparent px-4 py-3 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                   aria-label="Private notes"
                 />
                 <div className="flex items-center gap-2 border-t px-3 py-2.5">

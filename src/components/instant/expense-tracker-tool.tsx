@@ -9,6 +9,7 @@
 
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
 import { ChevronLeft, ChevronRight, Download, Plus, Trash2, X } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -217,6 +218,7 @@ export function ExpenseTrackerTool() {
   const [note, setNote] = useState('')
   const [budgetDraft, setBudgetDraft] = useState('')
   const [budgetOpen, setBudgetOpen] = useState(false)
+  const [budgetError, setBudgetError] = useState<string | null>(null)
   const [viewMonth, setViewMonth] = useState(monthKey(today()))
   const [memberDraft, setMemberDraft] = useState('')
 
@@ -236,12 +238,43 @@ export function ExpenseTrackerTool() {
   }, [amount, category, date, note, store])
 
   const remove = useCallback(
-    (id: string) => write({ ...store, expenses: store.expenses.filter((e) => e.id !== id) }),
+    (id: string) => {
+      const idx = store.expenses.findIndex((e) => e.id === id)
+      if (idx === -1) return
+      const record = store.expenses[idx]
+      write({ ...store, expenses: store.expenses.filter((e) => e.id !== id) })
+      // One-shot Undo. The handler reads the store fresh at click time (not
+      // this closure's snapshot) so an Undo never resurrects stale ledger
+      // state. The record goes back at its old position, clamped to the
+      // current length — effectively appended when the ledger has since
+      // shrunk. The month view sorts by date either way.
+      toast('Expense removed', {
+        description: `${catLabel(record.category)} · ${money(record.amount)}`,
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            const cur = read()
+            const next = cur.expenses.slice()
+            next.splice(Math.min(idx, next.length), 0, record)
+            write({ ...cur, expenses: next })
+          },
+        },
+        duration: 6000,
+      })
+    },
     [store],
   )
 
   const saveBudget = useCallback(() => {
-    const b = Number(budgetDraft)
+    const trimmed = budgetDraft.trim()
+    // Only a plain number saves. "2,000" or any other non-numeric draft is
+    // refused with an inline hint instead of silently writing budget: 0.
+    if (trimmed !== '' && !/^\d+(\.\d+)?$/.test(trimmed)) {
+      setBudgetError('Enter a number — “2,000” with a comma won’t parse.')
+      return
+    }
+    setBudgetError(null)
+    const b = Number(trimmed)
     write({ ...store, budget: b > 0 ? Math.round(b) : 0 })
     setBudgetOpen(false)
   }, [budgetDraft, store])
@@ -391,7 +424,7 @@ export function ExpenseTrackerTool() {
         <span className="ml-auto text-sm">
           Spent this month: <strong>{money(total)}</strong>
         </span>
-        <Button size="sm" variant="outline" className="h-9" onClick={() => { setBudgetDraft(String(store.budget || '')); setBudgetOpen((o) => !o) }}>
+        <Button size="sm" variant="outline" className="h-9" onClick={() => { setBudgetDraft(String(store.budget || '')); setBudgetError(null); setBudgetOpen((o) => !o) }}>
           {store.budget > 0 ? `Budget ${money(store.budget)}` : 'Set budget'}
         </Button>
         <Button size="sm" variant="ghost" className="h-9 gap-1.5" onClick={exportCsv}>
@@ -407,12 +440,16 @@ export function ExpenseTrackerTool() {
               id="et-budget"
               inputMode="decimal"
               value={budgetDraft}
-              onChange={(e) => setBudgetDraft(e.target.value)}
+              onChange={(e) => { setBudgetDraft(e.target.value); setBudgetError(null) }}
               onKeyDown={(e) => { if (e.key === 'Enter') saveBudget() }}
               placeholder="e.g. 8000"
               className="mt-1.5"
               aria-label="Monthly budget amount"
+              aria-invalid={budgetError !== null || undefined}
             />
+            {budgetError && (
+              <p role="alert" className="mt-1.5 text-xs font-medium text-destructive">{budgetError}</p>
+            )}
           </div>
           <Button size="sm" className="h-10" onClick={saveBudget}>Save</Button>
           {store.budget > 0 && (
@@ -584,7 +621,7 @@ export function ExpenseTrackerTool() {
                   type="button"
                   onClick={() => removeMember(m)}
                   aria-label={`Remove member ${m} — their “Paid by” tags are cleared`}
-                  className="rounded p-0.5 text-muted-foreground hover:text-destructive"
+                  className="-m-1.5 flex size-9 items-center justify-center rounded-full text-muted-foreground hover:text-destructive"
                 >
                   <X className="size-3" aria-hidden="true" />
                 </button>

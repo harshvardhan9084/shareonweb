@@ -193,7 +193,7 @@ export function TranslatorTool() {
             readOnly
             placeholder={running ? 'Translating…' : 'The translation lands here'}
             aria-label="Translation result"
-            className="mt-1.5 min-h-44 bg-muted/30 text-sm"
+            className="mt-1.5 min-h-44 max-h-96 overflow-y-auto bg-muted/30 text-sm"
           />
         </div>
       </div>

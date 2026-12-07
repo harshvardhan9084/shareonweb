@@ -90,7 +90,7 @@ export function MathSolverTool() {
           }}
           placeholder={'e.g. Solve for x: 3x + 7 = 22\ne.g. If a shirt costs ₹800 after a 20% discount, what was the original price?'}
           aria-label="Math problem"
-          className="mt-1.5 min-h-32 text-sm"
+          className="mt-1.5 min-h-32 max-h-64 overflow-y-auto text-sm"
         />
         <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
           <button

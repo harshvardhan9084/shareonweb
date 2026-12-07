@@ -270,7 +270,7 @@ export function FlashcardsTool() {
             onChange={(e) => setDraft((d) => ({ ...d, text: e.target.value }))}
             placeholder="Paste a chapter, lecture notes, definitions, a formula sheet — anything you need to memorize"
             aria-label="Study material"
-            className="mt-1.5 min-h-40 text-sm"
+            className="mt-1.5 min-h-40 max-h-64 overflow-y-auto text-sm"
           />
           <p className={`mt-1 text-xs ${overCap ? 'text-destructive' : 'text-muted-foreground'}`}>
             {text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()} characters

@@ -449,7 +449,7 @@ export function Header() {
           <Button
             variant="ghost"
             size="icon"
-            className="size-9 md:hidden"
+            className="size-9 xl:hidden"
             onClick={() => openPalette(true)}
             aria-label="Open quick actions (Command palette)"
           >
@@ -460,7 +460,7 @@ export function Header() {
             <Button
               variant="outline"
               size="sm"
-              className="h-9 gap-1.5 bg-transparent"
+              className="hidden h-9 gap-1.5 bg-transparent sm:inline-flex"
               onClick={() => void onHeaderInstall()}
             >
               <Download className="size-4" aria-hidden="true" />

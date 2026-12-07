@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Plus, Trash2, Download, Copy, Check, CalendarPlus, X } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -329,7 +330,26 @@ export function AppointmentTool() {
   }, [state, service, bookStart, date, client, place])
 
   const removeBooking = useCallback((id: string) => {
+    const idx = state.bookings.findIndex((b) => b.id === id)
+    if (idx < 0) return
+    const removed = state.bookings[idx]
     writeAppt({ ...state, bookings: state.bookings.filter((b) => b.id !== id) })
+    toast('Booking removed', {
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          // Re-insert at the original index; if later edits shifted the list
+          // the entry lands as close to it as the shorter list allows. The
+          // array is an unordered set for everything this tool does with it.
+          const cur = readAppt()
+          if (cur.bookings.some((b) => b.id === removed.id)) return
+          const bookings = [...cur.bookings]
+          bookings.splice(Math.min(idx, bookings.length), 0, removed)
+          writeAppt({ ...cur, bookings })
+        },
+      },
+      duration: 6000,
+    })
   }, [state])
 
   const addService = useCallback(() => {
@@ -343,9 +363,26 @@ export function AppointmentTool() {
   }, [state, svcName, svcMin])
 
   const removeService = useCallback((id: string) => {
+    const idx = state.services.findIndex((s) => s.id === id)
+    if (idx < 0) return
+    const removed = state.services[idx]
     const services = state.services.filter((s) => s.id !== id)
     writeAppt({ ...state, services })
     if (serviceId === id) setServiceId(services[0]?.id ?? '')
+    toast('Service removed', {
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          // Same restore rule as bookings: original index while it still fits.
+          const cur = readAppt()
+          if (cur.services.some((s) => s.id === removed.id)) return
+          const next = [...cur.services]
+          next.splice(Math.min(idx, next.length), 0, removed)
+          writeAppt({ ...cur, services: next })
+        },
+      },
+      duration: 6000,
+    })
   }, [state, serviceId])
 
   const downloadAllIcs = useCallback(() => {
@@ -363,9 +400,13 @@ export function AppointmentTool() {
 
   const copyInvite = useCallback(
     (b: Booking) => {
-      void navigator.clipboard.writeText(inviteText(b, tz))
-      setCopied(b.id)
-      window.setTimeout(() => setCopied(null), 1500)
+      void navigator.clipboard?.writeText(inviteText(b, tz)).then(
+        () => {
+          setCopied(b.id)
+          window.setTimeout(() => setCopied(null), 1500)
+        },
+        () => toast.error('Copy failed — select and copy manually'),
+      )
     },
     [tz],
   )

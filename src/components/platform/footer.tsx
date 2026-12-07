@@ -5,6 +5,7 @@ import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { usePwaInstall } from '@/hooks/use-pwa-install'
 import { useInstallDialog } from '@/components/platform/install-dialog'
 import { navigateView, usePlatform } from '@/lib/store'
+import { useShortcuts } from '@/hooks/use-keyboard-nav'
 import { CATEGORIES } from '@/lib/registry'
 import { GITHUB_PROFILE_URL, GITHUB_REPO_URL, SITE_TAGLINE } from '@/lib/site'
 import { cn } from '@/lib/utils'
@@ -15,6 +16,9 @@ import { Github } from 'lucide-react'
 export function Footer() {
   const navigate = usePlatform((s) => s.navigate)
   const openJoin = usePlatform((s) => s.openJoin)
+  // The shortcuts sheet is app state, not a route — the same opener the ? key
+  // and the How-to-use button use.
+  const openShortcuts = useShortcuts((s) => s.setOpen)
   const { canInstall, installed, promptInstall } = usePwaInstall()
   const setInstallOpen = useInstallDialog((s) => s.setOpen)
 
@@ -116,7 +120,21 @@ export function Footer() {
           <nav aria-label="Footer — pages" className="space-y-2.5 text-sm">
             <p className="font-medium">Pages</p>
             <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-muted-foreground">
-              {pages.map((p) => (
+              {pages.slice(0, 12).map((p) => (
+                <li key={p.href}>
+                  <a {...spaAnchorProps(p.href, p.action)} className={linkClass}>
+                    {p.label}
+                  </a>
+                </li>
+              ))}
+              {/* Not a route: the sheet opens in place, so this is a real
+                  button styled like its anchor siblings. */}
+              <li>
+                <button type="button" onClick={() => openShortcuts(true)} className={linkClass}>
+                  Keyboard shortcuts
+                </button>
+              </li>
+              {pages.slice(12).map((p) => (
                 <li key={p.href}>
                   <a {...spaAnchorProps(p.href, p.action)} className={linkClass}>
                     {p.label}

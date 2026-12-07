@@ -49,6 +49,11 @@ export function RecorderTool() {
   const [notice, setNotice] = useState<string | null>(null)
   const [elapsed, setElapsed] = useState(0)
   const [result, setResult] = useState<{ blob: Blob; seconds: number; mime: string; withVideo: boolean } | null>(null)
+  // Two-step discard: the take is the only copy of the recording, so the
+  // first click only arms the confirm; a second click — or "Keep it", or
+  // ~4 s of silence — decides.
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
+  const discardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // live input level — AnalyserNode over the capture's audio track, mirrored
   // from the device-test tool's mic meter (read-only reference there)
@@ -211,6 +216,11 @@ export function RecorderTool() {
     elapsedRef.current = elapsed
   }, [elapsed])
 
+  // the armed discard reverts on its own; its timer must not outlive the panel
+  useEffect(() => () => {
+    if (discardTimerRef.current) clearTimeout(discardTimerRef.current)
+  }, [])
+
   const togglePause = useCallback(() => {
     const rec = recorderRef.current
     if (!rec) return
@@ -235,6 +245,26 @@ export function RecorderTool() {
     setElapsed(0)
     setPhase('idle')
     chunksRef.current = []
+    if (discardTimerRef.current) {
+      clearTimeout(discardTimerRef.current)
+      discardTimerRef.current = null
+    }
+    setConfirmDiscard(false)
+  }, [])
+
+  const armDiscard = useCallback(() => {
+    setConfirmDiscard(true)
+    if (discardTimerRef.current) clearTimeout(discardTimerRef.current)
+    // ~4 s to change your mind, then the button quietly goes back to normal
+    discardTimerRef.current = setTimeout(() => setConfirmDiscard(false), 4000)
+  }, [])
+
+  const cancelDiscard = useCallback(() => {
+    if (discardTimerRef.current) {
+      clearTimeout(discardTimerRef.current)
+      discardTimerRef.current = null
+    }
+    setConfirmDiscard(false)
   }, [])
 
   const ext = result?.mime.includes('audio') ? 'webm' : 'webm'
@@ -383,10 +413,22 @@ export function RecorderTool() {
                 <Download className="size-4" aria-hidden="true" />
                 Download {result.withVideo ? 'video' : 'voice'}
               </Button>
-              <Button variant="outline" onClick={reset}>
-                <Trash2 className="size-4" aria-hidden="true" />
-                Discard and record again
-              </Button>
+              {confirmDiscard ? (
+                <>
+                  <Button variant="destructive" onClick={reset}>
+                    <Trash2 className="size-4" aria-hidden="true" />
+                    Really discard this take? Click again
+                  </Button>
+                  <Button variant="outline" onClick={cancelDiscard}>
+                    Keep it
+                  </Button>
+                </>
+              ) : (
+                <Button variant="outline" onClick={armDiscard}>
+                  <Trash2 className="size-4" aria-hidden="true" />
+                  Discard and record again
+                </Button>
+              )}
             </div>
           </div>
         )}

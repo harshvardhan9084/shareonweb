@@ -371,7 +371,7 @@ export function UuidTool() {
                 <li key={id} className="flex items-center gap-3 px-4 py-2">
                   <span className="w-8 shrink-0 text-right font-mono text-xs text-muted-foreground">{i + 1}</span>
                   <span className="min-w-0 flex-1 truncate font-mono text-sm">{id}</span>
-                  <Button variant="ghost" size="icon" className="size-7 shrink-0" aria-label={`Copy ${id}`} onClick={() => copyOne(i, id)}>
+                  <Button variant="ghost" size="icon" className="size-9 shrink-0" aria-label={`Copy ${id}`} onClick={() => copyOne(i, id)}>
                     {copiedIdx === i ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
                   </Button>
                 </li>
@@ -445,47 +445,47 @@ function InspectPanel() {
       ) : !info.valid ? (
         <p className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/5 px-4 py-3 text-sm">{info.reason}</p>
       ) : info.kind === 'uuid' ? (
-        <div className="mt-4 overflow-hidden rounded-xl border bg-card">
+        <div className="mt-4 overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
             <tbody>
               <tr className="border-b">
                 <td className="w-56 px-4 py-2 text-muted-foreground">Type</td>
-                <td className="px-4 py-2 font-medium">{info.versionName}</td>
+                <td className="break-all px-4 py-2 font-medium">{info.versionName}</td>
               </tr>
               <tr className="border-b">
                 <td className="px-4 py-2 text-muted-foreground">Variant</td>
-                <td className="px-4 py-2">{info.variant}</td>
+                <td className="break-all px-4 py-2">{info.variant}</td>
               </tr>
               {info.timestamp && (
                 <tr className="border-b">
                   <td className="px-4 py-2 text-muted-foreground">Embedded timestamp</td>
-                  <td className="px-4 py-2 font-mono text-xs">{info.timestamp}</td>
+                  <td className="break-all px-4 py-2 font-mono text-xs">{info.timestamp}</td>
                 </tr>
               )}
               {(info.fields ?? []).map((f) => (
                 <tr key={f.label} className="border-b last:border-b-0">
                   <td className="px-4 py-2 text-muted-foreground">{f.label}</td>
-                  <td className="px-4 py-2 font-mono text-xs">{f.value}</td>
+                  <td className="break-all px-4 py-2 font-mono text-xs">{f.value}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       ) : info.kind === 'ulid' ? (
-        <div className="mt-4 overflow-hidden rounded-xl border bg-card">
+        <div className="mt-4 overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
             <tbody>
               <tr className="border-b">
                 <td className="w-56 px-4 py-2 text-muted-foreground">Type</td>
-                <td className="px-4 py-2 font-medium">ULID</td>
+                <td className="break-all px-4 py-2 font-medium">ULID</td>
               </tr>
               <tr className="border-b">
                 <td className="px-4 py-2 text-muted-foreground">Embedded timestamp</td>
-                <td className="px-4 py-2 font-mono text-xs">{info.timestamp}</td>
+                <td className="break-all px-4 py-2 font-mono text-xs">{info.timestamp}</td>
               </tr>
               <tr>
                 <td className="px-4 py-2 text-muted-foreground">Randomness part</td>
-                <td className="px-4 py-2 font-mono text-xs">{info.randomness}</td>
+                <td className="break-all px-4 py-2 font-mono text-xs">{info.randomness}</td>
               </tr>
             </tbody>
           </table>

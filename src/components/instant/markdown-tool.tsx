@@ -454,7 +454,10 @@ export function MarkdownTool() {
         </div>
 
         <div className="mt-3 grid gap-3 lg:grid-cols-2">
-          <div>
+          {/* min-w-0: grid items default to min-width:auto, and the editor
+              column's min-content tracked the longest pasted line — on a 375px
+              phone that pushed the whole grid ~170px past the viewport. */}
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Label htmlFor="md-editor" className="text-xs text-muted-foreground">Markdown</Label>
               {hydrated && (
@@ -494,7 +497,7 @@ export function MarkdownTool() {
               {stats.words} words · {stats.chars} characters · {stats.lines} lines
             </p>
           </div>
-          <div>
+          <div className="min-w-0">
             <Label htmlFor="md-preview" className="text-xs text-muted-foreground">Preview</Label>
             <div
               id="md-preview"

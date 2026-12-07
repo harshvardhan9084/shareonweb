@@ -369,7 +369,7 @@ export function TtsTool() {
           id="tts-input"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          className="min-h-40 text-sm"
+          className="min-h-40 max-h-64 overflow-y-auto text-sm"
           placeholder="Paste an article, an email, your own draft…"
         />
       </div>

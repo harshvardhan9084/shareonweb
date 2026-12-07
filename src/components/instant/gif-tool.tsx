@@ -115,6 +115,10 @@ export function GifTool() {
   const [lastShrink, setLastShrink] = useState<{ bpf: number; w: number; h: number; frames: number } | null>(null)
 
   const urlRef = useRef<string | null>(null)
+  // Run id: Start over (or a new ingest) invalidates any encode still in
+  // flight — its loop checks the id and gives up instead of repopulating
+  // results after the reset. Same pattern as the PDF compressor.
+  const runId = useRef(0)
 
   const cleanup = () => {
     if (urlRef.current) {
@@ -123,11 +127,19 @@ export function GifTool() {
     }
   }
 
+  const startOver = () => {
+    runId.current += 1
+    setBusy(null)
+    setMode('idle')
+    cleanup()
+  }
+
   // ------------------------------------------------------- routing ingest
   // One zone, both jobs: what was dropped decides the mode. A video goes to
   // the GIF maker, a GIF goes to the shrinker — no guessing by the user.
   const onFiles = useCallback(async (files: File[]) => {
     const f = files[0]
+    runId.current += 1 // a fresh ingest supersedes any encode still running
     setError(null)
     setResult(null)
     setBusy('Reading…')
@@ -181,6 +193,7 @@ export function GifTool() {
   const makeGifFromVideo = useCallback(async () => {
     const video = (window as unknown as { __gifVideo?: HTMLVideoElement }).__gifVideo
     if (!video) return
+    const id = ++runId.current
     setError(null)
     setResult(null)
     setBusy('Capturing frames…')
@@ -202,6 +215,7 @@ export function GifTool() {
       const delayMs = Math.round(1000 / (fps * speed))
       const encoder = GIFEncoder()
       for (let i = 0; i < frameCount; i++) {
+        if (runId.current !== id) return // Start over / new ingest superseded this run
         const t = start + (i * len) / frameCount
         await new Promise<void>((resolve) => {
           const done = () => {
@@ -222,6 +236,7 @@ export function GifTool() {
       encoder.finish()
       const blob = new Blob([encoder.bytes() as unknown as BlobPart], { type: 'image/gif' })
       if (blob.size < 64) throw new Error('Encoding produced nothing — try a shorter range.')
+      if (runId.current !== id) return // the tab reset mid-encode — do not repopulate results
       setResult({
         name: 'toolhive-clip.gif',
         blob,
@@ -234,9 +249,9 @@ export function GifTool() {
       setLastVideo({ bpf: blob.size / frameCount, w, h, frames: frameCount })
       setPreviewUrl(URL.createObjectURL(blob))
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'GIF rendering failed.')
+      if (runId.current === id) setError(err instanceof Error ? err.message : 'GIF rendering failed.')
     } finally {
-      setBusy(null)
+      if (runId.current === id) setBusy(null)
     }
   }, [start, clipLen, fps, speed, width, dither, duration])
 
@@ -246,6 +261,7 @@ export function GifTool() {
       __gifFrames?: { frames: Array<{ dims: { width: number; height: number; top: number; left: number }; delay: number; patch: Uint8ClampedArray; disposalType: number }>; w: number; h: number; name: string; size: number }
     }).__gifFrames
     if (!held) return
+    const id = ++runId.current
     setError(null)
     setResult(null)
     setBusy('Re-encoding…')
@@ -270,6 +286,7 @@ export function GifTool() {
       let pendingDelay = 0
       let savedPatch: ImageData | null = null
       for (let i = 0; i < frames.length; i++) {
+        if (runId.current !== id) return // Start over / new ingest superseded this run
         const fr = frames[i]
         const { width: pw, height: ph, top, left } = fr.dims
         // disposal handling per the GIF spec
@@ -294,6 +311,7 @@ export function GifTool() {
       encoder.finish()
       const blob = new Blob([encoder.bytes() as unknown as BlobPart], { type: 'image/gif' })
       if (blob.size < 64) throw new Error('Encoding produced nothing.')
+      if (runId.current !== id) return // the tab reset mid-encode — do not repopulate results
       setResult({
         name: name.replace(/\.gif$/i, '') + '-small.gif',
         blob,
@@ -306,9 +324,9 @@ export function GifTool() {
       setLastShrink({ bpf: blob.size / kept, w: outW, h: outH, frames: kept })
       setPreviewUrl(URL.createObjectURL(blob))
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Shrinking failed.')
+      if (runId.current === id) setError(err instanceof Error ? err.message : 'Shrinking failed.')
     } finally {
-      setBusy(null)
+      if (runId.current === id) setBusy(null)
     }
   }, [scale, frameSkip])
 
@@ -349,7 +367,7 @@ export function GifTool() {
           <div className="flex items-center gap-2 text-sm font-medium">
             <Film className="size-4 text-primary" aria-hidden="true" />
             Video loaded — {duration.toFixed(1)} s available
-            <Button variant="ghost" size="sm" className="ml-auto" onClick={() => { setMode('idle'); cleanup() }}>
+            <Button variant="ghost" size="sm" className="ml-auto" onClick={startOver} disabled={!!busy}>
               Start over
             </Button>
           </div>
@@ -447,7 +465,7 @@ export function GifTool() {
           <div className="flex items-center gap-2 text-sm font-medium">
             <Film className="size-4 text-primary" aria-hidden="true" />
             GIF loaded
-            <Button variant="ghost" size="sm" className="ml-auto" onClick={() => { setMode('idle'); cleanup() }}>
+            <Button variant="ghost" size="sm" className="ml-auto" onClick={startOver} disabled={!!busy}>
               Start over
             </Button>
           </div>

@@ -228,7 +228,7 @@ export function CipherTool() {
             onChange={(e) => setInput(e.target.value)}
             spellCheck={false}
             placeholder="Type or paste text…"
-            className="mt-2 min-h-44 font-mono text-sm"
+            className="mt-2 min-h-44 max-h-64 overflow-y-auto font-mono text-sm"
           />
         </div>
         <div className="rounded-xl border bg-card p-4">

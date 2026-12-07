@@ -18,7 +18,7 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 
 // ------------------------------------------------------------------ limits ---
 
@@ -499,8 +499,11 @@ export function DiffTool() {
       {/* ------------------------------------------------------ the two inputs */}
       <div className="grid gap-3 lg:grid-cols-2">
         <div>
-          <div className="mb-1.5 flex items-baseline justify-between">
-            <Label htmlFor="diff-original">Original</Label>
+          <div className="mb-1.5 flex items-center justify-between">
+            <div className="flex items-center gap-1">
+              <Label htmlFor="diff-original">Original</Label>
+              <PasteButton target="original text" onPaste={setAText} />
+            </div>
             <span className="text-xs text-muted-foreground">
               {aLines.length.toLocaleString()} lines · {aText.length.toLocaleString()} chars
             </span>
@@ -510,13 +513,16 @@ export function DiffTool() {
             value={aText}
             onChange={(e) => setAText(e.target.value)}
             placeholder="Paste the original text…"
-            className="min-h-40 resize-y font-mono text-xs leading-relaxed sm:min-h-52"
+            className="max-h-[60vh] min-h-40 resize-y overflow-y-auto font-mono text-xs leading-relaxed sm:min-h-52"
             spellCheck={false}
           />
         </div>
         <div>
-          <div className="mb-1.5 flex items-baseline justify-between">
-            <Label htmlFor="diff-changed">Changed</Label>
+          <div className="mb-1.5 flex items-center justify-between">
+            <div className="flex items-center gap-1">
+              <Label htmlFor="diff-changed">Changed</Label>
+              <PasteButton target="changed text" onPaste={setBText} />
+            </div>
             <span className="text-xs text-muted-foreground">
               {bLines.length.toLocaleString()} lines · {bText.length.toLocaleString()} chars
             </span>
@@ -526,7 +532,7 @@ export function DiffTool() {
             value={bText}
             onChange={(e) => setBText(e.target.value)}
             placeholder="Paste the changed text…"
-            className="min-h-40 resize-y font-mono text-xs leading-relaxed sm:min-h-52"
+            className="max-h-[60vh] min-h-40 resize-y overflow-y-auto font-mono text-xs leading-relaxed sm:min-h-52"
             spellCheck={false}
           />
         </div>

@@ -359,7 +359,7 @@ export function BgRemoveTool() {
 
   return (
     <div className="flex flex-col gap-4" data-testid="bg-root">
-      <div className="flex flex-col gap-4 rounded-xl border bg-white p-4 shadow-sm">
+      <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm">
         <div
           className="flex flex-wrap gap-1.5 rounded-full border bg-muted/40 p-1 w-fit"
           role="tablist"
@@ -400,15 +400,15 @@ export function BgRemoveTool() {
             data-testid="bg-file-input"
             className="mt-1 cursor-pointer"
           />
-          <p className="mt-1 text-xs text-stone-500">
+          <p className="mt-1 text-xs text-muted-foreground">
             PNG, JPEG or WebP · drag a file onto the picker or paste with Ctrl+V · processed in this tab, never uploaded
           </p>
         </div>
 
         {mode === 'ai' ? (
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2" data-testid="bg-ai-note">
-            <ImagePlus className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-            <span className="text-sm text-emerald-900">
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted px-3 py-2" data-testid="bg-ai-note">
+            <ImagePlus className="h-4 w-4 text-primary" aria-hidden="true" />
+            <span className="text-sm text-muted-foreground">
               AI mode segments people, products and pets on your CPU with an ISNet model. The one-time model
               download comes from the vendor CDN — the image itself never leaves this device.
             </span>
@@ -423,12 +423,12 @@ export function BgRemoveTool() {
                 value={keyColor}
                 onChange={(e) => setKeyColor(e.target.value)}
                 data-testid="bg-key-color"
-                className="h-9 w-14 cursor-pointer rounded border border-stone-300 bg-white"
+                className="h-9 w-14 cursor-pointer rounded border border-border bg-card"
               />
               <Button
                 size="sm"
                 variant="outline"
-                className="min-h-[44px] border-stone-300"
+                className="min-h-[44px] border-border"
                 onClick={() => {
                   if (srcUrlRef.current) void sampleCorners(srcUrlRef.current)
                 }}
@@ -448,9 +448,9 @@ export function BgRemoveTool() {
                 value={tolerance}
                 onChange={(e) => setTolerance(Number(e.target.value))}
                 data-testid="bg-tolerance"
-                className="mt-2 w-full cursor-pointer accent-emerald-600"
+                className="mt-2 w-full cursor-pointer accent-primary"
               />
-              <p className="mt-1 text-xs text-stone-500">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Low tolerance keeps more near-key pixels; high tolerance eats softer edges. A soft alpha ramp
                 blends the boundary so cutouts do not look shredded.
               </p>
@@ -458,7 +458,7 @@ export function BgRemoveTool() {
             <Button
               onClick={() => void runKey(keyColor, tolerance)}
               disabled={busy || !file}
-              className="min-h-[44px] bg-emerald-700 text-white hover:bg-emerald-800"
+              className="min-h-[44px]"
               data-testid="bg-apply"
             >
               <Eraser className="mr-1 h-4 w-4" aria-hidden="true" /> Remove background
@@ -466,20 +466,20 @@ export function BgRemoveTool() {
           </div>
         )}
 
-        <p className="text-sm text-stone-600" data-testid="bg-ai-status" aria-live="polite">
-          {busy ? <span className="mr-1 inline h-3.5 w-3.5 animate-spin rounded-full border-2 border-stone-300 border-t-emerald-700 align-[-2px]" aria-hidden="true" /> : null}
+        <p className="text-sm text-muted-foreground" data-testid="bg-ai-status" aria-live="polite">
+          {busy ? <span className="mr-1 inline h-3.5 w-3.5 animate-spin rounded-full border-2 border-border border-t-primary align-[-2px]" aria-hidden="true" /> : null}
           {statusText}
         </p>
 
         {phase === 'error' ? (
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-900" data-testid="bg-error">
+          <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive" data-testid="bg-error">
             {statusText}
           </div>
         ) : null}
       </div>
 
       {srcUrl ? (
-        <div className="flex flex-col gap-4 rounded-xl border bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm">
           <div>
             <Label htmlFor="bg-compare">Compare — drag the slider: original on the left, cutout on the right</Label>
             <div className="relative mt-2 overflow-hidden rounded-lg border" data-testid="bg-compare">
@@ -501,21 +501,21 @@ export function BgRemoveTool() {
               max={100}
               value={compare}
               onChange={(e) => setCompare(Number(e.target.value))}
-              className="mt-2 w-full cursor-pointer accent-emerald-600"
+              className="mt-2 w-full cursor-pointer accent-primary"
               data-testid="bg-compare-slider"
             />
           </div>
 
           {resultBlob && resultUrl ? (
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2" data-testid="bg-result-card">
-              <span className="text-sm text-emerald-900" data-testid="bg-size-note">
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-positive/40 bg-positive/10 px-3 py-2" data-testid="bg-result-card">
+              <span className="text-sm text-positive" data-testid="bg-size-note">
                 Transparent PNG ready — {formatBytes(resultBlob.size)}{file ? ` (from ${formatBytes(file.size)})` : ''}. PNG keeps the alpha channel; JPEG cannot.
               </span>
               <a
                 href={resultUrl}
                 download={downloadName}
                 data-testid="bg-download"
-                className="inline-flex min-h-[44px] items-center rounded-md bg-emerald-700 px-4 text-sm font-medium text-white hover:bg-emerald-800"
+                className="inline-flex min-h-[44px] items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
               >
                 <Download className="mr-1 h-4 w-4" aria-hidden="true" /> Download PNG
               </a>
@@ -525,7 +525,7 @@ export function BgRemoveTool() {
           {resultBlob && resultUrl ? (
             <div className="rounded-lg border p-3" data-testid="bg-bgswap">
               <p className="text-sm font-medium">Solid background</p>
-              <p className="mt-0.5 text-xs text-stone-500">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 Bake a flat color under the cutout as an extra PNG. The transparent-PNG download above stays untouched.
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -538,12 +538,12 @@ export function BgRemoveTool() {
                     data-testid={`bg-bgswap-${s.id}`}
                     className={`inline-flex min-h-[44px] items-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors ${
                       bgChoice === s.color
-                        ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
-                        : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-50'
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border bg-card text-foreground hover:bg-accent'
                     }`}
                   >
                     <span
-                      className="size-4 rounded-full border border-stone-300"
+                      className="size-4 rounded-full border border-border"
                       style={{ background: s.id === 'transparent' ? CHECKER : s.color }}
                       aria-hidden="true"
                     />
@@ -562,12 +562,12 @@ export function BgRemoveTool() {
                     }}
                     data-testid="bg-bgswap-custom"
                     aria-label="Custom background color"
-                    className="h-9 w-12 cursor-pointer rounded border border-stone-300 bg-white"
+                    className="h-9 w-12 cursor-pointer rounded border border-border bg-card"
                   />
                 </div>
               </div>
               {bgChoice === 'transparent' ? (
-                <p className="mt-2 text-xs text-stone-500" data-testid="bg-bgswap-idle">
+                <p className="mt-2 text-xs text-muted-foreground" data-testid="bg-bgswap-idle">
                   Transparent for now — the cutout keeps its alpha channel. Pick a swatch or a custom color to composite one.
                 </p>
               ) : compositeUrl ? (
@@ -579,21 +579,21 @@ export function BgRemoveTool() {
                     data-testid="bg-bgswap-preview"
                   />
                   <div className="min-w-0">
-                    <p className="text-sm text-stone-700" data-testid="bg-bgswap-note">
+                    <p className="text-sm text-foreground" data-testid="bg-bgswap-note">
                       Composite ready — {formatBytes(compositeBlob?.size ?? 0)} PNG. The transparent cutout above is unchanged.
                     </p>
                     <a
                       href={compositeUrl}
                       download={swapName}
                       data-testid="bg-bgswap-download"
-                      className="mt-1 inline-flex min-h-[44px] items-center rounded-md bg-emerald-700 px-4 text-sm font-medium text-white hover:bg-emerald-800"
+                      className="mt-1 inline-flex min-h-[44px] items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
                     >
                       <Download className="mr-1 h-4 w-4" aria-hidden="true" /> Download color PNG
                     </a>
                   </div>
                 </div>
               ) : (
-                <p className="mt-2 text-xs text-stone-500" data-testid="bg-bgswap-working" aria-live="polite">
+                <p className="mt-2 text-xs text-muted-foreground" data-testid="bg-bgswap-working" aria-live="polite">
                   Compositing the color under the cutout…
                 </p>
               )}

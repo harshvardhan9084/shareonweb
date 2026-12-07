@@ -260,7 +260,7 @@ export function QuizGeneratorTool() {
             }}
             placeholder="Paste a chapter, lecture notes, definitions — the material the quiz should come from"
             aria-label="Study material"
-            className="mt-1.5 min-h-40 text-sm"
+            className="mt-1.5 min-h-40 max-h-64 overflow-y-auto text-sm"
           />
           <p className={`mt-1 text-xs ${overCap ? 'text-destructive' : 'text-muted-foreground'}`}>
             {text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()} characters

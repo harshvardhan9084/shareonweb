@@ -135,7 +135,7 @@ export function GrammarTool() {
             readOnly
             placeholder={running ? 'Editing…' : 'The edited text lands here'}
             aria-label="Edited result"
-            className="mt-1.5 min-h-44 bg-muted/30 text-sm"
+            className="mt-1.5 min-h-44 max-h-96 overflow-y-auto bg-muted/30 text-sm"
           />
           {out && (
             <p className="mt-1 text-xs text-muted-foreground">

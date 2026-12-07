@@ -49,98 +49,117 @@ const SessionView = nextDynamic(
   { ssr: false, loading: () => <SessionGate label="Loading the session" /> },
 )
 
+// The shared fallback for every code-split view: a centered muted line in the
+// shell's own visual language, so a slow connection never leaves a blank
+// page while a chunk loads. Defined once, attached to each dynamic import
+// below.
+function ViewLoading() {
+  return (
+    <div
+      className="flex flex-col items-center justify-center py-24 text-center sm:py-32"
+      aria-busy="true"
+      aria-live="polite"
+    >
+      <p className="text-sm text-muted-foreground">Loading…</p>
+    </div>
+  )
+}
+
 // Scroll restore after back/forward must run before paint (no top-flash); on
 // the server there is nothing to restore, so the alias sidesteps the SSR
 // layout-effect warning.
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 const MySessionsView = nextDynamic(
   () => import('@/components/platform/my-sessions-view').then((m) => m.MySessionsView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const HelpView = nextDynamic(
   () => import('@/components/platform/help-view').then((m) => m.HelpView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 // Flat content pages: static prose, code-split so the home bundle stays lean.
 const AboutView = nextDynamic(
   () => import('@/components/platform/about-view').then((m) => m.AboutView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const HowToUseView = nextDynamic(
   () => import('@/components/platform/how-to-use-view').then((m) => m.HowToUseView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const BlogView = nextDynamic(
   () => import('@/components/platform/blog-view').then((m) => m.BlogView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const PostView = nextDynamic(
   () => import('@/components/platform/post-view').then((m) => m.PostView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const ChangelogView = nextDynamic(
   () => import('@/components/platform/changelog-view').then((m) => m.ChangelogView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const RateView = nextDynamic(
   () => import('@/components/platform/rate-view').then((m) => m.RateView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const FeatureRequestView = nextDynamic(
   () => import('@/components/platform/feature-request-view').then((m) => m.FeatureRequestView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const PrivacyView = nextDynamic(
   () => import('@/components/platform/privacy-view').then((m) => m.PrivacyView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const TermsView = nextDynamic(
   () => import('@/components/platform/terms-view').then((m) => m.TermsView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const LinksView = nextDynamic(
   () => import('@/components/platform/links-view').then((m) => m.LinksView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const ContactView = nextDynamic(
   () => import('@/components/platform/contact-view').then((m) => m.ContactView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const SecurityView = nextDynamic(
   () => import('@/components/platform/security-view').then((m) => m.SecurityView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const AccessibilityView = nextDynamic(
   () => import('@/components/platform/accessibility-view').then((m) => m.AccessibilityView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const RoadmapView = nextDynamic(
   () => import('@/components/platform/roadmap-view').then((m) => m.RoadmapView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const PressView = nextDynamic(
   () => import('@/components/platform/press-view').then((m) => m.PressView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const PricingView = nextDynamic(
   () => import('@/components/platform/pricing-view').then((m) => m.PricingView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const StatusView = nextDynamic(
   () => import('@/components/platform/status-view').then((m) => m.StatusView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
 const SiteMapView = nextDynamic(
   () => import('@/components/platform/site-map-view').then((m) => m.SiteMapView),
-  { ssr: false },
+  { ssr: false, loading: ViewLoading },
 )
+// Dialogs are mounted closed and their chunks load at shell boot; a loading
+// scene in their slot would only flash below the footer. Null keeps that
+// invisible while the chunk is in flight.
 const JoinDialog = nextDynamic(
   () => import('@/components/platform/join-dialog').then((m) => m.JoinDialog),
-  { ssr: false },
+  { ssr: false, loading: () => null },
 )
 const CommandPalette = nextDynamic(
   () => import('@/components/platform/command-palette').then((m) => m.CommandPalette),
-  { ssr: false },
+  { ssr: false, loading: () => null },
 )
 
 export function AppShell({ initialView }: { initialView?: View }) {

@@ -101,7 +101,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#00866d",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#00866d" },
+    { media: "(prefers-color-scheme: dark)", color: "#1cab8d" },
+  ],
 };
 
 // Structured data for search engines and generative engines (GEO): one

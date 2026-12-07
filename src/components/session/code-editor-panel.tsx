@@ -219,11 +219,11 @@ const HistoryRow = memo(function HistoryRow({
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+          className="size-9 p-0 text-muted-foreground hover:text-destructive"
           onClick={onDelete}
           aria-label={`Delete snapshot ${item.label}`}
         >
-          <Trash2 className="size-3" aria-hidden="true" />
+          <Trash2 className="size-4" aria-hidden="true" />
         </Button>
       </div>
       <p className="mt-1 text-[10px] text-muted-foreground">
@@ -839,7 +839,7 @@ export function CodeEditorPanel({
         )}
 
         {/* editor: gutter + highlight layer + transparent textarea */}
-        <div className="flex h-[420px] font-mono text-sm leading-relaxed md:h-[500px]">
+        <div className="flex h-[420px] font-mono text-sm leading-relaxed focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/50 md:h-[500px]">
           <div
             aria-hidden="true"
             className="w-11 shrink-0 select-none overflow-hidden border-r border-stage-border/80 bg-stage-soft/40"

@@ -8,6 +8,7 @@
 // restores the demo and wipes the stored draft.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useIsDark } from '@/components/platform/theme'
 import {
   BarChart3,
   ChartLine,
@@ -273,6 +274,13 @@ export function ChartMakerTool() {
   const { raw, applied, kind, opts, hidden } = draft
   const [svgText, setSvgText] = useState('')
   const svgRef = useRef<SVGSVGElement>(null)
+  // R30: theme-aware ink keeps the on-screen chart legible in dark mode AND
+  // keeps SVG/PNG exports portable (real hexes are serialized, never CSS
+  // variables). Series colors are data and stay untouched.
+  const dark = useIsDark()
+  const ink = dark
+    ? { strong: '#e7e5e4', soft: '#d6d3d1', muted: '#a8a29e', tick: '#a8a29e', center: '#cbd5e1' }
+    : { strong: '#1c1917', soft: '#57534e', muted: '#78716c', tick: '#475569', center: '#334155' }
 
   const patchOpts = (patch: Partial<Options>) => setDraft((d) => ({ ...d, opts: { ...d.opts, ...patch } }))
   const toggleSeries = (i: number, visible: boolean) =>
@@ -469,7 +477,7 @@ export function ChartMakerTool() {
             </g>
           ))}
           {kind === 'donut' && (
-            <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle" fontSize={15} fontWeight={700} fill="#334155">
+            <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle" fontSize={15} fontWeight={700} fill={ink.center}>
               {fmt(geom.total)}
             </text>
           )}
@@ -484,14 +492,14 @@ export function ChartMakerTool() {
           gridLines.map((g) => (
             <g key={`grid-${g.t}`}>
               <line x1={M.left} x2={W - M.right} y1={g.y} y2={g.y} stroke="#e2e8f0" strokeWidth={1} />
-              <text x={M.left - 8} y={g.y} textAnchor="end" dominantBaseline="middle" fontSize={12} fill="#64748b">
+              <text x={M.left - 8} y={g.y} textAnchor="end" dominantBaseline="middle" fontSize={12} fill={ink.tick}>
                 {fmt(g.t)}
               </text>
             </g>
           ))}
         {!opts.showGrid &&
           geom.axes.yTicks.map((t: number) => (
-            <text key={`tick-${t}`} x={M.left - 8} y={axes.yPix(t)} textAnchor="end" dominantBaseline="middle" fontSize={12} fill="#64748b">
+            <text key={`tick-${t}`} x={M.left - 8} y={axes.yPix(t)} textAnchor="end" dominantBaseline="middle" fontSize={12} fill={ink.tick}>
               {fmt(t)}
             </text>
           ))}
@@ -515,7 +523,7 @@ export function ChartMakerTool() {
                   <title>{`${b.label} — ${seriesMeta[it.si].name}: ${it.has ? fmt(it.v) : 'no data'}`}</title>
                 </rect>
               ))}
-              <text x={b.x0 + ((IW / geom.bars.length) * 0.72) / 2} y={H - M.bottom + 18} textAnchor="middle" fontSize={12} fill="#475569">
+              <text x={b.x0 + ((IW / geom.bars.length) * 0.72) / 2} y={H - M.bottom + 18} textAnchor="middle" fontSize={12} fill={ink.tick}>
                 {b.label.length > 9 ? `${b.label.slice(0, 8)}…` : b.label}
               </text>
             </g>
@@ -529,7 +537,7 @@ export function ChartMakerTool() {
           ))}
         {geom.tag === 'scatter' &&
           geom.axes.xTicks.map((t: number) => (
-            <text key={`xt-${t}`} x={geom.axes.xPix(t)} y={H - M.bottom + 18} textAnchor="middle" fontSize={12} fill="#475569">
+            <text key={`xt-${t}`} x={geom.axes.xPix(t)} y={H - M.bottom + 18} textAnchor="middle" fontSize={12} fill={ink.tick}>
               {fmt(t)}
             </text>
           ))}
@@ -556,7 +564,7 @@ export function ChartMakerTool() {
 
         {geom.tag !== 'scatter' &&
           geom.cats.map((c, i) => (
-            <text key={`cat-${i}`} x={M.left + i * geom.bandW + geom.bandW / 2} y={H - M.bottom + 18} textAnchor="middle" fontSize={12} fill="#475569">
+            <text key={`cat-${i}`} x={M.left + i * geom.bandW + geom.bandW / 2} y={H - M.bottom + 18} textAnchor="middle" fontSize={12} fill={ink.tick}>
               {c.length > 9 ? `${c.slice(0, 8)}…` : c}
             </text>
           ))}
@@ -615,9 +623,9 @@ export function ChartMakerTool() {
   return (
     <div className="flex flex-col gap-4" data-testid="chart-maker-tool">
       {/* starters: one click loads a realistic dataset + matching chart type */}
-      <div className="rounded-xl border border-stone-200 bg-white p-4">
-        <p className="text-sm font-semibold text-stone-800">Start from a template</p>
-        <p className="mt-0.5 text-xs text-stone-500">
+      <div className="rounded-xl border border-border bg-card p-4">
+        <p className="text-sm font-semibold text-foreground">Start from a template</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
           Each loads a small realistic dataset and its chart type — edit the table below to make it yours. The original
           sample stays reachable with “Reset sample”.
         </p>
@@ -628,7 +636,7 @@ export function ChartMakerTool() {
               type="button"
               variant="outline"
               size="sm"
-              className="min-h-[44px] border-stone-300"
+              className="min-h-[44px] border-border"
               onClick={() => setDraft(applyTemplate(t))}
               data-testid={`tpl-${t.id}`}
               aria-label={`Load the ${t.label} template — ${t.hint}`}
@@ -648,7 +656,7 @@ export function ChartMakerTool() {
       </div>
 
       {/* first-viewport: chart is live immediately from the sample data */}
-      <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+      <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Chart type">
             {(
@@ -665,7 +673,7 @@ export function ChartMakerTool() {
                 key={t.k}
                 variant={kind === t.k ? 'default' : 'outline'}
                 size="sm"
-                className="min-h-[44px] bg-[#10b981] data-[state=active]:bg-[#10b981] text-white hover:bg-[#0d9668] border-stone-200"
+                className="min-h-[44px]"
                 data-kind={t.k}
                 aria-pressed={kind === t.k}
                 onClick={() => setDraft((d) => ({ ...d, kind: t.k }))}
@@ -676,17 +684,17 @@ export function ChartMakerTool() {
             ))}
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" className="min-h-[44px] border-stone-300" onClick={exportSvg} data-testid="chart-export-svg" aria-label="Download chart as SVG">
+            <Button variant="outline" size="sm" className="min-h-[44px] border-border" onClick={exportSvg} data-testid="chart-export-svg" aria-label="Download chart as SVG">
               <Download className="mr-1 h-4 w-4" aria-hidden="true" /> SVG
             </Button>
-            <Button size="sm" className="min-h-[44px] bg-emerald-600 text-white hover:bg-emerald-700" onClick={exportPng} data-testid="chart-export-png" aria-label="Download chart as PNG">
+            <Button size="sm" className="min-h-[44px]" onClick={exportPng} data-testid="chart-export-png" aria-label="Download chart as PNG">
               <ImageIcon className="mr-1 h-4 w-4" aria-hidden="true" /> PNG
             </Button>
           </div>
         </div>
 
         {isError ? (
-          <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 border border-amber-200" data-testid="chart-data-error" role="alert">
+          <p className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive" data-testid="chart-data-error" role="alert">
             {parsed.error}
           </p>
         ) : (
@@ -700,17 +708,17 @@ export function ChartMakerTool() {
               data-testid="chart-svg"
               xmlns="http://www.w3.org/2000/svg"
             >
-              <text x={M.left} y={22} fontSize={16} fontWeight={700} fill="#1c1917">
+              <text x={M.left} y={22} fontSize={16} fontWeight={700} fill={ink.strong}>
                 {opts.title}
               </text>
               {renderChart()}
               {/* axis captions */}
               {geom && geom.tag !== 'pie' && (
                 <>
-                  <text x={W - M.right} y={H - 8} textAnchor="end" fontSize={12} fill="#78716c">
+                  <text x={W - M.right} y={H - 8} textAnchor="end" fontSize={12} fill={ink.muted}>
                     {geom.tag === 'scatter' ? geom.xName : opts.xLabel}
                   </text>
-                  <text x={16} y={M.top - 10} fontSize={12} fill="#78716c">
+                  <text x={16} y={M.top - 10} fontSize={12} fill={ink.muted}>
                     {geom.tag === 'scatter' ? geom.yName : opts.yLabel}
                   </text>
                 </>
@@ -723,7 +731,7 @@ export function ChartMakerTool() {
                     return (
                       <g key={s.name}>
                         <rect x={lx} y={H - 34} width={10} height={10} fill={s.color} rx={2} />
-                        <text x={lx + 14} y={H - 25} fontSize={11} fill="#57534e">
+                        <text x={lx + 14} y={H - 25} fontSize={11} fill={ink.soft}>
                           {s.name.length > 14 ? `${s.name.slice(0, 13)}…` : s.name}
                         </text>
                       </g>
@@ -740,9 +748,9 @@ export function ChartMakerTool() {
       {!isError && (
         <div className="flex flex-wrap gap-2">
           {seriesMeta.map((s, i) => (
-            <label key={s.name} className="flex min-h-[44px] items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 text-sm">
+            <label key={s.name} className="flex min-h-[44px] items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm">
               <span className="h-3 w-3 rounded-sm" style={{ background: s.color }} aria-hidden="true" />
-              <span className="font-medium text-stone-700">{s.name}</span>
+              <span className="font-medium text-foreground">{s.name}</span>
               <Switch
                 checked={s.visible}
                 aria-label={`Show series ${s.name}`}
@@ -757,8 +765,8 @@ export function ChartMakerTool() {
       {!isError && (
         <div className="flex flex-wrap gap-2" data-testid="chart-stats">
           {stats.map((st) => (
-            <div key={st.name} className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs text-stone-600">
-              <span className="font-semibold text-stone-800">{st.name}</span>
+            <div key={st.name} className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted-foreground">
+              <span className="font-semibold text-foreground">{st.name}</span>
               <span className="mx-1">·</span>n {st.n}
               <span className="mx-1">·</span>Σ {fmt(st.sum)}
               <span className="mx-1">·</span>avg {fmt(st.avg)}
@@ -769,15 +777,15 @@ export function ChartMakerTool() {
       )}
 
       {/* data editor */}
-      <div className="rounded-xl border border-stone-200 bg-white p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-stone-800">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
             <Table className="h-4 w-4" aria-hidden="true" /> Data — first column is the category label, other columns are numeric series
           </h2>
           <Button
             variant="outline"
             size="sm"
-            className="min-h-[44px] border-stone-300"
+            className="min-h-[44px] border-border"
             onClick={resetDraft}
             aria-label="Reset the chart draft to the sample and wipe the saved draft"
           >
@@ -796,20 +804,20 @@ export function ChartMakerTool() {
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Button
             size="sm"
-            className="min-h-[44px] bg-emerald-600 text-white hover:bg-emerald-700"
+            className="min-h-[44px]"
             onClick={() => setDraft((d) => ({ ...d, applied: d.raw }))}
             data-testid="chart-maker-apply"
           >
             Render chart
           </Button>
-          <span className="text-xs text-stone-500">
+          <span className="text-xs text-muted-foreground">
             Paste from any spreadsheet (comma, tab or semicolon separated). Numbers may use % or thousands separators.
           </span>
         </div>
       </div>
 
       {/* options */}
-      <div className="grid gap-3 rounded-xl border border-stone-200 bg-white p-4 sm:grid-cols-2">
+      <div className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="chart-title">Chart title</Label>
           <Input id="chart-title" value={opts.title} onChange={(e) => patchOpts({ title: e.target.value })} data-testid="chart-title-input" className="mt-1" />

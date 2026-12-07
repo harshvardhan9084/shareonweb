@@ -10,6 +10,7 @@
 
 import { useCallback, useState } from 'react'
 import { Copy, Check, Eraser, FileText, Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { DropZone, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
@@ -161,7 +162,7 @@ export function DocSummarizerTool() {
           }}
           placeholder="…or paste the text to summarize"
           aria-label="Text to summarize"
-          className="min-h-40 font-mono text-sm"
+          className="min-h-40 max-h-64 overflow-y-auto font-mono text-sm"
         />
         <p className={`mt-1 text-xs ${overCap ? 'text-destructive' : 'text-muted-foreground'}`}>
           {text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()} characters
@@ -213,9 +214,13 @@ export function DocSummarizerTool() {
             variant="outline"
             className="h-11 gap-2"
             onClick={() => {
-              void navigator.clipboard.writeText(summary)
-              setCopied(true)
-              window.setTimeout(() => setCopied(false), 1500)
+              void navigator.clipboard?.writeText(summary).then(
+                () => {
+                  setCopied(true)
+                  window.setTimeout(() => setCopied(false), 1500)
+                },
+                () => toast.error('Copy failed — select and copy manually'),
+              )
             }}
           >
             {copied ? <Check className="size-4 text-primary" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}

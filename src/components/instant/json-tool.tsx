@@ -7,11 +7,12 @@
 
 import { useCallback, useMemo, useState } from 'react'
 import { Braces, Check, ChevronDown, ChevronRight, Copy, X } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
 
 type Action = 'format2' | 'format4' | 'minify' | 'sort'
@@ -314,6 +315,14 @@ export function JsonTool() {
   // Tree filter (P2 wave). Empty string = no filtering. Filtering never
   // writes to `expanded`, so clearing the query restores the previous view.
   const [filterQuery, setFilterQuery] = useState('')
+  // One entry point for "the input changed", whether typed or pasted — both
+  // must clear the previous result, the error and the expansion set.
+  const applyInput = useCallback((value: string) => {
+    setInput(value)
+    setOutput('')
+    setError(null)
+    setExpanded(null)
+  }, [])
   // React's synthetic onChange dedupes input events whose value was already
   // assigned programmatically (its per-node value tracker records the write
   // and then sees "no change"), so a script clearing this field — test tool,
@@ -427,7 +436,7 @@ export function JsonTool() {
     void navigator.clipboard?.writeText(output).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 1600)
-    })
+    }).catch(() => toast.error('Copy failed — select the text and copy manually.'))
   }
 
   return (
@@ -435,7 +444,10 @@ export function JsonTool() {
       <div className="grid gap-4 lg:grid-cols-2">
         <div>
           <div className="flex items-center justify-between">
-            <Label htmlFor="json-input">JSON in</Label>
+            <div className="flex items-center gap-1">
+              <Label htmlFor="json-input">JSON in</Label>
+              <PasteButton target="JSON input" onPaste={applyInput} />
+            </div>
             {stats && (
               <p className="text-xs text-muted-foreground" aria-live="polite">
                 {stats.isArray ? 'array' : 'object'} · {stats.keys} keys · depth {stats.depth} · {stats.bytes} B · valid
@@ -445,9 +457,9 @@ export function JsonTool() {
           <Textarea
             id="json-input"
             value={input}
-            onChange={(e) => { setInput(e.target.value); setOutput(''); setError(null); setExpanded(null) }}
+            onChange={(e) => applyInput(e.target.value)}
             placeholder='Paste JSON — e.g. {"ok":true,"items":[1,2,3]}'
-            className="mt-2 min-h-64 font-mono text-xs"
+            className="mt-2 min-h-64 max-h-80 overflow-y-auto font-mono text-xs"
             spellCheck={false}
           />
         </div>
@@ -485,7 +497,7 @@ export function JsonTool() {
               value={output}
               readOnly
               placeholder="Formatted result appears here…"
-              className="mt-2 min-h-64 font-mono text-xs"
+              className="mt-2 min-h-64 max-h-96 overflow-y-auto font-mono text-xs"
               spellCheck={false}
             />
           ) : treeParse.state === 'ok' ? (
@@ -511,7 +523,7 @@ export function JsonTool() {
                       onClick={() => setFilterQuery('')}
                       aria-label="Clear the tree filter"
                       data-testid="json-tree-filter-clear"
-                      className="absolute right-1 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                      className="absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
                     >
                       <X className="size-3.5" aria-hidden="true" />
                     </button>

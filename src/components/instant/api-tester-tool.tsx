@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
+import { toast } from 'sonner'
 import { PrivacyStrip, formatBytes } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
 
@@ -177,7 +178,7 @@ function CopyButton({ text, label, disabled }: { text: string; label: string; di
         void navigator.clipboard?.writeText(text).then(() => {
           setCopied(true)
           setTimeout(() => setCopied(false), 1600)
-        })
+        }).catch(() => toast.error('Copy failed — select the text and copy manually.'))
       }}
     >
       {copied ? <Check className="size-3.5 text-primary" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
@@ -309,6 +310,10 @@ export function ApiTesterTool() {
   const [history, setHistory] = useState<HistoryEntry[]>([])
   const [historyOpen, setHistoryOpen] = useState(true)
   const [corsOpen, setCorsOpen] = useState(false)
+  // Two-step "clear all" — wiping ten saved requests on a stray click is not
+  // recoverable, so the button asks once and resets itself after a few
+  // seconds (the mini-CRM erase pattern).
+  const [confirmingClear, setConfirmingClear] = useState(false)
 
   const abortRef = useRef<AbortController | null>(null)
   const abortReasonRef = useRef<'user' | 'timeout' | null>(null)
@@ -609,10 +614,13 @@ export function ApiTesterTool() {
           onChange={(e) => setBody(e.target.value)}
           onBlur={() => setBodyTouched(true)}
           placeholder={bodyMode === 'application/json' ? '{"id": 7, "name": "Ada"}' : 'raw body'}
-          className="mt-2 min-h-28 font-mono text-xs"
+          className="mt-2 min-h-28 max-h-64 overflow-y-auto font-mono text-xs"
           spellCheck={false}
           disabled={bodyless || bodyMode === 'none'}
         />
+        {!bodyless && bodyMode !== 'none' && (
+          <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">{body.length.toLocaleString()} chars</p>
+        )}
         {bodyless ? (
           <p className="mt-2 text-xs text-muted-foreground">
             {method} requests carry no body — the editor is parked and nothing is sent.
@@ -730,16 +738,41 @@ export function ApiTesterTool() {
             <div className="border-t px-3 py-2.5">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs text-muted-foreground">Click a row to refill the form — method, URL, params, headers and body come back.</p>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => persistHistory([])}
-                  data-testid="api-history-clear"
-                  aria-label="Clear all request history"
-                >
-                  <Trash2 className="size-3.5" aria-hidden="true" /> Clear all
-                </Button>
+                {confirmingClear ? (
+                  <span className="flex items-center gap-2 text-xs">
+                    Erase all {history.length} saved request{history.length === 1 ? '' : 's'}?
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="destructive"
+                      className="h-8"
+                      data-testid="api-history-clear"
+                      onClick={() => {
+                        persistHistory([])
+                        setConfirmingClear(false)
+                      }}
+                    >
+                      Erase
+                    </Button>
+                    <Button type="button" size="sm" variant="ghost" className="h-8" onClick={() => setConfirmingClear(false)}>
+                      Keep
+                    </Button>
+                  </span>
+                ) : (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="h-9 text-muted-foreground"
+                    onClick={() => {
+                      setConfirmingClear(true)
+                      window.setTimeout(() => setConfirmingClear(false), 4000)
+                    }}
+                    aria-label="Clear all request history"
+                  >
+                    <Trash2 className="size-3.5" aria-hidden="true" /> Clear all
+                  </Button>
+                )}
               </div>
               <ul className="mt-2 divide-y overflow-hidden rounded-lg border bg-card">
                 {history.map((h, i) => (

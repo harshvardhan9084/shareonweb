@@ -612,9 +612,12 @@ export function PlaygroundTool() {
             </p>
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button size="sm" variant="outline" onClick={onShareClick}>
-          <Link2 className="h-4 w-4 mr-1" /> {copiedShare ? 'Link copied' : 'Share link'}
-        </Button>
+        <span className="inline-flex flex-col items-start">
+          <Button size="sm" variant="outline" onClick={onShareClick}>
+            <Link2 className="h-4 w-4 mr-1" /> {copiedShare ? 'Link copied' : 'Share link'}
+          </Button>
+          <span className="mt-1 text-xs text-muted-foreground">The link carries your code in the URL — nothing is uploaded.</span>
+        </span>
         <Button size="sm" variant="ghost" onClick={clearAll}>
           <Eraser className="h-4 w-4 mr-1" /> Clear all
         </Button>

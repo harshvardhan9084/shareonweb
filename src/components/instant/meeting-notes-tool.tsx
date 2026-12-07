@@ -168,7 +168,7 @@ export function MeetingNotesTool() {
           onChange={(e) => setDraft((d) => ({ ...d, text: e.target.value }))}
           placeholder={'…or paste the raw transcript / rough notes here.\nAnything works: a Zoom export, voice-recorder text, your own shorthand.'}
           aria-label="Raw meeting transcript or notes"
-          className="min-h-44 font-mono text-sm"
+          className="min-h-44 max-h-64 overflow-y-auto font-mono text-sm"
         />
         <p className={`mt-1 text-xs ${overCap ? 'text-destructive' : 'text-muted-foreground'}`}>
           {text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()} characters

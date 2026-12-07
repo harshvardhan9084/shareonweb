@@ -131,6 +131,11 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
   const [copied, setCopied] = useState('')
   const [relayBase, setRelayBase] = useState('')
   const [replaying, setReplaying] = useState('')
+  // Transient failure feedback: the replay error clears itself after ~6 s or
+  // at the next replay attempt; a copy failure flips its own label briefly.
+  const [replayError, setReplayError] = useState('')
+  const [copyFailed, setCopyFailed] = useState('')
+  const replayErrTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Inbox filter — case-insensitive substring across method, path and body.
   // Purely local: replay/copy/expand keep working on whatever stays visible.
   const [filter, setFilter] = useState('')
@@ -184,6 +189,11 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
   useEffect(() => {
     eventsRef.current = events
   }, [events])
+
+  // the replay error's auto-clear timer must not outlive the panel
+  useEffect(() => () => {
+    if (replayErrTimer.current) clearTimeout(replayErrTimer.current)
+  }, [])
 
   const filteredEvents = useMemo(() => {
     const q = filter.trim().toLowerCase()
@@ -246,10 +256,20 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
     return `${relayBase}${sep}${codePath}`
   }, [relayBase, code])
 
+  // Honest clipboard: the 'Copied' flip waits for the write to resolve; a
+  // rejection (or a missing clipboard API) flips a brief failure label.
   const copy = useCallback((text: string, what: string) => {
-    void navigator.clipboard?.writeText(text)
-    setCopied(what)
-    setTimeout(() => setCopied(''), 1400)
+    const done = () => {
+      setCopied(what)
+      setTimeout(() => setCopied(''), 1400)
+    }
+    const failed = () => {
+      setCopyFailed(what)
+      setTimeout(() => setCopyFailed(''), 1400)
+    }
+    const write = navigator.clipboard?.writeText(text)
+    if (write) void write.then(done, failed)
+    else failed()
   }, [])
 
   const clearAll = () => {
@@ -310,6 +330,12 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
   const replay = async (ev: HookEvent) => {
     if (!hookUrl) return
     setReplaying(ev.id)
+    // a new attempt supersedes the error line from the previous one
+    setReplayError('')
+    if (replayErrTimer.current) {
+      clearTimeout(replayErrTimer.current)
+      replayErrTimer.current = null
+    }
     try {
       // browsers forbid some headers in fetch(); dropping them keeps the
       // replay honest (the relay logged them, the resend just cannot set them)
@@ -338,7 +364,10 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
         body: ev.bodyKind === 'text' && ev.body ? ev.body : ev.bodyKind === 'base64' ? atob(ev.body.slice(0, 1024)) : undefined,
       })
     } catch {
-      /* a refused replay is visible in the inbox as a fresh GET from this tab */
+      // a refused replay never lands in the inbox — say so, briefly
+      setReplayError('Replay failed — relay unreachable')
+      if (replayErrTimer.current) clearTimeout(replayErrTimer.current)
+      replayErrTimer.current = setTimeout(() => setReplayError(''), 6000)
     }
     setReplaying('')
   }
@@ -346,9 +375,7 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
   const copyUrl = () => {
     if (!urlRef.current) return
     urlRef.current.select()
-    void navigator.clipboard?.writeText(hookUrl)
-    setCopied('url')
-    setTimeout(() => setCopied(''), 1400)
+    copy(hookUrl, 'url')
   }
 
   return (
@@ -366,7 +393,7 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
             />
             <Button onClick={copyUrl} disabled={!hookUrl}>
               {copied === 'url' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              Copy
+              {copyFailed === 'url' ? 'Copy failed' : 'Copy'}
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
@@ -561,12 +588,15 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
                   <div className="border-t p-3 space-y-2">
                     <div className="flex flex-wrap gap-2">
                       <Button variant="outline" size="sm" onClick={() => copy(curlOf(ev, hookUrl), ev.id)}>
-                        {copied === ev.id ? <Check className="h-3 w-3 mr-1" /> : <Copy className="h-3 w-3 mr-1" />} as cURL
+                        {copied === ev.id ? <Check className="h-3 w-3 mr-1" /> : <Copy className="h-3 w-3 mr-1" />} {copyFailed === ev.id ? 'Copy failed' : 'as cURL'}
                       </Button>
                       <Button variant="outline" size="sm" onClick={() => void replay(ev)} disabled={replaying === ev.id}>
                         <RotateCcw className={`h-3 w-3 mr-1 ${replaying === ev.id ? 'animate-spin' : ''}`} /> Replay
                       </Button>
                     </div>
+                    {replayError && (
+                      <p role="alert" className="text-xs text-destructive">{replayError}</p>
+                    )}
                     <div>
                       <p className="text-xs font-semibold text-muted-foreground mb-1">Headers</p>
                       <div className="max-h-32 overflow-y-auto rounded border bg-muted/30 p-2 font-mono text-xs space-y-0.5">

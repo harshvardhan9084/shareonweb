@@ -12,7 +12,7 @@ import { Check, Copy, FlaskConical, KeyRound, TriangleAlert, X } from 'lucide-re
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
 
 // --------------------------------------------------------------------- types
@@ -467,7 +467,7 @@ function JsonView({ value }: { value: Record<string, unknown> }) {
   if (last < text.length) tokens.push({ t: 'punct', s: text.slice(last) })
 
   return (
-    <pre className="overflow-x-auto rounded-lg border bg-muted/40 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
+    <pre className="max-h-80 overflow-y-auto overflow-x-auto rounded-lg border bg-muted/40 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
       <code>
         {tokens.map((tk, i) =>
           tk.t === 'key' ? (
@@ -649,7 +649,10 @@ export function JwtTool() {
     <div>
       {/* ------------------------------------------------- the token, first */}
       <div className="flex items-center justify-between">
-        <Label htmlFor="jwt-token">Token</Label>
+        <div className="flex items-center gap-1">
+          <Label htmlFor="jwt-token">Token</Label>
+          <PasteButton target="JWT token input" onPaste={setTokenInput} />
+        </div>
         {parsed && (
           <p className="text-xs text-muted-foreground" aria-live="polite">
             {parsed.token.signatureB64 ? '3 parts' : 'no signature part'} · decoded locally
@@ -661,10 +664,11 @@ export function JwtTool() {
         value={tokenInput}
         onChange={(e) => setTokenInput(e.target.value)}
         placeholder="Paste a JWT — eyJhbGciOi… (header.payload.signature)"
-        className="mt-2 min-h-24 font-mono text-xs"
+        className="mt-2 min-h-24 max-h-40 overflow-y-auto font-mono text-xs"
         spellCheck={false}
         aria-describedby="jwt-token-hint"
       />
+      <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">{tokenInput.length.toLocaleString()} chars</p>
       <p id="jwt-token-hint" className="mt-1.5 text-xs text-muted-foreground">
         Decoding is instant and local. Verification is optional — add a key below.
       </p>

@@ -205,7 +205,7 @@ export function WordFrequencyTool() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Type or paste text…"
-          className="mt-1.5 min-h-40"
+          className="mt-1.5 min-h-40 max-h-80 overflow-y-auto"
         />
       </div>
 

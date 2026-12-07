@@ -680,7 +680,7 @@ export function EncryptTool() {
                 ? 'Type or paste the secret — a note, a key, a recovery phrase…'
                 : 'Paste the encrypted Base64 — line breaks and spaces are fine, they are stripped.'
             }
-            className="mt-1.5 min-h-28 font-mono text-xs"
+            className="mt-1.5 min-h-28 max-h-64 overflow-y-auto font-mono text-xs"
           />
           {textStats && (
             <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">
@@ -810,7 +810,7 @@ export function EncryptTool() {
             readOnly
             value={output}
             aria-label={direction === 'encrypt' ? 'Encrypted container output' : 'Decrypted text output'}
-            className="mt-2 min-h-28 bg-background font-mono text-xs"
+            className="mt-2 min-h-28 max-h-64 overflow-y-auto bg-background font-mono text-xs"
           />
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Button size="sm" variant="outline" onClick={() => copyOutput(output)}>

@@ -16,7 +16,7 @@ import { Label } from '@/components/ui/label'
 import { CodeInput } from '@/components/platform/code-input'
 import { QrScanner } from '@/components/platform/qr-scan'
 import { Loader2, CircleAlert, Smartphone, Monitor, Tablet, Keyboard, QrCode } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { cn, humanError } from '@/lib/utils'
 
 type JoinMode = 'code' | 'scan'
 
@@ -69,7 +69,7 @@ export function JoinDialog() {
       setJoinOpen(false)
       navigate({ name: 'session', code: session.code })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not join, please try again.')
+      setError(humanError(err, 'Could not join, please try again.'))
     } finally {
       setJoining(false)
     }

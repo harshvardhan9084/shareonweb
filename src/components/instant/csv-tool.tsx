@@ -8,11 +8,12 @@
 
 import { useMemo, useState } from 'react'
 import { Download } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
 
 type Dir = 'csv2json' | 'json2csv'
@@ -280,7 +281,9 @@ export function CsvTool() {
       await navigator.clipboard.writeText(text)
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
-    } catch { /* manual selection still works */ }
+    } catch {
+      toast.error('Copy failed — select the text and copy manually.')
+    }
   }
 
   const download = (text: string, name: string, type: string) => {
@@ -361,7 +364,10 @@ export function CsvTool() {
         </div>
 
         <div className="mt-4">
-          <Label htmlFor="csv-input">{dir === 'csv2json' ? 'Paste or drop your CSV' : 'Paste your JSON'}</Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="csv-input">{dir === 'csv2json' ? 'Paste or drop your CSV' : 'Paste your JSON'}</Label>
+            <PasteButton target="CSV or JSON input" onPaste={setInput} />
+          </div>
           <Textarea
             id="csv-input"
             value={input}
@@ -370,6 +376,7 @@ export function CsvTool() {
             className="mt-1.5 font-mono text-sm"
             spellCheck={false}
           />
+          <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">{input.length.toLocaleString()} chars</p>
         </div>
 
         {dir === 'json2csv' && !jsonParsed.ok && jsonParsed.msg && (

@@ -542,6 +542,7 @@ export function PaletteExtractorTool() {
                 {copiedShare ? <Check className="h-4 w-4 mr-1" /> : <Link2 className="h-4 w-4 mr-1" />} {copiedShare ? 'Copied' : 'Copy share link'}
               </Button>
             </div>
+            <p className="text-xs text-muted-foreground">The link carries your palette in the URL — nothing is uploaded.</p>
           </CardContent>
         </Card>
       )}

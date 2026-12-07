@@ -666,7 +666,7 @@ export function LocationPanel({
                   size="lg"
                   onClick={startSharing}
                   disabled={!canSend || !geoSupported}
-                  className="h-12 gap-2 bg-primary px-8 text-base font-semibold text-black hover:bg-positive"
+                  className="h-12 gap-2 bg-primary px-8 text-base font-semibold text-primary-foreground hover:bg-positive"
                 >
                   <LocateFixed className="size-5" aria-hidden="true" />
                   Share my location

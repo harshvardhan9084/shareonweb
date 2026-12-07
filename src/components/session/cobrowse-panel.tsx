@@ -365,7 +365,7 @@ export function CoBrowsePanel({
               type="submit"
               size="lg"
               disabled={!canSend || !draft.trim()}
-              className="h-12 gap-2 bg-primary px-6 text-base font-semibold text-black hover:bg-positive"
+              className="h-12 gap-2 bg-primary px-6 text-base font-semibold text-primary-foreground hover:bg-positive"
             >
               <ArrowUpRight className="size-5" aria-hidden="true" />
               Take everyone here

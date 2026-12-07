@@ -12,6 +12,18 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-07',
+    title: 'The third audit — trust lives in the details',
+    items: [
+      'A crashed tool no longer blanks the whole site: an honest error screen with Try again and a way back to all tools, plus quiet loading states on every content page while it arrives.',
+      'Dark mode is finally whole — Chart Maker, Background Remover, Video Studio and the QR payload panel follow the dark theme completely (chart titles and labels included), and people who prefer reduced motion now get it honored everywhere.',
+      'Long output can no longer stretch a page into a mile: JSON, Base64, morse, JWT payloads, transcripts, quiz material and a dozen more panes scroll inside their own box, and the tools built around pasted text gained a one-tap Paste button plus character counters where size matters.',
+      'Deleting got kinder: removed expenses, deals, bookings and services offer a one-shot Undo, discarding a recording or wiping ten saved API requests asks first, and every copy button admits it when the clipboard says no.',
+      'Small screens stay whole: the header and every tool header reflow at 375px with no sideways scrolling, hash digests can wrap so a SHA-512 can actually be read, and live-session tools refuse to embed with an honest answer and a link to the full page instead of a bare 404.',
+      'The connective tissue tightened: instant tool pages carry the same breadcrumb back to Discover as everything else, Keyboard shortcuts are linked in the footer, a failed join says "Couldn\'t reach ShareOnWeb" instead of raw jargon, and share links on the playground and palette extractor say plainly that the link carries your data.',
+    ],
+  },
+  {
+    date: '2026-12-07',
     title: 'The site remembers you now',
     items: [
       'Your tools: pinned and recently opened tools wait for you on the home page and lead the command palette (⌘K) — kept on this device only, never synced, never stored anywhere else.',
