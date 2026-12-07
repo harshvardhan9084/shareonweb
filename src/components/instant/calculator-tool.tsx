@@ -202,7 +202,9 @@ function evalRpn(rpn: Tok[], deg: boolean): number {
       st.push(r)
       continue
     }
-    // binary op
+    // binary op — the shunting-yard step drops every parenthesis, so only
+    // op tokens can reach this branch; the guard keeps the type narrow.
+    if (tok.t !== 'op') throw new Error('Unexpected parenthesis in the expression')
     const b = st.pop()
     const a = st.pop()
     if (a === undefined || b === undefined) throw new Error('The expression is missing a number around an operator')

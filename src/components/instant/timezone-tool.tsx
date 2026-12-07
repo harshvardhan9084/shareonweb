@@ -11,10 +11,11 @@ import { Label } from '@/components/ui/label'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
 
-type Mode = 'convert' | 'clock' | 'planner'
+type Mode = 'convert' | 'compare' | 'clock' | 'planner'
 
 const MODES: Array<{ id: Mode; label: string }> = [
   { id: 'convert', label: 'Convert' },
+  { id: 'compare', label: 'Compare' },
   { id: 'clock', label: 'World clock' },
   { id: 'planner', label: 'Meeting planner' },
 ]
@@ -111,12 +112,18 @@ export function TimeZoneTool() {
     const local = localZone()
     return [local, 'America/New_York', 'Asia/Kolkata'].filter((z, i, a) => a.indexOf(z) === i)
   })
+  // multi-city comparison — a small, shared-instant table (2–4 cities)
+  const [compareZones, setCompareZones] = useState<string[]>(() => {
+    const local = localZone()
+    return [local, 'America/New_York', 'Asia/Tokyo'].filter((z, i, a) => a.indexOf(z) === i)
+  })
   const [workStart, setWorkStart] = useState(9)
   const [workEnd, setWorkEnd] = useState(18)
 
-  // live tick for the world clock
+  // live tick for the world clock and the compare table — ONE interval, so
+  // every city row in a view ticks off the same shared instant
   useEffect(() => {
-    if (mode !== 'clock') return
+    if (mode !== 'clock' && mode !== 'compare') return
     const t = setInterval(() => setTick(new Date()), 1000)
     return () => clearInterval(t)
   }, [mode])
@@ -214,6 +221,8 @@ export function TimeZoneTool() {
 
   const cellColor = (cls: string) =>
     cls === 'work' ? 'bg-emerald-600/80 text-white' : cls === 'awake' ? 'bg-amber-500/50 text-foreground' : 'bg-muted text-muted-foreground/60'
+
+  const nowUtc = wallClock('UTC', tick)
 
   return (
     <div className="space-y-4">
@@ -323,6 +332,119 @@ export function TimeZoneTool() {
                 </table>
               </div>
             )}
+          </div>
+        )}
+
+        {/* --------------------------------------------------- compare */}
+        {mode === 'compare' && (
+          <div className="mt-4">
+            {/* the shared “now” anchor — one instant, every row below */}
+            <div className="rounded-lg border bg-muted/30 p-3">
+              <p className="text-xs font-medium text-muted-foreground">Shared “now” — every row is this one instant</p>
+              <p data-testid="tz-now-line" className="mt-0.5 font-mono text-lg font-semibold tabular-nums">
+                {nowUtc.time} UTC · {nowUtc.weekday} {nowUtc.day} {nowUtc.month} {nowUtc.year}
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                All rows tick together from this same moment — the clocks differ only by each city's UTC offset, so read
+                down the rows and every difference is explained by the offset column. Offsets follow each city's current
+                rules; when a city changes its clocks for daylight saving, the row shifts with it.
+              </p>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Label htmlFor="tz-compare-add" className="sr-only">Add a city to the comparison</Label>
+              <select
+                id="tz-compare-add"
+                value={addZone}
+                onChange={(e) => setAddZone(e.target.value)}
+                data-testid="tz-compare-add"
+                aria-label="Add a city to the comparison"
+                className="h-9 max-w-64 flex-1 rounded-md border bg-background px-3 text-sm"
+              >
+                <option value="">Add a city…</option>
+                {zones.filter((z) => !compareZones.includes(z)).map((z) => (
+                  <option key={z} value={z}>{z}</option>
+                ))}
+              </select>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => addToList(compareZones, setCompareZones, 4)}
+                disabled={!addZone || compareZones.length >= 4}
+                aria-label="Add the selected city to the comparison"
+              >
+                <Plus className="size-4" aria-hidden="true" /> Add
+              </Button>
+              <span className="text-xs text-muted-foreground">{compareZones.length} of 4 cities — 2 to 4 compares best</span>
+            </div>
+
+            {compareZones.length >= 2 ? (
+              <div className="mt-3 overflow-hidden rounded-lg border">
+                <table className="w-full text-sm">
+                  <caption className="sr-only">Live local time for each city, all at the same instant</caption>
+                  <thead>
+                    <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+                      <th className="px-3 py-2 font-medium">City</th>
+                      <th className="px-3 py-2 font-medium">Local time</th>
+                      <th className="px-3 py-2 font-medium">Date</th>
+                      <th className="px-3 py-2 font-medium">UTC offset</th>
+                      <th className="px-3 py-2 font-medium">Vs first row</th>
+                      <th className="px-3 py-2">
+                        <span className="sr-only">Remove</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {compareZones.map((z, i) => {
+                      const w = wallClock(z, tick)
+                      const off = zoneOffsetMinutes(z, tick)
+                      const baseOff = zoneOffsetMinutes(compareZones[0], tick)
+                      const diff = off - baseOff
+                      return (
+                        <tr key={z} data-testid="tz-compare-row" className="border-b last:border-0">
+                          <td className="px-3 py-2">
+                            <span className="font-medium">{city(z)}</span>
+                            <span className="ml-1.5 text-xs text-muted-foreground">{z}</span>
+                          </td>
+                          <td className="px-3 py-2 font-mono text-lg font-semibold tabular-nums">{w.time}</td>
+                          <td className="px-3 py-2 text-xs text-muted-foreground">
+                            {w.weekday} {w.day} {w.month} {w.year}
+                          </td>
+                          <td className="px-3 py-2 font-mono text-xs">{offsetLabel(off)}</td>
+                          <td className="px-3 py-2 font-mono text-xs text-muted-foreground">
+                            {i === 0
+                              ? 'anchor'
+                              : diff === 0
+                                ? 'same clock'
+                                : `${diff > 0 ? '+' : '−'}${Math.floor(Math.abs(diff) / 60)}h${Math.abs(diff) % 60 ? `${Math.abs(diff) % 60}m` : ''}`}
+                          </td>
+                          <td className="px-3 py-2 text-right">
+                            <button
+                              type="button"
+                              aria-label={`Remove ${z} from the comparison`}
+                              onClick={() => removeAt(compareZones, setCompareZones, i)}
+                              className="text-muted-foreground hover:text-foreground"
+                            >
+                              <X className="size-3.5" aria-hidden="true" />
+                            </button>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="mt-3 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+                Add at least two cities to compare — each row shows the same instant in that city's own clock.
+              </p>
+            )}
+
+            <p className="mt-3 rounded-lg border bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
+              Same-moment alignment: a row showing a different date is tomorrow or yesterday there — the date column
+              says which. Everything is computed on this device from the browser's Intl zone tables; nothing is fetched.
+            </p>
           </div>
         )}
 

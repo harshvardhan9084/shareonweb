@@ -26,7 +26,7 @@ speeds appear (Mbps / MB/s / Both). Honest privacy copy on every surface.
 They nail: drag & drop browser-to-browser transfer, device discovery, progress bars, no size limits,
 no account, automatic cleanup after transfer.
 Ours: direct peer transfer already runs on the room infra with no uploads ✅.
-- ⬜ **P2** transfer progress bars per file with byte counts, and a done-state summary
+- ✅ **P2** transfer progress bars per file with byte counts, and a done-state summary — per-file rows render name + size + "Sending/Receiving · X of Y · N%" with a Progress bar while incomplete, and a green done-summary ("All N files delivered · total bytes · in ~Xs") once the batch lands; browser-proven end-to-end (2-tab room, text + 2 MB file received, summary counted bytes) — the live bar is real but loopback-local transfers finish inside one sample tick (R27).
 - 🔜 **P3** auto-cleanup messaging after transfer completes
 
 ### call · roundtable — **Jitsi Meet** (jitsi.org), **Google Meet**
@@ -41,7 +41,7 @@ on the same session infra).
 They nail: instant share without install, annotate shared content, multiple monitor switch, remote
 control, recording.
 Ours: screen share + co-browse live ✅.
-- ⬜ **P2** simple annotation overlay on shared frames (pen + highlighter, two colors)
+- ✅ **P2** simple annotation overlay on shared frames (pen + highlighter, two colors) — AnnotationOverlay mounts inside the frame card: transparent pointer-canvas over the picture, toolbar with pen/highlighter modes, rose/amber inks, two stroke sizes, undo + clear, on/off toggle with pass-through when off, and the honest line "Annotations are local to your view — the sharer does not see them"; code-verified only (headless getDisplayMedia cannot produce a frame to overlay) (R27).
 - ⬜ **P3** monitor/source picker where the browser exposes multiple displays
 
 ### notepad · present · canvas — **Excalidraw** (excalidraw.com), **tldraw** (tldraw.com)
@@ -49,8 +49,8 @@ They nail: real-time collaboration with cursors/avatars, infinite canvas zoom/pa
 hand-drawn aesthetic, keyboard shortcuts, templates, offline autosave.
 Ours: live collaborative canvas + notepad + present ✅.
 - ✅ **P1** keyboard shortcuts cheat-sheet dialog (canvas + notepad) and Shortcut hint pill — canvas gained E (eraser), 1–6 (colors), [/] (brush size), Ctrl+Z (undo stroke); notepad gained Ctrl+S (save now) + Esc (leave); each panel has a Shortcuts pill opening a cheat-sheet listing exactly what works; destructive clear stays behind its dialog (R25 sweep).
-- ⬜ **P2** template gallery on canvas start (blank / grid / swimlane / retro board)
-- 🔜 **P2** export PNG/SVG parity on canvas (verify current export paths)
+- ✅ **P2** template gallery on canvas start (blank / grid / swimlane / retro board) — four starter chips apply a non-interactive guide layer (faint grid lines, three labeled swimlane bands, retro Went-well/To-improve/Ideas sections) without touching stroke/undo semantics; pixel-checksum verified per chip in the live room (R27).
+- ✅ **P2** export PNG/SVG parity on canvas (verify current export paths) — audited: the panel ships both a PNG and an SVG export button over the same strokes; nothing was missing (R27).
 
 ## 2. Device checks
 
@@ -60,7 +60,7 @@ info (manufacturer, model, supported resolutions), Space to start/stop.
 Ours: camera/voice/device-test tools exist ✅.
 - ✅ **P1** show supported resolutions + actual FPS readout in camera test — measured-FPS readout was already there; R25 added the getCapabilities() readout (width/height/frameRate ranges + common modes marked supported, honest fallback line on Firefox/Safari).
 - ✅ **P1** live mic level meter with volume bars in voice test — RMS meter shipped earlier; R25 rebuilt it as a 20-segment VU row (green/amber/red bands, peak-hold block, role=meter) with the numeric readouts kept.
-- ⬜ **P2** Space-bar start/stop on all three testers
+- ✅ **P2** Space-bar start/stop on all three testers — one shared window keydown with a documented priority contract (nothing running → start camera; camera running → stop it; mic running → stop it; both → stop both), typing-context guard, preventDefault against page scroll, visible kbd hints per panel; hints browser-verified, the start/stop flip is code-verified only (headless denies getUserMedia) (R27).
 - ⬜ **P3** device info card (label, manufacturer when exposed by the browser)
 
 ### location-share · live-captions — **Web Speech API demos** (addpipe.com demo)
@@ -68,7 +68,7 @@ They nail: real-time transcription, language selection, interim vs final results
 start/pause/stop.
 Ours: live captions run on-device via Web Speech ✅; location share is a room panel ✅.
 - ✅ **P1** captions: language picker + copy-all button — the 11-locale picker (plus translation target) shipped earlier; R25 added the Copy-transcript button on the feed header (joins lines as displayed, inline Copied feedback, disabled when empty).
-- ⬜ **P2** captions: interim-results styling toggle (dimmed interim text)
+- ✅ **P2** captions: interim-results styling toggle (dimmed interim text) — "Dim interim text" switch renders interim lines dimmed/italic with the honest "interim words may still change" note; state flip browser-verified (R27).
 
 ## 3. Files & documents
 
@@ -84,7 +84,7 @@ They nail: merge, split by ranges, compress with quality choice, convert to/from
 preview before processing, no account.
 Ours: all five tools are on-device (pdf.js / pdf-lib) ✅; meta titles + FAQs shipped R18 ✅.
 - ✅ **P1** compress-pdf: quality presets (screen / ebook / printer) with size-preview — R25 added the Screen/Ebook/Printer preset row (each sets render scale + JPEG quality together, active-state tracked); the Before/After/Change/Pages result cards already gave the size preview.
-- 🔜 **P2** pdf: page thumbnails with reorder + range picker before export
+- ✅ **P2** pdf: page thumbnails with reorder + range picker before export — audit found thumbnails + per-page move buttons + a bounds-checked range input already shipped on the split tab; the batch added the live "N of M pages selected" counter, inline invalid-range messaging, the required testids, and fixed a pre-existing parseRanges bug that rejected bare page numbers ("1,3,5") — ranges browser-verified ("2-4" → 3 of 6, "1,3,5-8" → 4 of 6 with an out-of-range note) (R27).
 - ✅ **P2** pdf-to-image: per-page or all-pages choice + scale control — Pages range input ("3" or "2-4", bounds-checked against the loaded doc, >100 pages refused) beside the already-there 1×/2×/3× scale select; honest per-page dims estimate line; the audit also fixed a pre-existing stale-closure bug in the select handlers (R26).
 - 🔜 **P3** images-to-pdf: drag-to-reorder the image list
 
@@ -100,7 +100,7 @@ They nail: delimiter detection, header repair, clean/export, resume templates, d
 Ours: csv converter, spreadsheet editor, resume builder (own debounced localStorage autosave ✅ —
 the owner's named example), duplicate finder with Web Crypto hashing + fast-hash badges ✅.
 - ✅ **P1** csv: delimiter auto-detect + first-row-is-header toggle — the header Switch was already there; R25 added Auto-detect (RFC 4180-aware sniff over the first 5 lines outside quotes, modal per-line winner, ties to comma) with a "Detected: X" hint; manual pick always overrides.
-- ⬜ **P2** resume: template/gallery picker (2–3 layout variants) + section reordering
+- ✅ **P2** resume: template/gallery picker (2–3 layout variants) + section reordering — three template chips (Classic single-column / Sidebar two-column / Compact dense) with mini previews drive the sheet + print + HTML export, and every reorderable section carries Move-up/Move-down arrows that change the sheet order only (editor grouping stays fixed, no data moves); template + order persist through the existing debounced autosave — both browser-proven to survive reload (R27).
 - ✅ **P2** duplicate-file-finder: review-and-keep checklist before any delete suggestion — per-group Remove marks (the last unmarked file disabled so one copy always stays), Keep-first-of-each/Clear marks, real-byte reclaimable summary, removal-list CSV, honest "nothing is deleted automatically — a browser page cannot remove files from your disk" framing (R26).
 
 ## 4. Images & media
@@ -134,8 +134,8 @@ They nail: precise timeline trimming, fade in/out, volume/speed, format conversi
 ringtone presets, download formats.
 Ours: audio editor, sound tools, recorder on-device ✅.
 - ✅ **P1** audio: fade-in/fade-out controls — audit passed, they shipped earlier: equal-power fades applied to the render output (R23 sweep audit).
-- ⬜ **P2** audio: speed/pitch slider + waveform-driven selection loop
-- 🔜 **P2** recorder: input level meter + pause/resume
+- ✅ **P2** audio: speed/pitch slider + waveform-driven selection loop — audition row plays the raw selection as a rebuilt WAV with a 0.5×–2× speed select applied live mid-playback (playbackRate verified at 1.5 in-browser), a preservesPitch switch labeled honestly ("off = chipmunk effect"), and a Loop-selection switch that replays the selected region (honest disabled hint when the selection is ≤0.05 s) (R27).
+- ✅ **P2** recorder: input level meter + pause/resume — audit: pause/resume already shipped (togglePause, clock-pause); the missing meter was built as a 20-segment VU row over an AnalyserNode on the capture track, with the screen-only honesty line and the "resume continues the same file — one merged clip" caveat; code-verified (headless mic denial) (R27).
 
 ### tts — **Luvvoice**, **NaturalReader**
 They nail: many voices/languages, speed & pitch, MP3/WAV download, text highlighting while speaking,
@@ -198,7 +198,7 @@ Ours: css toolkit, px-rem converter, favicon generator ✅.
 ### meta-tags · og-preview — **OpenGraph.xyz**, **MetaTags.io**
 They nail: real-time preview on multiple platforms, generator + editor, URL validation.
 Ours: meta-tags generator + og-preview with the honest server-assisted fetch ✅ (R19 disclosure).
-- 🔜 **P2** og-preview: multi-platform toggle (Google / X / Facebook / LinkedIn card sizes)
+- ✅ **P2** og-preview: multi-platform toggle (Google / X / Facebook / LinkedIn card sizes) — four platform buttons swap the preview frame to each platform's card proportions (Google narrow snippet, X 2:1, Facebook/LinkedIn 1.91:1 with LinkedIn's tighter crop), labeled "approximate proportions"; browser-verified swapping (R27).
 
 ### regex — **regex101**, **RegExr**
 They nail: live match highlighting, step-by-step explanation, quick-reference sidebar, substitution
@@ -221,7 +221,7 @@ color, CSS/JSON export ✅ (R19).
 They nail: request building with environments, history, schema visualization, multi-engine SQL.
 Ours: api-tester with CORS truth banner ✅ (R17), sql-playground on sql.js WASM ✅ (R17), both
 persist drafts ✅ (R21).
-- 🔜 **P2** api-tester: request history list (last 10, on-device)
+- ✅ **P2** api-tester: request history list (last 10, on-device) — last 10 requests (method + URL + timestamp + status pill) persist in localStorage with the cap enforced on every write and a ref-mirror guarding late responses; click-to-restore refills the form, per-row remove + Clear-all, honest "stays in this browser" line; browser-verified seed→render→restore→clear (R27).
 - ⬜ **P3** sql-playground: schema tree of the loaded tables
 
 ### webhook-inspector — **Webhook.site**, **Hookdeck**
@@ -230,7 +230,7 @@ response configuration.
 Ours: unique gateway-form URL, live inbox, expandable requests, replay with header stripping, cURL
 copy, late-joiner history replay ✅ (R19).
 - ✅ **P1** custom response editor (status code + JSON body the inspector answers with) — webhook.site's most-used control; R25 shipped it end-to-end: the panel's editor (enable switch, status/content-type selects, JSON-validated body) persists as a `webhook:config` room event; the relay validates it, stores it on the room (snapshot-restore included) and /api/hook/:code answers senders with the configured status + body (204 bodyless handled), plus a live "Send a test GET" round-trip in the panel.
-- ⬜ **P2** filter/search inside captured history
+- ✅ **P2** filter/search inside captured history — a text input over the inbox filters by method/path/body substring (case-insensitive), shows "N of M requests" with an empty-state line, Clear-filter restores; composes with the existing expand/replay/copy rows; browser-verified — "alpha" over a JSON + a text POST left exactly "1 of 2" (R27).
 
 ### html-css-playground — **CodePen**, **JSFiddle**, **html.onlineviewer.net**
 They nail: real-time preview, three panes, console, external library integration, templates, embed,
@@ -241,8 +241,8 @@ Ours: three editors + sandboxed srcdoc preview (allow-scripts only) + console br
 (R21 — the owner's named use cases); draft persistence with PERSIST-MARKER verified ✅ (R21).
 - ✅ **P1** share-via-URL — 'Share link' encodes mode + all panes (or the single file) as base64url UTF-8 into `#p=…`; pasted links win over the stored draft and the hash is stripped after applying; nothing touches a server (R23 sweep).
   "this pen is yours" moment without accounts)
-- ⬜ **P2** quick-add CDN library menu (jQuery/Tailwind/lodash insert a ready script tag)
-- 🔜 **P2** console: copy-all + clear button
+- ✅ **P2** quick-add CDN library menu — an "Add library" dropdown inserts the ready tag for jQuery 3.7 / Lodash 4.17 / Tailwind Play CDN at the top of the HTML pane (after <head> in single-file mode), then re-runs the preview; duplicate prevention is double (menu item disables when the pane already references the lib, hand-pasted included, plus an insert-time guard) with the honest "CDN loads need network" note; browser-verified insertion (R27).
+- ✅ **P2** console: copy-all + clear button — audit found Clear already shipped; Copy-all built (joins level-prefixed lines, clipboard with legacy fallback, disabled while empty); both browser-verified on the playground (R27).
 
 ### markdown — **StackEdit** (stackedit.io), **Dillinger** (dillinger.io)
 They nail: real-time rendering, syntax toolbar, keyboard shortcuts, export to multiple formats,
@@ -273,8 +273,8 @@ They nail: auto citation in many styles, bibliography accumulation, learn mode, 
 Ours: APA/MLA/Chicago/IEEE ✅ (R17), AI flashcards + Anki CSV ✅, in-page quiz take/score + CSV key ✅,
 all persist drafts ✅ (R21).
 - ✅ **P1** citation: bibliography accumulation exists — verify copy-all + export-all across entries — verified: ordered bibliography (IEEE numbering, others alphabetical), Copy all, and .txt export-all of every entry (R25 audit).
-- ⬜ **P2** flashcards: flip animation + shuffle + "known/again" sorting
-- 🔜 **P2** quiz-generator: print-friendly answer key layout
+- ✅ **P2** flashcards: flip animation + shuffle + "known/again" sorting — 3D flip (rotateY with preserve-3d/backface-visibility via Tailwind arbitrary properties, no globals.css edit), Fisher–Yates shuffle over display order only (the generated deck stays canonical for exports), and a study mode where Again re-queues the card to the end until known and Known retires it, with a live "Known X · Again Y · Left Z" line and Reset sorting; flip/shuffle/known/again browser-verified including the re-queue arithmetic (R27).
+- ✅ **P2** quiz-generator: print-friendly answer key layout — Print answer key button (visible whenever a quiz exists, even before taking it) prints a clean sheet with question numbers, the correct option marked and the one-line explanation, via the house component-scoped @media print loop; the print style only mounts when questions exist so a stray Ctrl+P without a quiz prints the page normally; code-verified (generating questions needs the AI gateway) (R27).
 
 ### chat-with-pdf · doc-summarizer · meeting-notes · email-assistant · ai-translator · grammar-studio · payment-reminder — **ChatPDF**, **Grammarly summarizer**, **DeepL**
 They nail: chat with documents, instant summaries, tone/format-preserving translation, writing
@@ -283,7 +283,7 @@ Ours: the nine-tool AI suite on the owner's gateway with layered rate limiting �
 serverAssisted honesty ✅ (R20), input+last-answer persistence ✅ (R21), AI tab + Sparkles badges ✅
 (R21), payment-reminder with live overdue days + tones ✅ (R17).
 - ✅ **P1** chat-with-pdf: suggested-question chips after load (ChatPDF's onboarding) — R25 added four starter chips (summarize/key points/dates and numbers/sections) shown while the transcript is empty, each asking the loaded doc directly.
-- 🔜 **P2** doc-summarizer: length choices (short/medium/long)
+- ✅ **P2** doc-summarizer: length choices (short/medium/long) — Short/Medium/Long pills (default Medium, persisted in the draft) ride the request to the gateway, and the /api/ai/[task] route now shapes the summarize prompt per length (short = 3-4 sentences prose, no bullets; long = 8-10 bullets + paragraph per section); pills browser-verified (R27).
 - ⬜ **P3** ai-translator: format-preservation note + swap-language button
 
 ## 8. Calculators
@@ -304,20 +304,20 @@ Ours: loan ✅, fuel-cost ✅, salary ✅, P&L with printable statement ✅ (R17
 sampled + Clear all ✅ (R21).
 - ✅ shipped: loan amortization schedule + prepayment/lump-sum impact (both verified in code)
 - ✅ **P1** loan: principal-vs-interest split bar — stacked primary/destructive bar above the schedule with legend, percentages summing to 100, aria-label; agrees with the summary stats it sits beside (R23 sweep).
-- 🔜 **P2** salary: monthly/annual toggle if not present
+- ✅ **P2** salary: monthly/annual toggle if not present — audited: the converter's Paid frequency select already covers per month ⇄ per year both ways, with the honest "annual ÷ 12 — the calendar answer, not the bank" note on the monthly row; nothing to build (R27).
 
 ### bmi · due-date · sleep · pace · one-rep-max — **calculator.net fitness**, **pregnancy calculators**
 They nail: milestones timeline, unit toggles, pacing tables.
 Ours: five health calculators ✅ sampled + Clear all ✅ (R21); BMI was an R21 verification golden path.
 - ✅ **P1** bmi: metric/imperial toggle (verify) + healthy-range band on the result — verified: unit toggle with ft/in/lb imperial fields, WHO band label, healthy weight range for the measured height, and distance-from-band stat (R25 audit).
-- ⬜ **P2** due-date: pregnancy week milestones list
-- 🔜 **P2** pace: race split table (5k/10k/half/marathon)
+- ✅ **P2** due-date: pregnancy week milestones list — weeks 4→40 milestone rows (implantation, brain/limbs, trimester boundaries, halfway anatomy scan, viability with honest "outcomes vary greatly" wording, early term, due window) anchored on the tool's existing gestational math, current week highlighted with a "you are here" badge, past rows muted with a check, closing honesty line "your clinician's dates win"; browser-verified with LMP set (R27).
+- ✅ **P2** pace: race split table (5k/10k/half/marathon) — km-by-km splits at the entered even pace for a selectable race (defaults to the nearest entered distance), partial last leg on half/full, scroll-capped table, "vs Riegel" honesty line separating even-pace splits from the fatigue-modelled projections below; math hand-checked (5:00/km × 5 km → 25:00) (R27).
 
 ### fraction · quadratic · math-solver — **Mathway**, **Photomath**
 They nail: step-by-step explanations, practice feel.
 Ours: fraction ✅, quadratic ✅, math-solver with Steps vs Quick on the gateway ✅ (R17).
 - ✅ **P1** fraction: visual pie/bar representation of the result — R25 added the pie visual: n of d wedges filled, improper fractions as whole pies + remainder (capped at 6 with an honest "+ N more"), >24 denominators fall back to one exact wedge, negatives show the sign as a label; aria-label describes it.
-- 🔜 **P2** quadratic: discriminant explanation + vertex form alongside roots
+- ✅ **P2** quadratic: discriminant explanation + vertex form alongside roots — audit found the discriminant + vertex outputs already correct; the batch added the plain-language explainer card (positive → two real crossings with √D and an irrational-roots honesty flag, zero → one repeated root, negative → complex pair) plus the y = a(x−h)² + k rendering with sign folding; verified for x²−3x+2 (D=1, vertex (1.5, −0.25)) (R27).
 
 ## 9. Converters
 
@@ -337,7 +337,7 @@ guidance.
 Ours: Mbps / MB/s / Both persisted control that works mid-run, GB/s scaling, stacked result lines,
 capacity rows ("needs 3 Mbps ≈ 0.4 MB/s down"), ETA lines, "1 MB/s = 8 Mbps" hint ✅ (R21 — the
 owner's years-long dream, shipped).
-- ⬜ **P2** local run history (last 5, on-device, with a clear button + honest PrivacyStrip line)
+- ✅ **P2** speed-test local run history (last 5, on-device, with a clear button + honest PrivacyStrip line) — completed runs append {timestamp, down, up} FIFO-capped at 5 in localStorage (SSR-safe: rendered only after mount; corrupt storage degrades to empty), rows re-render through the persisted Mbps/MB/s unit control, Clear empties rows + storage, PrivacyStrip extended "the history stays in this browser and nothing is uploaded"; browser-verified seed→render→unit-duality→clear (R27).
 - 🔜 **P3** shareable summary text (copy-paste result block)
 
 ## 11. Everyday
@@ -347,14 +347,14 @@ They nail: work/break cycles, task estimation, presets, keyboard-first restart, 
 compare.
 Ours: timer ✅, picker ✅, timezone ✅, typing-test ✅ (R21 samples).
 - ✅ **P1** timer: surface the existing work/break cycles as presets (25/5, 50/10) with phase auto-switch — verified: Pomodoro mode with work/short/long phases, configurable durations and rounds-before-long, automatic phase switching with beeps; Tabata auto-cycles prep→work→rest (R25 audit).
-- ⬜ **P2** timezone: multi-city comparison rows with a shared "now" line
-- 🔜 **P2** typing-test: instant restart key (Tab/Enter) + WPM/accuracy summary card
+- ✅ **P2** timezone: multi-city comparison rows with a shared "now" line — a Compare tab with 2–4 cities (default local + New York + Tokyo, cap 4), each row ticking live local time + date + UTC offset with a "vs first row" difference column, all driven by ONE interval off a single shared now-line ("07:32:23 UTC · Mon 7 Dec 2026") plus honest DST wording; rows browser-verified ticking in seconds (R27).
+- ✅ **P2** typing-test: instant restart key (Tab/Enter) + WPM/accuracy summary card — Tab/Enter restart instantly mid-run (bound on the typing surface so other controls keep keyboard nav), a visible kbd hint line, and the post-run summary card carries WPM, accuracy, duration, characters (+ CPM, consistency) with honest definitions; restart browser-verified (R27).
 
 ### todo · study-planner — **Todoist**, **MyStudyPlanner**
 They nail: priorities, due dates, progress views, spaced-repetition scheduling.
 Ours: todo ✅, study-planner with weighted front-loaded scheduling + spaced revision passes ✅ (R17).
 - ✅ **P1** todo: priority flags + sort-by-priority — R25 added the priority field (high/normal/low with old-list migration), a per-task Flag cycle button, and a Sort-by-priority switch (high→normal→low, createdAt tiebreak, display-order only so manual reorder stays honest).
-- ⬜ **P2** study-planner: per-subject progress ring
+- ✅ **P2** study-planner: per-subject progress ring — a 28px SVG stroke-dasharray ring per subject (rings computed from the rendered plan days so ring and day list always agree), aria-label "Subject X: N of M sessions done", plus a header total ring; browser-verified with the generated plan (R27).
 
 ## 12. Business
 
@@ -362,21 +362,21 @@ Ours: todo ✅, study-planner with weighted front-loaded scheduling + spaced rev
 They nail: pipeline stages, deal totals, shared expenses with settle-up, low-stock alerts.
 Ours: five-stage pipeline with open/won totals + CSV ✅, 12-category expenses with budget line +
 month tabs + CSV ✅, inventory with stock in/out + low-stock + stock value ✅ (all R17 p2/p3).
-- ⬜ **P2** expense-tracker: settle-up summary for shared costs (Splitwise's hook)
-- 🔜 **P2** mini-crm: drag-between-stages (verify current move control)
+- ✅ **P2** expense-tracker: settle-up summary for shared costs (Splitwise's hook) — a Shared costs section beside the ledger: members list, per-expense "Paid by" picker, equal-split math stated honestly ("unequal shares are not supported yet"; payer-less expenses stay out), net balances, and greedy-netting settle suggestions; hand-verified (180+60 paid, /3 = 80 → nets +100/−20/−80 → "Chen owes Alice ₹80" + "Ben owes Alice ₹20", sums exact); covers every month, local only (R27).
+- ✅ **P2** mini-crm: drag-between-stages (verify current move control) — audit + build: HTML5 drag (dragstart/dragover/drop on stage columns) now moves deals between the five stages, and an accessible "Move <deal> to stage" select sits beside it as the keyboard/pointer fallback — drag alone was never acceptable; browser-verified drag Lead→Lost with counts updating (R27).
 
 ### appointment-scheduler — **Calendly**, **HubSpot Meetings**
 They nail: event durations, buffer time, timezone detection, embeddable widgets, reminders.
 Ours: slot grids per service duration + Google Cal links + per-booking and whole-agenda .ics ✅
 (R17 p2).
 - ✅ **P1** buffer-minutes setting between slots (Calendly's most-missed control) — R25 shipped it: a persisted Buffer input beside working hours; the grid spaces slots at duration + buffer (the last event may still end at closing), and every booking blocks its padded range [start − buffer, start + duration + buffer) — which also stops a longer event from silently double-booking shorter slots.
-- 🔜 **P2** explicit timezone selector with auto-detected default
+- ✅ **P2** explicit timezone selector with auto-detected default — "Auto (your device: X)" default plus a common-zones select; changing it re-renders slot times (UTC → IST browser-verified) and the .ics/Google-Calendar handoffs follow the chosen zone with honest wording (R27).
 
 ### invoice · quotation · proposal-builder · signature — **invoice-generator.com**, **Canva**
 They nail: templates/branding, tax, PDF export, email delivery.
 Ours: invoice print loop ✅, quotation with discount-then-tax + GST + amount-in-words ✅ (R17 p2),
 proposal with acceptance block ✅, signature pad ✅; invoice persists draft ✅ (R21).
-- ⬜ **P2** invoice: currency + tax-label flexibility beyond GST (verify current options)
+- ✅ **P2** invoice: currency + tax-label flexibility beyond GST — an 8-currency select (INR/USD/EUR/GBP/JPY/AED/AUD/CAD + Custom…) with correct symbols and an editable tax label (GST/VAT/Sales Tax/custom) that flows into the printed sheet and totals; browser-verified USD + VAT on the sheet (R27).
 - 🔜 **P3** invoice: logo upload placed on the sheet (on-device only)
 
 ## 13. Charts, diagrams & codes
@@ -385,14 +385,14 @@ proposal with acceptance block ✅, signature pad ✅; invoice persists draft �
 They nail: text-to-diagram, PNG/SVG/PDF export, templates, keyboard shortcuts.
 Ours: chart-maker (persisted ✅ R21), mind map with outline→tree, drag, 24-step undo, SVG/2x-PNG ✅,
 flowchart with real shapes, connect mode, tidy layers, undo ✅ (R17 p3).
-- ⬜ **P2** chart-maker: template gallery (bar/line/pie starters beyond the default sample)
+- ✅ **P2** chart-maker: template gallery (bar/line/pie starters beyond the default sample) — three starter chips (Monthly sales bar, Website traffic line with 2 series, Budget share pie) fill both the editor and the applied state so the chart renders immediately, set the matching chart type, reset titles/axis labels and clear any hidden series; browser-verified per chip (R27).
 - 🔜 **P3** flowchart: double-click-to-edit labels (verify)
 
 ### qr · barcode · vcard · calendar-link — **qr-code-generator.com**, **ProQR**
 They nail: many QR payload types (wifi/vcard/event), custom colors, SVG+PNG downloads, calendar QR.
 Ours: qr ✅, barcode ✅, vCard ✅ (persists ✅ R21), calendar-link ✅ (persists ✅ R21).
 - ✅ **P1** qr: payload-type grid (URL/wifi/vCard/email/phone) — verified: the type tablist already covered link/text/wifi/vCard/upi; R25 added standalone Email (mailto: with optional subject) and Phone (tel:) kinds with validated payloads.
-- ⬜ **P2** qr: custom foreground color + SVG download toggle
+- ✅ **P2** qr: custom foreground color + SVG download toggle — audit found the fg swatches + custom color input + contrast warning already shipped; the batch added black as the default preset, a maroon preset, contrast now computed against the actual background with the "light colors can break scanning — test before printing" honesty, and a Download SVG button that serializes the QR matrix as one rect per dark module (quiet zone preserved, transparent-bg honored, center-logo-stays-PNG note); SVG validated as XML (R27).
 - ⬜ **P3** cross-links: calendar-link ⇄ qr (render the event as a QR in one click)
 
 ---
@@ -413,7 +413,7 @@ Ours: qr ✅, barcode ✅, vCard ✅ (persists ✅ R21), calendar-link ✅ (pers
 4. ✅ **P1 builder controls** — markdown toolbar; playground share-via-URL (R23); citation
    bibliography export-all (verified R25); appointment buffer (R25); webhook custom response
    with the relay-side field (R25).
-5. **P2 polish wave** — tranche 1 done (R26): 26 lines closed (20 built, 6 audit-passed with file:line evidence) across security/dev-utils, files/docs, images/media and text/web — plus the platform hash-wipe fix the share-state pattern below needed. Tranche 2 next: the live-room items (transfer progress, screen annotation, canvas templates/export), device Space-bar + captions interim toggle, pdf thumbnails-with-reorder, resume templates, audio speed/pitch, recorder meter, og-preview platforms, api-tester history, webhook history filter, playground CDN menu + console copy-all, flashcards learn-mode, quiz print key, doc-summarizer lengths, salary toggle, due-date milestones, pace splits, quadratic discriminant, speed-test history, timezone multi-city, typing-test restart, study-planner ring, expense settle-up, mini-crm drag, appointment timezone, invoice currency, chart-maker templates, qr colors.
+5. ✅ **P2 polish wave** — every P2 line on this map is now ✅. Tranche 1 (R26): 26 lines closed (20 built, 6 audit-passed with file:line evidence) across security/dev-utils, files/docs, images/media and text/web — plus the platform hash-wipe fix the share-state pattern below needed. Tranche 2 (R27): the remaining 32 lines closed (19 built, 13 audit-passed with file:line evidence) across all five buckets at once — live rooms (transfer progress bars + done summary, screen annotation overlay, canvas template gallery + export audit), device (Space-bar testers), captions interim toggle, pdf thumbnails/count fix, resume templates + reorder, audio speed/pitch/loop, recorder VU, og-preview platforms, api-tester history, webhook history filter, playground CDN menu + console copy-all, flashcards learn-mode, quiz print key, doc-summarizer lengths (route now shapes the prompt), salary audit, due-date milestones, pace splits, quadratic explainer, speed-test history, timezone multi-city, typing-test restart, study-planner rings, expense settle-up (hand-verified math), mini-crm drag + fallback, appointment timezone, invoice currency/tax, chart-maker templates, qr color+SVG — plus the platform tsc baseline dropped from 40 to zero in shipped code (scripts/skills dev tooling only remains) and the doc-summarizer length field wired through the AI gateway route. Verification honesty: most lines browser-verified through the gateway; screen annotation, recorder meter and device Space are code-verified only where headless permissions (getDisplayMedia/getUserMedia) cannot grant access.
 6. **P3** — the long tail, folded into routine touch-ups.
 
 ## Cross-cutting patterns the frontiers all share (site-wide sweep targets)

@@ -18,6 +18,7 @@ import {
 import { format } from 'date-fns'
 import {
   CircleAlert,
+  CircleCheck,
   Download,
   File,
   FileText,
@@ -31,6 +32,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { chunksAreComplete, chunksToBlob, formatBytes } from '@/lib/file-blob'
+import { CHUNK_SIZE } from '@/lib/room-client'
 
 export interface RoomFile {
   fileId: string
@@ -81,6 +83,38 @@ export function DropPanel({ files, onSendFiles, onRemove, onRetry, onRetryAll, c
   const totalBytes = useMemo(() => files.reduce((sum, f) => sum + f.size, 0), [files])
   const doneCount = useMemo(() => files.filter((f) => f.complete).length, [files])
   const failedMine = useMemo(() => files.filter((f) => f.error && f.mine), [files])
+
+  // Done-state summary: first transfer start → last completion, measured
+  // locally. Completion times are sampled when a row flips complete (the
+  // effect runs a tick later, so the figure is honest "~" seconds).
+  const doneAtRef = useRef<Map<string, number>>(new Map())
+  const [doneElapsed, setDoneElapsed] = useState<string | null>(null)
+  useEffect(() => {
+    // Deferred to a microtask (house pattern for snapshot-style hydration):
+    // keeps the lint clean on synchronous setState inside the effect body.
+    queueMicrotask(() => {
+      if (files.length === 0 || !files.every((f) => f.complete)) {
+        setDoneElapsed(null)
+        return
+      }
+      const present = new Set(files.map((f) => f.fileId))
+      for (const id of doneAtRef.current.keys()) {
+        if (!present.has(id)) doneAtRef.current.delete(id)
+      }
+      const now = Date.now()
+      for (const f of files) if (!doneAtRef.current.has(f.fileId)) doneAtRef.current.set(f.fileId, now)
+      const startMs = Math.min(...files.map((f) => new Date(f.at).getTime()))
+      const endMs = Math.max(...files.map((f) => doneAtRef.current.get(f.fileId) ?? now))
+      const seconds = (endMs - startMs) / 1000
+      setDoneElapsed(
+        seconds < 1
+          ? 'under a second'
+          : seconds < 60
+            ? `~${Math.round(seconds)} s`
+            : `~${Math.floor(seconds / 60)} m ${Math.round(seconds % 60)} s`,
+      )
+    })
+  }, [files])
 
   function handleFiles(list: FileList | File[] | null) {
     if (!list) return
@@ -161,6 +195,24 @@ export function DropPanel({ files, onSendFiles, onRemove, onRetry, onRetryAll, c
         </div>
       )}
 
+      {/* done-state summary — every transfer in the current batch landed */}
+      {doneElapsed && (
+        <div
+          data-testid="drop-done-summary"
+          role="status"
+          className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-positive/40 bg-positive/10 px-4 py-3 text-xs font-medium text-positive"
+        >
+          <CircleCheck className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>
+            All {files.length} {files.length === 1 ? 'file' : 'files'} delivered ·{' '}
+            {formatBytes(totalBytes)} · in {doneElapsed}
+          </span>
+          <span className="font-normal text-positive/80">
+            Save anything you need — files vanish when the session ends.
+          </span>
+        </div>
+      )}
+
       {/* transfers */}
       {files.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-10 text-center">
@@ -227,17 +279,28 @@ function FileRow({
   const receivedPct = Math.min(100, Math.round((file.received / Math.max(1, file.chunkCount)) * 100))
   const sendPct = Math.min(100, Math.round((file.sendProgress ?? 0) * 100))
 
+  // Byte counts from the chunk ledger: chunks travel in order (the sender
+  // awaits each ack), so received/sent chunks × CHUNK_SIZE is exact except
+  // for the final partial chunk — capped at the file size either way.
+  const receivedBytes = Math.min(file.received * CHUNK_SIZE, file.size)
+  const sentChunks = Math.round((file.sendProgress ?? 0) * file.chunkCount)
+  const sentBytes = Math.min(sentChunks * CHUNK_SIZE, file.size)
+  const transferring = !file.complete && !file.error
+  const bytesLabel = file.mine
+    ? `${formatBytes(sentBytes)} of ${formatBytes(file.size)}`
+    : `${formatBytes(receivedBytes)} of ${formatBytes(file.size)}`
+
   const status = useMemo(() => {
     if (file.error) return { label: file.error, tone: 'text-destructive' }
     if (file.complete) return { label: `Delivered · ${format(new Date(file.at), 'h:mm a')}`, tone: 'text-primary' }
-    if (file.mine) return { label: `Sending · ${sendPct}%`, tone: 'text-muted-foreground' }
-    return { label: `Receiving · ${receivedPct}%`, tone: 'text-muted-foreground' }
-  }, [file.error, file.complete, file.mine, sendPct, receivedPct, file.at])
+    if (file.mine) return { label: `Sending · ${bytesLabel} · ${sendPct}%`, tone: 'text-muted-foreground' }
+    return { label: `Receiving · ${bytesLabel} · ${receivedPct}%`, tone: 'text-muted-foreground' }
+  }, [file.error, file.complete, file.mine, sendPct, receivedPct, bytesLabel, file.at])
 
   const progress = file.mine ? sendPct : receivedPct
 
   return (
-    <Card>
+    <Card data-testid={transferring ? 'drop-progress-row' : undefined}>
       <CardContent className="flex items-center gap-3 p-3.5">
         {isImage && objUrl ? (
           <img src={objUrl} alt={`Preview of ${file.name}`} className="size-12 shrink-0 rounded-lg border object-cover" />
@@ -271,7 +334,17 @@ function FileRow({
             <span className="truncate">· {status.label}</span>
           </p>
           {!file.complete && !file.error && (
-            <Progress value={progress} className="mt-2 h-1.5" aria-label={`${status.label}`} />
+            <Progress
+              value={progress}
+              className="mt-2 h-1.5"
+              aria-label={`${status.label}`}
+              data-testid="drop-progress-bar"
+            />
+          )}
+          {!file.complete && !file.error && (
+            <p className="mt-1 text-[11px] tabular-nums text-muted-foreground">
+              {bytesLabel} · {progress}%
+            </p>
           )}
         </div>
 

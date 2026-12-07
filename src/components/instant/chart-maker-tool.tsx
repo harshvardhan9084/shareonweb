@@ -96,6 +96,93 @@ const DEFAULT_CHART_DRAFT: ChartDraft = {
   hidden: {},
 }
 
+/* -------------------------------- templates ------------------------------- */
+
+// Starter datasets beyond the default sample — realistic small tables so a
+// blank page never wins (Mermaid Live / Canva starters beat it every time).
+// Each chip fills BOTH raw and applied, so the chart renders immediately
+// without a trip through "Render chart", and clears the per-series visibility
+// toggles so nothing arrives pre-hidden.
+interface ChartTemplate {
+  id: string
+  label: string
+  hint: string
+  kind: ChartKind
+  raw: string
+  title: string
+  xLabel: string
+  yLabel: string
+}
+
+const TEMPLATES: ChartTemplate[] = [
+  {
+    id: 'bar',
+    label: 'Monthly sales (bar)',
+    hint: 'Six months of revenue for one product line',
+    kind: 'bar',
+    raw: `Month,Revenue
+Jan,12400
+Feb,11800
+Mar,14600
+Apr,13900
+May,16300
+Jun,17800`,
+    title: 'Monthly sales — first half of the year',
+    xLabel: 'Month',
+    yLabel: 'Revenue',
+  },
+  {
+    id: 'line',
+    label: 'Website traffic (line)',
+    hint: 'Weekly visits, organic vs paid',
+    kind: 'line',
+    raw: `Week,Organic,Paid
+W1,3200,850
+W2,3450,920
+W3,3900,1010
+W4,3700,980
+W5,4250,1180
+W6,4600,1240`,
+    title: 'Website traffic by week',
+    xLabel: 'Week',
+    yLabel: 'Visits',
+  },
+  {
+    id: 'pie',
+    label: 'Budget share (pie)',
+    hint: 'Where one month of spending went',
+    kind: 'pie',
+    raw: `Category,Amount
+Rent,1450
+Groceries,620
+Transport,310
+Utilities,240
+Fun,180
+Savings,700`,
+    title: 'Monthly budget share',
+    xLabel: '',
+    yLabel: '',
+  },
+]
+
+function applyTemplate(t: ChartTemplate): ChartDraft {
+  return {
+    raw: t.raw,
+    applied: t.raw,
+    kind: t.kind,
+    opts: {
+      title: t.title,
+      xLabel: t.xLabel,
+      yLabel: t.yLabel,
+      showGrid: true,
+      showLegend: true,
+      yMin: '',
+      yMax: '',
+    },
+    hidden: {},
+  }
+}
+
 /* --------------------------------- parsing -------------------------------- */
 
 function parseData(text: string): { rows: Array<Row>; series: Array<string> } | { error: string } {
@@ -527,6 +614,39 @@ export function ChartMakerTool() {
 
   return (
     <div className="flex flex-col gap-4" data-testid="chart-maker-tool">
+      {/* starters: one click loads a realistic dataset + matching chart type */}
+      <div className="rounded-xl border border-stone-200 bg-white p-4">
+        <p className="text-sm font-semibold text-stone-800">Start from a template</p>
+        <p className="mt-0.5 text-xs text-stone-500">
+          Each loads a small realistic dataset and its chart type — edit the table below to make it yours. The original
+          sample stays reachable with “Reset sample”.
+        </p>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {TEMPLATES.map((t) => (
+            <Button
+              key={t.id}
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-h-[44px] border-stone-300"
+              onClick={() => setDraft(applyTemplate(t))}
+              data-testid={`tpl-${t.id}`}
+              aria-label={`Load the ${t.label} template — ${t.hint}`}
+              title={t.hint}
+            >
+              {t.id === 'bar' ? (
+                <BarChart3 className="mr-1 h-4 w-4" aria-hidden="true" />
+              ) : t.id === 'line' ? (
+                <ChartLine className="mr-1 h-4 w-4" aria-hidden="true" />
+              ) : (
+                <ChartPie className="mr-1 h-4 w-4" aria-hidden="true" />
+              )}
+              {t.label}
+            </Button>
+          ))}
+        </div>
+      </div>
+
       {/* first-viewport: chart is live immediately from the sample data */}
       <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">

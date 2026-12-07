@@ -165,6 +165,7 @@ export function CaptionsPanel({
   const [manualDraft, setManualDraft] = useState('')
   const [translateOn, setTranslateOn] = useState(false)
   const [targetLang, setTargetLang] = useState('en-US')
+  const [dimInterim, setDimInterim] = useState(false)
   const [translations, setTranslations] = useState<Record<string, string>>({})
   const [copied, setCopied] = useState(false)
 
@@ -575,6 +576,21 @@ export function CaptionsPanel({
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center xl:ml-auto">
               <div className="flex items-center gap-2">
                 <Switch
+                  id="cap-interim-dim"
+                  checked={dimInterim}
+                  onCheckedChange={setDimInterim}
+                  aria-label="Dim interim text"
+                  data-testid="captions-interim-toggle"
+                />
+                <label
+                  htmlFor="cap-interim-dim"
+                  className="cursor-pointer select-none text-xs font-medium"
+                >
+                  Dim interim text
+                </label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
                   id="cap-translate"
                   checked={translateOn}
                   onCheckedChange={setTranslateOn}
@@ -608,7 +624,8 @@ export function CaptionsPanel({
           </div>
           <p className="mt-2.5 text-xs text-muted-foreground">
             Spoken in {srcLabel}. Interim words appear as &ldquo;hearing…&rdquo; locally, and only
-            finished sentences are shared with the session.
+            finished sentences are shared with the session. Interim words may still change before
+            they finalize.
             {showTranslations && ` Translations are for your eyes only, in ${targetLabel}.`}
           </p>
         </CardContent>
@@ -729,7 +746,12 @@ export function CaptionsPanel({
                   You
                   <span className="ml-1.5 font-normal italic text-stage-muted/70">hearing…</span>
                 </p>
-                <p className="mt-0.5 break-words text-[15px] italic leading-relaxed text-stage-muted">
+                <p
+                  className={cn(
+                    'mt-0.5 break-words text-[15px] italic leading-relaxed',
+                    dimInterim ? 'text-stage-muted/60' : 'text-stage-muted',
+                  )}
+                >
                   {interim}
                 </p>
               </div>

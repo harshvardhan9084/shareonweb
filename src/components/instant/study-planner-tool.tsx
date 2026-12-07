@@ -173,6 +173,39 @@ function plan(state: Stored): PlannedDay[] {
   return out
 }
 
+/** A small SVG progress ring — 28px, stroke-dasharray progress circle.
+ *  Deterministic: the fraction comes only from stored plan state, never
+ *  from Date.now(), so server and client renders agree. */
+function ProgressRing({ done, total, label, testid }: { done: number; total: number; label: string; testid: string }) {
+  const r = 11
+  const c = 2 * Math.PI * r
+  const pct = total > 0 ? Math.min(1, Math.max(0, done / total)) : 0
+  return (
+    <svg
+      width={28}
+      height={28}
+      viewBox="0 0 28 28"
+      role="img"
+      aria-label={label}
+      data-testid={testid}
+      className="shrink-0 -rotate-90"
+    >
+      <circle cx={14} cy={14} r={r} fill="none" strokeWidth={3.5} className="stroke-muted" />
+      <circle
+        cx={14}
+        cy={14}
+        r={r}
+        fill="none"
+        strokeWidth={3.5}
+        strokeLinecap="round"
+        className="stroke-primary transition-[stroke-dashoffset]"
+        strokeDasharray={c}
+        strokeDashoffset={c * (1 - pct)}
+      />
+    </svg>
+  )
+}
+
 export function StudyPlannerTool() {
   const state = useSyncExternalStore(subscribe, read, () => SAMPLE)
   const [name, setName] = useState('')
@@ -217,6 +250,23 @@ export function StudyPlannerTool() {
   )
 
   const days = useMemo(() => (state.generated ? plan(state) : []), [state])
+
+  // per-subject progress: sessions the rendered plan assigns to each topic,
+  // and how many of those are checked off — the ring always agrees with the
+  // day list it sits beside
+  const perTopic = useMemo(() => {
+    const map = new Map<string, { done: number; total: number }>()
+    for (const t of state.topics) map.set(t.id, { done: 0, total: 0 })
+    for (const d of days) {
+      for (const it of d.items) {
+        const e = map.get(it.topic.id)
+        if (!e) continue
+        e.total++
+        if (state.done.includes(it.sessionIndex)) e.done++
+      }
+    }
+    return map
+  }, [state, days])
 
   const totalSessions = days.reduce((s, d) => s + d.items.length, 0)
   const doneCount = state.done.length
@@ -282,20 +332,33 @@ export function StudyPlannerTool() {
       {/* ------------------------------------------------------ topics */}
       {state.topics.length > 0 && (
         <ul className="mt-4 flex flex-wrap gap-2">
-          {state.topics.map((t) => (
-            <li key={t.id} className="flex items-center gap-2 rounded-full border bg-card py-1 pl-3 pr-1.5 text-sm">
-              <span>{t.name}</span>
-              <span className="text-xs text-muted-foreground">w{t.weight} · {t.confidence}%</span>
-              <button
-                type="button"
-                className="flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-destructive"
-                onClick={() => removeTopic(t.id)}
-                aria-label={`Remove topic ${t.name}`}
-              >
-                <Trash2 className="size-3.5" aria-hidden="true" />
-              </button>
-            </li>
-          ))}
+          {state.topics.map((t) => {
+            const prog = perTopic.get(t.id) ?? { done: 0, total: 0 }
+            return (
+              <li key={t.id} className="flex items-center gap-2 rounded-full border bg-card py-1 pl-1.5 pr-1.5 text-sm">
+                <ProgressRing
+                  done={prog.done}
+                  total={prog.total}
+                  testid="study-ring"
+                  label={
+                    prog.total > 0
+                      ? `Subject ${t.name}: ${prog.done} of ${prog.total} sessions done`
+                      : `Subject ${t.name}: no sessions planned yet — build the plan to see progress`
+                  }
+                />
+                <span>{t.name}</span>
+                <span className="text-xs text-muted-foreground">w{t.weight} · {t.confidence}%</span>
+                <button
+                  type="button"
+                  className="flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-destructive"
+                  onClick={() => removeTopic(t.id)}
+                  aria-label={`Remove topic ${t.name}`}
+                >
+                  <Trash2 className="size-3.5" aria-hidden="true" />
+                </button>
+              </li>
+            )
+          })}
         </ul>
       )}
 
@@ -303,7 +366,13 @@ export function StudyPlannerTool() {
       {state.generated && days.length > 0 && (
         <div className="mt-5">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground">
+            <span className="flex items-center gap-2 text-muted-foreground">
+              <ProgressRing
+                done={doneCount}
+                total={totalSessions}
+                testid="study-ring-total"
+                label={`Plan progress: ${doneCount} of ${totalSessions} sessions done`}
+              />
               {doneCount} of {totalSessions} sessions done
             </span>
             <span className="font-semibold">{Math.round(progressPct)}%</span>

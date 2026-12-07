@@ -167,7 +167,7 @@ function FinalTab() {
     if (c === null || w === null || t === null || w <= 0) return null
     // t = c·(1−w/100) + x·(w/100)  →  x = (t − c·(1−w/100)) / (w/100)
     const needed = (t - c * (1 - w / 100)) / (w / 100)
-    return { needed }
+    return { needed, w, c }
   }, [current, finalWeight, target])
 
   const verdict = () => {
@@ -205,7 +205,7 @@ function FinalTab() {
           <p className="text-xs text-muted-foreground">You need on the final</p>
           <p className="mt-1 font-mono text-3xl font-semibold tabular-nums">{Math.max(0, result.needed).toFixed(1)}%</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            x = (target − current × (1 − w)) ÷ w, with w = {parsePct(finalWeight)}÷100. The final is {parsePct(finalWeight)}% of the course; your {parsePct(current)}% covers the other {100 - parsePct(finalWeight)}%.
+            x = (target − current × (1 − w)) ÷ w, with w = {result.w}÷100. The final is {result.w}% of the course; your {result.c}% covers the other {100 - result.w}%.
           </p>
           {verdict() && <p className="mt-2 text-sm font-medium">{verdict()}</p>}
         </div>

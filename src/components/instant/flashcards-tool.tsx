@@ -3,14 +3,17 @@
 // AI Flashcard Generator — study notes in, Q/A cards out. The model returns
 // strict JSON (the system prompt demands it); the client parses defensively
 // and, if the parse fails, shows the raw text instead of pretending. Cards
-// flip in place, shuffle for spaced-repetition order, and export as CSV that
-// Anki imports directly. The draft (study material, card count and the
+// flip in 3D on click, shuffle re-orders the display only (the deck itself
+// stays canonical so exports match what was generated), and a known/again
+// study pass re-queues "Again" cards to the end until every card is known —
+// that sorting is session state in this tab only, never saved. Export as CSV
+// that Anki imports directly. The draft (study material, card count and the
 // generated deck) autosaves to this browser's localStorage (key
 // sow-flashcards-v1) — a reload keeps everything; only the study text
 // travels, once, to the AI gateway.
 
 import { useCallback, useState } from 'react'
-import { Copy, Check, Download, Eraser, Loader2, RotateCcw, Shuffle } from 'lucide-react'
+import { Check, Copy, Download, Eraser, ListChecks, Loader2, RotateCcw, Shuffle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
@@ -106,8 +109,10 @@ function parseCards(raw: string): Card[] | null {
   }
 }
 
-function shuffled(list: Card[]): Card[] {
-  const out = [...list]
+/** Fisher–Yates over indices — callers shuffle the display order, never the
+ *  canonical deck array. */
+function shuffledIndices(n: number): number[] {
+  const out = Array.from({ length: n }, (_, i) => i)
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[out[i], out[j]] = [out[j], out[i]]
@@ -130,6 +135,27 @@ export function FlashcardsTool() {
   const [readError, setReadError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const [reading, setReading] = useState(false)
+  // display-order shuffle: null = canonical generated order
+  const [order, setOrder] = useState<number[] | null>(null)
+  // known/again study state — session-only, never persisted
+  const [studyOn, setStudyOn] = useState(false)
+  const [known, setKnown] = useState<Set<number>>(new Set())
+  const [againSet, setAgainSet] = useState<Set<number>>(new Set())
+
+  /** Display order — falls back to canonical whenever the deck changed
+   *  underneath (new generation, file load) so indices stay honest. */
+  const canonical = cards.map((_, i) => i)
+  const orderIdx = order && order.length === cards.length ? order : canonical
+  const shown = orderIdx.flatMap((idx) => {
+    const card = cards[idx]
+    return card ? [{ idx, card }] : []
+  })
+
+  const resetStudy = () => {
+    setOrder(null)
+    setKnown(new Set())
+    setAgainSet(new Set())
+  }
 
   const onFiles = useCallback(async (files: File[]) => {
     const file = files[0]
@@ -138,6 +164,10 @@ export function FlashcardsTool() {
     setReadError(null)
     setDraft((d) => ({ ...d, cards: [] }))
     setRaw(null)
+    setFlipped(new Set())
+    setOrder(null)
+    setKnown(new Set())
+    setAgainSet(new Set())
     try {
       const extracted = await notesToText(file)
       if (extracted.trim().length < 80) {
@@ -159,6 +189,9 @@ export function FlashcardsTool() {
     setDraft((d) => ({ ...d, cards: [] }))
     setRaw(null)
     setFlipped(new Set())
+    setOrder(null)
+    setKnown(new Set())
+    setAgainSet(new Set())
     try {
       const result = await callAiTask('flashcards', { text, count })
       const parsed = parseCards(result.text)
@@ -173,10 +206,38 @@ export function FlashcardsTool() {
 
   /** True empty state — material and deck wiped; the empty draft is kept
    *  in storage so a reload does not resurrect the sample. */
-  const clearAll = () => setDraft({ text: '', count: 12, cards: [] })
+  const clearAll = () => {
+    setDraft({ text: '', count: 12, cards: [] })
+    resetStudy()
+  }
+
+  const shuffle = () => setOrder(shuffledIndices(cards.length))
+
+  const markKnown = (idx: number) => {
+    setKnown((s) => new Set(s).add(idx))
+    setAgainSet((s) => {
+      const next = new Set(s)
+      next.delete(idx)
+      return next
+    })
+  }
+
+  /** "Again" re-queues the card to the end of the display order — the deck
+   *  array itself is never touched. */
+  const markAgain = (idx: number) => {
+    setAgainSet((s) => new Set(s).add(idx))
+    setOrder((cur) => {
+      const base = cur && cur.length === cards.length ? [...cur] : [...canonical]
+      return [...base.filter((i) => i !== idx), idx]
+    })
+  }
 
   const overCap = text.length > MAX_CHARS
   const ready = text.trim().length >= 80 && !overCap
+  const againActive = [...againSet].filter((i) => !known.has(i)).length
+  const leftCount = cards.length - known.size
+  const roundDone = studyOn && cards.length > 0 && known.size === cards.length
+  const sortTouched = known.size > 0 || againSet.size > 0 || order !== null
 
   return (
     <div>
@@ -256,12 +317,21 @@ export function FlashcardsTool() {
             <Button
               variant="outline"
               className="h-11 gap-2"
-              onClick={() => {
-                setDraft((d) => ({ ...d, cards: shuffled(d.cards) }))
-                setFlipped(new Set())
-              }}
+              onClick={shuffle}
+              data-testid="flash-shuffle"
+              aria-label="Shuffle the display order — the deck itself stays in its generated order"
             >
               <Shuffle className="size-4" aria-hidden="true" /> Shuffle
+            </Button>
+            <Button
+              variant={studyOn ? 'default' : 'outline'}
+              className="h-11 gap-2"
+              onClick={() => setStudyOn((v) => !v)}
+              aria-pressed={studyOn}
+              data-testid="flash-study-toggle"
+              aria-label="Toggle known/again study sorting — Again re-queues a card to the end, Known retires it"
+            >
+              <ListChecks className="size-4" aria-hidden="true" /> Known/again sort
             </Button>
             <Button
               variant="outline"
@@ -301,44 +371,140 @@ export function FlashcardsTool() {
 
       {cards.length > 0 && (
         <div className="mt-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-medium">{cards.length} cards · tap a card to flip</p>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-8 gap-1.5 text-xs"
-              onClick={() => setFlipped(new Set())}
-            >
-              <RotateCcw className="size-3.5" aria-hidden="true" /> Flip all back
-            </Button>
-          </div>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {cards.map((c, i) => {
-              const show = flipped.has(i)
-              return (
-                <button
-                  key={`${i}-${c.q.slice(0, 12)}`}
+            <div className="flex items-center gap-2">
+              {studyOn && (
+                <p className="text-xs font-medium tabular-nums text-muted-foreground" role="status" aria-live="polite">
+                  Known {known.size} · Again {againActive} · Left {leftCount}
+                </p>
+              )}
+              {sortTouched && (
+                <Button
                   type="button"
-                  onClick={() =>
-                    setFlipped((s) => {
-                      const next = new Set(s)
-                      if (next.has(i)) next.delete(i)
-                      else next.add(i)
-                      return next
-                    })
-                  }
-                  aria-pressed={show}
-                  aria-label={`Card ${i + 1}: ${show ? 'showing answer' : 'showing question'}`}
-                  className={`min-h-32 rounded-xl border p-4 text-left text-sm leading-relaxed transition-colors ${
-                    show ? 'border-primary/40 bg-accent/50' : 'bg-card hover:bg-accent/30'
-                  }`}
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 gap-1.5 text-xs"
+                  onClick={resetStudy}
+                  data-testid="flash-sort-reset"
+                  aria-label="Reset the known/again marks and restore the deck order"
                 >
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    {show ? `Answer · card ${i + 1}` : `Question · card ${i + 1}`}
-                  </span>
-                  <p className="mt-1.5 whitespace-pre-wrap">{show ? c.a : c.q}</p>
-                </button>
+                  <RotateCcw className="size-3.5" aria-hidden="true" /> Reset sorting
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-8 gap-1.5 text-xs"
+                onClick={() => setFlipped(new Set())}
+                aria-label="Flip every card back to its question side"
+              >
+                <RotateCcw className="size-3.5" aria-hidden="true" /> Flip all back
+              </Button>
+            </div>
+          </div>
+          {studyOn && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Mark cards as you go — “Again” sends a card to the end of the deck for another pass, “Known” retires it.
+              This sorting lives in this tab only: it resets on reload and the deck itself is untouched.
+            </p>
+          )}
+          {roundDone && (
+            <p
+              className="mt-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-400"
+              role="status"
+            >
+              Round complete — every card marked known. Reset sorting to run the deck again.
+            </p>
+          )}
+
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {shown.map(({ idx, card }) => {
+              const show = flipped.has(idx)
+              const isKnown = known.has(idx)
+              const isAgain = againSet.has(idx) && !isKnown
+              return (
+                <div
+                  key={idx}
+                  data-testid="flash-card"
+                  className={`rounded-xl border bg-card ${isKnown ? 'border-emerald-500/40 opacity-70' : ''}`}
+                >
+                  <div className="relative [perspective:1200px]">
+                    <div
+                      className="grid transition-transform duration-300 ease-out [transform-style:preserve-3d]"
+                      style={{ transform: show ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
+                    >
+                      <div className="col-start-1 row-start-1 min-h-32 p-4 [backface-visibility:hidden]">
+                        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                          Question · card {idx + 1}
+                        </span>
+                        <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed">{card.q}</p>
+                      </div>
+                      <div
+                        className="col-start-1 row-start-1 min-h-32 rounded-xl bg-accent/50 p-4 [backface-visibility:hidden]"
+                        style={{ transform: 'rotateY(180deg)' }}
+                      >
+                        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                          Answer · card {idx + 1}
+                        </span>
+                        <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed">{card.a}</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      data-testid="flash-flip"
+                      onClick={() =>
+                        setFlipped((s) => {
+                          const next = new Set(s)
+                          if (next.has(idx)) next.delete(idx)
+                          else next.add(idx)
+                          return next
+                        })
+                      }
+                      aria-pressed={show}
+                      aria-label={`Card ${idx + 1}: ${show ? 'showing the answer — activate to flip back to the question' : 'showing the question — activate to flip to the answer'}`}
+                      className="absolute inset-0 z-10 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    />
+                  </div>
+                  {studyOn && (
+                    <div className="flex items-center gap-2 border-t px-3 py-2">
+                      {isKnown ? (
+                        <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                          <Check className="size-3.5" aria-hidden="true" /> Known
+                        </span>
+                      ) : (
+                        <>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="h-7 gap-1 border-emerald-500/40 px-2.5 text-xs text-emerald-700 hover:bg-emerald-500/10 hover:text-emerald-700 dark:text-emerald-400"
+                            onClick={() => markKnown(idx)}
+                            data-testid="flash-known"
+                            aria-label={`Mark card ${idx + 1} as known`}
+                          >
+                            <Check className="size-3.5" aria-hidden="true" /> Known
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="h-7 gap-1 border-amber-500/40 px-2.5 text-xs text-amber-700 hover:bg-amber-500/10 hover:text-amber-700 dark:text-amber-400"
+                            onClick={() => markAgain(idx)}
+                            data-testid="flash-again"
+                            aria-label={`Re-queue card ${idx + 1} to the end of the deck for another pass`}
+                          >
+                            <RotateCcw className="size-3.5" aria-hidden="true" /> Again
+                          </Button>
+                          {isAgain && (
+                            <span className="text-xs text-amber-600 dark:text-amber-500">re-queued to the end</span>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
               )
             })}
           </div>
@@ -346,7 +512,7 @@ export function FlashcardsTool() {
       )}
 
       <AiNotice />
-      <PrivacyStrip detail="Only the study text travels, once, to the AI gateway to generate the cards — it is never stored on any server, and the file you drop is read entirely in this browser. What does persist is a draft in this browser's localStorage (key sow-flashcards-v1): the material, the card count and the generated deck survive a reload, stay on this device, and Clear all wipes them; Load sample restores the demo deck. Export the CSV to keep the deck in Anki or anywhere else." />
+      <PrivacyStrip detail="Only the study text travels, once, to the AI gateway to generate the cards — it is never stored on any server, and the file you drop is read entirely in this browser. What does persist is a draft in this browser's localStorage (key sow-flashcards-v1): the material, the card count and the generated deck survive a reload, stay on this device, and Clear all wipes them; Load sample restores the demo deck. Shuffle and the known/again marks are session-only display state and are never saved. Export the CSV to keep the deck in Anki or anywhere else." />
     </div>
   )
 }

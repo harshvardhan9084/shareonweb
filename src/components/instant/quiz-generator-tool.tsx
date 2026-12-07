@@ -9,7 +9,7 @@
 // localStorage, so a reload hands the quiz back instead of losing it.
 
 import { useCallback, useState } from 'react'
-import { Download, Eraser, Loader2 } from 'lucide-react'
+import { Download, Eraser, Loader2, Printer } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
@@ -182,6 +182,52 @@ export function QuizGeneratorTool() {
 
   return (
     <div>
+      {/* Print plumbing — the same house loop the invoice and P&L use: one
+          sheet visible in print, everything else hidden. Rendered only while
+          a quiz exists, so a stray Ctrl+P without a quiz still prints the
+          page normally. */}
+      {questions.length > 0 && (
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `
+@media screen { #quiz-key-sheet { display: none !important; } }
+@media print {
+  body * { visibility: hidden !important; }
+  #quiz-key-sheet, #quiz-key-sheet * { visibility: visible !important; }
+  #quiz-key-sheet { display: block !important; position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; max-width: none !important; border: none !important; box-shadow: none !important; }
+  @page { margin: 14mm; }
+}
+`,
+          }}
+        />
+      )}
+
+      {/* print-only answer key — question number, question, the correct
+          option marked, one-line explanation */}
+      {questions.length > 0 && (
+        <div id="quiz-key-sheet" className="bg-white p-6 text-[#111827]" style={{ colorScheme: 'light' }}>
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">Quiz answer key</p>
+          <p className="mt-0.5 text-lg font-bold">{questions.length} questions · correct options marked</p>
+          <p className="mt-1 text-xs text-[#6b7280]">
+            Generated in ShareOnWeb from your own notes — this key is for the person marking the quiz, not the one
+            taking it. Saving as PDF is handled by your browser's print dialog.
+          </p>
+          <ol className="mt-4 space-y-3 text-[13px] leading-relaxed">
+            {questions.map((q, qi) => (
+              <li key={qi} className="break-inside-avoid border-b border-[#e5e7eb] pb-3 last:border-0">
+                <p className="font-semibold">
+                  {qi + 1}. {q.q}
+                </p>
+                <p className="mt-0.5">
+                  Correct: <span className="font-bold">{LETTERS[q.answer]}) {q.options[q.answer]}</span>
+                </p>
+                {q.explain && <p className="mt-0.5 text-[#374151]">Why: {q.explain}</p>}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
       <AiSetupCard />
       <div className="flex flex-wrap items-center gap-2">
         <AiMeter />
@@ -278,6 +324,17 @@ export function QuizGeneratorTool() {
             onClick={() => downloadBlob(new Blob([toCsv(questions)], { type: 'text/csv' }), 'quiz.csv')}
           >
             <Download className="size-4" aria-hidden="true" /> CSV (for any quiz app)
+          </Button>
+        )}
+        {questions.length > 0 && (
+          <Button
+            variant="outline"
+            className="h-11 gap-2"
+            onClick={() => window.print()}
+            data-testid="quiz-print-key"
+            aria-label="Open the browser print dialog with a clean answer key — saving as PDF is handled there"
+          >
+            <Printer className="size-4" aria-hidden="true" /> Print answer key
           </Button>
         )}
       </div>

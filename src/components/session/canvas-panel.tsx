@@ -31,12 +31,110 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { toast } from 'sonner'
-import { Download, Eraser, Keyboard, Pencil, Trash2, Undo2 } from 'lucide-react'
+import { Download, Eraser, FileCode2, Keyboard, LayoutTemplate, Pencil, Trash2, Undo2 } from 'lucide-react'
 import { cn, humanError } from '@/lib/utils'
 
 const COLORS = ['#18181b', '#059669', '#dc2626', '#d97706', '#7c3aed', '#0ea5e9']
 const CANVAS_BG = '#ffffff'
 const EMIT_INTERVAL_MS = 40
+
+type TemplateId = 'blank' | 'grid' | 'swimlane' | 'retro'
+
+const TEMPLATES: Array<{ id: TemplateId; label: string; hint: string }> = [
+  { id: 'blank', label: 'Blank', hint: 'No guide layer' },
+  { id: 'grid', label: 'Grid', hint: 'Faint square guide lines' },
+  { id: 'swimlane', label: 'Swimlane', hint: 'Three labeled column bands' },
+  { id: 'retro', label: 'Retro board', hint: 'Went well / To improve / Ideas' },
+]
+const GUIDE_INK = 'rgba(24,24,27,0.08)'
+const GUIDE_BAND_INK = 'rgba(24,24,27,0.045)'
+const GUIDE_LABEL_INK = 'rgba(24,24,27,0.45)'
+const GUIDE_FONT = 'ui-sans-serif, system-ui, sans-serif'
+
+/** Paint the selected template's guide layer (background under the strokes). */
+function drawGuides(ctx: CanvasRenderingContext2D, w: number, h: number, template: TemplateId) {
+  if (template === 'blank') return
+  ctx.save()
+  if (template === 'grid') {
+    ctx.strokeStyle = GUIDE_INK
+    ctx.lineWidth = 1
+    const cols = 16
+    const rows = 10
+    for (let i = 1; i < cols; i++) {
+      const x = Math.round((i / cols) * w) + 0.5
+      ctx.beginPath()
+      ctx.moveTo(x, 0)
+      ctx.lineTo(x, h)
+      ctx.stroke()
+    }
+    for (let j = 1; j < rows; j++) {
+      const y = Math.round((j / rows) * h) + 0.5
+      ctx.beginPath()
+      ctx.moveTo(0, y)
+      ctx.lineTo(w, y)
+      ctx.stroke()
+    }
+  } else {
+    const labels = template === 'swimlane' ? ['To do', 'Doing', 'Done'] : ['Went well', 'To improve', 'Ideas']
+    const bandW = w / 3
+    if (template === 'swimlane') {
+      for (let i = 1; i < 3; i++) {
+        const x = Math.round(i * bandW) + 0.5
+        ctx.strokeStyle = GUIDE_INK
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        ctx.moveTo(x, 0)
+        ctx.lineTo(x, h)
+        ctx.stroke()
+      }
+      const headerH = Math.min(30, h * 0.09)
+      ctx.fillStyle = GUIDE_BAND_INK
+      for (let i = 0; i < 3; i++) ctx.fillRect(i * bandW + 1, 1, bandW - 2, headerH)
+    } else {
+      ctx.fillStyle = GUIDE_BAND_INK
+      for (let i = 0; i < 3; i++) ctx.fillRect(i * bandW + 6, 6, bandW - 12, h - 12)
+    }
+    ctx.fillStyle = GUIDE_LABEL_INK
+    ctx.font = `600 12px ${GUIDE_FONT}`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    const labelY = template === 'swimlane' ? Math.min(30, h * 0.09) / 2 + 1 : 20
+    for (let i = 0; i < 3; i++) ctx.fillText(labels[i], i * bandW + bandW / 2, labelY)
+  }
+  ctx.restore()
+}
+
+/** The same guide layer as SVG elements, so SVG export matches the PNG. */
+function svgGuides(w: number, h: number, template: TemplateId): string {
+  if (template === 'blank') return ''
+  const el: string[] = []
+  const text = (x: number, y: number, label: string) =>
+    `<text x="${x}" y="${y}" font-family="${GUIDE_FONT}" font-size="12" font-weight="600" fill="${GUIDE_LABEL_INK}" text-anchor="middle" dominant-baseline="central">${label}</text>`
+  if (template === 'grid') {
+    const cols = 16
+    const rows = 10
+    for (let i = 1; i < cols; i++)
+      el.push(`<line x1="${i / cols * w}" y1="0" x2="${i / cols * w}" y2="${h}" stroke="${GUIDE_INK}" stroke-width="1"/>`)
+    for (let j = 1; j < rows; j++)
+      el.push(`<line x1="0" y1="${j / rows * h}" x2="${w}" y2="${j / rows * h}" stroke="${GUIDE_INK}" stroke-width="1"/>`)
+    return el.join('')
+  }
+  const labels = template === 'swimlane' ? ['To do', 'Doing', 'Done'] : ['Went well', 'To improve', 'Ideas']
+  const bandW = w / 3
+  if (template === 'swimlane') {
+    const headerH = Math.min(30, h * 0.09)
+    for (let i = 0; i < 3; i++)
+      el.push(`<rect x="${i * bandW + 1}" y="1" width="${bandW - 2}" height="${headerH}" fill="${GUIDE_BAND_INK}"/>`)
+    for (let i = 1; i < 3; i++)
+      el.push(`<line x1="${i * bandW}" y1="0" x2="${i * bandW}" y2="${h}" stroke="${GUIDE_INK}" stroke-width="1"/>`)
+  } else {
+    for (let i = 0; i < 3; i++)
+      el.push(`<rect x="${i * bandW + 6}" y="6" width="${bandW - 12}" height="${h - 12}" fill="${GUIDE_BAND_INK}"/>`)
+  }
+  const labelY = template === 'swimlane' ? Math.min(30, h * 0.09) / 2 + 1 : 20
+  labels.forEach((label, i) => el.push(text(i * bandW + bandW / 2, labelY, label)))
+  return el.join('')
+}
 
 // Cheat-sheet groups — lists only the shortcuts actually implemented in the
 // key listener below. Clear-all is deliberately absent: it stays behind its
@@ -76,6 +174,9 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
   const currentRef = useRef<Stroke | null>(null)
   const pendingRef = useRef<number[][]>([])
   const lastEmitRef = useRef(0)
+  // Selected starter template — a purely local guide layer drawn under the
+  // strokes; it never enters the draw:* protocol.
+  const templateRef = useRef<TemplateId>('blank')
   // strokeIds this tab drew — survives reconnects and reloads (stable
   // clientId on the relay side), so Undo keeps working after either.
   const myStrokeIdsRef = useRef<Set<string>>(new Set())
@@ -84,6 +185,8 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
   const [size, setSize] = useState(4)
   const [erase, setErase] = useState(false)
   const [strokeCount, setStrokeCount] = useState(0)
+  const [template, setTemplate] = useState<TemplateId>('blank')
+  const [tplOpen, setTplOpen] = useState(false)
   const colorRef = useRef(color)
   const sizeRef = useRef(size)
   const eraseRef = useRef(erase)
@@ -105,6 +208,7 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     ctx.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0)
     ctx.fillStyle = CANVAS_BG
     ctx.fillRect(0, 0, w, h)
+    drawGuides(ctx, w, h, templateRef.current)
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
     for (const stroke of strokesRef.current) {
@@ -125,6 +229,12 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
       ctx.stroke()
     }
   }, [])
+
+  // Template switch — repaint the guide layer under the existing strokes.
+  useEffect(() => {
+    templateRef.current = template
+    redraw()
+  }, [template, redraw])
 
   // Canvas sizing (DPR aware) + initial strokes.
   useEffect(() => {
@@ -395,8 +505,71 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     }, 'image/png')
   }
 
+  // SVG export: same scene as the PNG — white board, the template guide layer
+  // (when one is selected) and every stroke as a path, same viewBox.
+  function exportSvg() {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const dpr = window.devicePixelRatio || 1
+    const w = Math.round(canvas.width / dpr)
+    const h = Math.round(canvas.height / dpr)
+    const px = (n: number) => Number(n.toFixed(2))
+    const paths = strokesRef.current
+      .filter((s) => s.points.length > 0)
+      .map((s) => {
+        const [x0, y0] = s.points[0]
+        const d =
+          s.points.length === 1
+            ? `M ${px(x0 * w)},${px(y0 * h)} L ${px(x0 * w + 0.01)},${px(y0 * h + 0.01)}`
+            : `M ${s.points.map(([x, y]) => `${px(x * w)},${px(y * h)}`).join(' L ')}`
+        const erase = s.mode === 'erase'
+        return `<path d="${d}" fill="none" stroke="${erase ? CANVAS_BG : s.color}" stroke-width="${s.size * (erase ? 4 : 1)}" stroke-linecap="round" stroke-linejoin="round"/>`
+      })
+      .join('')
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="${CANVAS_BG}"/>${svgGuides(w, h, templateRef.current)}${paths}</svg>`
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `shareonweb-canvas-${Date.now()}.svg`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 5000)
+  }
+
   return (
     <div className="space-y-3">
+      {/* starter templates — visible at the empty board, or via the Templates button later */}
+      {(strokeCount === 0 || tplOpen) && (
+        <div
+          className="flex flex-wrap items-center gap-2 rounded-xl border bg-card px-3 py-2.5"
+          role="group"
+          aria-label="Canvas starter templates"
+        >
+          <span className="text-xs font-medium text-muted-foreground">Start from:</span>
+          {TEMPLATES.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              data-testid={`tpl-${t.id}`}
+              aria-pressed={template === t.id}
+              title={t.hint}
+              onClick={() => setTemplate(t.id)}
+              className={cn(
+                'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                template === t.id
+                  ? 'border-primary/40 bg-primary/10 text-primary'
+                  : 'border-border bg-muted/50 text-muted-foreground hover:border-primary/40 hover:bg-primary/10 hover:text-primary',
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+          <span className="text-[11px] text-muted-foreground">
+            Templates lay a faint guide layer under your strokes — local to this device, the live sync is untouched.
+          </span>
+        </div>
+      )}
+
       {/* toolbar */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-xl border bg-card p-3">
         <div className="flex items-center gap-2">
@@ -452,6 +625,19 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
         </div>
 
         <div className="ml-auto flex items-center gap-2">
+          {strokeCount > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9 gap-1.5 rounded-full"
+              onClick={() => setTplOpen((v) => !v)}
+              aria-expanded={tplOpen}
+              aria-label="Show template picker"
+              data-testid="canvas-templates-toggle"
+            >
+              <LayoutTemplate className="size-4" aria-hidden="true" /> Templates
+            </Button>
+          )}
           <Dialog>
             <DialogTrigger asChild>
               <Button
@@ -497,8 +683,25 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
           <Button variant="ghost" size="sm" className="h-9 gap-1.5" onClick={undo} disabled={!connected}>
             <Undo2 className="size-4" aria-hidden="true" /> Undo
           </Button>
-          <Button variant="ghost" size="sm" className="h-9 gap-1.5" onClick={exportPng}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-9 gap-1.5"
+            onClick={exportPng}
+            aria-label="Export the board as a PNG image"
+            data-testid="canvas-export-png"
+          >
             <Download className="size-4" aria-hidden="true" /> PNG
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-9 gap-1.5"
+            onClick={exportSvg}
+            aria-label="Export the board as an SVG image"
+            data-testid="canvas-export-svg"
+          >
+            <FileCode2 className="size-4" aria-hidden="true" /> SVG
           </Button>
           <AlertDialog>
             <AlertDialogTrigger asChild>

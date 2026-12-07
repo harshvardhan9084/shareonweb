@@ -1,7 +1,10 @@
 'use client'
 
 // Mini CRM — a freelancer-sized pipeline: deals as cards across five stages,
-// values and notes on each, everything in localStorage. No accounts, no
+// values and notes on each, everything in localStorage. Deals move between
+// stages by dragging a card onto another stage column (HTML5 drag events) or
+// via the stage dropdown on each card — the dropdown is the keyboard- and
+// touch-accessible fallback and stays the source of truth. No accounts, no
 // server: the owner's own rule — this is exactly the kind of tool that must
 // work offline and keep its data on the device. CSV export moves the data
 // out when the freelancer outgrows it.
@@ -159,6 +162,31 @@ export function MiniCrmTool() {
   const move = useCallback((id: string, next: Stage) => {
     persist(deals.map((d) => (d.id === id ? { ...d, stage: next, updatedAt: Date.now() } : d)))
   }, [deals, persist])
+
+  // --- drag between stages (HTML5, desktop mouse/trackpad only) ---
+  // The select on each card is the accessible fallback and works everywhere
+  // (keyboard, touch); drag is a convenience layered on top, never the only
+  // path. dragId drives the visuals; the DataTransfer payload is the source
+  // of truth on drop so the drop works even if React state lagged.
+  const [dragId, setDragId] = useState<string | null>(null)
+  const [overStage, setOverStage] = useState<Stage | null>(null)
+
+  const onDealDragStart = useCallback((id: string, e: React.DragEvent<HTMLDivElement>) => {
+    setDragId(id)
+    e.dataTransfer.setData('text/plain', id)
+    e.dataTransfer.effectAllowed = 'move'
+  }, [])
+
+  const onStageDrop = useCallback(
+    (stage: Stage, e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault()
+      const id = e.dataTransfer.getData('text/plain') || dragId
+      if (id) move(id, stage)
+      setOverStage(null)
+      setDragId(null)
+    },
+    [dragId, move],
+  )
 
   const remove = useCallback((id: string) => {
     persist(deals.filter((d) => d.id !== id))
@@ -328,21 +356,58 @@ export function MiniCrmTool() {
       )}
 
       {/* ------------------------------------------------- the board */}
-      <div className="mt-4 grid gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <p className="mt-4 text-xs text-muted-foreground">
+        Drag a card onto another stage to move it (desktop mouse or trackpad) — or use the stage dropdown
+        on each card, which is the keyboard- and touch-friendly path. Both do the same thing; totals and
+        the CSV update with either.
+      </p>
+      <div className="mt-2 grid gap-3 md:grid-cols-3 xl:grid-cols-5">
         {STAGES.map((s) => {
           const col = filtered.filter((d) => d.stage === s.id)
+          const isOver = dragId !== null && overStage === s.id
+          const dragTarget = dragId !== null && overStage !== s.id
           return (
-            <div key={s.id} className="rounded-xl border bg-muted/20 p-2.5">
+            <div
+              key={s.id}
+              data-testid="crm-stage-drop"
+              data-stage={s.id}
+              onDragOver={(e) => {
+                if (dragId === null) return
+                e.preventDefault()
+                e.dataTransfer.dropEffect = 'move'
+                setOverStage(s.id)
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOverStage(null)
+              }}
+              onDrop={(e) => onStageDrop(s.id, e)}
+              className={cn(
+                'rounded-xl border bg-muted/20 p-2.5 transition-colors',
+                dragTarget && 'border-dashed',
+                isOver && 'border-primary bg-primary/5',
+              )}
+            >
               <p className="px-1 pt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground" title={s.hint}>
                 {s.label} · {col.length}
               </p>
               <div className="mt-2 space-y-2">
                 {col.map((d) => (
-                  <div key={d.id} className="rounded-lg border bg-card p-3">
+                  <div
+                    key={d.id}
+                    draggable
+                    onDragStart={(e) => onDealDragStart(d.id, e)}
+                    onDragEnd={() => { setDragId(null); setOverStage(null) }}
+                    data-testid="crm-deal-drag"
+                    data-deal={d.id}
+                    className={cn(
+                      'rounded-lg border bg-card p-3',
+                      dragId === d.id ? 'opacity-50 ring-1 ring-primary' : '',
+                    )}
+                  >
                     <button
                       type="button"
                       onClick={() => openForm(d)}
-                      className="block w-full text-left"
+                      className="block w-full cursor-grab text-left active:cursor-grabbing"
                       aria-label={`Edit deal ${d.name}`}
                     >
                       <p className="text-sm font-semibold leading-snug">{d.name || 'Untitled'}</p>
@@ -354,7 +419,7 @@ export function MiniCrmTool() {
                     </button>
                     <div className="mt-2 flex items-center gap-1.5">
                       <select
-                        aria-label={`Stage for ${d.name}`}
+                        aria-label={`Move ${d.name} to stage`}
                         value={d.stage}
                         onChange={(e) => move(d.id, e.target.value as Stage)}
                         className="h-7 flex-1 rounded border bg-background px-1.5 text-xs"
@@ -375,7 +440,9 @@ export function MiniCrmTool() {
                   </div>
                 ))}
                 {col.length === 0 && (
-                  <p className="px-1 pb-1 text-xs text-muted-foreground">—</p>
+                  <p className="px-1 pb-1 text-xs text-muted-foreground">
+                    {dragTarget ? 'Drop here' : '—'}
+                  </p>
                 )}
               </div>
             </div>

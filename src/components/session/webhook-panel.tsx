@@ -9,7 +9,7 @@
 // vanish with the session — the panel shows that honestly in its footer.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Check, ChevronDown, ChevronUp, Copy, FlaskConical, Inbox, RotateCcw, Send, Trash2 } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, Copy, FlaskConical, Inbox, RotateCcw, Search, Send, Trash2, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -131,6 +131,9 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
   const [copied, setCopied] = useState('')
   const [relayBase, setRelayBase] = useState('')
   const [replaying, setReplaying] = useState('')
+  // Inbox filter — case-insensitive substring across method, path and body.
+  // Purely local: replay/copy/expand keep working on whatever stays visible.
+  const [filter, setFilter] = useState('')
   const urlRef = useRef<HTMLInputElement>(null)
   // Custom response: the applied config is what the relay answers with (the
   // latest 'webhook:config' event — seeded from the snapshot, updated by the
@@ -181,6 +184,12 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
   useEffect(() => {
     eventsRef.current = events
   }, [events])
+
+  const filteredEvents = useMemo(() => {
+    const q = filter.trim().toLowerCase()
+    if (!q) return events
+    return events.filter((ev) => `${ev.method} ${ev.path} ${ev.body}`.toLowerCase().includes(q))
+  }, [events, filter])
 
 
   useEffect(() => {
@@ -475,6 +484,45 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
             )}
           </div>
 
+          {events.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative min-w-48 flex-1">
+                <Search
+                  className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <Input
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                  placeholder="Filter by method, path or body…"
+                  className="h-8 pl-8 text-xs"
+                  aria-label="Filter captured requests by method, path or body"
+                  data-testid="webhook-history-filter"
+                />
+              </div>
+              {filter.trim() !== '' && (
+                <>
+                  <span
+                    data-testid="webhook-history-count"
+                    className="text-xs tabular-nums text-muted-foreground"
+                  >
+                    {filteredEvents.length} of {events.length} request{events.length === 1 ? '' : 's'}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 gap-1"
+                    onClick={() => setFilter('')}
+                    aria-label="Clear the request filter"
+                    data-testid="webhook-filter-clear"
+                  >
+                    <X className="h-3 w-3" aria-hidden="true" /> Clear filter
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
+
           {events.length === 0 && (
             <p className="text-sm text-muted-foreground py-4 text-center">
               Nothing yet. Trigger a webhook — a Stripe test event, a GitHub delivery, or just{' '}
@@ -483,8 +531,14 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
             </p>
           )}
 
+          {events.length > 0 && filter.trim() !== '' && filteredEvents.length === 0 && (
+            <p className="py-4 text-center text-sm text-muted-foreground">
+              No captured request matches &ldquo;{filter.trim()}&rdquo;.
+            </p>
+          )}
+
           <ul className="space-y-2 max-h-96 overflow-y-auto">
-            {[...events].reverse().map((ev) => (
+            {[...filteredEvents].reverse().map((ev) => (
               <li key={ev.id} className="rounded-lg border text-sm">
                 <div className="flex items-center gap-2 p-2.5">
                   <Badge className={METHOD_COLORS[ev.method] ?? ''}>{ev.method}</Badge>

@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { cn } from '@/lib/utils'
 
 const MI_IN_KM = 1.609344
 const MARATHON_KM = 42.195
@@ -94,6 +95,42 @@ export function PaceTool() {
     ...r,
     secs: valid ? totalSecs * Math.pow(r.km / km, 1.06) : NaN,
   }))
+
+  // ---- race split table: kilometre-by-kilometre at the entered pace
+  // null = follow the race nearest to the entered distance; a click pins one
+  const [racePick, setRacePick] = useState<number | null>(null)
+  let nearestRace = 0
+  let nearestDiff = Number.POSITIVE_INFINITY
+  RACES.forEach((r, i) => {
+    const diff = Math.abs(r.km - km)
+    if (diff < nearestDiff) {
+      nearestDiff = diff
+      nearestRace = i
+    }
+  })
+  const raceIdx = racePick ?? nearestRace
+  const race = RACES[raceIdx]
+  const raceSecs = valid ? race.km * secPerKm : 0
+  const raceKmLabel = Number.isInteger(race.km) ? String(race.km) : race.km.toFixed(1)
+
+  const raceSplitRows: Array<{ label: string; at: number }> = []
+  if (valid) {
+    const full = Math.floor(race.km + 1e-9)
+    const rem = race.km - full
+    for (let i = 1; i <= full; i++) {
+      const isFinish = i === full && rem <= 1e-6
+      raceSplitRows.push({
+        label: isFinish ? `Finish · ${raceKmLabel} km` : `${i} km`,
+        at: secPerKm * i,
+      })
+    }
+    if (rem > 1e-6) {
+      raceSplitRows.push({
+        label: `Finish · ${raceKmLabel} km — last ${rem.toFixed(2)} km`,
+        at: raceSecs,
+      })
+    }
+  }
 
   const clearAll = () => { setDistance('5'); setUnit('km'); setHh('0'); setMm('25'); setSs('0') }
 
@@ -199,6 +236,69 @@ export function PaceTool() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {valid && (
+        <div className="overflow-hidden rounded-xl border">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/40 px-4 py-3">
+            <div>
+              <p className="text-sm font-medium">
+                Race splits — {race.label} at {fmtPace(secPerKm)}/km, finish {fmtClock(raceSecs)}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Every kilometre at your entered pace, evenly held. A straight-line projection — distance × pace; no
+                fade, no hills, no water stops.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Race distance for the split table">
+              {RACES.map((r, i) => (
+                <button
+                  key={r.label}
+                  type="button"
+                  onClick={() => setRacePick(i)}
+                  aria-pressed={raceIdx === i}
+                  aria-label={`Show kilometre splits for the ${r.label}`}
+                  data-testid={raceIdx === i ? 'pace-split-active' : undefined}
+                  className={cn(
+                    'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
+                    raceIdx === i ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
+                  )}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="max-h-80 overflow-y-auto">
+            <table className="w-full text-sm" data-testid="pace-split-table">
+              <caption className="sr-only">Kilometre splits for the {race.label} at an even pace</caption>
+              <thead>
+                <tr className="border-b bg-muted/40 text-left">
+                  <th scope="col" className="px-4 py-2.5 font-medium text-muted-foreground">Split</th>
+                  <th scope="col" className="px-4 py-2.5 text-right font-medium text-muted-foreground">Elapsed</th>
+                  <th scope="col" className="px-4 py-2.5 text-right font-medium text-muted-foreground sm:table-cell">Split time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {raceSplitRows.map((row, i) => (
+                  <tr key={row.label} className="border-t">
+                    <td className="px-4 py-2">{row.label}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">{fmtClock(row.at)}</td>
+                    <td className="hidden px-4 py-2 text-right tabular-nums text-muted-foreground sm:table-cell">
+                      {fmtClock(row.at - (i > 0 ? raceSplitRows[i - 1].at : 0))}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {unit === 'mi' && (
+            <p className="border-t bg-muted/30 px-4 py-2 text-xs text-muted-foreground">
+              Splits are every kilometre regardless of the entry unit — your {fmtPace(secPerMi)}/mile pace sits in the
+              Pace card above.
+            </p>
+          )}
         </div>
       )}
 

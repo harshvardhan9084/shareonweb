@@ -4,9 +4,12 @@
 // resume (Priya Sharma, product analyst) is on screen as a live A4 sheet in the
 // first viewport, next to a sectioned editor: header + extra contact rows,
 // summary, experience entries with 1–8 reorderable bullets, education, skills
-// as chips and projects. Three themes (classic serif, modern sans, compact)
-// and four print-safe accents are applied to the preview only, through CSS
-// variables scoped to the sheet. The draft autosaves to localStorage
+// as chips and projects. Three layout templates (classic single column, sidebar
+// two-column, compact dense), three type themes (classic serif, modern sans,
+// compact) and four print-safe accents are applied to the preview only,
+// through CSS variables scoped to the sheet. Sections can be reordered for
+// the sheet/print/export with per-section arrows; the editor keeps its fixed
+// grouping and the data itself never moves. The draft autosaves to localStorage
 // (debounced, quota-guarded); printing isolates the sheet via a portal print
 // root plus a body class set in the click handler and the beforeprint event;
 // an HTML export writes a self-contained printable document from the same
@@ -53,6 +56,13 @@ import { cn } from '@/lib/utils'
 type ThemeId = 'classic' | 'modern' | 'compact'
 type AccentId = 'emerald' | 'amber' | 'rose' | 'violet'
 
+/** Layout template — how the sheet ARRANGES sections (orthogonal to ThemeId,
+ *  which only changes type faces/sizes). */
+type TemplateId = 'classic' | 'sidebar' | 'compact'
+
+/** Sections the user may reorder on the sheet; the header is pinned on top. */
+type ResumeSectionId = 'summary' | 'experience' | 'education' | 'skills' | 'projects'
+
 interface ContactRow {
   label: string
   value: string
@@ -95,6 +105,9 @@ interface ResumeDraft {
   projects: ProjectEntry[]
   theme: ThemeId
   accent: AccentId
+  template: TemplateId
+  /** Display order of the reorderable sections on the sheet/print/export. */
+  sectionOrder: ResumeSectionId[]
 }
 
 interface SheetModel {
@@ -106,6 +119,9 @@ interface SheetModel {
   education: Array<{ degree: string; school: string; dates: string; note: string }>
   skills: string[]
   projects: Array<{ name: string; link: string; description: string }>
+  template: TemplateId
+  /** Normalized display order for the reorderable sections. */
+  order: ResumeSectionId[]
 }
 
 type SaveStatus = {
@@ -122,7 +138,34 @@ const PRINT_ROOT_ID = 'kontivo-resume-print-root'
 const SUMMARY_SOFT_MAX = 600
 const BULLET_SOFT_MAX = 140
 const MAX_BULLETS = 8
-const ATS_HINT = 'Single column, standard headings, real text — parsers can read this.'
+
+const TEMPLATES: Array<{ id: TemplateId; label: string; blurb: string }> = [
+  { id: 'classic', label: 'Classic', blurb: 'Single column — the parser-safe default' },
+  { id: 'sidebar', label: 'Sidebar', blurb: 'Two columns — contact and skills in a muted rail' },
+  { id: 'compact', label: 'Compact', blurb: 'Single column, tighter type and denser spacing' },
+]
+
+const SECTION_LABELS: Record<ResumeSectionId, string> = {
+  summary: 'Summary',
+  experience: 'Experience',
+  education: 'Education',
+  skills: 'Skills',
+  projects: 'Projects',
+}
+
+/** Canonical sheet order — old drafts without a saved order get exactly this. */
+const CANONICAL_ORDER: ResumeSectionId[] = ['summary', 'experience', 'education', 'skills', 'projects']
+
+const ATS_HINTS: Record<TemplateId, string> = {
+  classic: 'Single column, standard headings, real text — parsers can read this.',
+  sidebar:
+    'Two-column layouts look great but can scramble strict ATS parsers — Classic is the safe pick for automated screening.',
+  compact: 'Still one column, just denser — real text, parser-safe, fits more per page.',
+}
+
+function atsHint(template: TemplateId): string {
+  return ATS_HINTS[template] ?? ATS_HINTS.classic
+}
 
 /** Stable no-op subscription backing the hydration check below. */
 const subscribeNoop = () => () => {}
@@ -218,6 +261,8 @@ const SAMPLE_DRAFT: ResumeDraft = {
   ],
   theme: 'modern',
   accent: 'emerald',
+  template: 'classic',
+  sectionOrder: [...CANONICAL_ORDER],
 }
 
 // --------------------------------------------------------------- styles
@@ -337,6 +382,62 @@ const RESUME_CSS = `
   --rs-bullet-gap: 0.6mm;
   --rs-title-size: 10pt;
 }
+
+/* Layout templates — sit AFTER the theme blocks so a template's density
+   overrides whatever type theme is active. Classic needs no extra rules: it
+   is the base single-column layout. */
+/* Template: sidebar — a muted rail holds contact + skills; everything else
+   flows in the wide column in the chosen section order. */
+[data-resume-template='sidebar'] .resume-cols {
+  display: flex;
+  align-items: stretch;
+  gap: 7mm;
+  margin-top: 6.5mm;
+}
+.resume-sidebar {
+  width: 58mm;
+  flex-shrink: 0;
+  background: #f5f5f4;
+  border-radius: 2mm;
+  padding: 5mm 4.5mm 5.5mm;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.resume-main-col { flex: 1 1 auto; min-width: 0; }
+.resume-main-col > .resume-section:first-child { margin-top: 0; }
+.resume-sidebar > *:first-child { margin-top: 0; }
+.resume-sidebar .resume-section { margin-top: 6.5mm; }
+.resume-side-title {
+  font-family: var(--rs-font-head);
+  font-size: 10pt;
+  font-weight: 700;
+  color: var(--rs-ink);
+  padding-bottom: 1mm;
+  border-bottom: 1px solid var(--resume-accent);
+}
+.resume-side-contact { list-style: none; margin: 2.6mm 0 0; padding: 0; }
+.resume-side-contact li {
+  margin-top: 1.9mm;
+  font-size: 9pt;
+  line-height: 1.45;
+  color: var(--rs-muted);
+  overflow-wrap: anywhere;
+}
+.resume-side-contact li:first-child { margin-top: 0; }
+[data-resume-template='sidebar'] .resume-sidebar .resume-chips { flex-direction: column; align-items: flex-start; }
+[data-resume-template='sidebar'] .resume-sidebar .resume-chip { white-space: normal; }
+/* Template: compact — tighter type and denser spacing on top of any theme. */
+[data-resume-template='compact'] {
+  --rs-name-size: 18pt;
+  --rs-headline-size: 10pt;
+  --rs-body-size: 9pt;
+  --rs-line: 1.38;
+  --rs-section-gap: 3.4mm;
+  --rs-entry-gap: 2.1mm;
+  --rs-bullet-gap: 0.6mm;
+  --rs-title-size: 9.5pt;
+  padding: 12mm 14mm;
+}
 `
 
 // Print isolation: a portal-mounted print root (direct child of <body>) is the
@@ -398,6 +499,19 @@ function clampBullets(v: unknown): string[] {
   return list.length ? list : ['']
 }
 
+function normalizeSectionOrder(v: unknown): ResumeSectionId[] {
+  const seen = new Set<ResumeSectionId>()
+  if (Array.isArray(v)) {
+    for (const id of v) {
+      if (CANONICAL_ORDER.includes(id as ResumeSectionId)) seen.add(id as ResumeSectionId)
+    }
+  }
+  // Known ids keep their saved relative order; anything missing or unknown is
+  // appended in canonical order, so old drafts (no field at all) land on the
+  // canonical sequence unchanged.
+  return [...seen, ...CANONICAL_ORDER.filter((id) => !seen.has(id))]
+}
+
 function normalizeDraft(raw: unknown): ResumeDraft {
   const r = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
   const rows = Array.isArray(r.extraContacts)
@@ -446,6 +560,8 @@ function normalizeDraft(raw: unknown): ResumeDraft {
     projects,
     theme: THEMES.some((t) => t.id === r.theme) ? (r.theme as ThemeId) : SAMPLE_DRAFT.theme,
     accent: ACCENTS.some((a) => a.id === r.accent) ? (r.accent as AccentId) : SAMPLE_DRAFT.accent,
+    template: TEMPLATES.some((t) => t.id === r.template) ? (r.template as TemplateId) : 'classic',
+    sectionOrder: normalizeSectionOrder(r.sectionOrder),
   }
 }
 
@@ -558,71 +674,99 @@ function buildSheetModel(d: ResumeDraft): SheetModel {
     projects: d.projects
       .filter((x) => x.name.trim() !== '' || x.description.trim() !== '' || x.link.trim() !== '')
       .map((x) => ({ name: x.name.trim(), link: x.link.trim(), description: x.description.trim() })),
+    template: d.template,
+    order: normalizeSectionOrder(d.sectionOrder),
   }
 }
 
 function buildStandaloneHtml(d: ResumeDraft): string {
   const m = buildSheetModel(d)
   const e = escapeHtml
-  const parts: string[] = []
-  parts.push('<header>')
-  parts.push(`<h1 class="resume-name">${e(m.name)}</h1>`)
-  if (m.headline) parts.push(`<p class="resume-headline">${e(m.headline)}</p>`)
-  if (m.contact.length) {
-    parts.push(`<p class="resume-contact">${m.contact.map((c) => e(c)).join(' · ')}</p>`)
+  // Same arrangement rules as the JSX ResumeSheet below — template and section
+  // order flow into the exported file so all three surfaces never drift.
+  const hasRail = m.template === 'sidebar' && (m.contact.length > 0 || m.skills.length > 0)
+
+  const sectionHtml: Record<ResumeSectionId, string> = {
+    summary: m.summary
+      ? `<section class="resume-section"><h2 class="resume-section-title">Summary</h2><div class="resume-section-body"><p class="resume-summary">${e(m.summary)}</p></div></section>`
+      : '',
+    experience: m.experience.length
+      ? (() => {
+          const entries = m.experience
+            .map((x) => {
+              const line = `<div class="resume-entry-line">${x.role ? `<h3 class="resume-role">${e(x.role)}</h3>` : '<span></span>'}${x.dates ? `<span class="resume-dates">${e(x.dates)}</span>` : ''}</div>`
+              const orgLine = x.org ? `<p class="resume-org">${e(x.org)}</p>` : ''
+              const bullets = x.bullets.length
+                ? `<ul class="resume-bullets">${x.bullets.map((b) => `<li>${e(b)}</li>`).join('')}</ul>`
+                : ''
+              return `<article class="resume-entry">${line}${orgLine}${bullets}</article>`
+            })
+            .join('')
+          return `<section class="resume-section"><h2 class="resume-section-title">Experience</h2><div class="resume-section-body">${entries}</div></section>`
+        })()
+      : '',
+    education: m.education.length
+      ? (() => {
+          const entries = m.education
+            .map((x) => {
+              const line = `<div class="resume-entry-line"><h3 class="resume-role">${e(x.degree)}</h3>${x.dates ? `<span class="resume-dates">${e(x.dates)}</span>` : ''}</div>`
+              const school = x.school ? `<p class="resume-org">${e(x.school)}</p>` : ''
+              const note = x.note ? `<p class="resume-note">${e(x.note)}</p>` : ''
+              return `<article class="resume-entry">${line}${school}${note}</article>`
+            })
+            .join('')
+          return `<section class="resume-section"><h2 class="resume-section-title">Education</h2><div class="resume-section-body">${entries}</div></section>`
+        })()
+      : '',
+    skills: m.skills.length
+      ? `<section class="resume-section"><h2 class="resume-section-title">Skills</h2><div class="resume-section-body"><ul class="resume-chips">${m.skills
+          .map((s) => `<li class="resume-chip">${e(s)}</li>`)
+          .join('')}</ul></div></section>`
+      : '',
+    projects: m.projects.length
+      ? (() => {
+          const entries = m.projects
+            .map((x) => {
+              const line = `<div class="resume-entry-line"><h3 class="resume-role">${e(x.name)}</h3>${x.link ? `<span class="resume-dates resume-link">${e(x.link)}</span>` : ''}</div>`
+              const description = x.description ? `<p class="resume-note">${e(x.description)}</p>` : ''
+              return `<article class="resume-entry">${line}${description}</article>`
+            })
+            .join('')
+          return `<section class="resume-section"><h2 class="resume-section-title">Projects</h2><div class="resume-section-body">${entries}</div></section>`
+        })()
+      : '',
   }
-  parts.push('</header>')
-  if (m.summary) {
-    parts.push(
-      `<section class="resume-section"><h2 class="resume-section-title">Summary</h2><div class="resume-section-body"><p class="resume-summary">${e(m.summary)}</p></div></section>`,
-    )
+
+  const bodyParts: string[] = []
+  bodyParts.push('<header>')
+  bodyParts.push(`<h1 class="resume-name">${e(m.name)}</h1>`)
+  if (m.headline) bodyParts.push(`<p class="resume-headline">${e(m.headline)}</p>`)
+  // With a sidebar rail the contact line moves out of the header into the rail.
+  if (!hasRail && m.contact.length) {
+    bodyParts.push(`<p class="resume-contact">${m.contact.map((c) => e(c)).join(' · ')}</p>`)
   }
-  if (m.experience.length) {
-    const entries = m.experience
-      .map((x) => {
-        const line = `<div class="resume-entry-line">${x.role ? `<h3 class="resume-role">${e(x.role)}</h3>` : '<span></span>'}${x.dates ? `<span class="resume-dates">${e(x.dates)}</span>` : ''}</div>`
-        const orgLine = x.org ? `<p class="resume-org">${e(x.org)}</p>` : ''
-        const bullets = x.bullets.length
-          ? `<ul class="resume-bullets">${x.bullets.map((b) => `<li>${e(b)}</li>`).join('')}</ul>`
-          : ''
-        return `<article class="resume-entry">${line}${orgLine}${bullets}</article>`
-      })
-      .join('')
-    parts.push(
-      `<section class="resume-section"><h2 class="resume-section-title">Experience</h2><div class="resume-section-body">${entries}</div></section>`,
+  bodyParts.push('</header>')
+  if (hasRail) {
+    bodyParts.push('<div class="resume-cols">')
+    bodyParts.push('<aside class="resume-sidebar">')
+    if (m.contact.length) {
+      bodyParts.push(
+        `<div class="resume-side-block"><h2 class="resume-side-title">Contact</h2><ul class="resume-side-contact">${m.contact
+          .map((c) => `<li>${e(c)}</li>`)
+          .join('')}</ul></div>`,
+      )
+    }
+    bodyParts.push(sectionHtml.skills)
+    bodyParts.push('</aside>')
+    bodyParts.push(
+      `<div class="resume-main-col">${m.order
+        .filter((id) => id !== 'skills')
+        .map((id) => sectionHtml[id])
+        .join('\n')}</div>`,
     )
-  }
-  if (m.education.length) {
-    const entries = m.education
-      .map((x) => {
-        const line = `<div class="resume-entry-line"><h3 class="resume-role">${e(x.degree)}</h3>${x.dates ? `<span class="resume-dates">${e(x.dates)}</span>` : ''}</div>`
-        const school = x.school ? `<p class="resume-org">${e(x.school)}</p>` : ''
-        const note = x.note ? `<p class="resume-note">${e(x.note)}</p>` : ''
-        return `<article class="resume-entry">${line}${school}${note}</article>`
-      })
-      .join('')
-    parts.push(
-      `<section class="resume-section"><h2 class="resume-section-title">Education</h2><div class="resume-section-body">${entries}</div></section>`,
-    )
-  }
-  if (m.skills.length) {
-    parts.push(
-      `<section class="resume-section"><h2 class="resume-section-title">Skills</h2><div class="resume-section-body"><ul class="resume-chips">${m.skills
-        .map((s) => `<li class="resume-chip">${e(s)}</li>`)
-        .join('')}</ul></div></section>`,
-    )
-  }
-  if (m.projects.length) {
-    const entries = m.projects
-      .map((x) => {
-        const line = `<div class="resume-entry-line"><h3 class="resume-role">${e(x.name)}</h3>${x.link ? `<span class="resume-dates resume-link">${e(x.link)}</span>` : ''}</div>`
-        const description = x.description ? `<p class="resume-note">${e(x.description)}</p>` : ''
-        return `<article class="resume-entry">${line}${description}</article>`
-      })
-      .join('')
-    parts.push(
-      `<section class="resume-section"><h2 class="resume-section-title">Projects</h2><div class="resume-section-body">${entries}</div></section>`,
-    )
+    bodyParts.push('</div>')
+  } else {
+    bodyParts.push(m.order.map((id) => sectionHtml[id]).join('\n'))
   }
   const title = m.headline ? `${e(m.name)} — ${e(m.headline)}` : `${e(m.name)} — resume`
   return `<!doctype html>
@@ -637,8 +781,8 @@ ${EXPORT_CSS}
 </style>
 </head>
 <body>
-<div class="resume-sheet" data-resume-theme="${d.theme}" style="--resume-accent: ${accentHex(d.accent)}">
-${parts.join('\n')}
+<div class="resume-sheet" data-resume-theme="${d.theme}" data-resume-template="${m.template}" style="--resume-accent: ${accentHex(d.accent)}">
+${bodyParts.join('\n')}
 </div>
 </body>
 </html>`
@@ -772,6 +916,7 @@ function EditorSection({
   count,
   open,
   onToggle,
+  order,
   children,
 }: {
   id: string
@@ -779,30 +924,99 @@ function EditorSection({
   count?: string
   open: boolean
   onToggle: () => void
+  /** Present on the reorderable sections: position in the saved sheet order
+   *  plus the move callbacks. The arrows change DISPLAY order only. */
+  order?: { position: number; total: number; onUp: () => void; onDown: () => void }
   children: React.ReactNode
 }) {
   return (
     <Collapsible open={open} onOpenChange={onToggle} className="overflow-hidden rounded-xl border bg-card" data-section={id}>
-      <CollapsibleTrigger asChild>
-        <button
-          type="button"
-          className="flex h-14 w-full items-center justify-between gap-3 px-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-          aria-expanded={open}
-        >
-          <span className="flex items-baseline gap-2">
-            <span className="text-sm font-semibold">{title}</span>
-            {count ? <span className="text-[11px] font-normal text-muted-foreground">{count}</span> : null}
-          </span>
-          <ChevronDown
-            aria-hidden="true"
-            className={cn('size-4 shrink-0 text-muted-foreground transition-transform duration-200', open && 'rotate-180')}
-          />
-        </button>
-      </CollapsibleTrigger>
+      <div className="flex items-center gap-1 pr-2">
+        <CollapsibleTrigger asChild>
+          <button
+            type="button"
+            className="flex h-14 min-w-0 flex-1 items-center justify-between gap-3 px-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+            aria-expanded={open}
+          >
+            <span className="flex items-baseline gap-2">
+              <span className="text-sm font-semibold">{title}</span>
+              {count ? <span className="text-[11px] font-normal text-muted-foreground">{count}</span> : null}
+            </span>
+            <ChevronDown
+              aria-hidden="true"
+              className={cn('size-4 shrink-0 text-muted-foreground transition-transform duration-200', open && 'rotate-180')}
+            />
+          </button>
+        </CollapsibleTrigger>
+        {order ? (
+          <div className="flex shrink-0 items-center gap-1" role="group" aria-label={`Move ${title} section on the sheet`}>
+            <RowIconButton
+              label={`Move ${title} section up on the sheet`}
+              testId={`resume-sec-up-${id}`}
+              onClick={order.onUp}
+              disabled={order.position === 0}
+            >
+              <ArrowUp aria-hidden="true" />
+            </RowIconButton>
+            <RowIconButton
+              label={`Move ${title} section down on the sheet`}
+              testId={`resume-sec-down-${id}`}
+              onClick={order.onDown}
+              disabled={order.position === order.total - 1}
+            >
+              <ArrowDown aria-hidden="true" />
+            </RowIconButton>
+          </div>
+        ) : null}
+      </div>
       <CollapsibleContent>
         <div className="space-y-3 border-t px-4 pb-5 pt-4">{children}</div>
       </CollapsibleContent>
     </Collapsible>
+  )
+}
+
+/** Miniature page mock for the template picker — bordered shapes, not a
+ *  screenshot; inherits the button's text color so it reads on both states. */
+function TemplateGlyph({ id }: { id: TemplateId }) {
+  const line = (w: string) => (
+    <span className="h-[2px] shrink-0 rounded-full bg-current" style={{ width: w }} aria-hidden="true" />
+  )
+  const inner =
+    id === 'sidebar' ? (
+      <span className="flex h-full gap-[3px]">
+        <span className="flex w-[8px] flex-col gap-[2px] rounded-[1.5px] bg-current p-[2px] opacity-40">
+          {line('100%')}
+          {line('75%')}
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col justify-between">
+          {line('100%')}
+          {line('85%')}
+          {line('65%')}
+        </span>
+      </span>
+    ) : id === 'compact' ? (
+      <span className="flex h-full flex-col justify-between">
+        {line('100%')}
+        {line('92%')}
+        {line('100%')}
+        {line('85%')}
+        {line('70%')}
+      </span>
+    ) : (
+      <span className="flex h-full flex-col justify-between">
+        {line('100%')}
+        {line('85%')}
+        {line('70%')}
+      </span>
+    )
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-6 w-7 shrink-0 rounded-[3px] border border-current p-[3px] opacity-60"
+    >
+      {inner}
+    </span>
   )
 }
 
@@ -816,33 +1030,33 @@ interface ResumeSheetProps {
 }
 
 /** The document itself: semantic h1/h2/ul, real selectable text, no images,
- *  no layout tables — single column throughout. */
+ *  no layout tables. Layout follows the chosen template (classic single
+ *  column, sidebar two-column, compact dense) and the saved section order.
+ *  This same component feeds the live preview, the print portal and — via
+ *  buildStandaloneHtml, which mirrors its arrangement rules — the HTML export. */
 function ResumeSheet({ draft, testId, sheetRef, scale }: ResumeSheetProps) {
   const m = buildSheetModel(draft)
+  const hasRail = m.template === 'sidebar' && (m.contact.length > 0 || m.skills.length > 0)
   const sheetStyle = {
     ...(scale !== undefined ? { transform: `scale(${scale})`, transformOrigin: 'top left' } : {}),
     '--resume-accent': accentHex(draft.accent),
   } as React.CSSProperties
-  return (
-    <div ref={sheetRef} className="resume-sheet" data-resume-theme={draft.theme} data-testid={testId} style={sheetStyle}>
-      <header>
-        <h1 className="resume-name">{m.name}</h1>
-        {m.headline ? <p className="resume-headline">{m.headline}</p> : null}
-        {m.contact.length > 0 ? <p className="resume-contact">{m.contact.join(' · ')}</p> : null}
-      </header>
 
-      {m.summary ? (
-        <section className="resume-section">
-          <h2 className="resume-section-title">Summary</h2>
-          <div className="resume-section-body">
-            <p className="resume-summary">{m.summary}</p>
-          </div>
-        </section>
-      ) : null}
-
-      {m.experience.length > 0 ? (
-        <section className="resume-section">
-          <h2 className="resume-section-title">Experience</h2>
+  // One render per section, keyed by section id, so the order array drives
+  // placement without duplicating markup.
+  const sections: Record<ResumeSectionId, React.ReactNode> = {
+    summary: m.summary ? (
+      <section className="resume-section" key="summary">
+        <h2 className="resume-section-title">{SECTION_LABELS.summary}</h2>
+        <div className="resume-section-body">
+          <p className="resume-summary">{m.summary}</p>
+        </div>
+      </section>
+    ) : null,
+    experience:
+      m.experience.length > 0 ? (
+        <section className="resume-section" key="experience">
+          <h2 className="resume-section-title">{SECTION_LABELS.experience}</h2>
           <div className="resume-section-body">
             {m.experience.map((x, i) => (
               <article className="resume-entry" key={i}>
@@ -862,11 +1076,11 @@ function ResumeSheet({ draft, testId, sheetRef, scale }: ResumeSheetProps) {
             ))}
           </div>
         </section>
-      ) : null}
-
-      {m.education.length > 0 ? (
-        <section className="resume-section">
-          <h2 className="resume-section-title">Education</h2>
+      ) : null,
+    education:
+      m.education.length > 0 ? (
+        <section className="resume-section" key="education">
+          <h2 className="resume-section-title">{SECTION_LABELS.education}</h2>
           <div className="resume-section-body">
             {m.education.map((x, i) => (
               <article className="resume-entry" key={i}>
@@ -880,11 +1094,11 @@ function ResumeSheet({ draft, testId, sheetRef, scale }: ResumeSheetProps) {
             ))}
           </div>
         </section>
-      ) : null}
-
-      {m.skills.length > 0 ? (
-        <section className="resume-section">
-          <h2 className="resume-section-title">Skills</h2>
+      ) : null,
+    skills:
+      m.skills.length > 0 ? (
+        <section className="resume-section" key="skills">
+          <h2 className="resume-section-title">{SECTION_LABELS.skills}</h2>
           <div className="resume-section-body">
             <ul className="resume-chips">
               {m.skills.map((s, i) => (
@@ -895,11 +1109,11 @@ function ResumeSheet({ draft, testId, sheetRef, scale }: ResumeSheetProps) {
             </ul>
           </div>
         </section>
-      ) : null}
-
-      {m.projects.length > 0 ? (
-        <section className="resume-section">
-          <h2 className="resume-section-title">Projects</h2>
+      ) : null,
+    projects:
+      m.projects.length > 0 ? (
+        <section className="resume-section" key="projects">
+          <h2 className="resume-section-title">{SECTION_LABELS.projects}</h2>
           <div className="resume-section-body">
             {m.projects.map((x, i) => (
               <article className="resume-entry" key={i}>
@@ -912,7 +1126,46 @@ function ResumeSheet({ draft, testId, sheetRef, scale }: ResumeSheetProps) {
             ))}
           </div>
         </section>
-      ) : null}
+      ) : null,
+  }
+  const flow = (ids: ResumeSectionId[]) => ids.map((id) => sections[id])
+
+  return (
+    <div
+      ref={sheetRef}
+      className="resume-sheet"
+      data-resume-theme={draft.theme}
+      data-resume-template={m.template}
+      data-testid={testId}
+      style={sheetStyle}
+    >
+      <header>
+        <h1 className="resume-name">{m.name}</h1>
+        {m.headline ? <p className="resume-headline">{m.headline}</p> : null}
+        {/* With a sidebar rail the contact line moves into the rail instead. */}
+        {!hasRail && m.contact.length > 0 ? <p className="resume-contact">{m.contact.join(' · ')}</p> : null}
+      </header>
+
+      {hasRail ? (
+        <div className="resume-cols">
+          <aside className="resume-sidebar">
+            {m.contact.length > 0 ? (
+              <div className="resume-side-block">
+                <h2 className="resume-side-title">Contact</h2>
+                <ul className="resume-side-contact">
+                  {m.contact.map((c, i) => (
+                    <li key={i}>{c}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {sections.skills}
+          </aside>
+          <div className="resume-main-col">{flow(m.order.filter((id) => id !== 'skills'))}</div>
+        </div>
+      ) : (
+        flow(m.order)
+      )}
     </div>
   )
 }
@@ -1491,6 +1744,19 @@ export function ResumeTool() {
 
   const patch = (p: Partial<ResumeDraft>) => setDraft((d) => ({ ...d, ...p }))
 
+  // Section reorder — DISPLAY order only. The arrows rearrange the sheet,
+  // print and HTML export; the editor keeps its fixed grouping and no data
+  // ever moves. Persisted through the same draft object as everything else.
+  const sectionOrder = normalizeSectionOrder(draft.sectionOrder)
+  const moveSection = (id: ResumeSectionId, dir: -1 | 1) =>
+    patch({ sectionOrder: moveItem(sectionOrder, sectionOrder.indexOf(id), dir) })
+  const sectionPos = (id: ResumeSectionId) => ({
+    position: sectionOrder.indexOf(id),
+    total: sectionOrder.length,
+    onUp: () => moveSection(id, -1),
+    onDown: () => moveSection(id, 1),
+  })
+
   // A draft whose JSON no longer matches the last persisted snapshot is
   // mid-debounce — rendered as "Saving…" without touching state in effects.
   const savePending = JSON.stringify(draft) !== savedJson
@@ -1590,6 +1856,27 @@ export function ResumeTool() {
 
       {/* ------------------------------------------------------- toolbar */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border bg-card p-3">
+        <div role="group" aria-label="Resume template" data-testid="resume-template" className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-xs font-medium text-muted-foreground">Template</span>
+          {TEMPLATES.map((t) => (
+            <Button
+              key={t.id}
+              type="button"
+              variant={draft.template === t.id ? 'default' : 'outline'}
+              className="h-11 gap-2 px-3"
+              aria-pressed={draft.template === t.id}
+              title={t.blurb}
+              data-testid={`resume-tpl-${t.id}`}
+              onClick={() => patch({ template: t.id })}
+            >
+              <TemplateGlyph id={t.id} />
+              {t.label}
+            </Button>
+          ))}
+        </div>
+
+        <Separator orientation="vertical" className="hidden h-8 sm:block" />
+
         <div role="group" aria-label="Resume theme" data-testid="resume-theme" className="flex flex-wrap items-center gap-1.5">
           <span className="mr-1 text-xs font-medium text-muted-foreground">Theme</span>
           {THEMES.map((t) => (
@@ -1677,6 +1964,14 @@ export function ResumeTool() {
         </div>
       </div>
 
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        Template sets how the sheet is arranged; theme keeps changing only the type. The arrows on each
+        section change where it appears on the sheet, in print and in the HTML export — the editor keeps
+        its fixed grouping and nothing is deleted or rewritten. Older saved drafts come back as Classic
+        with the canonical section order. In the Sidebar layout, contact and skills live in the rail and
+        the remaining sections follow your chosen order in the wide column.
+      </p>
+
       {/* ----------------------------------------------------- workspace */}
       <div className="lg:grid lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)] lg:items-start lg:gap-5">
         {/* editor column — independently scrollable on desktop */}
@@ -1699,6 +1994,7 @@ export function ResumeTool() {
             count={`${draft.summary.trim().length} chars`}
             open={openSections.summary}
             onToggle={() => setOpenSections((s) => ({ ...s, summary: !s.summary }))}
+            order={sectionPos('summary')}
           >
             <SummaryEditor value={draft.summary} onChange={(v) => patch({ summary: v })} />
           </EditorSection>
@@ -1709,6 +2005,7 @@ export function ResumeTool() {
             count={countLabel(draft.experience.length, 'role')}
             open={openSections.experience}
             onToggle={() => setOpenSections((s) => ({ ...s, experience: !s.experience }))}
+            order={sectionPos('experience')}
           >
             <ExperienceEditor items={draft.experience} onChange={(next) => patch({ experience: next })} />
           </EditorSection>
@@ -1719,6 +2016,7 @@ export function ResumeTool() {
             count={countLabel(draft.education.length, 'entry')}
             open={openSections.education}
             onToggle={() => setOpenSections((s) => ({ ...s, education: !s.education }))}
+            order={sectionPos('education')}
           >
             <EducationEditor items={draft.education} onChange={(next) => patch({ education: next })} />
           </EditorSection>
@@ -1729,6 +2027,7 @@ export function ResumeTool() {
             count={countLabel(parseSkills(draft.skills).length, 'skill')}
             open={openSections.skills}
             onToggle={() => setOpenSections((s) => ({ ...s, skills: !s.skills }))}
+            order={sectionPos('skills')}
           >
             <SkillsEditor value={draft.skills} onChange={(v) => patch({ skills: v })} />
           </EditorSection>
@@ -1739,6 +2038,7 @@ export function ResumeTool() {
             count={countLabel(draft.projects.length, 'project')}
             open={openSections.projects}
             onToggle={() => setOpenSections((s) => ({ ...s, projects: !s.projects }))}
+            order={sectionPos('projects')}
           >
             <ProjectsEditor items={draft.projects} onChange={(next) => patch({ projects: next })} />
           </EditorSection>
@@ -1754,7 +2054,7 @@ export function ResumeTool() {
             <div className="resume-scroll mt-3 max-h-[calc(100dvh-22rem)] overflow-y-auto rounded-lg">
               <ScaledSheet draft={draft} testId="resume-preview" />
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{ATS_HINT}</p>
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{atsHint(draft.template)}</p>
           </div>
         </div>
 
@@ -1803,7 +2103,7 @@ export function ResumeTool() {
                   </SheetHeader>
                   <div className="resume-scroll flex-1 overflow-y-auto px-4 pb-6">
                     <ScaledSheet draft={draft} />
-                    <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{ATS_HINT}</p>
+                    <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{atsHint(draft.template)}</p>
                   </div>
                 </SheetContent>
               </Sheet>
@@ -1811,7 +2111,7 @@ export function ResumeTool() {
             <CollapsibleContent>
               <div className="mt-3 rounded-xl border bg-card p-4">
                 <ScaledSheet draft={draft} />
-                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{ATS_HINT}</p>
+                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{atsHint(draft.template)}</p>
               </div>
             </CollapsibleContent>
           </Collapsible>

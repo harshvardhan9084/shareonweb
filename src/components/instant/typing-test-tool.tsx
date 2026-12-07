@@ -114,6 +114,19 @@ export function TypingTestTool() {
     inputRef.current?.focus()
   }
 
+  /** Instant restart keys — Tab (monkeytype's habit) and Enter. Bound on the
+   *  input, so they only fire while the typing surface has focus and normal
+   *  keyboard navigation between the controls still works. Tab would
+   *  otherwise move focus mid-run; Enter does nothing in the typing flow, so
+   *  neither conflicts with typing. The input stays enabled after a run
+   *  finishes precisely so these keys still reach it. */
+  const onRestartKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Tab' || e.key === 'Enter') {
+      e.preventDefault()
+      restart()
+    }
+  }
+
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
     if (phase === 'finished') return
@@ -256,7 +269,7 @@ export function TypingTestTool() {
             ref={inputRef}
             value={typed}
             onChange={onChange}
-            disabled={phase === 'finished'}
+            onKeyDown={onRestartKey}
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
@@ -264,26 +277,32 @@ export function TypingTestTool() {
             className="h-11 w-full rounded-md border bg-background px-3.5 text-base"
             aria-label="Typing input"
           />
-          <p className="mt-2 text-xs text-muted-foreground">
+          <p data-testid="typing-restart-hint" className="mt-1.5 text-xs text-muted-foreground">
+            <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">Tab</kbd> or{' '}
+            <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">Enter</kbd> restarts instantly — any
+            time, mid-run included.
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
             {phase === 'idle'
               ? 'Words color as you go: green matches, red is a live mistake. Space moves to the next word; the timer ends the test.'
               : phase === 'running'
                 ? 'Keep going — mistakes count until you fix them, the standard way.'
-                : 'Test complete. Restart for a new run, or New words for a fresh stream.'}
+                : 'Test complete — the summary card is below. Tab or Enter starts the next run instantly.'}
           </p>
         </div>
       </div>
 
       {phase === 'finished' && result && (
-        <div className="rounded-xl border bg-card p-4 sm:p-5" role="status">
-          <h2 className="text-sm font-semibold">Result</h2>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <div className="rounded-xl border bg-card p-4 sm:p-5" role="status" data-testid="typing-summary">
+          <h2 className="text-sm font-semibold">Run summary</h2>
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
             {[
               ['WPM', String(result.wpm)],
-              ['CPM', String(result.cpm)],
               ['Accuracy', `${result.accuracy}%`],
-              ['Consistency', `${result.consistency}%`],
+              ['Duration', `${result.seconds}s`],
               ['Characters', `${result.correctChars}/${result.rawChars}`],
+              ['CPM', String(result.cpm)],
+              ['Consistency', `${result.consistency}%`],
             ].map(([k, v]) => (
               <div key={k} className="rounded-lg border bg-background px-3 py-2">
                 <p className="text-xs text-muted-foreground">{k}</p>
@@ -292,8 +311,7 @@ export function TypingTestTool() {
             ))}
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
-            {duration < 60 ? `${duration} seconds` : `${duration / 60} minute${duration === 60 ? '' : 's'}`} ·
-            WPM is correct characters ÷ 5 ÷ minutes · session best {best?.wpm ?? result.wpm} WPM, kept in this tab only.
+            WPM is correct characters ÷ 5 ÷ minutes · accuracy counts uncorrected errors · session best {best?.wpm ?? result.wpm} WPM, kept in this tab only.
           </p>
         </div>
       )}

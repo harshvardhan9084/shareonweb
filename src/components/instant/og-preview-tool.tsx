@@ -27,6 +27,16 @@ interface OgData {
   favicon: string | null
 }
 
+/** Card frames the toggle can rescale to. Proportions are documented approximations. */
+type Platform = 'google' | 'x' | 'facebook' | 'linkedin'
+
+const PLATFORMS: Array<{ key: Platform; label: string; note: string }> = [
+  { key: 'google', label: 'Google', note: 'text snippet — narrow title + description, no image card' },
+  { key: 'x', label: 'X (Twitter)', note: 'summary_large_image — image at 2 : 1' },
+  { key: 'facebook', label: 'Facebook', note: 'link card — image at 1.91 : 1' },
+  { key: 'linkedin', label: 'LinkedIn', note: '1.91 : 1, tighter center crop and shorter text' },
+]
+
 interface TagRow {
   tag: string
   value: string | null
@@ -112,6 +122,7 @@ export function OgPreviewTool() {
   const [copied, setCopied] = useState(false)
   const [imgFailed, setImgFailed] = useState(false)
   const [favFailed, setFavFailed] = useState(false)
+  const [platform, setPlatform] = useState<Platform>('facebook')
 
   const run = async () => {
     const target = normalizeUrl(urlInput)
@@ -285,6 +296,124 @@ export function OgPreviewTool() {
 
       {data && (
         <div className="space-y-4">
+          {/* a0) platform toggle — one frame rescaled per network */}
+          <section aria-label="Platform card size toggle" className="rounded-xl border bg-card">
+            <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2.5">
+              <h2 className="text-sm font-semibold">Card sizes per platform</h2>
+              <span className="text-xs text-muted-foreground">approximate proportions</span>
+              <div role="group" aria-label="Choose a platform card" className="ml-auto flex flex-wrap gap-1.5">
+                {PLATFORMS.map((p) => (
+                  <button
+                    key={p.key}
+                    type="button"
+                    aria-pressed={platform === p.key}
+                    aria-label={`${p.label} card preview — ${p.note}`}
+                    title={p.note}
+                    onClick={() => setPlatform(p.key)}
+                    data-testid={`og-platform-${p.key}`}
+                    className={
+                      platform === p.key
+                        ? 'rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground'
+                        : 'rounded-full border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground'
+                    }
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </header>
+            <div className="p-4 sm:p-5">
+              <p className="mb-3 text-xs text-muted-foreground" aria-live="polite">
+                {PLATFORMS.find((p) => p.key === platform)?.note}
+              </p>
+
+              {platform === 'google' && (
+                <div className="mx-auto max-w-[480px]" data-testid="og-frame-google">
+                  <div className="rounded-lg border bg-background p-4">
+                    <div className="flex items-center gap-2">
+                      {favSrc && !favFailed ? (
+                        <img src={favSrc} alt="" loading="lazy" onError={() => setFavFailed(true)} className="size-4 rounded-sm" />
+                      ) : (
+                        <Globe className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      )}
+                      <p className="min-w-0 truncate text-xs font-medium">{data.siteName || domain || <NotSet label="site_name not set" />}</p>
+                    </div>
+                    <p className="mt-1.5 truncate text-[15px] font-medium leading-snug">{data.title ?? <NotSet />}</p>
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{data.description ?? <NotSet />}</p>
+                    <p className="mt-1.5 truncate text-xs text-muted-foreground">{pageUrl}</p>
+                  </div>
+                </div>
+              )}
+
+              {platform === 'x' && (
+                <div className="mx-auto max-w-[588px]" data-testid="og-frame-x">
+                  <div className="overflow-hidden rounded-2xl border">
+                    {imgSrc && !imgFailed ? (
+                      <img src={imgSrc} alt="Preview of the page's og:image" loading="lazy" onError={() => setImgFailed(true)} className="aspect-[2/1] w-full bg-muted object-cover" />
+                    ) : (
+                      <div className="flex aspect-[2/1] w-full flex-col items-center justify-center gap-1.5 bg-muted/40 text-center">
+                        <ImageIcon className="size-7 text-muted-foreground" aria-hidden="true" />
+                        <p className="text-xs font-medium text-muted-foreground">{data.siteName ?? domain}</p>
+                        <p className="max-w-[40ch] text-[11px] text-muted-foreground">
+                          {imgFailed ? 'The og:image did not load in this preview.' : 'No og:image — X falls back to a small summary card.'}
+                        </p>
+                      </div>
+                    )}
+                    <div className="p-3">
+                      <p className="text-xs text-muted-foreground">{domain}</p>
+                      <p className="mt-0.5 line-clamp-2 text-sm font-semibold leading-snug">{data.title ?? <NotSet />}</p>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{data.description ?? <NotSet />}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {(platform === 'facebook' || platform === 'linkedin') && (
+                <div className="mx-auto max-w-[560px]" data-testid={`og-frame-${platform}`}>
+                  <div className="overflow-hidden rounded-lg border">
+                    {imgSrc && !imgFailed ? (
+                      <img
+                        src={imgSrc}
+                        alt="Preview of the page's og:image"
+                        loading="lazy"
+                        onError={() => setImgFailed(true)}
+                        className={platform === 'linkedin' ? 'aspect-[1.91/1] w-full scale-[1.12] bg-muted object-cover' : 'aspect-[1.91/1] w-full bg-muted object-cover'}
+                      />
+                    ) : (
+                      <div className="flex aspect-[1.91/1] w-full flex-col items-center justify-center gap-1.5 bg-muted/40 text-center">
+                        <ImageIcon className="size-7 text-muted-foreground" aria-hidden="true" />
+                        <p className="text-xs font-medium text-muted-foreground">{data.siteName ?? domain}</p>
+                        <p className="max-w-[40ch] text-[11px] text-muted-foreground">
+                          {imgFailed ? 'The og:image did not load in this preview.' : 'No og:image — a plain block renders instead of a card.'}
+                        </p>
+                      </div>
+                    )}
+                    <div className="bg-muted/40 p-3">
+                      <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                        {data.siteName || domain || <NotSet label="site_name not set" />}
+                      </p>
+                      <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug">{data.title ?? <NotSet />}</p>
+                      {platform === 'facebook' ? (
+                        <p className="mt-1 line-clamp-1 text-xs leading-relaxed text-muted-foreground">{data.description ?? <NotSet />}</p>
+                      ) : (
+                        <p className="mt-1 line-clamp-1 text-xs leading-relaxed text-muted-foreground">
+                          {data.description ? data.description.slice(0, 100) : <NotSet />}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <p className="mt-3 text-xs text-muted-foreground">
+                Approximate proportions — Google trims the title around 60 characters, X renders summary_large_image at
+                2 : 1, Facebook and LinkedIn both crop og:image to 1.91 : 1 (LinkedIn with a tighter center crop and
+                shorter text). Each network renders its own final card; verify with the platform's own inspector before
+                shipping.
+              </p>
+            </div>
+          </section>
+
           {/* a) Facebook / WhatsApp / LinkedIn style large card */}
           <section aria-label="Facebook, WhatsApp and LinkedIn style card" className="overflow-hidden rounded-xl border bg-card">
             <header className="flex items-center gap-3 border-b px-4 py-2.5">

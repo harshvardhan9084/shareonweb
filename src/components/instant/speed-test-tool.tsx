@@ -28,7 +28,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Activity, ArrowDown, ArrowUp, CircleAlert, Gauge, RotateCcw, Timer } from 'lucide-react'
+import { Activity, ArrowDown, ArrowUp, CircleAlert, Gauge, History, RotateCcw, Timer } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
 import { useDraft } from '@/hooks/use-draft'
@@ -75,6 +75,32 @@ const EMPTY_RESULT: SpeedResult = {
   upBytes: 0,
   server: null,
   stoppedEarly: false,
+}
+
+/* ---------------------------- local run history ---------------------------- */
+
+// The last five completed runs, kept in this browser only (localStorage, the
+// house try/catch pattern). Numbers are stored raw in Mbps and rendered
+// through the same unit formatter as the results card, so the persisted
+// Mbps/MB/s control re-styles history instantly. Not a SpeedResult on
+// purpose: history records the two headline numbers, not the whole protocol.
+interface HistoryEntry {
+  at: number
+  downMbps: number | null
+  upMbps: number | null
+}
+
+const HISTORY_KEY = 'sow-speed-history-v1'
+const HISTORY_MAX = 5
+
+function isHistoryEntry(v: unknown): v is HistoryEntry {
+  if (typeof v !== 'object' || v === null) return false
+  const r = v as Record<string, unknown>
+  return (
+    typeof r.at === 'number' && Number.isFinite(r.at) &&
+    (typeof r.downMbps === 'number' || r.downMbps === null) &&
+    (typeof r.upMbps === 'number' || r.upMbps === null)
+  )
 }
 
 /* --------------------------------- helpers -------------------------------- */
@@ -180,6 +206,13 @@ function bloatGrade(deltaMs: number | null): { label: string; tone: 'good' | 'ok
   return { label: 'F — heavy buffering under load (bufferbloat)', tone: 'bad' }
 }
 
+function fmtStamp(at: number): string {
+  const d = new Date(at)
+  const sameDay = d.toDateString() === new Date().toDateString()
+  const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  return sameDay ? time : `${d.toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${time}`
+}
+
 /* ------------------------------- component -------------------------------- */
 
 const PHASE_STEPS: Array<{ key: Phase; label: string }> = [
@@ -215,6 +248,49 @@ export function SpeedTestTool() {
   useEffect(() => {
     unitsRef.current = unitsDraft
   }, [unitsDraft])
+
+  // Run history: rendered only after mount (the load effect fills it), so
+  // server render and first paint agree — no hydration mismatch. A corrupt
+  // or blocked store means an empty list, never an error.
+  const [history, setHistory] = useState<HistoryEntry[]>([])
+  const [historyLoaded, setHistoryLoaded] = useState(false)
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(HISTORY_KEY)
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw)
+        if (Array.isArray(parsed)) {
+          setHistory(parsed.filter(isHistoryEntry).slice(0, HISTORY_MAX))
+        }
+      }
+    } catch {
+      /* corrupt JSON or storage unavailable — start empty, run in-memory */
+    }
+    setHistoryLoaded(true)
+  }, [])
+  useEffect(() => {
+    if (!historyLoaded) return
+    try {
+      window.localStorage.setItem(HISTORY_KEY, JSON.stringify(history))
+    } catch {
+      /* private mode / quota — history stays in memory for this visit */
+    }
+  }, [history, historyLoaded])
+
+  // Newest first, FIFO-capped at 5. Appended from the run handler only when
+  // a run actually completed (not stopped early, and it moved real data).
+  const pushHistory = useCallback((entry: { downMbps: number | null; upMbps: number | null }) => {
+    setHistory((h) => [{ at: Date.now(), downMbps: entry.downMbps, upMbps: entry.upMbps }, ...h].slice(0, HISTORY_MAX))
+  }, [])
+
+  const clearHistory = useCallback(() => {
+    setHistory([])
+    try {
+      window.localStorage.removeItem(HISTORY_KEY)
+    } catch {
+      /* storage unavailable — the in-memory list is cleared regardless */
+    }
+  }, [])
 
   // Guards a run against a stale async tail (stop pressed, second run, or
   // the view unmounting mid-measurement).
@@ -365,9 +441,11 @@ export function SpeedTestTool() {
             Array.from({ length: DOWN_STREAMS }, () => pull()),
           )
           // A non-abort failure on every stream is a real error; aborts
-          // (stop button or byte cap) are expected control flow.
+          // (stop button or byte cap) are expected control flow. The type
+          // predicate does the narrowing that union inference cannot reach
+          // on its own across the && chain.
           const realFailure = settled.find(
-            (r) =>
+            (r): r is PromiseRejectedResult =>
               r.status === 'rejected' &&
               r.reason instanceof Error &&
               r.reason.name !== 'AbortError',
@@ -431,7 +509,7 @@ export function SpeedTestTool() {
           if (!stale() && okCount > 0) upBytes += UP_PER_POST * okCount
 
           const realFailure = settled.find(
-            (r) =>
+            (r): r is PromiseRejectedResult =>
               r.status === 'rejected' &&
               r.reason instanceof Error &&
               r.reason.name !== 'AbortError',
@@ -461,6 +539,9 @@ export function SpeedTestTool() {
       setLiveValue('')
       setLiveHint('')
       setProgress(1)
+      if (!out.stoppedEarly && (out.downMbps != null || out.upMbps != null)) {
+        pushHistory({ downMbps: out.downMbps, upMbps: out.upMbps })
+      }
     } catch (err) {
       if (runIdRef.current !== runId) return
       setError(err instanceof Error ? err.message : 'The measurement failed unexpectedly.')
@@ -470,7 +551,7 @@ export function SpeedTestTool() {
     } finally {
       if (runIdRef.current === runId) abortRef.current = null
     }
-  }, [])
+  }, [pushHistory])
 
   /* -------------------------------- render -------------------------------- */
 
@@ -775,7 +856,39 @@ export function SpeedTestTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="The measurement talks directly to Cloudflare's public speed endpoints from this tab — ShareOnWeb's servers are never in the path, and no result is stored, logged or shared. The only traffic is the test itself, and the page shows you exactly how much it moved. Your units choice is remembered in this browser's localStorage — nothing about your connection is stored anywhere." />
+      {/* -------------------------------------------------------- history */}
+      {historyLoaded && history.length > 0 && (
+        <div className="rounded-xl border bg-card p-5 sm:p-6" data-testid="speed-history">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 font-display text-lg font-semibold tracking-[-0.02em]">
+              <History className="size-4" aria-hidden="true" /> Last {history.length} completed run{history.length === 1 ? '' : 's'}
+            </h2>
+            <Button type="button" variant="outline" size="sm" onClick={clearHistory} data-testid="speed-history-clear" aria-label="Clear the saved run history from this browser">
+              Clear
+            </Button>
+          </div>
+          <ul className="mt-3 divide-y">
+            {history.map((h) => (
+              <li key={h.at} data-testid="speed-history-row" className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2 text-sm">
+                <span className="w-24 shrink-0 text-xs tabular-nums text-muted-foreground">{fmtStamp(h.at)}</span>
+                <span className="flex items-center gap-1 tabular-nums">
+                  <ArrowDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                  {fmtSpeed(h.downMbps, unitsDraft)}
+                </span>
+                <span className="flex items-center gap-1 tabular-nums">
+                  <ArrowUp className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                  {fmtSpeed(h.upMbps, unitsDraft)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Kept on this device only (localStorage, last 5) — clearing the site data clears it too; the Clear button wipes it now.
+          </p>
+        </div>
+      )}
+
+      <PrivacyStrip detail="The measurement talks directly to Cloudflare's public speed endpoints from this tab — ShareOnWeb's servers are never in the path. Your units choice and your last five results are remembered in this browser's localStorage: the history stays in this browser and nothing is uploaded, and the Clear button (or wiping site data) removes it. Nothing about your connection is stored anywhere else." />
     </section>
   )
 }

@@ -20,6 +20,7 @@ const PAGE_DIRECTORY: Record<
   (typeof CONTENT_PATHS)[number],
   { label: string; desc: string; view: View }
 > = {
+  '/themes': { label: 'Themes', desc: 'Pick how the whole site looks — light, dark and the accent palettes', view: { name: 'themes' } },
   '/about': { label: 'About', desc: 'What the product is and who builds it', view: { name: 'about' } },
   '/how-to-use': { label: 'How to use', desc: 'First tool, first session, keyboard-first navigation', view: { name: 'how-to-use' } },
   '/blog': { label: 'Blog', desc: 'How the product works and why it is built this way', view: { name: 'blog' } },

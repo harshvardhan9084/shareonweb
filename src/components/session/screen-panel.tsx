@@ -14,13 +14,18 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
 import {
   CircleAlert,
   CircleCheck,
+  Highlighter,
   Loader2,
   Maximize2,
   MonitorUp,
+  Pencil,
   Square,
+  Trash2,
+  Undo2,
   Users,
   Wifi,
   WifiOff,
@@ -47,6 +52,307 @@ function humanizeMediaError(err: unknown): string {
     return 'Your screen cannot be captured right now. Another app (often protected video) is blocking it.'
   if (err instanceof Error && err.message) return err.message
   return 'Could not start screen sharing, please try again.'
+}
+
+// ---------------------------------------------------------- annotation overlay
+//
+// Screenleap/Zoom-style markup over a shared frame: pen + highlighter, two
+// inks (rose / amber), thin or medium stroke. Strokes never leave this tab —
+// nothing is broadcast to the room — and the hint below says so in plain
+// words. Shared by the screen-share viewer and the co-browse stage.
+
+const ANNOTATE_INKS = [
+  { id: 'rose', label: 'Rose ink', value: '#f43f5e' },
+  { id: 'amber', label: 'Amber ink', value: '#f59e0b' },
+] as const
+
+type AnnotateInk = (typeof ANNOTATE_INKS)[number]['id']
+type AnnotateMode = 'pen' | 'highlighter'
+
+interface AnnotateStroke {
+  points: Array<[number, number]> // normalized 0..1 against the frame box
+  color: string
+  width: number
+  highlighter: boolean
+}
+
+const ANNOTATE_BTN =
+  'flex size-7 items-center justify-center rounded-md transition-colors hover:bg-white/15'
+const ANNOTATE_BTN_ON = 'bg-white/25'
+
+export function AnnotationOverlay() {
+  const [on, setOn] = useState(false)
+  const [mode, setMode] = useState<AnnotateMode>('pen')
+  const [ink, setInk] = useState<AnnotateInk>('rose')
+  const [wide, setWide] = useState(false)
+  const [markCount, setMarkCount] = useState(0)
+
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const strokesRef = useRef<AnnotateStroke[]>([])
+  const drawingRef = useRef<AnnotateStroke | null>(null)
+
+  const redraw = useCallback(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const dpr = window.devicePixelRatio || 1
+    const w = canvas.width / dpr
+    const h = canvas.height / dpr
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, w, h)
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    for (const s of strokesRef.current) {
+      if (s.points.length === 0) continue
+      ctx.globalAlpha = s.highlighter ? 0.35 : 1
+      ctx.strokeStyle = s.color
+      ctx.lineWidth = s.width * (s.highlighter ? 4 : 1)
+      ctx.beginPath()
+      const [x0, y0] = s.points[0]
+      ctx.moveTo(x0 * w, y0 * h)
+      if (s.points.length === 1) {
+        ctx.lineTo(x0 * w + 0.01, y0 * h + 0.01)
+      } else {
+        for (let i = 1; i < s.points.length; i++) {
+          const [x, y] = s.points[i]
+          ctx.lineTo(x * w, y * h)
+        }
+      }
+      ctx.stroke()
+    }
+    ctx.globalAlpha = 1
+  }, [])
+
+  // Canvas backing store tracks the frame box (DPR aware); re-runs when the
+  // overlay is toggled on so a fresh canvas element gets sized + repainted.
+  useEffect(() => {
+    const wrap = wrapRef.current
+    if (!wrap) return
+    const resize = () => {
+      const canvas = canvasRef.current
+      if (!canvas) return
+      const dpr = window.devicePixelRatio || 1
+      const rect = wrap.getBoundingClientRect()
+      canvas.width = Math.max(1, Math.round(rect.width * dpr))
+      canvas.height = Math.max(1, Math.round(rect.height * dpr))
+      redraw()
+    }
+    resize()
+    const ro = new ResizeObserver(resize)
+    ro.observe(wrap)
+    return () => ro.disconnect()
+  }, [redraw, on])
+
+  function drawSegment(from: [number, number], to: [number, number], s: AnnotateStroke) {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const dpr = window.devicePixelRatio || 1
+    const w = canvas.width / dpr
+    const h = canvas.height / dpr
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.globalAlpha = s.highlighter ? 0.35 : 1
+    ctx.strokeStyle = s.color
+    ctx.lineWidth = s.width * (s.highlighter ? 4 : 1)
+    ctx.beginPath()
+    ctx.moveTo(from[0] * w, from[1] * h)
+    ctx.lineTo(to[0] * w, to[1] * h)
+    ctx.stroke()
+    ctx.globalAlpha = 1
+  }
+
+  function normPoint(e: React.PointerEvent<HTMLCanvasElement>): [number, number] {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width))
+    const y = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height))
+    return [x, y]
+  }
+
+  function onPointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
+    // setPointerCapture can throw for synthetic/test pointers — drawing must
+    // never depend on it succeeding.
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      // ignore — moves still fire while the pointer is over the canvas
+    }
+    const p = normPoint(e)
+    const stroke: AnnotateStroke = {
+      points: [p],
+      color: ANNOTATE_INKS.find((i) => i.id === ink)?.value ?? '#f43f5e',
+      width: wide ? 5 : 2,
+      highlighter: mode === 'highlighter',
+    }
+    strokesRef.current.push(stroke)
+    drawingRef.current = stroke
+    setMarkCount(strokesRef.current.length)
+    drawSegment([p[0] - 0.001, p[1] - 0.001], p, stroke)
+  }
+
+  function onPointerMove(e: React.PointerEvent<HTMLCanvasElement>) {
+    const stroke = drawingRef.current
+    if (!stroke) return
+    const p = normPoint(e)
+    const last = stroke.points[stroke.points.length - 1]
+    if (Math.abs(last[0] - p[0]) < 0.0015 && Math.abs(last[1] - p[1]) < 0.0015) return
+    stroke.points.push(p)
+    drawSegment(last, p, stroke)
+  }
+
+  function onPointerUp() {
+    drawingRef.current = null
+  }
+
+  function undo() {
+    strokesRef.current.pop()
+    setMarkCount(strokesRef.current.length)
+    redraw()
+  }
+
+  function clearMarks() {
+    strokesRef.current = []
+    setMarkCount(0)
+    redraw()
+  }
+
+  return (
+    <div ref={wrapRef} className="pointer-events-none absolute inset-0 z-30">
+      {on && (
+        <canvas
+          ref={canvasRef}
+          aria-label="Annotation layer over the shared frame"
+          className="pointer-events-auto absolute inset-0 z-10 h-full w-full cursor-crosshair touch-none"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onPointerLeave={onPointerUp}
+        />
+      )}
+      <div
+        role="toolbar"
+        aria-label="Annotation tools"
+        className="pointer-events-auto absolute right-2 top-2 z-20 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-1 rounded-lg border border-white/25 bg-black/65 p-1 text-white shadow-lg backdrop-blur-sm"
+      >
+        <button
+          type="button"
+          data-testid="annotate-toggle"
+          aria-pressed={on}
+          aria-label={on ? 'Turn annotations off' : 'Turn annotations on'}
+          title={on ? 'Annotations on — marks stay on your screen only' : 'Annotate this view'}
+          onClick={() => setOn((v) => !v)}
+          className={cn(
+            'flex h-7 items-center gap-1.5 rounded-md px-2 text-[11px] font-medium transition-colors hover:bg-white/15',
+            on && ANNOTATE_BTN_ON,
+          )}
+        >
+          <Pencil className="size-3.5" aria-hidden="true" />
+          Annotate
+        </button>
+        {on && (
+          <>
+            <span className="mx-0.5 h-5 w-px bg-white/25" aria-hidden="true" />
+            <button
+              type="button"
+              data-testid="annotate-pen"
+              aria-pressed={mode === 'pen'}
+              aria-label="Pen mode"
+              title="Pen — solid strokes"
+              onClick={() => setMode('pen')}
+              className={cn(ANNOTATE_BTN, mode === 'pen' && ANNOTATE_BTN_ON)}
+            >
+              <Pencil className="size-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              data-testid="annotate-highlighter"
+              aria-pressed={mode === 'highlighter'}
+              aria-label="Highlighter mode"
+              title="Highlighter — translucent wide strokes"
+              onClick={() => setMode('highlighter')}
+              className={cn(ANNOTATE_BTN, mode === 'highlighter' && ANNOTATE_BTN_ON)}
+            >
+              <Highlighter className="size-3.5" aria-hidden="true" />
+            </button>
+            <span className="mx-0.5 h-5 w-px bg-white/25" aria-hidden="true" />
+            {ANNOTATE_INKS.map((i) => (
+              <button
+                key={i.id}
+                type="button"
+                data-testid={`annotate-ink-${i.id}`}
+                aria-pressed={ink === i.id}
+                aria-label={i.label}
+                title={i.label}
+                onClick={() => setInk(i.id)}
+                className={cn(ANNOTATE_BTN, ink === i.id && ANNOTATE_BTN_ON)}
+              >
+                <span
+                  className="block size-3.5 rounded-full"
+                  style={{ backgroundColor: i.value }}
+                />
+              </button>
+            ))}
+            <span className="mx-0.5 h-5 w-px bg-white/25" aria-hidden="true" />
+            <button
+              type="button"
+              data-testid="annotate-size-small"
+              aria-pressed={!wide}
+              aria-label="Thin stroke"
+              title="Thin stroke"
+              onClick={() => setWide(false)}
+              className={cn(ANNOTATE_BTN, !wide && ANNOTATE_BTN_ON)}
+            >
+              <span className="block size-1.5 rounded-full bg-current" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              data-testid="annotate-size-medium"
+              aria-pressed={wide}
+              aria-label="Medium stroke"
+              title="Medium stroke"
+              onClick={() => setWide(true)}
+              className={cn(ANNOTATE_BTN, wide && ANNOTATE_BTN_ON)}
+            >
+              <span className="block size-3 rounded-full bg-current" aria-hidden="true" />
+            </button>
+            <span className="mx-0.5 h-5 w-px bg-white/25" aria-hidden="true" />
+            <button
+              type="button"
+              data-testid="annotate-undo"
+              aria-label="Undo last annotation mark"
+              title="Undo last mark"
+              onClick={undo}
+              disabled={markCount === 0}
+              className={cn(ANNOTATE_BTN, 'disabled:opacity-40')}
+            >
+              <Undo2 className="size-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              data-testid="annotate-clear"
+              aria-label="Clear all annotation marks"
+              title="Clear all marks"
+              onClick={clearMarks}
+              disabled={markCount === 0}
+              className={cn(ANNOTATE_BTN, 'disabled:opacity-40')}
+            >
+              <Trash2 className="size-3.5" aria-hidden="true" />
+            </button>
+          </>
+        )}
+      </div>
+      {on && (
+        <p className="absolute bottom-2 left-2 z-20 max-w-[calc(100%-1rem)] rounded-md bg-black/65 px-2 py-1 text-[10px] leading-snug text-white/90 backdrop-blur-sm">
+          Annotations are local to your view — the sharer does not see them.
+        </p>
+      )}
+    </div>
+  )
 }
 
 export function ScreenPanel({ client, selfId, participants, connected }: ScreenPanelProps) {
@@ -371,7 +677,7 @@ function RemoteVideo({
           {dropped && (
             <div
               role="status"
-              className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-stage/70 text-center backdrop-blur-[3px]"
+              className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-2 bg-stage/70 text-center backdrop-blur-[3px]"
             >
               <span className="flex size-11 items-center justify-center rounded-full border border-warning/40 bg-warning/15 text-warning">
                 <WifiOff className="size-5 animate-pulse" aria-hidden="true" />
@@ -385,6 +691,7 @@ function RemoteVideo({
               </p>
             </div>
           )}
+          <AnnotationOverlay />
         </div>
       </CardContent>
     </Card>

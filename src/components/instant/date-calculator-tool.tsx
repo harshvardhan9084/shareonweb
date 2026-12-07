@@ -148,7 +148,7 @@ export function DateMathTool() {
     if (mode === 'diff') {
       const b = parseYMD(d2)
       if (!b) return { ok: false as const, msg: d2.trim() === '' ? 'Enter the second date.' : `"${d2}" is not a real calendar date.` }
-      const [start, end] = a! <= b ? [a!, b] : [b!, a]
+      const [start, end] = a! <= b ? [a!, b] : [b!, a!]
       const ymd = ymdBetween(start, end)
       let totalDays = Math.round((end.getTime() - start.getTime()) / DAY)
       if (excludeEnd) totalDays -= 1
@@ -209,7 +209,7 @@ export function DateMathTool() {
       }
       const b = parseYMD(d2)
       if (!b) return { ok: false as const, msg: 'Enter a second date to count between, or clear it to add/subtract business days instead.' }
-      const [start, end] = a! <= b ? [a!, b] : [b!, a]
+      const [start, end] = a! <= b ? [a!, b] : [b!, a!]
       let count = 0
       const cursor = new Date(start.getTime())
       while (cursor < end) {

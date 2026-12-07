@@ -28,6 +28,7 @@ const PRESETS: Array<{ name: string; scale: number; quality: number }> = [
 
 interface CompressionResult {
   url: string
+  blob: Blob
   beforeBytes: number
   afterBytes: number
   pages: number
@@ -80,7 +81,7 @@ export function PdfCompressTool() {
         if (!ctx) throw new Error('Canvas is unavailable in this browser')
         ctx.fillStyle = '#ffffff'
         ctx.fillRect(0, 0, canvas.width, canvas.height)
-        await page.render({ canvasContext: ctx, viewport, canvas }).promise
+        await page.render({ canvasContext: ctx, viewport }).promise
         const jpgBlob = await new Promise<Blob | null>((resolve) =>
           canvas.toBlob(resolve, 'image/jpeg', quality),
         )
@@ -103,6 +104,7 @@ export function PdfCompressTool() {
       const blob = pdfToBlob(bytes)
       setResult({
         url: URL.createObjectURL(blob),
+        blob,
         beforeBytes: file.size,
         afterBytes: blob.size,
         pages: total,
@@ -289,7 +291,7 @@ export function PdfCompressTool() {
             className="mt-3"
             onClick={() => {
               const base = fileName.replace(/\.pdf$/i, '')
-              downloadBlob(result.url, `${base}.compressed.pdf`)
+              downloadBlob(result.blob, `${base}.compressed.pdf`)
             }}
           >
             <Download className="size-4" aria-hidden="true" /> Download compressed PDF

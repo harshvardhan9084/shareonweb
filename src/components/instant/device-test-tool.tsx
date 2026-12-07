@@ -65,6 +65,15 @@ interface MicState {
   sampleRate: number | null
 }
 
+// One Space-bar contract for both panels, spelled out identically in each
+// hint line so the copy can never lie about what the key will do:
+//   • nothing running → Space starts the camera test
+//   • camera running  → Space stops the camera
+//   • mic running     → Space stops the mic
+//   • both running    → Space stops both (the hardware lights go out)
+const SPACE_HINT =
+  'Keyboard: Space starts the camera test when nothing is running, and stops whichever tests are running — one or both.'
+
 export function DeviceTestTool() {
   const [cam, setCam] = useState<CamState>({ running: false, error: '', settings: null, capabilities: null, measuredFps: null, devices: [], activeId: '' })
   const [mic, setMic] = useState<MicState>({ running: false, error: '', level: 0, peak: 0, sampleRate: null })
@@ -93,6 +102,17 @@ export function DeviceTestTool() {
     audioCtx.current = null
     setMic((m) => ({ ...m, running: false, level: 0, peak: 0 }))
   }, [])
+
+  // The Space handler reads the running flags through refs so a single
+  // window-level listener never sees a stale closure mid-stream.
+  const camRunningRef = useRef(false)
+  const micRunningRef = useRef(false)
+  useEffect(() => {
+    camRunningRef.current = cam.running
+  }, [cam.running])
+  useEffect(() => {
+    micRunningRef.current = mic.running
+  }, [mic.running])
 
   useEffect(() => {
     return () => {
@@ -198,6 +218,41 @@ export function DeviceTestTool() {
       }))
     }
   }
+
+  // Space toggles start/stop, webcamtests.com style. Guards copied from the
+  // house pattern (color tool): never while typing, never with modifiers,
+  // never on key auto-repeat; preventDefault keeps the page from scrolling.
+  // When focus sits on a Start/Stop button, preventDefault also cancels the
+  // button's own Space activation, so the toggle happens exactly once.
+  const toggleFromSpace = useCallback(() => {
+    if (camRunningRef.current && micRunningRef.current) {
+      stopCam()
+      stopMic()
+    } else if (camRunningRef.current) {
+      stopCam()
+    } else if (micRunningRef.current) {
+      stopMic()
+    } else {
+      // Nothing runs: Space starts the camera test. It never fires two
+      // permission prompts at once by starting both panels blind.
+      void startCam()
+    }
+    // startCam is intentionally omitted: it closes only over refs and state
+    // setters, so the first-render instance is already correct.
+  }, [stopCam, stopMic])
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' && e.key !== ' ') return
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return
+      e.preventDefault()
+      toggleFromSpace()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [toggleFromSpace])
 
   // Browser-only readout: every value here comes from window/navigator, so
   // it is gathered after mount — server rendering would crash on `screen`.
@@ -348,6 +403,10 @@ export function DeviceTestTool() {
             </>
           )}
           {cam.error && <p className="mt-3 text-sm text-destructive" role="alert">{cam.error}</p>}
+          <p data-testid="cam-space-hint" className="mt-3 text-xs text-muted-foreground">
+            <kbd className="rounded border bg-muted px-1 py-0.5 font-mono text-[10px]">Space</kbd>{' '}
+            {SPACE_HINT}
+          </p>
         </div>
 
         {/* ----------------------------------------------------- mic panel */}
@@ -415,6 +474,10 @@ export function DeviceTestTool() {
             )}
           </div>
           {mic.error && mic.running && <p className="mt-3 text-sm text-destructive" role="alert">{mic.error}</p>}
+          <p data-testid="mic-space-hint" className="mt-3 text-xs text-muted-foreground">
+            <kbd className="rounded border bg-muted px-1 py-0.5 font-mono text-[10px]">Space</kbd>{' '}
+            {SPACE_HINT}
+          </p>
         </div>
       </div>
 

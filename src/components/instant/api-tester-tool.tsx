@@ -3,11 +3,11 @@
 // API Tester — fire HTTP requests straight from the browser and inspect what
 // comes back. The request goes directly from this tab to the target host:
 // there is no proxy on our side, and the browser's own CORS rules apply.
-// History lives in component state only — nothing is stored or transmitted
-// anywhere else.
+// The last 10 requests stay in this browser's localStorage (try/catch-guarded,
+// capped on every write) — nothing is stored or transmitted anywhere else.
 
-import { useMemo, useRef, useState } from 'react'
-import { Check, ChevronDown, Copy, Info, Loader2, Plus, SendHorizontal, Square, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Check, ChevronDown, Copy, History, Info, Loader2, Plus, SendHorizontal, Square, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Input } from '@/components/ui/input'
@@ -52,6 +52,7 @@ interface HistoryEntry {
   body: string
   status: number
   statusText: string
+  ts: number
 }
 
 const BODY_MODES: Array<[BodyMode, string]> = [
@@ -62,6 +63,37 @@ const BODY_MODES: Array<[BodyMode, string]> = [
 ]
 
 const TIMEOUT_MS = 30_000
+const HISTORY_KEY = 'sow-api-tester-history-v1'
+const HISTORY_CAP = 10
+
+/** Defend against corrupt/foreign localStorage data: keep only rows that
+ *  look like a real history entry, coercing the rest to safe defaults. */
+function sanitizeHistory(v: unknown): HistoryEntry | null {
+  if (typeof v !== 'object' || v === null) return null
+  const e = v as Record<string, unknown>
+  if (!METHODS.includes(e.method as HttpMethod) || typeof e.url !== 'string' || typeof e.status !== 'number') return null
+  const kv = (x: unknown): KV[] =>
+    Array.isArray(x)
+      ? x.filter(
+          (r): r is KV =>
+            typeof r === 'object' && r !== null && typeof (r as KV).key === 'string' && typeof (r as KV).value === 'string',
+        )
+      : []
+  const modes = BODY_MODES.map(([m]) => m)
+  return {
+    method: e.method as HttpMethod,
+    url: e.url,
+    params: kv(e.params),
+    headers: kv(e.headers),
+    bodyMode: (
+      typeof e.bodyMode === 'string' && modes.includes(e.bodyMode as BodyMode) ? e.bodyMode : 'none'
+    ) as BodyMode,
+    body: typeof e.body === 'string' ? e.body : '',
+    status: e.status,
+    statusText: typeof e.statusText === 'string' ? e.statusText : '',
+    ts: typeof e.ts === 'number' ? e.ts : 0,
+  }
+}
 
 // ------------------------------------------------------------------- helpers
 
@@ -275,10 +307,33 @@ export function ApiTesterTool() {
   const [resp, setResp] = useState<ResponseState | null>(null)
   const [view, setView] = useState<'pretty' | 'raw'>('pretty')
   const [history, setHistory] = useState<HistoryEntry[]>([])
+  const [historyOpen, setHistoryOpen] = useState(true)
   const [corsOpen, setCorsOpen] = useState(false)
 
   const abortRef = useRef<AbortController | null>(null)
   const abortReasonRef = useRef<'user' | 'timeout' | null>(null)
+  // ref mirror so a send() that resolves late cannot clobber newer history
+  // edits (restore/remove/clear) with its render-time snapshot
+  const historyRef = useRef<HistoryEntry[]>([])
+
+  // Restore on-device history once, after mount — guarded, sanitized, capped.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(HISTORY_KEY)
+      if (!raw) return
+      const parsed: unknown = JSON.parse(raw)
+      if (Array.isArray(parsed)) {
+        const restored = parsed
+          .map(sanitizeHistory)
+          .filter((h): h is HistoryEntry => h !== null)
+          .slice(0, HISTORY_CAP)
+        historyRef.current = restored
+        setHistory(restored)
+      }
+    } catch {
+      /* corrupt or blocked storage — start with an empty in-memory list */
+    }
+  }, [])
 
   const bodyless = method === 'GET' || method === 'HEAD'
 
@@ -302,8 +357,20 @@ export function ApiTesterTool() {
     abortRef.current?.abort()
   }
 
-  function pushHistory(entry: HistoryEntry) {
-    setHistory((prev) => [entry, ...prev].slice(0, 10))
+  function persistHistory(next: HistoryEntry[]) {
+    // cap enforced on write — the list in state and in storage never exceeds 10
+    const capped = next.slice(0, HISTORY_CAP)
+    historyRef.current = capped
+    setHistory(capped)
+    try {
+      window.localStorage.setItem(HISTORY_KEY, JSON.stringify(capped))
+    } catch {
+      /* private mode / quota — history stays in memory for this session */
+    }
+  }
+
+  function pushHistory(entry: Omit<HistoryEntry, 'ts'>) {
+    persistHistory([{ ...entry, ts: Date.now() }, ...historyRef.current])
   }
 
   function refill(h: HistoryEntry) {
@@ -646,33 +713,81 @@ export function ApiTesterTool() {
 
       {/* --------------------------------------------------------- history */}
       {history.length > 0 && (
-        <section aria-label="Request history" className="mt-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold">History</h2>
-            <Button type="button" size="sm" variant="ghost" onClick={() => setHistory([])}>Clear</Button>
-          </div>
-          <ul className="mt-2 divide-y overflow-hidden rounded-lg border">
-            {history.map((h, i) => (
-              <li key={`${h.url}-${i}`}>
-                <button
+        <Collapsible open={historyOpen} onOpenChange={setHistoryOpen} className="mt-4 rounded-lg border bg-muted/30">
+          <CollapsibleTrigger
+            className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-xs font-medium"
+            aria-label="Toggle request history"
+          >
+            <History className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+            Request history ({history.length})
+            <span className="flex-1" />
+            <ChevronDown
+              className={cn('size-3.5 text-muted-foreground transition-transform', historyOpen && 'rotate-180')}
+              aria-hidden="true"
+            />
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <div className="border-t px-3 py-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs text-muted-foreground">Click a row to refill the form — method, URL, params, headers and body come back.</p>
+                <Button
                   type="button"
-                  onClick={() => refill(h)}
-                  className="flex w-full items-center gap-3 px-3 py-2 text-left text-xs transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => persistHistory([])}
+                  data-testid="api-history-clear"
+                  aria-label="Clear all request history"
                 >
-                  <span className="w-16 shrink-0 font-mono font-semibold">{h.method}</span>
-                  <span className="min-w-0 flex-1 truncate font-mono text-muted-foreground">{h.url}</span>
-                  <span className={cn('shrink-0 rounded-full border px-2 py-0.5 font-semibold tabular-nums', TONE_CLASS[statusTone(h.status)])}>
-                    {h.status}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-1.5 text-xs text-muted-foreground">
-            The last {history.length} request{history.length === 1 ? '' : 's'} of this session — click one to refill
-            the form. Nothing is stored beyond this tab.
-          </p>
-        </section>
+                  <Trash2 className="size-3.5" aria-hidden="true" /> Clear all
+                </Button>
+              </div>
+              <ul className="mt-2 divide-y overflow-hidden rounded-lg border bg-card">
+                {history.map((h, i) => (
+                  <li key={`${h.ts}-${i}`} className="flex items-center gap-1 px-1 py-0.5" data-testid={`api-history-row-${i}`}>
+                    <button
+                      type="button"
+                      onClick={() => refill(h)}
+                      data-testid={`api-history-restore-${i}`}
+                      aria-label={`Restore ${h.method} ${h.url} into the form`}
+                      className="flex min-w-0 flex-1 items-center gap-3 rounded-md px-2 py-2 text-left text-xs transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                      <span className="w-16 shrink-0 font-mono font-semibold">{h.method}</span>
+                      <span className="min-w-0 flex-1 truncate font-mono text-muted-foreground">{h.url}</span>
+                      <span
+                        className="shrink-0 font-mono text-[10px] tabular-nums text-muted-foreground"
+                        title={new Date(h.ts).toLocaleString()}
+                      >
+                        {h.ts ? new Date(h.ts).toLocaleTimeString() : '—'}
+                      </span>
+                      <span
+                        className={cn(
+                          'shrink-0 rounded-full border px-2 py-0.5 font-semibold tabular-nums',
+                          TONE_CLASS[statusTone(h.status)],
+                        )}
+                      >
+                        {h.status}
+                      </span>
+                    </button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-8 shrink-0"
+                      aria-label={`Remove ${h.method} ${h.url} from history`}
+                      onClick={() => persistHistory(history.filter((_, j) => j !== i))}
+                    >
+                      <Trash2 className="size-3.5" aria-hidden="true" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                History stays in this browser — the last {HISTORY_CAP} requests are kept in localStorage (key{' '}
+                <span className="font-mono">{HISTORY_KEY}</span>) and never uploaded anywhere.
+              </p>
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
       )}
 
       <PrivacyStrip detail="Requests go straight from your browser to the API — ShareOnWeb never sees them, never proxies them." />

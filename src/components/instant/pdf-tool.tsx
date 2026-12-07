@@ -4,7 +4,7 @@
 // entirely on this device. pdf-lib does the page surgery, pdf.js draws the
 // page thumbnails so you can see what you are rearranging. No uploads.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDownToLine, ArrowLeft, ArrowRight, ChevronsUpDown, FileDown, Files,
   Loader2, RefreshCw, RotateCw, Scissors, Trash2, X,
@@ -43,16 +43,29 @@ interface SplitResult {
 const MAX_THUMBS = 60
 const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name)
 
-/** Parse "1-3, 5, 9-" (1-based, inclusive, open end allowed) into indices. */
+/** Parse "1, 3, 5-8, 9-" (1-based, inclusive, open end allowed) into indices.
+ *  A bare number selects that one page; "-3" runs from the start; "5-" to the end. */
 export function parseRanges(input: string, pageCount: number): number[] {
   const out = new Set<number>()
   for (const raw of input.split(/[,\s;]+/)) {
     const part = raw.trim()
     if (!part) continue
-    const m = /^(\d+)?\s*-\s*(\d+)?$/.exec(part)
-    if (!m || (!m[1] && !m[2])) throw new Error(`"${part}" is not a page or range like 3-7.`)
-    const from = m[1] ? parseInt(m[1], 10) : 1
-    const to = m[2] ? parseInt(m[2], 10) : pageCount
+    let from: number
+    let to: number
+    const range = /^(\d+)\s*-\s*(\d+)?$/.exec(part) // "5-8" or open-ended "5-"
+    if (range) {
+      from = parseInt(range[1], 10)
+      to = range[2] !== undefined ? parseInt(range[2], 10) : pageCount
+    } else if (/^\d+$/.test(part)) {
+      // bare page number — exactly that one page
+      from = to = parseInt(part, 10)
+    } else if (/^-(\d+)$/.test(part)) {
+      // open start — from the first page through this one
+      from = 1
+      to = parseInt(part.slice(1), 10)
+    } else {
+      throw new Error(`"${part}" is not a page or range like 3-7.`)
+    }
     if (from < 1 || to < 1) throw new Error(`"${part}": page numbers start at 1.`)
     if (from > to) throw new Error(`"${part}": the range ends before it starts.`)
     if (from > pageCount) throw new Error(`"${part}": this document has ${pageCount} pages.`)
@@ -90,6 +103,17 @@ export function PdfTool() {
   const [busyText, setBusyText] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const renderSeq = useRef(0)
+
+  // Live range feedback: how many pages the typed range actually selects,
+  // with the honest invalid-range message inline instead of only on submit.
+  const rangeInfo = useMemo<{ count: number | null; error: string | null }>(() => {
+    if (!ranges.trim()) return { count: null, error: null }
+    try {
+      return { count: parseRanges(ranges, pageCount).length, error: null }
+    } catch (e) {
+      return { count: null, error: e instanceof Error ? e.message : 'That range does not parse.' }
+    }
+  }, [ranges, pageCount])
 
   const reset = useCallback(() => {
     renderSeq.current += 1
@@ -513,7 +537,7 @@ export function PdfTool() {
       )}
 
       {tab === 'organize' && (
-        <div className="mt-4">
+        <div className="mt-4" data-testid="pdf-thumb-row">
           {busyText && (
             <p className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
               <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> {busyText}
@@ -554,10 +578,12 @@ export function PdfTool() {
                       <RotateCw className="size-3.5" aria-hidden="true" />
                     </Button>
                     <Button size="sm" variant="ghost" className="h-7 px-1.5" aria-label={`Move page ${p.source} earlier`}
+                      data-testid={`pdf-thumb-move-left-${p.source}`}
                       disabled={p.deleted || liveOrder === 1} onClick={() => movePage(p.source, -1)}>
                       <ArrowLeft className="size-3.5" aria-hidden="true" />
                     </Button>
                     <Button size="sm" variant="ghost" className="h-7 px-1.5" aria-label={`Move page ${p.source} later`}
+                      data-testid={`pdf-thumb-move-right-${p.source}`}
                       disabled={p.deleted || liveOrder === liveCount} onClick={() => movePage(p.source, 1)}>
                       <ArrowRight className="size-3.5" aria-hidden="true" />
                     </Button>
@@ -589,8 +615,22 @@ export function PdfTool() {
               onChange={(e) => setRanges(e.target.value)}
               placeholder={`1-${pageCount}`}
               aria-label="Pages to extract"
-              className="mt-3"
+              data-testid="pdf-range-input"
+              className="mt-3 font-mono"
             />
+            {ranges.trim() === '' ? (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Type a range and this counts the pages it selects — extraction takes them in document order, not the organize-tab order.
+              </p>
+            ) : rangeInfo.error ? (
+              <p role="alert" data-testid="pdf-range-error" className="mt-2 text-xs text-destructive">
+                {rangeInfo.error}
+              </p>
+            ) : (
+              <p data-testid="pdf-range-count" className="mt-2 text-xs font-medium text-primary">
+                {rangeInfo.count} of {pageCount} pages selected.
+              </p>
+            )}
             <Button size="sm" className="mt-3" onClick={runExtract} disabled={splitsBusy}>
               {splitsBusy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <ArrowDownToLine className="size-4" aria-hidden="true" />}
               Extract & download

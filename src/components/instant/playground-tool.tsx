@@ -26,9 +26,12 @@
 // missing.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Download, Eraser, Link2, Maximize2, Minimize2, Play, RotateCcw, Upload, Wand2 } from 'lucide-react'
+import { Blocks, Check, Copy, Download, Eraser, Link2, Maximize2, Minimize2, Play, Plus, RotateCcw, Upload, Wand2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { PrivacyStrip, downloadBlob, useFilePick } from '@/components/instant/instant-kit'
 import { useDraft } from '@/hooks/use-draft'
 import { cn } from '@/lib/utils'
@@ -107,6 +110,41 @@ const BOOTSTRAP = `<script>
 </script>`
 
 const DRAFT_KEY = 'sow-playground-v1'
+
+// Quick-add CDN libraries — CodePen's external-libs drawer, minus the
+// settings. The tags are inserted once; the menu item disables itself once
+// the pane already references the library's URL (pasted by hand counts too).
+interface CdnLib {
+  id: string
+  label: string
+  hint: string
+  match: string
+  tag: string
+}
+
+const CDN_LIBS: CdnLib[] = [
+  {
+    id: 'jquery',
+    label: 'jQuery 3.7',
+    hint: '$, jQuery — the classic DOM helper',
+    match: 'code.jquery.com/jquery-3.7.1.min.js',
+    tag: '<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>',
+  },
+  {
+    id: 'lodash',
+    label: 'Lodash 4.17',
+    hint: '_ — collections, objects, functions',
+    match: 'lodash@4.17.21/lodash.min.js',
+    tag: '<script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>',
+  },
+  {
+    id: 'tailwind',
+    label: 'Tailwind Play CDN',
+    hint: 'utility classes, compiled in the browser',
+    match: 'cdn.tailwindcss.com',
+    tag: '<script src="https://cdn.tailwindcss.com"></script>',
+  },
+]
 
 interface PlaygroundDraft {
   mode: 'split' | 'single'
@@ -258,6 +296,7 @@ export function PlaygroundTool() {
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [expanded, setExpanded] = useState(false) // fallback when the Fullscreen API is missing
   const [copiedShare, setCopiedShare] = useState(false)
+  const [copiedConsole, setCopiedConsole] = useState(false)
   const logId = useRef(0)
   const frameRef = useRef<HTMLIFrameElement>(null)
   const paneRef = useRef<HTMLTextAreaElement | null>(null)
@@ -444,6 +483,46 @@ export function PlaygroundTool() {
     setLogs([])
   }
 
+  // ----------------------------------------------------------- CDN add
+  // The target pane: the HTML pane in three-pane mode, the file in single
+  // mode. Script/link tags belong at the top — after <head> when the file
+  // declares one, otherwise the very top (the browser hoists them anyway).
+  const cdnPane = draft.mode === 'single' ? draft.single : draft.html
+  const cdnAdded = useMemo(() => CDN_LIBS.map((lib) => cdnPane.includes(lib.match)), [cdnPane])
+
+  const addCdn = (lib: CdnLib) => {
+    setDraft((d) => {
+      if (d.mode === 'single') {
+        if (d.single.includes(lib.match)) return d
+        const head = /<head[^>]*>/i.exec(d.single)
+        if (head) {
+          const at = head.index + head[0].length
+          return { ...d, single: d.single.slice(0, at) + `\n    ${lib.tag}` + d.single.slice(at) }
+        }
+        return { ...d, single: `${lib.tag}\n${d.single}` }
+      }
+      if (d.html.includes(lib.match)) return d
+      return { ...d, html: `${lib.tag}\n${d.html}` }
+    })
+    runNow()
+  }
+
+  const copyConsole = () => {
+    const text = logs.map((l) => `${l.level}: ${l.text}`).join('\n')
+    if (!text) return
+    const done = () => {
+      setCopiedConsole(true)
+      window.setTimeout(() => setCopiedConsole(false), 1600)
+    }
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => {
+        if (legacyCopy(text)) done()
+      })
+    } else if (legacyCopy(text)) {
+      done()
+    }
+  }
+
   const loadSample = () => {
     setDraft((d) => ({ ...d, html: START_HTML, css: START_CSS, js: START_JS, single: SINGLE_START }))
     setLogs([])
@@ -501,6 +580,38 @@ export function PlaygroundTool() {
         <Button size="sm" variant="outline" onClick={downloadHtml}>
           <Download className="h-4 w-4 mr-1" /> Download .html
         </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button size="sm" variant="outline" data-testid="cdn-menu" aria-label="Quick-add a CDN library">
+              <Blocks className="h-4 w-4 mr-1" /> Add library
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-80">
+            <DropdownMenuLabel>Quick-add CDN libraries</DropdownMenuLabel>
+            {CDN_LIBS.map((lib, i) => (
+              <DropdownMenuItem
+                key={lib.id}
+                data-testid={`cdn-add-${lib.id}`}
+                disabled={cdnAdded[i]}
+                onSelect={() => addCdn(lib)}
+              >
+                {cdnAdded[i] ? (
+                  <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                ) : (
+                  <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span className="flex flex-col">
+                  <span>{lib.label}{cdnAdded[i] ? ' — already in the pane' : ''}</span>
+                  <span className="text-[11px] font-normal text-muted-foreground">{lib.hint}</span>
+                </span>
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
+            <p className="px-2 pb-2 text-[11px] leading-relaxed text-muted-foreground">
+              The tag lands at the top of the HTML pane (after <code>&lt;head&gt;</code> in single-file mode), then the preview re-runs. CDN loads need network; the sandboxed preview allows scripts, so they execute there.
+            </p>
+          </DropdownMenuContent>
+        </DropdownMenu>
         <Button size="sm" variant="outline" onClick={onShareClick}>
           <Link2 className="h-4 w-4 mr-1" /> {copiedShare ? 'Link copied' : 'Share link'}
         </Button>
@@ -611,9 +722,22 @@ export function PlaygroundTool() {
         <CardContent className="p-3 space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground">Console</span>
-            <Button variant="ghost" size="sm" onClick={() => setLogs([])}>
-              <Eraser className="h-3 w-3 mr-1" /> Clear
-            </Button>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={copyConsole}
+                disabled={logs.length === 0}
+                data-testid="console-copy-all"
+                aria-label="Copy all console output"
+              >
+                {copiedConsole ? <Check className="h-3 w-3 mr-1 text-primary" aria-hidden="true" /> : <Copy className="h-3 w-3 mr-1" aria-hidden="true" />}
+                {copiedConsole ? 'Copied' : 'Copy all'}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => setLogs([])} data-testid="console-clear" aria-label="Clear the console feed">
+                <Eraser className="h-3 w-3 mr-1" aria-hidden="true" /> Clear
+              </Button>
+            </div>
           </div>
           <div className="max-h-48 overflow-y-auto font-mono text-xs space-y-0.5" aria-live="polite">
             {logs.length === 0 && <p className="text-muted-foreground py-2">console.log output and errors appear here.</p>}

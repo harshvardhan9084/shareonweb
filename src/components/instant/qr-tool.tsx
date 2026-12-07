@@ -6,7 +6,7 @@
 // encoded payload is always shown so you can verify before you print.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Copy, Check, Download, Eraser, FileArchive, TriangleAlert, ImagePlus, X } from 'lucide-react'
+import { Copy, Check, Download, Eraser, FileArchive, FileCode2, TriangleAlert, ImagePlus, X } from 'lucide-react'
 import QRLib from 'qrcode'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -36,7 +36,10 @@ const ECC_NOTE: Record<Ecc, string> = {
   H: '30% — best for logos',
 }
 
-const FG_SWATCHES = ['#0e3a30', '#1c1917', '#57534e', '#7c2d12', '#701a75', '#14532d']
+// Foreground presets — black first (the scanner-safest default), then the
+// muted darks. These are user data (what the printed modules look like), not
+// UI chrome, so a black default here is the honest choice.
+const FG_SWATCHES = ['#000000', '#1c1917', '#0e3a30', '#14532d', '#800000', '#7c2d12', '#701a75', '#57534e']
 const BG_SWATCHES = ['#ffffff', '#fefce8', '#f0fdf4', '#fdf2f8']
 
 /* ------------------------------- escaping --------------------------------- */
@@ -139,7 +142,7 @@ export function QrTool() {
   const [size, setSize] = useState(512)
   const [margin, setMargin] = useState(2)
   const [ecc, setEcc] = useState<Ecc>('M')
-  const [fg, setFg] = useState('#0e3a30')
+  const [fg, setFg] = useState('#000000')
   const [bg, setBg] = useState('#ffffff')
   const [transparent, setTransparent] = useState(false)
 
@@ -222,7 +225,9 @@ export function QrTool() {
   const payload = payloadResult.value
   const formError = payloadResult.error
 
-  const contrast = contrastRatio(fg, '#ffffff')
+  // Contrast of the modules against the background they will actually sit
+  // on — white is assumed for a transparent code (paper, most surfaces).
+  const contrast = contrastRatio(fg, transparent ? '#ffffff' : bg)
   const lowContrast = contrast < 3
   const logoNeedsEcc = logoImg !== null && (ecc === 'L' || ecc === 'M')
 
@@ -297,6 +302,38 @@ export function QrTool() {
         if (blob) downloadBlob(blob, `qr-${kind}.png`)
       }, 'image/png')
     })
+  }
+
+  // Vector export straight from the QR matrix: one <rect> per dark module
+  // (a single filled group), the quiet zone preserved, no logo. The qrcode
+  // library's own SVG renderer draws one path; building the rects here keeps
+  // the same encoder, the chosen quiet zone and the transparent-background
+  // option under our control. fg/bg only ever come from hex swatches or
+  // <input type="color">, so interpolation into the markup is safe.
+  function downloadSvg() {
+    if (!payload) return
+    try {
+      const qr = QRLib.create(payload, { errorCorrectionLevel: ecc })
+      const m = qr.modules
+      const dim = m.size + margin * 2
+      let rects = ''
+      for (let y = 0; y < m.size; y++) {
+        for (let x = 0; x < m.size; x++) {
+          if (m.data[y * m.size + x]) {
+            rects += `<rect x="${x + margin}" y="${y + margin}" width="1" height="1"/>`
+          }
+        }
+      }
+      const bgRect = transparent ? '' : `<rect width="${dim}" height="${dim}" fill="${bg}"/>`
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" width="${dim * 8}" height="${dim * 8}" shape-rendering="crispEdges">` +
+        bgRect +
+        `<g fill="${fg}">${rects}</g>` +
+        `</svg>`
+      downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `qr-${kind}.svg`)
+    } catch {
+      setDrawError('That content is too long for one QR code — shorten it.')
+    }
   }
 
   async function runBatch() {
@@ -550,7 +587,7 @@ export function QrTool() {
                       style={{ background: c }}
                     />
                   ))}
-                  <Input type="color" value={fg} onChange={(e) => setFg(e.target.value)} aria-label="Custom foreground color" data-testid="qr-fg-color" className="h-8 w-10 cursor-pointer p-0.5" />
+                  <Input type="color" value={fg} onChange={(e) => setFg(e.target.value)} aria-label="Custom foreground color" data-testid="qr-color-input" className="h-8 w-10 cursor-pointer p-0.5" />
                 </div>
               </div>
               <div>
@@ -579,7 +616,7 @@ export function QrTool() {
             </div>
             {lowContrast && (
               <p role="alert" data-testid="qr-contrast-warning" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-                Contrast {contrast.toFixed(1)}:1 is too low to scan reliably — aim for 3:1 or better by darkening the foreground or lightening the background.
+                Contrast {contrast.toFixed(1)}:1 is too low to scan reliably — aim for 3:1 or better by darkening the foreground or lightening the background. Light colors can break scanning — test before printing.
               </p>
             )}
             <div className="flex flex-wrap items-end gap-4">
@@ -696,9 +733,19 @@ export function QrTool() {
         <Button type="button" variant="ghost" size="sm" onClick={() => { setLink('https://'); setText(''); setSsid(''); setWifiPassword(''); setHiddenWifi(false); setName(''); setOrg(''); setTitle(''); setPhone(''); setEmail(''); setUrl(''); setAddress(''); setNote(''); setUpiPa(''); setUpiPn(''); setUpiAm(''); setUpiTn(''); setEmailAddr(''); setEmailSubject(''); setPhoneNum('') }}>
           <Eraser className="size-4" aria-hidden="true" /> Clear all
         </Button>
-        <Button size="sm" onClick={download} disabled={!hasContent} data-testid="qr-download">
-          <Download className="size-4" aria-hidden="true" /> Download PNG ({size} px)
-        </Button>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Button size="sm" onClick={download} disabled={!hasContent} data-testid="qr-download">
+            <Download className="size-4" aria-hidden="true" /> Download PNG ({size} px)
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={downloadSvg} disabled={!hasContent} data-testid="qr-svg-download" aria-label="Download the QR code as a vector SVG">
+            <FileCode2 className="size-4" aria-hidden="true" /> Download SVG
+          </Button>
+        </div>
+        {logoImg && (
+          <p className="max-w-sm text-center text-xs text-muted-foreground">
+            SVG export draws the plain code from the matrix — the center logo stays PNG-only.
+          </p>
+        )}
         {payload && (
           <div className="w-full max-w-sm rounded-lg border bg-stone-50 p-3">
             <div className="flex items-center justify-between gap-2">

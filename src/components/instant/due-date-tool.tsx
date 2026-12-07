@@ -8,7 +8,7 @@
 // browser-dependent value is touched during render (React 19 purity).
 
 import { useMemo, useState } from 'react'
-import { Baby, CalendarDays, Eraser } from 'lucide-react'
+import { Baby, CalendarDays, Check, Eraser } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -25,6 +25,30 @@ const CYCLE_MIN = 21
 const CYCLE_MAX = 35
 // 42w0d — the end of the typical 37–42 week birth window.
 const WEEK_42_DAYS = 294
+
+/** The textbook week-by-week outline — labels rendered verbatim, dates
+ *  derived from the gestational anchor (the tool's existing 280-day/40-week
+ *  model). Week 40 anchors to the computed due date, which carries the
+ *  cycle-length shift. */
+const WEEK_MILESTONES: Array<{ week: number; label: string }> = [
+  { week: 4, label: 'Implantation' },
+  { week: 8, label: 'Brain and limbs forming' },
+  { week: 12, label: 'End of the first trimester' },
+  { week: 16, label: 'Sex may be visible on a scan' },
+  { week: 20, label: 'Halfway — the anatomy scan window' },
+  { week: 24, label: 'Viability — outcomes vary greatly at this stage' },
+  { week: 28, label: 'Third trimester begins' },
+  { week: 32, label: 'Lungs developing' },
+  { week: 36, label: 'Early term approaches' },
+  { week: 37, label: 'Early term begins' },
+]
+
+interface WeekMilestone {
+  week: number
+  label: string
+  date: Date
+  note?: string
+}
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -168,16 +192,19 @@ export function DueDateTool() {
     }
   }, [estimate, today])
 
-  const milestones = useMemo(() => {
+  const milestones = useMemo<WeekMilestone[]>(() => {
     if (!estimate) return []
     const shift = estimate.cycleShift
     return [
-      { label: 'First trimester ends (week 12)', date: addDays(estimate.anchor, 12 * 7), note: undefined as string | undefined },
-      { label: 'Halfway point (week 20)', date: addDays(estimate.anchor, 20 * 7), note: undefined },
-      { label: 'Viability milestone (week 24)', date: addDays(estimate.anchor, 24 * 7), note: undefined },
-      { label: 'Early term begins (week 37)', date: addDays(estimate.anchor, 37 * 7), note: undefined },
+      ...WEEK_MILESTONES.map((m) => ({
+        week: m.week,
+        label: m.label,
+        date: addDays(estimate.anchor, m.week * 7),
+        note: undefined as string | undefined,
+      })),
       {
-        label: 'Estimated due date (week 40)',
+        week: 40,
+        label: 'Due window',
         date: estimate.due,
         note:
           shift !== 0
@@ -186,6 +213,18 @@ export function DueDateTool() {
       },
     ]
   }, [estimate])
+
+  /** The milestone row the current gestational week sits inside — the last
+   *  textbook week at or before today's week. Null before week 4. */
+  const currentStageWeek = useMemo<number | null>(() => {
+    if (!gestational || gestational.elapsed < 0) return null
+    const cw = Math.floor(gestational.elapsed / 7)
+    let at: number | null = null
+    for (const m of milestones) {
+      if (m.week <= cw) at = m.week
+    }
+    return at
+  }, [gestational, milestones])
 
   const trimesterLabel = gestational ? `${gestational.trimester === 1 ? '1st' : gestational.trimester === 2 ? '2nd' : '3rd'} trimester` : null
 
@@ -340,17 +379,34 @@ export function DueDateTool() {
           )}
 
           <div className="rounded-lg border bg-background p-4">
-            <p className="text-sm font-medium">Milestones</p>
-            <ul className="mt-3 space-y-2">
+            <p className="text-sm font-medium">Week-by-week milestones</p>
+            <ul className="mt-3 space-y-1" data-testid="due-milestones" aria-label="Pregnancy week milestones">
               {milestones.map((m) => {
                 const passed = today !== null && m.date.getTime() < today.getTime()
+                const isNow = currentStageWeek !== null && m.week === currentStageWeek
                 return (
-                  <li key={m.label} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                    <span className={passed ? 'text-sm text-muted-foreground' : 'text-sm'}>
-                      {m.label}
-                      {m.note && <span className="ml-1.5 text-xs text-muted-foreground">({m.note})</span>}
+                  <li
+                    key={m.week}
+                    className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg px-2.5 py-2 ${
+                      isNow ? 'border border-primary/50 bg-accent/50' : passed ? 'opacity-70' : ''
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      {passed ? (
+                        <Check className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                      ) : (
+                        <span className="size-4 shrink-0" aria-hidden="true" />
+                      )}
+                      <span className="w-12 shrink-0 font-mono text-xs font-semibold tabular-nums text-muted-foreground">
+                        Wk {m.week}
+                      </span>
+                      <span className={passed ? 'text-sm text-muted-foreground' : 'text-sm'}>
+                        {m.label}
+                        {m.note && <span className="ml-1.5 text-xs text-muted-foreground">({m.note})</span>}
+                      </span>
                     </span>
                     <span className="flex items-center gap-2">
+                      {isNow && <Badge>you are here</Badge>}
                       {passed && (
                         <Badge variant="outline" className="text-muted-foreground">
                           passed
@@ -359,7 +415,7 @@ export function DueDateTool() {
                       <span
                         className={
                           passed
-                            ? 'font-mono text-xs tabular-nums text-muted-foreground line-through'
+                            ? 'font-mono text-xs tabular-nums text-muted-foreground'
                             : 'font-mono text-xs tabular-nums'
                         }
                       >
@@ -372,6 +428,7 @@ export function DueDateTool() {
             </ul>
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
               About 80% of births happen between week 37 and week 42 — the due date is a midpoint, not a deadline.
+              Every pregnancy differs — these week labels are the textbook outline, and your clinician's dates win.
             </p>
           </div>
 

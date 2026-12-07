@@ -86,6 +86,20 @@ export function QuadraticTool() {
       ? `y = ${av === 1 ? '' : fx(av)}(${fx(-r1) === '0' ? 'x' : `(x ${term(-r1)})`})(${fx(-r2) === '0' ? 'x' : `(x ${term(-r2)})`})`.replace('(x)', 'x')
       : null
 
+  // Vertex form y = a(x − h)² + k with h = −b/2a and k = c − b²/4a — i.e. the
+  // expansion of the vertex point already shown below. The sign is folded
+  // into each term the same way the factored form does it: h = 2.5 prints
+  // (x − 2.5), h = −3 prints (x + 3), and k = 0 drops the constant rather
+  // than printing a dishonest "+ 0".
+  const vertexFormStr = valid
+    ? `y = ${av === 1 ? '' : av === -1 ? '−' : fx(av)}(${fx(-vertexX) === '0' ? 'x' : `x ${term(-vertexX)}`})²${vertexY === 0 ? '' : ` ${term(vertexY)}`}`.replace('(x)', 'x')
+    : null
+
+  // √D is irrational whenever D is positive but not a perfect square — the
+  // roots then print rounded, and the explainer says so instead of implying
+  // the decimals are exact.
+  const sqrtDIsRound = Math.abs(Math.round(sqrtD) - sqrtD) < 1e-9
+
   // SVG plot: x range spans the interesting region around the vertex, y range
   // from real samples; everything below is precomputed pixel-space geometry
   // so the JSX stays a pure render.
@@ -229,6 +243,28 @@ export function QuadraticTool() {
             </p>
             <p className="mt-1 text-xs text-muted-foreground">{opensUp ? 'opens upward' : 'opens downward'}, y-intercept (0, {fx(cv)})</p>
           </div>
+        </div>
+      )}
+
+      {valid && roots && (
+        <div className="rounded-xl border bg-card p-4" data-testid="quad-explainer">
+          <p className="text-sm font-semibold">What the discriminant means — and the vertex form</p>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+            <span className="font-mono text-foreground/80">D = {fx(D)}</span>
+            {D > 0
+              ? ` — positive: √D is a real number, so the formula produces two distinct real roots and the parabola crosses the x-axis twice. √D = ${fx(sqrtD)}${sqrtDIsRound ? '' : ' — irrational, so the roots print rounded to 6 decimals'}.`
+              : D === 0
+                ? ' — zero: √D = 0, so the ± branch collapses and both copies of the formula give the same value. One repeated root, sitting exactly at the vertex on the x-axis.'
+                : ' — negative: a real √D does not exist, so the two roots are a complex conjugate pair a ± bi and the parabola never crosses the x-axis.'}
+          </p>
+          <p className="mt-3 text-sm font-semibold">Vertex form</p>
+          <p data-testid="quad-vertex-form" className="mt-1 font-mono text-sm font-semibold leading-relaxed text-foreground/90">
+            {vertexFormStr}
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            y = a(x − h)² + k with h = −b/2a = {fx(vertexX)} and k = c − b²/4a = {fx(vertexY)} — the turning point is
+            ({' '}{fx(vertexX)}, {fx(vertexY)}), {opensUp ? 'the minimum' : 'the maximum'} of the parabola.
+          </p>
         </div>
       )}
 

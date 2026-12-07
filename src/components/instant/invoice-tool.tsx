@@ -2,7 +2,11 @@
 
 // Invoice Studio — line items, discount, tax-on-the-post-discount-base,
 // shipping, notes; a live printable sheet and a print stylesheet that shows
-// only the invoice when the browser prints (or saves as PDF). All math is
+// only the invoice when the browser prints (or saves as PDF). The currency is
+// a select (INR/USD/EUR/GBP/JPY/AUD/CAD/AED with correct symbol placement —
+// the dirham prefixes its symbol with a space, CLDR ar-AE style — plus a
+// custom symbol) and the tax label is editable text (GST / VAT / Sales Tax /
+// anything), feeding the totals block and the printed sheet. All math is
 // plain JS in this tab, nothing is sent anywhere, and the whole draft
 // autosaves to this browser's localStorage (key sow-invoice-v1) so an
 // accidental reload never costs you an invoice; Clear all restores the
@@ -19,7 +23,9 @@ import { cn } from '@/lib/utils'
 
 interface Item { id: number; desc: string; qty: string; rate: string }
 
-/** Everything the user authors on an invoice — one draft object, one key. */
+/** Everything the user authors on an invoice — one draft object, one key.
+ *  `taxLabel` arrived later than the v1 key: drafts saved before it exist read
+ *  as undefined and fall back to “Tax” below, so old invoices keep printing. */
 interface InvoiceDraft {
   seller: string
   buyer: string
@@ -28,6 +34,7 @@ interface InvoiceDraft {
   due: string
   currency: string
   customCurrency: string
+  taxLabel: string
   items: Item[]
   discountMode: 'percent' | 'flat'
   discount: string
@@ -39,20 +46,29 @@ interface InvoiceDraft {
 
 const DRAFT_KEY = 'sow-invoice-v1'
 
-const CURRENCIES = [
-  { symbol: '$', label: '$ Dollar' },
-  { symbol: '€', label: '€ Euro' },
-  { symbol: '£', label: '£ Pound' },
-  { symbol: '₹', label: '₹ Rupee' },
-  { symbol: '¥', label: '¥ Yen' },
-  { symbol: 'A$', label: 'A$ Australian dollar' },
-  { symbol: 'C$', label: 'C$ Canadian dollar' },
+/** Symbol placement follows each currency's own convention: $/€/£/₹/¥ prefix
+ *  tight; the UAE dirham prefixes its symbol with a space (CLDR ar-AE reads
+ *  “د.إ 12,345.67”). The `gap` flag carries that space into money(). */
+const CURRENCIES: Array<{ symbol: string; label: string; gap?: boolean }> = [
+  { symbol: '$', label: '$ Dollar (USD)' },
+  { symbol: '₹', label: '₹ Rupee (INR)' },
+  { symbol: '€', label: '€ Euro (EUR)' },
+  { symbol: '£', label: '£ Pound (GBP)' },
+  { symbol: '¥', label: '¥ Yen (JPY)' },
+  { symbol: 'د.إ', label: 'د.إ Dirham (AED)', gap: true },
+  { symbol: 'A$', label: 'A$ Australian dollar (AUD)' },
+  { symbol: 'C$', label: 'C$ Canadian dollar (CAD)' },
 ]
 
 const today = () => new Date().toISOString().slice(0, 10)
 const daysFromNow = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10)
 
 /** The prefilled sample invoice — kept exactly as the tool always shipped. */
+const DEFAULT_TAX_LABEL = 'Tax'
+/** GST / VAT / Sales Tax are one click away in the field's datalist; any other
+ *  text (IGST, TVA, „MwSt.“…) is typed straight in. */
+const TAX_LABEL_PRESETS = ['GST', 'VAT', 'Sales Tax', 'IGST']
+
 const defaultDraft = (): InvoiceDraft => ({
   seller: 'Your name / business\nAddress line\nemail@example.com',
   buyer: 'Client name\nClient address',
@@ -61,6 +77,7 @@ const defaultDraft = (): InvoiceDraft => ({
   due: daysFromNow(14),
   currency: '$',
   customCurrency: '',
+  taxLabel: DEFAULT_TAX_LABEL,
   items: [
     { id: 1, desc: 'Website design', qty: '1', rate: '500' },
     { id: 2, desc: 'Hosting (12 months)', qty: '1', rate: '120' },
@@ -73,8 +90,8 @@ const defaultDraft = (): InvoiceDraft => ({
   terms: 'Payment due within 14 days by bank transfer.',
 })
 
-function money(n: number, symbol: string): string {
-  return `${symbol}${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+function money(n: number, symbol: string, gap = false): string {
+  return `${symbol}${gap ? ' ' : ''}${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
 const PRINT_CSS = `
@@ -97,6 +114,9 @@ const PRINT_CSS = `
 export function InvoiceTool() {
   const [draft, setDraft, { reset: resetDraft }] = useDraft<InvoiceDraft>(DRAFT_KEY, defaultDraft())
   const { seller, buyer, number, issue, due, currency, customCurrency, items, discountMode, discount, taxRate, shipping, notes, terms } = draft
+  // Old stored drafts predate taxLabel — undefined falls back to “Tax” so they
+  // keep printing exactly as before the label became editable.
+  const taxLabel = (typeof draft.taxLabel === 'string' ? draft.taxLabel : '').trim() || DEFAULT_TAX_LABEL
 
   const patch = (partial: Partial<InvoiceDraft>) => setDraft((d) => ({ ...d, ...partial }))
   const patchItem = (id: number, key: keyof Item, value: string) =>
@@ -107,6 +127,7 @@ export function InvoiceTool() {
     setDraft((d) => ({ ...d, items: d.items.length > 1 ? d.items.filter((x) => x.id !== id) : d.items }))
 
   const symbol = currency === 'custom' ? customCurrency || '$' : currency
+  const currencyGap = CURRENCIES.find((c) => c.symbol === currency)?.gap ?? false
 
   const math = useMemo(() => {
     const subtotal = items.reduce((acc, it) => {
@@ -167,6 +188,7 @@ export function InvoiceTool() {
                 <Label htmlFor="inv-currency" className={cn(labelCls, 'mt-3 block')}>Currency</Label>
                 <select
                   id="inv-currency"
+                  data-testid="invoice-currency"
                   value={currency}
                   onChange={(e) => patch({ currency: e.target.value })}
                   className="mt-1.5 h-9 w-full rounded-md border bg-background px-3 text-sm"
@@ -259,7 +281,7 @@ export function InvoiceTool() {
                 </div>
               ))}
             </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <Label htmlFor="inv-discount" className={labelCls}>Discount</Label>
                 <div className="mt-1.5 flex gap-1.5">
@@ -285,7 +307,7 @@ export function InvoiceTool() {
                 </div>
               </div>
               <div>
-                <Label htmlFor="inv-tax" className={labelCls}>Tax / VAT %</Label>
+                <Label htmlFor="inv-tax" className={labelCls}>Tax %</Label>
                 <Input
                   id="inv-tax"
                   type="number"
@@ -296,6 +318,24 @@ export function InvoiceTool() {
                   className={cn(field, 'font-mono')}
                   placeholder="0"
                 />
+              </div>
+              <div>
+                <Label htmlFor="inv-tax-label" className={labelCls}>Tax label</Label>
+                <Input
+                  id="inv-tax-label"
+                  data-testid="invoice-tax-label"
+                  value={draft.taxLabel ?? DEFAULT_TAX_LABEL}
+                  onChange={(e) => patch({ taxLabel: e.target.value })}
+                  className={field}
+                  list="invoice-tax-label-presets"
+                  placeholder={DEFAULT_TAX_LABEL}
+                  aria-label="Tax label printed on the invoice (GST, VAT, Sales Tax or any text)"
+                />
+                <datalist id="invoice-tax-label-presets">
+                  {TAX_LABEL_PRESETS.map((t) => (
+                    <option key={t} value={t} />
+                  ))}
+                </datalist>
               </div>
               <div>
                 <Label htmlFor="inv-shipping" className={labelCls}>Shipping</Label>
@@ -326,18 +366,19 @@ export function InvoiceTool() {
           <div className="rounded-xl border bg-card p-4 text-sm sm:p-5">
             <h2 className="text-sm font-semibold">The math, shown</h2>
             <dl className="mt-2.5 space-y-1.5 font-mono text-[13px]">
-              <div className="flex justify-between"><dt>Subtotal</dt><dd>{money(math.subtotal, symbol)}</dd></div>
+              <div className="flex justify-between"><dt>Subtotal</dt><dd>{money(math.subtotal, symbol, currencyGap)}</dd></div>
               <div className="flex justify-between">
                 <dt>Discount {discount ? (discountMode === 'percent' ? `(${discount}%)` : '(flat)') : ''}</dt>
-                <dd>−{money(math.discountValue, symbol)}</dd>
+                <dd>−{money(math.discountValue, symbol, currencyGap)}</dd>
               </div>
-              <div className="flex justify-between"><dt>Taxable base</dt><dd>{money(math.base, symbol)}</dd></div>
-              <div className="flex justify-between"><dt>Tax {taxRate ? `(${taxRate}% of base)` : ''}</dt><dd>{money(math.tax, symbol)}</dd></div>
-              <div className="flex justify-between"><dt>Shipping</dt><dd>{money(math.ship, symbol)}</dd></div>
-              <div className="flex justify-between border-t pt-1.5 font-semibold"><dt>Total</dt><dd>{money(math.total, symbol)}</dd></div>
+              <div className="flex justify-between"><dt>Taxable base</dt><dd>{money(math.base, symbol, currencyGap)}</dd></div>
+              <div className="flex justify-between"><dt>{taxLabel}{taxRate ? ` (${taxRate}% of base)` : ''}</dt><dd>{money(math.tax, symbol, currencyGap)}</dd></div>
+              <div className="flex justify-between"><dt>Shipping</dt><dd>{money(math.ship, symbol, currencyGap)}</dd></div>
+              <div className="flex justify-between border-t pt-1.5 font-semibold"><dt>Total</dt><dd>{money(math.total, symbol, currencyGap)}</dd></div>
             </dl>
             <p className="mt-2 text-xs text-muted-foreground">
-              Tax applies to the post-discount base — discount first, then tax, then shipping on top.
+              Tax applies to the post-discount base — discount first, then tax, then shipping on top. The
+              tax label above (GST, VAT, Sales Tax or anything you type) is what prints on the sheet.
             </p>
           </div>
         </div>
@@ -387,8 +428,8 @@ export function InvoiceTool() {
                       <tr key={it.id} className="border-b last:border-0">
                         <td className="py-1.5 pr-2">{it.desc || <span className="text-muted-foreground">—</span>}</td>
                         <td className="py-1.5 text-right font-mono">{Number.isFinite(qty) ? qty : '—'}</td>
-                        <td className="py-1.5 text-right font-mono">{Number.isFinite(rate) ? money(rate, symbol) : '—'}</td>
-                        <td className="py-1.5 text-right font-mono">{money(amount, symbol)}</td>
+                        <td className="py-1.5 text-right font-mono">{Number.isFinite(rate) ? money(rate, symbol, currencyGap) : '—'}</td>
+                        <td className="py-1.5 text-right font-mono">{money(amount, symbol, currencyGap)}</td>
                       </tr>
                     )
                   })}
@@ -397,13 +438,13 @@ export function InvoiceTool() {
               <div className="mt-4 flex justify-end">
                 <table className="w-64 text-xs">
                   <tbody className="[&_td]:py-1">
-                    <tr><td>Subtotal</td><td className="text-right font-mono">{money(math.subtotal, symbol)}</td></tr>
+                    <tr><td>Subtotal</td><td className="text-right font-mono">{money(math.subtotal, symbol, currencyGap)}</td></tr>
                     {math.discountValue > 0 && (
-                      <tr><td>Discount{discountMode === 'percent' && discount ? ` (${discount}%)` : ''}</td><td className="text-right font-mono">−{money(math.discountValue, symbol)}</td></tr>
+                      <tr><td>Discount{discountMode === 'percent' && discount ? ` (${discount}%)` : ''}</td><td className="text-right font-mono">−{money(math.discountValue, symbol, currencyGap)}</td></tr>
                     )}
-                    {math.tax > 0 && <tr><td>Tax{taxRate ? ` (${taxRate}%)` : ''}</td><td className="text-right font-mono">{money(math.tax, symbol)}</td></tr>}
-                    {math.ship > 0 && <tr><td>Shipping</td><td className="text-right font-mono">{money(math.ship, symbol)}</td></tr>}
-                    <tr className="border-t font-semibold"><td className="pt-1.5">Total</td><td className="pt-1.5 text-right font-mono">{money(math.total, symbol)}</td></tr>
+                    {math.tax > 0 && <tr><td>{taxLabel}{taxRate ? ` (${taxRate}%)` : ''}</td><td className="text-right font-mono">{money(math.tax, symbol, currencyGap)}</td></tr>}
+                    {math.ship > 0 && <tr><td>Shipping</td><td className="text-right font-mono">{money(math.ship, symbol, currencyGap)}</td></tr>}
+                    <tr className="border-t font-semibold"><td className="pt-1.5">Total</td><td className="pt-1.5 text-right font-mono">{money(math.total, symbol, currencyGap)}</td></tr>
                   </tbody>
                 </table>
               </div>

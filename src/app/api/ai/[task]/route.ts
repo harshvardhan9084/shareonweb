@@ -63,6 +63,7 @@ interface Body {
   target?: string
   count?: number
   level?: string
+  length?: 'short' | 'medium' | 'long'
 }
 
 const SYSTEMS: Record<AiTask, string> = {
@@ -92,7 +93,14 @@ function taskPrompt(task: AiTask, b: Body): string | null {
       const src = (b.text || '').trim()
       if (src.length < 40) return null
       const clipped = src.slice(0, TEXT_CAP)
-      return `Summarize the following content. Structure: a one-sentence TL;DR, then 3-6 bullet points covering the substance, then one "So what" line. Keep the language of the source.\n\n---\n${clipped}\n---`
+      // Length choice from the tool's Short/Medium/Long pills (default medium).
+      const shape =
+        b.length === 'short'
+          ? 'Structure: a one-sentence TL;DR followed by 3-4 sentences of prose total — no bullet points.'
+          : b.length === 'long'
+            ? 'Structure: a one-sentence TL;DR, then 8-10 bullet points covering the substance in depth, then a short paragraph per major section, then one "So what" line.'
+            : 'Structure: a one-sentence TL;DR, then 3-6 bullet points covering the substance, then one "So what" line.'
+      return `Summarize the following content. ${shape} Keep the language of the source.\n\n---\n${clipped}\n---`
     }
     case 'chat-doc': {
       const doc = (b.docText || '').trim()

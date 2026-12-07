@@ -1,17 +1,24 @@
 'use client'
 
 // Screen & Mic Recorder — the browser's own capture and MediaRecorder, wired
-// to an honest local lifecycle: pick a surface, record with pause/resume,
-// stop, keep or discard the WebM. Nothing is ever uploaded; there is no
-// upload code on this page.
+// to an honest local lifecycle: pick a surface, record with pause/resume, see
+// the live input level on a 20-segment meter, stop, keep or discard the WebM.
+// Nothing is ever uploaded; there is no upload code on this page.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CircleDot, Download, Loader2, Mic, Monitor, Pause, Play, Square, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
 
 type Phase = 'idle' | 'recording' | 'paused' | 'done'
 type Surface = 'screen' | 'mic'
+
+const METER_SEGMENTS = 20
+// Meter segment bands: green through ~70%, amber to ~90%, red near clipping
+// — the same calibration as the device-test tool's microphone meter.
+const meterBand = (i: number): string =>
+  i < 14 ? 'bg-emerald-500' : i < 18 ? 'bg-amber-500' : 'bg-destructive'
 
 /** Pick the best recorder mime the browser actually supports. */
 function pickMime(withVideo: boolean): string {
@@ -43,6 +50,13 @@ export function RecorderTool() {
   const [elapsed, setElapsed] = useState(0)
   const [result, setResult] = useState<{ blob: Blob; seconds: number; mime: string; withVideo: boolean } | null>(null)
 
+  // live input level — AnalyserNode over the capture's audio track, mirrored
+  // from the device-test tool's mic meter (read-only reference there)
+  const [meter, setMeter] = useState<{ level: number; peak: number }>({ level: 0, peak: 0 })
+  const [meterNote, setMeterNote] = useState<string | null>(null)
+  const meterRafRef = useRef<number | null>(null)
+  const audioCtxRef = useRef<AudioContext | null>(null)
+
   const recorderRef = useRef<MediaRecorder | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const chunksRef = useRef<BlobPart[]>([])
@@ -68,6 +82,44 @@ export function RecorderTool() {
     streamRef.current?.getTracks().forEach((t) => t.stop())
     streamRef.current = null
     if (videoRef.current) videoRef.current.srcObject = null
+    // metering rides on the stream, so it stops with it
+    if (meterRafRef.current != null) {
+      cancelAnimationFrame(meterRafRef.current)
+      meterRafRef.current = null
+    }
+    void audioCtxRef.current?.close().catch(() => undefined)
+    audioCtxRef.current = null
+    setMeter({ level: 0, peak: 0 })
+  }, [])
+
+  /** Start the RMS level meter over a capture that actually has audio. */
+  const startMetering = useCallback((stream: MediaStream) => {
+    if (!stream.getAudioTracks().length) {
+      setMeterNote('This capture has no audio track (screen-only) — the meter has nothing to read.')
+      return
+    }
+    try {
+      const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+      const ctx = new Ctx()
+      audioCtxRef.current = ctx
+      const src = ctx.createMediaStreamSource(stream)
+      const analyser = ctx.createAnalyser()
+      analyser.fftSize = 2048
+      src.connect(analyser)
+      const buf = new Float32Array(analyser.fftSize)
+      setMeterNote(null)
+      const tick = () => {
+        analyser.getFloatTimeDomainData(buf)
+        let sum = 0
+        for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i]
+        const level = Math.min(1, Math.sqrt(sum / buf.length) * 3)
+        setMeter((m) => ({ level, peak: Math.max(m.peak, level) }))
+        meterRafRef.current = requestAnimationFrame(tick)
+      }
+      meterRafRef.current = requestAnimationFrame(tick)
+    } catch {
+      setMeterNote('This browser would not open an audio analyser for the input — the recording itself is unaffected.')
+    }
   }, [])
 
   const startRecording = useCallback(async () => {
@@ -99,6 +151,7 @@ export function RecorderTool() {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       }
       streamRef.current = stream
+      startMetering(stream)
 
       // honest live preview: muted, so no feedback loop
       if (videoRef.current && withVideo) {
@@ -151,7 +204,7 @@ export function RecorderTool() {
       }
       setPhase('idle')
     }
-  }, [surface, mixMic, stopTracks])
+  }, [surface, mixMic, stopTracks, startMetering])
 
   // keep the ref in sync with the visible timer
   useEffect(() => {
@@ -237,11 +290,11 @@ export function RecorderTool() {
           )}
           {(phase === 'recording' || phase === 'paused') && (
             <>
-              <Button variant="destructive" onClick={stopRecording}>
+              <Button variant="destructive" onClick={stopRecording} data-testid="recorder-stop">
                 <Square className="size-4" aria-hidden="true" />
                 Stop
               </Button>
-              <Button variant="outline" onClick={togglePause}>
+              <Button variant="outline" onClick={togglePause} data-testid="recorder-pause">
                 {phase === 'recording' ? (
                   <>
                     <Pause className="size-4" aria-hidden="true" /> Pause
@@ -266,6 +319,43 @@ export function RecorderTool() {
             </>
           )}
         </div>
+
+        {/* live input level — same 20-segment calibration as the device-test mic meter */}
+        {(phase === 'recording' || phase === 'paused') && (
+          <div className="mt-4" data-testid="recorder-vu">
+            <div
+              role="meter"
+              aria-label="Live input level"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(meter.level * 100)}
+              className="flex h-4 w-full gap-0.5"
+            >
+              {Array.from({ length: METER_SEGMENTS }, (_, i) => {
+                const lit = Math.round(Math.min(1, Math.max(0, meter.level)) * METER_SEGMENTS)
+                const peakSeg = Math.min(METER_SEGMENTS - 1, Math.round(Math.min(1, Math.max(0, meter.peak)) * METER_SEGMENTS) - 1)
+                return (
+                  <div
+                    key={i}
+                    className={cn(
+                      'flex-1 rounded-[2px]',
+                      i < lit ? meterBand(i) : i === peakSeg && meter.peak > 0 ? 'bg-foreground/70' : 'bg-muted',
+                    )}
+                  />
+                )
+              })}
+            </div>
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              {meterNote ??
+                `Input level ${Math.round(meter.level * 100)}% (RMS) — green below 70% · amber to 90% · red near clipping. The grey block marks the held peak.`}
+            </p>
+          </div>
+        )}
+
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+          Pause keeps one take: on resume, most browsers continue the same file, so you get a single
+          merged clip — the paused stretch simply is not in it. Trim leftovers afterwards in the audio tool.
+        </p>
 
         {/* muted live preview of the screen take */}
         {(phase === 'recording' || phase === 'paused') && surface === 'screen' && (

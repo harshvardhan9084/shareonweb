@@ -6,9 +6,10 @@
 // stylized proxy. Doctrine: DESIGN.md at the repo root.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AudioLines, Download, Loader2, Scissors, Waves } from 'lucide-react'
+import { AudioLines, Download, Loader2, Pause, Play, Scissors, Waves } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
 import { downloadBlob, DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
 import {
   applyFades,
@@ -53,10 +54,107 @@ export function AudioTool() {
   const [mp3Kbps, setMp3Kbps] = useState(192)
   const [rendering, setRendering] = useState(false)
   const [result, setResult] = useState<RenderResult | null>(null)
+
+  // audition state — a preview <audio> plays the raw selection so the trim
+  // can be looped and speed-tested before committing to a render. The export
+  // itself still bakes speed/normalize/fades into a fresh file.
+  const [playing, setPlaying] = useState(false)
+  const [previewRate, setPreviewRate] = useState(1)
+  const [keepPitch, setKeepPitch] = useState(true)
+  const [loopSel, setLoopSel] = useState(false)
+  const [previewNote, setPreviewNote] = useState<string | null>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const mergeRef = useRef(false)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const previewUrlRef = useRef<string | null>(null)
+  const builtKeyRef = useRef('')
+  const playingRef = useRef(false)
 
   const total = clips.length ? clips.reduce((a, c) => a + c.buffer.duration, 0) : 0
+  const hasSelection = selEnd - selStart > 0.05
+
+  // -------------------------------------------------------------- audition
+  // Encode the current selection span (unprocessed) as a WAV and hand it to
+  // the preview <audio>. Rebuilt whenever the selection or clip set changes.
+  const buildPreview = useCallback(() => {
+    if (!clips.length) return
+    const source =
+      mergeRef.current && clips.length > 1
+        ? concatBuffers(clips.map((c) => c.buffer))
+        : clips[0].buffer
+    const start = Math.max(0, Math.min(selStart, source.duration - 0.05))
+    const end = Math.max(start + 0.05, Math.min(selEnd, source.duration))
+    const span = renderClip(source, start, end, 1, 1)
+    const blob = encodeWav16(span)
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+    const url = URL.createObjectURL(blob)
+    previewUrlRef.current = url
+    builtKeyRef.current = `${selStart.toFixed(2)}|${selEnd.toFixed(2)}|${clips.length}`
+    if (audioRef.current) audioRef.current.src = url
+  }, [clips, selStart, selEnd])
+
+  const stopPreview = useCallback(() => {
+    audioRef.current?.pause()
+    setPlaying(false)
+    playingRef.current = false
+  }, [])
+
+  const togglePlay = useCallback(() => {
+    const el = audioRef.current
+    if (!el || !clips.length) return
+    if (playingRef.current) {
+      stopPreview()
+      return
+    }
+    if (!hasSelection) {
+      setPreviewNote('Select a region longer than zero seconds to hear it — drag on the waveform or use the Start/End fields.')
+      return
+    }
+    setPreviewNote(null)
+    const key = `${selStart.toFixed(2)}|${selEnd.toFixed(2)}|${clips.length}`
+    if (builtKeyRef.current !== key || !el.src) buildPreview()
+    el.playbackRate = previewRate
+    el.preservesPitch = keepPitch
+    el.loop = loopSel
+    void el
+      .play()
+      .then(() => {
+        playingRef.current = true
+        setPlaying(true)
+      })
+      .catch(() => setPreviewNote('Playback was blocked by the browser — press Play again.'))
+  }, [clips, hasSelection, keepPitch, loopSel, previewRate, selEnd, selStart, buildPreview, stopPreview])
+
+  // speed / pitch / loop apply live — including mid-playback
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.playbackRate = previewRate
+  }, [previewRate])
+  useEffect(() => {
+    const el = audioRef.current
+    if (el) {
+      el.preservesPitch = keepPitch
+      ;(el as HTMLMediaElement & { webkitPreservesPitch?: boolean }).webkitPreservesPitch = keepPitch
+    }
+  }, [keepPitch])
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.loop = loopSel
+  }, [loopSel])
+
+  // selection edits stop the preview — the next Play rebuilds the new region
+  useEffect(() => {
+    if (playingRef.current) {
+      stopPreview()
+      setPreviewNote('Selection changed — preview stopped. Play again to hear the new region.')
+    }
+  }, [selStart, selEnd, stopPreview])
+
+  // release the preview object URL when the tool unmounts
+  useEffect(
+    () => () => {
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+    },
+    [],
+  )
 
   // ------------------------------------------------------------- waveform
   useEffect(() => {
@@ -138,6 +236,15 @@ export function AudioTool() {
   const onFiles = useCallback(async (files: File[]) => {
     setError(null)
     setResult(null)
+    stopPreview()
+    setPreviewNote(null)
+    setLoopSel(false)
+    setPreviewRate(1)
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current)
+      previewUrlRef.current = null
+    }
+    builtKeyRef.current = ''
     setDecoding(true)
     try {
       const ctx = new AudioContext()
@@ -169,7 +276,7 @@ export function AudioTool() {
     } finally {
       setDecoding(false)
     }
-  }, [])
+  }, [stopPreview])
 
   // --------------------------------------------------------------- render
   const render = useCallback(async () => {
@@ -279,6 +386,15 @@ export function AudioTool() {
               size="sm"
               className="ml-auto"
               onClick={() => {
+                stopPreview()
+                setPreviewNote(null)
+                setLoopSel(false)
+                setPreviewRate(1)
+                if (previewUrlRef.current) {
+                  URL.revokeObjectURL(previewUrlRef.current)
+                  previewUrlRef.current = null
+                }
+                builtKeyRef.current = ''
                 setClips([])
                 setResult(null)
                 setError(null)
@@ -295,6 +411,77 @@ export function AudioTool() {
             aria-label="Waveform — click to move a selection edge"
             role="img"
           />
+
+          {/* audition: play the raw selection, speed it, loop it */}
+          <div className="mt-3 rounded-lg border bg-muted/30 p-3">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={togglePlay}
+                disabled={!hasSelection}
+                data-testid="audio-preview-toggle"
+                aria-label={playing ? 'Pause selection preview' : 'Play selection preview'}
+              >
+                {playing ? (
+                  <Pause className="size-4" aria-hidden="true" />
+                ) : (
+                  <Play className="size-4" aria-hidden="true" />
+                )}
+                {playing ? 'Pause preview' : 'Play selection'}
+              </Button>
+              <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                Preview speed
+                <select
+                  data-testid="audio-speed"
+                  aria-label="Preview playback speed"
+                  className="h-8 rounded-md border bg-background px-2 text-sm"
+                  value={previewRate}
+                  onChange={(e) => setPreviewRate(Number(e.target.value))}
+                >
+                  {[0.5, 0.75, 1, 1.25, 1.5, 2].map((v) => (
+                    <option key={v} value={v}>
+                      {v}×
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <Switch
+                  checked={keepPitch}
+                  onCheckedChange={setKeepPitch}
+                  data-testid="audio-preserve-pitch"
+                  aria-label="Preserve pitch during preview — off gives the chipmunk effect"
+                />
+                Keep original pitch <span className="font-normal">(off = chipmunk effect)</span>
+              </label>
+              <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <Switch
+                  checked={loopSel}
+                  onCheckedChange={(v) => {
+                    setLoopSel(v)
+                    if (v && !hasSelection) {
+                      setPreviewNote('Make a selection longer than zero seconds first — loop needs a region to replay.')
+                    }
+                  }}
+                  data-testid="audio-loop-selection"
+                  aria-label="Loop the selected region continuously"
+                  disabled={!hasSelection}
+                />
+                Loop selection
+              </label>
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">
+              {hasSelection
+                ? `Auditions the raw selection (${fmtTime(selEnd - selStart)})${loopSel ? ' · looping until paused' : ''} — fades, normalize and the render-speed bake only into the exported file.`
+                : 'Make a selection longer than zero seconds to hear it — loop and play stay disabled until then.'}
+            </p>
+            {previewNote && <p className="mt-1 text-xs text-muted-foreground">{previewNote}</p>}
+            <audio ref={audioRef} className="hidden" onPause={() => {
+              playingRef.current = false
+              setPlaying(false)
+            }} />
+          </div>
 
           {/* selection */}
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">

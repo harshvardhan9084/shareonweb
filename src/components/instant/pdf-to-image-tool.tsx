@@ -134,7 +134,7 @@ export function PdfToImageTool() {
         if (!ctx) throw new Error('Canvas is unavailable in this browser')
         ctx.fillStyle = '#ffffff'
         ctx.fillRect(0, 0, canvas.width, canvas.height) // JPG has no alpha
-        await page.render({ canvasContext: ctx, viewport, canvas }).promise
+        await page.render({ canvasContext: ctx, viewport }).promise
         const blob = await new Promise<Blob | null>((resolve) =>
           canvas.toBlob(resolve, format === 'png' ? 'image/png' : 'image/jpeg', quality),
         )

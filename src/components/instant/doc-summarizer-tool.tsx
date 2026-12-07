@@ -3,8 +3,10 @@
 // AI Document Summarizer — the owner's priority #3. PDF, DOCX, TXT/MD or
 // pasted text in; a structured summary out. Extraction runs on this device
 // (pdf.js / mammoth); the summary runs on ShareOnWeb's server against the
-// AI provider, and the notice below says exactly that. The pasted text and
-// the last summary autosave to localStorage; uploaded files are never kept.
+// AI provider, and the notice below says exactly that. A length choice
+// (short / medium / long) is included in every summarize request body.
+// The pasted text and the last summary autosave to localStorage; uploaded
+// files are never kept.
 
 import { useCallback, useState } from 'react'
 import { Copy, Check, Eraser, FileText, Loader2 } from 'lucide-react'
@@ -18,15 +20,26 @@ import { useDraft } from '@/hooks/use-draft'
 
 const MAX_CHARS = 24_000
 
+// Summary length choices — sent to the gateway as `length` in the request
+// body so the summarize prompt can shape its answer around them.
+type SummaryLength = 'short' | 'medium' | 'long'
+
+const SUMMARY_LENGTHS: Array<{ id: SummaryLength; label: string; hint: string }> = [
+  { id: 'short', label: 'Short', hint: 'a few sentences' },
+  { id: 'medium', label: 'Medium', hint: 'TL;DR + bullets' },
+  { id: 'long', label: 'Long', hint: 'detailed rundown' },
+]
+
 const SAMPLE_TEXT =
   'Quarterly revenue grew 14 percent to 42 crore rupees, led by the subscription tier, which added 9,000 paying users. Margins tightened slightly because freight costs rose through the second half. The board approved hiring for two engineering roles and deferred the warehouse expansion to the next financial year.'
 
 interface DocSummarizerDraft {
   text: string
   summary: string
+  length?: SummaryLength
 }
 
-const DEFAULT_DRAFT: DocSummarizerDraft = { text: SAMPLE_TEXT, summary: '' }
+const DEFAULT_DRAFT: DocSummarizerDraft = { text: SAMPLE_TEXT, summary: '', length: 'medium' }
 
 async function docToText(file: File): Promise<string> {
   const name = file.name.toLowerCase()
@@ -88,20 +101,22 @@ export function DocSummarizerTool() {
     }
   }, [setDraft])
 
+  const summaryLength: SummaryLength = draft.length ?? 'medium'
+
   const run = useCallback(async () => {
     if (text.trim().length < 40) return
     setRunning(true)
     setError(null)
     setCopied(false)
     try {
-      const result = await callAiTask('summarize', { text })
+      const result = await callAiTask('summarize', { text, length: summaryLength })
       setDraft((d) => ({ ...d, summary: result.text }))
     } catch (err) {
       setError(err instanceof AiCallError ? err : new AiCallError('Something went wrong.', 'error'))
     } finally {
       setRunning(false)
     }
-  }, [text, setDraft])
+  }, [text, summaryLength, setDraft])
 
   const clearAll = useCallback(() => {
     resetDraft()
@@ -152,6 +167,34 @@ export function DocSummarizerTool() {
           {text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()} characters
           {overCap ? ' — trim it down a little' : ''}
         </p>
+      </div>
+
+      <div className="mt-4">
+        <div
+          role="radiogroup"
+          aria-label="Summary length"
+          data-testid="summary-length"
+          className="flex flex-wrap items-center gap-2"
+        >
+          <span className="text-xs font-medium text-muted-foreground">Summary length:</span>
+          {SUMMARY_LENGTHS.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              role="radio"
+              aria-checked={summaryLength === l.id}
+              data-testid={`summary-length-${l.id}`}
+              onClick={() => setDraft((d) => ({ ...d, length: l.id }))}
+              title={l.hint}
+              className="inline-flex h-8 items-center rounded-full border px-3.5 text-sm font-medium transition-colors aria-checked:border-primary aria-checked:bg-primary/10 aria-checked:text-primary"
+            >
+              {l.label}
+            </button>
+          ))}
+          <span className="text-xs text-muted-foreground">
+            Default Medium — the choice is included in every summarize request; the AI gateway decides how strictly to follow it.
+          </span>
+        </div>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">

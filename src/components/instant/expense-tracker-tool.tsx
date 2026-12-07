@@ -2,11 +2,13 @@
 
 // Expense Tracker — the browser is the ledger. Expenses with category, date
 // and note; month view with totals and category bars; a monthly budget with a
-// live progress line; CSV export. House localStorage store shape
+// live progress line; CSV export; and a Splitwise-style settle-up for shared
+// costs (members, per-expense payer, equal-split net balances, minimal
+// transfer suggestions). House localStorage store shape
 // (useSyncExternalStore, server snapshot = sample, cross-tab events free).
 
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
-import { ChevronLeft, ChevronRight, Download, Plus, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Download, Plus, Trash2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -19,7 +21,14 @@ interface Expense {
   amount: number // rupees/whatever — plain number
   category: string
   note: string
+  /** Optional settle-up tag: which member paid. Undefined = personal expense
+   *  that stays OUT of the settle-up math entirely. */
+  payer?: string
 }
+
+/** Settle-up members — the people among whom payer-tagged expenses are split
+ *  equally. Capped at 12; names are trimmed to 24 chars. */
+type Members = string[]
 
 const CATEGORIES = [
   { id: 'food', label: 'Food', color: '#0f766e' },
@@ -41,7 +50,9 @@ const catLabel = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '
 
 const LS_KEY = 'sow-expense-tracker-v1'
 
-interface Stored { expenses: Expense[]; budget: number }
+const MAX_MEMBERS = 12
+
+interface Stored { expenses: Expense[]; budget: number; members: Members }
 
 const today = () => new Date().toISOString().slice(0, 10)
 const monthKey = (date: string) => date.slice(0, 7) // yyyy-mm
@@ -57,12 +68,33 @@ function shiftMonth(key: string, delta: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
 }
 
+function normalizeMembers(v: unknown): Members {
+  if (!Array.isArray(v)) return []
+  const seen = new Set<string>()
+  for (const m of v) {
+    if (typeof m !== 'string') continue
+    const name = m.trim().slice(0, 24)
+    if (name) seen.add(name)
+  }
+  return [...seen].slice(0, MAX_MEMBERS)
+}
+
 function load(): Stored | null {
   try {
     const raw = window.localStorage.getItem(LS_KEY)
     if (raw) {
       const p = JSON.parse(raw) as Stored
-      if (Array.isArray(p.expenses)) return { expenses: p.expenses, budget: Number(p.budget) || 0 }
+      if (Array.isArray(p.expenses)) {
+        // Older payloads predate `members` and `payer` — normalize, don't trust.
+        return {
+          expenses: p.expenses.map((e) => ({
+            ...e,
+            payer: typeof e.payer === 'string' && e.payer.trim() ? e.payer.trim() : undefined,
+          })),
+          budget: Number(p.budget) || 0,
+          members: normalizeMembers(p.members),
+        }
+      }
     }
   } catch {
     /* storage unavailable — start with the samples */
@@ -77,12 +109,14 @@ const SAMPLE: Expense[] = [
   { id: 's4', date: today(), amount: 450, category: 'fun', note: 'Movie night' },
 ]
 
+const SAMPLE_STATE: Stored = { expenses: SAMPLE, budget: 8000, members: [] }
+
 let cache: Stored | null = null
 const listeners = new Set<() => void>()
 
 function read(): Stored {
   if (cache) return cache
-  cache = load() ?? { expenses: SAMPLE, budget: 8000 }
+  cache = load() ?? SAMPLE_STATE
   return cache
 }
 
@@ -109,8 +143,74 @@ function money(n: number): string {
   return n.toLocaleString('en-IN', { maximumFractionDigits: 0 })
 }
 
+/** Settle-up amounts keep paise — shares divide, so whole-rupee display would
+ *  hide real cents. Shows up to 2 decimals, none when whole. */
+function money2(n: number): string {
+  return n.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
+}
+
+// ---------------------------------------------------------------- settle-up
+//
+// The Splitwise hook, rebuilt honestly:
+//
+// 1. SCOPE — every expense that HAS a payer (and whose payer is still a
+//    member) is a shared cost; expenses without a payer are personal and stay
+//    outside the math entirely. All months count — month tabs don't change
+//    these numbers (stated in the UI too).
+// 2. SPLIT — every shared cost is divided EQUALLY among ALL members; there is
+//    no per-expense participant picking yet ("equal split — unequal shares are
+//    not supported yet", as the UI says).
+// 3. NET — net[member] = paid − share. Negative = that member owes the pot;
+//    positive = the pot owes them.
+// 4. SUGGESTIONS — greedy netting: repeatedly match the LARGEST outstanding
+//    debt against the LARGEST outstanding credit and settle min(debt, credit)
+//    between that pair, shrinking both, until all balances are ~0 (EPS = half
+//    a paisa so float noise never produces a ghost transfer). This greedy
+//    matching always finishes in at most members − 1 transfers, which is the
+//    fewest transfers any settlement of these balances can need; the greedy
+//    split of amounts across those transfers is not guaranteed to be the
+//    globally minimum-money solution, but every line is a concrete, correct
+//    "A pays B ₹X" that provably zeroes the books when all are honored.
+
+const SETTLE_EPS = 0.005
+
+interface Suggestion { from: string; to: string; amount: number }
+
+function settleUp(
+  expenses: Expense[],
+  members: Members,
+): { net: Array<{ member: string; net: number }>; suggestions: Suggestion[] } {
+  const memberSet = new Set(members)
+  const paid = new Map<string, number>(members.map((m) => [m, 0]))
+  let sharedTotal = 0
+  for (const e of expenses) {
+    if (!e.payer || !memberSet.has(e.payer)) continue // no-payer: outside the math
+    paid.set(e.payer, (paid.get(e.payer) ?? 0) + e.amount)
+    sharedTotal += e.amount
+  }
+  const share = members.length > 0 ? sharedTotal / members.length : 0
+  const net = members.map((m) => ({ member: m, net: (paid.get(m) ?? 0) - share }))
+
+  const credits = net.filter((x) => x.net > SETTLE_EPS).map((x) => ({ ...x })).sort((a, b) => b.net - a.net)
+  const debts = net.filter((x) => x.net < -SETTLE_EPS).map((x) => ({ ...x })).sort((a, b) => a.net - b.net)
+  const suggestions: Suggestion[] = []
+  let ci = 0
+  let di = 0
+  while (ci < credits.length && di < debts.length) {
+    const credit = credits[ci]
+    const debt = debts[di]
+    const amount = Math.min(credit.net, -debt.net)
+    if (amount > SETTLE_EPS) suggestions.push({ from: debt.member, to: credit.member, amount })
+    credit.net -= amount
+    debt.net += amount
+    if (credit.net <= SETTLE_EPS) ci++
+    if (-debt.net <= SETTLE_EPS) di++
+  }
+  return { net, suggestions }
+}
+
 export function ExpenseTrackerTool() {
-  const store = useSyncExternalStore(subscribe, read, () => ({ expenses: SAMPLE, budget: 8000 }))
+  const store = useSyncExternalStore(subscribe, read, () => SAMPLE_STATE)
   const [amount, setAmount] = useState('')
   const [category, setCategory] = useState<string>('food')
   const [date, setDate] = useState(today())
@@ -118,6 +218,7 @@ export function ExpenseTrackerTool() {
   const [budgetDraft, setBudgetDraft] = useState('')
   const [budgetOpen, setBudgetOpen] = useState(false)
   const [viewMonth, setViewMonth] = useState(monthKey(today()))
+  const [memberDraft, setMemberDraft] = useState('')
 
   const add = useCallback(() => {
     const amt = Number(amount)
@@ -145,6 +246,39 @@ export function ExpenseTrackerTool() {
     setBudgetOpen(false)
   }, [budgetDraft, store])
 
+  // ---- settle-up controls (they never touch the month/category flows) ----
+
+  const addMember = useCallback(() => {
+    const name = memberDraft.trim().slice(0, 24)
+    if (!name) return
+    if (store.members.some((m) => m.toLowerCase() === name.toLowerCase())) return
+    if (store.members.length >= MAX_MEMBERS) return
+    write({ ...store, members: [...store.members, name] })
+    setMemberDraft('')
+  }, [memberDraft, store])
+
+  const removeMember = useCallback(
+    (name: string) => {
+      write({
+        ...store,
+        members: store.members.filter((m) => m !== name),
+        // Orphaned payer tags would silently break the math — clear them.
+        expenses: store.expenses.map((e) => (e.payer === name ? { ...e, payer: undefined } : e)),
+      })
+    },
+    [store],
+  )
+
+  const setPayer = useCallback(
+    (id: string, payer: string) => {
+      write({
+        ...store,
+        expenses: store.expenses.map((e) => (e.id === id ? { ...e, payer: payer || undefined } : e)),
+      })
+    },
+    [store],
+  )
+
   const monthExpenses = useMemo(
     () =>
       store.expenses
@@ -166,6 +300,11 @@ export function ExpenseTrackerTool() {
   const top = byCategory[0]
   const budgetPct = store.budget > 0 ? (total / store.budget) * 100 : 0
   const overBudget = store.budget > 0 && total > store.budget
+
+  // Settle-up runs over the WHOLE ledger — month tabs deliberately don't
+  // touch these numbers (the UI says so). Recomputed only when the ledger or
+  // the member list changes.
+  const settle = useMemo(() => settleUp(store.expenses, store.members), [store.expenses, store.members])
 
   const exportCsv = useCallback(() => {
     const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`
@@ -351,8 +490,12 @@ export function ExpenseTrackerTool() {
           </p>
         ) : (
           <ul className="divide-y rounded-xl border bg-card">
-            {monthExpenses.map((e) => (
-              <li key={e.id} className="flex items-center gap-3 px-4 py-3">
+            {monthExpenses.map((e) => {
+              // A payer that is no longer a member (e.g. removed in another
+              // tab) reads as "No payer" instead of breaking the select.
+              const payerValue = e.payer && store.members.includes(e.payer) ? e.payer : ''
+              return (
+              <li key={e.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: catColor(e.category) }} aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm">
@@ -360,6 +503,21 @@ export function ExpenseTrackerTool() {
                     <span className="ml-2 text-xs text-muted-foreground">{catLabel(e.category)} · {e.date.slice(5)}</span>
                   </p>
                 </div>
+                {store.members.length > 0 && (
+                  <select
+                    data-testid={`et-payer-${e.id}`}
+                    value={payerValue}
+                    onChange={(ev) => setPayer(e.id, ev.target.value)}
+                    aria-label={`Paid by — for ${e.note || catLabel(e.category)}, ${money(e.amount)}`}
+                    title="Paid by (settle-up) — “No payer” keeps this one out of the shared math"
+                    className="h-7 max-w-32 shrink-0 rounded border bg-background px-1 text-xs"
+                  >
+                    <option value="">No payer</option>
+                    {store.members.map((m) => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+                )}
                 <span className="text-sm font-semibold tabular-nums">{money(e.amount)}</span>
                 <Button
                   size="sm"
@@ -371,12 +529,132 @@ export function ExpenseTrackerTool() {
                   <Trash2 className="size-4" aria-hidden="true" />
                 </Button>
               </li>
-            ))}
+              )
+            })}
           </ul>
         )}
         <p className="mt-3 text-xs text-muted-foreground">
           {store.expenses.length} expenses in the ledger · auto-saves in this browser · CSV exports everything.
         </p>
+      </div>
+
+      {/* --------------------------------------- shared costs: settle-up */}
+      <div className="mt-5 rounded-xl border bg-card p-4" data-testid="settle-up">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-sm font-semibold">Shared costs — settle up</p>
+          <p className="text-xs text-muted-foreground">covers every month · local only — nothing syncs</p>
+        </div>
+        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+          Add the people who share costs, then set “Paid by” on any expense in the list above. Every
+          payer-tagged expense is assumed split equally across all members — equal split; unequal shares
+          are not supported yet — and expenses with no payer stay out of the math. Month tabs don't
+          change these numbers; the ledger as a whole does.
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Input
+            value={memberDraft}
+            onChange={(e) => setMemberDraft(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') addMember() }}
+            placeholder="Add a member — e.g. Roommate"
+            className="h-10 w-56"
+            maxLength={24}
+            aria-label="New settle-up member name"
+            data-testid="settle-member-input"
+          />
+          <Button
+            size="sm"
+            className="h-10 gap-1.5"
+            onClick={addMember}
+            disabled={!memberDraft.trim() || store.members.length >= MAX_MEMBERS}
+          >
+            <Plus className="size-4" aria-hidden="true" />
+            Add member
+          </Button>
+          {store.members.length >= MAX_MEMBERS && (
+            <span className="text-xs text-muted-foreground">Member cap ({MAX_MEMBERS}) reached.</span>
+          )}
+          <ul data-testid="settle-members" aria-label="Settle-up members" className="flex flex-wrap items-center gap-1.5">
+            {store.members.map((m) => (
+              <li
+                key={m}
+                className="inline-flex items-center gap-1 rounded-full border bg-accent/60 py-1 pl-2.5 pr-1 text-xs"
+              >
+                {m}
+                <button
+                  type="button"
+                  onClick={() => removeMember(m)}
+                  aria-label={`Remove member ${m} — their “Paid by” tags are cleared`}
+                  className="rounded p-0.5 text-muted-foreground hover:text-destructive"
+                >
+                  <X className="size-3" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {store.members.length > 0 ? (
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">
+                Net balances — paid minus equal share (negative owes the pot)
+              </p>
+              <div className="mt-2 space-y-1">
+                {settle.net.map((row) => (
+                  <div
+                    key={row.member}
+                    data-testid={`settle-net-row-${row.member}`}
+                    className="flex items-center justify-between rounded-md border px-3 py-1.5 text-sm"
+                  >
+                    <span className="font-medium">{row.member}</span>
+                    <span
+                      className={cn(
+                        'font-mono tabular-nums',
+                        row.net < -SETTLE_EPS ? 'text-destructive' : row.net > SETTLE_EPS ? 'text-primary' : 'text-muted-foreground',
+                      )}
+                    >
+                      {row.net > SETTLE_EPS ? '+' : ''}{money2(row.net)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">
+                Fastest way to zero —{' '}
+                {settle.suggestions.length === 0
+                  ? 'everyone is already settled'
+                  : `${settle.suggestions.length} transfer${settle.suggestions.length === 1 ? '' : 's'}`}
+              </p>
+              <ul className="mt-2 space-y-1">
+                {settle.suggestions.map((s, i) => (
+                  <li
+                    key={`${s.from}-${s.to}-${i}`}
+                    data-testid={`settle-suggestion-${i + 1}`}
+                    className="rounded-md border border-amber-500/40 bg-amber-50 px-3 py-1.5 text-sm dark:bg-amber-950/30"
+                  >
+                    <strong>{s.from}</strong> owes <strong>{s.to}</strong> ₹{money2(s.amount)}
+                  </li>
+                ))}
+                {settle.suggestions.length === 0 && (
+                  <li className="rounded-md border px-3 py-1.5 text-sm text-muted-foreground">
+                    Nothing to transfer — net balances are zero (or only no-payer expenses exist).
+                  </li>
+                )}
+              </ul>
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                Greedy netting: the largest debt pays the largest credit first — no member is ever asked
+                to make more than one payment here. Amounts round to 2 decimals; sub-paisa float residue
+                counts as settled.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <p className="mt-3 rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">
+            No members yet — add at least two to see who owes whom. Until a member is tagged as a payer,
+            every expense stays personal and nothing changes.
+          </p>
+        )}
       </div>
 
       <PrivacyStrip detail="The ledger lives in this browser's localStorage — no account, no sync, no server. The CSV export is how it survives a cleared browser or moves to another device." />

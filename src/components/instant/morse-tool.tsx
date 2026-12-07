@@ -113,7 +113,7 @@ export function MorseTool() {
   }, [input, detected])
   const outputText = converted && 'out' in converted ? converted.out : ''
   const warnings = converted && ('unencodable' in converted || 'unknown' in converted)
-    ? (converted.unencodable ?? converted.unknown ?? [])
+    ? ('unencodable' in converted ? converted.unencodable : converted.unknown)
     : []
 
   const stopPlayback = useCallback(() => {

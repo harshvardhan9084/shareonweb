@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import { AnnotationOverlay } from '@/components/session/screen-panel'
 import {
   ArrowUpRight,
   ExternalLink,
@@ -446,8 +447,9 @@ export function CoBrowsePanel({
               </div>
             )}
 
-            {/* remote pointer dots */}
-            <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+            {/* remote pointer dots — above the annotation layer so other
+                devices' pointers stay visible while you draw */}
+            <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
               {Object.entries(pointers).map(([id, ptr]) => (
                 <span
                   key={id}
@@ -478,6 +480,11 @@ export function CoBrowsePanel({
                 onPointerLeave={onOverlayLeave}
               />
             )}
+
+            {/* local-only annotation layer (pen/highlighter). When its toggle
+                is off the canvas is not mounted, so pointer events reach the
+                iframe / pointer surface underneath. */}
+            <AnnotationOverlay />
           </div>
 
           {/* permanent embed helper */}
