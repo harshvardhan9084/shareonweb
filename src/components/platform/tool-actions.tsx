@@ -9,11 +9,17 @@
 // share-state hashes (#r=, #pal=, #p=) hand over the state too.
 
 import { useEffect, useState } from 'react'
+import { usePlatform } from '@/lib/store'
 import { useToolHistory } from '@/lib/tool-history'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { Check, Link2, Share2, Star } from 'lucide-react'
+import { Check, Flag, Link2, Share2, Star } from 'lucide-react'
+
+/** The one-shot sessionStorage handoff into the request form (R29). Same
+ * pattern as the generator's suggestion handoff: written here, consumed and
+ * removed on first mount of /feature-request. */
+const REPORT_KEY = 'sow.report.tool.v1'
 
 export function ToolActions({ appId, name }: { appId: string; name: string }) {
   const pinned = useToolHistory((s) => s.pinned.includes(appId))
@@ -53,6 +59,20 @@ export function ToolActions({ appId, name }: { appId: string; name: string }) {
       .catch(() => toast.error('Copy failed — copy the address from the bar instead.'))
   }
 
+  function report() {
+    // The request form is a flat SPA view (no query params survive its
+    // navigation), so the tool travels by one-shot sessionStorage handoff.
+    try {
+      window.sessionStorage.setItem(
+        REPORT_KEY,
+        JSON.stringify({ id: appId, name, href: window.location.pathname }),
+      )
+    } catch {
+      // Storage refused — the form still opens, just without the prefill.
+    }
+    usePlatform.getState().navigate({ name: 'feature-request' })
+  }
+
   return (
     <div role="group" aria-label={`${name} page actions`} className="flex items-center gap-2">
       <Button
@@ -84,6 +104,16 @@ export function ToolActions({ appId, name }: { appId: string; name: string }) {
           <Link2 className="size-4" aria-hidden="true" />
         )}
         <span className="hidden sm:inline">{copied ? 'Copied' : 'Share'}</span>
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="h-9 gap-1.5 text-muted-foreground"
+        title={`Report a problem in ${name}`}
+        onClick={report}
+      >
+        <Flag className="size-4" aria-hidden="true" />
+        <span className="hidden md:inline">Report a problem</span>
       </Button>
     </div>
   )

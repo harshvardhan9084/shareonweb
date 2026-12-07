@@ -24,6 +24,7 @@ import { YourToolsStrip } from '@/components/platform/your-tools-strip'
 import { usePlatform } from '@/lib/store'
 import { quickStart } from '@/lib/quick-start'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
+import { CHANGELOG } from '@/lib/changelog'
 import { scrollToEl } from '@/lib/scroll'
 import { popularSeeds as POPULAR_SEEDS } from '@/lib/search-seeds'
 import {
@@ -185,6 +186,47 @@ function ToolCard({ app, openApp }: { app: AppDef; openApp: (id: string) => void
         </button>
       )}
     </li>
+  )
+}
+
+// The momentum row (R29): the changelog is the site's diary, yet home never
+// surfaced it — a returning visitor could not see the site moving. This reads
+// the newest entry (real git-log dates, nothing invented) and links through.
+// The date label is deterministic (no relative time) so the server HTML and
+// the hydration render always agree.
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+function latestUpdateLabel(iso: string): string {
+  const d = new Date(`${iso}T00:00:00`)
+  if (Number.isNaN(d.getTime())) return iso
+  return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`
+}
+
+function LatestUpdateRow() {
+  const navigate = usePlatform((s) => s.navigate)
+  const latest = CHANGELOG[0]
+  if (!latest) return null
+  return (
+    <section className="border-b" aria-label="Latest update">
+      <div className="mx-auto w-full max-w-6xl px-4 py-5">
+        <a
+          {...spaAnchorProps('/changelog', () => navigate({ name: 'changelog' }))}
+          className="group flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm"
+          aria-label={`Latest update, ${latestUpdateLabel(latest.date)}: ${latest.title} — open the changelog`}
+        >
+          <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-primary">
+            <Sparkles className="size-3.5" aria-hidden="true" />
+            Latest update
+          </span>
+          <span className="font-medium text-foreground">{latest.title}</span>
+          <span className="text-muted-foreground">{latestUpdateLabel(latest.date)}</span>
+          <ArrowRight
+            className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+            aria-hidden="true"
+          />
+        </a>
+      </div>
+    </section>
   )
 }
 
@@ -514,6 +556,11 @@ export function DiscoverView() {
           first, then recently opened. Renders nothing on a first visit, so
           the hero's first impression is untouched. */}
       <YourToolsStrip />
+
+      {/* -------------------------------------------------- latest update */}
+      {/* R29: the newest changelog entry as a one-line row — momentum made
+          visible for returning visitors, honest dates from the git log. */}
+      <LatestUpdateRow />
 
       {/* --------------------------------------------------- the live count */}
       {/* The live stat band: every number is read from the registry at render

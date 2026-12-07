@@ -19,7 +19,7 @@
 // on the open repo, or a copyable draft — nothing is hidden, no account is
 // required beyond GitHub's own.
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -83,6 +83,8 @@ const related: RelatedEntry[] = [
   },
 ]
 
+const REPORT_HANDOFF_KEY = 'sow.report.tool.v1'
+
 export function FeatureRequestView() {
   // Every field, one flat form. The tag on the label (required/optional)
   // carries the weight — no accordion, no hidden panel (R13).
@@ -93,6 +95,31 @@ export function FeatureRequestView() {
   const [contact, setContact] = useState('')
   const [credit, setCredit] = useState(true)
   const [copied, setCopied] = useState(false)
+
+  // R29: the one-shot handoff from a tool page's "Report a problem". The
+  // tool travels by sessionStorage (the flat views carry no query params);
+  // consumed on first mount through the repo's deferred-check pattern, then
+  // removed so a later manual visit starts clean.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      try {
+        const raw = window.sessionStorage.getItem(REPORT_HANDOFF_KEY)
+        if (!raw) return
+        window.sessionStorage.removeItem(REPORT_HANDOFF_KEY)
+        const parsed = JSON.parse(raw) as { id?: string; name?: string; href?: string }
+        if (!parsed?.name) return
+        const existing = 'An existing tool — it needs something'
+        if (AREAS.includes(existing)) setArea(existing)
+        setTitle(`Problem in ${parsed.name}`)
+        setDetails(
+          `I was on ${parsed.href ?? `/${parsed.id ?? ''}`} and something did not work as expected.\n\nWhat happened: `,
+        )
+      } catch {
+        // A malformed handoff must never break the form.
+      }
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
 
   const issueUrl = useMemo(() => {
     const params = new URLSearchParams()

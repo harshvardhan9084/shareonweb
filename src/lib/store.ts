@@ -194,6 +194,41 @@ export function recallScroll(v: View): number | null {
   return typeof hit === 'number' ? hit : null
 }
 
+/**
+ * R29: after an SPA view swap the element the person clicked is gone, and
+ * without this the browser drops focus to <body> — keyboard and
+ * screen-reader users lose their place and nothing announces the new view.
+ * <main> is a permanent tabIndex={-1} landmark on every page; focusing it
+ * (without scrolling — the view itself already landed at the top) makes the
+ * next Tab land inside the new view and gives assistive tech an anchor.
+ * Called only from user-initiated actions (navigate/openApp); URL-driven
+ * loads go through setState directly and never steal focus.
+ */
+function focusMain() {
+  if (typeof window === 'undefined') return
+  const main = document.getElementById('main')
+  if (main) main.focus({ preventScroll: true })
+}
+
+/**
+ * focusMain plus a short re-assertion ladder. When a view change is opened
+ * from inside the command palette, Radix's dialog cleanup hands focus back
+ * to its trigger — after this handler's commit, in its own effects — which
+ * would silently undo the focus above (observed as focus falling to BODY).
+ * The immediate call serves every plain-click path; the double-rAF and the
+ * one timeout re-assert win the palette race no matter which side lands
+ * last. Re-asserting the same element is a no-op on every other path.
+ */
+function focusMainSoon() {
+  focusMain()
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      focusMain()
+      window.setTimeout(focusMain, 50)
+    }),
+  )
+}
+
 /** The tab title always matches what the URL would have served server-side. */
 export function syncTitle(v: View) {
   if (typeof document === 'undefined') return
@@ -339,6 +374,7 @@ export const usePlatform = create<PlatformStore>((set, get) => ({
       window.history.pushState(null, '', urlForView(v))
       syncTitle(v)
       scrollTop()
+      focusMainSoon()
     }
   },
 
@@ -351,6 +387,7 @@ export const usePlatform = create<PlatformStore>((set, get) => ({
       window.history.pushState(null, '', `/${id}`)
       syncTitle({ name: 'app', appId: id })
       scrollTop()
+      focusMainSoon()
     }
   },
 
