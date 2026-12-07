@@ -26,6 +26,7 @@ import { POSTS } from '@/lib/blog'
 import { getArticle } from '@/lib/content'
 import { SITE_TAGLINE } from '@/lib/site'
 import { BrandMark } from '@/components/platform/app-icon'
+import { ToolActions } from '@/components/platform/tool-actions'
 import { createSession, fetchSession } from '@/lib/api'
 import { quickStart } from '@/lib/quick-start'
 import { normalizeCode, formatCode } from '@/lib/code'
@@ -218,29 +219,33 @@ export function AppLandingView({ appId }: { appId: string }) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
-      {/* breadcrumb — this page is a place, not a modal */}
-      <nav aria-label="Breadcrumb">
-        <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
-          <li>
-            <button
-              onClick={() => navigate({ name: 'home' })}
-              className="flex items-center gap-1.5 rounded-md px-1 py-0.5 -ml-1 transition-colors hover:text-foreground hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" /> Discover
-            </button>
-          </li>
-          <li aria-hidden="true">
-            <ChevronRight className="size-3.5 text-muted-foreground/60" />
-          </li>
-          <li>{category.label}</li>
-          <li aria-hidden="true">
-            <ChevronRight className="size-3.5 text-muted-foreground/60" />
-          </li>
-          <li aria-current="page" className="font-medium text-foreground">
-            {app.name}
-          </li>
-        </ol>
-      </nav>
+      {/* breadcrumb — this page is a place, not a modal. R28: the row also
+          carries Pin + Share for session tools, same as the instant pages. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
+          <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+            <li>
+              <button
+                onClick={() => navigate({ name: 'home' })}
+                className="flex items-center gap-1.5 rounded-md px-1 py-0.5 -ml-1 transition-colors hover:text-foreground hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                <ArrowLeft className="size-4" aria-hidden="true" /> Discover
+              </button>
+            </li>
+            <li aria-hidden="true">
+              <ChevronRight className="size-3.5 text-muted-foreground/60" />
+            </li>
+            <li>{category.label}</li>
+            <li aria-hidden="true">
+              <ChevronRight className="size-3.5 text-muted-foreground/60" />
+            </li>
+            <li aria-current="page" className="font-medium text-foreground">
+              {app.name}
+            </li>
+          </ol>
+        </nav>
+        <ToolActions appId={app.id} name={app.name} />
+      </div>
 
       {/* ------------------------------------------------- ACTION (first!) */}
       {live ? (

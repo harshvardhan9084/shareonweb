@@ -21,6 +21,7 @@ import { APPS, getLiveApps } from '@/lib/registry'
 import { quickStart } from '@/lib/quick-start'
 import { normalizeCode } from '@/lib/code'
 import { usePlatform } from '@/lib/store'
+import { useToolHistory } from '@/lib/tool-history'
 import { toast } from 'sonner'
 import { fetchSession } from '@/lib/api'
 import {
@@ -39,6 +40,7 @@ import {
   Lightbulb,
   ShieldCheck,
   FileText,
+  Clock,
 } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { cn, humanError } from '@/lib/utils'
@@ -126,6 +128,13 @@ export function CommandPalette() {
   }
 
   const liveApps = getLiveApps()
+  // R28: the person's own tools lead the palette — pinned first, then the
+  // recently opened, capped so the group stays scannable. Empty until the
+  // shell's boot hydrate has run, which is always before a palette can open.
+  const pinned = useToolHistory((s) => s.pinned)
+  const recent = useToolHistory((s) => s.recent)
+  const recentOnly = recent.filter((id) => !pinned.includes(id)).slice(0, 4)
+  const showYours = pinned.length > 0 || recentOnly.length > 0
   const dark = theme === 'dark'
   return (
     <CommandDialog
@@ -166,6 +175,50 @@ export function CommandPalette() {
             return 'No matching command. Try “note”, “screen”, or paste a session code.'
           })()}
         </CommandEmpty>
+
+        {showYours && (
+          <>
+            <CommandGroup heading="Your tools">
+              {pinned.slice(0, 4).map((id) => {
+                const app = APPS.find((a) => a.id === id)
+                if (!app) return null
+                return (
+                  <CommandItem
+                    key={`pin-${id}`}
+                    value={`your pinned ${app.name} ${app.tagline} ${id}`}
+                    onSelect={() => {
+                      setOpen(false)
+                      openApp(id)
+                    }}
+                  >
+                    <AppIcon name={app.icon} className="size-4 text-primary" />
+                    <span className="text-sm">{app.name}</span>
+                    <Star className="ml-auto size-3 fill-current text-primary" aria-hidden="true" />
+                  </CommandItem>
+                )
+              })}
+              {recentOnly.map((id) => {
+                const app = APPS.find((a) => a.id === id)
+                if (!app) return null
+                return (
+                  <CommandItem
+                    key={`recent-${id}`}
+                    value={`your recent ${app.name} ${app.tagline} ${id}`}
+                    onSelect={() => {
+                      setOpen(false)
+                      openApp(id)
+                    }}
+                  >
+                    <AppIcon name={app.icon} className="size-4 text-primary" />
+                    <span className="text-sm">{app.name}</span>
+                    <Clock className="ml-auto size-3 text-muted-foreground" aria-hidden="true" />
+                  </CommandItem>
+                )
+              })}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
 
         <CommandGroup heading="Start now, one click, no account">
           {liveApps.map((app) => (

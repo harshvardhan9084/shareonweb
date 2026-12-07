@@ -17,6 +17,7 @@ import { APP_FAQS } from '@/lib/seo'
 import { SITE_TAGLINE, SITE_URL } from '@/lib/site'
 import { POSTS } from '@/lib/blog'
 import { RelatedBox, type RelatedEntry } from '@/components/platform/related-box'
+import { ToolActions } from '@/components/platform/tool-actions'
 import { Clock } from 'lucide-react'
 import { Check, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -34,10 +35,16 @@ function ToolHeader({ app }: { app: AppDef }) {
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-[-0.02em]">{app.name}</h1>
         </div>
-        <span className="ml-auto hidden items-center gap-1.5 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground sm:flex">
-          <BrandMark className="size-3.5" variant="mono" aria-hidden="true" />
-          Instant — no session, no code
-        </span>
+        {/* R28: Pin + Share on every tool page — the star writes into the
+            same local memory the Discover strip and the ⌘K palette read;
+            Share hands over location.href, share-state hashes included. */}
+        <div className="ml-auto flex items-center gap-3">
+          <span className="hidden items-center gap-1.5 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground lg:flex">
+            <BrandMark className="size-3.5" variant="mono" aria-hidden="true" />
+            Instant — no session, no code
+          </span>
+          <ToolActions appId={app.id} name={app.name} />
+        </div>
       </div>
       <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-muted-foreground">{app.tagline}</p>
       {/* The persistent tagline (R12): the same site invitation on every page

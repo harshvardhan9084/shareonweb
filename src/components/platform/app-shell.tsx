@@ -20,6 +20,8 @@ import { fetchSession } from '@/lib/api'
 import { normalizeCode, looksLikeSessionCode } from '@/lib/code'
 import { scrollToTop, scrollToY } from '@/lib/scroll'
 import { warmRelay } from '@/lib/relay-endpoint'
+import { useToolHistory } from '@/lib/tool-history'
+import { ConnectionPill } from '@/components/platform/connection-pill'
 import type { View } from '@/lib/store'
 import { getTopApp } from '@/lib/registry'
 import { Header } from '@/components/platform/header'
@@ -166,6 +168,16 @@ export function AppShell({ initialView }: { initialView?: View }) {
   const [bootView, setBootView] = useState<View | null>(initialView ?? null)
   const shownView = bootView ?? view
 
+  // R28: the platform remembers the tools a person opens. Every navigation
+  // path — direct URL, card click, palette, related-box, back/forward —
+  // funnels through this one place: when a tool view is shown, it is
+  // recorded into the local tool memory that feeds "Your tools" on Discover
+  // and the top of the command palette. Boot HTML included: the very first
+  // tool page a person lands on counts as a use.
+  useEffect(() => {
+    if (shownView.name === 'app') useToolHistory.getState().record(shownView.appId)
+  }, [shownView])
+
   // Keep the tab title in lockstep with the store's view. The server owns the
   // title for the boot HTML; after the boot handoff (and whenever the store
   // view changes) the title follows the store. Re-asserted a beat later as
@@ -185,6 +197,9 @@ export function AppShell({ initialView }: { initialView?: View }) {
   // Parse the URL into app state — on first load and on back/forward.
   useEffect(() => {
     loadRecent()
+    // R28: load the tool memory (recent + pinned) from localStorage so the
+    // home strip and the palette's "Your tools" group can render it.
+    useToolHistory.getState().hydrate()
 
     // Start the hosted relay's cold start on the very first render — while
     // the person is surfing or setting up tools, not while they wait inside
@@ -448,6 +463,9 @@ export function AppShell({ initialView }: { initialView?: View }) {
       <JoinDialog />
       <CommandPalette />
       <ShortcutsDialog />
+      {/* R28: the honest offline moment — appears only while the browser
+          reports no connection, states what still works, vanishes on return. */}
+      <ConnectionPill />
     </div>
   )
 }

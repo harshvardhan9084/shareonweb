@@ -20,6 +20,7 @@
 import { useMemo, useRef, useState, useEffect } from 'react'
 import { AppIcon } from '@/components/platform/app-icon'
 import { InstallBanner } from '@/components/platform/install-banner'
+import { YourToolsStrip } from '@/components/platform/your-tools-strip'
 import { usePlatform } from '@/lib/store'
 import { quickStart } from '@/lib/quick-start'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
@@ -507,6 +508,12 @@ export function DiscoverView() {
 
         </div>
       </section>
+
+      {/* ------------------------------------------------------ your tools */}
+      {/* R28: the platform memory, surfaced for returning visitors — pinned
+          first, then recently opened. Renders nothing on a first visit, so
+          the hero's first impression is untouched. */}
+      <YourToolsStrip />
 
       {/* --------------------------------------------------- the live count */}
       {/* The live stat band: every number is read from the registry at render
