@@ -77,6 +77,12 @@
     overflow-x: clip;
   }
 
+  /* Capped textareas and panels must not chain their scroll into the page
+     (R32: the palette list carries the same containment). */
+  textarea {
+    overscroll-behavior: contain;
+  }
+
   /* Display heads carry their own voice */
   h1,
   h2 {
@@ -250,13 +256,38 @@
    hide the shell chrome and fixed overlays, force light ink, and let capped
    scroll panes expand so their content reaches the paper. */
 @media print {
+  /* Dark mode prints white-on-white: force the light-ink token set on both
+     roots so paper output stays legible no matter which theme is active
+     (values mirror the palette in ./tokens.css, flattened to print hexes). */
+  :root,
+  .dark {
+    --background: #fff;
+    --foreground: #111;
+    --card: #fff;
+    --card-foreground: #111;
+    --muted: #f4f4f4;
+    --muted-foreground: #444;
+    --border: #ddd;
+    --popover: #fff;
+    --popover-foreground: #111;
+    --primary: #00866d;
+    --primary-foreground: #fff;
+    --secondary: #f4f4f4;
+    --secondary-foreground: #111;
+    --accent: #f4f4f4;
+    --accent-foreground: #111;
+    --destructive: #b91c1c;
+  }
   header,
   footer,
   nav,
   /* sonner's toast viewport (fixed, z-index above everything) */
   [data-sonner-toaster],
   /* the landing's install banner (its one stable hook is the aria-label) */
-  [aria-label="Install ShareOnWeb"] {
+  [aria-label="Install ShareOnWeb"],
+  /* the offline pill and the spacer that holds the footer clear of it */
+  [data-connection-pill],
+  [data-offline-spacer] {
     display: none !important;
   }
   body {

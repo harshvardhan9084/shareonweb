@@ -379,7 +379,7 @@ export function BinaryTool() {
             onChange={(e) => runFromText(e.target.value, base, enc)}
             spellCheck={false}
             placeholder="Type or paste text…"
-            className="mt-2 min-h-44 max-h-80 overflow-y-auto font-mono text-sm"
+            className="mt-2 min-h-44 max-h-80 overflow-y-auto font-mono text-base md:text-sm"
           />
           <p className="mt-1.5 text-xs text-muted-foreground">
             Each character becomes one byte group — 2 to 4 groups for accented letters and emoji in UTF-8.
@@ -396,7 +396,7 @@ export function BinaryTool() {
             onChange={(e) => runFromBase(e.target.value, base, enc)}
             spellCheck={false}
             placeholder="Paste bytes…"
-            className="mt-2 min-h-44 max-h-80 overflow-y-auto font-mono text-sm"
+            className="mt-2 min-h-44 max-h-80 overflow-y-auto font-mono text-base md:text-sm"
           />
           <p className="mt-1.5 text-xs text-muted-foreground">
             {base === 'hex'

@@ -221,6 +221,19 @@ export function RecorderTool() {
     if (discardTimerRef.current) clearTimeout(discardTimerRef.current)
   }, [])
 
+  // unmount mid-capture: stop the recorder, then release every track of the
+  // active stream — mirrors how screen-rtc.ts destroy() stops tracks, so
+  // navigating away never leaves a camera, mic or screen share hot
+  useEffect(() => () => {
+    try {
+      if (recorderRef.current?.state !== 'inactive') recorderRef.current?.stop()
+    } catch {
+      /* recorder already gone — the track release below still runs */
+    } finally {
+      stopTracks()
+    }
+  }, [stopTracks])
+
   const togglePause = useCallback(() => {
     const rec = recorderRef.current
     if (!rec) return
@@ -273,28 +286,26 @@ export function RecorderTool() {
     <div>
       {/* ------------------------------------------------------------ action */}
       <div className="rounded-xl border bg-card p-4">
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Recording surface">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Recording surface">
           <button
-            role="tab"
-            aria-selected={surface === 'screen'}
+            aria-pressed={surface === 'screen'}
             onClick={() => {
               setSurface('screen')
               reset()
             }}
             disabled={phase === 'recording' || phase === 'paused'}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors aria-selected:border-primary aria-selected:bg-primary/10 aria-selected:text-primary disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary disabled:opacity-50"
           >
             <Monitor className="size-4" aria-hidden="true" /> Screen
           </button>
           <button
-            role="tab"
-            aria-selected={surface === 'mic'}
+            aria-pressed={surface === 'mic'}
             onClick={() => {
               setSurface('mic')
               reset()
             }}
             disabled={phase === 'recording' || phase === 'paused'}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors aria-selected:border-primary aria-selected:bg-primary/10 aria-selected:text-primary disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary disabled:opacity-50"
           >
             <Mic className="size-4" aria-hidden="true" /> Microphone
           </button>
@@ -408,7 +419,7 @@ export function RecorderTool() {
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               <Button
-                onClick={() => downloadBlob(result.blob, `toolhive-take.${ext}`)}
+                onClick={() => downloadBlob(result.blob, `shareonweb-take.${ext}`)}
               >
                 <Download className="size-4" aria-hidden="true" />
                 Download {result.withVideo ? 'video' : 'voice'}

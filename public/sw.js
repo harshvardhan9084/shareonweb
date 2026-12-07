@@ -9,7 +9,7 @@
 //
 // Bump VERSION whenever the precache list or a strategy changes; activation
 // deletes every older cache.
-const VERSION = 'sow-shell-v23'
+const VERSION = 'sow-shell-v24'
 
 // Instant tools open and run entirely in the browser, so their page shells
 // (the server HTML plus every /_next/static asset the HTML references) are
@@ -81,6 +81,15 @@ async function cacheToolShell(cache, path) {
 const IMMUTABLE_PREFIXES = ['/_next/static/', '/icons/']
 const IMMUTABLE_EXACT = ['/favicon.svg', '/manifest.webmanifest']
 const NAV_TIMEOUT_MS = 6000
+
+// A session room's real path: one segment of 6–8 characters from the code
+// alphabet (src/lib/code.ts CODE_PATH_RE — no I/L/O/0/1). The digit-first
+// anchor is deliberate: since R13 every generated code starts with a digit
+// (CODE_FIRST / looksLikeSessionCode), and a bare 6–8 alphabet match also
+// swallows real tool slugs (/canvas, /resume, /present, /screen, /screens,
+// /transfer, /encrypt, /camera, /everyday). Pre-R13 letter-first codes are
+// long past their 24-hour TTL, so digit-first is complete for live rooms.
+const SESSION_PATH_RE = /^[2-9][ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5,7}$/i
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -162,7 +171,10 @@ self.addEventListener('fetch', (event) => {
   // session links never enter the cache (ephemeral by design) and fall back
   // to the honest offline page instead of a stale session view.
   if (request.mode === 'navigate') {
-    const isSessionLink = url.searchParams.has('s') || url.searchParams.has('join')
+    const isSessionLink =
+      url.searchParams.has('s') ||
+      url.searchParams.has('join') ||
+      SESSION_PATH_RE.test(url.pathname.slice(1))
     const navUrl = url.pathname + url.search
     event.respondWith(
       (async () => {

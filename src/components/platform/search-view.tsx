@@ -117,7 +117,7 @@ function ToolHitCard({ app }: { app: AppDef }) {
       {...spaAnchorProps(`/${app.id}`, () => navigate({ name: 'app', appId: app.id }))}
       className={cn(
         'group flex h-full flex-col rounded-xl border bg-card p-4 transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
-        live ? 'hover:bg-accent/50' : 'opacity-75',
+        live && 'hover:bg-accent/50',
       )}
       aria-label={`${app.name}: ${app.tagline}${live ? '' : ' (planned)'}`}
     >
@@ -237,6 +237,14 @@ export function SearchView({ query }: { query: string }) {
           'Search the tools'
         )}
       </h1>
+
+      {/* Screen-reader announcement for every query: the per-section counts
+          below update silently, so a live region sums the page here. */}
+      <p aria-live="polite" className="sr-only">
+        {trimmed
+          ? `${total} result${total === 1 ? '' : 's'}: ${liveTools.length} tool${liveTools.length === 1 ? '' : 's'}, ${themes.length} theme${themes.length === 1 ? '' : 's'}, ${posts.length} read${posts.length === 1 ? '' : 's'}`
+          : ''}
+      </p>
 
       {/* refine bar — the same address, a new query */}
       <form

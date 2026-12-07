@@ -23,6 +23,7 @@ const PAGE_DIRECTORY: Record<
   '/themes': { label: 'Themes', desc: 'Pick how the whole site looks — light, dark and the accent palettes', view: { name: 'themes' } },
   '/about': { label: 'About', desc: 'What the product is and who builds it', view: { name: 'about' } },
   '/how-to-use': { label: 'How to use', desc: 'First tool, first session, keyboard-first navigation', view: { name: 'how-to-use' } },
+  '/help': { label: 'Help', desc: 'Codes, connections, relays and permissions, answered', view: { name: 'help' } },
   '/blog': { label: 'Blog', desc: 'How the product works and why it is built this way', view: { name: 'blog' } },
   '/changelog': { label: 'Changelog', desc: 'Everything that shipped, dated from the git history', view: { name: 'changelog' } },
   '/roadmap': { label: 'Roadmap', desc: 'What is planned and what just shipped', view: { name: 'roadmap' } },

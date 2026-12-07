@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
+import { copyWithFeedback, PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
 import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useDraft } from '@/hooks/use-draft'
 
@@ -823,11 +823,11 @@ function CopyButton({ text, label, disabled }: { text: string; label: string; di
       size="sm"
       variant="outline"
       disabled={disabled || !text}
-      onClick={() => {
-        void navigator.clipboard?.writeText(text).then(() => {
+      onClick={async () => {
+        if (await copyWithFeedback(text)) {
           setCopied(true)
           setTimeout(() => setCopied(false), 1600)
-        })
+        }
       }}
     >
       {copied ? <Check className="size-3.5 text-primary" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
@@ -887,11 +887,11 @@ export function CitationTool() {
     }))
   }
 
-  function copyCitation() {
-    void navigator.clipboard?.writeText(citation.full).then(() => {
+  async function copyCitation() {
+    if (await copyWithFeedback(citation.full)) {
       setCopiedCite(true)
       setTimeout(() => setCopiedCite(false), 1600)
-    })
+    }
   }
 
   function addToList() {

@@ -21,10 +21,11 @@ import { ToolActions } from '@/components/platform/tool-actions'
 import { ArrowLeft, ChevronRight, Clock } from 'lucide-react'
 import { Check, ShieldCheck } from 'lucide-react'
 import { usePlatform } from '@/lib/store'
+import { copyWithFeedback } from '@/components/instant/instant-kit'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { Button } from '@/components/ui/button'
-import { useState } from 'react'
-import { Code2, Copy } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Copy } from 'lucide-react'
 import { toast } from 'sonner'
 
 function ToolHeader({ app }: { app: AppDef }) {
@@ -100,9 +101,15 @@ export function InstantSurface({ appId }: { appId: string }) {
   const app = getTopApp(appId)
   const Tool = TOOLS[appId]
   const [embedCopied, setEmbedCopied] = useState(false)
+  const snippetRef = useRef<HTMLInputElement>(null)
   if (!app || app.kind !== 'instant' || !Tool) return null
 
   const faqs = (APP_FAQS[app.id] ?? []).slice(0, 4)
+
+  // One source of truth for the embed snippet — the readonly input and the
+  // copy action must never drift. allow="clipboard-write" is what lets the
+  // embedded tool's own copy buttons work inside the cross-origin iframe.
+  const embedSnippet = `<iframe src="${SITE_URL}/embed/${app.id}" width="100%" height="720" allow="clipboard-write" style="border:0;border-radius:12px" loading="lazy" title="${app.name} — ShareOnWeb"></iframe>`
 
   // The similar boxes (R12): same-theme siblings, live only, never this tool.
   const similarTools: RelatedEntry[] = getLiveApps()
@@ -301,8 +308,9 @@ export function InstantSurface({ appId }: { appId: string }) {
         </p>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           <input
+            ref={snippetRef}
             readOnly
-            value={`<iframe src="${SITE_URL}/embed/${app.id}" width="100%" height="720" style="border:0;border-radius:12px" loading="lazy" title="${app.name} — ShareOnWeb"></iframe>`}
+            value={embedSnippet}
             onFocus={(e) => e.currentTarget.select()}
             aria-label={`Embed snippet for ${app.name}`}
             className="h-10 min-w-0 flex-1 rounded-lg border bg-muted/30 px-3 font-mono text-base text-foreground/80 md:text-xs"
@@ -310,25 +318,24 @@ export function InstantSurface({ appId }: { appId: string }) {
           <Button
             variant="outline"
             className="h-10 shrink-0 gap-2"
-            onClick={() => {
-              void navigator.clipboard
-                .writeText(
-                  `<iframe src="${SITE_URL}/embed/${app.id}" width="100%" height="720" style="border:0;border-radius:12px" loading="lazy" title="${app.name} — ShareOnWeb"></iframe>`,
-                )
-                .then(() => {
-                  setEmbedCopied(true)
-                  window.setTimeout(() => setEmbedCopied(false), 1500)
-                })
-                .catch(() => toast.error('Copy failed — select the text and copy manually.'))
+            onClick={async () => {
+              // Honest copy: await the write. If it fails, do the manual copy
+              // for the user — focus and select the snippet — instead of just
+              // telling them to do it.
+              if (await copyWithFeedback(embedSnippet, { silent: true })) {
+                setEmbedCopied(true)
+                window.setTimeout(() => setEmbedCopied(false), 1500)
+              } else {
+                snippetRef.current?.focus()
+                snippetRef.current?.select()
+                toast.error('Copy failed — the snippet is selected; press Ctrl/Cmd+C to copy it.')
+              }
             }}
           >
             {embedCopied ? (
               <Check className="size-4 text-primary" aria-hidden="true" />
             ) : (
-              <>
-                <Code2 className="size-4" aria-hidden="true" />
-                <Copy className="size-4" aria-hidden="true" />
-              </>
+              <Copy className="size-4" aria-hidden="true" />
             )}
             {embedCopied ? 'Copied' : 'Copy snippet'}
           </Button>

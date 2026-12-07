@@ -16,7 +16,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit'
 import { generatePassword, PW_HANDOFF_KEY } from '@/components/instant/password-tool'
 import { usePlatform } from '@/lib/store'
 
@@ -180,10 +180,6 @@ const SCORE_META: Record<Analysis['score'], { label: string; cls: string }> = {
   4: { label: 'Very strong', cls: 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200' },
 }
 
-function copyToClipboard(text: string): void {
-  void navigator.clipboard?.writeText(text)
-}
-
 // P2 wave: session-scoped dismissal for the reuse advisory. A module variable
 // survives the tool unmounting (instant tools mount and unmount as apps open
 // and close) without touching localStorage, which this tool avoids.
@@ -209,8 +205,11 @@ export function PasswordStrengthTool() {
   const downloadOrCopy = () => {
     const text = checklist.join('\n')
     if (!text) return
-    copyToClipboard(text)
-    setCopied(true)
+    // Honest copy: flip the button only when the clipboard write succeeded;
+    // copyWithFeedback toasts the house line on failure so nothing is silent.
+    void copyWithFeedback(text).then((ok) => {
+      if (ok) setCopied(true)
+    })
   }
 
   // Handoff to the generator: a strong 16-char password is produced locally,

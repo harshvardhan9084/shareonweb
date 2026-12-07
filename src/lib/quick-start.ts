@@ -9,12 +9,28 @@ import { defaultVariantId, getApp } from '@/lib/registry'
 import { usePlatform } from '@/lib/store'
 import { toast } from 'sonner'
 
+/** In-flight starts, keyed by the requested id — a double-click must not
+ * create two live sessions (two POSTs and two recents entries). While one
+ * start for an id is running, further calls join the same promise. */
+const inFlightStarts = new Map<string, Promise<boolean>>()
+
 /**
  * One-click session start. Accepts either a tool id ('share') or a variant id
  * ('drop'): tools with modes start the tool's session (one session serves
  * every mode); instant tools never create sessions — they just open.
  */
 export async function quickStart(appOrVariantId: string): Promise<boolean> {
+  const pending = inFlightStarts.get(appOrVariantId)
+  if (pending) return pending
+  const run = doQuickStart(appOrVariantId)
+  inFlightStarts.set(appOrVariantId, run)
+  void run.finally(() => {
+    if (inFlightStarts.get(appOrVariantId) === run) inFlightStarts.delete(appOrVariantId)
+  })
+  return run
+}
+
+async function doQuickStart(appOrVariantId: string): Promise<boolean> {
   const app = getApp(appOrVariantId)
   if (app?.kind === 'instant') {
     usePlatform.getState().openApp(app.id)

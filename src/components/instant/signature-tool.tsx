@@ -213,13 +213,12 @@ export function SignatureTool() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 sm:p-5">
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Signature mode">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Signature mode">
           {(['draw', 'type'] as Mode[]).map((m) => (
             <button
               key={m}
               type="button"
-              role="tab"
-              aria-selected={mode === m}
+              aria-pressed={mode === m}
               onClick={() => setMode(m)}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
@@ -276,7 +275,7 @@ export function SignatureTool() {
                       aria-label={p.label}
                       onClick={() => setPenColor(p.color)}
                       className={cn(
-                        'size-8 rounded-full border-2 transition-transform',
+                        'size-9 -m-0.5 rounded-full border-2 transition-transform',
                         penColor === p.color ? 'border-foreground scale-110' : 'border-transparent',
                       )}
                       style={{ backgroundColor: p.color }}

@@ -367,13 +367,14 @@ export function QrScanPanel() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
       <div>
-        {/* source switch */}
-        <div className="flex flex-wrap gap-1.5 rounded-full border bg-muted/40 p-1 w-fit" role="tablist" aria-label="Scan source">
+        {/* source switch — a pressed-state group, not a tablist: there are no
+            tabpanels here, so each control is an honest toggle button */}
+        <div className="flex flex-wrap gap-1.5 rounded-full border bg-muted/40 p-1 w-fit" role="group" aria-label="Scan source">
           {([['camera', 'Camera'], ['image', 'Image file']] as const).map(([m, label]) => (
             <button
               key={m}
-              role="tab"
-              aria-selected={mode === m}
+              type="button"
+              aria-pressed={mode === m}
               onClick={() => {
                 setMode(m)
                 if (m === 'image') stopCamera()
@@ -477,8 +478,10 @@ export function QrScanPanel() {
         </div>
       </div>
 
-      {/* results */}
-      <div className="space-y-4">
+      {/* results — a status region so the newest decoded payload is announced
+          (same pattern as the JoinDialog scanner); not atomic, so only the
+          new card is spoken, not the whole scan history */}
+      <div className="space-y-4" role="status" aria-atomic="false">
         {last ? (
           <>
             <ResultCard record={last} onOpen={openSession} />

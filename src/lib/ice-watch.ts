@@ -22,7 +22,6 @@ export class IceWatch {
   private pc: RTCPeerConnection
   private graceTimer: ReturnType<typeof setTimeout> | null = null
   private retryTimers: ReturnType<typeof setTimeout>[] = []
-  private restartsUsed = 0
   private closed = false
 
   constructor(pc: RTCPeerConnection) {
@@ -65,7 +64,6 @@ export class IceWatch {
 
   private restart(reason: string) {
     if (this.closed) return
-    this.restartsUsed += 1
     try {
       this.pc.restartIce()
     } catch {
@@ -75,9 +73,6 @@ export class IceWatch {
     // restartIce() only marks ICE as needing restart; the next negotiation
     // needed event carries it. If the pc never fires negotiation (edge case
     // when signaling is broken), there is nothing more we can do here.
-    if (typeof console !== 'undefined') {
-      console.debug(`ice-watch: restart #${this.restartsUsed} (${reason})`)
-    }
   }
 
   private clearGrace() {

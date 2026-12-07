@@ -40,11 +40,14 @@ export function ConnectionPill() {
   return (
     <div
       role="status"
+      data-connection-pill
       className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 backdrop-blur"
     >
-      <div className="mx-auto flex w-full max-w-6xl items-center gap-2.5 px-4 py-2.5 text-sm">
+      {/* pb clears the iOS home indicator (viewportFit: cover) and falls back
+          to the same 0.625rem the py-2.5 gave on notched-less browsers. */}
+      <div className="mx-auto flex w-full max-w-6xl items-center gap-2.5 px-4 py-2.5 pb-[max(env(safe-area-inset-bottom),0.625rem)] text-sm">
         <WifiOff className="size-4 shrink-0 text-primary" aria-hidden="true" />
-        <p className="min-w-0 flex-1 leading-snug text-muted-foreground">
+        <p className="min-w-0 flex-1 truncate leading-snug text-muted-foreground">
           <span className="font-medium text-foreground">You are offline.</span> On-device
           tools keep working — live rooms and the AI answers need a connection.
         </p>
@@ -52,7 +55,7 @@ export function ConnectionPill() {
           type="button"
           onClick={() => setDismissed(true)}
           aria-label="Dismiss the offline notice"
-          className="flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          className="-m-1 flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
         >
           <X className="size-4" aria-hidden="true" />
         </button>

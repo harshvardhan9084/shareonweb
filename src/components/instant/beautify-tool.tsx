@@ -237,13 +237,12 @@ export function BeautifyTool() {
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Language">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Language">
             {LANGS.map((l) => (
               <button
                 key={l.id}
                 type="button"
-                role="tab"
-                aria-selected={lang === l.id}
+                aria-pressed={lang === l.id}
                 onClick={() => switchLang(l.id)}
                 className={cn(
                   'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',

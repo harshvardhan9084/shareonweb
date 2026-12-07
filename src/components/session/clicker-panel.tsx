@@ -145,7 +145,7 @@ const RemoteButton = memo(function RemoteButton({
       onClick={onClick}
       aria-label={ariaLabel}
       className={cn(
-        'flex h-16 select-none items-center justify-center gap-2 rounded-2xl text-base font-bold transition-[transform,background-color,border-color,box-shadow] active:scale-95',
+        'flex h-16 touch-manipulation select-none items-center justify-center gap-2 rounded-2xl text-base font-bold transition-[transform,background-color,border-color,box-shadow] active:scale-95',
         flash ? 'bg-primary text-primary-foreground' : 'bg-stage-raised text-stage-foreground hover:bg-stage-raised',
       )}
     >
@@ -696,7 +696,7 @@ export function ClickerPanel({
                 onClick={remoteToggleBlank}
                 aria-label={view?.blank ? 'Restore the screen' : 'Blank the screen'}
                 className={cn(
-                  'flex h-12 w-full select-none items-center justify-center gap-2 rounded-2xl text-sm font-semibold transition-[transform,background-color,border-color,box-shadow] active:scale-[0.98]',
+                  'flex h-12 w-full touch-manipulation select-none items-center justify-center gap-2 rounded-2xl text-sm font-semibold transition-[transform,background-color,border-color,box-shadow] active:scale-[0.98]',
                   view?.blank || flashCmd === 'blank' || flashCmd === 'restore'
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-stage-raised text-stage-foreground hover:bg-stage-raised',

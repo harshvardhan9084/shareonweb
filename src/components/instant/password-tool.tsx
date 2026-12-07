@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Check, Copy, KeyRound, RefreshCw, Wand2, X } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -239,7 +240,7 @@ export function PasswordTool() {
     void navigator.clipboard?.writeText(value).then(() => {
       setCopied(index)
       setTimeout(() => setCopied(null), 1600)
-    })
+    }).catch(() => toast.error('Copy failed — select the text and copy manually.'))
   }
 
   function copySuggested() {
@@ -247,7 +248,7 @@ export function PasswordTool() {
     void navigator.clipboard?.writeText(suggested).then(() => {
       setCopiedHandoff(true)
       setTimeout(() => setCopiedHandoff(false), 1600)
-    })
+    }).catch(() => toast.error('Copy failed — select the text and copy manually.'))
   }
 
   function useSuggested() {
@@ -283,12 +284,11 @@ export function PasswordTool() {
         </div>
       )}
 
-      <div className="mb-4 flex gap-1.5 rounded-full border bg-muted/40 p-1 w-fit" role="tablist" aria-label="Generator mode">
+      <div className="mb-4 flex gap-1.5 rounded-full border bg-muted/40 p-1 w-fit" role="group" aria-label="Generator mode">
         {(['password', 'passphrase'] as Mode[]).map((m) => (
           <button
             key={m}
-            role="tab"
-            aria-selected={opts.mode === m}
+            aria-pressed={opts.mode === m}
             onClick={() => patch({ mode: m })}
             className={
               opts.mode === m

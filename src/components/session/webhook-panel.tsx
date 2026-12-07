@@ -327,13 +327,17 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
     setTesting(true)
     setTestResult(null)
     try {
-      const res = await fetch(hookUrl, { method: 'GET' })
+      const res = await fetch(hookUrl, { method: 'GET', signal: AbortSignal.timeout(15000) })
       const text = await res.text()
       setTestResult(
         `GET → ${res.status} ${res.statusText || ''}\ncontent-type: ${res.headers.get('content-type') ?? '—'}\n\n${text.slice(0, 400)}`,
       )
-    } catch {
-      setTestResult('The request did not complete — is the relay reachable?')
+    } catch (err) {
+      setTestResult(
+        err instanceof DOMException && err.name === 'TimeoutError'
+          ? 'Timed out after 15s — the URL never responded.'
+          : 'The request did not complete — is the relay reachable?',
+      )
     }
     setTesting(false)
   }
@@ -373,10 +377,15 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
         method: ev.method,
         headers,
         body: ev.bodyKind === 'text' && ev.body ? ev.body : ev.bodyKind === 'base64' ? atob(ev.body.slice(0, 1024)) : undefined,
+        signal: AbortSignal.timeout(15000),
       })
-    } catch {
+    } catch (err) {
       // a refused replay never lands in the inbox — say so, briefly
-      setReplayError('Replay failed — relay unreachable')
+      setReplayError(
+        err instanceof DOMException && err.name === 'TimeoutError'
+          ? 'Replay timed out after 15s — no response from the URL'
+          : 'Replay failed — relay unreachable',
+      )
       if (replayErrTimer.current) clearTimeout(replayErrTimer.current)
       replayErrTimer.current = setTimeout(() => setReplayError(''), 6000)
     }

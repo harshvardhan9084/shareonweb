@@ -19,6 +19,17 @@ import { DropZone, PrivacyStrip, downloadBlob } from '@/components/instant/insta
 const MEME_FONT = 'Impact, Haettenschweiler, "Arial Black", sans-serif'
 const CAPTION_MARGIN = 14
 
+/** Filesystem-safe slug of a caption, for the download name ('' when blank). */
+function slugify(v: string): string {
+  return v
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 30)
+}
+
 // Canvas sizing: fit the photo by width, 400–800px, aspect preserved; tiny
 // images are upscaled so captions stay legible, and extreme portrait ratios
 // are capped so the canvas never becomes a memory hazard.
@@ -325,10 +336,10 @@ export function MemeTool() {
     const canvas = canvasRef.current
     if (!canvas || !hasImage) return
     canvas.toBlob((blob) => {
-      if (blob) downloadBlob(blob, `meme-${Date.now()}.png`)
+      if (blob) downloadBlob(blob, `${['meme', slugify(top), slugify(bottom)].filter(Boolean).join('-')}.png`)
       else toast.error('Could not encode the image — try again.')
     }, 'image/png')
-  }, [hasImage])
+  }, [hasImage, top, bottom])
 
   return (
     <div className="space-y-4">

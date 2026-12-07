@@ -95,30 +95,41 @@ const DEFAULT_TARGETS = ['UTC', 'America/New_York', 'Europe/London', 'Asia/Kolka
 export function TimeZoneTool() {
   const [mode, setMode] = useState<Mode>('convert')
   const zones = useMemo(zoneList, [])
-  const [sourceZone, setSourceZone] = useState(localZone)
-  const [when, setWhen] = useState(() => {
-    const now = new Date()
-    now.setSeconds(0, 0)
-    const pad = (n: number) => String(n).padStart(2, '0')
-    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`
-  })
-  const [targets, setTargets] = useState<string[]>(() =>
-    DEFAULT_TARGETS.filter((z) => z !== localZone()),
-  )
+  // Neutral first paint: localZone() and new Date() at render time would
+  // bake the build machine's zone and clock into the static HTML and
+  // mismatch on hydration. Everything device-dependent fills in the
+  // deferred mount probe below.
+  const [sourceZone, setSourceZone] = useState('')
+  const [when, setWhen] = useState('')
+  const [targets, setTargets] = useState<string[]>([])
   const [addZone, setAddZone] = useState('')
-  const [clockZones, setClockZones] = useState<string[]>(() => [localZone(), 'America/New_York', 'Europe/London', 'Asia/Tokyo'])
-  const [tick, setTick] = useState(() => new Date())
-  const [plannerZones, setPlannerZones] = useState<string[]>(() => {
-    const local = localZone()
-    return [local, 'America/New_York', 'Asia/Kolkata'].filter((z, i, a) => a.indexOf(z) === i)
-  })
+  const [clockZones, setClockZones] = useState<string[]>([])
+  const [tick, setTick] = useState(() => new Date(0))
+  const [plannerZones, setPlannerZones] = useState<string[]>([])
   // multi-city comparison — a small, shared-instant table (2–4 cities)
-  const [compareZones, setCompareZones] = useState<string[]>(() => {
-    const local = localZone()
-    return [local, 'America/New_York', 'Asia/Tokyo'].filter((z, i, a) => a.indexOf(z) === i)
-  })
+  const [compareZones, setCompareZones] = useState<string[]>([])
   const [workStart, setWorkStart] = useState(9)
   const [workEnd, setWorkEnd] = useState(18)
+
+  // Deferred mount probe (appointment-tool's pattern): fill every
+  // device-dependent state in one task callback, after hydration has
+  // committed the neutral markup.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const local = localZone()
+      setSourceZone(local)
+      const now = new Date()
+      now.setSeconds(0, 0)
+      const pad = (n: number) => String(n).padStart(2, '0')
+      setWhen(`${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`)
+      setTargets(DEFAULT_TARGETS.filter((z) => z !== local))
+      setClockZones([local, 'America/New_York', 'Europe/London', 'Asia/Tokyo'])
+      setPlannerZones([local, 'America/New_York', 'Asia/Kolkata'].filter((z, i, a) => a.indexOf(z) === i))
+      setCompareZones([local, 'America/New_York', 'Asia/Tokyo'].filter((z, i, a) => a.indexOf(z) === i))
+      setTick(new Date())
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
 
   // live tick for the world clock and the compare table — ONE interval, so
   // every city row in a view ticks off the same shared instant
@@ -138,7 +149,8 @@ export function TimeZoneTool() {
   /** Convert rows: interpret `when` as wall time in sourceZone. */
   const convertRows = useMemo(() => {
     const p = parseWhen()
-    if (!p) return []
+    // neutral pre-fill: '' is not a zone Intl can format
+    if (!p || !sourceZone) return []
     const guessUTC = Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi)
     const srcOff = zoneOffsetMinutes(sourceZone, new Date(guessUTC))
     const instant = new Date(guessUTC - srcOff * 60000)
@@ -174,6 +186,8 @@ export function TimeZoneTool() {
       onChange={(e) => onChange(e.target.value)}
       className="h-9 w-full rounded-md border bg-background px-3 text-sm"
     >
+      {/* valid empty state for the neutral pre-fill value */}
+      {value === '' && <option value="">Local time zone…</option>}
       {zones.map((z) => (
         <option key={z} value={z}>{z}</option>
       ))}
@@ -182,6 +196,9 @@ export function TimeZoneTool() {
 
   /** Meeting planner cells: for each source-zone hour of today, the hour in each planner zone. */
   const planner = useMemo(() => {
+    // neutral pre-fill: '' is not a zone Intl can format — answer with an
+    // empty planner until the mount probe has run
+    if (!sourceZone) return { rows: [], windows: [], nowHour: 0, sourceDayKey: '' }
     const now = tick
     const src = wallClock(sourceZone, now)
     const y = Number(src.year)
@@ -227,13 +244,14 @@ export function TimeZoneTool() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 sm:p-5">
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Time zone mode">
+        {/* mode filter — pressed-state chips, not tabs (house pattern, see
+            discover-view's category rail) */}
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Time zone mode">
           {MODES.map((m) => (
             <button
               key={m.id}
               type="button"
-              role="tab"
-              aria-selected={mode === m.id}
+              aria-pressed={mode === m.id}
               onClick={() => setMode(m.id)}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',

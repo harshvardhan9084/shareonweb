@@ -287,12 +287,11 @@ export function ImageTool() {
           </div>
 
           {/* mode switch */}
-          <div className="mt-4 flex flex-wrap gap-1.5 rounded-full border bg-muted/40 p-1" role="tablist" aria-label="Image operations">
+          <div className="mt-4 flex flex-wrap gap-1.5 rounded-full border bg-muted/40 p-1" role="group" aria-label="Image operations">
             {(['compress', 'convert', 'resize', 'crop', 'rotate', 'flip'] as Mode[]).map((m) => (
               <button
                 key={m}
-                role="tab"
-                aria-selected={mode === m}
+                aria-pressed={mode === m}
                 onClick={() => { setMode(m); clearOutputs() }}
                 className={
                   mode === m
@@ -330,12 +329,11 @@ export function ImageTool() {
             {mode === 'convert' && (
               <div className="sm:col-span-2">
                 <Label>Convert to</Label>
-                <div className="mt-2 flex gap-1.5 rounded-full border bg-muted/40 p-1" role="tablist" aria-label="Target format">
+                <div className="mt-2 flex gap-1.5 rounded-full border bg-muted/40 p-1" role="group" aria-label="Target format">
                   {(['image/webp', 'image/jpeg', 'image/png'] as Target[]).map((t) => (
                     <button
                       key={t}
-                      role="tab"
-                      aria-selected={target === t}
+                      aria-pressed={target === t}
                       onClick={() => setTarget(t)}
                       className={
                         target === t
@@ -376,12 +374,11 @@ export function ImageTool() {
             {mode === 'rotate' && (
               <div className="sm:col-span-2">
                 <Label>Rotate clockwise by</Label>
-                <div className="mt-2 flex gap-1.5 rounded-full border bg-muted/40 p-1" role="tablist" aria-label="Rotation angle">
+                <div className="mt-2 flex gap-1.5 rounded-full border bg-muted/40 p-1" role="group" aria-label="Rotation angle">
                   {([90, 180, 270] as Rotation[]).map((deg) => (
                     <button
                       key={deg}
-                      role="tab"
-                      aria-selected={rotation === deg}
+                      aria-pressed={rotation === deg}
                       onClick={() => setRotation(deg)}
                       className={
                         rotation === deg

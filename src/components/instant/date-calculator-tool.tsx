@@ -82,6 +82,20 @@ function nf(n: number): string {
   return n.toLocaleString('en-US')
 }
 
+/** Neutral stats rendered until the device clock fills in after mount —
+ *  the static HTML must not carry an age computed from a build-time now. */
+const PENDING_RESULT = {
+  ok: true as const,
+  stats: [
+    { label: 'Exact age', value: '—' },
+    { label: 'Total months', value: '—' },
+    { label: 'Total weeks', value: '—' },
+    { label: 'Total days', value: '—' },
+    { label: 'Total hours', value: '—' },
+    { label: 'Next birthday', value: '—' },
+  ] as Array<{ label: string; value: string; sub?: string }>,
+}
+
 // --------------------------------------------------------------------- ui ----
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -97,7 +111,10 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 export function DateMathTool() {
   const [mode, setMode] = useState<Mode>('age')
   const [d1, setD1] = useState('1990-01-01')
-  const [d2, setD2] = useState(todayYMD())
+  // d2 defaults to today, but today comes from the device clock — keep it
+  // neutral until mount so the prerendered input value is empty, not the
+  // build date.
+  const [d2, setD2] = useState('')
   const [excludeEnd, setExcludeEnd] = useState(true)
   const [yrs, setYrs] = useState('0')
   const [mos, setMos] = useState('0')
@@ -105,7 +122,20 @@ export function DateMathTool() {
   const [ds, setDs] = useState('7')
   const [subtract, setSubtract] = useState(false)
   const [bizDays, setBizDays] = useState('10')
-  const [now, setNow] = useState(() => Date.now())
+  const [now, setNow] = useState<number | null>(null)
+
+  // The clock fills in after mount (jwt-tool pattern) — a render-time
+  // Date.now() would be baked into the statically prerendered HTML and
+  // mismatch on hydration. Same for d2's "today" default.
+  useEffect(() => {
+    // deferred probe (appointment-tool pattern) — sync setState in an
+    // effect body is a cascading-render hazard per react-hooks lint
+    const t = window.setTimeout(() => {
+      setNow(Date.now())
+      setD2(todayYMD())
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
 
   useEffect(() => {
     if (mode !== 'countdown' && mode !== 'age') return
@@ -118,6 +148,7 @@ export function DateMathTool() {
     if (mode !== 'addsub' && !a) return { ok: false as const, msg: d1.trim() === '' ? 'Enter the first date.' : `"${d1}" is not a real calendar date.` }
 
     if (mode === 'age') {
+      if (now === null) return PENDING_RESULT
       const today = new Date(now)
       const today0 = new Date(today.getFullYear(), today.getMonth(), today.getDate())
       if (a! > today0) return { ok: false as const, msg: 'That birth date is in the future.' }
@@ -231,7 +262,9 @@ export function DateMathTool() {
       }
     }
 
-    // countdown
+    // countdown — reachable only after mount (`now` fills then), but guard
+    // anyway so a null clock can never render NaN stats
+    if (now === null) return PENDING_RESULT
     const b = parseYMD(d2)
     if (!b) return { ok: false as const, msg: 'Enter the target date.' }
     const target = b!.getTime() // midnight local on the target day
@@ -260,13 +293,15 @@ export function DateMathTool() {
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Date mode">
+          {/* filter chips, not tabs — pressed-state buttons per the house
+              pattern (discover-view's category rail): no tablist roles, Tab
+              navigation works like on any chip row */}
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Date mode">
           {MODES.map((m) => (
             <button
               key={m.id}
               type="button"
-              role="tab"
-              aria-selected={mode === m.id}
+              aria-pressed={mode === m.id}
               onClick={() => setMode(m.id)}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
@@ -343,7 +378,7 @@ export function DateMathTool() {
         <PrivacyStrip detail="Dates are computed in this tab using your device's local calendar — no server, no storage, no UTC surprises." />
       </div>
 
-      <div className="rounded-xl border bg-card p-4 sm:p-5">
+      <div className="rounded-xl border bg-card p-4 sm:p-5" aria-live="polite">
         <h2 className="text-sm font-semibold">Result</h2>
         {!result.ok ? (
           <p className="mt-2 text-sm text-destructive" role="alert">{result.msg}</p>

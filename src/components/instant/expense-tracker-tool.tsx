@@ -7,13 +7,14 @@
 // transfer suggestions). House localStorage store shape
 // (useSyncExternalStore, server snapshot = sample, cross-tab events free).
 
-import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { ChevronLeft, ChevronRight, Download, Plus, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { downloadBlob, PrivacyStrip, todayYMD } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { cn } from '@/lib/utils'
 
 interface Expense {
@@ -58,6 +59,7 @@ interface Stored { expenses: Expense[]; budget: number; members: Members }
 const monthKey = (date: string) => date.slice(0, 7) // yyyy-mm
 
 function monthLabel(key: string): string {
+  if (!key) return '—' // neutral pre-fill — the real month fills after mount
   const [y, m] = key.split('-').map(Number)
   return new Date(y, m - 1, 1).toLocaleString('en', { month: 'long', year: 'numeric' })
 }
@@ -213,13 +215,27 @@ export function ExpenseTrackerTool() {
   const store = useSyncExternalStore(subscribe, read, () => SAMPLE_STATE)
   const [amount, setAmount] = useState('')
   const [category, setCategory] = useState<string>('food')
-  const [date, setDate] = useState(todayYMD())
+  // Device-clock defaults stay neutral until mount (jwt-tool pattern): a
+  // render-time todayYMD() would bake the build date into the prerendered
+  // date input and month header. add() already coerces an empty date to
+  // today, so the neutral input is safe even in the first instant.
+  const [date, setDate] = useState('')
   const [note, setNote] = useState('')
   const [budgetDraft, setBudgetDraft] = useState('')
   const [budgetOpen, setBudgetOpen] = useState(false)
   const [budgetError, setBudgetError] = useState<string | null>(null)
-  const [viewMonth, setViewMonth] = useState(monthKey(todayYMD()))
+  const [viewMonth, setViewMonth] = useState('')
   const [memberDraft, setMemberDraft] = useState('')
+
+  // fill the device-clock defaults after mount (see `date` above);
+  // deferred probe so the effect body stays free of sync setState
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      setDate(todayYMD())
+      setViewMonth(monthKey(todayYMD()))
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
 
   const add = useCallback(() => {
     const amt = Number(amount)
@@ -263,6 +279,9 @@ export function ExpenseTrackerTool() {
     },
     [store],
   )
+
+  // clear-all for the whole ledger — members and budgets are untouched
+  const eraseAll = useCallback(() => write({ ...store, expenses: [] }), [store])
 
   const saveBudget = useCallback(() => {
     const trimmed = budgetDraft.trim()
@@ -569,9 +588,20 @@ export function ExpenseTrackerTool() {
             })}
           </ul>
         )}
-        <p className="mt-3 text-xs text-muted-foreground">
-          {store.expenses.length} expenses in the ledger · auto-saves in this browser · CSV exports everything.
-        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <p className="text-xs text-muted-foreground">
+            {store.expenses.length} expenses in the ledger · auto-saves in this browser · CSV exports everything.
+          </p>
+          {store.expenses.length > 0 && (
+            <span className="ml-auto">
+              <TwoStepClear
+                question="Erase every expense in the ledger?"
+                onErase={eraseAll}
+                testId="expense-clear-all"
+              />
+            </span>
+          )}
+        </div>
       </div>
 
       {/* --------------------------------------- shared costs: settle-up */}

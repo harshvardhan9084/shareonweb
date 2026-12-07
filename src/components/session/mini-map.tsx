@@ -408,7 +408,7 @@ export function MiniMap({ points, className }: { points: MapPoint[]; className?:
             zoomAt(1, rect ? rect.width / 2 : 0, rect ? rect.height / 2 : 0)
             e.currentTarget.blur()
           }}
-          className="flex size-8 items-center justify-center rounded-lg border bg-background/95 text-foreground transition-colors hover:bg-muted"
+          className="flex size-9 -m-0.5 touch-manipulation items-center justify-center rounded-lg border bg-background/95 text-foreground transition-colors hover:bg-muted"
         >
           <Plus className="size-4" aria-hidden="true" />
         </button>
@@ -420,7 +420,7 @@ export function MiniMap({ points, className }: { points: MapPoint[]; className?:
             zoomAt(-1, rect ? rect.width / 2 : 0, rect ? rect.height / 2 : 0)
             e.currentTarget.blur()
           }}
-          className="flex size-8 items-center justify-center rounded-lg border bg-background/95 text-foreground transition-colors hover:bg-muted"
+          className="flex size-9 -m-0.5 touch-manipulation items-center justify-center rounded-lg border bg-background/95 text-foreground transition-colors hover:bg-muted"
         >
           <Minus className="size-4" aria-hidden="true" />
         </button>
@@ -432,7 +432,7 @@ export function MiniMap({ points, className }: { points: MapPoint[]; className?:
               setAutoFit(true)
               e.currentTarget.blur()
             }}
-            className="flex size-8 items-center justify-center rounded-lg border bg-background/95 text-foreground transition-colors hover:bg-muted"
+            className="flex size-9 -m-0.5 touch-manipulation items-center justify-center rounded-lg border bg-background/95 text-foreground transition-colors hover:bg-muted"
           >
             <LocateFixed className="size-4" aria-hidden="true" />
           </button>

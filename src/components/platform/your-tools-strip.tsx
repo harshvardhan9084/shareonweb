@@ -71,7 +71,7 @@ export function YourToolsStrip() {
                   onClick={() => togglePin(app.id)}
                   aria-label={`Unpin ${app.name}`}
                   title={`Unpin ${app.name}`}
-                  className="absolute right-1 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  className="-mr-1 absolute right-1 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   <X className="size-3" aria-hidden="true" />
                 </button>

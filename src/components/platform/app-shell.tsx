@@ -414,7 +414,7 @@ export function AppShell({ initialView }: { initialView?: View }) {
   }, [view, bootView])
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-dvh flex-col">
       {/* The install dialog — mounted once, reachable from the header button,
           the hamburger, the footer link and the landing banner (R15). */}
       <InstallDialog />
@@ -517,7 +517,7 @@ export function AppShell({ initialView }: { initialView?: View }) {
           footer's bottom row; this spacer holds the page open beneath it for
           the whole offline period. The pill has its own dismissal — the
           spacer intentionally stays so the footer is never buried. */}
-      {offline && <div aria-hidden="true" className="h-16" />}
+      {offline && <div aria-hidden="true" data-offline-spacer className="h-16" />}
       <JoinDialog />
       <CommandPalette />
       <ShortcutsDialog />

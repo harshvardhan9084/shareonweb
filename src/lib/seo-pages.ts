@@ -18,7 +18,15 @@ export function pageMeta(opts: {
     title: opts.title,
     description: opts.description,
     ...(opts.keywords ? { keywords: opts.keywords } : {}),
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      // Feed autodiscovery: the flat pages (incl. the blog index) advertise
+      // the two real feeds so readers and engines can subscribe unaided.
+      types: {
+        'application/rss+xml': '/feed.xml',
+        'application/atom+xml': '/atom.xml',
+      },
+    },
     openGraph: {
       title: opts.title,
       description: opts.description,
@@ -72,12 +80,18 @@ export function articleJsonLd(post: BlogPost): string {
         '@id': `${url}#article`,
         headline: post.title,
         description: post.description,
+        image: [`${SITE_URL}/og.png`],
         datePublished: post.date,
+        // Posts are single-commit essays: the publish date is the last
+        // meaningful modification (BlogPost carries one date by design).
+        dateModified: post.date,
         author: {
           '@type': 'Person',
           name: 'Harsh Vardhan',
           url: GITHUB_PROFILE_URL,
         },
+        // Same publisher node the layout graph declares (Person @builder).
+        publisher: { '@id': `${SITE_URL}/#builder` },
         mainEntityOfPage: url,
         isPartOf: { '@id': `${SITE_URL}/#website` },
         inLanguage: 'en',

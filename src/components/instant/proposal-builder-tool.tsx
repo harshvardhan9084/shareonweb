@@ -5,7 +5,7 @@
 // browser (whose dialog offers Save as PDF — the same honest loop as the
 // Invoice and Quotation tools). Draft auto-saves in this browser.
 
-import { useCallback, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { Printer, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -124,7 +124,17 @@ function Lines({ text, bullet = true }: { text: string; bullet?: boolean }) {
 
 export function ProposalBuilderTool() {
   const proposal = useSyncExternalStore(subscribe, read, () => DEFAULT_PROPOSAL)
-  const [issued, setIssued] = useState(todayYMD())
+  // Neutral first paint: `issued` and `validUntil` derive from the device
+  // clock, which must not be baked into the statically prerendered sheet
+  // (a render-time new Date() would ship "Valid until <build date + 15d>").
+  // They fill in after mount.
+  const [issued, setIssued] = useState('')
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setIssued(todayYMD())
+    setMounted(true)
+  }, [])
 
   const set = useCallback(
     (patch: Partial<Proposal>) => write({ ...proposal, ...patch }),
@@ -133,7 +143,9 @@ export function ProposalBuilderTool() {
 
   const reset = useCallback(() => write(DEFAULT_PROPOSAL), [])
 
+  // '—' until mounted; only the mounted render may consult the clock
   const validUntil = (() => {
+    if (!mounted) return '—'
     const days = Math.max(0, Math.round(Number(proposal.validityDays) || 0))
     if (!days) return null
     return new Date(Date.now() + days * 86400000).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })

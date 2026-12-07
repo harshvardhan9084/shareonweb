@@ -37,6 +37,7 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
+  copyWithFeedback,
   DownloadAllButton,
   DropZone,
   PrivacyStrip,
@@ -455,11 +456,11 @@ function HashLine({ hash }: { hash: string }) {
         variant="ghost"
         className="h-9 px-2"
         aria-label="Copy SHA-256"
-        onClick={() => {
-          void navigator.clipboard?.writeText(hash).then(() => {
+        onClick={async () => {
+          if (await copyWithFeedback(hash)) {
             setCopied(true)
             setTimeout(() => setCopied(false), 1600)
-          })
+          }
         }}
       >
         {copied ? (

@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
-import { PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { copyWithFeedback, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { useDraft } from '@/hooks/use-draft'
@@ -232,10 +232,11 @@ export function EmailAssistantTool() {
               variant="outline"
               size="sm"
               className="gap-1.5"
-              onClick={() => {
-                void navigator.clipboard.writeText(generated)
-                setCopied(true)
-                window.setTimeout(() => setCopied(false), 1500)
+              onClick={async () => {
+                if (await copyWithFeedback(generated)) {
+                  setCopied(true)
+                  window.setTimeout(() => setCopied(false), 1500)
+                }
               }}
             >
               {copied ? <Check className="size-4 text-primary" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}

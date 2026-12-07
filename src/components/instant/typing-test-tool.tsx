@@ -43,7 +43,10 @@ interface Result {
 
 export function TypingTestTool() {
   const [duration, setDuration] = useState<number>(30)
-  const [words, setWords] = useState<string[]>(() => shuffleWords(60))
+  // The stream is random, so it must be picked AFTER mount — a render-time
+  // shuffle would bake the build's words into the static HTML and mismatch
+  // on hydration. Until it lands the stream area shows a stable placeholder.
+  const [words, setWords] = useState<string[]>([])
   const [phase, setPhase] = useState<Phase>('idle')
   const [typed, setTyped] = useState('')
   const [wordIndex, setWordIndex] = useState(0)
@@ -59,6 +62,13 @@ export function TypingTestTool() {
   const startedAt = useRef(0)
   const wpmSamples = useRef<number[]>([])
   const inputRef = useRef<HTMLInputElement>(null)
+
+  // pick the random stream after mount (see `words` above);
+  // deferred probe keeps sync setState out of the effect body
+  useEffect(() => {
+    const t = window.setTimeout(() => setWords(shuffleWords(60)), 0)
+    return () => window.clearTimeout(t)
+  }, [])
 
   const doneWords = useMemo(() => words.slice(0, wordIndex), [words, wordIndex])
   const activeWord = words[wordIndex] ?? ''
@@ -251,15 +261,21 @@ export function TypingTestTool() {
 
         {/* word stream */}
         <div className="mt-4 rounded-lg border bg-background p-4">
-          <p className="text-lg leading-relaxed tracking-wide" aria-label="Word stream">
-            {doneWords.map((w, i) => (
-              <span key={i} className="mr-2 text-muted-foreground/70">{w}</span>
-            ))}
-            <span className="mr-2 rounded-md bg-primary/10 px-0.5 font-medium">{renderActiveWord()}</span>
-            {words.slice(wordIndex + 1, wordIndex + 14).map((w, i) => (
-              <span key={i} className="mr-2 text-foreground/60">{w}</span>
-            ))}
-          </p>
+          {words.length === 0 ? (
+            <p className="text-lg leading-relaxed tracking-wide text-muted-foreground" aria-label="Word stream">
+              Your word stream appears here — pick a duration to begin.
+            </p>
+          ) : (
+            <p className="text-lg leading-relaxed tracking-wide" aria-label="Word stream">
+              {doneWords.map((w, i) => (
+                <span key={i} className="mr-2 text-muted-foreground/70">{w}</span>
+              ))}
+              <span className="mr-2 rounded-md bg-primary/10 px-0.5 font-medium">{renderActiveWord()}</span>
+              {words.slice(wordIndex + 1, wordIndex + 14).map((w, i) => (
+                <span key={i} className="mr-2 text-foreground/60">{w}</span>
+              ))}
+            </p>
+          )}
         </div>
 
         <div className="mt-3">

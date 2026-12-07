@@ -265,7 +265,7 @@ export function Header() {
     'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none'
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+    <header className="sticky top-0 z-40 w-full border-b bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-background/70">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4 sm:gap-4">
         <a
           {...spaAnchorProps('/', () => navigate({ name: 'home' }))}
@@ -333,7 +333,7 @@ export function Header() {
           <HoverMenu
             label="My Sessions"
             icon={<History className="size-3.5" aria-hidden="true" />}
-            ariaLabel="Your recent sessions — opens on hover"
+            ariaLabel="My Sessions — your recent sessions, opens on hover"
             current={current === 'sessions'}
             contentClassName="w-80"
           >
@@ -388,7 +388,7 @@ export function Header() {
           <HoverMenu
             label="Help Center"
             icon={<BookOpen className="size-3.5" aria-hidden="true" />}
-            ariaLabel="Help and answers — opens on hover"
+            ariaLabel="Help Center — help and answers, opens on hover"
             contentClassName="w-72"
           >
             <DropdownMenuLabel className="text-xs text-muted-foreground">

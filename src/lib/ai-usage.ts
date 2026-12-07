@@ -32,7 +32,10 @@ export class AiCallError extends Error {
   }
 }
 
-const LS_KEY = 'kontivo-ai-usage'
+// Versioned key (was 'kontivo-ai-usage'). The legacy key is read as a
+// fallback and migrated to the versioned key on the next bump.
+const LS_KEY = 'sow-ai-usage-v1'
+const LS_KEY_LEGACY = 'kontivo-ai-usage'
 
 interface StoredUsage {
   day: string
@@ -46,10 +49,17 @@ function todayKey(): string {
 function readLocal(): StoredUsage {
   if (typeof window === 'undefined') return { day: todayKey(), used: 0 }
   try {
-    const raw = window.localStorage.getItem(LS_KEY)
+    const raw = window.localStorage.getItem(LS_KEY) ?? window.localStorage.getItem(LS_KEY_LEGACY)
     if (raw) {
-      const parsed = JSON.parse(raw) as StoredUsage
-      if (parsed.day === todayKey()) return parsed
+      const parsed = JSON.parse(raw) as Partial<StoredUsage> | null
+      if (
+        parsed &&
+        typeof parsed.day === 'string' &&
+        Number.isFinite(parsed.used) &&
+        parsed.day === todayKey()
+      ) {
+        return { day: parsed.day, used: parsed.used as number }
+      }
     }
   } catch {
     /* storage may be unavailable; the meter simply starts at zero */
@@ -86,6 +96,8 @@ export function useAiStatus(): AiStatus | null {
   useEffect(() => {
     let alive = true
     const load = () => {
+      // Hidden tabs skip the poll; becoming visible triggers one load instead.
+      if (document.hidden) return
       fetch('/api/ai/status', { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .then((j: AiStatus | null) => {
@@ -93,11 +105,16 @@ export function useAiStatus(): AiStatus | null {
         })
         .catch(() => {})
     }
+    const onVisibility = () => {
+      if (!document.hidden) load()
+    }
     load()
     const t = window.setInterval(load, 120_000)
+    document.addEventListener('visibilitychange', onVisibility)
     return () => {
       alive = false
       window.clearInterval(t)
+      document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [])
   return status

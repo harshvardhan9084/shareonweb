@@ -168,7 +168,7 @@ export function DocSummarizerTool() {
           }}
           placeholder="…or paste the text to summarize"
           aria-label="Text to summarize"
-          className="min-h-40 max-h-64 overflow-y-auto font-mono text-sm"
+          className="min-h-40 max-h-64 overflow-y-auto font-mono text-base md:text-sm"
         />
         <p className={`mt-1 text-xs ${overCap ? 'text-destructive' : 'text-muted-foreground'}`}>
           {text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()} characters

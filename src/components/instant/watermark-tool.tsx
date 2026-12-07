@@ -334,13 +334,12 @@ export function WatermarkTool() {
 
               {/* controls */}
               <div className="space-y-3">
-                <div className="flex gap-1.5" role="tablist" aria-label="Watermark type">
+                <div className="flex gap-1.5" role="group" aria-label="Watermark type">
                   {(['text', 'logo'] as Mode[]).map((m) => (
                     <button
                       key={m}
                       type="button"
-                      role="tab"
-                      aria-selected={mode === m}
+                      aria-pressed={mode === m}
                       onClick={() => setMode(m)}
                       className={cn(
                         'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',

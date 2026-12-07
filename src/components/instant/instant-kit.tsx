@@ -76,6 +76,26 @@ export function PasteButton({ target, onPaste, className }: {
   )
 }
 
+/** Copy text to the clipboard with honest feedback. Awaits the clipboard
+ *  write (never optimistic) and returns whether it succeeded. Guards the
+ *  clipboard API being missing (insecure contexts, older browsers); on
+ *  failure it toasts the house line and returns false — callers must only
+ *  flip their "copied" state when this resolves true. Cross-origin embeds
+ *  need allow="clipboard-write" on the iframe for the write to succeed.
+ *  Pass { silent: true } to skip the toast and handle the failure yourself. */
+export async function copyWithFeedback(text: string, opts?: { silent?: boolean }): Promise<boolean> {
+  try {
+    if (typeof navigator === 'undefined' || !navigator.clipboard) {
+      throw new Error('Clipboard API unavailable')
+    }
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    if (!opts?.silent) toast.error('Copy failed — select and copy manually')
+    return false
+  }
+}
+
 export function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`

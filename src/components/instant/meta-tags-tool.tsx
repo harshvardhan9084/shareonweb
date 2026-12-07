@@ -212,7 +212,7 @@ export function MetaTagsTool() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="mt-url">Canonical URL</Label>
-                <Input id="mt-url" value={form.url} onChange={set('url')} placeholder="https://example.com/guides/coffee" className="font-mono text-sm" />
+                <Input id="mt-url" value={form.url} onChange={set('url')} placeholder="https://example.com/guides/coffee" className="font-mono text-base md:text-sm" />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="mt-site">Site name</Label>
@@ -221,7 +221,7 @@ export function MetaTagsTool() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="mt-image">Social image URL (1200×630 works everywhere)</Label>
-              <Input id="mt-image" value={form.image} onChange={set('image')} placeholder="https://example.com/og/coffee.png" className="font-mono text-sm" />
+              <Input id="mt-image" value={form.image} onChange={set('image')} placeholder="https://example.com/og/coffee.png" className="font-mono text-base md:text-sm" />
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">

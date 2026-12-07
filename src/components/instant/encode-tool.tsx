@@ -100,12 +100,11 @@ export function EncodeTool() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap gap-4">
-        <div className="flex gap-1.5 rounded-full border bg-muted/40 p-1" role="tablist" aria-label="Input kind">
+        <div className="flex gap-1.5 rounded-full border bg-muted/40 p-1" role="group" aria-label="Input kind">
           {(['text', 'file'] as Source[]).map((s) => (
             <button
               key={s}
-              role="tab"
-              aria-selected={source === s}
+              aria-pressed={source === s}
               onClick={() => { setSource(s); setInput(''); setOutput(''); setFileInfo(null); setError(null) }}
               className={
                 source === s
@@ -118,12 +117,11 @@ export function EncodeTool() {
           ))}
         </div>
         {source === 'text' && (
-          <div className="flex gap-1.5 rounded-full border bg-muted/40 p-1" role="tablist" aria-label="Direction">
+          <div className="flex gap-1.5 rounded-full border bg-muted/40 p-1" role="group" aria-label="Direction">
             {(['encode', 'decode'] as Dir[]).map((d) => (
               <button
                 key={d}
-                role="tab"
-                aria-selected={dir === d}
+                aria-pressed={dir === d}
                 onClick={() => { setDir(d); setOutput(''); setError(null); if (input) runText(input, d) }}
                 className={
                   dir === d

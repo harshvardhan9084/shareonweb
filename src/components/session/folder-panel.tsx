@@ -552,7 +552,7 @@ function FolderFileRow({
             <Button
               variant="ghost"
               size="icon"
-              className="size-8 text-muted-foreground hover:text-destructive"
+              className="size-9 -m-0.5 text-muted-foreground hover:text-destructive"
               aria-label={`Remove ${file.name}`}
             >
               {file.mine && !file.complete ? <X className="size-4" /> : <Trash2 className="size-4" />}

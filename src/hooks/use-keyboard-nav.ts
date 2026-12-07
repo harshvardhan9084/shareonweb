@@ -27,6 +27,17 @@ export const useShortcuts = create<ShortcutsStore>((set) => ({
 
 const G_SEQUENCE_WINDOW_MS = 700
 
+// Shortcut-opened overlays (? sheet, ⌘K palette, m menu) restore focus to the
+// pre-open activeElement on close — which is <body> when a bare key press
+// opened them, stranding keyboard users. Seed a sensible return target before
+// the overlay captures focus: #main is focusable (tabIndex={-1}) and sits at
+// the top of the content. Exported for the palette's own ⌘K handler.
+export function seedOverlayReturnFocus() {
+  if (typeof document === 'undefined') return
+  if (document.activeElement !== document.body) return
+  document.getElementById('main')?.focus({ preventScroll: true })
+}
+
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   const tag = target.tagName
@@ -56,6 +67,7 @@ export function useKeyboardNav() {
       if (e.metaKey || e.ctrlKey || e.altKey) {
         if (e.key === '?' && e.shiftKey) {
           e.preventDefault()
+          seedOverlayReturnFocus()
           useShortcuts.getState().setOpen(true)
         }
         return
@@ -65,6 +77,7 @@ export function useKeyboardNav() {
       // ? is Shift+/ — the standard "help" key on qwerty and dvorak alike.
       if (e.key === '?') {
         e.preventDefault()
+        seedOverlayReturnFocus()
         useShortcuts.getState().setOpen(true)
         return
       }
@@ -114,6 +127,7 @@ export function useKeyboardNav() {
         case 'm': {
           if (!useMenu.getState().open) {
             e.preventDefault()
+            seedOverlayReturnFocus()
             useMenu.getState().setOpen(true)
           }
           break

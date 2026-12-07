@@ -45,15 +45,14 @@ export function ModeTabs({
 }) {
   return (
     <div
-      role="tablist"
+      role="group"
       aria-label={label}
       className="mb-4 flex flex-wrap items-center gap-1.5 rounded-full border bg-muted/40 p-1"
     >
       {modes.map((m) => (
         <button
           key={m.id}
-          role="tab"
-          aria-selected={active === m.id}
+          aria-pressed={active === m.id}
           onClick={() => onChange(m.id)}
           className={cn(
             'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',

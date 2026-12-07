@@ -115,6 +115,8 @@ export function GifTool() {
   const [lastShrink, setLastShrink] = useState<{ bpf: number; w: number; h: number; frames: number } | null>(null)
 
   const urlRef = useRef<string | null>(null)
+  // source video name — the video→GIF download derives its name from it
+  const vidNameRef = useRef('')
   // Run id: Start over (or a new ingest) invalidates any encode still in
   // flight — its loop checks the id and gives up instead of repopulating
   // results after the reset. Same pattern as the PDF compressor.
@@ -149,6 +151,7 @@ export function GifTool() {
     setVidDims(null)
     setSrcGif(null)
     const isVideo = f.type.startsWith('video/')
+    vidNameRef.current = isVideo ? f.name : ''
     try {
       if (isVideo) {
         const url = URL.createObjectURL(f)
@@ -237,8 +240,9 @@ export function GifTool() {
       const blob = new Blob([encoder.bytes() as unknown as BlobPart], { type: 'image/gif' })
       if (blob.size < 64) throw new Error('Encoding produced nothing — try a shorter range.')
       if (runId.current !== id) return // the tab reset mid-encode — do not repopulate results
+      const srcBase = vidNameRef.current.replace(/\.[^.]+$/, '').trim() || 'shareonweb-clip'
       setResult({
-        name: 'toolhive-clip.gif',
+        name: `${srcBase}.gif`,
         blob,
         frames: frameCount,
         srcSize: 0,

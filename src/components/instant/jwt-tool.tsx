@@ -12,7 +12,7 @@ import { Check, Copy, FlaskConical, KeyRound, TriangleAlert, X } from 'lucide-re
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { copyWithFeedback, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
 
 // --------------------------------------------------------------------- types
@@ -416,11 +416,11 @@ function CopyChip({ text, label }: { text: string; label: string }) {
     <Button
       size="sm"
       variant="ghost"
-      onClick={() => {
-        void navigator.clipboard?.writeText(text).then(() => {
+      onClick={async () => {
+        if (await copyWithFeedback(text)) {
           setCopied(true)
           setTimeout(() => setCopied(false), 1600)
-        })
+        }
       }}
     >
       {copied ? (

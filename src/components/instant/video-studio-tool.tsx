@@ -275,10 +275,9 @@ export function VideoStudioTool() {
   return (
     <div className="flex flex-col gap-4" data-testid="video-studio-tool">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1.5 rounded-full border bg-muted/40 p-1 w-fit" role="tablist" aria-label="Video mode">
+        <div className="flex flex-wrap gap-1.5 rounded-full border bg-muted/40 p-1 w-fit" role="group" aria-label="Video mode">
           <button
-            role="tab"
-            aria-selected={mode === 'compress'}
+            aria-pressed={mode === 'compress'}
             onClick={() => setMode('compress')}
             data-testid="video-mode-compress"
             className={mode === 'compress'
@@ -288,8 +287,7 @@ export function VideoStudioTool() {
             <Zap className="h-3.5 w-3.5" aria-hidden="true" /> Compress
           </button>
           <button
-            role="tab"
-            aria-selected={mode === 'trim'}
+            aria-pressed={mode === 'trim'}
             onClick={() => setMode('trim')}
             data-testid="video-mode-trim"
             className={mode === 'trim'
@@ -346,8 +344,7 @@ export function VideoStudioTool() {
                 {(['high', 'balanced', 'small', 'custom'] as Quality[]).map((q) => (
                   <button
                     key={q}
-                    role="tab"
-                    aria-selected={quality === q}
+                    aria-pressed={quality === q}
                     onClick={() => setQuality(q)}
                     data-testid={`video-quality-${q}`}
                     className={quality === q
@@ -410,8 +407,7 @@ export function VideoStudioTool() {
                 {(['keep', 'copy', 'remove'] as AudioMode[]).map((a) => (
                   <button
                     key={a}
-                    role="tab"
-                    aria-selected={audio === a}
+                    aria-pressed={audio === a}
                     onClick={() => setAudio(a)}
                     data-testid={`video-audio-${a}`}
                     className={audio === a
@@ -515,8 +511,7 @@ export function VideoStudioTool() {
                   {(['fast', 'precise'] as CutMode[]).map((c) => (
                     <button
                       key={c}
-                      role="tab"
-                      aria-selected={cutMode === c}
+                      aria-pressed={cutMode === c}
                       onClick={() => setCutMode(c)}
                       data-testid={`video-cut-${c}`}
                       title={c === 'fast' ? 'Instant, no re-encode, but snaps to the nearest keyframe' : 'Frame-exact, re-encodes the kept section'}

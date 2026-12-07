@@ -17,7 +17,7 @@ import { Check, Copy, Download, Eraser, ListChecks, Loader2, RotateCcw, Shuffle 
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { DropZone, downloadBlob, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { copyWithFeedback, DropZone, downloadBlob, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
@@ -339,10 +339,11 @@ export function FlashcardsTool() {
             <Button
               variant="outline"
               className="h-11 gap-2"
-              onClick={() => {
-                void navigator.clipboard.writeText(cards.map((c, i) => `${i + 1}. ${c.q}\n   ${c.a}`).join('\n\n'))
-                setCopied(true)
-                window.setTimeout(() => setCopied(false), 1500)
+              onClick={async () => {
+                if (await copyWithFeedback(cards.map((c, i) => `${i + 1}. ${c.q}\n   ${c.a}`).join('\n\n'))) {
+                  setCopied(true)
+                  window.setTimeout(() => setCopied(false), 1500)
+                }
               }}
             >
               {copied ? <Check className="size-4 text-primary" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}

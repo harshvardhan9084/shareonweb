@@ -311,12 +311,11 @@ export function OfficeViewTool() {
       {(kind === 'sheet' || kind === 'csv') && (
         <div className="mt-3">
           {sheetNames.length > 1 && (
-            <div className="mb-2 flex flex-wrap gap-1" role="tablist" aria-label="Sheets">
+            <div className="mb-2 flex flex-wrap gap-1" role="group" aria-label="Sheets">
               {sheetNames.map((n) => (
                 <button
                   key={n}
-                  role="tab"
-                  aria-selected={n === activeSheet}
+                  aria-pressed={n === activeSheet}
                   onClick={() => void switchSheet(n)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                     n === activeSheet ? 'border-primary/40 bg-primary/10 text-primary' : 'bg-card text-muted-foreground hover:bg-muted'

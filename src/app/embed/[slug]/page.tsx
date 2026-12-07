@@ -61,7 +61,7 @@ export default async function EmbedPage({ params }: { params: Promise<{ slug: st
   // into the generic 404, and hand over the one real way in: the full page.
   if (!embeddableIds().has(resolved)) {
     return (
-      <div className="min-h-screen bg-background p-3 sm:p-5">
+      <div className="min-h-dvh bg-background p-3 sm:p-5">
         <main className="mx-auto w-full max-w-4xl">
           <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
             <h1 className="font-display text-lg font-semibold tracking-[-0.01em]">
@@ -96,7 +96,7 @@ export default async function EmbedPage({ params }: { params: Promise<{ slug: st
   }
 
   return (
-    <div className="min-h-screen bg-background p-3 sm:p-5">
+    <div className="min-h-dvh bg-background p-3 sm:p-5">
       <main className="mx-auto w-full max-w-4xl">
         {/* The embeddable body renders with no site chrome, so the tool name
             is the page's one heading — screen readers get an anchor here. */}

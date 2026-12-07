@@ -41,6 +41,8 @@ export function FrameGrabTool() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const urlRef = useRef<string | null>(null)
   const nextIdRef = useRef(0)
+  // source file name — the ZIP download derives its name from it
+  const sourceNameRef = useRef('')
 
   const cleanup = useCallback(() => {
     if (urlRef.current) {
@@ -96,6 +98,7 @@ export function FrameGrabTool() {
       setReady(false)
       setDims(null)
       cleanup()
+      sourceNameRef.current = f.name
       const url = URL.createObjectURL(f)
       urlRef.current = url
       setBusy('Reading video…')
@@ -171,7 +174,8 @@ export function FrameGrabTool() {
       const zip = new JSZip()
       for (const f of frames) zip.file(`frame-${f.t.toFixed(2)}s.png`, f.blob)
       const out = await zip.generateAsync({ type: 'blob' })
-      downloadBlob(out, 'toolhive-frames.zip')
+      const base = sourceNameRef.current.replace(/\.[^.]+$/, '').trim() || 'shareonweb-frames'
+      downloadBlob(out, `${base}-frames.zip`)
     } finally {
       setBusy(null)
     }

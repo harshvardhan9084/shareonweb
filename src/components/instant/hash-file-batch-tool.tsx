@@ -30,6 +30,7 @@ import { Progress } from '@/components/ui/progress'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import {
+  copyWithFeedback,
   DropZone,
   PrivacyStrip,
   downloadBlob,
@@ -859,11 +860,11 @@ export function BatchHashTool() {
     setSelfTest(null)
   }
 
-  function copy(value: string, key: string) {
-    void navigator.clipboard?.writeText(value).then(() => {
+  async function copy(value: string, key: string) {
+    if (await copyWithFeedback(value)) {
       setCopied(key)
       setTimeout(() => setCopied(null), 1600)
-    })
+    }
   }
 
   const runSelfTest = useCallback(async () => {

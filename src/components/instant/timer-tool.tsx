@@ -313,13 +313,12 @@ export function TimerTool() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 sm:p-5">
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Timer mode">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Timer mode">
           {MODES.map((m) => (
             <button
               key={m.id}
               type="button"
-              role="tab"
-              aria-selected={mode === m.id}
+              aria-pressed={mode === m.id}
               onClick={() => switchMode(m.id)}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',

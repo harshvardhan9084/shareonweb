@@ -91,27 +91,26 @@ export function HowToUseView() {
           Esc to close. On top of that, a handful of single keys and the command
           palette make the whole site keyboard-first.
         </ProseP>
-        <div className="overflow-hidden rounded-xl border">
-          <table className="w-full text-sm">
-            <tbody className="divide-y">
-              {[
-                ['/ or s', 'Focus the search box on Discover'],
-                ['t', 'Jump to the tool catalog'],
-                ['g then h / s / c', 'Discover / My Sessions / Help Center'],
-                ['m', 'Open the menu (every page is in it)'],
-                ['⌘K or Ctrl K', 'Command palette: start any tool, join a code'],
-                ['?', 'The full shortcuts sheet'],
-              ].map(([keys, what]) => (
-                <tr key={keys}>
-                  <td className="w-40 border-r bg-muted/40 px-3 py-2 font-mono text-xs">
-                    {keys}
-                  </td>
-                  <td className="px-3 py-2 text-muted-foreground">{what}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        {/* Key/description pairs as a dl (dt = the key, dd = what it does) —
+            the same visual row the old header-less table drew, with the
+            association screen readers can actually follow. */}
+        <dl className="overflow-hidden rounded-xl border text-sm">
+          {[
+            ['/ or s', 'Focus the search box on Discover'],
+            ['t', 'Jump to the tool catalog'],
+            ['g then h / s / c', 'Discover / My Sessions / Help Center'],
+            ['m', 'Open the menu (every page is in it)'],
+            ['⌘K or Ctrl K', 'Command palette: start any tool, join a code'],
+            ['?', 'The full shortcuts sheet'],
+          ].map(([keys, what]) => (
+            <div key={keys} className="flex border-b last:border-b-0">
+              <dt className="w-40 shrink-0 border-r bg-muted/40 px-3 py-2 font-mono text-xs">
+                {keys}
+              </dt>
+              <dd className="px-3 py-2 text-muted-foreground">{what}</dd>
+            </div>
+          ))}
+        </dl>
         <div className="flex flex-wrap gap-2.5 pt-1">
           <Button variant="outline" className="bg-transparent" onClick={() => openShortcuts(true)}>
             <Keyboard className="size-4" aria-hidden="true" /> Open the shortcuts sheet

@@ -19,7 +19,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit'
 
 // --------------------------------------------------------------- primitives --
 
@@ -278,22 +278,17 @@ export function UuidTool() {
   )
 
   const copyAll = async () => {
-    try {
-      await navigator.clipboard.writeText(shown.join('\n'))
+    // copyWithFeedback toasts the house line on failure — never swallow silently.
+    if (await copyWithFeedback(shown.join('\n'))) {
       setCopiedAll(true)
       setTimeout(() => setCopiedAll(false), 1500)
-    } catch {
-      /* clipboard refused */
     }
   }
 
   const copyOne = async (i: number, v: string) => {
-    try {
-      await navigator.clipboard.writeText(v)
+    if (await copyWithFeedback(v)) {
       setCopiedIdx(i)
       setTimeout(() => setCopiedIdx(-1), 1200)
-    } catch {
-      /* clipboard refused */
     }
   }
 

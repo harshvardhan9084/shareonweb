@@ -27,6 +27,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { toast } from 'sonner'
 
 // ------------------------------------------------------------- formatting ---
 
@@ -650,10 +651,15 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       className="h-11 px-4"
       disabled={!text}
       onClick={() => {
-        void navigator.clipboard?.writeText(text).then(() => {
-          setCopied(true)
-          setTimeout(() => setCopied(false), 1600)
-        })
+        void navigator.clipboard
+          ?.writeText(text)
+          .then(() => {
+            setCopied(true)
+            setTimeout(() => setCopied(false), 1600)
+          })
+          .catch(() => {
+            toast.error('Copy failed — select and copy manually')
+          })
       }}
     >
       {copied ? (
@@ -873,6 +879,14 @@ function UnitsMode() {
             )}
           </div>
         </div>
+
+        {/* the conversion itself, spoken for screen readers — the result lands
+            in an input, whose value changes are not announced by live regions */}
+        <p aria-live="polite" className="sr-only">
+          {out !== null && src.ok && srcText.trim() !== ''
+            ? `${formatNumber(src.v, sig)} ${active === 'left' ? fromU.sym : toU.sym} equals ${formatNumber(out, sig)} ${active === 'left' ? toU.sym : fromU.sym}`
+            : ''}
+        </p>
       </div>
 
       {/* precision + exact relation */}
@@ -1071,7 +1085,7 @@ function BasesMode() {
       </div>
 
       {/* shape of the number */}
-      <div className="mt-5 rounded-xl border bg-card p-4">
+      <div className="mt-5 rounded-xl border bg-card p-4" aria-live="polite">
         <p className="text-sm font-semibold">
           Shape of the number{' '}
           <span className="font-mono text-muted-foreground">
@@ -1151,7 +1165,7 @@ function RomanMode() {
             {numRes.why}
           </p>
         )}
-        <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1" aria-live="polite">
           {numRes.ok ? (
             <>
               <p className="font-mono text-2xl font-semibold tracking-wide">{romanOut}</p>
@@ -1191,7 +1205,7 @@ function RomanMode() {
             {parsed.why}
           </p>
         )}
-        <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1" aria-live="polite">
           {parsed.ok ? (
             <p className="font-mono text-2xl font-semibold tabular-nums">{parsed.v}</p>
           ) : (

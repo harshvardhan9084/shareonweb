@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { AppShell } from '@/components/platform/app-shell'
-import { HOME_FAQS } from '@/lib/seo'
 import { looksLikeSessionCode } from '@/lib/code'
 import { slugifyQuery } from '@/lib/search-seeds'
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from '@/lib/site'
@@ -31,30 +30,12 @@ export const metadata: Metadata = {
   },
 }
 
-function homeJsonLd(): string {
-  return JSON.stringify({
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'WebSite',
-        '@id': `${SITE_URL}/#website`,
-        url: SITE_URL,
-        name: SITE_NAME,
-        description: SITE_DESCRIPTION,
-        publisher: { '@id': `${SITE_URL}/#website` },
-      },
-      {
-        '@type': 'FAQPage',
-        '@id': `${SITE_URL}/#faq`,
-        mainEntity: HOME_FAQS.map((f) => ({
-          '@type': 'Question',
-          name: f.q,
-          acceptedAnswer: { '@type': 'Answer', text: f.a },
-        })),
-      },
-    ],
-  })
-}
+// Home JSON-LD lives entirely in the root layout graph (layout.tsx), which
+// already declares WebSite @id SITE_URL/#website (with a real publisher —
+// the Person @builder node) and FAQPage @id SITE_URL/#faq from the same
+// HOME_FAQS. A page-level block re-declaring those @ids (with a circular
+// publisher pointing at itself) duplicated them on every crawl — so the
+// page emits no extra JSON-LD and the layout graph stays the single source.
 
 export default async function Page({
   searchParams,
@@ -71,12 +52,6 @@ export default async function Page({
     redirect(`/search/${slugifyQuery(s)}`)
   }
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: homeJsonLd() }}
-      />
-      <AppShell initialView={{ name: 'home' }} />
-    </>
+    <AppShell initialView={{ name: 'home' }} />
   )
 }

@@ -5,7 +5,7 @@
 
 import { SITE_URL } from '@/lib/site'
 import { getLiveApps, CATEGORIES } from '@/lib/registry'
-import { searchSeeds } from '@/lib/search-seeds'
+import { matchTools, searchSeeds, unslugifyQuery } from '@/lib/search-seeds'
 
 export const dynamic = 'force-static'
 
@@ -37,9 +37,14 @@ const CONTENT_PAGES: Entry[] = [
 ]
 
 export function GET() {
+  // The whole site ships as one build, so every page entry carries the build
+  // date as lastmod — the same constant pattern the sitemap index uses for
+  // the sub-sitemap entries.
+  const lastmod = new Date().toISOString().slice(0, 10)
   const url = (path: string, priority: string, freq: Entry['freq']) =>
     `  <url>
     <loc>${SITE_URL}${path}</loc>
+    <lastmod>${lastmod}</lastmod>
     <changefreq>${freq}</changefreq>
     <priority>${priority}</priority>
   </url>`
@@ -47,16 +52,22 @@ export function GET() {
   const rows = [
     url('/', '1.0', 'daily'),
     ...getLiveApps().map((a) => url(`/${a.id}`, '0.8', 'weekly')),
-    url('/sessions', '0.6', 'weekly'),
+    // /sessions is deliberately absent: the page itself is noindex,follow
+    // (private tool list), so sitemapping it would contradict the page.
     url('/help', '0.7', 'weekly'),
     ...CONTENT_PAGES.map((e) => url(e.path, e.priority, e.freq)),
     // R13: the dedicated shelf above the sixteen theme pages.
     url('/themes', '0.8', 'weekly'),
     // R12: one real page per working theme — the mesh hubs.
     ...CATEGORIES.map((c) => url(`/themes/${c.id}`, '0.8', 'weekly')),
-    // R17: the crawlable query pages — every seed is a real server-rendered
-    // page with genuine matching tools (the search-keyword long tail).
-    ...searchSeeds().map((s) => url(`/search/${s}`, '0.5', 'weekly')),
+    // R17: the crawlable query pages — a seed only ships here if its page
+    // will actually index. search/[q] noindexes zero-match queries, so the
+    // sitemap runs the exact same unslugify + matchTools pair the page's
+    // generateMetadata runs; zero-match seeds (currency, xml, yaml, ...) are
+    // real pages but stay out of the sitemap.
+    ...searchSeeds()
+      .filter((s) => matchTools(unslugifyQuery(s)).length > 0)
+      .map((s) => url(`/search/${s}`, '0.5', 'weekly')),
   ].join('\n')
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

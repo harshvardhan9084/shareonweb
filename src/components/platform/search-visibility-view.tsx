@@ -72,7 +72,7 @@ export function SearchVisibilityView() {
         <ProseP>What ShareOnWeb ships for it:</ProseP>
         <ProseUL
           items={[
-            `FAQPage structured data on every one of the ${LIVE_TOOL_COUNT} tool pages and the homepage — the same questions and answers you can read on the page, marked up so engines can quote them`,
+            `FAQPage structured data on every one of the ${LIVE_TOOL_COUNT} tool pages and the homepage — the same questions and answers you can read on the page, marked up for answer engines and AI comprehension (Google has retired FAQ rich results for most sites, so the markup is not a SERP feature — it helps engines and models parse and quote the answers)`,
             'speakable markup on tool, theme and content pages — the headings and prose are written so a voice assistant can read them as a complete thought',
             'question-shaped section headings with answers that stand alone — no answer starts with "as mentioned above"',
             'each tool page names the tool, the job, and the constraint (free, no account, on-device) in its first paragraph',

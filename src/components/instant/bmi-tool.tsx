@@ -74,6 +74,23 @@ export function BmiTool() {
   const [waist, setWaist] = useState('85')
   const [hip, setHip] = useState('95')
 
+  // Switching systems also converts the body-fat fields, so the numbers on
+  // screen always carry the unit shown next to them. (The Navy formula still
+  // converts to cm at compute time — see the toCm guard below.)
+  const switchUnits = (u: Units) => {
+    if (u === units) return
+    const convert = (v: string) => {
+      const n = Number(v)
+      if (v.trim() === '' || !Number.isFinite(n)) return v
+      const out = u === 'imperial' ? n / 2.54 : n * 2.54
+      return String(Math.round(out * 10) / 10)
+    }
+    setUnits(u)
+    setNeck(convert(neck))
+    setWaist(convert(waist))
+    setHip(convert(hip))
+  }
+
   const r = useMemo(() => {
     const ageN = Number(age)
     const heightM = units === 'metric' ? Number(cm) / 100 : (Number(ft) * 12 + Number(inch)) * 0.0254
@@ -99,12 +116,15 @@ export function BmiTool() {
       Hamwi: sex === 'male' ? 48 + 2.7 * inchesOver5ft : 45.5 + 2.2 * inchesOver5ft,
     }
 
-    // Navy body fat — needs neck + waist (+ hip for female), all in cm
+    // Navy body fat — needs neck + waist (+ hip for female), all in cm. The
+    // fields are typed in the active unit system, so imperial inches are
+    // converted to cm before both the plausibility guards and the formula.
     let navy: number | null = null
     let navyErr = ''
-    const neckN = Number(neck)
-    const waistN = Number(waist)
-    const hipN = Number(hip)
+    const toCm = (v: number) => (units === 'imperial' ? v * 2.54 : v)
+    const neckN = toCm(Number(neck))
+    const waistN = toCm(Number(waist))
+    const hipN = toCm(Number(hip))
     const minNeck = heightM < 1.5 ? 20 : 25 // rough human plausibility guards
     if (neckN >= minNeck && waistN >= minNeck) {
       if (sex === 'female' && hipN < minNeck) {
@@ -135,7 +155,7 @@ export function BmiTool() {
               <button
                 key={u}
                 type="button"
-                onClick={() => setUnits(u)}
+                onClick={() => switchUnits(u)}
                 aria-pressed={units === u}
                 className={cn(
                   'px-3 py-1.5 text-xs font-medium capitalize transition-colors',
@@ -166,7 +186,7 @@ export function BmiTool() {
             <Label htmlFor="bmi-age" className="sr-only">Age</Label>
             <Input id="bmi-age" type="number" min={2} max={120} value={age} onChange={(e) => setAge(e.target.value)} placeholder="Age" aria-label="Age in years" className="font-mono" />
           </div>
-          <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => { setUnits('metric'); setSex('male'); setAge('30'); setCm('175'); setKg('72'); setFt('5'); setInch('9'); setLb('160'); setActivity(1); setNeck('38'); setWaist('85'); setHip('95') }}>
+          <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => { setUnits('metric'); setSex('male'); setAge('30'); setCm('175'); setKg('72'); setFt('5'); setInch('9'); setLb('160'); setActivity(1); setNeck(units === 'imperial' ? '15' : '38'); setWaist(units === 'imperial' ? '33.5' : '85'); setHip(units === 'imperial' ? '37.5' : '95') }}>
             <Eraser className="size-3.5" aria-hidden="true" /> Clear all
           </Button>
         </div>
@@ -185,11 +205,11 @@ export function BmiTool() {
         )}
 
         <div className="mt-4 border-t pt-4">
-          <p className="text-sm font-medium">Body-fat measurements (optional) — cm</p>
+          <p className="text-sm font-medium">Body-fat measurements (optional) — {units === 'imperial' ? 'in' : 'cm'}</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            <NumField id="bmi-neck" label="Neck circumference" unit="cm" value={neck} onChange={setNeck} />
-            <NumField id="bmi-waist" label="Waist circumference" unit="cm" value={waist} onChange={setWaist} />
-            {sex === 'female' && <NumField id="bmi-hip" label="Hip circumference" unit="cm" value={hip} onChange={setHip} />}
+            <NumField id="bmi-neck" label="Neck circumference" unit={units === 'imperial' ? 'in' : 'cm'} value={neck} onChange={setNeck} />
+            <NumField id="bmi-waist" label="Waist circumference" unit={units === 'imperial' ? 'in' : 'cm'} value={waist} onChange={setWaist} />
+            {sex === 'female' && <NumField id="bmi-hip" label="Hip circumference" unit={units === 'imperial' ? 'in' : 'cm'} value={hip} onChange={setHip} />}
           </div>
         </div>
 
@@ -215,7 +235,7 @@ export function BmiTool() {
           <p className="text-sm text-destructive" role="alert">{r.msg}</p>
         </div>
       ) : (
-        <>
+        <div className="space-y-4" aria-live="polite">
           {/* BMI */}
           <div className="rounded-xl border bg-card p-4 sm:p-5">
             <h2 className="text-sm font-semibold">Body Mass Index</h2>
@@ -281,7 +301,7 @@ export function BmiTool() {
             circumference method, Deurenberg). They cannot see muscle mass, bone density, or anything else individual about you, and they are not a
             diagnosis or medical advice. For decisions about your health, talk to a clinician.
           </p>
-        </>
+        </div>
       )}
     </div>
   )

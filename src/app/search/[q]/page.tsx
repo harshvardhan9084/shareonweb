@@ -27,10 +27,10 @@ export function generateStaticParams(): Array<{ q: string }> {
 const TITLE_MAX = 70
 
 function pageTitle(q: string): string {
-  const base = `${q} — free tools | ${SITE_NAME}`
+  const base = `${q} — free tools · ${SITE_NAME}`
   if (base.length <= TITLE_MAX) return base
-  const room = TITLE_MAX - ` — free tools | ${SITE_NAME}`.length
-  return `${q.slice(0, Math.max(8, room))} — free tools | ${SITE_NAME}`
+  const room = TITLE_MAX - ` — free tools · ${SITE_NAME}`.length
+  return `${q.slice(0, Math.max(8, room))} — free tools · ${SITE_NAME}`
 }
 
 export async function generateMetadata({
@@ -107,7 +107,7 @@ export default async function SearchPage({ params }: { params: Promise<{ q: stri
   const related = relatedSeeds(query)
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-dvh flex-col bg-background">
       <header className="border-b">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3.5">
           <a href="/" aria-label={`${SITE_NAME} home`}>

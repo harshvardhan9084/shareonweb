@@ -417,7 +417,7 @@ function VideoTile({
           {showSnapshot && onSnapshot && (
             <button
               onClick={onSnapshot}
-              className="inline-flex size-9 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition-opacity hover:bg-black/80 focus-visible:opacity-100 group-hover:opacity-100"
+              className="inline-flex size-9 items-center justify-center rounded-full bg-black/60 text-white opacity-100 backdrop-blur transition-opacity hover:bg-black/80 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
               title="Take a snapshot"
               aria-label={`Take a snapshot of ${label}'s stream`}
             >
@@ -428,7 +428,7 @@ function VideoTile({
             <button
               onClick={onPin}
               className={cn(
-                'inline-flex size-9 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition-opacity hover:bg-black/80 focus-visible:opacity-100 group-hover:opacity-100',
+                'inline-flex size-9 items-center justify-center rounded-full bg-black/60 text-white opacity-100 backdrop-blur transition-opacity hover:bg-black/80 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100',
                 pinned && 'opacity-100 text-primary',
               )}
               title={pinned ? 'Remove spotlight' : 'Spotlight this participant'}
@@ -1312,7 +1312,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
               </div>
 
               {/* ---------------------------------------------------- controls */}
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <div className="mt-4 flex flex-wrap touch-manipulation items-center justify-center gap-2">
                 {config.ptt ? (
                   <button
                     onPointerDown={() => setPtt(true)}

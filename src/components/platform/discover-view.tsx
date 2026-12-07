@@ -480,7 +480,7 @@ export function DiscoverView() {
               {suggestionsOpen && (
                 <ul
                   id={listId}
-                  className="absolute inset-x-0 top-full z-20 mt-2 max-h-80 overflow-y-auto rounded-xl border bg-popover p-1.5 text-left shadow-sm"
+                  className="absolute inset-x-0 top-full z-50 mt-2 max-h-80 overflow-y-auto rounded-xl border bg-popover p-1.5 text-left shadow-sm"
                   role="listbox"
                   aria-label="Matching tools"
                 >
@@ -543,7 +543,7 @@ export function DiscoverView() {
                 </ul>
               )}
               {focused && query.trim() && results.length === 0 && (
-                <div className="absolute inset-x-0 top-full z-20 mt-2 rounded-xl border bg-popover p-4 text-left text-sm text-muted-foreground shadow-sm">
+                <div className="absolute inset-x-0 top-full z-50 mt-2 rounded-xl border bg-popover p-4 text-left text-sm text-muted-foreground shadow-sm">
                   Nothing matches “{query}” yet. The catalog grows around real intentions. Try
                   “send photos”, “draw together” or “poll”.
                 </div>
@@ -675,21 +675,23 @@ export function DiscoverView() {
               owner's structure. Each child card is a real link to that
               theme's page, and the row sums to the total by construction. */}
           <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border bg-card p-5 sm:p-6">
-              <dd className="font-display text-5xl font-bold tabular-nums tracking-[-0.02em] text-foreground">
-                {liveCount}
-              </dd>
+            {/* dt must precede dd in source for a valid dl; the reversed
+                flex column keeps the big number visually on top. */}
+            <div className="flex flex-col-reverse rounded-xl border bg-card p-5 sm:p-6">
               <dt className="mt-1.5 text-sm text-muted-foreground">
                 free tools, all live — no sign-up anywhere
               </dt>
-            </div>
-            <div className="rounded-xl border bg-card p-5 sm:p-6">
               <dd className="font-display text-5xl font-bold tabular-nums tracking-[-0.02em] text-foreground">
-                {themeCount}
+                {liveCount}
               </dd>
+            </div>
+            <div className="flex flex-col-reverse rounded-xl border bg-card p-5 sm:p-6">
               <dt className="mt-1.5 text-sm text-muted-foreground">
                 working themes — AI is one of them, and it leads the shelf
               </dt>
+              <dd className="font-display text-5xl font-bold tabular-nums tracking-[-0.02em] text-foreground">
+                {themeCount}
+              </dd>
             </div>
           </dl>
           <p className="mt-7 text-sm font-medium text-foreground">
@@ -851,7 +853,12 @@ export function DiscoverView() {
               )}
             >
               All tools
-              <span className={cn('text-xs', activeCat === 'all' ? 'opacity-80' : 'text-muted-foreground')}>
+              <span
+                className={cn(
+                  'text-xs',
+                  activeCat === 'all' ? 'text-primary-foreground' : 'text-muted-foreground',
+                )}
+              >
                 {liveCount}
               </span>
             </button>
@@ -875,7 +882,12 @@ export function DiscoverView() {
                 >
                   <AppIcon name={cat.icon} className="size-4" aria-hidden="true" />
                   {cat.label}
-                  <span className={cn('text-xs', active ? 'opacity-80' : 'text-muted-foreground')}>
+                  <span
+                    className={cn(
+                      'text-xs',
+                      active ? 'text-primary-foreground' : 'text-muted-foreground',
+                    )}
+                  >
                     {count}
                   </span>
                 </button>

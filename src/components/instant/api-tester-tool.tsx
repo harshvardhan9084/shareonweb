@@ -638,7 +638,7 @@ export function ApiTesterTool() {
           onChange={(e) => patchDraft({ body: e.target.value })}
           onBlur={() => setBodyTouched(true)}
           placeholder={bodyMode === 'application/json' ? '{"id": 7, "name": "Ada"}' : 'raw body'}
-          className="mt-2 min-h-28 max-h-64 overflow-y-auto font-mono text-xs"
+          className="mt-2 min-h-28 max-h-64 overflow-y-auto font-mono text-base md:text-sm"
           spellCheck={false}
           disabled={bodyless || bodyMode === 'none'}
         />
@@ -692,9 +692,9 @@ export function ApiTesterTool() {
             </span>
             <span className="flex-1" />
             <Tabs value={view} onValueChange={(v) => setView(v as 'pretty' | 'raw')}>
-              <TabsList className="h-8">
-                <TabsTrigger className="h-6 px-2.5 text-xs" value="pretty">Pretty</TabsTrigger>
-                <TabsTrigger className="h-6 px-2.5 text-xs" value="raw">Raw</TabsTrigger>
+              <TabsList className="h-9">
+                <TabsTrigger className="h-9 px-3 text-xs" value="pretty">Pretty</TabsTrigger>
+                <TabsTrigger className="h-9 px-3 text-xs" value="raw">Raw</TabsTrigger>
               </TabsList>
             </Tabs>
             <CopyButton text={resp.bodyText} label="Copy body" disabled={!resp.bodyText} />
@@ -829,7 +829,7 @@ export function ApiTesterTool() {
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="size-8 shrink-0"
+                      className="size-9 shrink-0 -m-0.5"
                       aria-label={`Remove ${h.method} ${h.url} from history`}
                       onClick={() => persistHistory(history.filter((_, j) => j !== i))}
                     >

@@ -362,7 +362,7 @@ export function BgRemoveTool() {
       <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm">
         <div
           className="flex flex-wrap gap-1.5 rounded-full border bg-muted/40 p-1 w-fit"
-          role="tablist"
+          role="group"
           aria-label="Removal engine"
         >
           <Button
@@ -371,8 +371,7 @@ export function BgRemoveTool() {
             className="min-h-[44px] rounded-full"
             onClick={() => switchMode('ai')}
             data-testid="bg-mode-ai"
-            aria-selected={mode === 'ai'}
-            role="tab"
+            aria-pressed={mode === 'ai'}
           >
             <Wand2 className="mr-1 h-4 w-4" aria-hidden="true" /> AI cutout
           </Button>
@@ -382,8 +381,7 @@ export function BgRemoveTool() {
             className="min-h-[44px] rounded-full"
             onClick={() => switchMode('key')}
             data-testid="bg-mode-key"
-            aria-selected={mode === 'key'}
-            role="tab"
+            aria-pressed={mode === 'key'}
           >
             <Eraser className="mr-1 h-4 w-4" aria-hidden="true" /> Solid-color key
           </Button>

@@ -417,7 +417,7 @@ export function CalculatorTool() {
                 {live.value !== null && (
                   copied
                     ? <Check className="size-3.5 self-center text-primary" aria-hidden="true" />
-                    : <Copy className="size-3.5 self-center text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+                    : <Copy className="size-3.5 self-center text-muted-foreground opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100" aria-hidden="true" />
                 )}
               </button>
             ) : (
@@ -478,7 +478,7 @@ export function CalculatorTool() {
                 key={k.label}
                 type="button"
                 onClick={() => act(k)}
-                className="rounded-lg border bg-muted/40 px-2 py-2 font-mono text-xs hover:bg-muted"
+                className="rounded-lg border bg-muted/40 px-2 py-2 font-mono text-xs touch-manipulation hover:bg-muted"
               >
                 {k.label}
               </button>
@@ -491,7 +491,7 @@ export function CalculatorTool() {
               key={k.label}
               type="button"
               onClick={() => act(k)}
-              className="rounded-lg border bg-background px-1 py-2 text-xs font-medium hover:bg-muted"
+              className="rounded-lg border bg-background px-1 py-2 text-xs font-medium touch-manipulation hover:bg-muted"
             >
               {k.label}
             </button>
@@ -507,7 +507,7 @@ export function CalculatorTool() {
                   onClick={() => act(k)}
                   aria-label={k.ins === undefined ? k.label : `Insert ${k.label}`}
                   className={cn(
-                    'rounded-lg px-2 py-3 text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+                    'rounded-lg px-2 py-3 text-base font-medium transition-colors touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
                     k.wide && 'col-span-2',
                     k.kind === 'eq' && 'bg-primary text-primary-foreground hover:bg-primary/90',
                     k.kind === 'op' && 'bg-muted hover:bg-muted/70',

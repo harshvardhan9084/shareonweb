@@ -336,7 +336,7 @@ export function GradeTool() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 sm:p-5">
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Grade calculator mode">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Grade calculator mode">
           {(
             [
               ['weighted', 'Weighted grade'],
@@ -347,8 +347,7 @@ export function GradeTool() {
             <button
               key={key}
               type="button"
-              role="tab"
-              aria-selected={tab === key}
+              aria-pressed={tab === key}
               onClick={() => setTab(key)}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',

@@ -56,7 +56,10 @@ function toolJsonLd(appId: string): string {
           '@type': 'ListItem',
           position: 2,
           name: category.label,
-          item: `${SITE_URL}/`,
+          // The category id IS the theme id — the real hub lives at
+          // /themes/<id> (themes/[id] routes over the same CATEGORIES list),
+          // so the breadcrumb points at the page that actually exists.
+          item: `${SITE_URL}/themes/${app.category}`,
         },
         { '@type': 'ListItem', position: 3, name: app.name, item: url },
       ],
@@ -176,7 +179,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     }
   }
 
-  return {}
+  // Unknown slug: the 404 renders via notFound() below. Without metadata it
+  // would inherit the home title and a canonical to "/" — a soft-404 that
+  // tells crawlers the junk URL IS the homepage. So: noindex, no canonical.
+  return {
+    title: 'Page not found · ShareOnWeb',
+    robots: { index: false, follow: false },
+  }
 }
 
 export default async function Page({ params }: { params: Params }) {

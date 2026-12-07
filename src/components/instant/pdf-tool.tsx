@@ -514,12 +514,11 @@ export function PdfTool() {
         </div>
       </div>
 
-      <div className="mt-4 flex gap-1 rounded-xl border bg-card p-1" role="tablist" aria-label="Single-document tools">
+      <div className="mt-4 flex gap-1 rounded-xl border bg-card p-1" role="group" aria-label="Single-document tools">
         {(['organize', 'split'] as const).map((t) => (
           <button
             key={t}
-            role="tab"
-            aria-selected={tab === t}
+            aria-pressed={tab === t}
             onClick={() => setTab(t)}
             className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
               tab === t ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted/60'
@@ -573,21 +572,21 @@ export function PdfTool() {
                     <span>{p.deleted ? 'deleted' : `#${liveOrder}`}{p.rotate ? ` · ${p.rotate}°` : ''}</span>
                   </figcaption>
                   <div className="mt-1 flex flex-wrap gap-0.5">
-                    <Button size="sm" variant="ghost" className="h-7 px-1.5" aria-label={`Rotate page ${p.source}`}
+                    <Button size="sm" variant="ghost" className="h-9 px-2" aria-label={`Rotate page ${p.source}`}
                       onClick={() => editPage(p.source, { rotate: (p.rotate + 90) % 360 })}>
                       <RotateCw className="size-3.5" aria-hidden="true" />
                     </Button>
-                    <Button size="sm" variant="ghost" className="h-7 px-1.5" aria-label={`Move page ${p.source} earlier`}
+                    <Button size="sm" variant="ghost" className="h-9 px-2" aria-label={`Move page ${p.source} earlier`}
                       data-testid={`pdf-thumb-move-left-${p.source}`}
                       disabled={p.deleted || liveOrder === 1} onClick={() => movePage(p.source, -1)}>
                       <ArrowLeft className="size-3.5" aria-hidden="true" />
                     </Button>
-                    <Button size="sm" variant="ghost" className="h-7 px-1.5" aria-label={`Move page ${p.source} later`}
+                    <Button size="sm" variant="ghost" className="h-9 px-2" aria-label={`Move page ${p.source} later`}
                       data-testid={`pdf-thumb-move-right-${p.source}`}
                       disabled={p.deleted || liveOrder === liveCount} onClick={() => movePage(p.source, 1)}>
                       <ArrowRight className="size-3.5" aria-hidden="true" />
                     </Button>
-                    <Button size="sm" variant="ghost" className="ml-auto h-7 px-1.5"
+                    <Button size="sm" variant="ghost" className="ml-auto h-9 px-2"
                       aria-label={p.deleted ? `Restore page ${p.source}` : `Delete page ${p.source}`}
                       onClick={() => editPage(p.source, { deleted: !p.deleted })}>
                       {p.deleted ? <RefreshCw className="size-3.5" aria-hidden="true" /> : <Trash2 className="size-3.5" aria-hidden="true" />}

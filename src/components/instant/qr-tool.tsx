@@ -402,12 +402,11 @@ export function QrTool() {
   const batchAllowed = kind === 'link' || kind === 'text'
 
   const kindTabs = (
-    <div className="flex flex-wrap gap-1.5 rounded-full border bg-muted/40 p-1 w-fit" role="tablist" aria-label="QR type">
+    <div className="flex flex-wrap gap-1.5 rounded-full border bg-muted/40 p-1 w-fit" role="group" aria-label="QR type">
       {KINDS.map(([k, label]) => (
         <button
           key={k}
-          role="tab"
-          aria-selected={kind === k}
+          aria-pressed={kind === k}
           onClick={() => setKind(k)}
           data-testid={`qr-mode-${k}`}
           className={
@@ -469,8 +468,7 @@ export function QrTool() {
                     {(['WPA', 'WEP', 'nopass'] as const).map((enc) => (
                       <button
                         key={enc}
-                        role="tab"
-                        aria-selected={encryption === enc}
+                        aria-pressed={encryption === enc}
                         onClick={() => setEncryption(enc)}
                         data-testid={`qr-enc-${enc}`}
                         className={
@@ -638,8 +636,7 @@ export function QrTool() {
                   {(['L', 'M', 'Q', 'H'] as Ecc[]).map((level) => (
                     <button
                       key={level}
-                      role="tab"
-                      aria-selected={ecc === level}
+                      aria-pressed={ecc === level}
                       onClick={() => setEcc(level)}
                       data-testid={`qr-ecc-${level}`}
                       title={ECC_NOTE[level]}
@@ -713,7 +710,7 @@ export function QrTool() {
                 onChange={(e) => setBatch(e.target.value)}
                 rows={4}
                 data-testid="qr-batch-input"
-                className="max-h-40 overflow-y-auto font-mono text-xs"
+                className="max-h-40 overflow-y-auto font-mono text-base md:text-sm"
                 placeholder={kind === 'link' ? 'https://shop.example.com/order/1024\nhttps://shop.example.com/order/1025' : 'Table 4 — reserve by Friday\nLocker 12 — code changes monthly'}
                 aria-label="Batch payloads, one per line"
               />
@@ -722,7 +719,7 @@ export function QrTool() {
                   {batchBusy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden="true" /> : <FileArchive className="mr-1 h-4 w-4" aria-hidden="true" />}
                   {batchBusy ? 'Rendering…' : 'Generate ZIP of PNGs'}
                 </Button>
-                {batchStatus && <span className="text-xs text-muted-foreground" data-testid="qr-batch-status">{batchStatus}</span>}
+                {batchStatus && <span role="status" className="text-xs text-muted-foreground" data-testid="qr-batch-status">{batchStatus}</span>}
               </div>
             </div>
           )}
@@ -739,6 +736,7 @@ export function QrTool() {
             ref={canvasRef}
             width={480}
             height={480}
+            role="img"
             aria-label={payload ? `QR code preview for your ${kind}` : 'QR code preview (empty)'}
             className="max-w-full"
           />

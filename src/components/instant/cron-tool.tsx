@@ -29,7 +29,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit'
 
 // ------------------------------------------------------------------ types ---
 
@@ -829,11 +829,11 @@ export function CronTool() {
     parsed.fields.some((f) => f.kind === 'dom' && !f.wildcard) &&
     parsed.fields.some((f) => f.kind === 'dow' && !f.wildcard)
 
-  function copyExpr() {
-    void navigator.clipboard?.writeText(input.trim()).then(() => {
+  async function copyExpr() {
+    if (await copyWithFeedback(input.trim())) {
       setCopied(true)
       setTimeout(() => setCopied(false), 1600)
-    })
+    }
   }
 
   return (

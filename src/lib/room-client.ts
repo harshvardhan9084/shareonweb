@@ -217,25 +217,8 @@ export class RoomClient {
   }
 
   // ------------------------------------------------------------------- connect
-  /** Resolves once the first snapshot has arrived. */
-  whenReady(): Promise<RoomSnapshot> {
-    if (!this.joinPromise) {
-      // Not connected yet — wait for the promise created on 'connect'.
-      return new Promise<RoomSnapshot>((resolve, reject) => {
-        const off = this.on('state', (s) => {
-          off()
-          offErr()
-          resolve(s as RoomSnapshot)
-        })
-        const offErr = this.on('joinerror', (r) => {
-          off()
-          offErr()
-          reject(new Error(String(r)))
-        })
-      })
-    }
-    return this.joinPromise
-  }
+  // (whenReady() was removed: it had no callers and could hang forever when
+  // the connect handshake never produced a snapshot — use the 'state' event.)
 
   // ------------------------------------------------------------------ ack util
   private ack<T = AckResult>(event: string, payload: unknown, timeoutMs = 15000): Promise<T & AckResult> {

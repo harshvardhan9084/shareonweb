@@ -8,10 +8,12 @@
 
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
 import { Copy, Check, Mail, MessageCircle, Plus, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { localYMD, PrivacyStrip, todayYMD } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { cn } from '@/lib/utils'
 
 interface Invoice {
@@ -220,7 +222,14 @@ export function PaymentReminderTool() {
   )
 
   const copy = useCallback(async (key: string, text: string) => {
-    await navigator.clipboard.writeText(text)
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      // clipboard denied (permissions, focus, non-secure context) — say so
+      // instead of dying as an unhandled rejection with a dead click
+      toast.error('Copy failed — select and copy manually')
+      return
+    }
     setCopiedKey(key)
     window.setTimeout(() => setCopiedKey(null), 1500)
   }, [])
@@ -372,6 +381,16 @@ export function PaymentReminderTool() {
           )
         })}
       </div>
+
+      {invoices.length > 0 && (
+        <div className="mt-3 flex justify-end">
+          <TwoStepClear
+            question="Erase every invoice from this list?"
+            onErase={() => write([])}
+            testId="pr-clear-all"
+          />
+        </div>
+      )}
 
       <PrivacyStrip detail="The invoice list lives in this browser's localStorage and the messages are composed right here — nothing is sent through a server. The mail and WhatsApp links open your own apps with the text prefilled." />
     </div>

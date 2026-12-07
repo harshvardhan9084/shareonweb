@@ -242,7 +242,7 @@ export function PrivacyView() {
         <ProseH2 id="p-7">7. Service worker and offline cache</ProseH2>
         <ProseP>
           In production builds the site registers a service worker (the shell cache
-          is versioned — sow-shell-v22 in this revision) to make the product work
+          is versioned — currently sow-shell-v23) to make the product work
           offline. It precaches the
           app shell, the instant tool pages and the immutable build assets those pages
           reference, so a repeat visit opens instantly on a weak network and an

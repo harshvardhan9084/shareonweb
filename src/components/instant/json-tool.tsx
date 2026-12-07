@@ -467,13 +467,12 @@ export function JsonTool() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Label htmlFor="json-output">Result</Label>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1.5" role="tablist" aria-label="Result view">
+              <div className="flex items-center gap-1.5" role="group" aria-label="Result view">
                 {(['text', 'tree'] as const).map((v) => (
                   <button
                     key={v}
                     type="button"
-                    role="tab"
-                    aria-selected={view === v}
+                    aria-pressed={view === v}
                     onClick={() => setView(v)}
                     className={cn(
                       'flex min-h-11 items-center rounded-full border px-4 text-xs font-medium transition-colors',
@@ -515,7 +514,7 @@ export function JsonTool() {
                     data-testid="json-tree-filter"
                     spellCheck={false}
                     autoComplete="off"
-                    className="h-9 pr-8 text-xs"
+                    className="h-9 pr-8 text-base md:text-sm"
                   />
                   {filterQuery !== '' && (
                     <button

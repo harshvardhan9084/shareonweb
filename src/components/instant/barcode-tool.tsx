@@ -52,6 +52,18 @@ function ean13Check(digits12: string): number {
   return (10 - (sum % 10)) % 10
 }
 
+/** Filesystem-safe slug of the encoded content, for download names. */
+function slugify(v: string): string {
+  const slug = v
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40)
+  return slug || 'barcode'
+}
+
 function renderBarcode(
   svg: SVGSVGElement,
   JsBarcode: JsBarcodeFn,
@@ -165,7 +177,7 @@ export function BarcodeTool() {
     const svg = svgRef.current
     if (!svg || !build.ok) return
     const xml = new XMLSerializer().serializeToString(svg)
-    downloadBlob(new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n${xml}`], { type: 'image/svg+xml' }), `barcode-${Date.now()}.svg`)
+    downloadBlob(new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n${xml}`], { type: 'image/svg+xml' }), `barcode-${format.toLowerCase()}-${slugify(valueToEncode)}.svg`)
   }
 
   const exportPng = () => {
@@ -187,7 +199,7 @@ export function BarcodeTool() {
         ctx.imageSmoothingEnabled = false
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
         canvas.toBlob((blob) => {
-          if (blob) downloadBlob(blob, `barcode-${Date.now()}.png`)
+          if (blob) downloadBlob(blob, `barcode-${format.toLowerCase()}-${slugify(valueToEncode)}.png`)
         }, 'image/png')
       }
       URL.revokeObjectURL(url)

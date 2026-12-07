@@ -174,12 +174,11 @@ export function HashTool() {
   return (
     <div>
       {/* source switch */}
-      <div className="mb-4 flex w-fit gap-1.5 rounded-full border bg-muted/40 p-1" role="tablist" aria-label="Hash source">
+      <div className="mb-4 flex w-fit gap-1.5 rounded-full border bg-muted/40 p-1" role="group" aria-label="Hash source">
         {(['file', 'text'] as Source[]).map((s) => (
           <button
             key={s}
-            role="tab"
-            aria-selected={source === s}
+            aria-pressed={source === s}
             onClick={() => { setSource(s); setDigests(null); setFileInfo(null); setError(null); setSelected(new Set(ALL_ALGO_IDS)) }}
             className={
               source === s
@@ -207,7 +206,7 @@ export function HashTool() {
             value={text}
             onChange={(e) => handleText(e.target.value)}
             placeholder="Paste anything — hashes update as you type"
-            className="mt-2 min-h-28 max-h-64 overflow-y-auto font-mono text-xs"
+            className="mt-2 min-h-28 max-h-64 overflow-y-auto font-mono text-base md:text-sm"
           />
         </div>
       )}
@@ -299,7 +298,7 @@ export function HashTool() {
               value={expected}
               onChange={(e) => setExpected(e.target.value)}
               placeholder="Paste the hash they published…"
-              className="mt-2 font-mono text-xs"
+              className="mt-2 font-mono text-base md:text-sm"
             />
             {verification && (
               <p

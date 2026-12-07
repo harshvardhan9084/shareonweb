@@ -1160,7 +1160,7 @@ export function EmojiTool() {
                       </>
                     ) : (
                       <>
-                        <Copy className="size-2.5 opacity-0 transition-opacity group-hover:opacity-60" aria-hidden="true" />
+                        <Copy className="size-2.5 opacity-60 transition-opacity md:opacity-0 md:group-hover:opacity-60" aria-hidden="true" />
                         <span className="max-w-full truncate px-0.5">{e.kw[0] ?? e.name.split(' ')[0]}</span>
                       </>
                     )}

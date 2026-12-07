@@ -111,3 +111,16 @@ export const useToolHistory = create<ToolMemoryStore>((set, get) => ({
 export function unPinnedRecent(recent: string[], pinned: string[]): string[] {
   return recent.filter((id) => !pinned.includes(id))
 }
+
+// Cross-tab sync: another tab's record/togglePin writes fire the storage
+// event only in the OTHER tabs — re-hydrate both lists here when one of the
+// store's keys changed (a null key means storage was cleared; re-reading
+// yields empty lists). e.storageArea is null in some engines' programmatic
+// events — guard anyway.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.storageArea === null) return
+    if (e.key !== null && e.key !== RECENT_KEY && e.key !== PINNED_KEY) return
+    useToolHistory.getState().hydrate()
+  })
+}

@@ -90,6 +90,14 @@ import {
 } from 'lucide-react'
 import { cn, humanError } from '@/lib/utils'
 
+// Client-side mirrors of the relay's own caps (mini-services/relay-service:
+// MAX_TEXTS = 50, MAX_CHAT = 200) so the in-memory arrays never grow beyond
+// what the relay keeps, even before (or without) a fresh snapshot.
+const TEXTS_CAP = 50
+const CHAT_CAP = 200
+// Bound for the echo-dedupe set of ids this device sent.
+const SENT_IDS_CAP = 1000
+
 export function uid(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
   return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
@@ -307,9 +315,9 @@ export function SessionView({ session }: { session: SessionInfo }) {
         const pp = p as { participants: Participant[] }
         setParticipants(pp.participants)
       }),
-      client.on('text', (t) => setTexts((prev) => [...prev, t as TextItem])),
+      client.on('text', (t) => setTexts((prev) => [...prev, t as TextItem].slice(-TEXTS_CAP))),
       client.on('textcleared', () => setTexts([])),
-      client.on('chat', (m) => setChat((prev) => [...prev, m as ChatMsg])),
+      client.on('chat', (m) => setChat((prev) => [...prev, m as ChatMsg].slice(-CHAT_CAP))),
       client.on('poll', (p) => {
         const poll = p as Poll
         setPolls((prev) => {
@@ -422,6 +430,11 @@ export function SessionView({ session }: { session: SessionInfo }) {
       if (!client) return
       const id = uid()
       sentIdsRef.current.add(id)
+      // Echo-dedupe set can only shrink on the relay side — keep it bounded by
+      // dropping the oldest ids once it outgrows the cap (insertion order).
+      if (sentIdsRef.current.size > SENT_IDS_CAP) {
+        sentIdsRef.current = new Set([...sentIdsRef.current].slice(-SENT_IDS_CAP))
+      }
       try {
         await client.sendText(id, content)
       } catch (err) {
@@ -760,7 +773,9 @@ export function SessionView({ session }: { session: SessionInfo }) {
               Scan, open the link, or type the code. No account needed.
             </p>
             <div className="mx-auto mt-3 w-fit rounded-lg border bg-white p-2.5">
-              <QRCode value={url} size={148} aria-label={`QR code for session ${code}`} />
+              <div role="img" aria-label={`QR code for session ${code}`}>
+                <QRCode value={url} size={148} />
+              </div>
             </div>
             <p className="mt-3 text-center font-mono text-lg tracking-[0.25em]">{code}</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
@@ -808,14 +823,14 @@ export function SessionView({ session }: { session: SessionInfo }) {
       <Card className="mt-4">
         <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6">
           <div className="min-w-0">
-            <p className="text-sm font-semibold">
+            <h1 className="text-sm font-semibold leading-tight">
               {app.name}
               {variantInfo?.app.variants?.length ? (
                 <span className="ml-1.5 font-normal text-muted-foreground">
                   · {variantInfo.variant.name}
                 </span>
               ) : null}
-            </p>
+            </h1>
               <Popover open={titleOpen} onOpenChange={(o) => { setTitleOpen(o); if (o) setTitleDraft(title ?? '') }}>
                 <PopoverTrigger asChild>
                   <button
@@ -832,7 +847,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
                       {title ?? 'Add a title'}
                     </span>
                     <Pencil
-                      className="size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/title:opacity-100 group-focus-visible/title:opacity-100"
+                      className="size-3 shrink-0 text-muted-foreground opacity-100 transition-opacity md:opacity-0 md:group-hover/title:opacity-100 md:group-focus-visible/title:opacity-100"
                       aria-hidden="true"
                     />
                   </button>
@@ -1223,7 +1238,9 @@ export function SessionView({ session }: { session: SessionInfo }) {
             </DialogDescription>
           </DialogHeader>
           <div className="mx-auto rounded-xl border bg-white p-3">
-            <QRCode value={url} size={196} aria-label={`QR code for session ${code}`} />
+            <div role="img" aria-label={`QR code for session ${code}`}>
+              <QRCode value={url} size={196} />
+            </div>
           </div>
           <p className="text-center font-mono text-2xl tracking-[0.3em]">{code}</p>
           <div className="grid grid-cols-2 gap-2">

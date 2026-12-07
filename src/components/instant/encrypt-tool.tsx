@@ -578,7 +578,7 @@ export function EncryptTool() {
   return (
     <div>
       {/* mode tabs */}
-      <div className="mb-4 flex w-fit gap-1.5 rounded-full border bg-muted/40 p-1" role="tablist" aria-label="What to encrypt">
+      <div className="mb-4 flex w-fit gap-1.5 rounded-full border bg-muted/40 p-1" role="group" aria-label="What to encrypt">
         {(
           [
             ['files', 'Files'],
@@ -587,8 +587,7 @@ export function EncryptTool() {
         ).map(([m, label]) => (
           <button
             key={m}
-            role="tab"
-            aria-selected={mode === m}
+            aria-pressed={mode === m}
             onClick={() => switchMode(m)}
             className={
               mode === m
@@ -680,7 +679,7 @@ export function EncryptTool() {
                 ? 'Type or paste the secret — a note, a key, a recovery phrase…'
                 : 'Paste the encrypted Base64 — line breaks and spaces are fine, they are stripped.'
             }
-            className="mt-1.5 min-h-28 max-h-64 overflow-y-auto font-mono text-xs"
+            className="mt-1.5 min-h-28 max-h-64 overflow-y-auto font-mono text-base md:text-sm"
           />
           {textStats && (
             <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">

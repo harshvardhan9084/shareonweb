@@ -117,7 +117,7 @@ const SEO_TITLES: Record<string, string> = {
   'bg-remove': 'Background Remover — AI cutouts on this device',
   'speed-test': 'Internet Speed Test — download, upload, ping, jitter',
   // --------------------------------------------------- R17 batch (101–126)
-  'doc-summarizer': 'AI Document Summarizer — TL;DR, key points and the "so what"',
+  'doc-summarizer': 'AI Document Summarizer — TL;DR and key points',
   'chat-with-pdf': 'Chat with PDF — answers strictly from your document',
   'ocr-studio': 'OCR Studio — text from images & scanned PDFs, 8 languages',
   'email-assistant': 'AI Email Assistant — write, improve or reply, six tones',
@@ -128,7 +128,7 @@ const SEO_TITLES: Record<string, string> = {
   'mini-crm': 'Mini CRM — a five-stage pipeline for freelancers, CSV',
   quotation: 'Quotation Generator — line items, GST/VAT, total in words',
   'expense-tracker': 'Expense Tracker — month totals, categories, budget line',
-  'appointment-scheduler': 'Appointment Scheduler — slot grids with .ics & Calendar invites',
+  'appointment-scheduler': 'Appointment Scheduler — slot grids and .ics invites',
   'inventory-manager': 'Inventory Manager — stock by SKU, low-stock alerts, value',
   'payment-reminder': 'Payment Reminder Generator — gentle, firm and final tones',
   'proposal-builder': 'Proposal Builder — client-ready proposals, Save as PDF',
@@ -138,15 +138,15 @@ const SEO_TITLES: Record<string, string> = {
   'study-planner': 'Study Planner — day-by-day plan with spaced revision',
   'math-solver': 'Math Solver — step-by-step solutions, working shown',
   'mind-map': 'Mind Map Maker — outline to map, drag, SVG & PNG export',
-  'flowchart-maker': 'Diagram & Flowchart Maker — real shapes, arrows, SVG export',
-  'api-tester': 'API Tester — send requests, inspect responses, copy as cURL',
+  'flowchart-maker': 'Diagram & Flowchart Maker — shapes, arrows, SVG export',
+  'api-tester': 'API Tester — send requests, inspect, copy as cURL',
   'sql-playground': 'SQL Playground — real SQLite in the tab, sample data',
   'og-preview': 'Open Graph Preview — see the social card before you post',
   'duplicate-file-finder': 'Duplicate File Finder — find duplicates by content hash',
-  'webhook-inspector': 'Webhook Inspector — a live inbox for your webhook requests',
-  'html-css-playground': 'HTML CSS JS Playground — live preview in a sandboxed frame',
-  'color-palette-extractor': 'Color Palette Extractor — an image\'s real colors, hex out',
-  'password-strength': 'Password Strength Analyzer — entropy, patterns, crack time',
+  'webhook-inspector': 'Webhook Inspector — a live inbox for webhook requests',
+  'html-css-playground': 'HTML CSS JS Playground — live preview, sandboxed',
+  'color-palette-extractor': 'Color Palette Extractor — image colors, hex out',
+  'password-strength': 'Password Strength Analyzer — entropy and crack time',
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -2982,8 +2982,20 @@ export function appMeta(app: AppDef): {
       : (fallbackBase.slice(0, 158).match(/^(.*[.!?])\s/) ?? [
           fallbackBase.slice(0, 158).replace(/\s+\S*$/, ''),
         ])[0].trim()
+  // ≤70-char SERP rule (the site's own SXO rule): title + ' · ShareOnWeb'
+  // must fit. The hand-tuned SEO_TITLES already do; this clamp is the
+  // seatbelt — when a title part overflows, trim it back to the last whole
+  // word (never mid-word), the same spirit as the description clamp above.
+  const SUFFIX = ' · ShareOnWeb'
+  const TITLE_MAX = 70
+  const base = SEO_TITLES[app.id] ?? app.name
+  const cut = base.slice(0, TITLE_MAX - SUFFIX.length)
+  const trimmedBase =
+    base.length + SUFFIX.length <= TITLE_MAX
+      ? base
+      : (cut.match(/^(.*?)\s+\S*$/)?.[1] ?? cut).trimEnd()
   return {
-    title: `${SEO_TITLES[app.id] ?? app.name} · ShareOnWeb`,
+    title: `${trimmedBase}${SUFFIX}`,
     description,
     keywords: [
       app.name.toLowerCase(),

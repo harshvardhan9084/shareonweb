@@ -1133,13 +1133,12 @@ export function SpreadsheetTool() {
 
       {/* ------------------------------------------------- tabs + dims + status */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Workbook sheets">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Workbook sheets">
           {sheets.map((s, i) => (
             <button
               key={`${s.name}-${i}`}
               type="button"
-              role="tab"
-              aria-selected={i === activeIdx}
+              aria-pressed={i === activeIdx}
               data-testid={`spreadsheet-sheet-tab-${i}`}
               title={s.name}
               onClick={() => switchSheet(i)}

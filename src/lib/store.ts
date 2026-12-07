@@ -44,6 +44,7 @@ export const CONTENT_PATHS = [
   '/themes',
   '/about',
   '/how-to-use',
+  '/help',
   '/blog',
   '/changelog',
   '/roadmap',
@@ -421,6 +422,18 @@ export const usePlatform = create<PlatformStore>((set, get) => ({
     set({ recent: [] })
   },
 }))
+
+// Cross-tab sync: recents live in localStorage, and a write in another tab
+// fires the storage event only in THIS tab — re-read the list here. A null
+// key means storage was cleared; re-read then too (it yields an empty list).
+// e.storageArea is null in some engines' programmatic events — guard anyway.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.storageArea === null) return
+    if (e.key !== null && e.key !== RECENT_KEY && e.key !== LEGACY_RECENT_KEY) return
+    usePlatform.getState().loadRecent()
+  })
+}
 
 /** Navigate to any real path from outside the shell's view plumbing: parses
  * the pathname into a view (tool, theme, blog post, session code, flat page)

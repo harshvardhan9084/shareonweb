@@ -303,7 +303,7 @@ export function AudioTool() {
       // 3. fades
       applyFades(sliced, fadeIn, fadeOut)
       // 4. encode
-      const base = (clips[0].name.replace(/\.[^.]+$/, '') || 'clip') + '-toolhive'
+      const base = (clips[0].name.replace(/\.[^.]+$/, '') || 'clip') + '-shareonweb'
       if (format === 'wav') {
         const blob = encodeWav16(sliced)
         setResult({

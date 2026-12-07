@@ -206,7 +206,7 @@ const ReactionButton = memo(function ReactionButton({
     <button
       type="button"
       onClick={() => onReact(reaction.id)}
-      className="flex size-8 items-center justify-center rounded-full leading-none transition-colors hover:bg-stage-raised"
+      className="flex size-8 touch-manipulation items-center justify-center rounded-full leading-none transition-colors hover:bg-stage-raised"
       aria-label={`React with ${reaction.label}`}
     >
       <reaction.icon className="size-5" aria-hidden="true" />
@@ -445,7 +445,17 @@ export function PresentPanel({
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(notesKey)
-      setNotes(raw ? (JSON.parse(raw) as Record<string, string>) : {})
+      if (!raw) {
+        setNotes({})
+        return
+      }
+      const parsed: unknown = JSON.parse(raw)
+      const ok =
+        parsed !== null &&
+        typeof parsed === 'object' &&
+        !Array.isArray(parsed) &&
+        Object.values(parsed).every((v) => typeof v === 'string')
+      setNotes(ok ? (parsed as Record<string, string>) : {})
     } catch {
       setNotes({})
     }
@@ -1010,7 +1020,7 @@ export function PresentPanel({
                           e.stopPropagation()
                           removeSlide(s.id)
                         }}
-                        className="absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition hover:bg-destructive focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white group-hover:opacity-100"
+                        className="absolute right-1 top-1 -m-1 flex size-7 items-center justify-center rounded-full bg-black/70 text-white opacity-100 transition hover:bg-destructive focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white md:opacity-0 md:group-hover:opacity-100"
                         aria-label={`Remove slide ${i + 1}`}
                       >
                         <X className="size-3" aria-hidden="true" />

@@ -81,7 +81,7 @@ function SplitBar({ principal, interest }: { principal: number; interest: number
   const principalPct = Math.round((principal / total) * 100)
   const interestPct = 100 - principalPct
   return (
-    <div className="rounded-xl border bg-card p-4 sm:p-5">
+    <div className="rounded-xl border bg-card p-4 sm:p-5" aria-live="polite">
       <h2 className="text-sm font-semibold">Principal vs interest — where the money goes</h2>
       <div
         role="img"
@@ -254,13 +254,12 @@ export function LoanTool() {
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Calculator mode">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Calculator mode">
           {MODES.map((m) => (
             <button
               key={m.id}
               type="button"
-              role="tab"
-              aria-selected={mode === m.id}
+              aria-pressed={mode === m.id}
               onClick={() => setMode(m.id)}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
@@ -279,7 +278,7 @@ export function LoanTool() {
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {mode === 'loan' && (
             <>
-              <Field id="loan-amt" label="Loan amount" unit="/" value={amount} onChange={setAmount} />
+              <Field id="loan-amt" label="Loan amount" value={amount} onChange={setAmount} />
               <Field id="loan-rate" label="Annual interest rate" unit="%" value={rate} onChange={setRate} step="0.01" />
               <Field id="loan-years" label="Term" unit="years" value={years} onChange={setYears} step="0.5" />
               <Field id="loan-extra" label="Extra payment per month (optional)" value={extra} onChange={setExtra} />
@@ -319,7 +318,7 @@ export function LoanTool() {
           <div className="rounded-xl border bg-card p-4 sm:p-5"><p className="text-sm text-destructive" role="alert">{loan?.msg}</p></div>
         ) : (
           <>
-            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4" aria-live="polite">
               <Big label="Monthly payment" value={money(loan.emi)} sub={`${money(loan.emi + (loan.extraN || 0))} with your extra payment`} />
               <Stat label="Total interest" value={money(loan.base.totalInterest)} sub={`${((loan.base.totalInterest / loan.P) * 100).toFixed(0)}% of the amount borrowed`} />
               <Stat label="Total repaid" value={money(loan.base.totalPaid)} sub={`${loan.base.months} months`} />
@@ -378,7 +377,7 @@ export function LoanTool() {
           <div className="rounded-xl border bg-card p-4 sm:p-5"><p className="text-sm text-destructive" role="alert">{compound?.msg}</p></div>
         ) : (
           <>
-            <div className="grid gap-2.5 sm:grid-cols-3">
+            <div className="grid gap-2.5 sm:grid-cols-3" aria-live="polite">
               <Big label="Final balance" value={money(compound.finalBalance)} sub={`${freq} compounding at ${rate}%`} />
               <Stat label="You contributed" value={money(compound.contributed)} sub="starting amount + monthly contributions" />
               <Stat label="Interest earned" value={money(compound.interest)} sub={`${((compound.interest / Math.max(compound.contributed, 1)) * 100).toFixed(0)}% on top of contributions`} />
@@ -422,7 +421,7 @@ export function LoanTool() {
         !goal?.ok ? (
           <div className="rounded-xl border bg-card p-4 sm:p-5"><p className="text-sm text-destructive" role="alert">{goal?.msg}</p></div>
         ) : (
-          <div className="grid gap-2.5 sm:grid-cols-3">
+          <div className="grid gap-2.5 sm:grid-cols-3" aria-live="polite">
             <Big label="Monthly contribution needed" value={money(goal.need)} sub={`${goal.months} months to reach ${money(Number(goalAmount))}`} />
             <Stat label="Total you will put in" value={money(Number(goalCurrent) + goal.need * goal.months)} sub="starting amount + contributions" />
             <Stat label="Growth does the rest" value={money(Math.max(0, Number(goalAmount) - (Number(goalCurrent) + goal.need * goal.months)))} sub="covered by interest at the assumed rate" />

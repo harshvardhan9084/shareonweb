@@ -595,7 +595,7 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
                 disabled={erase}
                 onClick={() => setColor(c)}
                 className={cn(
-                  'size-8 rounded-full border transition-transform focus-visible:outline-2 focus-visible:outline-ring',
+                  'size-9 -m-0.5 rounded-full border transition-transform focus-visible:outline-2 focus-visible:outline-ring',
                   color === c && !erase ? 'scale-110 border-foreground/60 ring-2 ring-ring' : 'hover:scale-105',
                   erase && 'opacity-40',
                 )}

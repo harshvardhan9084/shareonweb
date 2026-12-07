@@ -5,12 +5,13 @@
 // operating / net profit and margins, a period label that keeps the run
 // honest, print + CSV. Lines persist in this browser (house store shape).
 
-import { useCallback, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { Plus, Printer, Trash2, Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { cn } from '@/lib/utils'
 
 interface Line {
@@ -29,7 +30,10 @@ interface Stored {
 }
 
 const DEFAULT_STATE: Stored = {
-  period: new Date().toLocaleString('en', { month: 'long', year: 'numeric' }),
+  // neutral in the static HTML — the real month is stamped from the device
+  // clock after mount (see the effect in ProfitLossTool); a render-time
+  // new Date() here would bake the BUILD month into the SSG page
+  period: '',
   revenue: [
     { id: 'r1', name: 'Product sales', amount: '185000' },
     { id: 'r2', name: 'Service income', amount: '62000' },
@@ -102,6 +106,13 @@ export function ProfitLossTool() {
   const state = useSyncExternalStore(subscribe, read, () => DEFAULT_STATE)
   const [newLine, setNewLine] = useState<{ key: 'revenue' | 'cogs' | 'opex'; name: string }>({ key: 'revenue', name: '' })
 
+  // Stamp the period from the device clock once, only when nothing is stored
+  // yet — the static HTML ships the neutral label, never the build month.
+  useEffect(() => {
+    const cur = read()
+    if (!cur.period) write({ ...cur, period: new Date().toLocaleString('en', { month: 'long', year: 'numeric' }) })
+  }, [])
+
   const setPeriod = useCallback((period: string) => write({ ...state, period }), [state])
 
   const setLine = useCallback(
@@ -122,6 +133,13 @@ export function ProfitLossTool() {
     write({ ...state, [newLine.key]: [...state[newLine.key], line] })
     setNewLine({ ...newLine, name: '' })
   }, [newLine, state])
+
+  // clear-all for the persisted statement: every line goes, the period label
+  // the person typed stays
+  const clearAll = useCallback(
+    () => write({ period: state.period, revenue: [], cogs: [], opex: [] }),
+    [state.period],
+  )
 
   const totalRevenue = state.revenue.reduce((s, l) => s + num(l.amount), 0)
   const totalCogs = state.cogs.reduce((s, l) => s + num(l.amount), 0)
@@ -226,6 +244,11 @@ export function ProfitLossTool() {
             <Button className="h-10 gap-2" onClick={() => window.print()}>
               <Printer className="size-4" aria-hidden="true" /> Print
             </Button>
+            <TwoStepClear
+              question="Erase every line of this statement?"
+              onErase={clearAll}
+              testId="pl-clear-all"
+            />
           </div>
 
           <div className="rounded-xl border bg-card p-4">{rows('revenue', 'Revenue')}</div>

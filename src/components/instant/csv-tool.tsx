@@ -307,7 +307,7 @@ export function CsvTool() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 sm:p-5">
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Conversion direction">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Conversion direction">
           {([
             { id: 'csv2json', label: 'CSV → JSON' },
             { id: 'json2csv', label: 'JSON → CSV' },
@@ -315,8 +315,7 @@ export function CsvTool() {
             <button
               key={m.id}
               type="button"
-              role="tab"
-              aria-selected={dir === m.id}
+              aria-pressed={dir === m.id}
               onClick={() => setDir(m.id)}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
@@ -334,7 +333,7 @@ export function CsvTool() {
                   id="csv-delim"
                   value={delimChoice}
                   onChange={(e) => setDelimChoice(e.target.value as DelimChoice)}
-                  className="h-8 rounded-lg border bg-background px-2 text-xs"
+                  className="h-9 rounded-lg border bg-background px-2 text-base md:text-sm"
                 >
                   <option value="auto">Auto-detect</option>
                   {DELIMS.map((d) => (

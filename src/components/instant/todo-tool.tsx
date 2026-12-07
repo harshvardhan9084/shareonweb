@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { cn } from '@/lib/utils'
 
 type Priority = 'high' | 'normal' | 'low'
@@ -358,15 +359,12 @@ export function TodoTool() {
             {copied ? 'Copied' : 'Copy as Markdown'}
           </Button>
           {items.length > 0 && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="text-destructive"
-              onClick={() => writeStore([])}
-            >
-              Delete everything
-            </Button>
+            <TwoStepClear
+              question="Delete every item on the list?"
+              onErase={() => writeStore([])}
+              trigger="Delete everything"
+              testId="todo-clear-all"
+            />
           )}
         </div>
       </div>

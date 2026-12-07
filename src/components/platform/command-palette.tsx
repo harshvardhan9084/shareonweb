@@ -20,6 +20,7 @@ import { AppIcon } from '@/components/platform/app-icon'
 import { APPS, getLiveApps } from '@/lib/registry'
 import { quickStart } from '@/lib/quick-start'
 import { normalizeCode } from '@/lib/code'
+import { seedOverlayReturnFocus } from '@/hooks/use-keyboard-nav'
 import { usePlatform } from '@/lib/store'
 import { useToolHistory } from '@/lib/tool-history'
 import { toast } from 'sonner'
@@ -96,6 +97,10 @@ export function CommandPalette() {
     function onKey(e: KeyboardEvent) {
       if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault()
+        // Shortcut-opened overlays restore focus to <body> on close; while
+        // focus is still there, seed #main as the return target (see
+        // seedOverlayReturnFocus in use-keyboard-nav).
+        if (!useCommandPalette.getState().open) seedOverlayReturnFocus()
         setOpen(!useCommandPalette.getState().open)
       }
     }
@@ -158,18 +163,32 @@ export function CommandPalette() {
           {(() => {
             const q = query.trim()
             if (q && normalizeCode(q).length >= 4) {
+              // The join action must live in cmdk's item model so arrows and
+              // Enter reach it (a raw button in CommandEmpty never does).
+              // forceMount keeps it out of the filtered-item registry, so the
+              // empty state cannot flicker; the wrapping group keeps cmdk's
+              // DOM reordering well-defined for it.
               return (
-                <button
-                  className="flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-sm hover:bg-accent"
-                  onClick={() => void joinByCode(q)}
-                >
-                  <KeyRound className="size-4 text-primary" aria-hidden="true" />
-                  <span>
-                    Join session{' '}
-                    <span className="font-mono font-semibold">{normalizeCode(q).slice(0, 8)}</span>
-                  </span>
-                  <CornerDownLeft className="ml-auto size-3.5 text-muted-foreground" aria-hidden="true" />
-                </button>
+                <CommandGroup forceMount>
+                  <CommandItem
+                    forceMount
+                    value={`join session code ${normalizeCode(q).slice(0, 8)}`}
+                    onSelect={() => void joinByCode(q)}
+                    className="text-left"
+                  >
+                    <KeyRound className="text-primary" aria-hidden="true" />
+                    <span>
+                      Join session{' '}
+                      <span className="font-mono font-semibold">
+                        {normalizeCode(q).slice(0, 8)}
+                      </span>
+                    </span>
+                    <CornerDownLeft
+                      className="ml-auto size-3.5 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                  </CommandItem>
+                </CommandGroup>
               )
             }
             return 'No matching command. Try “note”, “screen”, or paste a session code.'

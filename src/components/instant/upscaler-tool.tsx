@@ -177,7 +177,7 @@ export function UpscalerTool() {
 
   const outName = source && result
     ? `${source.name.replace(/\.[^.]+$/, '')}-${result.width}x${result.height}.${result.ext}`
-    : 'toolhive-upscaled.png'
+    : 'shareonweb-upscaled.png'
 
   return (
     <div>

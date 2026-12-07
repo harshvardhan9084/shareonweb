@@ -184,7 +184,7 @@ function GradientTab() {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="size-8"
+                    className="size-9 -m-0.5"
                     aria-label={`Remove stop ${i + 1}`}
                     disabled={stops.length <= 2}
                     onClick={() => setStops((prev) => prev.filter((_, idx) => idx !== i))}

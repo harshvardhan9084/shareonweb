@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { cn } from '@/lib/utils'
 
 interface Item {
@@ -150,6 +151,9 @@ export function InventoryManagerTool() {
     setFormOpen(false)
     setForm(emptyForm)
   }, [form.editing, items])
+
+  // clear-all for the whole register
+  const eraseAll = useCallback(() => write([]), [])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -328,9 +332,20 @@ export function InventoryManagerTool() {
           })}
         </ul>
       )}
-      <p className="mt-3 text-xs text-muted-foreground">
-        Tap an item name to edit it. Low-stock items always surface on top. The register auto-saves in this browser.
-      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <p className="text-xs text-muted-foreground">
+          Tap an item name to edit it. Low-stock items always surface on top. The register auto-saves in this browser.
+        </p>
+        {items.length > 0 && (
+          <span className="ml-auto">
+            <TwoStepClear
+              question="Erase every item in the register?"
+              onErase={eraseAll}
+              testId="inventory-clear-all"
+            />
+          </span>
+        )}
+      </div>
 
       <PrivacyStrip detail="The stock register lives in this browser's localStorage — no account, no server. The CSV export is how it survives a cleared browser or reaches your accountant." />
     </div>

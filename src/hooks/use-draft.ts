@@ -32,6 +32,9 @@ export function useDraft<T>(
   const [hydrated, setHydrated] = useState(false)
   const hydratedRef = useRef(false)
   const timerRef = useRef<number | null>(null)
+  // Armed by reset(): the value change it triggers must not re-write the
+  // defaults the reset just removed from storage. Skips exactly one save.
+  const skipNextSaveRef = useRef(false)
   const initialRef = useRef(initial)
   const delay = options?.delay ?? 600
 
@@ -76,6 +79,10 @@ export function useDraft<T>(
   // effect body, and skips until hydration has happened once.
   useEffect(() => {
     if (!hydratedRef.current) return
+    if (skipNextSaveRef.current) {
+      skipNextSaveRef.current = false
+      return
+    }
     if (timerRef.current != null) window.clearTimeout(timerRef.current)
     timerRef.current = window.setTimeout(() => {
       try {
@@ -95,7 +102,20 @@ export function useDraft<T>(
     } catch {
       /* storage unavailable */
     }
-    setValue(initialRef.current)
+    // A still-pending autosave from earlier typing would re-write the key the
+    // removal just wiped out.
+    if (timerRef.current != null) {
+      window.clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+    // Restoring the initial value re-runs the autosave effect; arm the skip
+    // flag only when the value actually changes, so a no-op reset cannot
+    // swallow the next real edit's save.
+    setValue((prev) => {
+      if (Object.is(prev, initialRef.current)) return prev
+      skipNextSaveRef.current = true
+      return initialRef.current
+    })
   }, [key])
 
   return [value, setValue, { hydrated, reset }]

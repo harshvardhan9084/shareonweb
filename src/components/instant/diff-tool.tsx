@@ -513,7 +513,7 @@ export function DiffTool() {
             value={aText}
             onChange={(e) => setAText(e.target.value)}
             placeholder="Paste the original text…"
-            className="max-h-[60vh] min-h-40 resize-y overflow-y-auto font-mono text-xs leading-relaxed sm:min-h-52"
+            className="max-h-[60vh] min-h-40 resize-y overflow-y-auto font-mono text-base md:text-sm leading-relaxed sm:min-h-52"
             spellCheck={false}
           />
         </div>
@@ -532,7 +532,7 @@ export function DiffTool() {
             value={bText}
             onChange={(e) => setBText(e.target.value)}
             placeholder="Paste the changed text…"
-            className="max-h-[60vh] min-h-40 resize-y overflow-y-auto font-mono text-xs leading-relaxed sm:min-h-52"
+            className="max-h-[60vh] min-h-40 resize-y overflow-y-auto font-mono text-base md:text-sm leading-relaxed sm:min-h-52"
             spellCheck={false}
           />
         </div>

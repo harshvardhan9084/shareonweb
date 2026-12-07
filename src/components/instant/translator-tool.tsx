@@ -12,7 +12,7 @@ import { Copy, Check, ArrowUpDown, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { downloadBlob, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { useDraft } from '@/hooks/use-draft'
@@ -220,10 +220,11 @@ export function TranslatorTool() {
           <Button
             variant="outline"
             className="h-11 gap-2"
-            onClick={() => {
-              void navigator.clipboard.writeText(out)
-              setCopied(true)
-              window.setTimeout(() => setCopied(false), 1500)
+            onClick={async () => {
+              if (await copyWithFeedback(out)) {
+                setCopied(true)
+                window.setTimeout(() => setCopied(false), 1500)
+              }
             }}
           >
             {copied ? <Check className="size-4 text-primary" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}

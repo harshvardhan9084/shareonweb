@@ -174,14 +174,13 @@ export function PercentageTool() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 sm:p-5">
-        {/* mode tabs */}
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Percentage mode">
+        {/* mode filters (toggle buttons, not tabs) */}
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Percentage mode">
           {MODES.map((m) => (
             <button
               key={m.id}
               type="button"
-              role="tab"
-              aria-selected={mode === m.id}
+              aria-pressed={mode === m.id}
               onClick={() => setMode(m.id)}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
@@ -231,8 +230,8 @@ export function PercentageTool() {
         <PrivacyStrip detail="The arithmetic happens in this tab as you type, using the formulas printed under each result. Nothing is stored, nothing is sent." />
       </div>
 
-      {/* results */}
-      <div className="rounded-xl border bg-card p-4 sm:p-5">
+      {/* results — live region so as-you-type answers are announced */}
+      <div className="rounded-xl border bg-card p-4 sm:p-5" aria-live="polite">
         <h2 className="text-sm font-semibold">Results — tap any card to copy its value</h2>
         {rows.length === 0 ? (
           <p className="mt-3 text-sm text-muted-foreground">Fill both fields to see results.</p>

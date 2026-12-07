@@ -859,7 +859,7 @@ export function AssistPanel({
                 aria-label={`${c.label} ink`}
                 aria-pressed={color === c.value}
                 className={cn(
-                  'size-6 rounded-full border-2 transition-colors',
+                  'size-8 -m-1 rounded-full border-2 transition-colors',
                   color === c.value ? 'border-foreground shadow-sm' : 'border-transparent hover:border-foreground/50',
                 )}
                 style={{ backgroundColor: c.value }}

@@ -133,13 +133,15 @@ export function RateView() {
       description="There is no rating server and no account to attach a score to, so the rating you give here is stored only in this browser's local storage. The public feedback loops — the ones other people actually see — are the GitHub star and a shared link."
     >
       <div className="space-y-5">
-        <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Your rating in stars">
+        {/* Toggle pattern (site-wide): Tab reaches each star, Enter/Space
+            presses it, and aria-pressed carries the state — radiogroup/radio
+            had no arrow-key model to back it up. */}
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Your rating in stars">
           {[1, 2, 3, 4, 5].map((n) => (
             <button
               key={n}
-              role="radio"
-              aria-checked={stars === n}
-              aria-label={`${n} star${n > 1 ? 's' : ''} — ${STAR_WORDS[n]}`}
+              aria-pressed={n <= stars}
+              aria-label={`${n} star${n > 1 ? 's' : ''}`}
               onClick={() => setPicked(n)}
               className="rounded-md p-1 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
             >

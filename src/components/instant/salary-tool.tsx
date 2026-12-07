@@ -204,7 +204,7 @@ export function SalaryTool() {
       </div>
 
       {valid ? (
-        <div data-testid="salary-table" className="overflow-hidden rounded-xl border">
+        <div data-testid="salary-table" className="overflow-hidden rounded-xl border" aria-live="polite">
           <table className="w-full text-sm">
             <caption className="sr-only">Salary conversions, gross and pre-tax</caption>
             <thead>

@@ -188,13 +188,12 @@ export function CipherTool() {
               />
             </div>
           )}
-          <div className="flex gap-1.5 rounded-full border bg-muted/40 p-1" role="tablist" aria-label="Direction">
+          <div className="flex gap-1.5 rounded-full border bg-muted/40 p-1" role="group" aria-label="Direction">
             {(['encode', 'decode'] as Dir[]).map((d) => (
               <button
                 key={d}
                 type="button"
-                role="tab"
-                aria-selected={dir === d}
+                aria-pressed={dir === d}
                 onClick={() => setDir(d)}
                 className={
                   dir === d

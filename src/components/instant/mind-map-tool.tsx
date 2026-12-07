@@ -227,6 +227,9 @@ export function MindMapTool() {
   const [outlineText, setOutlineText] = useState('')
   const svgRef = useRef<SVGSVGElement | null>(null)
   const dragRef = useRef<{ id: string; dx: number; dy: number } | null>(null)
+  // id of the node in an open keyboard-nudge burst (its pre-move state is
+  // already on the undo stack); null means no burst
+  const nudgeRef = useRef<string | null>(null)
   const snapshotRef = useRef<Node[] | null>(null)
   const undoRef = useRef<Node[][]>([])
   const [undoLen, setUndoLen] = useState(0)
@@ -247,6 +250,7 @@ export function MindMapTool() {
   const selectedNode = nodes.find((n) => n.id === selected) ?? null
 
   const select = useCallback((n: Node | null) => {
+    nudgeRef.current = null // a fresh selection ends any keyboard-nudge burst
     setSelected(n?.id ?? null)
     setLabelDraft(n?.label ?? '')
   }, [])
@@ -368,6 +372,45 @@ export function MindMapTool() {
     snapshotRef.current = null
   }, [nodes])
 
+  /* ------------------------------------------------------ keyboard move */
+  // Arrow keys nudge the focused node with pointer-drag semantics: a manual
+  // mx/my position that wins over auto-layout, Undo restores the pre-burst
+  // position. Shift gives a finer step. Escape deselects.
+  const nudge = useCallback((id: string, dx: number, dy: number) => {
+    const node = nodes.find((n) => n.id === id)
+    const laid = layout(nodes).placed.find((l) => l.node.id === id)
+    if (!node || !laid) return
+    if (nudgeRef.current !== id) {
+      undoRef.current = [...undoRef.current.slice(-24), nodes]
+      setUndoLen(undoRef.current.length)
+      nudgeRef.current = id
+    }
+    const cx = node.mx ?? laid.x
+    const cy = node.my ?? laid.y
+    writeMm(
+      nodes.map((n) => (n.id === id ? { ...n, mx: Math.round(cx + dx), my: Math.round(cy + dy) } : n)),
+      true,
+    )
+  }, [nodes])
+
+  const onNodeKeyDown = useCallback((e: React.KeyboardEvent<SVGGElement>, id: string) => {
+    const step = e.shiftKey ? 1 : 10
+    const d =
+      e.key === 'ArrowLeft' ? [-step, 0]
+      : e.key === 'ArrowRight' ? [step, 0]
+      : e.key === 'ArrowUp' ? [0, -step]
+      : e.key === 'ArrowDown' ? [0, step]
+      : null
+    if (d) {
+      e.preventDefault()
+      nudge(id, d[0], d[1])
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      e.currentTarget.blur()
+      select(null)
+    }
+  }, [nudge, select])
+
   /* ---------------------------------------------------------- exports */
   const svgMarkup = useCallback((): string | null => {
     if (!svgRef.current) return null
@@ -380,6 +423,7 @@ export function MindMapTool() {
     clone.setAttribute('style', 'background:#ffffff')
     // drop interaction hints — the file is the artifact
     clone.querySelectorAll('[data-select]').forEach((el) => el.removeAttribute('data-select'))
+    clone.querySelectorAll('[tabindex]').forEach((el) => el.removeAttribute('tabindex'))
     return new XMLSerializer().serializeToString(clone)
   }, [nodes])
 
@@ -498,7 +542,7 @@ export function MindMapTool() {
           ref={svgRef}
           viewBox={`${box.x} ${box.y} ${Math.max(560, box.w)} ${Math.max(320, box.h)}`}
           className="h-auto w-full min-w-[560px] touch-none select-none"
-          role="img"
+          role="group"
           aria-label="Mind map canvas"
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -532,7 +576,14 @@ export function MindMapTool() {
               <g
                 key={l.node.id}
                 transform={`translate(${l.x}, ${l.y})`}
+                tabIndex={0}
+                role="button"
+                aria-label={l.node.label}
+                aria-pressed={isSel}
                 onPointerDown={(e) => onPointerDown(e, l.node.id)}
+                onFocus={() => { if (selected !== l.node.id) select(l.node) }}
+                onBlur={() => { nudgeRef.current = null }}
+                onKeyDown={(e) => onNodeKeyDown(e, l.node.id)}
                 style={{ cursor: 'grab' }}
               >
                 <rect
