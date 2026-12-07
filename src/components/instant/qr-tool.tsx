@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Copy, Check, Download, Eraser, FileArchive, FileCode2, Loader2, TriangleAlert, ImagePlus, X } from 'lucide-react'
 import QRLib from 'qrcode'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -304,6 +305,7 @@ export function QrTool() {
       .then((c) => {
         c.toBlob((blob) => {
           if (blob) downloadBlob(blob, `qr-${kind}.png`)
+          else toast.error('Could not encode the image — try again.')
         }, 'image/png')
       })
       // Same failure the live preview surfaces — while drawError is set the
@@ -410,8 +412,8 @@ export function QrTool() {
           data-testid={`qr-mode-${k}`}
           className={
             kind === k
-              ? 'rounded-full bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground'
-              : 'rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground hover:bg-background hover:text-foreground'
+              ? 'min-h-9 rounded-full bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground'
+              : 'min-h-9 rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground hover:bg-background hover:text-foreground'
           }
         >
           {label}
@@ -473,8 +475,8 @@ export function QrTool() {
                         data-testid={`qr-enc-${enc}`}
                         className={
                           encryption === enc
-                            ? 'rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground'
-                            : 'rounded-full px-3 py-1 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground'
+                            ? 'min-h-9 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground'
+                            : 'min-h-9 rounded-full px-3 py-1 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground'
                         }
                       >
                         {enc === 'nopass' ? 'Open' : enc}
@@ -593,7 +595,7 @@ export function QrTool() {
                       aria-label={`Foreground color ${c}`}
                       aria-pressed={fg === c}
                       data-testid={`qr-fg-${c.replace('#', '')}`}
-                      className={`h-8 w-8 rounded-md border ${fg === c ? 'ring-2 ring-emerald-700 ring-offset-1' : ''}`}
+                      className={`h-8 w-8 rounded-md border ${fg === c ? 'ring-2 ring-primary ring-offset-1' : ''}`}
                       style={{ background: c }}
                     />
                   ))}
@@ -613,7 +615,7 @@ export function QrTool() {
                       aria-label={`Background color ${c}`}
                       aria-pressed={!transparent && bg === c}
                       data-testid={`qr-bg-${c.replace('#', '')}`}
-                      className={`h-8 w-8 rounded-md border border-stone-300 ${!transparent && bg === c ? 'ring-2 ring-emerald-700 ring-offset-1' : ''}`}
+                      className={`h-8 w-8 rounded-md border border-border ${!transparent && bg === c ? 'ring-2 ring-primary ring-offset-1' : ''}`}
                       style={{ background: c }}
                     />
                   ))}
@@ -625,7 +627,7 @@ export function QrTool() {
               </div>
             </div>
             {lowContrast && (
-              <p role="alert" data-testid="qr-contrast-warning" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              <p role="alert" data-testid="qr-contrast-warning" className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning-foreground">
                 Contrast {contrast.toFixed(1)}:1 is too low to scan reliably — aim for 3:1 or better by darkening the foreground or lightening the background. Light colors can break scanning — test before printing.
               </p>
             )}
@@ -643,8 +645,8 @@ export function QrTool() {
                       title={ECC_NOTE[level]}
                       className={
                         ecc === level
-                          ? 'rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground'
-                          : 'rounded-full px-3 py-1 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground'
+                          ? 'min-h-9 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground'
+                          : 'min-h-9 rounded-full px-3 py-1 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground'
                       }
                     >
                       {level}
@@ -662,7 +664,7 @@ export function QrTool() {
               </div>
             </div>
             {logoNeedsEcc && (
-              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800" data-testid="qr-logo-warning">
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning-foreground" data-testid="qr-logo-warning">
                 <TriangleAlert className="h-4 w-4" aria-hidden="true" />
                 A logo covers part of the code — pick error correction Q or H so it still scans.
                 <Button size="sm" variant="outline" className="min-h-[36px]" onClick={() => setEcc('H')}>Use H</Button>
@@ -716,7 +718,7 @@ export function QrTool() {
                 aria-label="Batch payloads, one per line"
               />
               <div className="flex items-center gap-3">
-                <Button size="sm" variant="outline" className="min-h-[44px] border-stone-300" onClick={runBatch} disabled={!batch.trim() || batchBusy} data-testid="qr-batch-run">
+                <Button size="sm" variant="outline" className="min-h-[44px] border-border" onClick={runBatch} disabled={!batch.trim() || batchBusy} data-testid="qr-batch-run">
                   {batchBusy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden="true" /> : <FileArchive className="mr-1 h-4 w-4" aria-hidden="true" />}
                   {batchBusy ? 'Rendering…' : 'Generate ZIP of PNGs'}
                 </Button>
@@ -762,7 +764,7 @@ export function QrTool() {
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Encoded payload</span>
               <Button size="sm" variant="ghost" className="min-h-[36px] px-2" onClick={copyPayload} data-testid="qr-copy-payload" aria-label="Copy encoded payload">
-                {copied ? <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+                {copied ? <Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
                 {copied ? 'Copied' : 'Copy'}
               </Button>
             </div>

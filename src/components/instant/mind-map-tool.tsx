@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useIsDark } from '@/components/platform/theme'
 
 interface Node {
   id: string
@@ -229,6 +230,13 @@ export function MindMapTool() {
   const snapshotRef = useRef<Node[] | null>(null)
   const undoRef = useRef<Node[][]>([])
   const [undoLen, setUndoLen] = useState(0)
+  // R31: theme-aware ink, chart-maker style — the dotted canvas flips with the
+  // theme, so node pills, text and the selection ring resolve real hexes at
+  // draw time (never CSS variables: exports serialize the live SVG verbatim).
+  const isDark = useIsDark()
+  const ink = isDark
+    ? { pill: '#232323', text: '#e7e5e4', selection: '#1cab8d' }
+    : { pill: '#ffffff', text: '#111827', selection: '#0f766e' }
 
   const commit = useCallback((next: Node[]) => {
     undoRef.current = [...undoRef.current.slice(-24), nodes]
@@ -531,7 +539,7 @@ export function MindMapTool() {
                   width={l.w}
                   height={ROW_H}
                   rx={isRoot ? 19 : 12}
-                  fill={isRoot ? l.node.color : '#ffffff'}
+                  fill={isRoot ? l.node.color : ink.pill}
                   stroke={isRoot ? l.node.color : l.node.color}
                   strokeWidth={isSel ? 3 : isRoot ? 0 : 1.5}
                   opacity={isRoot ? 1 : 0.95}
@@ -542,12 +550,12 @@ export function MindMapTool() {
                   textAnchor="middle"
                   fontSize={13}
                   fontWeight={isRoot ? 700 : 600}
-                  fill={isRoot ? '#ffffff' : '#111827'}
+                  fill={isRoot ? '#ffffff' : ink.text}
                   style={{ pointerEvents: 'none', fontFamily: 'ui-sans-serif, system-ui, sans-serif' }}
                 >
                   {l.node.label.length > 34 ? `${l.node.label.slice(0, 33)}…` : l.node.label}
                 </text>
-                {isSel && <rect width={l.w} height={ROW_H} rx={isRoot ? 19 : 12} fill="transparent" data-select="1" stroke="#0f766e" strokeOpacity={0.35} strokeWidth={7} />}
+                {isSel && <rect width={l.w} height={ROW_H} rx={isRoot ? 19 : 12} fill="transparent" data-select="1" stroke={ink.selection} strokeOpacity={0.35} strokeWidth={7} />}
               </g>
             )
           })}

@@ -12,6 +12,20 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-07',
+    title: 'The fourth audit — nothing erases itself, nothing whispers',
+    items: [
+      'Erasing real work now asks first: clearing an invoice, a timesheet, a bibliography, a SQL schema, a vCard, a calendar event, a chart, the spreadsheet, speed-test history, grabbed frames or the picker wheel\u2019s history all confirm before they wipe — and the spreadsheet\u2019s Reset can no longer silently swap your file for the demo budget.',
+      'Composing an API request, writing in the text kit, testing a regex, formatting code or converting Morse or binary no longer evaporates on an accidental reload — those tools now autosave on this device, and the privacy page\u2019s key list says so.',
+      'Dates stopped drifting a day: the invoice, quotation, expense tracker, study planner, proposal builder and payment reminders used UTC for "today", so between local midnight and UTC midnight half the world saw yesterday\u2019s date and wrong overdue days — every default is now your local day.',
+      'Every dialog that grew taller than a phone now scrolls inside itself instead of clipping out of reach — the keyboard-shortcuts sheet is readable on an iPhone SE again — and while you are offline, the banner no longer covers the footer\u2019s last line.',
+      'Status colors became readable: warning chips were near-invisible pale amber on light cards, success greens were dim on dark ones — both fixed everywhere, and the mind-map and flowchart canvases draw with dark-appropriate ink instead of vanishing edges.',
+      'Screen readers get the news: AI answers, translations, summaries and solved math announce themselves when they land, live chat and beam messages are announced, the speed test speaks its result, and the hero search is a real combobox — arrow keys walk the suggestions now.',
+      'Phones stopped fighting the page: invoice and quotation line items stack instead of collapsing to a 50px sliver, to-do row actions are visible and touch-sized without hover, timezone chips grew real delete targets, the picker wheel no longer runs off the right edge, and a dozen sub-36px controls across the sessions grew to size.',
+      'Print got clean: printing a resume, invoice or quotation now drops the site chrome instead of dragging the header and footer onto your paper. The request-a-tool button has its name back on screen readers, search pages carry proper social cards again, and /api is off-limits to crawlers.',
+    ],
+  },
+  {
+    date: '2026-12-07',
     title: 'The third audit — trust lives in the details',
     items: [
       'A crashed tool no longer blanks the whole site: an honest error screen with Try again and a way back to all tools, plus quiet loading states on every content page while it arrives.',

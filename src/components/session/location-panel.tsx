@@ -699,7 +699,7 @@ export function LocationPanel({
           role="alert"
           className="flex items-start gap-3 rounded-xl border border-warning/60 bg-warning/15 px-4 py-3 text-sm text-foreground"
         >
-          <LocateOff className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+          <LocateOff className="mt-0.5 size-4 shrink-0 text-warning-foreground" aria-hidden="true" />
           <p>
             Your position is unavailable right now. Make sure location services are on for
             this device, then try sharing again.
@@ -711,7 +711,7 @@ export function LocationPanel({
           role="alert"
           className="flex items-start gap-3 rounded-xl border border-warning/60 bg-warning/15 px-4 py-3 text-sm text-foreground"
         >
-          <LocateOff className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+          <LocateOff className="mt-0.5 size-4 shrink-0 text-warning-foreground" aria-hidden="true" />
           <p>
             Getting your position took too long. Move somewhere with a clearer view of the sky
             and try again; sharing is still on while we wait.
@@ -771,7 +771,7 @@ export function LocationPanel({
                         <span
                           className={cn(
                             'inline-flex items-center gap-1 text-[11px]',
-                            updatedSecs > 30 ? 'text-warning' : 'text-muted-foreground',
+                            updatedSecs > 30 ? 'text-warning-foreground' : 'text-muted-foreground',
                           )}
                         >
                           updated {fmtUpdated(updatedSecs)}

@@ -377,7 +377,7 @@ export function FolderPanel({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-7 shrink-0 gap-1 px-2 text-[11px]"
+                  className="h-9 shrink-0 gap-1 px-2 text-[11px]"
                   onClick={() => void downloadGroupZip(dir, dirFiles)}
                   disabled={!groupDone || zippingDir === dir}
                   title={groupDone ? `Download the contents of ${dir} as one ZIP` : 'ZIP is ready when every file in this folder is delivered'}

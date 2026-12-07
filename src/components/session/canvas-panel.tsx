@@ -495,7 +495,10 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     const canvas = canvasRef.current
     if (!canvas) return
     canvas.toBlob((blob) => {
-      if (!blob) return
+      if (!blob) {
+        toast.error('Could not encode the image — try again.')
+        return
+      }
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url

@@ -26,6 +26,7 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useDraft } from '@/hooks/use-draft'
 
 /* ---------------------------------- types --------------------------------- */
@@ -782,15 +783,16 @@ export function ChartMakerTool() {
           <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
             <Table className="h-4 w-4" aria-hidden="true" /> Data — first column is the category label, other columns are numeric series
           </h2>
-          <Button
-            variant="outline"
-            size="sm"
-            className="min-h-[44px] border-border"
-            onClick={resetDraft}
-            aria-label="Reset the chart draft to the sample and wipe the saved draft"
-          >
-            <Trash2 className="mr-1 h-4 w-4" aria-hidden="true" /> Reset sample
-          </Button>
+          <TwoStepClear
+            question="Erase the whole chart?"
+            onErase={resetDraft}
+            testId="chart-maker-reset"
+            trigger={
+              <>
+                <Trash2 className="mr-1 h-4 w-4" aria-hidden="true" /> Reset sample
+              </>
+            }
+          />
         </div>
         <Textarea
           value={raw}

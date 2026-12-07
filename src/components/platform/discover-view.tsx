@@ -17,7 +17,7 @@
 // the app icons and the header, with the tile centring fixed at the source
 // (the globe on the utmost centre of every icon).
 
-import { useMemo, useRef, useState, useEffect } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { AppIcon } from '@/components/platform/app-icon'
 import { InstallBanner } from '@/components/platform/install-banner'
 import { YourToolsStrip } from '@/components/platform/your-tools-strip'
@@ -239,6 +239,10 @@ export function DiscoverView() {
   const [query, setQuery] = useState('')
   const [focused, setFocused] = useState(false)
   const searchRef = useRef<HTMLDivElement>(null)
+  // APG combobox state for the hero suggestions: -1 means nothing highlighted.
+  const [activeIndex, setActiveIndex] = useState(-1)
+  const listId = useId()
+  const optionId = (index: number) => `${listId}-option-${index}`
   // The catalog filter: 'all' shows every category group; otherwise the one
   // category's cards fill the grid.
   const [activeCat, setActiveCat] = useState<'all' | string>('all')
@@ -247,7 +251,21 @@ export function DiscoverView() {
   const [joining, setJoining] = useState(false)
   const [joinError, setJoinError] = useState<string | null>(null)
 
+  // Async handlers below (joinSession) settle after an await — every setState
+  // behind the await is guarded so an unmount (navigation, session handoff)
+  // never writes into a dead component.
+  const mountedRef = useRef(false)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+
   const results = useMemo(() => (query.trim() ? searchApps(query) : []), [query])
+  // The combobox popup — the same condition that rendered the list before;
+  // the ARIA wiring reuses it for aria-expanded.
+  const suggestionsOpen = focused && results.length > 0
   const liveCount = getLiveApps().length
   const startApps = INSTANT_START_APPS.slice(0, 3)
 
@@ -273,14 +291,28 @@ export function DiscoverView() {
     count: appsByCategory(c.id).filter((a) => a.status === 'live').length,
   }))
 
-  // Close the suggestion dropdown on outside click.
+  // Close the suggestion dropdown on outside click and on blur (focusout
+  // bubbles, so a keyboard user tabbing out of the list closes it too — the
+  // related-target check keeps focus *inside* the container from closing).
+  function closeSuggestions() {
+    setFocused(false)
+    setActiveIndex(-1)
+  }
   useEffect(() => {
-    function onDocClick(e: MouseEvent) {
-      if (searchRef.current && !searchRef.current.contains(e.target as Node)) setFocused(false)
+    function onDocMousedown(e: MouseEvent) {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) closeSuggestions()
     }
-    document.addEventListener('mousedown', onDocClick)
-    return () => document.removeEventListener('mousedown', onDocClick)
+    document.addEventListener('mousedown', onDocMousedown)
+    return () => document.removeEventListener('mousedown', onDocMousedown)
   }, [])
+
+  // Keep the highlighted suggestion in view while arrowing (APG combobox).
+  useEffect(() => {
+    if (!suggestionsOpen || activeIndex < 0) return
+    document
+      .getElementById(`${listId}-option-${activeIndex}`)
+      ?.scrollIntoView({ block: 'nearest' })
+  }, [suggestionsOpen, activeIndex, listId])
 
   // A fresh load of /#cat-<id> — right-click a footer section link, "open in
   // new tab" — should land on that category: its tab activates and the grid
@@ -306,6 +338,7 @@ export function DiscoverView() {
     setJoinError(null)
     try {
       const session = await fetchSession(normalized)
+      if (!mountedRef.current) return
       setActiveSession(session)
       addRecent({
         code: session.code,
@@ -317,9 +350,10 @@ export function DiscoverView() {
       openApp(session.appId)
       navigate({ name: 'session', code: session.code })
     } catch (err) {
+      if (!mountedRef.current) return
       setJoinError(err instanceof Error ? err.message : 'Could not join, please try again.')
     } finally {
-      setJoining(false)
+      if (mountedRef.current) setJoining(false)
     }
   }
 
@@ -336,7 +370,39 @@ export function DiscoverView() {
     }
     navigate({ name: 'search', query: q })
     setQuery('')
-    setFocused(false)
+    closeSuggestions()
+  }
+
+  // The suggestion activation shared by pointer clicks and Enter (APG).
+  function activateSuggestion(app: AppDef) {
+    openApp(app.id)
+    setQuery('')
+    closeSuggestions()
+  }
+
+  // APG combobox keyboard support: arrows move the active suggestion (with
+  // wrap), Enter activates it or submits the search as before, Escape closes
+  // and keeps focus in the input.
+  function onSearchKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    if (!suggestionsOpen) {
+      if (e.key === 'Escape') setFocused(false)
+      else if (e.key === 'Enter') openSearchPage()
+      return
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setActiveIndex((i) => (i + 1) % results.length)
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setActiveIndex((i) => (i <= 0 ? results.length - 1 : i - 1))
+    } else if (e.key === 'Enter' && activeIndex >= 0) {
+      e.preventDefault()
+      activateSuggestion(results[activeIndex])
+    } else if (e.key === 'Enter') {
+      openSearchPage()
+    } else if (e.key === 'Escape') {
+      closeSuggestions()
+    }
   }
 
   return (
@@ -367,8 +433,17 @@ export function DiscoverView() {
               code. <span className="font-semibold text-primary">Free, no accounts, nothing uploaded.</span>
             </p>
 
-            {/* the search: the hero's main object, filled button inside */}
-            <div ref={searchRef} className="relative mt-7 max-w-xl">
+            {/* the search: the hero's main object, filled button inside.
+                ARIA combobox per the APG pattern: the input owns the listbox
+                below (expanded/controls/activedescendant), arrows move the
+                highlight, Enter activates it, Escape closes. */}
+            <div
+              ref={searchRef}
+              className="relative mt-7 max-w-xl"
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) closeSuggestions()
+              }}
+            >
               <Search
                 className="pointer-events-none absolute left-4.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
@@ -376,16 +451,23 @@ export function DiscoverView() {
               <input
                 id="tool-search"
                 type="search"
+                role="combobox"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onFocus={() => setFocused(true)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') openSearchPage()
-                  if (e.key === 'Escape') setFocused(false)
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                  setActiveIndex(-1)
                 }}
+                onFocus={() => setFocused(true)}
+                onKeyDown={onSearchKeyDown}
+                aria-expanded={suggestionsOpen}
+                aria-controls={listId}
+                aria-autocomplete="list"
+                aria-activedescendant={
+                  suggestionsOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined
+                }
                 placeholder="What do you want to do?"
                 aria-label="Find a tool by describing what you want to do"
-                className="h-13 w-full rounded-full border bg-card py-3.5 pl-12 pr-32 text-[15px] shadow-none transition-colors placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="h-13 w-full rounded-full border bg-card py-3.5 pl-12 pr-32 text-base shadow-none transition-colors placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring sm:text-[15px]"
               />
               <Button
                 size="lg"
@@ -395,13 +477,14 @@ export function DiscoverView() {
                 Search
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Button>
-              {focused && results.length > 0 && (
+              {suggestionsOpen && (
                 <ul
+                  id={listId}
                   className="absolute inset-x-0 top-full z-20 mt-2 max-h-80 overflow-y-auto rounded-xl border bg-popover p-1.5 text-left shadow-sm"
                   role="listbox"
                   aria-label="Matching tools"
                 >
-                  {results.map((app) => {
+                  {results.map((app, index) => {
                     const inner = (
                       <>
                         <AppIcon
@@ -429,29 +512,26 @@ export function DiscoverView() {
                     const itemClass =
                       'flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors hover:bg-accent active:bg-muted motion-reduce:transition-none'
                     return (
-                      <li key={app.id} role="option" aria-selected={false}>
+                      <li
+                        key={app.id}
+                        id={optionId(index)}
+                        role="option"
+                        aria-selected={index === activeIndex}
+                      >
                         {app.status === 'live' ? (
                           // A real href: the browser shows the URL on hover and
                           // offers "open in new tab" on right/middle click. A
                           // plain click stays in the SPA; modifier clicks pass
                           // through to the browser untouched.
                           <a
-                            {...spaAnchorProps(`/${app.id}`, () => {
-                              openApp(app.id)
-                              setQuery('')
-                              setFocused(false)
-                            })}
+                            {...spaAnchorProps(`/${app.id}`, () => activateSuggestion(app))}
                             className={itemClass}
                           >
                             {inner}
                           </a>
                         ) : (
                           <button
-                            onClick={() => {
-                              openApp(app.id)
-                              setQuery('')
-                              setFocused(false)
-                            }}
+                            onClick={() => activateSuggestion(app)}
                             className={itemClass}
                           >
                             {inner}
@@ -479,15 +559,18 @@ export function DiscoverView() {
                 doubles as one-tap shortcuts for people. */}
             <nav className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm" aria-label="Popular searches">
               <span className="text-muted-foreground">Popular:</span>
-              {POPULAR_SEEDS().map((seed) => (
-                <a
-                  key={seed}
-                  href={`/search/${seed}`}
-                  className="rounded-full border bg-card px-3 py-1 text-xs font-medium text-foreground hover:border-primary/40 hover:bg-accent"
-                >
-                  {seed.replace(/-/g, ' ')}
-                </a>
-              ))}
+              <ul className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                {POPULAR_SEEDS().map((seed) => (
+                  <li key={seed}>
+                    <a
+                      href={`/search/${seed}`}
+                      className="rounded-full border bg-card px-3 py-1 text-xs font-medium text-foreground hover:border-primary/40 hover:bg-accent"
+                    >
+                      {seed.replace(/-/g, ' ')}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </nav>
 
             {/* one-click starts */}
@@ -748,15 +831,17 @@ export function DiscoverView() {
             </p>
           </div>
 
-          {/* category rail: filter the grid (the reference directory's tab row) */}
+          {/* category rail: filter the grid (the reference directory's chip
+              row). These are toggle filters, not tabs — no tablist roles, just
+              pressed-state buttons (arrow keys would fight horizontal scroll
+              here; Tab works like on every chip row). */}
           <div
-            role="tablist"
+            role="group"
             aria-label="Tool categories"
             className="mt-5 flex gap-2 overflow-x-auto pb-1.5"
           >
             <button
-              role="tab"
-              aria-selected={activeCat === 'all'}
+              aria-pressed={activeCat === 'all'}
               onClick={() => setActiveCat('all')}
               className={cn(
                 'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
@@ -779,8 +864,7 @@ export function DiscoverView() {
               return (
                 <button
                   key={cat.id}
-                  role="tab"
-                  aria-selected={active}
+                  aria-pressed={active}
                   onClick={() => setActiveCat(cat.id)}
                   className={cn(
                     'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
@@ -803,12 +887,7 @@ export function DiscoverView() {
               In "all", the cards group under their category headers (each
               group keeps its /#cat-<id> deep-link target); a filtered tab
               shows just that category's cards. */}
-          <div
-            id="tools-grid"
-            role="tabpanel"
-            aria-label="Tool catalog"
-            className="mt-6 space-y-9"
-          >
+          <div id="tools-grid" className="mt-6 space-y-9">
             {CATEGORIES.filter((cat) => activeCat === 'all' || activeCat === cat.id).map((cat) => {
               const apps = appsByCategory(cat.id)
               return (

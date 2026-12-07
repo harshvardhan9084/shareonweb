@@ -11,7 +11,8 @@ import { useMemo, useState } from 'react'
 import { Check, Copy, Type } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useDraft } from '@/hooks/use-draft'
 
 /** Build an A-Z / a-z map from a base offset; digits come from a literal
  *  string indexed per code point (the blocks are not contiguous with
@@ -209,8 +210,12 @@ function applyStyle(text: string, style: StyleDef): { out: string; unmapped: str
   return { out, unmapped: [...unmappedSet] }
 }
 
+const DRAFT_KEY = 'sow-font-changer-v1'
+
 export function FontChangerTool() {
-  const [text, setText] = useState('Share your work with the world')
+  const [draft, setDraft] = useDraft<{ text: string }>(DRAFT_KEY, { text: 'Share your work with the world' })
+  const text = draft.text
+  const setText = (v: string) => setDraft((d) => ({ ...d, text: v }))
   const [copied, setCopied] = useState<string | null>(null)
 
   const results = useMemo(
@@ -231,9 +236,12 @@ export function FontChangerTool() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 sm:p-5">
-        <Label htmlFor="fc-input" className="text-sm font-semibold">
-          Your text
-        </Label>
+        <div className="flex items-center gap-1">
+          <Label htmlFor="fc-input" className="text-sm font-semibold">
+            Your text
+          </Label>
+          <PasteButton target="your text" onPaste={setText} />
+        </div>
         <textarea
           id="fc-input"
           value={text}
@@ -335,7 +343,7 @@ export function FontChangerTool() {
         })}
       </div>
 
-      <PrivacyStrip detail="The mapping is a code-point table on this page: your text is transformed character by character in this tab, and nothing is sent, stored or suggested anywhere." />
+      <PrivacyStrip detail="The mapping is a code-point table on this page: your text is transformed character by character in this tab, and nothing is sent anywhere. The text autosaves on this device (a localStorage draft) so a reload keeps it." />
     </div>
   )
 }

@@ -6,7 +6,8 @@
 // bytes → groups in your chosen base, and back. Grouping is forgiving
 // (spaces, commas, line breaks, optional 0x for hex) but invalid characters
 // are reported honestly with the first bad character and its position, and
-// the other pane keeps its last good value. All local, nothing stored.
+// the other pane keeps its last good value. All local — nothing is sent
+// anywhere; the two panes autosave to this browser's localStorage.
 
 import { useMemo, useState } from 'react'
 import { Check, Copy, Eraser } from 'lucide-react'
@@ -14,7 +15,8 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useDraft } from '@/hooks/use-draft'
 
 type Base = 'bin' | 'hex' | 'oct' | 'dec'
 type Enc = 'utf8' | 'ascii'
@@ -176,10 +178,20 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   )
 }
 
+interface BinaryDraft {
+  text: string
+  baseText: string
+  lastEdited: Side
+}
+
+const INITIAL_DRAFT: BinaryDraft = { text: 'Hi', baseText: '01001000 01101001', lastEdited: 'text' }
+
+const DRAFT_KEY = 'sow-binary-v1'
+
 export function BinaryTool() {
-  const [text, setText] = useState('Hi')
-  const [baseText, setBaseText] = useState('01001000 01101001')
-  const [lastEdited, setLastEdited] = useState<Side>('text')
+  const [draft, setDraft, { reset: resetDraft }] = useDraft<BinaryDraft>(DRAFT_KEY, INITIAL_DRAFT)
+  const { text, baseText, lastEdited } = draft
+  const patch = (p: Partial<BinaryDraft>) => setDraft((d) => ({ ...d, ...p }))
   const [base, setBase] = useState<Base>('bin')
   const [enc, setEnc] = useState<Enc>('utf8')
   const [grouping, setGrouping] = useState<Grouping>('none')
@@ -201,10 +213,9 @@ export function BinaryTool() {
 
   /** Text pane is the source: encode to bytes, format to base N. */
   function runFromText(v: string, useBase: Base, useEnc: Enc) {
-    setLastEdited('text')
-    setText(v)
+    patch({ lastEdited: 'text', text: v })
     if (v === '') {
-      setBaseText('')
+      patch({ baseText: '' })
       setBytes([])
       setError(null)
       return
@@ -219,7 +230,7 @@ export function BinaryTool() {
       }
     }
     const encoded = Array.from(new TextEncoder().encode(v))
-    setBaseText(formatGroups(encoded, useBase))
+    patch({ baseText: formatGroups(encoded, useBase) })
     setBytes(encoded)
     setError(null)
   }
@@ -227,10 +238,9 @@ export function BinaryTool() {
   /** Base pane is the source: parse groups to bytes, decode to text. On any
    *  failure the text pane keeps its last good value and the error explains. */
   function runFromBase(v: string, useBase: Base, useEnc: Enc) {
-    setLastEdited('base')
-    setBaseText(v)
+    patch({ lastEdited: 'base', baseText: v })
     if (v.trim() === '') {
-      setText('')
+      patch({ text: '' })
       setBytes([])
       setError(null)
       return
@@ -267,7 +277,7 @@ export function BinaryTool() {
       setBytes(null)
       return
     }
-    setText(decoded)
+    patch({ text: decoded })
     setBytes(bs)
     setError(null)
   }
@@ -286,12 +296,10 @@ export function BinaryTool() {
   }
 
   function clearAll() {
+    resetDraft()
     setBase('bin')
     setEnc('utf8')
     setGrouping('none')
-    setText('Hi')
-    setBaseText('01001000 01101001')
-    setLastEdited('text')
     setBytes([72, 105])
     setError(null)
   }
@@ -359,7 +367,10 @@ export function BinaryTool() {
       <div className="grid gap-4 lg:grid-cols-2">
         <div>
           <div className="flex items-center justify-between">
-            <Label htmlFor="binary-text">Text</Label>
+            <div className="flex items-center gap-1">
+              <Label htmlFor="binary-text">Text</Label>
+              <PasteButton target="the text pane" onPaste={(t) => runFromText(t, base, enc)} />
+            </div>
             <CopyButton value={text} label="text" />
           </div>
           <Textarea
@@ -405,7 +416,7 @@ export function BinaryTool() {
         </p>
       )}
 
-      <PrivacyStrip detail="The conversion runs in this tab with the browser's own TextEncoder and TextDecoder — nothing you type or paste leaves the page." />
+      <PrivacyStrip detail="The conversion runs in this tab with the browser's own TextEncoder and TextDecoder — nothing you type or paste leaves the page. Both panes autosave on this device (a localStorage draft) so a reload keeps them; Clear all wipes the draft and restores the sample." />
     </div>
   )
 }

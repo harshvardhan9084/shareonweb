@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useDraft } from '@/hooks/use-draft'
 
 interface CardFields {
@@ -177,15 +178,16 @@ export function VCardTool() {
             >
               <RotateCcw className="size-3.5" aria-hidden="true" /> Load sample
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setFields(EMPTY_FIELDS)}
-              aria-label="Clear all contact fields"
-            >
-              <Eraser className="size-3.5" aria-hidden="true" /> Clear all
-            </Button>
+            <TwoStepClear
+              question="Erase the card?"
+              onErase={() => setFields(EMPTY_FIELDS)}
+              testId="vcard-clear"
+              trigger={
+                <>
+                  <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+                </>
+              }
+            />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>

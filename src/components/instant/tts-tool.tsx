@@ -181,7 +181,11 @@ export function TtsTool() {
   const [loaded, setLoaded] = useState<{ name: string; words: number } | null>(null)
   const [pendingLoad, setPendingLoad] = useState<{ name: string; text: string } | null>(null)
   const [fileError, setFileError] = useState<string | null>(null)
+  // Playback-side failure line (distinct from fileError): two utterances in a
+  // row failing usually means the chosen voice cannot speak at all.
+  const [playError, setPlayError] = useState<string | null>(null)
   const runRef = useRef(0)
+  const errStreakRef = useRef(0)
   const textFileRef = useRef<HTMLInputElement | null>(null)
 
   const supported = useSyncExternalStore(
@@ -232,6 +236,7 @@ export function TtsTool() {
     setSpeaking(false)
     setPaused(false)
     setSentenceIndex(-1)
+    setPlayError(null)
   }
 
   /** Start (or restart) playback at a sentence — used by Read aloud
@@ -246,9 +251,11 @@ export function TtsTool() {
     const synth = window.speechSynthesis
     synth.cancel()
     const run = ++runRef.current
+    errStreakRef.current = 0
     setSpeaking(true)
     setPaused(false)
     setSentenceIndex(sentence)
+    setPlayError(null)
     const queue = buildQueue(sentences)
     const first = queue.findIndex((c) => c.sentence >= sentence)
     if (first === -1) return
@@ -272,8 +279,25 @@ export function TtsTool() {
       u.onstart = () => {
         if (runRef.current === run) setSentenceIndex(queue[i].sentence)
       }
-      u.onend = () => speakChunk(i + 1)
-      u.onerror = () => speakChunk(i + 1)
+      u.onend = () => {
+        if (runRef.current !== run) return
+        errStreakRef.current = 0 // a clean end resets the failure streak
+        speakChunk(i + 1)
+      }
+      u.onerror = () => {
+        if (runRef.current !== run) return
+        errStreakRef.current += 1
+        if (errStreakRef.current >= 2) {
+          // Two consecutive failures — the voice itself is not working; stop
+          // instead of gliding through the rest as silence.
+          setSpeaking(false)
+          setPaused(false)
+          setSentenceIndex(-1)
+          setPlayError('Speech playback failed — try another voice.')
+          return
+        }
+        speakChunk(i + 1)
+      }
       synth.speak(u)
     }
     speakChunk(first)
@@ -522,6 +546,12 @@ export function TtsTool() {
           </span>
         )}
       </div>
+
+      {playError && (
+        <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+          {playError}
+        </p>
+      )}
 
       {sentences.length > 1 && (
         <div className="rounded-xl border bg-card p-4">

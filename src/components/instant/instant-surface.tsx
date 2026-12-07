@@ -21,6 +21,7 @@ import { ToolActions } from '@/components/platform/tool-actions'
 import { ArrowLeft, ChevronRight, Clock } from 'lucide-react'
 import { Check, ShieldCheck } from 'lucide-react'
 import { usePlatform } from '@/lib/store'
+import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { Button } from '@/components/ui/button'
 import { useState } from 'react'
 import { Code2, Copy } from 'lucide-react'
@@ -37,12 +38,15 @@ function ToolHeader({ app }: { app: AppDef }) {
       <nav aria-label="Breadcrumb" className="mb-3">
         <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
           <li>
-            <button
-              onClick={() => navigate({ name: 'home' })}
+            {/* A real anchor, not a button: the crumb carries /'s href, so
+                middle/right-click "open in new tab" works like the session
+                tool pages; a plain click stays in the SPA. */}
+            <a
+              {...spaAnchorProps('/', () => navigate({ name: 'home' }))}
               className="flex items-center gap-1.5 rounded-md px-1 py-0.5 -ml-1 transition-colors hover:text-foreground hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring"
             >
               <ArrowLeft className="size-4" aria-hidden="true" /> Discover
-            </button>
+            </a>
           </li>
           <li aria-hidden="true">
             <ChevronRight className="size-3.5 text-muted-foreground/60" />
@@ -301,7 +305,7 @@ export function InstantSurface({ appId }: { appId: string }) {
             value={`<iframe src="${SITE_URL}/embed/${app.id}" width="100%" height="720" style="border:0;border-radius:12px" loading="lazy" title="${app.name} — ShareOnWeb"></iframe>`}
             onFocus={(e) => e.currentTarget.select()}
             aria-label={`Embed snippet for ${app.name}`}
-            className="h-10 min-w-0 flex-1 rounded-lg border bg-muted/30 px-3 font-mono text-xs text-foreground/80"
+            className="h-10 min-w-0 flex-1 rounded-lg border bg-muted/30 px-3 font-mono text-base text-foreground/80 md:text-xs"
           />
           <Button
             variant="outline"

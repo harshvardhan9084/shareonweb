@@ -451,7 +451,7 @@ export function OgPreviewTool() {
               </p>
             </div>
             {data.image && data.image.startsWith('http://') && (
-              <p className="border-t bg-warning/10 px-4 py-2 text-xs text-warning">
+              <p className="border-t bg-warning/10 px-4 py-2 text-xs text-warning-foreground">
                 The og:image is served over http — browsers on https pages may block it.
               </p>
             )}
@@ -582,7 +582,7 @@ export function OgPreviewTool() {
                             <NotSet />
                           )}
                           {r.status === 'missing' && r.critical && (
-                            <p className="mt-1 text-xs text-warning">
+                            <p className="mt-1 text-xs text-warning-foreground">
                               {r.tag === 'og:title'
                                 ? 'Fix first — without it networks guess from the page title or show a bare link.'
                                 : 'Fix first — without it most networks show a plain link instead of a card.'}

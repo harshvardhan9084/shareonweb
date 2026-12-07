@@ -58,6 +58,16 @@ export async function generateMetadata({
       url: `${SITE_URL}/search/${slug}`,
       siteName: SITE_NAME,
       type: 'website',
+      // Segment metadata merges shallowly — without this, the root /og.png
+      // card is lost on every seeded /search/<q> page.
+      images: [
+        {
+          url: '/og.png',
+          width: 1200,
+          height: 630,
+          alt: pageTitle(query),
+        },
+      ],
     },
   }
 }
@@ -153,17 +163,18 @@ export default async function SearchPage({ params }: { params: Promise<{ q: stri
         {related.length > 0 && (
           <section className="mt-10" aria-label="Related searches">
             <h2 className="text-sm font-semibold text-muted-foreground">Related searches</h2>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <ul className="mt-3 flex flex-wrap gap-2">
               {related.map((s) => (
-                <Link
-                  key={s}
-                  href={`/search/${s}`}
-                  className="rounded-full border bg-card px-3.5 py-1.5 text-sm text-foreground hover:border-primary/40 hover:bg-accent"
-                >
-                  {s.replace(/-/g, ' ')}
-                </Link>
+                <li key={s}>
+                  <Link
+                    href={`/search/${s}`}
+                    className="rounded-full border bg-card px-3.5 py-1.5 text-sm text-foreground hover:border-primary/40 hover:bg-accent"
+                  >
+                    {s.replace(/-/g, ' ')}
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         )}
       </main>

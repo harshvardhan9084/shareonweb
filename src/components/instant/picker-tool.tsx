@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { cn } from '@/lib/utils'
 
 type Mode = 'wheel' | 'numbers' | 'coin' | 'dice' | 'shuffle' | 'teams'
@@ -199,6 +200,23 @@ export function PickerTool() {
       const rel = ((pointerAngle - rot) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)
       return Math.floor(rel / arc) % n
     }
+    // prefers-reduced-motion: skip the animation entirely and land on the
+    // same at-rest result the eased spin would have produced
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const rot = target % (Math.PI * 2)
+      const idx = readWinner(rot)
+      setRotation(rot)
+      const canvas = canvasRef.current
+      if (canvas) drawWheel(canvas, list, rot, idx)
+      const w = list[idx]
+      setWinner(w)
+      setSpinning(false)
+      log(w)
+      if (removeWinner) {
+        setWheelList(list.filter((_, i) => i !== idx))
+      }
+      return
+    }
     const step = (t: number) => {
       const p = Math.min(1, (t - t0) / dur)
       const eased = 1 - Math.pow(1 - p, 3) // ease-out cubic: real deceleration
@@ -347,8 +365,8 @@ export function PickerTool() {
             <div className="flex flex-col items-center gap-3">
               <canvas
                 ref={canvasRef}
-                style={{ width: 320, height: 320 }}
-                className="rounded-full border shadow-sm"
+                style={{ width: 'min(320px, 100%)', aspectRatio: '1 / 1' }}
+                className="max-w-full rounded-full border shadow-sm"
                 aria-label={`Wheel with ${wheelEntries.length} entries${winner ? `, winner ${winner}` : ''}`}
                 role="img"
               />
@@ -447,9 +465,12 @@ export function PickerTool() {
         <div className="flex items-center justify-between border-b px-4 py-2.5">
           <h2 className="text-sm font-semibold">Results — this session</h2>
           {history.length > 0 && (
-            <Button type="button" variant="ghost" size="sm" onClick={() => setHistory([])}>
-              <RefreshCw className="size-3.5" aria-hidden="true" /> Clear
-            </Button>
+            <TwoStepClear
+              question="Erase the whole draw history?"
+              onErase={() => setHistory([])}
+              trigger={<><RefreshCw className="size-3.5" aria-hidden="true" /> Clear</>}
+              testId="picker-history-clear"
+            />
           )}
         </div>
         {history.length === 0 ? (

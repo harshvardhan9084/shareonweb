@@ -8,10 +8,11 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { Check, Copy, Download } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { downloadBlob } from '@/components/instant/instant-kit'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { downloadBlob, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useDraft } from '@/hooks/use-draft'
 import { cn } from '@/lib/utils'
 
 type Lang = 'html' | 'css' | 'js' | 'sql' | 'json'
@@ -132,10 +133,17 @@ function jsonReport(src: string, indent: 0 | 2): string {
   }
 }
 
+interface BeautifyDraft {
+  lang: Lang
+  mode: 'beautify' | 'compact'
+  input: string
+}
+
+const DRAFT_KEY = 'sow-beautify-v1'
+
 export function BeautifyTool() {
-  const [lang, setLang] = useState<Lang>('css')
-  const [mode, setMode] = useState<'beautify' | 'compact'>('beautify')
-  const [input, setInput] = useState(DEFAULTS.css)
+  const [draft, setDraft] = useDraft<BeautifyDraft>(DRAFT_KEY, { lang: 'css', mode: 'beautify', input: DEFAULTS.css })
+  const { lang, mode, input } = draft
   const [indent, setIndent] = useState<'2' | '4' | 'tab'>('2')
   const [wrap, setWrap] = useState('80')
   const [dialect, setDialect] = useState<(typeof SQL_DIALECTS)[number]['id']>('sql')
@@ -156,9 +164,7 @@ export function BeautifyTool() {
   }, [])
 
   const switchLang = (l: Lang) => {
-    setLang(l)
-    setInput(DEFAULTS[l])
-    setMode('beautify')
+    setDraft((d) => ({ ...d, lang: l, mode: 'beautify', input: DEFAULTS[l] }))
   }
 
   const output = useMemo<string>(() => {
@@ -216,7 +222,7 @@ export function BeautifyTool() {
       setCopied(true)
       setTimeout(() => setCopied(false), 1400)
     } catch {
-      /* manual selection still possible */
+      toast.error('Copy failed — select the text and copy manually')
     }
   }
 
@@ -255,7 +261,7 @@ export function BeautifyTool() {
                   <button
                     key={m}
                     type="button"
-                    onClick={() => setMode(m)}
+                    onClick={() => setDraft((d) => ({ ...d, mode: m }))}
                     aria-pressed={mode === m}
                     className={cn(
                       'px-3 py-1.5 text-xs font-medium transition-colors',
@@ -359,15 +365,18 @@ export function BeautifyTool() {
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border bg-card p-4 sm:p-5">
           <div className="flex items-center justify-between">
-            <Label htmlFor="bf-input" className="text-sm font-semibold">Input</Label>
-            <button type="button" onClick={() => setInput('')} className="text-xs text-muted-foreground hover:text-foreground">
+            <div className="flex items-center gap-1">
+              <Label htmlFor="bf-input" className="text-sm font-semibold">Input</Label>
+              <PasteButton target="the formatter input" onPaste={(t) => setDraft((d) => ({ ...d, input: t }))} />
+            </div>
+            <button type="button" onClick={() => setDraft((d) => ({ ...d, input: '' }))} className="text-xs text-muted-foreground hover:text-foreground">
               Clear
             </button>
           </div>
           <textarea
             id="bf-input"
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => setDraft((d) => ({ ...d, input: e.target.value }))}
             spellCheck={false}
             className="mt-2 h-80 w-full resize-y rounded-md border bg-background p-3 font-mono text-[13px] leading-relaxed"
           />
@@ -398,7 +407,7 @@ export function BeautifyTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="js-beautify and sql-formatter run inside this tab after a one-time load from the app bundle itself. Your code is never transmitted — paste a client's proprietary stylesheet and the network tab stays empty." />
+      <PrivacyStrip detail="js-beautify and sql-formatter run inside this tab after a one-time load from the app bundle itself. Your code is never transmitted — paste a client's proprietary stylesheet and the network tab stays empty. The language, mode and input autosave on this device (a localStorage draft) so a reload keeps them; the Clear link wipes the input." />
     </div>
   )
 }

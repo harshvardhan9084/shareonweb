@@ -171,6 +171,34 @@
   }
 }
 
+/* Late-appearing content reveal (YourToolsStrip, InstallBanner): these
+   render nothing in boot HTML, so their first appearance rises into place —
+   transform + opacity only, no layout animation. (sow-float-up is the
+   reactions' fly-through — it ends at opacity 0, so it cannot serve an
+   entrance.) */
+@keyframes sow-rise-in {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sow-rise-in {
+  animation: sow-rise-in 0.45s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sow-rise-in {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Keyboard-first chrome (owner directive 2026-11-30): a real skip     */
 /* link and an always-visible focus ring on every interactive element. */
@@ -213,5 +241,31 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------ print */
+/* The site's own tools produce printable artifacts (resume, invoice,
+   quotation, time cards). Printing must not drag the sticky chrome along:
+   hide the shell chrome and fixed overlays, force light ink, and let capped
+   scroll panes expand so their content reaches the paper. */
+@media print {
+  header,
+  footer,
+  nav,
+  /* sonner's toast viewport (fixed, z-index above everything) */
+  [data-sonner-toaster],
+  /* the landing's install banner (its one stable hook is the aria-label) */
+  [aria-label="Install ShareOnWeb"] {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  /* capped panes (code blocks, message lists, sheets) print in full */
+  [class*="max-h-"] {
+    max-height: none !important;
+    overflow: visible !important;
   }
 }

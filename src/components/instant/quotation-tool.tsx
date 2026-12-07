@@ -11,7 +11,7 @@ import { Plus, Printer, Trash2, Save, FileText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { downloadBlob, localYMD, PrivacyStrip, todayYMD } from '@/components/instant/instant-kit'
 
 interface Item { id: number; desc: string; qty: string; rate: string }
 
@@ -34,8 +34,11 @@ const CURRENCIES = [
   { symbol: 'C$', label: 'C$ Canadian dollar', indian: false },
 ]
 
-const today = () => new Date().toISOString().slice(0, 10)
-const daysFromNow = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10)
+const daysFromNow = (n: number) => {
+  const d = new Date()
+  d.setDate(d.getDate() + n)
+  return localYMD(d)
+}
 
 function money(n: number, symbol: string): string {
   return `${symbol}${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -186,7 +189,7 @@ export function QuotationTool() {
   const [seller, setSeller] = useState('Your name / business\nAddress line\ngstin@example.com (if registered)')
   const [buyer, setBuyer] = useState('Client name\nClient address')
   const [number, setNumber] = useState('QT-001')
-  const [issue, setIssue] = useState(today())
+  const [issue, setIssue] = useState(todayYMD())
   const [valid, setValid] = useState(daysFromNow(15))
   const [currency, setCurrency] = useState('₹')
   const [items, setItems] = useState<Item[]>([
@@ -335,24 +338,26 @@ export function QuotationTool() {
             </div>
             <div className="mt-3 space-y-2.5">
               {items.map((it, i) => (
-                <div key={it.id} className="grid grid-cols-[1fr_5rem_6.5rem_2rem] items-center gap-2">
+                <div key={it.id} className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_5rem_6.5rem_2rem] sm:items-center">
                   <Input
                     aria-label={`Item ${i + 1} description`}
                     placeholder="Description of work or goods"
                     value={it.desc}
                     onChange={(e) => patch(it.id, 'desc', e.target.value)}
                   />
-                  <Input aria-label={`Item ${i + 1} quantity`} type="number" min="0" step="any" placeholder="Qty" value={it.qty} onChange={(e) => patch(it.id, 'qty', e.target.value)} className="font-mono" />
-                  <Input aria-label={`Item ${i + 1} unit price`} type="number" min="0" step="any" placeholder="Price" value={it.rate} onChange={(e) => patch(it.id, 'rate', e.target.value)} className="font-mono" />
-                  <Button
-                    type="button" variant="ghost" size="icon"
-                    aria-label={`Remove item ${i + 1}`}
-                    onClick={() => removeItem(it.id)}
-                    disabled={items.length === 1}
-                    className="text-muted-foreground"
-                  >
-                    <Trash2 className="size-4" aria-hidden="true" />
-                  </Button>
+                  <div className="flex items-center gap-2 sm:contents">
+                    <Input aria-label={`Item ${i + 1} quantity`} type="number" min="0" step="any" placeholder="Qty" value={it.qty} onChange={(e) => patch(it.id, 'qty', e.target.value)} className="min-w-0 flex-1 font-mono" />
+                    <Input aria-label={`Item ${i + 1} unit price`} type="number" min="0" step="any" placeholder="Price" value={it.rate} onChange={(e) => patch(it.id, 'rate', e.target.value)} className="min-w-0 flex-1 font-mono" />
+                    <Button
+                      type="button" variant="ghost" size="icon"
+                      aria-label={`Remove item ${i + 1}`}
+                      onClick={() => removeItem(it.id)}
+                      disabled={items.length === 1}
+                      className="size-9 shrink-0 text-muted-foreground"
+                    >
+                      <Trash2 className="size-4" aria-hidden="true" />
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -468,34 +473,36 @@ export function QuotationTool() {
                   <p className="mt-1 whitespace-pre-line leading-relaxed text-foreground/90">{buyer || '—'}</p>
                 </div>
               </div>
-              <table className="mt-5 w-full text-xs">
-                <thead>
-                  <tr className="border-b text-left text-muted-foreground">
-                    <th className="py-1.5 font-medium">Description</th>
-                    <th className="py-1.5 text-right font-medium">Qty</th>
-                    <th className="py-1.5 text-right font-medium">Price</th>
-                    <th className="py-1.5 text-right font-medium">Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {items.length === 0 && (
-                    <tr><td colSpan={4} className="py-3 text-center text-muted-foreground">No items yet</td></tr>
-                  )}
-                  {items.map((it) => {
-                    const qty = Number(it.qty)
-                    const rate = Number(it.rate)
-                    const amount = Number.isFinite(qty) && Number.isFinite(rate) ? qty * rate : 0
-                    return (
-                      <tr key={it.id} className="border-b last:border-0">
-                        <td className="py-1.5 pr-2">{it.desc || <span className="text-muted-foreground">—</span>}</td>
-                        <td className="py-1.5 text-right font-mono">{Number.isFinite(qty) ? qty : '—'}</td>
-                        <td className="py-1.5 text-right font-mono">{Number.isFinite(rate) ? money(rate, symbol) : '—'}</td>
-                        <td className="py-1.5 text-right font-mono">{money(amount, symbol)}</td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
+              <div className="mt-5 overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b text-left text-muted-foreground">
+                      <th className="py-1.5 font-medium">Description</th>
+                      <th className="py-1.5 text-right font-medium">Qty</th>
+                      <th className="py-1.5 text-right font-medium">Price</th>
+                      <th className="py-1.5 text-right font-medium">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {items.length === 0 && (
+                      <tr><td colSpan={4} className="py-3 text-center text-muted-foreground">No items yet</td></tr>
+                    )}
+                    {items.map((it) => {
+                      const qty = Number(it.qty)
+                      const rate = Number(it.rate)
+                      const amount = Number.isFinite(qty) && Number.isFinite(rate) ? qty * rate : 0
+                      return (
+                        <tr key={it.id} className="border-b last:border-0">
+                          <td className="min-w-0 break-words py-1.5 pr-2">{it.desc || <span className="text-muted-foreground">—</span>}</td>
+                          <td className="py-1.5 text-right font-mono">{Number.isFinite(qty) ? qty : '—'}</td>
+                          <td className="py-1.5 text-right font-mono">{Number.isFinite(rate) ? money(rate, symbol) : '—'}</td>
+                          <td className="py-1.5 text-right font-mono">{money(amount, symbol)}</td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
               <div className="mt-4 flex justify-end">
                 <table className="w-64 text-xs">
                   <tbody className="[&_td]:py-1">

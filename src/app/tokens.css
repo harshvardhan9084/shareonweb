@@ -120,6 +120,8 @@
   /* SIGNAL GREEN, brightened within its own hue for dark paper */
   --primary: oklch(0.664 0.121 173.5);
   --primary-foreground: oklch(0.16 0.02 173);
+  /* positive text brightened for dark paper */
+  --positive: oklch(0.664 0.121 173.5);
   --secondary: oklch(0.26 0.014 173);
   --secondary-foreground: oklch(0.93 0.008 173);
   --muted: oklch(0.245 0.013 173);

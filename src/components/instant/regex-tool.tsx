@@ -14,7 +14,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useDraft } from '@/hooks/use-draft'
 import { cn } from '@/lib/utils'
 
 const FLAGS = [
@@ -491,10 +492,24 @@ function collectMatches(re: RegExp, input: string): { rows: MatchRow[]; error: s
   }
 }
 
+interface RegexDraft {
+  pattern: string
+  input: string
+}
+
+const DEFAULT_PATTERN = '\\b(\\w+)\\s+\\1\\b'
+const DEFAULT_INPUT = 'This sentence has has repeated words that that repeat.\nNames: ada@example.com, site https://example.com/docs'
+
+const DRAFT_KEY = 'sow-regex-v1'
+
 export function RegexTool() {
-  const [pattern, setPattern] = useState('\\b(\\w+)\\s+\\1\\b')
+  const [draft, setDraft, { reset: resetDraft }] = useDraft<RegexDraft>(
+    DRAFT_KEY,
+    { pattern: DEFAULT_PATTERN, input: DEFAULT_INPUT },
+  )
+  const { pattern, input } = draft
+  const patchDraft = (p: Partial<RegexDraft>) => setDraft((d) => ({ ...d, ...p }))
   const [flagsOn, setFlagsOn] = useState<Record<string, boolean>>({ g: true, i: false, m: false, s: false, u: false, y: false })
-  const [input, setInput] = useState('This sentence has has repeated words that that repeat.\nNames: ada@example.com, site https://example.com/docs')
   const [replace, setReplace] = useState('$1')
   // which chip is selected, by index into the current token list
   const [selectedToken, setSelectedToken] = useState<number | null>(null)
@@ -508,9 +523,9 @@ export function RegexTool() {
     const t = window.setTimeout(() => {
       const shared = parseShareHash(window.location.hash)
       if (!shared) return
-      setPattern(shared.p)
+      patchDraft({ pattern: shared.p })
       setFlagsOn({ g: shared.f.includes('g'), i: shared.f.includes('i'), m: shared.f.includes('m'), s: shared.f.includes('s'), u: shared.f.includes('u'), y: shared.f.includes('y') })
-      setInput(shared.t)
+      patchDraft({ input: shared.t })
       setReplace(shared.x)
       setSelectedToken(null)
       window.history.replaceState(null, '', window.location.pathname + window.location.search)
@@ -564,7 +579,7 @@ export function RegexTool() {
   }, [compiled, input, matches])
 
   const applyPattern = (p: string, f: string) => {
-    setPattern(p)
+    patchDraft({ pattern: p })
     setSelectedToken(null)
     setFlagsOn({ g: f.includes('g'), i: f.includes('i'), m: f.includes('m'), s: f.includes('s'), u: f.includes('u'), y: f.includes('y') })
   }
@@ -593,10 +608,9 @@ export function RegexTool() {
   }
 
   const clearAll = () => {
-    setPattern('\\b(\\w+)\\s+\\1\\b')
+    resetDraft()
     setSelectedToken(null)
     setFlagsOn({ g: true, i: false, m: false, s: false, u: false, y: false })
-    setInput('This sentence has has repeated words that that repeat.\nNames: ada@example.com, site https://example.com/docs')
     setReplace('$1')
   }
 
@@ -612,7 +626,7 @@ export function RegexTool() {
               <Input
                 id="rx-pattern"
                 value={pattern}
-                onChange={(e) => { setPattern(e.target.value); setSelectedToken(null) }}
+                onChange={(e) => { patchDraft({ pattern: e.target.value }); setSelectedToken(null) }}
                 className="h-10 border-0 bg-transparent font-mono focus-visible:ring-0"
                 spellCheck={false}
                 autoComplete="off"
@@ -680,15 +694,18 @@ export function RegexTool() {
         {/* input */}
         <div className="mt-4">
           <div className="flex items-center justify-between">
-            <Label htmlFor="rx-input">Test string</Label>
+            <div className="flex items-center gap-1">
+              <Label htmlFor="rx-input">Test string</Label>
+              <PasteButton target="the test string" onPaste={(t) => patchDraft({ input: t })} />
+            </div>
             <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
               <Eraser className="size-3.5" aria-hidden="true" /> Clear all
             </Button>
           </div>
-          <Textarea id="rx-input" value={input} onChange={(e) => setInput(e.target.value)} rows={5} className="mt-1.5 font-mono text-sm" spellCheck={false} />
+          <Textarea id="rx-input" value={input} onChange={(e) => patchDraft({ input: e.target.value })} rows={5} className="mt-1.5 font-mono text-sm" spellCheck={false} />
         </div>
 
-        <PrivacyStrip detail="Matching runs on the browser's own RegExp engine in this tab. Whatever you paste — logs, tokens, customer rows — stays on this device." />
+        <PrivacyStrip detail="Matching runs on the browser's own RegExp engine in this tab. Whatever you paste — logs, tokens, customer rows — stays on this device; the pattern and the test string autosave here too (a localStorage draft), so a reload keeps them, and Clear all wipes the draft." />
       </div>
 
       {compiled.ok && (
@@ -804,7 +821,7 @@ export function RegexTool() {
             <button
               key={p.name}
               type="button"
-              onClick={() => { applyPattern(p.pattern, p.flags); setInput((cur) => cur || p.sample) }}
+              onClick={() => { applyPattern(p.pattern, p.flags); setDraft((d) => ({ ...d, input: d.input || p.sample })) }}
               className="rounded-full border bg-background px-3 py-1.5 text-xs font-medium hover:bg-muted"
               title={p.pattern}
             >

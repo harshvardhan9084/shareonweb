@@ -11,7 +11,7 @@ import { Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { PrivacyStrip, localYMD, todayYMD } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
 
 interface Topic {
@@ -37,8 +37,11 @@ interface Stored {
 
 const LS_KEY = 'sow-study-planner-v1'
 
-const today = () => new Date().toISOString().slice(0, 10)
-const dateFromNow = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10)
+const dateFromNow = (n: number) => {
+  const d = new Date()
+  d.setDate(d.getDate() + n)
+  return localYMD(d)
+}
 
 function load(): Stored | null {
   try {
@@ -111,7 +114,7 @@ interface PlannedDay {
 function plan(state: Stored): PlannedDay[] {
   const topics = state.topics
   if (topics.length === 0) return []
-  const start = today()
+  const start = todayYMD()
   const days = Math.max(1, Math.round((new Date(state.examDate + 'T00:00:00').getTime() - new Date(start + 'T00:00:00').getTime()) / 86400000))
   if (!Number.isFinite(days) || days < 1) return []
   const hours = Math.max(0.5, Number(state.hoursPerDay) || 2)
@@ -161,8 +164,14 @@ function plan(state: Stored): PlannedDay[] {
   }
 
   const out: PlannedDay[] = []
+  const startD = new Date(start + 'T00:00:00')
   for (let d = 0; d < days; d++) {
-    const date = new Date(new Date(start + 'T00:00:00').getTime() + d * 86400000).toISOString().slice(0, 10)
+    // setDate walks the calendar in local time — adding 86400000 ms and then
+    // slicing toISOString() would read the UTC date and drift a day in UTC+
+    // zones (the same off-by-one todayYMD() exists to prevent).
+    const day = new Date(startD)
+    day.setDate(day.getDate() + d)
+    const date = localYMD(day)
     const isBuffer = d >= studyDays
     out.push({
       date,
@@ -214,7 +223,7 @@ export function StudyPlannerTool() {
   const [hoursPerDay, setHoursPerDay] = useState(state.hoursPerDay)
   const [examDate, setExamDate] = useState(state.examDate)
 
-  const daysLeft = Math.round((new Date(state.examDate + 'T00:00:00').getTime() - new Date(today() + 'T00:00:00').getTime()) / 86400000)
+  const daysLeft = Math.round((new Date(state.examDate + 'T00:00:00').getTime() - new Date(todayYMD() + 'T00:00:00').getTime()) / 86400000)
 
   const addTopic = useCallback(() => {
     if (!name.trim()) return
@@ -306,7 +315,7 @@ export function StudyPlannerTool() {
       <div className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4">
         <div>
           <Label htmlFor="sp-date" className="text-xs font-medium text-muted-foreground">Exam date</Label>
-          <Input id="sp-date" type="date" value={examDate} min={today()} onChange={(e) => setExamDate(e.target.value)} className="mt-1.5" aria-label="Exam date" />
+          <Input id="sp-date" type="date" value={examDate} min={todayYMD()} onChange={(e) => setExamDate(e.target.value)} className="mt-1.5" aria-label="Exam date" />
         </div>
         <div>
           <Label htmlFor="sp-hours" className="text-xs font-medium text-muted-foreground">Hours per day</Label>

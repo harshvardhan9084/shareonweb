@@ -3,8 +3,9 @@
 // API Tester — fire HTTP requests straight from the browser and inspect what
 // comes back. The request goes directly from this tab to the target host:
 // there is no proxy on our side, and the browser's own CORS rules apply.
-// The last 10 requests stay in this browser's localStorage (try/catch-guarded,
-// capped on every write) — nothing is stored or transmitted anywhere else.
+// The composed request autosaves as a draft and the last 10 requests stay in
+// this browser's localStorage (try/catch-guarded, capped on every write) —
+// nothing is stored or transmitted anywhere else.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, Copy, History, Info, Loader2, Plus, SendHorizontal, Square, Trash2 } from 'lucide-react'
@@ -16,7 +17,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
-import { PrivacyStrip, formatBytes } from '@/components/instant/instant-kit'
+import { PasteButton, PrivacyStrip, formatBytes } from '@/components/instant/instant-kit'
+import { useDraft } from '@/hooks/use-draft'
 import { cn } from '@/lib/utils'
 
 // --------------------------------------------------------------------- types
@@ -137,7 +139,7 @@ function statusTone(status: number): Tone {
 
 const TONE_CLASS: Record<Tone, string> = {
   positive: 'border-positive/30 bg-positive/10 text-positive',
-  warning: 'border-warning/30 bg-warning/10 text-warning',
+  warning: 'border-warning/30 bg-warning/10 text-warning-foreground',
   destructive: 'border-destructive/30 bg-destructive/10 text-destructive',
 }
 
@@ -294,13 +296,30 @@ function PrettyJson({ value }: { value: unknown }) {
 
 // ------------------------------------------------------------------ the tool
 
+interface RequestDraft {
+  method: HttpMethod
+  url: string
+  params: KV[]
+  headers: KV[]
+  bodyMode: BodyMode
+  body: string
+}
+
+const INITIAL_REQUEST: RequestDraft = {
+  method: 'GET',
+  url: '',
+  params: [{ key: '', value: '' }],
+  headers: [{ key: '', value: '' }],
+  bodyMode: 'application/json',
+  body: '',
+}
+
+const DRAFT_KEY = 'sow-api-tester-v1'
+
 export function ApiTesterTool() {
-  const [method, setMethod] = useState<HttpMethod>('GET')
-  const [url, setUrl] = useState('')
-  const [params, setParams] = useState<KV[]>([{ key: '', value: '' }])
-  const [headers, setHeaders] = useState<KV[]>([{ key: '', value: '' }])
-  const [bodyMode, setBodyMode] = useState<BodyMode>('application/json')
-  const [body, setBody] = useState('')
+  const [draft, setDraft] = useDraft<RequestDraft>(DRAFT_KEY, INITIAL_REQUEST)
+  const { method, url, params, headers, bodyMode, body } = draft
+  const patchDraft = (p: Partial<RequestDraft>) => setDraft((d) => ({ ...d, ...p }))
   const [bodyTouched, setBodyTouched] = useState(false)
 
   const [sending, setSending] = useState(false)
@@ -379,12 +398,14 @@ export function ApiTesterTool() {
   }
 
   function refill(h: HistoryEntry) {
-    setMethod(h.method)
-    setUrl(h.url)
-    setParams(h.params.map((p) => ({ ...p })))
-    setHeaders(h.headers.map((p) => ({ ...p })))
-    setBodyMode(h.bodyMode)
-    setBody(h.body)
+    patchDraft({
+      method: h.method,
+      url: h.url,
+      params: h.params.map((p) => ({ ...p })),
+      headers: h.headers.map((p) => ({ ...p })),
+      bodyMode: h.bodyMode,
+      body: h.body,
+    })
     setBodyTouched(false)
     setError(null)
     setResp(null)
@@ -482,7 +503,7 @@ export function ApiTesterTool() {
   function prettyFormat() {
     if (jsonCheck || bodyMode !== 'application/json') return
     try {
-      setBody(JSON.stringify(JSON.parse(body) as unknown, null, 2))
+      patchDraft({ body: JSON.stringify(JSON.parse(body) as unknown, null, 2) })
       setBodyTouched(false)
     } catch {
       /* unreachable — guarded by jsonCheck */
@@ -493,7 +514,7 @@ export function ApiTesterTool() {
     <div>
       {/* ------------------------------------------------ the request, first */}
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Select value={method} onValueChange={(v) => setMethod(v as HttpMethod)}>
+        <Select value={method} onValueChange={(v) => patchDraft({ method: v as HttpMethod })}>
           <SelectTrigger aria-label="HTTP method" className="h-13 w-full shrink-0 font-medium sm:w-32">
             <SelectValue />
           </SelectTrigger>
@@ -506,7 +527,7 @@ export function ApiTesterTool() {
         <Input
           aria-label="Request URL"
           value={url}
-          onChange={(e) => setUrl(e.target.value)}
+          onChange={(e) => patchDraft({ url: e.target.value })}
           placeholder="api.example.com/v1/users"
           className="h-13 min-w-0 flex-1 font-mono text-sm"
           autoComplete="off"
@@ -551,7 +572,7 @@ export function ApiTesterTool() {
         <div className="mt-2">
           <KVEditor
             rows={params}
-            onChange={setParams}
+            onChange={(rows) => patchDraft({ params: rows })}
             keyPlaceholder="name, e.g. page"
             valuePlaceholder="value, e.g. 2"
             addLabel="Add param"
@@ -569,7 +590,7 @@ export function ApiTesterTool() {
         <div className="mt-2">
           <KVEditor
             rows={headers}
-            onChange={setHeaders}
+            onChange={(rows) => patchDraft({ headers: rows })}
             keyPlaceholder="name, e.g. Authorization"
             valuePlaceholder="value, e.g. Bearer …"
             addLabel="Add header"
@@ -585,9 +606,12 @@ export function ApiTesterTool() {
       {/* ----------------------------------------------------------- body */}
       <div className="mt-4 rounded-xl border bg-card p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Label htmlFor="api-body" className="text-xs text-muted-foreground">Body</Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="api-body" className="text-xs text-muted-foreground">Body</Label>
+            <PasteButton target="the request body" onPaste={(t) => patchDraft({ body: t })} />
+          </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Select value={bodyMode} onValueChange={(v) => { setBodyMode(v as BodyMode); setBodyTouched(false) }}>
+            <Select value={bodyMode} onValueChange={(v) => { patchDraft({ bodyMode: v as BodyMode }); setBodyTouched(false) }}>
               <SelectTrigger aria-label="Content type" className="h-9 w-52 sm:w-72" disabled={bodyless}>
                 <SelectValue />
               </SelectTrigger>
@@ -611,7 +635,7 @@ export function ApiTesterTool() {
         <Textarea
           id="api-body"
           value={body}
-          onChange={(e) => setBody(e.target.value)}
+          onChange={(e) => patchDraft({ body: e.target.value })}
           onBlur={() => setBodyTouched(true)}
           placeholder={bodyMode === 'application/json' ? '{"id": 7, "name": "Ada"}' : 'raw body'}
           className="mt-2 min-h-28 max-h-64 overflow-y-auto font-mono text-xs"
@@ -823,7 +847,7 @@ export function ApiTesterTool() {
         </Collapsible>
       )}
 
-      <PrivacyStrip detail="Requests go straight from your browser to the API — ShareOnWeb never sees them, never proxies them." />
+      <PrivacyStrip detail="Requests go straight from your browser to the API — ShareOnWeb never sees them, never proxies them. What stays on this device: the composed request autosaves as a draft (key sow-api-tester-v1) so a reload keeps the form, and the last 10 requests stay in the history key named below. Nothing else is stored or transmitted." />
     </div>
   )
 }

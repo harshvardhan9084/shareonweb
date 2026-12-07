@@ -17,7 +17,8 @@ import { Eraser, Plus, Printer, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { localYMD, PrivacyStrip, todayYMD } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useDraft } from '@/hooks/use-draft'
 import { cn } from '@/lib/utils'
 
@@ -60,8 +61,11 @@ const CURRENCIES: Array<{ symbol: string; label: string; gap?: boolean }> = [
   { symbol: 'C$', label: 'C$ Canadian dollar (CAD)' },
 ]
 
-const today = () => new Date().toISOString().slice(0, 10)
-const daysFromNow = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10)
+const daysFromNow = (n: number) => {
+  const d = new Date()
+  d.setDate(d.getDate() + n)
+  return localYMD(d)
+}
 
 /** The prefilled sample invoice — kept exactly as the tool always shipped. */
 const DEFAULT_TAX_LABEL = 'Tax'
@@ -73,7 +77,7 @@ const defaultDraft = (): InvoiceDraft => ({
   seller: 'Your name / business\nAddress line\nemail@example.com',
   buyer: 'Client name\nClient address',
   number: 'INV-001',
-  issue: today(),
+  issue: todayYMD(),
   due: daysFromNow(14),
   currency: '$',
   customCurrency: '',
@@ -161,15 +165,11 @@ export function InvoiceTool() {
           <div className="rounded-xl border bg-card p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold">Invoice details</h2>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={resetDraft}
-                aria-label="Clear all invoice fields and restore the sample"
-              >
-                <Eraser className="size-3.5" aria-hidden="true" /> Clear all
-              </Button>
+              <TwoStepClear
+                question="Erase the whole invoice?"
+                onErase={resetDraft}
+                trigger={<><Eraser className="size-3.5" aria-hidden="true" /> Clear all</>}
+              />
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               <div className="sm:col-span-1">
@@ -240,44 +240,46 @@ export function InvoiceTool() {
             </div>
             <div className="mt-3 space-y-2.5">
               {items.map((it, i) => (
-                <div key={it.id} className="grid grid-cols-[1fr_5rem_6.5rem_2rem] items-center gap-2">
+                <div key={it.id} className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_5rem_6.5rem_2rem] sm:items-center">
                   <Input
                     aria-label={`Item ${i + 1} description`}
                     placeholder="Description"
                     value={it.desc}
                     onChange={(e) => patchItem(it.id, 'desc', e.target.value)}
                   />
-                  <Input
-                    aria-label={`Item ${i + 1} quantity`}
-                    type="number"
-                    min="0"
-                    step="any"
-                    placeholder="Qty"
-                    value={it.qty}
-                    onChange={(e) => patchItem(it.id, 'qty', e.target.value)}
-                    className="font-mono"
-                  />
-                  <Input
-                    aria-label={`Item ${i + 1} unit rate`}
-                    type="number"
-                    min="0"
-                    step="any"
-                    placeholder="Rate"
-                    value={it.rate}
-                    onChange={(e) => patchItem(it.id, 'rate', e.target.value)}
-                    className="font-mono"
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Remove item ${i + 1}`}
-                    onClick={() => removeItem(it.id)}
-                    disabled={items.length === 1}
-                    className="text-muted-foreground"
-                  >
-                    <Trash2 className="size-4" aria-hidden="true" />
-                  </Button>
+                  <div className="flex items-center gap-2 sm:contents">
+                    <Input
+                      aria-label={`Item ${i + 1} quantity`}
+                      type="number"
+                      min="0"
+                      step="any"
+                      placeholder="Qty"
+                      value={it.qty}
+                      onChange={(e) => patchItem(it.id, 'qty', e.target.value)}
+                      className="min-w-0 flex-1 font-mono"
+                    />
+                    <Input
+                      aria-label={`Item ${i + 1} unit rate`}
+                      type="number"
+                      min="0"
+                      step="any"
+                      placeholder="Rate"
+                      value={it.rate}
+                      onChange={(e) => patchItem(it.id, 'rate', e.target.value)}
+                      className="min-w-0 flex-1 font-mono"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Remove item ${i + 1}`}
+                      onClick={() => removeItem(it.id)}
+                      disabled={items.length === 1}
+                      className="size-9 shrink-0 text-muted-foreground"
+                    >
+                      <Trash2 className="size-4" aria-hidden="true" />
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -407,34 +409,36 @@ export function InvoiceTool() {
                   <p className="mt-1 whitespace-pre-line leading-relaxed text-foreground/90">{buyer || '—'}</p>
                 </div>
               </div>
-              <table className="mt-5 w-full text-xs">
-                <thead>
-                  <tr className="border-b text-left text-muted-foreground">
-                    <th className="py-1.5 font-medium">Description</th>
-                    <th className="py-1.5 text-right font-medium">Qty</th>
-                    <th className="py-1.5 text-right font-medium">Rate</th>
-                    <th className="py-1.5 text-right font-medium">Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {items.length === 0 && (
-                    <tr><td colSpan={4} className="py-3 text-center text-muted-foreground">No items yet</td></tr>
-                  )}
-                  {items.map((it) => {
-                    const qty = Number(it.qty)
-                    const rate = Number(it.rate)
-                    const amount = Number.isFinite(qty) && Number.isFinite(rate) ? qty * rate : 0
-                    return (
-                      <tr key={it.id} className="border-b last:border-0">
-                        <td className="py-1.5 pr-2">{it.desc || <span className="text-muted-foreground">—</span>}</td>
-                        <td className="py-1.5 text-right font-mono">{Number.isFinite(qty) ? qty : '—'}</td>
-                        <td className="py-1.5 text-right font-mono">{Number.isFinite(rate) ? money(rate, symbol, currencyGap) : '—'}</td>
-                        <td className="py-1.5 text-right font-mono">{money(amount, symbol, currencyGap)}</td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
+              <div className="mt-5 overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b text-left text-muted-foreground">
+                      <th className="py-1.5 font-medium">Description</th>
+                      <th className="py-1.5 text-right font-medium">Qty</th>
+                      <th className="py-1.5 text-right font-medium">Rate</th>
+                      <th className="py-1.5 text-right font-medium">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {items.length === 0 && (
+                      <tr><td colSpan={4} className="py-3 text-center text-muted-foreground">No items yet</td></tr>
+                    )}
+                    {items.map((it) => {
+                      const qty = Number(it.qty)
+                      const rate = Number(it.rate)
+                      const amount = Number.isFinite(qty) && Number.isFinite(rate) ? qty * rate : 0
+                      return (
+                        <tr key={it.id} className="border-b last:border-0">
+                          <td className="min-w-0 break-words py-1.5 pr-2">{it.desc || <span className="text-muted-foreground">—</span>}</td>
+                          <td className="py-1.5 text-right font-mono">{Number.isFinite(qty) ? qty : '—'}</td>
+                          <td className="py-1.5 text-right font-mono">{Number.isFinite(rate) ? money(rate, symbol, currencyGap) : '—'}</td>
+                          <td className="py-1.5 text-right font-mono">{money(amount, symbol, currencyGap)}</td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
               <div className="mt-4 flex justify-end">
                 <table className="w-64 text-xs">
                   <tbody className="[&_td]:py-1">

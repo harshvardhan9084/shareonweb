@@ -27,6 +27,7 @@ import { getArticle } from '@/lib/content'
 import { SITE_TAGLINE } from '@/lib/site'
 import { BrandMark } from '@/components/platform/app-icon'
 import { ToolActions } from '@/components/platform/tool-actions'
+import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { createSession, fetchSession } from '@/lib/api'
 import { quickStart } from '@/lib/quick-start'
 import { normalizeCode, formatCode } from '@/lib/code'
@@ -225,12 +226,15 @@ export function AppLandingView({ appId }: { appId: string }) {
         <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
           <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
             <li>
-              <button
-                onClick={() => navigate({ name: 'home' })}
+              {/* A real anchor, not a button: the crumb carries /'s href, so
+                  middle/right-click "open in new tab" works like everywhere
+                  else in the shell; a plain click stays in the SPA. */}
+              <a
+                {...spaAnchorProps('/', () => navigate({ name: 'home' }))}
                 className="flex items-center gap-1.5 rounded-md px-1 py-0.5 -ml-1 transition-colors hover:text-foreground hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <ArrowLeft className="size-4" aria-hidden="true" /> Discover
-              </button>
+              </a>
             </li>
             <li aria-hidden="true">
               <ChevronRight className="size-3.5 text-muted-foreground/60" />

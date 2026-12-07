@@ -17,7 +17,7 @@ import { Check, Copy, Download, Eraser, ListChecks, Loader2, RotateCcw, Shuffle 
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { DropZone, downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { DropZone, downloadBlob, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
@@ -263,7 +263,10 @@ export function FlashcardsTool() {
 
       <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
         <div>
-          <Label htmlFor="fc-in" className="text-xs font-medium text-muted-foreground">Study material</Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="fc-in" className="text-xs font-medium text-muted-foreground">Study material</Label>
+            <PasteButton target="the study material" onPaste={(t) => setDraft((d) => ({ ...d, text: t }))} />
+          </div>
           <Textarea
             id="fc-in"
             value={text}
@@ -479,7 +482,7 @@ export function FlashcardsTool() {
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="h-7 gap-1 border-emerald-500/40 px-2.5 text-xs text-emerald-700 hover:bg-emerald-500/10 hover:text-emerald-700 dark:text-emerald-400"
+                            className="h-9 gap-1 border-emerald-500/40 px-2.5 text-xs text-emerald-700 hover:bg-emerald-500/10 hover:text-emerald-700 dark:text-emerald-400"
                             onClick={() => markKnown(idx)}
                             data-testid="flash-known"
                             aria-label={`Mark card ${idx + 1} as known`}
@@ -490,7 +493,7 @@ export function FlashcardsTool() {
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="h-7 gap-1 border-amber-500/40 px-2.5 text-xs text-amber-700 hover:bg-amber-500/10 hover:text-amber-700 dark:text-amber-400"
+                            className="h-9 gap-1 border-amber-500/40 px-2.5 text-xs text-amber-700 hover:bg-amber-500/10 hover:text-amber-700 dark:text-amber-400"
                             onClick={() => markAgain(idx)}
                             data-testid="flash-again"
                             aria-label={`Re-queue card ${idx + 1} to the end of the deck for another pass`}

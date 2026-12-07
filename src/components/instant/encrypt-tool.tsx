@@ -810,7 +810,7 @@ export function EncryptTool() {
             readOnly
             value={output}
             aria-label={direction === 'encrypt' ? 'Encrypted container output' : 'Decrypted text output'}
-            className="mt-2 min-h-28 max-h-64 overflow-y-auto bg-background font-mono text-xs"
+            className="mt-2 min-h-28 max-h-64 overflow-y-auto bg-background font-mono text-base md:text-xs"
           />
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Button size="sm" variant="outline" onClick={() => copyOutput(output)}>

@@ -267,6 +267,7 @@ export function FeatureRequestView() {
                 onChange={(e) => setContact(e.target.value)}
                 placeholder="Telegram handle, email, or leave it empty — issue replies reach you too"
                 className="mt-1.5 bg-card"
+                autoComplete="email"
                 maxLength={120}
               />
             </div>

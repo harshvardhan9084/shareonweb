@@ -149,6 +149,7 @@ export function JoinDialog() {
                 onChange={(e) => setName(e.target.value.slice(0, 24))}
                 placeholder="Guest"
                 className="h-11"
+                autoComplete="name"
                 onKeyDown={(e) => e.key === 'Enter' && !joining && join()}
               />
             </div>

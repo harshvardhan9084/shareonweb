@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { downloadBlob, DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useDraft } from '@/hooks/use-draft'
 
 // ------------------------------------------------------------- engine types
@@ -728,15 +729,16 @@ export function SqlPlaygroundTool() {
             >
               <RotateCcw className="size-3.5" aria-hidden="true" /> Load sample
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setDraft(EMPTY_SQL_DRAFT)}
-              aria-label="Clear both editors (schema and query)"
-            >
-              <Eraser className="size-3.5" aria-hidden="true" /> Clear all
-            </Button>
+            <TwoStepClear
+              question="Erase the schema and all tabs?"
+              onErase={() => setDraft(EMPTY_SQL_DRAFT)}
+              testId="sql-playground-clear"
+              trigger={
+                <>
+                  <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+                </>
+              }
+            />
           </div>
         </div>
         <Label htmlFor="sql-schema" className="sr-only">

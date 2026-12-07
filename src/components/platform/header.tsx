@@ -464,18 +464,22 @@ export function Header() {
               onClick={() => void onHeaderInstall()}
             >
               <Download className="size-4" aria-hidden="true" />
-              <span className="hidden xs:inline sm:inline">Install app</span>
+              <span className="hidden sm:inline">Install app</span>
             </Button>
           )}
 
-          {/* The flagship CTA — the owner's most-wanted contribution path. */}
+          {/* The flagship CTA — the owner's most-wanted contribution path.
+              Below sm the text collapses and the button is icon-only, so the
+              label lives on the button itself (no `xs` breakpoint exists in
+              Tailwind v4 — the text hides on phones by design). */}
           <Button
             size="sm"
             className="h-9 gap-1.5"
+            aria-label="Request a tool"
             onClick={() => navigate({ name: 'feature-request' })}
           >
             <Lightbulb className="size-4" aria-hidden="true" />
-            <span className="hidden xs:inline sm:inline">Request a tool</span>
+            <span className="hidden sm:inline">Request a tool</span>
           </Button>
 
           <ThemeToggle />

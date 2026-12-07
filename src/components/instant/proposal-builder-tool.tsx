@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { PrivacyStrip, todayYMD } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 
 interface Proposal {
   yourName: string
@@ -47,8 +48,6 @@ const DEFAULT_PROPOSAL: Proposal = {
   validityDays: '15',
   terms: 'Two revision rounds per page are included; further changes are quoted per hour.\nAll source files transfer to the client on final payment.\nEither party may pause the project by written notice; completed work is billed.',
 }
-
-const today = () => new Date().toISOString().slice(0, 10)
 
 function load(): Proposal | null {
   try {
@@ -125,7 +124,7 @@ function Lines({ text, bullet = true }: { text: string; bullet?: boolean }) {
 
 export function ProposalBuilderTool() {
   const proposal = useSyncExternalStore(subscribe, read, () => DEFAULT_PROPOSAL)
-  const [issued, setIssued] = useState(today())
+  const [issued, setIssued] = useState(todayYMD())
 
   const set = useCallback(
     (patch: Partial<Proposal>) => write({ ...proposal, ...patch }),
@@ -180,9 +179,14 @@ export function ProposalBuilderTool() {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-semibold">Fill the fields — the sheet on the right is the proposal</p>
-            <Button size="sm" variant="ghost" className="ml-auto h-8 gap-1.5 text-xs text-muted-foreground" onClick={reset}>
-              <RotateCcw className="size-3.5" aria-hidden="true" /> Reset to template
-            </Button>
+            <span className="ml-auto">
+              <TwoStepClear
+                question="Reset the proposal to the template? Your edits are erased."
+                onErase={reset}
+                confirmLabel="Reset"
+                trigger={<><RotateCcw className="size-3.5" aria-hidden="true" /> Reset to template</>}
+              />
+            </span>
           </div>
 
           <div className="rounded-xl border bg-card p-4">

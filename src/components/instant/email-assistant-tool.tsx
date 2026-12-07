@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { useDraft } from '@/hooks/use-draft'
@@ -105,9 +105,12 @@ export function EmailAssistantTool() {
       <div className="mt-4 space-y-4">
         {mode === 'write' && (
           <div>
-            <label htmlFor="email-brief" className="text-sm font-medium">
-              What should the email say and achieve?
-            </label>
+            <div className="flex items-center gap-1">
+              <label htmlFor="email-brief" className="text-sm font-medium">
+                What should the email say and achieve?
+              </label>
+              <PasteButton target="the email brief" onPaste={(t) => setDraft((d) => ({ ...d, brief: t }))} />
+            </div>
             <Textarea
               id="email-brief"
               value={brief}
@@ -217,7 +220,12 @@ export function EmailAssistantTool() {
       </div>
 
       {generated && (
-        <div className="mt-4 rounded-lg border bg-card p-4 sm:p-6">
+        <div
+          className="mt-4 rounded-lg border bg-card p-4 sm:p-6"
+          role="status"
+          aria-live="polite"
+          aria-busy={running}
+        >
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-semibold">Your draft</p>
             <Button

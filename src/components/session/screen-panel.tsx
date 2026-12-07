@@ -77,7 +77,7 @@ interface AnnotateStroke {
 }
 
 const ANNOTATE_BTN =
-  'flex size-7 items-center justify-center rounded-md transition-colors hover:bg-white/15'
+  'flex size-9 items-center justify-center rounded-md transition-colors hover:bg-white/15'
 const ANNOTATE_BTN_ON = 'bg-white/25'
 
 export function AnnotationOverlay() {
@@ -247,7 +247,7 @@ export function AnnotationOverlay() {
           title={on ? 'Annotations on — marks stay on your screen only' : 'Annotate this view'}
           onClick={() => setOn((v) => !v)}
           className={cn(
-            'flex h-7 items-center gap-1.5 rounded-md px-2 text-[11px] font-medium transition-colors hover:bg-white/15',
+            'flex h-9 items-center gap-1.5 rounded-md px-2 text-[11px] font-medium transition-colors hover:bg-white/15',
             on && ANNOTATE_BTN_ON,
           )}
         >
@@ -644,7 +644,7 @@ function RemoteVideo({
       <CardContent className="p-4">
         <div className="flex flex-wrap items-center gap-2.5">
           {dropped ? (
-            <Badge className="gap-1 border-0 bg-warning/15 text-warning hover:bg-warning/15">
+            <Badge className="gap-1 border-0 bg-warning/15 text-warning-foreground hover:bg-warning/15">
               <WifiOff className="size-3 animate-pulse" aria-hidden="true" /> Reconnecting…
             </Badge>
           ) : (

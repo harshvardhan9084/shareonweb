@@ -104,7 +104,10 @@ export function useKeyboardNav() {
           const tools = document.getElementById('the-tools')
           if (tools) {
             e.preventDefault()
-            tools.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            // Honor the OS reduced-motion setting (the CSS clamp cannot reach
+            // a JS-specified behavior).
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            tools.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
           }
           break
         }

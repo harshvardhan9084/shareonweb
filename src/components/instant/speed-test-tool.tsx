@@ -31,6 +31,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Activity, ArrowDown, ArrowUp, CircleAlert, Gauge, History, RotateCcw, Timer } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useDraft } from '@/hooks/use-draft'
 
 /* --------------------------------- constants ------------------------------ */
@@ -723,7 +724,7 @@ export function SpeedTestTool() {
 
       {/* ---------------------------------------------------------- results */}
       {result && (result.downMbps != null || result.upMbps != null || result.idleMs != null) && (
-        <div className="rounded-xl border bg-card p-5 sm:p-6" data-testid="speed-results">
+        <div className="rounded-xl border bg-card p-5 sm:p-6" role="status" aria-live="polite" data-testid="speed-results">
           <h2 className="font-display text-lg font-semibold tracking-[-0.02em]">Your numbers</h2>
           <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div className="rounded-lg border p-3.5" data-testid="speed-down">
@@ -863,9 +864,12 @@ export function SpeedTestTool() {
             <h2 className="flex items-center gap-2 font-display text-lg font-semibold tracking-[-0.02em]">
               <History className="size-4" aria-hidden="true" /> Last {history.length} completed run{history.length === 1 ? '' : 's'}
             </h2>
-            <Button type="button" variant="outline" size="sm" onClick={clearHistory} data-testid="speed-history-clear" aria-label="Clear the saved run history from this browser">
-              Clear
-            </Button>
+            <TwoStepClear
+              question="Erase all past runs?"
+              onErase={clearHistory}
+              trigger="Clear"
+              testId="speed-history-clear"
+            />
           </div>
           <ul className="mt-3 divide-y">
             {history.map((h) => (

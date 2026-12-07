@@ -156,7 +156,12 @@ export function ChatWithPdfTool() {
                 says so.
               </p>
             )}
-            <div className="max-h-96 space-y-4 overflow-y-auto">
+            <div
+              className="max-h-96 space-y-4 overflow-y-auto"
+              role="status"
+              aria-live="polite"
+              aria-busy={running}
+            >
               {turns.map((t, i) => (
                 <div key={i} className={t.role === 'user' ? 'text-right' : ''}>
                   <div

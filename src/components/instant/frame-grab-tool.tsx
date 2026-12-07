@@ -10,6 +10,7 @@ import { Camera, Download, Loader2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { downloadBlob, DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 
 interface Frame {
   t: number
@@ -307,18 +308,21 @@ export function FrameGrabTool() {
                     {busy === 'Packing ZIP…' ? 'Packing…' : 'Download all as ZIP'}
                   </Button>
                 )}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() =>
+                <TwoStepClear
+                  question="Erase all grabbed frames?"
+                  onErase={() =>
                     setFrames((prev) => {
                       for (const f of prev) URL.revokeObjectURL(f.url)
                       return []
                     })
                   }
-                >
-                  <Trash2 className="size-4" aria-hidden="true" /> Clear
-                </Button>
+                  testId="frame-grab-clear"
+                  trigger={
+                    <>
+                      <Trash2 className="size-4" aria-hidden="true" /> Clear
+                    </>
+                  }
+                />
               </div>
               <p className="mt-1 text-xs text-muted-foreground" data-testid="grab-capnote">
                 The tray holds at most 120 frames — extra grabs beyond that are dropped. The ZIP export packs whatever the tray holds.

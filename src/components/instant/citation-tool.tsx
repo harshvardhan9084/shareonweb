@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useDraft } from '@/hooks/use-draft'
 
 // --------------------------------------------------------------------- types
@@ -938,15 +939,16 @@ export function CitationTool() {
         >
           <RotateCcw className="size-3.5" aria-hidden="true" /> Load sample
         </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => setDraft(emptyDraft())}
-          aria-label="Clear all citation fields and list entries"
-        >
-          <Eraser className="size-3.5" aria-hidden="true" /> Clear all
-        </Button>
+        <TwoStepClear
+          question="Erase the whole bibliography?"
+          onErase={() => setDraft(emptyDraft())}
+          testId="citation-clear"
+          trigger={
+            <>
+              <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+            </>
+          }
+        />
       </div>
 
       {/* style switch */}

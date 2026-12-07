@@ -315,16 +315,16 @@ export function TodoTool() {
                   aria-label={`${it.text}: priority ${it.priority} — click to change`}
                   title={`Priority ${it.priority} — click to change`}
                   className={cn(
-                    'rounded-md p-1.5 transition-colors hover:bg-muted',
+                    'flex size-9 items-center justify-center rounded-md transition-colors hover:bg-muted',
                     it.priority === 'high' && 'text-destructive',
                     it.priority === 'low' && 'text-muted-foreground',
                   )}
                 >
                   <Flag className={cn('size-3.5', it.priority === 'high' && 'fill-current')} aria-hidden="true" />
                 </button>
-                <span className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                <span className="flex shrink-0 items-center gap-1.5 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100">
                   {editingId !== it.id && (
-                    <button type="button" onClick={() => startEdit(it)} aria-label={`Edit ${it.text}`} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted">
+                    <button type="button" onClick={() => startEdit(it)} aria-label={`Edit ${it.text}`} className="flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted">
                       <Pencil className="size-3.5" aria-hidden="true" />
                     </button>
                   )}
@@ -332,15 +332,15 @@ export function TodoTool() {
                       manual move buttons step aside instead of pretending */}
                   {!sortByPriority && (
                     <>
-                      <button type="button" onClick={() => move(it.id, -1)} aria-label={`Move ${it.text} up`} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted">
+                      <button type="button" onClick={() => move(it.id, -1)} aria-label={`Move ${it.text} up`} className="flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted">
                         <ArrowUp className="size-3.5" aria-hidden="true" />
                       </button>
-                      <button type="button" onClick={() => move(it.id, 1)} aria-label={`Move ${it.text} down`} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted">
+                      <button type="button" onClick={() => move(it.id, 1)} aria-label={`Move ${it.text} down`} className="flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted">
                         <ArrowDown className="size-3.5" aria-hidden="true" />
                       </button>
                     </>
                   )}
-                  <button type="button" onClick={() => remove(it.id)} aria-label={`Delete ${it.text}`} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive">
+                  <button type="button" onClick={() => remove(it.id)} aria-label={`Delete ${it.text}`} className="flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-destructive">
                     <Trash2 className="size-3.5" aria-hidden="true" />
                   </button>
                 </span>

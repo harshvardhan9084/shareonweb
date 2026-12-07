@@ -560,6 +560,11 @@ export function AppointmentTool() {
             })}
           </div>
         )}
+        {service && slots.length === 0 && (
+          <p className="mt-3 text-xs text-muted-foreground">
+            No slots fit in those hours — check the open/close times and the service length.
+          </p>
+        )}
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Button size="sm" className="h-9 gap-1.5" onClick={book} disabled={!service || !bookStart}>
             <CalendarPlus className="size-4" aria-hidden="true" /> Book {bookStart ?? 'slot'}
@@ -575,7 +580,7 @@ export function AppointmentTool() {
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold">Agenda ({upcoming.length})</h2>
           {upcoming.length > 0 && (
-            <Button size="sm" variant="outline" className="h-8 gap-1.5" onClick={downloadAllIcs}>
+            <Button size="sm" variant="outline" className="h-9 gap-1.5" onClick={downloadAllIcs}>
               <Download className="size-3.5" aria-hidden="true" /> All as .ics
             </Button>
           )}
@@ -596,7 +601,7 @@ export function AppointmentTool() {
                   {b.title}{b.client ? ` · ${b.client}` : ''}{b.place ? ` · ${b.place}` : ''}
                 </p>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <a
                   href={gcalUrl(b, tz)}
                   target="_blank"
@@ -605,10 +610,10 @@ export function AppointmentTool() {
                 >
                   Google Cal
                 </a>
-                <Button size="sm" variant="outline" className="h-8 gap-1.5 px-2.5 text-xs" onClick={() => downloadBlob(new Blob([icsFor(b, tz)], { type: 'text/calendar' }), `appointment-${b.date}-${b.start.replace(':', '')}.ics`)}>
+                <Button size="sm" variant="outline" className="h-9 gap-1.5 px-2.5 text-xs" onClick={() => downloadBlob(new Blob([icsFor(b, tz)], { type: 'text/calendar' }), `appointment-${b.date}-${b.start.replace(':', '')}.ics`)}>
                   .ics
                 </Button>
-                <Button size="sm" variant="ghost" className="h-8 gap-1.5 px-2 text-xs" onClick={() => copyInvite(b)}>
+                <Button size="sm" variant="ghost" className="h-9 gap-1.5 px-2 text-xs" onClick={() => copyInvite(b)}>
                   {copied === b.id ? <Check className="size-3.5 text-primary" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
                   {copied === b.id ? 'Copied' : 'Invite text'}
                 </Button>
@@ -616,7 +621,7 @@ export function AppointmentTool() {
                   type="button"
                   onClick={() => removeBooking(b.id)}
                   aria-label={`Remove booking ${b.title} on ${b.date}`}
-                  className="rounded p-1.5 text-muted-foreground hover:text-destructive"
+                  className="flex size-9 items-center justify-center rounded text-muted-foreground hover:text-destructive"
                 >
                   <Trash2 className="size-3.5" aria-hidden="true" />
                 </button>

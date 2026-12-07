@@ -98,6 +98,9 @@ export default async function EmbedPage({ params }: { params: Promise<{ slug: st
   return (
     <div className="min-h-screen bg-background p-3 sm:p-5">
       <main className="mx-auto w-full max-w-4xl">
+        {/* The embeddable body renders with no site chrome, so the tool name
+            is the page's one heading — screen readers get an anchor here. */}
+        <h1 className="sr-only">{app.name}</h1>
         <EmbedTool appId={resolved} />
         <p className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs text-muted-foreground">
           <span>

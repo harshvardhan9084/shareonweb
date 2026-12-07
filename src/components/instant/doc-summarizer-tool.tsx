@@ -12,8 +12,9 @@ import { useCallback, useState } from 'react'
 import { Copy, Check, Eraser, FileText, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { DropZone, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
+import { DropZone, downloadBlob, formatBytes, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
@@ -154,7 +155,12 @@ export function DocSummarizerTool() {
       {source && <p className="mt-3 text-xs text-muted-foreground">Loaded: {source}</p>}
 
       <div className="mt-4">
+        <div className="mb-1.5 flex items-center gap-1">
+          <Label htmlFor="ds-in">Text to summarize</Label>
+          <PasteButton target="the text to summarize" onPaste={(t) => setDraft((d) => ({ ...d, text: t }))} />
+        </div>
         <Textarea
+          id="ds-in"
           value={text}
           onChange={(e) => {
             const v = e.target.value
@@ -240,7 +246,12 @@ export function DocSummarizerTool() {
       <AiErrorLine error={error} />
 
       {summary && (
-        <div className="mt-4 rounded-lg border bg-card p-4 sm:p-6">
+        <div
+          className="mt-4 rounded-lg border bg-card p-4 sm:p-6"
+          role="status"
+          aria-live="polite"
+          aria-busy={running}
+        >
           <pre className="max-h-96 overflow-y-auto whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground/90">
             {summary}
           </pre>

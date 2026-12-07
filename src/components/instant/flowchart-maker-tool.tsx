@@ -8,10 +8,12 @@
 
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Download, FileImage, Link2, Plus, RotateCcw, Trash2, Undo2, X } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useIsDark } from '@/components/platform/theme'
 
 type NodeType = 'start' | 'process' | 'decision' | 'end'
 
@@ -148,18 +150,31 @@ const TYPE_LABEL: Record<NodeType, string> = {
   end: 'End',
 }
 
-const EDGE_STROKE = '#475569'
+/** Every ink color the on-screen diagram draws with — real hexes per theme
+ *  (chart-maker's approach): the dotted canvas flips with the theme, and the
+ *  SVG/PNG export clones the live element, so exports carry the same ink. */
+type Ink = {
+  edge: string
+  shapeStroke: string
+  processFill: string
+  decisionFill: string
+  selection: string
+  chipFill: string
+  chipStroke: string
+  chipText: string
+  nodeText: string
+}
 
-function shapeFor(n: FNode, w: number, selected: boolean) {
-  const stroke = selected ? { stroke: '#0f766e', strokeWidth: 3 } : { stroke: '#334155', strokeWidth: 1.5 }
+function shapeFor(n: FNode, w: number, selected: boolean, ink: Ink) {
+  const stroke = selected ? { stroke: ink.selection, strokeWidth: 3 } : { stroke: ink.shapeStroke, strokeWidth: 1.5 }
   if (n.type === 'decision') {
-    return { kind: 'polygon' as const, points: `${n.x},${n.y - DIA_H / 2} ${n.x + w / 2},${n.y} ${n.x},${n.y + DIA_H / 2} ${n.x - w / 2},${n.y}`, fill: '#fefce8', ...stroke }
+    return { kind: 'polygon' as const, points: `${n.x},${n.y - DIA_H / 2} ${n.x + w / 2},${n.y} ${n.x},${n.y + DIA_H / 2} ${n.x - w / 2},${n.y}`, fill: ink.decisionFill, ...stroke }
   }
   if (n.type === 'start' || n.type === 'end') {
     const fill = n.type === 'start' ? '#0f766e' : '#134e4a'
     return { kind: 'rect' as const, rx: NODE_H / 2, fill, stroke: fill, strokeWidth: 0, noStroke: true }
   }
-  return { kind: 'rect' as const, rx: 10, fill: '#ffffff', ...stroke }
+  return { kind: 'rect' as const, rx: 10, fill: ink.processFill, ...stroke }
 }
 
 export function FlowchartMakerTool() {
@@ -177,6 +192,32 @@ export function FlowchartMakerTool() {
   const undoRef = useRef<Stored[]>([])
   const [undoLen, setUndoLen] = useState(0)
   const placeCount = useRef(0)
+  // Light/dark ink pairs for the on-screen render; isDark avoids shadowing the
+  // per-node `dark` ("this node is a dark pill") flag inside the render map.
+  const isDark = useIsDark()
+  const ink: Ink = isDark
+    ? {
+        edge: '#8a8f98',
+        shapeStroke: '#8a8f98',
+        processFill: '#232323',
+        decisionFill: '#422006',
+        selection: '#1cab8d',
+        chipFill: '#232323',
+        chipStroke: '#57534e',
+        chipText: '#e7e5e4',
+        nodeText: '#e7e5e4',
+      }
+    : {
+        edge: '#475569',
+        shapeStroke: '#334155',
+        processFill: '#ffffff',
+        decisionFill: '#fefce8',
+        selection: '#0f766e',
+        chipFill: '#ffffff',
+        chipStroke: '#d6d3d1',
+        chipText: '#334155',
+        nodeText: '#111827',
+      }
 
   const commit = useCallback(
     (next: Stored) => {
@@ -429,6 +470,7 @@ export function FlowchartMakerTool() {
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
         canvas.toBlob((blob) => {
           if (blob) downloadBlob(blob, 'flowchart.png')
+          else toast.error('Could not encode the image — try again.')
         }, 'image/png')
       }
       URL.revokeObjectURL(url)
@@ -601,12 +643,12 @@ export function FlowchartMakerTool() {
               <g key={edge.id}>
                 <line
                   x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y}
-                  stroke={isSel ? '#0f766e' : EDGE_STROKE}
+                  stroke={isSel ? ink.selection : ink.edge}
                   strokeWidth={isSel ? 3 : 1.8}
                 />
                 <polygon
                   points={`${p2.x},${p2.y} ${ax1x},${ax1y} ${ax2x},${ax2y}`}
-                  fill={isSel ? '#0f766e' : EDGE_STROKE}
+                  fill={isSel ? ink.selection : ink.edge}
                 />
                 {/* fat invisible hit line — arrows are thin, clicks should not be */}
                 <line
@@ -629,8 +671,8 @@ export function FlowchartMakerTool() {
                       width={textWidth(edge.label) + 10}
                       height={18}
                       rx={4}
-                      fill="#ffffff"
-                      stroke="hsl(var(--border))"
+                      fill={ink.chipFill}
+                      stroke={ink.chipStroke}
                     />
                     <text
                       x={mx}
@@ -638,7 +680,7 @@ export function FlowchartMakerTool() {
                       textAnchor="middle"
                       fontSize={11}
                       fontWeight={600}
-                      fill="#334155"
+                      fill={ink.chipText}
                       style={{ fontFamily: 'ui-sans-serif, system-ui, sans-serif' }}
                     >
                       {edge.label}
@@ -653,7 +695,7 @@ export function FlowchartMakerTool() {
           {state.nodes.map((n) => {
             const w = nodeW(n)
             const isSel = selected === n.id || linkFrom === n.id
-            const shape = shapeFor(n, w, isSel)
+            const shape = shapeFor(n, w, isSel, ink)
             const dark = n.type === 'start' || n.type === 'end'
             return (
               <g
@@ -682,7 +724,7 @@ export function FlowchartMakerTool() {
                   textAnchor="middle"
                   fontSize={13}
                   fontWeight={600}
-                  fill={dark ? '#ffffff' : '#111827'}
+                  fill={dark ? '#ffffff' : ink.nodeText}
                   style={{ pointerEvents: 'none', fontFamily: 'ui-sans-serif, system-ui, sans-serif' }}
                 >
                   {n.label.length > 30 ? `${n.label.slice(0, 29)}…` : n.label}
@@ -696,13 +738,13 @@ export function FlowchartMakerTool() {
                     height={NODE_H + 8}
                     rx={14}
                     fill="transparent"
-                    stroke="#0f766e"
+                    stroke={ink.selection}
                     strokeOpacity={0.35}
                     strokeWidth={6}
                   />
                 )}
                 {linkFrom === n.id && (
-                  <circle data-select="1" cx={n.x + w / 2 + 10} cy={n.y - NODE_H / 2 - 10} r={6} fill="#0f766e" />
+                  <circle data-select="1" cx={n.x + w / 2 + 10} cy={n.y - NODE_H / 2 - 10} r={6} fill={ink.selection} />
                 )}
               </g>
             )

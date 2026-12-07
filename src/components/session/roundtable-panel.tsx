@@ -186,6 +186,8 @@ function ChatColumn({
         <div
           ref={listRef}
           className="min-h-48 flex-1 space-y-3 overflow-y-auto px-4 py-3 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border"
+          aria-live="polite"
+          aria-label="Live chat messages"
         >
           {chat.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
@@ -436,7 +438,7 @@ function PeopleColumn({
             size="sm"
             className={cn(
               'ml-auto h-8 shrink-0 gap-1.5',
-              myHand && 'border-warning bg-warning/15 text-warning hover:bg-warning/25 hover:text-warning',
+              myHand && 'border-warning bg-warning/15 text-warning-foreground hover:bg-warning/25',
             )}
             onClick={onToggleHand}
             disabled={!connected}
@@ -452,7 +454,7 @@ function PeopleColumn({
             data-testid="roundtable-raised"
             className="mt-2.5 flex items-start gap-2 rounded-lg border border-warning/60 bg-warning/15 px-3 py-2 text-xs leading-relaxed"
           >
-            <Hand className="mt-0.5 size-3.5 shrink-0 text-warning" aria-hidden="true" />
+            <Hand className="mt-0.5 size-3.5 shrink-0 text-warning-foreground" aria-hidden="true" />
             <span>
               <span className="font-semibold">Raised hands:</span> {raisedHands.join(', ')}
             </span>
@@ -474,7 +476,7 @@ function PeopleColumn({
                 <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">you</span>
               )}
               {(p.id === selfId ? myHand : hands.get(p.id)) && (
-                <Hand className="size-3.5 shrink-0 text-warning" aria-hidden="true" />
+                <Hand className="size-3.5 shrink-0 text-warning-foreground" aria-hidden="true" />
               )}
               <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
                 {deviceGlyph(p.device)}

@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { PrivacyStrip, PasteButton } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { useDraft } from '@/hooks/use-draft'
@@ -78,9 +78,12 @@ export function MathSolverTool() {
       </div>
 
       <div className="mt-4">
-        <Label htmlFor="ms-in" className="text-xs font-medium text-muted-foreground">
-          The problem — symbols or plain words both work
-        </Label>
+        <div className="flex items-center gap-1">
+          <Label htmlFor="ms-in" className="text-xs font-medium text-muted-foreground">
+            The problem — symbols or plain words both work
+          </Label>
+          <PasteButton target="the math problem" onPaste={(t) => setDraft((d) => ({ ...d, problem: t }))} />
+        </div>
         <Textarea
           id="ms-in"
           value={problem}
@@ -164,7 +167,12 @@ export function MathSolverTool() {
       <AiErrorLine error={error} />
 
       {answer && (
-        <div className="mt-4 rounded-xl border bg-card p-4">
+        <div
+          className="mt-4 rounded-xl border bg-card p-4"
+          role="status"
+          aria-live="polite"
+          aria-busy={running}
+        >
           <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">{answer}</pre>
         </div>
       )}

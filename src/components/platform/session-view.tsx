@@ -159,6 +159,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
   const [roomStateLoaded, setRoomStateLoaded] = useState(false)
   const [ended, setEnded] = useState<'closed' | 'expired' | null>(null)
   const [owning, setOwning] = useState(false) // ending-session request in flight
+  const [starting, setStarting] = useState(false) // new-session request in flight
   const sentIdsRef = useRef<Set<string>>(new Set())
   const wasConnectedRef = useRef(false)
   const pendingRejoinRef = useRef(false)
@@ -658,7 +659,11 @@ export function SessionView({ session }: { session: SessionInfo }) {
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2.5">
           <Button
+            disabled={starting}
             onClick={async () => {
+              // Busy guard: a double-click must not create two sessions.
+              if (starting) return
+              setStarting(true)
               try {
                 const { createSession } = await import('@/lib/api')
                 const fresh = await createSession(session.appId)
@@ -673,6 +678,8 @@ export function SessionView({ session }: { session: SessionInfo }) {
                 navigate({ name: 'session', code: fresh.code })
               } catch {
                 toast.error('Could not create a new session.')
+              } finally {
+                setStarting(false)
               }
             }}
           >

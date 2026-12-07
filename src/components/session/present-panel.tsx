@@ -304,6 +304,7 @@ export function PresentPanel({
 
   const slidesRef = useRef<Slide[]>([])
   slidesRef.current = slides
+  const addingRef = useRef(false)
   const localUrlsRef = useRef<Record<string, string>>({})
   localUrlsRef.current = localUrls
   const indexRef = useRef(0)
@@ -520,7 +521,9 @@ export function PresentPanel({
   }
 
   async function addFiles(fileList: FileList | File[] | null) {
-    if (!fileList || !isPresenter) return
+    // Re-entrancy guard: the label stays clickable while uploads run, and the
+    // stage drop handler can fire again — never run two upload loops at once.
+    if (addingRef.current || !fileList || !isPresenter) return
     const c = client
     if (!c) {
       toast.error('Not connected to the session yet; try again in a moment.')
@@ -531,6 +534,7 @@ export function PresentPanel({
       toast.error('Slides must be images: PNG, JPEG, WebP or GIF.')
       return
     }
+    addingRef.current = true
     setAdding(true)
     try {
       for (const original of incoming) {
@@ -588,6 +592,7 @@ export function PresentPanel({
         }
       }
     } finally {
+      addingRef.current = false
       setAdding(false)
     }
   }
@@ -703,7 +708,13 @@ export function PresentPanel({
       {/* presenter toolbar — the main action stays on top */}
       {isPresenter && (
         <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90">
+          <label
+            className={cn(
+              'inline-flex h-9 cursor-pointer items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90',
+              adding && 'pointer-events-none opacity-60',
+            )}
+            aria-disabled={adding}
+          >
             {adding ? (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
             ) : (
@@ -715,6 +726,7 @@ export function PresentPanel({
               accept="image/*"
               multiple
               className="sr-only"
+              disabled={adding}
               onChange={(e) => {
                 void addFiles(e.target.files)
                 e.target.value = ''

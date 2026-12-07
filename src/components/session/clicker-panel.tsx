@@ -416,7 +416,7 @@ export function ClickerPanel({
 
   const connection = useMemo(() => {
     if (!connected) {
-      return { icon: <WifiOff className="size-3" aria-hidden="true" />, text: 'Offline, reconnecting…', cls: 'bg-warning/15 text-warning' }
+      return { icon: <WifiOff className="size-3" aria-hidden="true" />, text: 'Offline, reconnecting…', cls: 'bg-warning/15 text-warning-foreground' }
     }
     if (!view) {
       return { icon: <Wifi className="size-3" aria-hidden="true" />, text: 'Waiting for the stage…', cls: 'bg-stage-raised text-stage-muted' }
@@ -457,7 +457,7 @@ export function ClickerPanel({
                 {stageChip}
               </span>
               {blank && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2.5 py-0.5 text-[11px] font-medium text-warning">
+                <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2.5 py-0.5 text-[11px] font-medium text-warning-foreground">
                   <Moon className="size-3" aria-hidden="true" /> blanked
                 </span>
               )}
@@ -584,7 +584,7 @@ export function ClickerPanel({
                   value={title}
                   onChange={onTitleChange}
                   placeholder="What's on the blank screen"
-                  className="mt-3 h-9 text-xs"
+                  className="mt-3 h-9 text-base md:text-xs"
                   aria-label="Text to show on the blank screen"
                 />
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">

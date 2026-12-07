@@ -551,7 +551,7 @@ export function GifTool() {
           </div>
           {previewUrl && (
              
-            <img src={previewUrl} alt="Rendered GIF preview" className="mt-3 max-h-64 rounded-lg border bg-[repeating-conic-gradient(#e5e5e5_0%_25%,white_0%_50%)] bg-[length:16px_16px]" />
+            <img src={previewUrl} alt="Rendered GIF preview" className="mt-3 max-h-64 max-w-full rounded-lg border bg-[repeating-conic-gradient(#e5e5e5_0%_25%,white_0%_50%)] bg-[length:16px_16px]" />
           )}
         </div>
       )}

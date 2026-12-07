@@ -82,6 +82,18 @@ export function formatBytes(n: number): string {
   return `${(n / (1024 * 1024)).toFixed(2)} MB`
 }
 
+/** yyyy-mm-dd from a Date in LOCAL time. Never toISOString(), which is UTC
+ *  and reads as yesterday between local midnight and UTC midnight in UTC+
+ *  zones — the same logic date-calculator-tool ships. */
+export function localYMD(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** Today's local date as an input[type=date]-shaped yyyy-mm-dd string. */
+export function todayYMD(): string {
+  return localYMD(new Date())
+}
+
 /** Click a hidden input programmatically. Pass onFiles to have the hidden
  *  input's change event routed straight to your handler (the input is
  *  sr-only, so it never renders its own visible UI). */

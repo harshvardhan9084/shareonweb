@@ -412,7 +412,7 @@ export function LoremTool() {
           readOnly
           value={result.text}
           rows={12}
-          className="min-h-[240px] max-h-96 overflow-y-auto resize-y rounded-none border-0 font-mono text-sm focus-visible:ring-0"
+          className="min-h-[240px] max-h-96 overflow-y-auto resize-y rounded-none border-0 font-mono text-base md:text-sm focus-visible:ring-0"
           aria-label="Generated placeholder text"
           onFocus={(e) => e.currentTarget.select()}
         />

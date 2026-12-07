@@ -19,6 +19,7 @@ import {
   ChevronDown,
   FileDown,
   FileSpreadsheet,
+  Loader2,
   Replace,
   RotateCcw,
   Table2,
@@ -31,6 +32,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { cn } from '@/lib/utils'
 
 // ------------------------------------------------------------------ types
@@ -662,6 +664,7 @@ export function SpreadsheetTool() {
   const [replaceText, setReplaceText] = useState('')
   const [useRegex, setUseRegex] = useState(false)
   const [replaceNote, setReplaceNote] = useState<string | null>(null)
+  const [exporting, setExporting] = useState(false)
 
   const gridRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -965,7 +968,8 @@ export function SpreadsheetTool() {
   }
 
   const exportXlsx = async () => {
-    if (!enginesReady) return
+    if (!ioReady || exporting) return
+    setExporting(true)
     try {
       const mod = await loadXlsx()
       const wb = mod.utils.book_new()
@@ -982,6 +986,8 @@ export function SpreadsheetTool() {
       showFlash('Exported spreadsheet-studio.xlsx — formulas carry over as formulas.')
     } catch (e) {
       setFileErr(`Export failed — ${e instanceof Error ? e.message : 'unknown error'}`)
+    } finally {
+      setExporting(false)
     }
   }
 
@@ -1085,7 +1091,7 @@ export function SpreadsheetTool() {
         }}
         className={cn(
           'flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed px-4 py-5 text-center transition-colors',
-          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
           dragging
             ? 'border-emerald-600 bg-emerald-50 dark:border-emerald-400 dark:bg-emerald-950/40'
             : 'border-border bg-muted/30 hover:border-emerald-500/60 hover:bg-muted/50',
@@ -1190,16 +1196,17 @@ export function SpreadsheetTool() {
           onBlur={commitEdit}
           className="min-h-11 min-w-48 flex-1 font-mono text-[13px]"
         />
-        <Button
-          type="button"
-          variant="outline"
-          data-testid="spreadsheet-reset"
-          onClick={resetDemo}
-          className="min-h-11"
-          aria-label="Reset to the demo budget sheet"
-        >
-          <RotateCcw className="size-4" aria-hidden="true" /> Reset
-        </Button>
+        <TwoStepClear
+          question="Replace your sheets with the demo budget?"
+          onErase={resetDemo}
+          confirmLabel="Replace"
+          testId="spreadsheet-reset"
+          trigger={
+            <>
+              <RotateCcw className="size-4" aria-hidden="true" /> Reset
+            </>
+          }
+        />
         <Button
           type="button"
           variant="outline"
@@ -1215,11 +1222,16 @@ export function SpreadsheetTool() {
           type="button"
           data-testid="spreadsheet-export-xlsx"
           onClick={() => void exportXlsx()}
-          disabled={!ioReady}
+          disabled={!ioReady || exporting}
           title="Write every sheet to a real .xlsx (formulas preserved)"
           className="min-h-11"
         >
-          <FileSpreadsheet className="size-4" aria-hidden="true" /> .xlsx
+          {exporting ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <FileSpreadsheet className="size-4" aria-hidden="true" />
+          )}
+          {exporting ? 'Exporting…' : '.xlsx'}
         </Button>
       </div>
 
@@ -1480,7 +1492,7 @@ export function SpreadsheetTool() {
                 </div>
               </div>
               {pivot.length > 0 ? (
-                <div className="ss-scroll max-h-56 overflow-y-auto rounded-lg border">
+                <div className="ss-scroll max-h-56 overflow-auto rounded-lg border">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="bg-muted/60">

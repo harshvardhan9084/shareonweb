@@ -7,7 +7,13 @@
 // paths (/7K2T29) hydrate against the session API and fail into an honest
 // "not available" state instead of a silent redirect. Doctrine: DESIGN.md.
 
-import { useLayoutEffect, useEffect, useRef, useState } from 'react'
+import {
+  useLayoutEffect,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import nextDynamic from 'next/dynamic'
 import {
   usePlatform,
@@ -162,6 +168,18 @@ const CommandPalette = nextDynamic(
   { ssr: false, loading: () => null },
 )
 
+// Connectivity is an external system — subscribe, don't mirror it into
+// state (same source of truth the ConnectionPill reads; server snapshot
+// claims online so boot HTML never renders the offline spacer).
+function subscribeConnectivity(callback: () => void) {
+  window.addEventListener('online', callback)
+  window.addEventListener('offline', callback)
+  return () => {
+    window.removeEventListener('online', callback)
+    window.removeEventListener('offline', callback)
+  }
+}
+
 export function AppShell({ initialView }: { initialView?: View }) {
   const view = usePlatform((s) => s.view)
   const activeSession = usePlatform((s) => s.activeSession)
@@ -175,6 +193,23 @@ export function AppShell({ initialView }: { initialView?: View }) {
   useKeyboardNav()
   const [hydratingSession, setHydratingSession] = useState(false)
   const [failedCode, setFailedCode] = useState<string | null>(null)
+  // True while the browser reports no connection. The pill below the footer
+  // decides its own visibility from the same subscription.
+  const offline = useSyncExternalStore(
+    subscribeConnectivity,
+    () => !navigator.onLine,
+    () => false,
+  )
+  // URL/session hydration settles after an await — every setState behind the
+  // await is guarded so a slow session fetch resolving after an unmount
+  // never writes into a dead component.
+  const mountedRef = useRef(false)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   // Set right before a popstate-driven URL application; the layout effect
   // below consumes it once the restored view has committed.
   const pendingRestoreRef = useRef(false)
@@ -238,6 +273,7 @@ export function AppShell({ initialView }: { initialView?: View }) {
       setHydratingSession(true)
       try {
         const session = await fetchSession(code)
+        if (!mountedRef.current) return false
         setActiveSession(session)
         addRecent({
           code: session.code,
@@ -253,11 +289,12 @@ export function AppShell({ initialView }: { initialView?: View }) {
         toTop()
         return true
       } catch (err) {
+        if (!mountedRef.current) return false
         setFailedCode(code)
         toast.error(humanError(err, 'That session is not available.'))
         return false
       } finally {
-        setHydratingSession(false)
+        if (mountedRef.current) setHydratingSession(false)
       }
     }
 
@@ -351,7 +388,7 @@ export function AppShell({ initialView }: { initialView?: View }) {
       })
       .then(() => {
         // The URL has been applied; the store is the source of truth now.
-        setBootView(null)
+        if (mountedRef.current) setBootView(null)
       })
     const onPop = () => {
       // Back/forward: do NOT drop the person at the very top. Mark a pending
@@ -384,10 +421,7 @@ export function AppShell({ initialView }: { initialView?: View }) {
       {/* First Tab stop on every page: the standard skip link, visible only
           while focused, so keyboard and screen-reader users can step past
           the header on every view change. */}
-      <a
-        href="#main"
-        className="skip-link sr-only-focusable"
-      >
+      <a href="#main" className="skip-link">
         Skip to content
       </a>
       <Header />
@@ -479,6 +513,11 @@ export function AppShell({ initialView }: { initialView?: View }) {
         )}
       </main>
       <Footer />
+      {/* While the browser is offline the fixed ConnectionPill covers the
+          footer's bottom row; this spacer holds the page open beneath it for
+          the whole offline period. The pill has its own dismissal — the
+          spacer intentionally stays so the footer is never buried. */}
+      {offline && <div aria-hidden="true" className="h-16" />}
       <JoinDialog />
       <CommandPalette />
       <ShortcutsDialog />

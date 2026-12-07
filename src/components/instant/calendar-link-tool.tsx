@@ -27,6 +27,7 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useDraft } from '@/hooks/use-draft'
 
 const MS_PER_HOUR = 3_600_000
@@ -353,15 +354,16 @@ export function CalendarLinkTool() {
               >
                 <RotateCcw className="size-3.5" aria-hidden="true" /> Load sample
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setDraft(EMPTY_EVENT)}
-                aria-label="Clear all event fields"
-              >
-                <Eraser className="size-3.5" aria-hidden="true" /> Clear all
-              </Button>
+              <TwoStepClear
+                question="Erase the event?"
+                onErase={() => setDraft(EMPTY_EVENT)}
+                testId="calendar-link-clear"
+                trigger={
+                  <>
+                    <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+                  </>
+                }
+              />
             </div>
             <div>
               <Label htmlFor="cl-title">Event title</Label>

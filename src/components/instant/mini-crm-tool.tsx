@@ -309,10 +309,10 @@ export function MiniCrmTool() {
         {confirming ? (
           <span className="flex items-center gap-2 text-xs">
             Erase every deal?
-            <Button size="sm" variant="destructive" className="h-8" onClick={() => { persist([]); setConfirming(false) }}>
+            <Button size="sm" variant="destructive" className="h-9" onClick={() => { persist([]); setConfirming(false) }}>
               Erase
             </Button>
-            <Button size="sm" variant="ghost" className="h-8" onClick={() => setConfirming(false)}>Keep</Button>
+            <Button size="sm" variant="ghost" className="h-9" onClick={() => setConfirming(false)}>Keep</Button>
           </span>
         ) : (
           <Button size="sm" variant="ghost" className="h-9 text-muted-foreground" onClick={() => setConfirming(true)}>
@@ -325,7 +325,7 @@ export function MiniCrmTool() {
         <div className="mt-4 rounded-xl border bg-card p-4 sm:p-5" role="form" aria-label="Deal editor">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold">{editing ? 'Edit deal' : 'New deal'}</h3>
-            <Button size="sm" variant="ghost" className="h-8" onClick={() => setFormOpen(false)} aria-label="Close deal editor">
+            <Button size="sm" variant="ghost" className="h-9" onClick={() => setFormOpen(false)} aria-label="Close deal editor">
               <X className="size-4" aria-hidden="true" />
             </Button>
           </div>
@@ -442,7 +442,7 @@ export function MiniCrmTool() {
                         aria-label={`Move ${d.name} to stage`}
                         value={d.stage}
                         onChange={(e) => move(d.id, e.target.value as Stage)}
-                        className="h-7 flex-1 rounded border bg-background px-1.5 text-xs"
+                        className="h-9 flex-1 rounded border bg-background px-1.5 text-xs"
                       >
                         {STAGES.map((st) => (
                           <option key={st.id} value={st.id}>{st.label}</option>
@@ -452,7 +452,7 @@ export function MiniCrmTool() {
                         type="button"
                         onClick={() => remove(d.id)}
                         aria-label={`Delete deal ${d.name}`}
-                        className="rounded p-1 text-muted-foreground hover:text-destructive"
+                        className="flex size-9 items-center justify-center rounded text-muted-foreground hover:text-destructive"
                       >
                         <Trash2 className="size-3.5" aria-hidden="true" />
                       </button>

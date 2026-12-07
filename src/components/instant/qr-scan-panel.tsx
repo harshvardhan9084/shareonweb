@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Camera, CameraOff, Check, Copy, ExternalLink, Eye, EyeOff, Image as ImageIcon, Lightbulb, ScanLine } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import {
@@ -163,7 +164,7 @@ function ResultCard({ record, onOpen }: { record: ScanRecord; onOpen: (code: str
       setCopied(true)
       setTimeout(() => setCopied(false), 1600)
     } catch {
-      /* clipboard refused */
+      toast.error('Copy failed — select the text and copy manually')
     }
   }
 
@@ -379,8 +380,8 @@ export function QrScanPanel() {
               }}
               className={
                 mode === m
-                  ? 'rounded-full bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground'
-                  : 'rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground hover:bg-background hover:text-foreground'
+                  ? 'flex min-h-9 items-center rounded-full bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground'
+                  : 'flex min-h-9 items-center rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground hover:bg-background hover:text-foreground'
               }
             >
               {label}
@@ -486,10 +487,10 @@ export function QrScanPanel() {
                 <p className="border-b px-4 py-2.5 text-xs font-medium text-muted-foreground">Earlier scans (this visit only)</p>
                 <ul>
                   {history.slice(1).map((h) => (
-                    <li key={h.id} className="border-t first:border-0 px-4 py-2">
+                    <li key={h.id} className="border-t px-4 py-2.5 first:border-0">
                       <button
                         type="button"
-                        className="line-clamp-1 w-full text-left font-mono text-xs text-muted-foreground hover:text-foreground"
+                        className="line-clamp-1 flex min-h-9 w-full items-center text-left font-mono text-xs text-muted-foreground hover:text-foreground"
                         onClick={() => setHistory((prev) => [h, ...prev.filter((x) => x.id !== h.id)])}
                         title="Show this scan"
                       >

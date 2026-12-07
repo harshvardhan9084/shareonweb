@@ -11,7 +11,7 @@ import { Copy, Check, Download, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { downloadBlob, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { useDraft } from '@/hooks/use-draft'
@@ -108,7 +108,10 @@ export function GrammarTool() {
 
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         <div>
-          <Label htmlFor="gr-in" className="text-xs font-medium text-muted-foreground">Your text</Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="gr-in" className="text-xs font-medium text-muted-foreground">Your text</Label>
+            <PasteButton target="your text" onPaste={(t) => setDraft((d) => ({ ...d, text: t }))} />
+          </div>
           <Textarea
             id="gr-in"
             value={text}
@@ -125,7 +128,11 @@ export function GrammarTool() {
             {overCap ? ' — trim it down a little' : ''}
           </p>
         </div>
-        <div>
+        <div
+          role="status"
+          aria-live="polite"
+          aria-busy={running}
+        >
           <Label htmlFor="gr-out" className="text-xs font-medium text-muted-foreground">
             Result{ranMode ? ` · ${active.label.toLowerCase()}` : ''}
           </Label>
@@ -135,7 +142,7 @@ export function GrammarTool() {
             readOnly
             placeholder={running ? 'Editing…' : 'The edited text lands here'}
             aria-label="Edited result"
-            className="mt-1.5 min-h-44 max-h-96 overflow-y-auto bg-muted/30 text-sm"
+            className="mt-1.5 min-h-44 max-h-96 overflow-y-auto bg-muted/30 text-base md:text-sm"
           />
           {out && (
             <p className="mt-1 text-xs text-muted-foreground">

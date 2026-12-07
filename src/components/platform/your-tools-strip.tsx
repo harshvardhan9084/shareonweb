@@ -27,8 +27,12 @@ export function YourToolsStrip() {
   const recentOnly = unPinnedRecent(recent, pinned).slice(0, MAX_RECENT_CHIPS)
   if (!pinned.length && !recentOnly.length) return null
 
+  // Space reservation would need cookies; the transform reveal keeps the pop
+  // from jumping. (The server cannot know localStorage memory, so the strip
+  // renders nothing in boot HTML and its first appearance animates in —
+  // transform + opacity only, honoring the global reduced-motion clamp.)
   return (
-    <section className="border-b" aria-labelledby="your-tools-heading">
+    <section className="sow-rise-in border-b" aria-labelledby="your-tools-heading">
       <div className="mx-auto w-full max-w-6xl px-4 py-6">
         <h2
           id="your-tools-heading"
@@ -43,12 +47,12 @@ export function YourToolsStrip() {
           </span>
         </h2>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <ul className="mt-3 flex flex-wrap items-center gap-2">
           {pinned.map((id) => {
             const app = getApp(id)
             if (!app) return null
             return (
-              <span key={`pin-${id}`} className="relative inline-flex items-center">
+              <li key={`pin-${id}`} className="relative inline-flex items-center">
                 <a
                   {...spaAnchorProps(`/${app.id}`, () => openApp(app.id))}
                   aria-label={`Open ${app.name} (pinned)`}
@@ -71,7 +75,7 @@ export function YourToolsStrip() {
                 >
                   <X className="size-3" aria-hidden="true" />
                 </button>
-              </span>
+              </li>
             )
           })}
 
@@ -79,19 +83,20 @@ export function YourToolsStrip() {
             const app = getApp(id)
             if (!app) return null
             return (
-              <a
-                key={`recent-${id}`}
-                {...spaAnchorProps(`/${app.id}`, () => openApp(app.id))}
-                aria-label={`Open ${app.name} (recently used)`}
-                title={`${app.name} — recently used`}
-                className="flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/25 hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                <AppIcon name={app.icon} className="size-3.5 shrink-0" aria-hidden="true" />
-                {app.name}
-              </a>
+              <li key={`recent-${id}`}>
+                <a
+                  {...spaAnchorProps(`/${app.id}`, () => openApp(app.id))}
+                  aria-label={`Open ${app.name} (recently used)`}
+                  title={`${app.name} — recently used`}
+                  className="flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/25 hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  <AppIcon name={app.icon} className="size-3.5 shrink-0" aria-hidden="true" />
+                  {app.name}
+                </a>
+              </li>
             )
           })}
-        </div>
+        </ul>
       </div>
     </section>
   )

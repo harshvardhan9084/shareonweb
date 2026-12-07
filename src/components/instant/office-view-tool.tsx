@@ -10,6 +10,7 @@ import { useMemo, useRef, useState } from 'react'
 import {
   Braces, Copy, Check, FileDown, FileSpreadsheet, FileType2, Loader2, Table2,
 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { DropZone, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
 import type { WorkBook, WorkSheet } from 'xlsx'
@@ -40,6 +41,9 @@ export function OfficeViewTool() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  // Shared busy flag for the four download/conversion buttons: a failed chunk
+  // import or a big-sheet write no longer looks (or double-fires) like a dead click.
+  const [exporting, setExporting] = useState(false)
   /** The parsed SheetJS workbook, kept so tabs/exports don't re-read the file. */
   const wbRef = useRef<WorkBook | null>(null)
   const rowsShownRef = useRef(150)
@@ -188,23 +192,30 @@ export function OfficeViewTool() {
   }
 
   async function downloadConversion(target: 'html' | 'txt' | 'csv' | 'xlsx') {
-    if (!file) return
-    const base = file.name.replace(/\.[^.]+$/, '')
-    if (kind === 'docx') {
-      if (target === 'html' && html) downloadBlob(new Blob([`<!doctype html><meta charset="utf-8">${html}`], { type: 'text/html;charset=utf-8' }), `${base}.html`)
-      if (target === 'txt') downloadBlob(new Blob([plainText], { type: 'text/plain;charset=utf-8' }), `${base}.txt`)
-      return
-    }
-    const wb = wbRef.current
-    if (!wb) return
-    const XLSX = await import('xlsx')
-    if (target === 'csv') {
-      const csv = XLSX.utils.sheet_to_csv(wb.Sheets[activeSheet])
-      downloadBlob(new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8' }), `${base}-${activeSheet}.csv`)
-    }
-    if (target === 'xlsx') {
-      const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }) as Uint8Array
-      downloadBlob(new Blob([new Uint8Array(out)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `${base}.xlsx`)
+    if (!file || exporting) return
+    setExporting(true)
+    try {
+      const base = file.name.replace(/\.[^.]+$/, '')
+      if (kind === 'docx') {
+        if (target === 'html' && html) downloadBlob(new Blob([`<!doctype html><meta charset="utf-8">${html}`], { type: 'text/html;charset=utf-8' }), `${base}.html`)
+        if (target === 'txt') downloadBlob(new Blob([plainText], { type: 'text/plain;charset=utf-8' }), `${base}.txt`)
+        return
+      }
+      const wb = wbRef.current
+      if (!wb) return
+      const XLSX = await import('xlsx')
+      if (target === 'csv') {
+        const csv = XLSX.utils.sheet_to_csv(wb.Sheets[activeSheet])
+        downloadBlob(new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8' }), `${base}-${activeSheet}.csv`)
+      }
+      if (target === 'xlsx') {
+        const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }) as Uint8Array
+        downloadBlob(new Blob([new Uint8Array(out)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `${base}.xlsx`)
+      }
+    } catch {
+      toast.error("Couldn't build the file — try again.")
+    } finally {
+      setExporting(false)
     }
   }
 
@@ -253,10 +264,10 @@ export function OfficeViewTool() {
                 {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
                 {copied ? 'Copied' : 'Copy text'}
               </Button>
-              <Button size="sm" variant="outline" onClick={() => void downloadConversion('html')} disabled={!html}>
+              <Button size="sm" variant="outline" onClick={() => void downloadConversion('html')} disabled={exporting || !html}>
                 <FileDown className="size-4" aria-hidden="true" /> .html
               </Button>
-              <Button size="sm" variant="outline" onClick={() => void downloadConversion('txt')} disabled={!plainText}>
+              <Button size="sm" variant="outline" onClick={() => void downloadConversion('txt')} disabled={exporting || !plainText}>
                 <FileDown className="size-4" aria-hidden="true" /> .txt
               </Button>
             </>
@@ -267,11 +278,11 @@ export function OfficeViewTool() {
                 {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
                 {copied ? 'Copied' : 'Copy shown'}
               </Button>
-              <Button size="sm" variant="outline" onClick={() => void downloadConversion('csv')}>
+              <Button size="sm" variant="outline" onClick={() => void downloadConversion('csv')} disabled={exporting}>
                 <FileDown className="size-4" aria-hidden="true" /> {kind === 'csv' ? `${sheetNames[0]}.csv` : `${activeSheet}.csv`}
               </Button>
               {kind === 'csv' && (
-                <Button size="sm" onClick={() => void downloadConversion('xlsx')}>
+                <Button size="sm" onClick={() => void downloadConversion('xlsx')} disabled={exporting}>
                   <Table2 className="size-4" aria-hidden="true" /> Convert to .xlsx
                 </Button>
               )}

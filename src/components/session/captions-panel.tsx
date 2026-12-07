@@ -637,7 +637,7 @@ export function CaptionsPanel({
           role="alert"
           className="flex items-start gap-3 rounded-xl border border-warning/60 bg-warning/15 px-4 py-3 text-sm text-foreground"
         >
-          <MicOff className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+          <MicOff className="mt-0.5 size-4 shrink-0 text-warning-foreground" aria-hidden="true" />
           <p>
             Automatic captions need Chrome, Edge or Safari. This browser has no speech engine.
             Manual captions below still work and are seen by everyone.
@@ -665,7 +665,7 @@ export function CaptionsPanel({
             </span>
           )}
           {!supported && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-2.5 py-0.5 text-[11px] font-medium text-warning">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-2.5 py-0.5 text-[11px] font-medium text-warning-foreground">
               <MicOff className="size-3" aria-hidden="true" /> no speech engine, manual only
             </span>
           )}
@@ -677,7 +677,7 @@ export function CaptionsPanel({
           <Button
             variant="outline"
             size="sm"
-            className="ml-auto h-7 gap-1.5 border-stage-border bg-stage-soft px-2.5 text-[11px] text-stage-foreground hover:bg-stage-raised"
+            className="ml-auto h-9 gap-1.5 border-stage-border bg-stage-soft px-2.5 text-[11px] text-stage-foreground hover:bg-stage-raised"
             onClick={copyTranscript}
             disabled={lines.length === 0}
             aria-label="Copy transcript"
@@ -701,7 +701,7 @@ export function CaptionsPanel({
         <CardContent className="p-0">
           <div
             ref={feedRef}
-            className="h-[420px] space-y-3 overflow-y-auto px-4 py-3"
+            className="h-[420px] max-h-[70dvh] space-y-3 overflow-y-auto px-4 py-3"
             aria-label="Caption feed"
             aria-live="polite"
           >
@@ -803,7 +803,7 @@ export function CaptionsPanel({
           </span>
         )}
         {!supported && (
-          <span className="rounded-full border border-warning/40 bg-warning/15 px-3 py-1.5 text-xs font-medium text-warning">
+          <span className="rounded-full border border-warning/40 bg-warning/15 px-3 py-1.5 text-xs font-medium text-warning-foreground">
             Mic captions unavailable in this browser
           </span>
         )}

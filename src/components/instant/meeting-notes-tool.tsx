@@ -10,8 +10,9 @@
 import { useCallback, useState } from 'react'
 import { Copy, Check, Download, Eraser, Loader2, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { DropZone, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
+import { DropZone, downloadBlob, formatBytes, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
@@ -163,7 +164,12 @@ export function MeetingNotesTool() {
       {source && <p className="mt-3 text-xs text-muted-foreground">Loaded: {source}</p>}
 
       <div className="mt-4">
+        <div className="mb-1.5 flex items-center gap-1">
+          <Label htmlFor="mn-transcript">Transcript / notes</Label>
+          <PasteButton target="the transcript" onPaste={(t) => setDraft((d) => ({ ...d, text: t }))} />
+        </div>
         <Textarea
+          id="mn-transcript"
           value={text}
           onChange={(e) => setDraft((d) => ({ ...d, text: e.target.value }))}
           placeholder={'…or paste the raw transcript / rough notes here.\nAnything works: a Zoom export, voice-recorder text, your own shorthand.'}
@@ -223,7 +229,12 @@ export function MeetingNotesTool() {
       <AiErrorLine error={error} />
 
       {notes && (
-        <div className="mt-4 rounded-lg border bg-card p-4 sm:p-6">
+        <div
+          className="mt-4 rounded-lg border bg-card p-4 sm:p-6"
+          role="status"
+          aria-live="polite"
+          aria-busy={running}
+        >
           <pre className="max-h-96 overflow-y-auto whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground/90">
             {notes}
           </pre>

@@ -34,8 +34,12 @@ export function InstallBanner() {
   return (
     <section
       aria-label="Install ShareOnWeb"
-      className="relative mx-auto mt-8 max-w-3xl animate-in fade-in duration-500"
+      className="sow-rise-in relative mx-auto mt-8 max-w-3xl"
     >
+      {/* Space reservation would need cookies; the transform reveal keeps the
+          pop from jumping. (bannerVisible flips once the install probe settles
+          client-side, so boot HTML renders nothing here — the banner's first
+          appearance animates in, transform + opacity only.) */}
       <div className="flex items-center gap-3 rounded-lg border bg-card p-3.5 sm:gap-4 sm:p-4">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
           <BrandMark className="size-5" variant="mono" />
@@ -73,7 +77,7 @@ export function InstallBanner() {
           <Button
             variant="ghost"
             size="icon"
-            className="size-8 text-muted-foreground hover:text-foreground"
+            className="size-9 text-muted-foreground hover:text-foreground"
             aria-label="Dismiss install suggestion"
             onClick={dismiss}
           >

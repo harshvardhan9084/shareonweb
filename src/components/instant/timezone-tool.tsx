@@ -260,7 +260,7 @@ export function TimeZoneTool() {
                   type="datetime-local"
                   value={when}
                   onChange={(e) => setWhen(e.target.value)}
-                  className="h-9 w-full rounded-md border bg-background px-3 text-sm font-mono"
+                  className="h-9 w-full rounded-md border bg-background px-3 text-base font-mono md:text-sm"
                 />
               </div>
             </div>
@@ -283,7 +283,12 @@ export function TimeZoneTool() {
               {targets.map((z, i) => (
                 <span key={z} className="flex items-center gap-1 rounded-full border bg-muted/40 px-2.5 py-1 text-xs">
                   {city(z)}
-                  <button type="button" aria-label={`Remove ${z}`} onClick={() => removeAt(targets, setTargets, i)}>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${z}`}
+                    onClick={() => removeAt(targets, setTargets, i)}
+                    className="-mr-1.5 -my-2 flex size-9 items-center justify-center"
+                  >
                     <X className="size-3" aria-hidden="true" />
                   </button>
                 </span>
@@ -480,7 +485,7 @@ export function TimeZoneTool() {
                       type="button"
                       aria-label={`Remove ${z}`}
                       onClick={() => removeAt(clockZones, setClockZones, i)}
-                      className="absolute right-2 top-2 text-muted-foreground hover:text-foreground"
+                      className="absolute right-0 top-0 flex size-9 items-center justify-center text-muted-foreground hover:text-foreground"
                     >
                       <X className="size-3.5" aria-hidden="true" />
                     </button>
@@ -513,7 +518,7 @@ export function TimeZoneTool() {
                       type="button"
                       aria-label={`Remove zone ${i + 1}`}
                       onClick={() => removeAt(plannerZones, setPlannerZones, i)}
-                      className="absolute right-2 top-8 text-muted-foreground hover:text-foreground"
+                      className="absolute -right-0.5 top-5 flex size-9 items-center justify-center text-muted-foreground hover:text-foreground"
                     >
                       <X className="size-3.5" aria-hidden="true" />
                     </button>
@@ -527,7 +532,7 @@ export function TimeZoneTool() {
                 <input
                   id="tz-ws" type="number" min={0} max={23} value={workStart}
                   onChange={(e) => setWorkStart(Math.min(23, Math.max(0, Number(e.target.value) || 0)))}
-                  className="h-9 w-full rounded-md border bg-background px-3 font-mono text-sm"
+                  className="h-9 w-full rounded-md border bg-background px-3 font-mono text-base md:text-sm"
                 />
               </div>
               <div className="w-28 space-y-1.5">
@@ -535,7 +540,7 @@ export function TimeZoneTool() {
                 <input
                   id="tz-we" type="number" min={0} max={24} value={workEnd}
                   onChange={(e) => setWorkEnd(Math.min(24, Math.max(0, Number(e.target.value) || 0)))}
-                  className="h-9 w-full rounded-md border bg-background px-3 font-mono text-sm"
+                  className="h-9 w-full rounded-md border bg-background px-3 font-mono text-base md:text-sm"
                 />
               </div>
               <p className="pb-2 text-xs text-muted-foreground">

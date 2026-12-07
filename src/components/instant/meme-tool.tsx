@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
+import { toast } from 'sonner'
 import { DropZone, PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
 
 const MEME_FONT = 'Impact, Haettenschweiler, "Arial Black", sans-serif'
@@ -325,6 +326,7 @@ export function MemeTool() {
     if (!canvas || !hasImage) return
     canvas.toBlob((blob) => {
       if (blob) downloadBlob(blob, `meme-${Date.now()}.png`)
+      else toast.error('Could not encode the image — try again.')
     }, 'image/png')
   }, [hasImage])
 

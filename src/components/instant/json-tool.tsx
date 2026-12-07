@@ -459,7 +459,7 @@ export function JsonTool() {
             value={input}
             onChange={(e) => applyInput(e.target.value)}
             placeholder='Paste JSON — e.g. {"ok":true,"items":[1,2,3]}'
-            className="mt-2 min-h-64 max-h-80 overflow-y-auto font-mono text-xs"
+            className="mt-2 min-h-64 max-h-80 overflow-y-auto font-mono text-base md:text-xs"
             spellCheck={false}
           />
         </div>
@@ -497,7 +497,7 @@ export function JsonTool() {
               value={output}
               readOnly
               placeholder="Formatted result appears here…"
-              className="mt-2 min-h-64 max-h-96 overflow-y-auto font-mono text-xs"
+              className="mt-2 min-h-64 max-h-96 overflow-y-auto font-mono text-base md:text-xs"
               spellCheck={false}
             />
           ) : treeParse.state === 'ok' ? (

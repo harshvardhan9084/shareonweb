@@ -1,7 +1,9 @@
 'use client'
 
 // Text Kit — counts, case conversion, line cleanup and find/replace.
-// Everything is a pure function of the textarea content; nothing is stored.
+// Everything is a pure function of the textarea content; the text itself
+// autosaves to this browser's localStorage (key sow-text-kit-v1) so a reload
+// keeps it — nothing is transmitted.
 
 import { useMemo, useRef, useState } from 'react'
 import { Check, Copy, Type, Undo2 } from 'lucide-react'
@@ -11,7 +13,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useDraft } from '@/hooks/use-draft'
 
 type CaseMode = 'upper' | 'lower' | 'title' | 'sentence' | 'camel' | 'snake' | 'kebab'
 type LineOp = 'sort' | 'sortDesc' | 'dedupe' | 'trim' | 'dropEmpty' | 'reverse' | 'number' | 'shuffle'
@@ -92,8 +95,18 @@ function applyLineOp(text: string, op: LineOp): string {
   }
 }
 
+const SAMPLE_TEXT = 'Share your work with the people who need it. Paste any text here and every transform below runs live, right in this tab.'
+
+interface TextKitDraft {
+  text: string
+}
+
+const DRAFT_KEY = 'sow-text-kit-v1'
+
 export function TextTool() {
-  const [text, setText] = useState('Share your work with the people who need it. Paste any text here and every transform below runs live, right in this tab.')
+  const [draft, setDraft] = useDraft<TextKitDraft>(DRAFT_KEY, { text: SAMPLE_TEXT })
+  const text = draft.text
+  const setText = (v: string) => setDraft((d) => ({ ...d, text: v }))
   const [find, setFind] = useState('')
   const [replace, setReplace] = useState('')
   const [useRegex, setUseRegex] = useState(false)
@@ -160,7 +173,12 @@ export function TextTool() {
 
   return (
     <div>
+      <div className="mb-1.5 flex items-center gap-1">
+        <Label htmlFor="text-kit-input">Text</Label>
+        <PasteButton target="the text kit" onPaste={setText} />
+      </div>
       <Textarea
+        id="text-kit-input"
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder="Paste or type text — every transform below is one click and runs live."
@@ -243,7 +261,7 @@ export function TextTool() {
         )}
       </div>
 
-      <PrivacyStrip detail="This page holds your text in memory only — nothing is stored, transmitted or logged." />
+      <PrivacyStrip detail="Your text autosaves on this device (a localStorage draft, key sow-text-kit-v1) so an accidental reload keeps it — Clear wipes it. Nothing is transmitted or logged anywhere." />
     </div>
   )
 }

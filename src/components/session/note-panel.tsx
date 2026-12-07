@@ -274,7 +274,7 @@ export function NotePanel({ client, initialDoc, participants, selfId, connected 
               <Button
                 variant="outline"
                 size="sm"
-                className="h-7 gap-1.5 rounded-full px-3 text-xs"
+                className="h-9 gap-1.5 rounded-full px-3 text-xs"
                 data-testid="note-shortcuts"
                 aria-label="Note keyboard shortcuts"
               >

@@ -161,6 +161,7 @@ export function BeamPanel({ client, texts, sentIdsRef, onSend, onClear, connecte
           <div
             ref={listRef}
             className="max-h-[32rem] overflow-y-auto pr-1 [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border"
+            aria-live="polite"
           >
             <ul className="divide-y">
               {items.map((item) => {
@@ -178,7 +179,7 @@ export function BeamPanel({ client, texts, sentIdsRef, onSend, onClear, connecte
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="ml-auto h-7 gap-1 px-2 text-xs"
+                        className="ml-auto h-9 gap-1 px-2 text-xs"
                         onClick={() => copyItem(item)}
                         aria-label="Copy this text"
                       >

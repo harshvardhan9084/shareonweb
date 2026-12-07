@@ -13,7 +13,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { downloadBlob, PrivacyStrip, todayYMD } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
 
 interface Expense {
@@ -55,7 +55,6 @@ const MAX_MEMBERS = 12
 
 interface Stored { expenses: Expense[]; budget: number; members: Members }
 
-const today = () => new Date().toISOString().slice(0, 10)
 const monthKey = (date: string) => date.slice(0, 7) // yyyy-mm
 
 function monthLabel(key: string): string {
@@ -104,10 +103,10 @@ function load(): Stored | null {
 }
 
 const SAMPLE: Expense[] = [
-  { id: 's1', date: today(), amount: 180, category: 'food', note: 'Lunch + chai' },
-  { id: 's2', date: today(), amount: 60, category: 'transport', note: 'Auto to the office' },
-  { id: 's3', date: today(), amount: 1499, category: 'bills', note: 'Broadband monthly' },
-  { id: 's4', date: today(), amount: 450, category: 'fun', note: 'Movie night' },
+  { id: 's1', date: todayYMD(), amount: 180, category: 'food', note: 'Lunch + chai' },
+  { id: 's2', date: todayYMD(), amount: 60, category: 'transport', note: 'Auto to the office' },
+  { id: 's3', date: todayYMD(), amount: 1499, category: 'bills', note: 'Broadband monthly' },
+  { id: 's4', date: todayYMD(), amount: 450, category: 'fun', note: 'Movie night' },
 ]
 
 const SAMPLE_STATE: Stored = { expenses: SAMPLE, budget: 8000, members: [] }
@@ -214,12 +213,12 @@ export function ExpenseTrackerTool() {
   const store = useSyncExternalStore(subscribe, read, () => SAMPLE_STATE)
   const [amount, setAmount] = useState('')
   const [category, setCategory] = useState<string>('food')
-  const [date, setDate] = useState(today())
+  const [date, setDate] = useState(todayYMD())
   const [note, setNote] = useState('')
   const [budgetDraft, setBudgetDraft] = useState('')
   const [budgetOpen, setBudgetOpen] = useState(false)
   const [budgetError, setBudgetError] = useState<string | null>(null)
-  const [viewMonth, setViewMonth] = useState(monthKey(today()))
+  const [viewMonth, setViewMonth] = useState(monthKey(todayYMD()))
   const [memberDraft, setMemberDraft] = useState('')
 
   const add = useCallback(() => {
@@ -227,7 +226,7 @@ export function ExpenseTrackerTool() {
     if (!amt || amt <= 0) return
     const e: Expense = {
       id: `e${Date.now().toString(36)}`,
-      date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : today(),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : todayYMD(),
       amount: Math.round(amt * 100) / 100,
       category,
       note: note.trim().slice(0, 120),
@@ -547,7 +546,7 @@ export function ExpenseTrackerTool() {
                     onChange={(ev) => setPayer(e.id, ev.target.value)}
                     aria-label={`Paid by — for ${e.note || catLabel(e.category)}, ${money(e.amount)}`}
                     title="Paid by (settle-up) — “No payer” keeps this one out of the shared math"
-                    className="h-7 max-w-32 shrink-0 rounded border bg-background px-1 text-xs"
+                    className="h-9 max-w-32 shrink-0 rounded border bg-background px-1 text-xs"
                   >
                     <option value="">No payer</option>
                     {store.members.map((m) => (
@@ -559,7 +558,7 @@ export function ExpenseTrackerTool() {
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="h-8 w-8 shrink-0 p-0 text-muted-foreground hover:text-destructive"
+                  className="size-9 shrink-0 p-0 text-muted-foreground hover:text-destructive"
                   onClick={() => remove(e.id)}
                   aria-label={`Delete expense: ${e.note || catLabel(e.category)}, ${money(e.amount)}`}
                 >

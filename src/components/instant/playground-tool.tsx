@@ -637,11 +637,11 @@ export function PlaygroundTool() {
 
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-muted-foreground">Editor</span>
-        <div role="group" aria-label="Editor layout" className="flex items-center gap-0.5 rounded-md border p-0.5">
+        <div role="group" aria-label="Editor layout" className="flex items-center gap-1 rounded-md border p-1">
           <Button
             size="sm"
             variant={draft.mode === 'split' ? 'secondary' : 'ghost'}
-            className="h-7 px-2.5 text-xs"
+            className="h-9 px-2.5 text-xs"
             aria-pressed={draft.mode === 'split'}
             onClick={() => setDraft((d) => ({ ...d, mode: 'split' }))}
           >
@@ -650,7 +650,7 @@ export function PlaygroundTool() {
           <Button
             size="sm"
             variant={draft.mode === 'single' ? 'secondary' : 'ghost'}
-            className="h-7 px-2.5 text-xs"
+            className="h-9 px-2.5 text-xs"
             aria-pressed={draft.mode === 'single'}
             onClick={() => setDraft((d) => ({ ...d, mode: 'single' }))}
           >
@@ -710,7 +710,7 @@ export function PlaygroundTool() {
             ref={frameRef}
             title="Live preview"
             sandbox="allow-scripts"
-            className={cn('w-full border-0', isFullscreen ? 'h-full' : expanded ? 'h-[80vh]' : 'h-72 sm:h-80')}
+            className={cn('w-full border-0', isFullscreen ? 'h-full' : expanded ? 'h-[80dvh]' : 'h-72 sm:h-80')}
             srcDoc={doc}
           />
           {isFullscreen && (

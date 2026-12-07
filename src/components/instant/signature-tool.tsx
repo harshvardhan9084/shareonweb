@@ -9,6 +9,7 @@ import { Download, Eraser, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
 import { downloadBlob } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
@@ -205,6 +206,7 @@ export function SignatureTool() {
     if (!out) return
     out.toBlob((blob) => {
       if (blob) downloadBlob(blob, mode === 'draw' ? 'signature-drawn.png' : 'signature-typed.png')
+      else toast.error('Could not encode the image — try again.')
     }, 'image/png')
   }
 

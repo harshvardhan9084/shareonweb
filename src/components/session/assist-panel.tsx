@@ -27,6 +27,17 @@ import { Switch } from '@/components/ui/switch'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -203,7 +214,7 @@ function peerStateLabel(state: RTCPeerConnectionState): { label: string; classNa
       return { label: 'P2P live', className: 'border-primary/30 bg-primary/10 text-primary' }
     case 'connecting':
     case 'new':
-      return { label: 'linking\u2026', className: 'border-warning/30 bg-warning/15 text-warning' }
+      return { label: 'linking\u2026', className: 'border-warning/30 bg-warning/15 text-warning-foreground' }
     case 'disconnected':
     case 'failed':
     case 'closed':
@@ -813,7 +824,7 @@ export function AssistPanel({
         )
       })}
       {Object.entries(peerSharing).some(([, active]) => active) && (
-        <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-warning">
+        <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-warning-foreground">
           <span className="relative flex size-2" aria-hidden="true">
             <span className="absolute inline-flex size-2 animate-ping rounded-full bg-warning opacity-60" />
             <span className="relative inline-flex size-2 rounded-full bg-warning" />
@@ -879,15 +890,31 @@ export function AssistPanel({
               <Zap className="size-3.5" aria-hidden="true" /> Laser
             </button>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="ml-auto h-8 gap-1.5 text-muted-foreground"
-            onClick={clearMarkup}
-            disabled={strokes.length === 0}
-          >
-            <Eraser className="size-3.5" aria-hidden="true" /> Clear ink
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="ml-auto h-8 gap-1.5 text-muted-foreground"
+                disabled={strokes.length === 0}
+              >
+                <Eraser className="size-3.5" aria-hidden="true" /> Clear ink
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Erase all annotations for everyone?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Every stroke disappears on all devices watching this screen, and late joiners
+                  replay a blank stage. This cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={clearMarkup}>Erase ink</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </>
       )}
       {markupOn && mode === 'laser' && (
@@ -980,7 +1007,7 @@ export function AssistPanel({
                                 <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                                   {deviceGlyph(p.device)} {deviceLabel(p.device)}
                                   {peerSharing[p.id] && (
-                                    <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium text-warning">
+                                    <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium text-warning-foreground">
                                       already sharing
                                     </span>
                                   )}

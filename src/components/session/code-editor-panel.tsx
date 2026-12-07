@@ -206,25 +206,56 @@ const HistoryRow = memo(function HistoryRow({
         <p className="min-w-0 flex-1 truncate text-xs font-medium" title={item.label}>
           {item.label}
         </p>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-7 gap-1 px-2 text-[11px]"
-          onClick={onRestore}
-          disabled={!canRestore}
-          aria-label={`Restore snapshot ${item.label}`}
-        >
-          <RotateCcw className="size-3" aria-hidden="true" /> Restore
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="size-9 p-0 text-muted-foreground hover:text-destructive"
-          onClick={onDelete}
-          aria-label={`Delete snapshot ${item.label}`}
-        >
-          <Trash2 className="size-4" aria-hidden="true" />
-        </Button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-9 gap-1 px-2 text-[11px]"
+              disabled={!canRestore}
+              aria-label={`Restore snapshot ${item.label}`}
+            >
+              <RotateCcw className="size-3" aria-hidden="true" /> Restore
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Replace everyone&apos;s current code with this snapshot?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This rewrites the shared document for every participant. Take a snapshot of the
+                current code first if you might want to come back to it.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={onRestore}>Restore snapshot</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="size-9 p-0 text-muted-foreground hover:text-destructive"
+              aria-label={`Delete snapshot ${item.label}`}
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete this snapshot?</AlertDialogTitle>
+              <AlertDialogDescription>
+                It disappears from the snapshot list for everyone. Your current code is not touched.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={onDelete}>Delete snapshot</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
       <p className="mt-1 text-[10px] text-muted-foreground">
         {item.content.length.toLocaleString()} chars · {timeLabel(item.at)} · by {item.by}
@@ -579,10 +610,12 @@ export function CodeEditorPanel({
     ])
     setSnapOpen(false)
     setSnapLabel('')
-    toast.success('Snapshot saved for everyone.')
+    // The optimistic list entry above is only "saved for everyone" once the
+    // persisted send is acknowledged — toast reflects the room's outcome.
     void c
       .sendAppEvent('code:history:save', { id, label, content: state.content, lang: state.lang }, { persist: true })
-      .catch(() => undefined)
+      .then(() => toast.success('Snapshot saved for everyone.'))
+      .catch(() => toast.error("Saved locally, but the room didn't acknowledge — check your connection."))
   }
 
   function restoreItem(item: HistoryItem) {
@@ -658,7 +691,7 @@ export function CodeEditorPanel({
           minWidth: 'max-content',
           overflow: 'visible',
           fontFamily: MONO_FONT,
-          fontSize: 14,
+          fontSize: 'inherit',
           lineHeight: 1.625,
           whiteSpace: 'pre',
         }}
@@ -691,7 +724,7 @@ export function CodeEditorPanel({
           <p className="text-sm font-semibold">Pair code</p>
           <Select value={state.lang} onValueChange={onLangChange}>
             <SelectTrigger
-              className="h-8 w-[126px] border-stage-border bg-stage-soft text-xs text-stage-foreground"
+              className="h-9 w-[126px] border-stage-border bg-stage-soft text-xs text-stage-foreground"
               aria-label="Code language"
             >
               <SelectValue />
@@ -710,7 +743,7 @@ export function CodeEditorPanel({
               !connected
                 ? 'bg-stage-raised text-stage-muted'
                 : dirty
-                  ? 'bg-warning/15 text-warning'
+                  ? 'bg-warning/15 text-warning-foreground'
                   : 'bg-primary/15 text-positive',
             )}
             role="status"
@@ -729,7 +762,7 @@ export function CodeEditorPanel({
             )}
           </span>
           {locked && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2.5 py-0.5 text-[11px] font-medium text-warning">
+            <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2.5 py-0.5 text-[11px] font-medium text-warning-foreground">
               <Lock className="size-3" aria-hidden="true" /> Locked
             </span>
           )}
@@ -832,14 +865,14 @@ export function CodeEditorPanel({
 
         {/* read-only banner for non-hosts while locked */}
         {readOnly && (
-          <div className="flex items-center gap-2 border-b border-warning/20 bg-warning/15 px-4 py-2 text-xs text-warning">
+          <div className="flex items-center gap-2 border-b border-warning/20 bg-warning/15 px-4 py-2 text-xs text-warning-foreground">
             <Lock className="size-3.5 shrink-0" aria-hidden="true" />
             Read-only: {lockState?.by || 'the host'} locked editing
           </div>
         )}
 
         {/* editor: gutter + highlight layer + transparent textarea */}
-        <div className="flex h-[420px] font-mono text-sm leading-relaxed focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/50 md:h-[500px]">
+        <div className="flex h-[420px] font-mono text-base leading-relaxed focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/50 md:h-[500px] md:text-sm">
           <div
             aria-hidden="true"
             className="w-11 shrink-0 select-none overflow-hidden border-r border-stage-border/80 bg-stage-soft/40"
@@ -849,7 +882,6 @@ export function CodeEditorPanel({
               style={{
                 paddingTop: 12,
                 fontFamily: MONO_FONT,
-                fontSize: 14,
                 lineHeight: 1.625,
                 willChange: 'transform',
               }}
@@ -893,7 +925,7 @@ export function CodeEditorPanel({
                   : 'Waiting for the session to connect…'
               }
               className="absolute inset-0 h-full w-full resize-none overflow-auto border-0 bg-transparent px-4 py-3 text-transparent caret-white outline-none selection:bg-primary/30 placeholder:text-stage-muted/50 focus-visible:ring-0"
-              style={{ fontFamily: MONO_FONT, fontSize: 14, lineHeight: 1.625 }}
+              style={{ fontFamily: MONO_FONT, fontSize: 'inherit', lineHeight: 1.625 }}
               aria-label="Shared code editor"
             />
           </div>

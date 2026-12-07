@@ -23,6 +23,7 @@ import {
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { Badge } from '@/components/ui/badge'
+import { toast } from 'sonner'
 import { PrivacyStrip, downloadBlob, useFilePick } from '@/components/instant/instant-kit'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
@@ -308,6 +309,7 @@ export function SvgConvertTool() {
     canvas.toBlob(
       (blob) => {
         if (blob) downloadBlob(blob, `converted-${dims.w}x${dims.h}.${isJpg ? 'jpg' : 'png'}`)
+        else toast.error('Could not encode the image — try again.')
       },
       isJpg ? 'image/jpeg' : 'image/png',
       isJpg ? quality / 100 : undefined,
@@ -399,7 +401,7 @@ export function SvgConvertTool() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-7 px-2.5 text-xs"
+                  className="h-9 px-2.5 text-xs"
                   onClick={() => applyScale(s)}
                 >
                   {s}×

@@ -150,7 +150,7 @@ export function EncodeTool() {
               value={input}
               onChange={(e) => runText(e.target.value, dir)}
               placeholder={dir === 'encode' ? 'Type or paste text…' : 'Paste Base64…'}
-              className="mt-2 min-h-44 max-h-80 overflow-y-auto font-mono text-xs"
+              className="mt-2 min-h-44 max-h-80 overflow-y-auto font-mono text-base md:text-xs"
             />
             <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">{input.length.toLocaleString()} chars</p>
           </div>
@@ -166,7 +166,7 @@ export function EncodeTool() {
               value={output}
               readOnly
               placeholder="Result appears here as you type…"
-              className="mt-2 min-h-44 max-h-80 overflow-y-auto font-mono text-xs"
+              className="mt-2 min-h-44 max-h-80 overflow-y-auto font-mono text-base md:text-xs"
             />
             <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">{output.length.toLocaleString()} chars</p>
           </div>
@@ -191,7 +191,7 @@ export function EncodeTool() {
                 id="enc-file-out"
                 readOnly
                 value={output}
-                className="mt-2 h-24 w-full resize-none rounded-lg border bg-muted/30 p-2 font-mono text-xs"
+                className="mt-2 h-24 w-full resize-none rounded-lg border bg-muted/30 p-2 font-mono text-base md:text-xs"
               />
               <div className="mt-2 flex gap-2">
                 <Button size="sm" variant="outline" onClick={copyOut}>

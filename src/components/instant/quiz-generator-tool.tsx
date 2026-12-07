@@ -13,7 +13,7 @@ import { Download, Eraser, Loader2, Printer } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { DropZone, downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { DropZone, downloadBlob, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
@@ -250,7 +250,10 @@ export function QuizGeneratorTool() {
 
       <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
         <div>
-          <Label htmlFor="qz-in" className="text-xs font-medium text-muted-foreground">Study material</Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="qz-in" className="text-xs font-medium text-muted-foreground">Study material</Label>
+            <PasteButton target="the study material" onPaste={(t) => setDraft((d) => ({ ...d, text: t }))} />
+          </div>
           <Textarea
             id="qz-in"
             value={text}

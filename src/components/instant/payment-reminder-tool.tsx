@@ -11,7 +11,7 @@ import { Copy, Check, Mail, MessageCircle, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { localYMD, PrivacyStrip, todayYMD } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
 
 interface Invoice {
@@ -35,8 +35,11 @@ const TONES: Array<{ id: Tone; label: string; hint: string }> = [
 
 const LS_KEY = 'sow-payment-reminder-v1'
 
-const today = () => new Date().toISOString().slice(0, 10)
-const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10)
+const daysAgo = (n: number) => {
+  const d = new Date()
+  d.setDate(d.getDate() - n)
+  return localYMD(d)
+}
 
 function load(): Invoice[] | null {
   try {
@@ -87,8 +90,8 @@ function subscribe(listener: () => void) {
 
 function daysOverdue(due: string): number {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) return 0
-  const d = new Date(due + 'T00:00:00')
-  const now = new Date(today() + 'T00:00:00')
+  const d = new Date(due + 'T00:00:00') // local midnight — never a UTC parse
+  const now = new Date(todayYMD() + 'T00:00:00') // today from the local formatter
   return Math.max(0, Math.round((now.getTime() - d.getTime()) / 86400000))
 }
 
@@ -172,7 +175,7 @@ export function PaymentReminderTool() {
   const [phone, setPhone] = useState('')
   const [number, setNumber] = useState('')
   const [amount, setAmount] = useState('')
-  const [dueDate, setDueDate] = useState(today())
+  const [dueDate, setDueDate] = useState(todayYMD())
   const [openTone, setOpenTone] = useState<string | null>(null) // `${invoiceId}:${tone}`
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
 
@@ -183,7 +186,7 @@ export function PaymentReminderTool() {
     setPhone(inv?.phone ?? '')
     setNumber(inv?.number ?? '')
     setAmount(inv?.amount ?? '')
-    setDueDate(inv?.dueDate ?? today())
+    setDueDate(inv?.dueDate ?? todayYMD())
     setFormOpen(true)
   }, [])
 
@@ -307,7 +310,7 @@ export function PaymentReminderTool() {
                     last sent: {inv.sent}
                   </span>
                 )}
-                <Button size="sm" variant="ghost" className="ml-auto h-8 w-8 p-0 text-muted-foreground hover:text-destructive" onClick={() => remove(inv.id)} aria-label={`Remove invoice ${inv.number || inv.client}`}>
+                <Button size="sm" variant="ghost" className="ml-auto size-9 p-0 text-muted-foreground hover:text-destructive" onClick={() => remove(inv.id)} aria-label={`Remove invoice ${inv.number || inv.client}`}>
                   <Trash2 className="size-4" aria-hidden="true" />
                 </Button>
               </div>

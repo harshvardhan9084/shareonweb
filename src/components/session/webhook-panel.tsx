@@ -12,6 +12,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, ChevronUp, Copy, FlaskConical, Inbox, RotateCcw, Search, Send, Trash2, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -505,9 +516,26 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
               {!connected && <Badge variant="outline" className="text-amber-600">reconnecting…</Badge>}
             </h3>
             {events.length > 0 && (
-              <Button variant="ghost" size="sm" onClick={clearAll}>
-                <Trash2 className="h-3 w-3 mr-1" /> Clear view
-              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="ghost" size="sm">
+                    <Trash2 className="h-3 w-3 mr-1" /> Clear view
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Clear the shared inbox for everyone?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Clearing also broadcasts a clear to the session: every participant&apos;s inbox
+                      empties too, and late joiners see nothing on replay. This cannot be undone.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={clearAll}>Clear inbox</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             )}
           </div>
 

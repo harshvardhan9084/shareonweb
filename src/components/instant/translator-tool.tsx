@@ -12,7 +12,7 @@ import { Copy, Check, ArrowUpDown, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { downloadBlob, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { useDraft } from '@/hooks/use-draft'
@@ -161,7 +161,10 @@ export function TranslatorTool() {
 
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         <div>
-          <Label htmlFor="tr-in" className={labelCls}>Your text</Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="tr-in" className={labelCls}>Your text</Label>
+            <PasteButton target="your text" onPaste={(t) => setDraft((d) => ({ ...d, text: t }))} />
+          </div>
           <Textarea
             id="tr-in"
             value={text}
@@ -178,11 +181,15 @@ export function TranslatorTool() {
             {overCap ? ' — trim it down a little' : ''}
           </p>
         </div>
-        <div>
+        <div
+          role="status"
+          aria-live="polite"
+          aria-busy={running}
+        >
           <div className="flex items-center justify-between">
             <Label htmlFor="tr-out" className={labelCls}>Translation{target ? ` · ${target}` : ''}</Label>
             {out && (
-              <Button type="button" variant="ghost" size="sm" className="h-7 gap-1.5 text-xs" onClick={swap}>
+              <Button type="button" variant="ghost" size="sm" className="h-9 gap-1.5 text-xs" onClick={swap}>
                 <ArrowUpDown className="size-3.5" aria-hidden="true" /> Use as source
               </Button>
             )}
@@ -193,7 +200,7 @@ export function TranslatorTool() {
             readOnly
             placeholder={running ? 'Translating…' : 'The translation lands here'}
             aria-label="Translation result"
-            className="mt-1.5 min-h-44 max-h-96 overflow-y-auto bg-muted/30 text-sm"
+            className="mt-1.5 min-h-44 max-h-96 overflow-y-auto bg-muted/30 text-base md:text-sm"
           />
         </div>
       </div>

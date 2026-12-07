@@ -453,7 +453,7 @@ function HashLine({ hash }: { hash: string }) {
       <Button
         size="sm"
         variant="ghost"
-        className="h-6 px-1.5"
+        className="h-9 px-2"
         aria-label="Copy SHA-256"
         onClick={() => {
           void navigator.clipboard?.writeText(hash).then(() => {

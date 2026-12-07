@@ -378,7 +378,7 @@ function VideoTile({
       <div className="absolute inset-x-2.5 bottom-2.5 flex items-center gap-1.5">
         <span
           className={cn(
-            'inline-flex size-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur',
+            'inline-flex size-9 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur',
             !micOn && 'text-destructive',
           )}
           title={micOn ? 'Microphone on' : 'Microphone muted'}
@@ -387,7 +387,7 @@ function VideoTile({
         </span>
         <span
           className={cn(
-            'inline-flex size-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur',
+            'inline-flex size-9 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur',
             !camOn && 'text-destructive',
           )}
           title={camOn ? 'Camera on' : 'Camera off'}
@@ -417,7 +417,7 @@ function VideoTile({
           {showSnapshot && onSnapshot && (
             <button
               onClick={onSnapshot}
-              className="inline-flex size-7 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition-opacity hover:bg-black/80 focus-visible:opacity-100 group-hover:opacity-100"
+              className="inline-flex size-9 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition-opacity hover:bg-black/80 focus-visible:opacity-100 group-hover:opacity-100"
               title="Take a snapshot"
               aria-label={`Take a snapshot of ${label}'s stream`}
             >
@@ -428,7 +428,7 @@ function VideoTile({
             <button
               onClick={onPin}
               className={cn(
-                'inline-flex size-7 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition-opacity hover:bg-black/80 focus-visible:opacity-100 group-hover:opacity-100',
+                'inline-flex size-9 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition-opacity hover:bg-black/80 focus-visible:opacity-100 group-hover:opacity-100',
                 pinned && 'opacity-100 text-primary',
               )}
               title={pinned ? 'Remove spotlight' : 'Spotlight this participant'}
@@ -1582,7 +1582,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                     {quality.grade === 'good' ? (
                       <SignalHigh className="size-3.5 text-positive" aria-hidden="true" />
                     ) : quality.grade === 'fair' ? (
-                      <SignalMedium className="size-3.5 text-warning" aria-hidden="true" />
+                      <SignalMedium className="size-3.5 text-warning-foreground" aria-hidden="true" />
                     ) : quality.grade === 'poor' ? (
                       <SignalLow className="size-3.5 text-destructive" aria-hidden="true" />
                     ) : (
@@ -1614,7 +1614,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
       {/* ------------------------------------------------------- raised hands */}
       {config.handRaise && raisedHands.length > 0 && (
         <div className="flex items-center gap-2 rounded-xl border border-warning/60 bg-warning/15 px-4 py-2.5 text-sm">
-          <Hand className="size-4 text-warning" aria-hidden="true" />
+          <Hand className="size-4 text-warning-foreground" aria-hidden="true" />
           <span>
             <span className="font-semibold">Raised hands:</span> {raisedHands.join(', ')}
           </span>
@@ -1637,7 +1637,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                   <p className="text-sm font-semibold">In-call chat</p>
                   <button
                     onClick={() => setChatOpen(false)}
-                    className="ml-auto rounded-md p-1 text-muted-foreground hover:bg-muted"
+                    className="ml-auto flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"
                     aria-label="Close chat"
                   >
                     <ChevronDown className="size-4" aria-hidden="true" />
@@ -1695,7 +1695,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                   value={noteText}
                   onChange={(e) => saveNote(e.target.value)}
                   placeholder="Interviewer notes: observations, scores, follow-ups. Never shared, never stored anywhere but this browser."
-                  className="min-h-[220px] w-full resize-y bg-transparent px-4 py-3 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                  className="min-h-[220px] w-full resize-y bg-transparent px-4 py-3 text-base leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring/60 md:text-sm"
                   aria-label="Private notes"
                 />
                 <div className="flex items-center gap-2 border-t px-3 py-2.5">
@@ -1720,7 +1720,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
             <span key={p.id} className="inline-flex items-center gap-1">
               {i > 0 && <span aria-hidden="true">·</span>}
               {p.name}
-              {hands.get(p.id) && <Hand className="size-3 text-warning" aria-hidden="true" />}
+              {hands.get(p.id) && <Hand className="size-3 text-warning-foreground" aria-hidden="true" />}
             </span>
           ))}
         </div>

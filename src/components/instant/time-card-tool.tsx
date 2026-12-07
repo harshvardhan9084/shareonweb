@@ -14,6 +14,7 @@ import { Clock, Eraser, RotateCcw } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useDraft } from '@/hooks/use-draft'
 
 interface DayRow {
@@ -138,15 +139,16 @@ export function TimeCardTool() {
             >
               <RotateCcw className="size-3.5" aria-hidden="true" /> Load sample
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={clearAll}
-              aria-label="Clear all punches and pay settings"
-            >
-              <Eraser className="size-3.5" aria-hidden="true" /> Clear all
-            </Button>
+            <TwoStepClear
+              question="Erase every punch?"
+              onErase={clearAll}
+              testId="time-card-clear"
+              trigger={
+                <>
+                  <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+                </>
+              }
+            />
           </div>
         </div>
 
