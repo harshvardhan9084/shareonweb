@@ -139,11 +139,14 @@ function svgGuides(w: number, h: number, template: TemplateId): string {
 
 // Cheat-sheet groups — lists only the shortcuts actually implemented in the
 // key listener below. Clear-all is deliberately absent: it stays behind its
-// confirmation dialog.
+// confirmation dialog. This board draws freehand strokes only (no select,
+// rectangle, ellipse, arrow, line or text shapes in the stroke format), so
+// keys like V / R / O / A / T have no honest mapping and are not listed.
 const SHORTCUT_GROUPS: Array<{ title: string; items: Array<[string, string]> }> = [
   {
     title: 'Tools',
     items: [
+      ['P', 'Switch to the pen (leaves eraser mode)'],
       ['E', 'Toggle the eraser on or off'],
       ['1–6', 'Pick a brush color'],
       ['[ / ]', 'Brush size down / up'],
@@ -151,7 +154,10 @@ const SHORTCUT_GROUPS: Array<{ title: string; items: Array<[string, string]> }> 
   },
   {
     title: 'Actions',
-    items: [['Ctrl Z / ⌘ Z', 'Undo your last stroke']],
+    items: [
+      ['Esc', 'Cancel the stroke you are drawing'],
+      ['Ctrl Z / ⌘ Z', 'Undo your last stroke'],
+    ],
   },
 ]
 
@@ -451,17 +457,42 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     }
   }
 
-  // The window key listener below always calls the latest undo — the function
-  // is re-created every render, so keep the ref fresh after each one.
+  /**
+   * Esc while a stroke is mid-draw: stop it locally and ask the relay to drop
+   * any segments that already flushed. The relay acks undo for strokes it
+   * never saw, so cancelling before the first flush is a no-op server-side.
+   */
+  function cancelStroke() {
+    const current = currentRef.current
+    if (!current) return
+    currentRef.current = null
+    pendingRef.current = []
+    strokesRef.current = strokesRef.current.filter((s) => s.strokeId !== current.strokeId)
+    myStrokeIdsRef.current.delete(current.strokeId)
+    setStrokeCount(strokesRef.current.length)
+    redraw()
+    if (!client) return
+    client.undoStroke(current.strokeId).catch(() => {
+      toast.error('Could not cancel the stroke on the server — it may reappear.')
+    })
+  }
+
+  // The window key listener below always calls the latest undo / cancel — the
+  // functions are re-created every render, so keep the refs fresh after each one.
   const undoRef = useRef(undo)
+  const cancelStrokeRef = useRef(cancelStroke)
   useEffect(() => {
     undoRef.current = undo
+    cancelStrokeRef.current = cancelStroke
   })
 
   // Keyboard shortcuts for the toolbar's non-destructive tools. Same rules of
   // engagement as the platform keyboard layer: never while typing in a field,
   // never while a dialog is open; the undo chord works even inside a field.
-  // Clear-all is button-only — it must keep its confirmation dialog.
+  // Held keys never repeat a tool or mode switch (P / E / Esc); size and color
+  // keys may repeat. Clear-all is button-only — it must keep its confirmation
+  // dialog. There is no selection on this board, so Del/Backspace have no
+  // honest target and are left to the browser.
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       const target = e.target
@@ -476,7 +507,14 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
       }
       if (e.altKey || inDialog || isTypingTarget(target)) return
       if (e.key === 'e' || e.key === 'E') {
+        if (e.repeat) return
         setErase((prev) => !prev)
+      } else if (e.key === 'p' || e.key === 'P') {
+        if (e.repeat) return
+        setErase(false)
+      } else if (e.key === 'Escape') {
+        if (e.repeat) return
+        cancelStrokeRef.current()
       } else if (e.key === '[') {
         setSize((prev) => Math.max(2, prev - 1))
       } else if (e.key === ']') {

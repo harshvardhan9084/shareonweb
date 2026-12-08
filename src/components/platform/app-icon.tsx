@@ -133,6 +133,10 @@ import {
   Webcam,
   Zap,
   ClipboardList,
+  Lightbulb,
+  Ghost,
+  Gamepad2,
+  CreditCard,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -275,6 +279,11 @@ const ICON_MAP: Record<string, LucideIcon> = {
   // category + brand icons
   way: Waypoints,
   screencast: Monitor,
+  // R36 batch — the inspiration-parity tools
+  lightbulb: Lightbulb,
+  ghost: Ghost,
+  'gamepad-2': Gamepad2,
+  'credit-card': CreditCard,
 }
 
 export function AppIcon({ name, className }: { name: string; className?: string }) {

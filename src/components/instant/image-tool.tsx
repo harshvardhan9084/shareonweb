@@ -5,7 +5,7 @@
 // Nothing is uploaded.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Image as ImageIcon, Loader2, SlidersHorizontal } from 'lucide-react'
+import { Image as ImageIcon, Link2, Link2Off, Loader2, SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -43,6 +43,23 @@ const MIME_EXT: Record<Target, string> = {
   'image/jpeg': 'jpg',
   'image/webp': 'webp',
 }
+
+/** Resize-mode presets: they only fill the width/height fields — the existing
+ *  "Process now" flow applies them, a preset never triggers processing. */
+interface PresetSize {
+  label: string
+  w: number
+  h: number
+}
+
+const PRESET_SIZES: PresetSize[] = [
+  { label: 'Instagram', w: 1080, h: 1080 },
+  { label: 'Story/Reel', w: 1080, h: 1920 },
+  { label: 'HD', w: 1280, h: 720 },
+  { label: 'Full HD', w: 1920, h: 1080 },
+  { label: '4K', w: 3840, h: 2160 },
+  { label: 'Avatar', w: 400, h: 400 },
+]
 
 const isImage = (f: File) => f.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name)
 
@@ -122,9 +139,49 @@ export function ImageTool() {
     }
   }, [])
 
+  // Reference aspect for the linked width/height fields: the first image in
+  // the batch. Encoding itself already derives each file's own height from
+  // its own aspect while the ratio is locked, so this only keeps the two
+  // fields consistent with each other.
+  const refAspect = images[0] ? images[0].bitmap.width / images[0].bitmap.height : 1
+
+  function setWidthField(v: number | '') {
+    setWidthPx(v)
+    if (!lockAspect) return
+    setHeightPx(v === '' || v <= 0 ? '' : Math.max(1, Math.round(v / refAspect)))
+  }
+
+  function setHeightField(v: number | '') {
+    setHeightPx(v)
+    if (!lockAspect) return
+    setWidthPx(v === '' || v <= 0 ? '' : Math.max(1, Math.round(v * refAspect)))
+  }
+
+  function toggleLock() {
+    const next = !lockAspect
+    setLockAspect(next)
+    if (!next) return
+    // locking reconciles the fields, so what is shown is what gets encoded
+    if (widthPx !== '' && widthPx > 0) setHeightPx(Math.max(1, Math.round(widthPx / refAspect)))
+    else if (heightPx !== '' && heightPx > 0) setWidthPx(Math.max(1, Math.round(heightPx * refAspect)))
+  }
+
+  function applyPreset(p: PresetSize) {
+    // presets fix both edges — the lock must open, otherwise the encode
+    // derives the height from the width and silently ignores the preset's height
+    setLockAspect(false)
+    setWidthPx(p.w)
+    setHeightPx(p.h)
+  }
+
   const handleFiles = useCallback(async (files: File[]) => {
     setError(null)
     clearOutputs()
+    // a fresh load starts the resize fields clean, so dimensions or a preset
+    // chosen for a previous batch can never leak into the new one
+    setWidthPx('')
+    setHeightPx('')
+    setLockAspect(true)
     const imgs = files.filter(isImage)
     if (!imgs.length) {
       setError('None of those files are images. Drop PNG, JPEG, WebP, GIF or BMP files.')
@@ -477,22 +534,64 @@ export function ImageTool() {
             )}
             {mode === 'resize' && (
               <>
-                <div>
-                  <Label htmlFor="img-width">Width (px)</Label>
-                  <Input id="img-width" type="number" min={1} placeholder="e.g. 1280" value={widthPx} onChange={(e) => setWidthPx(e.target.value ? Number(e.target.value) : '')} className="mt-2" />
+                <div className="sm:col-span-2">
+                  <Label>Preset sizes</Label>
+                  <div role="group" aria-label="Preset sizes" className="mt-2 flex flex-wrap gap-2">
+                    {PRESET_SIZES.map((p) => {
+                      const active = !lockAspect && widthPx === p.w && heightPx === p.h
+                      return (
+                        <button
+                          key={p.label}
+                          type="button"
+                          aria-pressed={active}
+                          aria-label={`${p.label} preset — ${p.w} by ${p.h} pixels`}
+                          title={`${p.label}: ${p.w} × ${p.h}`}
+                          onClick={() => applyPreset(p)}
+                          className={
+                            active
+                              ? 'inline-flex min-h-11 items-center rounded-full border border-primary bg-primary px-4 text-sm font-medium text-primary-foreground'
+                              : 'inline-flex min-h-11 items-center rounded-full border bg-background px-4 text-sm font-medium text-muted-foreground hover:text-foreground'
+                          }
+                        >
+                          {p.label}
+                        </button>
+                      )
+                    })}
+                  </div>
                 </div>
                 <div>
-                  <Label htmlFor="img-height">Height (px, needs aspect unlock)</Label>
-                  <Input id="img-height" type="number" min={1} placeholder="auto" value={heightPx} onChange={(e) => setHeightPx(e.target.value ? Number(e.target.value) : '')} disabled={lockAspect} className="mt-2" />
+                  <Label htmlFor="img-width">Width (px)</Label>
+                  <Input id="img-width" type="number" min={1} placeholder="e.g. 1280" value={widthPx} onChange={(e) => setWidthField(e.target.value ? Number(e.target.value) : '')} className="mt-2" />
+                </div>
+                <div>
+                  <Label htmlFor="img-height">Height (px)</Label>
+                  <Input id="img-height" type="number" min={1} placeholder="e.g. 720" value={heightPx} onChange={(e) => setHeightField(e.target.value ? Number(e.target.value) : '')} className="mt-2" />
                 </div>
                 <div>
                   <Label htmlFor="img-scale">Or scale: {scale}%</Label>
                   <Slider id="img-scale" min={5} max={200} step={5} value={[scale]} onValueChange={([v]) => setScale(v)} className="mt-2" />
                 </div>
-                <div className="flex items-center gap-2 pt-4">
-                  <Switch id="img-lock" checked={lockAspect} onCheckedChange={setLockAspect} />
-                  <Label htmlFor="img-lock">Lock aspect ratio</Label>
+                <div className="flex items-center pt-4">
+                  <button
+                    type="button"
+                    onClick={toggleLock}
+                    aria-pressed={lockAspect}
+                    aria-label="Lock aspect ratio"
+                    className={
+                      lockAspect
+                        ? 'inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/60 bg-primary/10 px-4 text-sm font-medium text-primary'
+                        : 'inline-flex min-h-11 items-center gap-2 rounded-full border bg-background px-4 text-sm font-medium text-muted-foreground hover:text-foreground'
+                    }
+                  >
+                    {lockAspect ? <Link2 className="size-4" aria-hidden="true" /> : <Link2Off className="size-4" aria-hidden="true" />}
+                    {lockAspect ? 'Aspect locked' : 'Aspect free'}
+                  </button>
                 </div>
+                <p className="text-xs text-muted-foreground sm:col-span-2">
+                  Presets fill both fields and unlock the ratio; with the ratio locked, editing one
+                  dimension updates the other to the first image&rsquo;s proportions. Nothing runs
+                  until you press &ldquo;Process now&rdquo;.
+                </p>
               </>
             )}
           </div>

@@ -125,6 +125,10 @@ import { FlowchartMakerTool } from '@/components/instant/flowchart-maker-tool'
 import { PlaygroundTool } from '@/components/instant/playground-tool'
 import { PaletteExtractorTool } from '@/components/instant/palette-extractor-tool'
 import { PasswordStrengthTool } from '@/components/instant/password-strength-tool'
+import { ScreenLightTool } from '@/components/instant/screen-light-tool'
+import { PrankScreensTool } from '@/components/instant/prank-screens-tool'
+import { MiniArcadeTool } from '@/components/instant/mini-arcade-tool'
+import { CardValidatorTool } from '@/components/instant/card-validator-tool'
 
 export const INSTANT_TOOLS: Record<string, () => React.ReactElement> = {
   zip: ZipTool,
@@ -246,5 +250,10 @@ export const INSTANT_TOOLS: Record<string, () => React.ReactElement> = {
   'color-palette-extractor': PaletteExtractorTool,
   'password-strength': PasswordStrengthTool,
   'html-css-playground': PlaygroundTool,
+  // R36 batch — the inspiration-parity tools
+  'screen-light': ScreenLightTool,
+  'prank-screens': PrankScreensTool,
+  'mini-arcade': MiniArcadeTool,
+  'card-validator': CardValidatorTool,
 }
 

@@ -40,7 +40,7 @@ import { SearchView } from '@/components/platform/search-view'
 import { SearchVisibilityView } from '@/components/platform/search-visibility-view'
 import { SessionGate } from '@/components/platform/session-gate'
 import { ShortcutsDialog } from '@/components/platform/shortcuts-dialog'
-import { useKeyboardNav } from '@/hooks/use-keyboard-nav'
+import { useKeyboardNav, useShortcuts } from '@/hooks/use-keyboard-nav'
 import { humanError } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
@@ -200,6 +200,13 @@ export function AppShell({ initialView }: { initialView?: View }) {
   const activeSession = usePlatform((s) => s.activeSession)
   const openJoin = usePlatform((s) => s.openJoin)
   const navigate = usePlatform((s) => s.navigate)
+  // The shortcuts dialog is rendered by the shell but controlled through the
+  // useShortcuts store: the ? key (useKeyboardNav below), the footer link,
+  // the How-to-use page and the palette's "Keyboard shortcuts" item all write
+  // that store. Subscribing here and passing plain props keeps the dialog a
+  // pure controlled component with a single source of truth.
+  const shortcutsOpen = useShortcuts((s) => s.open)
+  const setShortcutsOpen = useShortcuts((s) => s.setOpen)
   // The keyboard layer: /, t, m, ?, and the g-sequences (see the hook and the
   // ? sheet). Mounted once per shell, side-effect only.
   useKeyboardNav()
@@ -537,7 +544,10 @@ export function AppShell({ initialView }: { initialView?: View }) {
       {offline && <div aria-hidden="true" data-offline-spacer className="h-16" />}
       <JoinDialog />
       <CommandPalette />
-      <ShortcutsDialog />
+      {/* Shortcuts sheet (?): the ? key handler lives in useKeyboardNav above
+          — typing-target guarded, preventDefault'd, and inert while the
+          palette's input holds focus — so no second keydown listener here. */}
+      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
       {/* R28: the honest offline moment — appears only while the browser
           reports no connection, states what still works, vanishes on return. */}
       <ConnectionPill />

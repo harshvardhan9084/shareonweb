@@ -13,12 +13,18 @@
  *     the rest — instant, zero downloads, ideal for green screens and
  *     white product shots.
  *
+ * Result flow extras (remove.bg parity): a before/after compare slider (a
+ * labeled range input drives a clip-path divider between original and
+ * result), background replacement (transparent / white / black / custom
+ * color composited on a canvas — no model re-run) and a generated sample
+ * scene so first-time users can try the tool without a photo.
+ *
  * SSR rules respected: no window/screen/navigator during render; engine
  * loads happen inside async event handlers only.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Download, Eraser, ImagePlus, RotateCcw, Wand2 } from 'lucide-react'
+import { ChevronsLeftRight, Download, Eraser, ImagePlus, RotateCcw, Sparkles, Wand2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -84,6 +90,60 @@ function samplePatch(ctx: CanvasRenderingContext2D, x: number, y: number, w: num
   return [r / n, g / n, b / n]
 }
 
+/* Sample image: a small scene drawn on a canvas at request time (same trick
+ * as the meme tool) — a red balloon on a flat chroma-green wall. The flat
+ * backdrop demos the solid-key engine (corner sampling locks onto it) and
+ * the balloon gives the AI engine a clear subject. Watermarked so nobody
+ * mistakes it for a photo. Returns a PNG File, or null when canvas 2D is
+ * unavailable. */
+async function buildSampleFile(): Promise<File | null> {
+  const canvas = document.createElement('canvas')
+  canvas.width = 720
+  canvas.height = 540
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+
+  ctx.fillStyle = '#22c55e'
+  ctx.fillRect(0, 0, 720, 540)
+
+  ctx.fillStyle = '#dc2626'
+  ctx.beginPath()
+  ctx.ellipse(360, 236, 116, 146, 0, 0, Math.PI * 2)
+  ctx.fill()
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.35)'
+  ctx.beginPath()
+  ctx.ellipse(318, 182, 32, 46, -0.5, 0, Math.PI * 2)
+  ctx.fill()
+
+  ctx.fillStyle = '#b91c1c'
+  ctx.beginPath()
+  ctx.moveTo(360, 380)
+  ctx.lineTo(344, 400)
+  ctx.lineTo(376, 400)
+  ctx.closePath()
+  ctx.fill()
+
+  ctx.strokeStyle = '#44403c'
+  ctx.lineWidth = 3
+  ctx.beginPath()
+  ctx.moveTo(360, 400)
+  ctx.quadraticCurveTo(326, 458, 370, 514)
+  ctx.stroke()
+
+  /* Watermark sits away from the corners so auto key-sampling stays clean. */
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.55)'
+  ctx.textAlign = 'left'
+  ctx.font = '700 26px ui-sans-serif, system-ui, sans-serif'
+  ctx.fillText('SAMPLE IMAGE', 90, 500)
+  ctx.font = '400 13px ui-sans-serif, system-ui, sans-serif'
+  ctx.fillText('generated on this device — not a photo', 90, 522)
+
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+  if (!blob) return null
+  return new File([blob], 'sample-balloon.png', { type: 'image/png' })
+}
+
 /* -------------------------------- component ------------------------------- */
 
 export function BgRemoveTool() {
@@ -101,6 +161,7 @@ export function BgRemoveTool() {
   const [bgCustom, setBgCustom] = useState('#ffffff')
   const [compositeUrl, setCompositeUrl] = useState<string | null>(null)
   const [compositeBlob, setCompositeBlob] = useState<Blob | null>(null)
+  const [bgSwapState, setBgSwapState] = useState<'idle' | 'working' | 'ready' | 'failed'>('idle')
   const compositeUrlRef = useRef<string | null>(null)
 
   const fileRef = useRef<File | null>(null)
@@ -124,18 +185,25 @@ export function BgRemoveTool() {
   }, [])
 
   /* Bake the cutout over the chosen solid color — an extra output; the
-     transparent PNG above is never modified. */
+     transparent PNG itself is never modified, and the model never runs
+     again. No synchronous setState here: the immediate transitions go
+     through a setTimeout(0) probe (cleared on cleanup), and the rest land
+     after awaits. */
   useEffect(() => {
-    let alive = true
     if (bgChoice === 'transparent' || !resultBlob || !resultUrl) {
       if (compositeUrlRef.current) {
         URL.revokeObjectURL(compositeUrlRef.current)
         compositeUrlRef.current = null
       }
-      setCompositeBlob(null)
-      setCompositeUrl(null)
-      return
+      const clear = setTimeout(() => {
+        setCompositeBlob(null)
+        setCompositeUrl(null)
+        setBgSwapState('idle')
+      }, 0)
+      return () => clearTimeout(clear)
     }
+    let alive = true
+    const kick = setTimeout(() => setBgSwapState('working'), 0)
     void (async () => {
       try {
         const img = await loadImage(resultUrl)
@@ -143,7 +211,7 @@ export function BgRemoveTool() {
         canvas.width = img.naturalWidth
         canvas.height = img.naturalHeight
         const ctx = canvas.getContext('2d')
-        if (!ctx) return
+        if (!ctx) throw new Error('Canvas 2D is unavailable in this browser.')
         ctx.fillStyle = bgChoice
         ctx.fillRect(0, 0, canvas.width, canvas.height)
         ctx.drawImage(img, 0, 0)
@@ -154,12 +222,15 @@ export function BgRemoveTool() {
         compositeUrlRef.current = url
         setCompositeBlob(blob)
         setCompositeUrl(url)
+        setBgSwapState('ready')
       } catch {
         /* compositing is best-effort; the transparent PNG stays available */
+        if (alive) setBgSwapState('failed')
       }
     })()
     return () => {
       alive = false
+      clearTimeout(kick)
     }
   }, [bgChoice, resultBlob, resultUrl])
 
@@ -170,10 +241,25 @@ export function BgRemoveTool() {
     return `${base}-cutout.png`
   }, [file])
 
+  /* Composite filename reflects the chosen background: preset colors use
+     their name (-on-white), custom colors fall back to the hex (-on-336699). */
   const swapName = useMemo(() => {
     const base = (file?.name ?? 'image').replace(/\.[^.]+$/, '')
-    return `${base}-on-${bgChoice === 'transparent' ? 'transparent' : bgChoice.replace('#', '')}.png`
+    const hit = BG_SWAPS.find((s) => s.color === bgChoice)
+    const tag = hit ? hit.id : bgChoice.replace('#', '')
+    return `${base}-on-${tag}.png`
   }, [file, bgChoice])
+
+  /* Human name of the chosen background, for status and download labels. */
+  const bgLabel = useMemo(() => {
+    const hit = BG_SWAPS.find((s) => s.color === bgChoice)
+    return hit ? hit.label.toLowerCase() : bgChoice
+  }, [bgChoice])
+
+  /* The compare layer and the main download follow the background choice: a
+     ready composite takes over; Transparent (or a failed composite) falls
+     back to the untouched alpha cutout. */
+  const showComposite = bgChoice !== 'transparent' && bgSwapState === 'ready'
 
   const setResult = useCallback((blob: Blob) => {
     setResultBlob(blob)
@@ -323,6 +409,22 @@ export function BgRemoveTool() {
     [mode, runAi, sampleCorners],
   )
 
+  /* Try-a-sample: draw the demo scene here, then feed it through the regular
+     intake path so the sample exercises exactly what a dropped file would
+     (object URL, auto engine run, corner sampling). Event-handler only — it
+     must never auto-run on mount, or it would kick off the model download. */
+  const loadSample = useCallback(() => {
+    void (async () => {
+      const f = await buildSampleFile()
+      if (!f) {
+        setPhase('error')
+        setStatusText('Canvas is unavailable in this browser, so the sample cannot be drawn.')
+        return
+      }
+      handleFiles([f])
+    })()
+  }, [handleFiles])
+
   const switchMode = useCallback(
     (next: Mode) => {
       if (next === mode) return
@@ -401,6 +503,20 @@ export function BgRemoveTool() {
           <p className="mt-1 text-xs text-muted-foreground">
             PNG, JPEG or WebP · drag a file onto the picker or paste with Ctrl+V · processed in this tab, never uploaded
           </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="mt-2 min-h-[44px]"
+            onClick={loadSample}
+            disabled={busy}
+            data-testid="bg-sample"
+          >
+            <Sparkles className="mr-1 h-4 w-4" aria-hidden="true" /> Try a sample image
+          </Button>
+          <p className="mt-1 text-xs text-muted-foreground">
+            The sample is a small scene drawn on a canvas in this tab — a balloon on a flat green wall that both engines can chew on. No download, no photo needed.
+          </p>
         </div>
 
         {mode === 'ai' ? (
@@ -421,7 +537,7 @@ export function BgRemoveTool() {
                 value={keyColor}
                 onChange={(e) => setKeyColor(e.target.value)}
                 data-testid="bg-key-color"
-                className="h-9 w-14 cursor-pointer rounded border border-border bg-card"
+                className="h-11 w-14 cursor-pointer rounded border border-border bg-card"
               />
               <Button
                 size="sm"
@@ -483,13 +599,25 @@ export function BgRemoveTool() {
             <div className="relative mt-2 overflow-hidden rounded-lg border" data-testid="bg-compare">
               <img src={srcUrl} alt="Original image" className="block w-full" data-testid="bg-src-img" />
               {resultUrl ? (
-                <img
-                  src={resultUrl}
-                  alt="Background removed"
-                  className="absolute inset-0 h-full w-full object-cover"
-                  style={{ clipPath: `inset(0 0 0 ${compare}%)`, background: CHECKER }}
-                  data-testid="bg-result-img"
-                />
+                <>
+                  <img
+                    src={showComposite && compositeUrl ? compositeUrl : resultUrl}
+                    alt={showComposite ? 'Cutout composited on the selected background' : 'Background removed'}
+                    className="absolute inset-0 h-full w-full object-cover"
+                    style={{ clipPath: `inset(0 0 0 ${compare}%)`, background: CHECKER }}
+                    data-testid="bg-result-img"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.35)]"
+                    style={{ left: `${compare}%` }}
+                    data-testid="bg-compare-divider"
+                  >
+                    <span className="absolute left-1/2 top-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border bg-white/95 shadow-sm">
+                      <ChevronsLeftRight className="h-4 w-4 text-foreground" />
+                    </span>
+                  </div>
+                </>
               ) : null}
             </div>
             <input
@@ -499,40 +627,61 @@ export function BgRemoveTool() {
               max={100}
               value={compare}
               onChange={(e) => setCompare(Number(e.target.value))}
+              aria-label="Compare before and after"
               className="mt-2 w-full cursor-pointer accent-primary"
               data-testid="bg-compare-slider"
             />
+            <p className="mt-1 text-xs text-muted-foreground">
+              Left of the divider shows the original; right of it shows the cutout
+              {showComposite ? ' with the chosen background baked in' : ' over the checkerboard'}.
+            </p>
           </div>
 
           {resultBlob && resultUrl ? (
             <div className="flex flex-wrap items-center gap-3 rounded-lg border border-positive/40 bg-positive/10 px-3 py-2" data-testid="bg-result-card">
               <span className="text-sm text-positive" data-testid="bg-size-note">
-                Transparent PNG ready — {formatBytes(resultBlob.size)}{file ? ` (from ${formatBytes(file.size)})` : ''}. PNG keeps the alpha channel; JPEG cannot.
+                {showComposite && compositeBlob
+                  ? `PNG with a ${bgLabel} background ready — ${formatBytes(compositeBlob.size)}${file ? ` (from ${formatBytes(file.size)})` : ''}.`
+                  : `Transparent PNG ready — ${formatBytes(resultBlob.size)}${file ? ` (from ${formatBytes(file.size)})` : ''}. PNG keeps the alpha channel; JPEG cannot.`}
               </span>
               <a
-                href={resultUrl}
-                download={downloadName}
+                href={showComposite && compositeUrl ? compositeUrl : resultUrl}
+                download={showComposite ? swapName : downloadName}
                 data-testid="bg-download"
                 className="inline-flex min-h-[44px] items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
               >
-                <Download className="mr-1 h-4 w-4" aria-hidden="true" /> Download PNG
+                <Download className="mr-1 h-4 w-4" aria-hidden="true" />
+                {showComposite ? `Download PNG — ${bgLabel} background` : 'Download PNG'}
               </a>
+              {showComposite ? (
+                <a
+                  href={resultUrl}
+                  download={downloadName}
+                  data-testid="bg-download-transparent"
+                  className="inline-flex min-h-[44px] items-center rounded-md border border-positive/40 bg-card px-4 text-sm font-medium text-foreground hover:bg-accent"
+                >
+                  <Download className="mr-1 h-4 w-4" aria-hidden="true" /> Download transparent PNG
+                </a>
+              ) : null}
             </div>
           ) : null}
 
           {resultBlob && resultUrl ? (
             <div className="rounded-lg border p-3" data-testid="bg-bgswap">
-              <p className="text-sm font-medium">Solid background</p>
+              <p className="text-sm font-medium">Background</p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Bake a flat color under the cutout as an extra PNG. The transparent-PNG download above stays untouched.
+                Bake a flat color under the cutout on a canvas — the preview above updates live and the download button follows this choice. Compositing reuses the finished cutout; the model never runs again.
               </p>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
+              <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label="Background replacement">
                 {BG_SWAPS.map((s) => (
                   <button
                     key={s.id}
                     type="button"
                     aria-pressed={bgChoice === s.color}
-                    onClick={() => setBgChoice(s.color)}
+                    onClick={() => {
+                      setBgChoice(s.color)
+                      if (s.color !== 'transparent') setBgCustom(s.color)
+                    }}
                     data-testid={`bg-bgswap-${s.id}`}
                     className={`inline-flex min-h-[44px] items-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors ${
                       bgChoice === s.color
@@ -560,15 +709,31 @@ export function BgRemoveTool() {
                     }}
                     data-testid="bg-bgswap-custom"
                     aria-label="Custom background color"
-                    className="h-9 w-12 cursor-pointer rounded border border-border bg-card"
+                    className="h-11 w-12 cursor-pointer rounded border border-border bg-card"
+                  />
+                  <Input
+                    id="bg-bgswap-hex"
+                    type="text"
+                    value={bgCustom}
+                    onChange={(e) => {
+                      const v = e.target.value
+                      setBgCustom(v)
+                      const m = /^#?([0-9a-f]{6})$/i.exec(v.trim())
+                      if (m) setBgChoice(`#${m[1].toLowerCase()}`)
+                    }}
+                    placeholder="#336699"
+                    aria-label="Custom background color as hex"
+                    data-testid="bg-bgswap-hex"
+                    spellCheck={false}
+                    className="h-11 w-28 text-base md:text-sm"
                   />
                 </div>
               </div>
               {bgChoice === 'transparent' ? (
                 <p className="mt-2 text-xs text-muted-foreground" data-testid="bg-bgswap-idle">
-                  Transparent for now — the cutout keeps its alpha channel. Pick a swatch or a custom color to composite one.
+                  Transparent for now — the cutout keeps its alpha channel and the main download exports it as-is. Pick a swatch or a custom color to composite one.
                 </p>
-              ) : compositeUrl ? (
+              ) : bgSwapState === 'ready' && compositeUrl ? (
                 <div className="mt-3 flex flex-wrap items-center gap-3" data-testid="bg-bgswap-result">
                   <img
                     src={compositeUrl}
@@ -578,7 +743,7 @@ export function BgRemoveTool() {
                   />
                   <div className="min-w-0">
                     <p className="text-sm text-foreground" data-testid="bg-bgswap-note">
-                      Composite ready — {formatBytes(compositeBlob?.size ?? 0)} PNG. The transparent cutout above is unchanged.
+                      Composite ready — {formatBytes(compositeBlob?.size ?? 0)} PNG. The main download now exports this version; “Download transparent PNG” next to it still gets the alpha cutout.
                     </p>
                     <a
                       href={compositeUrl}
@@ -590,6 +755,10 @@ export function BgRemoveTool() {
                     </a>
                   </div>
                 </div>
+              ) : bgSwapState === 'failed' ? (
+                <p className="mt-2 text-xs text-destructive" data-testid="bg-bgswap-failed" aria-live="polite">
+                  Compositing failed in this browser — the transparent cutout is unaffected. Try another color or stay on Transparent.
+                </p>
               ) : (
                 <p className="mt-2 text-xs text-muted-foreground" data-testid="bg-bgswap-working" aria-live="polite">
                   Compositing the color under the cutout…

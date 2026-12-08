@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-08',
+    title: 'The inspiration batch — parity with the tools people already love',
+    items: [
+      'Four new tools, each closing a gap against a site people already use: Screen Light (full-screen color for video calls, reading, tracing and pixel sweeps — the whitescreen.online job), Prank Screens (the never-ending update screen and a hacker typer, with an exit only whoever set it up knows), Mini Arcade (Snake and Flappy with best scores kept on this device) and Card Validator (a Luhn check that shows its digit working, the issuer read from the IIN, and sandbox test cards for QA forms).',
+      'Background Remover learned remove.bg\u2019s best tricks: put the cutout on white, black or any color, compare before and after with a real drag divider, and try a generated sample before uploading a photo of your own.',
+      'Audio Toolkit grew a Pitch & Key changer (−12…+12 semitones with tempo preserved) and a Karaoke mode that cancels center-panned vocals behind a reduction dial — honest that it is phase cancellation, not AI separation.',
+      'QR Studio can Present: the current code fills the screen, quiet zone and all, so a phone scans it from across the room. The recorder learned a 3-2-1 countdown, a live self-view and Standard/High bitrates. The Image Toolkit\u2019s resize grew preset sizes — Instagram, Story, HD, 4K, avatar — and a real aspect lock. The session whiteboard answers to P and Esc now, and Esc cancels the stroke being drawn.',
+      'Keyboard shortcuts got a real home: press ? anywhere for a dialog that lists only the keys that actually exist — palette, Discover jumps, this sheet.',
+    ],
+  },
+  {
     date: '2026-12-07',
     title: 'The fifth audit, now automated',
     items: [

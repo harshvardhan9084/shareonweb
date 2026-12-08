@@ -5,8 +5,8 @@
 // batch export. Everything renders locally with the `qrcode` library; the
 // encoded payload is always shown so you can verify before you print.
 
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Copy, Check, Download, Eraser, FileArchive, FileCode2, Loader2, TriangleAlert, ImagePlus, X } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Copy, Check, Download, Eraser, FileArchive, FileCode2, Loader2, Maximize2, TriangleAlert, ImagePlus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -41,6 +41,15 @@ const ECC_NOTE: Record<Ecc, string> = {
 // UI chrome, so a black default here is the honest choice.
 const FG_SWATCHES = ['#000000', '#1c1917', '#0e3a30', '#14532d', '#800000', '#7c2d12', '#701a75', '#57534e']
 const BG_SWATCHES = ['#ffffff', '#fefce8', '#f0fdf4', '#fdf2f8']
+
+// Present mode — one projector-scale code on a plain white surface. The
+// margin is generous (quiet zone beyond the encoded one) so the modules stay
+// readable from across a room.
+const PRESENT_MARGIN = 48
+
+function presentSide(minViewport: number): number {
+  return Math.max(160, minViewport - PRESENT_MARGIN * 2)
+}
 
 /* ------------------------------- escaping --------------------------------- */
 
@@ -160,6 +169,19 @@ export function QrTool() {
   const [drawError, setDrawError] = useState<string | null>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
+  // Present mode — overlay visibility and the viewport it must fit. The size
+  // is captured in the click handler (never probed during render or inside an
+  // effect body) and kept fresh by a resize listener while the overlay is up.
+  const [presenting, setPresenting] = useState(false)
+  const [presentSize, setPresentSize] = useState({ w: 0, h: 0 })
+  const presentCanvasRef = useRef<HTMLCanvasElement>(null)
+  const overlayRef = useRef<HTMLDivElement>(null)
+  const presentBtnRef = useRef<HTMLButtonElement>(null)
+  // True only when this session requested browser fullscreen — the unwind
+  // paths (exit, native browser exit, unmount) release exactly what was taken,
+  // never a fullscreen the user entered by another route.
+  const ownedFullscreenRef = useRef(false)
+
   const bgLight = transparent ? '#00000000' : bg
 
   // The payload is a pure function of the form — memoized, never an effect.
@@ -276,7 +298,10 @@ export function QrTool() {
       .catch(() => setDrawError('That content is too long for one QR code — shorten it.'))
   }, [payload, ecc, margin, fg, bgLight, logoImg, logoPct, transparent])
 
-  async function renderOffscreen(px: number, text: string): Promise<HTMLCanvasElement> {
+  // Memoized on the code options so the present-mode effect below can depend
+  // on it without re-running every pass — same encoder options, same logo
+  // placement, same dynamic import as the preview, downloads and batch ZIP.
+  const renderOffscreen = useCallback(async (px: number, text: string): Promise<HTMLCanvasElement> => {
     const c = document.createElement('canvas')
     const { default: QRLib } = await import('qrcode')
     await QRLib.toCanvas(c, text, {
@@ -298,7 +323,7 @@ export function QrTool() {
       ctx.drawImage(logoImg, (c.width - lpx) / 2, (c.height - lpx) / 2, logoImg.width * ratio, logoImg.height * ratio)
     }
     return c
-  }
+  }, [ecc, margin, fg, bgLight, logoImg, logoPct, transparent])
 
   function download() {
     if (!payload) return
@@ -402,6 +427,129 @@ export function QrTool() {
 
   const hasContent = payload.trim().length > 0
   const batchAllowed = kind === 'link' || kind === 'text'
+  const canPresent = hasContent && drawError === null
+  const presentCss = presentSide(Math.min(presentSize.w, presentSize.h))
+  const presentHint = !hasContent
+    ? 'Nothing to present yet — fill in the QR content first.'
+    : drawError !== null
+      ? drawError
+      : 'Show this code as large as the screen allows — built for scanning from across a room. Esc exits.'
+
+  function enterPresent() {
+    if (!canPresent) return
+    setPresentSize({ w: window.innerWidth, h: window.innerHeight })
+    setPresenting(true)
+    // True big-screen display when the browser allows it. The request is
+    // tracked via ownedFullscreenRef so the unwind paths release only what
+    // this session took.
+    if (!document.fullscreenElement && typeof document.documentElement.requestFullscreen === 'function') {
+      document.documentElement
+        .requestFullscreen()
+        .then(() => {
+          ownedFullscreenRef.current = true
+        })
+        .catch(() => {
+          ownedFullscreenRef.current = false
+        })
+    }
+  }
+
+  const exitPresent = useCallback(() => {
+    setPresenting(false)
+    if (ownedFullscreenRef.current) {
+      ownedFullscreenRef.current = false
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+    }
+    presentBtnRef.current?.focus()
+  }, [])
+
+  // Hand keyboard focus to the overlay once it exists, so Tab continues from
+  // the presentation instead of the controls now hidden behind it. Deferred
+  // so the overlay is mounted before focus() runs.
+  useEffect(() => {
+    if (!presenting) return
+    const t = window.setTimeout(() => overlayRef.current?.focus(), 0)
+    return () => window.clearTimeout(t)
+  }, [presenting])
+
+  // Esc ends the show — document-level so it works however focus landed.
+  // The listener exists only while the presentation is up, removed with it.
+  useEffect(() => {
+    if (!presenting) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        exitPresent()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [presenting, exitPresent])
+
+  // Window resizes and device rotations must re-fit the canvas; the draw
+  // effect below re-renders whenever presentSize changes.
+  useEffect(() => {
+    if (!presenting) return
+    const onResize = () => setPresentSize({ w: window.innerWidth, h: window.innerHeight })
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [presenting])
+
+  // If the browser leaves full screen by its own path (native Esc, F11,
+  // browser menu) while this session owns the request, the show ends too.
+  useEffect(() => {
+    if (!presenting) return
+    const onFullscreenChange = () => {
+      if (ownedFullscreenRef.current && !document.fullscreenElement) {
+        ownedFullscreenRef.current = false
+        setPresenting(false)
+      }
+    }
+    document.addEventListener('fullscreenchange', onFullscreenChange)
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange)
+  }, [presenting])
+
+  // Never strand fullscreen: if the component unmounts mid-presentation,
+  // release the fullscreen this session owns.
+  useEffect(() => {
+    return () => {
+      if (ownedFullscreenRef.current && document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {})
+      }
+    }
+  }, [])
+
+  // The presentation canvas — re-rendered whenever the overlay opens, the
+  // viewport resizes or any code option changes (renderOffscreen is memoized
+  // on those). Blitted at backing-store resolution so projector-scale output
+  // stays crisp; a cancelled flag drops stale async blits. No synchronous
+  // setState here — every state change happens inside the promise callbacks.
+  useEffect(() => {
+    if (!presenting) return
+    const canvas = presentCanvasRef.current
+    if (!canvas || !payload) return
+    let cancelled = false
+    const css = presentSide(Math.min(presentSize.w, presentSize.h))
+    const dpr = window.devicePixelRatio || 1
+    const px = Math.min(2048, Math.max(320, Math.round(css * dpr)))
+    void renderOffscreen(px, payload)
+      .then((c) => {
+        if (cancelled) return
+        canvas.width = c.width
+        canvas.height = c.height
+        const ctx = canvas.getContext('2d')
+        ctx?.clearRect(0, 0, canvas.width, canvas.height)
+        ctx?.drawImage(c, 0, 0)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setDrawError('That content is too long for one QR code — shorten it.')
+        setPresenting(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [presenting, presentSize, payload, renderOffscreen])
 
   const kindTabs = (
     <div className="flex flex-wrap gap-1.5 rounded-full border bg-muted/40 p-1 w-fit" role="group" aria-label="QR type">
@@ -747,6 +895,17 @@ export function QrTool() {
           <Eraser className="size-4" aria-hidden="true" /> Clear all
         </Button>
         <div className="flex flex-wrap items-center justify-center gap-2">
+          <Button
+            type="button"
+            ref={presentBtnRef}
+            onClick={enterPresent}
+            data-testid="qr-present"
+            aria-disabled={canPresent ? undefined : true}
+            title={presentHint}
+            className={`min-h-[44px] px-4 ${canPresent ? '' : 'cursor-not-allowed opacity-50'}`}
+          >
+            <Maximize2 className="size-4" aria-hidden="true" /> Present
+          </Button>
           <Button size="sm" onClick={download} disabled={!hasContent || drawError !== null} data-testid="qr-download">
             <Download className="size-4" aria-hidden="true" /> Download PNG ({size} px)
           </Button>
@@ -792,6 +951,42 @@ export function QrTool() {
       <div className="lg:col-span-2">
         <PrivacyStrip detail="Codes are drawn on this device with a local renderer — payloads, logos and batch exports never touch a server." />
       </div>
+
+      {/* Present mode — one giant code on plain white, nothing else on screen.
+          The surface and its dismiss control use fixed colors, not theme
+          tokens: white is what scanners will actually see, whatever the
+          surrounding chrome is wearing. */}
+      {presenting && (
+        <div
+          ref={overlayRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="QR presentation"
+          tabIndex={-1}
+          data-testid="qr-present-overlay"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-white outline-none"
+        >
+          <p role="status" className="sr-only">QR presentation on. Press Escape to exit.</p>
+          <canvas
+            ref={presentCanvasRef}
+            role="img"
+            aria-label="QR code, presented at full screen size"
+            data-testid="qr-present-canvas"
+            className="block"
+            style={{ width: presentCss, height: presentCss }}
+          />
+          <button
+            type="button"
+            onClick={exitPresent}
+            aria-label="Exit presentation"
+            title="Exit presentation (Esc)"
+            data-testid="qr-present-exit"
+            className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full text-stone-300 transition-colors hover:bg-stone-100 hover:text-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400"
+          >
+            <X className="h-6 w-6" aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   )
 }
