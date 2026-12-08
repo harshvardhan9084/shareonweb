@@ -56,6 +56,21 @@ export const useCommandPalette = create<PaletteStore>((set) => ({
   setOpen: (open) => set({ open }),
 }))
 
+// R33: the palette mounted all ~130 live tools as CommandItems at once —
+// visible open/typing lag on low-end phones. The live-tool group mounts the
+// first 50; typing still reaches every tool beyond the cap because cmdk
+// matches item values and the "Browse the catalog" group below keeps each
+// app's name, tagline, intents and id in its value. One informational row
+// at the end hands the rest off to Discover.
+const PALETTE_TOOL_CAP = 50
+
+// R33: the palette mounted all ~130 live tools as CommandItems at once —
+// visible open/typing lag on low-end phones. The live-tool group mounts the
+// first 50; typing still reaches every tool beyond the cap because cmdk
+// matches item values and the "Browse the catalog" group below keeps each
+// app's name, tagline, intents and id in its value. One informational row
+// at the end hands the rest to Discover.
+
 const QUICK_START_LABELS: Record<string, string> = {
   beam: 'Send files between devices now',
   share: 'Send files between devices now',
@@ -132,7 +147,8 @@ export function CommandPalette() {
     }
   }
 
-  const liveApps = getLiveApps()
+  const allLiveApps = getLiveApps()
+  const liveApps = allLiveApps.slice(0, PALETTE_TOOL_CAP)
   // R28: the person's own tools lead the palette — pinned first, then the
   // recently opened, capped so the group stays scannable. Empty until the
   // shell's boot hydrate has run, which is always before a palette can open.
@@ -260,6 +276,25 @@ export function CommandPalette() {
               </span>
             </CommandItem>
           ))}
+          {allLiveApps.length > PALETTE_TOOL_CAP && (
+            <CommandItem
+              value={`all ${allLiveApps.length} tools discover catalog`}
+              onSelect={() => {
+                setOpen(false)
+                navigate({ name: 'home' })
+              }}
+              className="text-muted-foreground"
+            >
+              <Compass className="text-muted-foreground" />
+              <span className="text-sm">
+                All {allLiveApps.length} tools — type to search
+              </span>
+              <CornerDownLeft
+                className="ml-auto size-3.5 text-muted-foreground"
+                aria-hidden="true"
+              />
+            </CommandItem>
+          )}
         </CommandGroup>
 
         <CommandSeparator />

@@ -683,7 +683,11 @@ function SideBySide({ rows, aLines, bLines }: { rows: Row[]; aLines: string[]; b
                   title={r.a !== null ? aLines[r.a] : undefined}
                 >
                   {r.a !== null &&
-                    (r.kind === 'mod' && r.hl ? <MarkedTokens tokens={r.hl.left} tone="del" /> : aLines[r.a])}
+                    (r.kind === 'mod' && r.hl ? (
+                      <bdi><MarkedTokens tokens={r.hl.left} tone="del" /></bdi>
+                    ) : (
+                      <bdi>{aLines[r.a]}</bdi>
+                    ))}
                   {r.a === null && '\u00A0'}
                 </td>
                 <td className="w-10 shrink-0 select-none border-x px-2 text-right align-top text-muted-foreground/60">
@@ -699,7 +703,11 @@ function SideBySide({ rows, aLines, bLines }: { rows: Row[]; aLines: string[]; b
                   title={r.b !== null ? bLines[r.b] : undefined}
                 >
                   {r.b !== null &&
-                    (r.kind === 'mod' && r.hl ? <MarkedTokens tokens={r.hl.right} tone="ins" /> : bLines[r.b])}
+                    (r.kind === 'mod' && r.hl ? (
+                      <bdi><MarkedTokens tokens={r.hl.right} tone="ins" /></bdi>
+                    ) : (
+                      <bdi>{bLines[r.b]}</bdi>
+                    ))}
                   {r.b === null && '\u00A0'}
                 </td>
               </tr>
@@ -726,24 +734,24 @@ function Inline({ rows, aLines, bLines }: { rows: Row[]; aLines: string[]; bLine
                   {r.b !== null ? r.b + 1 : ''}
                 </td>
                 <td className="min-w-0 px-2 align-top">
-                  {r.kind === 'eq' && (r.a !== null ? aLines[r.a] : '\u00A0')}
+                  {r.kind === 'eq' && (r.a !== null ? <bdi>{aLines[r.a]}</bdi> : '\u00A0')}
                   {r.kind === 'del' && (
                     <span className="block bg-rose-500/10 text-rose-900 dark:text-rose-100">
-                      {r.a !== null ? aLines[r.a] : ''}
+                      <bdi>{r.a !== null ? aLines[r.a] : ''}</bdi>
                     </span>
                   )}
                   {r.kind === 'ins' && (
                     <span className="block bg-emerald-500/10 text-emerald-900 dark:text-emerald-100">
-                      {r.b !== null ? bLines[r.b] : ''}
+                      <bdi>{r.b !== null ? bLines[r.b] : ''}</bdi>
                     </span>
                   )}
                   {r.kind === 'mod' && r.hl && (
                     <>
                       <span className="block bg-rose-500/10 text-rose-900 line-through decoration-rose-500/40 dark:text-rose-100">
-                        <MarkedTokens tokens={r.hl.left} tone="del" />
+                        <bdi><MarkedTokens tokens={r.hl.left} tone="del" /></bdi>
                       </span>
                       <span className="block bg-emerald-500/10 text-emerald-900 dark:text-emerald-100">
-                        <MarkedTokens tokens={r.hl.right} tone="ins" />
+                        <bdi><MarkedTokens tokens={r.hl.right} tone="ins" /></bdi>
                       </span>
                     </>
                   )}

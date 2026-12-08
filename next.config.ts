@@ -2,11 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  /* config options here */
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  reactStrictMode: false,
+  /* R33: the type gate is back on — type regressions ship no more. The
+     pre-existing tsc errors live in scripts/ and skills/ (dev tooling, not
+     the app); tsconfig.json excludes them so the app typecheck is clean. */
+  reactStrictMode: true,
+  poweredByHeader: false,
   async headers() {
     return [
       {

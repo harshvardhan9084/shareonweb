@@ -213,7 +213,11 @@ export function LocationPanel({
   const lastFixRef = useRef<{ lat: number; lng: number; acc: number } | null>(null)
   const clientRef = useRef(client)
   const selfIdRef = useRef(selfId)
-  const rebuiltRef = useRef(false)
+  // Boundary of the snapshot replay: anchors on the last applied event's
+  // identity, not the array length — the relay's history ring trims from the
+  // front at 400 events, so a fresh snapshot can be the SAME length with a
+  // shifted prefix. Everything after the boundary in a fresh snapshot is new.
+  const boundaryRef = useRef<{ len: number; key: string | null }>({ len: 0, key: null })
   const resumedRef = useRef(false)
 
   useEffect(() => {
@@ -223,11 +227,43 @@ export function LocationPanel({
   })
 
   // ------------------------------------------------- rebuild from snapshot
+  // Rebuild the sharer list from the join snapshot; on every fresh snapshot
+  // (one arrives on each reconnect) process only the NEW events, so a sharer
+  // whose loc:start arrived while we were offline appears after
+  // reconnecting instead of staying invisible forever. Own events are
+  // skipped in incremental batches: they were already applied optimistically
+  // at send time. The first batch replays the full history (late joiners /
+  // reloads).
   useEffect(() => {
-    if (rebuiltRef.current) return
-    rebuiltRef.current = true
+    if (initialEvents.length === 0) return
+    const keyOf = (ev: AppEvent) => `${ev.type}|${ev.from}|${ev.at}`
+    const prev = boundaryRef.current
+    const newLastKey = keyOf(initialEvents[initialEvents.length - 1])
+    let start: number
+    if (prev.key === null) {
+      start = 0 // first snapshot for this mount — full replay
+    } else if (newLastKey === prev.key) {
+      return // nothing new since the last snapshot we applied
+    } else {
+      let found = -1
+      for (let i = initialEvents.length - 1; i >= 0; i--) {
+        if (keyOf(initialEvents[i]) === prev.key) {
+          found = i
+          break
+        }
+      }
+      if (found >= 0) start = found + 1
+      else if (initialEvents.length > prev.len) start = prev.len
+      else return // history changed underneath us (relay restart) — keep local state
+    }
+    boundaryRef.current = { len: initialEvents.length, key: newLastKey }
+    const incremental = prev.key !== null
+    const fresh = initialEvents.slice(start)
     const restored: Record<string, SharerState> = {}
-    for (const ev of initialEvents) {
+    const stops: string[] = []
+    const retired: string[] = []
+    for (const ev of fresh) {
+      if (incremental && ev.from === selfId) continue
       if (ev.type === 'loc:start') {
         const p = asRecord(ev.payload)
         const until = typeof p?.until === 'string' ? p.until : ''
@@ -243,16 +279,23 @@ export function LocationPanel({
           updatedAt: Date.parse(ev.at) || Date.now(),
         }
       } else if (ev.type === 'loc:stop') {
+        stops.push(ev.from)
         delete restored[ev.from]
+      } else if (ev.type === 'loc:retire') {
+        const p = asRecord(ev.payload)
+        if (typeof p?.forId === 'string' && p.forId) retired.push(p.forId)
       }
     }
-    // One-time snapshot hydration — deferred to a microtask to avoid a
-    // synchronous cascading render from the effect body. Functional form:
-    // a value-form set would clobber the optimistic self entry that the
-    // auto-resume path adds between mount and this microtask.
+    // Deferred to a microtask to avoid a synchronous cascading render from
+    // the effect body. Functional merge: existing fixes (lat/lng/acc) are
+    // kept for sharers we already track.
     queueMicrotask(() => {
       setSharers((prev) => {
         const merged = { ...prev }
+        for (const id of stops) {
+          if (!(id in restored)) delete merged[id]
+        }
+        for (const id of retired) delete merged[id]
         for (const [id, s] of Object.entries(restored)) {
           const cur = merged[id]
           merged[id] = cur
@@ -262,7 +305,7 @@ export function LocationPanel({
         return merged
       })
     })
-  }, [initialEvents])
+  }, [initialEvents, selfId])
 
   // -------------------------------------------------------- remote app events
   useEffect(() => {

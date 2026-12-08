@@ -52,8 +52,18 @@ export function RoundtablePanel({ client, chat, polls, participants, selfId, con
   // with {raised, pid}), so both panels interoperate in one room. Volatile
   // app events are not echoed to the sender, so the self hand is local state
   // (call-panel does the same).
-  const [hands, setHands] = useState<Map<string, boolean>>(new Map())
+  const [rawHands, setRawHands] = useState<Map<string, boolean>>(new Map())
   const [myHand, setMyHand] = useState(false)
+  // Presence-derived view of the hands map: a pid that left the room must not
+  // keep a dangling raised hand. Derived during render (pure) instead of
+  // pruning state in an effect.
+  const hands = useMemo(() => {
+    const next = new Map(rawHands)
+    for (const pid of next.keys()) {
+      if (!participants.some((p) => p.id === pid)) next.delete(pid)
+    }
+    return next
+  }, [rawHands, participants])
 
   useEffect(() => {
     if (!client) return
@@ -65,7 +75,7 @@ export function RoundtablePanel({ client, chat, polls, participants, selfId, con
         (ev.payload as Record<string, unknown> | null)?.pid === undefined
           ? ev.from
           : String((ev.payload as Record<string, unknown>).pid)
-      setHands((prev) => {
+      setRawHands((prev) => {
         const next = new Map(prev)
         next.set(pid, Boolean(s?.raised))
         return next
@@ -74,10 +84,19 @@ export function RoundtablePanel({ client, chat, polls, participants, selfId, con
   }, [client, selfId])
 
   const toggleHand = useCallback(() => {
+    const c = client
+    if (!c) {
+      toast.error('Not connected to the session yet.')
+      return
+    }
     const next = !myHand
-    setMyHand(next)
-    void client?.sendAppEvent('call:hand', { raised: next, pid: selfId }).catch(() => undefined)
-    toast.success(next ? 'Your hand is up.' : 'Hand lowered.')
+    setMyHand(next) // optimistic — revert if the room refuses it
+    c.sendAppEvent('call:hand', { raised: next, pid: selfId })
+      .then(() => toast.success(next ? 'Your hand is up.' : 'Hand lowered.'))
+      .catch(() => {
+        setMyHand(!next)
+        toast.error('Could not update your hand — the room may be reconnecting. Try again in a moment.')
+      })
   }, [client, myHand, selfId])
 
   const raisedHands = useMemo(() => {
@@ -185,7 +204,7 @@ function ChatColumn({
         <div className="border-b px-4 py-2.5 text-sm font-semibold">Live chat</div>
         <div
           ref={listRef}
-          className="min-h-48 flex-1 space-y-3 overflow-y-auto px-4 py-3 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border"
+          className="min-h-48 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border"
           aria-live="polite"
           aria-label="Live chat messages"
         >

@@ -71,6 +71,7 @@ const LASER_TTL_MS = 1200
 const MAX_STROKE_POINTS = 600
 const MAX_LOG_ENTRIES = 200
 const MAX_STEP_TEXT = 120
+const REQUEST_TIMEOUT_MS = 60_000
 
 const STROKE_COLORS = [
   { value: '#f59e0b', label: 'Amber' },
@@ -344,13 +345,22 @@ function AnnotatedStage({
     draw()
   }, [strokes, draw])
   useEffect(() => {
-    const onResize = () => draw()
+    // rAF-throttled: resize fires far faster than the redraw needs.
+    let raf = 0
+    const onResize = () => {
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        draw()
+      })
+    }
     window.addEventListener('resize', onResize)
     const t = setInterval(() => {
       if (draftRef.current || strokesRef.current.some((s) => s.mode === 'laser')) draw()
     }, 120)
     return () => {
       window.removeEventListener('resize', onResize)
+      if (raf) cancelAnimationFrame(raf)
       clearInterval(t)
     }
   }, [draw])
@@ -462,46 +472,101 @@ export function AssistPanel({
     variantRef.current = variant
   })
 
-  // -------------------------------------------------- persisted-event replay
-  // Rebuild strokes / log / steps from the join snapshot exactly once — the
-  // same apply-path as live events, so late joiners land in the same state.
-  const rebuiltRef = useRef(false)
+  // A request left pending for 60 s expires honestly — the helper is never
+  // stuck on a "waiting for approval" screen the sharer never saw.
   useEffect(() => {
-    if (rebuiltRef.current) return
-    rebuiltRef.current = true
-    const builtStrokes: AssistStroke[] = []
-    const builtLogs: LogEntry[] = []
-    let builtSteps: StepItem[] = []
-    for (const ev of initialEvents) {
+    if (!pendingTarget) return
+    const t = setTimeout(() => {
+      setPendingTarget(null)
+      toast.info('No answer — the request may have been missed. Ask again when they are back.')
+    }, REQUEST_TIMEOUT_MS)
+    return () => clearTimeout(t)
+  }, [pendingTarget])
+
+  // -------------------------------------------------- persisted-event replay
+  // Rebuild strokes / log / steps from the join snapshot, and on every fresh
+  // snapshot (one arrives on each reconnect) process only the NEW events —
+  // those after the last applied one — so events that happened while offline
+  // appear after reconnecting. The boundary anchors on the last applied
+  // event's identity, not the array length: the relay's history ring trims
+  // from the front at 400 events, so a fresh snapshot can be the SAME length
+  // with a shifted prefix. Own events are skipped in incremental batches:
+  // they were already applied optimistically at send time (or never reached
+  // the relay while offline). The first batch replays everything, keeping
+  // the late-joiner/reload contract intact.
+  const boundaryRef = useRef<{ len: number; key: string | null }>({ len: 0, key: null })
+  useEffect(() => {
+    if (initialEvents.length === 0) return
+    const keyOf = (ev: AppEvent) => `${ev.type}|${ev.from}|${ev.at}`
+    const prev = boundaryRef.current
+    const newLastKey = keyOf(initialEvents[initialEvents.length - 1])
+    let start: number
+    if (prev.key === null) {
+      start = 0 // first snapshot for this mount — full replay
+    } else if (newLastKey === prev.key) {
+      return // nothing new since the last snapshot we applied
+    } else {
+      let found = -1
+      for (let i = initialEvents.length - 1; i >= 0; i--) {
+        if (keyOf(initialEvents[i]) === prev.key) {
+          found = i
+          break
+        }
+      }
+      if (found >= 0) start = found + 1
+      else if (initialEvents.length > prev.len) start = prev.len
+      else return // history changed underneath us (relay restart) — keep local state
+    }
+    boundaryRef.current = { len: initialEvents.length, key: newLastKey }
+    const incremental = prev.key !== null
+    const fresh = initialEvents.slice(start)
+    const addedStrokes: AssistStroke[] = []
+    const addedLogs: LogEntry[] = []
+    let cleared = false
+    let latestSteps: StepItem[] | null = null
+    for (const ev of fresh) {
+      if (incremental && ev.from === selfId) continue
       const atMs = Number.isFinite(Date.parse(ev.at)) ? Date.parse(ev.at) : Date.now()
       if (ev.type === 'assist:stroke') {
         const stroke = strokeFromPayload(ev.payload, atMs)
-        if (stroke && !builtStrokes.some((s) => s.id === stroke.id)) {
+        if (stroke && !addedStrokes.some((s) => s.id === stroke.id)) {
           // Laser ink is ephemeral — history older than its TTL is dropped.
           if (stroke.mode !== 'laser' || Date.now() - stroke.at < LASER_TTL_MS) {
-            builtStrokes.push(stroke)
+            addedStrokes.push(stroke)
           }
         }
       } else if (ev.type === 'assist:clear') {
-        builtStrokes.length = 0
+        cleared = true
+        addedStrokes.length = 0
       } else if (ev.type === 'support:log') {
         const p = ev.payload as { text?: unknown } | null
         if (p && typeof p.text === 'string' && p.text.trim()) {
-          builtLogs.push({ id: `${ev.from}:${ev.at}:${builtLogs.length}`, text: p.text.slice(0, 300), at: atMs })
+          addedLogs.push({ id: `${ev.from}:${ev.at}:${addedLogs.length}`, text: p.text.slice(0, 300), at: atMs })
         }
       } else if (ev.type === 'support:steps') {
         const p = ev.payload as { items?: unknown } | null
-        if (p) builtSteps = sanitizeSteps(p.items)
+        if (p) latestSteps = sanitizeSteps(p.items)
       }
     }
-    // One-time snapshot hydration — deferred to a microtask so it does not
-    // cascade a synchronous re-render from inside the effect body.
+    // Deferred to a microtask so it does not cascade a synchronous re-render
+    // from inside the effect body; appends are functional so optimistic
+    // entries made between mount and here survive.
     queueMicrotask(() => {
-      if (builtStrokes.length > 0) setStrokes(builtStrokes)
-      if (builtLogs.length > 0) setLogs(builtLogs.slice(-MAX_LOG_ENTRIES))
-      if (builtSteps.length > 0) setSteps(builtSteps)
+      if (cleared) {
+        setStrokes(addedStrokes)
+      } else if (addedStrokes.length > 0) {
+        setStrokes((prev) => {
+          const seen = new Set(prev.map((s) => s.id))
+          const add = addedStrokes.filter((s) => !seen.has(s.id))
+          return add.length > 0 ? [...prev, ...add] : prev
+        })
+      }
+      if (addedLogs.length > 0) {
+        setLogs((prev) => [...prev, ...addedLogs].slice(-MAX_LOG_ENTRIES))
+      }
+      if (latestSteps) setSteps(latestSteps)
     })
-  }, [initialEvents])
+  }, [initialEvents, selfId])
 
   // ------------------------------------------------------ ScreenRtc lifecycle
   useEffect(() => {
@@ -571,6 +636,11 @@ export function AssistPanel({
           name: ev.name || 'Someone',
           device: ev.device || 'desktop',
         })
+      } else if (ev.type === 'assist:deny') {
+        // Direct answer to OUR request (sent only to the requester) — the
+        // "waiting for approval" screen must not run forever.
+        setPendingTarget((cur) => (cur && cur.id === ev.from ? null : cur))
+        toast.info(`${ev.name || 'They'} declined the screen-share request.`)
       } else if (ev.type === 'assist:stroke') {
         if (mine) return
         const stroke = strokeFromPayload(ev.payload, Date.now())
@@ -726,6 +796,19 @@ export function AssistPanel({
       setPendingTarget(null)
       toast.error(`Could not reach ${p.name}; they may have left the session.`)
     })
+  }
+
+  function denyRequest() {
+    const c = clientRef.current
+    const target = request
+    pushLog(`${profileName} denied the request`)
+    setRequest(null)
+    if (c && target) {
+      // Tell the requester directly so their waiting screen ends.
+      c.sendAppEvent('assist:deny', { name: profileName }, { persist: false, to: target.from }).catch(() => {
+        toast.error(`Could not notify ${target.name}; they may have left the session.`)
+      })
+    }
   }
 
   function switchRole() {
@@ -1262,13 +1345,7 @@ export function AssistPanel({
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-2">
-            <Button
-              variant="outline"
-              onClick={() => {
-                pushLog(`${profileName} denied the request`)
-                setRequest(null)
-              }}
-            >
+            <Button variant="outline" onClick={denyRequest}>
               Deny
             </Button>
             <Button

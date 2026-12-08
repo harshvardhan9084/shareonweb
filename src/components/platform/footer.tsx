@@ -41,8 +41,9 @@ export function Footer() {
     'transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring'
 
   // The flat content pages — the mesh that connects every page to every page.
-  // Every flat page the product ships is here (17 of them); the list renders
-  // two-up so the mast stays compact.
+  // Every flat page the product ships is here (18 of them — Help Center sits
+  // one column over in Explore); the list renders two-up so the mast stays
+  // compact.
   const pages = [
     { href: '/about', label: 'About', action: () => navigate({ name: 'about' }) },
     { href: '/how-to-use', label: 'How to use', action: () => navigate({ name: 'how-to-use' }) },
@@ -58,6 +59,7 @@ export function Footer() {
     { href: '/status', label: 'Status', action: () => navigate({ name: 'status' }) },
     { href: '/press', label: 'Press kit', action: () => navigate({ name: 'press' }) },
     { href: '/sitemap', label: 'Sitemap', action: () => navigate({ name: 'site-map' }) },
+    { href: '/search-visibility', label: 'Search visibility', action: () => navigate({ name: 'search-visibility' }) },
     { href: '/privacy', label: 'Privacy', action: () => navigate({ name: 'privacy' }) },
     { href: '/terms', label: 'Terms', action: () => navigate({ name: 'terms' }) },
     { href: '/links', label: 'Links', action: () => navigate({ name: 'links' }) },

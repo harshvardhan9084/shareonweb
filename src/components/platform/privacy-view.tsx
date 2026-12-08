@@ -44,7 +44,7 @@ export function PrivacyView() {
       related={SITE_RELATED["privacy"]}
       eyebrow="Privacy"
       title="Privacy policy"
-      description="Last updated 2026-12-06. This policy is written to be checkable: it states exactly what data exists and where, in plain sentences, and the source code that backs every claim is public."
+      description="Last updated 2026-12-08. This policy is written to be checkable: it states exactly what data exists and where, in plain sentences, and the source code that backs every claim is public."
     >
       <nav aria-label="On this page" className="rounded-xl border bg-card p-4">
         <p className="text-sm font-semibold text-foreground">On this page</p>
@@ -154,9 +154,11 @@ export function PrivacyView() {
           page directly — the URL is logged nowhere and stored nowhere; background
           removal fetches its AI model once from the vendor CDN (your image still
           never uploads; the model travels to you, not the reverse); and the speed
-          test moves real bytes to measure throughput (it prints how much it moved
-          and stores no result). Every other instant tool has no network step at
-          all, and the tool-page sidebar states it in the same words.
+          test moves real bytes to measure throughput — it prints how much it
+          moved, stores no result on any server, and keeps its run history on this
+          device (the key is listed in section 6). Every other instant tool has no
+          network step at all, and the tool-page sidebar states it in the same
+          words.
         </ProseP>
       </div>
 
@@ -225,24 +227,34 @@ export function PrivacyView() {
             'The business and instant tools autosave their drafts locally as sow-<tool>-v1 — mini-crm (sow-mini-crm-v1), quotation (sow-quotes-v1), appointment scheduler (sow-appt-v1), expense tracker, inventory manager, payment reminder, proposal builder, profit & loss (sow-pl-v1), study planner, mind map, flowchart, invoice, time card, vCard, calendar link, chart maker, citation list, SQL playground, HTML CSS JS Playground (sow-playground-v1), Markdown editor (sow-markdown-v1), the text kit (sow-text-kit-v1), regex studio (sow-regex-v1), code formatter (sow-beautify-v1), Morse (sow-morse-v1), binary converter (sow-binary-v1), font changer (sow-font-changer-v1) and API tester (sow-api-tester-v1). Each draft lives in this browser only and never uploads.',
             'The AI tools autosave your input and the last answer the same way (sow-<tool>-v1: translator, document summarizer, email assistant, grammar studio, math solver, quiz generator, flashcards, meeting notes) so an accidental reload does not lose work. The text itself still travels to the AI gateway per run; the draft never leaves the device.',
             'sow-speed-units-v1: your Mbps / MB/s display choice for the speed test — a preference, not content.',
-            'kontivo-ai-usage: the on-device tally of your AI runs that draws the free daily quota meter. It is a local count, not a server record.',
+            'sow-speed-history-v1: your last five completed speed-test runs — the download and upload numbers and when they ran — so the history list survives a reload. Measured numbers only, and no server copy.',
+            'sow-api-tester-history-v1: the last 10 requests you sent from the API tester — method, URL, headers, body and the status each got — so the history list survives a reload. The request itself goes straight from your browser to the API you are testing; only this history copy stays on the device.',
+            'sow.tools.recent.v1 and sow.tools.pinned.v1: the tools you have opened and the ones you starred, capped at 12 each, shown as Your tools on the home page. A list of tool names, nothing else.',
+            'sow-ai-usage-v1: the on-device tally of your AI runs that draws the free daily quota meter. It is a local count, not a server record.',
           ]}
         />
         <ProseP>
           A few legacy keys (relay.recent.v1, relay.profile.name, sow.pwa.dismissed)
-          are read once to migrate older data and are removed when found. One
-          sessionStorage key, sow.client.id, holds a random per-tab identifier so
-          items inside a session can be labeled “mine”; it disappears when the tab
-          closes. Clearing your browser’s site data removes every item above in one
-          step.
+          are read once to migrate older data and are removed when found. The
+          renamed AI quota key, kontivo-ai-usage, works the same way with one
+          difference: it is read as a fallback so a count saved under it continues
+          under sow-ai-usage-v1, and the old key is left in place until you clear
+          your browser data. Two sessionStorage keys, both temporary: sow.client.id
+          holds a random per-tab identifier so items inside a session can be
+          labeled “mine”, and sow.report.tool.v1 carries the tool name once — from
+          a tool page’s report link into the request form — and is removed the
+          moment it is read. Both vanish when the tab closes. Clearing your
+          browser’s site data removes every item above in one step.
         </ProseP>
       </div>
 
       <div className="space-y-4">
         <ProseH2 id="p-7">7. Service worker and offline cache</ProseH2>
+        {/* keep in sync with VERSION in public/sw.js */}
         <ProseP>
-          In production builds the site registers a service worker (the shell cache
-          is versioned — currently sow-shell-v23) to make the product work
+          In production builds the site registers a service worker (the shell
+          cache is versioned — v25 as of this writing; the current value is
+          always at the top of public/sw.js) to make the product work
           offline. It precaches the
           app shell, the instant tool pages and the immutable build assets those pages
           reference, so a repeat visit opens instantly on a weak network and an

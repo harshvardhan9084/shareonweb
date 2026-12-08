@@ -496,10 +496,16 @@ export function PresentPanel({
   }
 
   const broadcastIndex = useCallback(
-    (i: number) => {
-      void client
-        ?.sendAppEvent('present:index', { index: i }, { persist: true })
-        .catch(() => undefined)
+    (i: number, revertTo: number) => {
+      const c = client
+      if (!c) return
+      c.sendAppEvent('present:index', { index: i }, { persist: true }).catch(() => {
+        // Revert the optimistic slide change and say so — a silent no-op
+        // would leave the presenter believing the room moved with them.
+        indexRef.current = revertTo
+        setIndex(revertTo)
+        toast.error('Could not change the slide — the room may be reconnecting. Try again in a moment.')
+      })
     },
     [client],
   )
@@ -508,9 +514,10 @@ export function PresentPanel({
     if (!isPresenter) return
     const clamped = Math.max(0, Math.min(i, Math.max(0, slidesRef.current.length - 1)))
     if (clamped === indexRef.current) return
+    const prev = indexRef.current
     indexRef.current = clamped
     setIndex(clamped)
-    broadcastIndex(clamped)
+    broadcastIndex(clamped, prev)
   }
 
   function addSlideObject(slide: Slide) {
@@ -610,7 +617,10 @@ export function PresentPanel({
   function removeSlide(id: string) {
     const c = client
     if (!c || !isPresenter) return
-    const victim = slidesRef.current.find((s) => s.id === id)
+    const victimIndex = slidesRef.current.findIndex((s) => s.id === id)
+    if (victimIndex === -1) return
+    const victim = slidesRef.current[victimIndex]
+    const prevIndex = indexRef.current
     const next = slidesRef.current.filter((s) => s.id !== id)
     slidesRef.current = next
     setSlides(next)
@@ -618,21 +628,40 @@ export function PresentPanel({
     const moved = clamped !== indexRef.current
     indexRef.current = clamped
     if (moved) setIndex(clamped)
-    void c.sendAppEvent('present:slide:remove', { id }, { persist: true }).catch(() => undefined)
-    if (victim?.fileId) {
-      // the backing file leaves every device's session storage too
-      void c.removeFile(victim.fileId).catch(() => undefined)
-    }
-    const url = localUrlsRef.current[id]
-    if (url) {
-      URL.revokeObjectURL(url)
-      setLocalUrls(({ [id]: _gone, ...rest }) => rest)
-    }
-    setNotes((prev) => {
-      const nextNotes = { ...prev }
-      delete nextNotes[id]
-      return nextNotes
-    })
+    // Local URL and notes cleanup waits for the room to acknowledge the
+    // removal — on failure the slide (and its preview URL) comes back.
+    void c
+      .sendAppEvent('present:slide:remove', { id }, { persist: true })
+      .then(() => {
+        const url = localUrlsRef.current[id]
+        if (url) {
+          URL.revokeObjectURL(url)
+          setLocalUrls(({ [id]: _gone, ...rest }) => rest)
+        }
+        setNotes((prev) => {
+          const nextNotes = { ...prev }
+          delete nextNotes[id]
+          return nextNotes
+        })
+        if (victim.fileId) {
+          // the backing file leaves every device's session storage too
+          return c.removeFile(victim.fileId).catch(() =>
+            toast.error(
+              'The slide was removed, but its file could not be deleted — the room may be reconnecting. It will go when the session ends.',
+            ),
+          )
+        }
+      })
+      .catch(() => {
+        // Revert the optimistic removal: slide back at its old slot, index back.
+        const restored = [...slidesRef.current]
+        restored.splice(Math.min(victimIndex, restored.length), 0, victim)
+        slidesRef.current = restored
+        setSlides(restored)
+        indexRef.current = prevIndex
+        setIndex(prevIndex)
+        toast.error('Could not remove the slide — the room may be reconnecting. Try again in a moment.')
+      })
   }
 
   function onStageKeyDown(e: ReactKeyboardEvent<HTMLDivElement>) {
@@ -1020,7 +1049,7 @@ export function PresentPanel({
                           e.stopPropagation()
                           removeSlide(s.id)
                         }}
-                        className="absolute right-1 top-1 -m-1 flex size-7 items-center justify-center rounded-full bg-black/70 text-white opacity-100 transition hover:bg-destructive focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white md:opacity-0 md:group-hover:opacity-100"
+                        className="absolute right-1 top-1 -m-2 flex size-9 items-center justify-center rounded-full bg-black/70 text-white opacity-100 transition hover:bg-destructive focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white md:opacity-0 md:group-hover:opacity-100"
                         aria-label={`Remove slide ${i + 1}`}
                       >
                         <X className="size-3" aria-hidden="true" />

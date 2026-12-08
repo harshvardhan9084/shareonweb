@@ -271,8 +271,12 @@ export function TypingTestTool() {
                 <span key={i} className="mr-2 text-muted-foreground/70">{w}</span>
               ))}
               <span className="mr-2 rounded-md bg-primary/10 px-0.5 font-medium">{renderActiveWord()}</span>
+              {/* Keys are the words' absolute index, not the window slot:
+                  keying the slot re-created 13 DOM text nodes on every word
+                  advance; the absolute key lets React reuse the spans and
+                  only the entering/leaving word updates. */}
               {words.slice(wordIndex + 1, wordIndex + 14).map((w, i) => (
-                <span key={i} className="mr-2 text-foreground/60">{w}</span>
+                <span key={wordIndex + 1 + i} className="mr-2 text-foreground/60">{w}</span>
               ))}
             </p>
           )}

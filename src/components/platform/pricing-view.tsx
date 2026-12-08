@@ -118,7 +118,7 @@ export function PricingView() {
         </div>
         <ProseP>
           A star makes the repository easier to find for the next person; a shared
-          link is how a hundred tools have already reached their users. If you
+          link is how these tools have already reached their users. If you
           want to give feedback instead,{' '}
           <a
             {...spaAnchorProps('/rate', () => navigate({ name: 'rate' }))}

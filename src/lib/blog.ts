@@ -76,7 +76,7 @@ export const POSTS: BlogPost[] = [
           'm — open the menu (the hamburger in the header).',
           '? — open the keyboard shortcuts sheet.',
           'g then h — Discover (home). g then s — My Sessions. g then c — Help Center.',
-          'Ctrl K or ⌘K — the command palette: start any of the 100 tools, join a session by code, or jump to any page.',
+          'Ctrl K or ⌘K — the command palette: start any tool, join a session by code, or jump to any page.',
         ],
         paragraphs: [
           'Single keys and the g-sequences only fire when you are not typing in an input, so they never fight with the tools themselves. Escape closes whatever you opened — menu, palette, dialog — in the order you opened it.',
@@ -135,7 +135,7 @@ export const POSTS: BlogPost[] = [
       {
         heading: 'Nothing ships half-done',
         paragraphs: [
-          'A tool is either behind all eight gates or it is not in the catalog. There is no staging drawer, no "beta" tab, no hidden list. The registry counts exactly what is live — a hundred today — and the sitemap lists exactly those pages. When a batch ships, every QA phase runs against the real page in a real browser, not a snapshot of intent.',
+          'A tool is either behind all eight gates or it is not in the catalog. There is no staging drawer, no "beta" tab, no hidden list. The registry counts exactly what is live, and the sitemap lists exactly those pages. When a batch ships, every QA phase runs against the real page in a real browser, not a snapshot of intent.',
         ],
       },
     ],

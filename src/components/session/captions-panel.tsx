@@ -196,14 +196,47 @@ export function CaptionsPanel({
   })
   const restartTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
   const feedRef = useRef<HTMLDivElement>(null)
-  const rebuiltRef = useRef(false)
+  // Boundary of the snapshot replay: anchors on the last applied event's
+  // identity, not the array length — the relay's history ring trims from the
+  // front at 400 events, so a fresh snapshot can be the SAME length with a
+  // shifted prefix. Everything after the boundary in a fresh snapshot is new.
+  const boundaryRef = useRef<{ len: number; key: string | null }>({ len: 0, key: null })
 
   // ------------------------------------------------- rebuild from snapshot
+  // Rebuild the feed from the join snapshot; on every fresh snapshot (one
+  // arrives on each reconnect) process only the NEW events, so caption lines
+  // spoken while offline appear after reconnecting. Own events are skipped
+  // in incremental batches: they were already applied optimistically at send
+  // time (or never reached the relay while offline). The first batch
+  // replays the full history (late joiners / reloads).
   useEffect(() => {
-    if (rebuiltRef.current) return
-    rebuiltRef.current = true
+    if (initialEvents.length === 0) return
+    const keyOf = (ev: AppEvent) => `${ev.type}|${ev.from}|${ev.at}`
+    const prev = boundaryRef.current
+    const newLastKey = keyOf(initialEvents[initialEvents.length - 1])
+    let start: number
+    if (prev.key === null) {
+      start = 0 // first snapshot for this mount — full replay
+    } else if (newLastKey === prev.key) {
+      return // nothing new since the last snapshot we applied
+    } else {
+      let found = -1
+      for (let i = initialEvents.length - 1; i >= 0; i--) {
+        if (keyOf(initialEvents[i]) === prev.key) {
+          found = i
+          break
+        }
+      }
+      if (found >= 0) start = found + 1
+      else if (initialEvents.length > prev.len) start = prev.len
+      else return // history changed underneath us (relay restart) — keep local state
+    }
+    boundaryRef.current = { len: initialEvents.length, key: newLastKey }
+    const incremental = prev.key !== null
+    const fresh = initialEvents.slice(start)
     const restored: CaptionLine[] = []
-    for (const ev of initialEvents) {
+    for (const ev of fresh) {
+      if (incremental && ev.from === selfId) continue
       if (ev.type !== 'cap:line') continue
       const p = asRecord(ev.payload)
       const text = typeof p?.text === 'string' ? p.text.trim() : ''
@@ -211,10 +244,12 @@ export function CaptionsPanel({
       const lang = typeof p?.lang === 'string' ? p.lang : ''
       restored.push({ id: uid(), text, lang, by: ev.name, at: ev.at, mine: ev.from === selfId })
     }
-    // One-time snapshot hydration — deferred to a microtask to avoid a
-    // synchronous cascading render from the effect body.
+    // Deferred to a microtask to avoid a synchronous cascading render from
+    // the effect body; appends are functional so optimistic lines survive.
     queueMicrotask(() => {
-      setLines(restored.slice(-MAX_LINES))
+      if (restored.length > 0) {
+        setLines((prev) => [...prev, ...restored].slice(-MAX_LINES))
+      }
     })
   }, [initialEvents, selfId])
 
@@ -298,10 +333,11 @@ export function CaptionsPanel({
   }, [translateOn, targetLang, queueTranslations])
 
   // ----------------------------------------------------------------- sending
-  const sendLine = useCallback(async (text: string, lang: string) => {
+  /** Broadcast one caption line; true when the room acknowledged it. */
+  const sendLine = useCallback(async (text: string, lang: string): Promise<boolean> => {
     const c = clientRef.current
     const clean = text.trim().slice(0, MAX_CAPTION_CHARS)
-    if (!c || !clean) return
+    if (!c || !clean) return false
     try {
       await c.sendAppEvent('cap:line', { text: clean, lang }, { persist: true })
       // Optimistic — own persisted echo is skipped in the listener.
@@ -321,8 +357,10 @@ export function CaptionsPanel({
       if (translateOnRef.current) {
         queueTranslations([clean], baseOfLang(lang))
       }
+      return true
     } catch {
       toast.error('Could not send the caption, check the connection.')
+      return false
     }
   }, [queueTranslations])
 
@@ -461,6 +499,7 @@ export function CaptionsPanel({
   // ------------------------------------------------------------- cleanup
   useEffect(() => {
     const timers = restartTimersRef.current
+    const pending = pendingRef.current
     return () => {
       enabledRef.current = false
       const rec = recRef.current
@@ -481,7 +520,7 @@ export function CaptionsPanel({
         clearTimeout(flushTimerRef.current)
         flushTimerRef.current = null
       }
-      pendingRef.current.clear()
+      pending.clear()
     }
   }, [])
 
@@ -741,7 +780,7 @@ export function CaptionsPanel({
               )
             })}
             {interim && (
-              <div>
+              <div aria-hidden="true">
                 <p className="text-[11px] font-semibold text-stage-muted">
                   You
                   <span className="ml-1.5 font-normal italic text-stage-muted/70">hearing…</span>
@@ -764,8 +803,11 @@ export function CaptionsPanel({
             onSubmit={(e) => {
               e.preventDefault()
               const text = manualDraft
-              setManualDraft('')
-              void sendLine(text, '')
+              void sendLine(text, '').then((ok) => {
+                // Clear only after the room acknowledged the line; on failure
+                // the draft stays so nothing typed is silently dropped.
+                if (ok) setManualDraft('')
+              })
             }}
           >
             <Input

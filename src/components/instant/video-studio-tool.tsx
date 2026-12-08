@@ -120,6 +120,11 @@ type CutMode = 'fast' | 'precise'
 
 const CRF: Record<Quality, number> = { high: 20, balanced: 23, small: 28, custom: 23 }
 
+// A job holds the video in memory three times over: the File object, the
+// Uint8Array copied out of it, and ffmpeg's own copy in the wasm heap
+// (MEMFS). Past this the tab is more likely to die than to finish.
+const MAX_INPUT_BYTES = 300 * 1024 ** 2
+
 /* ------------------------------- component -------------------------------- */
 
 export function VideoStudioTool() {
@@ -187,6 +192,12 @@ export function VideoStudioTool() {
     onDone: (blob: Blob, bytes: number) => void,
     fail: (msg: string) => void,
   ) {
+    if (file.size > MAX_INPUT_BYTES) {
+      fail(
+        `That video is ${formatBytes(file.size)} — this page caps at 300 MB per video, because the job holds the file in memory three times over: the File, the bytes copied out of it, and ffmpeg's own copy inside the wasm heap. Desktop ffmpeg handles anything bigger.`,
+      )
+      return
+    }
     setBusy(true)
     setProgress(0)
     setResult(null)

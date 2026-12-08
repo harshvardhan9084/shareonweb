@@ -1,15 +1,21 @@
 'use client'
 
 // /status — an honest, client-side check of what this deployment is running.
-// The only live signal available without a monitoring backend is
-// /api/relay-config (same-origin, relative URL), so the page fetches it with
-// no-store, times the round-trip with performance.now(), and reports exactly
-// what the endpoint returns: the relay URL (host only) or the honest fallback
-// note. No uptime percentages, no incident history — none of that is
-// measured, so none of it is shown. Semantics mirror the comments in
-// src/app/api/relay-config/route.ts.
+// Two live signals, both from your browser, without a monitoring backend:
+// 1. /api/relay-config (same-origin, relative URL) — fetched with no-store and
+//    timed with performance.now(); it names the relay this deployment uses
+//    (host only) or the honest fallback note. Semantics mirror the comments
+//    in src/app/api/relay-config/route.ts.
+// 2. The relay's own /health endpoint — when a relay is named, the page probes
+//    it directly, the same host a join would hit (see warmRelay() in
+//    src/lib/relay-endpoint.ts for the URL shape). The relay answers /health
+//    WITHOUT CORS headers, so the response body and status are opaque
+//    cross-origin; the probe uses mode:'no-cors' and reads only what is true:
+//    the relay answered, or it did not. Each row is labeled by exactly what it
+//    verified. No uptime percentages, no incident history — none of that is
+//    measured, so none of it is shown.
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ContentShell, ProseH2, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
 import { SITE_RELATED } from '@/lib/related-links'
 import { Button } from '@/components/ui/button'
@@ -28,6 +34,37 @@ type Check =
   | { phase: 'ok'; ms: number; config: RelayConfig }
   | { phase: 'error' }
 
+// The second step, after the config endpoint names a relay: probe that relay's
+// /health directly. mode:'no-cors' because the relay sends no CORS headers on
+// /health (only the webhook route does) — a default-mode fetch would reject on
+// a perfectly healthy relay. The trade is deliberate: the browser cannot read
+// the status code, but it CAN tell "the host answered" from "no answer in 15s",
+// and the row says only that.
+type RelayProbe =
+  | { state: 'idle' }
+  | { state: 'probing' }
+  | { state: 'answered' }
+  | { state: 'no-answer' }
+
+const RELAY_PROBE_TIMEOUT_MS = 15_000
+
+async function probeRelayHealth(relayUrl: string): Promise<'answered' | 'no-answer'> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), RELAY_PROBE_TIMEOUT_MS)
+  try {
+    await fetch(`${relayUrl}/health`, {
+      mode: 'no-cors',
+      cache: 'no-store',
+      signal: controller.signal,
+    })
+    return 'answered'
+  } catch {
+    return 'no-answer'
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 function relayHost(relayUrl: string): string | null {
   try {
     return new URL(relayUrl).host
@@ -39,9 +76,14 @@ function relayHost(relayUrl: string): string | null {
 export function StatusView() {
   const navigate = usePlatform((s) => s.navigate)
   const [check, setCheck] = useState<Check>({ phase: 'loading' })
+  const [probe, setProbe] = useState<RelayProbe>({ state: 'idle' })
+  // Guards against a stale probe overwriting the result of a newer one when
+  // the Check again button is pressed mid-probe.
+  const probeSeq = useRef(0)
 
   const runCheck = useCallback(async () => {
     setCheck({ phase: 'loading' })
+    setProbe({ state: 'idle' })
     const started = performance.now()
     try {
       // Same-origin, relative URL only — this page checks from YOUR browser.
@@ -49,6 +91,13 @@ export function StatusView() {
       if (!res.ok) throw new Error(`config endpoint returned ${res.status}`)
       const config = (await res.json()) as RelayConfig
       setCheck({ phase: 'ok', ms: Math.round(performance.now() - started), config })
+      if (config.relayUrl) {
+        // The config endpoint's word is not verification — probe the relay.
+        const seq = ++probeSeq.current
+        setProbe({ state: 'probing' })
+        const result = await probeRelayHealth(config.relayUrl)
+        if (seq === probeSeq.current) setProbe({ state: result })
+      }
     } catch {
       setCheck({ phase: 'error' })
     }
@@ -60,8 +109,43 @@ export function StatusView() {
 
   const relayRow = (() => {
     if (check.phase !== 'ok') return null
-    if (check.config.relayUrl) {
-      const host = relayHost(check.config.relayUrl)
+    if (!check.config.relayUrl) {
+      return (
+        <li className="flex items-start gap-3 px-4 py-3.5">
+          <span
+            className="mt-1.5 size-2 shrink-0 rounded-full bg-warning"
+            aria-hidden="true"
+          />
+          <div className="min-w-0">
+            <p className="text-sm font-medium">Relay — not configured</p>
+            <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
+              This deployment runs the fallback registry — live sessions may not
+              register. The app itself still works; instant tools are unaffected.
+            </p>
+          </div>
+        </li>
+      )
+    }
+    const host = relayHost(check.config.relayUrl)
+    if (probe.state === 'probing') {
+      return (
+        <li className="flex items-start gap-3 px-4 py-3.5">
+          <span
+            className="mt-1.5 size-2 shrink-0 rounded-full bg-muted-foreground/40"
+            aria-hidden="true"
+          />
+          <div className="min-w-0">
+            <p className="text-sm font-medium">Relay — checking…</p>
+            <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
+              Probing the relay’s own /health endpoint at{' '}
+              <span className="font-mono text-xs">{host ?? 'the configured origin'}</span> (up to
+              15 seconds).
+            </p>
+          </div>
+        </li>
+      )
+    }
+    if (probe.state === 'answered') {
       return (
         <li className="flex items-start gap-3 px-4 py-3.5">
           <span
@@ -69,11 +153,13 @@ export function StatusView() {
             aria-hidden="true"
           />
           <div className="min-w-0">
-            <p className="text-sm font-medium">Session relay — reachable</p>
+            <p className="text-sm font-medium">Relay — reachable</p>
             <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
-              Live sessions register on the hosted relay at{' '}
-              <span className="font-mono text-xs">{host ?? 'the configured origin'}</span>. Room
-              state lives only for the session’s life, at most 24 hours.
+              Verified for real: your browser probed the relay’s own /health endpoint at{' '}
+              <span className="font-mono text-xs">{host ?? 'the configured origin'}</span> and the
+              relay answered. Cross-origin answers are opaque to a page, so this checks that the
+              relay is up — not every room feature. Room state lives only for the session’s life,
+              at most 24 hours.
             </p>
           </div>
         </li>
@@ -82,14 +168,16 @@ export function StatusView() {
     return (
       <li className="flex items-start gap-3 px-4 py-3.5">
         <span
-          className="mt-1.5 size-2 shrink-0 rounded-full bg-warning"
+          className="mt-1.5 size-2 shrink-0 rounded-full bg-destructive"
           aria-hidden="true"
         />
         <div className="min-w-0">
-          <p className="text-sm font-medium">Session relay — not configured</p>
+          <p className="text-sm font-medium">Relay — unreachable</p>
           <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
-            This deployment runs the fallback registry — live sessions may not
-            register. The app itself still works; instant tools are unaffected.
+            The relay at <span className="font-mono text-xs">{host ?? 'the configured origin'}</span>{' '}
+            did not answer a /health request from this browser within 15 seconds, so new sessions
+            may not register right now. Sessions already connected keep working, and a hosted
+            relay nobody has touched recently may simply be waking up — check again in a minute.
           </p>
         </div>
       </li>
@@ -101,7 +189,7 @@ export function StatusView() {
       related={SITE_RELATED["status"]}
       eyebrow="Status"
       title="What your browser can verify right now"
-      description="There is no uptime monitor to page — so instead of pretending, this page runs a real check from your browser: it asks the same-origin config endpoint what relay this deployment is using, and times the round-trip."
+      description="There is no uptime monitor to page — so instead of pretending, this page runs real checks from your browser: it asks the same-origin config endpoint what relay this deployment uses, then probes that relay's own /health endpoint and labels each row by what actually answered."
     >
       <div className="space-y-4">
         <ProseH2>Live check</ProseH2>
@@ -132,6 +220,8 @@ export function StatusView() {
           {check.phase === 'ok' && (
             <p className="text-sm text-muted-foreground">
               Config endpoint answered in {check.ms} ms from your browser.
+              {probe.state === 'answered' && ' The relay answered the health probe.'}
+              {probe.state === 'no-answer' && ' The relay did not answer the health probe.'}
             </p>
           )}
           {check.phase === 'error' && (
@@ -166,7 +256,8 @@ export function StatusView() {
           names any exception), and existing sessions that
           are already connected keep working. The milliseconds shown are the rough
           round-trip of the config request itself — a connectivity probe, not a
-          benchmark.
+          benchmark. The relay row is verified against the relay itself: the page
+          probes its /health endpoint the way a join would, from your browser.
         </ProseP>
         <ProseUL
           items={[
@@ -178,8 +269,10 @@ export function StatusView() {
             </>,
             <>
               <Wifi className="mr-1 inline size-3.5 shrink-0 align-[-2px]" aria-hidden="true" />
-              Session relay: one HTTP request, answered with the deployment’s
-              actual configuration — the same one the app uses to join rooms.
+              Session relay: two requests — the config endpoint names the relay, then the
+              page probes that relay’s own /health endpoint directly from your browser and
+              labels the row by what answered (the relay sends no CORS headers on /health, so
+              the probe reads reachability, not the response body).
             </>,
           ]}
         />

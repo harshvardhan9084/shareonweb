@@ -1,62 +1,35 @@
 // ShareOnWeb service worker — the offline shell.
 //
-// Caches the app shell (landing HTML, immutable build assets, brand icons) so
-// a repeat visit or installed PWA opens instantly on a weak network and the
-// shell still opens with no connection at all. Live traffic is never touched:
-// the relay socket (which rides this origin via the gateway query), session
-// join links and every API call pass straight through — ShareOnWeb runs
-// between live browsers, and nothing here pretends otherwise.
+// Caches the app shell and the most-visited tool shells so a repeat visit or
+// installed PWA opens instantly on a weak network and the shell still opens
+// with no connection at all. Every other tool page fills the cache
+// opportunistically: the navigate handler below stores each page (plus the
+// /_next/static assets its HTML references) on first visit. Live traffic is
+// never touched: the relay socket (which rides this origin via the gateway
+// query), session join links and every API call pass straight through —
+// ShareOnWeb runs between live browsers, and nothing here pretends otherwise.
 //
 // Bump VERSION whenever the precache list or a strategy changes; activation
 // deletes every older cache.
-const VERSION = 'sow-shell-v24'
+const VERSION = 'sow-shell-v25'
 
-// Instant tools open and run entirely in the browser, so their page shells
-// (the server HTML plus every /_next/static asset the HTML references) are
-// precached at install — after that, opening /zip, /qr or /json on a plane
-// actually works. Live-tool pages are deliberately NOT precached: a session
-// tool without a connection is a false promise, and those stay on the
-// network-first path with the honest offline fallback.
-// MIRROR RULE: this list must mirror the instant ids in src/lib/registry.ts;
-// scripts/final-qa.sh asserts every entry answers 200 through the gateway.
-const INSTANT_TOOLS = [
-  '/zip', '/image', '/hash', '/encode', '/json', '/text', '/password', '/qr',
-  '/pdf', '/pdf-view', '/pdf-text', '/images-to-pdf', '/office-view', '/epub-view',
-  '/audio', '/gif', '/frame-grab', '/recorder', '/upscaler',
-  '/archive', '/file-tools', '/encrypt', '/meta-scrub', '/jwt', '/hash-file-batch',
-  '/cron', '/diff', '/uuid', '/convert-units',
-  '/lorem', '/fake-data', '/css-tools', '/meta-tags', '/barcode',
-  '/calculator', '/percentage', '/date-calculator', '/bmi', '/loan',
-  '/timer', '/picker', '/regex', '/csv', '/color',
-  '/signature', '/invoice', '/timezone', '/pdf-to-image', '/device-test',
-  '/beautify', '/favicon', '/watermark', '/typing-test', '/markdown',
-  '/stats', '/number-to-words', '/morse', '/font-changer', '/emoji',
-  '/json-to-ts', '/compress-pdf', '/time-card', '/grade', '/todo',
-  '/meme', '/svg-convert', '/cipher', '/due-date', '/word-frequency',
-  '/vcard', '/calendar-link', '/px-rem', '/binary',
-  '/sound-tools', '/tts', '/fuel-cost', '/salary', '/sleep',
-  '/pace', '/one-rep-max', '/fraction', '/quadratic',
-  '/spreadsheet', '/chart-maker', '/resume', '/video-studio',
-  '/bg-remove', '/speed-test',
-  '/ocr-studio', '/duplicate-file-finder', '/citation-generator', '/api-tester', '/sql-playground',
-  '/og-preview', '/doc-summarizer', '/chat-with-pdf', '/email-assistant',
-  '/meeting-notes', '/ai-translator', '/grammar-studio', '/flashcards',
-  '/mini-crm', '/quotation', '/appointment-scheduler', '/mind-map',
-  '/expense-tracker', '/inventory-manager', '/payment-reminder', '/proposal-builder',
-  '/profit-loss-calculator', '/quiz-generator', '/study-planner', '/math-solver',
-  '/flowchart-maker',
-  '/color-palette-extractor', '/password-strength', '/html-css-playground',
-]
-
-const SHELL_ASSETS = [
-  '/',
-  '/offline.html',
-  '/manifest.webmanifest',
-  '/favicon.svg',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/icon-maskable-512.png',
-  '/icons/apple-touch-icon.png',
+// R33: install precaches the shell plus the ten most-used tool shells — no
+// longer the whole catalog. The v24 install loop fetched 115 tool-page HTMLs
+// sequentially and gated skipWaiting() on the entire download: a first visit
+// pulled the whole site over mobile data, and after every VERSION bump the
+// new worker sat waiting on that loop before it could activate. Now the
+// install is small, and offline coverage of every other tool page still
+// grows through the navigate handler's cache.put on first visit. The tool
+// shells are landing pages, not live rooms: one fetched offline still shows
+// the tool's start surface, and starting a session still needs the network
+// (session-code links themselves never enter the cache — the navigate
+// handler's session logic below is unchanged).
+// MIRROR RULE: every quoted path below must be a real, live route —
+// scripts/final-qa.sh asserts each quoted path in this file answers 200.
+const SHELL_ASSETS = ['/', '/offline.html']
+const TOOL_SHELL_PATHS = [
+  '/qr', '/share', '/calculator', '/password', '/notepad',
+  '/call', '/screen', '/camera', '/percentage', '/markdown',
 ]
 
 /** Fetch a page, cache it, and cache every build asset its HTML references. */
@@ -99,9 +72,12 @@ self.addEventListener('install', (event) => {
       await Promise.allSettled(
         SHELL_ASSETS.map((asset) => cache.add(new Request(asset, { cache: 'reload' }))),
       )
-      // Instant-tool shells, one page at a time: a flaky network degrades to
-      // fewer cached tools instead of failing the whole install.
-      for (const path of INSTANT_TOOLS) {
+      // Instant-tool shells are gone from install (R33): only the shell set
+      // and the ten most-used tool shells precache here — one page at a
+      // time, so a flaky network degrades to fewer cached tools instead of
+      // failing the whole install. Every other tool page is cached on first
+      // visit by the navigate handler below.
+      for (const path of TOOL_SHELL_PATHS) {
         try {
           await cacheToolShell(cache, path)
         } catch {
@@ -167,9 +143,11 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Navigations: network first with a short timeout, then the best cached
-  // surface. Tool and home navigations refresh the shell cache as they pass;
-  // session links never enter the cache (ephemeral by design) and fall back
-  // to the honest offline page instead of a stale session view.
+  // surface. Tool and home navigations refresh the shell cache as they pass —
+  // since R33 this is also how every tool page beyond the small install list
+  // lands in the cache on first visit. Session links never enter the cache
+  // (ephemeral by design) and fall back to the honest offline page instead of
+  // a stale session view.
   if (request.mode === 'navigate') {
     const isSessionLink =
       url.searchParams.has('s') ||

@@ -100,7 +100,7 @@ const FAQ = [
   },
   {
     q: 'Is it encrypted?',
-    a: 'Traffic runs over HTTPS/WSS, so it is encrypted in transit. ShareOnWeb never stores your content after a session ends. Full end-to-end encrypted peer-to-peer (for video and large files) is on the roadmap.',
+    a: 'Traffic runs over HTTPS/WSS, so it is encrypted in transit, and calls and screen sharing are encrypted a second time by the WebRTC layer itself, browser to browser. ShareOnWeb never stores your content after a session ends. The one gap we state plainly: file chunks that fall back through the relay — when no direct browser-to-browser path is possible — are not end-to-end encrypted yet.',
   },
   {
     q: 'Why did the connection drop?',

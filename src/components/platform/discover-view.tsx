@@ -17,7 +17,7 @@
 // the app icons and the header, with the tile centring fixed at the source
 // (the globe on the utmost centre of every icon).
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { memo, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { AppIcon } from '@/components/platform/app-icon'
 import { InstallBanner } from '@/components/platform/install-banner'
 import { YourToolsStrip } from '@/components/platform/your-tools-strip'
@@ -106,12 +106,38 @@ const DETOURS: Array<{ detour: string; icon: typeof Cable; fix: string; appId: s
   },
 ]
 
+// ---------------------------------------------------------------- registry math
+// The registry never changes at runtime, so every pure derivation of it is
+// computed ONCE at module scope instead of per render — and typing in the
+// hero search re-renders this component per keystroke, which used to re-run
+// all of these filters every time (R33). getLiveApps() and appsByCategory()
+// return fresh filtered arrays on each call; the maps below pin one result.
+const LIVE_APPS = getLiveApps()
+const LIVE_COUNT = LIVE_APPS.length
+const SESSION_TOOL_COUNT = LIVE_APPS.filter((a) => a.kind !== 'instant').length
+const APPS_BY_CATEGORY = new Map(CATEGORIES.map((c) => [c.id, appsByCategory(c.id)]))
+const LIVE_APPS_BY_CATEGORY = new Map(
+  CATEGORIES.map((c) => [
+    c.id,
+    (APPS_BY_CATEGORY.get(c.id) ?? []).filter((a) => a.status === 'live'),
+  ]),
+)
+const THEME_DIVISIONS = CATEGORIES.map((c) => ({
+  id: c.id,
+  label: c.label,
+  icon: c.icon,
+  count: LIVE_APPS_BY_CATEGORY.get(c.id)?.length ?? 0,
+}))
+
 // R21: the tool card, shared by the category grid and the "AI tools" tab —
 // one definition so the AI badge lands everywhere the same way. A real anchor
 // with the tool's own path: the URL shows in the status bar on hover and the
 // browser context menu offers "open in new tab". Modifier clicks keep their
 // native behavior; a plain click stays inside the SPA.
-function ToolCard({ app, openApp }: { app: AppDef; openApp: (id: string) => void }) {
+// memo (R33): the app object comes from the module-scope registry maps and
+// openApp is a zustand store action (stable reference), so a keystroke in
+// the hero search re-renders DiscoverView without re-rendering every card.
+const ToolCard = memo(function ToolCard({ app, openApp }: { app: AppDef; openApp: (id: string) => void }) {
   const live = app.status === 'live'
   const body = (
     <>
@@ -187,7 +213,7 @@ function ToolCard({ app, openApp }: { app: AppDef; openApp: (id: string) => void
       )}
     </li>
   )
-}
+})
 
 // The momentum row (R29): the changelog is the site's diary, yet home never
 // surfaced it — a returning visitor could not see the site moving. This reads
@@ -266,14 +292,17 @@ export function DiscoverView() {
   // The combobox popup — the same condition that rendered the list before;
   // the ARIA wiring reuses it for aria-expanded.
   const suggestionsOpen = focused && results.length > 0
-  const liveCount = getLiveApps().length
+  // Registry-derived numbers are module constants (see the top of the file):
+  // the registry never changes at runtime, so recomputing them per render —
+  // per keystroke, really — was pure waste.
+  const liveCount = LIVE_COUNT
   const startApps = INSTANT_START_APPS.slice(0, 3)
 
-  // The live stat band: every number on this page derives from the registry
-  // at render time, so when a tool ships, the landing updates itself — the
-  // owner's rule that "100" was never a permanent truth, just the current
-  // count.
-  const sessionToolCount = getLiveApps().filter((a) => a.kind !== 'instant').length
+  // The live stat band: every number on this page derives from the registry,
+  // so when a tool ships (and the page rebuilds), the landing updates itself
+  // — the owner's rule that "100" was never a permanent truth, just the
+  // current count.
+  const sessionToolCount = SESSION_TOOL_COUNT
   // R23 (owner verdict): the six-tile band had to go. Its four sub-buckets
   // summed to 140, not 130 — the AI tile double-counted the server-assisted
   // one — and the "one stop at the server" tile left with them. The band is
@@ -284,12 +313,6 @@ export function DiscoverView() {
   // one of the child cards. Data-flow honesty stays the paragraph's job —
   // with words, not a competing number.
   const themeCount = CATEGORIES.length
-  const themeDivisions = CATEGORIES.map((c) => ({
-    id: c.id,
-    label: c.label,
-    icon: c.icon,
-    count: appsByCategory(c.id).filter((a) => a.status === 'live').length,
-  }))
 
   // Close the suggestion dropdown on outside click and on blur (focusout
   // bubbles, so a keyboard user tabbing out of the list closes it too — the
@@ -299,8 +322,14 @@ export function DiscoverView() {
     setActiveIndex(-1)
   }
   useEffect(() => {
+    // closeSuggestions inlined (the same two setters) so this listener can
+    // subscribe exactly once with an honest empty dependency list
+    // (react-hooks/exhaustive-deps).
     function onDocMousedown(e: MouseEvent) {
-      if (searchRef.current && !searchRef.current.contains(e.target as Node)) closeSuggestions()
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setFocused(false)
+        setActiveIndex(-1)
+      }
     }
     document.addEventListener('mousedown', onDocMousedown)
     return () => document.removeEventListener('mousedown', onDocMousedown)
@@ -646,9 +675,11 @@ export function DiscoverView() {
       <LatestUpdateRow />
 
       {/* --------------------------------------------------- the live count */}
-      {/* The live stat band: every number is read from the registry at render
-          time, so when a tool ships, the landing updates itself — the owner's
-          rule that "100" was never a permanent truth, just the current count.
+      {/* The live stat band: every number derives from the registry — computed
+          once at module scope (the registry never changes at runtime), so
+          when a tool ships and the page rebuilds, the landing updates itself
+          — the owner's rule that "100" was never a permanent truth, just the
+          current count.
           (R15: the count-up animation is gone with GSAP — the truth renders
           immediately, no script needed.) */}
       <section className="border-b" aria-labelledby="live-stat-heading">
@@ -660,8 +691,7 @@ export function DiscoverView() {
             The catalog, counted live
           </h2>
           <p className="mt-2 max-w-[64ch] text-pretty text-sm leading-relaxed text-muted-foreground">
-            These numbers are read straight from the tool registry every time this page
-            renders — ShareOnWeb ships {liveCount} free tools today, and the counter moves
+            These numbers are read straight from the tool registry — ShareOnWeb ships {liveCount} free tools today, and the counter moves
             the day the next one lands. The two big numbers are the whole catalog and the
             themes it divides into; the cards under them are that division itself, one per
             theme, and they sum exactly to {liveCount} because every tool lives in exactly
@@ -698,7 +728,7 @@ export function DiscoverView() {
             The division of the {liveCount}, every tool counted once:
           </p>
           <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-            {themeDivisions.map((t) => (
+            {THEME_DIVISIONS.map((t) => (
               <li key={t.id}>
                 <a
                   {...spaAnchorProps(`/themes/${t.id}`, () =>
@@ -867,7 +897,7 @@ export function DiscoverView() {
                 as every other theme, same prominence, honest count. */}
             {CATEGORIES.map((cat) => {
               const active = activeCat === cat.id
-              const count = appsByCategory(cat.id).filter((a) => a.status === 'live').length
+              const count = LIVE_APPS_BY_CATEGORY.get(cat.id)?.length ?? 0
               return (
                 <button
                   key={cat.id}
@@ -901,7 +931,7 @@ export function DiscoverView() {
               shows just that category's cards. */}
           <div id="tools-grid" className="mt-6 space-y-9">
             {CATEGORIES.filter((cat) => activeCat === 'all' || activeCat === cat.id).map((cat) => {
-              const apps = appsByCategory(cat.id)
+              const apps = APPS_BY_CATEGORY.get(cat.id) ?? []
               return (
                 <div
                   key={cat.id}
@@ -915,7 +945,7 @@ export function DiscoverView() {
                     </h3>
                     <p className="text-sm text-muted-foreground">{cat.purpose}</p>
                     <span className="ml-auto text-xs text-muted-foreground">
-                      {apps.filter((a) => a.status === 'live').length} of {apps.length} live
+                      {LIVE_APPS_BY_CATEGORY.get(cat.id)?.length ?? 0} of {apps.length} live
                     </span>
                   </div>
                   <ul className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">

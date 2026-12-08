@@ -117,6 +117,7 @@ export function QrScanner({ onCode }: { onCode: (code: string) => void }) {
       streamRef.current?.getTracks().forEach((t) => t.stop())
       streamRef.current = null
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-scoped camera lifecycle: re-running on a new onCode identity would tear down and restart the live stream
   }, [])
 
   if (phase === 'denied' || phase === 'unavailable') {

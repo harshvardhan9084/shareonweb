@@ -70,12 +70,12 @@ export function AppLandingView({ appId }: { appId: string }) {
   useEffect(() => {
     if (!app) return
     const list = variantsOf(app)
-    setModeId(
+    setModeId((current) =>
       list.length > 1
-        ? (list.find((v) => v.id === modeId) ? modeId : app.defaultVariantId ?? list[0].id)
+        ? (list.find((v) => v.id === current) ? current : app.defaultVariantId ?? list[0].id)
         : null,
     )
-  }, [app?.id])
+  }, [app])
 
   if (!app) {
     return (

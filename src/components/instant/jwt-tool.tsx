@@ -621,7 +621,7 @@ export function JwtTool() {
       })()
     }, 200)
     return () => clearTimeout(timer)
-  }, [decoded, secret, jwkInput])
+  }, [parsed, secret, jwkInput])
 
   function insertSample() {
     void buildSampleToken().then((tok) => {

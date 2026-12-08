@@ -59,6 +59,7 @@ export function AccessibilityView() {
             'A skip link is the first Tab stop on every page — “Skip to content” — so the header is stepped past, not waded through.',
             'Focus is always visible: every interactive element shows an outline when focused (:focus-visible), and the ring is never suppressed by resets.',
             'Single keys and two-letter sequences never fire while you are typing in an input, so they never swallow a character you meant to type.',
+            'Live regions carry the moving news without stealing focus: the session chat feed, the captions feed, the presenting stage chip, QR scan results and search result counts all announce their changes politely.',
             'Motion respects the system setting: animations and smooth scrolling turn off under prefers-reduced-motion.',
             'Text uses a body face chosen for 16px readability, and pages reflow to small screens without horizontal scrolling.',
           ]}
@@ -69,7 +70,7 @@ export function AccessibilityView() {
         <ProseH2>Known limitations</ProseH2>
         <ProseUL
           items={[
-            'The live session surfaces — video stages, the shared canvas, pointer-drawn boards — evolve fastest and are the least polished accessibility surface. Screen-reader support inside a live room is thinner than the rest of the site.',
+            'Inside a live room the text side now speaks: chat and captions are live regions, and the room announces participants joining and leaving, new polls, files received, webhook arrivals and the session ending. What remains thinner is the visual half — the video stage, the shared canvas and pointer-drawn boards evolve fastest and are still the least polished accessibility surface.',
             'Some instant tools are inherently visual (image workbench, color studio); their output cannot be fully described in text, though their controls are labeled and reachable.',
             'Color contrast is designed against the tinted paper palette, but combinations in charts and tool previews have not all been audited against AA ratios.',
           ]}
@@ -104,7 +105,7 @@ export function AccessibilityView() {
         </ProseP>
       </div>
 
-      <ProseMeta>Statement date: 2026-11-30. Reviewed as the product ships; the date changes when the statement does.</ProseMeta>
+      <ProseMeta>Statement date: 2026-12-08. Reviewed as the product ships; the date changes when the statement does.</ProseMeta>
     </ContentShell>
   )
 }

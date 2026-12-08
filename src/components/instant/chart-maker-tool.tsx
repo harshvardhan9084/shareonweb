@@ -7,7 +7,7 @@
 // sow-chart-maker-v1), so a reload brings the chart back; Reset sample
 // restores the demo and wipes the stored draft.
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef } from 'react'
 import { useIsDark } from '@/components/platform/theme'
 import {
   BarChart3,
@@ -273,7 +273,6 @@ function arcPath(cx: number, cy: number, r: number, r2: number, a0: number, a1: 
 export function ChartMakerTool() {
   const [draft, setDraft, { reset: resetDraft }] = useDraft<ChartDraft>(DRAFT_KEY, DEFAULT_CHART_DRAFT)
   const { raw, applied, kind, opts, hidden } = draft
-  const [svgText, setSvgText] = useState('')
   const svgRef = useRef<SVGSVGElement>(null)
   // R30: theme-aware ink keeps the on-screen chart legible in dark mode AND
   // keeps SVG/PNG exports portable (real hexes are serialized, never CSS
@@ -297,7 +296,7 @@ export function ChartMakerTool() {
       color: PALETTE[i % PALETTE.length],
       visible: !hidden[i],
     }))
-  }, [applied, isError, JSON.stringify(hidden)])
+  }, [isError, parsed, hidden])
 
   const visibleIdx = useMemo(
     () => seriesMeta.map((s, i) => (s.visible ? i : -1)).filter((i) => i >= 0),
@@ -314,7 +313,7 @@ export function ChartMakerTool() {
       const max = vals.length ? Math.max(...vals) : 0
       return { name, n: vals.length, sum, avg, min, max }
     })
-  }, [applied, isError, parsed])
+  }, [isError, parsed])
 
   /* --------------------------- chart geometry --------------------------- */
 
@@ -442,7 +441,7 @@ export function ChartMakerTool() {
     }))
 
     return { tag: kind as 'bar' | 'line' | 'area', axes: { y0, y1, yTicks, yPix }, cats, bars, lines, bandW }
-  }, [applied, kind, opts.yMin, opts.yMax, isError, parsed, visibleIdx])
+  }, [kind, opts.yMin, opts.yMax, isError, parsed, visibleIdx])
 
   /* ------------------------------ rendering ------------------------------ */
 
@@ -614,12 +613,6 @@ export function ChartMakerTool() {
     }
     img.src = url
   }
-
-  useEffect(() => {
-    const el = svgRef.current
-    if (!el) return
-    setSvgText(new XMLSerializer().serializeToString(el))
-  })
 
   return (
     <div className="flex flex-col gap-4" data-testid="chart-maker-tool">

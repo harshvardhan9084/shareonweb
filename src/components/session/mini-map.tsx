@@ -189,6 +189,32 @@ export function MiniMap({ points, className }: { points: MapPoint[]; className?:
     setView(clampView({ lat: latAtY(newCy, nz), lng: lngAtX(newCx, nz), zoom: nz }))
   }, [])
 
+  // -------------------------------------------------------- keyboard panning
+  // Arrow keys pan by ~10% of the viewport so the map works without a
+  // pointer (Escape has no special meaning here).
+  const panBy = useCallback((dxPx: number, dyPx: number) => {
+    const { lat, lng, zoom } = viewRef.current
+    const cx = worldX(lng, zoom) - dxPx
+    const cy = worldY(lat, zoom) - dyPx
+    setAutoFit(false)
+    setView(clampView({ lat: latAtY(cy, zoom), lng: lngAtX(cx, zoom), zoom }))
+  }, [])
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const { w, h } = sizeRef.current
+    const xStep = w > 0 ? w / 10 : 40
+    const yStep = h > 0 ? h / 10 : 40
+    let dx = 0
+    let dy = 0
+    if (e.key === 'ArrowLeft') dx = xStep
+    else if (e.key === 'ArrowRight') dx = -xStep
+    else if (e.key === 'ArrowUp') dy = yStep
+    else if (e.key === 'ArrowDown') dy = -yStep
+    else return
+    e.preventDefault()
+    panBy(dx, dy)
+  }
+
   // ------------------------------------------------- wheel zoom (non-passive)
   useEffect(() => {
     const el = containerRef.current
@@ -324,18 +350,25 @@ export function MiniMap({ points, className }: { points: MapPoint[]; className?:
     <div
       ref={containerRef}
       data-testid="mini-map"
-      role="application"
+      role="region"
       aria-label="Live map of shared positions"
+      tabIndex={0}
       className={cn(
         'relative touch-none select-none overflow-hidden rounded-xl border bg-stage-soft',
-        'cursor-grab active:cursor-grabbing',
+        'cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
         className,
       )}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
+      onKeyDown={onKeyDown}
     >
+      {/* keyboard instructions for non-pointer use */}
+      <p className="sr-only">
+        Interactive map. Pan by dragging, zoom with the wheel, pinch or the buttons, or focus
+        the map and use the arrow keys to pan.
+      </p>
       {/* tiles */}
       {tiles.map((t) => (
         <img

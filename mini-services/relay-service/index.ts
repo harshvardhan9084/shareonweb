@@ -44,6 +44,7 @@ const MAX_CHAT_CHARS = 2_000;
 const MAX_POLL_QUESTION_CHARS = 200;
 const MAX_POLL_OPTIONS = 6;
 const MAX_POLL_OPTION_CHARS = 100;
+const MAX_POLLS = 50; // per room — oldest poll is evicted to bound room state
 const MAX_NAME_CHARS = 24;
 const MAX_DOC_CHARS = 100_000;
 // -- webhook inspector ------------------------------------------------------
@@ -160,7 +161,7 @@ interface Poll {
   id: string;
   question: string;
   options: { text: string; votes: number }[];
-  voters: Record<string, number>; // socketId -> optionIndex
+  voters: Record<string, number>; // stable clientId -> optionIndex
   createdAt: string;
 }
 
@@ -1246,6 +1247,12 @@ io.on("connection", (socket) => {
       createdAt: nowIso(),
     };
     ctx.room.polls.set(poll.id, poll);
+    // Bound room state: keep the newest MAX_POLLS (Map preserves insertion
+    // order, so the first key is the oldest poll).
+    if (ctx.room.polls.size > MAX_POLLS) {
+      const oldest = ctx.room.polls.keys().next().value;
+      if (oldest !== undefined) ctx.room.polls.delete(oldest);
+    }
 
     io.to(ctx.code).emit("poll:update", { poll: sanitizedPoll(poll) }); // ALL, incl. sender
     touchRoom(ctx.code);
@@ -1263,14 +1270,18 @@ io.on("connection", (socket) => {
       return ack({ ok: false, error: "Invalid option index" });
     }
 
-    const prev = poll.voters[socket.id];
+    // Voters are keyed by the STABLE per-tab clientId, not the volatile
+    // socket.id — a reconnect (new socket.id) must not double-count a vote
+    // that person already cast.
+    const voterKey = ctx.participant.clientId;
+    const prev = poll.voters[voterKey];
     if (prev === undefined) {
       poll.options[optionIndex].votes++;
-      poll.voters[socket.id] = optionIndex;
+      poll.voters[voterKey] = optionIndex;
     } else if (prev !== optionIndex) {
       poll.options[prev].votes = Math.max(0, poll.options[prev].votes - 1);
       poll.options[optionIndex].votes++;
-      poll.voters[socket.id] = optionIndex;
+      poll.voters[voterKey] = optionIndex;
     }
 
     io.to(ctx.code).emit("poll:update", { poll: sanitizedPoll(poll) }); // ALL, incl. sender

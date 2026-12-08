@@ -8,10 +8,15 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { DropZone, downloadBlob, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { DropZone, downloadBlob, formatBytes, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 
 type Dir = 'encode' | 'decode'
 type Source = 'text' | 'file'
+
+// The file path holds the whole data URL as ONE string in state and in the
+// DOM at once, and Base64 runs ~4/3× the file size — past this the tab locks
+// up or dies, so the page refuses honestly instead of pretending to work.
+const FILE_CAP = 50 * 1024 ** 2
 
 function encodeBase64(text: string): string {
   const bytes = new TextEncoder().encode(text)
@@ -59,6 +64,13 @@ export function EncodeTool() {
     setOutput('')
     const file = files[0]
     if (!file) return
+    if (file.size > FILE_CAP) {
+      setError(
+        `That file is ${formatBytes(file.size)} — this page caps at 50 MB per file, because the data URL is one string held in the tab and the page at once (Base64 is about 4/3× the file size). Use a desktop encoder for anything bigger.`,
+      )
+      setFileInfo(null)
+      return
+    }
     setFileInfo({ name: file.name, size: file.size })
     try {
       const dataUrl = await new Promise<string>((resolve, reject) => {

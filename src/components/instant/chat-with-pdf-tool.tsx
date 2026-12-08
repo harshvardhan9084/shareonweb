@@ -24,8 +24,17 @@ const SUGGESTIONS = [
 ]
 
 interface Turn {
+  /** Stable identity for React keys — assigned once at creation from a
+   *  module counter (turns carry no timestamp, and array index keys make the
+   *  whole transcript re-render on every append). */
+  id: number
   role: 'user' | 'assistant'
   content: string
+}
+
+let turnSeq = 0
+function nextTurnId(): number {
+  return ++turnSeq
 }
 
 export function ChatWithPdfTool() {
@@ -82,13 +91,15 @@ export function ChatWithPdfTool() {
     const q = (override ?? question).trim()
     if (!q || !docText || running) return
     const history = turns
-    setTurns((prev) => [...prev, { role: 'user', content: q }])
+    const userTurn: Turn = { id: nextTurnId(), role: 'user', content: q }
+    setTurns((prev) => [...prev, userTurn])
     setQuestion('')
     setRunning(true)
     setError(null)
     try {
       const result = await callAiTask('chat-doc', { docText, question: q, messages: history })
-      setTurns((prev) => [...prev, { role: 'assistant', content: result.text }])
+      const answerTurn: Turn = { id: nextTurnId(), role: 'assistant', content: result.text }
+      setTurns((prev) => [...prev, answerTurn])
     } catch (err) {
       setTurns((prev) => prev.slice(0, -1)) // put the question back
       setQuestion(q)
@@ -162,8 +173,8 @@ export function ChatWithPdfTool() {
               aria-live="polite"
               aria-busy={running}
             >
-              {turns.map((t, i) => (
-                <div key={i} className={t.role === 'user' ? 'text-right' : ''}>
+              {turns.map((t) => (
+                <div key={t.id} className={t.role === 'user' ? 'text-right' : ''}>
                   <div
                     className={`inline-block max-w-[92%] rounded-xl px-4 py-3 text-left text-sm leading-relaxed ${
                       t.role === 'user' ? 'bg-primary/10 text-foreground' : 'border bg-background text-foreground/90'
@@ -187,19 +198,19 @@ export function ChatWithPdfTool() {
                         onClick={() => {
                           void navigator.clipboard?.writeText(t.content).then(
                             () => {
-                              setCopiedIdx(i)
+                              setCopiedIdx(t.id)
                               window.setTimeout(() => setCopiedIdx(null), 1500)
                             },
                             () => toast.error('Copy failed — select and copy manually'),
                           )
                         }}
                       >
-                        {copiedIdx === i ? (
+                        {copiedIdx === t.id ? (
                           <Check className="size-3 text-primary" aria-hidden="true" />
                         ) : (
                           <Copy className="size-3" aria-hidden="true" />
                         )}
-                        {copiedIdx === i ? 'Copied' : 'Copy'}
+                        {copiedIdx === t.id ? 'Copied' : 'Copy'}
                       </button>
                     )}
                   </div>

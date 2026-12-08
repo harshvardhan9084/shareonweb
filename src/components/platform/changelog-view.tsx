@@ -17,11 +17,11 @@ export function ChangelogView() {
       related={SITE_RELATED["changelog"]}
       eyebrow="Changelog"
       title="Everything that shipped, in order"
-      description="One entry per batch, dated from the repository history. The catalog went from launch to 100 tools in eight days — this is the record of how."
+      description="One entry per batch, dated from the repository history. The catalog went from launch to 100 tools in four days — this is the record of how."
     >
       <ol className="relative space-y-8 border-l pl-6">
         {CHANGELOG.map((entry) => (
-          <li key={entry.date} className="relative">
+          <li key={`${entry.date}-${entry.title}`} className="relative">
             <span
               className="absolute -left-[1.72rem] top-1.5 size-2.5 rounded-full border-2 border-background bg-primary"
               aria-hidden="true"

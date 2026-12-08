@@ -17,6 +17,9 @@ import { fileToPdfData, getPdfjs, pdfToBlob } from '@/lib/pdf-loader'
 import { cn } from '@/lib/utils'
 
 const PAGE_CAP = 100
+// The compressor holds the original and rebuilds it page by page in this
+// tab — past this size both copies together crowd out the tab's memory.
+const PDF_CAP_BYTES = 100 * 1024 ** 2
 
 // Named quality presets: one click sets render scale AND JPEG quality
 // together — the two knobs that decide output size and sharpness.
@@ -126,6 +129,7 @@ export function PdfCompressTool() {
 
   useEffect(() => {
     return () => {
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- unmount-only run invalidation: the live runId must be bumped so in-flight compress() work discards its result
       runId.current++
     }
   }, [])
@@ -134,6 +138,12 @@ export function PdfCompressTool() {
     const file = files.find((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'))
     if (!file) {
       setError('That is not a PDF. Drop a .pdf file.')
+      return
+    }
+    if (file.size > PDF_CAP_BYTES) {
+      setError(
+        `That PDF is ${formatBytes(file.size)} — this page caps at 100 MB per PDF, because the original and the rebuilt copy are both held in this tab's memory. Use a desktop tool for anything bigger.`,
+      )
       return
     }
     fileRef.current = file

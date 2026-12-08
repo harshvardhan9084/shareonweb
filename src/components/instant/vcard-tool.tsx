@@ -10,7 +10,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { Check, Copy, Download, Eraser, QrCode, RotateCcw } from 'lucide-react'
-import QRLib from 'qrcode'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -126,18 +125,19 @@ export function VCardTool() {
   useEffect(() => {
     if (!hasName) return
     let alive = true
-    const timer = setTimeout(() => {
-      QRLib.toDataURL(vcard, { width: 240, margin: 2 })
-        .then((url) => {
-          if (!alive) return
-          setQr(url)
-          setQrError(null)
-        })
-        .catch(() => {
-          if (!alive) return
-          setQr(null)
-          setQrError('This card is too long for one QR code — shorten the note or other fields.')
-        })
+    const timer = setTimeout(async () => {
+      try {
+        // The qrcode library rides in its own chunk, loaded on first draw.
+        const { default: QRLib } = await import('qrcode')
+        const url = await QRLib.toDataURL(vcard, { width: 240, margin: 2 })
+        if (!alive) return
+        setQr(url)
+        setQrError(null)
+      } catch {
+        if (!alive) return
+        setQr(null)
+        setQrError('This card is too long for one QR code — shorten the note or other fields.')
+      }
     }, 250)
     return () => {
       alive = false

@@ -250,6 +250,17 @@
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Base utility: bidi-plaintext outputs. Diff cells and other mono     */
+/* dumps mix LTR code with RTL user text; unicode-bidi: plaintext      */
+/* makes each chunk follow its own characters' direction instead of    */
+/* the surrounding paragraph's.                                        */
+/* ------------------------------------------------------------------ */
+
+.bidi-plaintext {
+  unicode-bidi: plaintext;
+}
+
 /* ------------------------------------------------------------------ print */
 /* The site's own tools produce printable artifacts (resume, invoice,
    quotation, time cards). Printing must not drag the sticky chrome along:

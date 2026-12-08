@@ -462,7 +462,7 @@ function FolderFileRow({
     } catch {
       return null
     }
-  }, [file.complete, file.chunks, file.chunkCount, file.type])
+  }, [file.complete, file.chunks, file.type])
 
   // Revoke the object URL when it changes or the row unmounts.
   useEffect(() => {

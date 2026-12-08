@@ -17,7 +17,17 @@ export function generateStaticParams(): Array<{ post: string }> {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { post: slug } = await params
   const post = getPost(slug)
-  if (!post) return {}
+  if (!post) {
+    // R33 6-d finding 1: returning {} here let unknown posts inherit the home
+    // title, a canonical pointing at "/" and the layout's indexable robots.
+    // Mirror the [slug] 404 branch: noindex, nofollow — and canonical:null so
+    // the layout default canonical does NOT leak onto the 404 either.
+    return {
+      title: 'Page not found · ShareOnWeb',
+      robots: { index: false, follow: false },
+      alternates: { canonical: null },
+    }
+  }
   const url = `${SITE_URL}/blog/${post.slug}`
   return {
     title: `${post.title} · ${SITE_NAME}`,

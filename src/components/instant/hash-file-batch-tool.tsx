@@ -473,8 +473,11 @@ class CancelledError extends Error {
  * WebCrypto in one call; larger files stream 8 MB slices through the
  * incremental implementations, yielding to the event loop between slices so
  * the page stays alive. Both paths produce the same digests.
+ *
+ * Exported for Hash & Verify's single-file path, which uses it so large
+ * files never sit in memory whole and the pure-TS MD5 never pads a copy.
  */
-async function hashFile(
+export async function hashFile(
   file: File,
   algos: Algo[],
   onBytes: (bytes: number) => void,

@@ -10,12 +10,23 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
-import ePub, { type Book, type Rendition, type NavItem } from 'epubjs'
+import type { Book, Rendition, NavItem } from 'epubjs'
 
 interface TocEntry {
   label: string
   href: string
   depth: number
+}
+
+/** Pure recursive TOC flattener — module scope, so openBook's dependency
+ *  list stays honest (nothing component-scoped to close over). */
+function flattenToc(items: NavItem[], depth = 1): TocEntry[] {
+  const out: TocEntry[] = []
+  for (const item of items) {
+    out.push({ label: item.label.trim(), href: item.href, depth })
+    if (item.subitems?.length) out.push(...flattenToc(item.subitems as NavItem[], depth + 1))
+  }
+  return out
 }
 
 export function EpubViewTool() {
@@ -45,15 +56,6 @@ export function EpubViewTool() {
 
   useEffect(() => () => destroyBook(), [destroyBook])
 
-  function flattenToc(items: NavItem[], depth = 1): TocEntry[] {
-    const out: TocEntry[] = []
-    for (const item of items) {
-      out.push({ label: item.label.trim(), href: item.href, depth })
-      if (item.subitems?.length) out.push(...flattenToc(item.subitems as NavItem[], depth + 1))
-    }
-    return out
-  }
-
   const openBook = useCallback(async (target: File) => {
     const seq = pendingFileRef.current = target
     setLoading(true)
@@ -65,6 +67,8 @@ export function EpubViewTool() {
     destroyBook()
     tocRef.current = []
     try {
+      // epub.js rides in its own chunk (~92KB gz), loaded when a book opens.
+      const { default: ePub } = await import('epubjs')
       const book = ePub(await target.arrayBuffer())
       if (pendingFileRef.current !== seq) { void book.destroy(); return }
       bookRef.current = book

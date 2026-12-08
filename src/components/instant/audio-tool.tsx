@@ -330,11 +330,19 @@ export function AudioTool() {
         const r = right ? toInt16(right) : undefined
         const chunks: Uint8Array[] = []
         const block = 1152 * 16
+        let blocksSinceYield = 0
         for (let i = 0; i < l.length; i += block) {
           const part = r
             ? enc.encodeBuffer(l.subarray(i, i + block), r.subarray(i, i + block))
             : enc.encodeBuffer(l.subarray(i, i + block))
           if (part.length) chunks.push(part)
+          // lamejs encodeBuffer is synchronous and heavy — yield to the event
+          // loop every ~50 blocks (~1.7 s of audio) so the spinner can paint
+          // and the page stays responsive through long renders.
+          if (++blocksSinceYield >= 50) {
+            blocksSinceYield = 0
+            await new Promise((resolve) => setTimeout(resolve, 0))
+          }
         }
         const tail = enc.flush()
         if (tail.length) chunks.push(tail)

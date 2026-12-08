@@ -15,6 +15,10 @@ interface PageText {
   text: string
 }
 
+// pdf.js parses the whole document into this tab and keeps it while walking
+// every page — 100 MB per file, matching the other PDF tools here.
+const PDF_CAP_BYTES = 100 * 1024 ** 2
+
 export function PdfTextTool() {
   const [file, setFile] = useState<File | null>(null)
   const [pageCount, setPageCount] = useState(0)
@@ -106,6 +110,12 @@ export function PdfTextTool() {
             const pdf = files.find((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name))
             if (!pdf) {
               setError('Drop a .pdf file — this tool extracts text from PDF documents only.')
+              return
+            }
+            if (pdf.size > PDF_CAP_BYTES) {
+              setError(
+                `That PDF is ${formatBytes(pdf.size)} — this page caps at 100 MB per PDF, because pdf.js parses the whole document into this tab and walks every page. Split the file with a desktop tool first.`,
+              )
               return
             }
             setFile(pdf)

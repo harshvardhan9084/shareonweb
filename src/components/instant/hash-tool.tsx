@@ -1,8 +1,12 @@
 'use client'
 
 // Hash & Verify — MD5/SHA checksums for files or text, computed locally.
-// SHA via the Web Crypto API; MD5 via a compact pure-TS implementation
-// (Web Crypto deliberately omits MD5, but download checksums still use it).
+// Files stream through the same chunked hasher as Batch Checksums (8 MB
+// slices with a UI yield, WebCrypto fast path under 64 MB), so no file is
+// ever held whole and the MD5 implementation never pads a full-size copy.
+// SHA-512 has no streaming Web Crypto form: it is computed whole-file only
+// up to 64 MB and left out above that, stated honestly in the UI. Text
+// hashing is unaffected — text is small by nature.
 
 import { useCallback, useState } from 'react'
 import { Check, Copy, Fingerprint, Loader2, X } from 'lucide-react'
@@ -12,14 +16,25 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
+import { hashFile } from '@/components/instant/hash-file-batch-tool'
 
 type Source = 'file' | 'text'
-type Digests = { md5: string; sha1: string; sha256: string; sha512: string }
+type Digests = { md5: string; sha1: string; sha256: string; sha512: string | null }
+
+// ---------------------------------------------------------------- limits ---
+
+// Same ceiling as Batch Checksums: even streaming 8 MB at a time, hashing
+// more than this in a browser tab is not practical.
+const FILE_CAP = 2 * 1024 ** 3
+/** SHA-512 whole-file read is only done at or under this size. */
+const SHA512_WHOLE_LIMIT = 64 * 1024 ** 2
 
 // P2 wave: the digest list is a comparison — chips pick which algorithms to
 // show side-by-side, each row carrying its own copy button and byte length.
-// All four are always computed either way; the selection only changes what is
-// displayed, and the verify box below keeps checking every computed digest.
+// The selection only changes what is displayed, and the verify box below
+// keeps checking every computed digest. All four are computed for text and
+// for files up to 64 MB; past that SHA-512 is skipped (no streaming Web
+// Crypto form) and the row says so.
 type AlgoId = keyof Digests
 const ALGO_META: Array<{ id: AlgoId; label: string; bytes: number }> = [
   { id: 'md5', label: 'MD5', bytes: 16 },
@@ -93,6 +108,26 @@ async function computeAll(bytes: Uint8Array): Promise<Digests> {
   return { md5: md5(bytes), sha1, sha256, sha512 }
 }
 
+// File path: MD5/SHA-1/SHA-256 come from the streaming hasher shared with
+// Batch Checksums — 8 MB slices with a UI yield between them, so the page
+// holds one chunk at a time and the MD5 state never pads a second copy.
+// SHA-512 cannot stream through Web Crypto, so below 64 MB it takes one
+// transient whole-file read; above that it is left out (the UI says so).
+async function computeFileDigests(file: File): Promise<Digests> {
+  const partial = await hashFile(file, ['md5', 'sha1', 'sha256'], () => {}, () => false)
+  let sha512: string | null = null
+  if (file.size <= SHA512_WHOLE_LIMIT) {
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    sha512 = await shaHex('SHA-512', bytes)
+  }
+  return {
+    md5: partial.md5 ?? '',
+    sha1: partial.sha1 ?? '',
+    sha256: partial.sha256 ?? '',
+    sha512,
+  }
+}
+
 const HEX_RE = /^[0-9a-f]{32,128}$/i
 
 export function HashTool() {
@@ -134,11 +169,17 @@ export function HashTool() {
     setExpected('')
     const file = files[0]
     if (!file) return
+    if (file.size > FILE_CAP) {
+      setError(
+        `That file is ${formatBytes(file.size)} — this page caps at 2 GB, the same ceiling as Batch Checksums. Hashing streams in 8 MB chunks, but past 2 GB that is not practical in a browser tab. Use the command line (sha256sum, certutil) for anything bigger.`,
+      )
+      setFileInfo(null)
+      return
+    }
     setFileInfo({ name: file.name, size: file.size })
     setBusy(true)
     try {
-      const bytes = new Uint8Array(await file.arrayBuffer())
-      setDigests(await computeAll(bytes))
+      setDigests(await computeFileDigests(file))
     } catch {
       setError('Could not read that file — very large files can exceed this device\u2019s memory. Try a smaller one.')
       setFileInfo(null)
@@ -276,9 +317,9 @@ export function HashTool() {
                       {algo.label}
                       <span className="ml-2 font-normal normal-case tracking-normal">{algo.bytes}-byte digest</span>
                     </p>
-                    <p className={wrap ? 'break-all whitespace-normal font-mono text-xs' : 'truncate font-mono text-xs'}>{digests[algo.id]}</p>
+                    <p className={wrap ? 'break-all whitespace-normal font-mono text-xs' : 'truncate font-mono text-xs'}>{digests[algo.id] ?? '—'}</p>
                   </div>
-                  <Button size="sm" variant="ghost" onClick={() => copy(digests[algo.id], algo.label)}>
+                  <Button size="sm" variant="ghost" onClick={() => copy(digests[algo.id] ?? '—', algo.label)}>
                     {copied === algo.label ? <Check className="size-3.5 text-primary" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
                     <span className="sr-only">Copy {algo.label} hash</span>
                   </Button>
@@ -288,6 +329,12 @@ export function HashTool() {
           ) : (
             <p className="mt-3 rounded-lg border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
               No algorithm is selected — tick at least one chip above to compare digests.
+            </p>
+          )}
+
+          {digests.sha512 === null && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              SHA-512 needs the whole file in memory at once, so this page computes it only for files up to 64 MB — the other three hash in 8 MB chunks at any size up to the cap.
             </p>
           )}
 

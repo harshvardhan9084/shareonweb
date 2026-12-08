@@ -238,7 +238,9 @@ export function DeviceTestTool() {
       void startCam()
     }
     // startCam is intentionally omitted: it closes only over refs and state
-    // setters, so the first-render instance is already correct.
+    // setters, so the first-render instance is already correct, and it is
+    // re-created every render — adding it would churn the keydown listener.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- startCam is unstable-by-design; the first-render instance only closes over refs and setters
   }, [stopCam, stopMic])
 
   useEffect(() => {

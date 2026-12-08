@@ -18,7 +18,17 @@ export function generateStaticParams(): Array<{ id: string }> {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { id } = await params
-  if (!CATEGORIES.some((c) => c.id === id)) return {}
+  if (!CATEGORIES.some((c) => c.id === id)) {
+    // R33 6-d finding 1: unknown themes inherited the home title, a canonical
+    // to "/" and the layout's indexable robots. Mirror the [slug] 404 branch:
+    // noindex, nofollow — and canonical:null so the layout default canonical
+    // does NOT leak onto the 404 either.
+    return {
+      title: 'Page not found · ShareOnWeb',
+      robots: { index: false, follow: false },
+      alternates: { canonical: null },
+    }
+  }
   const cat = getCategory(id as never)
   const count = getLiveApps().filter((a) => a.category === cat.id).length
   // ≤70 chars at any theme size (Bing rule): "<Label> tools · ShareOnWeb".

@@ -22,8 +22,18 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactElement, SyntheticEvent, UIEvent } from 'react'
 import type { RoomClient } from '@/lib/room-client'
 import type { AppEvent, DeviceType, Participant } from '@/lib/types'
-import { Prism as SyntaxHighlighterPrimitive } from 'react-syntax-highlighter'
+import { PrismLight as SyntaxHighlighterPrimitive } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
+// Light build: register exactly the languages the language picker offers,
+// instead of statically shipping Prism's ~600 KB all-language bundle. The
+// 'text' entry stays unregistered — the light build renders it plain.
+import javascriptLang from 'react-syntax-highlighter/dist/esm/languages/prism/javascript'
+import typescriptLang from 'react-syntax-highlighter/dist/esm/languages/prism/typescript'
+import pythonLang from 'react-syntax-highlighter/dist/esm/languages/prism/python'
+import markupLang from 'react-syntax-highlighter/dist/esm/languages/prism/markup'
+import cssLang from 'react-syntax-highlighter/dist/esm/languages/prism/css'
+import jsonLang from 'react-syntax-highlighter/dist/esm/languages/prism/json'
+import sqlLang from 'react-syntax-highlighter/dist/esm/languages/prism/sql'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -88,6 +98,14 @@ const LANGUAGES = [
   { id: 'sql', label: 'SQL', prism: 'sql', ext: 'sql' },
   { id: 'text', label: 'Plain text', prism: 'text', ext: 'txt' },
 ] as const
+
+SyntaxHighlighterPrimitive.registerLanguage('javascript', javascriptLang)
+SyntaxHighlighterPrimitive.registerLanguage('typescript', typescriptLang)
+SyntaxHighlighterPrimitive.registerLanguage('python', pythonLang)
+SyntaxHighlighterPrimitive.registerLanguage('markup', markupLang)
+SyntaxHighlighterPrimitive.registerLanguage('css', cssLang)
+SyntaxHighlighterPrimitive.registerLanguage('json', jsonLang)
+SyntaxHighlighterPrimitive.registerLanguage('sql', sqlLang)
 
 type CodeLang = (typeof LANGUAGES)[number]['id']
 
@@ -162,6 +180,7 @@ function asRecord(payload: unknown): Record<string, unknown> | null {
 
 // react-syntax-highlighter ships without type declarations — give the Prism
 // component the exact prop surface we use so nothing leaks in as `any`.
+// registerLanguage / alias come from the light build's generator.
 const SyntaxHighlighter = SyntaxHighlighterPrimitive as (props: {
   language: string
   style: Record<string, Record<string, string>>
@@ -296,6 +315,9 @@ export function CodeEditorPanel({
   const queuedRemoteRef = useRef<DocState | null>(null)
   const revRef = useRef(0)
   const syncErrorToastRef = useRef(0)
+  // Mirror of the `dirty` state, read by the snapshot rebuild effect below —
+  // it must know at effect time whether the local buffer holds unsynced WIP.
+  const dirtyRef = useRef(false)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const highlightRef = useRef<HTMLDivElement | null>(null)
   const gutterRef = useRef<HTMLDivElement | null>(null)
@@ -312,6 +334,12 @@ export function CodeEditorPanel({
   const readOnly = locked && !isHost
 
   // -------------------------------------------------------- rebuild on mount
+  // Rebuilds doc + history + lock from the snapshot. Runs again on every
+  // reconnect (session-view passes a fresh initialEvents array) — but a
+  // dirty local buffer is NEVER overwritten with the last persisted
+  // code:doc: edits typed while offline must survive the reconnect. History
+  // and lock still refresh; the revision takes the max so the next
+  // broadcast rides on top of the room's latest rev.
   useEffect(() => {
     const docs = initialEvents.filter((e) => e.type === 'code:doc')
     const lastDoc = docs.length > 0 ? docs[docs.length - 1] : null
@@ -341,13 +369,19 @@ export function CodeEditorPanel({
       }
     }
 
-    revRef.current = lastPayload && typeof lastPayload.rev === 'number' ? lastPayload.rev : 0
-    if (lastPayload && typeof lastPayload.content === 'string') {
-      setState({
-        content: lastPayload.content.slice(0, MAX_CODE_CHARS),
-        lang: typeof lastPayload.lang === 'string' && isLang(lastPayload.lang) ? lastPayload.lang : 'javascript',
-        rev: revRef.current,
-      })
+    const snapshotRev = lastPayload && typeof lastPayload.rev === 'number' ? lastPayload.rev : 0
+    if (dirtyRef.current) {
+      // Local WIP wins — keep content and lang exactly as typed.
+      revRef.current = Math.max(revRef.current, snapshotRev)
+    } else {
+      revRef.current = snapshotRev
+      if (lastPayload && typeof lastPayload.content === 'string') {
+        setState({
+          content: lastPayload.content.slice(0, MAX_CODE_CHARS),
+          lang: typeof lastPayload.lang === 'string' && isLang(lastPayload.lang) ? lastPayload.lang : 'javascript',
+          rev: revRef.current,
+        })
+      }
     }
     // newest snapshot first
     setHistory(historyItems.slice().reverse())
@@ -362,6 +396,7 @@ export function CodeEditorPanel({
     }
     queuedRemoteRef.current = null
     revRef.current = Math.max(revRef.current, doc.rev)
+    dirtyRef.current = false
     setState((s) => ({
       content: doc.content.slice(0, MAX_CODE_CHARS),
       lang: isLang(doc.lang) ? doc.lang : s.lang,
@@ -375,6 +410,7 @@ export function CodeEditorPanel({
     (payload?: { content: string; lang: string }) => {
       const c = client
       if (!c || !connectedRef.current) {
+        dirtyRef.current = true
         setDirty(true)
         return
       }
@@ -386,9 +422,13 @@ export function CodeEditorPanel({
       void c
         .sendAppEvent('code:doc', { content, lang, rev }, { persist: true })
         .then(() => {
-          if (stateRef.current.content === content && stateRef.current.lang === lang) setDirty(false)
+          if (stateRef.current.content === content && stateRef.current.lang === lang) {
+            dirtyRef.current = false
+            setDirty(false)
+          }
         })
         .catch(() => {
+          dirtyRef.current = true
           setDirty(true)
           const nowMs = Date.now()
           if (nowMs - syncErrorToastRef.current > 5000) {
@@ -512,6 +552,7 @@ export function CodeEditorPanel({
 
   function onEdit(value: string) {
     lastTypedAtRef.current = Date.now()
+    dirtyRef.current = true
     setState((s) => ({ ...s, content: value.slice(0, MAX_CODE_CHARS) }))
     setDirty(true)
     scheduleBroadcast()
@@ -519,6 +560,7 @@ export function CodeEditorPanel({
 
   function onLangChange(v: string) {
     if (!isLang(v)) return
+    dirtyRef.current = true
     setState((s) => ({ ...s, lang: v }))
     setDirty(true)
     if (saveTimerRef.current) {
@@ -871,8 +913,10 @@ export function CodeEditorPanel({
           </div>
         )}
 
-        {/* editor: gutter + highlight layer + transparent textarea */}
-        <div className="flex h-[420px] font-mono text-base leading-relaxed focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/50 md:h-[500px] md:text-sm">
+        {/* editor: gutter + highlight layer + transparent textarea. The
+            wrapper carries the visible focus ring — the textarea itself is
+            transparent over the highlight layer and must stay chrome-free. */}
+        <div className="flex h-[420px] font-mono text-base leading-relaxed focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring md:h-[500px] md:text-sm">
           <div
             aria-hidden="true"
             className="w-11 shrink-0 select-none overflow-hidden border-r border-stage-border/80 bg-stage-soft/40"

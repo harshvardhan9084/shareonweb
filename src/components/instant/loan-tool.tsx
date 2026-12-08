@@ -28,10 +28,14 @@ const MODES: Array<{ id: Mode; label: string }> = [
 ]
 
 function money(n: number): string {
+  // NaN/Infinity would render as "NaN" or "∞" — an em dash says honestly
+  // that there is no number to show.
+  if (!Number.isFinite(n)) return '—'
   return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
 function nf(n: number): string {
+  if (!Number.isFinite(n)) return '—'
   return Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { maximumFractionDigits: 2 })
 }
 
@@ -162,12 +166,15 @@ export function LoanTool() {
     const P = Number(amount)
     const rateN = Number(rate)
     const months = Math.round(Number(years) * 12)
-    if (!(P > 0) || !(rateN >= 0 && rateN <= 100) || !(months >= 1 && months <= 1200)) {
+    // Number('1e999') is Infinity, and Infinity > 0 is true — the isFinite
+    // half is what actually keeps absurd magnitudes out of the schedule.
+    if (!(Number.isFinite(P) && P > 0) || !(rateN >= 0 && rateN <= 100) || !(months >= 1 && months <= 1200)) {
       return { ok: false as const, msg: 'Enter a positive amount, a rate between 0 and 100, and a term between 1 month and 100 years.' }
     }
     try {
       const base = amortize(P, rateN, months, 0)
-      const extraN = Number(extra) || 0
+      const rawExtra = Number(extra)
+      const extraN = Number.isFinite(rawExtra) ? rawExtra : 0
       const withExtra = extraN > 0 ? amortize(P, rateN, months, extraN) : null
       return { ok: true as const, P, months, base, withExtra, extraN, emi: base.rows[0].payment }
     } catch (e) {
@@ -177,8 +184,10 @@ export function LoanTool() {
 
   const compound = useMemo(() => {
     if (mode !== 'compound') return null
-    const P = Number(amount) || 0
-    const monthlyN = Number(monthly) || 0
+    const rawP = Number(amount)
+    const P = Number.isFinite(rawP) ? rawP : 0
+    const rawMonthly = Number(monthly)
+    const monthlyN = Number.isFinite(rawMonthly) ? rawMonthly : 0
     const rateN = Number(rate)
     const yearsN = Number(years)
     if (!(rateN >= 0 && rateN <= 100) || !(yearsN > 0 && yearsN <= 100)) {
@@ -209,10 +218,11 @@ export function LoanTool() {
   const goal = useMemo(() => {
     if (mode !== 'goal') return null
     const target = Number(goalAmount)
-    const current = Number(goalCurrent) || 0
+    const rawCurrent = Number(goalCurrent)
+    const current = Number.isFinite(rawCurrent) ? rawCurrent : 0
     const rateN = Number(rate)
     const yearsN = Number(years)
-    if (!(target > 0) || current < 0 || !(rateN >= 0 && rateN <= 100) || !(yearsN > 0 && yearsN <= 100)) {
+    if (!(Number.isFinite(target) && target > 0) || current < 0 || !(rateN >= 0 && rateN <= 100) || !(yearsN > 0 && yearsN <= 100)) {
       return { ok: false as const, msg: 'Enter a positive target, a rate between 0 and 100 and a horizon between 1 and 100 years.' }
     }
     if (current >= target) return { ok: false as const, msg: 'The starting amount already meets or beats the target — nothing to save.' }

@@ -10,7 +10,7 @@
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { FileDown, Loader2, PackageOpen, FilePlus2 } from 'lucide-react'
-import JSZip from 'jszip'
+import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -370,6 +370,9 @@ function DropAnywhere({
         e.preventDefault() // keep the browser from opening the file
         const files = Array.from(e.dataTransfer.files)
         if (files.length) onFiles(files)
+        else if (e.dataTransfer.types.includes('text/plain')) {
+          toast.info('That was text, not a file — drop files instead of text')
+        }
       }}
     >
       {children}
@@ -543,6 +546,8 @@ export function ArchiveTool() {
     setZipBusy(true)
     setExtractNote(null)
     try {
+      // JSZip rides in its own chunk, loaded when the ZIP build actually runs.
+      const { default: JSZip } = await import('jszip')
       const zip = new JSZip()
       let added = 0
       for (const i of selected) {

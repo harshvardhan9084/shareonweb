@@ -20,7 +20,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { toast } from 'sonner'
-import { differenceInHours, differenceInMinutes, format, isPast } from 'date-fns'
+import { differenceInHours, differenceInMinutes, format } from 'date-fns'
 import {
   Link2,
   Loader2,
@@ -29,6 +29,17 @@ import {
   Copy,
   CircleCheck,
 } from 'lucide-react'
+
+// The session API throws Errors with stable copy — classify room-gone
+// failures (404 not-found / 410 expired / 410 closed) so the row can be
+// marked dead instead of staying joinable-looking. Plain network failures
+// stay non-fatal: they only toast, the room may simply be waking up.
+function deadRowStatus(err: unknown): 'unreachable' | 'ended' | null {
+  const msg = err instanceof Error ? err.message.toLowerCase() : ''
+  if (msg.includes('ended by a participant')) return 'ended'
+  if (msg.includes('could not find') || msg.includes('expired')) return 'unreachable'
+  return null
+}
 
 export function MySessionsView() {
   const recent = usePlatform((s) => s.recent)
@@ -40,6 +51,26 @@ export function MySessionsView() {
 
   const [busyCode, setBusyCode] = useState<string | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
+  // Ticking clock so “Expires in N min” stays honest while the view sits open
+  // (60s cadence, plus an immediate refresh when the tab regains focus).
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const tick = () => setNow(Date.now())
+    const t = setInterval(tick, 60_000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') tick()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('focus', tick)
+    return () => {
+      clearInterval(t)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('focus', tick)
+    }
+  }, [])
+  // Rows the server says are gone (404 not-found / 410 expired or closed):
+  // visually dead, no longer joinable.
+  const [deadRows, setDeadRows] = useState<Record<string, 'unreachable' | 'ended'>>({})
 
   useEffect(() => {
     // Re-sync from localStorage in case the store was not hydrated yet.
@@ -60,6 +91,8 @@ export function MySessionsView() {
       })
       navigate({ name: 'session', code: session.code })
     } catch (err) {
+      const status = deadRowStatus(err)
+      if (status) setDeadRows((prev) => ({ ...prev, [code]: status }))
       toast.error(humanError(err, 'Could not rejoin.'))
     } finally {
       setBusyCode(null)
@@ -127,17 +160,18 @@ export function MySessionsView() {
       <ul className="mt-6 divide-y border-y">
         {recent.map((r) => {
           const display = appDisplay(r.appId)
-          const expired = isPast(new Date(r.expiresAt))
-          const minsLeft = differenceInMinutes(new Date(r.expiresAt), new Date())
+          const dead = deadRows[r.code] ?? null
+          const expired = new Date(r.expiresAt).getTime() <= now
+          const minsLeft = differenceInMinutes(new Date(r.expiresAt), now)
           const expiresLabel = expired
             ? 'Expired'
             : minsLeft < 60
               ? `Expires in ${minsLeft} min`
-              : `Expires in ${differenceInHours(new Date(r.expiresAt), new Date())} h`
+              : `Expires in ${differenceInHours(new Date(r.expiresAt), now)} h`
 
           return (
             <li key={r.code} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
-              <div className="min-w-0 flex-1">
+              <div className={cn('min-w-0 flex-1', dead && 'opacity-60')}>
                 <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                   {r.title ? (
                     <span className="max-w-full truncate" title={r.title}>{r.title}</span>
@@ -171,13 +205,19 @@ export function MySessionsView() {
                 <Button
                   size="sm"
                   onClick={() => rejoin(r.code)}
-                  disabled={busyCode === r.code}
+                  disabled={busyCode === r.code || dead != null}
                   className="h-9"
                 >
                   {busyCode === r.code ? (
                     <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  ) : dead === 'ended' ? (
+                    'Ended'
+                  ) : dead === 'unreachable' ? (
+                    'Unreachable'
+                  ) : expired ? (
+                    'Check'
                   ) : (
-                    expired ? 'Check' : 'Rejoin'
+                    'Rejoin'
                   )}
                 </Button>
                 <Button

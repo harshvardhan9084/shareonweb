@@ -7,7 +7,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Copy, Check, Download, Eraser, FileArchive, FileCode2, Loader2, TriangleAlert, ImagePlus, X } from 'lucide-react'
-import QRLib from 'qrcode'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -243,12 +242,14 @@ export function QrTool() {
       ctx?.clearRect(0, 0, canvas.width, canvas.height)
       return
     }
-    QRLib.toCanvas(canvas, payload, {
-      width: 480,
-      errorCorrectionLevel: ecc,
-      margin,
-      color: { dark: fg, light: bgLight },
-    })
+    // The qrcode library rides in its own chunk, loaded on first draw.
+    void import('qrcode')
+      .then((m) => m.default.toCanvas(canvas, payload, {
+        width: 480,
+        errorCorrectionLevel: ecc,
+        margin,
+        color: { dark: fg, light: bgLight },
+      }))
       .then(() => {
         if (logoImg && ctx) {
           const px = canvas.width * (logoPct / 100)
@@ -275,28 +276,28 @@ export function QrTool() {
       .catch(() => setDrawError('That content is too long for one QR code — shorten it.'))
   }, [payload, ecc, margin, fg, bgLight, logoImg, logoPct, transparent])
 
-  function renderOffscreen(px: number, text: string): Promise<HTMLCanvasElement> {
+  async function renderOffscreen(px: number, text: string): Promise<HTMLCanvasElement> {
     const c = document.createElement('canvas')
-    return QRLib.toCanvas(c, text, {
+    const { default: QRLib } = await import('qrcode')
+    await QRLib.toCanvas(c, text, {
       width: px,
       errorCorrectionLevel: ecc,
       margin,
       color: { dark: fg, light: bgLight },
-    }).then(() => {
-      const ctx = c.getContext('2d')
-      if (logoImg && ctx) {
-        const lpx = c.width * (logoPct / 100)
-        const pad = lpx * 0.18
-        const box = lpx + pad * 2
-        const x = (c.width - box) / 2
-        const y = (c.height - box) / 2
-        ctx.fillStyle = transparent ? 'rgba(255,255,255,0.92)' : '#ffffff'
-        ctx.fillRect(x, y, box, box)
-        const ratio = Math.min(lpx / logoImg.width, lpx / logoImg.height)
-        ctx.drawImage(logoImg, (c.width - lpx) / 2, (c.height - lpx) / 2, logoImg.width * ratio, logoImg.height * ratio)
-      }
-      return c
     })
+    const ctx = c.getContext('2d')
+    if (logoImg && ctx) {
+      const lpx = c.width * (logoPct / 100)
+      const pad = lpx * 0.18
+      const box = lpx + pad * 2
+      const x = (c.width - box) / 2
+      const y = (c.height - box) / 2
+      ctx.fillStyle = transparent ? 'rgba(255,255,255,0.92)' : '#ffffff'
+      ctx.fillRect(x, y, box, box)
+      const ratio = Math.min(lpx / logoImg.width, lpx / logoImg.height)
+      ctx.drawImage(logoImg, (c.width - lpx) / 2, (c.height - lpx) / 2, logoImg.width * ratio, logoImg.height * ratio)
+    }
+    return c
   }
 
   function download() {
@@ -319,9 +320,10 @@ export function QrTool() {
   // the same encoder, the chosen quiet zone and the transparent-background
   // option under our control. fg/bg only ever come from hex swatches or
   // <input type="color">, so interpolation into the markup is safe.
-  function downloadSvg() {
+  async function downloadSvg() {
     if (!payload) return
     try {
+      const { default: QRLib } = await import('qrcode')
       const qr = QRLib.create(payload, { errorCorrectionLevel: ecc })
       const m = qr.modules
       const dim = m.size + margin * 2

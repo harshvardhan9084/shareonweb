@@ -101,7 +101,7 @@ export function BeamPanel({ client, texts, sentIdsRef, onSend, onClear, connecte
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send()
             }}
             placeholder="A link, an address, a Wi-Fi password… anything you need on your other device."
-            className="mt-3 min-h-32 resize-y"
+            className="mt-3 min-h-32 resize-y overscroll-contain"
             aria-label="Text to send to the session"
           />
           <div className="mt-3 flex flex-wrap gap-2">

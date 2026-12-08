@@ -13,8 +13,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Copy, FileDown, FileText, Loader2, ScanText, X } from 'lucide-react'
-import { createWorker } from 'tesseract.js'
-import type { LoggerMessage } from 'tesseract.js'
+import type { createWorker, LoggerMessage } from 'tesseract.js'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -185,6 +184,9 @@ export function OcrStudioTool() {
     }
 
     try {
+      // tesseract.js rides in its own chunk, loaded when a run actually starts
+      // (the engine core + language data also come from a CDN at runtime).
+      const { createWorker } = await import('tesseract.js')
       const worker = await createWorker(langs.join('+'), undefined, {
         logger: (m: LoggerMessage) => {
           if (runId.current !== id) return

@@ -36,6 +36,7 @@ import {
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { toast } from 'sonner'
 import {
   copyWithFeedback,
   DownloadAllButton,
@@ -286,6 +287,9 @@ function DropAnywhere({
         e.preventDefault() // keep the browser from opening the file
         const files = Array.from(e.dataTransfer.files)
         if (files.length) onFiles(files)
+        else if (e.dataTransfer.types.includes('text/plain')) {
+          toast.info('That was text, not a file — drop files instead of text')
+        }
       }}
     >
       {children}
@@ -629,7 +633,7 @@ function SplitTab({ active }: { active: boolean }) {
     if (n > file.size) return `More parts (${n.toLocaleString()}) than bytes in the file (${file.size.toLocaleString()}) — not possible.`
     if (n > MAX_PARTS) return `That would create ${n.toLocaleString()} parts — this tool caps at ${MAX_PARTS}.`
     return null
-  }, [file, by, partSizeNominal, sizeValue, unit, countValue])
+  }, [file, by, partSizeNominal, countValue])
 
   const plan = useMemo<PartPlan[] | null>(() => {
     if (!file || planError) return null
@@ -651,7 +655,7 @@ function SplitTab({ active }: { active: boolean }) {
       start += size
       return { name: partName(file.name, i), size, blob }
     })
-  }, [file, by, planError, partSizeNominal, sizeValue, unit, countValue])
+  }, [file, by, planError, partSizeNominal, countValue])
 
   const manifestJson = useMemo<string | null>(() => {
     if (!file || !hash || !plan) return null

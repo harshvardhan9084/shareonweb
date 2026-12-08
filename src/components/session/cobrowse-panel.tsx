@@ -138,34 +138,68 @@ export function CoBrowsePanel({
 
   const lastPointerSentRef = useRef(0)
   const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
-  const rebuiltRef = useRef(false)
+  // Boundary of the snapshot replay: anchors on the last applied event's
+  // identity, not the array length — the relay's history ring trims from the
+  // front at 400 events, so a fresh snapshot can be the SAME length with a
+  // shifted prefix. Everything after the boundary in a fresh snapshot is new.
+  const boundaryRef = useRef<{ len: number; key: string | null }>({ len: 0, key: null })
 
   // ------------------------------------------------- rebuild from snapshot
+  // Rebuild url + notes from the join snapshot; on every fresh snapshot (one
+  // arrives on each reconnect) process only the NEW events, so pages and
+  // notes shared while offline appear after reconnecting. Own events are
+  // skipped in incremental batches: they were already applied optimistically
+  // at send time. The first batch replays the full history (late joiners /
+  // reloads).
   useEffect(() => {
-    if (rebuiltRef.current) return
-    rebuiltRef.current = true
-    // Defer to a microtask: applying the snapshot is a one-time hydration, not
-    // an effect-driven state sync — avoids a synchronous cascading render.
+    if (initialEvents.length === 0) return
+    const keyOf = (ev: AppEvent) => `${ev.type}|${ev.from}|${ev.at}`
+    const prev = boundaryRef.current
+    const newLastKey = keyOf(initialEvents[initialEvents.length - 1])
+    let start: number
+    if (prev.key === null) {
+      start = 0 // first snapshot for this mount — full replay
+    } else if (newLastKey === prev.key) {
+      return // nothing new since the last snapshot we applied
+    } else {
+      let found = -1
+      for (let i = initialEvents.length - 1; i >= 0; i--) {
+        if (keyOf(initialEvents[i]) === prev.key) {
+          found = i
+          break
+        }
+      }
+      if (found >= 0) start = found + 1
+      else if (initialEvents.length > prev.len) start = prev.len
+      else return // history changed underneath us (relay restart) — keep local state
+    }
+    boundaryRef.current = { len: initialEvents.length, key: newLastKey }
+    const incremental = prev.key !== null
+    const fresh = initialEvents.slice(start)
+    // Same apply-path as the live listener, in order. Deferred to a
+    // microtask so the effect body never cascades a synchronous re-render.
     queueMicrotask(() => {
-      const hist: HistoryEntry[] = []
-      const ns: BrowseNote[] = []
-      for (const ev of initialEvents) {
+      for (const ev of fresh) {
+        if (incremental && ev.from === selfId) continue
         if (ev.type === 'browse:url') {
           const p = asRecord(ev.payload)
           const url = typeof p?.url === 'string' ? p.url : ''
-          if (url && hist[hist.length - 1]?.url !== url) {
-            hist.push({ url, by: ev.name, at: ev.at })
-          }
+          if (!url) continue
+          setCurrent(url)
+          setHistory((prev) =>
+            prev[prev.length - 1]?.url === url
+              ? prev
+              : [...prev, { url, by: ev.name, at: ev.at }].slice(-MAX_HISTORY),
+          )
         } else if (ev.type === 'browse:note') {
           const p = asRecord(ev.payload)
           const text = typeof p?.text === 'string' ? p.text.trim() : ''
-          if (text) ns.unshift({ id: uid(), text, by: ev.name, at: ev.at, mine: ev.from === selfId })
+          if (!text) continue
+          setNotes((prev) =>
+            [{ id: uid(), text, by: ev.name, at: ev.at, mine: ev.from === selfId }, ...prev].slice(0, MAX_NOTES),
+          )
         }
       }
-      setHistory(hist.slice(-MAX_HISTORY))
-      const last = hist[hist.length - 1]
-      if (last) setCurrent(last.url)
-      setNotes(ns.slice(0, MAX_NOTES))
     })
   }, [initialEvents, selfId])
 

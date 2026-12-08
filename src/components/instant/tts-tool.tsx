@@ -19,6 +19,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { FileUp } from 'lucide-react'
+import { toast } from 'sonner'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
@@ -145,6 +146,9 @@ function DropAnywhere({
         e.preventDefault() // keep the browser from opening the file
         const files = Array.from(e.dataTransfer.files)
         if (files.length) onFiles(files)
+        else if (e.dataTransfer.types.includes('text/plain')) {
+          toast.info('That was text, not a file — drop files instead of text')
+        }
       }}
     >
       {children}

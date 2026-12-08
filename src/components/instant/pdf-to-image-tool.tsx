@@ -199,6 +199,7 @@ export function PdfToImageTool() {
 
   useEffect(() => {
     return () => {
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- unmount-only run invalidation: the live runId must be bumped so in-flight renderAll() work discards its result
       runId.current++
       setPages((prev) => {
         for (const p of prev) URL.revokeObjectURL(p.url)

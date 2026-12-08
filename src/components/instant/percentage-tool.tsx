@@ -80,9 +80,9 @@ export function PercentageTool() {
   const na = Number(a)
   const nb = Number(b)
   const nSplit = Number(tipSplit)
-  const valid = { a: a.trim() !== '' && Number.isFinite(na), b: b.trim() !== '' && Number.isFinite(nb) }
 
   const rows = useMemo<Row[]>(() => {
+    const valid = { a: a.trim() !== '' && Number.isFinite(na), b: b.trim() !== '' && Number.isFinite(nb) }
     switch (mode) {
       case 'of': {
         if (!valid.a || !valid.b) return []
@@ -150,7 +150,7 @@ export function PercentageTool() {
         ]
       }
     }
-  }, [mode, a, b, tipSplit, tipRound, taxExtract, na, nb, nSplit, valid])
+  }, [mode, a, b, tipRound, taxExtract, na, nb, nSplit])
 
   const labelA: Record<Mode, string> = {
     of: 'X — the percent',

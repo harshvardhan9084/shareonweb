@@ -252,6 +252,16 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
     }
   }, [])
 
+  // A fresh snapshot (first state + every reconnect) re-delivers the room's
+  // request history — the local clear-marker set is rebuilt around it so the
+  // Set cannot grow without bound across a long-lived session. The reset runs
+  // in a task callback (house deferred probe), never synchronously in the
+  // effect body.
+  useEffect(() => {
+    const t = window.setTimeout(() => setCleared(new Set()), 0)
+    return () => window.clearTimeout(t)
+  }, [initialEvents])
+
   const hookUrl = useMemo(() => {
     if (!relayBase) return ''
     const codePath = `api/hook/${encodeURIComponent(code)}`
@@ -600,6 +610,14 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
               No captured request matches &ldquo;{filter.trim()}&rdquo;.
             </p>
           )}
+
+          {/* sr-only live line: announces each arrival without a mutating
+              list region (the whole inbox re-renders on filter/expand) */}
+          <p className="sr-only" role="status" aria-live="polite">
+            {events.length > 0
+              ? `Webhook inbox: ${events.length} request${events.length === 1 ? '' : 's'}, newest is ${events[events.length - 1].method} ${events[events.length - 1].path}`
+              : 'Webhook inbox is empty.'}
+          </p>
 
           <ul className="space-y-2 max-h-96 overflow-y-auto">
             {[...filteredEvents].reverse().map((ev) => (

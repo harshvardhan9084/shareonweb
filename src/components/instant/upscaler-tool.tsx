@@ -5,7 +5,7 @@
 // Honest about what it is: careful resampling + sharpening, not AI SR.
 // Doctrine: DESIGN.md at the repo root.
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Download, Expand, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { downloadBlob, DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
@@ -107,6 +107,18 @@ export function UpscalerTool() {
   const [beforeUrl, setBeforeUrl] = useState<string | null>(null)
   const [afterUrl, setAfterUrl] = useState<string | null>(null)
   const srcUrlRef = useRef<string | null>(null)
+  // Mirror of afterUrl so the unmount effect can revoke the current result
+  // URL without depending on state.
+  const afterUrlRef = useRef<string | null>(null)
+
+  // Client-side navigation away used to keep both the source image and the
+  // latest result alive in blob memory for the life of the tab.
+  useEffect(() => {
+    return () => {
+      if (srcUrlRef.current) URL.revokeObjectURL(srcUrlRef.current)
+      if (afterUrlRef.current) URL.revokeObjectURL(afterUrlRef.current)
+    }
+  }, [])
 
   const onFiles = useCallback(async (files: File[]) => {
     const f = files[0]
@@ -166,6 +178,7 @@ export function UpscalerTool() {
       )
       if (afterUrl) URL.revokeObjectURL(afterUrl)
       const nextUrl = URL.createObjectURL(blob)
+      afterUrlRef.current = nextUrl
       setAfterUrl(nextUrl)
       setResult({ blob, ext: fmt, width: targetW, height: targetH })
     } catch (err) {
@@ -238,7 +251,14 @@ export function UpscalerTool() {
                   min={source.width}
                   max={Math.round(source.width * 8)}
                   value={targetWidth}
-                  onChange={(e) => setTargetWidth(Math.max(source.width, Number(e.target.value)))}
+                  onChange={(e) => {
+                    // '1e999' parses to Infinity and would render the error
+                    // as "(Infinity×Infinity)" — a non-finite entry keeps
+                    // the previous width instead.
+                    const v = Number(e.target.value)
+                    if (!Number.isFinite(v)) return
+                    setTargetWidth(Math.max(source.width, v))
+                  }}
                 />
               </label>
             ) : (

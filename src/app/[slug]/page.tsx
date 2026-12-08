@@ -182,9 +182,14 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   // Unknown slug: the 404 renders via notFound() below. Without metadata it
   // would inherit the home title and a canonical to "/" — a soft-404 that
   // tells crawlers the junk URL IS the homepage. So: noindex, no canonical.
+  // R33 6-d finding 2: noindex alone was not enough — the layout's default
+  // `alternates: { canonical: "/" }` merged in whenever this return omitted
+  // `alternates`. canonical:null (typed `null | string | URL | …` in Next 16)
+  // overrides the whole alternates object and suppresses the link tag.
   return {
     title: 'Page not found · ShareOnWeb',
     robots: { index: false, follow: false },
+    alternates: { canonical: null },
   }
 }
 

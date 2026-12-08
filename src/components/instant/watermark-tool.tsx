@@ -5,7 +5,7 @@
 // or as a ZIP. Format-faithful export (JPEG stays JPEG, PNG keeps alpha).
 // Everything is drawn on canvases in this tab; nothing uploads.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Download, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -166,7 +166,12 @@ export function WatermarkTool() {
   const previewRef = useRef<HTMLCanvasElement>(null)
   const resultUrls = useRef<Result[]>([])
 
-  const opts = { text, textColor, textScale, logo, logoScale, opacity, rotation, position, margin, tile }
+  // One stable options object per setting change — the live-preview effect
+  // depends on it as a whole (each field is covered by the memo deps).
+  const opts = useMemo(
+    () => ({ text, textColor, textScale, logo, logoScale, opacity, rotation, position, margin, tile }),
+    [text, textColor, textScale, logo, logoScale, opacity, rotation, position, margin, tile],
+  )
 
   // Live preview of the first image.
   useEffect(() => {
@@ -182,7 +187,7 @@ export function WatermarkTool() {
       ctx?.drawImage(stamped, 0, 0)
     })
     return () => { alive = false }
-  }, [images, mode, text, textColor, textScale, logo, logoScale, opacity, rotation, position, margin, tile])
+  }, [images, mode, opts])
 
   const clearResults = () => {
     for (const r of resultUrls.current) URL.revokeObjectURL(r.url)
@@ -203,9 +208,20 @@ export function WatermarkTool() {
         if (typeof createImageBitmap === 'function') {
           loaded.push({ file, bitmap: await createImageBitmap(file) })
         } else {
+          // Same rule as the logo path: the URL backs the decode only.
           const url = URL.createObjectURL(file)
           const img = new Image()
-          await new Promise<void>((res, rej) => { img.onload = () => res(); img.onerror = rej; img.src = url })
+          await new Promise<void>((res, rej) => {
+            img.onload = () => {
+              URL.revokeObjectURL(url)
+              res()
+            }
+            img.onerror = () => {
+              URL.revokeObjectURL(url)
+              rej(new Error('decode failed'))
+            }
+            img.src = url
+          })
           loaded.push({ file, bitmap: img })
         }
       } catch {
@@ -223,10 +239,19 @@ export function WatermarkTool() {
       const bmp = typeof createImageBitmap === 'function'
         ? await createImageBitmap(file)
         : await new Promise<HTMLImageElement>((res, rej) => {
+            // Object URL backs the decode only — revoke as soon as the image
+            // resolves or fails, or every logo load leaks a blob URL.
+            const url = URL.createObjectURL(file)
             const img = new Image()
-            img.onload = () => res(img)
-            img.onerror = rej
-            img.src = URL.createObjectURL(file)
+            img.onload = () => {
+              URL.revokeObjectURL(url)
+              res(img)
+            }
+            img.onerror = () => {
+              URL.revokeObjectURL(url)
+              rej(new Error('decode failed'))
+            }
+            img.src = url
           })
       setLogo(bmp)
       setLogoName(file.name)

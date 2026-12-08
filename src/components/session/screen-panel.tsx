@@ -27,6 +27,8 @@ import {
   Trash2,
   Undo2,
   Users,
+  Volume2,
+  VolumeX,
   Wifi,
   WifiOff,
 } from 'lucide-react'
@@ -624,6 +626,10 @@ function RemoteVideo({
   dropped: boolean
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  // Remote screen audio plays by default — joining the session was a user
+  // gesture, which satisfies autoplay policies. The tile carries a mute
+  // toggle for viewers who want silence.
+  const [muted, setMuted] = useState(false)
 
   useEffect(() => {
     const video = videoRef.current
@@ -665,12 +671,12 @@ function RemoteVideo({
             <Maximize2 className="size-3.5" aria-hidden="true" /> Fullscreen
           </Button>
         </div>
-        <div className="relative mt-3 overflow-hidden rounded-xl border bg-black">
+        <div className="group relative mt-3 overflow-hidden rounded-xl border bg-black">
           <video
             ref={videoRef}
             autoPlay
             playsInline
-            muted
+            muted={muted}
             className="aspect-video w-full"
             aria-label={`Live screen shared by ${label}`}
           />
@@ -692,6 +698,22 @@ function RemoteVideo({
             </div>
           )}
           <AnnotationOverlay />
+          {hasAudio && (
+            <button
+              type="button"
+              onClick={() => setMuted((v) => !v)}
+              aria-pressed={muted}
+              aria-label="Mute/unmute screen sound"
+              title={muted ? 'Unmute screen sound' : 'Mute screen sound'}
+              className="absolute bottom-2 right-2 z-40 inline-flex size-9 items-center justify-center rounded-full bg-black/60 text-white opacity-100 backdrop-blur transition-opacity hover:bg-black/80 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+            >
+              {muted ? (
+                <VolumeX className="size-4" aria-hidden="true" />
+              ) : (
+                <Volume2 className="size-4" aria-hidden="true" />
+              )}
+            </button>
+          )}
         </div>
       </CardContent>
     </Card>

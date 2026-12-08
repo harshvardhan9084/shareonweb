@@ -37,6 +37,7 @@ import { cn, humanError } from '@/lib/utils'
 const COLORS = ['#18181b', '#059669', '#dc2626', '#d97706', '#7c3aed', '#0ea5e9']
 const CANVAS_BG = '#ffffff'
 const EMIT_INTERVAL_MS = 40
+const MAX_STROKES = 4000 // the relay's cap — redraw() must not walk unbounded history
 
 type TemplateId = 'blank' | 'grid' | 'swimlane' | 'retro'
 
@@ -180,6 +181,9 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
   // strokeIds this tab drew — survives reconnects and reloads (stable
   // clientId on the relay side), so Undo keeps working after either.
   const myStrokeIdsRef = useRef<Set<string>>(new Set())
+  // The mount effect seeds the board from the mount-time snapshot by design —
+  // later parent renders pass fresh array identities that must not re-seed it.
+  const initialStrokesRef = useRef(initialStrokes)
 
   const [color, setColor] = useState(COLORS[0])
   const [size, setSize] = useState(4)
@@ -238,7 +242,7 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
 
   // Canvas sizing (DPR aware) + initial strokes.
   useEffect(() => {
-    strokesRef.current = initialStrokes.map((s) => ({ ...s, points: [...s.points] }))
+    strokesRef.current = initialStrokesRef.current.map((s) => ({ ...s, points: [...s.points] }))
     // Claim strokes this tab drew before a reload — the first snapshot can
     // arrive before this panel subscribes to 'state', so the mount prop is
     // the only chance to attribute them (stable clientId tagging).
@@ -263,7 +267,7 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     const ro = new ResizeObserver(resize)
     ro.observe(wrap)
     return () => ro.disconnect()
-  }, [])
+  }, [redraw])
 
   /** Adopt the server's board as the single source of truth. */
   const reconcile = useCallback(
@@ -275,6 +279,9 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
       // next flush re-creates it server-side under the same strokeId.
       if (current && !strokesRef.current.some((s) => s.strokeId === current.strokeId)) {
         strokesRef.current.push(current)
+      }
+      if (strokesRef.current.length > MAX_STROKES) {
+        strokesRef.current = strokesRef.current.slice(-MAX_STROKES)
       }
       const present = new Set(strokesRef.current.map((s) => s.strokeId))
       myStrokeIdsRef.current = new Set(
@@ -302,6 +309,9 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
         stroke.points.push(...seg.points)
       } else {
         strokesRef.current.push({ ...seg, points: [...seg.points] })
+        if (strokesRef.current.length > MAX_STROKES) {
+          strokesRef.current = strokesRef.current.slice(-MAX_STROKES)
+        }
         setStrokeCount(strokesRef.current.length)
       }
       redraw()
@@ -368,6 +378,9 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
   }
 
   function onPointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
+    // Offline the board is view-only: strokes would be fire-and-forget into a
+    // dead socket and silently vanish, so pointer drawing is blocked instead.
+    if (!client || !connected) return
     // setPointerCapture can throw for synthetic/test pointers — drawing must
     // never depend on it succeeding.
     try {
@@ -386,6 +399,9 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     }
     currentRef.current = stroke
     strokesRef.current.push(stroke)
+    if (strokesRef.current.length > MAX_STROKES) {
+      strokesRef.current = strokesRef.current.slice(-MAX_STROKES)
+    }
     myStrokeIdsRef.current.add(stroke.strokeId)
     pendingRef.current = [p]
     setStrokeCount(strokesRef.current.length)
@@ -734,10 +750,13 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
       </div>
 
       {/* board */}
-      <div ref={wrapRef} className="overflow-hidden rounded-xl border shadow-sm">
+      <div ref={wrapRef} className="relative overflow-hidden rounded-xl border shadow-sm">
         <canvas
           ref={canvasRef}
-          className="block w-full cursor-crosshair touch-none bg-white"
+          className={cn(
+            'block w-full touch-none bg-white',
+            connected ? 'cursor-crosshair' : 'cursor-not-allowed',
+          )}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -745,6 +764,15 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
           onPointerLeave={onPointerUp}
           aria-label="Shared whiteboard. Draw with mouse, touch or stylus."
         />
+        {!connected && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="absolute inset-x-0 top-0 z-10 border-b border-warning/40 bg-warning/15 px-3 py-1.5 text-center text-xs font-medium text-warning-foreground"
+          >
+            The board is offline — strokes won't reach others. Undo still works.
+          </div>
+        )}
       </div>
       <p className="text-xs text-muted-foreground">
         Every stroke appears live on all devices in the session. Works with finger, stylus, trackpad or mouse.

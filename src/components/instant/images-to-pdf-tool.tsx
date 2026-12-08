@@ -9,7 +9,6 @@ import { useMemo, useState } from 'react'
 import {
   ArrowDown, ArrowUp, FileDown, FileImage, Loader2, Trash2,
 } from 'lucide-react'
-import { PDFDocument } from 'pdf-lib'
 import { pdfToBlob } from '@/lib/pdf-loader'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -29,6 +28,12 @@ interface Item {
 const A4: [number, number] = [595.28, 841.89]
 const LETTER: [number, number] = [612, 792]
 const IMAGE_TYPES = /^image\/(jpeg|png|webp|gif|bmp|avif)$/
+
+// Decode-and-embed holds each image as a full bitmap plus its embedded JPEG
+// bytes; 15 MB per image and 30 images per PDF are the honest ceilings for
+// one tab.
+const IMAGE_CAP_BYTES = 15 * 1024 ** 2
+const IMAGE_COUNT_CAP = 30
 
 function isImage(f: File): boolean {
   return IMAGE_TYPES.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name)
@@ -79,11 +84,29 @@ export function ImagesToPdfTool() {
       setError('Drop image files — JPEG, PNG, WebP, GIF, BMP or AVIF.')
       return
     }
+    const accepted = imgs.filter((f) => f.size <= IMAGE_CAP_BYTES)
+    const oversized = imgs.length - accepted.length
+    const notes: string[] = []
     const skipped = files.length - imgs.length
-    if (skipped > 0) setError(`${skipped} non-image file${skipped === 1 ? ' was' : 's were'} skipped.`)
+    if (skipped > 0) notes.push(`${skipped} non-image file${skipped === 1 ? ' was' : 's were'} skipped.`)
+    if (oversized > 0) {
+      notes.push(
+        `${oversized} image${oversized === 1 ? ' was' : 's were'} skipped — this page caps at 15 MB per image, because each one is decoded to a full bitmap in this tab. Downscale it first.`,
+      )
+    }
+    const room = Math.max(0, IMAGE_COUNT_CAP - items.length)
+    if (accepted.length > room) {
+      notes.push(
+        room === 0
+          ? 'The list already holds 30 images — the cap is 30 per PDF. Build this PDF first, then start a new one.'
+          : `Only the next ${room} image${room === 1 ? ' was' : 's were'} added — the list caps at 30 images per PDF. Build this PDF first, then start a new one.`,
+      )
+    }
+    if (notes.length > 0) setError(notes.join(' '))
+    if (room === 0) return
     setItems((prev) => [
       ...prev,
-      ...imgs.map((f, i) => ({ file: f, id: `${Date.now()}-${prev.length}-${i}-${f.name}` })),
+      ...accepted.slice(0, room).map((f, i) => ({ file: f, id: `${Date.now()}-${prev.length}-${i}-${f.name}` })),
     ])
   }
 
@@ -104,6 +127,8 @@ export function ImagesToPdfTool() {
     setError(null)
     setResultSize(null)
     try {
+      // pdf-lib rides in its own chunk, loaded when the build actually runs.
+      const { PDFDocument } = await import('pdf-lib')
       const out = await PDFDocument.create()
       for (let i = 0; i < items.length; i++) {
         setProgress(`Embedding image ${i + 1} of ${items.length}…`)

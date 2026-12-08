@@ -512,11 +512,18 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
       return 'auto'
     }
   })
+  // The rtc effect reads the profile through the ref at construction time;
+  // live changes go through applyAudioProfile instead of rebuilding the rtc.
+  const audioProfileRef = useRef(audioProfile)
+  useEffect(() => {
+    audioProfileRef.current = audioProfile
+  })
   const [quality, setQuality] = useState<ConnQuality | null>(null)
 
   // chat + notes
   const [chatOpen, setChatOpen] = useState(false)
   const [chatDraft, setChatDraft] = useState('')
+  const [chatSending, setChatSending] = useState(false)
   const chatScrollRef = useRef<HTMLDivElement>(null)
   const [noteText, setNoteText] = useState('')
   const noteKey = client ? `sow.notes.${client.code}` : 'sow.notes.tmp'
@@ -541,8 +548,9 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
     const rtc = new MediaRtc(client)
     rtcRef.current = rtc
     // Apply this device's saved microphone profile to the instance (state is
-    // already initialized from the same storage key above).
-    rtc.setAudioProfile(audioProfile)
+    // already initialized from the same storage key above; read via the ref so
+    // a later profile change applies live instead of rebuilding the rtc).
+    rtc.setAudioProfile(audioProfileRef.current)
 
     const offs = [
       rtc.on('localstream', (p) => {
@@ -923,8 +931,14 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
   const toggleHand = useCallback(() => {
     const next = !myHand
     setMyHand(next)
-    void client?.sendAppEvent('call:hand', { raised: next, pid: selfId }).catch(() => undefined)
-    toast.success(next ? 'Your hand is up.' : 'Hand lowered.')
+    client
+      ?.sendAppEvent('call:hand', { raised: next, pid: selfId })
+      .then(() => toast.success(next ? 'Your hand is up.' : 'Hand lowered.'))
+      .catch(() => {
+        // The relay refused it — put the local state back instead of lying.
+        setMyHand(!next)
+        toast.error('Could not update your hand — check the connection.')
+      })
   }, [client, myHand, selfId])
 
   const sendSpotlight = useCallback(
@@ -1016,10 +1030,19 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
 
   const sendChat = useCallback(async () => {
     const text = chatDraft.trim()
-    if (!text || !client) return
-    setChatDraft('')
-    await client.sendChat(`${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, text)
-  }, [chatDraft, client])
+    if (!text || !client || chatSending) return
+    setChatSending(true)
+    try {
+      // Same contract as roundtable's chat: the draft survives a failed send,
+      // so a typed message is never lost to a bad connection.
+      await client.sendChat(`${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, text)
+      setChatDraft('')
+    } catch {
+      toast.error('Message not sent — check the connection')
+    } finally {
+      setChatSending(false)
+    }
+  }, [chatDraft, client, chatSending])
 
   // notes (interview room) — local only
   useEffect(() => {
@@ -1134,6 +1157,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
   const connectedPeers = remotePeerIds.filter(
     (id) => peerStates.get(id) === 'connected',
   ).length
+  const hasConnectedPeers = connectedPeers > 0
 
   // ------------------------------------------------------- connection quality
   // Poll WebRTC stats every 3 s while the call is live. Absent stats keep the
@@ -1158,7 +1182,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
       clearInterval(t)
     }
     // Re-poll when the first peer connects; the boolean dep is intentional.
-  }, [phase, connectedPeers > 0])
+  }, [phase, hasConnectedPeers])
 
   const fmtRec = (s: number) =>
     `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
@@ -1532,12 +1556,21 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                       chatOpen ? 'bg-primary text-primary-foreground' : 'bg-stage-raised text-stage-foreground hover:bg-stage-raised',
                     )}
                     title={chatOpen ? 'Hide chat' : 'Open chat'}
-                    aria-label={chatOpen ? 'Hide chat' : 'Open chat'}
+                    aria-label={
+                      chatOpen
+                        ? 'Hide chat'
+                        : chat.length > 0
+                          ? `Open chat, ${chat.length} unread message${chat.length === 1 ? '' : 's'}`
+                          : 'Open chat'
+                    }
                   >
                     <MessageSquare className="size-4.5" aria-hidden="true" />
                     {chat.length > 0 && !chatOpen && (
-                      <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-white">
-                        {Math.min(chat.length, 9)}
+                      <span
+                        aria-hidden="true"
+                        className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-white"
+                      >
+                        {chat.length > 9 ? '9+' : chat.length}
                       </span>
                     )}
                   </Button>
@@ -1643,7 +1676,13 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                     <ChevronDown className="size-4" aria-hidden="true" />
                   </button>
                 </div>
-                <div ref={chatScrollRef} className="max-h-64 min-h-40 divide-y overflow-y-auto px-4 py-3">
+                <div
+                  ref={chatScrollRef}
+                  role="log"
+                  aria-live="polite"
+                  aria-label="In-call chat messages"
+                  className="max-h-64 min-h-40 divide-y overflow-y-auto overscroll-contain px-4 py-3"
+                >
                   {chat.length === 0 && (
                     <p className="py-6 text-center text-xs text-muted-foreground">
                       Questions and links land here, and everyone in the call sees them.
@@ -1675,7 +1714,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                     aria-label="Chat message"
                     className="h-9"
                   />
-                  <Button size="sm" type="submit" disabled={!chatDraft.trim()} className="h-9 px-3" aria-label="Send message">
+                  <Button size="sm" type="submit" disabled={!chatDraft.trim() || chatSending} className="h-9 px-3" aria-label="Send message">
                     <Send className="size-4" aria-hidden="true" />
                   </Button>
                 </form>

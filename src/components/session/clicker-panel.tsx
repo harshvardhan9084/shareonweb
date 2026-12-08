@@ -377,13 +377,20 @@ export function ClickerPanel({
   }, [mode, step, toggleBlank])
 
   // ------------------------------------------------------ remote → stage cmds
-  function sendCmd(cmd: ClickerCmd) {
+  /** Fire one command at the stage. `onFail` reverts any optimistic remote
+      state when the room refuses (or drops) the command. */
+  function sendCmd(cmd: ClickerCmd, onFail?: () => void) {
     const c = client
     if (!c || !connected) {
       toast.error('Not connected to the session yet.')
       return
     }
-    void c.sendAppEvent('clicker:cmd', { cmd }, { persist: false }).catch(() => undefined)
+    c.sendAppEvent('clicker:cmd', { cmd }, { persist: false }).catch(() => {
+      // A silent no-op would leave the remote believing the stage moved.
+      setFlashCmd(null)
+      onFail?.()
+      toast.error('The command did not reach the stage — the room may be reconnecting. Try again in a moment.')
+    })
     setFlashCmd(cmd)
     if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
     flashTimerRef.current = setTimeout(() => setFlashCmd(null), FLASH_MS)
@@ -391,9 +398,12 @@ export function ClickerPanel({
 
   function remoteToggleBlank() {
     const goingBlank = !(view?.blank ?? false)
-    // optimistic feedback — the stage confirms with the next 'clicker:state'
+    // optimistic feedback — the stage confirms with the next 'clicker:state';
+    // a refused command flips the local view back
     setView((v) => (v ? { ...v, blank: goingBlank } : v))
-    sendCmd(goingBlank ? 'blank' : 'restore')
+    sendCmd(goingBlank ? 'blank' : 'restore', () => {
+      setView((v) => (v ? { ...v, blank: !goingBlank } : v))
+    })
   }
 
   // ---------------------------------------------------------------- cleanup

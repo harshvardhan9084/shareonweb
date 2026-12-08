@@ -96,6 +96,28 @@ export function NotePanel({ client, initialDoc, participants, selfId, connected 
   stateRef.current = state
   const connectedRef = useRef(connected)
   connectedRef.current = connected
+  const seenDocRef = useRef<NoteDoc | null>(initialDoc)
+
+  // ----------------------------------------------- reconnect snapshot merge
+  // A reconnect delivers a fresh snapshot doc through updated props (the
+  // mount-time initialDoc was already consumed by the useState initializer).
+  // Mirror the remote 'doc' path: while the local user typed recently, keep
+  // their flow and queue the snapshot for the idle merge; when the buffer is
+  // clean, adopt the remote text so edits made during an outage arrive.
+  useEffect(() => {
+    if (initialDoc === seenDocRef.current) return
+    seenDocRef.current = initialDoc
+    if (!initialDoc) return
+    const typedRecently = Date.now() - lastTypedAtRef.current < IDLE_WINDOW_MS
+    if (typedRecently) {
+      queuedRemoteRef.current = initialDoc
+      return
+    }
+    queuedRemoteRef.current = null
+    setState({ text: initialDoc.content, rev: initialDoc.rev })
+    setLastEdit(initialDoc)
+    setSaved(true)
+  }, [initialDoc])
 
   // Relative "last edited" ticker.
   useEffect(() => {
@@ -339,7 +361,7 @@ export function NotePanel({ client, initialDoc, participants, selfId, connected 
                 ? 'Start typing, everyone in this session sees what you write, live. Meeting notes, a list, a draft…'
                 : 'Waiting for the session to connect…'
             }
-            className="min-h-[420px] resize-y rounded-none border-0 px-4 py-3.5 font-mono text-sm leading-relaxed shadow-none focus-visible:ring-0"
+            className="min-h-[420px] resize-y overscroll-contain rounded-none border-0 px-4 py-3.5 font-mono text-sm leading-relaxed shadow-none focus-visible:ring-0"
             aria-label="Shared note text"
             disabled={!connected}
           />

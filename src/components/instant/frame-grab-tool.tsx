@@ -5,7 +5,7 @@
 // even count) rendered into a contact sheet, downloaded one by one or as a
 // ZIP. Everything is local; the video never leaves this device.
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Camera, Download, Loader2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -54,6 +54,10 @@ export function FrameGrabTool() {
       return []
     })
   }, [])
+
+  // cleanup() only runs from onVideo and Start over — client-side navigation
+  // away used to leak the source video and every grabbed frame's URL.
+  useEffect(() => cleanup, [cleanup])
 
   // grab the frame currently under the playhead of the hidden video element
   const grabAt = useCallback(async (video: HTMLVideoElement, t: number, outScale: number): Promise<Frame> => {

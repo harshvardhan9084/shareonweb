@@ -228,6 +228,7 @@ export function PasswordTool() {
       if (handed) setSuggested(handed)
     }, 0)
     return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only first paint: option changes regenerate event-driven via patch(); adding opts would re-roll every password on each option change
   }, [])
 
   const bits = useMemo(

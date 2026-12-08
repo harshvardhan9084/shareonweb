@@ -37,7 +37,7 @@ export function HowToUseView() {
         </ProseP>
         <ProseUL
           items={[
-            'Type what you want into the home-page search — “compress images for a form”, “make a qr for my wifi” — and press Enter to open the best match.',
+            'Type what you want into the home-page search — “compress images for a form”, “make a qr for my wifi” — and press Enter to search; arrow down to a suggestion and Enter opens that tool.',
             'Each tool page has its own notes: what it does, what it deliberately will not do, and answers to common questions at the bottom.',
             'Nothing to clean up afterwards: close the tab and there is nothing left, because nothing was sent anywhere.',
           ]}
@@ -130,8 +130,9 @@ export function HowToUseView() {
         <ProseP>
           /speed-test measures real throughput from this tab — parallel streams,
           latency, jitter and bufferbloat — and turns the numbers into answers: will
-          4K streaming, cloud gaming or HD calls fit on this line? Nothing is stored;
-          the test rides public endpoints and prints exactly how much data it moved.
+          4K streaming, cloud gaming or HD calls fit on this line? Nothing is
+          stored on any server; the test rides public endpoints, prints exactly
+          how much data it moved, and keeps your run history on this device only.
         </ProseP>
         <ShotFrame url="shareonweb.vercel.app/speed-test" label="measured here" className="max-w-xl">
           <ShotSpeed />

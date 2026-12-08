@@ -73,6 +73,7 @@ import { formatDistanceToNowStrict, intervalToDuration } from 'date-fns'
 import {
   ArrowLeft,
   Check,
+  CircleAlert,
   Copy,
   KeyRound,
   Loader2,
@@ -166,6 +167,10 @@ export function SessionView({ session }: { session: SessionInfo }) {
   // otherwise late joiners render an empty surface.
   const [roomStateLoaded, setRoomStateLoaded] = useState(false)
   const [ended, setEnded] = useState<'closed' | 'expired' | null>(null)
+  // Relay refused the join (not_found / expired / closed / …): the honest
+  // dead-end panel below replaces the gate/spinner instead of one transient
+  // toast leaving an eternal “Connecting…”.
+  const [joinFailed, setJoinFailed] = useState<{ reason: string; message: string } | null>(null)
   const [owning, setOwning] = useState(false) // ending-session request in flight
   const [starting, setStarting] = useState(false) // new-session request in flight
   const sentIdsRef = useRef<Set<string>>(new Set())
@@ -210,6 +215,29 @@ export function SessionView({ session }: { session: SessionInfo }) {
     return h > 0 ? `${h} h ${m} min` : `${m} min`
   }, [expiredByTime, now, session.expiresAt])
 
+  // ------------------------------------------------------ screen-reader announcer
+  // One polite live region fed by short messages (~2s), announced from the
+  // room handlers below: joins/leaves, polls, raised hands, incoming files,
+  // webhook inbox arrivals and the end of the session.
+  const [announcement, setAnnouncement] = useState('')
+  const announceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const announce = useCallback((msg: string) => {
+    if (announceTimerRef.current) clearTimeout(announceTimerRef.current)
+    setAnnouncement(msg)
+    announceTimerRef.current = setTimeout(() => setAnnouncement(''), 2000)
+  }, [])
+  useEffect(
+    () => () => {
+      if (announceTimerRef.current) clearTimeout(announceTimerRef.current)
+    },
+    [],
+  )
+  // The ended screen carries role="alert" (announced on insertion); this
+  // covers the instant before it mounts.
+  useEffect(() => {
+    if (ended) announce(ended === 'closed' ? 'This session was ended' : 'This session expired')
+  }, [ended, announce])
+
   // ------------------------------------------------------------ relay wiring
   // Track the browser's real connectivity for honest banner copy.
   useEffect(() => {
@@ -238,6 +266,10 @@ export function SessionView({ session }: { session: SessionInfo }) {
     let disposed = false
     let client: RoomClient | null = null
     let offs: Array<() => void> = []
+    // Announcer bookkeeping, per connection: the roster baseline for
+    // join/leave diffs and the poll ids already seen in a snapshot.
+    let prevParticipants: Participant[] = []
+    const knownPollIds = new Set<string>()
 
     void (async () => {
       const relayUrl = await resolveRelayUrl()
@@ -261,6 +293,9 @@ export function SessionView({ session }: { session: SessionInfo }) {
       }),
       client.on('state', (snap) => {
         const s = snap as RoomSnapshot
+        // A snapshot only arrives after a successful join — any earlier
+        // failed join is resolved now.
+        setJoinFailed(null)
         setSelfId(s.selfId)
         setParticipants(s.participants)
         setTexts(s.texts)
@@ -270,6 +305,9 @@ export function SessionView({ session }: { session: SessionInfo }) {
         setInitialDoc(s.doc ?? null)
         setInitialEvents(Array.isArray(s.appEvents) ? s.appEvents : [])
         setRoomStateLoaded(true)
+        prevParticipants = s.participants
+        knownPollIds.clear()
+        for (const p of s.polls) knownPollIds.add(p.id)
         // Session titles sync: a device that joins (or rejoins) reads the
         // current title straight from the snapshot.
         if (s.title !== undefined) setTitle(s.title)
@@ -305,21 +343,42 @@ export function SessionView({ session }: { session: SessionInfo }) {
       }),
       client.on('joinerror', (r) => {
         const reason = String(r)
-        if (reason === 'closed') {
-          setEnded('closed')
-        } else {
-          toast.error('Could not join the session room; try rejoining from My Sessions.')
-        }
+        const message =
+          reason === 'not_found'
+            ? 'No room with that code'
+            : reason === 'expired'
+              ? 'That session expired'
+              : reason === 'closed'
+                ? 'The session was ended'
+                : 'Could not join the session room'
+        // The relay re-fires this on every auto-retry, so keep the state
+        // object stable while the reason is unchanged.
+        setJoinFailed((prev) => (prev && prev.reason === reason ? prev : { reason, message }))
       }),
       client.on('presence', (p) => {
         const pp = p as { participants: Participant[] }
-        setParticipants(pp.participants)
+        const next = pp.participants
+        // Announce joins/leaves by diffing against the last known roster
+        // (skipped until the first snapshot gives us a baseline).
+        if (prevParticipants.length > 0) {
+          const prevIds = new Set(prevParticipants.map((x) => x.id))
+          const nextIds = new Set(next.map((x) => x.id))
+          for (const x of next) if (!prevIds.has(x.id)) announce(`${x.name} joined`)
+          for (const x of prevParticipants) if (!nextIds.has(x.id)) announce(`${x.name} left`)
+        }
+        prevParticipants = next
+        setParticipants(next)
       }),
       client.on('text', (t) => setTexts((prev) => [...prev, t as TextItem].slice(-TEXTS_CAP))),
       client.on('textcleared', () => setTexts([])),
       client.on('chat', (m) => setChat((prev) => [...prev, m as ChatMsg].slice(-CHAT_CAP))),
       client.on('poll', (p) => {
         const poll = p as Poll
+        // Announce only genuinely new polls — vote updates reuse the same id.
+        if (!knownPollIds.has(poll.id)) {
+          knownPollIds.add(poll.id)
+          announce(`New poll: ${poll.question}`)
+        }
         setPolls((prev) => {
           const idx = prev.findIndex((x) => x.id === poll.id)
           if (idx === -1) return [...prev, poll]
@@ -331,6 +390,8 @@ export function SessionView({ session }: { session: SessionInfo }) {
       client.on('filenew', (f) => {
         const meta = f as FileMeta
         const myClientId = getClientId()
+        const mine = meta.ownerId ? meta.ownerId === myClientId : false
+        if (!mine) announce(`${meta.name} received`)
         setFiles((prev) =>
           prev.some((x) => x.fileId === meta.fileId)
             ? prev
@@ -340,7 +401,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
                   ...meta,
                   chunks: new Array(meta.chunkCount).fill(null),
                   received: 0,
-                  mine: meta.ownerId ? meta.ownerId === myClientId : false,
+                  mine,
                 },
               ],
         )
@@ -384,6 +445,20 @@ export function SessionView({ session }: { session: SessionInfo }) {
           expiresAt: session.expiresAt,
         })
       }),
+      client.on('appevent', (raw) => {
+        // Raised hands and webhook inbox arrivals — the panels render their
+        // own visual feedback; this makes them audible to screen readers.
+        const ev = raw as AppEvent
+        if (ev.type === 'call:hand') {
+          const s = (ev.payload ?? {}) as { raised?: boolean; pid?: string }
+          if (!s.raised) return
+          const pid = s.pid || ev.from
+          const who = prevParticipants.find((x) => x.id === pid)?.name ?? 'Someone'
+          announce(`${who} raised a hand`)
+        } else if (ev.type === 'webhook:in') {
+          announce('New webhook received')
+        }
+      }),
       ]
     })()
 
@@ -394,8 +469,8 @@ export function SessionView({ session }: { session: SessionInfo }) {
       clientRef.current = null
     }
     // session.code keys the connection; appId/createdAt/expiresAt never change
-    // for a given code, and addRecent is a stable store action.
-  }, [session.code, device])
+    // for a given code, and addRecent/announce are stable identities.
+  }, [session.code, session.appId, session.createdAt, session.expiresAt, device, addRecent, announce])
 
   // Remember whether this session ever held anything, so a post-reconnect
   // empty snapshot can be reported honestly ("relay restarted") vs "restored".
@@ -527,8 +602,10 @@ export function SessionView({ session }: { session: SessionInfo }) {
     if (!client) return
     try {
       await client.removeFile(fileId)
+      // Only the relay's own 'fileremoved' broadcast (sent to every socket,
+      // sender included) drops the row — never filter locally on a failure.
     } catch {
-      setFiles((prev) => prev.filter((f) => f.fileId !== fileId))
+      toast.error('Could not remove the file — the room may be reconnecting')
     }
   }, [])
 
@@ -659,7 +736,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
 
   if (ended) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16 sm:py-24 text-center">
+      <div role="alert" className="mx-auto max-w-xl px-4 py-16 sm:py-24 text-center">
         <span className="mx-auto flex size-14 items-center justify-center rounded-2xl border bg-muted/50 text-muted-foreground">
           <Timer className="size-6" aria-hidden="true" />
         </span>
@@ -730,6 +807,8 @@ export function SessionView({ session }: { session: SessionInfo }) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+      {/* screen-reader announcer: one polite region for room happenings */}
+      <p aria-live="polite" role="status" className="sr-only">{announcement}</p>
       {/* ------------------------------------------------------------ header */}
       <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         <Button variant="ghost" size="sm" className="-ml-1 h-8 gap-1.5 text-muted-foreground" onClick={leave}>
@@ -799,7 +878,8 @@ export function SessionView({ session }: { session: SessionInfo }) {
               <AlertDialogTitle>End this session for everyone?</AlertDialogTitle>
               <AlertDialogDescription>
                 All devices are removed immediately and everything inside (text, files, boards,
-                chats) is discarded. This cannot be undone.
+                chats) is discarded. This cannot be undone. Anyone in this room can end it for
+                everyone — there is no host lock.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -1081,6 +1161,41 @@ export function SessionView({ session }: { session: SessionInfo }) {
 
       {/* -------------------------------------------------------------- panel */}
       <div className="mt-5">
+        {joinFailed ? (
+          // Relay said no: an honest dead-end instead of a spinner or an
+          // empty-looking workspace.
+          <Card className="border-destructive/30">
+            <CardContent className="p-6 text-center sm:p-8">
+              <span className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-destructive/30 bg-destructive/10 text-destructive">
+                <CircleAlert className="size-5" aria-hidden="true" />
+              </span>
+              <h2 className="mt-4 text-lg font-semibold tracking-tight">{joinFailed.message}</h2>
+              <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-muted-foreground">
+                {joinFailed.reason === 'not_found'
+                  ? 'Double-check the code with the other device, or start a fresh session.'
+                  : joinFailed.reason === 'expired'
+                    ? 'Sessions live for 24 hours — starting a new one takes one click.'
+                    : joinFailed.reason === 'closed'
+                      ? 'A participant ended this room; everything in it was discarded.'
+                      : 'The session relay did not accept the join. Check the connection, then try again.'}
+              </p>
+              <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+                <Button
+                  onClick={() => {
+                    setJoinFailed(null)
+                    clientRef.current?.forceReconnect()
+                  }}
+                >
+                  <RefreshCw className="size-4" aria-hidden="true" /> Try again
+                </Button>
+                <Button variant="outline" onClick={() => navigate({ name: 'home' })}>
+                  <ArrowLeft className="size-4" aria-hidden="true" /> Leave
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          <>
         {/* Family resolution: the session's stored appId (a variant id from a
             legacy session, or the tool id itself) picks the initial mode, but
             every mode of the tool lives inside this one session — one code
@@ -1220,6 +1335,8 @@ export function SessionView({ session }: { session: SessionInfo }) {
             initialEvents={initialEvents}
             connected={connState === 'connected'}
           />
+        )}
+          </>
         )}
       </div>
 

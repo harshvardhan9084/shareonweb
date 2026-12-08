@@ -5,16 +5,19 @@
 // with gifuct-js, scaled + frame-skipped, re-encoded). No upload anywhere.
 // Doctrine: DESIGN.md at the repo root.
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Download, Film, Loader2, Scissors } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { downloadBlob, DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
-import { quantize, applyPalette, GIFEncoder } from 'gifenc'
-import { parseGIF, decompressFrames } from 'gifuct-js'
 
 type Mode = 'idle' | 'video' | 'shrink'
+
+// The gifenc module type — the library ships no .d.ts; src/types/gifenc.d.ts
+// declares the surface this app uses. The module rides in its own chunk and
+// is awaited inside the async encode runs, so its functions reach the
+// module-scope encodeFrame below as parameters.
 
 // 8×8 Bayer matrix, normalized to ±strength — ordered dithering that keeps
 // gradients smooth in 256 colors without smearing edges.
@@ -52,7 +55,9 @@ function encodeFrame(
   height: number,
   delayMs: number,
   dither: boolean,
-  encoder: ReturnType<typeof GIFEncoder>,
+  encoder: ReturnType<typeof import('gifenc').GIFEncoder>,
+  quantize: typeof import('gifenc').quantize,
+  applyPalette: typeof import('gifenc').applyPalette,
 ): void {
   const rgba = new Uint8Array(data.buffer.slice(0))
   if (dither) bayerDither(rgba, width, 48)
@@ -115,6 +120,10 @@ export function GifTool() {
   const [lastShrink, setLastShrink] = useState<{ bpf: number; w: number; h: number; frames: number } | null>(null)
 
   const urlRef = useRef<string | null>(null)
+  // Mirror of previewUrl: encode callbacks revoke the previous preview
+  // through it (no stale closure), and the unmount effect releases whatever
+  // is current without depending on state.
+  const previewUrlRef = useRef<string | null>(null)
   // source video name — the video→GIF download derives its name from it
   const vidNameRef = useRef('')
   // Run id: Start over (or a new ingest) invalidates any encode still in
@@ -128,6 +137,25 @@ export function GifTool() {
       urlRef.current = null
     }
   }
+
+  // Mint a fresh preview URL, revoking the previous one first — every encode
+  // used to leak its predecessor's blob URL.
+  const mintPreviewUrl = (blob: Blob) => {
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+    const url = URL.createObjectURL(blob)
+    previewUrlRef.current = url
+    setPreviewUrl(url)
+  }
+
+  // Client-side nav away (or a hot remount) must release the source video
+  // URL and whatever preview is on screen — cleanup() only runs on Start
+  // over and re-ingest, never on unmount.
+  useEffect(() => {
+    return () => {
+      if (urlRef.current) URL.revokeObjectURL(urlRef.current)
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+    }
+  }, [])
 
   const startOver = () => {
     runId.current += 1
@@ -177,6 +205,8 @@ export function GifTool() {
         setClipLen(Math.min(10, Math.max(0.5, dur)))
         ;(window as unknown as { __gifVideo: HTMLVideoElement }).__gifVideo = video
       } else {
+        // gifuct-js rides in its own chunk, loaded when a GIF actually lands.
+        const { parseGIF, decompressFrames } = await import('gifuct-js')
         const buf = await f.arrayBuffer()
         const gif = parseGIF(buf)
         const frames = decompressFrames(gif, true)
@@ -216,6 +246,8 @@ export function GifTool() {
       const frameCount = Math.max(1, Math.round(len * fps))
       // speed only changes playback: same sampled frames, shorter delay each
       const delayMs = Math.round(1000 / (fps * speed))
+      // gifenc rides in its own chunk, loaded when an encode actually runs.
+      const { GIFEncoder, quantize, applyPalette } = await import('gifenc')
       const encoder = GIFEncoder()
       for (let i = 0; i < frameCount; i++) {
         if (runId.current !== id) return // Start over / new ingest superseded this run
@@ -233,7 +265,7 @@ export function GifTool() {
           }, 3000)
         })
         ctx.drawImage(video, 0, 0, w, h)
-        encodeFrame(ctx.getImageData(0, 0, w, h).data, w, h, delayMs, dither, encoder)
+        encodeFrame(ctx.getImageData(0, 0, w, h).data, w, h, delayMs, dither, encoder, quantize, applyPalette)
         setBusy(`Capturing frames… ${i + 1}/${frameCount}`)
       }
       encoder.finish()
@@ -251,7 +283,7 @@ export function GifTool() {
         height: h,
       })
       setLastVideo({ bpf: blob.size / frameCount, w, h, frames: frameCount })
-      setPreviewUrl(URL.createObjectURL(blob))
+      mintPreviewUrl(blob)
     } catch (err) {
       if (runId.current === id) setError(err instanceof Error ? err.message : 'GIF rendering failed.')
     } finally {
@@ -285,6 +317,8 @@ export function GifTool() {
       out.height = outH
       const outCtx = out.getContext('2d', { willReadFrequently: true })
       if (!outCtx) throw new Error('Canvas is unavailable.')
+      // gifenc rides in its own chunk, loaded when an encode actually runs.
+      const { GIFEncoder, quantize, applyPalette } = await import('gifenc')
       const encoder = GIFEncoder()
       let kept = 0
       let pendingDelay = 0
@@ -303,7 +337,7 @@ export function GifTool() {
         pendingDelay += fr.delay
         if (i % frameSkip === 0) {
           outCtx.drawImage(comp, 0, 0, w, h, 0, 0, outW, outH)
-          encodeFrame(outCtx.getImageData(0, 0, outW, outH).data, outW, outH, pendingDelay, false, encoder)
+          encodeFrame(outCtx.getImageData(0, 0, outW, outH).data, outW, outH, pendingDelay, false, encoder, quantize, applyPalette)
           pendingDelay = 0
           kept++
           setBusy(`Re-encoding… ${kept}/${Math.ceil(frames.length / frameSkip)}`)
@@ -326,7 +360,7 @@ export function GifTool() {
         height: outH,
       })
       setLastShrink({ bpf: blob.size / kept, w: outW, h: outH, frames: kept })
-      setPreviewUrl(URL.createObjectURL(blob))
+      mintPreviewUrl(blob)
     } catch (err) {
       if (runId.current === id) setError(err instanceof Error ? err.message : 'Shrinking failed.')
     } finally {

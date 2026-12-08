@@ -127,15 +127,26 @@ export function PdfViewTool() {
     void renderPage(doc, current, SCALE_STEPS[scaleIdx], viewRotate)
   }, [current, scaleIdx, viewRotate, fitWidth, railOpen, renderPage, file, pages])
 
-  // Re-fit on window resize while in fit-width mode.
+  // Re-fit on window resize while in fit-width mode. Resize events fire in a
+  // burst while a window is dragged; each renderPage call redraws the whole
+  // page, so the events coalesce into one trailing render 150ms after the
+  // last event — the canvas follows the size instead of racing it.
   useEffect(() => {
     if (!fitWidth) return
+    let timer: ReturnType<typeof setTimeout> | null = null
     const onResize = () => {
-      const doc = docRef.current
-      if (doc) void renderPage(doc, current, SCALE_STEPS[scaleIdx], viewRotate)
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(() => {
+        timer = null
+        const doc = docRef.current
+        if (doc) void renderPage(doc, current, SCALE_STEPS[scaleIdx], viewRotate)
+      }, 150)
     }
     window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      if (timer) clearTimeout(timer)
+    }
   }, [fitWidth, current, scaleIdx, viewRotate, railOpen, renderPage])
 
   /** Render one low-scale page thumbnail into a small blob URL. One page's

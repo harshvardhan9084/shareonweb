@@ -42,9 +42,9 @@ export function AboutView() {
           photo for a form, hashing a download, making a QR code — do not need a server,
           an account, or an ad. They need a bit of code and your own device. So nearly
           every instant tool here runs entirely in your browser: nothing uploads, nothing
-          is stored, nothing follows you — and the honest exceptions, the AI tools and
-          the link previewer, send exactly one request and name it on their pages. When
-          you use the image compressor, your photos
+          is stored, nothing follows you — and the honest exceptions — the AI tools and
+          the link previewer — each make exactly one disclosed network trip, named on
+          their pages. When you use the image compressor, your photos
           never leave your laptop. When you generate a password, my servers could not
           see it even if they wanted to — no server is involved.
         </ProseP>

@@ -322,7 +322,7 @@ export function PlaygroundTool() {
       ? draft.html.replace('<head>', `<head>${BOOTSTRAP}`)
       : draft.html.replace(/<html([^>]*)>/i, `<html$1><head>${BOOTSTRAP}</head>`)
     return base.replace('</head>', `<style>\n${draft.css}\n</style>\n</head>`).replace('</body>', `<script>\n${draft.js}\n</script>\n</body>`)
-  }, [draft.mode, draft.single, draft.html, draft.css, draft.js, runTick])
+  }, [draft.mode, draft.single, draft.html, draft.css, draft.js])
 
   // live, debounced re-render — any draft change counts, in either mode
   useEffect(() => {
@@ -369,7 +369,7 @@ export function PlaygroundTool() {
       setRunTick((n) => n + 1)
     }, 40)
     return () => window.clearTimeout(t)
-  }, [])
+  }, [setDraft])
 
   // Fullscreen preview: the real API when present, a much taller iframe when
   // not. The fullscreenchange listener keeps the toggle honest if the user

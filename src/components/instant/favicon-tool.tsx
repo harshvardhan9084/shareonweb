@@ -217,7 +217,7 @@ export function FaviconTool() {
   // Re-generate when fit/background/mask settings change with a source loaded.
   useEffect(() => {
     if (sourceRef.current) void generate()
-    }, [fit, bg, transparentBg, round])
+  }, [fit, bg, transparentBg, round, generate])
 
   useEffect(() => {
     return () => {

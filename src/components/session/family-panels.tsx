@@ -55,7 +55,7 @@ export function ModeTabs({
           aria-pressed={active === m.id}
           onClick={() => onChange(m.id)}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
+            'inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
             active === m.id
               ? 'bg-primary text-primary-foreground shadow-sm'
@@ -138,6 +138,7 @@ export function ShareFamilyPanel({
 
   useEffect(() => {
     if (showInviteOnMount) onRequestInvite?.()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only Quick Pair trigger; the parent re-creates onRequestInvite every render, so re-running would re-pop the invite dialog
   }, [])
 
   return (

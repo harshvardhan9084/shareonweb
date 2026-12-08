@@ -523,15 +523,15 @@ export function RegexTool() {
     const t = window.setTimeout(() => {
       const shared = parseShareHash(window.location.hash)
       if (!shared) return
-      patchDraft({ pattern: shared.p })
+      setDraft((d) => ({ ...d, pattern: shared.p }))
       setFlagsOn({ g: shared.f.includes('g'), i: shared.f.includes('i'), m: shared.f.includes('m'), s: shared.f.includes('s'), u: shared.f.includes('u'), y: shared.f.includes('y') })
-      patchDraft({ input: shared.t })
+      setDraft((d) => ({ ...d, input: shared.t }))
       setReplace(shared.x)
       setSelectedToken(null)
       window.history.replaceState(null, '', window.location.pathname + window.location.search)
     }, 40)
     return () => window.clearTimeout(t)
-  }, [])
+  }, [setDraft])
 
   const flagStr = FLAGS.filter((f) => flagsOn[f.id]).map((f) => f.id).join('')
 

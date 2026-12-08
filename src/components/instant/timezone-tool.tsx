@@ -4,7 +4,7 @@
 // comes from the browser's own Intl (IANA) database; every conversion is
 // computed locally from the OS zone tables. Nothing is fetched or stored.
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -139,12 +139,12 @@ export function TimeZoneTool() {
     return () => clearInterval(t)
   }, [mode])
 
-  const parseWhen = () => {
+  const parseWhen = useCallback(() => {
     const m = when.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/)
     if (!m) return null
     const [, y, mo, d, h, mi] = m.map(Number) as unknown as number[]
     return { y: m[1] ? Number(m[1]) : 1970, mo: m[2] ? Number(m[2]) : 1, d: m[3] ? Number(m[3]) : 1, h: m[4] ? Number(m[4]) : 0, mi: m[5] ? Number(m[5]) : 0 }
-  }
+  }, [when])
 
   /** Convert rows: interpret `when` as wall time in sourceZone. */
   const convertRows = useMemo(() => {
@@ -169,7 +169,7 @@ export function TimeZoneTool() {
       }
       return { zone, wall: w, off, shift, diffMins: off - srcOff }
     })
-  }, [when, sourceZone, targets])
+  }, [parseWhen, sourceZone, targets])
 
   const addToList = (list: string[], setter: (v: string[]) => void, cap: number) => {
     if (!addZone || list.includes(addZone) || list.length >= cap) return
@@ -196,6 +196,9 @@ export function TimeZoneTool() {
 
   /** Meeting planner cells: for each source-zone hour of today, the hour in each planner zone. */
   const planner = useMemo(() => {
+    // only the planner view reads this grid — other modes answer with the
+    // neutral placeholder instead of recomputing it on every clock tick
+    if (mode !== 'planner') return { rows: [], windows: [], nowHour: 0, sourceDayKey: '' }
     // neutral pre-fill: '' is not a zone Intl can format — answer with an
     // empty planner until the mount probe has run
     if (!sourceZone) return { rows: [], windows: [], nowHour: 0, sourceDayKey: '' }
@@ -234,7 +237,7 @@ export function TimeZoneTool() {
     }
     const nowHour = Number(wallClock(sourceZone, now).time.slice(0, 2))
     return { rows, windows, nowHour, sourceDayKey: `${y}-${mo}-${d}` }
-  }, [plannerZones, sourceZone, workStart, workEnd, mode])
+  }, [mode, tick, plannerZones, sourceZone, workStart, workEnd])
 
   const cellColor = (cls: string) =>
     cls === 'work' ? 'bg-emerald-600/80 text-white' : cls === 'awake' ? 'bg-amber-500/50 text-foreground' : 'bg-muted text-muted-foreground/60'

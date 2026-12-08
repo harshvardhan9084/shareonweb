@@ -9,7 +9,6 @@ import {
   ArrowDownToLine, ArrowLeft, ArrowRight, ChevronsUpDown, FileDown, Files,
   Loader2, RefreshCw, RotateCw, Scissors, Trash2, X,
 } from 'lucide-react'
-import { degrees, PDFDocument } from 'pdf-lib'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -42,6 +41,11 @@ interface SplitResult {
 
 const MAX_THUMBS = 60
 const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name)
+
+// Per-PDF ceiling: the tools here hold every page's bytes (and, when
+// merging, every document's bytes) in this tab at once. Matches the
+// metadata scrubber's 100 MB precedent.
+const PDF_CAP_BYTES = 100 * 1024 ** 2
 
 /** Parse "1, 3, 5-8, 9-" (1-based, inclusive, open end allowed) into indices.
  *  A bare number selects that one page; "-3" runs from the start; "5-" to the end. */
@@ -133,6 +137,8 @@ export function PdfTool() {
   async function inspect(file: File): Promise<MergeItem> {
     const bytes = await fileToPdfData(file)
     try {
+      // pdf-lib rides in its own chunk, loaded on first document touch.
+      const { PDFDocument } = await import('pdf-lib')
       const src = await PDFDocument.load(bytes, { ignoreEncryption: true })
       return {
         name: file.name, size: file.size, pages: src.getPageCount(),
@@ -155,9 +161,18 @@ export function PdfTool() {
     if (rejected > 0) {
       setError(`${rejected} non-PDF file${rejected === 1 ? ' was' : 's were'} skipped — only .pdf is supported here.`)
     }
-    setBusyText(`Reading ${pdfs.length} document${pdfs.length === 1 ? '' : 's'}…`)
+    const over = pdfs.filter((f) => f.size > PDF_CAP_BYTES)
+    const usable = pdfs.filter((f) => f.size <= PDF_CAP_BYTES)
+    if (over.length > 0) {
+      const names = over.map((f) => `"${f.name}" (${formatBytes(f.size)})`).join(', ')
+      setError(
+        `${names} ${over.length === 1 ? 'is' : 'are'} over the 100 MB per-PDF cap — these tools hold every page's bytes in this tab at once. Split the file with a desktop tool first.`,
+      )
+    }
+    if (usable.length === 0) return
+    setBusyText(`Reading ${usable.length} document${usable.length === 1 ? '' : 's'}…`)
     try {
-      const inspected = await Promise.all(pdfs.map(inspect))
+      const inspected = await Promise.all(usable.map(inspect))
       if (inspected.length === 1) {
         await openWorkspace(inspected[0])
       } else {
@@ -284,6 +299,7 @@ export function PdfTool() {
     setBuilding(true)
     setError(null)
     try {
+      const { degrees, PDFDocument } = await import('pdf-lib')
       const src = await PDFDocument.load(docBytes, { ignoreEncryption: true })
       const out = await PDFDocument.create()
       const copied = await out.copyPages(src, live.map((p) => p.source - 1))
@@ -307,6 +323,7 @@ export function PdfTool() {
     setMerging(true)
     setError(null)
     try {
+      const { PDFDocument } = await import('pdf-lib')
       const out = await PDFDocument.create()
       for (const item of items) {
         const src = await PDFDocument.load(item.bytes, { ignoreEncryption: true })
@@ -329,6 +346,7 @@ export function PdfTool() {
     setSplitsBusy(true)
     try {
       const indices = parseRanges(ranges, pageCount)
+      const { PDFDocument } = await import('pdf-lib')
       const src = await PDFDocument.load(docBytes, { ignoreEncryption: true })
       const out = await PDFDocument.create()
       const copied = await out.copyPages(src, indices.map((i) => i - 1))
@@ -354,6 +372,7 @@ export function PdfTool() {
     setError(null)
     setSplitsBusy(true)
     try {
+      const { PDFDocument } = await import('pdf-lib')
       const src = await PDFDocument.load(docBytes, { ignoreEncryption: true })
       const base = doc.name.replace(/\.pdf$/i, '')
       const out: SplitResult[] = []

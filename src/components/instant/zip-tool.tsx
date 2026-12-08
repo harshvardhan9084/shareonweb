@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { FileDown, FileUp, Folder, Loader2, PackageOpen } from 'lucide-react'
-import JSZip from 'jszip'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { DownloadAllButton, DropZone, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
@@ -27,6 +27,12 @@ interface ZipEntry {
 }
 
 const isZip = (f: File) => /\.zip$/i.test(f.name) || f.type === 'application/zip'
+
+/** Uncompressed-byte ceiling for Extract everything — the same 1 GB the
+ *  Archive Explorer enforces. Everything extracted is held in this tab at
+ *  once, and a ZIP's declared sizes can lie, so the real extracted bytes are
+ *  counted as they come out. */
+const EXTRACT_LIMIT = 1024 ** 3
 
 // ---------------------------------------------------------------- drop-anywhere
 // Card-level drag & drop: the whole tool card accepts a drop, not just the
@@ -68,6 +74,9 @@ function DropAnywhere({
         e.preventDefault() // keep the browser from opening the file
         const files = Array.from(e.dataTransfer.files)
         if (files.length) onFiles(files)
+        else if (e.dataTransfer.types.includes('text/plain')) {
+          toast.info('That was text, not a file — drop files instead of text')
+        }
       }}
     >
       {children}
@@ -120,6 +129,8 @@ export function ZipTool() {
       setArchiveName(zip.name.replace(/\.zip$/i, ''))
       setBusy(true)
       try {
+        // JSZip rides in its own chunk, loaded on first archive touch.
+        const { default: JSZip } = await import('jszip')
         const loaded = await JSZip.loadAsync(zip)
         const list: ZipEntry[] = []
         loaded.forEach((path, entry) => {
@@ -153,6 +164,7 @@ export function ZipTool() {
     setError(null)
     setProgress(0)
     try {
+      const { default: JSZip } = await import('jszip')
       const zip = new JSZip()
       for (const item of items) zip.file(item.path, item.file)
       const blob = await zip.generateAsync(
@@ -173,11 +185,22 @@ export function ZipTool() {
     setBusy(true)
     setError(null)
     try {
+      const { default: JSZip } = await import('jszip')
       const loaded = await JSZip.loadAsync(archive)
       const out: { name: string; blob: Blob }[] = []
+      let total = 0
       for (const entry of Object.values(loaded.files)) {
         if (entry.dir) continue
         const blob = await entry.async('blob')
+        total += blob.size
+        if (total > EXTRACT_LIMIT) {
+          // Running guard against zip bombs: declared entry sizes can lie,
+          // so the actual bytes are counted as they are decompressed.
+          setError(
+            'This archive expands past 1 GB — this page extracts at most 1 GB per archive, because every extracted file is held in this tab\u2019s memory at once. Save the big entries one by one, or use a desktop tool.',
+          )
+          return
+        }
         out.push({ name: entry.name, blob })
       }
       setUnpacked(out)
@@ -191,6 +214,7 @@ export function ZipTool() {
   async function unpackOne(entry: ZipEntry) {
     if (!archive) return
     try {
+      const { default: JSZip } = await import('jszip')
       const loaded = await JSZip.loadAsync(archive)
       const file = loaded.file(entry.path)
       if (!file) return

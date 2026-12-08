@@ -300,6 +300,9 @@ export function DownloadAllButton({ files, archiveName }: { files: Array<{ name:
           for (const f of files) zip.file(f.name, f.blob)
           const out = await zip.generateAsync({ type: 'blob' })
           downloadBlob(out, archiveName)
+        } catch {
+          // A dead click reads as a broken button — name the failure instead.
+          toast.error('Could not build the download — try again')
         } finally {
           setBusy(false)
         }

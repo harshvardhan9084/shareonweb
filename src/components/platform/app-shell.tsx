@@ -38,8 +38,6 @@ import { CategoryView } from '@/components/platform/category-view'
 import { ThemesIndexView } from '@/components/platform/themes-index-view'
 import { SearchView } from '@/components/platform/search-view'
 import { SearchVisibilityView } from '@/components/platform/search-visibility-view'
-import { AppLandingView } from '@/components/platform/app-landing-view'
-import { InstantSurface } from '@/components/instant/instant-surface'
 import { SessionGate } from '@/components/platform/session-gate'
 import { ShortcutsDialog } from '@/components/platform/shortcuts-dialog'
 import { useKeyboardNav } from '@/hooks/use-keyboard-nav'
@@ -70,6 +68,23 @@ function ViewLoading() {
     </div>
   )
 }
+
+// The two tool-page views: ssr:true keeps their HTML in the server render
+// (tool pages are statically prerendered — search engines must see the real,
+// action-first content), while the client chunk loads async on top of that
+// HTML. Splitting them here keeps the ~130 instant tools and their heavy
+// libraries (JSZip, pdf-lib, epub.js, tesseract.js, qrcode, gifenc) out of
+// every route's client bundle: the shell no longer pulls the whole tool
+// graph through instant-tool-map just to boot.
+
+const InstantSurface = nextDynamic(
+  () => import('@/components/instant/instant-surface').then((m) => m.InstantSurface),
+  { ssr: true, loading: ViewLoading },
+)
+const AppLandingView = nextDynamic(
+  () => import('@/components/platform/app-landing-view').then((m) => m.AppLandingView),
+  { ssr: true, loading: ViewLoading },
+)
 
 // Scroll restore after back/forward must run before paint (no top-flash); on
 // the server there is nothing to restore, so the alias sidesteps the SSR
@@ -183,10 +198,7 @@ function subscribeConnectivity(callback: () => void) {
 export function AppShell({ initialView }: { initialView?: View }) {
   const view = usePlatform((s) => s.view)
   const activeSession = usePlatform((s) => s.activeSession)
-  const setActiveSession = usePlatform((s) => s.setActiveSession)
-  const addRecent = usePlatform((s) => s.addRecent)
   const openJoin = usePlatform((s) => s.openJoin)
-  const loadRecent = usePlatform((s) => s.loadRecent)
   const navigate = usePlatform((s) => s.navigate)
   // The keyboard layer: /, t, m, ?, and the g-sequences (see the hook and the
   // ? sheet). Mounted once per shell, side-effect only.
@@ -250,6 +262,10 @@ export function AppShell({ initialView }: { initialView?: View }) {
 
   // Parse the URL into app state — on first load and on back/forward.
   useEffect(() => {
+    // Store actions via getState(): they are stable singletons, so the boot
+    // effect can honestly declare an empty dependency list and run exactly
+    // once (react-hooks/exhaustive-deps).
+    const { loadRecent, setActiveSession, addRecent, openJoin } = usePlatform.getState()
     loadRecent()
     // R28: load the tool memory (recent + pinned) from localStorage so the
     // home strip and the palette's "Your tools" group can render it.
@@ -340,7 +356,8 @@ export function AppShell({ initialView }: { initialView?: View }) {
         }
 
         if (app) {
-          // parsePath resolves variant ids too: /?app=drop lands on /beam.
+          // parsePath resolves variant ids too: /?app=drop lands on /share
+          // (the drop variant merged into the share tool page).
           const parsed = parsePath(`/${app}`)
           if (parsed?.name === 'app') {
             usePlatform.setState({ view: parsed, activeAppId: parsed.appId })

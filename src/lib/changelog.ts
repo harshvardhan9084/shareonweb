@@ -12,6 +12,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-07',
+    title: 'The fifth audit, now automated',
+    items: [
+      'The experience audit now runs itself — a cron fires it three times a day — and this round closed what it found: a Help Center page at /help, a real social card for every one of the 130 tools, a favicon.ico that stopped 404ing, and RSS/Atom feeds that every page now advertises in its head.',
+      'Sitemaps dropped dead pages (live sessions and six zero-match search pages) and grew honest lastmod dates; robots blocks bare /api without touching the API tester.',
+      'Embed frames can hand results to the clipboard and copy buttons stopped lying about success; double-clicking Join can no longer open two rooms, and the service worker (v24) stopped caching session codes.',
+    ],
+  },
+  {
+    date: '2026-12-07',
     title: 'The fourth audit — nothing erases itself, nothing whispers',
     items: [
       'Erasing real work now asks first: clearing an invoice, a timesheet, a bibliography, a SQL schema, a vCard, a calendar event, a chart, the spreadsheet, speed-test history, grabbed frames or the picker wheel\u2019s history all confirm before they wipe — and the spreadsheet\u2019s Reset can no longer silently swap your file for the demo budget.',
@@ -82,6 +91,68 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
+    date: '2026-12-05',
+    title: 'The new pages brought up to standard',
+    items: [
+      'Every page added in the AI batch had ridden auto-generated titles with no FAQs — measurably thinner than the first hundred. All 26 got hand-tuned search titles and descriptions and 95 FAQs written from each tool\u2019s real behavior, mirrored into FAQPage structured data.',
+    ],
+  },
+  {
+    date: '2026-12-05',
+    title: 'The AI gateway and nine AI tools',
+    items: [
+      'An AI gateway ships with layered rate limits, and nine tools run on it: document summarizer, chat with PDF, email assistant, meeting notes, translator, grammar studio, flashcards, quiz generator and math solver. Each reads your file or text locally first and sends only that text once to build the answer, and each is marked as server-assisted everywhere the site counts.',
+      'Seventeen on-device tools ship in the same batch: OCR studio, duplicate file finder, citation generator, API tester, SQL playground, Open Graph preview, and the business and study set — mini CRM, quotation generator, appointment scheduler, mind map maker, expense tracker, inventory manager, payment reminders, proposal builder, profit & loss calculator, study planner and flowchart maker.',
+      'Search grows 220 crawlable /search/<query> pages with real matching tools, and every instant tool gains an /embed/<slug> embed.',
+    ],
+  },
+  {
+    date: '2026-12-01',
+    title: 'Icons centered for real',
+    items: [
+      'The icon tiles had placed the mark with arithmetic that ignored its bounding box, so every rasterized copy — favicon, PWA icons, apple-touch — sat visibly off-center. The glyph now lands on the tile centre exactly at any scale, verified by pixel scan, and the landing loses the logo stage the owner never asked for.',
+    ],
+  },
+  {
+    date: '2026-12-01',
+    title: 'A static mark, less machinery, a visible install',
+    items: [
+      'The hero keeps one static BrandMark on its own stage, and the scroll machinery is deleted outright — the smooth-scroll library, the scroll-driven 3D scene and the animation timeline are removed from the codebase, not switched off.',
+      'Install stops hiding: the browser\u2019s install prompt is captured before hydration, so Android browsers that withhold the one-tap event still see the banner, and a dialog teaches the exact per-device path.',
+    ],
+  },
+  {
+    date: '2026-12-01',
+    title: 'The landing sits back on white',
+    items: [
+      'The owner\u2019s verdict: the page-wide morphing scene and the ambient wash are gone and the landing returns to the plain white composition; the share-network mark becomes one centered object inside the hero, sized by math instead of nudges.',
+    ],
+  },
+  {
+    date: '2026-12-01',
+    title: 'The search results page and an honest 404',
+    items: [
+      '/?s=<query> becomes the real search results page — tools, themes and posts scored in one list — and session codes start with a digit, so a code pasted into search still joins its room.',
+      'The themes shelf gets its own page, every slug ships as /slugs.txt, the 404 is rebuilt around a no-JavaScript search form, and the request form flattens to every field visible.',
+    ],
+  },
+  {
+    date: '2026-12-01',
+    title: 'Titles that fit, themes with pages, a new header',
+    items: [
+      'Every search title was audited against Bing\u2019s 70-character cut — the site-wide default and 55 tool titles ran over; all are rewritten to fit with the suffix intact, and a drift guard keeps them there.',
+      'The catalog\u2019s 16 themes get real pages at /themes/<id>, the header becomes three hover panels around a Request a tool button, and /search-visibility explains AEO, GEO, AIO and SXO term by term.',
+    ],
+  },
+  {
+    date: '2026-11-30',
+    title: 'Sixteen working themes, and the site says I',
+    items: [
+      'Six session-flavored categories become sixteen working themes, with every one of the 100 tools remapped by hand and the header dropdown and footer sections following.',
+      'The site switches to the builder\u2019s own first-person voice: /about becomes the real story from his public timeline, /links introduces his other projects the same way, and the person and site entities are written into the structured data. The mark settles at v10.',
+    ],
+  },
+  {
     date: '2026-11-30',
     title: 'Keyboard first, and the product gets its pages',
     items: [
@@ -90,6 +161,21 @@ export const CHANGELOG: ChangelogEntry[] = [
       'New pages: About, How to use, Blog, Changelog, Rate, Suggest a feature, Privacy, Terms, and a links page listing the builder\u2019s other public projects.',
       'Screenshot-style product previews on the home page — browser-window frames showing the catalog, a live transfer and a join QR.',
       'The mark is redrawn (v7): mirrored share-node glyphs forming an S, converging into a browser window — from the builder\u2019s own sketch. Permanent palette locked in the design tokens.',
+    ],
+  },
+  {
+    date: '2026-11-29',
+    title: 'A name you can read the work from',
+    items: [
+      'Kontivo becomes ToolDock — a name collision-checked against domains and npm — with the mark redrawn as three docked tool blocks and every icon and social card rebuilt to match.',
+      'Storage keys keep their old prefixes on purpose so drafts already on your device survive the rename.',
+    ],
+  },
+  {
+    date: '2026-11-27',
+    title: 'Real anchors across the whole chrome',
+    items: [
+      'The link work that reached catalog cards now covers the rest of the chrome: header logo and main nav, footer columns and the help page\u2019s links become real anchors — hover shows the URL, right-click offers open-in-new-tab, plain clicks stay in the app — and footer theme categories gain deep links.',
     ],
   },
   {
