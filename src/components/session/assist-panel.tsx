@@ -463,6 +463,10 @@ export function AssistPanel({
   const sharingRef = useRef(false)
   const localStreamRef = useRef<MediaStream | null>(null)
   const variantRef = useRef<AssistVariant>(variant)
+  // The share picker is awaited: cleanup can destroy the rtc before it
+  // resolves, and the continuation must not attach tracks to a dead panel.
+  const aliveRef = useRef(true)
+  useEffect(() => () => { aliveRef.current = false }, [])
 
   useEffect(() => {
     clientRef.current = client
@@ -686,7 +690,11 @@ export function AssistPanel({
     // other tools never write room history this panel does not display.
     const c = clientRef.current
     if (c && variantRef.current === 'support-session') {
-      c.sendAppEvent('support:log', { text }, { persist: true }).catch(() => undefined)
+      c.sendAppEvent('support:log', { text }, { persist: true }).catch(() => {
+        // The relay refused the write — this entry now exists only on this
+        // screen. Say so instead of letting the log silently diverge.
+        toast.error("Couldn't sync the session log — check your connection.")
+      })
     }
   }, [])
 
@@ -719,9 +727,12 @@ export function AssistPanel({
       toast.error('This browser cannot share a screen; a secure (https) window is required.')
       return
     }
+    let stream: MediaStream | null = null
     try {
-      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false })
-      if (sharingRef.current) {
+      stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false })
+      // Double-start, unmount or rtc destroy while the picker was open —
+      // release the picked surface instead of leaking it.
+      if (sharingRef.current || !aliveRef.current || rtcRef.current !== rtc) {
         for (const track of stream.getTracks()) track.stop()
         return
       }
@@ -733,6 +744,8 @@ export function AssistPanel({
       stream.getVideoTracks()[0]?.addEventListener('ended', () => stopSharingRef.current())
       pushLog('Screen sharing started')
     } catch {
+      // the pick may have succeeded but a later step failed — do not keep it live
+      if (stream) for (const track of stream.getTracks()) track.stop()
       toast.error('Screen share was cancelled or blocked. Pick a screen or tab, then try again.')
     }
   }, [pushLog])
@@ -742,10 +755,20 @@ export function AssistPanel({
     (points: number[][]) => {
       const stroke: AssistStroke = { id: uid(), points, color, mode, at: Date.now() }
       setStrokes((prev) => [...prev, stroke]) // optimistic — echo is deduped
+      // The room never got the stroke, so keeping the optimistic copy would
+      // leave ink only this screen can see (mirror of present-panel's
+      // broadcastIndex: revert the optimistic change, then say so).
+      const revertStroke = () => {
+        setStrokes((prev) => prev.filter((s) => s.id !== stroke.id))
+        toast.error("Couldn't sync your last stroke — check your connection.")
+      }
       const c = clientRef.current
-      if (!c) return
+      if (!c) {
+        revertStroke()
+        return
+      }
       c.sendAppEvent('assist:stroke', { id: stroke.id, points, color, mode }, { persist: true }).catch(
-        () => undefined,
+        revertStroke,
       )
     },
     [color, mode],
@@ -754,15 +777,30 @@ export function AssistPanel({
   const clearMarkup = useCallback(() => {
     setStrokes([])
     const c = clientRef.current
-    if (!c) return
-    c.sendAppEvent('assist:clear', {}, { persist: true }).catch(() => undefined)
+    if (!c) {
+      // The local clear happened, but there is no relay to clear the room with.
+      toast.error('Not connected — other screens still show the old ink.')
+      return
+    }
+    c.sendAppEvent('assist:clear', {}, { persist: true }).catch(() => {
+      // No reliable local undo for a clear (new strokes may have arrived
+      // meanwhile) — be honest that the room was not cleared.
+      toast.error("Couldn't clear ink for everyone — check your connection.")
+    })
   }, [])
 
   // ------------------------------------------------------------ steps (support)
   const broadcastSteps = useCallback((items: StepItem[]) => {
     const c = clientRef.current
-    if (!c) return
-    c.sendAppEvent('support:steps', { items }, { persist: true }).catch(() => undefined)
+    if (!c) {
+      // The list changed here but no relay exists to share it.
+      toast.error('Not connected — step changes stay on this screen.')
+      return
+    }
+    c.sendAppEvent('support:steps', { items }, { persist: true }).catch(() => {
+      // The relay refused the write — other screens still show the old steps.
+      toast.error("Couldn't sync the step list — check your connection.")
+    })
   }, [])
 
   function addStep() {

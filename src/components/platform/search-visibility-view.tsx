@@ -100,7 +100,7 @@ export function SearchVisibilityView() {
             'a Person entity in the site-wide structured data (my name, my other projects, what I know about) so an answer can attribute the site to a real builder',
             <>
               an <FileLink href="/feed.xml">RSS feed</FileLink> and{' '}
-              <FileLink href="/atom.xml">Atom feed</FileLink> for the blog and changelog —
+              <FileLink href="/atom.xml">Atom feed</FileLink> for the blog —
               fresh content that generative engines can subscribe to
             </>,
             'self-contained descriptions everywhere — every page, card and FAQ answer assumes the reader arrived with zero context, because a model retrieving one paragraph is exactly that reader',

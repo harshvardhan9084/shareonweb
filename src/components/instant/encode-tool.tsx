@@ -8,7 +8,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { DropZone, downloadBlob, formatBytes, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { DropZone, downloadBlob, formatBytes, PasteButton, PrivacyStrip, useRunShortcut } from '@/components/instant/instant-kit'
 
 type Dir = 'encode' | 'decode'
 type Source = 'text' | 'file'
@@ -109,6 +109,10 @@ export function EncodeTool() {
     }).catch(() => toast.error('Copy failed — select the text and copy manually.'))
   }
 
+  useRunShortcut(() => {
+    if (source === 'text' && input.trim()) runText(input, dir)
+  })
+
   return (
     <div>
       <div className="mb-4 flex flex-wrap gap-4">
@@ -162,7 +166,7 @@ export function EncodeTool() {
               placeholder={dir === 'encode' ? 'Type or paste text…' : 'Paste Base64…'}
               className="mt-2 min-h-44 max-h-80 overflow-y-auto font-mono text-base md:text-xs"
             />
-            <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">{input.length.toLocaleString()} chars</p>
+            <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">{input.length.toLocaleString()} chars · ⌘/Ctrl+Enter to run</p>
           </div>
           <div>
             <div className="flex items-center justify-between">

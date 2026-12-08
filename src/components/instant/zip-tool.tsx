@@ -184,10 +184,11 @@ export function ZipTool() {
     if (!archive) return
     setBusy(true)
     setError(null)
+    let out: { name: string; blob: Blob }[] | null = null
     try {
       const { default: JSZip } = await import('jszip')
       const loaded = await JSZip.loadAsync(archive)
-      const out: { name: string; blob: Blob }[] = []
+      out = []
       let total = 0
       for (const entry of Object.values(loaded.files)) {
         if (entry.dir) continue
@@ -196,6 +197,7 @@ export function ZipTool() {
         if (total > EXTRACT_LIMIT) {
           // Running guard against zip bombs: declared entry sizes can lie,
           // so the actual bytes are counted as they are decompressed.
+          out = null
           setError(
             'This archive expands past 1 GB — this page extracts at most 1 GB per archive, because every extracted file is held in this tab\u2019s memory at once. Save the big entries one by one, or use a desktop tool.',
           )
@@ -205,9 +207,19 @@ export function ZipTool() {
       }
       setUnpacked(out)
     } catch {
+      out = null
       setError('Extraction failed — the archive may be encrypted or corrupted.')
     } finally {
       setBusy(false)
+    }
+    if (!out) return
+    // Hand every extracted file to the browser's download manager, staggered
+    // so rapid-fire downloads are not throttled away (the browser may ask to
+    // allow multiple downloads — that is expected and fine). Nothing here
+    // re-zips; the archive's files land in downloads exactly as extracted.
+    for (let i = 0; i < out.length; i++) {
+      downloadBlob(out[i].blob, out[i].name.split('/').pop() || out[i].name)
+      if (i < out.length - 1) await new Promise((r) => setTimeout(r, 300))
     }
   }
 
@@ -312,7 +324,8 @@ export function ZipTool() {
         {unpacked && (
           <div className="mt-4 rounded-xl border bg-card p-4">
             <p className="text-sm font-medium">
-              Extracted {unpacked.length} files — your browser downloaded them one by one.
+              Extracted {unpacked.length} file{unpacked.length === 1 ? '' : 's'} — your browser is downloading them one by one
+              {unpacked.length > 1 ? ' (it may ask to allow multiple downloads)' : ''}.
             </p>
             <DownloadAllButton
               files={unpacked}

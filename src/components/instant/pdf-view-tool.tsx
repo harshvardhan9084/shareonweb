@@ -98,13 +98,17 @@ export function PdfViewTool() {
     setRendering(true)
     try {
       const page = await doc.getPage(pageIdx)
-      const base = page.getViewport({ scale: 1, rotation })
+      // The view rotation is RELATIVE to the page's own /Rotate: a scanned
+      // page with /Rotate 90 must stay upright at viewRotate 0 (thumbnails
+      // already render that way), and negative results normalize back to 0-359.
+      const combined = (((page.rotate + rotation) % 360) + 360) % 360
+      const base = page.getViewport({ scale: 1, rotation: combined })
       // fit-width mode computes the scale from the visible stage width
       const stageW = stageRef.current ? stageRef.current.clientWidth - 24 : 800
       const effScale = fitWidth
         ? Math.min(4, Math.max(0.3, (stageW / base.width)))
         : scale
-      const viewport = page.getViewport({ scale: effScale, rotation })
+      const viewport = page.getViewport({ scale: effScale, rotation: combined })
       const canvas = canvasRef.current
       if (!canvas || seqRef.current !== seq) return
       const ctx = canvas.getContext('2d')!

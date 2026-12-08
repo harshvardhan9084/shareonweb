@@ -104,7 +104,10 @@ export function FuelCostTool() {
   const lPerKm = valid ? toLPerKm(c, consUnit, distUnit) : 0
   const liters = km * lPerKm * (roundTrip ? 2 : 1)
   const total = liters * toPricePerL(p, priceUnit)
-  const perKm = km > 0 ? total / km : 0
+  // Cost per unit of the DISTANCE THE USER TYPED (km or mile) — dividing by
+  // the internal km figure and printing "per mile" inflated the number by
+  // 1.609 whenever the trip was given in miles.
+  const perDistance = d > 0 ? total / d : 0
   const perPassenger = total / pax
 
   // Equivalences of the chosen consumption figure, shown both ways.
@@ -235,7 +238,7 @@ export function FuelCostTool() {
             {valid ? `${fmt(liters, 2)} L` : '—'}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {valid ? `${fmt(km, 1)} ${distUnit === 'km' ? 'km' : 'miles'} at ${fmt(equivL100, 2)} L/100km` : 'Enter a distance, an efficiency and a price'}
+            {valid ? `${fmt(d, 1)} ${distUnit === 'km' ? 'km' : 'miles'} at ${fmt(equivL100, 2)} L/100km` : 'Enter a distance, an efficiency and a price'}
           </p>
         </div>
         <div className="rounded-xl border bg-card p-4">
@@ -244,7 +247,7 @@ export function FuelCostTool() {
             {valid ? `${cur(currency)}${fmt(total)}` : '—'}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {valid ? `${cur(currency)}${fmt(perKm, 3)} per ${distUnit === 'km' ? 'km' : 'mile'}` : '—'}
+            {valid ? `${cur(currency)}${fmt(perDistance, 3)} per ${distUnit === 'km' ? 'km' : 'mile'}` : '—'}
           </p>
         </div>
         <div className="rounded-xl border bg-card p-4">

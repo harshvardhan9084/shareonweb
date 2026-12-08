@@ -12,6 +12,10 @@ import { pageMeta } from '@/lib/seo-pages'
 
 type Params = Promise<{ id: string }>
 
+// Soft-404 fix: CATEGORIES is enumerable, so unknown params 404 at the router
+// with a real 404 status instead of an in-stream not-found shell that commits 200.
+export const dynamicParams = false
+
 export function generateStaticParams(): Array<{ id: string }> {
   return CATEGORIES.map((c) => ({ id: c.id }))
 }

@@ -728,14 +728,13 @@ function UnitsMode() {
   const rightShown = active === 'right' ? rightText : out === null ? '' : formatNumber(out, sig)
 
   // Cheap pure computation — no memoization needed, which also keeps the
-  // React compiler happy.
-  const exact = (() => {
-    if (cat.temp) return null
-    const a = active === 'left' ? fromU : toU
-    const b = active === 'left' ? toU : fromU
-    if (a.sym === b.sym) return null
-    return exactRatio(a.factor, b.factor)
-  })()
+  // React compiler happy. The ratio follows the active side, so the label
+  // below must print THIS pair's direction, never from/to blindly.
+  const exactFrom = active === 'left' ? fromU : toU
+  const exactTo = active === 'left' ? toU : fromU
+  const exact = !cat.temp && exactFrom.sym !== exactTo.sym
+    ? exactRatio(exactFrom.factor, exactTo.factor)
+    : null
 
   const fromError = active === 'left' && leftText.trim() !== '' && !src.ok ? src.why : ''
   const toError = active === 'right' && rightText.trim() !== '' && !src.ok ? src.why : ''
@@ -910,8 +909,8 @@ function UnitsMode() {
         </div>
         {exact && (
           <p className="text-xs text-muted-foreground">
-            1 {fromU.sym} ={' '}
-            <span className="font-mono text-foreground">{exact}</span> {toU.sym} — exact within
+            1 {exactFrom.sym} ={' '}
+            <span className="font-mono text-foreground">{exact}</span> {exactTo.sym} — exact within
             these factor tables
           </p>
         )}

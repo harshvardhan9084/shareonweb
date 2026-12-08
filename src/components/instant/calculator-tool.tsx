@@ -523,6 +523,7 @@ export function CalculatorTool() {
         </div>
         <p className="mt-3 text-center text-xs text-muted-foreground">
           Keyboard works too: digits, operators, Enter to commit, Backspace, Escape to clear. Postfix % divides by 100; postfix ! is factorial.
+          Unary minus binds tighter than ^, spreadsheet-style: -3^4 is 81 here — write (-3)^4 for the signed power −81.
         </p>
       </div>
     </div>

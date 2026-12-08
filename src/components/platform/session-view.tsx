@@ -452,8 +452,11 @@ export function SessionView({ session }: { session: SessionInfo }) {
         if (ev.type === 'call:hand') {
           const s = (ev.payload ?? {}) as { raised?: boolean; pid?: string }
           if (!s.raised) return
-          const pid = s.pid || ev.from
-          const who = prevParticipants.find((x) => x.id === pid)?.name ?? 'Someone'
+          // payload.pid is client-supplied — kept for backward-compat reading
+          // only; when it disagrees with the relay-stamped ev.from the event
+          // is a spoofed hand and is ignored.
+          if (typeof s.pid === 'string' && s.pid && s.pid !== ev.from) return
+          const who = prevParticipants.find((x) => x.id === ev.from)?.name ?? 'Someone'
           announce(`${who} raised a hand`)
         } else if (ev.type === 'webhook:in') {
           announce('New webhook received')
@@ -471,6 +474,19 @@ export function SessionView({ session }: { session: SessionInfo }) {
     // session.code keys the connection; appId/createdAt/expiresAt never change
     // for a given code, and addRecent/announce are stable identities.
   }, [session.code, session.appId, session.createdAt, session.expiresAt, device, addRecent, announce])
+
+  // When the session ends (a participant closed it, or the expiry ticker
+  // fired) the dead-end screen below replaces this workspace — but the socket
+  // used to stay connected, keeping this device in the room so the room never
+  // empties and the relay cannot sweep it. Disconnect on the transition,
+  // through the same cleanup path the unmount effect above uses.
+  useEffect(() => {
+    if (!ended) return
+    const client = clientRef.current
+    if (!client) return
+    client.disconnect()
+    clientRef.current = null
+  }, [ended])
 
   // Remember whether this session ever held anything, so a post-reconnect
   // empty snapshot can be reported honestly ("relay restarted") vs "restored".
@@ -1055,7 +1071,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
                     aria-label="Your name in this session"
                     onKeyDown={(e) => e.key === 'Enter' && applyName()}
                   />
-                  <Button size="sm" onClick={applyName}>
+                  <Button size="sm" onClick={applyName} aria-label="Save name">
                     <Check className="size-4" aria-hidden="true" />
                   </Button>
                 </div>

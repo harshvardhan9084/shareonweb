@@ -30,7 +30,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import type { AppEvent } from '@/lib/types'
-import type { RoomClient } from '@/lib/room-client'
+import type { RelayAppEvent, RoomClient } from '@/lib/room-client'
 import { LOCAL_GATEWAY_RELAY, resolveRelayUrl } from '@/lib/relay-endpoint'
 
 interface WebhookPayload {
@@ -56,7 +56,20 @@ interface HookEvent {
   size: number
 }
 
-function eventOf(env: AppEvent): HookEvent | null {
+/**
+ * Stable identity of one persisted app event: the relay-stamped `seq` when
+ * present, else the legacy type|from|at tuple (plus the payload id when the
+ * event carries one). Overlapping replays — a snapshot that overlaps the live
+ * stream — dedupe on this instead of duplicating an entry.
+ */
+function envKeyOf(env: RelayAppEvent): string {
+  if (typeof env.seq === 'number') return `seq:${env.seq}`
+  const p = env.payload as { id?: unknown } | null
+  const pid = p && typeof p.id === 'string' ? p.id : ''
+  return `${env.type}|${env.from}|${env.at}${pid ? `|${pid}` : ''}`
+}
+
+function eventOf(env: RelayAppEvent): HookEvent | null {
   const p = env.payload as WebhookPayload | null
   if (!p || typeof p.id !== 'string' || typeof p.method !== 'string') return null
   return {
@@ -171,24 +184,38 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
   const touchedRef = useRef(false)
   const [dirty, setDirty] = useState(false)
   const [cfgError, setCfgError] = useState('')
+  const [saving, setSaving] = useState(false)
   const [testing, setTesting] = useState(false)
   const [testResult, setTestResult] = useState<string | null>(null)
   // one apply-path: the snapshot history rides in as a prop; live events
-  // subscribe here. Ids are stable (the relay ring is the single source), so
-  // a refresh that overlaps the live stream dedupes instead of duplicating.
+  // subscribe here. Events dedupe on the seq-aware env key and on the relay's
+  // stable request id, so a refresh that overlaps the live stream merges
+  // instead of duplicating.
   const events = useMemo(() => {
     const merged: HookEvent[] = []
-    const seen = new Set<string>()
+    const seenEnv = new Set<string>()
+    const seenIds = new Set<string>()
+    // Snapshot walk in history order: a persisted 'webhook:clear' is replayed
+    // with the room history, so everything before it stays hidden for late
+    // joiners and reconnecting devices too — the honest "clear for everyone".
     for (const env of initialEvents) {
+      const envKey = envKeyOf(env)
+      if (seenEnv.has(envKey)) continue
+      seenEnv.add(envKey)
+      if (env.type === 'webhook:clear') {
+        merged.length = 0
+        seenIds.clear()
+        continue
+      }
       const ev = eventOf(env)
-      if (ev && !seen.has(ev.id)) {
-        seen.add(ev.id)
+      if (ev && !seenIds.has(ev.id) && !cleared.has(ev.id)) {
+        seenIds.add(ev.id)
         merged.push(ev)
       }
     }
     for (const ev of live) {
-      if (!seen.has(ev.id) && !cleared.has(ev.id)) {
-        seen.add(ev.id)
+      if (!seenIds.has(ev.id) && !cleared.has(ev.id)) {
+        seenIds.add(ev.id)
         merged.push(ev)
       }
     }
@@ -216,7 +243,7 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
   useEffect(() => {
     if (!client) return
     const off = client.on('appevent', (raw: unknown) => {
-      const env = raw as AppEvent
+      const env = raw as RelayAppEvent
       if (env.type === 'webhook:in') {
         const ev = eventOf(env)
         if (ev) setLive((prev) => [...prev.slice(-399), ev])
@@ -253,10 +280,11 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
   }, [])
 
   // A fresh snapshot (first state + every reconnect) re-delivers the room's
-  // request history — the local clear-marker set is rebuilt around it so the
-  // Set cannot grow without bound across a long-lived session. The reset runs
-  // in a task callback (house deferred probe), never synchronously in the
-  // effect body.
+  // request history — rebuild the local clear-marker set around it so the Set
+  // cannot grow without bound across a long-lived session. Cleared items do
+  // NOT resurrect: the persisted 'webhook:clear' rides the snapshot and the
+  // merge above drops everything the room received before it. The reset runs
+  // in a task callback, never synchronously in the effect body.
   useEffect(() => {
     const t = window.setTimeout(() => setCleared(new Set()), 0)
     return () => window.clearTimeout(t)
@@ -300,7 +328,10 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
       return next
     })
     setExpanded(null)
-    void client?.sendAppEvent('webhook:clear').catch(() => {})
+    // persist:true → the clear rides the room history, so late joiners and
+    // reconnecting devices replay it and stay empty too — the dialog copy is
+    // literally true.
+    void client?.sendAppEvent('webhook:clear', null, { persist: true }).catch(() => {})
   }
 
   const editCfg = (patch: Partial<HookResponseConfig>) => {
@@ -311,7 +342,9 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
   }
 
   const saveCfg = async () => {
-    if (!client) return
+    // Re-entry guard: a double-click must not persist two webhook:config
+    // events (both would replay to everyone in the room).
+    if (!client || saving) return
     if (draft.contentType === 'application/json' && draft.body.trim()) {
       try {
         JSON.parse(draft.body)
@@ -321,6 +354,7 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
       }
     }
     setCfgError('')
+    setSaving(true)
     try {
       // persist:true → the relay stores it (late joiners replay it) and the
       // echo applies it here through the same 'appevent' path as everyone.
@@ -329,6 +363,8 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
       setDirty(false)
     } catch {
       /* the reconnecting badge is the honest signal; the draft stays editable */
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -496,6 +532,7 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
               placeholder={draft.contentType === 'application/json' ? '{"received": true}' : 'received'}
               disabled={draft.status === 204}
               aria-describedby={cfgError ? 'hook-cfg-err' : undefined}
+              aria-invalid={cfgError ? true : undefined}
               className="mt-1.5 font-mono text-xs"
             />
             {cfgError && (
@@ -503,8 +540,8 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" className="h-8 gap-1.5" onClick={() => void saveCfg()} disabled={!connected} data-testid="hook-cfg-save">
-              <Check className="h-3.5 w-3.5" /> Save response
+            <Button size="sm" className="h-8 gap-1.5" onClick={() => void saveCfg()} disabled={!connected || saving} data-testid="hook-cfg-save">
+              <Check className="h-3.5 w-3.5" /> {saving ? 'Saving…' : 'Save response'}
             </Button>
             <Button size="sm" variant="outline" className="h-8 gap-1.5" onClick={() => void testCfg()} disabled={!hookUrl || testing} data-testid="hook-cfg-test">
               <Send className="h-3.5 w-3.5" /> {testing ? 'Sending…' : 'Send a test GET'}

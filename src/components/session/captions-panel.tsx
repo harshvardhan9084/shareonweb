@@ -126,6 +126,8 @@ const MAX_LINES = 200
 const TRANSLATE_DEBOUNCE_MS = 600
 const RECENT_ON_ENABLE = 60 // how many existing lines to translate when the toggle flips on
 const MAX_CAPTION_CHARS = 600
+const TRANSLATE_BATCH = 20 // must match MAX_TEXTS in /api/translate (it slices there)
+const MAX_TRANSLATIONS = 500 // cap the per-line map — one entry per distinct line over hours
 
 interface CaptionLine {
   id: string
@@ -163,6 +165,7 @@ export function CaptionsPanel({
   const [lines, setLines] = useState<CaptionLine[]>([])
   const [interim, setInterim] = useState('')
   const [manualDraft, setManualDraft] = useState('')
+  const [manualSending, setManualSending] = useState(false)
   const [translateOn, setTranslateOn] = useState(false)
   const [targetLang, setTargetLang] = useState('en-US')
   const [dimInterim, setDimInterim] = useState(false)
@@ -188,6 +191,10 @@ export function CaptionsPanel({
     translationsRef.current = translations
   })
 
+  // Monotonic token for the translate pipeline: the toggle effect bumps it so
+  // a response that outlives its request (language switched mid-flight) can
+  // be discarded instead of clobbering the reset.
+  const translateSeqRef = useRef(0)
   const recRef = useRef<SpeechRecognitionLike | null>(null)
   const enabledRef = useRef(false) // user still wants captions (survives Chrome's ~60s restarts)
   const srcLangRef = useRef(srcLang)
@@ -265,26 +272,59 @@ export function CaptionsPanel({
     if (!texts.length || !target) return
     const need = texts.filter((t) => !(t in translationsRef.current))
     if (!need.length) return
-    try {
-      const res = await fetch('/api/translate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ texts: need, target }),
-      })
-      if (!res.ok) return // failures keep the original text
-      const data: unknown = await res.json()
-      const rec = asRecord(data)?.translations
-      if (!Array.isArray(rec)) return
-      setTranslations((prev) => {
-        const next = { ...prev }
-        need.forEach((t, i) => {
-          const tr = rec[i]
+    // Staleness token: captured before the first fetch; the toggle effect bumps
+    // the counter (and resets the map), so a response that lands after a
+    // language switch is discarded instead of clobbering the reset.
+    const seq = ++translateSeqRef.current
+    const capturedTarget = target
+    // /api/translate serves at most 20 texts per request — flush in sequential
+    // chunks so every response index exists. A failed chunk is re-queued (only
+    // on failure) and retried by the next flush instead of being dropped.
+    const requeue = (chunk: string[]) => {
+      for (const t of chunk) {
+        if (t in translationsRef.current) continue
+        pendingRef.current.add(t)
+      }
+    }
+    const stale = () => seq !== translateSeqRef.current || baseOfLang(targetRef.current) !== capturedTarget
+    for (let i = 0; i < need.length; i += TRANSLATE_BATCH) {
+      if (stale()) return // language switched mid-batch — stop fetching
+      const chunk = need.slice(i, i + TRANSLATE_BATCH)
+      try {
+        const res = await fetch('/api/translate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ texts: chunk, target: capturedTarget }),
+        })
+        if (!res.ok) {
+          requeue(chunk)
+          return // failures keep the original text; the chunk retries later
+        }
+        const data: unknown = await res.json()
+        const rec = asRecord(data)?.translations
+        if (!Array.isArray(rec)) {
+          requeue(chunk)
+          return
+        }
+        if (stale()) return
+        const next = { ...translationsRef.current }
+        chunk.forEach((t, j) => {
+          const tr = rec[j]
           if (typeof tr === 'string' && tr.trim() && tr !== t) next[t] = tr
         })
-        return next
-      })
-    } catch {
-      // network failure — originals stay in place
+        // Cap the map: one entry per distinct caption line grows unbounded over
+        // a long session — drop the oldest entries (insertion order) beyond it.
+        const keys = Object.keys(next)
+        const overflow = keys.length - MAX_TRANSLATIONS
+        if (overflow > 0) {
+          for (const k of keys.slice(0, overflow)) delete next[k]
+        }
+        translationsRef.current = next
+        setTranslations(next)
+      } catch {
+        requeue(chunk)
+        return // network failure — originals stay, the chunk retries later
+      }
     }
   }, [])
 
@@ -310,6 +350,10 @@ export function CaptionsPanel({
   // a microtask — it is a reaction to a user toggle, not an external sync.
   useEffect(() => {
     queueMicrotask(() => {
+      // Invalidate any in-flight translate batch: its captured target/seq no
+      // longer match, so its response is discarded instead of clobbering
+      // the reset below.
+      translateSeqRef.current += 1
       if (flushTimerRef.current) {
         clearTimeout(flushTimerRef.current)
         flushTimerRef.current = null
@@ -802,12 +846,22 @@ export function CaptionsPanel({
             className="flex gap-2 border-t border-stage-border px-3 py-2.5"
             onSubmit={(e) => {
               e.preventDefault()
+              // Re-entry guard: while one line is awaiting the room's ack,
+              // Enter (or another tap on Send) must not broadcast it twice.
+              // Guarded here at the form level so the speech-feed caller of
+              // sendLine stays unaffected.
+              if (manualSending) return
               const text = manualDraft
-              void sendLine(text, '').then((ok) => {
-                // Clear only after the room acknowledged the line; on failure
-                // the draft stays so nothing typed is silently dropped.
-                if (ok) setManualDraft('')
-              })
+              if (!text.trim()) return
+              setManualSending(true)
+              void sendLine(text, '')
+                .then((ok) => {
+                  // Clear only after the room acknowledged the line; on failure
+                  // the draft stays so nothing typed is silently dropped.
+                  if (ok) setManualDraft('')
+                })
+                .catch(() => undefined)
+                .finally(() => setManualSending(false))
             }}
           >
             <Input
@@ -823,7 +877,7 @@ export function CaptionsPanel({
               size="sm"
               type="submit"
               className="h-10 bg-primary px-3 text-primary-foreground hover:bg-positive"
-              disabled={!canSend || !manualDraft.trim()}
+              disabled={!canSend || !manualDraft.trim() || manualSending}
               aria-label="Send caption line"
             >
               <Send className="size-4" aria-hidden="true" />

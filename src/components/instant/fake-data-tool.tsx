@@ -10,7 +10,7 @@
 // addresses only the RFC 5737 documentation blocks, and other locales' phone
 // numbers start with a digit that makes them undialable internationally.
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Check, Copy, Download, FileJson, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -203,7 +203,7 @@ const FIELDS: FieldSpec[] = [
 
 type Row = Record<string, string | number>
 
-function generateRow(rng: Rng, locale: LocaleBank, on: Set<string>): Row {
+function generateRow(rng: Rng, locale: LocaleBank, on: Set<string>, nowYear: number | null): Row {
   const row: Row = {}
   const first = rng.pick(locale.first)
   const last = rng.pick(locale.last)
@@ -237,7 +237,10 @@ function generateRow(rng: Rng, locale: LocaleBank, on: Set<string>): Row {
     const day = 1 + rng.int(28)
     const birth = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
     row['Birthday'] = birth
-    row['Age'] = Math.max(0, new Date().getFullYear() - year)
+    // The device clock is only read after mount (see nowYear below) — a
+    // render-time new Date().getFullYear() would bake the build year into
+    // the prerendered table and go stale (or mismatch) across New Year.
+    row['Age'] = nowYear === null ? '—' : Math.max(0, nowYear - year)
   }
   if (on.has('ip')) row['IPv4'] = `${rng.pick(DOC_BLOCKS)}${2 + rng.int(251)}`
   if (on.has('agent')) row['User agent'] = rng.pick(USER_AGENTS)
@@ -272,6 +275,16 @@ export function FakeDataTool() {
   )
   const [copied, setCopied] = useState(false)
 
+  // The device year fills in after mount (deferred probe — no sync setState
+  // in the effect body). Until then the Age column shows '—' instead of an
+  // age computed from the build year, which would be stale after New Year
+  // and mismatch on hydration.
+  const [nowYear, setNowYear] = useState<number | null>(null)
+  useEffect(() => {
+    const t = window.setTimeout(() => setNowYear(new Date().getFullYear()), 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
   const on = useMemo(() => new Set(Object.entries(fieldOn).filter(([, v]) => v).map(([k]) => k)), [fieldOn])
   const activeFields = FIELDS.filter((f) => on.has(f.key))
   const locale = LOCALES[localeId]
@@ -280,9 +293,9 @@ export function FakeDataTool() {
     if (activeFields.length === 0) return []
     const rng = makeRng(`${localeId}|${count}|${[...on].join(',')}|${seedText}`)
     const out: Row[] = []
-    for (let i = 0; i < Math.min(Math.max(count, 1), 500); i++) out.push(generateRow(rng, locale, on))
+    for (let i = 0; i < Math.min(Math.max(count, 1), 500); i++) out.push(generateRow(rng, locale, on, nowYear))
     return out
-  }, [localeId, count, on, seedText, locale, activeFields.length])
+  }, [localeId, count, on, seedText, locale, activeFields.length, nowYear])
 
   const shown = rows.slice(0, 25)
 

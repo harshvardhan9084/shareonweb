@@ -12,7 +12,7 @@
 // accidental reload never costs you an invoice; Clear all restores the
 // sample and wipes the stored draft.
 
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Eraser, Plus, Printer, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -77,8 +77,12 @@ const defaultDraft = (): InvoiceDraft => ({
   seller: 'Your name / business\nAddress line\nemail@example.com',
   buyer: 'Client name\nClient address',
   number: 'INV-001',
-  issue: todayYMD(),
-  due: daysFromNow(14),
+  // Device-clock defaults stay neutral until mount (expense-tracker
+  // pattern): a render-time todayYMD()/daysFromNow(14) baked the build date
+  // into the prerendered issue/due inputs. The mount effect below fills
+  // only fields the stored draft left empty.
+  issue: '',
+  due: '',
   currency: '$',
   customCurrency: '',
   taxLabel: DEFAULT_TAX_LABEL,
@@ -118,6 +122,16 @@ const PRINT_CSS = `
 export function InvoiceTool() {
   const [draft, setDraft, { reset: resetDraft }] = useDraft<InvoiceDraft>(DRAFT_KEY, defaultDraft())
   const { seller, buyer, number, issue, due, currency, customCurrency, items, discountMode, discount, taxRate, shipping, notes, terms } = draft
+
+  // Fill the device-clock defaults after mount (deferred probe — no sync
+  // setState in the effect body). The useDraft restore timeout fires first,
+  // so a stored draft wins; only empty issue/due get today / +14 days.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      setDraft((d) => (d.issue === '' && d.due === '' ? { ...d, issue: todayYMD(), due: daysFromNow(14) } : d))
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [setDraft])
   // Old stored drafts predate taxLabel — undefined falls back to “Tax” so they
   // keep printing exactly as before the label became editable.
   const taxLabel = (typeof draft.taxLabel === 'string' ? draft.taxLabel : '').trim() || DEFAULT_TAX_LABEL

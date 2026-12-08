@@ -69,6 +69,11 @@ export function RecorderTool() {
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null)
   // elapsed is read inside the onstop closure, so keep a ref in sync
   const elapsedRef = useRef(0)
+  // Liveness for the async start flow: cleanup can fire while the browser's
+  // capture picker is still open, and the continuation must not assign the
+  // stream or start recording on a dead tree.
+  const aliveRef = useRef(true)
+  useEffect(() => () => { aliveRef.current = false }, [])
 
   // timer only counts recorded time — pause stops the clock
   useEffect(() => {
@@ -144,9 +149,18 @@ export function RecorderTool() {
           video: { frameRate: 30 },
           audio: false,
         })
+        if (!aliveRef.current) {
+          stream.getTracks().forEach((t) => t.stop())
+          return
+        }
         if (mixMic && navigator.mediaDevices?.getUserMedia) {
           try {
             const mic = await navigator.mediaDevices.getUserMedia({ audio: true })
+            if (!aliveRef.current) {
+              mic.getTracks().forEach((t) => t.stop())
+              stream.getTracks().forEach((t) => t.stop())
+              return
+            }
             for (const track of mic.getAudioTracks()) stream.addTrack(track)
           } catch {
             setNotice('Microphone permission was refused — recording continues with screen only.')
@@ -154,6 +168,10 @@ export function RecorderTool() {
         }
       } else {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+        if (!aliveRef.current) {
+          stream.getTracks().forEach((t) => t.stop())
+          return
+        }
       }
       streamRef.current = stream
       startMetering(stream)
@@ -280,7 +298,7 @@ export function RecorderTool() {
     setConfirmDiscard(false)
   }, [])
 
-  const ext = result?.mime.includes('audio') ? 'webm' : 'webm'
+  const ext = 'webm'
 
   return (
     <div>

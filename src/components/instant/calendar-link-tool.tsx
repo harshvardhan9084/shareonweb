@@ -19,7 +19,7 @@
 // The event draft autosaves to this browser's localStorage (key
 // sow-calendar-link-v1) — a reload keeps what you typed; Clear all wipes it.
 
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CalendarPlus, Download, Eraser, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -201,6 +201,16 @@ export function CalendarLinkTool() {
   const [draft, setDraft, { reset: resetDraft }] = useDraft<CalendarDraft>(DRAFT_KEY, SAMPLE_EVENT)
   const { title, start, end, location, description, allDay } = draft
 
+  // DTSTAMP is "now" — but a render-time new Date() runs during the first
+  // render of a statically prerendered page, baking the build clock into the
+  // HTML and mismatching on hydration. Neutral until mount, then filled by
+  // the deferred probe; downloads stamp fresh at click time (see below).
+  const [stamp, setStamp] = useState('')
+  useEffect(() => {
+    const t = window.setTimeout(() => setStamp(formatUtcBasic(new Date())), 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
   // Swapping input semantics: a datetime-local value is invalid in a
   // type="date" input, so going all-day keeps just the date part; coming
   // back, a bare date gets a 09:00 start so there is a time to edit.
@@ -302,10 +312,11 @@ export function CalendarLinkTool() {
     // --- .ics --------------------------------------------------------------------
     // Deterministic UID from title + start + kind, so re-downloads replace.
     const uid = `${fnv1a(`${t}|${start}|${allDay ? 'D' : 'T'}`)}-${allDay ? formatDateBasic(s) : formatFloatingBasic(s)}@shareonweb.vercel.app`
-    // DTSTAMP is "now" in UTC at the moment this preview is computed; it is
-    // recomputed whenever a field changes, which keeps it honest without
-    // touching any browser global outside this computation.
-    const dtstamp = formatUtcBasic(new Date())
+    // DTSTAMP is "now" in UTC. The mount-probed stamp keeps the preview
+    // honest without a render-time clock; the fixed placeholder below only
+    // ever shows pre-mount for a few milliseconds and keeps the VEVENT
+    // structurally valid. downloadIcs() overwrites it with the true moment.
+    const dtstamp = stamp !== '' ? stamp : '19700101T000000Z'
     const dtstart = allDay ? `DTSTART;VALUE=DATE:${formatDateBasic(s)}` : `DTSTART:${formatFloatingBasic(s)}`
     // DTEND is EXCLUSIVE for all-day (day after the last day); timed events
     // get the exact end instant (floating local, like DTSTART).
@@ -330,11 +341,14 @@ export function CalendarLinkTool() {
     const ics = lines.map(foldLine).join('\r\n')
 
     return { google, outlook, yahoo, ics, filename: `${slugify(t)}.ics` }
-  }, [resolved, title, start, location, description, allDay])
+  }, [resolved, title, start, location, description, allDay, stamp])
 
   function downloadIcs() {
     if (!built) return
-    downloadBlob(new Blob([built.ics], { type: 'text/calendar;charset=utf-8' }), built.filename)
+    // The RFC wants DTSTAMP to be the moment of file creation — stamp it
+    // here at click time instead of trusting the preview's copy.
+    const ics = built.ics.replace(/^DTSTAMP:[^\r\n]*/m, `DTSTAMP:${formatUtcBasic(new Date())}`)
+    downloadBlob(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), built.filename)
   }
 
   const inputType = allDay ? 'date' : 'datetime-local'

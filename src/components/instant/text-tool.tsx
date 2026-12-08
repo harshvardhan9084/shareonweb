@@ -47,7 +47,13 @@ function toCase(text: string, mode: CaseMode): string {
     case 'lower':
       return text.toLowerCase()
     case 'title':
-      return text.toLowerCase().replace(/(^|[\s\-'([{])(\p{L})/gu, (_, sep, ch) => sep + ch.toUpperCase())
+      // An apostrophe between letters is not a word start ("don't" stays
+      // "Don't", not "Don'T"), so `'` is handled in a second pass that only
+      // fires after a real separator or the string start ("'hello'"):
+      return text
+        .toLowerCase()
+        .replace(/(^|[\s\-([{])(\p{L})/gu, (_, sep, ch) => sep + ch.toUpperCase())
+        .replace(/(^|[\s\-([{])'(\p{L})/gu, (_, sep, ch) => sep + "'" + ch.toUpperCase())
     case 'sentence':
       return text.toLowerCase().replace(/(^\s*|[.!?]\s+)(\p{L})/gu, (_, sep, ch) => sep + ch.toUpperCase())
     case 'camel':
@@ -129,7 +135,8 @@ export function TextTool() {
       sentences,
       paragraphs,
       lines: text ? text.split('\n').length : 0,
-      readMin: Math.max(1, Math.round(words / 200)),
+      // 0 words → 0 (shown as “—”): an empty page is not a one-minute read
+      readMin: words > 0 ? Math.max(1, Math.round(words / 200)) : 0,
     }
   }, [text])
 
@@ -195,7 +202,7 @@ export function TextTool() {
             ['No spaces', stats.charsNoSpaces],
             ['Sentences', stats.sentences],
             ['Paragraphs', stats.paragraphs],
-            ['Read time', `${stats.readMin} min`],
+            ['Read time', stats.readMin > 0 ? `${stats.readMin} min` : '—'],
           ] as Array<[string, string | number]>
         ).map(([label, value]) => (
           <div key={label} className="rounded-lg border bg-card px-3 py-2 text-center">

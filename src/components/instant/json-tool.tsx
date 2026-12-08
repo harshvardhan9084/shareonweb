@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { PasteButton, PrivacyStrip, useRunShortcut } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
 
 type Action = 'format2' | 'format4' | 'minify' | 'sort'
@@ -439,6 +439,10 @@ export function JsonTool() {
     }).catch(() => toast.error('Copy failed — select the text and copy manually.'))
   }
 
+  useRunShortcut(() => {
+    if (input.trim()) run('format2')
+  })
+
   return (
     <div>
       <div className="grid gap-4 lg:grid-cols-2">
@@ -583,6 +587,7 @@ export function JsonTool() {
             <Braces className="size-3.5" aria-hidden="true" /> {label}
           </Button>
         ))}
+        <span className="self-center text-xs text-muted-foreground">⌘/Ctrl+Enter to run</span>
       </div>
 
       {error && (

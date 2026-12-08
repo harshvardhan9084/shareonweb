@@ -94,6 +94,7 @@ export interface MediaPeerState {
 
 type MediaEvent =
   | 'localstream' // { stream, kind }        — acquired local media
+  | 'devicelost' // { kind }                — a local device vanished (track ended)
   | 'stream' // { peerId, stream }        — remote media arrived
   | 'streamended' // { peerId }             — a remote stream went away
   | 'peerstate' // { peerId, state }
@@ -248,9 +249,27 @@ export class MediaRtc {
     const stream = await navigator.mediaDevices.getUserMedia({ video: video as MediaTrackConstraints, audio })
     this.localStream = stream
     this.localKind = kind
+    this.watchLocalTracks(stream)
     for (const entry of this.peers.values()) this.syncTracks(entry)
     this.emit('localstream', { stream, kind })
     return stream
+  }
+
+  /**
+   * Watch the local tracks for device loss (webcam/mic unplugged or revoked):
+   * an ended track never fires this while `enabled` stays true, so the UI
+   * would otherwise keep claiming a mic/cam that transmits nothing. The
+   * 'devicelost' event lets the UI re-sync (and broadcast an honest
+   * call:state); the dead track is also dropped from every peer sender.
+   */
+  private watchLocalTracks(stream: MediaStream) {
+    for (const track of stream.getTracks()) {
+      track.addEventListener('ended', () => {
+        if (this.destroyed) return
+        for (const entry of this.peers.values()) this.syncTracks(entry)
+        this.emit('devicelost', { kind: track.kind })
+      })
+    }
   }
 
   /** Stop local media entirely (leave the call surface empty). */
@@ -271,7 +290,9 @@ export class MediaRtc {
 
   isMicEnabled(): boolean {
     const track = this.localStream?.getAudioTracks()[0]
-    return track ? track.enabled : false
+    // A dead (unplugged/revoked) device reports enabled=true forever — check
+    // readyState so callers never broadcast a mic that transmits nothing.
+    return track ? track.enabled && track.readyState === 'live' : false
   }
 
   setCameraEnabled(on: boolean) {
@@ -281,7 +302,7 @@ export class MediaRtc {
 
   isCameraEnabled(): boolean {
     const track = this.localStream?.getVideoTracks()[0]
-    return track ? track.enabled : false
+    return track ? track.enabled && track.readyState === 'live' : false
   }
 
   // ------------------------------------------------------- audio quality
@@ -394,6 +415,7 @@ export class MediaRtc {
     })
     for (const t of old.getTracks()) t.stop()
     this.localStream = stream
+    this.watchLocalTracks(stream)
     for (const entry of this.peers.values()) this.syncTracks(entry)
     this.emit('localstream', { stream, kind: this.localKind })
   }
@@ -434,13 +456,16 @@ export class MediaRtc {
   /** The track that should currently be sent as video (screen wins). */
   private effectiveVideoTrack(): MediaStreamTrack | null {
     if (this.screenVideoTrack) return this.screenVideoTrack
-    return this.localStream?.getVideoTracks()[0] ?? null
+    const track = this.localStream?.getVideoTracks()[0] ?? null
+    // An ended track cannot transmit — never keep feeding it to senders.
+    return track && track.readyState === 'live' ? track : null
   }
 
   private syncTracks(entry: PeerEntry) {
     const pc = entry.pc
     const vTrack = this.effectiveVideoTrack()
-    const aTrack = this.localStream?.getAudioTracks()[0] ?? null
+    const rawAudio = this.localStream?.getAudioTracks()[0] ?? null
+    const aTrack = rawAudio && rawAudio.readyState === 'live' ? rawAudio : null
 
     // video
     if (entry.videoSender && entry.videoSender.track !== vTrack) {

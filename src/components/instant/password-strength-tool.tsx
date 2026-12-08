@@ -56,6 +56,8 @@ interface Analysis {
   findings: Finding[]
   poolSize: number
   length: number
+  /** True when entropyBits exceeded the crack-table cap (see CAP_BITS). */
+  bitsCapped: boolean
 }
 
 const POOLS = { lower: 26, upper: 26, digit: 10, symbol: 33 }
@@ -102,7 +104,7 @@ function analyze(raw: string): Analysis {
   const deleet = deLeet(lower)
   const length = pw.length
   if (length === 0) {
-    return { score: 0, entropyBits: 0, guesses: 0, findings: [], poolSize: 0, length: 0 }
+    return { score: 0, entropyBits: 0, guesses: 0, findings: [], poolSize: 0, length: 0, bitsCapped: false }
   }
 
   // 1. character-pool entropy (the floor)
@@ -150,7 +152,7 @@ function analyze(raw: string): Analysis {
 
   // 5. year / date shapes
   if (/(19[89]\d|20[0-3]\d)/.test(pw)) {
-    findings.push({ label: 'Contains a year', detail: 'Years (1990–2039) are a staple of every cracking wordlist append.', cost: 8 })
+    findings.push({ label: 'Contains a year', detail: 'Years (1980–2039) are a staple of every cracking wordlist append.', cost: 8 })
     bits -= 8
   }
 
@@ -165,11 +167,16 @@ function analyze(raw: string): Analysis {
   }
 
   bits = Math.max(bits, dictHit ? 2 : 1)
-  const guesses = Math.pow(2, bits)
+  // A long paste can push entropy past 838 bits, where 2^bits is Infinity and
+  // the crack table would print "Infinity trillion years". Cap the exponent
+  // at 128 bits — far past every score band — so the table stays finite and
+  // honest; the badge above still shows the true entropy.
+  const CAP_BITS = 128
+  const guesses = Math.pow(2, Math.min(bits, CAP_BITS))
   const score: Analysis['score'] =
     bits < 20 ? 0 : bits < 36 ? 1 : bits < 52 ? 2 : bits < 72 ? 3 : 4
 
-  return { score, entropyBits: bits, guesses, findings, poolSize: pool, length }
+  return { score, entropyBits: bits, guesses, findings, poolSize: pool, length, bitsCapped: bits > CAP_BITS }
 }
 
 const SCORE_META: Record<Analysis['score'], { label: string; cls: string }> = {
@@ -238,6 +245,7 @@ export function PasswordStrengthTool() {
               aria-label="Password to analyze"
               autoComplete="off"
               spellCheck={false}
+              maxLength={128}
               className="pr-10 font-mono text-base"
             />
             <button
@@ -300,6 +308,11 @@ export function PasswordStrengthTool() {
                   <p className="font-mono">{crackTime(a.guesses, 1e11)}</p>
                 </div>
               </div>
+              {a.bitsCapped && (
+                <p className="text-xs text-muted-foreground">
+                  Entropy past 128 bits is capped for this table — at either speed this is effectively uncrackable, and the numbers below are a floor.
+                </p>
+              )}
             </CardContent>
           </Card>
 

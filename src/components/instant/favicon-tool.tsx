@@ -167,6 +167,7 @@ export function FaviconTool() {
   const [copied, setCopied] = useState(false)
   const [zipping, setZipping] = useState(false)
   const sourceRef = useRef<File | null>(null)
+  const runId = useRef(0)
 
   const cleanup = () => {
     setEntries((prev) => {
@@ -178,6 +179,7 @@ export function FaviconTool() {
   const generate = useCallback(async () => {
     const src = sourceRef.current
     if (!src) return
+    const id = ++runId.current
     setBusy(true)
     setError('')
     cleanup()
@@ -194,12 +196,17 @@ export function FaviconTool() {
         pngs.set(size, blob)
         out.push({ size, blob, url: URL.createObjectURL(blob) })
       }
+      if (runId.current !== id) {
+        // superseded by a newer run — release what this one minted
+        for (const e of out) URL.revokeObjectURL(e.url)
+        return
+      }
       setEntries(out)
       setIco(await buildIco(pngs))
     } catch (e) {
       setError(e instanceof Error ? e.message : 'The image could not be processed.')
     } finally {
-      setBusy(false)
+      if (runId.current === id) setBusy(false)
     }
   }, [fit, bg, transparentBg, round])
 
@@ -221,6 +228,8 @@ export function FaviconTool() {
 
   useEffect(() => {
     return () => {
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- unmount-only run invalidation: the live runId must be bumped so in-flight generate() work discards its result
+      runId.current++
       setEntries((prev) => {
         for (const e of prev) URL.revokeObjectURL(e.url)
         return []

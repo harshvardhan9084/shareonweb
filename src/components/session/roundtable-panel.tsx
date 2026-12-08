@@ -38,9 +38,11 @@ interface RoundtablePanelProps {
 
 function deviceGlyph(d: string) {
   const cls = 'size-3.5 shrink-0 text-muted-foreground'
-  if (d === 'phone') return <Smartphone className={cls} aria-label="phone" />
-  if (d === 'tablet') return <Tablet className={cls} aria-label="tablet" />
-  return <Monitor className={cls} aria-label="computer" />
+  // role="img" makes the inline SVG's aria-label actually reachable by screen
+  // readers — without it the device word silently disappears.
+  if (d === 'phone') return <Smartphone className={cls} role="img" aria-label="phone" />
+  if (d === 'tablet') return <Tablet className={cls} role="img" aria-label="tablet" />
+  return <Monitor className={cls} role="img" aria-label="computer" />
 }
 
 function initials(name: string) {
@@ -70,14 +72,14 @@ export function RoundtablePanel({ client, chat, polls, participants, selfId, con
     return client.on('appevent', (raw) => {
       const ev = raw as AppEvent
       if (ev.type !== 'call:hand' || ev.from === selfId) return
-      const s = ev.payload as { raised?: boolean }
-      const pid =
-        (ev.payload as Record<string, unknown> | null)?.pid === undefined
-          ? ev.from
-          : String((ev.payload as Record<string, unknown>).pid)
+      const s = ev.payload as { raised?: boolean; pid?: string }
+      // payload.pid is client-supplied and kept for backward-compat reading,
+      // but ev.from is stamped by the relay and is the only trusted sender:
+      // a pid that disagrees with it is a spoofed hand and is dropped.
+      if (typeof s?.pid === 'string' && s.pid && s.pid !== ev.from) return
       setRawHands((prev) => {
         const next = new Map(prev)
-        next.set(pid, Boolean(s?.raised))
+        next.set(ev.from, Boolean(s?.raised))
         return next
       })
     })
@@ -230,7 +232,7 @@ function ChatColumn({
             <Input
               value={draft}
               onChange={(e) => setDraft(e.target.value.slice(0, 2000))}
-              onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && send()}
+              onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && !sending && void send()}
               placeholder="Type a message…"
               aria-label="Chat message"
               className="h-11"
@@ -262,6 +264,12 @@ function PollsColumn({
   const [options, setOptions] = useState<string[]>(['', ''])
   const [busy, setBusy] = useState(false)
   const [myVotes, setMyVotes] = useState<Record<string, number>>({})
+  // Option inputs for the Enter affordance: Enter moves to the next empty
+  // option row (or creates the poll from the last filled row).
+  const optionRefs = useRef<Array<HTMLInputElement | null>>([])
+
+  const filledOptions = options.map((o) => o.trim()).filter(Boolean)
+  const canCreate = question.trim().length > 0 && filledOptions.length >= 2
 
   async function createPoll() {
     const opts = options.map((o) => o.trim()).filter(Boolean)
@@ -308,6 +316,11 @@ function PollsColumn({
             <Input
               value={question}
               onChange={(e) => setQuestion(e.target.value.slice(0, 200))}
+              onKeyDown={(e) => {
+                // Enter submits from the question input, same guard the
+                // Create button has.
+                if (e.key === 'Enter' && canCreate && !busy && connected) void createPoll()
+              }}
               placeholder="Ask something… e.g. Lunch at 1?"
               aria-label="Poll question"
               className="h-10"
@@ -316,11 +329,27 @@ function PollsColumn({
               {options.map((opt, i) => (
                 <div key={i} className="flex gap-2">
                   <Input
+                    ref={(el) => {
+                      optionRefs.current[i] = el
+                    }}
                     value={opt}
                     onChange={(e) => {
                       const next = [...options]
                       next[i] = e.target.value.slice(0, 100)
                       setOptions(next)
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter') return
+                      // Enter hops to the next empty option row; from the
+                      // last filled row it creates the poll (Create button's
+                      // guards apply).
+                      const nextEmpty = options.findIndex((o, j) => j > i && o.trim() === '')
+                      if (nextEmpty >= 0) {
+                        e.preventDefault()
+                        optionRefs.current[nextEmpty]?.focus()
+                        return
+                      }
+                      if (canCreate && !busy && connected) void createPoll()
                     }}
                     placeholder={`Option ${i + 1}`}
                     aria-label={`Poll option ${i + 1}`}

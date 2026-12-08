@@ -18,7 +18,7 @@
 //   'react'         volatile {emoji}                  floating reactions
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { RoomClient } from '@/lib/room-client'
+import { getClientId, type RelayChatMsg, type RoomClient } from '@/lib/room-client'
 import {
   AUDIO_PROFILES,
   MediaRtc,
@@ -477,7 +477,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
   const [mediaStates, setMediaStates] = useState<Map<string, DeviceMediaState>>(new Map())
   // ptt states of others
   const [pttStates, setPttStates] = useState<Map<string, boolean>>(new Map())
-  // raised hands
+  // raised hands (keyed by participant id — the relay-stamped ev.from)
   const [hands, setHands] = useState<Map<string, boolean>>(new Map())
   const [myHand, setMyHand] = useState(false)
   // spotlight (persisted — late joiners see it)
@@ -540,6 +540,25 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
   const remotePeerIds = useMemo(
     () => participants.filter((p) => p.id !== selfId).map((p) => p.id),
     [participants, selfId],
+  )
+  // Live roster for the app-event handlers below (the spotlight check needs
+  // the current host without re-subscribing on every presence change).
+  const participantsRef = useRef(participants)
+  useEffect(() => {
+    participantsRef.current = participants
+  })
+  // Stable per-tab id: chat items carry the sender's own as `fromId`, so the
+  // "You" marker never depends on display names (two Guests stay distinct).
+  const myClientId = useMemo(() => getClientId(), [])
+
+  // Broadcasts this device's live media state on the app-event channel. It only
+  // depends on `client`, so it is declared ahead of the rtc setup effect that
+  // lists it in its dep array (a dep cannot reference a later declaration).
+  const broadcastState = useCallback(
+    (s: DeviceMediaState) => {
+      void client?.sendAppEvent('call:state', s).catch(() => undefined)
+    },
+    [client],
   )
 
   // ------------------------------------------------------------------ rtc set up
@@ -627,6 +646,18 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
           next.delete(peerId)
           return next
         })
+        // PTT + hand state die with the participant — no dangling "talking"
+        // or raised hand for someone who left the room.
+        setPttStates((prev) => {
+          const next = new Map(prev)
+          next.delete(peerId)
+          return next
+        })
+        setHands((prev) => {
+          const next = new Map(prev)
+          next.delete(peerId)
+          return next
+        })
         metersRef.current.get(peerId)?.stop()
         metersRef.current.delete(peerId)
         if (config.monitor && phaseRef.current === 'live') setAlerting(true)
@@ -635,6 +666,20 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
         const { active } = p as { active: boolean }
         setScreenActive(active)
       }),
+      rtc.on('devicelost', (p) => {
+        // A webcam/mic was unplugged (or revoked by the OS): its track is dead
+        // while its enabled flag may still say "on". Re-sync the buttons and
+        // broadcast an honest call:state instead of a mic that transmits
+        // nothing.
+        const { kind } = p as { kind?: string }
+        const mic = rtc.isMicEnabled()
+        const cam = rtc.isCameraEnabled()
+        setMicOn(mic)
+        setCamOn(cam)
+        if (kind !== 'video') setPttTalking(false) // nothing transmits — no "talking"
+        broadcastState({ micOn: mic, camOn: cam, screen: rtc.isScreenActive() })
+        toast.error(kind === 'video' ? 'The camera was disconnected.' : 'The microphone was disconnected.')
+      }),
     ]
 
     return () => {
@@ -642,7 +687,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
       rtc.destroy()
       rtcRef.current = null
     }
-  }, [client, config.monitor])
+  }, [client, config.monitor, broadcastState])
 
   // ------------------------------------------------------------- app events
   useEffect(() => {
@@ -650,7 +695,6 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
     return client.on('appevent', (raw) => {
       const ev = raw as AppEvent
       const mine = ev.from === selfId
-      const pid = (ev.payload as Record<string, unknown> | null)?.pid === undefined ? ev.from : String((ev.payload as Record<string, unknown>).pid)
 
       if (ev.type === 'call:state' && !mine) {
         const s = ev.payload as DeviceMediaState
@@ -671,15 +715,24 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
         return
       }
       if (ev.type === 'call:hand' && !mine) {
-        const s = ev.payload as { raised?: boolean }
+        const s = ev.payload as { raised?: boolean; pid?: string }
+        // payload.pid is client-supplied and kept for backward-compat reading,
+        // but ev.from is stamped by the relay and is the only trusted sender:
+        // a pid that disagrees with it is a spoofed hand and is dropped.
+        if (typeof s?.pid === 'string' && s.pid && s.pid !== ev.from) return
         setHands((prev) => {
           const next = new Map(prev)
-          next.set(pid, Boolean(s?.raised))
+          next.set(ev.from, Boolean(s?.raised))
           return next
         })
         return
       }
       if (ev.type === 'call:spotlight') {
+        // Spotlight is the host's call and the event is persisted (it replays
+        // for late joiners), so the relay-stamped sender must be the host —
+        // anyone else's spotlight event is a forgery and is ignored.
+        const hostId = participantsRef.current[0]?.id
+        if (ev.from !== hostId) return
         const s = ev.payload as { target?: string | null }
         setSpotlightId(s?.target ?? null)
         return
@@ -804,13 +857,6 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
   }, [chat, chatOpen])
 
   // ------------------------------------------------------------------ actions
-  const broadcastState = useCallback(
-    (s: DeviceMediaState) => {
-      void client?.sendAppEvent('call:state', s).catch(() => undefined)
-    },
-    [client],
-  )
-
   const start = useCallback(async () => {
     if (!rtcRef.current || phase !== 'idle') return
     setStartError(null)
@@ -859,8 +905,11 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
     if (!rtc) return
     const next = !rtc.isMicEnabled()
     rtc.setMicEnabled(next)
-    setMicOn(next)
-    broadcastState({ micOn: next, camOn, screen: screenActive })
+    // A device can vanish while its track still pretends to be enabled — read
+    // back what is actually possible (readyState checked) and broadcast that.
+    const actual = rtc.isMicEnabled()
+    setMicOn(actual)
+    broadcastState({ micOn: actual, camOn, screen: screenActive })
   }, [camOn, screenActive, broadcastState])
 
   const toggleCam = useCallback(() => {
@@ -868,8 +917,9 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
     if (!rtc) return
     const next = !rtc.isCameraEnabled()
     rtc.setCameraEnabled(next)
-    setCamOn(next)
-    broadcastState({ micOn, camOn: next, screen: screenActive })
+    const actual = rtc.isCameraEnabled()
+    setCamOn(actual)
+    broadcastState({ micOn, camOn: actual, screen: screenActive })
   }, [micOn, screenActive, broadcastState])
 
   const toggleScreen = useCallback(async () => {
@@ -1688,17 +1738,27 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                       Questions and links land here, and everyone in the call sees them.
                     </p>
                   )}
-                  {chat.map((m) => (
-                    <div key={m.id} className="py-2.5 first:pt-0 last:pb-0">
-                      <p className="text-[11px] font-semibold text-muted-foreground">
-                        {m.from === participants.find((p) => p.id === selfId)?.name ? 'You' : m.from}
-                        <span className="ml-1.5 font-normal">
-                          {new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </span>
-                      </p>
-                      <p className="mt-0.5 break-words text-sm">{m.content}</p>
-                    </div>
-                  ))}
+                  {chat.map((m) => {
+                    const msg = m as RelayChatMsg
+                    // Prefer the relay's stable per-tab sender id; fall back to
+                    // the legacy name comparison only when it is absent (older
+                    // relay) — with the default name "Guest" every other Guest
+                    // must not render as "You".
+                    const mine = msg.fromId
+                      ? msg.fromId === myClientId
+                      : m.from === participants.find((p) => p.id === selfId)?.name
+                    return (
+                      <div key={m.id} className="py-2.5 first:pt-0 last:pb-0">
+                        <p className="text-[11px] font-semibold text-muted-foreground">
+                          {mine ? 'You' : m.from}
+                          <span className="ml-1.5 font-normal">
+                            {new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </p>
+                        <p className="mt-0.5 break-words text-sm">{m.content}</p>
+                      </div>
+                    )
+                  })}
                 </div>
                 <form
                   className="flex gap-2 border-t px-3 py-2.5"

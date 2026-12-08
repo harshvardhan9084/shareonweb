@@ -19,7 +19,7 @@ export interface BlogPost {
   sections: BlogSection[]
 }
 
-export const POSTS: BlogPost[] = [
+const POST_DATA: BlogPost[] = [
   {
     slug: 'why-every-tool-runs-on-your-device',
     title: 'Why every tool on ShareOnWeb runs on your device',
@@ -143,5 +143,12 @@ export const POSTS: BlogPost[] = [
 ]
 
 export function getPost(slug: string): BlogPost | undefined {
-  return POSTS.find((p) => p.slug === slug)
+  return POST_DATA.find((p) => p.slug === slug)
 }
+
+// Newest first, computed once: every consumer derives order from this array
+// (blog index, ItemList JSON-LD, llms.txt, post-view's next-post chain, and
+// both feeds) — the array literal above is in discovery order, not date order.
+export const POSTS: BlogPost[] = [...POST_DATA].sort(
+  (a, b) => Date.parse(b.date) - Date.parse(a.date),
+)

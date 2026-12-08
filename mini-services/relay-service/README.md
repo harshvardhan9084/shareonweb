@@ -30,6 +30,15 @@ with the one long-running process.
   chat, file buffers, strokes, polls, note). A room is created the first
   time a device joins a code and swept after 2 hours empty.
 
+Joining consults the registry: a code the registry has marked closed or
+expired is refused (`reason: "closed"` / `"expired"`) before any room is
+created, and once the relay hosts registry rows, unknown codes are refused
+with `reason: "not_found"`. On self-hosted/dev deployments (registry in the
+Next.js store, relay registry empty) unknown codes can still open a room —
+that is the documented dev shape. When a session's 24h TTL lapses, its live
+room is ended (a `room:closed` broadcast with `reason: "expired"`) and the
+code keeps answering `"expired"` to joins until it is swept for good.
+
 `rooms:1, sessions:2` therefore reads: two codes exist, one is currently in
 use. Uptime resets whenever this process restarts — see below.
 
@@ -130,9 +139,25 @@ backend; expired rows are pruned on load and by the 10-minute sweep.
 | `RELAY_PERSIST_SNAPSHOT_MAX` | `50331648` | per-room snapshot cap (bytes) |
 | `RELAY_PERSIST_INTERVAL_MS` | `4000` | dirty-room flush debounce |
 
-### Capacity limits (unchanged)
+### Capacity limits
 
-50 MB per file, 80 MB per room of file buffers, 2048 chunks/file,
+50 MB per file, 80 MB per room of file buffers, 2048 chunks/file (each wire
+chunk must fit the client's 256 KB chunker — up to ~1.4x once base64-encoded),
 4000 strokes, 5000 sessions, 100k chars per text, 200 chat messages,
 400 persisted app events. WebSocket buffer 5 MB; ping interval 25 s,
 ping timeout 60 s.
+
+Retention details for the 400-event app-event ring:
+
+- the newest event of each latest-state type (`code:doc`, `code:lock`,
+  `webhook:config`, `clicker:title`, `call:spotlight`, `browse:url`,
+  `present:index`, `support:steps`) is pinned — a late joiner always replays
+  the live doc, lock, webhook config, spotlight and slide index;
+- captions (`cap:line`) are capped at 200 inside the ring so one fast speaker
+  cannot roll tool state out;
+- every persisted event carries a server-stamped `seq` (per-room counter) so
+  clients can key/dedupe replays without same-millisecond collisions.
+
+File transfers are quota-checked on the bytes actually received (not just the
+declared size), and `file:end` is refused while any chunk is missing — a
+partial transfer can never be announced as delivered.

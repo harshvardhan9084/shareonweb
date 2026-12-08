@@ -7,6 +7,16 @@ import type { Metadata } from 'next'
 import { SITE_URL, SITE_NAME, GITHUB_PROFILE_URL } from '@/lib/site'
 import type { BlogPost } from '@/lib/blog'
 
+// Feed autodiscovery, advertised exactly once per page. NOTE: Next merges
+// segment metadata by REPLACING the whole alternates object whenever a page
+// defines its own, so every alternates-setting surface (pageMeta, the root
+// layout, the home/blog/search/tool pages) must carry this same block — one
+// shared constant keeps the type+title strings identical everywhere.
+export const SITE_FEED_ALTERNATE_TYPES = {
+  'application/rss+xml': '/feed.xml',
+  'application/atom+xml': '/atom.xml',
+} as const
+
 export function pageMeta(opts: {
   path: string
   title: string
@@ -22,10 +32,7 @@ export function pageMeta(opts: {
       canonical: url,
       // Feed autodiscovery: the flat pages (incl. the blog index) advertise
       // the two real feeds so readers and engines can subscribe unaided.
-      types: {
-        'application/rss+xml': '/feed.xml',
-        'application/atom+xml': '/atom.xml',
-      },
+      types: SITE_FEED_ALTERNATE_TYPES,
     },
     openGraph: {
       title: opts.title,

@@ -14,7 +14,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { DropZone, downloadBlob, formatBytes, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { DropZone, downloadBlob, formatBytes, PasteButton, PrivacyStrip, useRunShortcut } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
@@ -131,6 +131,10 @@ export function DocSummarizerTool() {
   const overCap = text.length > MAX_CHARS
   const ready = text.trim().length >= 40 && !overCap
 
+  useRunShortcut(() => {
+    if (ready) void run()
+  })
+
   return (
     <div>
       <AiSetupCard />
@@ -206,6 +210,7 @@ export function DocSummarizerTool() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <AiRunButton onClick={() => void run()} running={running} label="Summarize" disabled={!ready} />
+        <span className="text-xs text-muted-foreground">⌘/Ctrl+Enter to run</span>
         <Button
           type="button"
           variant="outline"

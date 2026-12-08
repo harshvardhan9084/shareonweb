@@ -42,6 +42,8 @@ interface CodeInputProps {
   onComplete?: (raw: string) => void
   disabled?: boolean
   invalid?: boolean
+  /** id of the rendered error element, wired to the group's aria-describedby while invalid. */
+  errorId?: string
   autoFocus?: boolean
   className?: string
 }
@@ -52,6 +54,7 @@ export function CodeInput({
   onComplete,
   disabled = false,
   invalid = false,
+  errorId,
   autoFocus = false,
   className,
 }: CodeInputProps) {
@@ -102,6 +105,7 @@ export function CodeInput({
     <div
       role="group"
       aria-label="Session code, 6 characters"
+      aria-describedby={errorId}
       className={cn('flex items-center gap-1.5 sm:gap-2', className)}
       onKeyDown={(e) => {
         const box = e.target as HTMLInputElement
@@ -164,6 +168,7 @@ export function CodeInput({
             spellCheck={false}
             maxLength={2}
             aria-label={`Character ${i + 1} of ${CODE_LENGTH}`}
+            aria-invalid={invalid || undefined}
             className={cn(
               'size-11 rounded-md border bg-card text-center font-mono text-lg font-medium tabular-nums transition-colors',
               'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',

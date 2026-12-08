@@ -66,37 +66,47 @@ function under1000(n: number): string {
   return parts.join(' ')
 }
 
-/** Indian system for rupees (lakh, crore), international for the rest. */
-function amountToWords(n: number, indian: boolean): string {
+/** Indian system for rupees (through kharab), international for the rest
+ *  (through quadrillion). Returns null when the value is beyond the table —
+ *  a quote must never UNDERSTATE its total in words, so out-of-range totals
+ *  get an explicit "words unavailable" notice instead of wrong words. */
+function amountToWords(n: number, indian: boolean): string | null {
   const int = Math.floor(n)
   const paise = Math.round((n - int) * 100)
   if (int === 0 && paise === 0) return 'zero'
+  // Indian table covers groups through kharab (10^11–10^12): anything ≥ 10^13
+  // (1 neel) is out of range. International covers through quadrillion, but
+  // integers past 2^53 lose precision, so that is the hard ceiling there.
+  if (indian && int >= 1e13) return null
+  if (!indian && int > Number.MAX_SAFE_INTEGER) return null
   const groups: string[] = []
   if (indian) {
-    const names = ['', 'thousand', 'lakh', 'crore']
+    const names = ['', 'thousand', 'lakh', 'crore', 'arab', 'kharab']
     let rest = int
     const sizes = [3, 2, 2, 2] // first group 3 digits, then pairs
     const chunks: number[] = []
     let idx = 0
-    while (rest > 0 && idx < 6) {
+    while (rest > 0 && idx < names.length) {
       const size = sizes[Math.min(idx, sizes.length - 1)]
       chunks.push(rest % Math.pow(10, size))
       rest = Math.floor(rest / Math.pow(10, size))
       idx++
     }
+    if (rest > 0) return null // beyond kharab — refuse rather than misstate
     chunks.forEach((c, i) => {
       if (c > 0) groups.unshift(`${under1000(c)}${names[i] ? ` ${names[i]}` : ''}`)
     })
   } else {
-    const names = ['', 'thousand', 'million', 'billion', 'trillion']
+    const names = ['', 'thousand', 'million', 'billion', 'trillion', 'quadrillion']
     let rest = int
     let i = 0
-    while (rest > 0 && i < 5) {
+    while (rest > 0 && i < names.length) {
       const c = rest % 1000
       if (c > 0) groups.unshift(`${under1000(c)}${names[i] ? ` ${names[i]}` : ''}`)
       rest = Math.floor(rest / 1000)
       i++
     }
+    if (rest > 0) return null // beyond quadrillion — refuse rather than misstate
   }
   let out = groups.join(' ')
   const unit = indian ? 'rupees' : ''
@@ -225,6 +235,10 @@ export function QuotationTool() {
     const total = base + tax
     return { subtotal, discountValue, base, tax, total }
   }, [items, discount, discountMode, taxRate])
+
+  // Total spelled out (null past the words table — the call sites then print
+  // an explicit notice instead of understating the total in words).
+  const totalWords = amountToWords(math.total, indian)
 
   const addItem = () => setItems((xs) => [...xs, { id: Date.now(), desc: '', qty: '1', rate: '' }])
   const removeItem = (id: number) => setItems((xs) => (xs.length > 1 ? xs.filter((x) => x.id !== id) : xs))
@@ -516,7 +530,11 @@ export function QuotationTool() {
                 </table>
               </div>
               <p className="mt-3 border-t pt-3 text-xs italic text-muted-foreground">
-                Amount in words: {amountToWords(math.total, indian)}
+                {/* amountToWords returns null past the table's reach — an
+                    honest notice beats silently wrong words on a document */}
+                {totalWords === null
+                  ? `Amount in words: words unavailable above ${indian ? '₹9,99,99,99,99,999' : '9,007,199,254,740,991'} — the grand total above is authoritative.`
+                  : `Amount in words: ${totalWords}`}
               </p>
               {(notes || terms) && (
                 <div className="mt-4 text-xs leading-relaxed text-muted-foreground">
@@ -542,7 +560,7 @@ export function QuotationTool() {
                     math.discountValue > 0 ? `Discount: -${money(math.discountValue, symbol)}` : '',
                     math.tax > 0 ? `${taxLabel || 'Tax'} (${taxRate}%): ${money(math.tax, symbol)}` : '',
                     `GRAND TOTAL: ${money(math.total, symbol)}`,
-                    `In words: ${amountToWords(math.total, indian)}`,
+                    `In words: ${totalWords ?? 'unavailable — total exceeds the words table; the figure above is authoritative'}`,
                     '', notes, terms,
                   ].filter(Boolean).join('\n')
                   downloadBlob(new Blob([text], { type: 'text/plain' }), `quotation-${(number || 'draft').replace(/\s+/g, '-')}${clientName ? `-${clientName.toLowerCase().replace(/\s+/g, '-')}` : ''}.txt`)

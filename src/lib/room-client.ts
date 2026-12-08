@@ -19,7 +19,6 @@ import type {
   Poll,
   RoomSnapshot,
   Stroke,
-  TextItem,
 } from '@/lib/types'
 
 export const CHUNK_SIZE = 256 * 1024
@@ -30,6 +29,26 @@ export type ConnState = 'connecting' | 'connected' | 'reconnecting' | 'offline' 
 export interface RoomProfile {
   name: string
   device: DeviceType
+}
+
+/**
+ * AppEvent as the relay stamps it: persisted events carry `seq`, a
+ * server-stamped monotonic number, so clients can dedupe and order replays
+ * safely. Older relays omit it — consumers must treat it as optional and
+ * fall back to the legacy `type|from|at` tuple.
+ */
+export interface RelayAppEvent extends AppEvent {
+  seq?: number
+}
+
+/**
+ * Chat/text item as the relay delivers it: the sender's stable per-tab
+ * clientId rides as `fromId`, so "you" detection never depends on display
+ * names (older relays omit it — consumers fall back to the legacy name
+ * comparison).
+ */
+export interface RelayChatMsg extends ChatMsg {
+  fromId?: string
 }
 
 type Listener = (payload: unknown) => void
@@ -169,7 +188,7 @@ export class RoomClient {
     this.socket.on('presence', (p: { participants: Participant[] }) =>
       this.emitLocal('presence', p),
     )
-    this.socket.on('text:new', (t: TextItem) => this.emitLocal('text', t))
+    this.socket.on('text:new', (t: RelayChatMsg) => this.emitLocal('text', t))
     this.socket.on('text:cleared', () => this.emitLocal('textcleared', {}))
     this.socket.on('file:new', (f: FileMeta) => this.emitLocal('filenew', f))
     this.socket.on('file:chunk', (c: { fileId: string; index: number; data: string }) =>
@@ -180,14 +199,14 @@ export class RoomClient {
     this.socket.on('draw:segment', (s: Stroke) => this.emitLocal('drawsegment', s))
     this.socket.on('draw:undo', (c: { strokeId: string }) => this.emitLocal('drawundo', c))
     this.socket.on('draw:cleared', () => this.emitLocal('drawcleared', {}))
-    this.socket.on('chat:new', (m: ChatMsg) => this.emitLocal('chat', m))
+    this.socket.on('chat:new', (m: RelayChatMsg) => this.emitLocal('chat', m))
     this.socket.on('poll:update', (p: { poll: Poll }) => this.emitLocal('poll', p.poll))
     this.socket.on('doc:changed', (p: { doc: NoteDoc }) => this.emitLocal('doc', p.doc))
     this.socket.on('room:closed', () => this.emitLocal('closed', {}))
     this.socket.on('session:title', (p: { code: string; title: string | null }) =>
       this.emitLocal('title', p),
     )
-    this.socket.on('app:event', (m: AppEvent) => this.emitLocal('appevent', m))
+    this.socket.on('app:event', (m: RelayAppEvent) => this.emitLocal('appevent', m))
     this.socket.on('rtc:signal', (m: { from: string; data: unknown }) =>
       this.emitLocal('rtcsignal', m),
     )

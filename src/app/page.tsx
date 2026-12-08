@@ -3,6 +3,9 @@ import { redirect } from 'next/navigation'
 import { AppShell } from '@/components/platform/app-shell'
 import { looksLikeSessionCode } from '@/lib/code'
 import { slugifyQuery } from '@/lib/search-seeds'
+import { APPS } from '@/lib/registry'
+import { HOME_FAQS } from '@/lib/seo'
+import { SITE_FEED_ALTERNATE_TYPES } from '@/lib/seo-pages'
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from '@/lib/site'
 
 // Home: the hub. Every tool lives at its own real path (/share, /zip); every
@@ -12,7 +15,7 @@ import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from '@/lib/site'
 export const metadata: Metadata = {
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
-  alternates: { canonical: '/' },
+  alternates: { canonical: '/', types: SITE_FEED_ALTERNATE_TYPES },
   openGraph: {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
@@ -30,12 +33,100 @@ export const metadata: Metadata = {
   },
 }
 
-// Home JSON-LD lives entirely in the root layout graph (layout.tsx), which
-// already declares WebSite @id SITE_URL/#website (with a real publisher —
-// the Person @builder node) and FAQPage @id SITE_URL/#faq from the same
-// HOME_FAQS. A page-level block re-declaring those @ids (with a circular
-// publisher pointing at itself) duplicated them on every crawl — so the
-// page emits no extra JSON-LD and the layout graph stays the single source.
+// JSON-LD split (finding: the layout graph shipped on every route):
+// - Root layout (layout.tsx) carries the two site-wide entities every route
+//   may reference by @id — WebSite #website and the Person builder node.
+// - This page carries the home-only entities — WebApplication #app, ItemList
+//   #tools, FAQPage #faq (the HOME_FAQS actually rendered here) and the
+//   speakable WebPage #webpage (url=/). The layout @ids are never
+//   re-declared here — a page-level re-declaration with a circular publisher
+//   used to duplicate them on every crawl.
+
+const CATEGORY_SCHEMA: Record<string, string> = {
+  transfer: 'UtilitiesApplication',
+  talk: 'CommunicationApplication',
+  together: 'BusinessApplication',
+  screens: 'BusinessApplication',
+  devices: 'UtilitiesApplication',
+  files: 'UtilitiesApplication',
+  viewers: 'UtilitiesApplication',
+  images: 'MultimediaApplication',
+  audio: 'MultimediaApplication',
+  calculators: 'UtilitiesApplication',
+  converters: 'UtilitiesApplication',
+  text: 'UtilitiesApplication',
+  security: 'SecurityApplication',
+  codes: 'UtilitiesApplication',
+  web: 'DeveloperApplication',
+  everyday: 'UtilitiesApplication',
+}
+
+function buildHomeJsonLd(): string {
+  const liveApps = APPS.filter((a) => a.status === 'live')
+  const graph = [
+    {
+      '@type': 'WebApplication',
+      '@id': `${SITE_URL}/#app`,
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any modern web browser',
+      browserRequirements: 'Requires JavaScript',
+      description: SITE_DESCRIPTION,
+      featureList: liveApps.map((a) => a.name),
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      author: { '@id': `${SITE_URL}/#builder` },
+    },
+    {
+      '@type': 'ItemList',
+      '@id': `${SITE_URL}/#tools`,
+      name: 'ShareOnWeb tools',
+      itemListElement: APPS.map((a, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'WebApplication',
+          name: a.name,
+          description: a.tagline,
+          applicationCategory: CATEGORY_SCHEMA[a.category] ?? 'UtilitiesApplication',
+          ...(a.status === 'live'
+            ? {
+                url: `${SITE_URL}/${a.id}`,
+                offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+              }
+            : {}),
+        },
+      })),
+    },
+    {
+      // Mirrors the FAQ section rendered on the home page (HOME_FAQS).
+      '@type': 'FAQPage',
+      '@id': `${SITE_URL}/#faq`,
+      mainEntity: HOME_FAQS.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      // AEO speakable: names the elements voice assistants and answer
+      // engines should read aloud — the headline and the self-contained
+      // description. Both carry brand context on their own.
+      '@type': 'WebPage',
+      '@id': `${SITE_URL}/#webpage`,
+      url: `${SITE_URL}/`,
+      name: SITE_TITLE,
+      description: SITE_DESCRIPTION,
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      inLanguage: 'en',
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['h1', 'main p'],
+      },
+    },
+  ]
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
+}
 
 export default async function Page({
   searchParams,
@@ -52,6 +143,12 @@ export default async function Page({
     redirect(`/search/${slugifyQuery(s)}`)
   }
   return (
-    <AppShell initialView={{ name: 'home' }} />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: buildHomeJsonLd() }}
+      />
+      <AppShell initialView={{ name: 'home' }} />
+    </>
   )
 }

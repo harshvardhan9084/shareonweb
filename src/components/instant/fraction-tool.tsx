@@ -206,9 +206,16 @@ function FractionVisual({ n, d }: { n: number; d: number }) {
 }
 
 /** Long division with cycle detection: returns the decimal expansion with
- *  the repeating part parenthesised, or null when the denominator is 0. */
+ *  the repeating part parenthesised, or null when the denominator is 0 or
+ *  too large for exact digit-by-digit work. */
+const LONG_DIVIDE_DENOM_MAX = 1e14
+
 function longDivide(n: number, d: number): { text: string; repeating: boolean } | null {
   if (d === 0) return null
+  // The step below multiplies the remainder by 10; with a denominator near
+  // 2^53 (the fraction inputs allow it) that product silently rounds and the
+  // digits come out wrong. 10 × 1e14 stays under 2^53, so every digit is exact.
+  if (Math.abs(d) > LONG_DIVIDE_DENOM_MAX) return null
   const sign = (n < 0) !== (d < 0) ? '-' : ''
   let an = Math.abs(n)
   const ad = Math.abs(d)
@@ -251,7 +258,11 @@ function decimalToFrac(raw: string): { frac: Frac | null; exact: boolean; note: 
     return { frac: null, exact: false, note: 'That decimal is out of range.' }
   }
   const decimals = s.includes('.') ? s.split('.')[1]?.length ?? 0 : 0
-  if (decimals <= 8) {
+  // Exact by place value — but only while value × 10^decimals stays inside
+  // the 2^53 integer range. A large whole part (123456789.12345678) would
+  // make Math.round return an inexact numerator while the UI still claimed
+  // "exact" — those fall through to the honest approximate search instead.
+  if (decimals <= 8 && Math.abs(value) * Math.pow(10, decimals) <= Number.MAX_SAFE_INTEGER) {
     // exact by place value: 0.375 = 375/1000
     const den = Math.pow(10, decimals)
     const n = Math.round(value * den)
@@ -492,7 +503,11 @@ export function FractionTool() {
                 {dec?.text ?? '—'}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                {dec?.repeating ? 'parenthesised digits repeat forever' : 'terminating decimal'}
+                {dec
+                  ? dec.repeating
+                    ? 'parenthesised digits repeat forever'
+                    : 'terminating decimal'
+                  : 'Denominator is beyond 1e14 — digit-by-digit division would round, so no digits are claimed.'}
               </p>
             </div>
           </div>
@@ -527,7 +542,11 @@ export function FractionTool() {
             className="font-mono"
           />
           <p data-testid="frac-conv-out" className="rounded-lg border bg-muted/40 px-3 py-2 font-mono text-sm">
-            {convFracDec ? convFracDec.text : 'Enter a fraction as n/d (non-zero denominator).'}
+            {convFracDec
+              ? convFracDec.text
+              : cDen > LONG_DIVIDE_DENOM_MAX
+                ? 'Denominator beyond 1e14 — the long division would round, so no digits are claimed.'
+                : 'Enter a fraction as n/d (non-zero denominator).'}
           </p>
           <p className="text-xs text-muted-foreground">
             {convFracDec?.repeating
@@ -551,8 +570,9 @@ export function FractionTool() {
             {decParsed.frac && !decParsed.exact ? ' (approximate)' : ''}
           </p>
           <p className="text-xs text-muted-foreground">
-            Up to 8 decimal places the conversion is exact by place value; longer decimals get the closest
-            small-denominator fraction, stated honestly as approximate.
+            While the value × 10^decimals stays exact (up to 8 decimal places and a whole part within 2^53) the
+            conversion is by place value; otherwise the closest small-denominator fraction, stated honestly as
+            approximate.
           </p>
         </div>
       </div>

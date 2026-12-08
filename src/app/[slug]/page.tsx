@@ -7,6 +7,7 @@ import { APP_ALIASES, APPS, getCategory, getTopApp } from '@/lib/registry'
 import { CODE_PATH_RE, normalizeCode } from '@/lib/code'
 import { SITE_URL, SITE_NAME } from '@/lib/site'
 import { appMeta, defaultFaqsFor } from '@/lib/seo'
+import { SITE_FEED_ALTERNATE_TYPES } from '@/lib/seo-pages'
 
 // One dynamic segment resolves the shared namespace:
 //   /share       -> the Share tool page (statically generated, indexable)
@@ -145,7 +146,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       title: meta.title,
       description: meta.description,
       keywords: meta.keywords,
-      alternates: { canonical: url },
+      alternates: { canonical: url, types: SITE_FEED_ALTERNATE_TYPES },
       openGraph: {
         title: meta.title,
         description: meta.description,
@@ -176,6 +177,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     return {
       title: 'Join a ShareOnWeb session',
       robots: { index: false, follow: false },
+      // Same canonical:null suppression as the unknown-slug branch below —
+      // the layout's home canonical must not leak onto a session path.
+      alternates: { canonical: null },
     }
   }
 

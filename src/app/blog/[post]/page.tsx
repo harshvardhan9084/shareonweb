@@ -2,13 +2,17 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { AppShell } from '@/components/platform/app-shell'
 import { GITHUB_PROFILE_URL, SITE_NAME, SITE_URL } from '@/lib/site'
-import { articleJsonLd } from '@/lib/seo-pages'
+import { articleJsonLd, SITE_FEED_ALTERNATE_TYPES } from '@/lib/seo-pages'
 import { POSTS, getPost } from '@/lib/blog'
 
 // One blog post at /blog/<slug> — statically generated from src/lib/blog.ts,
 // Article JSON-LD on the server so the first HTML carries the full schema.
 
 type Params = Promise<{ post: string }>
+
+// Soft-404 fix: POSTS is enumerable, so unknown params 404 at the router with
+// a real 404 status instead of an in-stream not-found shell that commits 200.
+export const dynamicParams = false
 
 export function generateStaticParams(): Array<{ post: string }> {
   return POSTS.map((p) => ({ post: p.slug }))
@@ -32,7 +36,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: `${post.title} · ${SITE_NAME}`,
     description: post.description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, types: SITE_FEED_ALTERNATE_TYPES },
     openGraph: {
       title: post.title,
       description: post.description,

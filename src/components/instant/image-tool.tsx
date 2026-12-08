@@ -233,8 +233,8 @@ export function ImageTool() {
   async function run() {
     setBusy(true)
     setError(null)
+    const out: OutputImage[] = []
     try {
-      const out: OutputImage[] = []
       for (const img of images) {
         const o = await encode(img)
         out.push({ ...o, url: URL.createObjectURL(o.blob), srcUrl: URL.createObjectURL(img.file) })
@@ -245,6 +245,11 @@ export function ImageTool() {
       setCompareIdx(0)
       setComparePos(50)
     } catch (e) {
+      // URLs minted before the failure have no owner — release them
+      for (const o of out) {
+        URL.revokeObjectURL(o.url)
+        URL.revokeObjectURL(o.srcUrl)
+      }
       setError(
         e instanceof Error && e.message === 'crop-size'
           ? 'Crop needs a width and a height of at least 1 pixel each.'

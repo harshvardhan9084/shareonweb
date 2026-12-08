@@ -36,6 +36,11 @@ const PAGE_TITLE = (() => {
 function useBeep() {
   const ctxRef = useRef<AudioContext | null>(null)
   const mutedRef = useRef(false)
+  // Browsers cap live AudioContexts per tab — close ours when the tool unmounts.
+  useEffect(() => () => {
+    void ctxRef.current?.close().catch(() => {})
+    ctxRef.current = null
+  }, [])
   return {
     setMuted: (m: boolean) => { mutedRef.current = m },
     play: useCallback((pattern: number[] = [880], durationMs = 220, volume = 0.25) => {

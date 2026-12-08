@@ -458,14 +458,35 @@ interface MatchRow {
   line: number
 }
 
-function collectMatches(re: RegExp, input: string): { rows: MatchRow[]; error: string } {
+interface MatchResult {
+  rows: MatchRow[]
+  error: string
+  timedOut: boolean
+}
+
+/**
+ * Walk every match of `re` over `input`, time-budgeted.
+ *
+ * Self-contained ON PURPOSE: the body is serialized into the matching Web
+ * Worker with Function.prototype.toString(), so it must not close over
+ * anything from this module and must stick to syntax that serializes
+ * verbatim (no arrow callbacks, no `??`, no for..of).
+ *
+ * ReDoS guard: a catastrophic pattern cannot be interrupted inside a single
+ * exec() call — the worker watchdog kills the whole thread for that — but a
+ * pattern that is merely slow per match bails HERE between iterations with
+ * the rows found so far, instead of burning the whole budget silently.
+ */
+function collectMatches(re: RegExp, input: string, startedAt: number, budgetMs: number): MatchResult {
   const rows: MatchRow[] = []
   try {
-    const flags = re.flags.includes('g') ? re.flags : re.flags + 'g'
+    const flags = re.flags.indexOf('g') === -1 ? re.flags + 'g' : re.flags
     const global = new RegExp(re.source, flags)
     const lineStarts: number[] = [0]
-    for (let i = 0; i < input.length; i++) if (input[i] === '\n') lineStarts.push(i + 1)
+    for (let i = 0; i < input.length; i++) if (input.charCodeAt(i) === 10) lineStarts.push(i + 1)
     let guard = 0
+    let line = 1
+    let ls = 1 // index into lineStarts; matches advance monotonically
     let m: RegExpExecArray | null
     while ((m = global.exec(input)) !== null) {
       // zero-length match: force the engine past it, the standard trick
@@ -474,22 +495,71 @@ function collectMatches(re: RegExp, input: string): { rows: MatchRow[]; error: s
         if (global.lastIndex > input.length) break
         continue
       }
-      let line = 1
-      for (const s of lineStarts) { if (s > m.index) break; line++ }
+      // line = 1 + the number of line starts at or before the match. The
+      // lineStarts[0] sentinel (0) is never counted — the old loop started
+      // at the sentinel, so every line number printed one too high.
+      while (ls < lineStarts.length && lineStarts[ls] <= m.index) { line++; ls++ }
       rows.push({
         index: m.index,
         end: m.index + m[0].length,
         text: m[0],
         groups: m.slice(1),
-        named: m.groups ?? {},
-        line,
+        named: m.groups || {},
+        line: line,
       })
-      if (++guard > 20000) return { rows, error: 'Stopped after 20,000 matches — refine the pattern.' }
+      if (Date.now() - startedAt > budgetMs) {
+        return {
+          rows: rows,
+          error: 'Stopped after 1.5s — the pattern is too slow for this input. Refine the pattern or use a shorter test string.',
+          timedOut: true,
+        }
+      }
+      if (++guard > 20000) return { rows: rows, error: 'Stopped after 20,000 matches — refine the pattern.', timedOut: false }
     }
-    return { rows, error: '' }
+    return { rows: rows, error: '', timedOut: false }
   } catch (e) {
-    return { rows: [], error: e instanceof Error ? e.message : 'Matching failed' }
+    const msg = e instanceof Error ? e.message : 'Matching failed'
+    return { rows: [], error: msg, timedOut: false }
   }
+}
+
+/** Time budget for one matching run — both the worker's between-iteration
+ *  check and the main-thread watchdog use it. */
+const MATCH_BUDGET_MS = 1500
+const TIMEOUT_MSG = 'Stopped after 1.5s — the pattern is too slow for this input. Refine the pattern or use a shorter test string.'
+
+// Regex matching runs OUTSIDE the render path in a throwaway Web Worker so
+// catastrophic backtracking — (a+)+$ against "aaaa…b" — can be stopped by a
+// watchdog instead of freezing the tab. The draft autosaves (sow-regex-v1),
+// so an unguarded synchronous run would repeat the freeze on every load with
+// no way to recover; with the worker the tab stays responsive and the page
+// reports the bail honestly. collectMatches is serialized into the worker
+// source so the two implementations cannot drift apart.
+let regexWorkerUrl: string | null | undefined // undefined = not built yet, null = unavailable
+
+function getRegexWorkerUrl(): string | null {
+  if (regexWorkerUrl !== undefined) return regexWorkerUrl
+  try {
+    const src =
+      'var collectMatches = ' + collectMatches.toString() + ';\n' +
+      'self.onmessage = function (e) {\n' +
+      '  var res = { rows: [], error: "Matching failed", timedOut: false }\n' +
+      '  var replaced = ""\n' +
+      '  try {\n' +
+      '    res = collectMatches(new RegExp(e.data.source, e.data.flags), e.data.input, Date.now(), ' + MATCH_BUDGET_MS + ')\n' +
+      '    if (!res.timedOut) {\n' +
+      '      try { replaced = e.data.input.replace(new RegExp(e.data.source, e.data.flags), e.data.replacement) } catch (err) { /* replacement stays empty */ }\n' +
+      '    }\n' +
+      '  } catch (err) {\n' +
+      '    res = { rows: [], error: err && err.message ? err.message : "Matching failed", timedOut: false }\n' +
+      '  }\n' +
+      '  self.postMessage({ rows: res.rows, error: res.error, replaced: replaced })\n' +
+      '}'
+    regexWorkerUrl = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))
+  } catch {
+    regexWorkerUrl = null
+  }
+  return regexWorkerUrl
 }
 
 interface RegexDraft {
@@ -550,17 +620,70 @@ export function RegexTool() {
   const tokens = useMemo(() => tokenizePattern(pattern), [pattern])
   const selected = selectedToken !== null ? tokens[selectedToken] : undefined
 
-  const matches = useMemo(() => {
-    if (!compiled.ok || !input) return { rows: [], error: '' }
-    return collectMatches(compiled.re, input)
-  }, [compiled, input])
+  // Matching and the replace preview run OUTSIDE render (worker + watchdog,
+  // see getRegexWorkerUrl above) — render only reads the latest results.
+  const [matches, setMatches] = useState<{ rows: MatchRow[]; error: string }>({ rows: [], error: '' })
+  const [replaced, setReplaced] = useState('')
 
-  const replaced = useMemo(() => {
-    if (!compiled.ok || !input) return ''
-    try {
-      return input.replace(compiled.re, replace)
-    } catch {
-      return ''
+  useEffect(() => {
+    if (!compiled.ok || !input) {
+      /* eslint-disable react-hooks/set-state-in-effect -- stale-result reset must land synchronously before the early return; the live path sets state only from the deferred worker callback */
+      setMatches({ rows: [], error: '' })
+      setReplaced('')
+      /* eslint-enable react-hooks/set-state-in-effect */
+      return
+    }
+    let settled = false
+    let worker: Worker | null = null
+    let watchdog: number | null = null
+    const finish = (rows: MatchRow[], error: string, rep: string) => {
+      if (settled) return
+      settled = true
+      if (watchdog !== null) window.clearTimeout(watchdog)
+      setMatches({ rows, error })
+      setReplaced(rep)
+      worker?.terminate()
+    }
+    // Deferred probe (house style): the run starts after the paint, never
+    // during render.
+    const t = window.setTimeout(() => {
+      const url = getRegexWorkerUrl()
+      if (url === null || typeof Worker === 'undefined') {
+        // No worker support: best effort, still outside render. The
+        // between-iteration budget check catches slow-per-match patterns; a
+        // single hanging exec() cannot be interrupted without a thread.
+        const res = collectMatches(compiled.re, input, Date.now(), MATCH_BUDGET_MS)
+        let rep = ''
+        if (!res.timedOut) {
+          try { rep = input.replace(compiled.re, replace) } catch { /* leave empty */ }
+        }
+        finish(res.rows, res.error, rep)
+        return
+      }
+      try {
+        worker = new Worker(url)
+        worker.onmessage = (ev: MessageEvent) => {
+          const d = ev.data as { rows?: MatchRow[]; error?: string; replaced?: string }
+          finish(d.rows ?? [], d.error ?? '', d.replaced ?? '')
+        }
+        worker.onerror = () => finish([], 'Matching failed in this browser — the pattern may be too heavy for it.', '')
+        // Watchdog: one exec() stuck in catastrophic backtracking never
+        // reaches the worker's own budget check, so the thread is terminated.
+        // The tab stays responsive and the autosaved draft cannot wedge it.
+        watchdog = window.setTimeout(() => {
+          worker?.terminate()
+          finish([], TIMEOUT_MSG, '')
+        }, MATCH_BUDGET_MS + 400)
+        worker.postMessage({ source: compiled.re.source, flags: compiled.re.flags, replacement: replace, input })
+      } catch {
+        finish([], 'Matching failed in this browser — the pattern may be too heavy for it.', '')
+      }
+    }, 0)
+    return () => {
+      window.clearTimeout(t)
+      if (watchdog !== null) window.clearTimeout(watchdog)
+      settled = true
+      worker?.terminate()
     }
   }, [compiled, input, replace])
 

@@ -37,12 +37,25 @@ const WORDS = [
   'fluent', 'forest', 'forge', 'fortune', 'fossil', 'fountain', 'fox', 'freedom', 'fresh', 'friend',
 ]
 
-const LOWER = 'abcdefghijkmnpqrstuvwxyz'
-const UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
-const DIGITS = '23456789'
-const AMBIGUOUS = 'il1Lo0O'
+// Character-class pools. The *_SAFE strings are the shipped look-alike-free
+// subsets used when "Avoid look-alikes" is ON (lowercase drops l and o,
+// uppercase drops I and O, digits drop 0 and 1); the *_FULL alphabets are
+// used when the toggle is OFF. The old code had only the SAFE strings and
+// "filtered" them — a no-op — so switching the toggle off never widened the
+// pool and the switch did nothing.
+const LOWER_SAFE = 'abcdefghijkmnpqrstuvwxyz'
+const UPPER_SAFE = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
+const DIGITS_SAFE = '23456789'
 const SYMBOLS = '!@#$%^&*()-_=+[]{};:,.?/'
-const ALL_SAFE = LOWER + UPPER + DIGITS + SYMBOLS
+const LOWER_FULL = 'abcdefghijklmnopqrstuvwxyz'
+const UPPER_FULL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+const DIGITS_FULL = '0123456789'
+
+/** The pool for one character class: the shipped look-alike-free subset when
+ *  the toggle is on, the full alphabet when it is off. */
+function classPool(safe: string, full: string, noAmbiguous: boolean): string {
+  return noAmbiguous ? safe : full
+}
 
 function secureRandomInt(max: number): number {
   // Rejection sampling over crypto.getRandomValues — uniform, no modulo bias.
@@ -61,21 +74,9 @@ function pickChar(pool: string): string {
 }
 
 export function generatePassword(length: number, opts: { upper: boolean; digits: boolean; symbols: boolean; noAmbiguous: boolean }): string {
-  let pool = LOWER
-  if (opts.noAmbiguous) {
-    pool = [...pool].filter((c) => !AMBIGUOUS.includes(c)).join('')
-  }
-  const pools: string[] = [pool]
-  if (opts.upper) {
-    let u = UPPER
-    if (opts.noAmbiguous) u = [...u].filter((c) => !AMBIGUOUS.includes(c)).join('')
-    pools.push(u)
-  }
-  if (opts.digits) {
-    let d = DIGITS
-    if (opts.noAmbiguous) d = [...d].filter((c) => !AMBIGUOUS.includes(c)).join('')
-    pools.push(d)
-  }
+  const pools: string[] = [classPool(LOWER_SAFE, LOWER_FULL, opts.noAmbiguous)]
+  if (opts.upper) pools.push(classPool(UPPER_SAFE, UPPER_FULL, opts.noAmbiguous))
+  if (opts.digits) pools.push(classPool(DIGITS_SAFE, DIGITS_FULL, opts.noAmbiguous))
   if (opts.symbols) pools.push(SYMBOLS)
   const all = pools.join('')
 
@@ -100,11 +101,23 @@ function generatePassphrase(words: number, separator: string, addNumber: boolean
   return parts.join(separator)
 }
 
-/** Rough entropy in bits — honest and explainable, not a fake score. */
-function entropyBits(mode: Mode, length: number, words: number, opts: { upper: boolean; digits: boolean; symbols: boolean }): number {
-  if (mode === 'passphrase') return Math.round(words * Math.log2(WORDS.length) + 10)
-  let pool = 26 + (opts.upper ? 24 : 0) + (opts.digits ? 8 : 0) + (opts.symbols ? 22 : 0)
-  return Math.round(length * Math.log2(pool))
+/** Rough entropy in bits — honest and explainable, not a fake score. Built
+ *  from the SAME pool strings the generator draws from (log2 of their real
+ *  lengths), so the displayed number always matches what was produced. The
+ *  passphrase bonus accounts for the actual number insert: log2 of the 90
+ *  two-digit numbers × log2 of the (words+1) insertion slots. */
+function entropyBits(mode: Mode, length: number, words: number, opts: { upper: boolean; digits: boolean; symbols: boolean; noAmbiguous: boolean; addNumber: boolean }): number {
+  if (mode === 'passphrase') {
+    const wordBits = words * Math.log2(WORDS.length)
+    const numberBits = opts.addNumber ? Math.log2(90) + Math.log2(words + 1) : 0
+    return Math.round(wordBits + numberBits)
+  }
+  const pools = [classPool(LOWER_SAFE, LOWER_FULL, opts.noAmbiguous)]
+  if (opts.upper) pools.push(classPool(UPPER_SAFE, UPPER_FULL, opts.noAmbiguous))
+  if (opts.digits) pools.push(classPool(DIGITS_SAFE, DIGITS_FULL, opts.noAmbiguous))
+  if (opts.symbols) pools.push(SYMBOLS)
+  const pool = pools.join('')
+  return Math.round(length * Math.log2(pool.length))
 }
 
 function strengthLabel(bits: number): { label: string; className: string; width: number } {
@@ -232,7 +245,7 @@ export function PasswordTool() {
   }, [])
 
   const bits = useMemo(
-    () => entropyBits(opts.mode, opts.length, opts.wordCount, { upper: opts.upper, digits: opts.digits, symbols: opts.symbols }),
+    () => entropyBits(opts.mode, opts.length, opts.wordCount, { upper: opts.upper, digits: opts.digits, symbols: opts.symbols, noAmbiguous: opts.noAmbiguous, addNumber: opts.addNumber }),
     [opts],
   )
   const strength = strengthLabel(bits)

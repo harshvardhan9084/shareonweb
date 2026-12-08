@@ -80,7 +80,7 @@ export function TypingTestTool() {
     const minutes = Math.max(secondsUsed, 1) / 60
     const wpm = Math.round(correctChars / 5 / minutes)
     const cpm = Math.round(rawChars / minutes)
-    const accuracy = k.total > 0 ? Math.round((k.correct / k.total) * 100) : 100
+    const accuracy = k.total > 0 ? Math.min(100, Math.round((k.correct / k.total) * 100)) : 100
     // consistency: 100 − coefficient of variation of the per-second WPM samples
     const samples = wpmSamples.current.filter((s) => s > 0)
     let consistency = 100
@@ -168,10 +168,18 @@ export function TypingTestTool() {
       if (value[i] === activeWord[i]) keystrokes.current.correct++
     }
     if (value.length < typed.length) {
-      // deletions: rewind the keystroke tally conservatively (raw chars only;
-      // corrected errors then stop counting against accuracy — the standard
-      // "uncorrected errors" definition)
-      keystrokes.current.total = Math.max(0, keystrokes.current.total - (typed.length - value.length))
+      // deletions: rewind the keystroke tally conservatively — raw chars AND
+      // the correct chars among them, per-keystroke. Rewinding only `total`
+      // let `correct` outrun it (type "hel", delete, retype → 250% accuracy
+      // and an inflated best-WPM), so the deleted positions' correctness is
+      // rewound the same way.
+      let removedCorrect = 0
+      for (let i = value.length; i < typed.length; i++) {
+        if (typed[i] === activeWord[i]) removedCorrect++
+      }
+      const removed = typed.length - value.length
+      keystrokes.current.total = Math.max(0, keystrokes.current.total - removed)
+      keystrokes.current.correct = Math.max(0, keystrokes.current.correct - removedCorrect)
     }
     bumpTally()
     setTyped(value)
@@ -181,7 +189,7 @@ export function TypingTestTool() {
   const liveMinutes = Math.max(elapsed, 1) / 60
   const liveWpm = phase === 'idle' ? 0 : Math.round(tally.correct / 5 / liveMinutes)
   const liveCpm = phase === 'idle' ? 0 : Math.round(tally.total / liveMinutes)
-  const liveAcc = tally.total > 0 ? Math.round((tally.correct / tally.total) * 100) : 100
+  const liveAcc = tally.total > 0 ? Math.min(100, Math.round((tally.correct / tally.total) * 100)) : 100
 
   const renderActiveWord = () => {
     const chars = activeWord.split('')
@@ -331,7 +339,7 @@ export function TypingTestTool() {
             ))}
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
-            WPM is correct characters ÷ 5 ÷ minutes · accuracy counts uncorrected errors · session best {best?.wpm ?? result.wpm} WPM, kept in this tab only.
+            WPM is correct characters ÷ 5 ÷ minutes · accuracy counts uncorrected errors, capped at 100% (deletions rewind the tally with you) · session best {best?.wpm ?? result.wpm} WPM, kept in this tab only.
           </p>
         </div>
       )}

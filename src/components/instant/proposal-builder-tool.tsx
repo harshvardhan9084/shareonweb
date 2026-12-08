@@ -131,10 +131,12 @@ export function ProposalBuilderTool() {
   const [issued, setIssued] = useState('')
   const [mounted, setMounted] = useState(false)
 
+  /* eslint-disable react-hooks/set-state-in-effect -- mount-only fill is deliberate: issued/validUntil derive from the device clock and must not bake into the statically prerendered sheet */
   useEffect(() => {
     setIssued(todayYMD())
     setMounted(true)
   }, [])
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const set = useCallback(
     (patch: Partial<Proposal>) => write({ ...proposal, ...patch }),
@@ -148,7 +150,12 @@ export function ProposalBuilderTool() {
     if (!mounted) return '—'
     const days = Math.max(0, Math.round(Number(proposal.validityDays) || 0))
     if (!days) return null
-    return new Date(Date.now() + days * 86400000).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+    // setDate walks the calendar, so a validity that crosses a DST boundary
+    // keeps the same wall-clock date — plain ms arithmetic (Date.now() +
+    // days * 86400000) lands an hour off and reads as the wrong day.
+    const d = new Date()
+    d.setDate(d.getDate() + days)
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
   })()
 
   const field = (

@@ -28,16 +28,34 @@ const MODES: Array<{ id: Mode; label: string }> = [
   { id: 'teams', label: 'Team splitter' },
 ]
 
-/** Cryptographically random integer in [0, maxExclusive). Unbiased. */
+/** Cryptographically random integer in [0, maxExclusive). Unbiased for ANY
+ *  span: 32-bit rejection sampling for everyday ranges, and a 53-bit path
+ *  (two 32-bit draws folded into one exact double) for spans past 2^32 —
+ *  the old single-Uint32 loop computed limit = 0 there and span forever. */
+const RAND_MAX_POW2 = 9007199254740992 // 2^53, exactly representable
 function randInt(maxExclusive: number): number {
-  if (maxExclusive <= 0) throw new RangeError('maxExclusive must be positive')
-  // Rejection sampling on the largest multiple of max below 2^32.
-  const limit = Math.floor(4294967296 / maxExclusive) * maxExclusive
-  const buf = new Uint32Array(1)
-  do {
+  if (!(maxExclusive > 0) || !Number.isFinite(maxExclusive) || maxExclusive > RAND_MAX_POW2) {
+    throw new RangeError('maxExclusive must be a positive number up to 2^53')
+  }
+  if (maxExclusive <= 4294967296) {
+    // Rejection sampling on the largest multiple of max below 2^32.
+    const limit = Math.floor(4294967296 / maxExclusive) * maxExclusive
+    const buf = new Uint32Array(1)
+    do {
+      crypto.getRandomValues(buf)
+    } while (buf[0] >= limit)
+    return buf[0] % maxExclusive
+  }
+  // Huge spans: draw 53 random bits as one exact double (hi*2^26 + lo with
+  // hi < 2^27, lo < 2^26 — the sum stays below 2^53, so it is exact) and
+  // rejection-sample against the largest multiple of max below 2^53.
+  const limit = Math.floor(RAND_MAX_POW2 / maxExclusive) * maxExclusive
+  const buf = new Uint32Array(2)
+  for (;;) {
     crypto.getRandomValues(buf)
-  } while (buf[0] >= limit)
-  return buf[0] % maxExclusive
+    const x = (buf[0] >>> 5) * 2 ** 26 + (buf[1] >>> 6)
+    if (x < limit) return x % maxExclusive
+  }
 }
 
 function randBetween(min: number, max: number): number {
@@ -62,6 +80,11 @@ const WHEEL_COLORS = [
   '#0f766e', '#b45309', '#7c3aed', '#be185d', '#15803d', '#a16207',
   '#9d174d', '#115e59', '#854d0f', '#6d28d9', '#166534', '#b91c1c',
 ]
+
+/** Largest span whose unique-draw pool is materialized outright; above this
+ *  the draw switches to rejection sampling so huge raffle ranges never try
+ *  to build a multi-gigabyte array. */
+const UNIQUE_POOL_CAP = 1_000_000
 
 // ------------------------------------------------------------------- wheel ---
 
@@ -254,8 +277,21 @@ export function PickerTool() {
       if (Number.isInteger(min) && Number.isInteger(max)) {
         const span = max - min + 1
         if (count > span) return
-        const pool = Array.from({ length: span }, (_, i) => min + i)
-        out = fisherYates(pool).slice(0, count)
+        if (span <= UNIQUE_POOL_CAP) {
+          const pool = Array.from({ length: span }, (_, i) => min + i)
+          out = fisherYates(pool).slice(0, count)
+        } else {
+          // Span too big to materialize (Array.from({length: span}) throws a
+          // RangeError past 2^32 and eats memory long before that): draw
+          // unique values by rejection sampling straight from randInt.
+          const seen = new Set<number>()
+          out = []
+          let guard = 0
+          while (out.length < count && guard++ < count * 1000) {
+            const v = min + randInt(span)
+            if (!seen.has(v)) { seen.add(v); out.push(v) }
+          }
+        }
       } else {
         // unique draws for non-integer bounds: track what was drawn
         const set = new Set<number>()

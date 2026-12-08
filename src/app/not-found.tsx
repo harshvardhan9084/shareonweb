@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { BrandMark } from '@/components/platform/app-icon'
 import { SITE_NAME, SITE_TAGLINE, LIVE_TOOL_COUNT } from '@/lib/site'
 import { ArrowRight, KeyRound, LayoutGrid, Lightbulb, Search } from 'lucide-react'
@@ -10,6 +11,22 @@ import { ArrowRight, KeyRound, LayoutGrid, Lightbulb, Search } from 'lucide-reac
 //   2. three curated doors (the catalog, the themes, the help center);
 //   3. the request invitation, because a missing page is a described job.
 // Every link is a real <Link> so the URL bar always shows where you land.
+
+// Metadata for router-level 404s (unmatched paths and dynamicParams=false
+// rejections): these renders skip every page's generateMetadata, so without
+// this export they inherit the home title and the "/" canonical. Next 16
+// resolves metadata FROM this boundary for 404 renders (app-render passes
+// errorType 'not-found'), so the export genuinely applies — verified via
+// curl: /foo/bar ships this title + noindex and NO canonical link.
+// Do NOT replace this with a [...rest] catch-all page: the catch-all becomes
+// the next matcher candidate when a dynamicParams=false route rejects, and
+// its in-stream notFound() commits 200 — it regressed /blog/no-such-post,
+// /themes/no-such-theme and /foo/bar from real 404s to soft 404s when tried.
+export const metadata: Metadata = {
+  title: 'Page not found · ShareOnWeb',
+  robots: { index: false, follow: false },
+  alternates: { canonical: null },
+}
 
 const POPULAR: Array<{ slug: string; name: string }> = [
   { slug: 'share', name: 'Share' },

@@ -68,10 +68,13 @@ function pairMinutes(inM: number | null, outM: number | null): number {
   return span
 }
 
-/** Format minutes as h:mm with an honest zero. */
+/** Format minutes as h:mm with an honest zero. The TOTAL is rounded first,
+ *  then split — rounding h and m separately printed "7:60" for a fractional
+ *  minute (break 0.5 → round(59.5) = 60 with the hour untouched). */
 function fmtHM(mins: number): string {
-  const h = Math.floor(mins / 60)
-  const m = Math.round(mins % 60)
+  const t = Math.round(mins)
+  const h = Math.floor(t / 60)
+  const m = t % 60
   return `${h}:${String(m).padStart(2, '0')}`
 }
 
@@ -177,8 +180,9 @@ export function TimeCardTool() {
                     <input
                       type="number"
                       min={0}
+                      step={1}
                       value={r.breakMin === 0 ? '' : r.breakMin}
-                      onChange={(e) => update(i, { breakMin: Math.max(0, Number(e.target.value) || 0) })}
+                      onChange={(e) => update(i, { breakMin: Math.round(Math.max(0, Number(e.target.value) || 0)) })}
                       aria-label={`${DAYS[i]} break minutes`}
                       placeholder="0"
                       className="h-9 w-full rounded-md border bg-background px-2 text-sm"

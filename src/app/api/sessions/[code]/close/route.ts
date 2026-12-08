@@ -2,11 +2,24 @@ import { NextResponse } from 'next/server'
 import { sessionStore, SESSION_STORE_KIND } from '@/lib/session-store'
 import { normalizeCode } from '@/lib/code'
 import { normalizeOrigin } from '@/lib/normalize-url'
+import { consumeEndpointLimit, endpointHeaders, requestIp } from '@/lib/ai-limiter'
+
+// ~30 closes/min/IP — ending a session is one deliberate tap; the window only
+// stops scripts from ending other people's live sessions.
+const CLOSE_PER_MIN = 30
 
 export async function POST(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ code: string }> },
 ) {
+  const limit = consumeEndpointLimit(requestIp(request), 'session:close', CLOSE_PER_MIN)
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: 'Too many requests from this network — wait a moment and try again.' },
+      { status: 429, headers: endpointHeaders(limit) },
+    )
+  }
+
   const { code } = await params
   const normalized = normalizeCode(code)
 

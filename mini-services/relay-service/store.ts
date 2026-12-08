@@ -84,6 +84,7 @@ export interface StoredFile {
   chunkCount: number;
   chunks: (string | null)[];
   receivedCount?: number; // live-only bookkeeping — never restored
+  receivedBytes?: number; // live-only actual-byte accounting — harmless if restored
   complete: boolean;
   from: string;
   device: string;
@@ -217,7 +218,13 @@ export function hydrateRoom(snapshot: RoomSnapshot): {
     participants: new Map(),
     texts: snapshot.texts ?? [],
     chat: snapshot.chat ?? [],
-    files: new Map((snapshot.files ?? []).map((f) => [f.fileId, f])),
+    files: new Map(
+      (snapshot.files ?? []).map((f) => [
+        f.fileId,
+        // Snapshots written before actual-byte accounting lack receivedBytes.
+        { ...f, receivedBytes: typeof f.receivedBytes === "number" ? f.receivedBytes : 0 },
+      ]),
+    ),
     strokes: snapshot.strokes ?? [],
     polls: new Map((snapshot.polls ?? []).map((p) => [(p as { id: string }).id, p])),
     doc: snapshot.doc ?? null,

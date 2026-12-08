@@ -158,7 +158,8 @@ export function ProfitLossTool() {
     rows.push(['Summary', 'Gross profit', grossProfit].map(esc).join(','))
     rows.push(['Summary', 'Operating profit', operatingProfit].map(esc).join(','))
     rows.push(['Summary', 'Net profit', netProfit].map(esc).join(','))
-    downloadBlob(new Blob([rows.join('\n')], { type: 'text/csv' }), 'profit-and-loss.csv')
+    // BOM first, so Excel opens the CSV as UTF-8 and non-ASCII lines read cleanly
+    downloadBlob(new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv' }), 'profit-and-loss.csv')
   }, [state, grossProfit, operatingProfit, netProfit])
 
   const rows = (key: 'revenue' | 'cogs' | 'opex', label: string) => (

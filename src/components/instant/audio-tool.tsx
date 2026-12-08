@@ -556,6 +556,7 @@ export function AudioTool() {
                 step={1}
                 value={targetDb}
                 onChange={(e) => setTargetDb(Number(e.target.value))}
+                aria-valuetext={`${targetDb} dBFS`}
               />
             </label>
           )}

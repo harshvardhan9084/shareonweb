@@ -138,6 +138,7 @@ export function JoinDialog() {
               }}
               onComplete={(raw) => void join(raw)}
               invalid={Boolean(error)}
+              errorId={error ? 'join-error' : undefined}
               disabled={joining}
             />
 

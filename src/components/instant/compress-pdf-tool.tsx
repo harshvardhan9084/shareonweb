@@ -50,15 +50,18 @@ export function PdfCompressTool() {
   const [busy, setBusy] = useState(false)
   const fileRef = useRef<File | null>(null)
   const runId = useRef(0)
+  // Mirror of result so the unmount cleanup can revoke the object URL
+  // without depending on state.
+  const resultRef = useRef<CompressionResult | null>(null)
 
   const compress = useCallback(async (file: File, scale: number, quality: number) => {
     const id = ++runId.current
     setBusy(true)
     setError('')
-    setResult((prev) => {
-      if (prev) URL.revokeObjectURL(prev.url)
-      return null
-    })
+    const prev = resultRef.current
+    if (prev) URL.revokeObjectURL(prev.url)
+    resultRef.current = null
+    setResult(null)
     setOriginalBytes(file.size)
     try {
       const pdfjs = await getPdfjs()
@@ -73,7 +76,10 @@ export function PdfCompressTool() {
 
       setProgress({ done: 0, total })
       for (let i = 1; i <= total; i++) {
-        if (runId.current !== id) return // superseded by a newer run
+        if (runId.current !== id) {
+          doc.destroy() // superseded — release the document this run still holds
+          return
+        }
         const page = await doc.getPage(i)
         const base = page.getViewport({ scale: 1 })
         const viewport = page.getViewport({ scale })
@@ -105,15 +111,21 @@ export function PdfCompressTool() {
       doc.destroy()
       if (runId.current !== id) return
       const blob = pdfToBlob(bytes)
-      setResult({
+      const page0 = await out.getPage(0)
+      const widthPt = Math.round(page0.getWidth())
+      const heightPt = Math.round(page0.getHeight())
+      if (runId.current !== id) return
+      const newResult: CompressionResult = {
         url: URL.createObjectURL(blob),
         blob,
         beforeBytes: file.size,
         afterBytes: blob.size,
         pages: total,
-        widthPt: Math.round((await out.getPage(0)).getWidth()),
-        heightPt: Math.round((await out.getPage(0)).getHeight()),
-      })
+        widthPt,
+        heightPt,
+      }
+      resultRef.current = newResult
+      setResult(newResult)
     } catch (e) {
       if (runId.current === id) {
         setError(e instanceof Error ? e.message : 'This PDF could not be read. Encrypted or malformed files are named honestly.')
@@ -131,6 +143,7 @@ export function PdfCompressTool() {
     return () => {
       // eslint-disable-next-line react-hooks/exhaustive-deps -- unmount-only run invalidation: the live runId must be bumped so in-flight compress() work discards its result
       runId.current++
+      if (resultRef.current) URL.revokeObjectURL(resultRef.current.url)
     }
   }, [])
 

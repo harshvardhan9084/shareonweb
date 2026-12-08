@@ -12,7 +12,7 @@ import { Copy, Check, ArrowUpDown, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { copyWithFeedback, downloadBlob, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, PasteButton, PrivacyStrip, useRunShortcut } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { useDraft } from '@/hooks/use-draft'
@@ -101,6 +101,10 @@ export function TranslatorTool() {
   const overCap = text.length > MAX_CHARS
   const ready = text.trim().length >= 2 && target.length >= 2 && !overCap
   const labelCls = 'text-xs font-medium text-muted-foreground'
+
+  useRunShortcut(() => {
+    if (ready) void run()
+  })
 
   return (
     <div>
@@ -207,6 +211,7 @@ export function TranslatorTool() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <AiRunButton onClick={() => void run()} running={running} label="Translate" disabled={!ready} />
+        <span className="text-xs text-muted-foreground">⌘/Ctrl+Enter to run</span>
         <Button
           type="button"
           variant="outline"

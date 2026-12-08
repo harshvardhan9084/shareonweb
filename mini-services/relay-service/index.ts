@@ -36,7 +36,11 @@ const MAX_TEXTS = 50;
 const MAX_CHAT = 200;
 const MAX_STROKES = 4000;
 const MAX_STROKE_POINTS = 5000;
+const CHUNK_SIZE = 256 * 1024; // mirrors the client chunker (room-client.ts CHUNK_SIZE)
 const MAX_CHUNK_COUNT = 2048;
+// base64 inflates a full chunk to ~1.33x; 1.4 leaves JSON-framing headroom while
+// still refusing chunks that do not come from the client's own chunker.
+const MAX_CHUNK_B64 = Math.floor(CHUNK_SIZE * 1.4);
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const MAX_ROOM_FILE_BYTES = 80 * 1024 * 1024;
 const MAX_TEXT_CHARS = 100_000;
@@ -86,13 +90,32 @@ function sanitizeHookResponse(raw: unknown): HookResponseConfig | null {
   return { enabled: r.enabled === true, status, body, contentType };
 }
 
-const MAX_APP_EVENTS = 400; // persisted app events per room (late-joiner history)
+const MAX_APP_EVENTS = 400; // persisted stream app events per room (late-joiner history)
 const MAX_APP_EVENT_BYTES = 48 * 1024; // per-event payload cap (JSON length)
+// Captions persist one event per spoken line — without their own quota a fast
+// speaker alone would roll tool state out of the shared ring.
+const MAX_CAP_LINES = 200;
+// Latest-state event types: the newest event of each of these fully describes
+// the tool's current state, so it is pinned against ring eviction and always
+// rides the snapshot/replay (doc, lock, webhook config, spotlight, slide index…).
+const LATEST_STATE_TYPES = new Set([
+  "code:doc",
+  "code:lock",
+  "webhook:config",
+  "clicker:title",
+  "call:spotlight",
+  "browse:url",
+  "present:index",
+  "support:steps",
+]);
 
 // Session registry
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24h — mirrors the Next.js API
 const MAX_SESSIONS = 5000;
 const TITLE_MAX = 80;
+// Codes whose registry row was swept after expiry; joins must keep answering
+// 'expired' for them (memory-only, pruned one further TTL later).
+const expiredCodes = new Map<string, number>(); // code -> swept at (ms)
 
 // Housekeeping
 const SWEEP_INTERVAL_MS = 10 * 60 * 1000; // every 10 minutes
@@ -116,6 +139,8 @@ interface TextItem {
   id: string;
   content: string;
   from: string;
+  /** Sender's stable clientId — clients use it to attribute "mine". */
+  fromId: string;
   device: string;
   at: string;
 }
@@ -124,6 +149,8 @@ interface ChatMsg {
   id: string;
   content: string;
   from: string;
+  /** Sender's stable clientId — clients use it to attribute "mine". */
+  fromId: string;
   device: string;
   at: string;
 }
@@ -142,6 +169,8 @@ interface FileItem {
   chunkCount: number;
   chunks: (string | null)[]; // base64 strings
   receivedCount: number;
+  /** Actual received payload bytes (base64 lengths) — live-only bookkeeping. */
+  receivedBytes: number;
   complete: boolean;
   from: string;
   device: string;
@@ -181,6 +210,9 @@ interface AppEventRow {
   type: string;
   payload: unknown;
   at: string;
+  /** Server-stamped per-room counter on persisted events — collision-proof
+   *  replay key material for clients (absent on volatile events). */
+  seq?: number;
 }
 
 /** Session registry row — metadata for a joinable code (see POST /api/session). */
@@ -204,6 +236,7 @@ interface Room {
   polls: Map<string, Poll>;
   doc: NoteDoc | null;
   appEvents: AppEventRow[]; // persisted custom events for late joiners
+  eventSeq: number; // last seq stamped onto a persisted app event
   hookResponse: HookResponseConfig | null; // what /api/hook/:code answers with
   emptySince: number | null; // timestamp when participant count went to 0
 }
@@ -291,7 +324,8 @@ function generateSessionCode(): string {
     for (let i = 0; i < 6; i++) {
       code += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
     }
-    if (!sessions.has(code) && !rooms.has(code) && !closedCodes.has(code)) return code;
+    if (!sessions.has(code) && !rooms.has(code) && !closedCodes.has(code) && !expiredCodes.has(code))
+      return code;
   }
   return code;
 }
@@ -518,10 +552,7 @@ async function handleControlRequest(req: IncomingMessage, res: ServerResponse): 
 
     const room = getOrCreateRoom(code);
     if (room.participants.size === 0 && room.emptySince === null) room.emptySince = rateNow; // unviewed rooms still sweep
-    room.appEvents.push(envelope);
-    if (room.appEvents.length > MAX_APP_EVENTS) {
-      room.appEvents.splice(0, room.appEvents.length - MAX_APP_EVENTS);
-    }
+    persistAppEvent(room, envelope);
     io.to(code).emit("app:event", envelope);
     touchRoom(code);
     console.log(`[relay-service] webhook ${method} ${url} -> ${code} (${rawBody.length}B)`);
@@ -631,6 +662,12 @@ async function handleControlRequest(req: IncomingMessage, res: ServerResponse): 
         sendJson(res, 410, { error: "This session was ended.", reason: "closed" });
         return true;
       }
+      if (new Date(meta.expiresAt).getTime() < Date.now()) {
+        // Same 410 branch the sibling GET returns — an expired session must not
+        // accept renames (nor broadcast session:title into a dead room).
+        sendJson(res, 410, { error: "This session has expired.", reason: "expired" });
+        return true;
+      }
       const body = await readJson(req);
       if (typeof body.title !== "string") {
         sendJson(res, 400, { error: "A title string is required." });
@@ -677,12 +714,68 @@ function getOrCreateRoom(code: string): Room {
       polls: new Map(),
       doc: null,
       appEvents: [],
+      eventSeq: 0,
       hookResponse: null,
       emptySince: null,
     };
     rooms.set(code, room);
   }
   return room;
+}
+
+/** Stamp the next per-room monotonically-increasing seq onto a persisted event. */
+function nextEventSeq(room: Room): number {
+  room.eventSeq += 1;
+  return room.eventSeq;
+}
+
+/**
+ * Append a persisted app event with type-aware retention.
+ *
+ * The ring stays ONE chronological array (replay order == broadcast order,
+ * which the clients' snapshot-boundary logic relies on), but eviction is no
+ * longer blind FIFO:
+ *   - 'cap:line' captions get their own MAX_CAP_LINES quota, so one fast
+ *     speaker cannot roll tool state out of the ring;
+ *   - the newest event of each LATEST_STATE_TYPES entry is pinned — late
+ *     joiners always replay the live doc / lock / webhook config / spotlight
+ *     / slide index regardless of how loud the stream types have been.
+ * Total memory stays bounded at MAX_APP_EVENTS rows.
+ */
+function persistAppEvent(room: Room, envelope: AppEventRow): void {
+  envelope.seq = nextEventSeq(room);
+  const events = room.appEvents;
+  events.push(envelope);
+
+  if (envelope.type === "cap:line") {
+    let excess = 0;
+    for (const e of events) if (e.type === "cap:line") excess++;
+    excess -= MAX_CAP_LINES;
+    for (let i = 0; excess > 0 && i < events.length; i++) {
+      if (events[i].type === "cap:line") {
+        events.splice(i, 1);
+        excess--;
+        i--;
+      }
+    }
+  }
+
+  while (events.length > MAX_APP_EVENTS) {
+    const pinned = new Set<number>(); // indices of the newest event per latest-state type
+    const newest = new Map<string, number>();
+    for (let i = 0; i < events.length; i++) {
+      if (LATEST_STATE_TYPES.has(events[i].type)) newest.set(events[i].type, i);
+    }
+    for (const idx of newest.values()) pinned.add(idx);
+    let victim = -1;
+    for (let i = 0; i < events.length; i++) {
+      if (!pinned.has(i)) {
+        victim = i;
+        break;
+      }
+    }
+    events.splice(victim < 0 ? 0 : victim, 1); // degenerate all-pinned ring still stays bounded
+  }
 }
 
 function sortedParticipants(room: Room): Participant[] {
@@ -779,6 +872,13 @@ function roomCtx(socketId: string): Ctx | null {
 }
 
 function roomFileBytes(room: Room): number {
+  let total = 0;
+  for (const f of room.files.values()) total += f.receivedBytes || 0;
+  return total;
+}
+
+/** Declared reservations of started transfers — gates new file:start calls. */
+function roomFileReserved(room: Room): number {
   let total = 0;
   for (const f of room.files.values()) total += f.size;
   return total;
@@ -931,6 +1031,30 @@ io.on("connection", (socket) => {
       return ack({ ok: false, reason: "closed", error: "This session was ended" });
     }
 
+    // Registry gate (same accessor GET /api/session/:code uses): a code the
+    // registry has marked closed or expired never opens a room here again —
+    // this kills ghost rooms of expired sessions and raw-socket room
+    // fabrication for known-dead codes. Rows are ABSENT on self-hosted/dev
+    // deployments (the registry then lives in the Next.js store), so an
+    // unknown code without a death marker can still open a room; once the
+    // relay actually hosts registry rows (sessions.size > 0), unknown codes
+    // are honestly refused like the public lookup endpoint does.
+    const meta = sessions.get(code);
+    if (meta?.closed) {
+      return ack({ ok: false, reason: "closed", error: "This session was ended" });
+    }
+    const expired = meta
+      ? new Date(meta.expiresAt).getTime() < Date.now()
+      : expiredCodes.has(code);
+    if (expired) {
+      return ack({ ok: false, reason: "expired", error: "This session has expired" });
+    }
+    if (!meta && sessions.size > 0) {
+      // The relay hosts registry rows, so a code with no row was never a
+      // session — same answer as the public lookup endpoint.
+      return ack({ ok: false, reason: "not_found", error: "No room with that code" });
+    }
+
     const room = getOrCreateRoom(code);
 
     // A socket lives in exactly ONE room — detach it from any previous one.
@@ -994,6 +1118,7 @@ io.on("connection", (socket) => {
       id: typeof payload?.id === "string" && payload.id ? payload.id : makeId(),
       content,
       from: ctx.participant.name,
+      fromId: ctx.participant.clientId,
       device: ctx.participant.device,
       at: nowIso(),
     };
@@ -1031,7 +1156,7 @@ io.on("connection", (socket) => {
     if (size > MAX_FILE_BYTES) {
       return ack({ ok: false, error: "File too large (max 50MB)" });
     }
-    if (roomFileBytes(ctx.room) + size > MAX_ROOM_FILE_BYTES) {
+    if (roomFileReserved(ctx.room) + size > MAX_ROOM_FILE_BYTES) {
       return ack({ ok: false, error: "Room file storage limit (80MB) reached" });
     }
 
@@ -1052,6 +1177,7 @@ io.on("connection", (socket) => {
       chunkCount,
       chunks: new Array<string | null>(chunkCount).fill(null),
       receivedCount: 0,
+      receivedBytes: 0,
       complete: false,
       from: ctx.participant.name,
       device: ctx.participant.device,
@@ -1089,10 +1215,29 @@ io.on("connection", (socket) => {
       return ack({ ok: false, error: "Invalid chunk index" });
     }
     if (!data) return ack({ ok: false, error: "Invalid chunk data" });
+    if (data.length > MAX_CHUNK_B64) {
+      // Declared size gated the quota at file:start; each real chunk must
+      // actually fit the client chunker's envelope too.
+      return ack({ ok: false, error: "Chunk too large" });
+    }
 
-    if (file.chunks[index] === null) {
+    // Actual received bytes (base64 lengths) are what the relay holds — the
+    // declared size must never be the only quota input.
+    const prev = file.chunks[index];
+    const delta = data.length - (prev ? prev.length : 0);
+    if (file.receivedBytes + delta > MAX_FILE_BYTES * 1.4) {
+      return ack({ ok: false, error: "File exceeds the transfer byte limit" });
+    }
+    if (roomFileBytes(ctx.room) + delta > MAX_ROOM_FILE_BYTES * 1.4) {
+      return ack({ ok: false, error: "Room file storage limit (80MB) reached" });
+    }
+
+    if (prev) {
+      file.receivedBytes -= prev.length; // replacing an already-received chunk
+    } else {
       file.receivedCount++;
     }
+    file.receivedBytes = (file.receivedBytes || 0) + data.length;
     file.chunks[index] = data;
 
     socket.to(ctx.code).emit("file:chunk", { fileId, index, data }); // EXCEPT sender
@@ -1105,6 +1250,16 @@ io.on("connection", (socket) => {
     const fileId = typeof payload?.fileId === "string" ? payload.fileId : "";
     const file = fileId ? ctx.room.files.get(fileId) : undefined;
     if (!file) return ack({ ok: false, error: "Unknown file" });
+    if (file.receivedCount !== file.chunkCount) {
+      // A permanently un-completable file must not be announced as delivered —
+      // mid-join receivers would wait forever. Refuse and keep the partial
+      // state so the sender can resume (re-send the missing chunks) or fail.
+      return ack({
+        ok: false,
+        reason: "incomplete",
+        error: `Transfer incomplete — ${file.receivedCount}/${file.chunkCount} chunks received`,
+      });
+    }
     file.complete = true;
     socket.to(ctx.code).emit("file:complete", { fileId }); // EXCEPT sender
     touchRoom(ctx.code); // completed files (within the size cap) now persist
@@ -1204,6 +1359,7 @@ io.on("connection", (socket) => {
       id: typeof payload?.id === "string" && payload.id ? payload.id : makeId(),
       content,
       from: ctx.participant.name,
+      fromId: ctx.participant.clientId,
       device: ctx.participant.device,
       at: nowIso(),
     };
@@ -1395,10 +1551,7 @@ io.on("connection", (socket) => {
     }
 
     if (payload?.persist === true) {
-      ctx.room.appEvents.push(envelope);
-      if (ctx.room.appEvents.length > MAX_APP_EVENTS) {
-        ctx.room.appEvents.splice(0, ctx.room.appEvents.length - MAX_APP_EVENTS);
-      }
+      persistAppEvent(ctx.room, envelope);
       io.to(ctx.code).emit("app:event", envelope); // ALL sockets, incl. sender
       touchRoom(ctx.code);
     } else {
@@ -1437,16 +1590,39 @@ const sweepTimer = setInterval(() => {
       console.log(`[relay-service] swept empty room ${code}`);
     }
   }
-  // Registry rows live 24h max — drop expired ones (memory + store).
+  // Registry rows live 24h max — drop expired ones (memory + store). The
+  // code moves to `expiredCodes` so joins keep answering 'expired' after the
+  // row is gone, and its live room (if any) is ended honestly instead of
+  // lingering as a ghost that still accepts traffic.
   for (const [code, meta] of sessions) {
     if (new Date(meta.expiresAt).getTime() < now) {
       sessions.delete(code);
       closedCodes.delete(code);
+      expiredCodes.set(code, now);
       dirtyRooms.delete(code);
       store.forgetSession(code).catch((err) =>
         console.error(`[relay-service] failed to forget session ${code}:`, err),
       );
+      const room = rooms.get(code);
+      if (room) {
+        io.to(code).emit("room:closed", { code, reason: "expired" });
+        for (const [sid, roomCode] of Array.from(socketRooms.entries())) {
+          if (roomCode === code) socketRooms.delete(sid);
+        }
+        rooms.delete(code);
+        store.forgetRoom(code).catch((err) =>
+          console.error(`[relay-service] failed to forget room ${code}:`, err),
+        );
+        // Same kick choreography as /close: let the room:closed emit flush,
+        // then drop the sockets so the clients rejoin and hear the honest
+        // 'expired' refusal from the join gate.
+        setTimeout(() => io.in(code).disconnectSockets(true), 150);
+        console.log(`[relay-service] ended room ${code}: session expired`);
+      }
     }
+  }
+  for (const [code, sweptAt] of expiredCodes) {
+    if (now - sweptAt > SESSION_TTL_MS) expiredCodes.delete(code);
   }
 }, SWEEP_INTERVAL_MS);
 (sweepTimer as unknown as { unref?: () => void }).unref?.();
@@ -1468,7 +1644,15 @@ const flushTimer = setInterval(() => void flushDirtyRooms(), PERSIST_FLUSH_MS);
       if (!rooms.has(snap.code)) {
         // Participants are connections, not data — a restored room starts
         // empty (emptySince set) and devices simply rejoin by code.
-        rooms.set(snap.code, hydrateRoom(snap) as unknown as Room);
+        const restored = hydrateRoom(snap) as unknown as Room;
+        // Seed the seq counter past every persisted event so replay keys stay
+        // collision-free across a restart.
+        let maxSeq = 0;
+        for (const e of restored.appEvents) {
+          if (typeof e.seq === "number" && e.seq > maxSeq) maxSeq = e.seq;
+        }
+        restored.eventSeq = maxSeq;
+        rooms.set(snap.code, restored);
       }
     }
     if (state.sessions.length > 0 || state.rooms.length > 0 || state.closed.length > 0) {
@@ -1494,6 +1678,7 @@ const flushTimer = setInterval(() => void flushDirtyRooms(), PERSIST_FLUSH_MS);
         if (isExpired(meta)) {
           sessions.delete(code);
           closedCodes.delete(code);
+          expiredCodes.set(code, now);
           dirtyRooms.delete(code);
           forgets.push(
             store

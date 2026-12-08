@@ -242,7 +242,9 @@ export function MiniCrmTool() {
     const rows = [
       ['Deal', 'Company', 'Contact', 'Value', 'Stage', 'Note', 'Updated'].join(','),
       ...deals.map((d) =>
-        [esc(d.name), esc(d.company), esc(d.contact), d.value, d.stage, esc(d.note), new Date(d.updatedAt).toISOString()].join(','),
+        // Value and Stage are escaped like the rest: a value such as "45,000"
+        // contains a comma and would shift every following column otherwise.
+        [esc(d.name), esc(d.company), esc(d.contact), esc(d.value), esc(d.stage), esc(d.note), new Date(d.updatedAt).toISOString()].join(','),
       ),
     ]
     downloadBlob(new Blob([rows.join('\n')], { type: 'text/csv' }), 'mini-crm.csv')

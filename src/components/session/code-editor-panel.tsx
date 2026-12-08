@@ -824,6 +824,12 @@ export function CodeEditorPanel({
                 <Input
                   value={snapLabel}
                   onChange={(e) => setSnapLabel(e.target.value)}
+                  onKeyDown={(e) => {
+                    // Enter saves the snapshot — same validity condition the
+                    // Save button's disabled state has (saveSnapshot re-checks
+                    // connection and size itself).
+                    if (e.key === 'Enter' && state.content) saveSnapshot()
+                  }}
                   placeholder="Label (e.g. before refactor)"
                   className="h-8 text-xs"
                   aria-label="Snapshot label"

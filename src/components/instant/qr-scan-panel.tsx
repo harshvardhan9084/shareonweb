@@ -256,6 +256,10 @@ export function QrScanPanel() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const loopRef = useRef<number | null>(null)
   const lastReadRef = useRef<{ text: string; at: number }>({ text: '', at: 0 })
+  // The permission prompt is awaited: unmount cleanup can fire before it
+  // resolves, and the continuation must not attach a stream to a dead panel.
+  const aliveRef = useRef(true)
+  useEffect(() => () => { aliveRef.current = false }, [])
 
   const pushResult = useCallback((raw: string, source: 'camera' | 'image') => {
     const text = raw.trim()
@@ -280,13 +284,19 @@ export function QrScanPanel() {
   }, [])
 
   const startCamera = useCallback(async () => {
+    stopCamera() // never accumulate streams: stop a previous attempt first
     setCamState('starting')
     setCamError(null)
+    let stream: MediaStream | null = null
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: 'environment' },
         audio: false,
       })
+      if (!aliveRef.current) {
+        stream.getTracks().forEach((t) => t.stop())
+        return
+      }
       streamRef.current = stream
       const video = videoRef.current
       if (video) {
@@ -310,6 +320,12 @@ export function QrScanPanel() {
         if (text) pushResult(text, 'camera')
       }, 160)
     } catch (err) {
+      // The acquire itself may have succeeded with a later step failing —
+      // release this attempt's tracks so the camera never stays hot.
+      if (stream) {
+        if (streamRef.current === stream) streamRef.current = null
+        stream.getTracks().forEach((t) => t.stop())
+      }
       const name = (err as { name?: string })?.name ?? ''
       setCamState('error')
       setCamError(
@@ -320,7 +336,7 @@ export function QrScanPanel() {
             : `The camera could not start (${name || 'unknown error'}). Close other apps using it and try again.`,
       )
     }
-  }, [deviceId, pushResult])
+  }, [deviceId, pushResult, stopCamera])
 
   useEffect(() => stopCamera, [stopCamera]) // unmount cleanup
 

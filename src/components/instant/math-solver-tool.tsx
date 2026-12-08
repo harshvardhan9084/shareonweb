@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
-import { PrivacyStrip, PasteButton } from '@/components/instant/instant-kit'
+import { PrivacyStrip, PasteButton, useRunShortcut } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { useDraft } from '@/hooks/use-draft'
@@ -62,6 +62,10 @@ export function MathSolverTool() {
 
   const overCap = problem.length > MAX_CHARS
   const ready = problem.trim().length >= 5 && !overCap
+
+  useRunShortcut(() => {
+    if (ready) void run()
+  })
 
   const copy = async () => {
     if (!answer) return
@@ -148,6 +152,7 @@ export function MathSolverTool() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <AiRunButton onClick={() => void run()} running={running} label="Solve" disabled={!ready} />
+        <span className="text-xs text-muted-foreground">⌘/Ctrl+Enter to run</span>
         <Button
           type="button"
           variant="outline"

@@ -611,6 +611,7 @@ export function ChartMakerTool() {
         if (blob) downloadBlob(blob, 'chart.png')
       }, 'image/png')
     }
+    img.onerror = () => URL.revokeObjectURL(url)
     img.src = url
   }
 

@@ -56,7 +56,7 @@ export function GET() {
     // (private tool list), so sitemapping it would contradict the page.
     url('/help', '0.7', 'weekly'),
     ...CONTENT_PAGES.map((e) => url(e.path, e.priority, e.freq)),
-    // R13: the dedicated shelf above the sixteen theme pages.
+    // R13: the dedicated shelf above the 17 theme pages (count: CATEGORIES.length).
     url('/themes', '0.8', 'weekly'),
     // R12: one real page per working theme — the mesh hubs.
     ...CATEGORIES.map((c) => url(`/themes/${c.id}`, '0.8', 'weekly')),

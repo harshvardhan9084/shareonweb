@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
-import { PasteButton, PrivacyStrip, formatBytes } from '@/components/instant/instant-kit'
+import { PasteButton, PrivacyStrip, formatBytes, useRunShortcut } from '@/components/instant/instant-kit'
 import { useDraft } from '@/hooks/use-draft'
 import { cn } from '@/lib/utils'
 
@@ -500,6 +500,10 @@ export function ApiTesterTool() {
     }
   }
 
+  useRunShortcut(() => {
+    if (!sending && url.trim()) void send()
+  })
+
   function prettyFormat() {
     if (jsonCheck || bodyMode !== 'application/json') return
     try {
@@ -528,6 +532,11 @@ export function ApiTesterTool() {
           aria-label="Request URL"
           value={url}
           onChange={(e) => patchDraft({ url: e.target.value })}
+          onKeyDown={(e) => {
+            // Plain Enter sends; the modifier version is left to the
+            // document-level run shortcut so the request never fires twice.
+            if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey && !sending && url.trim()) void send()
+          }}
           placeholder="api.example.com/v1/users"
           className="h-13 min-w-0 flex-1 font-mono text-sm"
           autoComplete="off"
@@ -551,6 +560,7 @@ export function ApiTesterTool() {
           </Button>
         )}
       </div>
+      <p className="mt-2 text-xs text-muted-foreground">⌘/Ctrl+Enter to send · Enter in the URL field sends too</p>
       {url.trim() && (
         <p className="mt-2 break-all font-mono text-xs text-muted-foreground" aria-label="Resolved request URL">
           {finalUrl ?? 'This does not parse as a URL yet.'}

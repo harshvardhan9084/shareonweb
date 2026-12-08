@@ -134,6 +134,13 @@ export function MorseTool() {
 
   useEffect(() => stopPlayback, [stopPlayback])
 
+  // Browsers cap live AudioContexts per tab — release the oscillator context
+  // when the tool unmounts or repeated visits eventually throw.
+  useEffect(() => () => {
+    void ctxRef.current?.close().catch(() => {})
+    ctxRef.current = null
+  }, [])
+
   const play = useCallback(async () => {
     if (playing) {
       stopPlayback()

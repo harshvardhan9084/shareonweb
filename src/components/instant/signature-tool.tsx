@@ -138,10 +138,17 @@ export function SignatureTool() {
   // Pointer handlers (mouse, touch, pen — unified by Pointer Events).
   const posFrom = (e: React.PointerEvent<HTMLCanvasElement>): Point => {
     const rect = e.currentTarget.getBoundingClientRect()
+    // The backing canvas is CSS_W × CSS_H logical pixels, but the element
+    // renders at 100% of its container (narrower on phones). Without mapping
+    // CSS → canvas space, ink squashes toward the left/top: a touch at the
+    // horizontal middle of a 340px-wide element would paint at x=170 on a
+    // 640-wide canvas instead of ≈320.
+    const scaleX = rect.width > 0 ? CSS_W / rect.width : 1
+    const scaleY = rect.height > 0 ? CSS_H / rect.height : 1
     const pressure = e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 1
     return {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY,
       w: Math.max(1, penWidth * (0.55 + 0.65 * pressure)),
     }
   }

@@ -324,7 +324,7 @@ export function QuizGeneratorTool() {
           <Button
             variant="outline"
             className="h-11 gap-2"
-            onClick={() => downloadBlob(new Blob([toCsv(questions)], { type: 'text/csv' }), 'quiz.csv')}
+            onClick={() => downloadBlob(new Blob(['\uFEFF' + toCsv(questions)], { type: 'text/csv' }), 'quiz.csv')}
           >
             <Download className="size-4" aria-hidden="true" /> CSV (for any quiz app)
           </Button>

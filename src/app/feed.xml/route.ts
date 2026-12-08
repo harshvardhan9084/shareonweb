@@ -1,6 +1,9 @@
 // /feed.xml — RSS 2.0 feed for the blog. Channel metadata is real (the
 // latest post date drives lastBuildDate; the description is a sentence about
-// what the blog actually is). Items are the posts, escaped XML.
+// what the blog actually is). Items are the posts, escaped XML. The
+// atom:link rel="self" element is the RSS best-practice signal (W3C feed
+// validator) that pins the canonical URL of this feed: the Atom namespace is
+// declared on <rss> so the element validates inside an RSS 2.0 document.
 
 import { SITE_URL, SITE_NAME } from '@/lib/site'
 import { POSTS } from '@/lib/blog'
@@ -35,8 +38,9 @@ export function GET() {
   }).join('\n')
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
+    <atom:link href="${esc(`${SITE_URL}/feed.xml`)}" rel="self" type="application/rss+xml" />
     <title>${esc(`${SITE_NAME} Blog`)}</title>
     <link>${esc(`${SITE_URL}/blog`)}</link>
     <description>${esc(

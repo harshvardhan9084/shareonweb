@@ -74,6 +74,14 @@ function addMonthsClamped(date: Date, months: number): Date {
   return new Date(ty, tm, Math.min(d, daysInTarget))
 }
 
+/** Add calendar days on the local Y/M/D triple — never via + N × DAY in
+ *  milliseconds, which crosses DST the wrong way (a fall-back day lands at
+ *  23:00 on the SAME date, "add 1 day" returning the same day). The Y/M/D
+ *  constructor normalizes day overflow exactly like setDate does. */
+function addDaysLocal(date: Date, days: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
+}
+
 function fmtDate(d: Date): string {
   return d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
 }
@@ -205,7 +213,7 @@ export function DateMathTool() {
       const d = Math.abs(Number(ds)) || 0
       if (!y && !m && !w && !d) return { ok: false as const, msg: 'Enter at least one amount to add or subtract.' }
       let out = addMonthsClamped(a!, sign * (y * 12 + m))
-      out = new Date(out.getTime() + sign * (w * 7 + d) * DAY)
+      out = addDaysLocal(out, sign * (w * 7 + d))
       return {
         ok: true as const,
         stats: [
@@ -225,7 +233,9 @@ export function DateMathTool() {
         let remaining = Math.abs(n)
         const step = n > 0 ? 1 : -1
         while (remaining > 0) {
-          cur = new Date(cur.getTime() + step * DAY)
+          // setDate moves one calendar day on the local Y/M/D triple —
+          // millisecond arithmetic would skip or repeat a day across DST.
+          cur.setDate(cur.getDate() + step)
           const dow = cur.getDay()
           if (dow !== 0 && dow !== 6) remaining--
         }
@@ -241,23 +251,33 @@ export function DateMathTool() {
       const b = parseYMD(d2)
       if (!b) return { ok: false as const, msg: 'Enter a second date to count between, or clear it to add/subtract business days instead.' }
       const [start, end] = a! <= b ? [a!, b] : [b!, a!]
+      // Both tallies count the same examined days, so business + weekend
+      // always adds up to the calendar total. The loop walks start+1 .. end;
+      // when the end day is excluded it is dropped from BOTH tallies — the
+      // old weekend line derived from totalDays − count instead, which
+      // counted the end day as a weekend whenever it fell on one while the
+      // total next to it claimed that day was excluded.
       let count = 0
+      let weekendDays = 0
       const cursor = new Date(start.getTime())
       while (cursor < end) {
         cursor.setDate(cursor.getDate() + 1)
         const dow = cursor.getDay()
         if (dow !== 0 && dow !== 6) count++
+        else weekendDays++
+      }
+      if (excludeEnd) {
+        const endDow = end.getDay()
+        if (endDow !== 0 && endDow !== 6) count--
+        else weekendDays--
       }
       const totalDays = Math.round((end.getTime() - start.getTime()) / DAY)
-      if (excludeEnd) {
-        // nothing extra — end day already excluded by the strict <
-      }
       return {
         ok: true as const,
         stats: [
-          { label: 'Business days between (end day excluded)', value: nf(count) },
+          { label: 'Business days between (end day excluded)', value: nf(Math.max(0, count)) },
           { label: 'Total calendar days', value: nf(totalDays - (excludeEnd ? 1 : 0)), sub: excludeEnd ? 'end day excluded' : 'both days counted' },
-          { label: 'Weekend days in the span', value: nf(totalDays - count) },
+          { label: 'Weekend days in the span', value: nf(Math.max(0, weekendDays)) },
         ] as Array<{ label: string; value: string; sub?: string }>,
       }
     }

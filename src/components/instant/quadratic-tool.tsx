@@ -54,18 +54,25 @@ export function QuadraticTool() {
   const valid = Number.isFinite(av) && Number.isFinite(bv) && Number.isFinite(cv) && av !== 0
 
   const D = valid ? bv * bv - 4 * av * cv : NaN
+  // Exact `D === 0` misclassifies tangent parabolas: 0.1x² + 0.6x + 0.9 has
+  // true D = 0, but in floats the subtraction lands at −4.4e-17 and the old
+  // branch claimed complex roots. Treat |D| below a small RELATIVE epsilon
+  // (scaled by the magnitude of the terms that produced it) as zero.
+  const D_EPSILON = 1e-12
+  const dScale = Math.abs(bv * bv) + Math.abs(4 * av * cv)
+  const dIsZero = valid && Math.abs(D) <= D_EPSILON * dScale
   const sqrtD = D >= 0 ? Math.sqrt(D) : NaN
 
   const roots: RootSet | null = !valid
     ? null
-    : D > 0
+    : D > 0 && !dIsZero
       ? (() => {
           const ra = (-bv - sqrtD) / (2 * av)
           const rb = (-bv + sqrtD) / (2 * av)
           // label x₁ as the smaller root regardless of the sign of a
           return { kind: 'two' as const, x1: Math.min(ra, rb), x2: Math.max(ra, rb), imag: 0 }
         })()
-      : D === 0
+      : dIsZero
         ? { kind: 'one', x1: -bv / (2 * av), x2: -bv / (2 * av), imag: 0 }
         : { kind: 'complex', x1: -bv / (2 * av), x2: -bv / (2 * av), imag: Math.sqrt(-D) / (2 * Math.abs(av)) }
 
@@ -77,7 +84,7 @@ export function QuadraticTool() {
   const r1 = roots?.x1 ?? NaN
   const r2 = roots?.x2 ?? NaN
   const canFactor =
-    valid && D >= 0
+    valid && (D > 0 || dIsZero)
       ? Math.abs(Math.round(r1 * 1000) - r1 * 1000) < 1e-9 && Math.abs(Math.round(r2 * 1000) - r2 * 1000) < 1e-9
       : false
 
@@ -132,7 +139,7 @@ export function QuadraticTool() {
     plotPath = samples.map((s, i) => `${i === 0 ? 'M' : 'L'}${sx(s.x).toFixed(2)},${sy(s.y).toFixed(2)}`).join(' ')
     axisY = sy(0)
     axisX = xMin <= 0 && xMax >= 0 ? sx(0) : -1
-    if (D >= 0) {
+    if (roots.kind !== 'complex') {
       rootDots = [
         { x: roots.x1, label: `x₁ = ${fx(roots.x1)}` },
         { x: roots.x2, label: `x₂ = ${fx(roots.x2)}` },
@@ -152,13 +159,13 @@ export function QuadraticTool() {
     ? ['a must be non-zero — with a = 0 the equation is linear, not quadratic.']
     : [
         `D = b² − 4ac = (${fx(bv)})² − 4 × ${fx(av)} × ${fx(cv)} = ${fx(bv * bv)} − ${fx(4 * av * cv)} = ${fx(D)}`,
-        D > 0
+        D > 0 && !dIsZero
           ? `D > 0 → two distinct real roots, √D = ${fx(sqrtD)}`
-          : D === 0
+          : dIsZero
             ? 'D = 0 → one repeated real root (the parabola touches the x-axis at its vertex)'
             : `D < 0 → no real roots; √${fx(D)} is imaginary, so the roots are complex conjugates`,
-        D >= 0 && roots
-          ? `x = (−b ± √D) / 2a = (${fx(-bv)} ± ${fx(sqrtD)}) / ${fx(2 * av)} → x₁ = ${fx(roots.x1)}, x₂ = ${fx(roots.x2)}`
+        roots && roots.kind !== 'complex'
+          ? `x = (−b ± √D) / 2a = (${fx(-bv)} ± ${dIsZero ? 0 : fx(sqrtD)}) / ${fx(2 * av)} → x₁ = ${fx(roots.x1)}, x₂ = ${fx(roots.x2)}`
           : roots
             ? `x = (−b ± i√|D|) / 2a = ${fx(roots.x1)} ± ${fx(roots.imag)}i`
             : '',
@@ -226,7 +233,7 @@ export function QuadraticTool() {
               D = {fx(D)}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {D > 0 ? '> 0 → two real roots' : D === 0 ? '= 0 → one repeated root' : '< 0 → complex roots'}
+              {D > 0 && !dIsZero ? '> 0 → two real roots' : dIsZero ? '= 0 → one repeated root' : '< 0 → complex roots'}
             </p>
           </div>
           <div className="rounded-xl border bg-card p-4">
@@ -251,10 +258,10 @@ export function QuadraticTool() {
           <p className="text-sm font-semibold">What the discriminant means — and the vertex form</p>
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
             <span className="font-mono text-foreground/80">D = {fx(D)}</span>
-            {D > 0
+            {D > 0 && !dIsZero
               ? ` — positive: √D is a real number, so the formula produces two distinct real roots and the parabola crosses the x-axis twice. √D = ${fx(sqrtD)}${sqrtDIsRound ? '' : ' — irrational, so the roots print rounded to 6 decimals'}.`
-              : D === 0
-                ? ' — zero: √D = 0, so the ± branch collapses and both copies of the formula give the same value. One repeated root, sitting exactly at the vertex on the x-axis.'
+              : dIsZero
+                ? ' — zero (to floating-point precision): √D = 0, so the ± branch collapses and both copies of the formula give the same value. One repeated root, sitting exactly at the vertex on the x-axis.'
                 : ' — negative: a real √D does not exist, so the two roots are a complex conjugate pair a ± bi and the parabola never crosses the x-axis.'}
           </p>
           <p className="mt-3 text-sm font-semibold">Vertex form</p>

@@ -1001,7 +1001,8 @@ export function SpreadsheetTool() {
       lines.push(parts.join(','))
     }
     const text = lines.join('\r\n') + '\r\n'
-    downloadBlob(new Blob([text], { type: 'text/csv;charset=utf-8' }), `${cleanSheetName(sheet.name, activeIdx)}.csv`)
+    // BOM first, so Excel opens the CSV as UTF-8 and non-ASCII cells read cleanly
+    downloadBlob(new Blob(['\uFEFF' + text], { type: 'text/csv;charset=utf-8' }), `${cleanSheetName(sheet.name, activeIdx)}.csv`)
     showFlash(`Exported ${sheet.name} as CSV — formulas were written as their computed values.`)
   }
 

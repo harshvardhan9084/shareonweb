@@ -1,8 +1,20 @@
 import { NextResponse } from 'next/server'
 import { sessionStore } from '@/lib/session-store'
 import { getCreatableAppIds } from '@/lib/registry'
+import { consumeEndpointLimit, endpointHeaders, requestIp } from '@/lib/ai-limiter'
+
+// ~30 creates/min/IP — a Start tap is one call; this only stops scripted scans.
+const CREATE_PER_MIN = 30
 
 export async function POST(request: Request) {
+  const limit = consumeEndpointLimit(requestIp(request), 'session:create', CREATE_PER_MIN)
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: 'Too many sessions created from this network — wait a moment and try again.' },
+      { status: 429, headers: endpointHeaders(limit) },
+    )
+  }
+
   try {
     const body = (await request.json().catch(() => ({}))) as { appId?: string; title?: string }
     const appId = typeof body.appId === 'string' ? body.appId.trim() : ''

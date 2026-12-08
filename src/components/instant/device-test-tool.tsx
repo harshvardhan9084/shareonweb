@@ -85,6 +85,10 @@ export function DeviceTestTool() {
   const audioCtx = useRef<AudioContext | null>(null)
   const rafId = useRef(0)
   const meterRaf = useRef(0)
+  // The permission prompt is awaited: cleanup can fire before it resolves, and
+  // the continuation must not attach a stream to a dead panel.
+  const aliveRef = useRef(true)
+  useEffect(() => () => { aliveRef.current = false }, [])
 
   const stopCam = useCallback(() => {
     cancelAnimationFrame(rafId.current)
@@ -133,6 +137,10 @@ export function DeviceTestTool() {
         video: deviceId ? { deviceId: { exact: deviceId } } : { width: { ideal: 1280 }, height: { ideal: 720 } },
         audio: false,
       })
+      if (!aliveRef.current) {
+        stream.getTracks().forEach((t) => t.stop())
+        return
+      }
       camStream.current = stream
       if (videoRef.current) videoRef.current.srcObject = stream
       const track = stream.getVideoTracks()[0]
@@ -142,6 +150,10 @@ export function DeviceTestTool() {
       const caps = track.getCapabilities?.() as CamCapabilities | undefined
       // enumerate all cameras now that permission exists
       const all = await navigator.mediaDevices.enumerateDevices()
+      if (!aliveRef.current) {
+        stream.getTracks().forEach((t) => t.stop())
+        return
+      }
       const cams = all.filter((d) => d.kind === 'videoinput')
       setCam({
         running: true,
@@ -186,6 +198,10 @@ export function DeviceTestTool() {
     setMic((m) => ({ ...m, error: '' }))
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      if (!aliveRef.current) {
+        stream.getTracks().forEach((t) => t.stop())
+        return
+      }
       micStream.current = stream
       const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
       const ctx = new Ctx()

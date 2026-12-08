@@ -17,6 +17,7 @@ import { ArrowRight, Search } from 'lucide-react'
 import { getCategory, type AppDef } from '@/lib/registry'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 import { matchTools, relatedSeeds, searchSeeds, unslugifyQuery } from '@/lib/search-seeds'
+import { SITE_FEED_ALTERNATE_TYPES } from '@/lib/seo-pages'
 
 export const dynamicParams = true
 
@@ -43,32 +44,43 @@ export async function generateMetadata({
   const matches = matchTools(query)
   const base: Metadata = {
     title: pageTitle(query),
-    alternates: { canonical: `/search/${slug}` },
+    alternates: { canonical: `/search/${slug}`, types: SITE_FEED_ALTERNATE_TYPES },
   }
   if (matches.length === 0) {
-    return { ...base, robots: { index: false, follow: true } }
+    // Zero-match pages are real noindex pages, not 404s: restore the same OG
+    // card the matched branch uses, or they inherit the home og:title/og:url.
+    return {
+      ...base,
+      robots: { index: false, follow: true },
+      openGraph: searchOg(query, slug, 0),
+    }
   }
   const names = matches.slice(0, 4).map((a) => a.name).join(', ')
   return {
     ...base,
     description: `${matches.length} free tool${matches.length === 1 ? '' : 's'} for “${query}” on ShareOnWeb: ${names}. No sign-up, nothing uploaded.`,
-    openGraph: {
-      title: pageTitle(query),
-      description: `${matches.length} free tool${matches.length === 1 ? '' : 's'} for “${query}”.`,
-      url: `${SITE_URL}/search/${slug}`,
-      siteName: SITE_NAME,
-      type: 'website',
-      // Segment metadata merges shallowly — without this, the root /og.png
-      // card is lost on every seeded /search/<q> page.
-      images: [
-        {
-          url: '/og.png',
-          width: 1200,
-          height: 630,
-          alt: pageTitle(query),
-        },
-      ],
-    },
+    openGraph: searchOg(query, slug, matches.length),
+  }
+}
+
+/** Shared OG card for /search/<q> — one object so both branches stay equal. */
+function searchOg(query: string, slug: string, matchCount: number): Metadata['openGraph'] {
+  return {
+    title: pageTitle(query),
+    description: `${matchCount} free tool${matchCount === 1 ? '' : 's'} for “${query}”.`,
+    url: `${SITE_URL}/search/${slug}`,
+    siteName: SITE_NAME,
+    type: 'website',
+    // Segment metadata merges shallowly — without this, the root /og.png
+    // card is lost on every seeded /search/<q> page.
+    images: [
+      {
+        url: '/og.png',
+        width: 1200,
+        height: 630,
+        alt: pageTitle(query),
+      },
+    ],
   }
 }
 

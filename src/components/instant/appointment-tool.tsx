@@ -13,7 +13,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { downloadBlob, localYMD, PrivacyStrip } from '@/components/instant/instant-kit'
 
 interface Service { id: string; name: string; minutes: number }
 
@@ -128,8 +128,6 @@ function subscribeAppt(listener: () => void) {
     window.removeEventListener('storage', listener)
   }
 }
-
-const today = () => new Date().toISOString().slice(0, 10)
 
 function hmToMin(hm: string): number {
   const [h, m] = hm.split(':').map(Number)
@@ -254,7 +252,12 @@ export function AppointmentTool() {
   const state = useSyncExternalStore(subscribeAppt, readAppt, () => DEFAULTS)
   const [svcName, setSvcName] = useState('')
   const [svcMin, setSvcMin] = useState('30')
-  const [date, setDate] = useState(today())
+  // Today comes from the device clock — keep both the selected date and the
+  // input's min neutral until mount. A render-time new Date() (the old
+  // toISOString helper) baked the build clock into the prerendered HTML and
+  // gave non-UTC visitors the wrong min/default date.
+  const [date, setDate] = useState('')
+  const [today, setToday] = useState('')
   const [serviceId, setServiceId] = useState<string>('')
   const [client, setClient] = useState('')
   const [place, setPlace] = useState('')
@@ -266,7 +269,12 @@ export function AppointmentTool() {
   // house draft-restore effects.
   const [deviceTz, setDeviceTz] = useState('')
   useEffect(() => {
-    const t = window.setTimeout(() => setDeviceTz(deviceZone()), 0)
+    const t = window.setTimeout(() => {
+      const now = new Date()
+      setDeviceTz(deviceZone())
+      setDate(localYMD(now))
+      setToday(localYMD(now))
+    }, 0)
     return () => window.clearTimeout(t)
   }, [])
 
@@ -316,7 +324,7 @@ export function AppointmentTool() {
     if (!service || !bookStart) return
     const b: Booking = {
       id: `b-${Date.now()}`,
-      date,
+      date: date || localYMD(new Date()), // click handler — the clock is safe here
       start: bookStart,
       minutes: service.minutes,
       title: service.name,
@@ -504,7 +512,7 @@ export function AppointmentTool() {
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
             <Label htmlFor="ap-date" className="text-xs font-medium text-muted-foreground">Date</Label>
-            <Input id="ap-date" type="date" value={date} min={today()} onChange={(e) => { setDate(e.target.value); setBookStart(null) }} className="mt-1.5" />
+            <Input id="ap-date" type="date" value={date} min={today || undefined} onChange={(e) => { setDate(e.target.value); setBookStart(null) }} className="mt-1.5" />
           </div>
           <div>
             <Label htmlFor="ap-client" className="text-xs font-medium text-muted-foreground">Client name (optional)</Label>
@@ -517,7 +525,9 @@ export function AppointmentTool() {
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
           {service
-            ? `Free ${service.name.toLowerCase()} slots on ${prettyDate(date)} — pick one, then press Book.`
+            ? date
+              ? `Free ${service.name.toLowerCase()} slots on ${prettyDate(date)} — pick one, then press Book.`
+              : `Free ${service.name.toLowerCase()} slots below — pick one, then press Book.`
             : 'Add a service first.'}
           {tz && (
             <span className="mt-1 block">

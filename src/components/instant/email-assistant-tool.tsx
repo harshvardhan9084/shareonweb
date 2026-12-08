@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
-import { copyWithFeedback, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { copyWithFeedback, PasteButton, PrivacyStrip, useRunShortcut } from '@/components/instant/instant-kit'
 import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { useDraft } from '@/hooks/use-draft'
@@ -84,6 +84,10 @@ export function EmailAssistantTool() {
   const ready =
     mode === 'reply' ? incoming.trim().length >= 20 : brief.trim().length >= 10
   const overCap = (mode === 'reply' ? incoming : brief).length > MAX_CHARS
+
+  useRunShortcut(() => {
+    if (ready && !overCap) void run()
+  })
 
   return (
     <div>
@@ -195,6 +199,7 @@ export function EmailAssistantTool() {
             label={mode === 'improve' ? 'Improve' : mode === 'reply' ? 'Draft reply' : 'Write'}
             disabled={!ready || overCap}
           />
+          <span className="pb-2 text-xs text-muted-foreground">⌘/Ctrl+Enter to run</span>
           {generated && (
             <Button
               variant="outline"

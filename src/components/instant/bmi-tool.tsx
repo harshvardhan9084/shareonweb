@@ -132,7 +132,10 @@ export function BmiTool() {
       } else {
         if (sex === 'male') navy = 495 / (1.032 - 0.19077 * Math.log10(waistN - neckN) + 0.15456 * Math.log10(heightM * 100)) - 450
         else navy = 495 / (1.29579 - 0.35004 * Math.log10(waistN + hipN - neckN) + 0.221 * Math.log10(heightM * 100)) - 450
-        if (navy !== null && (navy < 2 || navy > 70)) {
+        // log10 of a non-positive argument returns NaN (waist < neck, or waist
+        // + hip < neck for female) — a NaN defeats both range tests, so it
+        // must be rejected as implausible explicitly or it would render.
+        if (navy !== null && (!Number.isFinite(navy) || navy < 2 || navy > 70)) {
           navyErr = 'Those measurements give an implausible result — check the numbers.'
           navy = null
         }
@@ -186,7 +189,7 @@ export function BmiTool() {
             <Label htmlFor="bmi-age" className="sr-only">Age</Label>
             <Input id="bmi-age" type="number" min={2} max={120} value={age} onChange={(e) => setAge(e.target.value)} placeholder="Age" aria-label="Age in years" className="font-mono" />
           </div>
-          <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => { setUnits('metric'); setSex('male'); setAge('30'); setCm('175'); setKg('72'); setFt('5'); setInch('9'); setLb('160'); setActivity(1); setNeck(units === 'imperial' ? '15' : '38'); setWaist(units === 'imperial' ? '33.5' : '85'); setHip(units === 'imperial' ? '37.5' : '95') }}>
+          <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => { setUnits('metric'); setSex('male'); setAge('30'); setCm('175'); setKg('72'); setFt('5'); setInch('9'); setLb('160'); setActivity(1); setNeck('38'); setWaist('85'); setHip('95') }}>
             <Eraser className="size-3.5" aria-hidden="true" /> Clear all
           </Button>
         </div>

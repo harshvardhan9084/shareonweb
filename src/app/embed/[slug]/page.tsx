@@ -13,14 +13,17 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { EmbedTool } from '@/components/instant/embed-tool'
-import { getLiveApps, resolveAppId } from '@/lib/registry'
+import { APP_ALIASES, getLiveApps, resolveAppId } from '@/lib/registry'
 import { SITE_NAME } from '@/lib/site'
 
-// R30: dynamicParams must stay open (default true) — with it pinned to false,
-// Next 404s session-tool slugs at the router, before the honest "can't be
-// embedded" panel below can run. Junk slugs still fall through to notFound()
-// inside the page body, so the 404 stays honest there.
-export const dynamicParams = true
+// Soft-404 fix: the valid embed slug set is enumerable (every live tool id,
+// the session tools that render the honest "not embeddable" panel, and the
+// variant aliases that resolve to either), so it is fully pinned into
+// generateStaticParams with dynamicParams=false — junk slugs 404 at the
+// router with a real 404 status instead of an in-stream not-found shell that
+// commits 200. The R30 honest panel for session tools survives: it is one of
+// the prerendered outputs.
+export const dynamicParams = false
 
 function embeddableIds(): Set<string> {
   return new Set(
@@ -31,7 +34,13 @@ function embeddableIds(): Set<string> {
 }
 
 export function generateStaticParams(): Array<{ slug: string }> {
-  return Array.from(embeddableIds()).map((slug) => ({ slug }))
+  const liveIds = new Set(getLiveApps().map((a) => a.id))
+  const slugs = new Set<string>()
+  for (const id of liveIds) slugs.add(id)
+  for (const [alias, target] of Object.entries(APP_ALIASES)) {
+    if (liveIds.has(target)) slugs.add(alias)
+  }
+  return Array.from(slugs).map((slug) => ({ slug }))
 }
 
 export async function generateMetadata({
@@ -41,9 +50,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const app = getLiveApps().find((a) => a.id === (resolveAppId(slug) ?? slug))
+  // Noindex embeds must not inherit the layout's home canonical — canonical:null
+  // (R33 pattern) suppresses the link tag for every slug that renders here.
   return {
     title: app ? `${app.name} — embed | ${SITE_NAME}` : `Embed | ${SITE_NAME}`,
     robots: { index: false, follow: false },
+    alternates: { canonical: null },
   }
 }
 

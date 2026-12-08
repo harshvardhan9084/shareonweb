@@ -366,6 +366,16 @@ export function ScreenPanel({ client, selfId, participants, connected }: ScreenP
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const localVideoRef = useRef<HTMLVideoElement>(null)
+  // Always-current handle so the native "Stop sharing" 'ended' event releases
+  // the tracks even though it captured stopSharing at start time.
+  const localStreamRef = useRef<MediaStream | null>(null)
+  useEffect(() => {
+    localStreamRef.current = localStream
+  }, [localStream])
+  // The share picker is awaited: cleanup can destroy the rtc before it
+  // resolves, and the continuation must not attach tracks to a dead panel.
+  const aliveRef = useRef(true)
+  useEffect(() => () => { aliveRef.current = false }, [])
 
   // ------------------------------------------------------------ rtc lifecycle
   useEffect(() => {
@@ -430,17 +440,20 @@ export function ScreenPanel({ client, selfId, participants, connected }: ScreenP
   )
 
   // ---------------------------------------------------------------- presenter
-  const stopSharing = useCallback(async () => {
-    const rtc = rtcRef.current
-    if (!rtc) return
-    const stream = localStream
+  const stopSharing = useCallback(() => {
+    // Tracks are released even when the rtc is already destroyed (the native
+    // "Stop sharing" handler can fire after unmount) — only the rtc calls
+    // need the instance.
+    const stream = localStreamRef.current
+    localStreamRef.current = null
     setLocalStream(null)
     if (stream) {
       for (const track of stream.getTracks()) track.stop()
     }
-    rtc.setLocalStream(null)
-    rtc.broadcast({ sharing: { active: false } })
-  }, [localStream])
+    const rtc = rtcRef.current
+    rtc?.setLocalStream(null)
+    rtc?.broadcast({ sharing: { active: false } })
+  }, [])
 
   const startSharing = useCallback(async () => {
     const rtc = rtcRef.current
@@ -451,17 +464,26 @@ export function ScreenPanel({ client, selfId, participants, connected }: ScreenP
     }
     setStarting(true)
     setError(null)
+    let stream: MediaStream | null = null
     try {
-      const stream = await navigator.mediaDevices.getDisplayMedia({
+      stream = await navigator.mediaDevices.getDisplayMedia({
         video: { frameRate: 15 },
         audio: true,
       })
+      if (!aliveRef.current || rtcRef.current !== rtc) {
+        // the panel died while the picker was open — release the picked surface
+        stream.getTracks().forEach((t) => t.stop())
+        return
+      }
       // The browser fires 'ended' when the user presses its native "Stop sharing".
-      stream.getVideoTracks()[0]?.addEventListener('ended', () => void stopSharing())
+      stream.getVideoTracks()[0]?.addEventListener('ended', () => stopSharing())
       rtc.setLocalStream(stream)
       rtc.broadcast({ sharing: { active: true } })
+      localStreamRef.current = stream
       setLocalStream(stream)
     } catch (err) {
+      // the pick may have succeeded but a later step failed — do not keep it live
+      if (stream) stream.getTracks().forEach((t) => t.stop())
       setError(humanizeMediaError(err))
     } finally {
       setStarting(false)

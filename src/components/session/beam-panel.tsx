@@ -33,9 +33,11 @@ interface BeamPanelProps {
 
 function deviceGlyph(d: string) {
   const cls = 'size-3.5 text-muted-foreground'
-  if (d === 'phone') return <Smartphone className={cls} aria-label="phone" />
-  if (d === 'tablet') return <Tablet className={cls} aria-label="tablet" />
-  return <Monitor className={cls} aria-label="computer" />
+  // role="img" makes the inline SVG's aria-label actually reachable by screen
+  // readers — without it the device word silently disappears.
+  if (d === 'phone') return <Smartphone className={cls} role="img" aria-label="phone" />
+  if (d === 'tablet') return <Tablet className={cls} role="img" aria-label="tablet" />
+  return <Monitor className={cls} role="img" aria-label="computer" />
 }
 
 export function BeamPanel({ client, texts, sentIdsRef, onSend, onClear, connected }: BeamPanelProps) {
@@ -51,7 +53,9 @@ export function BeamPanel({ client, texts, sentIdsRef, onSend, onClear, connecte
 
   async function send() {
     const content = draft.trim()
-    if (!content) return
+    // Busy guard: the Send button is disabled while sending, but the
+    // ⌘/Ctrl+Enter chord bypasses disabled buttons — stop it here too.
+    if (!content || sending) return
     setSending(true)
     try {
       await onSend(content)

@@ -206,7 +206,8 @@ export function WatermarkTool() {
     for (const file of ok.slice(0, 60)) {
       try {
         if (typeof createImageBitmap === 'function') {
-          loaded.push({ file, bitmap: await createImageBitmap(file) })
+          // honor EXIF orientation so phone photos are not watermarked sideways
+          loaded.push({ file, bitmap: await createImageBitmap(file, { imageOrientation: 'from-image' }) })
         } else {
           // Same rule as the logo path: the URL backs the decode only.
           const url = URL.createObjectURL(file)

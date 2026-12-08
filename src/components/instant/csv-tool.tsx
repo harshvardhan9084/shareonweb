@@ -173,7 +173,14 @@ function infer(v: string): unknown {
   if (low === 'null' || low === 'na' || low === 'n/a' || low === '-') return null
   if (/^-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(t)) {
     const n = Number(t)
-    if (Number.isFinite(n)) return n
+    if (Number.isFinite(n)) {
+      // Doubles carry ~15 significant digits. A longer digit string (big IDs,
+      // order numbers) silently rounds through Number() — 9007199254740993
+      // would emit as …992 — so 16+ digit literals stay strings unless the
+      // value round-trips exactly (e.g. trailing zeros like 1e15).
+      const digits = t.replace(/^[+-]/, '').split(/[eE]/)[0].replace(/\./g, '')
+      if (digits.length <= 15 || String(n) === t) return n
+    }
   }
   return v
 }

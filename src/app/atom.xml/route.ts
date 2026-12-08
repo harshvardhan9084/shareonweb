@@ -4,7 +4,7 @@
 // URL), published/updated from the post date, and the description as an HTML
 // summary.
 
-import { SITE_URL, SITE_NAME } from '@/lib/site'
+import { SITE_URL, SITE_NAME, GITHUB_PROFILE_URL } from '@/lib/site'
 import { POSTS } from '@/lib/blog'
 
 export const dynamic = 'force-static'
@@ -45,6 +45,10 @@ export function GET() {
   <link href="${esc(`${SITE_URL}/atom.xml`)}" rel="self" />
   <link href="${esc(`${SITE_URL}/blog`)}" rel="alternate" />
   <updated>${new Date(latest).toISOString()}</updated>
+  <author>
+    <name>Harsh Vardhan</name>
+    <uri>${esc(GITHUB_PROFILE_URL)}</uri>
+  </author>
 ${entries}
 </feed>
 `

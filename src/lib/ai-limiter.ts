@@ -70,6 +70,23 @@ function prune(now: number): void {
     const today = dayStart(now)
     for (const [k, v] of days) if (v.day !== today) days.delete(k)
   }
+  if (translateBursts.size > 5000) {
+    for (const [k, v] of translateBursts) {
+      v.hits = v.hits.filter((t) => now - t < MINUTE_MS)
+      if (v.hits.length === 0) translateBursts.delete(k)
+    }
+  }
+  if (translateDays.size > 20000) {
+    const today = dayStart(now)
+    for (const [k, v] of translateDays) if (v.day !== today) translateDays.delete(k)
+  }
+  if (endpointWindows.size > 10000) {
+    for (const [k, hits] of endpointWindows) {
+      const alive = hits.filter((t) => now - t < MINUTE_MS)
+      if (alive.length === 0) endpointWindows.delete(k)
+      else endpointWindows.set(k, alive)
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -279,4 +296,153 @@ export function rateHeaders(d: LimitDecision): Record<string, string> {
     'X-RateLimit-Reset': String(Math.floor(d.resetAt / 1000)),
     ...(d.retryAfter ? { 'Retry-After': String(d.retryAfter) } : {}),
   }
+}
+
+/* -------------------------------------------------------------------- */
+/* /api/translate — lighter tier for the captions auto-translation       */
+/*                                                                       */
+/* Same shape as consumeAiLimit (LimitDecision + rateHeaders) but a      */
+/* separate, more generous budget: captions fire it automatically while  */
+/* people talk, and a refusal there just means untranslated lines (the   */
+/* client keeps the originals). Burst first (memory, cheap), then the    */
+/* daily counter — a burst refusal must not burn daily spend.            */
+/* -------------------------------------------------------------------- */
+
+const TRANSLATE_BURST_PER_MIN = Number(process.env.TRANSLATE_BURST_PER_MIN || 30)
+const TRANSLATE_DAILY_PER_IP = Number(process.env.TRANSLATE_DAILY_IP || 300)
+
+const translateBursts = new Map<string, BurstEntry>()
+const translateDays = new Map<string, DayEntry>()
+
+export async function consumeTranslateLimit(ip: string, now = Date.now()): Promise<LimitDecision> {
+  prune(now)
+  const today = dayStart(now)
+  const resetAt = today + DAY_MS
+  const dayLeft = Math.max(1, Math.ceil((resetAt - now) / 1000))
+
+  // Memory count is read up front (cheap) so even a burst refusal reports an
+  // honest remaining value; the durable INCR runs only after the burst gate
+  // passes so refused requests never burn daily spend.
+  const memEntry = translateDays.get(ip)
+  const memUsed = memEntry && memEntry.day === today ? memEntry.count : 0
+
+  const burstEntry = translateBursts.get(ip) ?? { hits: [] }
+  burstEntry.hits = burstEntry.hits.filter((t) => now - t < MINUTE_MS)
+  if (burstEntry.hits.length >= TRANSLATE_BURST_PER_MIN) {
+    const oldest = burstEntry.hits[0]
+    translateBursts.set(ip, burstEntry)
+    return {
+      allowed: false,
+      retryAfter: Math.max(1, Math.ceil((oldest + MINUTE_MS - now) / 1000)),
+      limit: TRANSLATE_DAILY_PER_IP,
+      remainingToday: Math.max(0, TRANSLATE_DAILY_PER_IP - memUsed),
+      resetAt,
+    }
+  }
+  burstEntry.hits.push(now)
+  translateBursts.set(ip, burstEntry)
+
+  let dailyUsed = memUsed
+  let durable = false
+  if (UPSTASH_ON) {
+    const n = await upstashCount(`sow:tr:day:${today}:${ip}`, dayLeft)
+    if (n !== null) {
+      dailyUsed = n - 1 // INCR already counted this request
+      durable = true
+    }
+  }
+
+  if (dailyUsed >= TRANSLATE_DAILY_PER_IP) {
+    return {
+      allowed: false,
+      retryAfter: dayLeft,
+      limit: TRANSLATE_DAILY_PER_IP,
+      remainingToday: 0,
+      resetAt,
+    }
+  }
+
+  if (!durable) {
+    const day = translateDays.get(ip) ?? { day: today, count: 0 }
+    if (day.day !== today) {
+      day.day = today
+      day.count = 0
+    }
+    day.count += 1
+    translateDays.set(ip, day)
+  }
+
+  return {
+    allowed: true,
+    limit: TRANSLATE_DAILY_PER_IP,
+    remainingToday: Math.max(0, TRANSLATE_DAILY_PER_IP - dailyUsed - 1),
+    resetAt,
+  }
+}
+
+/* -------------------------------------------------------------------- */
+/* Endpoint windows — plain per-IP sliding minute limiter for the        */
+/* session lifecycle routes (create / close / lookup / rename). No       */
+/* daily quota: these are cheap proxy calls, the window only stops       */
+/* scripted scans and code enumeration.                                  */
+/* -------------------------------------------------------------------- */
+
+export interface EndpointDecision {
+  allowed: boolean
+  limit: number
+  remaining: number
+  /** Epoch ms when the current window clears (rateHeaders-compatible). */
+  resetAt: number
+  /** Seconds until the client may retry (present only on refusal). */
+  retryAfter?: number
+}
+
+const endpointWindows = new Map<string, number[]>() // `bucket:ip` -> hit timestamps (ms)
+
+export function consumeEndpointLimit(
+  ip: string,
+  bucket: string,
+  limitPerMin: number,
+  now = Date.now(),
+): EndpointDecision {
+  prune(now)
+  const key = `${bucket}:${ip}`
+  const hits = (endpointWindows.get(key) ?? []).filter((t) => now - t < MINUTE_MS)
+  if (hits.length >= limitPerMin) {
+    endpointWindows.set(key, hits)
+    const oldest = hits[0]
+    return {
+      allowed: false,
+      limit: limitPerMin,
+      remaining: 0,
+      resetAt: oldest + MINUTE_MS,
+      retryAfter: Math.max(1, Math.ceil((oldest + MINUTE_MS - now) / 1000)),
+    }
+  }
+  hits.push(now)
+  endpointWindows.set(key, hits)
+  return {
+    allowed: true,
+    limit: limitPerMin,
+    remaining: Math.max(0, limitPerMin - hits.length),
+    resetAt: hits[0] + MINUTE_MS,
+  }
+}
+
+/** Headers for endpoint-window decisions (same wire shape as rateHeaders). */
+export function endpointHeaders(d: EndpointDecision): Record<string, string> {
+  return rateHeaders({
+    allowed: d.allowed,
+    limit: d.limit,
+    remainingToday: d.remaining,
+    resetAt: d.resetAt,
+    retryAfter: d.retryAfter,
+  })
+}
+
+/** Proxy-aware client IP for the endpoint limiters (mirrors /api/ai/[task]). */
+export function requestIp(request: Request): string {
+  const fwd = request.headers.get('x-forwarded-for')
+  if (fwd) return fwd.split(',')[0].trim()
+  return request.headers.get('x-real-ip') || 'unknown'
 }

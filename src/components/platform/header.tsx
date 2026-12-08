@@ -353,6 +353,9 @@ export function Header() {
                   <DropdownMenuItem
                     key={r.code}
                     onClick={() => void rejoin(r.code)}
+                    // One fetch at a time: a second click while this item is
+                    // already rejoining must not fire another request.
+                    disabled={rejoining === r.code}
                     className="gap-2.5"
                   >
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10">

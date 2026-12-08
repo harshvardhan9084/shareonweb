@@ -136,6 +136,13 @@ export function PercentageTool() {
       case 'tax': {
         if (!valid.a || !valid.b) return []
         if (taxExtract) {
+          // Extracting divides by (1 + rate ÷ 100): at −100% that is zero and
+          // the net becomes ±Infinity — the UI would print "∞". Below −100%
+          // the divisor turns negative, which is not a price either. Say so
+          // instead of rendering a fake number.
+          if (nb <= -100) {
+            return [{ label: 'Answer', value: 'undefined', formula: `A rate of ${nb}% makes the divisor (1 + rate ÷ 100) zero or negative — extraction needs a rate above −100%` }]
+          }
           const net = na / (1 + nb / 100)
           const tax = na - net
           return [

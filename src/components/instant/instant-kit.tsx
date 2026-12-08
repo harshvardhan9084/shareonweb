@@ -272,12 +272,32 @@ export function DropZone({
   )
 }
 
-/** Trigger a browser download for a Blob. */
+/** Sanitize arbitrary (often user-typed) text into a safe download filename:
+ *  path separators, OS-reserved characters and control chars become spaces,
+ *  whitespace collapses, leading dots disappear (hidden files / traversal),
+ *  and the result is capped at 120 chars with a fallback so it is never
+ *  empty. Callers feed raw user text here — tool names, archive names, OCR
+ *  output names — and get something every OS can write. */
+export function safeFilename(name: string, fallback = 'download'): string {
+  const cleaned = name
+    .replace(/[\u0000-\u001f\u007f/\\:*?"<>|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^\.+/, '')
+    .replace(/[. ]+$/, '') // trailing dots/spaces are invalid on Windows
+    .slice(0, 120)
+    .trim()
+  return cleaned || fallback
+}
+
+/** Trigger a browser download for a Blob. The filename is sanitized HERE so
+ *  every caller gets the guard at once — raw user text never reaches the
+ *  download attribute. */
 export function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = filename
+  a.download = safeFilename(filename)
   document.body.appendChild(a)
   a.click()
   a.remove()
@@ -312,4 +332,25 @@ export function DownloadAllButton({ files, archiveName }: { files: Array<{ name:
       {busy ? 'Packing…' : `Download all ${files.length} as ZIP`}
     </Button>
   )
+}
+
+/** Shared run shortcut for the editor-style tools: fires onRun on
+ *  Ctrl/Cmd+Enter, wherever focus sits on the page (document-level listener).
+ *  No-ops while an IME composition is in flight, so typing with an input
+ *  method never triggers a run mid-composition. */
+export function useRunShortcut(onRun: () => void) {
+  const runRef = useRef(onRun)
+  useEffect(() => {
+    runRef.current = onRun
+  }, [onRun])
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault()
+        runRef.current()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [])
 }

@@ -1,13 +1,26 @@
 import { NextResponse } from 'next/server'
 import { sessionStore } from '@/lib/session-store'
 import { normalizeCode } from '@/lib/code'
+import { consumeEndpointLimit, endpointHeaders, requestIp } from '@/lib/ai-limiter'
 
 const TITLE_MAX = 80
+// Generous bursts: joins and My Sessions legitimately hit GET a few times per
+// action; the windows only stop scripted code enumeration.
+const GET_PER_MIN = 120
+const PATCH_PER_MIN = 60
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ code: string }> },
 ) {
+  const limit = consumeEndpointLimit(requestIp(request), 'session:get', GET_PER_MIN)
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: 'Too many lookups from this network — wait a moment and try again.', reason: 'rate_limited' },
+      { status: 429, headers: endpointHeaders(limit) },
+    )
+  }
+
   const { code } = await params
   const normalized = normalizeCode(code)
 
@@ -65,6 +78,14 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ code: string }> },
 ) {
+  const limit = consumeEndpointLimit(requestIp(request), 'session:patch', PATCH_PER_MIN)
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: 'Too many requests from this network — wait a moment and try again.', reason: 'rate_limited' },
+      { status: 429, headers: endpointHeaders(limit) },
+    )
+  }
+
   const { code } = await params
   const normalized = normalizeCode(code)
 

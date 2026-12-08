@@ -5,9 +5,8 @@ import { ThemeProvider } from "@/components/platform/theme";
 import { SwRegister } from "@/components/platform/sw-register";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, GITHUB_PROFILE_URL } from "@/lib/site";
-import { APPS } from "@/lib/registry";
-import { HOME_FAQS } from "@/lib/seo";
 import { OWNER_LINKS } from "@/lib/links";
+import { SITE_FEED_ALTERNATE_TYPES } from "@/lib/seo-pages";
 
 // Display face with character (see DESIGN.md): h1, h2, wordmark only.
 const displayFace = Bricolage_Grotesque({
@@ -42,7 +41,14 @@ export const metadata: Metadata = {
   ],
   applicationName: SITE_NAME,
   manifest: "/manifest.webmanifest",
-  alternates: { canonical: "/" },
+  // Feed autodiscovery in the root layout: the default for every page that
+  // does not define its own alternates. Pages that DO define one (home, flat
+  // pages, tools, posts) must repeat it — Next replaces the whole alternates
+  // object at the leaf — see SITE_FEED_ALTERNATE_TYPES in seo-pages.ts.
+  alternates: {
+    canonical: "/",
+    types: SITE_FEED_ALTERNATE_TYPES,
+  },
   verification: {
     google: "iSZS0IZzyfSeczN7ho38cBn4VWD5jcVX_Eu5AIo7hCo",
     other: {
@@ -65,6 +71,9 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
   },
   formatDetection: { telephone: false },
+  // Referenced by nothing else, so advertised through the metadata API's
+  // arbitrary-tags escape hatch (renders as <meta name="msapplication-config">).
+  other: { "msapplication-config": "/browserconfig.xml" },
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
@@ -107,31 +116,13 @@ export const viewport: Viewport = {
   ],
 };
 
-// Structured data for search engines and generative engines (GEO): one
-// WebApplication for the product plus an ItemList describing every tool,
-// including planned ones. Rendered on the server so it is present in the
-// first HTML response no matter which view the client later shows.
-const CATEGORY_SCHEMA: Record<string, string> = {
-  transfer: 'UtilitiesApplication',
-  talk: 'CommunicationApplication',
-  together: 'BusinessApplication',
-  screens: 'BusinessApplication',
-  devices: 'UtilitiesApplication',
-  files: 'UtilitiesApplication',
-  viewers: 'UtilitiesApplication',
-  images: 'MultimediaApplication',
-  audio: 'MultimediaApplication',
-  calculators: 'UtilitiesApplication',
-  converters: 'UtilitiesApplication',
-  text: 'UtilitiesApplication',
-  security: 'SecurityApplication',
-  codes: 'UtilitiesApplication',
-  web: 'DeveloperApplication',
-  everyday: 'UtilitiesApplication',
-};
+// Structured data for search engines and generative engines (GEO): the two
+// site-wide entities every route may reference by @id — the WebSite and the
+// builder Person. The home-only entities (WebApplication #app, ItemList
+// #tools, FAQPage #faq, WebPage #webpage) ship from src/app/page.tsx only, so
+// tool pages no longer carry home FAQ markup or a home-URL WebPage node.
 
 function buildJsonLd(): string {
-  const liveApps = APPS.filter((a) => a.status === "live");
   const graph = [
     {
       "@type": "WebSite",
@@ -173,66 +164,6 @@ function buildJsonLd(): string {
         "AI/ML",
       ],
       homeLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressCountry: "IN" } },
-    },
-    {
-      "@type": "WebApplication",
-      "@id": `${SITE_URL}/#app`,
-      name: SITE_NAME,
-      url: `${SITE_URL}/`,
-      applicationCategory: "UtilitiesApplication",
-      operatingSystem: "Any modern web browser",
-      browserRequirements: "Requires JavaScript",
-      description: SITE_DESCRIPTION,
-      featureList: liveApps.map((a) => a.name),
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      author: { "@id": `${SITE_URL}/#builder` },
-    },
-    {
-      "@type": "ItemList",
-      "@id": `${SITE_URL}/#tools`,
-      name: "ShareOnWeb tools",
-      itemListElement: APPS.map((a, i) => ({
-        "@type": "ListItem",
-        position: i + 1,
-        item: {
-          "@type": "WebApplication",
-          name: a.name,
-          description: a.tagline,
-          applicationCategory: CATEGORY_SCHEMA[a.category] ?? "UtilitiesApplication",
-          ...(a.status === "live"
-            ? {
-                url: `${SITE_URL}/${a.id}`,
-                offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-              }
-            : {}),
-        },
-      })),
-    },
-    {
-      // Mirrors the FAQ section rendered on the home page (HOME_FAQS).
-      "@type": "FAQPage",
-      "@id": `${SITE_URL}/#faq`,
-      mainEntity: HOME_FAQS.map((f) => ({
-        "@type": "Question",
-        name: f.q,
-        acceptedAnswer: { "@type": "Answer", text: f.a },
-      })),
-    },
-    {
-      // AEO speakable: names the elements voice assistants and answer
-      // engines should read aloud — the headline and the self-contained
-      // description. Both carry brand context on their own.
-      "@type": "WebPage",
-      "@id": `${SITE_URL}/#webpage`,
-      url: `${SITE_URL}/`,
-      name: SITE_TITLE,
-      description: SITE_DESCRIPTION,
-      isPartOf: { "@id": `${SITE_URL}/#website` },
-      inLanguage: "en",
-      speakable: {
-        "@type": "SpeakableSpecification",
-        cssSelector: ["h1", "main p"],
-      },
     },
   ];
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph });

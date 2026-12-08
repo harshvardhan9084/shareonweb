@@ -526,6 +526,7 @@ export function TtsTool() {
               value={volume}
               onChange={(e) => setVolume(Number.parseFloat(e.target.value))}
               className="w-full"
+              aria-valuetext={`${Math.round(volume * 100)} percent`}
             />
             <p data-testid="tts-volume" className="text-center text-xs font-medium tabular-nums text-muted-foreground">
               {Math.round(volume * 100)}%

@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import ZAI from 'z-ai-web-dev-sdk'
+import { consumeTranslateLimit, rateHeaders, requestIp } from '@/lib/ai-limiter'
 
 export const runtime = 'nodejs'
 
@@ -57,11 +58,27 @@ function parseTranslations(raw: string, count: number): string[] | null {
 }
 
 export async function POST(req: NextRequest) {
+  // Rate limit before any provider traffic — this endpoint is auto-invoked by
+  // live captions, so a refusal just means untranslated lines (the client
+  // keeps the originals). No session code required; per-IP is the gate.
+  const decision = await consumeTranslateLimit(requestIp(req))
+  if (!decision.allowed) {
+    return NextResponse.json(
+      {
+        error:
+          decision.retryAfter && decision.retryAfter > 120
+            ? 'Translation quota used up for today — captions continue in the original language until midnight UTC.'
+            : 'Translation is rate-limited right now — captions keep the original text for a moment.',
+      },
+      { status: 429, headers: rateHeaders(decision) },
+    )
+  }
+
   let body: { texts?: unknown; target?: unknown }
   try {
     body = await req.json()
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400, headers: rateHeaders(decision) })
   }
 
   const rawTexts = Array.isArray(body.texts) ? body.texts : []
@@ -70,10 +87,13 @@ export async function POST(req: NextRequest) {
     .map((t) => t.slice(0, 400))
     .slice(0, MAX_TEXTS)
   if (texts.length === 0) {
-    return NextResponse.json({ error: 'texts must be a non-empty array of strings' }, { status: 400 })
+    return NextResponse.json(
+      { error: 'texts must be a non-empty array of strings' },
+      { status: 400, headers: rateHeaders(decision) },
+    )
   }
   if (texts.reduce((n, t) => n + t.length, 0) > MAX_CHARS) {
-    return NextResponse.json({ error: 'Batch too large' }, { status: 400 })
+    return NextResponse.json({ error: 'Batch too large' }, { status: 400, headers: rateHeaders(decision) })
   }
 
   const targetCode = typeof body.target === 'string' ? body.target.slice(0, 12) : ''
@@ -105,11 +125,11 @@ export async function POST(req: NextRequest) {
     const parsed = parseTranslations(raw, texts.length)
     if (!parsed) {
       // Graceful degradation: serve originals rather than breaking the feed.
-      return NextResponse.json({ translations: originals, degraded: true })
+      return NextResponse.json({ translations: originals, degraded: true }, { headers: rateHeaders(decision) })
     }
-    return NextResponse.json({ translations: parsed })
+    return NextResponse.json({ translations: parsed }, { headers: rateHeaders(decision) })
   } catch (err) {
     console.error('[api/translate] failed:', err)
-    return NextResponse.json({ translations: originals, degraded: true })
+    return NextResponse.json({ translations: originals, degraded: true }, { headers: rateHeaders(decision) })
   }
 }

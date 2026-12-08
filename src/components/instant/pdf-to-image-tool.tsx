@@ -124,7 +124,12 @@ export function PdfToImageTool() {
       const out: RenderedPage[] = []
       let done = 0
       for (const i of list) {
-        if (runId.current !== id) return // superseded by a newer run
+        if (runId.current !== id) {
+          // superseded by a newer run — release what this one already minted
+          for (const p of out) URL.revokeObjectURL(p.url)
+          doc.destroy()
+          return
+        }
         const page = await doc.getPage(i)
         const viewport = page.getViewport({ scale })
         const canvas = document.createElement('canvas')
@@ -209,7 +214,7 @@ export function PdfToImageTool() {
   }, [])
 
   const baseName = fileName.replace(/\.pdf$/i, '')
-  const pageFile = (p: RenderedPage) => `${baseName || 'pdf'}-page-${String(p.page).padStart(2, '0')}.${format}`
+  const pageFile = (p: RenderedPage) => `${baseName || 'pdf'}-page-${String(p.page).padStart(3, '0')}.${format}`
   const totalSize = pages.reduce((a, p) => a + p.blob.size, 0)
 
   const downloadOne = (p: RenderedPage) => downloadBlob(p.blob, pageFile(p))

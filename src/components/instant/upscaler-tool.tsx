@@ -134,7 +134,7 @@ export function UpscalerTool() {
       let width: number
       let height: number
       if ('createImageBitmap' in window) {
-        bitmap = await createImageBitmap(f)
+        bitmap = await createImageBitmap(f, { imageOrientation: 'from-image' })
         width = bitmap.width
         height = bitmap.height
       } else {

@@ -167,6 +167,11 @@ export function SoundToolsTool() {
     pending: Array<{ time: number; beat: number }>
   }>({ ctx: null, timer: 0, raf: 0, nextTime: 0, beatInBar: 0, pending: [] })
 
+  // The permission prompt is awaited: cleanup can fire before it resolves, and
+  // the continuation must not attach a mic stream to a dead tab view.
+  const aliveRef = useRef(true)
+  useEffect(() => () => { aliveRef.current = false }, [])
+
   const stopEverything = useCallback(() => {
     // meter
     const m = meterRefs.current
@@ -227,6 +232,10 @@ export function SoundToolsTool() {
     setMeterError(null)
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      if (!aliveRef.current) {
+        stream.getTracks().forEach((t) => t.stop())
+        return
+      }
       const ctx = new AudioContext()
       const src = ctx.createMediaStreamSource(stream)
       const analyser = ctx.createAnalyser()
@@ -327,6 +336,10 @@ export function SoundToolsTool() {
     setTunerError(null)
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      if (!aliveRef.current) {
+        stream.getTracks().forEach((t) => t.stop())
+        return
+      }
       const ctx = new AudioContext()
       const src = ctx.createMediaStreamSource(stream)
       const analyser = ctx.createAnalyser()

@@ -90,7 +90,11 @@ export function ChatWithPdfTool() {
   const ask = useCallback(async (override?: string) => {
     const q = (override ?? question).trim()
     if (!q || !docText || running) return
-    const history = turns
+    // The full transcript stays on screen for context, but the API payload
+    // must not grow forever: docText already rides along (up to 30k chars),
+    // and re-sending the entire history too makes requests fail after long
+    // sessions. Recent turns carry the conversational context that matters.
+    const history = turns.slice(-12)
     const userTurn: Turn = { id: nextTurnId(), role: 'user', content: q }
     setTurns((prev) => [...prev, userTurn])
     setQuestion('')

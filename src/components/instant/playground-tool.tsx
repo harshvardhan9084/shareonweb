@@ -318,10 +318,24 @@ export function PlaygroundTool() {
       if (/<html[^>]*>/i.test(src)) return src.replace(/<html([^>]*)>/i, `<html$1><head>${BOOTSTRAP}</head>`)
       return `${BOOTSTRAP}\n${src}`
     }
-    const base = draft.html.includes('<head>')
-      ? draft.html.replace('<head>', `<head>${BOOTSTRAP}`)
-      : draft.html.replace(/<html([^>]*)>/i, `<html$1><head>${BOOTSTRAP}</head>`)
-    return base.replace('</head>', `<style>\n${draft.css}\n</style>\n</head>`).replace('</body>', `<script>\n${draft.js}\n</script>\n</body>`)
+    if (draft.html.includes('<head>')) {
+      return draft.html
+        .replace('<head>', `<head>${BOOTSTRAP}`)
+        .replace('</head>', `<style>\n${draft.css}\n</style>\n</head>`)
+        .replace('</body>', `<script>\n${draft.js}\n</script>\n</body>`)
+    }
+    if (/<html[^>]*>/i.test(draft.html)) {
+      return draft.html
+        .replace(/<html([^>]*)>/i, `<html$1><head>${BOOTSTRAP}</head>`)
+        .replace('</head>', `<style>\n${draft.css}\n</style>\n</head>`)
+        .replace('</body>', `<script>\n${draft.js}\n</script>\n</body>`)
+    }
+    // A markup fragment (no <head>, no <html>): the two wraps above would both
+    // no-op and the CSS/JS panes would silently never run. Bootstrap the
+    // fragment the same way single-file mode does, and carry the style and
+    // script panes along as real tags — style before the markup, script after
+    // it so DOM lookups in the JS pane see the fragment's elements.
+    return `${BOOTSTRAP}\n<style>\n${draft.css}\n</style>\n${draft.html}\n<script>\n${draft.js}\n</script>`
   }, [draft.mode, draft.single, draft.html, draft.css, draft.js])
 
   // live, debounced re-render — any draft change counts, in either mode

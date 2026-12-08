@@ -13,6 +13,10 @@ import { toast } from 'sonner'
  * create two live sessions (two POSTs and two recents entries). While one
  * start for an id is running, further calls join the same promise. */
 const inFlightStarts = new Map<string, Promise<boolean>>()
+/** Global in-flight lock: two DIFFERENT ids clicked while one start is
+ * running must not double-create either — one session creation at a time,
+ * no matter which surface fired. */
+let inFlightAny: Promise<boolean> | null = null
 
 /**
  * One-click session start. Accepts either a tool id ('share') or a variant id
@@ -20,11 +24,15 @@ const inFlightStarts = new Map<string, Promise<boolean>>()
  * every mode); instant tools never create sessions — they just open.
  */
 export async function quickStart(appOrVariantId: string): Promise<boolean> {
+  // Global check first: any in-flight start (for any id) owns the creation.
+  if (inFlightAny) return inFlightAny
   const pending = inFlightStarts.get(appOrVariantId)
   if (pending) return pending
   const run = doQuickStart(appOrVariantId)
+  inFlightAny = run
   inFlightStarts.set(appOrVariantId, run)
   void run.finally(() => {
+    if (inFlightAny === run) inFlightAny = null
     if (inFlightStarts.get(appOrVariantId) === run) inFlightStarts.delete(appOrVariantId)
   })
   return run

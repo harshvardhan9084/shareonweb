@@ -2,8 +2,8 @@
 
 // Number to Words — figures into words, the way a bank cheque needs them.
 // Two numbering systems (international short scale: thousand/million/billion;
-// Indian: thousand/lakh/crore) and several currency framings, with the
-// decimals rendered as cents/paise and the classic "… only" cheque line.
+// Indian: thousand/lakh/crore/arab/kharab) and several currency framings, with
+// the decimals rendered as cents/paise and the classic "… only" cheque line.
 // The conversion runs on this device; nothing is submitted anywhere.
 
 import { useMemo, useState } from 'react'
@@ -38,8 +38,11 @@ function threeDigits(n: number): string {
   return parts.join(' ')
 }
 
-/** Indian system: groups of 2 after the first 3 (lakh, crore, arab…). */
-const INDIAN_GROUPS = ['', 'thousand', 'lakh', 'crore', 'arab']
+/** Indian system: groups of 2 after the first 3 (lakh, crore, arab…).
+ *  1 arab = 10^9 (100 crore), 1 kharab = 10^11 (100 arab), 1 neel = 10^13,
+ *  1 padma = 10^15 — through padma the table covers every safe integer
+ *  (9,007,199,254,740,991), so no scale is silently dropped any more. */
+const INDIAN_GROUPS = ['', 'thousand', 'lakh', 'crore', 'arab', 'kharab', 'neel', 'padma']
 
 function intToWordsIndian(n: number): string {
   if (n === 0) return 'zero'
@@ -107,7 +110,7 @@ export function NumberToWordsTool() {
   const [currency, setCurrency] = useState('usd')
 
   const result = useMemo(() => {
-    const raw = input.trim().replace(/,/g, '').replace(/^\$/, '').replace(/[₹€]/, '')
+    const raw = input.trim().replace(/,/g, '').replace(/^\$/, '').replace(/[₹€£]/, '')
     if (raw === '') return null
     if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(raw)) {
       return { error: 'Enter a plain number — digits, an optional decimal point, an optional leading sign. Commas and currency symbols are stripped automatically.' }
@@ -232,7 +235,7 @@ export function NumberToWordsTool() {
           </div>
           <div className="mt-4 border-t pt-3">
             <p className="text-xs font-semibold text-muted-foreground">
-              Plain words ({system === 'indian' ? 'Indian system — thousand, lakh, crore' : 'international short scale — thousand, million, billion'})
+              Plain words ({system === 'indian' ? 'Indian system — thousand, lakh, crore, arab, kharab' : 'international short scale — thousand, million, billion'})
             </p>
             <p className="mt-1 break-words text-sm leading-relaxed">
               {(result.negative ? 'minus ' : '') + result.words}

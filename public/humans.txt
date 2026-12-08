@@ -2,7 +2,7 @@
 Builder, design and code: Harshvardhan — https://github.com/harshvardhan9084
 
 /* SITE */
-Last update: 2026-11-30
+Last update: 2026-12-08
 Standards: HTML5, CSS, TypeScript
 Components: Next.js 16, React 19, Tailwind CSS 4
 Software: bun, service worker, WebRTC

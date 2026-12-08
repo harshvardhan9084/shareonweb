@@ -632,6 +632,7 @@ export function DiscoverView() {
                   }}
                   onComplete={(raw) => void joinSession(raw)}
                   invalid={Boolean(joinError)}
+                  errorId={joinError ? 'discover-join-error' : undefined}
                   disabled={joining}
                   className="max-w-full"
                 />
@@ -646,7 +647,11 @@ export function DiscoverView() {
                 </p>
               )}
               {joinError && (
-                <p role="alert" className="flex items-start gap-2 text-xs text-destructive">
+                <p
+                  id="discover-join-error"
+                  role="alert"
+                  className="flex items-start gap-2 text-xs text-destructive"
+                >
                   <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                   {joinError}
                 </p>

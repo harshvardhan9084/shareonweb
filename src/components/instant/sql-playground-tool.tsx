@@ -528,6 +528,19 @@ export function SqlPlaygroundTool() {
     })
   }, [ensureEngine, refreshTables])
 
+  // The engine's Database is a WASM handle: close it on unmount, exactly like
+  // the replaced databases are closed in openFiles.
+  useEffect(() => {
+    return () => {
+      try {
+        dbRef.current?.close()
+      } catch {
+        // the engine may already be gone
+      }
+      dbRef.current = null
+    }
+  }, [])
+
   const runQuery = async () => {
     const eng = await ensureEngine()
     if (!eng || busy) return
@@ -637,7 +650,8 @@ export function SqlPlaygroundTool() {
   const downloadCsv = (o: RowsOutcome) => {
     const lines = [o.columns.map((c) => csvField(c)).join(',')]
     for (const row of o.values) lines.push(row.map((v) => csvField(v)).join(','))
-    downloadBlob(new Blob([`${lines.join('\r\n')}\r\n`], { type: 'text/csv;charset=utf-8' }), `query-result-${o.stmt}.csv`)
+    // BOM first so Excel reads the file as UTF-8 instead of the system codepage
+    downloadBlob(new Blob([`\uFEFF${lines.join('\r\n')}\r\n`], { type: 'text/csv;charset=utf-8' }), `query-result-${o.stmt}.csv`)
   }
 
   const clearResults = () => {
