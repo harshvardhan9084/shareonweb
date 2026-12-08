@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // R33 6-d finding 3: mixed-case URLs (e.g. /Percentage) were served as 200
 // with an in-stream NEXT_REDIRECT, so a no-JS crawler saw a not-found shell
-// at the mixed-case URL. Middleware canonicalizes case with a REAL 308
+// at the mixed-case URL. The proxy canonicalizes case with a REAL 308
 // before any app code runs, preserving the query string (fragments never
 // reach the server — browsers re-attach them across redirects).
 //
@@ -21,7 +21,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const CODE_PLAIN_RE = /^[2-9][A-HJKM-NP-Z2-9]{5,7}$/;
 const CODE_HYPHEN_RE = /^[2-9][A-HJKM-NP-Z2-9]{2}-[A-HJKM-NP-Z2-9]{3}$/;
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Session paths: uppercase by design, never touch. The check runs on the
