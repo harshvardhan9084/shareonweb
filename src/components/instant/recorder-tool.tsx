@@ -1,21 +1,25 @@
 'use client'
 
-// Screen & Mic Recorder — the browser's own capture and MediaRecorder, wired
-// to an honest local lifecycle: pick a surface, optionally count down 3-2-1,
-// record with pause/resume, see the live input level on a 20-segment meter
-// and a small self-view of the capture, stop, keep or discard the WebM.
+// Screen, Camera & Mic Recorder — the browser's own capture and MediaRecorder,
+// wired to an honest local lifecycle: pick a surface (screen, camera or mic),
+// optionally count down 3-2-1, record with pause/resume, see the live input
+// level on a 20-segment meter and a small self-view of the capture, stop,
+// keep or discard the WebM. Screen takes can include the system or tab audio
+// (mixed with the narration mic through one AudioContext when both are on);
+// camera takes mirror the preview only and can switch front/back cameras.
 // Nothing is ever uploaded; there is no upload code on this page.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CircleDot, Download, Mic, Monitor, Pause, Play, Square, Trash2, X } from 'lucide-react'
+import { Camera, CircleDot, Download, Mic, Monitor, Pause, Play, Square, SwitchCamera, Trash2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
+import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
 
 type Phase = 'idle' | 'recording' | 'paused' | 'done'
-type Surface = 'screen' | 'mic'
+type Surface = 'screen' | 'mic' | 'camera'
 type VideoQuality = 'standard' | 'high'
 
 const METER_SEGMENTS = 20
@@ -56,6 +60,15 @@ export function RecorderTool() {
   const [phase, setPhase] = useState<Phase>('idle')
   const [surface, setSurface] = useState<Surface>('screen')
   const [mixMic, setMixMic] = useState(true)
+  // screen mode: ask getDisplayMedia for the surface's own audio (tab or
+  // system). Default off — many surfaces have none, and the take says so
+  // honestly when the browser does not grant it.
+  const [systemAudio, setSystemAudio] = useState(false)
+  // camera mode: which side of the device to open; the toggle probes the
+  // other side before committing, so a missing camera never silently
+  // changes what the next take records
+  const [facing, setFacing] = useState<'user' | 'environment'>('user')
+  const [switchingCamera, setSwitchingCamera] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [elapsed, setElapsed] = useState(0)
@@ -81,6 +94,11 @@ export function RecorderTool() {
   const [meterNote, setMeterNote] = useState<string | null>(null)
   const meterRafRef = useRef<number | null>(null)
   const audioCtxRef = useRef<AudioContext | null>(null)
+  // the mixing AudioContext (system audio + narration) and any extra hardware
+  // streams opened for the current take — stopTracks releases both, so no
+  // context or track outlives it
+  const mixCtxRef = useRef<AudioContext | null>(null)
+  const auxStreamsRef = useRef<MediaStream[]>([])
 
   const recorderRef = useRef<MediaRecorder | null>(null)
   // startRecording is rebuilt whenever the setup options change, and the
@@ -114,6 +132,10 @@ export function RecorderTool() {
   const stopTracks = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop())
     streamRef.current = null
+    // side streams (surface audio, mic) opened for mixing — their tracks are
+    // not all on the recorded stream, so release them explicitly
+    for (const s of auxStreamsRef.current) s.getTracks().forEach((t) => t.stop())
+    auxStreamsRef.current = []
     if (videoRef.current) videoRef.current.srcObject = null
     // metering rides on the stream, so it stops with it
     if (meterRafRef.current != null) {
@@ -122,19 +144,29 @@ export function RecorderTool() {
     }
     void audioCtxRef.current?.close().catch(() => undefined)
     audioCtxRef.current = null
+    void mixCtxRef.current?.close().catch(() => undefined)
+    mixCtxRef.current = null
     setMeter({ level: 0, peak: 0 })
   }, [])
 
-  /** Start the RMS level meter over a capture that actually has audio. */
-  const startMetering = useCallback((stream: MediaStream) => {
+  /** Start the RMS level meter over a capture that actually has audio. When
+   *  ctxIn is the take's mixing context the analyser rides on it — a
+   *  destination-node track is only reliably re-sourceable in the context
+   *  that produced it — and that context's owner closes it. */
+  const startMetering = useCallback((stream: MediaStream, ctxIn?: AudioContext) => {
     if (!stream.getAudioTracks().length) {
-      setMeterNote('This capture has no audio track (screen-only) — the meter has nothing to read.')
+      setMeterNote('This capture has no audio track — the meter has nothing to read.')
       return
     }
     try {
-      const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
-      const ctx = new Ctx()
-      audioCtxRef.current = ctx
+      let ctx: AudioContext
+      if (ctxIn) {
+        ctx = ctxIn
+      } else {
+        const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+        ctx = new Ctx()
+        audioCtxRef.current = ctx
+      }
       const src = ctx.createMediaStreamSource(stream)
       const analyser = ctx.createAnalyser()
       analyser.fftSize = 2048
@@ -161,33 +193,110 @@ export function RecorderTool() {
     setResult(null)
     setElapsed(0)
     chunksRef.current = []
-    const withVideo = surface === 'screen'
+    const withVideo = surface === 'screen' || surface === 'camera'
     try {
       let stream: MediaStream
       if (surface === 'screen') {
         if (!navigator.mediaDevices?.getDisplayMedia) {
           throw new Error('This browser does not support screen capture.')
         }
-        stream = await navigator.mediaDevices.getDisplayMedia({
-          video: { frameRate: 30 },
-          audio: false,
-        })
+        const notes: string[] = []
+        let micAudio = false
+        let display: MediaStream
+        try {
+          display = await navigator.mediaDevices.getDisplayMedia({
+            video: { frameRate: 30 },
+            audio: systemAudio,
+          })
+        } catch (err) {
+          // A browser or surface that cannot give any audio can reject the
+          // whole request — fall back to video-only rather than failing the
+          // take. A refusal (chooser cancelled) is the user's decision and
+          // is reported, not retried.
+          const e = err as DOMException
+          if (!systemAudio || e?.name === 'NotAllowedError' || e?.name === 'PermissionDeniedError') throw err
+          display = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false })
+        }
         if (!aliveRef.current) {
-          stream.getTracks().forEach((t) => t.stop())
+          display.getTracks().forEach((t) => t.stop())
           return
         }
-        if (mixMic && navigator.mediaDevices?.getUserMedia) {
+        const systemTrack = display.getAudioTracks()[0] ?? null
+        if (systemTrack && mixMic && navigator.mediaDevices?.getUserMedia) {
+          // system audio + narration: mix both sources through one
+          // AudioContext and record its single mixed track with the video
           try {
             const mic = await navigator.mediaDevices.getUserMedia({ audio: true })
             if (!aliveRef.current) {
               mic.getTracks().forEach((t) => t.stop())
-              stream.getTracks().forEach((t) => t.stop())
+              display.getTracks().forEach((t) => t.stop())
               return
             }
-            for (const track of mic.getAudioTracks()) stream.addTrack(track)
+            let mixCtx: AudioContext | null = null
+            try {
+              const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+              mixCtx = new Ctx()
+              const dest = mixCtx.createMediaStreamDestination()
+              mixCtx.createMediaStreamSource(display).connect(dest)
+              mixCtx.createMediaStreamSource(mic).connect(dest)
+              const videoTrack = display.getVideoTracks()[0]
+              const mixedTrack = dest.stream.getAudioTracks()[0]
+              if (!videoTrack || !mixedTrack) throw new Error('Audio mixing produced no track.')
+              stream = new MediaStream([videoTrack, mixedTrack])
+              micAudio = true
+              mixCtxRef.current = mixCtx
+              // the recorded stream carries the mixed track; the raw surface
+              // and mic streams are kept aside for stopTracks to release
+              auxStreamsRef.current = [display, mic]
+            } catch {
+              // nothing strands: a half-built context closes here, the mic
+              // tracks stop, and the take continues with the surface audio
+              void mixCtx?.close().catch(() => undefined)
+              mic.getTracks().forEach((t) => t.stop())
+              notes.push('Mixing the microphone with the surface audio failed in this browser — recording continues with the surface audio only.')
+              stream = display
+            }
           } catch {
-            setNotice('Microphone permission was refused — recording continues with screen only.')
+            notes.push('Microphone permission was refused — recording continues with the surface audio only.')
+            stream = display
           }
+        } else if (mixMic && !systemTrack && navigator.mediaDevices?.getUserMedia) {
+          try {
+            const mic = await navigator.mediaDevices.getUserMedia({ audio: true })
+            if (!aliveRef.current) {
+              mic.getTracks().forEach((t) => t.stop())
+              display.getTracks().forEach((t) => t.stop())
+              return
+            }
+            for (const track of mic.getAudioTracks()) display.addTrack(track)
+            stream = display
+            micAudio = true
+          } catch {
+            notes.push('Microphone permission was refused — recording continues with screen only.')
+            stream = display
+          }
+        } else {
+          stream = display
+        }
+        if (systemAudio && !systemTrack) {
+          notes.push(
+            micAudio
+              ? 'The browser did not grant audio for this surface — the take carries the microphone only.'
+              : 'Video only — the browser did not grant audio for this surface.',
+          )
+        }
+        if (notes.length) setNotice(notes.join(' '))
+      } else if (surface === 'camera') {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          throw new Error('This browser does not support camera capture.')
+        }
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facing },
+          audio: mixMic,
+        })
+        if (!aliveRef.current) {
+          stream.getTracks().forEach((t) => t.stop())
+          return
         }
       } else {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true })
@@ -197,7 +306,7 @@ export function RecorderTool() {
         }
       }
       streamRef.current = stream
-      startMetering(stream)
+      startMetering(stream, mixCtxRef.current ?? undefined)
       // the self-view preview attaches itself from streamRef once this take
       // renders (see the preview effect below)
 
@@ -242,16 +351,22 @@ export function RecorderTool() {
         setError(
           surface === 'screen'
             ? 'Screen capture permission was refused (or the chooser was cancelled). Nothing was recorded — pick a surface and try again.'
-            : 'Microphone permission was refused. Nothing was recorded — grant access and try again.',
+            : surface === 'camera'
+              ? mixMic
+                ? 'Camera or microphone permission was refused. Nothing was recorded — allow access in the browser and try again.'
+                : 'Camera permission was refused. Nothing was recorded — allow the camera in the browser and try again.'
+              : 'Microphone permission was refused. Nothing was recorded — grant access and try again.',
         )
       } else if (e?.name === 'NotFoundError') {
-        setError('No capture surface or microphone was found on this device.')
+        setError('No capture surface, camera or microphone was found on this device.')
+      } else if (e?.name === 'OverconstrainedError') {
+        setError('This device has no camera for the requested facing — switch cameras and try again, or pick another surface.')
       } else {
         setError(e?.message || 'The recorder could not start in this browser.')
       }
       setPhase('idle')
     }
-  }, [surface, mixMic, quality, stopTracks, startMetering])
+  }, [surface, mixMic, systemAudio, facing, quality, stopTracks, startMetering])
 
   // keep the ref in sync with the visible timer
   useEffect(() => {
@@ -392,6 +507,41 @@ export function RecorderTool() {
     setConfirmDiscard(false)
   }, [])
 
+  // camera mode: flip front/back. The other side is probed before the choice
+  // is committed — a side that cannot be opened keeps the current camera and
+  // the honest reason is toasted, never silently swallowed. The probe's tracks
+  // are stopped immediately, and an unmount during the probe releases them.
+  const switchFacing = useCallback(async () => {
+    if (switchingCamera || countdown !== null) return
+    if (phase === 'recording' || phase === 'paused') return
+    const next = facing === 'user' ? 'environment' : 'user'
+    setSwitchingCamera(true)
+    try {
+      const probe = await navigator.mediaDevices?.getUserMedia({ video: { facingMode: next }, audio: false })
+      if (!aliveRef.current) {
+        probe?.getTracks().forEach((t) => t.stop())
+        return
+      }
+      if (!probe) {
+        toast.error('This browser does not offer camera selection.')
+        return
+      }
+      probe.getTracks().forEach((t) => t.stop())
+      setFacing(next)
+    } catch (err) {
+      const e = err as DOMException
+      toast.error(
+        e?.name === 'NotFoundError' || e?.name === 'OverconstrainedError'
+          ? 'No camera was found on that side of this device — staying on the current camera.'
+          : e?.name === 'NotAllowedError' || e?.name === 'PermissionDeniedError'
+            ? 'Camera permission was refused — staying on the current camera.'
+            : e?.message || 'The other camera could not be opened — staying on the current camera.',
+      )
+    } finally {
+      setSwitchingCamera(false)
+    }
+  }, [facing, phase, countdown, switchingCamera])
+
   const ext = 'webm'
 
   return (
@@ -421,11 +571,23 @@ export function RecorderTool() {
           >
             <Mic className="size-4" aria-hidden="true" /> Microphone
           </button>
+          <button
+            aria-label="Camera"
+            aria-pressed={surface === 'camera'}
+            onClick={() => {
+              setSurface('camera')
+              reset()
+            }}
+            disabled={phase === 'recording' || phase === 'paused'}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary disabled:opacity-50"
+          >
+            <Camera className="size-4" aria-hidden="true" /> Camera
+          </button>
         </div>
 
         {/* pre-record setup — narration mix, countdown, self-view, quality */}
         <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
-          {surface === 'screen' && phase !== 'recording' && phase !== 'paused' && (
+          {(surface === 'screen' || surface === 'camera') && phase !== 'recording' && phase !== 'paused' && (
             <label className="flex min-h-11 items-center gap-2.5 text-sm text-muted-foreground">
               <Switch
                 checked={mixMic}
@@ -434,6 +596,17 @@ export function RecorderTool() {
                 data-testid="recorder-mix-mic"
               />
               Mix in microphone (narration)
+            </label>
+          )}
+          {surface === 'screen' && phase !== 'recording' && phase !== 'paused' && (
+            <label className="flex min-h-11 items-center gap-2.5 text-sm text-muted-foreground">
+              <Switch
+                checked={systemAudio}
+                onCheckedChange={setSystemAudio}
+                aria-label="Include system or tab audio"
+                data-testid="recorder-system-audio"
+              />
+              Include system or tab audio
             </label>
           )}
           {phase !== 'recording' && phase !== 'paused' && (
@@ -448,7 +621,7 @@ export function RecorderTool() {
               Countdown before start
             </label>
           )}
-          {surface === 'screen' && (
+          {(surface === 'screen' || surface === 'camera') && (
             <label className="flex min-h-11 items-center gap-2.5 text-sm text-muted-foreground">
               <Switch
                 checked={showPreview}
@@ -459,7 +632,7 @@ export function RecorderTool() {
               Show live preview
             </label>
           )}
-          {surface === 'screen' && phase !== 'recording' && phase !== 'paused' && (
+          {(surface === 'screen' || surface === 'camera') && phase !== 'recording' && phase !== 'paused' && (
             <div className="flex min-h-11 items-center gap-2.5 text-sm text-muted-foreground">
               <span>Video quality</span>
               <Select value={quality} onValueChange={(v) => setQuality(v as VideoQuality)}>
@@ -477,13 +650,27 @@ export function RecorderTool() {
               </Select>
             </div>
           )}
+          {surface === 'camera' && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void switchFacing()}
+              disabled={phase === 'recording' || phase === 'paused' || countdown !== null || switchingCamera}
+              aria-label="Switch camera — front or back"
+              data-testid="recorder-switch-camera"
+              className="h-9 rounded-full px-3.5"
+            >
+              <SwitchCamera className="size-4" aria-hidden="true" />
+              {switchingCamera ? 'Checking camera…' : facing === 'user' ? 'Front camera' : 'Back camera'}
+            </Button>
+          )}
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           {phase === 'idle' && countdown === null && (
             <Button onClick={handleRecord} className="h-11">
               <CircleDot className="size-4" aria-hidden="true" />
-              {surface === 'screen' ? 'Record screen' : 'Record voice'}
+              {surface === 'screen' ? 'Record screen' : surface === 'camera' ? 'Record camera' : 'Record voice'}
             </Button>
           )}
           {phase === 'idle' && countdown !== null && (
@@ -588,19 +775,24 @@ export function RecorderTool() {
           </div>
         )}
 
-        {/* small self-view of the screen take — muted, so no feedback loop;
-            skipped entirely in mic mode, which has no video to show */}
-        {(phase === 'recording' || phase === 'paused') && surface === 'screen' && showPreview && (
-          <div className="mt-4 flex justify-end">
+        {/* small self-view of the video take — muted, so no feedback loop;
+            skipped entirely in mic mode, which has no video to show. The
+            camera preview is mirrored like a mirror is — the file is not. */}
+        {(phase === 'recording' || phase === 'paused') && (surface === 'screen' || surface === 'camera') && showPreview && (
+          <div className="mt-4 flex flex-col items-end gap-1">
             <video
               ref={videoRef}
               className="max-h-40 w-56 rounded-lg border bg-black object-contain"
+              style={surface === 'camera' && facing === 'user' ? { transform: 'scaleX(-1)' } : undefined}
               autoPlay
               muted
               playsInline
               aria-label="Recording preview"
               data-testid="recorder-preview"
             />
+            {surface === 'camera' && facing === 'user' && (
+              <p className="text-xs text-muted-foreground">Preview is mirrored; the recording is not.</p>
+            )}
           </div>
         )}
 
@@ -649,8 +841,9 @@ export function RecorderTool() {
 
         {phase === 'idle' && !error && (
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-            The browser will ask which screen, window or tab to capture (or for microphone access on voice
-            mode) — that prompt is the browser's own, and nothing records until you confirm it.
+            The browser will ask which screen, window or tab to capture — or for camera and microphone
+            access in camera and voice modes. That prompt is the browser's own, and nothing records until
+            you confirm it.
           </p>
         )}
       </div>

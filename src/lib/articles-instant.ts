@@ -69,7 +69,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
         heading: 'Crop, rotate and flip — the framing jobs',
         paragraphs: [
           'Crop takes an absolute pixel box — left, top, width, height — and applies it to every image in the batch, clamped to each image\u2019s own bounds so one setting always yields a valid rectangle per file. The clamping is stated, not silent: a box wider than the image crops to the image, it does not error the batch.',
-          'Rotate is quarter turns only — 90°, 180°, 270° — because quarter turns move pixels without resampling them: no blur, no interpolation softening, exactly the pixels you dropped in, rearranged. 90° and 270° swap the width and height, and the output preview reports the new dimensions.',
+          'Rotate has quarter turns — 90°, 180°, 270° — which move pixels without resampling them: no blur, no interpolation softening, exactly the pixels you dropped in, rearranged, with 90° and 270° swapping the width and height. A fine-angle dial from −180° to +180° straightens crooked shots; those angles resample, so the page says so instead of pretending they do not, and an Enlarge-background switch pads the canvas so the corners survive.',
           'Flip mirrors horizontally, vertically or both (both at once is a 180° rotation, and the page says so rather than pretending they differ). Together with crop, the framing jobs cover the pre-processing every screenshot, scan and marketplace photo needs before it is useful.',
         ],
       },

@@ -12,6 +12,17 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-08',
+    title: 'The inspiration batch, round two — deeper parity with the tools people already love',
+    items: [
+      'The Image Toolkit caught up with resizepixel.com where it counts: a draggable crop box with corner and edge handles on a live preview — ratio presets from 1:1 to A4 and the golden ratio, a rule-of-thirds grid, keyboard move and resize, Shift to break the ratio mid-drag — plus a Pixels/Percentage switch, fit-within presets that never distort, an honest enlarge warning, fine rotation from −180° to +180° with an enlarge-background option, and two whole new modes: Pixelate (the whole image or just a selection) and Black & White (shades of gray, or black and white only with an auto threshold).',
+      'Background Remover learned remove.bg\u2019s other trick: blur the original background behind a sharp cutout with a strength dial — and three generated sample scenes (balloon, mug, shapes) to try before your own photo.',
+      'Audio Toolkit grew a Tempo & key analyzer: an on-device BPM estimate and a musical key estimate with runner-up candidates, computed from the audio itself with a plain-language confidence — no metadata, nothing uploaded.',
+      'The recorder can now capture system or tab audio mixed with your narration, and record straight from the camera, front or back — with an honest note that the preview mirrors but the recording does not.',
+      'Screen Light gained a strobe with a rate dial and a flashing-light caution. The whiteboard learned shapes — rectangle, ellipse, line and arrow — plus redo, all riding the same stroke format the other devices already speak, so a shape drawn here appears there as a shape.',
+    ],
+  },
+  {
+    date: '2026-12-08',
     title: 'The inspiration batch — parity with the tools people already love',
     items: [
       'Four new tools, each closing a gap against a site people already use: Screen Light (full-screen color for video calls, reading, tracing and pixel sweeps — the whitescreen.online job), Prank Screens (the never-ending update screen and a hacker typer, with an exit only whoever set it up knows), Mini Arcade (Snake and Flappy with best scores kept on this device) and Card Validator (a Luhn check that shows its digit working, the issuer read from the IIN, and sandbox test cards for QA forms).',

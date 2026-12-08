@@ -42,10 +42,10 @@ const SEO_TITLES: Record<string, string> = {
   'images-to-pdf': 'Images to PDF — photos and scans into one PDF',
   'office-view': 'Word & Excel Viewer — open DOCX and XLSX online',
   'epub-view': 'EPUB Reader — read e-books in your browser',
-  'audio': 'Audio Toolkit — trim, merge and normalize audio',
+  'audio': 'Audio Toolkit — trim, merge, pitch, karaoke and analyze audio',
   'gif': 'GIF Studio — video to GIF or shrink a GIF',
   'frame-grab': 'Frame Grabber — pull PNG stills from any video',
-  'recorder': 'Screen & Mic Recorder — capture to a local file',
+  'recorder': 'Screen, Mic & Camera Recorder — capture to a local file',
   'upscaler': 'Image Upscaler — enlarge photos 2–4× locally',
   'archive': 'Archive Explorer — open TAR archives, extract',
   'file-tools': 'File Workshop — split, merge and rename files',
@@ -204,13 +204,13 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   'epub-view':
     'Read DRM-free EPUB books in the browser: paginated chapters, table of contents, text-size control and live progress. Rendered locally with epub.js.',
   audio:
-    'Cut a clip from a recording, join files, change speed, normalize loudness and add fades — rendered by Web Audio and exported as WAV or MP3 on your device.',
+    'Cut a clip from a recording, join files, change speed, normalize loudness and add fades, shift pitch, reduce vocals, and estimate a track\u2019s tempo and key \u2014 rendered by Web Audio and ffmpeg on your device, exported as WAV or MP3.',
   gif:
     'Convert video to a looping GIF with your own start, length, fps and width, or shrink a GIF by scaling and frame-skipping. Encoded locally, nothing uploaded.',
   'frame-grab':
     'Scrub a video and grab exact frames as PNGs at native resolution, or sweep the clip every N seconds and download the set as a ZIP. Fully local.',
   recorder:
-    'Record the screen, a window or a tab — with mic narration mixed in — or capture voice alone. Pause, resume, stop and download the WebM. Nothing leaves your device.',
+    'Record the screen, a window or a tab — with system or tab audio and mic narration mixed in — record from the camera front or back, or capture voice alone. Pause, resume, stop and download the WebM. Nothing leaves your device.',
   upscaler:
     'Enlarge images 2×, 3× or 4× with stepped high-quality resampling plus unsharp sharpening. Before/after sizes shown side by side. Runs in your browser.',
   archive:
@@ -596,11 +596,11 @@ export const APP_FAQS: Record<string, Faq[]> = {
     },
     {
       q: 'How does crop work for a batch of different-sized images?',
-      a: 'The box is absolute pixels — left, top, width, height — applied to every image and clamped to each image\u2019s own bounds, so one setting always produces a valid rectangle per file instead of erroring the batch.',
+      a: 'Drag the crop box on the live preview — by its body to move, by its corner and edge handles to resize — or type the exact left, top, width and height. Ratio presets (1:1, 4:3, 16:9, A4, the golden ratio and more) lock the box shape, and a rule-of-thirds grid helps you place it. The rectangle is applied to every image in the batch and clamped to each image\u2019s own bounds, so one setting always produces a valid rectangle per file instead of erroring the batch.',
     },
     {
       q: 'Does rotating blur the image?',
-      a: 'No — rotation is quarter turns only (90\u00b0, 180\u00b0, 270\u00b0), which move pixels without resampling them. Free-angle rotation would require interpolation and soften the image; this tool does not pretend otherwise. 90\u00b0 and 270\u00b0 swap the width and height.',
+      a: 'Quarter turns (90\u00b0, 180\u00b0, 270\u00b0) move pixels without resampling them — no blur at all, and 90\u00b0/270\u00b0 swap the width and height. There is also a fine-angle dial from \u2212180\u00b0 to +180\u00b0 for straightening shots: any other angle has to interpolate, which can soften detail slightly, and an Enlarge-background switch pads the canvas so corners are not cut.',
     },
   ],
   hash: [

@@ -2,6 +2,9 @@
 
 // Collaborative whiteboard. Strokes sync live: while drawing, point batches
 // are emitted every ~40ms; the relay appends them and mirrors to others.
+// Shape tools (rectangle / ellipse / line / arrow) keep the same stroke
+// format: their geometry is generated locally as a point batch and commits
+// as ONE segment on release, so every peer renders it from points alone.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RoomClient } from '@/lib/room-client'
@@ -10,7 +13,6 @@ import { uid } from '@/components/platform/session-view'
 import type { RoomSnapshot, Stroke } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
-import { Toggle } from '@/components/ui/toggle'
 import {
   Dialog,
   DialogContent,
@@ -31,12 +33,30 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { toast } from 'sonner'
-import { Download, Eraser, FileCode2, Keyboard, LayoutTemplate, Pencil, Trash2, Undo2 } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Circle,
+  Download,
+  Eraser,
+  FileCode2,
+  Keyboard,
+  LayoutTemplate,
+  Minus,
+  Pencil,
+  Redo2,
+  Square,
+  Trash2,
+  Undo2,
+  type LucideIcon,
+} from 'lucide-react'
 import { cn, humanError } from '@/lib/utils'
 
 const COLORS = ['#18181b', '#059669', '#dc2626', '#d97706', '#7c3aed', '#0ea5e9']
 const CANVAS_BG = '#ffffff'
 const EMIT_INTERVAL_MS = 40
+// Shape previews repaint on this clock instead of every pointermove — the
+// preview is a full redraw, wasteful to run per-move on large boards.
+const PREVIEW_INTERVAL_MS = 33
 const MAX_STROKES = 4000 // the relay's cap — redraw() must not walk unbounded history
 
 type TemplateId = 'blank' | 'grid' | 'swimlane' | 'retro'
@@ -137,17 +157,115 @@ function svgGuides(w: number, h: number, template: TemplateId): string {
   return el.join('')
 }
 
+// ------------------------------------------------------------ shape tools
+// Shapes ship as PLAIN POINT BATCHES — the stroke format is untouched. Each
+// generator below is pure geometry in the board's normalized [0, 1] space,
+// so every peer renders the identical shape from points alone; the whole
+// shape commits as ONE draw:segment under ONE stroke id on release.
+
+type ShapeToolId = 'rect' | 'ellipse' | 'line' | 'arrow'
+type ToolId = 'pen' | 'eraser' | ShapeToolId
+
+const ELLIPSE_SAMPLES = 72
+
+/** Toolbar tool switcher — a role="group" of aria-pressed buttons. */
+const TOOLS: Array<{ id: ToolId; label: string; key: string; icon: LucideIcon }> = [
+  { id: 'pen', label: 'Pen tool', key: 'P', icon: Pencil },
+  { id: 'eraser', label: 'Eraser tool', key: 'E', icon: Eraser },
+  { id: 'rect', label: 'Rectangle tool', key: 'R', icon: Square },
+  { id: 'ellipse', label: 'Ellipse tool', key: 'O', icon: Circle },
+  { id: 'line', label: 'Line tool', key: 'L', icon: Minus },
+  { id: 'arrow', label: 'Arrow tool', key: 'A', icon: ArrowUpRight },
+]
+
+/** Rectangle: the four corners as a closed 5-point polyline. */
+function rectPoints(a: [number, number], b: [number, number]): Array<[number, number]> {
+  return [
+    [a[0], a[1]],
+    [b[0], a[1]],
+    [b[0], b[1]],
+    [a[0], b[1]],
+    [a[0], a[1]],
+  ]
+}
+
+/** Ellipse: 72 samples around the drag's bounding box, closed with a repeat
+ * of the first point (the renderer draws open polylines). */
+function ellipsePoints(a: [number, number], b: [number, number]): Array<[number, number]> {
+  const cx = (a[0] + b[0]) / 2
+  const cy = (a[1] + b[1]) / 2
+  const rx = Math.abs(b[0] - a[0]) / 2
+  const ry = Math.abs(b[1] - a[1]) / 2
+  const pts: Array<[number, number]> = []
+  for (let i = 0; i < ELLIPSE_SAMPLES; i++) {
+    const t = (i / ELLIPSE_SAMPLES) * Math.PI * 2
+    pts.push([cx + rx * Math.cos(t), cy + ry * Math.sin(t)])
+  }
+  pts.push([pts[0][0], pts[0][1]])
+  return pts
+}
+
+/** Arrow: 2-point shaft plus two head wings in the SAME stroke, encoded as
+ * [origin, tip, wing1, tip, wing2] — the tip is retraced between the wings
+ * so the polyline draws two separate wing segments, not a chord across the
+ * head. */
+function arrowPoints(
+  a: [number, number],
+  b: [number, number],
+  strokeWidth: number,
+  w: number,
+  h: number,
+): Array<[number, number]> {
+  const pts: Array<[number, number]> = [
+    [a[0], a[1]],
+    [b[0], b[1]],
+  ]
+  // The head is computed in screen pixels — 12–16 px scaled by stroke width
+  // at a ~26° spread — so it looks right on THIS canvas, then stored
+  // normalized; peers render the same points through the same mapping.
+  const dx = (b[0] - a[0]) * w
+  const dy = (b[1] - a[1]) * h
+  if (Math.hypot(dx, dy) < 1) return pts
+  const headLen = Math.max(12, Math.min(16, strokeWidth * 3))
+  const spread = Math.PI / 7
+  const angle = Math.atan2(dy, dx)
+  for (const sign of [1, -1]) {
+    const t = angle + Math.PI + sign * spread
+    pts.push([b[0] + (Math.cos(t) * headLen) / w, b[1] + (Math.sin(t) * headLen) / h])
+  }
+  return [pts[0], pts[1], pts[2], pts[1], pts[3]]
+}
+
+/** Dispatch a shape drag to its generator (all points mode 'draw'). */
+function buildShapePoints(
+  kind: ShapeToolId,
+  origin: [number, number],
+  end: [number, number],
+  strokeWidth: number,
+  w: number,
+  h: number,
+): Array<[number, number]> {
+  if (kind === 'rect') return rectPoints(origin, end)
+  if (kind === 'ellipse') return ellipsePoints(origin, end)
+  if (kind === 'line') return [[origin[0], origin[1]], [end[0], end[1]]]
+  return arrowPoints(origin, end, strokeWidth, w, h)
+}
+
 // Cheat-sheet groups — lists only the shortcuts actually implemented in the
 // key listener below. Clear-all is deliberately absent: it stays behind its
-// confirmation dialog. This board draws freehand strokes only (no select,
-// rectangle, ellipse, arrow, line or text shapes in the stroke format), so
-// keys like V / R / O / A / T have no honest mapping and are not listed.
+// confirmation dialog. Shape tools ship as point batches (see the shape
+// generators above) — no new stroke format, so every key listed here maps
+// to something that really ships.
 const SHORTCUT_GROUPS: Array<{ title: string; items: Array<[string, string]> }> = [
   {
     title: 'Tools',
     items: [
       ['P', 'Switch to the pen (leaves eraser mode)'],
       ['E', 'Toggle the eraser on or off'],
+      ['R', 'Rectangle tool'],
+      ['O', 'Ellipse tool'],
+      ['L', 'Line tool'],
+      ['A', 'Arrow tool'],
       ['1–6', 'Pick a brush color'],
       ['[ / ]', 'Brush size down / up'],
     ],
@@ -157,6 +275,7 @@ const SHORTCUT_GROUPS: Array<{ title: string; items: Array<[string, string]> }> 
     items: [
       ['Esc', 'Cancel the stroke you are drawing'],
       ['Ctrl Z / ⌘ Z', 'Undo your last stroke'],
+      ['Ctrl ⇧ Z / Ctrl Y', 'Redo your last undo'],
     ],
   },
 ]
@@ -181,6 +300,16 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
   const currentRef = useRef<Stroke | null>(null)
   const pendingRef = useRef<number[][]>([])
   const lastEmitRef = useRef(0)
+  // In-flight SHAPE drag: the frozen tool kind plus the two anchor points.
+  // While it is set, pointer moves rebuild the shape preview locally and
+  // NOTHING is emitted — draw:segment is append-only, so streaming
+  // intermediate shape snapshots would bake every abandoned corner into the
+  // peers' polyline. The whole shape commits as one segment on release.
+  const shapeDragRef = useRef<{ kind: ShapeToolId; origin: [number, number]; last: [number, number] } | null>(null)
+  // Redo stack — full copies of own strokes this tab undid, newest last.
+  // Cleared on any new stroke and whenever a snapshot rewrites the board.
+  const redoStackRef = useRef<Stroke[]>([])
+  const lastPreviewRef = useRef(0)
   // Selected starter template — a purely local guide layer drawn under the
   // strokes; it never enters the draw:* protocol.
   const templateRef = useRef<TemplateId>('blank')
@@ -194,18 +323,29 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
   const [color, setColor] = useState(COLORS[0])
   const [size, setSize] = useState(4)
   const [erase, setErase] = useState(false)
+  // Base tool in use while the eraser is off ('pen' = freehand).
+  const [tool, setTool] = useState<'pen' | ShapeToolId>('pen')
   const [strokeCount, setStrokeCount] = useState(0)
+  // Reactive mirrors for the undo/redo buttons' disabled states — the
+  // underlying refs are not reactive.
+  const [ownStrokeCount, setOwnStrokeCount] = useState(0)
+  const [redoDepth, setRedoDepth] = useState(0)
   const [template, setTemplate] = useState<TemplateId>('blank')
   const [tplOpen, setTplOpen] = useState(false)
   const colorRef = useRef(color)
   const sizeRef = useRef(size)
   const eraseRef = useRef(erase)
+  const toolRef = useRef(tool)
   // Keep the pointer handlers in sync without re-subscribing anything.
   useEffect(() => {
     colorRef.current = color
     sizeRef.current = size
     eraseRef.current = erase
-  }, [color, size, erase])
+    toolRef.current = tool
+  }, [color, size, erase, tool])
+  // Active toolbar tool — the eraser overlays whatever base tool is picked.
+  const activeTool: ToolId = erase ? 'eraser' : tool
+  const ActiveIcon = TOOLS.find((t) => t.id === activeTool)?.icon ?? Pencil
 
   // ------------------------------------------------------------- rendering
   const redraw = useCallback(() => {
@@ -257,6 +397,7 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
       strokesRef.current.filter((s) => s.ownerId === mine).map((s) => s.strokeId),
     )
     setStrokeCount(strokesRef.current.length)
+    setOwnStrokeCount(myStrokeIdsRef.current.size)
     const wrap = wrapRef.current
     const canvas = canvasRef.current
     if (!wrap || !canvas) return
@@ -299,6 +440,12 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
       for (const s of strokesRef.current) {
         if (s.ownerId === mine) myStrokeIdsRef.current.add(s.strokeId)
       }
+      // The server's board is the new ground truth — a stored redo describes
+      // the pre-resync history, which may no longer match what the relay
+      // holds. Drop the stack rather than risk replaying ghosts.
+      redoStackRef.current = []
+      setRedoDepth(0)
+      setOwnStrokeCount(myStrokeIdsRef.current.size)
       setStrokeCount(strokesRef.current.length)
       redraw()
     },
@@ -330,6 +477,8 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     })
     const off3 = client.on('drawcleared', () => {
       strokesRef.current = []
+      redoStackRef.current = [] // the board is gone server-side — redo would resurrect ghosts
+      setRedoDepth(0)
       setStrokeCount(0)
       redraw()
     })
@@ -409,8 +558,17 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
       strokesRef.current = strokesRef.current.slice(-MAX_STROKES)
     }
     myStrokeIdsRef.current.add(stroke.strokeId)
-    pendingRef.current = [p]
+    // Shapes stream nothing while dragging: the preview is local-only until
+    // pointerup commits the final geometry as one segment (see onPointerUp).
+    const baseTool = toolRef.current
+    const kind: ShapeToolId | null = !eraseRef.current && baseTool !== 'pen' ? baseTool : null
+    shapeDragRef.current = kind ? { kind, origin: p, last: p } : null
+    pendingRef.current = kind ? [] : [p]
     setStrokeCount(strokesRef.current.length)
+    setOwnStrokeCount(myStrokeIdsRef.current.size)
+    // A fresh stroke invalidates redo — standard editor semantics.
+    redoStackRef.current = []
+    setRedoDepth(0)
     drawIncremental([p[0] - 0.001, p[1] - 0.001], p, stroke)
   }
 
@@ -418,6 +576,31 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     const current = currentRef.current
     if (!current) return
     const p = normPoint(e)
+    const drag = shapeDragRef.current
+    if (drag) {
+      drag.last = p
+      const last = current.points[current.points.length - 1]
+      if (Math.abs(last[0] - p[0]) < 0.0015 && Math.abs(last[1] - p[1]) < 0.0015) return
+      const canvas = canvasRef.current
+      if (!canvas) return
+      const dpr = window.devicePixelRatio || 1
+      // Rebuild the whole shape from the two anchors and swap it in — the
+      // preview renders through the normal stroke pipeline via redraw().
+      current.points = buildShapePoints(
+        drag.kind,
+        drag.origin,
+        p,
+        current.size,
+        canvas.width / dpr,
+        canvas.height / dpr,
+      )
+      const now = performance.now()
+      if (now - lastPreviewRef.current > PREVIEW_INTERVAL_MS) {
+        lastPreviewRef.current = now
+        redraw()
+      }
+      return
+    }
     const last = current.points[current.points.length - 1]
     if (Math.abs(last[0] - p[0]) < 0.0015 && Math.abs(last[1] - p[1]) < 0.0015) return
     current.points.push(p)
@@ -431,7 +614,28 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
   }
 
   function onPointerUp() {
-    if (!currentRef.current) return
+    const current = currentRef.current
+    if (!current) return
+    const drag = shapeDragRef.current
+    if (drag) {
+      shapeDragRef.current = null
+      // A click without a drag would emit a zero-length polyline, which no
+      // renderer paints — collapse it to a single dot point instead.
+      if (
+        Math.abs(drag.last[0] - drag.origin[0]) < 0.002 &&
+        Math.abs(drag.last[1] - drag.origin[1]) < 0.002
+      ) {
+        current.points = [drag.origin]
+      }
+      // One final batch: the whole shape rides as ONE segment under its ONE
+      // stroke id, so peers receive the exact final geometry in a single
+      // append and undo removes the shape as a whole.
+      pendingRef.current = [...current.points]
+      flushPending()
+      currentRef.current = null
+      redraw()
+      return
+    }
     flushPending()
     currentRef.current = null
   }
@@ -442,19 +646,71 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     for (let i = strokesRef.current.length - 1; i >= 0; i--) {
       const s = strokesRef.current[i]
       if (!myStrokeIdsRef.current.has(s.strokeId)) continue
+      let removed = false
       try {
-        await client.undoStroke(s.strokeId)
+        removed = await client.undoStroke(s.strokeId)
       } catch {
         toast.error('Could not undo, check the connection.')
         return
+      }
+      // Only a stroke the relay actually removed is redoable — if it was
+      // already gone (relay restart, someone's clear), re-emitting it later
+      // would resurrect a ghost the board no longer holds.
+      if (removed) {
+        redoStackRef.current = [...redoStackRef.current, { ...s, points: [...s.points] }]
+        setRedoDepth(redoStackRef.current.length)
       }
       // Acked (removed or already gone server-side) — drop it locally too.
       strokesRef.current = strokesRef.current.filter((x) => x.strokeId !== s.strokeId)
       myStrokeIdsRef.current.delete(s.strokeId)
       setStrokeCount(strokesRef.current.length)
+      setOwnStrokeCount(myStrokeIdsRef.current.size)
       redraw()
       return
     }
+  }
+
+  /**
+   * Redo the last own stroke this tab undid. Re-emitted with a FRESH stroke
+   * id on purpose: the relay does not dedupe ids — draw:segment APPENDS
+   * points to any stroke still living under the id it receives, so reusing
+   * the undone id could double the geometry wherever the undo event was
+   * missed (flaky peer, resync race). A fresh id makes redo an
+   * unconditional create; undo rights survive via the stable clientId
+   * ownership, exactly like any other stroke.
+   */
+  function redo() {
+    // Fire-and-forget emit like any stroke commit — offline it would strand
+    // a local-only ghost, so redo (unlike undo) stays a connected action.
+    if (!client || !connected) return
+    const entry = redoStackRef.current[redoStackRef.current.length - 1]
+    if (!entry) return
+    redoStackRef.current = redoStackRef.current.slice(0, -1)
+    setRedoDepth(redoStackRef.current.length)
+    const stroke: Stroke = {
+      strokeId: uid(),
+      ownerId: getClientId(),
+      color: entry.color,
+      size: entry.size,
+      mode: entry.mode,
+      points: entry.points.map((p) => [p[0], p[1]]),
+    }
+    strokesRef.current.push(stroke)
+    if (strokesRef.current.length > MAX_STROKES) {
+      strokesRef.current = strokesRef.current.slice(-MAX_STROKES)
+    }
+    myStrokeIdsRef.current.add(stroke.strokeId)
+    setStrokeCount(strokesRef.current.length)
+    setOwnStrokeCount(myStrokeIdsRef.current.size)
+    client.sendDrawSegment({
+      strokeId: stroke.strokeId,
+      ownerId: '',
+      color: stroke.color,
+      size: stroke.size,
+      mode: stroke.mode,
+      points: stroke.points,
+    })
+    redraw()
   }
 
   /**
@@ -465,11 +721,13 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
   function cancelStroke() {
     const current = currentRef.current
     if (!current) return
+    shapeDragRef.current = null
     currentRef.current = null
     pendingRef.current = []
     strokesRef.current = strokesRef.current.filter((s) => s.strokeId !== current.strokeId)
     myStrokeIdsRef.current.delete(current.strokeId)
     setStrokeCount(strokesRef.current.length)
+    setOwnStrokeCount(myStrokeIdsRef.current.size)
     redraw()
     if (!client) return
     client.undoStroke(current.strokeId).catch(() => {
@@ -481,15 +739,17 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
   // functions are re-created every render, so keep the refs fresh after each one.
   const undoRef = useRef(undo)
   const cancelStrokeRef = useRef(cancelStroke)
+  const redoRef = useRef(redo)
   useEffect(() => {
     undoRef.current = undo
     cancelStrokeRef.current = cancelStroke
+    redoRef.current = redo
   })
 
   // Keyboard shortcuts for the toolbar's non-destructive tools. Same rules of
   // engagement as the platform keyboard layer: never while typing in a field,
   // never while a dialog is open; the undo chord works even inside a field.
-  // Held keys never repeat a tool or mode switch (P / E / Esc); size and color
+  // Held keys never repeat a tool or mode switch (P / E / R / O / L / A / Esc); size and color
   // keys may repeat. Clear-all is button-only — it must keep its confirmation
   // dialog. There is no selection on this board, so Del/Backspace have no
   // honest target and are left to the browser.
@@ -499,9 +759,14 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
       const inDialog =
         target instanceof HTMLElement && target.closest('[role="dialog"]') != null
       if (e.metaKey || e.ctrlKey) {
-        if (!inDialog && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        const key = e.key.toLowerCase()
+        if (!inDialog && !e.altKey && key === 'z') {
           e.preventDefault()
-          void undoRef.current()
+          if (e.shiftKey) void redoRef.current()
+          else void undoRef.current()
+        } else if (!inDialog && !e.altKey && key === 'y') {
+          e.preventDefault()
+          void redoRef.current()
         }
         return
       }
@@ -512,6 +777,23 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
       } else if (e.key === 'p' || e.key === 'P') {
         if (e.repeat) return
         setErase(false)
+        setTool('pen')
+      } else if (e.key === 'r' || e.key === 'R') {
+        if (e.repeat) return
+        setErase(false)
+        setTool('rect')
+      } else if (e.key === 'o' || e.key === 'O') {
+        if (e.repeat) return
+        setErase(false)
+        setTool('ellipse')
+      } else if (e.key === 'l' || e.key === 'L') {
+        if (e.repeat) return
+        setErase(false)
+        setTool('line')
+      } else if (e.key === 'a' || e.key === 'A') {
+        if (e.repeat) return
+        setErase(false)
+        setTool('arrow')
       } else if (e.key === 'Escape') {
         if (e.repeat) return
         cancelStrokeRef.current()
@@ -537,6 +819,9 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
       await client.clearDrawing()
       strokesRef.current = []
       myStrokeIdsRef.current.clear()
+      redoStackRef.current = [] // wiped on purpose — nothing left to re-emit
+      setRedoDepth(0)
+      setOwnStrokeCount(0)
       setStrokeCount(0)
       redraw()
       toast.success('Board cleared for everyone.')
@@ -593,6 +878,17 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     setTimeout(() => URL.revokeObjectURL(url), 5000)
   }
 
+  // Tool switcher: the eraser overlays the picked tool; picking a real tool
+  // leaves eraser mode (same as the P key).
+  function selectTool(id: ToolId) {
+    if (id === 'eraser') {
+      setErase((prev) => !prev)
+      return
+    }
+    setTool(id)
+    setErase(false)
+  }
+
   return (
     <div className="space-y-3">
       {/* starter templates — visible at the empty board, or via the Templates button later */}
@@ -637,7 +933,7 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
             )}
             aria-hidden="true"
           >
-            {erase ? <Eraser className="size-4" /> : <Pencil className="size-4" />}
+            <ActiveIcon className="size-4" />
           </span>
           <div className="flex gap-1.5" role="radiogroup" aria-label="Brush color">
             {COLORS.map((c) => (
@@ -657,14 +953,31 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
               />
             ))}
           </div>
-          <Toggle
-            pressed={erase}
-            onPressedChange={setErase}
-            aria-label="Toggle eraser"
-            className="size-9 gap-0"
-          >
-            <Eraser className="size-4" />
-          </Toggle>
+          <div className="flex gap-1.5" role="group" aria-label="Drawing tool">
+            {TOOLS.map((t) => {
+              const active = activeTool === t.id
+              const ToolIcon = t.icon
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  data-testid={`canvas-tool-${t.id}`}
+                  aria-pressed={active}
+                  aria-label={t.label}
+                  title={`${t.label} (${t.key})`}
+                  onClick={() => selectTool(t.id)}
+                  className={cn(
+                    'flex size-9 items-center justify-center rounded-lg border transition-colors focus-visible:outline-2 focus-visible:outline-ring',
+                    active
+                      ? 'border-primary/40 bg-primary/10 text-primary'
+                      : 'border-border bg-muted/50 text-muted-foreground hover:border-primary/40 hover:bg-primary/10 hover:text-primary',
+                  )}
+                >
+                  <ToolIcon className="size-4" aria-hidden="true" />
+                </button>
+              )
+            })}
+          </div>
         </div>
 
         <div className="flex min-w-40 items-center gap-2.5">
@@ -737,8 +1050,27 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
               </div>
             </DialogContent>
           </Dialog>
-          <Button variant="ghost" size="sm" className="h-9 gap-1.5" onClick={undo} disabled={!connected}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-9 gap-1.5"
+            onClick={undo}
+            disabled={!connected || ownStrokeCount === 0}
+            aria-label="Undo your last stroke"
+            data-testid="canvas-undo"
+          >
             <Undo2 className="size-4" aria-hidden="true" /> Undo
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-9 gap-1.5"
+            onClick={redo}
+            disabled={!connected || redoDepth === 0}
+            aria-label="Redo your last undone stroke"
+            data-testid="canvas-redo"
+          >
+            <Redo2 className="size-4" aria-hidden="true" /> Redo
           </Button>
           <Button
             variant="ghost"

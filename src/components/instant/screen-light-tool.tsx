@@ -6,9 +6,11 @@
 // uniformity sweeps; or any custom hex from the picker. The setup screen
 // keeps every control reachable; the light itself is a fixed overlay that
 // shows nothing but the color — tap or arrow through the presets to sweep,
-// F toggles the browser's full screen, Esc always brings you back, and an
-// optional timer closes the lamp by itself. Works offline, nothing is sent:
-// the light is this tab painting a color, nothing more.
+// F toggles the browser's full screen, Esc always brings you back, an
+// optional timer closes the lamp by itself, and an optional strobe flashes
+// the color against black at 1-10 flashes per second (cautioned for
+// photosensitive people). Works offline, nothing is sent: the light is this
+// tab painting a color, nothing more.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Lightbulb } from 'lucide-react'
@@ -23,6 +25,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
+import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
@@ -72,6 +75,11 @@ export function ScreenLightTool() {
   // 0 = off; otherwise minutes until the light closes itself.
   const [timerMinutes, setTimerMinutes] = useState(0)
   const [active, setActive] = useState(false)
+  // Strobe: when on, the overlay alternates the current color with black at
+  // strobeHz flashes per second; strobeOn is which phase it is in right now.
+  const [strobe, setStrobe] = useState(false)
+  const [strobeOn, setStrobeOn] = useState(false)
+  const [strobeHz, setStrobeHz] = useState(4)
   // Fullscreen capability and the document's fullscreen state are probed
   // after mount (the deferred-probe pattern): these pages are
   // server-rendered, and a render-time check would mismatch.
@@ -97,6 +105,9 @@ export function ScreenLightTool() {
 
   const exitLight = useCallback(() => {
     setActive(false)
+    // end the strobe phase with the session — the interval's cleanup runs on
+    // this path too, and a re-entered light starts on the color, not mid-flash
+    setStrobeOn(false)
     // "Esc brings you back" means the regular page — if the light session
     // (or the user) put the document in full screen, undo that too.
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
@@ -105,10 +116,19 @@ export function ScreenLightTool() {
 
   const enterLight = useCallback(() => {
     setActive(true)
+    // a fresh session always starts on the color, never mid-flash
+    setStrobeOn(false)
     if (canFullscreen && !document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {})
     }
   }, [canFullscreen])
+
+  // Turning strobe off ends the black phase immediately, so the plain color
+  // and the brightness dimmer resume without waiting for a timer tick.
+  const toggleStrobe = useCallback((on: boolean) => {
+    setStrobe(on)
+    if (!on) setStrobeOn(false)
+  }, [])
 
   // Hand keyboard focus to the light once it exists, so Tab continues from
   // the overlay instead of the controls now hidden behind it. Deferred with
@@ -179,6 +199,19 @@ export function ScreenLightTool() {
     }, 1000)
     return () => window.clearInterval(id)
   }, [active, timerMinutes, exitLight])
+
+  // Strobe: alternate the overlay between the current color and black at the
+  // chosen rate — strobeOn flips every half-period, so strobeHz full flashes
+  // happen per second. The interval lives only while the light is on and
+  // strobing, and its cleanup runs on every path that ends the session (Esc,
+  // the auto-close timer, unmount) plus when the rate changes; tapping and
+  // arrow sweeps keep working underneath it. setState runs only from the
+  // interval callback, never synchronously in the effect body.
+  useEffect(() => {
+    if (!active || !strobe) return
+    const id = window.setInterval(() => setStrobeOn((v) => !v), Math.max(1, Math.round(500 / strobeHz)))
+    return () => window.clearInterval(id)
+  }, [active, strobe, strobeHz])
 
   // Leaving the page entirely should also leave full screen — the light is
   // gone, and a stranded fullscreen would surprise the next page.
@@ -304,6 +337,37 @@ export function ScreenLightTool() {
           </div>
         </div>
 
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="flex min-h-11 items-center gap-2.5 text-sm">
+              <Switch
+                checked={strobe}
+                onCheckedChange={toggleStrobe}
+                aria-label="Strobe (flashing)"
+                data-testid="screen-light-strobe"
+              />
+              Strobe (flashing)
+            </label>
+            <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
+              Flashing light — skip this around photosensitive people.
+            </p>
+          </div>
+          <div>
+            <Label htmlFor="screen-light-strobe-hz">Strobe rate — {strobeHz} flashes/s</Label>
+            <Slider
+              id="screen-light-strobe-hz"
+              data-testid="screen-light-strobe-hz"
+              aria-label="Strobe rate"
+              min={1}
+              max={10}
+              step={1}
+              value={[strobeHz]}
+              onValueChange={([v]) => setStrobeHz(v)}
+              className="mt-3"
+            />
+          </div>
+        </div>
+
         <div className="mt-5 border-t pt-4">
           <Button
             ref={goButtonRef}
@@ -342,16 +406,18 @@ export function ScreenLightTool() {
               }
             }}
             className="absolute inset-0 cursor-pointer select-none outline-none"
-            style={{ backgroundColor: color }}
+            style={{ backgroundColor: strobe && strobeOn ? '#000000' : color }}
           >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
-              style={{ backgroundColor: '#000000', opacity: (100 - brightness) / 100 }}
+              style={{ backgroundColor: '#000000', opacity: strobe ? 0 : (100 - brightness) / 100 }}
             />
           </div>
           <p role="status" className="sr-only">
-            Screen light on. Press Escape to exit.
+            {strobe
+              ? `Screen light on, flashing ${strobeHz} times per second. Press Escape to exit.`
+              : 'Screen light on. Press Escape to exit.'}
           </p>
         </div>
       )}

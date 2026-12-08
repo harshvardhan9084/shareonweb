@@ -5161,7 +5161,7 @@ export const APPS: AppDef[] = [
     status: 'live',
     tagline: 'Turn any screen into a light — full-screen white, warm or any color, for video calls, reading, tracing and pixel tests.',
     description:
-      'The full-screen color light the dedicated sites serve, computed right here: one tap turns the whole display into clean color — pure white as a soft box for video calls, makeup and reading; warm amber as a night lamp; black for OLED checks; red, green and blue for dead-pixel and backlight-uniformity sweeps; or any custom color with the picker. A brightness dimmer, an optional auto-close timer so the lamp never burns all night, and keyboard-first control: F for full screen, Esc to come back. The setup screen keeps everything reachable, the light itself shows nothing but light. Nothing is asked for and nothing is sent — the page keeps working offline.',
+      'The full-screen color light the dedicated sites serve, computed right here: one tap turns the whole display into clean color — pure white as a soft box for video calls, makeup and reading; warm amber as a night lamp; black for OLED checks; red, green and blue for dead-pixel and backlight-uniformity sweeps; or any custom color with the picker. A brightness dimmer, a strobe with its own rate dial and a flashing-light caution, an optional auto-close timer so the lamp never burns all night, and keyboard-first control: F for full screen, Esc to come back. The setup screen keeps everything reachable, the light itself shows nothing but light. Nothing is asked for and nothing is sent — the page keeps working offline.',
     icon: 'lightbulb',
     intents: [
       'white screen online',
