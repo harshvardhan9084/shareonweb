@@ -17,7 +17,7 @@ import { ArrowRight, Search } from 'lucide-react'
 import { getCategory, type AppDef } from '@/lib/registry'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 import { matchTools, relatedSeeds, searchSeeds, unslugifyQuery } from '@/lib/search-seeds'
-import { SITE_FEED_ALTERNATE_TYPES } from '@/lib/seo-pages'
+import { SITE_FEED_ALTERNATE_TYPES, clampDescription } from '@/lib/seo-pages'
 
 export const dynamicParams = true
 
@@ -58,7 +58,9 @@ export async function generateMetadata({
   const names = matches.slice(0, 4).map((a) => a.name).join(', ')
   return {
     ...base,
-    description: `${matches.length} free tool${matches.length === 1 ? '' : 's'} for “${query}” on ShareOnWeb: ${names}. No sign-up, nothing uploaded.`,
+    description: clampDescription(
+      `${matches.length} free tool${matches.length === 1 ? '' : 's'} for “${query}” on ShareOnWeb: ${names}. No sign-up, nothing uploaded.`,
+    ),
     openGraph: searchOg(query, slug, matches.length),
   }
 }
@@ -67,7 +69,11 @@ export async function generateMetadata({
 function searchOg(query: string, slug: string, matchCount: number): Metadata['openGraph'] {
   return {
     title: pageTitle(query),
-    description: `${matchCount} free tool${matchCount === 1 ? '' : 's'} for “${query}”.`,
+    // Same clamp as the meta description: unslugified queries are unbounded,
+    // so the OG card gets the ≤158 budget too.
+    description: clampDescription(
+      `${matchCount} free tool${matchCount === 1 ? '' : 's'} for “${query}”.`,
+    ),
     url: `${SITE_URL}/search/${slug}`,
     siteName: SITE_NAME,
     type: 'website',

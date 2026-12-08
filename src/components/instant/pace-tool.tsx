@@ -270,7 +270,7 @@ export function PaceTool() {
               ))}
             </div>
           </div>
-          <div className="max-h-80 overflow-y-auto">
+          <div tabIndex={0} aria-label="Race split table, scrollable" className="max-h-80 overflow-y-auto">
             <table className="w-full text-sm" data-testid="pace-split-table">
               <caption className="sr-only">Kilometre splits for the {race.label} at an even pace</caption>
               <thead>

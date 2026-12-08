@@ -239,11 +239,14 @@ export function PrivacyView() {
           renamed AI quota key, kontivo-ai-usage, works the same way with one
           difference: it is read as a fallback so a count saved under it continues
           under sow-ai-usage-v1, and the old key is left in place until you clear
-          your browser data. Two sessionStorage keys, both temporary: sow.client.id
-          holds a random per-tab identifier so items inside a session can be
-          labeled “mine”, and sow.report.tool.v1 carries the tool name once — from
-          a tool page’s report link into the request form — and is removed the
-          moment it is read. Both vanish when the tab closes. Clearing your
+          your browser data. Three sessionStorage keys, all temporary:
+          sow.client.id holds a random per-tab identifier so items inside a
+          session can be labeled “mine”, sow.report.tool.v1 carries the tool
+          name once — from a tool page’s report link into the request form —
+          and is removed the moment it is read, and sow-pw-handoff passes a
+          freshly generated password once — from the strength checker to the
+          password generator — and is removed as soon as it is read. All
+          three vanish when the tab closes. Clearing your
           browser’s site data removes every item above in one step.
         </ProseP>
       </div>
@@ -256,8 +259,9 @@ export function PrivacyView() {
           cache is versioned — v25 as of this writing; the current value is
           always at the top of public/sw.js) to make the product work
           offline. It precaches the
-          app shell, the instant tool pages and the immutable build assets those pages
-          reference, so a repeat visit opens instantly on a weak network and an
+          app shell, the ten most-used instant tool pages and the immutable build assets
+          those pages reference; every other page caches itself the first
+          time you open it. A repeat visit still opens instantly on a weak network and an
           installed app opens with no connection at all.
         </ProseP>
         <ProseP>

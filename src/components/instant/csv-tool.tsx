@@ -93,8 +93,12 @@ interface ParseResult {
   warnings: string[]
 }
 
-/** RFC 4180 parser with a custom delimiter. Returns rows plus honest warnings. */
-function parseCsv(src: string, delim: Delim): ParseResult {
+/** RFC 4180 parser with a custom delimiter. Returns rows plus honest warnings.
+ *  A leading UTF-8 BOM is stripped first: Excel-exported CSV starts with
+ *  U+FEFF, and left in place it would glue itself onto the first header
+ *  (`"\uFEFFname"`), breaking every obj.name lookup downstream. */
+function parseCsv(raw: string, delim: Delim): ParseResult {
+  const src = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw
   const rows: string[][] = []
   const warnings: string[] = []
   let field = ''
@@ -234,7 +238,10 @@ export function CsvTool() {
   const jsonParsed = useMemo(() => {
     if (dir !== 'json2csv' || input.trim() === '') return { ok: false as const, msg: '' }
     try {
-      const parsed: unknown = JSON.parse(input)
+      // Excel and friends may prepend a UTF-8 BOM; JSON.parse rejects it, so
+      // strip it before parsing like the CSV direction does.
+      const clean = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input
+      const parsed: unknown = JSON.parse(clean)
       let arr: unknown[]
       if (Array.isArray(parsed)) arr = parsed
       else if (parsed !== null && typeof parsed === 'object') {
@@ -349,7 +356,7 @@ export function CsvTool() {
                 </select>
               </div>
               {delimChoice === 'auto' && input.trim() !== '' && (
-                <p data-testid="csv-delim-detected" className="mt-1 text-xs text-muted-foreground">
+                <p data-testid="csv-delim-detected" role="status" className="mt-1 text-xs text-muted-foreground">
                   Detected: {SNIFF_LABEL[sniffed]}
                 </p>
               )}
@@ -454,7 +461,7 @@ export function CsvTool() {
                 onClick={() =>
                   dir === 'csv2json'
                     ? download(jsonOut, 'converted.json', 'application/json')
-                    : download(csvOut, 'converted.csv', 'text/csv')
+                    : download(`\uFEFF${csvOut}`, 'converted.csv', 'text/csv')
                 }
               >
                 <Download className="size-3.5" aria-hidden="true" />
@@ -462,7 +469,12 @@ export function CsvTool() {
               </Button>
             </div>
           </div>
-          <pre className="max-h-80 overflow-auto px-4 py-3 font-mono text-xs leading-relaxed">{outputText}</pre>
+          <pre
+            role="status"
+            tabIndex={0}
+            aria-label="Converted output, scrollable"
+            className="max-h-80 overflow-auto px-4 py-3 font-mono text-xs leading-relaxed"
+          >{outputText}</pre>
         </div>
       )}
     </div>

@@ -24,6 +24,25 @@ import type {
 export const CHUNK_SIZE = 256 * 1024
 export const MAX_FILE_BYTES = 50 * 1024 * 1024
 
+// The join ack is the one emit that can strand the whole UI (every other
+// action goes through the ack() util with 15-30 s timeouts) — give it the
+// same ceiling so a lost ack can never leave "Connecting…" forever.
+const JOIN_ACK_TIMEOUT_MS = 15000
+
+// Lean-snapshot pulls: one acked 'file:pull' delivers up to ~2 MB of stored
+// chunks as unicast 'file:chunk' events, so a full 50 MB file takes ~25
+// round trips. The relay caps pulls at 20/s — PULL_GAP_MS keeps the loop at
+// ~10/s so even a burst of concurrent downloads stays under the cap.
+const PULL_ACK_TIMEOUT_MS = 30000
+const PULL_GAP_MS = 100
+// After a pull ack, the batch rides in over the same socket (in order, before
+// the ack callback in practice) — but it must not be *assumed* instant: poll
+// the chunk ledger, bail early once quiet for PULL_QUIET_MS (some sent chunks
+// may be ones we already held, so the target count can stay out of reach),
+// and give up hard after PULL_STALL_MS.
+const PULL_QUIET_MS = 400
+const PULL_STALL_MS = 30000
+
 export type ConnState = 'connecting' | 'connected' | 'reconnecting' | 'offline' | 'closed'
 
 export interface RoomProfile {
@@ -58,6 +77,38 @@ interface AckResult {
   error?: string
   reason?: string
   [key: string]: unknown
+}
+
+/** One 'file:pull' ack: sent = chunks the relay emitted for this batch. */
+interface FilePullAck {
+  sent: number
+  receivedCount: number
+  complete: boolean
+  nextByte: number
+}
+
+/** The join ack never arrived inside JOIN_ACK_TIMEOUT_MS. */
+export class RoomJoinTimeoutError extends Error {
+  constructor(message = 'The session took too long to answer the join.') {
+    super(message)
+    this.name = 'RoomJoinTimeoutError'
+  }
+}
+
+/** The relay explicitly refused the join (ended / expired / unknown code). */
+export class RoomJoinRefusedError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'RoomJoinRefusedError'
+  }
+}
+
+/** The relay refused a chunk pull (unknown file / rate limit / not in a room). */
+export class FilePullRefusedError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'FilePullRefusedError'
+  }
 }
 
 // Relay endpoint. Build-time inlined from the environment; unset (or invalid)
@@ -103,6 +154,14 @@ export function getClientId(): string {
   }
 }
 
+/** Chunks land asynchronously — tiny polling sleeps, never a busy loop. */
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+/** Read-only empty set — `?? NO_CHUNKS` must never hand out a mutable set. */
+const NO_CHUNKS: ReadonlySet<number> = new Set<number>()
+
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -122,6 +181,16 @@ export class RoomClient {
   private listeners = new Map<string, Set<Listener>>()
   private joined = false
   private joinPromise: Promise<RoomSnapshot> | null = null
+  /** Chunk indexes this device already holds, per fileId (pull bookkeeping —
+   *  presence only, never the payload itself). Extended by every 'file:chunk'
+   *  event, broadcast or pull batch alike, and reseeded from each snapshot. */
+  private chunkPresence = new Map<string, Set<number>>()
+  /** Known chunk totals per fileId — pull offsets are computed against them. */
+  private chunkTotals = new Map<string, number>()
+  /** One pull loop per file — concurrent triggers share the in-flight job. */
+  private pullJobs = new Map<string, Promise<{ complete: boolean }>>()
+  /** Cancels the pending join attempt (its timeout timer) — used on disconnect. */
+  private joinCancel: (() => void) | null = null
   private lostSince: number | null = null
 
   constructor(code: string, profile: RoomProfile, relayUrl?: string) {
@@ -144,6 +213,29 @@ export class RoomClient {
       this.lostSince = null
       this.joined = false
       this.joinPromise = new Promise<RoomSnapshot>((resolve, reject) => {
+        let settled = false
+        // A lost join ack must never leave joinPromise pending forever (the
+        // UI would spin on "Connecting…" with no recovery): race the ack
+        // against a timer that rejects with a typed error and fires the same
+        // 'joinerror' event the refused-ack path uses, so the session view's
+        // dead-end renders. The timer is cleared the moment the ack lands.
+        const timer = setTimeout(() => {
+          if (settled) return
+          settled = true
+          this.joinCancel = null
+          this.emitLocal('joinerror', 'timeout')
+          reject(new RoomJoinTimeoutError())
+        }, JOIN_ACK_TIMEOUT_MS)
+        // The line dropping mid-join means the ack can never arrive — cancel
+        // instead of letting the timer later report a bogus 'timeout' while
+        // the client is honestly auto-reconnecting.
+        this.joinCancel = () => {
+          if (settled) return
+          settled = true
+          clearTimeout(timer)
+          this.joinCancel = null
+          reject(new Error('Join cancelled — the connection dropped before an answer.'))
+        }
         this.socket.emit(
           'join',
           {
@@ -151,16 +243,27 @@ export class RoomClient {
             name: this.profile.name,
             device: this.profile.device,
             clientId: getClientId(),
+            // Lean join: snapshots ship file METADATA only (no chunk payloads),
+            // so a room holding tens of MB of files never rides one huge frame
+            // into every late joiner. Chunks are fetched on demand through
+            // pullFile() ('file:pull'). Older relays ignore the flag and send
+            // the legacy fat snapshot — both shapes are handled below.
+            leanFiles: true,
           },
           (res: AckResult) => {
+            if (settled) return // late ack after a timeout/cancel — nothing to settle
+            settled = true
+            clearTimeout(timer)
+            this.joinCancel = null
             if (res.ok) {
               this.joined = true
+              this.seedChunkLedger(res.state as RoomSnapshot)
               this.emitLocal('conn', 'connected')
               if (wasLost) this.emitLocal('reconnected', {})
               resolve(res.state as RoomSnapshot)
             } else {
               this.emitLocal('joinerror', res.reason ?? res.error ?? 'unknown')
-              reject(new Error(res.error ?? 'Could not join session'))
+              reject(new RoomJoinRefusedError(res.error ?? 'Could not join session'))
             }
           },
         )
@@ -171,6 +274,8 @@ export class RoomClient {
     })
 
     this.socket.on('disconnect', (reason) => {
+      // The pending join can never be acked once the line is down.
+      this.joinCancel?.()
       if (reason === 'io server disconnect' || reason === 'io client disconnect') {
         this.emitLocal('conn', 'closed')
       } else {
@@ -190,12 +295,28 @@ export class RoomClient {
     )
     this.socket.on('text:new', (t: RelayChatMsg) => this.emitLocal('text', t))
     this.socket.on('text:cleared', () => this.emitLocal('textcleared', {}))
-    this.socket.on('file:new', (f: FileMeta) => this.emitLocal('filenew', f))
-    this.socket.on('file:chunk', (c: { fileId: string; index: number; data: string }) =>
-      this.emitLocal('filechunk', c),
-    )
+    this.socket.on('file:new', (f: FileMeta) => {
+      if (!this.chunkTotals.has(f.fileId)) this.chunkTotals.set(f.fileId, f.chunkCount)
+      if (!this.chunkPresence.has(f.fileId)) this.chunkPresence.set(f.fileId, new Set())
+      this.emitLocal('filenew', f)
+    })
+    this.socket.on('file:chunk', (c: { fileId: string; index: number; data: string }) => {
+      // Ledger first, listeners second: a pull loop polling between events
+      // must never see a delivered chunk that presence does not count yet.
+      let present = this.chunkPresence.get(c.fileId)
+      if (!present) {
+        present = new Set()
+        this.chunkPresence.set(c.fileId, present)
+      }
+      present.add(c.index)
+      this.emitLocal('filechunk', c)
+    })
     this.socket.on('file:complete', (c: { fileId: string }) => this.emitLocal('filecomplete', c))
-    this.socket.on('file:removed', (c: { fileId: string }) => this.emitLocal('fileremoved', c))
+    this.socket.on('file:removed', (c: { fileId: string }) => {
+      this.chunkPresence.delete(c.fileId)
+      this.chunkTotals.delete(c.fileId)
+      this.emitLocal('fileremoved', c)
+    })
     this.socket.on('draw:segment', (s: Stroke) => this.emitLocal('drawsegment', s))
     this.socket.on('draw:undo', (c: { strokeId: string }) => this.emitLocal('drawundo', c))
     this.socket.on('draw:cleared', () => this.emitLocal('drawcleared', {}))
@@ -273,12 +394,37 @@ export class RoomClient {
    * engine connection and dials again — same room, same code.
    */
   forceReconnect() {
+    // stopReconnecting() disabled auto-reconnection after a definitive
+    // refusal — an explicit re-dial re-arms it so the normal loop resumes.
+    this.socket.io.reconnection(true)
     try {
       this.socket.io.engine?.close()
     } catch {
       // engine may already be down; the connect() below re-dials anyway
     }
     if (!this.socket.connected) this.socket.connect()
+  }
+
+  /**
+   * Stop the background reconnection loop while keeping the client usable.
+   * A definitively refused join (session ended / expired / unknown code)
+   * otherwise re-fires on every reconnect against a refused code, forever.
+   * "Try again" (forceReconnect) re-arms auto-reconnection and dials again.
+   */
+  stopReconnecting() {
+    // Typed manager API. Also sets the manager's skipReconnect flag, so any
+    // already-scheduled reconnect attempt becomes a no-op — the rejoin storm
+    // stops immediately.
+    this.socket.io.reconnection(false)
+    if (this.socket.connected) {
+      // Tear the live link down too: a refused join has no room to stay in,
+      // and leaving it up would end in a bogus "reconnecting" state once the
+      // server pings the idle socket out (with auto-reconnection off, that
+      // state would never recover). socket.disconnect() reports one honest
+      // 'io client disconnect' and keeps the constructor handlers, so
+      // forceReconnect() still dials again afterwards.
+      this.socket.disconnect()
+    }
   }
 
   // ----------------------------------------------------------------- actions
@@ -326,7 +472,147 @@ export class RoomClient {
 
   async removeFile(fileId: string) {
     this.assertJoined()
-    await this.ack('file:remove', { fileId })
+    const res = await this.ack('file:remove', { fileId })
+    if (!res.ok) throw new Error(res.error ?? 'Could not remove the file')
+  }
+
+  /**
+   * Fetch the stored chunks of a file whose metadata arrived without
+   * payloads (lean join snapshot). Loops acked 'file:pull' requests — the
+   * relay unicasts each batch as regular 'file:chunk' events, merged by the
+   * normal handler — until every chunk is present locally, the relay has
+   * nothing new from the requested offset (the sender is still uploading),
+   * or the relay refuses (typed FilePullRefusedError). Paced well under the
+   * relay's 20 pulls/s cap. `complete` reports whether this device ended up
+   * holding every chunk — false simply means the rest is still on the
+   * sender's side; ask again later or let live broadcasts fill the row.
+   */
+  async pullFile(
+    fileId: string,
+    onProgress?: (received: number) => void,
+  ): Promise<{ complete: boolean }> {
+    this.assertJoined()
+    const inFlight = this.pullJobs.get(fileId)
+    if (inFlight) return inFlight
+    const job = this.runPullLoop(fileId, onProgress).finally(() => {
+      this.pullJobs.delete(fileId)
+    })
+    this.pullJobs.set(fileId, job)
+    return job
+  }
+
+  private async runPullLoop(
+    fileId: string,
+    onProgress?: (received: number) => void,
+  ): Promise<{ complete: boolean }> {
+    const chunkCount = this.chunkTotals.get(fileId)
+    if (chunkCount == null) {
+      throw new FilePullRefusedError('This file is no longer shared in the session.')
+    }
+    const countPresent = () => this.chunkPresence.get(fileId)?.size ?? 0
+    const firstMissing = () => {
+      const have = this.chunkPresence.get(fileId) ?? NO_CHUNKS
+      for (let i = 0; i < chunkCount; i++) if (!have.has(i)) return i
+      return null
+    }
+    const report = () => onProgress?.(countPresent())
+
+    const miss0 = firstMissing()
+    if (miss0 === null) {
+      report()
+      return { complete: true } // everything already merged (fat snapshot / live fill)
+    }
+
+    // fromByte is a byte offset into the file; fixed CHUNK_SIZE maps it
+    // straight to a chunk index. Ask for what is actually missing, so live
+    // chunks the row already merged are never re-fetched.
+    let fromByte = miss0 * CHUNK_SIZE
+    let lastFromByte = -1
+    // The relay skips chunks it does not store yet, so one batch can deliver
+    // beyond a still-missing index and the offset can revisit it once. The
+    // iteration ceiling is a hard backstop against any surprise cycle.
+    for (let guard = 0; guard <= chunkCount + 16; guard++) {
+      const before = countPresent()
+      const res = await this.ack<FilePullAck>('file:pull', { fileId, fromByte }, PULL_ACK_TIMEOUT_MS)
+      if (!res.ok) {
+        throw new FilePullRefusedError(
+          typeof res.error === 'string' && res.error ? res.error : 'The relay refused the download.',
+        )
+      }
+      // The acked batch arrives as unicast file:chunk events (merged by the
+      // normal handler). Wait for it to land before asking for more — both
+      // to keep the next request honest and to stay far below the pull cap.
+      await this.waitForChunkBatch(fileId, before + res.sent, onProgress)
+      report()
+      if (firstMissing() === null) return { complete: true }
+      if (res.sent === 0 || fromByte === lastFromByte) {
+        // Nothing (new) from this offset: the remaining chunks are still on
+        // the sender's side of an in-flight upload. Stop honestly — live
+        // broadcasts keep filling the row meanwhile.
+        return { complete: false }
+      }
+      lastFromByte = fromByte
+      const miss = firstMissing()
+      fromByte = miss !== null ? miss * CHUNK_SIZE : res.nextByte
+      await sleep(PULL_GAP_MS)
+    }
+    return { complete: firstMissing() === null }
+  }
+
+  /**
+   * Wait until the chunk ledger absorbs the batch the ack promised
+   * (target = held before + sent). Some sent chunks may be ones this device
+   * already held — the relay re-serves from the requested offset — so the
+   * target can legitimately stay out of reach: bail once the ledger goes
+   * quiet for PULL_QUIET_MS, and only a genuinely dead line (nothing at all
+   * within PULL_STALL_MS) throws.
+   */
+  private async waitForChunkBatch(
+    fileId: string,
+    target: number,
+    onProgress?: (received: number) => void,
+  ): Promise<void> {
+    const deadline = Date.now() + PULL_STALL_MS
+    let last = -1
+    let changedAt = Date.now()
+    for (;;) {
+      const now = this.chunkPresence.get(fileId)?.size ?? 0
+      if (now >= target) return
+      if (now !== last) {
+        last = now
+        changedAt = Date.now()
+        onProgress?.(now)
+      } else if (Date.now() - changedAt >= PULL_QUIET_MS) {
+        return
+      }
+      if (Date.now() >= deadline) {
+        throw new Error('The download stalled. Check the connection, then try again.')
+      }
+      await sleep(25)
+    }
+  }
+
+  /**
+   * Rebuild the pull ledger from a (re)join snapshot. Fat snapshots carry
+   * chunk arrays — mark what this device already holds; lean snapshots carry
+   * metadata only — everything needs pulling. Live 'file:chunk' events
+   * (broadcasts and pull batches alike) extend the ledger from here on, so
+   * a file mid-transfer when a lean joiner arrives keeps filling normally.
+   */
+  private seedChunkLedger(state: RoomSnapshot) {
+    this.chunkPresence.clear()
+    this.chunkTotals.clear()
+    if (!Array.isArray(state.files)) return
+    for (const f of state.files) {
+      this.chunkTotals.set(f.fileId, f.chunkCount)
+      const present = new Set<number>()
+      if (Array.isArray(f.chunks)) {
+        f.chunks.forEach((c, i) => {
+          if (c != null) present.add(i)
+        })
+      }
+      this.chunkPresence.set(f.fileId, present)
+    }
   }
 
   sendDrawSegment(stroke: Stroke) {
@@ -411,6 +697,9 @@ export class RoomClient {
           name: this.profile.name,
           device: this.profile.device,
           clientId: getClientId(),
+          // Same lean-join flag as the connect path — a rename re-joins and
+          // would otherwise pull the whole chunk payload snapshot back in.
+          leanFiles: true,
         },
         () => undefined,
       )

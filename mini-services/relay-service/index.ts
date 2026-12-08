@@ -59,6 +59,7 @@ const HOOK_BODY_MAX = 32 * 1024; // raw request body cap
 const HOOK_EVENT_BODY_MAX = 20 * 1024; // body bytes kept inside the event
 const HOOK_RATE_PER_MIN = 60; // per-IP, per minute
 const HOOK_RATE_WINDOW_MS = 60_000;
+const HOOK_RATE_MAP_MAX = 10_000; // bound the per-IP rate table itself
 const hookRate = new Map<string, { count: number; reset: number }>();
 
 // -- webhook custom response -------------------------------------------------
@@ -113,6 +114,101 @@ const LATEST_STATE_TYPES = new Set([
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24h — mirrors the Next.js API
 const MAX_SESSIONS = 5000;
 const TITLE_MAX = 80;
+
+// -- file transfer GC ---------------------------------------------------------
+// A sender dying mid-upload must not hold the room's 80MB file quota forever:
+// incomplete transfers whose last chunk is older than FILE_IDLE_GC_MS — or
+// whose owner is no longer in the room — are dropped by the periodic sweep,
+// broadcasting the same 'file:removed' event clients already handle.
+const FILE_IDLE_GC_MS = 5 * 60 * 1000;
+const FILE_GC_INTERVAL_MS = 60 * 1000;
+
+// -- WebRTC signaling cap -----------------------------------------------------
+// SDP offers/answers and ICE candidates need KBs, not the 5MB transport
+// ceiling — anything larger is refused instead of forwarded.
+const MAX_RTC_SIGNAL_BYTES = 64 * 1024;
+
+// -- per-socket event rate limiting -------------------------------------------
+// One malicious participant must not be able to flood room events at line
+// rate. Lightweight token bucket per socket per event class: tokens refill
+// continuously (capacity = burst), each accepted event consumes one.
+// Counters live in a bounded Map (periodic prune + disconnect cleanup).
+const RATE_CLASSES = {
+  // catch-all for acked room events (text, polls, doc, file control…)
+  generic: { capacity: 20, refillPerSec: 4 },
+  // chat messages: 10-burst, sustained 1/s
+  chat: { capacity: 10, refillPerSec: 1 },
+  // app:emit — reactions/captions can be chatty but not line-rate
+  app: { capacity: 30, refillPerSec: 6 },
+  // draw:segment — high-frequency strokes still need headroom
+  draw: { capacity: 60, refillPerSec: 12 },
+  // file:chunk — size/quota-capped elsewhere; bound the raw event rate.
+  // Burst (200) covers ANY single legit file (50MB = 200 chunks) even when
+  // each await-ack round trip is faster than the refill, so real transfers
+  // are never killed by the limiter.
+  fileChunk: { capacity: 200, refillPerSec: 200 },
+  // file:pull — lean-snapshot chunk fetches (2MB batches)
+  filePull: { capacity: 20, refillPerSec: 20 },
+  // rtc:signal — ICE trickle can burst, still bounded
+  signal: { capacity: 40, refillPerSec: 8 },
+} as const;
+type RateClass = keyof typeof RATE_CLASSES;
+/** event -> rate class + exceeded behavior. "ack" sends an honest error ack
+ *  (the client awaits it); "silent" drops the event (fire-and-forget client). */
+const EVENT_RATE_CLASS: Record<string, { cls: RateClass; mode: "ack" | "silent" }> = {
+  "text:send": { cls: "generic", mode: "ack" },
+  "text:clear": { cls: "generic", mode: "ack" },
+  "room:state": { cls: "generic", mode: "ack" }, // snapshots are expensive to build
+  "chat:send": { cls: "chat", mode: "ack" },
+  "poll:create": { cls: "generic", mode: "ack" },
+  "poll:vote": { cls: "generic", mode: "ack" },
+  "doc:update": { cls: "generic", mode: "ack" },
+  "app:emit": { cls: "app", mode: "ack" },
+  "draw:segment": { cls: "draw", mode: "silent" },
+  "draw:undo": { cls: "generic", mode: "ack" },
+  "draw:clear": { cls: "generic", mode: "ack" },
+  "rtc:signal": { cls: "signal", mode: "ack" },
+  "file:start": { cls: "generic", mode: "ack" },
+  "file:end": { cls: "generic", mode: "ack" },
+  "file:remove": { cls: "generic", mode: "ack" },
+  "file:chunk": { cls: "fileChunk", mode: "ack" },
+  "file:pull": { cls: "filePull", mode: "ack" },
+};
+const RATE_KEY_IDLE_MS = 60_000; // buckets idle this long are pruned
+const socketRates = new Map<string, { tokens: number; updated: number }>();
+
+/** Consume one token for (socket, class). Returns false when rate-limited. */
+function consumeRate(socketId: string, cls: RateClass): boolean {
+  const cfg = RATE_CLASSES[cls];
+  const key = `${socketId}|${cls}`;
+  const now = Date.now();
+  let bucket = socketRates.get(key);
+  if (!bucket || now - bucket.updated > RATE_KEY_IDLE_MS) {
+    bucket = { tokens: cfg.capacity, updated: now };
+    socketRates.set(key, bucket);
+  } else {
+    bucket.tokens = Math.min(cfg.capacity, bucket.tokens + ((now - bucket.updated) / 1000) * cfg.refillPerSec);
+  }
+  bucket.updated = now;
+  if (bucket.tokens < 1) return false;
+  bucket.tokens -= 1;
+  return true;
+}
+
+/** Drop idle buckets so the table cannot grow without bound. */
+function pruneSocketRates(): void {
+  const now = Date.now();
+  for (const [key, bucket] of socketRates) {
+    if (now - bucket.updated > RATE_KEY_IDLE_MS) socketRates.delete(key);
+  }
+}
+
+function forgetSocketRates(socketId: string): void {
+  const prefix = `${socketId}|`;
+  for (const key of socketRates.keys()) {
+    if (key.startsWith(prefix)) socketRates.delete(key);
+  }
+}
 // Codes whose registry row was swept after expiry; joins must keep answering
 // 'expired' for them (memory-only, pruned one further TTL later).
 const expiredCodes = new Map<string, number>(); // code -> swept at (ms)
@@ -175,6 +271,9 @@ interface FileItem {
   from: string;
   device: string;
   at: string;
+  /** Live-only (never meaningfully persisted): ms timestamp of the last
+   *  accepted chunk / start / end call — drives the abandoned-transfer GC. */
+  lastActivityAt?: number;
 }
 
 interface Stroke {
@@ -291,8 +390,11 @@ async function flushDirtyRooms(): Promise<void> {
     if (!room) continue;
     try {
       // The cast drops live-only fields (participants, receive counters) that
-      // intentionally never enter a snapshot.
-      await store.putRoom(buildRoomSnapshot(room as unknown as SnapshotRoomInput), roomTtlSec(code));
+      // intentionally never enter a snapshot. buildRoomSnapshot stringifies
+      // the snapshot once for its size guard — the same string is handed to
+      // the store so the persisted write never re-serializes multi-MB state.
+      const { snapshot, json } = buildRoomSnapshot(room as unknown as SnapshotRoomInput);
+      await store.putRoom(snapshot, roomTtlSec(code), json);
     } catch (err) {
       console.error(`[relay-service] failed to persist room ${code}:`, err);
       dirtyRooms.add(code); // retried on the next flush tick
@@ -317,17 +419,18 @@ function makeId(): string {
  * Collides against live rooms, ended codes and existing registry rows.
  */
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-function generateSessionCode(): string {
-  let code = "";
+/** Draw a free session code; null when 10 attempts all collided (caller must
+ *  refuse honestly instead of silently overwriting an existing session). */
+function generateSessionCode(): string | null {
   for (let attempt = 0; attempt < 10; attempt++) {
-    code = "";
+    let built = "";
     for (let i = 0; i < 6; i++) {
-      code += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
+      built += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
     }
-    if (!sessions.has(code) && !rooms.has(code) && !closedCodes.has(code) && !expiredCodes.has(code))
-      return code;
+    if (!sessions.has(built) && !rooms.has(built) && !closedCodes.has(built) && !expiredCodes.has(built))
+      return built;
   }
-  return code;
+  return null;
 }
 
 function sessionResponse(meta: SessionMeta) {
@@ -442,7 +545,21 @@ async function handleControlRequest(req: IncomingMessage, res: ServerResponse): 
     } else {
       rateEntry.count += 1;
     }
-    if (hookRate.size > 10_000) hookRate.clear();
+    // Bound the rate table by evicting EXPIRED windows first — a blanket
+    // clear() would wipe every live sender's limit at once, and under load
+    // that lets abusers restart their whole 60-minute budget mid-flood.
+    if (hookRate.size > HOOK_RATE_MAP_MAX) {
+      for (const [ip, entry] of hookRate) {
+        if (entry.reset < rateNow) hookRate.delete(ip);
+      }
+      // Still over cap (a flood of distinct live IPs)? Trim the oldest
+      // windows only — Map iteration is insertion-ordered.
+      while (hookRate.size > HOOK_RATE_MAP_MAX) {
+        const oldest = hookRate.keys().next();
+        if (oldest.done) break;
+        hookRate.delete(oldest.value);
+      }
+    }
 
     let rawCode = hookMatch[1];
     try {
@@ -599,8 +716,13 @@ async function handleControlRequest(req: IncomingMessage, res: ServerResponse): 
       }
     }
     const now = new Date();
+    const code = generateSessionCode();
+    if (!code) {
+      sendJson(res, 503, { error: "Could not allocate a free session code — try again in a moment" });
+      return true;
+    }
     const meta: SessionMeta = {
-      code: generateSessionCode(),
+      code,
       appId,
       title: title || null,
       createdAt: now.toISOString(),
@@ -794,8 +916,20 @@ function sanitizedPoll(poll: Poll) {
   };
 }
 
-/** Full room snapshot; files include the whole chunks array for late joiners. */
-function roomStatePayload(room: Room, selfId: string) {
+/**
+ * Full room snapshot for late joiners / refreshes.
+ *
+ * Default (legacy) shape keeps every file's WHOLE chunk array in the frame —
+ * required by clients that joined without `leanFiles: true`.
+ *
+ * Lean mode (`leanFiles: true` in the join/room:state payload) ships file
+ * METADATA only — no `chunks`. A room holding ~50-80MB of shared files would
+ * otherwise ride one multi-tens-of-MB socket frame into every phone that
+ * joins late and stall it for minutes. Lean clients fetch chunks on demand
+ * through the `file:pull` channel below.
+ */
+function roomStatePayload(room: Room, selfId: string, opts?: { leanFiles?: boolean }) {
+  const leanFiles = opts?.leanFiles === true;
   return {
     code: room.code,
     createdAt: room.createdAt,
@@ -810,21 +944,39 @@ function roomStatePayload(room: Room, selfId: string) {
     strokes: room.strokes.slice(),
     doc: room.doc ? { ...room.doc } : null,
     appEvents: room.appEvents.slice(),
-    files: Array.from(room.files.values()).map((f) => ({
-      fileId: f.fileId,
-      name: f.name,
-      relPath: f.relPath,
-      slot: f.slot,
-      ownerId: f.ownerId,
-      size: f.size,
-      type: f.type,
-      chunkCount: f.chunkCount,
-      chunks: f.chunks.slice(),
-      complete: f.complete,
-      from: f.from,
-      device: f.device,
-      at: f.at,
-    })),
+    files: Array.from(room.files.values()).map((f) =>
+      leanFiles
+        ? {
+            fileId: f.fileId,
+            name: f.name,
+            relPath: f.relPath,
+            slot: f.slot,
+            ownerId: f.ownerId,
+            size: f.size,
+            type: f.type,
+            chunkCount: f.chunkCount,
+            receivedBytes: f.receivedBytes,
+            complete: f.complete,
+            from: f.from,
+            device: f.device,
+            at: f.at,
+          }
+        : {
+            fileId: f.fileId,
+            name: f.name,
+            relPath: f.relPath,
+            slot: f.slot,
+            ownerId: f.ownerId,
+            size: f.size,
+            type: f.type,
+            chunkCount: f.chunkCount,
+            chunks: f.chunks.slice(),
+            complete: f.complete,
+            from: f.from,
+            device: f.device,
+            at: f.at,
+          },
+    ),
   };
 }
 
@@ -1005,12 +1157,23 @@ engineWithHandleRequest.handleRequest = (req, res) => {
  * Register an event whose client may pass an acknowledgement callback.
  * Guarantees the ack is invoked exactly once per invocation, and that a
  * thrown error in a handler does not crash the process.
+ *
+ * Events listed in EVENT_RATE_CLASS are also token-bucket limited per socket:
+ * "ack" mode answers with an honest error ack (the client awaits it),
+ * "silent" mode drops the event without answering (fire-and-forget clients).
  */
 function registerAcked(socket: Socket, event: string, handler: (payload: any, ack: Ack) => void): void {
+  const rate = EVENT_RATE_CLASS[event];
   socket.on(event, (...args: any[]) => {
     const last = args.length > 0 ? args[args.length - 1] : undefined;
     const ack: Ack = typeof last === "function" ? (last as Ack) : () => {};
     const payload = args.length > 0 ? args[0] : undefined;
+    if (rate && !consumeRate(socket.id, rate.cls)) {
+      if (rate.mode !== "silent") {
+        ack({ ok: false, error: "Rate limit reached — slow down a moment and try again." });
+      }
+      return;
+    }
     try {
       handler(payload, ack);
     } catch (err) {
@@ -1080,7 +1243,11 @@ io.on("connection", (socket) => {
     room.participants.set(socket.id, { id: socket.id, clientId, name, device, joinedAt: nowIso() });
     room.emptySince = null;
 
-    ack({ ok: true, selfId: socket.id, state: roomStatePayload(room, socket.id) });
+    ack({
+      ok: true,
+      selfId: socket.id,
+      state: roomStatePayload(room, socket.id, { leanFiles: payload?.leanFiles === true }),
+    });
     broadcastPresence(room); // to the whole room, including the new socket
     console.log(`[relay-service] ${socket.id} joined ${code} as ${name} (${device})`);
   });
@@ -1097,10 +1264,14 @@ io.on("connection", (socket) => {
   });
 
   // -- room state (refresh snapshot for the requesting socket) ---------------
-  registerAcked(socket, "room:state", (_payload, ack) => {
+  registerAcked(socket, "room:state", (payload, ack) => {
     const ctx = roomCtx(socket.id);
     if (!ctx) return ack({ ok: false, error: "Not in a room" });
-    ack({ ok: true, selfId: socket.id, state: roomStatePayload(ctx.room, socket.id) });
+    ack({
+      ok: true,
+      selfId: socket.id,
+      state: roomStatePayload(ctx.room, socket.id, { leanFiles: payload?.leanFiles === true }),
+    });
   });
 
   // -- text sharing ----------------------------------------------------------
@@ -1156,7 +1327,25 @@ io.on("connection", (socket) => {
     if (size > MAX_FILE_BYTES) {
       return ack({ ok: false, error: "File too large (max 50MB)" });
     }
-    if (roomFileReserved(ctx.room) + size > MAX_ROOM_FILE_BYTES) {
+
+    // Ownership: an existing fileId may only be overwritten by its own sender
+    // (the client's retry flow re-sends the same id after file:remove). A
+    // different device reusing the id would silently hijack or clobber
+    // someone else's in-flight/completed transfer — refuse honestly.
+    // Legacy snapshot rows without an ownerId stay overwritable (they cannot
+    // be attributed to anyone).
+    const existing = ctx.room.files.get(fileId);
+    if (
+      existing &&
+      typeof existing.ownerId === "string" &&
+      existing.ownerId !== ctx.participant.clientId
+    ) {
+      return ack({ ok: false, error: "This file id is already in use by another device" });
+    }
+    // Every surviving existing entry (same owner, or legacy unattributed) is
+    // replaced — its old reservation must not be double-counted here.
+    const replacedSize = existing ? existing.size : 0;
+    if (roomFileReserved(ctx.room) - replacedSize + size > MAX_ROOM_FILE_BYTES) {
       return ack({ ok: false, error: "Room file storage limit (80MB) reached" });
     }
 
@@ -1182,6 +1371,8 @@ io.on("connection", (socket) => {
       from: ctx.participant.name,
       device: ctx.participant.device,
       at: nowIso(),
+      // Live-only: drives the abandoned-transfer GC (see the fileGcTimer sweep).
+      lastActivityAt: Date.now(),
     };
     ctx.room.files.set(fileId, item);
 
@@ -1239,6 +1430,7 @@ io.on("connection", (socket) => {
     }
     file.receivedBytes = (file.receivedBytes || 0) + data.length;
     file.chunks[index] = data;
+    file.lastActivityAt = Date.now(); // GC freshness — the sender is alive
 
     socket.to(ctx.code).emit("file:chunk", { fileId, index, data }); // EXCEPT sender
     ack({ ok: true, received: file.receivedCount });
@@ -1250,6 +1442,7 @@ io.on("connection", (socket) => {
     const fileId = typeof payload?.fileId === "string" ? payload.fileId : "";
     const file = fileId ? ctx.room.files.get(fileId) : undefined;
     if (!file) return ack({ ok: false, error: "Unknown file" });
+    file.lastActivityAt = Date.now(); // the sender actively tried to finish
     if (file.receivedCount !== file.chunkCount) {
       // A permanently un-completable file must not be announced as delivered —
       // mid-join receivers would wait forever. Refuse and keep the partial
@@ -1270,12 +1463,73 @@ io.on("connection", (socket) => {
     const ctx = roomCtx(socket.id);
     if (!ctx) return ack({ ok: false, error: "Not in a room" });
     const fileId = typeof payload?.fileId === "string" ? payload.fileId : "";
-    if (!fileId || !ctx.room.files.delete(fileId)) {
-      return ack({ ok: false, error: "Unknown file" });
+    const file = fileId ? ctx.room.files.get(fileId) : undefined;
+    if (!file) return ack({ ok: false, error: "Unknown file" });
+    // Ownership: only the sender (or the room's first-joined participant —
+    // the same "host" convention the client panels use) may remove a file.
+    // Everyone else gets an honest refusal instead of silently deleting
+    // another device's transfer for every viewer.
+    const isOwner = typeof file.ownerId === "string" && file.ownerId === ctx.participant.clientId;
+    const host = sortedParticipants(ctx.room)[0];
+    const isHost = host?.id === socket.id;
+    if (!isOwner && !isHost) {
+      return ack({ ok: false, error: "Not your file — only the sender or the session host can remove it" });
     }
+    ctx.room.files.delete(fileId);
     io.to(ctx.code).emit("file:removed", { fileId }); // ALL sockets, including sender
     touchRoom(ctx.code);
     ack({ ok: true });
+  });
+
+  // -- file chunk pull (lean late joiners) -------------------------------------
+  // Clients that joined with `leanFiles: true` received file METADATA without
+  // chunk payloads. They fetch stored chunks here: emit { fileId, fromByte }
+  // and the relay unicasts the next batch of stored chunks as regular
+  // 'file:chunk' events (the same apply path as live transfers), then acks
+  // { sent, receivedCount, complete, nextByte }. Loop while sent > 0 and
+  // chunks are missing; fromByte is a byte offset into the file (chunks are
+  // fixed CHUNK_SIZE, so it maps straight to a chunk index).
+  registerAcked(socket, "file:pull", (payload, ack) => {
+    const ctx = roomCtx(socket.id);
+    if (!ctx) return ack({ ok: false, error: "Not in a room" });
+    const fileId = typeof payload?.fileId === "string" ? payload.fileId : "";
+    const file = fileId ? ctx.room.files.get(fileId) : undefined;
+    if (!file) return ack({ ok: false, error: "Unknown file" });
+    const fromByte = Number(payload?.fromByte ?? 0);
+    if (!Number.isFinite(fromByte) || fromByte < 0) {
+      return ack({ ok: false, error: "Invalid fromByte" });
+    }
+    const start = Math.floor(fromByte / CHUNK_SIZE);
+    if (!Number.isInteger(start) || start < 0) {
+      return ack({ ok: false, error: "Invalid fromByte" });
+    }
+
+    // Serve available chunks up to a per-pull byte budget — one pull never
+    // becomes a multi-MB frame; the client loops. Missing chunks (in-flight
+    // file) are skipped; `sent` tells the caller whether anything new landed.
+    const PULL_BATCH_B64 = 2 * 1024 * 1024;
+    let sent = 0;
+    let lastDelivered = -1;
+    let batchBytes = 0;
+    for (let i = start; i < file.chunkCount && batchBytes < PULL_BATCH_B64; i++) {
+      const data = file.chunks[i];
+      if (!data) continue;
+      io.to(socket.id).emit("file:chunk", { fileId, index: i, data }); // ONLY requester
+      batchBytes += data.length;
+      lastDelivered = i;
+      sent += 1;
+    }
+    const nextByte =
+      lastDelivered >= 0
+        ? Math.min((lastDelivered + 1) * CHUNK_SIZE, file.size)
+        : Math.min(start * CHUNK_SIZE, file.size);
+    ack({
+      ok: true,
+      sent,
+      receivedCount: file.receivedCount,
+      complete: file.complete,
+      nextByte,
+    });
   });
 
   // -- whiteboard --------------------------------------------------------------
@@ -1491,6 +1745,17 @@ io.on("connection", (socket) => {
     if (!payload || typeof payload !== "object" || !payload.data || typeof payload.data !== "object") {
       return ack({ ok: false, error: "Invalid signal payload" });
     }
+    // SDP/ICE need KBs; the transport ceiling is 5MB. Cap the forwarded
+    // signal honestly instead of letting one peer push huge frames around.
+    let dataSize = 0;
+    try {
+      dataSize = JSON.stringify(payload.data).length;
+    } catch {
+      return ack({ ok: false, error: "Signal payload is not serializable" });
+    }
+    if (dataSize > MAX_RTC_SIGNAL_BYTES) {
+      return ack({ ok: false, error: `Signal too large (max ${MAX_RTC_SIGNAL_BYTES / 1024} KB)` });
+    }
 
     const envelope = { from: socket.id, data: payload.data };
     const to = typeof payload.to === "string" ? payload.to : "";
@@ -1571,6 +1836,7 @@ io.on("connection", (socket) => {
   // -- disconnect --------------------------------------------------------------
   socket.on("disconnect", () => {
     removeFromRoom(socket.id);
+    forgetSocketRates(socket.id); // free this socket's rate buckets
     console.log(`[relay-service] ${socket.id} disconnected`);
   });
 });
@@ -1626,6 +1892,47 @@ const sweepTimer = setInterval(() => {
   }
 }, SWEEP_INTERVAL_MS);
 (sweepTimer as unknown as { unref?: () => void }).unref?.();
+
+/**
+ * Abandoned-transfer GC (runs every 60s, ahead of the 2h empty-room sweep).
+ *
+ * A sender dying mid-upload otherwise leaves its FileItem parked in the room
+ * forever, and a few aborted 50MB uploads lock the room's 80MB file quota for
+ * the whole session. Incomplete files are dropped when either:
+ *   - the last accepted chunk is older than FILE_IDLE_GC_MS (5 min), or
+ *   - the owner is no longer a participant of the room (checked by the
+ *     stable clientId, so a quick reconnect with a fresh socket id keeps
+ *     the transfer alive).
+ * Clients learn about the drop via the same 'file:removed' broadcast the
+ * manual removal uses; freed entries release roomFileReserved/roomFileBytes
+ * immediately (both are computed from room.files on demand). The same tick
+ * also prunes idle per-socket rate buckets.
+ */
+const fileGcTimer = setInterval(() => {
+  const now = Date.now();
+  for (const [code, room] of rooms) {
+    let dropped = 0;
+    for (const [fileId, file] of Array.from(room.files)) {
+      if (file.complete) continue;
+      const lastActive = file.lastActivityAt ?? Date.parse(file.at);
+      const idleMs = now - (Number.isFinite(lastActive) ? lastActive : now);
+      const ownerPresent =
+        typeof file.ownerId === "string" &&
+        Array.from(room.participants.values()).some((p) => p.clientId === file.ownerId);
+      if (idleMs > FILE_IDLE_GC_MS || !ownerPresent) {
+        room.files.delete(fileId);
+        io.to(code).emit("file:removed", { fileId }); // ALL sockets clean up the row
+        dropped++;
+      }
+    }
+    if (dropped > 0) {
+      touchRoom(code); // reservations shrank — persist the freed state
+      console.log(`[relay-service] gc: dropped ${dropped} abandoned transfer(s) in room ${code}`);
+    }
+  }
+  pruneSocketRates(); // keep the per-socket rate table bounded
+}, FILE_GC_INTERVAL_MS);
+(fileGcTimer as unknown as { unref?: () => void }).unref?.();
 
 // ---------------------------------------------------------------------------
 // Persistence flush loop + boot restore + graceful shutdown

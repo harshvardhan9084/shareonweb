@@ -6,7 +6,7 @@
 // the progress bar. Deterministic scheduler, all client-side; the plan and
 // its ticks persist in this browser (house store shape).
 
-import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -57,7 +57,12 @@ function load(): Stored | null {
 }
 
 const SAMPLE: Stored = {
-  examDate: dateFromNow(21),
+  // examDate stays '' here on purpose: module scope runs at build time during
+  // prerender, so a dateFromNow() call here would bake the build-day date
+  // into the static HTML — the exam-date input value, the countdown text and
+  // the "every day until" hint all render it. The device clock stamps the
+  // real date after mount (see the effect in StudyPlannerTool).
+  examDate: '',
   hoursPerDay: '3',
   topics: [
     { id: 't1', name: 'Thermodynamics', weight: 5, confidence: 30 },
@@ -91,10 +96,19 @@ function write(next: Stored) {
 
 function subscribe(listener: () => void) {
   listeners.add(listener)
-  window.addEventListener('storage', listener)
+  // Cross-tab 'storage' events are not free: notifying while the cache still
+  // holds the old object makes getSnapshot return the same reference, so
+  // useSyncExternalStore bails out and the other tab's write never renders
+  // (the next local write would then silently overwrite it). Drop the cache
+  // first — the next getSnapshot re-reads storage and returns a fresh object.
+  const onStorage = () => {
+    cache = null
+    listener()
+  }
+  window.addEventListener('storage', onStorage)
   return () => {
     listeners.delete(listener)
-    window.removeEventListener('storage', listener)
+    window.removeEventListener('storage', onStorage)
   }
 }
 
@@ -216,14 +230,43 @@ function ProgressRing({ done, total, label, testid }: { done: number; total: num
 }
 
 export function StudyPlannerTool() {
+  // Server snapshot: the neutral sample — examDate '' keeps the static HTML
+  // clock-free; the real stored (or stamped sample) values arrive with the
+  // client snapshot after hydration.
   const state = useSyncExternalStore(subscribe, read, () => SAMPLE)
   const [name, setName] = useState('')
   const [weight, setWeight] = useState('3')
   const [confidence, setConfidence] = useState('40')
   const [hoursPerDay, setHoursPerDay] = useState(state.hoursPerDay)
   const [examDate, setExamDate] = useState(state.examDate)
+  // the date input's min is set after mount — a render-time todayYMD() would
+  // bake the build-day date into the prerendered min attribute
+  const [minDate, setMinDate] = useState<string | undefined>(undefined)
 
-  const daysLeft = Math.round((new Date(state.examDate + 'T00:00:00').getTime() - new Date(todayYMD() + 'T00:00:00').getTime()) / 86400000)
+  // One deferred mount probe: sync the inputs seeded from the neutral server
+  // snapshot with the real stored values, stamp the untouched sample's exam
+  // date from the device clock, and set the date input's min. Every clock
+  // read lives here — after mount — never at module scope, which runs at
+  // build time and would bake build-day dates into the prerendered page.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      let cur = read()
+      if (cur === SAMPLE) {
+        cur = { ...SAMPLE, examDate: dateFromNow(21) }
+        write(cur)
+      }
+      setExamDate(/^\d{4}-\d{2}-\d{2}$/.test(cur.examDate) ? cur.examDate : '')
+      setHoursPerDay(cur.hoursPerDay)
+      setMinDate(todayYMD())
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  // days until the exam; null while no valid exam date is set — that is also
+  // the neutral static-HTML state, since the server snapshot ships ''
+  const daysLeft = /^\d{4}-\d{2}-\d{2}$/.test(state.examDate)
+    ? Math.round((new Date(state.examDate + 'T00:00:00').getTime() - new Date(todayYMD() + 'T00:00:00').getTime()) / 86400000)
+    : null
 
   const addTopic = useCallback(() => {
     if (!name.trim()) return
@@ -315,13 +358,13 @@ export function StudyPlannerTool() {
       <div className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4">
         <div>
           <Label htmlFor="sp-date" className="text-xs font-medium text-muted-foreground">Exam date</Label>
-          <Input id="sp-date" type="date" value={examDate} min={todayYMD()} onChange={(e) => setExamDate(e.target.value)} className="mt-1.5" aria-label="Exam date" />
+          <Input id="sp-date" type="date" value={examDate} min={minDate} onChange={(e) => setExamDate(e.target.value)} className="mt-1.5" aria-label="Exam date" />
         </div>
         <div>
           <Label htmlFor="sp-hours" className="text-xs font-medium text-muted-foreground">Hours per day</Label>
           <Input id="sp-hours" inputMode="decimal" value={hoursPerDay} onChange={(e) => setHoursPerDay(e.target.value)} className="mt-1.5 w-24" aria-label="Hours per day" />
         </div>
-        <Button className="h-10" onClick={generate} disabled={state.topics.length === 0 || daysLeft < 1}>
+        <Button className="h-10" onClick={generate} disabled={state.topics.length === 0 || daysLeft === null || daysLeft < 1}>
           {state.generated ? 'Regenerate plan' : 'Build the plan'}
         </Button>
         {state.generated && (
@@ -333,8 +376,12 @@ export function StudyPlannerTool() {
             <RotateCcw className="size-4" aria-hidden="true" /> Clear
           </Button>
         )}
-        <p className={cn('text-sm', daysLeft < 1 ? 'text-destructive' : 'text-muted-foreground')}>
-          {daysLeft < 1 ? 'The exam date has passed — pick a new one.' : `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`}
+        <p className={cn('text-sm', daysLeft !== null && daysLeft < 1 ? 'text-destructive' : 'text-muted-foreground')}>
+          {daysLeft === null
+            ? 'Pick an exam date to start the countdown.'
+            : daysLeft < 1
+              ? 'The exam date has passed — pick a new one.'
+              : `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`}
         </p>
       </div>
 
@@ -447,7 +494,7 @@ export function StudyPlannerTool() {
         </div>
       )}
 
-      {!state.generated && state.topics.length > 0 && daysLeft >= 1 && (
+      {!state.generated && state.topics.length > 0 && daysLeft !== null && daysLeft >= 1 && (
         <p className="mt-5 rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
           {state.topics.length} topics ready — press “Build the plan” and every day until {state.examDate} gets its list.
         </p>

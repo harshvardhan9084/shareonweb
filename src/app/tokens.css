@@ -22,7 +22,12 @@
  *     THE green: filled controls, links, focus, positive status, the mark's
  *     connectors, the wordmark, the browser theme colour. Dark sibling
  *     #1cab8d · oklch(0.664 0.121 173.5); wordmark-on-dark steps brighter to
- *     #3cc9a9 (same hue). There is no second green anywhere.
+ *     #3cc9a9 (same hue). There is no second green anywhere. UI tokens note:
+ *     light-mode --primary and --positive sit one accessible step darker,
+ *     oklch(0.5 0.106 173.5) ≈ #00765e, so small status text clears WCAG
+ *     1.4.3 (5.24:1 on --background, 5.51:1 on --card, 4.56:1 on the 10%
+ *     primary tint); the brand swatch, theme colour and print value stay
+ *     #00866d.
  *  2. POOL CYAN      #079fc2  · oklch(0.651 0.118 221.1)
  *     The mark's share nodes and cyan data accents. Dark sibling #2ab3d6.
  *  3. MIST TINT      #f2f9fb
@@ -31,7 +36,9 @@
  *     Every surface and text step. No pure white, no pure black, no untinted
  *     grey — retinted from 163 to the anchor hue 173 in the dedupe pass.
  *  5. CAUTION AMBER  oklch(0.769 0.188 70.08)  (--warning)
- *  6. ALERT RED      oklch(0.577 0.245 27.325) (--destructive)
+ *  6. ALERT RED      oklch(0.577 0.245 27.325); light --destructive steps
+ *     darker to oklch(0.55 0.245 27.325) ≈ #dd0000 so small error copy clears
+ *     WCAG 1.4.3 (4.84:1 on --background); print keeps the deeper #b91c1c.
  *
  * Charts draw from the same six swatches (green, cyan, amber, red, plus the
  * ink step) — chart tokens are references, not new colours. The mark family
@@ -50,8 +57,10 @@
   --popover: oklch(0.995 0.004 173);
   --popover-foreground: oklch(0.215 0.017 173);
 
-  /* accent signal — SIGNAL GREEN, the one green */
-  --primary: oklch(0.553 0.106 173.5);
+  /* accent signal — SIGNAL GREEN, the one green.
+     Light mode sits one step darker than the brand swatch so 12-14px status
+     text clears 1.4.3 on --background, --card and the 10% primary tint. */
+  --primary: oklch(0.5 0.106 173.5);
   --primary-foreground: oklch(0.985 0.004 173);
   --ring: oklch(0.553 0.106 173.5);
 
@@ -62,7 +71,9 @@
   --muted-foreground: oklch(0.485 0.022 173);
   --accent: oklch(0.935 0.016 173);
   --accent-foreground: oklch(0.24 0.015 173);
-  --destructive: oklch(0.577 0.245 27.325);
+  /* light: one step darker than ALERT RED — every text-sm text-destructive
+     error paragraph clears 4.5:1 (print block keeps the deeper #b91c1c) */
+  --destructive: oklch(0.55 0.245 27.325);
   --border: oklch(0.895 0.018 173);
   --input: oklch(0.895 0.018 173);
 
@@ -74,10 +85,12 @@
   --stage-muted: oklch(0.72 0.014 173);
   --stage-border: oklch(1 0 0 / 12%);
 
-  /* status colours — positive is the green family, not a new colour */
+  /* status colours — positive is the green family, not a new colour.
+     Light value mirrors the accessible --primary step (status text renders
+     at 10-14px); dark mode keeps the brightened sibling. */
   --warning: oklch(0.769 0.188 70.08);
   --warning-foreground: oklch(0.205 0.02 70);
-  --positive: oklch(0.553 0.106 173.5);
+  --positive: oklch(0.5 0.106 173.5);
 
   /* charts: references into the palette (green, cyan, amber, red, ink) */
   --chart-1: oklch(0.553 0.106 173.5);

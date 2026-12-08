@@ -292,6 +292,10 @@ export function DiscoverView() {
   // The combobox popup — the same condition that rendered the list before;
   // the ARIA wiring reuses it for aria-expanded.
   const suggestionsOpen = focused && results.length > 0
+  // A panel (suggestion listbox OR the "nothing matches" note) is visible
+  // whenever the field is focused with non-empty text, so that — not
+  // suggestionsOpen alone — is what aria-expanded must report.
+  const searchPanelOpen = focused && query.trim().length > 0
   // Registry-derived numbers are module constants (see the top of the file):
   // the registry never changes at runtime, so recomputing them per render —
   // per keystroke, really — was pure waste.
@@ -488,7 +492,7 @@ export function DiscoverView() {
                 }}
                 onFocus={() => setFocused(true)}
                 onKeyDown={onSearchKeyDown}
-                aria-expanded={suggestionsOpen}
+                aria-expanded={searchPanelOpen}
                 aria-controls={listId}
                 aria-autocomplete="list"
                 aria-activedescendant={
@@ -572,7 +576,7 @@ export function DiscoverView() {
                 </ul>
               )}
               {focused && query.trim() && results.length === 0 && (
-                <div className="absolute inset-x-0 top-full z-50 mt-2 rounded-xl border bg-popover p-4 text-left text-sm text-muted-foreground shadow-sm">
+                <div role="status" className="absolute inset-x-0 top-full z-50 mt-2 rounded-xl border bg-popover p-4 text-left text-sm text-muted-foreground shadow-sm">
                   Nothing matches “{query}” yet. The catalog grows around real intentions. Try
                   “send photos”, “draw together” or “poll”.
                 </div>

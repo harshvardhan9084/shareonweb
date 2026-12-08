@@ -226,17 +226,26 @@ function GpaTab() {
   const update = (id: number, patch: Partial<CourseRow>) =>
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)))
 
-  const { gpa, credits, points } = useMemo(() => {
+  const { gpa, credits, points, skipped } = useMemo(() => {
     let credits = 0
     let points = 0
+    let skipped = 0
     for (const r of rows) {
       const c = Number(r.credits)
       if (!Number.isFinite(c) || c <= 0) continue
-      const letter = r.grade.trim().toUpperCase()
+      // A CJK IME types full-width ＋/－; normalize to ASCII so "B＋" parses
+      // like "B+" instead of falling through as garbage.
+      const letter = r.grade.trim().toUpperCase().replace(/\uFF0B/g, '+').replace(/\uFF0D/g, '-')
       let p = GPA_POINTS[letter]
       if (p === undefined) {
         const pct = parsePct(r.grade)
-        if (pct === null) continue
+        if (pct === null) {
+          // Grade text that matches nothing ("A plus", "B＋") would silently
+          // shrink the GPA base — count it so the result can say so. An
+          // empty grade is a row not filled in yet, not a parse failure.
+          if (r.grade.trim() !== '') skipped += 1
+          continue
+        }
         // Percent → the standard letter band → points.
         const letter2 = letterFromPercent(pct, [
           { letter: 'A', min: 90 }, { letter: 'B', min: 80 }, { letter: 'C', min: 70 }, { letter: 'D', min: 60 },
@@ -247,7 +256,7 @@ function GpaTab() {
       credits += c
       points += p * c
     }
-    return { gpa: credits > 0 ? points / credits : null, credits, points }
+    return { gpa: credits > 0 ? points / credits : null, credits, points, skipped }
   }, [rows])
 
   return (
@@ -324,7 +333,17 @@ function GpaTab() {
           <p className="mt-1 text-xs text-muted-foreground">
             Σ(grade points × credits) ÷ Σ(credits) = {points.toFixed(1)} ÷ {credits} credit hours, unweighted 4.0 scale. Pass/fail and plus-only schemes (A+ above 4.0) vary by school — this is the standard mapping.
           </p>
+          {skipped > 0 && (
+            <p className="mt-2 text-xs font-medium text-amber-600 dark:text-amber-400" role="status">
+              {skipped} row{skipped === 1 ? '' : 's'} skipped — grade text didn’t match a known grade (e.g. “A plus”, full-width “＋”), so the GPA covers only the rows that parsed. Fix the text or the credits to include them.
+            </p>
+          )}
         </div>
+      )}
+      {gpa === null && skipped > 0 && (
+        <p className="rounded-lg border border-amber-600/40 bg-amber-500/10 px-3 py-2 text-xs leading-relaxed text-amber-800 dark:text-amber-300" role="status">
+          Nothing to average yet — {skipped} row{skipped === 1 ? '' : 's'} skipped because the grade text didn’t match a known grade (e.g. “A plus”, full-width “＋”).
+        </p>
       )}
     </div>
   )

@@ -12,6 +12,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { consumeAiLimit, rateHeaders, acquireSlot, releaseSlot } from '@/lib/ai-limiter'
 import { runAi, AiUnavailableError, type AiTask } from '@/lib/ai-providers'
 
+// Serverless platforms kill functions at a duration cap; declare the ceiling
+// explicitly so a worst-case AI request (see ai-providers.ts: 2 providers ×
+// 25s × 2 passes + 2.5s retry delay ≈ 103s) can finish on our terms instead
+// of dying mid-flight at the platform default.
+export const maxDuration = 120
+
 const TEXT_CAP = 24_000 // chars, per document/brief
 const DOC_CAP = 30_000 // chars of document context for chat-doc
 const HISTORY_CAP = 6 // chat turns kept
@@ -249,6 +255,10 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ task: stri
     )
   }
 
+  // The ONE concurrency gate for the whole AI surface. runAi must not
+  // acquire its own slot — the old double acquisition burned two of the
+  // three slots per request. Exactly one acquire here, one release in the
+  // finally below, even when runAi throws.
   const slot = await acquireSlot()
   if (slot === 'busy') {
     return NextResponse.json(

@@ -115,6 +115,16 @@ export function PercentageTool() {
       case 'discount': {
         if (!valid.a || !valid.b) return []
         const save = (na * nb) / 100
+        // Above 100% off, Price × (1 − %off ÷ 100) goes negative — not a
+        // price anyone can pay. Mirror the ÷0 card used in share/change:
+        // say so honestly and keep the computed number as context, never
+        // as the "You pay" answer.
+        if (nb > 100) {
+          return [
+            { label: 'Answer', value: 'undefined', formula: `A discount over 100% doesn't produce a price — ${nb}% off ${money(na)} computes to ${money(na - save)}` },
+            { label: 'You would save (context)', value: money(save), formula: `Price × %off ÷ 100 = ${na} × ${nb} ÷ 100` },
+          ]
+        }
         const final = na - save
         return [
           { label: 'You pay', value: money(final), formula: `Price × (1 − %off ÷ 100) = ${na} × (1 − ${nb} ÷ 100)`, primary: true },

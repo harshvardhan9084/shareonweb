@@ -17,6 +17,37 @@ export const SITE_FEED_ALTERNATE_TYPES = {
   'application/atom+xml': '/atom.xml',
 } as const
 
+// SERP snippet budget: the tool pipeline (seo.ts appMeta) clamps every
+// description to ≤158 chars at a sentence/word boundary; the flat/theme
+// pages and the blog/search metadata go through the same clamp below so no
+// surface ships a description engines have to truncate mid-thought.
+const META_DESCRIPTION_MAX = 158
+
+/**
+ * Clamp a description to ≤158 chars: keep it whole when it already fits,
+ * else cut at the last full sentence inside the budget, else at the last
+ * whole word — never mid-word. CJK prose has no spaces (the word trim is a
+ * no-op and a sentence dot may be absent), so the final fallback is a hard
+ * cut that is guaranteed non-empty and never splits a surrogate pair.
+ */
+export function clampDescription(raw: string): string {
+  if (raw.length <= META_DESCRIPTION_MAX) return raw
+  const budget = raw.slice(0, META_DESCRIPTION_MAX)
+  const sentence = budget.match(/^(.*[.!?])\s/)
+  if (sentence) return sentence[1].trim()
+  const word = budget.replace(/\s+\S*$/, '').trim()
+  // A trailing high surrogate means the 158-char cut split a pair — fall
+  // through to the code-point-safe hard cut instead of emitting it.
+  if (word && !/[\ud800-\udbff]$/.test(word)) return word
+  const hard = raw.slice(0, META_DESCRIPTION_MAX)
+  return (
+    hard.charCodeAt(hard.length - 1) >= 0xd800 &&
+    hard.charCodeAt(hard.length - 1) <= 0xdbff
+      ? hard.slice(0, -1)
+      : hard
+  ).trimEnd()
+}
+
 export function pageMeta(opts: {
   path: string
   title: string
@@ -24,9 +55,12 @@ export function pageMeta(opts: {
   keywords?: string[]
 }): Metadata {
   const url = `${SITE_URL}${opts.path}`
+  // One clamp for the meta tag, OG card and Twitter card so all three stay
+  // identical (they shipped the same string before — only length changes).
+  const description = clampDescription(opts.description)
   return {
     title: opts.title,
-    description: opts.description,
+    description,
     ...(opts.keywords ? { keywords: opts.keywords } : {}),
     alternates: {
       canonical: url,

@@ -6,7 +6,7 @@
 // copy buttons and prefilled mailto / wa.me links. Nothing is sent through a
 // server — your mail or WhatsApp app does the sending.
 
-import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Copy, Check, Mail, MessageCircle, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -48,7 +48,31 @@ function load(): Invoice[] | null {
     const raw = window.localStorage.getItem(LS_KEY)
     if (raw) {
       const p = JSON.parse(raw) as { invoices?: unknown }
-      if (Array.isArray(p.invoices)) return p.invoices as Invoice[]
+      if (Array.isArray(p.invoices)) {
+        // Defensive loader (todo-tool pattern): keep only rows whose shape is
+        // intact — a malformed row would poison the rendered cards and the
+        // mailto / wa.me links. `sent` is coerced instead of dropped.
+        const invoices: Invoice[] = []
+        for (const e of p.invoices) {
+          const inv = e as Invoice
+          if (
+            typeof e === 'object' && e !== null &&
+            typeof inv.id === 'string' &&
+            typeof inv.client === 'string' &&
+            typeof inv.email === 'string' &&
+            typeof inv.phone === 'string' &&
+            typeof inv.number === 'string' &&
+            typeof inv.amount === 'string' &&
+            typeof inv.dueDate === 'string'
+          ) {
+            invoices.push({
+              ...inv,
+              sent: inv.sent === 'gentle' || inv.sent === 'firm' || inv.sent === 'final' ? inv.sent : null,
+            })
+          }
+        }
+        return invoices
+      }
     }
   } catch {
     /* storage unavailable — start with the samples */
@@ -56,11 +80,25 @@ function load(): Invoice[] | null {
   return null
 }
 
+// Sample rows for a first visit. The due dates stay '' on purpose: module
+// scope runs at build time during prerender, so a daysAgo() call here would
+// bake the build-day date into the static HTML. The device clock stamps the
+// real dates after mount (see the effect in PaymentReminderTool); daysOverdue
+// treats an empty date as "due today", which keeps the badge honest meanwhile.
 const SAMPLE: Invoice[] = [
-  { id: 's1', client: 'Sharma Textiles', email: 'accounts@sharmatextiles.in', phone: '919000000001', number: 'INV-014', amount: '45000', dueDate: daysAgo(6), sent: null },
-  { id: 's2', client: 'Cafe Araku', email: 'owner@cafearaku.in', phone: '919000000002', number: 'INV-011', amount: '8000', dueDate: daysAgo(24), sent: 'gentle' },
-  { id: 's3', client: 'FitFirst Gym', email: 'billing@fitfirst.in', phone: '919000000003', number: 'INV-008', amount: '18000', dueDate: daysAgo(45), sent: 'firm' },
+  { id: 's1', client: 'Sharma Textiles', email: 'accounts@sharmatextiles.in', phone: '919000000001', number: 'INV-014', amount: '45000', dueDate: '', sent: null },
+  { id: 's2', client: 'Cafe Araku', email: 'owner@cafearaku.in', phone: '919000000002', number: 'INV-011', amount: '8000', dueDate: '', sent: 'gentle' },
+  { id: 's3', client: 'FitFirst Gym', email: 'billing@fitfirst.in', phone: '919000000003', number: 'INV-008', amount: '18000', dueDate: '', sent: 'firm' },
 ]
+
+// Day offsets (days overdue) for the sample rows — applied to the device
+// clock in the mount effect inside the component, never at module scope.
+const SAMPLE_DUE_DAYS_AGO = [6, 24, 45]
+
+// Server snapshot: the empty register. SSR and the first client render agree
+// on a clock-free empty list (todo-tool's EMPTY pattern); the sample rows
+// arrive with the client snapshot after hydration.
+const EMPTY: Invoice[] = []
 
 let cache: Invoice[] | null = null
 const listeners = new Set<() => void>()
@@ -72,9 +110,11 @@ function read(): Invoice[] {
 }
 
 function write(next: Invoice[]) {
-  cache = next
+  // Keep the register bounded: the slice keeps the most recent 300 (new rows
+  // are prepended), the same write-side cap the quotation tool applies.
+  cache = next.slice(0, 300)
   try {
-    window.localStorage.setItem(LS_KEY, JSON.stringify({ invoices: next }))
+    window.localStorage.setItem(LS_KEY, JSON.stringify({ invoices: cache }))
   } catch {
     /* storage full or blocked — the tab still works, it just won't persist */
   }
@@ -83,10 +123,19 @@ function write(next: Invoice[]) {
 
 function subscribe(listener: () => void) {
   listeners.add(listener)
-  window.addEventListener('storage', listener)
+  // Cross-tab 'storage' events are not free: notifying while the cache still
+  // holds the old object makes getSnapshot return the same reference, so
+  // useSyncExternalStore bails out and the other tab's write never renders
+  // (the next local write would then silently overwrite it). Drop the cache
+  // first — the next getSnapshot re-reads storage and returns a fresh object.
+  const onStorage = () => {
+    cache = null
+    listener()
+  }
+  window.addEventListener('storage', onStorage)
   return () => {
     listeners.delete(listener)
-    window.removeEventListener('storage', listener)
+    window.removeEventListener('storage', onStorage)
   }
 }
 
@@ -169,7 +218,9 @@ function waLink(inv: Invoice, tone: Tone): string | null {
 }
 
 export function PaymentReminderTool() {
-  const invoices = useSyncExternalStore(subscribe, read, () => SAMPLE)
+  // Server snapshot: the empty register (clock-free static HTML); the stored
+  // or sample rows arrive with the client snapshot after hydration.
+  const invoices = useSyncExternalStore(subscribe, read, () => EMPTY)
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Invoice | null>(null)
   const [client, setClient] = useState('')
@@ -180,6 +231,19 @@ export function PaymentReminderTool() {
   const [dueDate, setDueDate] = useState(todayYMD())
   const [openTone, setOpenTone] = useState<string | null>(null) // `${invoiceId}:${tone}`
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
+
+  // One deferred mount probe: stamp the sample due dates from the device
+  // clock, but only while the store still holds the untouched sample. Every
+  // clock read lives here — after mount — so the prerendered HTML never
+  // depends on the build day.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      if (read() === SAMPLE) {
+        write(SAMPLE.map((inv, i) => ({ ...inv, dueDate: daysAgo(SAMPLE_DUE_DAYS_AGO[i] ?? 6) })))
+      }
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
 
   const openForm = useCallback((inv?: Invoice) => {
     setEditing(inv ?? null)
@@ -271,11 +335,11 @@ export function PaymentReminderTool() {
             </div>
             <div>
               <Label htmlFor="pr-email" className="text-xs font-medium text-muted-foreground">Email (for the mailto link)</Label>
-              <Input id="pr-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="accounts@client.in" className="mt-1.5" />
+              <Input id="pr-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="accounts@client.in" className="mt-1.5" />
             </div>
             <div>
               <Label htmlFor="pr-phone" className="text-xs font-medium text-muted-foreground">WhatsApp (with country code)</Label>
-              <Input id="pr-phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="919000000000" className="mt-1.5" />
+              <Input id="pr-phone" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="919000000000" className="mt-1.5" />
             </div>
           </div>
           <div className="mt-3 flex gap-2">

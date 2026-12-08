@@ -1,6 +1,15 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
@@ -55,6 +64,44 @@ export interface RoomFile {
   mine: boolean
   sendProgress?: number
   error?: string
+  /** Lean snapshots only: payload bytes the relay already stores (base64
+   *  lengths — roughly 4/3 of the file size, so never compared to `size`.
+   *  `complete` is the authoritative "sender finished" signal; this is a
+   *  corroboration that a full copy sits on the relay, ready to pull). */
+  receivedBytes?: number
+}
+
+/**
+ * Kicks the lean-snapshot download for one file (RoomClient.pullFile's pull
+ * loop). The panel never touches the socket itself — the session view owns
+ * the client and mounts the provider around it; rows only trigger a pull
+ * and then read progress off the same chunk state live transfers update.
+ */
+export type PullFileFn = (fileId: string) => Promise<void>
+
+const PullFileContext = createContext<PullFileFn | null>(null)
+
+export function PullFileProvider({ value, children }: { value: PullFileFn; children: ReactNode }) {
+  return <PullFileContext.Provider value={value}>{children}</PullFileContext.Provider>
+}
+
+function usePullFile(): PullFileFn | null {
+  return useContext(PullFileContext)
+}
+
+/**
+ * A row whose chunks this device never received: metadata-only snapshot
+ * rows (lean join), and rows that finished a transfer this device joined
+ * mid-way — live chunks covered only the tail, so Save must stay blocked
+ * until a pull fills the rest. The sender's own completed sends are
+ * excluded: sendProgress reached 1 here, the file lives on the sender's
+ * disk, and the row keeps its historical "Delivered" state (chunk payloads
+ * never route back through the sender).
+ */
+function isPullNeeded(file: RoomFile): boolean {
+  if (!file.complete) return false
+  if (file.mine && (file.sendProgress ?? 0) >= 1) return false
+  return !chunksAreComplete(file.chunks, file.chunkCount)
 }
 
 function typeIcon(type: string) {
@@ -81,8 +128,24 @@ export function DropPanel({ files, onSendFiles, onRemove, onRetry, onRetryAll, c
   const inputRef = useRef<HTMLInputElement>(null)
 
   const totalBytes = useMemo(() => files.reduce((sum, f) => sum + f.size, 0), [files])
-  const doneCount = useMemo(() => files.filter((f) => f.complete).length, [files])
-  const failedMine = useMemo(() => files.filter((f) => f.error && f.mine), [files])
+  // "Delivered" means the row reached its final state for this device:
+  // every chunk merged locally — or a transfer this device itself sent to
+  // completion (the sender's copy is the source; the chunks never route
+  // back through the sender). Metadata-only lean rows are honest about not
+  // being here yet.
+  const isLocallyReady = useCallback(
+    (f: RoomFile) =>
+      f.complete &&
+      (chunksAreComplete(f.chunks, f.chunkCount) || (f.mine && (f.sendProgress ?? 0) >= 1)),
+    [],
+  )
+  const doneCount = useMemo(() => files.filter(isLocallyReady).length, [files, isLocallyReady])
+  // Failed OUTGOING transfers only — a failed pull keeps its own Download
+  // trigger and must not be swept into the send-retry queue.
+  const failedMine = useMemo(
+    () => files.filter((f) => f.error && f.mine && !isPullNeeded(f)),
+    [files],
+  )
 
   // Done-state summary: first transfer start → last completion, measured
   // locally. Completion times are sampled when a row flips complete (the
@@ -93,7 +156,7 @@ export function DropPanel({ files, onSendFiles, onRemove, onRetry, onRetryAll, c
     // Deferred to a microtask (house pattern for snapshot-style hydration):
     // keeps the lint clean on synchronous setState inside the effect body.
     queueMicrotask(() => {
-      if (files.length === 0 || !files.every((f) => f.complete)) {
+      if (files.length === 0 || !files.every(isLocallyReady)) {
         setDoneElapsed(null)
         return
       }
@@ -114,7 +177,7 @@ export function DropPanel({ files, onSendFiles, onRemove, onRetry, onRetryAll, c
             : `~${Math.floor(seconds / 60)} m ${Math.round(seconds % 60)} s`,
       )
     })
-  }, [files])
+  }, [files, isLocallyReady])
 
   function handleFiles(list: FileList | File[] | null) {
     if (!list) return
@@ -258,6 +321,13 @@ function FileRow({
 }) {
   const isImage = file.type.startsWith('image/')
   const canRetry = Boolean(file.error && file.mine && onRetry)
+  // Metadata-only snapshot row: the sender finished, the chunks live on the
+  // relay, and this device has none of them yet — Save stays blocked until a
+  // pull fills the row.
+  const pullNeeded = isPullNeeded(file)
+  const onPull = usePullFile()
+  const [pulling, setPulling] = useState(false)
+  const downloading = pullNeeded && pulling
 
   // Build a downloadable/previewable object URL once the file is complete.
   // Chunks decode independently (see file-blob.ts for why joining base64
@@ -291,11 +361,26 @@ function FileRow({
     : `${formatBytes(receivedBytes)} of ${formatBytes(file.size)}`
 
   const status = useMemo(() => {
+    if (pullNeeded && file.error) return { label: file.error, tone: 'text-destructive' }
+    if (downloading) {
+      return { label: `Downloading · ${bytesLabel} · ${receivedPct}%`, tone: 'text-muted-foreground' }
+    }
+    if (pullNeeded) return { label: 'Ready to download', tone: 'text-primary' }
     if (file.error) return { label: file.error, tone: 'text-destructive' }
     if (file.complete) return { label: `Delivered · ${format(new Date(file.at), 'h:mm a')}`, tone: 'text-primary' }
     if (file.mine) return { label: `Sending · ${bytesLabel} · ${sendPct}%`, tone: 'text-muted-foreground' }
     return { label: `Receiving · ${bytesLabel} · ${receivedPct}%`, tone: 'text-muted-foreground' }
-  }, [file.error, file.complete, file.mine, sendPct, receivedPct, bytesLabel, file.at])
+  }, [
+    pullNeeded,
+    downloading,
+    file.error,
+    file.complete,
+    file.at,
+    file.mine,
+    sendPct,
+    receivedPct,
+    bytesLabel,
+  ])
 
   const progress = file.mine ? sendPct : receivedPct
 
@@ -333,7 +418,7 @@ function FileRow({
             )}
             <span className="truncate">· {status.label}</span>
           </p>
-          {!file.complete && !file.error && (
+          {(transferring || downloading) && (
             <Progress
               value={progress}
               className="mt-2 h-1.5"
@@ -341,9 +426,14 @@ function FileRow({
               data-testid="drop-progress-bar"
             />
           )}
-          {!file.complete && !file.error && (
+          {(transferring || downloading) && (
             <p className="mt-1 text-[11px] tabular-nums text-muted-foreground">
               {bytesLabel} · {progress}%
+            </p>
+          )}
+          {pullNeeded && !downloading && !file.error && (
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              Stored in this session — download it to keep a copy on this device.
             </p>
           )}
         </div>
@@ -360,6 +450,33 @@ function FileRow({
               aria-label={`Retry sending ${file.name}`}
             >
               <RotateCcw className="size-3.5" aria-hidden="true" /> Retry
+            </Button>
+          )}
+          {pullNeeded && !objUrl && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9 gap-1.5"
+              onClick={() => {
+                if (!onPull || pulling) return
+                setPulling(true)
+                // Errors surface as a row error + toast via the session view
+                // handler; the button stays to let the pull be retried.
+                onPull(file.fileId)
+                  .catch(() => undefined)
+                  .finally(() => setPulling(false))
+              }}
+              disabled={!connected || pulling || !onPull}
+              title={
+                !connected
+                  ? 'Reconnect to the session first'
+                  : pulling
+                    ? 'Downloading from the session'
+                    : 'Pull the shared copy into this device'
+              }
+              aria-label={`Download ${file.name}`}
+            >
+              <Download className="size-3.5" aria-hidden="true" /> Download
             </Button>
           )}
           {objUrl && (

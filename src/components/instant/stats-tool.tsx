@@ -2,7 +2,10 @@
 
 // Statistics Calculator — descriptive statistics over pasted numbers, the
 // way a stats textbook defines them. Parsing is tolerant (commas, spaces,
-// tabs, newlines, and junk around the numbers), quartiles use linear
+// tabs, newlines, and junk around the numbers): thousands-grouped values
+// (1,000) are ungrouped first, and 3,5-style decimal commas are honored when
+// the whole input uses them — inputs that mix comma styles are not guessed
+// at; their comma numbers are skipped and reported. Quartiles use linear
 // interpolation (the same method Excel's PERCENTILE.INC and numpy's default
 // use), variance and deviation come in both sample and population flavors,
 // and the outlier check is the 1.5×IQR rule. Everything recomputes live on
@@ -13,24 +16,67 @@ import { BarChart3 } from 'lucide-react'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
 
-/** Pull every number out of the text: 12, 3.5 -4e2 … separated by anything. */
-function parseNumbers(text: string): { values: number[]; skipped: number } {
+/**
+ * Pull every number out of the text: 12, 3.5 -4e2 … separated by anything.
+ *
+ * Comma dialects are classified before tokenizing so grouped and
+ * comma-decimal input parse honestly instead of splitting apart (the naive
+ * regex read "1,000 2,000 3,000" as 1, 0, 2, 0, 3, 0):
+ *  - "1,000 2,000" → thousands grouping, stripped before tokenizing;
+ *  - "3,5 4,2" → European decimal commas, converted to dots, but ONLY when
+ *    the whole input is comma-decimal with no dot decimals — a separator
+ *    comma like "85, 92" never matches (it is not followed by a digit);
+ *  - anything that mixes the dialects ("1,000 3,5", "1.5 2,5", "3,5.") is
+ *    not guessed at: those comma numbers are dropped from the values and
+ *    counted as skipped, with a note so the page can say what it ignored.
+ */
+function parseNumbers(text: string): { values: number[]; skipped: number; note?: string } {
   // A token is a signed number with optional decimal and exponent. Anything
   // else (words, stray punctuation, footnotes) is skipped and counted, so the
   // page can honestly say what it ignored instead of silently dropping it.
   const tokenRe = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g
   const values: number[] = []
   let skipped = 0
-  // First strip list bullets like "- " used as dashes before numbers? No:
-  // "-4" IS a number. The regex handles the sign. Only non-numeric tokens
-  // are skipped.
-  const matches = text.match(tokenRe) ?? []
+  let note: string | undefined
+
+  // Classify every comma that is wedged directly between two digits.
+  const digitCommas = (text.match(/(?<=\d),(?=\d)/g) ?? []).length
+  const grouping = (text.match(/(?<=\d),(?=\d{3}\b)/g) ?? []).length
+  const decimals = (text.match(/(?<=\d),(?=\d{1,2}(?:\s|$))/g) ?? []).length
+  const hasDotDecimal = /\d\.\d/.test(text)
+
+  let source = text
+  if (digitCommas === 0) {
+    // Commas only separate values ("85, 92") or live in junk — plain parse.
+  } else if (grouping === digitCommas && decimals === 0) {
+    // Every digit-adjacent comma is a 3-digit thousands group. Dot decimals
+    // may coexist: "1,234.56" reads as 1234.56.
+    source = text.replace(/(?<=\d),(?=\d{3}\b)/g, '')
+  } else if (grouping === 0 && decimals === digitCommas && !hasDotDecimal) {
+    // Pure European input: every digit-adjacent comma is a 1–2 place decimal
+    // followed by whitespace or end of input, and nothing conflicts with it.
+    source = text.replace(/(?<=\d),(?=\d{1,2}(?:\s|$))/g, '.')
+  } else {
+    // Mixed or unrecognizable comma usage — refuse to guess. Each comma
+    // number is removed from the parse and counted, and the UI says why.
+    let ambiguous = 0
+    source = text.replace(/\d+(?:,\d+)+/g, () => {
+      ambiguous += 1
+      return ' '
+    })
+    skipped += ambiguous
+    if (ambiguous > 0) {
+      note = `${ambiguous} comma-formatted number${ambiguous === 1 ? '' : 's'} skipped — the input mixes comma styles, so they could not be read unambiguously.`
+    }
+  }
+
+  const matches = source.match(tokenRe) ?? []
   for (const m of matches) {
     const n = Number(m)
     if (Number.isFinite(n)) values.push(n)
     else skipped++
   }
-  return { values, skipped }
+  return { values, skipped, note }
 }
 
 /** Linear-interpolation quantile (PERCENTILE.INC / numpy default). */
@@ -67,7 +113,7 @@ export function StatsTool() {
   const [text, setText] = useState('78 84 91 77 85, 92\n88.5\n64')
   const [sampleMode, setSampleMode] = useState<'sample' | 'population'>('sample')
 
-  const { values, skipped } = useMemo(() => parseNumbers(text), [text])
+  const { values, skipped, note } = useMemo(() => parseNumbers(text), [text])
 
   const stats = useMemo(() => {
     const n = values.length
@@ -167,9 +213,9 @@ export function StatsTool() {
           className="mt-2 w-full rounded-md border bg-background px-3.5 py-2.5 font-mono text-sm leading-relaxed"
         />
         <p className="mt-2 text-xs text-muted-foreground" aria-live="polite">
-          {values.length === 0
-            ? 'Results appear as you type — commas, spaces, tabs and newlines all work; stray words are skipped.'
-            : `${values.length.toLocaleString()} number${values.length === 1 ? '' : 's'} parsed${skipped > 0 ? ` · ${skipped} non-numeric token${skipped === 1 ? '' : 's'} skipped` : ''}.`}
+          {values.length === 0 && skipped === 0
+            ? 'Results appear as you type — spaces, tabs and newlines separate values; 1,000-style thousands commas and 3,5-style decimal commas are handled too (decimal commas only when the whole input uses them). Anything ambiguous is skipped and reported here.'
+            : `${values.length.toLocaleString()} number${values.length === 1 ? '' : 's'} parsed${skipped > 0 ? ` · ${skipped} token${skipped === 1 ? '' : 's'} skipped` : ''}.${note ? ` ${note}` : ''}`}
         </p>
       </div>
 
@@ -256,7 +302,11 @@ export function StatsTool() {
 
           <div className="rounded-xl border bg-card p-4 sm:p-5">
             <h2 className="text-sm font-semibold">Sorted data</h2>
-            <p className="mt-2 max-h-32 overflow-y-auto font-mono text-xs leading-relaxed text-muted-foreground">
+            <p
+              tabIndex={0}
+              aria-label="Sorted data, scrollable"
+              className="mt-2 max-h-32 overflow-y-auto font-mono text-xs leading-relaxed text-muted-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+            >
               {stats.sorted.map((v) => fmt(v)).join(' · ')}
             </p>
           </div>

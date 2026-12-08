@@ -100,7 +100,10 @@ function loadAppt(): Stored | null {
 
 // Same house store shape as the checklist: server snapshot is the default
 // setup (SSR and a fresh client agree), the client snapshot reads real
-// storage after hydration, mutations write through and notify.
+// storage after hydration, mutations write through and notify. Cross-tab
+// 'storage' events drop the cache before notifying (see subscribeAppt) so
+// the next read re-parses the other tab's write, and the booking log is
+// capped on write — newest-first, so the 300 most recent survive.
 let apptCache: Stored | null = null
 const apptListeners = new Set<() => void>()
 
@@ -110,10 +113,14 @@ function readAppt(): Stored {
   return apptCache
 }
 
+/** Newest-first booking log cap — the same bound-per-key guard
+ *  quotation-tool applies to its saved quotes. */
+const MAX_BOOKINGS = 300
+
 function writeAppt(next: Stored) {
-  apptCache = next
+  apptCache = { ...next, bookings: next.bookings.slice(0, MAX_BOOKINGS) }
   try {
-    window.localStorage.setItem(LS_KEY, JSON.stringify(next))
+    window.localStorage.setItem(LS_KEY, JSON.stringify(apptCache))
   } catch {
     /* ignore */
   }
@@ -122,10 +129,16 @@ function writeAppt(next: Stored) {
 
 function subscribeAppt(listener: () => void) {
   apptListeners.add(listener)
-  window.addEventListener('storage', listener)
+  // A 'storage' event reaches this tab only when ANOTHER tab wrote the key:
+  // invalidate the cache so getSnapshot does a fresh read, then notify.
+  const onStorage = () => {
+    apptCache = null
+    listener()
+  }
+  window.addEventListener('storage', onStorage)
   return () => {
     apptListeners.delete(listener)
-    window.removeEventListener('storage', listener)
+    window.removeEventListener('storage', onStorage)
   }
 }
 

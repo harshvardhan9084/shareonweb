@@ -93,6 +93,17 @@ interface GifResult {
   height: number
 }
 
+// Decoded media parks on window while its tool mode is active (the video
+// element for the GIF maker, the decoded frame list for the shrinker). Those
+// holds pin hundreds of typed arrays, so they must be dropped on Start over,
+// on a new ingest, and when the tool unmounts — never left dangling for the
+// life of the tab.
+function releaseWindowHolds(): void {
+  const w = window as unknown as { __gifVideo?: HTMLVideoElement; __gifFrames?: unknown }
+  delete w.__gifVideo
+  delete w.__gifFrames
+}
+
 export function GifTool() {
   const [mode, setMode] = useState<Mode>('idle')
   const [error, setError] = useState<string | null>(null)
@@ -154,6 +165,7 @@ export function GifTool() {
     return () => {
       if (urlRef.current) URL.revokeObjectURL(urlRef.current)
       if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+      releaseWindowHolds()
     }
   }, [])
 
@@ -162,6 +174,7 @@ export function GifTool() {
     setBusy(null)
     setMode('idle')
     cleanup()
+    releaseWindowHolds()
   }
 
   // ------------------------------------------------------- routing ingest
@@ -174,6 +187,7 @@ export function GifTool() {
     setResult(null)
     setBusy('Reading…')
     cleanup()
+    releaseWindowHolds() // drop the previous decode before parking a new one
     setLastVideo(null)
     setLastShrink(null)
     setVidDims(null)
@@ -322,15 +336,30 @@ export function GifTool() {
       const encoder = GIFEncoder()
       let kept = 0
       let pendingDelay = 0
+      let prevDisposal = 0
       let savedPatch: ImageData | null = null
+      let savedLeft = 0
+      let savedTop = 0
       for (let i = 0; i < frames.length; i++) {
         if (runId.current !== id) return // Start over / new ingest superseded this run
         const fr = frames[i]
         const { width: pw, height: ph, top, left } = fr.dims
-        // disposal handling per the GIF spec
-        if (fr.disposalType === 3 && savedPatch) compCtx.putImageData(savedPatch, 0, 0)
+        // Disposal is applied one frame late, per the GIF spec: the PREVIOUS
+        // frame's disposal method decides how the canvas is prepared before
+        // this frame is composited. Type 3 restores the snapshot captured
+        // before that frame was drawn, back at the rect it was captured at;
+        // types 0/1 leave the canvas alone, and type 2 was already cleared
+        // right after the previous frame's output draw.
+        if (prevDisposal === 3 && savedPatch) compCtx.putImageData(savedPatch, savedLeft, savedTop)
+        // This frame disposes to previous: snapshot its rect BEFORE it is
+        // drawn. "Restore to previous" is the canvas as it was prior to
+        // rendering this graphic, so the save must precede the compositing
+        // below — saving afterwards would capture this frame's own pixels
+        // and degrade disposal 3 into "do not dispose" (ghosting).
         if (fr.disposalType === 3) {
           savedPatch = compCtx.getImageData(left, top, pw, ph)
+          savedLeft = left
+          savedTop = top
         }
         const patch = new ImageData(new Uint8ClampedArray(fr.patch), pw, ph)
         compCtx.putImageData(patch, left, top)
@@ -345,6 +374,7 @@ export function GifTool() {
         if (fr.disposalType === 2) {
           compCtx.clearRect(left, top, pw, ph)
         }
+        prevDisposal = fr.disposalType
       }
       encoder.finish()
       const blob = new Blob([encoder.bytes() as unknown as BlobPart], { type: 'image/gif' })
@@ -567,13 +597,13 @@ export function GifTool() {
       )}
 
       {busy && !mode.startsWith('video') && mode !== 'shrink' && (
-        <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+        <p role="status" className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" aria-hidden="true" /> {busy}
         </p>
       )}
 
       {result && (
-        <div className="mt-4 rounded-xl border bg-card p-4">
+        <div role="status" className="mt-4 rounded-xl border bg-card p-4">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <span className="font-medium">{result.name}</span>
             <span className="text-muted-foreground">
@@ -595,7 +625,7 @@ export function GifTool() {
       )}
 
       {error && (
-        <p className="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <p role="alert" className="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {error}
         </p>
       )}

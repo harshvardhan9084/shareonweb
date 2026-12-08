@@ -92,10 +92,19 @@ function write(next: Stored, persist: boolean) {
 
 function subscribe(listener: () => void) {
   listeners.add(listener)
-  window.addEventListener('storage', listener)
+  // A 'storage' event reaches this tab only when ANOTHER tab wrote this
+  // diagram: invalidate the cache so getSnapshot does a fresh read, then
+  // notify. Without the invalidation React bails out on the stale object —
+  // the other tab's change never renders, and this tab's next write would
+  // persist its stale snapshot over their change.
+  const onStorage = () => {
+    cache = null
+    listener()
+  }
+  window.addEventListener('storage', onStorage)
   return () => {
     listeners.delete(listener)
-    window.removeEventListener('storage', listener)
+    window.removeEventListener('storage', onStorage)
   }
 }
 

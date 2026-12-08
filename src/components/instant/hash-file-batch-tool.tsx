@@ -900,7 +900,9 @@ export function BatchHashTool() {
     if (text) downloadBlob(new Blob([text], { type: 'text/plain' }), `checksums.${algo}`)
   }
   function downloadCsv() {
-    downloadBlob(new Blob([buildCsv(items)], { type: 'text/csv' }), 'checksums.csv')
+    // BOM first: pasted filenames are often non-ASCII and Excel must read
+    // them (and any exported names) without mojibake.
+    downloadBlob(new Blob([`\uFEFF${buildCsv(items)}`], { type: 'text/csv' }), 'checksums.csv')
   }
   function downloadJson() {
     downloadBlob(new Blob([buildJson(items)], { type: 'application/json' }), 'checksums.json')

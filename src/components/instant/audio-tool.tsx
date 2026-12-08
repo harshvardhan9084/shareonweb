@@ -249,19 +249,29 @@ export function AudioTool() {
     try {
       const ctx = new AudioContext()
       const next: Clip[] = []
-      for (const f of files) {
-        if (f.size > 200 * 1024 * 1024) {
-          setError(`"${f.name}" is ${formatBytes(f.size)} — over the 200 MB this tab can decode safely.`)
-          continue
+      try {
+        for (const f of files) {
+          if (f.size > 200 * 1024 * 1024) {
+            setError(`"${f.name}" is ${formatBytes(f.size)} — over the 200 MB this tab can decode safely.`)
+            continue
+          }
+          try {
+            const buf = await ctx.decodeAudioData(await f.arrayBuffer())
+            next.push({ name: f.name, buffer: buf, sizeBytes: f.size })
+          } catch {
+            setError(`"${f.name}" could not be decoded by this browser — try WAV, MP3, OGG, FLAC or M4A.`)
+          }
         }
+      } finally {
+        // close even when a read throws mid-loop; close() itself rejects only
+        // if the context is already shut down — swallow that so any real error
+        // from the loop is the one that propagates
         try {
-          const buf = await ctx.decodeAudioData(await f.arrayBuffer())
-          next.push({ name: f.name, buffer: buf, sizeBytes: f.size })
+          await ctx.close()
         } catch {
-          setError(`"${f.name}" could not be decoded by this browser — try WAV, MP3, OGG, FLAC or M4A.`)
+          // already closed — nothing to release
         }
       }
-      await ctx.close()
       if (next.length) {
         setClips((prev) => {
           // replacing vs merging: multiple files at once replace the set and
@@ -296,13 +306,25 @@ export function AudioTool() {
       } else {
         source = clips[0].buffer
       }
-      // 2. slice + speed + normalize gain — the selection edges bound the render
+      // 2. slice + speed at unity gain — normalization must be measured on the
+      // rendered selection itself. Measuring the whole source instead ships a
+      // quiet selection of a loud file far below the target level.
       const span = Math.min(selEnd, source.duration)
-      const norm = normMode === 'off' ? 1 : normalizeGain(source, normMode, targetDb)
-      const sliced = renderClip(source, Math.max(0, Math.min(selStart, span - 0.05)), span, speed, norm)
-      // 3. fades
+      const sliced = renderClip(source, Math.max(0, Math.min(selStart, span - 0.05)), span, speed, 1)
+      // 3. normalize the rendered clip, then fade. Gain is multiplicative, so
+      // the order relative to the fades is mathematically irrelevant; the
+      // encoder's clamp (encodeWav16 / the MP3 int16 path) still catches any
+      // overshoot, though peak/RMS targets ≤ −1 dBFS never exceed full scale.
+      if (normMode !== 'off') {
+        const norm = normalizeGain(sliced, normMode, targetDb)
+        for (let c = 0; c < sliced.numberOfChannels; c++) {
+          const d = sliced.getChannelData(c)
+          for (let i = 0; i < d.length; i++) d[i] *= norm
+        }
+      }
+      // 4. fades
       applyFades(sliced, fadeIn, fadeOut)
-      // 4. encode
+      // 5. encode
       const base = (clips[0].name.replace(/\.[^.]+$/, '') || 'clip') + '-shareonweb'
       if (format === 'wav') {
         const blob = encodeWav16(sliced)
@@ -635,7 +657,7 @@ export function AudioTool() {
           </div>
 
           {result && (
-            <p className="mt-3 flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
+            <p role="status" className="mt-3 flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
               <Waves className="size-4 text-primary" aria-hidden="true" />
               Ready: {result.name} — {result.seconds.toFixed(1)} s ·{' '}
               {(result.sampleRate / 1000).toFixed(1)} kHz ·{' '}
@@ -646,7 +668,7 @@ export function AudioTool() {
       )}
 
       {decoding && (
-        <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+        <p role="status" className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Decoding audio on this device…
         </p>
       )}

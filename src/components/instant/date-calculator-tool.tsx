@@ -49,17 +49,26 @@ function parseYMD(s: string): Date | null {
 
 /** Calendar-exact Y/M/D breakdown between two local dates (a <= b). */
 function ymdBetween(a: Date, b: Date): { years: number; months: number; days: number } {
-  let y = b.getFullYear() - a.getFullYear()
-  let mo = b.getMonth() - a.getMonth()
-  let d = b.getDate() - a.getDate()
-  if (d < 0) {
-    mo--
-    // days in the month before b's month
-    const prevMonth = new Date(b.getFullYear(), b.getMonth(), 0).getDate()
-    d += prevMonth
+  // Months are counted from a's day-of-month (end-of-month clamped) and the
+  // day remainder is what is left to reach b. A single borrow of "the month
+  // before b" cannot cover every gap — 1990-01-31 → 2025-03-01 needs Feb's
+  // 28 days twice, and the old one-borrow version printed "35y 1m −2d" — so
+  // the month count is stepped down until the clamped anchor lands on or
+  // before b; days are then non-negative by construction.
+  let months = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth())
+  let anchor = addMonthsClamped(a, months)
+  if (anchor > b) {
+    months--
+    anchor = addMonthsClamped(a, months)
   }
-  if (mo < 0) { y--; mo += 12 }
-  return { years: y, months: mo, days: d }
+  // UTC-normalized midnight difference — immune to DST the way 24h-ms math
+  // on local wall-clock dates is not.
+  const days = Math.round(
+    (Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) -
+      Date.UTC(anchor.getFullYear(), anchor.getMonth(), anchor.getDate())) /
+      86400000,
+  )
+  return { years: Math.floor(months / 12), months: ((months % 12) + 12) % 12, days }
 }
 
 /** Add months with end-of-month clamping (Jan 31 + 1 mo → Feb 28/29). */
@@ -275,7 +284,7 @@ export function DateMathTool() {
       return {
         ok: true as const,
         stats: [
-          { label: 'Business days between (end day excluded)', value: nf(Math.max(0, count)) },
+          { label: `Business days between (end day ${excludeEnd ? 'excluded' : 'included'})`, value: nf(Math.max(0, count)) },
           { label: 'Total calendar days', value: nf(totalDays - (excludeEnd ? 1 : 0)), sub: excludeEnd ? 'end day excluded' : 'both days counted' },
           { label: 'Weekend days in the span', value: nf(Math.max(0, weekendDays)) },
         ] as Array<{ label: string; value: string; sub?: string }>,

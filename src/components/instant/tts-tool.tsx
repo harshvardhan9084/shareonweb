@@ -102,6 +102,29 @@ function isTextFile(f: File): boolean {
   return /\.(txt|md|markdown)$/i.test(f.name) || f.type === 'text/plain' || f.type === 'text/markdown'
 }
 
+/** Decode raw text-file bytes to a string. Honors a leading BOM (UTF-8,
+ *  UTF-16LE, UTF-16BE — TextDecoder strips it when decoding), then tries
+ *  strict UTF-8 and falls back to Windows-1252, the classic Windows default
+ *  whose curly quotes live at 0x93/0x94. Reading with the wrong charset would
+ *  otherwise load mojibake and read it aloud. Windows-1252 maps every byte,
+ *  so this always returns text. */
+function decodeTextBytes(bytes: Uint8Array): { text: string; encoding: string } {
+  if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+    return { text: new TextDecoder('utf-8').decode(bytes), encoding: 'UTF-8' }
+  }
+  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+    return { text: new TextDecoder('utf-16le').decode(bytes), encoding: 'UTF-16 LE' }
+  }
+  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+    return { text: new TextDecoder('utf-16be').decode(bytes), encoding: 'UTF-16 BE' }
+  }
+  try {
+    return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes), encoding: 'UTF-8' }
+  } catch {
+    return { text: new TextDecoder('windows-1252').decode(bytes), encoding: 'Windows-1252' }
+  }
+}
+
 function countWords(text: string): number {
   const trimmed = text.trim()
   return trimmed ? trimmed.split(/\s+/).length : 0
@@ -182,8 +205,8 @@ export function TtsTool() {
   const [speaking, setSpeaking] = useState(false)
   const [paused, setPaused] = useState(false)
   const [sentenceIndex, setSentenceIndex] = useState(-1)
-  const [loaded, setLoaded] = useState<{ name: string; words: number } | null>(null)
-  const [pendingLoad, setPendingLoad] = useState<{ name: string; text: string } | null>(null)
+  const [loaded, setLoaded] = useState<{ name: string; words: number; encoding?: string } | null>(null)
+  const [pendingLoad, setPendingLoad] = useState<{ name: string; text: string; encoding?: string } | null>(null)
   const [fileError, setFileError] = useState<string | null>(null)
   // Playback-side failure line (distinct from fileError): two utterances in a
   // row failing usually means the chosen voice cannot speak at all.
@@ -325,22 +348,22 @@ export function TtsTool() {
 
   // ------------------------------------------------------ text-file drop-in
 
-  function applyLoad(name: string, content: string) {
+  function applyLoad(name: string, content: string, encoding?: string) {
     stop() // sentence indices refer to the old text — never let a queue linger
     setText(content)
-    setLoaded({ name, words: countWords(content) })
+    setLoaded({ name, words: countWords(content), encoding })
     setPendingLoad(null)
     setFileError(null)
   }
 
-  function queueLoad(name: string, content: string) {
+  function queueLoad(name: string, content: string, encoding?: string) {
     // Two-step when the input already carries real text (anything beyond the
     // untouched sample): the confirm below states what will be replaced.
     if (text.trim().length > 0 && text !== SAMPLE) {
-      setPendingLoad({ name, text: content })
+      setPendingLoad({ name, text: content, encoding })
       return
     }
-    applyLoad(name, content)
+    applyLoad(name, content, encoding)
   }
 
   function handleTextFiles(files: File[]) {
@@ -361,17 +384,23 @@ export function TtsTool() {
     }
     const reader = new FileReader()
     reader.onload = () => {
-      const content = typeof reader.result === 'string' ? reader.result : ''
+      if (!(reader.result instanceof ArrayBuffer)) {
+        setFileError(`Could not read “${f.name}” — the browser returned no data.`)
+        return
+      }
+      const { text: content, encoding } = decodeTextBytes(new Uint8Array(reader.result))
       if (!content.trim()) {
         setFileError(`“${f.name}” is empty — there is nothing to read aloud.`)
         return
       }
-      queueLoad(f.name, content)
+      queueLoad(f.name, content, encoding)
     }
     reader.onerror = () => {
       setFileError(`Could not read “${f.name}” — the browser refused the file.`)
     }
-    reader.readAsText(f)
+    // Read raw bytes and charset-detect: readAsText's default UTF-8 turns a
+    // Windows-1252 file into mojibake that would then be read aloud.
+    reader.readAsArrayBuffer(f)
   }
 
   const disabled = support !== 'ok' || sentences.length === 0
@@ -425,6 +454,7 @@ export function TtsTool() {
             className="rounded-full border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground"
           >
             Loaded {loaded.name} · {loaded.words.toLocaleString()} words
+            {loaded.encoding ? ` · ${loaded.encoding}` : ''}
           </span>
         )}
         <input
@@ -455,7 +485,7 @@ export function TtsTool() {
             {countWords(pendingLoad.text) === 1 ? 'word' : 'words'}) will replace the text currently in the input.
           </p>
           <div className="mt-2 flex gap-2">
-            <Button type="button" size="sm" onClick={() => applyLoad(pendingLoad.name, pendingLoad.text)}>
+            <Button type="button" size="sm" onClick={() => applyLoad(pendingLoad.name, pendingLoad.text, pendingLoad.encoding)}>
               Replace text
             </Button>
             <Button type="button" size="sm" variant="outline" onClick={() => setPendingLoad(null)}>

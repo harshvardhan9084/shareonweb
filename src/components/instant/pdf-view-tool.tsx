@@ -439,7 +439,7 @@ export function PdfViewTool() {
             )}
           </nav>
         )}
-        <div ref={stageRef} className="mt-0 flex min-h-64 flex-1 justify-center overflow-auto rounded-xl border bg-muted/30 p-3">
+        <div ref={stageRef} role="status" className="mt-0 flex min-h-64 flex-1 justify-center overflow-auto rounded-xl border bg-muted/30 p-3">
           <div className="relative">
             <canvas ref={canvasRef} className="rounded-lg bg-white shadow-sm" aria-label={`Page ${current} of the PDF`} />
             {rendering && (

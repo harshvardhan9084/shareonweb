@@ -359,7 +359,7 @@ export function UuidTool() {
           </Button>
         </div>
 
-        <div className="mt-4 overflow-hidden rounded-xl border bg-card">
+        <div role="status" className="mt-4 overflow-hidden rounded-xl border bg-card">
           <div className="max-h-96 overflow-auto">
             <ul className="divide-y">
               {shown.map((id, i) => (

@@ -475,7 +475,7 @@ export function SvgConvertTool() {
           </div>
 
           <div className="rounded-xl border bg-card">
-            <div className="overflow-x-auto bg-[repeating-conic-gradient(#e5e5e5_0%_25%,white_0%_50%)] bg-[length:16px_16px] p-4 md:p-6">
+            <div role="status" className="overflow-x-auto bg-[repeating-conic-gradient(#e5e5e5_0%_25%,white_0%_50%)] bg-[length:16px_16px] p-4 md:p-6">
               <canvas ref={canvasRef} data-testid="svg-canvas" aria-label="SVG raster preview" className="mx-auto block" />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">

@@ -255,6 +255,7 @@ export function EpubViewTool() {
 
       <div
         ref={stageRef}
+        role="status"
         className="mt-3 h-[34rem] w-full overflow-hidden rounded-xl border bg-white"
         data-testid="epub-stage"
       />

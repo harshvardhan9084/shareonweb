@@ -21,6 +21,9 @@ interface Frame {
   size: number
 }
 
+// The tray keeps the newest frames only; anything sliced off is revoked.
+const MAX_KEEP = 120
+
 function fmtTime(s: number): string {
   const m = Math.floor(s / 60)
   const sec = s - m * 60
@@ -41,6 +44,10 @@ export function FrameGrabTool() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const urlRef = useRef<string | null>(null)
   const nextIdRef = useRef(0)
+  // Frames sliced out of the tray by the 120-frame cap, collected by the
+  // setFrames updaters (updaters must stay side-effect free) and revoked in
+  // the effect below, after the render that dropped them has committed.
+  const evictedRef = useRef<Frame[]>([])
   // source file name — the ZIP download derives its name from it
   const sourceNameRef = useRef('')
 
@@ -58,6 +65,16 @@ export function FrameGrabTool() {
   // cleanup() only runs from onVideo and Start over — client-side navigation
   // away used to leak the source video and every grabbed frame's URL.
   useEffect(() => cleanup, [cleanup])
+
+  // Drain the eviction list after every commit. The updater runs during the
+  // render, so by commit time the list holds exactly the frames that are no
+  // longer in state — revoking them can never hit a URL still on screen.
+  useEffect(() => {
+    if (!evictedRef.current.length) return
+    const doomed = evictedRef.current
+    evictedRef.current = []
+    for (const f of doomed) URL.revokeObjectURL(f.url)
+  })
 
   // grab the frame currently under the playhead of the hidden video element
   const grabAt = useCallback(async (video: HTMLVideoElement, t: number, outScale: number): Promise<Frame> => {
@@ -137,7 +154,12 @@ export function FrameGrabTool() {
     try {
       const frame = await grabAt(video, video.currentTime, scale)
       frame.t = video.currentTime
-      setFrames((prev) => [{ ...frame, t: video.currentTime, url: frame.url }, ...prev].slice(0, 120))
+      setFrames((prev) => {
+        const merged = [{ ...frame, t: video.currentTime, url: frame.url }, ...prev]
+        const dropped = merged.slice(MAX_KEEP)
+        if (dropped.length) evictedRef.current.push(...dropped)
+        return merged.slice(0, MAX_KEEP)
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Grabbing failed.')
     }
@@ -156,14 +178,22 @@ export function FrameGrabTool() {
       for (let t = sweepEvery / 2; t < video.duration; t += sweepEvery) times.push(t)
       if (!times.length) times.push(video.duration / 2)
     }
+    const taken: Frame[] = []
     try {
-      const taken: Frame[] = []
       for (let i = 0; i < times.length; i++) {
         setBusy(`Sweeping… ${i + 1}/${times.length}`)
         taken.push(await grabAt(video, times[i], scale))
       }
-      setFrames((prev) => [...taken, ...prev].slice(0, 120))
+      setFrames((prev) => {
+        const merged = [...taken, ...prev]
+        const dropped = merged.slice(MAX_KEEP)
+        if (dropped.length) evictedRef.current.push(...dropped)
+        return merged.slice(0, MAX_KEEP)
+      })
     } catch (err) {
+      // Nothing from this sweep was adopted into state — every grabbed
+      // frame's URL is an orphan, so release it before surfacing the error.
+      for (const f of taken) URL.revokeObjectURL(f.url)
       setError(err instanceof Error ? err.message : 'The sweep failed.')
     } finally {
       setBusy(null)
@@ -304,7 +334,7 @@ export function FrameGrabTool() {
 
           {/* contact sheet */}
           {frames.length > 0 && (
-            <div className="mt-4">
+            <div role="status" className="mt-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-medium">
                   {frames.length} frame{frames.length > 1 ? 's' : ''} ·{' '}

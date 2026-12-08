@@ -27,7 +27,12 @@ function encodeBase64(text: string): string {
 
 function decodeBase64(value: string): string {
   const clean = value.replace(/\s+/g, '')
-  const bin = atob(clean)
+  // URL-safe base64 (JWT header/payload/signature segments use - and _)
+  // is normalized to the standard alphabet before atob; atob itself
+  // forgives missing padding. Genuinely invalid input still throws into
+  // the caller's error path.
+  const b64 = clean.replace(/-/g, '+').replace(/_/g, '/')
+  const bin = atob(b64)
   const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
   return new TextDecoder().decode(bytes)
 }
@@ -92,7 +97,9 @@ export function EncodeTool() {
       const match = clean.match(/^data:([^;]+);base64,([\s\S]*)$/)
       const mime = match?.[1] || 'application/octet-stream'
       const b64 = match?.[2] ?? clean
-      const bin = atob(b64.replace(/\s+/g, ''))
+      // Same URL-safe normalization as decodeBase64 — a JWT payload pasted
+      // here must save to a file just as it decodes in the text pane.
+      const bin = atob(b64.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/'))
       const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
       const ext = mime.split('/')[1]?.replace(/[^a-z0-9]/gi, '') || 'bin'
       downloadBlob(new Blob([bytes as unknown as BlobPart], { type: mime }), `decoded.${ext}`)

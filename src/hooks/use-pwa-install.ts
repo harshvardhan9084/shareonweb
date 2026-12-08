@@ -35,7 +35,14 @@ const DISMISS_COOLDOWN_MS = 3 * 24 * 60 * 60 * 1000 // re-offer after 3 days
 function dismissedRecently(): boolean {
   try {
     const until = window.localStorage.getItem(DISMISS_UNTIL_KEY)
-    if (until) return Date.now() < Number(until)
+    if (until) {
+      const expiry = Number(until)
+      if (Number.isFinite(expiry) && Date.now() < expiry) return true
+      // The cooldown has run out (or the stamp was never a number): clear
+      // the stale key here so it does not sit in storage forever.
+      window.localStorage.removeItem(DISMISS_UNTIL_KEY)
+      return false
+    }
     return window.localStorage.getItem(LEGACY_DISMISS_KEY) === '1'
   } catch {
     return false

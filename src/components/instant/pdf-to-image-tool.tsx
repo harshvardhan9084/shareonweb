@@ -364,7 +364,7 @@ export function PdfToImageTool() {
 
             {pages.length > 0 && (
               <>
-                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                <div role="status" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                   {pages.map((p) => (
                     <figure key={p.page} className="group relative overflow-hidden rounded-lg border bg-muted/30">
                       <img src={p.url} alt={`Page ${p.page} rendered at ${p.width}×${p.height}`} className="aspect-[3/4] w-full object-cover" loading="lazy" />

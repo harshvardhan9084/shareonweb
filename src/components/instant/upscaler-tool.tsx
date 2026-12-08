@@ -27,7 +27,9 @@ interface Upscaled {
 
 /**
  * Unsharp mask on raw pixels: blur = box blur radius 1 (cheap, separable),
- * out = px + amount * (px - blur). `amount` 0 disables.
+ * out = px + amount * (px - blur). `amount` 0 disables. Only the RGB channels
+ * are blended — the alpha byte is never written, so transparency survives
+ * (a sharpened logo keeps its transparent background).
  */
 function unsharp(ctx: CanvasRenderingContext2D, w: number, h: number, amount: number): void {
   if (amount <= 0) return
@@ -55,7 +57,8 @@ function unsharp(ctx: CanvasRenderingContext2D, w: number, h: number, amount: nu
         blurred[i + c] = (u + tmp[i + c] + d) / 3
         src[i + c] = Math.max(0, Math.min(255, src[i + c] + amount * (src[i + c] - blurred[i + c])))
       }
-      src[i + 3] = 255
+      // alpha (src[i + 3]) is deliberately left untouched — clamping it to
+      // 255 here used to export transparent logos with opaque corners.
     }
   }
   ctx.putImageData(img, 0, 0)
@@ -319,13 +322,15 @@ export function UpscalerTool() {
               {busy ? 'Upscaling…' : 'Upscale'}
             </Button>
             {result && (
-              <Button
-                variant="outline"
-                onClick={() => downloadBlob(result.blob, outName)}
-              >
-                <Download className="size-4" aria-hidden="true" />
-                Download {result.width}×{result.height} · {formatBytes(result.blob.size)}
-              </Button>
+              <div role="status" className="inline-flex">
+                <Button
+                  variant="outline"
+                  onClick={() => downloadBlob(result.blob, outName)}
+                >
+                  <Download className="size-4" aria-hidden="true" />
+                  Download {result.width}×{result.height} · {formatBytes(result.blob.size)}
+                </Button>
+              </div>
             )}
           </div>
 

@@ -49,8 +49,31 @@ const isImage = (f: File) => f.type.startsWith('image/') || /\.(png|jpe?g|webp|g
 const CHECKER =
   'repeating-conic-gradient(#e7e5e4 0% 25%, #fafaf9 0% 50%) 0 0 / 16px 16px'
 
-async function loadImage(file: File): Promise<ImageBitmap> {
-  return createImageBitmap(file)
+// Pixel ceilings, consistent with the sibling tools (bg-remove works at a
+// 1600 px edge, the upscaler refuses past 80 MP): anything above 100 MP is
+// refused outright — decoding it is the memory spike — and anything above
+// 25 MP is downscaled to ≤25 MP before canvas work so a batch of large
+// photos cannot freeze or OOM the tab.
+const MAX_MP = 100
+const MAX_PIXELS = MAX_MP * 1_000_000
+const WORK_PIXELS = 25 * 1_000_000
+
+/** The bitmap all canvas work runs on: the source itself while it fits the
+ *  25 MP work cap, otherwise a one-shot downscaled copy (the OCR tool caps
+ *  its longest edge for the same reason). Callers must close() a returned
+ *  copy — only the source bitmap outlives the encode. */
+function workBitmap(src: ImageBitmap): ImageBitmap {
+  const area = src.width * src.height
+  if (area <= WORK_PIXELS) return src
+  const k = Math.sqrt(WORK_PIXELS / area)
+  const w = Math.max(1, Math.round(src.width * k))
+  const h = Math.max(1, Math.round(src.height * k))
+  const canvas = new OffscreenCanvas(w, h)
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return src
+  ctx.imageSmoothingEnabled = true
+  ctx.drawImage(src, 0, 0, w, h)
+  return canvas.transferToImageBitmap()
 }
 
 export function ImageTool() {
@@ -107,15 +130,39 @@ export function ImageTool() {
       setError('None of those files are images. Drop PNG, JPEG, WebP, GIF or BMP files.')
       return
     }
-    try {
-      const bitmaps = await Promise.all(imgs.map(loadImage))
-      setImages((prev) => [
-        ...prev,
-        ...imgs.map((file, i) => ({ file, bitmap: bitmaps[i] })),
-      ])
-    } catch {
-      setError('One of the images could not be decoded by this browser.')
+    // The MP ceiling needs the decoded dimensions, so each file is decoded
+    // first and released (bitmap.close()) when it is over the cap — the
+    // refusal still avoids the spike because the bitmap never enters state.
+    const accepted: InputImage[] = []
+    const refused: string[] = []
+    let undecodable = 0
+    for (const file of imgs) {
+      let bitmap: ImageBitmap
+      try {
+        bitmap = await createImageBitmap(file)
+      } catch {
+        undecodable++
+        continue
+      }
+      const mp = (bitmap.width * bitmap.height) / 1_000_000
+      if (bitmap.width * bitmap.height > MAX_PIXELS) {
+        bitmap.close()
+        refused.push(`${file.name} is ${Math.round(mp)} MP — the cap is ${MAX_MP} MP`)
+        continue
+      }
+      accepted.push({ file, bitmap })
     }
+    if (accepted.length > 0) setImages((prev) => [...prev, ...accepted])
+    const notes: string[] = []
+    if (refused.length > 0) {
+      notes.push(`Refused: ${refused.join('; ')} — decoding and canvas work happen in this tab’s memory.`)
+    }
+    if (undecodable === 1) {
+      notes.push('One of the images could not be decoded by this browser.')
+    } else if (undecodable > 1) {
+      notes.push(`${undecodable} of the images could not be decoded by this browser.`)
+    }
+    if (notes.length > 0) setError(notes.join(' '))
   }, [clearOutputs])
 
   function reset() {
@@ -127,10 +174,21 @@ export function ImageTool() {
 
   /** Encode a bitmap to a blob with the current options. Object URLs are
     minted in run() (one owner, revoked on replace/clear) — encode returns
-    the bare result. */
+    the bare result. Sources above the 25 MP work cap are downscaled first
+    (workBitmap) and the temporary bitmap is released when the encode
+    ends, on success or failure. */
   async function encode(img: InputImage): Promise<Omit<OutputImage, 'url' | 'srcUrl'>> {
-    const w0 = img.bitmap.width
-    const h0 = img.bitmap.height
+    const work = workBitmap(img.bitmap)
+    try {
+      return await encodeWith(img, work)
+    } finally {
+      if (work !== img.bitmap) work.close()
+    }
+  }
+
+  async function encodeWith(img: InputImage, work: ImageBitmap): Promise<Omit<OutputImage, 'url' | 'srcUrl'>> {
+    const w0 = work.width
+    const h0 = work.height
     let w = w0
     let h = h0
     // crop geometry is resolved per image: absolute box clamped to bounds,
@@ -174,7 +232,7 @@ export function ImageTool() {
       for (let i = 0; i < 7; i++) {
         const mid = (lo + hi) / 2
         const canvas = new OffscreenCanvas(w, h)
-        canvas.getContext('2d')!.drawImage(img.bitmap, 0, 0, w, h)
+        canvas.getContext('2d')!.drawImage(work, 0, 0, w, h)
         const b = await canvas.convertToBlob({ type: mime, quality: mid })
         if (b.size / 1024 > targetKB) hi = mid
         else {
@@ -185,7 +243,7 @@ export function ImageTool() {
       }
       if (!blob) {
         const canvas = new OffscreenCanvas(w, h)
-        canvas.getContext('2d')!.drawImage(img.bitmap, 0, 0, w, h)
+        canvas.getContext('2d')!.drawImage(work, 0, 0, w, h)
         blob = await canvas.convertToBlob({ type: mime, quality: lo })
       }
       void usedQ
@@ -198,12 +256,12 @@ export function ImageTool() {
         ctx.fillRect(0, 0, w, h)
       }
       if (mode === 'crop') {
-        ctx.drawImage(img.bitmap, sx, sy, w, h, 0, 0, w, h)
+        ctx.drawImage(work, sx, sy, w, h, 0, 0, w, h)
       } else if (mode === 'rotate') {
         const rad = (rotation * Math.PI) / 180
         ctx.translate(w / 2, h / 2)
         ctx.rotate(rad)
-        ctx.drawImage(img.bitmap, -w0 / 2, -h0 / 2)
+        ctx.drawImage(work, -w0 / 2, -h0 / 2)
       } else if (mode === 'flip') {
         if (flipH) {
           ctx.translate(w, 0)
@@ -213,9 +271,9 @@ export function ImageTool() {
           ctx.translate(0, h)
           ctx.scale(1, -1)
         }
-        ctx.drawImage(img.bitmap, 0, 0)
+        ctx.drawImage(work, 0, 0)
       } else {
-        ctx.drawImage(img.bitmap, 0, 0, w, h)
+        ctx.drawImage(work, 0, 0, w, h)
       }
       blob = await canvas.convertToBlob({ type: mime, quality: q })
     }
@@ -271,7 +329,7 @@ export function ImageTool() {
           onFiles={(f) => void handleFiles(f)}
           accept="image/*"
           title="Drop one or many images"
-          hint="PNG, JPEG, WebP, GIF, BMP — processed locally, in batches."
+          hint="PNG, JPEG, WebP, GIF, BMP — processed locally, in batches. Images over 100 MP are refused; anything over 25 MP is downscaled before work to protect the tab’s memory."
         />
       ) : (
         <div className="rounded-xl border bg-card p-4">
@@ -448,7 +506,7 @@ export function ImageTool() {
       )}
 
       {outputs.length > 0 && (
-        <div className="mt-4">
+        <div className="mt-4" role="status">
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-4">
             <p className="text-sm font-medium">
               {outputs.length} result{outputs.length === 1 ? '' : 's'} · {formatBytes(outputSize)}

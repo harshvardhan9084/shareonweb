@@ -5,7 +5,7 @@
 // lets the deploy be verified without spending a real API call.
 
 import { NextRequest, NextResponse } from 'next/server'
-import { consumeAiLimit, limiterStatus } from '@/lib/ai-limiter'
+import { peekAiLimit, limiterStatus } from '@/lib/ai-limiter'
 import { aiConfigured } from '@/lib/ai-providers'
 
 function clientIp(req: NextRequest): string {
@@ -16,7 +16,11 @@ function clientIp(req: NextRequest): string {
 
 export async function GET(req: NextRequest) {
   const status = limiterStatus()
-  const decision = await consumeAiLimit(clientIp(req))
+  // peekAiLimit, not consumeAiLimit: checking the meter must be free. The old
+  // consume-on-poll burned 1 burst hit + 1 daily task per check — with the
+  // client polling every 120s that was up to ~30 of the 25 daily tasks spent
+  // without any AI use.
+  const decision = await peekAiLimit(clientIp(req))
   return NextResponse.json(
     {
       configured: aiConfigured(),

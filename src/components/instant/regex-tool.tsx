@@ -840,7 +840,7 @@ export function RegexTool() {
               <span className="text-xs text-muted-foreground">{matches.rows.length} match{matches.rows.length === 1 ? '' : 'es'}</span>
             </div>
             {matches.error && <p className="mt-2 text-sm text-destructive">{matches.error}</p>}
-            <div className="mt-3 max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg border bg-muted/30 p-3 font-mono text-sm leading-relaxed" aria-label="Test string with matches highlighted">
+            <div tabIndex={0} className="mt-3 max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg border bg-muted/30 p-3 font-mono text-sm leading-relaxed" aria-label="Test string with matches highlighted, scrollable">
               {highlighted.map((p, i) =>
                 p.hit ? (
                   <mark key={i} className="rounded bg-primary/25 px-0.5 text-foreground">{p.text}</mark>
@@ -850,15 +850,15 @@ export function RegexTool() {
               )}
             </div>
             {matches.rows.length > 0 && (
-              <div className="mt-3 max-h-80 overflow-y-auto rounded-lg border">
+              <div tabIndex={0} aria-label="Match table, scrollable" className="mt-3 max-h-80 overflow-y-auto rounded-lg border">
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 bg-card">
                     <tr className="border-b text-left text-xs text-muted-foreground">
-                      <th className="px-3 py-2 font-medium">#</th>
-                      <th className="px-3 py-2 font-medium">Position</th>
-                      <th className="px-3 py-2 font-medium">Line</th>
-                      <th className="px-3 py-2 font-medium">Match</th>
-                      <th className="px-3 py-2 font-medium">Groups</th>
+                      <th scope="col" className="px-3 py-2 font-medium">#</th>
+                      <th scope="col" className="px-3 py-2 font-medium">Position</th>
+                      <th scope="col" className="px-3 py-2 font-medium">Line</th>
+                      <th scope="col" className="px-3 py-2 font-medium">Match</th>
+                      <th scope="col" className="px-3 py-2 font-medium">Groups</th>
                     </tr>
                   </thead>
                   <tbody className="font-mono">
@@ -927,7 +927,7 @@ export function RegexTool() {
               </div>
               <div>
                 <Label>Result</Label>
-                <div className="mt-1.5 max-h-40 overflow-y-auto whitespace-pre-wrap rounded-lg border bg-muted/30 p-3 font-mono text-sm" aria-label="Replace result">
+                <div tabIndex={0} className="mt-1.5 max-h-40 overflow-y-auto whitespace-pre-wrap rounded-lg border bg-muted/30 p-3 font-mono text-sm" aria-label="Replace result, scrollable">
                   {replaced || <span className="text-muted-foreground">—</span>}
                 </div>
               </div>

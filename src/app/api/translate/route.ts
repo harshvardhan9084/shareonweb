@@ -10,6 +10,12 @@ import { consumeTranslateLimit, rateHeaders, requestIp } from '@/lib/ai-limiter'
 
 export const runtime = 'nodejs'
 
+// Serverless platforms kill functions at a duration cap; declare the ceiling
+// explicitly instead of dying mid-flight at the platform default. This
+// route's own worst case is far lower (two SDK calls × 15s timeout = 30s,
+// see ZAI_TIMEOUT_MS below), but the cap belongs to the AI surface.
+export const maxDuration = 120
+
 const MAX_TEXTS = 20
 const MAX_CHARS = 4000
 
@@ -57,6 +63,25 @@ function parseTranslations(raw: string, count: number): string[] | null {
   }
 }
 
+// The ZAI SDK takes no AbortSignal — its chat.completions.create(body) and
+// ZAI.create() accept no options (checked against the shipped types) — so
+// each SDK call is raced against a rejecting timer instead. A hung SDK call
+// must not hang the route: on timeout the race rejects, the catch below
+// returns the same degraded shape as any other failure, and the feed keeps
+// the original captions. Worst case: 15s (create) + 15s (completion) = 30s,
+// well inside maxDuration.
+const ZAI_TIMEOUT_MS = 15_000
+
+function raceTimeout<T>(p: Promise<T>, what: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const guard = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${what} timed out after ${ZAI_TIMEOUT_MS}ms`)), ZAI_TIMEOUT_MS)
+  })
+  return Promise.race([p, guard]).finally(() => {
+    if (timer !== undefined) clearTimeout(timer)
+  }) as Promise<T>
+}
+
 export async function POST(req: NextRequest) {
   // Rate limit before any provider traffic — this endpoint is auto-invoked by
   // live captions, so a refusal just means untranslated lines (the client
@@ -101,25 +126,28 @@ export async function POST(req: NextRequest) {
   const originals = [...texts]
 
   try {
-    const zai = await ZAI.create()
+    const zai = await raceTimeout(ZAI.create(), 'The caption translation service')
     const numbered = texts.map((t, i) => `${i + 1}. ${JSON.stringify(t)}`).join('\n')
-    const completion = await zai.chat.completions.create({
-      messages: [
-        {
-          role: 'assistant',
-          content:
-            `You are a real-time caption translator. Translate each numbered line into ${target}. ` +
-            'Preserve tone and brevity (these are live spoken captions). Do not add explanations. ' +
-            'If a line is already in the target language, return it unchanged. ' +
-            'Respond with ONLY a JSON array of the translated strings, in the same order, no numbering.',
-        },
-        {
-          role: 'user',
-          content: numbered,
-        },
-      ],
-      thinking: { type: 'disabled' },
-    })
+    const completion = await raceTimeout(
+      zai.chat.completions.create({
+        messages: [
+          {
+            role: 'assistant',
+            content:
+              `You are a real-time caption translator. Translate each numbered line into ${target}. ` +
+              'Preserve tone and brevity (these are live spoken captions). Do not add explanations. ' +
+              'If a line is already in the target language, return it unchanged. ' +
+              'Respond with ONLY a JSON array of the translated strings, in the same order, no numbering.',
+          },
+          {
+            role: 'user',
+            content: numbered,
+          },
+        ],
+        thinking: { type: 'disabled' },
+      }),
+      'The caption translation model',
+    )
 
     const raw = completion.choices[0]?.message?.content ?? ''
     const parsed = parseTranslations(raw, texts.length)

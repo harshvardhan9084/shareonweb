@@ -135,9 +135,18 @@ export function NumberToWordsTool() {
     const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
     const cur = CURRENCIES.find((c) => c.id === currency)!
+    // Plain framing speaks the decimals digit-wise: "1.05" must read "point
+    // zero five". Reading the cent value (5) as a whole number misstates the
+    // tenths place — 0.05 came out as "point five", ten times the figures.
+    // The digits are spoken as written, zeros included: "1.5" → "point five",
+    // "1.50" → "point five zero". The currency framing below is untouched —
+    // 0.05 there stays "five cents", which was already correct.
+    const decDigits = decPart.slice(0, 2)
+    const plainDecimals =
+      centsVal > 0 ? ` point ${[...decDigits].map((d) => ONES[Number(d)]).join(' ')}` : ''
     const moneyLine =
       cur.major === ''
-        ? cap(words) + (centsVal > 0 ? ` point ${intToWordsIntl(centsVal)}` : '')
+        ? cap(words) + plainDecimals
         : centsVal === 0
           ? `${cap(words)} ${cur.major} only`
           : `${cap(words)} ${cur.major} and ${intToWordsIntl(centsVal)} ${cur.minor} only`

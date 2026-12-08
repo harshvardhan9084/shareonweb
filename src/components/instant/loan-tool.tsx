@@ -190,8 +190,14 @@ export function LoanTool() {
     const monthlyN = Number.isFinite(rawMonthly) ? rawMonthly : 0
     const rateN = Number(rate)
     const yearsN = Number(years)
-    if (!(rateN >= 0 && rateN <= 100) || !(yearsN > 0 && yearsN <= 100)) {
-      return { ok: false as const, msg: 'Enter a rate between 0 and 100 and a horizon between 1 and 100 years.' }
+    // Negatives are invalid input here, the way loan/goal modes treat them:
+    // a −5000 start or a −100 "contribution" would print negative balances
+    // as if they were legitimate results. The surrounding copy frames this
+    // field as money going in ("Monthly contribution", "You contributed"),
+    // so a negative value is rejected outright rather than relabeled as a
+    // withdrawal — the tool has no withdrawal concept to lean on.
+    if (!(P >= 0) || !(monthlyN >= 0) || !(rateN >= 0 && rateN <= 100) || !(yearsN > 0 && yearsN <= 100)) {
+      return { ok: false as const, msg: 'Enter a starting amount and monthly contribution of zero or more, a rate between 0 and 100 and a horizon between 1 and 100 years.' }
     }
     const nPerYear = freq === 'annual' ? 1 : freq === 'monthly' ? 12 : 365
     // simulate month by month: contributions arrive at month end; interest

@@ -35,10 +35,19 @@ function notify() {
 
 function subscribe(cb: () => void) {
   listeners.add(cb)
-  window.addEventListener('storage', cb)
+  // A 'storage' event reaches this tab only when ANOTHER tab wrote the key.
+  // Reset the cache to "unread" (undefined — null is a valid cached "no
+  // rating") so the next getSnapshot re-reads what they wrote, then notify.
+  // Without the invalidation React bails out on the stale value and the
+  // other tab's change never renders.
+  const onStorage = () => {
+    cache = undefined
+    cb()
+  }
+  window.addEventListener('storage', onStorage)
   return () => {
     listeners.delete(cb)
-    window.removeEventListener('storage', cb)
+    window.removeEventListener('storage', onStorage)
   }
 }
 
@@ -135,7 +144,9 @@ export function RateView() {
       <div className="space-y-5">
         {/* Toggle pattern (site-wide): Tab reaches each star, Enter/Space
             presses it, and aria-pressed carries the state — radiogroup/radio
-            had no arrow-key model to back it up. */}
+            had no arrow-key model to back it up. Selected stars use --primary,
+            not --warning: on a light card --warning sat below the 3:1
+            non-text contrast bar, --primary clears it in both themes. */}
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Your rating in stars">
           {[1, 2, 3, 4, 5].map((n) => (
             <button
@@ -148,8 +159,8 @@ export function RateView() {
               <Star
                 className={
                   n <= stars
-                    ? 'size-8 fill-warning text-warning'
-                    : 'size-8 text-muted-foreground/50'
+                    ? 'size-8 fill-primary text-primary'
+                    : 'size-8 fill-muted-foreground/30 text-muted-foreground/30'
                 }
                 aria-hidden="true"
               />

@@ -290,7 +290,7 @@ export function Header() {
               its own page
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            {/* The dedicated shelf (R13): /themes names all sixteen in one breath. */}
+            {/* The dedicated shelf (R13): /themes names all seventeen in one breath. */}
             <DropdownMenuItem
               onClick={() => navigateView('/themes')}
               className="gap-2.5"
@@ -452,7 +452,7 @@ export function Header() {
           <Button
             variant="ghost"
             size="icon"
-            className="size-9 xl:hidden"
+            className="size-11 sm:size-9 xl:hidden"
             onClick={() => openPalette(true)}
             aria-label="Open quick actions (Command palette)"
           >
@@ -495,7 +495,7 @@ export function Header() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-9"
+                className="size-11 sm:size-9"
                 aria-label="Open menu"
               >
                 <Menu className="size-4" />

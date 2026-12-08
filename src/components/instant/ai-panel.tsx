@@ -7,12 +7,12 @@
 
 import { Loader2, Server, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { AiCallError, useAiStatus, useLocalUsage, type AiStatus } from '@/lib/ai-usage'
+import { AiCallError, useAiStatus, useLocalUsage } from '@/lib/ai-usage'
 
 /** "AI · 4 of 25 used today" — reads the server status, falls back to the
  *  local day counter when the status fetch has not landed yet. */
 export function AiMeter() {
-  const status = useAiStatus()
+  const { status } = useAiStatus()
   const localUsed = useLocalUsage()
   if (!status) return null
   const used = Math.max(status.limits.dailyPerIp - status.usage.remainingToday, localUsed)
@@ -42,8 +42,20 @@ export function AiNotice() {
 /** Shown instead of the working tool while the owner's keys are absent —
  *  actionable for the owner, honest for visitors. */
 export function AiSetupCard({ compact = false }: { compact?: boolean }) {
-  const status: AiStatus | null = useAiStatus()
+  const { status, statusError, recheck } = useAiStatus()
   if (status === null) {
+    if (statusError) {
+      // Honest failure state: say the status check is unreachable and offer a
+      // way back, instead of spinning forever.
+      return (
+        <div className="flex items-center justify-between gap-3 rounded-lg border bg-card p-4 text-sm text-muted-foreground">
+          <span>Couldn&apos;t reach the AI status check.</span>
+          <Button variant="outline" size="sm" onClick={recheck}>
+            Retry
+          </Button>
+        </div>
+      )
+    }
     return (
       <div className="flex items-center gap-2 rounded-lg border bg-card p-4 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Checking AI availability…

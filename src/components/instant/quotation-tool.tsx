@@ -6,7 +6,7 @@
 // saved-quotes list in localStorage. Print calls the browser, which is also
 // where "Save as PDF" lives — same honest loop as the Invoice tool.
 
-import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Plus, Printer, Trash2, Save, FileText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -69,10 +69,18 @@ function under1000(n: number): string {
 /** Indian system for rupees (through kharab), international for the rest
  *  (through quadrillion). Returns null when the value is beyond the table —
  *  a quote must never UNDERSTATE its total in words, so out-of-range totals
- *  get an explicit "words unavailable" notice instead of wrong words. */
+ *  get an explicit "words unavailable" notice instead of wrong words. The
+ *  minor part is capped at 99 (two decimals); a fraction that rounds into a
+ *  whole unit carries into the rupees so "hundred paise" can never print. */
 function amountToWords(n: number, indian: boolean): string | null {
-  const int = Math.floor(n)
-  const paise = Math.round((n - int) * 100)
+  const base = Math.floor(n)
+  let paise = Math.round((n - base) * 100)
+  let int = base
+  if (paise > 99) {
+    // 12.999 rounds to a full unit — carry it into the rupees.
+    int = base + 1
+    paise = 0
+  }
   if (int === 0 && paise === 0) return 'zero'
   // Indian table covers groups through kharab (10^11–10^12): anything ≥ 10^13
   // (1 neel) is out of range. International covers through quadrillion, but
@@ -111,8 +119,15 @@ function amountToWords(n: number, indian: boolean): string | null {
   let out = groups.join(' ')
   const unit = indian ? 'rupees' : ''
   if (paise > 0 && indian) out += ` and ${under1000(paise)} paise`
-  else if (paise > 0) out += ` point ${under1000(paise)}`
-  return `${out}${unit ? ` ${unit}` : ''} only`
+  else if (paise > 0) {
+    // Decimals spelled digit-wise, zero-padded: $12.05 is "point zero five",
+    // never "point five" — the latter reads as 12.5, a 10x misstatement on a
+    // binding document. $12.50 → "point five zero"; $12.00 → no decimals.
+    const minor = String(paise).padStart(2, '0')
+    out += ` point ${minor.split('').map((ch) => ONES[Number(ch)]).join(' ')}`
+  }
+  // trim(): a total below one unit ($0.05) would otherwise start with a space
+  return `${out.trim()}${unit ? ` ${unit}` : ''} only`
 }
 
 /* ------------------------------------------------------ storage ------- */
@@ -154,11 +169,20 @@ function writeQuotes(next: SavedQuote[]) {
 }
 
 function subscribeQuotes(listener: () => void) {
+  // Cross-tab sync: a 'storage' event means ANOTHER tab wrote our key. Drop
+  // the cached list BEFORE notifying, or getSnapshot hands React the stale
+  // array (no re-render) and the next local write silently overwrites the
+  // other tab's saved quote.
+  const onStorage = (e: StorageEvent) => {
+    if (e.key !== null && e.key !== LS_KEY) return
+    quotesCache = null
+    listener()
+  }
   quotesListeners.add(listener)
-  window.addEventListener('storage', listener)
+  window.addEventListener('storage', onStorage)
   return () => {
     quotesListeners.delete(listener)
-    window.removeEventListener('storage', listener)
+    window.removeEventListener('storage', onStorage)
   }
 }
 
@@ -199,8 +223,12 @@ export function QuotationTool() {
   const [seller, setSeller] = useState('Your name / business\nAddress line\ngstin@example.com (if registered)')
   const [buyer, setBuyer] = useState('Client name\nClient address')
   const [number, setNumber] = useState('QT-001')
-  const [issue, setIssue] = useState(todayYMD())
-  const [valid, setValid] = useState(daysFromNow(15))
+  // Neutral-until-mount (invoice-tool pattern): useState(todayYMD()) would
+  // bake the BUILD date into the statically prerendered quote sheet, and old
+  // deploys would keep quoting their own build day. Empty renders as '—' on
+  // the sheet; the deferred probe below fills the device-clock defaults.
+  const [issue, setIssue] = useState('')
+  const [valid, setValid] = useState('')
   const [currency, setCurrency] = useState('₹')
   const [items, setItems] = useState<Item[]>([
     { id: 1, desc: 'Website design & development', qty: '1', rate: '35000' },
@@ -213,6 +241,16 @@ export function QuotationTool() {
   const [notes, setNotes] = useState('Thank you for the opportunity. Looking forward to working together.')
   const [terms, setTerms] = useState('50% advance on confirmation, balance on delivery. Quote valid until the date above.')
   const [savedOpen, setSavedOpen] = useState(false)
+
+  // Fill the device-clock defaults after mount (deferred probe — no sync
+  // setState in the effect body).
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      setIssue(todayYMD())
+      setValid(daysFromNow(15))
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
 
   const saved = useSyncExternalStore(subscribeQuotes, readQuotes, () => NO_QUOTES)
 
@@ -233,7 +271,11 @@ export function QuotationTool() {
     const t = Number(taxRate)
     const tax = Number.isFinite(t) && t > 0 ? (base * Math.min(t, 100)) / 100 : 0
     const total = base + tax
-    return { subtotal, discountValue, base, tax, total }
+    // The sheet prints the percent the user typed — when the math capped it,
+    // the sheet must say so, or label and arithmetic disagree.
+    const discountClamped = discountMode === 'percent' && Number.isFinite(d) && d > 100
+    const taxClamped = Number.isFinite(t) && t > 100
+    return { subtotal, discountValue, base, tax, total, discountClamped, taxClamped }
   }, [items, discount, discountMode, taxRate])
 
   // Total spelled out (null past the words table — the call sites then print
@@ -529,6 +571,11 @@ export function QuotationTool() {
                   </tbody>
                 </table>
               </div>
+              {(math.discountClamped || math.taxClamped) && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Percent values above 100 were capped at 100% in the totals above.
+                </p>
+              )}
               <p className="mt-3 border-t pt-3 text-xs italic text-muted-foreground">
                 {/* amountToWords returns null past the table's reach — an
                     honest notice beats silently wrong words on a document */}

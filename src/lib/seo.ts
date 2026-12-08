@@ -1596,7 +1596,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
     },
     {
       q: 'Does it work offline?',
-      a: 'Yes — the dataset is embedded on the page, so search and copy run with no connection at all. It is also part of the app\'s offline shell, so the page opens on a plane the same way it does at home.',
+      a: 'Yes — the dataset is embedded on the page, so search and copy run with no connection at all. Once you have opened the page here, it is cached for offline use — the plane case included.',
     },
   ],
 
@@ -2260,7 +2260,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
     },
     {
       q: 'How big can a folder be?',
-      a: 'Each file can be up to 50 MB, and there is no limit on the number of files. The tab must stay open on both devices while the transfer runs.',
+      a: 'Each file can be up to 50 MB, and a session holds up to 80 MB of files in total — bigger folders need a second session. The tab must stay open on both devices while the transfer runs.',
     },
   ],
   'quick-pair': [

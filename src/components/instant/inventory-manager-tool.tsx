@@ -33,7 +33,30 @@ function load(): Item[] | null {
     const raw = window.localStorage.getItem(LS_KEY)
     if (raw) {
       const p = JSON.parse(raw) as { items?: unknown }
-      if (Array.isArray(p.items)) return p.items as Item[]
+      if (Array.isArray(p.items)) {
+        // Defensive loader (todo-tool pattern): drop rows whose shape broke —
+        // a bad qty, cost or reorderAt would poison the totals, the low-stock
+        // list and the CSV export.
+        const items: Item[] = []
+        for (const e of p.items) {
+          const it = e as Item
+          if (
+            typeof e === 'object' && e !== null &&
+            typeof it.id === 'string' &&
+            typeof it.name === 'string' &&
+            typeof it.sku === 'string' &&
+            typeof it.unit === 'string' &&
+            typeof it.cost === 'string' &&
+            typeof it.qty === 'number' && Number.isFinite(it.qty) &&
+            typeof it.reorderAt === 'number' && Number.isFinite(it.reorderAt) &&
+            typeof it.note === 'string' &&
+            typeof it.updatedAt === 'number' && Number.isFinite(it.updatedAt)
+          ) {
+            items.push(it)
+          }
+        }
+        return items
+      }
     }
   } catch {
     /* storage unavailable — start with the samples */
@@ -69,10 +92,19 @@ function write(next: Item[]) {
 
 function subscribe(listener: () => void) {
   listeners.add(listener)
-  window.addEventListener('storage', listener)
+  // Cross-tab 'storage' events are not free: notifying while the cache still
+  // holds the old object makes getSnapshot return the same reference, so
+  // useSyncExternalStore bails out and the other tab's write never renders
+  // (the next local write would then silently overwrite it). Drop the cache
+  // first — the next getSnapshot re-reads storage and returns a fresh object.
+  const onStorage = () => {
+    cache = null
+    listener()
+  }
+  window.addEventListener('storage', onStorage)
   return () => {
     listeners.delete(listener)
-    window.removeEventListener('storage', listener)
+    window.removeEventListener('storage', onStorage)
   }
 }
 

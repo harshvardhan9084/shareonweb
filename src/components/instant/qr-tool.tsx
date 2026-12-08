@@ -768,7 +768,7 @@ export function QrTool() {
                 {copied ? 'Copied' : 'Copy'}
               </Button>
             </div>
-            <pre data-testid="qr-payload-preview" className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-foreground">{payload}</pre>
+            <pre data-testid="qr-payload-preview" tabIndex={0} aria-label="Encoded payload, scrollable" className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-foreground">{payload}</pre>
           </div>
         )}
         {formError && (

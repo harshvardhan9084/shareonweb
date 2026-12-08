@@ -5,13 +5,13 @@ import { SITE_NAME, SITE_URL, SITE_TAGLINE, LIVE_TOOL_COUNT } from '@/lib/site'
 import { pageMeta } from '@/lib/seo-pages'
 
 // /themes — the dedicated shelf of every working theme (owner directive,
-// R13). One page above the sixteen /themes/<id> pages: the mesh's roof, the
+// R13). One page above the seventeen /themes/<id> pages: the mesh's roof, the
 // breadcrumb home of every theme, and the single URL an engine can read to
 // see the whole catalog's structure at once.
 
 export const metadata: Metadata = pageMeta({
   path: '/themes',
-  // ≤70 chars (Bing rule): "All 16 tool themes · ShareOnWeb".
+  // ≤70 chars (Bing rule): "All 17 tool themes · ShareOnWeb".
   title: `All ${CATEGORIES.length} tool themes · ${SITE_NAME}`,
   description: `Every ShareOnWeb tool sorted into ${CATEGORIES.length} working themes — transfer, meet, create, files, images, audio, calculators, converters, security and more. ${LIVE_TOOL_COUNT} free tools, no accounts, nothing uploaded.`,
   keywords: [

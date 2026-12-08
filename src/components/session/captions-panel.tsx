@@ -129,6 +129,31 @@ const MAX_CAPTION_CHARS = 600
 const TRANSLATE_BATCH = 20 // must match MAX_TEXTS in /api/translate (it slices there)
 const MAX_TRANSLATIONS = 500 // cap the per-line map — one entry per distinct line over hours
 
+// --- translate rate-limit handling (429 Retry-After backoff) ----------------
+// Without it, every spoken line re-fires a doomed POST ~600 ms later forever.
+const TRANSLATE_MAX_REFUSALS = 5 // consecutive 429s before the batch is dropped
+const TRANSLATE_DEFAULT_PAUSE_MS = 5_000 // backoff when Retry-After is absent
+const TRANSLATE_MIN_PAUSE_MS = 1_000 // keep Retry-After: 0 from becoming a hot loop
+const TRANSLATE_MAX_PAUSE_MS = 30_000 // ceiling on an honored Retry-After
+
+/**
+ * Retry-After is either delay-seconds ("2") or an HTTP-date. Returns the
+ * delay in ms, clamped to a sane window; a short default backoff applies
+ * when the header is absent or invalid.
+ */
+function retryAfterMs(res: Response): number {
+  const raw = res.headers.get('Retry-After')?.trim()
+  if (!raw) return TRANSLATE_DEFAULT_PAUSE_MS
+  if (/^\d+$/.test(raw)) {
+    return Math.min(Math.max(Number(raw) * 1000, TRANSLATE_MIN_PAUSE_MS), TRANSLATE_MAX_PAUSE_MS)
+  }
+  const date = Date.parse(raw)
+  if (!Number.isNaN(date)) {
+    return Math.min(Math.max(date - Date.now(), TRANSLATE_MIN_PAUSE_MS), TRANSLATE_MAX_PAUSE_MS)
+  }
+  return TRANSLATE_DEFAULT_PAUSE_MS
+}
+
 interface CaptionLine {
   id: string
   text: string
@@ -171,6 +196,9 @@ export function CaptionsPanel({
   const [dimInterim, setDimInterim] = useState(false)
   const [translations, setTranslations] = useState<Record<string, string>>({})
   const [copied, setCopied] = useState(false)
+  // Honest degraded state: the translate endpoint kept refusing (429) past the
+  // cap, so automatic retries are stopped — originals stay visible.
+  const [translateDegraded, setTranslateDegraded] = useState(false)
 
   // ------------------------------------------------------------- refs (live)
   const clientRef = useRef(client)
@@ -263,9 +291,32 @@ export function CaptionsPanel({
   // --------------------------------------------------- translation pipeline
   const pendingRef = useRef<Set<string>>(new Set())
   const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Indirection for the flush's self-rescheduling resume timer (see below) —
+  // the callback cannot reference itself before it is declared.
+  const flushRef = useRef<(() => void) | null>(null)
+  // 429 backoff: timestamp until which the flush loop must not fetch. Cleared
+  // as soon as the pause has passed; a single self-rescheduling timer wakes it.
+  const pauseUntilRef = useRef<number | null>(null)
+  const refusalsRef = useRef(0) // consecutive 429 responses
+  const degradedRef = useRef(false)
 
   const flushTranslations = useCallback(async () => {
     flushTimerRef.current = null
+    // While paused (rate-limited), do not fetch at all — one timer wakes the
+    // flush when the pause ends; queueTranslations sees this timer and stays
+    // quiet meanwhile, so no new spoken line can bypass the pause.
+    const now = Date.now()
+    if (pauseUntilRef.current != null) {
+      if (now < pauseUntilRef.current) {
+        flushTimerRef.current = setTimeout(
+          () => flushRef.current?.(),
+          pauseUntilRef.current - now,
+        )
+        return
+      }
+      pauseUntilRef.current = null // pause elapsed — resume normally
+    }
+    if (degradedRef.current) return // capped out — only the toggle resets this
     const texts = [...pendingRef.current]
     pendingRef.current.clear()
     const target = baseOfLang(targetRef.current)
@@ -297,6 +348,27 @@ export function CaptionsPanel({
           body: JSON.stringify({ texts: chunk, target: capturedTarget }),
         })
         if (!res.ok) {
+          if (res.status === 429) {
+            // Rate-limited: honor Retry-After (or a short default backoff)
+            // instead of re-firing a doomed POST on every spoken line.
+            refusalsRef.current += 1
+            if (refusalsRef.current >= TRANSLATE_MAX_REFUSALS) {
+              // Stop the retry loop for good: drop the batch (originals stay
+              // visible) and surface the degraded state below the feed. The
+              // toggle reset brings the pipeline back.
+              degradedRef.current = true
+              setTranslateDegraded(true)
+              pendingRef.current.clear()
+              return
+            }
+            const delay = retryAfterMs(res)
+            pauseUntilRef.current = Date.now() + delay
+            requeue(chunk)
+            // Self-reschedule for the pause end so the batch retries even if
+            // nothing new is spoken; also stops extra debounce timers.
+            flushTimerRef.current = setTimeout(() => flushRef.current?.(), delay)
+            return
+          }
           requeue(chunk)
           return // failures keep the original text; the chunk retries later
         }
@@ -321,6 +393,9 @@ export function CaptionsPanel({
         }
         translationsRef.current = next
         setTranslations(next)
+        // Success resets the consecutive-refusal run — only a streak of 429s
+        // caps the pipeline out.
+        refusalsRef.current = 0
       } catch {
         requeue(chunk)
         return // network failure — originals stay, the chunk retries later
@@ -328,10 +403,18 @@ export function CaptionsPanel({
     }
   }, [])
 
+  // The flush schedules its own resume timers while rate-limited (both stored
+  // in flushTimerRef, so the debounce guard in queueTranslations stays a
+  // single-timer invariant and cleanup paths keep clearing every timer).
+  useEffect(() => {
+    flushRef.current = () => void flushTranslations()
+  }, [flushTranslations])
+
   const queueTranslations = useCallback(
     (texts: string[], srcLangBase?: string | null) => {
       const target = baseOfLang(targetRef.current)
       if (!target) return
+      if (degradedRef.current) return // rate-limited out — the toggle resets it
       if (srcLangBase && srcLangBase === target) return // same language — nothing to do
       for (const t of texts) {
         if (!t) continue
@@ -359,6 +442,14 @@ export function CaptionsPanel({
         flushTimerRef.current = null
       }
       pendingRef.current.clear()
+      // A user-driven toggle is the recovery path for a rate-limited-out
+      // pipeline: clear the pause, the refusal streak and the degraded state.
+      pauseUntilRef.current = null
+      refusalsRef.current = 0
+      if (degradedRef.current) {
+        degradedRef.current = false
+        setTranslateDegraded(false)
+      }
       if (!translateOn || targetLang === 'original') return
       // New target language → previous translations were for another language.
       translationsRef.current = {}
@@ -888,6 +979,15 @@ export function CaptionsPanel({
 
       {/* ------------------------------------------------------- footer chips */}
       <div className="flex flex-wrap items-center gap-2">
+        {translateDegraded && (
+          <span
+            className="rounded-full border border-warning/40 bg-warning/15 px-3 py-1.5 text-xs font-medium text-warning-foreground"
+            role="status"
+          >
+            Translation paused — the translate service kept refusing requests (rate limit).
+            Turn it off and on to try again.
+          </span>
+        )}
         <span className="rounded-full border bg-muted/50 px-3 py-1.5 text-xs text-muted-foreground">
           {translatedCount > 0
             ? `${translatedCount} of ${lines.length} lines translated for you`

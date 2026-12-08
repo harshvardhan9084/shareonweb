@@ -560,7 +560,7 @@ export function VideoStudioTool() {
             </p>
           )}
           {tResult && (
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-positive/40 bg-positive/10 px-3 py-2" data-testid="video-trim-result">
+            <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-positive/40 bg-positive/10 px-3 py-2" data-testid="video-trim-result">
               <span className="text-sm text-positive">Trimmed clip ready — {formatBytes(tResult.size)}</span>
               <Button size="sm" onClick={() => downloadBlob(tResult.blob, 'trimmed.mp4')} data-testid="video-trim-download" className="min-h-[44px]">
                 <Download className="mr-1 h-4 w-4" aria-hidden="true" /> Download
@@ -571,7 +571,7 @@ export function VideoStudioTool() {
       )}
 
       {(mode === 'compress' ? busy : busy) && (
-        <div data-testid="video-progress">
+        <div role="status" data-testid="video-progress">
           <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
             <div className="h-full bg-primary transition-[width] duration-200" style={{ width: `${Math.round(progress * 100)}%` }} />
           </div>
@@ -585,7 +585,7 @@ export function VideoStudioTool() {
         </p>
       )}
       {mode === 'compress' && result && (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-positive/40 bg-positive/10 px-3 py-2" data-testid="video-compress-result">
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-positive/40 bg-positive/10 px-3 py-2" data-testid="video-compress-result">
           <span className="text-sm text-positive">
             Compressed — {formatBytes(result.size)}{cFile ? ` (from ${formatBytes(cFile.size)})` : ''}. {result.note}
           </span>

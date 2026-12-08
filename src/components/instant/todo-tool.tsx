@@ -66,8 +66,11 @@ function loadItems(): Item[] | null {
 // The localStorage-backed store. useSyncExternalStore is the React-19-correct
 // way to read it: the server snapshot is an empty list (so SSR and the first
 // client render agree), the client snapshot reads the real storage after
-// hydration, and every mutation writes through and notifies — with
-// cross-tab 'storage' events subscribed for free.
+// hydration, and every mutation writes through and notifies. Cross-tab
+// 'storage' events are wired in subscribe — they drop the cached snapshot
+// first so the next read re-parses what the other tab wrote; without that
+// invalidation React would compare against the stale object, bail out, and
+// this tab's next write would persist its stale view over their change.
 const EMPTY: Item[] = []
 let cachedSnapshot: Item[] | null = null
 const listeners = new Set<() => void>()
@@ -90,10 +93,16 @@ function writeStore(items: Item[]) {
 
 function subscribeStore(listener: () => void) {
   listeners.add(listener)
-  window.addEventListener('storage', listener)
+  // A 'storage' event reaches this tab only when ANOTHER tab wrote the key:
+  // invalidate the cache so getSnapshot does a fresh read, then notify.
+  const onStorage = () => {
+    cachedSnapshot = null
+    listener()
+  }
+  window.addEventListener('storage', onStorage)
   return () => {
     listeners.delete(listener)
-    window.removeEventListener('storage', listener)
+    window.removeEventListener('storage', onStorage)
   }
 }
 

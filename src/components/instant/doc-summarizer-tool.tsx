@@ -257,7 +257,7 @@ export function DocSummarizerTool() {
           aria-live="polite"
           aria-busy={running}
         >
-          <pre className="max-h-96 overflow-y-auto whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground/90">
+          <pre tabIndex={0} aria-label="Generated summary, scrollable" className="max-h-96 overflow-y-auto whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground/90">
             {summary}
           </pre>
         </div>

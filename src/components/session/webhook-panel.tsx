@@ -448,7 +448,7 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
     <div className="space-y-4">
       <Card>
         <CardContent className="p-4 space-y-2">
-          <h3 className="font-semibold text-sm">Your webhook URL</h3>
+          <p className="font-semibold text-sm">Your webhook URL</p>
           <div className="flex gap-2">
             <Input
               ref={urlRef}
@@ -472,9 +472,9 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
       <Card data-testid="hook-cfg">
         <CardContent className="p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-sm flex items-center gap-2">
+            <p className="font-semibold text-sm flex items-center gap-2">
               <FlaskConical className="h-4 w-4 text-primary" /> Custom response
-            </h3>
+            </p>
             <div className="flex items-center gap-2">
               <Switch
                 checked={draft.enabled}
@@ -566,11 +566,11 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
       <Card>
         <CardContent className="p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-sm flex items-center gap-2">
+            <p className="font-semibold text-sm flex items-center gap-2">
               <Inbox className="h-4 w-4 text-primary" /> Inbox
               <Badge variant="outline">{events.length}</Badge>
               {!connected && <Badge variant="outline" className="text-amber-600">reconnecting…</Badge>}
-            </h3>
+            </p>
             {events.length > 0 && (
               <AlertDialog>
                 <AlertDialogTrigger asChild>

@@ -694,7 +694,7 @@ export function ApiTesterTool() {
 
       {/* ------------------------------------------------------- response */}
       {resp && (
-        <section aria-label="Response" className="mt-4 rounded-xl border bg-card p-4 sm:p-6">
+        <section aria-label="Response" role="status" className="mt-4 rounded-xl border bg-card p-4 sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill status={resp.status} statusText={resp.statusText} />
             <span className="text-xs tabular-nums text-muted-foreground">
@@ -736,7 +736,11 @@ export function ApiTesterTool() {
             </div>
           )}
 
-          <div className="mt-3 max-h-96 overflow-y-auto rounded-lg border bg-muted/30 p-3">
+          <div
+            tabIndex={0}
+            aria-label="Response body, scrollable"
+            className="mt-3 max-h-96 overflow-y-auto rounded-lg border bg-muted/30 p-3"
+          >
             {view === 'pretty' && parsedBody ? (
               <PrettyJson value={parsedBody.value} />
             ) : resp.bodyText ? (

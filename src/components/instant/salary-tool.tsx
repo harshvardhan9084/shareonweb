@@ -91,7 +91,14 @@ export function SalaryTool() {
       break
   }
   const hourly = freq === 'hour' ? amt : paidWeek > 0 ? baseAnnual / paidYear : NaN
-  const otAnnual = valid ? hourly * otMult * ot * weeks : 0
+  // Cleared or half-typed OT fields must not blank the whole table: the base
+  // pay is fully computable without them, so non-finite OT inputs fall back
+  // to 0 for the math instead of poisoning annual with NaN. `valid` stays
+  // scoped to the base inputs, and the pipeline line still prints the raw
+  // fields — fmt() shows an em dash for the one that was not given.
+  const otSafe = Number.isFinite(ot) ? ot : 0
+  const otMultSafe = Number.isFinite(otMult) ? otMult : 0
+  const otAnnual = valid ? hourly * otMultSafe * otSafe * weeks : 0
   const annual = baseAnnual + otAnnual
 
   const rows: Array<{ label: string; value: number | null; hint?: string }> = [

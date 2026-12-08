@@ -322,7 +322,7 @@ export function PasswordTool() {
           <div className="h-11 animate-pulse rounded-xl border bg-muted/40" />
         </div>
       ) : (
-        <ul className="space-y-2">
+        <ul role="status" className="space-y-2">
           {passwords.map((pw, i) => (
             <li key={`${pw}-${i}`} className="flex items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3">
               <code className="min-w-0 flex-1 truncate font-mono text-sm" aria-label={`Generated password ${i + 1}`}>

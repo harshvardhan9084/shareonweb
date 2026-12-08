@@ -200,14 +200,24 @@ export function TimerTool() {
     if (cdTotalRef.current === 0) cdTotalRef.current = cdTotalMs
     const remaining = cdTotalRef.current - (baseRef.current + performance.now() - startedAtRef.current)
     if (remaining <= 0) {
-      setRunning(false)
-      setFired(true)
       setAlarmActive(true)
       alarmUntilRef.current = Date.now() + 20000 // self-silence after 20 s
+      if (cdLoop) {
+        // "Restart when done" — the countdown starts over at once and keeps
+        // running; the alarm still rings out its 20-second window over the
+        // new run (the same flow as the manual "Dismiss & restart" button).
+        cdTotalRef.current = cdTotalMs
+        baseRef.current = 0
+        startedAtRef.current = performance.now()
+        setNow(0)
+        return
+      }
+      setFired(true)
+      setRunning(false)
       baseRef.current = cdTotalRef.current
       setNow(cdTotalRef.current)
     }
-  }, [now, mode, running, cdTotalMs])
+  }, [now, mode, running, cdTotalMs, cdLoop])
 
   // alarm loop
   useEffect(() => {

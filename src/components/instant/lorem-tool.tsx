@@ -388,7 +388,7 @@ export function LoremTool() {
       </div>
 
       {/* output */}
-      <div className="rounded-xl border bg-card">
+      <div role="status" className="rounded-xl border bg-card">
         <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2.5">
           <span className="text-xs font-medium text-muted-foreground">
             {result.words.toLocaleString()} words · {result.chars.toLocaleString()} chars

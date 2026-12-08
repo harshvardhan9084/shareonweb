@@ -4,8 +4,10 @@
 // and note; month view with totals and category bars; a monthly budget with a
 // live progress line; CSV export; and a Splitwise-style settle-up for shared
 // costs (members, per-expense payer, equal-split net balances, minimal
-// transfer suggestions). House localStorage store shape
-// (useSyncExternalStore, server snapshot = sample, cross-tab events free).
+// transfer suggestions). House localStorage store shape (useSyncExternalStore):
+// the server snapshot is a clock-free constant (never the dated SAMPLE), and
+// cross-tab 'storage' events drop the module cache before notifying — the
+// next read re-loads storage, so the other tab's writes actually render.
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { ChevronLeft, ChevronRight, Download, Plus, Trash2, X } from 'lucide-react'
@@ -81,18 +83,37 @@ function normalizeMembers(v: unknown): Members {
   return [...seen].slice(0, MAX_MEMBERS)
 }
 
+/** Storage is not trusted row-by-row: a foreign id/date/amount would crash
+ *  monthKey or poison the totals — invalid rows are dropped. Categories keep
+ *  their existing gray-"Other" fallback; members and payer are normalized
+ *  by the caller. */
+function toExpense(e: unknown): Expense | null {
+  if (typeof e !== 'object' || e === null) return null
+  const o = e as Record<string, unknown>
+  if (typeof o.id !== 'string' || !o.id) return null
+  if (typeof o.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(o.date)) return null
+  const amount = typeof o.amount === 'number' ? o.amount : Number(o.amount)
+  if (!Number.isFinite(amount) || amount <= 0) return null
+  return {
+    id: o.id,
+    date: o.date,
+    amount: Math.round(amount * 100) / 100,
+    category: typeof o.category === 'string' ? o.category : 'other',
+    note: typeof o.note === 'string' ? o.note : '',
+    payer: typeof o.payer === 'string' && o.payer.trim() ? o.payer.trim() : undefined,
+  }
+}
+
 function load(): Stored | null {
   try {
     const raw = window.localStorage.getItem(LS_KEY)
     if (raw) {
       const p = JSON.parse(raw) as Stored
       if (Array.isArray(p.expenses)) {
-        // Older payloads predate `members` and `payer` — normalize, don't trust.
+        // Older payloads predate `members` and `payer` — normalize, don't
+        // trust; malformed rows are dropped outright (see toExpense).
         return {
-          expenses: p.expenses.map((e) => ({
-            ...e,
-            payer: typeof e.payer === 'string' && e.payer.trim() ? e.payer.trim() : undefined,
-          })),
+          expenses: p.expenses.map(toExpense).filter((e): e is Expense => e !== null),
           budget: Number(p.budget) || 0,
           members: normalizeMembers(p.members),
         }
@@ -112,6 +133,14 @@ const SAMPLE: Expense[] = [
 ]
 
 const SAMPLE_STATE: Stored = { expenses: SAMPLE, budget: 8000, members: [] }
+
+// Server snapshot — a clock-free constant. SAMPLE evaluates todayYMD() at
+// module scope, so handing it to getServerSnapshot baked build-day dates
+// into the prerendered ledger ({e.date.slice(5)} on every row). The client
+// snapshot may still fall back to SAMPLE_STATE (a fresh visitor gets the
+// samples rendered with their own clock after hydration); only the server
+// snapshot must stay neutral.
+const EMPTY_STATE: Stored = { expenses: [], budget: 0, members: [] }
 
 let cache: Stored | null = null
 const listeners = new Set<() => void>()
@@ -133,11 +162,20 @@ function write(next: Stored) {
 }
 
 function subscribe(listener: () => void) {
+  // Cross-tab sync: a 'storage' event means ANOTHER tab wrote our key. Drop
+  // the cached state BEFORE notifying, or getSnapshot hands React the stale
+  // object (no re-render) and the next local write silently overwrites the
+  // other tab's ledger.
+  const onStorage = (e: StorageEvent) => {
+    if (e.key !== null && e.key !== LS_KEY) return
+    cache = null
+    listener()
+  }
   listeners.add(listener)
-  window.addEventListener('storage', listener)
+  window.addEventListener('storage', onStorage)
   return () => {
     listeners.delete(listener)
-    window.removeEventListener('storage', listener)
+    window.removeEventListener('storage', onStorage)
   }
 }
 
@@ -212,7 +250,7 @@ function settleUp(
 }
 
 export function ExpenseTrackerTool() {
-  const store = useSyncExternalStore(subscribe, read, () => SAMPLE_STATE)
+  const store = useSyncExternalStore(subscribe, read, () => EMPTY_STATE)
   const [amount, setAmount] = useState('')
   const [category, setCategory] = useState<string>('food')
   // Device-clock defaults stay neutral until mount (jwt-tool pattern): a
@@ -363,8 +401,11 @@ export function ExpenseTrackerTool() {
       .slice()
       .sort((a, b) => (a.date < b.date ? -1 : 1))
       .map((e) => [e.date, catLabel(e.category), e.amount, e.note].map(esc).join(','))
+    const csv = 'Date,Category,Amount,Note\n' + rows.join('\n')
     downloadBlob(
-      new Blob(['Date,Category,Amount,Note\n' + rows.join('\n')], { type: 'text/csv' }),
+      // UTF-8 BOM first, or Excel shows mojibake for any non-ASCII note
+      // (same pattern as the word-frequency tool's export).
+      new Blob([`\uFEFF${csv}`], { type: 'text/csv' }),
       'expenses.csv',
     )
   }, [store.expenses])
@@ -699,7 +740,7 @@ export function ExpenseTrackerTool() {
                     data-testid={`settle-suggestion-${i + 1}`}
                     className="rounded-md border border-amber-500/40 bg-amber-50 px-3 py-1.5 text-sm dark:bg-amber-950/30"
                   >
-                    <strong>{s.from}</strong> owes <strong>{s.to}</strong> ₹{money2(s.amount)}
+                    <strong>{s.from}</strong> owes <strong>{s.to}</strong> {money2(s.amount)}
                   </li>
                 ))}
                 {settle.suggestions.length === 0 && (

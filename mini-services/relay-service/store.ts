@@ -132,8 +132,11 @@ export interface RelayStoreBackend {
   load(): Promise<PersistedState>;
   putSession(row: SessionRow): Promise<void>;
   putClosed(row: ClosedRow): Promise<void>;
-  /** ttlSec bounds the snapshot's lifetime (the session's remaining TTL). */
-  putRoom(snapshot: RoomSnapshot, ttlSec: number): Promise<void>;
+  /** ttlSec bounds the snapshot's lifetime (the session's remaining TTL).
+   *  preSerializedJson (optional) is the snapshot's JSON.stringify() output,
+   *  already computed by the caller's size check — backends that serialize
+   *  again can reuse it instead of re-stringifying multi-MB state. */
+  putRoom(snapshot: RoomSnapshot, ttlSec: number, preSerializedJson?: string): Promise<void>;
   /** Remove a session row and its closed marker. */
   forgetSession(code: string): Promise<void>;
   forgetRoom(code: string): Promise<void>;
@@ -160,7 +163,7 @@ function secUntil(iso: string): number {
  * a giant whiteboard blew the budget. All inputs here are plain JSON-ready
  * structures owned by index.ts; they are shallow-copied into the snapshot.
  */
-export function buildRoomSnapshot(room: SnapshotRoomInput): RoomSnapshot {
+export function buildRoomSnapshot(room: SnapshotRoomInput): { snapshot: RoomSnapshot; json: string } {
   const snapshot: RoomSnapshot = {
     code: room.code,
     createdAt: room.createdAt,
@@ -190,11 +193,25 @@ export function buildRoomSnapshot(room: SnapshotRoomInput): RoomSnapshot {
     }
   }
 
-  // Size guard with progressive shedding.
-  if (JSON.stringify(snapshot).length > SNAPSHOT_MAX_BYTES) snapshot.files = [];
-  if (JSON.stringify(snapshot).length > SNAPSHOT_MAX_BYTES) snapshot.appEvents = [];
-  if (JSON.stringify(snapshot).length > SNAPSHOT_MAX_BYTES) snapshot.strokes = [];
-  return snapshot;
+  // Size guard with progressive shedding. The snapshot is stringified ONCE
+  // and re-stringified only when a shed actually happens (the typical pass:
+  // one stringify in total). The single string is returned to the caller so
+  // the persisted write reuses it instead of serializing the whole multi-MB
+  // snapshot again inside the store backend.
+  let json = JSON.stringify(snapshot);
+  if (json.length > SNAPSHOT_MAX_BYTES) {
+    snapshot.files = [];
+    json = JSON.stringify(snapshot);
+  }
+  if (json.length > SNAPSHOT_MAX_BYTES) {
+    snapshot.appEvents = [];
+    json = JSON.stringify(snapshot);
+  }
+  if (json.length > SNAPSHOT_MAX_BYTES) {
+    snapshot.strokes = [];
+    json = JSON.stringify(snapshot);
+  }
+  return { snapshot, json };
 }
 
 /** Rebuild a live Room-shaped object from a snapshot (participants empty). */
@@ -363,10 +380,10 @@ class RedisStore implements RelayStoreBackend {
     ]);
   }
 
-  async putRoom(snapshot: RoomSnapshot, ttlSec: number): Promise<void> {
+  async putRoom(snapshot: RoomSnapshot, ttlSec: number, preSerializedJson?: string): Promise<void> {
     const ttl = Math.max(60, Math.ceil(ttlSec));
     await this.pipeline([
-      ["SET", RedisStore.K.room(snapshot.code), JSON.stringify(snapshot), "EX", ttl],
+      ["SET", RedisStore.K.room(snapshot.code), preSerializedJson ?? JSON.stringify(snapshot), "EX", ttl],
       ["SADD", RedisStore.K.ixRoom, snapshot.code],
     ]);
   }
@@ -415,8 +432,13 @@ class DiskStore implements RelayStoreBackend {
   private sessions = new Map<string, SessionRow>();
   private closed = new Map<string, ClosedRow>();
   private rooms = new Map<string, RoomSnapshot>();
+  /** Per-room pre-serialized JSON (threaded from the caller's size check) so
+   *  a flush never re-stringifies multi-MB room snapshots. */
+  private roomJson = new Map<string, string>();
   private writeTimer: ReturnType<typeof setTimeout> | null = null;
   private writing = false;
+  /** Another flush was requested while a write was in flight. */
+  private writePending = false;
 
   constructor(dir: string) {
     mkdirSync(dir, { recursive: true });
@@ -452,28 +474,63 @@ class DiskStore implements RelayStoreBackend {
     (this.writeTimer as unknown as { unref?: () => void }).unref?.();
   }
 
+  /**
+   * Serialize the whole state and write it atomically (tmp + rename).
+   *
+   * Two safety properties:
+   *  - the blocking writeFileSync/renameSync pair runs DEFERRED (after a
+   *    setImmediate yield) so a multi-MB flush does not run on the event
+   *    loop's stack;
+   *  - concurrent flushes are serialized: a write() call that lands while
+   *    another is in flight only marks `writePending` (folded into a
+   *    follow-up write) instead of interleaving two tmp+rename pairs.
+   *
+   * Room snapshots are embedded as pre-serialized JSON values (cached at
+   * putRoom time), so the heavy base64 chunk payloads are never re-stringified
+   * here — the payload is assembled by joining already-validated JSON strings
+   * around small envelope parts.
+   */
   private async write(): Promise<void> {
-    if (this.writing) return this.scheduleWrite();
+    if (this.writing) {
+      this.writePending = true;
+      return;
+    }
+    this.writing = true;
     if (this.writeTimer) {
       clearTimeout(this.writeTimer);
       this.writeTimer = null;
     }
-    this.writing = true;
-    const state: DiskState = {
-      version: 1,
-      savedAt: new Date().toISOString(),
-      sessions: Array.from(this.sessions.values()).filter((r) => !isExpired(r.expiresAt)),
-      closed: Array.from(this.closed.values()).filter((r) => !isExpired(r.until)),
-      rooms: Array.from(this.rooms.values()),
-    };
     try {
+      const sessionsArr = Array.from(this.sessions.values()).filter((r) => !isExpired(r.expiresAt));
+      const closedArr = Array.from(this.closed.values()).filter((r) => !isExpired(r.until));
+      const roomJsons: string[] = [];
+      for (const [code, snap] of this.rooms) {
+        roomJsons.push(this.roomJson.get(code) ?? JSON.stringify(snap));
+      }
+      const payload =
+        '{"version":1,"savedAt":' +
+        JSON.stringify(new Date().toISOString()) +
+        ',"sessions":' +
+        JSON.stringify(sessionsArr) +
+        ',"closed":' +
+        JSON.stringify(closedArr) +
+        ',"rooms":[' +
+        roomJsons.join(",") +
+        "]}";
+      // Yield to the event loop before the blocking write. Mutations that
+      // land during the yield are picked up by the follow-up write below.
+      await new Promise<void>((resolve) => setImmediate(resolve));
       const tmp = `${this.file}.tmp`;
-      writeFileSync(tmp, JSON.stringify(state));
+      writeFileSync(tmp, payload);
       renameSync(tmp, this.file);
     } catch (err) {
       console.error("[relay-service] disk snapshot write failed:", err);
     } finally {
       this.writing = false;
+    }
+    if (this.writePending) {
+      this.writePending = false;
+      await this.write(); // mutations from the flush window — sequential, not nested
     }
   }
 
@@ -487,8 +544,13 @@ class DiskStore implements RelayStoreBackend {
     this.scheduleWrite();
   }
 
-  async putRoom(snapshot: RoomSnapshot, _ttlSec: number): Promise<void> {
+  async putRoom(snapshot: RoomSnapshot, _ttlSec: number, preSerializedJson?: string): Promise<void> {
     this.rooms.set(snapshot.code, snapshot);
+    if (typeof preSerializedJson === "string") {
+      this.roomJson.set(snapshot.code, preSerializedJson);
+    } else {
+      this.roomJson.delete(snapshot.code); // force a one-off stringify at write time
+    }
     this.scheduleWrite();
   }
 
@@ -500,10 +562,18 @@ class DiskStore implements RelayStoreBackend {
 
   async forgetRoom(code: string): Promise<void> {
     this.rooms.delete(code);
+    this.roomJson.delete(code);
     this.scheduleWrite();
   }
 
   async flush(): Promise<void> {
+    // Wait out any in-flight write (including its pending follow-up), then
+    // force one final write so a shutdown persists everything that landed
+    // during the flush window.
+    while (this.writing) {
+      await new Promise<void>((resolve) => setImmediate(resolve));
+    }
+    this.writePending = false;
     await this.write();
   }
 }

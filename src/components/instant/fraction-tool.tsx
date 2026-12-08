@@ -40,6 +40,14 @@ function lcm(a: number, b: number): number {
   return Math.abs(prod * b)
 }
 
+/** True while every intermediate stays inside the 2^53 exact-integer range —
+ *  past that, products silently round and the "exact" answer lies. */
+function exactInt(...vals: number[]): boolean {
+  return vals.every((v) => Math.abs(v) <= Number.MAX_SAFE_INTEGER)
+}
+
+const OVERFLOW_STEPS = ['The numerators multiply or add past exact integer range — use smaller fractions.']
+
 interface Frac {
   n: number
   d: number
@@ -317,13 +325,21 @@ export function FractionTool() {
       if (Number.isFinite(l)) {
         const m1 = l / d1
         const m2 = l / d2
-        raw = reduce({ n: n1 * m1 + n2 * m2, d: l })
-        steps = [
-          `LCD of ${d1} and ${d2} is ${l}`,
-          `${n1}/${d1} = ${n1 * m1}/${l}  (× ${m1})`,
-          `${n2}/${d2} = ${n2 * m2}/${l}  (× ${m2})`,
-          `${n1 * m1} + ${n2 * m2} = ${n1 * m1 + n2 * m2} over ${l} → ${n1 * m1 + n2 * m2}/${l}`,
-        ]
+        const p1 = n1 * m1
+        const p2 = n2 * m2
+        const sum = p1 + p2
+        if (!exactInt(p1, p2, sum)) {
+          raw = null
+          steps = OVERFLOW_STEPS
+        } else {
+          raw = reduce({ n: sum, d: l })
+          steps = [
+            `LCD of ${d1} and ${d2} is ${l}`,
+            `${n1}/${d1} = ${p1}/${l}  (× ${m1})`,
+            `${n2}/${d2} = ${p2}/${l}  (× ${m2})`,
+            `${p1} + ${p2} = ${sum} over ${l} → ${sum}/${l}`,
+          ]
+        }
       } else {
         raw = null
         steps = ['The denominators multiply past exact integer range — use smaller numbers.']
@@ -333,36 +349,58 @@ export function FractionTool() {
       if (Number.isFinite(l)) {
         const m1 = l / d1
         const m2 = l / d2
-        raw = reduce({ n: n1 * m1 - n2 * m2, d: l })
-        steps = [
-          `LCD of ${d1} and ${d2} is ${l}`,
-          `${n1}/${d1} = ${n1 * m1}/${l}  (× ${m1})`,
-          `${n2}/${d2} = ${n2 * m2}/${l}  (× ${m2})`,
-          `${n1 * m1} − ${n2 * m2} = ${n1 * m1 - n2 * m2} over ${l} → ${n1 * m1 - n2 * m2}/${l}`,
-        ]
+        const p1 = n1 * m1
+        const p2 = n2 * m2
+        const diff = p1 - p2
+        if (!exactInt(p1, p2, diff)) {
+          raw = null
+          steps = OVERFLOW_STEPS
+        } else {
+          raw = reduce({ n: diff, d: l })
+          steps = [
+            `LCD of ${d1} and ${d2} is ${l}`,
+            `${n1}/${d1} = ${p1}/${l}  (× ${m1})`,
+            `${n2}/${d2} = ${p2}/${l}  (× ${m2})`,
+            `${p1} − ${p2} = ${diff} over ${l} → ${diff}/${l}`,
+          ]
+        }
       } else {
         raw = null
         steps = ['The denominators multiply past exact integer range — use smaller numbers.']
       }
     } else if (op === '×') {
-      raw = reduce({ n: n1 * n2, d: d1 * d2 })
-      steps = [
-        `Numerators: ${n1} × ${n2} = ${n1 * n2}`,
-        `Denominators: ${d1} × ${d2} = ${d1 * d2}`,
-        `${n1 * n2}/${d1 * d2}`,
-      ]
+      const pn = n1 * n2
+      const pd = d1 * d2
+      if (!exactInt(pn, pd)) {
+        raw = null
+        steps = OVERFLOW_STEPS
+      } else {
+        raw = reduce({ n: pn, d: pd })
+        steps = [
+          `Numerators: ${n1} × ${n2} = ${pn}`,
+          `Denominators: ${d1} × ${d2} = ${pd}`,
+          `${pn}/${pd}`,
+        ]
+      }
     } else {
       if (n2 === 0) {
         raw = null
         steps = ['Division by the zero fraction 0/' + d2 + ' is undefined — there is no number that multiplied by 0/' + d2 + ' gives ' + n1 + '/' + d1 + '.']
       } else {
-        raw = reduce({ n: n1 * d2, d: d1 * n2 })
-        steps = [
-          `Keep ${n1}/${d1}, change ÷ to ×, flip ${n2}/${d2} to ${d2}/${n2}`,
-          `${n1} × ${d2} = ${n1 * d2}  (numerators)`,
-          `${d1} × ${n2} = ${d1 * n2}  (denominators)`,
-          `${n1 * d2}/${d1 * n2}`,
-        ]
+        const pn = n1 * d2
+        const pd = d1 * n2
+        if (!exactInt(pn, pd)) {
+          raw = null
+          steps = OVERFLOW_STEPS
+        } else {
+          raw = reduce({ n: pn, d: pd })
+          steps = [
+            `Keep ${n1}/${d1}, change ÷ to ×, flip ${n2}/${d2} to ${d2}/${n2}`,
+            `${n1} × ${d2} = ${pn}  (numerators)`,
+            `${d1} × ${n2} = ${pd}  (denominators)`,
+            `${pn}/${pd}`,
+          ]
+        }
       }
     }
     if (raw) {

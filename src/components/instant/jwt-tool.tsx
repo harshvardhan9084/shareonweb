@@ -467,7 +467,7 @@ function JsonView({ value }: { value: Record<string, unknown> }) {
   if (last < text.length) tokens.push({ t: 'punct', s: text.slice(last) })
 
   return (
-    <pre className="max-h-80 overflow-y-auto overflow-x-auto rounded-lg border bg-muted/40 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
+    <pre tabIndex={0} aria-label="Decoded JWT, scrollable" className="max-h-80 overflow-y-auto overflow-x-auto rounded-lg border bg-muted/40 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
       <code>
         {tokens.map((tk, i) =>
           tk.t === 'key' ? (

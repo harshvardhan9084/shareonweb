@@ -394,7 +394,7 @@ export function FaviconTool() {
 
             {entries.length > 0 && (
               <>
-                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <div role="status" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {entries.map((e) => {
                     // Chips are 56 px: previews render at true pixel size up to
                     // 64 px; anything larger is capped to 48 px so it stays

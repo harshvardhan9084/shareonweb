@@ -287,11 +287,23 @@ const CONTENT_VIEW_TITLES: Record<string, string> = {
 function loadRecent(): RecentSession[] {
   if (typeof window === 'undefined') return []
   try {
-    const raw =
-      window.localStorage.getItem(RECENT_KEY) ?? window.localStorage.getItem(LEGACY_RECENT_KEY)
-    if (!raw) return []
+    const current = window.localStorage.getItem(RECENT_KEY)
+    // Migration fallback: read the pre-rename key only when the current one
+    // is empty, then complete the migration — copy the payload under
+    // RECENT_KEY and drop the legacy entry. The privacy page promises legacy
+    // keys "are removed when found" (same cleanup saveProfileName does for
+    // relay.profile.name); if the copy hits a quota error the removal never
+    // runs and the legacy key stays readable for the next load.
+    const legacy = current === null ? window.localStorage.getItem(LEGACY_RECENT_KEY) : null
+    const raw = current ?? legacy
+    if (raw === null) return []
     const parsed = JSON.parse(raw) as RecentSession[]
-    return Array.isArray(parsed) ? parsed.slice(0, MAX_RECENT) : []
+    if (!Array.isArray(parsed)) return []
+    if (legacy !== null) {
+      window.localStorage.setItem(RECENT_KEY, JSON.stringify(parsed.slice(0, MAX_RECENT)))
+      window.localStorage.removeItem(LEGACY_RECENT_KEY)
+    }
+    return parsed.slice(0, MAX_RECENT)
   } catch {
     return []
   }
@@ -301,8 +313,13 @@ function saveRecent(list: RecentSession[]) {
   if (typeof window === 'undefined') return
   try {
     window.localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, MAX_RECENT)))
+    // The list now lives under RECENT_KEY, so the pre-rename copy must not
+    // resurface later — drop it (privacy page: legacy keys are removed when
+    // found; same cleanup saveProfileName does).
+    window.localStorage.removeItem(LEGACY_RECENT_KEY)
   } catch {
-    // ignore quota errors
+    // ignore quota errors — a failed setItem jumps here before the removal
+    // runs, so the legacy copy is only dropped after the new-key write worked
   }
 }
 

@@ -300,6 +300,7 @@ export function OfficeViewTool() {
 
       {kind === 'docx' && html && (
         <iframe
+          role="status"
           title={`Preview of ${file.name}`}
           sandbox=""
           className="mt-3 h-[36rem] w-full rounded-xl border bg-white"

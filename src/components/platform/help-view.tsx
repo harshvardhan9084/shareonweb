@@ -124,7 +124,7 @@ const FAQ = [
   },
   {
     q: 'Can I install ShareOnWeb like an app?',
-    a: 'Yes. In Chrome or Edge, use the Install button in the suggestion card on Discover (or your browser menu → Install app). On iPhone or iPad, open ShareOnWeb in Safari, tap Share, then “Add to Home Screen”.',
+    a: 'Yes. In Chrome or Edge, use the Install app button in the header (or the install card on Discover, or your browser menu → Install app). On iPhone or iPad, open ShareOnWeb in Safari, tap Share, then “Add to Home Screen”.',
   },
   {
     q: 'Does ShareOnWeb work offline?',

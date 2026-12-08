@@ -26,6 +26,12 @@ const BLOCK = 512
 /** Uncompressed-byte ceiling for extraction: the work lives in tab memory. */
 const EXTRACT_LIMIT = 1024 ** 3
 const LIMIT_LABEL = '1 GB'
+/** Ceiling on bytes actually held in tab memory at once: decompressed
+ *  archive input (gzip bombs) and plain tar input both stop here before any
+ *  full allocation. Higher than EXTRACT_LIMIT — opening may hold more than
+ *  any single extraction may copy out. */
+const DECOMPRESS_LIMIT = 2 * 1024 ** 3
+const DECOMPRESS_LIMIT_LABEL = '2 GB'
 
 // ----------------------------------------------------------- tar helpers ---
 
@@ -43,6 +49,9 @@ interface ListedEntry {
 }
 
 class TarError extends Error {}
+/** DECOMPRESS_LIMIT overflow — its message surfaces verbatim in the
+ *  existing open-archive and gzip-file error paths. */
+class ArchiveCapError extends Error {}
 
 const nameDecoder = new TextDecoder('utf-8', { fatal: false })
 
@@ -228,9 +237,31 @@ function parseTar(bytes: Uint8Array): ListedEntry[] {
 
 // ----------------------------------------------------------- gzip helpers ---
 
+/** TransformStream that counts decompressed bytes and errors the stream the
+ *  moment they would cross `limit` — so a gzip bomb aborts before its output
+ *  is fully allocated instead of OOMing the tab. */
+function byteCappedStream(limit: number): TransformStream<Uint8Array, Uint8Array> {
+  let total = 0
+  return new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, controller) {
+      total += chunk.byteLength
+      if (total > limit) {
+        throw new ArchiveCapError(
+          `Decompressed content crossed the ${DECOMPRESS_LIMIT_LABEL} ceiling this tab will hold — the archive may be enormous or deliberately inflated (a gzip bomb). Use a desktop tool.`,
+        )
+      }
+      controller.enqueue(chunk)
+    },
+  })
+}
+
+/** Decompress a gzip File into memory, refusing output beyond DECOMPRESS_LIMIT. */
 async function decompressGzip(file: File): Promise<Uint8Array<ArrayBuffer>> {
-  const buf = await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-  return new Uint8Array(buf)
+  const stream = file
+    .stream()
+    .pipeThrough(new DecompressionStream('gzip'))
+    .pipeThrough(byteCappedStream(DECOMPRESS_LIMIT))
+  return new Uint8Array(await new Response(stream).arrayBuffer())
 }
 
 function gzipBlob(blob: Blob): Promise<Blob> {
@@ -482,6 +513,12 @@ export function ArchiveTool() {
         setOpenBusy('Decompressing gzip with the browser’s native engine…')
         bytes = await decompressGzip(file)
       } else {
+        // Refuse a too-large plain tar BEFORE reading it into memory.
+        if (file.size > DECOMPRESS_LIMIT) {
+          throw new ArchiveCapError(
+            `“${file.name}” is ${formatSize(file.size)} — over the ${DECOMPRESS_LIMIT_LABEL} this tab holds in memory for a plain archive. Use a desktop tool for anything larger.`,
+          )
+        }
         bytes = new Uint8Array(await file.arrayBuffer())
       }
 
@@ -695,13 +732,24 @@ export function ArchiveTool() {
     setGzError(null)
     setGzBusy(true)
     try {
-      const blob = await new Response(gzFile.stream().pipeThrough(new DecompressionStream('gzip'))).blob()
+      // Same counting cap as the open-archive path — this is the tab the
+      // open-archive error points users to for single-file .gz payloads, so a
+      // gzip bomb must not simply move here to OOM the tab.
+      const stream = gzFile
+        .stream()
+        .pipeThrough(new DecompressionStream('gzip'))
+        .pipeThrough(byteCappedStream(DECOMPRESS_LIMIT))
+      const blob = await new Response(stream).blob()
       const stem = /\.gz$/i.test(gzFile.name) ? gzFile.name.slice(0, -3) : `${gzFile.name}-out`
       const outName = stem || 'file'
       downloadBlob(blob, outName)
       setGzResult(`Saved ${outName} — ${formatSize(blob.size)} (from ${formatSize(gzFile.size)} compressed).`)
-    } catch {
-      setGzError('That file does not decompress as gzip — the header said gzip, but the data is damaged or not gzip after all.')
+    } catch (err) {
+      if (err instanceof ArchiveCapError) {
+        setGzError(err.message)
+      } else {
+        setGzError('That file does not decompress as gzip — the header said gzip, but the data is damaged or not gzip after all.')
+      }
     } finally {
       setGzBusy(false)
     }
@@ -739,7 +787,7 @@ export function ArchiveTool() {
                 accept=".tar,.tar.gz,.tgz,.gz"
                 multiple={false}
                 title="Drop a .tar, .tar.gz, .tgz or .gz file"
-                hint="Any file is accepted — the format is detected by its magic bytes. The archive is read, never uploaded."
+                hint={`Any file is accepted — the format is detected by its magic bytes. Decompressed content is held only up to ${DECOMPRESS_LIMIT_LABEL} in memory; the archive is read, never uploaded.`}
               />
               {openBusy && (
                 <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
@@ -810,18 +858,18 @@ export function ArchiveTool() {
                 <table className="w-full min-w-[560px] text-sm">
                   <thead>
                     <tr className="bg-card text-left">
-                      <th className="w-10 px-3 py-2">
+                      <th scope="col" className="w-10 px-3 py-2">
                         <Checkbox
                           checked={allSelected ? true : selected.size > 0 ? 'indeterminate' : false}
                           onCheckedChange={(checked) => toggleAll(checked === true)}
                           aria-label="Select all entries"
                         />
                       </th>
-                      <th className="px-2 py-2 text-xs font-medium text-muted-foreground">Name</th>
-                      <th className="px-2 py-2 text-right text-xs font-medium text-muted-foreground">Size</th>
-                      <th className="px-2 py-2 text-xs font-medium text-muted-foreground">Type</th>
-                      <th className="px-2 py-2 text-xs font-medium text-muted-foreground">Modified</th>
-                      <th className="w-12 px-2 py-2">
+                      <th scope="col" className="px-2 py-2 text-xs font-medium text-muted-foreground">Name</th>
+                      <th scope="col" className="px-2 py-2 text-right text-xs font-medium text-muted-foreground">Size</th>
+                      <th scope="col" className="px-2 py-2 text-xs font-medium text-muted-foreground">Type</th>
+                      <th scope="col" className="px-2 py-2 text-xs font-medium text-muted-foreground">Modified</th>
+                      <th scope="col" className="w-12 px-2 py-2">
                         <span className="sr-only">Download entry</span>
                       </th>
                     </tr>
@@ -986,7 +1034,7 @@ export function ArchiveTool() {
               onFiles={(files) => void pickGzFile(files[0])}
               multiple={false}
               title="Drop one file to gzip — or one .gz to decompress"
-              hint="The format is detected from the first two bytes (0x1f 0x8b), not the file name."
+              hint={`The format is detected from the first two bytes (0x1f 0x8b), not the file name. Decompression stops at a ${DECOMPRESS_LIMIT_LABEL} ceiling so an inflated archive cannot exhaust memory.`}
             />
           ) : (
             <div className="rounded-xl border bg-card p-4">

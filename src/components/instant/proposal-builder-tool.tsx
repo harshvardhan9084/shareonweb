@@ -83,10 +83,19 @@ function write(next: Proposal) {
 
 function subscribe(listener: () => void) {
   listeners.add(listener)
-  window.addEventListener('storage', listener)
+  // Cross-tab 'storage' events are not free: notifying while the cache still
+  // holds the old object makes getSnapshot return the same reference, so
+  // useSyncExternalStore bails out and the other tab's write never renders
+  // (the next local write would then silently overwrite it). Drop the cache
+  // first — the next getSnapshot re-reads storage and returns a fresh object.
+  const onStorage = () => {
+    cache = null
+    listener()
+  }
+  window.addEventListener('storage', onStorage)
   return () => {
     listeners.delete(listener)
-    window.removeEventListener('storage', listener)
+    window.removeEventListener('storage', onStorage)
   }
 }
 

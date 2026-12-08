@@ -21,8 +21,6 @@
 // AI_MOCK=1 (never set in production) returns canned text so the whole path
 // — limiter, prompts, UI meters — can be exercised without keys.
 
-import { acquireSlot, releaseSlot } from '@/lib/ai-limiter'
-
 export type AiTask =
   | 'summarize'
   | 'chat-doc'
@@ -101,7 +99,17 @@ function pickKey(p: ProviderConfig, now: number): number | null {
 
 let roundRobin = 0
 
-const TIMEOUT_MS = 30_000
+// Per-call ceiling, chosen to fit the serverless duration cap (the AI routes
+// export maxDuration = 120). Worst-case request budget — two providers per
+// pass, one full pass plus one polite retry pass:
+//   pass 1:  2 × 25s = 50s
+//   + 2.5s retry delay
+//   + pass 2: 2 × 25s = 50s
+//   = 102.5s < 120s maxDuration, and each pass alone stays under ~60s so no
+//   single pass can outrun a shorter platform cap. The release of the
+//   caller's concurrency slot happens in the route's finally even if all of
+//   this throws.
+const TIMEOUT_MS = 25_000
 
 export interface AiResult {
   text: string
@@ -196,6 +204,12 @@ function mockText(args: CallArgs): string {
 /**
  * Run one AI task. Text in, text out. Throws AiUnavailableError with a
  * human-safe message when every provider/key path is exhausted.
+ *
+ * Concurrency: the CALLER holds the slot. /api/ai/[task] acquires exactly
+ * one slot and releases it in its finally (even on throw) — this function
+ * must not call acquireSlot itself (the old double acquisition consumed two
+ * of the three slots per request and made the surface effectively
+ * single-user).
  */
 export async function runAi(args: CallArgs): Promise<AiResult> {
   if (process.env.AI_MOCK === '1') {
@@ -204,47 +218,41 @@ export async function runAi(args: CallArgs): Promise<AiResult> {
   const list = providers()
   if (list.length === 0) throw new AiUnavailableError('AI is not configured yet')
 
-  const slot = await acquireSlot()
-  if (slot === 'busy') {
-    throw new AiUnavailableError('the AI tools are busy right now', 15)
-  }
-  try {
-    const now = Date.now()
-    const errors: string[] = []
-    // T2T first, MM as fallback — but a heavy task with only MM configured
-    // still works, and a benched T2T pool hands over cleanly.
-    for (const p of list) {
-      const keyIdx = pickKey(p, now)
-      if (keyIdx === null) {
-        errors.push(`${p.name}: all keys cooling down`)
-        continue
-      }
-      try {
-        roundRobin += 1
-        const text = await callProvider(p, keyIdx, args)
-        return { text, provider: p.name, model: p.model }
-      } catch (err) {
-        errors.push(err instanceof Error ? err.message : 'unknown error')
-      }
+  const now = Date.now()
+  const errors: string[] = []
+  // T2T first, MM as fallback — but a heavy task with only MM configured
+  // still works, and a benched T2T pool hands over cleanly.
+  for (const p of list) {
+    const keyIdx = pickKey(p, now)
+    if (keyIdx === null) {
+      errors.push(`${p.name}: all keys cooling down`)
+      continue
     }
-    // One polite retry pass after the shortest bench — the owner gets 2 keys
-    // per provider precisely so a single 429 never dead-ends a user.
-    await new Promise((r) => setTimeout(r, 2500))
-    for (const p of list) {
-      const keyIdx = pickKey(p, Date.now())
-      if (keyIdx === null) continue
-      try {
-        roundRobin += 1
-        const text = await callProvider(p, keyIdx, args)
-        return { text, provider: p.name, model: p.model }
-      } catch (err) {
-        errors.push(err instanceof Error ? err.message : 'unknown error')
-      }
+    try {
+      roundRobin += 1
+      const text = await callProvider(p, keyIdx, args)
+      return { text, provider: p.name, model: p.model }
+    } catch (err) {
+      errors.push(err instanceof Error ? err.message : 'unknown error')
     }
-    throw new AiUnavailableError('the AI providers are rate-limited right now', 60)
-  } finally {
-    releaseSlot()
   }
+  // One polite retry pass after the shortest bench — the owner gets 2 keys
+  // per provider precisely so a single 429 never dead-ends a user. The
+  // caller's slot is deliberately held across this sleep; the route's
+  // finally releases it even if every call below throws.
+  await new Promise((r) => setTimeout(r, 2500))
+  for (const p of list) {
+    const keyIdx = pickKey(p, Date.now())
+    if (keyIdx === null) continue
+    try {
+      roundRobin += 1
+      const text = await callProvider(p, keyIdx, args)
+      return { text, provider: p.name, model: p.model }
+    } catch (err) {
+      errors.push(err instanceof Error ? err.message : 'unknown error')
+    }
+  }
+  throw new AiUnavailableError('the AI providers are rate-limited right now', 60)
 }
 
 export { AiUnavailableError }

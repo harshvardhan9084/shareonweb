@@ -518,6 +518,8 @@ export function CalendarLinkTool() {
         </div>
         <pre
           data-testid="ics-preview"
+          tabIndex={0}
+          aria-label="iCalendar (.ics) file preview, scrollable"
           className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-lg border bg-muted/30 p-3 font-mono text-xs leading-relaxed"
         >
           {built?.ics ?? '# Give the event a title and a start time to see the RFC 5545 body here.'}

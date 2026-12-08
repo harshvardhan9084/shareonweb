@@ -67,7 +67,10 @@ interface Options {
 function normalizeLine(line: string, o: Options): string {
   let s = line
   if (o.ignoreTrail) s = s.replace(/\s+/g, ' ').trim()
-  if (o.ignoreCase) s = s.toLowerCase()
+  // Ignore-case mode is a comparison aid, so it also NFC-normalizes (composed
+  // vs decomposed accents compare equal) and lowercases locale-aware (Turkish
+  // İ). The default path stays byte-faithful — no transform at all.
+  if (o.ignoreCase) s = s.normalize('NFC').toLocaleLowerCase()
   return s
 }
 
@@ -78,9 +81,14 @@ function normalizeLine(line: string, o: Options): string {
  * corrupts unified-diff hunk math.
  */
 export function toLines(text: string): { lines: string[]; nl: boolean } {
-  if (text === '') return { lines: [], nl: false }
-  if (text.endsWith('\n')) return { lines: text.slice(0, -1).split('\n'), nl: true }
-  return { lines: text.split('\n'), nl: false }
+  // CRLF (and lone CR) → LF up front: without this, one CRLF side against one
+  // LF side marks every line changed, and '\r' would ride along into unified
+  // patch lines, which `git apply` can reject. The tool never surfaces the
+  // original endings, so normalizing here loses nothing the output needs.
+  const t = text.replace(/\r\n?/g, '\n')
+  if (t === '') return { lines: [], nl: false }
+  if (t.endsWith('\n')) return { lines: t.slice(0, -1).split('\n'), nl: true }
+  return { lines: t.split('\n'), nl: false }
 }
 
 // ------------------------------------------------------------ patience diff --
@@ -183,7 +191,10 @@ export function patienceDiff(a: string[], b: string[], ai: number, bi: number, d
 // -------------------------------------------------------------- word tokens --
 
 function tokenizeWords(line: string): string[] {
-  return line.match(/\w+|[^\w\s]|\s+/g) ?? [line]
+  // Unicode-aware analogue of \w: a run of letters, digits or underscore with
+  // any attached combining marks stays one token, so café/cafés (and NFD
+  // decompositions) highlight as whole words instead of letter-by-letter.
+  return line.match(/[\p{L}\p{N}_][\p{L}\p{N}_\p{M}]*|[^\p{L}\p{N}_\s]|\s+/gu) ?? [line]
 }
 
 /**
@@ -446,9 +457,16 @@ export function DiffTool() {
   const [view, setView] = useState('side')
   const [copied, setCopied] = useState(false)
 
-  const result = useMemo(
-    () => computeDiff(aText, bText, { ignoreCase, ignoreTrail, ignoreBlank }),
-    [aText, bText, ignoreCase, ignoreTrail, ignoreBlank],
+  const over = aText.length > MAX_CHARS || bText.length > MAX_CHARS
+  // The cap must actually cap: over it, skip the patience diff entirely (two
+  // 3 MB logs would freeze the tab inside this main-thread useMemo) and hand
+  // the render a stub, so the size notice below describes what really ran.
+  const result = useMemo<DiffResult>(
+    () =>
+      over
+        ? { rows: [], ops: [], stats: { added: 0, removed: 0, unchanged: 0, changedPairs: 0, similarity: 0 } }
+        : computeDiff(aText, bText, { ignoreCase, ignoreTrail, ignoreBlank }),
+    [over, aText, bText, ignoreCase, ignoreTrail, ignoreBlank],
   )
   const aLines = useMemo(() => toLines(aText).lines, [aText])
   const bLines = useMemo(() => toLines(bText).lines, [bText])
@@ -459,7 +477,6 @@ export function DiffTool() {
     return unifiedDiff(result.ops, LA.lines, LB.lines, LA.nl, LB.nl)
   }, [result.ops, aText, bText])
 
-  const over = aText.length > MAX_CHARS || bText.length > MAX_CHARS
   const hasDiff = !over && (aText !== '' || bText !== '')
   const { added, removed, unchanged, similarity, changedPairs } = result.stats
 
@@ -674,6 +691,7 @@ function SideBySide({ rows, aLines, bLines }: { rows: Row[]; aLines: string[]; b
                   {r.a !== null ? r.a + 1 : ''}
                 </td>
                 <td
+                  dir="auto"
                   className={
                     'w-1/2 truncate px-2 align-top ' +
                     (r.kind === 'del' || r.kind === 'mod'
@@ -694,6 +712,7 @@ function SideBySide({ rows, aLines, bLines }: { rows: Row[]; aLines: string[]; b
                   {r.b !== null ? r.b + 1 : ''}
                 </td>
                 <td
+                  dir="auto"
                   className={
                     'w-1/2 truncate px-2 align-top ' +
                     (r.kind === 'ins' || r.kind === 'mod'
@@ -733,7 +752,7 @@ function Inline({ rows, aLines, bLines }: { rows: Row[]; aLines: string[]; bLine
                 <td className="w-10 shrink-0 select-none border-r px-2 text-right align-top text-muted-foreground/60">
                   {r.b !== null ? r.b + 1 : ''}
                 </td>
-                <td className="min-w-0 px-2 align-top">
+                <td dir="auto" className="min-w-0 px-2 align-top">
                   {r.kind === 'eq' && (r.a !== null ? <bdi>{aLines[r.a]}</bdi> : '\u00A0')}
                   {r.kind === 'del' && (
                     <span className="block bg-rose-500/10 text-rose-900 dark:text-rose-100">

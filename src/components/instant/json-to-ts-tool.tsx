@@ -309,7 +309,7 @@ export function JsonToTsTool() {
           </Button>
         </div>
         {output ? (
-          <pre className="mt-3 max-h-96 overflow-auto rounded-lg border bg-background p-3.5 font-mono text-xs leading-relaxed" data-testid="jts-out">
+          <pre tabIndex={0} aria-label="Generated TypeScript interfaces, scrollable" className="mt-3 max-h-96 overflow-auto rounded-lg border bg-background p-3.5 font-mono text-xs leading-relaxed" data-testid="jts-out">
             {output}
           </pre>
         ) : (

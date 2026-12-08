@@ -159,19 +159,19 @@ export function TimeCardTool() {
           <table className="w-full min-w-[640px] border-collapse text-sm">
             <thead>
               <tr className="text-left text-xs text-muted-foreground">
-                <th className="pb-2 pr-2 font-medium">Day</th>
-                <th className="pb-2 pr-2 font-medium">In</th>
-                <th className="pb-2 pr-2 font-medium">Out</th>
-                <th className="pb-2 pr-2 font-medium">In</th>
-                <th className="pb-2 pr-2 font-medium">Out</th>
-                <th className="pb-2 pr-2 font-medium">Break (min)</th>
-                <th className="pb-2 font-medium">Worked</th>
+                <th scope="col" className="pb-2 pr-2 font-medium">Day</th>
+                <th scope="col" className="pb-2 pr-2 font-medium">In</th>
+                <th scope="col" className="pb-2 pr-2 font-medium">Out</th>
+                <th scope="col" className="pb-2 pr-2 font-medium">In</th>
+                <th scope="col" className="pb-2 pr-2 font-medium">Out</th>
+                <th scope="col" className="pb-2 pr-2 font-medium">Break (min)</th>
+                <th scope="col" className="pb-2 font-medium">Worked</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r, i) => (
                 <tr key={DAYS[i]} className="border-t">
-                  <td className="py-2 pr-3 font-medium">{DAYS[i]}</td>
+                  <th scope="row" className="py-2 pr-3 text-left font-medium">{DAYS[i]}</th>
                   <td className="py-2 pr-2">{timeCell(i, 'in1', 'in (first pair)')}</td>
                   <td className="py-2 pr-2">{timeCell(i, 'out1', 'out (first pair)')}</td>
                   <td className="py-2 pr-2">{timeCell(i, 'in2', 'in (second pair)')}</td>

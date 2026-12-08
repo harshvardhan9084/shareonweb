@@ -915,7 +915,7 @@ function UnitsMode() {
           </p>
         )}
         {overflow && (
-          <p role="alert" className="text-xs text-amber-600 dark:text-amber-400">
+          <p role="alert" className="text-xs text-amber-700 dark:text-amber-400">
             The result overflows a 64-bit float — shrink the input to get a real number back.
           </p>
         )}
@@ -1105,7 +1105,7 @@ function BasesMode() {
                 {hex ? (
                   <p className="mt-0.5 font-mono text-sm font-semibold">{hex}</p>
                 ) : (
-                  <p className="mt-0.5 text-xs text-amber-600 dark:text-amber-400">
+                  <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-400">
                     needs {(value < 0 ? bits : bits + 1)} signed bits
                   </p>
                 )}

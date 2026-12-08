@@ -43,12 +43,43 @@ const STAGES: Array<{ id: Stage; label: string; hint: string }> = [
 
 const LS_KEY = 'sow-mini-crm-v1'
 
+// Hard cap on writes (the quotes list has the same ceiling). New deals are
+// prepended, so the slice keeps the freshest 500 when the cap is hit.
+const MAX_DEALS = 500
+
+// Storage is not trusted row-by-row: a deal missing a usable id/name or
+// carrying a foreign stage would render in NO column (the board filters by
+// stage) and its value could poison the totals — invalid rows are dropped.
+function toDeal(d: unknown): Deal | null {
+  if (typeof d !== 'object' || d === null) return null
+  const o = d as Record<string, unknown>
+  const stage = STAGES.find((s) => s.id === o.stage)?.id
+  if (!stage) return null
+  if (typeof o.id !== 'string' || !o.id.trim()) return null
+  if (typeof o.name !== 'string' || !o.name.trim()) return null
+  const value = typeof o.value === 'string' ? o.value.trim() : typeof o.value === 'number' ? String(o.value) : ''
+  if (value !== '' && !Number.isFinite(Number(value.replace(/,/g, '')))) return null
+  return {
+    id: o.id,
+    name: o.name,
+    company: typeof o.company === 'string' ? o.company : '',
+    contact: typeof o.contact === 'string' ? o.contact : '',
+    value,
+    stage,
+    note: typeof o.note === 'string' ? o.note : '',
+    createdAt: typeof o.createdAt === 'number' && Number.isFinite(o.createdAt) ? o.createdAt : 0,
+    updatedAt: typeof o.updatedAt === 'number' && Number.isFinite(o.updatedAt) ? o.updatedAt : 0,
+  }
+}
+
 function loadDeals(): Deal[] | null {
   try {
     const raw = window.localStorage.getItem(LS_KEY)
     if (raw) {
       const p = JSON.parse(raw) as { deals?: unknown }
-      if (Array.isArray(p.deals)) return p.deals as Deal[]
+      if (Array.isArray(p.deals)) {
+        return p.deals.map(toDeal).filter((d): d is Deal => d !== null)
+      }
     }
   } catch {
     /* storage unavailable — start with the samples */
@@ -59,7 +90,10 @@ function loadDeals(): Deal[] | null {
 // The localStorage-backed store, in the house's React-19 shape: the server
 // snapshot is the sample board (so SSR and a fresh client agree), the client
 // snapshot reads the real storage after hydration, and every mutation writes
-// through and notifies — cross-tab 'storage' events come for free.
+// through and notifies. Cross-tab is NOT free: a 'storage' event must drop
+// the cached board before notifying, or getSnapshot keeps returning the
+// stale array and the next local write clobbers the other tab's deals (see
+// subscribeCrm).
 let crmCache: Deal[] | null = null
 const crmListeners = new Set<() => void>()
 
@@ -70,9 +104,9 @@ function readCrm(): Deal[] {
 }
 
 function writeCrm(next: Deal[]) {
-  crmCache = next
+  crmCache = next.slice(0, MAX_DEALS)
   try {
-    window.localStorage.setItem(LS_KEY, JSON.stringify({ deals: next }))
+    window.localStorage.setItem(LS_KEY, JSON.stringify({ deals: crmCache }))
   } catch {
     /* storage full or blocked — the tab still works, it just won't persist */
   }
@@ -80,11 +114,20 @@ function writeCrm(next: Deal[]) {
 }
 
 function subscribeCrm(listener: () => void) {
+  // Cross-tab sync: a 'storage' event means ANOTHER tab wrote our key. Drop
+  // the cached board BEFORE notifying, or getSnapshot hands React the stale
+  // array (no re-render) and the next local write silently overwrites the
+  // other tab's deals.
+  const onStorage = (e: StorageEvent) => {
+    if (e.key !== null && e.key !== LS_KEY) return
+    crmCache = null
+    listener()
+  }
   crmListeners.add(listener)
-  window.addEventListener('storage', listener)
+  window.addEventListener('storage', onStorage)
   return () => {
     crmListeners.delete(listener)
-    window.removeEventListener('storage', listener)
+    window.removeEventListener('storage', onStorage)
   }
 }
 
@@ -247,7 +290,9 @@ export function MiniCrmTool() {
         [esc(d.name), esc(d.company), esc(d.contact), esc(d.value), esc(d.stage), esc(d.note), new Date(d.updatedAt).toISOString()].join(','),
       ),
     ]
-    downloadBlob(new Blob([rows.join('\n')], { type: 'text/csv' }), 'mini-crm.csv')
+    // UTF-8 BOM first, or Excel shows mojibake for non-ASCII names/notes
+    // (same pattern as the word-frequency tool's export).
+    downloadBlob(new Blob([`\uFEFF${rows.join('\n')}`], { type: 'text/csv' }), 'mini-crm.csv')
   }, [deals])
 
   return (
@@ -334,7 +379,15 @@ export function MiniCrmTool() {
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <Label htmlFor="crm-name" className="text-xs font-medium text-muted-foreground">Deal name *</Label>
-              <Input id="crm-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Website redesign" className="mt-1.5" />
+              <Input
+                id="crm-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Website redesign"
+                className="mt-1.5"
+                aria-required="true"
+                aria-label="Deal name (required)"
+              />
             </div>
             <div>
               <Label htmlFor="crm-company" className="text-xs font-medium text-muted-foreground">Client / company</Label>
@@ -412,10 +465,15 @@ export function MiniCrmTool() {
               <p className="px-1 pt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground" title={s.hint}>
                 {s.label} · {col.length}
               </p>
-              <div className="mt-2 space-y-2">
+              <div
+                role="list"
+                aria-label={`${s.label} deals`}
+                className="mt-2 space-y-2"
+              >
                 {col.map((d) => (
                   <div
                     key={d.id}
+                    role="listitem"
                     draggable
                     onDragStart={(e) => onDealDragStart(d.id, e)}
                     onDragEnd={() => { setDragId(null); setOverStage(null) }}

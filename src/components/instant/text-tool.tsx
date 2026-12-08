@@ -5,7 +5,7 @@
 // autosaves to this browser's localStorage (key sow-text-kit-v1) so a reload
 // keeps it — nothing is transmitted.
 
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Copy, Type, Undo2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -110,9 +110,13 @@ interface TextKitDraft {
 const DRAFT_KEY = 'sow-text-kit-v1'
 
 export function TextTool() {
-  const [draft, setDraft] = useDraft<TextKitDraft>(DRAFT_KEY, { text: SAMPLE_TEXT })
+  const [draft, setDraft, { hydrated }] = useDraft<TextKitDraft>(DRAFT_KEY, { text: SAMPLE_TEXT })
   const text = draft.text
-  const setText = (v: string) => setDraft((d) => ({ ...d, text: v }))
+  // Single ingestion point: every writer (typing, PasteButton, case/line ops,
+  // find & replace, undo) flows through here, so CRLF folds to LF exactly once
+  // — otherwise '$'-anchored find/replace and the line ops trip on an
+  // invisible '\r' at the end of each Windows-pasted line.
+  const setText = (v: string) => setDraft((d) => ({ ...d, text: v.replace(/\r\n?/g, '\n') }))
   const [find, setFind] = useState('')
   const [replace, setReplace] = useState('')
   const [useRegex, setUseRegex] = useState(false)
@@ -124,14 +128,22 @@ export function TextTool() {
   const previousRef = useRef<string | null>(null)
   const [canUndo, setCanUndo] = useState(false)
 
+  // The one writer restore bypasses: a draft saved before the ingestion
+  // normalization could still carry '\r', so fold it once when it lands.
+  useEffect(() => {
+    if (!hydrated) return
+    setDraft((d) => (d.text.includes('\r') ? { ...d, text: d.text.replace(/\r\n?/g, '\n') } : d))
+  }, [hydrated, setDraft])
+
   const stats = useMemo(() => {
     const words = text.trim() ? text.trim().split(/\s+/).length : 0
     const sentences = text.trim() ? text.split(/[.!?]+\s|[.!?]+$/).filter((s) => s.trim()).length : 0
     const paragraphs = text.trim() ? text.split(/\n\s*\n/).filter((p) => p.trim()).length : 0
     return {
       words,
-      chars: text.length,
-      charsNoSpaces: text.replace(/\s/g, '').length,
+      // Code points, not UTF-16 units: "👍👍" is 2 characters, not 4.
+      chars: [...text].length,
+      charsNoSpaces: [...text.replace(/\s/g, '')].length,
       sentences,
       paragraphs,
       lines: text ? text.split('\n').length : 0,

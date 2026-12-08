@@ -78,7 +78,7 @@ export function ToolActions({ appId, name }: { appId: string; name: string }) {
       <Button
         variant="outline"
         size="sm"
-        className="h-9 gap-1.5 bg-transparent"
+        className="h-11 md:h-9 gap-1.5 bg-transparent"
         aria-pressed={pinned}
         title={pinned ? `Unpin ${name} from Your tools` : `Pin ${name} to Your tools`}
         aria-label={pinned ? `Unpin ${name} from Your tools` : `Pin ${name} to Your tools`}
@@ -93,7 +93,7 @@ export function ToolActions({ appId, name }: { appId: string; name: string }) {
       <Button
         variant="outline"
         size="sm"
-        className="h-9 gap-1.5 bg-transparent"
+        className="h-11 md:h-9 gap-1.5 bg-transparent"
         title={canShare ? `Share ${name}` : `Copy the link to ${name}`}
         aria-label={canShare ? `Share ${name}` : `Copy the link to ${name}`}
         onClick={share}
@@ -110,7 +110,7 @@ export function ToolActions({ appId, name }: { appId: string; name: string }) {
       <Button
         variant="ghost"
         size="sm"
-        className="h-9 gap-1.5 text-muted-foreground"
+        className="h-11 md:h-9 gap-1.5 text-muted-foreground"
         title={`Report a problem in ${name}`}
         aria-label="Report a problem"
         onClick={report}

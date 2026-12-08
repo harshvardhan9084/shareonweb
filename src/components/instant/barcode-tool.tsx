@@ -280,7 +280,7 @@ export function BarcodeTool() {
       </div>
 
       {/* output */}
-      <div className="rounded-xl border bg-card">
+      <div role="status" className="rounded-xl border bg-card">
         <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2.5">
           <span className="text-xs font-medium text-muted-foreground">
             {build.ok ? `${format === 'EAN13' ? 'EAN-13' : 'Code 128'} · encoded: ${build.value}` : 'No barcode'}

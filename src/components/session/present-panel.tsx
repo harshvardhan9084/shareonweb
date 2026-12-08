@@ -64,6 +64,70 @@ const POINTER_THROTTLE_MS = 80
 const POINTER_TTL_MS = 1400
 const FLOAT_TTL_MS = 3800
 const NOTES_KEY_PREFIX = 'sow.present.notes.'
+const NOTES_KEEP = 10
+
+// Notes payloads are a small envelope `{ t, v }` — the write timestamp lets the
+// mount-time sweep cap the namespace at the most recently written keys, so
+// abandoned session codes cannot accumulate forever. Legacy payloads (a bare
+// `{ slideId: text }` record from before the envelope) still read
+// transparently and age out first. The call-panel mirrors this scheme for
+// `sow.notes.*` — keep the two in sync.
+type NotesEnvelope = { t: number; v: Record<string, string> }
+
+function isNotesRecord(value: unknown): value is Record<string, string> {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    Object.values(value).every((v) => typeof v === 'string')
+  )
+}
+
+/** Reads a stored notes record: envelope `{ t, v }` from this version, or the
+ * legacy bare `{ slideId: text }` record written by earlier builds. */
+function readStoredNotes(raw: string | null): Record<string, string> | null {
+  if (!raw) return null
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      const cand = parsed as NotesEnvelope
+      // Both fields must check out so a slide id of "v" or "t" can never be
+      // mistaken for an envelope.
+      if (typeof cand.t === 'number' && isNotesRecord(cand.v)) return cand.v
+    }
+    return isNotesRecord(parsed) ? (parsed as Record<string, string>) : null
+  } catch {
+    return null
+  }
+}
+
+/** Caps the namespace at the `NOTES_KEEP` most recently written keys,
+ * excluding the key currently in use. Best-effort: storage refusal is a no-op. */
+function sweepOldNotes(prefix: string, keepKey: string) {
+  try {
+    const stale: { key: string; t: number }[] = []
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i)
+      if (!key || !key.startsWith(prefix) || key === keepKey) continue
+      let t = 0 // legacy payloads carry no timestamp — they age out first
+      try {
+        const parsed: unknown = JSON.parse(window.localStorage.getItem(key) ?? '')
+        if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          const cand = parsed as { t?: unknown }
+          if (typeof cand.t === 'number') t = cand.t
+        }
+      } catch {
+        // legacy payload
+      }
+      stale.push({ key, t })
+    }
+    if (stale.length <= NOTES_KEEP) return
+    stale.sort((a, b) => b.t - a.t)
+    for (const entry of stale.slice(NOTES_KEEP)) window.localStorage.removeItem(entry.key)
+  } catch {
+    // storage refused — the sweep is best-effort
+  }
+}
 
 const REACTIONS = [
   { id: 'like', label: 'Thumbs up', icon: ThumbsUp },
@@ -443,27 +507,21 @@ export function PresentPanel({
   // Presenter notes: load once per session, save debounced, never transmitted.
   const notesKey = `${NOTES_KEY_PREFIX}${sessionCode}`
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(notesKey)
-      if (!raw) {
+    // Mount-time sweep: abandoned session codes must not accumulate forever,
+    // so the namespace is capped at the newest keys (never the one in use).
+    sweepOldNotes(NOTES_KEY_PREFIX, notesKey)
+    queueMicrotask(() => {
+      try {
+        setNotes(readStoredNotes(window.localStorage.getItem(notesKey)) ?? {})
+      } catch {
         setNotes({})
-        return
       }
-      const parsed: unknown = JSON.parse(raw)
-      const ok =
-        parsed !== null &&
-        typeof parsed === 'object' &&
-        !Array.isArray(parsed) &&
-        Object.values(parsed).every((v) => typeof v === 'string')
-      setNotes(ok ? (parsed as Record<string, string>) : {})
-    } catch {
-      setNotes({})
-    }
+    })
   }, [notesKey])
   useEffect(() => {
     const t = setTimeout(() => {
       try {
-        window.localStorage.setItem(notesKey, JSON.stringify(notes))
+        window.localStorage.setItem(notesKey, JSON.stringify({ t: Date.now(), v: notes }))
       } catch {
         // storage full or blocked — notes simply stay in memory for this visit
       }

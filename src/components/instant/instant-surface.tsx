@@ -83,7 +83,7 @@ function ToolHeader({ app }: { app: AppDef }) {
       </div>
       <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-muted-foreground">{app.tagline}</p>
       {/* The persistent tagline (R12): the same site invitation on every page
-          type — instant tools included, so 88 of the 100 tool pages carry the
+          type — instant tools included, so every instant tool page carries the
           full context for whoever (human or AI) lands here. */}
       <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
         <BrandMark className="size-3" aria-hidden="true" />

@@ -322,7 +322,7 @@ export function ZipTool() {
         )}
 
         {unpacked && (
-          <div className="mt-4 rounded-xl border bg-card p-4">
+          <div role="status" className="mt-4 rounded-xl border bg-card p-4">
             <p className="text-sm font-medium">
               Extracted {unpacked.length} file{unpacked.length === 1 ? '' : 's'} — your browser is downloading them one by one
               {unpacked.length > 1 ? ' (it may ask to allow multiple downloads)' : ''}.

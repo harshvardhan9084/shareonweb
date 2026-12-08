@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { AppShell } from '@/components/platform/app-shell'
 import { GITHUB_PROFILE_URL, SITE_NAME, SITE_URL } from '@/lib/site'
-import { articleJsonLd, SITE_FEED_ALTERNATE_TYPES } from '@/lib/seo-pages'
+import { articleJsonLd, clampDescription, SITE_FEED_ALTERNATE_TYPES } from '@/lib/seo-pages'
 import { POSTS, getPost } from '@/lib/blog'
 
 // One blog post at /blog/<slug> — statically generated from src/lib/blog.ts,
@@ -33,13 +33,17 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     }
   }
   const url = `${SITE_URL}/blog/${post.slug}`
+  // blog.ts copy is the source of truth; the metadata layer clamps only the
+  // SERP length (same budget as pageMeta) — the on-page article text and the
+  // Article JSON-LD keep the full description untouched.
+  const description = clampDescription(post.description)
   return {
     title: `${post.title} · ${SITE_NAME}`,
-    description: post.description,
+    description,
     alternates: { canonical: url, types: SITE_FEED_ALTERNATE_TYPES },
     openGraph: {
       title: post.title,
-      description: post.description,
+      description,
       siteName: SITE_NAME,
       type: 'article',
       url,
@@ -51,7 +55,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     twitter: {
       card: 'summary_large_image',
       title: post.title,
-      description: post.description,
+      description,
       images: ['/og.png'],
     },
   }

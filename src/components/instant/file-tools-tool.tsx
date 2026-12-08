@@ -510,13 +510,13 @@ function RenamePreview({
           unique name — a ZIP cannot hold two identical names either.
         </p>
       )}
-      <div className="fw-scroll max-h-96 overflow-auto rounded-xl border">
+      <div tabIndex={0} aria-label="Rename preview table, scrollable" className="fw-scroll max-h-96 overflow-auto rounded-xl border">
         <table className="w-full min-w-[440px] text-sm">
           <thead>
             <tr className="bg-card text-left">
-              <th className="px-3 py-2 text-xs font-medium text-muted-foreground">Current name</th>
-              <th className="w-8 px-1 py-2"><span className="sr-only">becomes</span></th>
-              <th className="px-3 py-2 text-xs font-medium text-muted-foreground">New name</th>
+              <th scope="col" className="px-3 py-2 text-xs font-medium text-muted-foreground">Current name</th>
+              <th scope="col" className="w-8 px-1 py-2"><span className="sr-only">becomes</span></th>
+              <th scope="col" className="px-3 py-2 text-xs font-medium text-muted-foreground">New name</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -790,10 +790,10 @@ function SplitTab({ active }: { active: boolean }) {
                 <table className="w-full min-w-[480px] text-sm">
                   <thead>
                     <tr className="bg-card text-left">
-                      <th className="w-12 px-3 py-2 text-xs font-medium text-muted-foreground">#</th>
-                      <th className="px-3 py-2 text-xs font-medium text-muted-foreground">Name</th>
-                      <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Size</th>
-                      <th className="w-12 px-2 py-2"><span className="sr-only">Download part</span></th>
+                      <th scope="col" className="w-12 px-3 py-2 text-xs font-medium text-muted-foreground">#</th>
+                      <th scope="col" className="px-3 py-2 text-xs font-medium text-muted-foreground">Name</th>
+                      <th scope="col" className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Size</th>
+                      <th scope="col" className="w-12 px-2 py-2"><span className="sr-only">Download part</span></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y">
@@ -1064,13 +1064,13 @@ function MergeTab({ active }: { active: boolean }) {
           ))}
 
           {ordered.list.length > 0 && (
-            <div className="fw-scroll mt-3 max-h-96 overflow-auto rounded-xl border">
+            <div tabIndex={0} aria-label="Merge order table, scrollable" className="fw-scroll mt-3 max-h-96 overflow-auto rounded-xl border">
               <table className="w-full min-w-[440px] text-sm">
                 <thead>
                   <tr className="bg-card text-left">
-                    <th className="w-12 px-3 py-2 text-xs font-medium text-muted-foreground">#</th>
-                    <th className="px-3 py-2 text-xs font-medium text-muted-foreground">Part</th>
-                    <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Size</th>
+                    <th scope="col" className="w-12 px-3 py-2 text-xs font-medium text-muted-foreground">#</th>
+                    <th scope="col" className="px-3 py-2 text-xs font-medium text-muted-foreground">Part</th>
+                    <th scope="col" className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Size</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">

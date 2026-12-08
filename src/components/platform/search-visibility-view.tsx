@@ -124,9 +124,10 @@ export function SearchVisibilityView() {
         <ProseUL
           items={[
             <>
-              an env-aware <FileLink href="/robots.txt">robots.txt</FileLink> that allows the
-              content crawlers (including GPTBot and ClaudeBot) while protecting session paths
-              from indexing — a live room is private and must stay so
+              a <FileLink href="/robots.txt">robots.txt</FileLink> that allows all
+              crawlers and blocks only the API paths (/api and /api/) — live rooms
+              are kept out of the index by noindex metadata rather than robots
+              rules, because a live room is private and must stay so
             </>,
             <>
               one XML sitemap index: <FileLink href="/sitemap.xml">/sitemap.xml</FileLink>{' '}

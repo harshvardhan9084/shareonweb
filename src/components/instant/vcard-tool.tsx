@@ -244,6 +244,8 @@ export function VCardTool() {
             </div>
             <pre
               data-testid="vc-preview"
+              tabIndex={0}
+              aria-label="vCard 3.0 preview, scrollable"
               className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-xl border bg-muted/30 p-3 font-mono text-xs leading-relaxed"
             >
               {vcard}

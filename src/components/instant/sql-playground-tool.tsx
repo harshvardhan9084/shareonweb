@@ -861,13 +861,13 @@ export function SqlPlaygroundTool() {
                     CSV
                   </Button>
                 </div>
-                <div className="max-h-96 overflow-auto">
+                <div tabIndex={0} aria-label={`Statement ${o.stmt} result table, scrollable`} className="max-h-96 overflow-auto">
                   <table className="w-full text-sm">
                     <thead className="sticky top-0 z-10 bg-card">
                       <tr>
-                        <th className="border-b px-3 py-2 text-left text-xs font-medium text-muted-foreground">#</th>
+                        <th scope="col" className="border-b px-3 py-2 text-left text-xs font-medium text-muted-foreground">#</th>
                         {o.columns.map((c, ci) => (
-                          <th key={ci} className="whitespace-nowrap border-b px-3 py-2 text-left text-xs font-semibold">
+                          <th key={ci} scope="col" className="whitespace-nowrap border-b px-3 py-2 text-left text-xs font-semibold">
                             {c}
                           </th>
                         ))}

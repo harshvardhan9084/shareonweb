@@ -187,6 +187,19 @@ function applyTemplate(t: ChartTemplate): ChartDraft {
 
 /* --------------------------------- parsing -------------------------------- */
 
+/** One spreadsheet cell → a string Number() can parse, or the original text
+ *  for the failure path to reject as null. Commas only disappear for real
+ *  thousands grouping ("1,234,567"); a lone comma-decimal with no dot
+ *  ("2,5") becomes a decimal point, so European `;`-delimited sheets do not
+ *  silently plot 2,5 as 25. Whitespace grouping and a trailing % are
+ *  stripped as before. */
+function parseCellNumber(cell: string): string {
+  const t = cell.replace(/\s+/g, '').replace(/%$/, '')
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) return t.replace(/,/g, '')
+  if (!t.includes('.') && /^-?\d+,\d+$/.test(t)) return t.replace(',', '.')
+  return t
+}
+
 function parseData(text: string): { rows: Array<Row>; series: Array<string> } | { error: string } {
   const lines = text
     .split(/\r?\n/)
@@ -207,7 +220,7 @@ function parseData(text: string): { rows: Array<Row>; series: Array<string> } | 
     const label = cells[0] ?? `Row ${i}`
     const values: Array<number | null> = []
     for (let c = 1; c < maxLen; c++) {
-      const raw = (cells[c] ?? '').replace(/[,\s]/g, '').replace(/%$/, '')
+      const raw = parseCellNumber(cells[c] ?? '')
       if (raw === '') values.push(null)
       else {
         const n = Number(raw)
@@ -565,7 +578,7 @@ export function ChartMakerTool() {
         {geom.tag !== 'scatter' &&
           geom.cats.map((c, i) => (
             <text key={`cat-${i}`} x={M.left + i * geom.bandW + geom.bandW / 2} y={H - M.bottom + 18} textAnchor="middle" fontSize={12} fill={ink.tick}>
-              {c.length > 9 ? `${c.slice(0, 8)}…` : c}
+              {c.length > 9 ? `${[...c].slice(0, 8).join('')}…` : c}
             </text>
           ))}
       </g>
@@ -693,7 +706,7 @@ export function ChartMakerTool() {
             {parsed.error}
           </p>
         ) : (
-          <>
+          <div role="status">
             <svg
               ref={svgRef}
               viewBox={`0 0 ${W} ${H}`}
@@ -735,7 +748,7 @@ export function ChartMakerTool() {
                 </g>
               )}
             </svg>
-          </>
+          </div>
         )}
       </div>
 
@@ -758,7 +771,7 @@ export function ChartMakerTool() {
       )}
 
       {!isError && (
-        <div className="flex flex-wrap gap-2" data-testid="chart-stats">
+        <div className="flex flex-wrap gap-2" role="status" data-testid="chart-stats">
           {stats.map((st) => (
             <div key={st.name} className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted-foreground">
               <span className="font-semibold text-foreground">{st.name}</span>

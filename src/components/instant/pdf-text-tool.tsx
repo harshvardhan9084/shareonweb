@@ -177,7 +177,7 @@ export function PdfTextTool() {
       )}
 
       {pages.length > 0 && (
-        <div className="mt-4 max-h-[28rem] space-y-3 overflow-y-auto rounded-xl border p-4" data-testid="pdf-text-output">
+        <div tabIndex={0} aria-label="Extracted PDF text by page, scrollable" className="mt-4 max-h-[28rem] space-y-3 overflow-y-auto rounded-xl border p-4" data-testid="pdf-text-output">
           {pages.map((p) => (
             <article key={p.page} className="rounded-lg border bg-card">
               <header className="flex items-center justify-between border-b px-3 py-1.5">
@@ -187,7 +187,7 @@ export function PdfTextTool() {
                 <span className="text-xs text-muted-foreground">{p.text.length.toLocaleString()} chars</span>
               </header>
               {p.text ? (
-                <p className="max-h-40 overflow-y-auto whitespace-pre-wrap px-3 py-2 text-sm leading-relaxed text-muted-foreground">{p.text}</p>
+                <p tabIndex={0} aria-label={`Page ${p.page} text, scrollable`} className="max-h-40 overflow-y-auto whitespace-pre-wrap px-3 py-2 text-sm leading-relaxed text-muted-foreground">{p.text}</p>
               ) : (
                 <p className="px-3 py-2 text-xs italic text-muted-foreground">No text on this page (likely an image or a blank page).</p>
               )}

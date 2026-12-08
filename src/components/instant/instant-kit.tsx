@@ -96,10 +96,20 @@ export async function copyWithFeedback(text: string, opts?: { silent?: boolean }
   }
 }
 
+/** Bytes → a short human string on the DECIMAL (SI) family: KB = 10³ B,
+ *  MB = 10⁶ B, GB = 10⁹ B, TB = 10¹² B — the same doctrine the unit
+ *  converter teaches (the units drive makers quote). The old 1024 divisors
+ *  printed binary quantities under SI names (a 2 GiB file read "2048.00 MB");
+ *  these divisors make the label match the math. Shapes are unchanged:
+ *  B integer, KB one decimal, MB and above two. Nothing here is intentionally
+ *  binary-labeled, so no KiB/MiB tier exists — callers with true binary
+ *  semantics must label it themselves. */
 export function formatBytes(n: number): string {
-  if (n < 1024) return `${n} B`
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`
-  return `${(n / (1024 * 1024)).toFixed(2)} MB`
+  if (n < 1e3) return `${n} B`
+  if (n < 1e6) return `${(n / 1e3).toFixed(1)} KB`
+  if (n < 1e9) return `${(n / 1e6).toFixed(2)} MB`
+  if (n < 1e12) return `${(n / 1e9).toFixed(2)} GB`
+  return `${(n / 1e12).toFixed(2)} TB`
 }
 
 /** yyyy-mm-dd from a Date in LOCAL time. Never toISOString(), which is UTC
@@ -275,8 +285,9 @@ export function DropZone({
 /** Sanitize arbitrary (often user-typed) text into a safe download filename:
  *  path separators, OS-reserved characters and control chars become spaces,
  *  whitespace collapses, leading dots disappear (hidden files / traversal),
- *  and the result is capped at 120 chars with a fallback so it is never
- *  empty. Callers feed raw user text here — tool names, archive names, OCR
+ *  and the result is capped at 120 characters (code points, so a cut never
+ *  splits a surrogate pair) with a fallback so it is never empty. Callers
+ *  feed raw user text here — tool names, archive names, OCR
  *  output names — and get something every OS can write. */
 export function safeFilename(name: string, fallback = 'download'): string {
   const cleaned = name
@@ -285,9 +296,11 @@ export function safeFilename(name: string, fallback = 'download'): string {
     .trim()
     .replace(/^\.+/, '')
     .replace(/[. ]+$/, '') // trailing dots/spaces are invalid on Windows
-    .slice(0, 120)
-    .trim()
-  return cleaned || fallback
+  // Cut by code points, not UTF-16 units: a plain .slice(0, 120) can split a
+  // surrogate pair, leaving a lone trailing surrogate that renders as U+FFFD
+  // in the download attribute (a 120-emoji filename did exactly that).
+  const capped = [...cleaned].slice(0, 120).join('')
+  return capped.trim() || fallback
 }
 
 /** Trigger a browser download for a Blob. The filename is sanitized HERE so

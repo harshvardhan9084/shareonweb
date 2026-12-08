@@ -53,7 +53,7 @@ export async function generateMetadata({
   // Noindex embeds must not inherit the layout's home canonical — canonical:null
   // (R33 pattern) suppresses the link tag for every slug that renders here.
   return {
-    title: app ? `${app.name} — embed | ${SITE_NAME}` : `Embed | ${SITE_NAME}`,
+    title: app ? `${app.name} — embed · ${SITE_NAME}` : `Embed · ${SITE_NAME}`,
     robots: { index: false, follow: false },
     alternates: { canonical: null },
   }

@@ -648,6 +648,8 @@ export function OcrStudioTool() {
                       )}
                       {p.text ? (
                         <pre
+                          tabIndex={0}
+                          aria-label={`Page ${p.page} text, scrollable`}
                           className="max-h-96 overflow-y-auto whitespace-pre-wrap px-4 py-3 font-sans text-sm leading-relaxed text-muted-foreground"
                         >
                           {p.text}

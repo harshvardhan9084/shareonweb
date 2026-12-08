@@ -90,20 +90,42 @@ function subscribeUsage(onChange: () => void): () => void {
   }
 }
 
+/** Shape returned by useAiStatus. */
+export interface AiStatusState {
+  status: AiStatus | null
+  /** True when the last status fetch failed or answered non-OK; cleared by
+   *  the next successful fetch. A permanent spinner must never hide a broken
+   *  status endpoint. */
+  statusError: boolean
+  /** Force an immediate status poll, between the regular 120s ones. */
+  recheck: () => void
+}
+
 /** Fetch (and poll, lightly) the AI status for the meter + notices. */
-export function useAiStatus(): AiStatus | null {
-  const [status, setStatus] = useState<AiStatus | null>(null)
+export function useAiStatus(): AiStatusState {
+  const [state, setState] = useState<{ status: AiStatus | null; statusError: boolean }>({
+    status: null,
+    statusError: false,
+  })
+  const [tick, setTick] = useState(0)
   useEffect(() => {
     let alive = true
     const load = () => {
       // Hidden tabs skip the poll; becoming visible triggers one load instead.
       if (document.hidden) return
       fetch('/api/ai/status', { cache: 'no-store' })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((j: AiStatus | null) => {
-          if (alive && j) setStatus(j)
+        .then((r) => {
+          if (!r.ok) throw new Error(`status ${r.status}`)
+          return r.json() as Promise<AiStatus>
         })
-        .catch(() => {})
+        .then((j) => {
+          if (alive) setState({ status: j, statusError: false })
+        })
+        .catch(() => {
+          // Surface the failure (keep any stale status); a successful fetch
+          // clears it. The 120s visibility-gated polling continues either way.
+          if (alive) setState((s) => ({ status: s.status, statusError: true }))
+        })
     }
     const onVisibility = () => {
       if (!document.hidden) load()
@@ -116,8 +138,9 @@ export function useAiStatus(): AiStatus | null {
       window.clearInterval(t)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [])
-  return status
+  }, [tick])
+  const recheck = useCallback(() => setTick((n) => n + 1), [])
+  return { status: state.status, statusError: state.statusError, recheck }
 }
 
 /** The localStorage day-counter — shows on every device even before the
@@ -151,8 +174,15 @@ export async function callAiTask(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
+      // The server caps its own worst case (maxDuration on the AI routes),
+      // but a dead network can still stall the fetch itself — 90s, then an
+      // honest timeout instead of an endless "Working…".
+      signal: AbortSignal.timeout(90_000),
     })
-  } catch {
+  } catch (err) {
+    if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+      throw new AiCallError('The AI call took too long — try again.', 'error')
+    }
     throw new AiCallError('Could not reach the AI service. Check your connection.', 'error')
   }
   let json: { ok?: boolean; text?: string; error?: string; provider?: string; model?: string }

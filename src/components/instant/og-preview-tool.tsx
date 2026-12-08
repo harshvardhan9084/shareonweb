@@ -556,9 +556,9 @@ export function OgPreviewTool() {
               <table className="w-full min-w-[560px] text-sm">
                 <thead>
                   <tr className="border-b">
-                    <th className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Tag</th>
-                    <th className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Status</th>
-                    <th className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Value</th>
+                    <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Tag</th>
+                    <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Status</th>
+                    <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Value</th>
                   </tr>
                 </thead>
                 <tbody>

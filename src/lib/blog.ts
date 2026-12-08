@@ -101,7 +101,7 @@ const POST_DATA: BlogPost[] = [
     slug: 'how-a-tool-ships',
     title: 'How a tool ships on ShareOnWeb',
     description:
-      'From a real intention to a shipped page: the eight-step checklist every tool passes — component, catalog, long-form article, SEO copy, FAQs, structured data, OG card, offline shell. No staging drawers.',
+      'From a real intention to a shipped page: the eight-step checklist every tool passes — component, catalog, long-form article, SEO copy, FAQs, structured data, OG card, offline coverage. No staging drawers.',
     date: '2026-11-25',
     readingMinutes: 4,
     intro:
@@ -123,7 +123,7 @@ const POST_DATA: BlogPost[] = [
           'SEO copy: a hand-tuned search title and description for that tool\u2019s terms.',
           'FAQs written from the tool\u2019s real behavior, mirrored into FAQPage structured data.',
           'A per-tool OG card so shares on social look like the product, not a gray box.',
-          'A service-worker precache entry, so the tool opens offline once visited.',
+          'A place in the service worker\u2019s offline plan: it precaches the app shell and the ten most-used tool pages, and every other tool page caches itself the first time you open it — so it opens offline from then on.',
         ],
       },
       {

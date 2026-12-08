@@ -154,16 +154,18 @@ export function InvoiceTool() {
       return acc + (Number.isFinite(qty) && Number.isFinite(rate) ? qty * rate : 0)
     }, 0)
     const d = Number(discount)
+    const discountClamped = discountMode === 'percent' && Number.isFinite(d) && d > 100
     const discountValue = Number.isFinite(d) && d > 0
       ? (discountMode === 'percent' ? (subtotal * Math.min(d, 100)) / 100 : Math.min(d, subtotal))
       : 0
     const base = Math.max(0, subtotal - discountValue)
     const t = Number(taxRate)
+    const taxClamped = Number.isFinite(t) && t > 100
     const tax = Number.isFinite(t) && t > 0 ? (base * Math.min(t, 100)) / 100 : 0
     const s = Number(shipping)
     const ship = Number.isFinite(s) && s > 0 ? s : 0
     const total = base + tax + ship
-    return { subtotal, discountValue, base, tax, ship, total }
+    return { subtotal, discountValue, base, tax, ship, total, discountClamped, taxClamped }
   }, [items, discount, discountMode, taxRate, shipping])
 
   const field = 'mt-1.5 block w-full'
@@ -466,6 +468,11 @@ export function InvoiceTool() {
                   </tbody>
                 </table>
               </div>
+              {(math.discountClamped || math.taxClamped) && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Percent values above 100 were capped at 100% in the totals above.
+                </p>
+              )}
               {(notes || terms) && (
                 <div className="mt-5 border-t pt-3 text-xs leading-relaxed text-muted-foreground">
                   {notes && <p className="whitespace-pre-line">{notes}</p>}

@@ -46,10 +46,18 @@ export function chunksAreComplete(
   )
 }
 
+/**
+ * Bytes → a short human string, on the same DECIMAL (SI) tiers as
+ * instant-kit's formatBytes: KB = 10³ B, MB = 10⁶ B, GB = 10⁹ B, TB = 10¹² B —
+ * the label matches the math, and the same size never renders two different
+ * ways across tools. Shapes are unchanged: B integer, KB one decimal, MB and
+ * above two decimals. Nothing here is intentionally binary-labeled, so no
+ * KiB/MiB tier exists.
+ */
 export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  // 2 decimals, matching instant-kit's formatBytes so the same size never
-  // renders two different ways across tools.
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+  if (bytes < 1e3) return `${bytes} B`
+  if (bytes < 1e6) return `${(bytes / 1e3).toFixed(1)} KB`
+  if (bytes < 1e9) return `${(bytes / 1e6).toFixed(2)} MB`
+  if (bytes < 1e12) return `${(bytes / 1e9).toFixed(2)} GB`
+  return `${(bytes / 1e12).toFixed(2)} TB`
 }

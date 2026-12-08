@@ -75,7 +75,9 @@ function loadNodes(): Node[] | null {
 // House store shape: server snapshot is the sample map (SSR and a fresh
 // client agree), the client snapshot reads real storage after hydration.
 // `persist: false` keeps drag frames off the disk — only the released state
-// and the real commits write through.
+// and the real commits write through. Cross-tab 'storage' events drop the
+// cache before notifying (see subscribeMm): the next read re-parses what the
+// other tab wrote instead of React bailing out on the stale object.
 let mmCache: Node[] | null = null
 const mmListeners = new Set<() => void>()
 
@@ -99,10 +101,16 @@ function writeMm(next: Node[], persist: boolean) {
 
 function subscribeMm(listener: () => void) {
   mmListeners.add(listener)
-  window.addEventListener('storage', listener)
+  // A 'storage' event reaches this tab only when ANOTHER tab wrote the key:
+  // invalidate the cache so getSnapshot does a fresh read, then notify.
+  const onStorage = () => {
+    mmCache = null
+    listener()
+  }
+  window.addEventListener('storage', onStorage)
   return () => {
     mmListeners.delete(listener)
-    window.removeEventListener('storage', listener)
+    window.removeEventListener('storage', onStorage)
   }
 }
 
@@ -613,7 +621,9 @@ export function MindMapTool() {
         </svg>
       </div>
 
-      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+      {/* role="status": the node count changes while editing, so assistive
+          tech should announce the update (aria-live="polite" implied). */}
+      <p role="status" className="mt-3 text-xs leading-relaxed text-muted-foreground">
         {nodes.length} nodes · the map auto-saves to this browser on every change. Export the SVG for
         crisp docs, the PNG for slides — both generated right here.
       </p>

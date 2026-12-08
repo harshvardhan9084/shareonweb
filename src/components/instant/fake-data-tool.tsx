@@ -317,7 +317,9 @@ export function FakeDataTool() {
   }
 
   const exportCsv = () =>
-    downloadBlob(new Blob([toCsv(rows)], { type: 'text/csv;charset=utf-8' }), `fake-data-${seedText}.csv`)
+    // BOM first, so Excel reads the German/Portuguese name banks (Müller,
+    // Krüger, …) without mojibake.
+    downloadBlob(new Blob([`\uFEFF${toCsv(rows)}`], { type: 'text/csv;charset=utf-8' }), `fake-data-${seedText}.csv`)
 
   const exportJson = () =>
     downloadBlob(new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' }), `fake-data-${seedText}.json`)
@@ -413,13 +415,13 @@ export function FakeDataTool() {
             Turn on at least one field above to generate records.
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" role="status">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-left">
-                  <th className="px-4 py-2.5 font-medium text-muted-foreground">#</th>
+                  <th scope="col" className="px-4 py-2.5 font-medium text-muted-foreground">#</th>
                   {activeFields.map((f) => (
-                    <th key={f.key} className="whitespace-nowrap px-4 py-2.5 font-medium text-muted-foreground">{f.label}</th>
+                    <th key={f.key} scope="col" className="whitespace-nowrap px-4 py-2.5 font-medium text-muted-foreground">{f.label}</th>
                   ))}
                 </tr>
               </thead>

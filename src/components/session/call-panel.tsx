@@ -76,6 +76,64 @@ import {
   WifiOff,
 } from 'lucide-react'
 
+// -------------------------------------------------------- local notes store --
+// Interview notes live in localStorage under `sow.notes.<code>` (or
+// `sow.notes.tmp` in the pre-join lobby). Each payload is a small envelope
+// `{ t, v }` — the write timestamp lets the mount-time sweep cap the namespace
+// at the most recently written keys, so abandoned session codes cannot
+// accumulate forever. Legacy payloads (bare text from before the envelope)
+// still read transparently and age out first. The present-panel mirrors this
+// scheme for `sow.present.notes.*` — keep the two in sync.
+const NOTES_KEY_PREFIX = 'sow.notes.'
+const TMP_NOTES_KEY = `${NOTES_KEY_PREFIX}tmp`
+const NOTES_KEEP = 10
+
+/** Reads a stored note: envelope `{ t, v }` from this version, or the legacy
+ * bare-text payload written by earlier builds. */
+function readStoredNote(raw: string | null): string {
+  if (!raw) return ''
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      const cand = parsed as { t?: unknown; v?: unknown }
+      // Both fields must check out so a user's literal JSON note text can
+      // never be mistaken for an envelope.
+      if (typeof cand.t === 'number' && typeof cand.v === 'string') return cand.v
+    }
+  } catch {
+    // legacy plain-text note — fall through and use it verbatim
+  }
+  return raw
+}
+
+/** Caps the namespace at the `NOTES_KEEP` most recently written keys,
+ * excluding the key currently in use. Best-effort: storage refusal is a no-op. */
+function sweepOldNotes(prefix: string, keepKey: string) {
+  try {
+    const stale: { key: string; t: number }[] = []
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i)
+      if (!key || !key.startsWith(prefix) || key === keepKey) continue
+      let t = 0 // legacy payloads carry no timestamp — they age out first
+      try {
+        const parsed: unknown = JSON.parse(window.localStorage.getItem(key) ?? '')
+        if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          const cand = parsed as { t?: unknown }
+          if (typeof cand.t === 'number') t = cand.t
+        }
+      } catch {
+        // legacy plain-text payload
+      }
+      stale.push({ key, t })
+    }
+    if (stale.length <= NOTES_KEEP) return
+    stale.sort((a, b) => b.t - a.t)
+    for (const entry of stale.slice(NOTES_KEEP)) window.localStorage.removeItem(entry.key)
+  } catch {
+    // storage refused — the sweep is best-effort
+  }
+}
+
 // ------------------------------------------------------------------ configs
 
 export interface CallAppConfig {
@@ -417,7 +475,7 @@ function VideoTile({
           {showSnapshot && onSnapshot && (
             <button
               onClick={onSnapshot}
-              className="inline-flex size-9 items-center justify-center rounded-full bg-black/60 text-white opacity-100 backdrop-blur transition-opacity hover:bg-black/80 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+              className="inline-flex size-11 items-center justify-center rounded-full bg-black/60 text-white opacity-100 backdrop-blur transition-opacity hover:bg-black/80 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
               title="Take a snapshot"
               aria-label={`Take a snapshot of ${label}'s stream`}
             >
@@ -428,7 +486,7 @@ function VideoTile({
             <button
               onClick={onPin}
               className={cn(
-                'inline-flex size-9 items-center justify-center rounded-full bg-black/60 text-white opacity-100 backdrop-blur transition-opacity hover:bg-black/80 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100',
+                'inline-flex size-11 items-center justify-center rounded-full bg-black/60 text-white opacity-100 backdrop-blur transition-opacity hover:bg-black/80 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100',
                 pinned && 'opacity-100 text-primary',
               )}
               title={pinned ? 'Remove spotlight' : 'Spotlight this participant'}
@@ -526,7 +584,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
   const [chatSending, setChatSending] = useState(false)
   const chatScrollRef = useRef<HTMLDivElement>(null)
   const [noteText, setNoteText] = useState('')
-  const noteKey = client ? `sow.notes.${client.code}` : 'sow.notes.tmp'
+  const noteKey = client ? `${NOTES_KEY_PREFIX}${client.code}` : TMP_NOTES_KEY
 
   // misc ui
   const [now, setNow] = useState(() => Date.now())
@@ -1096,19 +1154,33 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
 
   // notes (interview room) — local only
   useEffect(() => {
+    // Mount-time sweep: abandoned session codes must not accumulate forever,
+    // so the namespace is capped at the newest keys (never the one in use).
+    sweepOldNotes(NOTES_KEY_PREFIX, noteKey)
     queueMicrotask(() => {
       try {
-        setNoteText(window.localStorage.getItem(noteKey) ?? '')
+        setNoteText(readStoredNote(window.localStorage.getItem(noteKey)))
       } catch {
         // ignore
       }
     })
+    return () => {
+      // The tmp key is pre-join lobby scratch space: when this panel goes away
+      // without a session client ever materialising, its payload dies with it.
+      if (noteKey === TMP_NOTES_KEY) {
+        try {
+          window.localStorage.removeItem(TMP_NOTES_KEY)
+        } catch {
+          // ignore
+        }
+      }
+    }
   }, [noteKey])
   const saveNote = useCallback(
     (value: string) => {
       setNoteText(value)
       try {
-        window.localStorage.setItem(noteKey, value)
+        window.localStorage.setItem(noteKey, JSON.stringify({ t: Date.now(), v: value }))
       } catch {
         // ignore
       }

@@ -267,8 +267,8 @@ export function WatermarkTool() {
     setBusy(true)
     setError('')
     clearResults()
+    const out: Result[] = []
     try {
-      const out: Result[] = []
       for (const img of images) {
         const stamped = await stampImage(img.bitmap, mode, opts)
         const isJpeg = img.file.type === 'image/jpeg' || /\.jpe?g$/i.test(img.file.name)
@@ -284,6 +284,13 @@ export function WatermarkTool() {
       resultUrls.current = out
       setResults(out)
     } catch (e) {
+      // Mid-batch failure: results are only adopted into resultUrls.current
+      // on full success, so every URL minted so far is an orphan — revoke
+      // them before surfacing the error, or one failed run leaks a blob per
+      // image that had already been stamped.
+      if (resultUrls.current !== out) {
+        for (const r of out) URL.revokeObjectURL(r.url)
+      }
       setError(e instanceof Error ? e.message : 'The batch failed midway.')
     } finally {
       setBusy(false)

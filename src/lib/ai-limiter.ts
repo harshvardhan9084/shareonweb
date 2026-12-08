@@ -118,6 +118,29 @@ async function upstashCount(key: string, windowSec: number): Promise<number | nu
   }
 }
 
+/** GET-only counterpart of upstashCount for peekAiLimit — reads today's
+ *  durable daily count without touching it (fail-open like upstashCount). */
+async function upstashReadCount(key: string): Promise<number | null> {
+  if (!UPSTASH_ON) return null
+  const ctrl = new AbortController()
+  const t = setTimeout(() => ctrl.abort(), 1500)
+  try {
+    const res = await fetch(`${UPSTASH_URL}/get/${encodeURIComponent(key)}`, {
+      headers: { Authorization: `Bearer ${UPSTASH_TOKEN}` },
+      signal: ctrl.signal,
+    })
+    if (!res.ok) return null
+    const json = (await res.json()) as { result?: string | number | null }
+    if (json.result === null || json.result === undefined) return 0 // absent key → nothing used today
+    const n = Number(json.result)
+    return Number.isFinite(n) ? n : 0
+  } catch {
+    return null // fail-open: limiter outage never blocks the tools
+  } finally {
+    clearTimeout(t)
+  }
+}
+
 export interface LimitDecision {
   allowed: boolean
   /** Seconds until the client may retry (present only on refusal). */
@@ -130,21 +153,24 @@ export interface LimitDecision {
 }
 
 /**
- * Consume one AI task for `ip` under `bucket` ('ai' groups all AI tasks —
- * one attacker rotating endpoints must not multiply their quota).
+ * Shared decision core. `count` = true consumes quota (consumeAiLimit);
+ * `count` = false is a pure read (peekAiLimit) — no counter is touched, so
+ * polling the meter can never burn real quota.
  */
-export async function consumeAiLimit(ip: string, now = Date.now()): Promise<LimitDecision> {
+async function evaluateAiLimit(ip: string, count: boolean, now: number): Promise<LimitDecision> {
   prune(now)
   const today = dayStart(now)
   const resetAt = today + DAY_MS
   const dayLeft = Math.max(1, Math.ceil((resetAt - now) / 1000))
 
-  // L4 — global budget first (cheapest check, protects cost).
-  if (globalDay !== today) {
+  // L4 — global budget first (cheapest check, protects cost). Reads stay
+  // mutation-free; only the consuming path performs the day rollover.
+  if (count && globalDay !== today) {
     globalDay = today
     globalCount = 0
   }
-  if (globalCount >= GLOBAL_DAILY) {
+  const globalUsed = globalDay === today ? globalCount : 0
+  if (globalUsed >= GLOBAL_DAILY) {
     return {
       allowed: false,
       retryAfter: dayLeft,
@@ -156,23 +182,29 @@ export async function consumeAiLimit(ip: string, now = Date.now()): Promise<Limi
 
   // Durable daily-per-IP when Upstash is wired; memory otherwise. The burst
   // window stays in memory either way (it only guards seconds-scale abuse).
+  // The consuming path INCRs up front (as before, a later refusal keeps the
+  // burn); the peek path only GETs.
   const durableKey = `sow:ai:day:${dayStart(now)}:${ip}`
   let dailyUsed = 0
   let durable = false
   if (UPSTASH_ON) {
-    const n = await upstashCount(durableKey, dayLeft)
-    if (n !== null) {
-      dailyUsed = n - 1 // INCR already counted this request
-      durable = true
+    if (count) {
+      const n = await upstashCount(durableKey, dayLeft)
+      if (n !== null) {
+        dailyUsed = n - 1 // INCR already counted this request
+        durable = true
+      }
+    } else {
+      const n = await upstashReadCount(durableKey)
+      if (n !== null) {
+        dailyUsed = n
+        durable = true
+      }
     }
   }
   if (!durable) {
     const entry = days.get(ip)
-    if (entry && entry.day === today) {
-      dailyUsed = entry.count
-    } else {
-      dailyUsed = 0
-    }
+    dailyUsed = entry && entry.day === today ? entry.count : 0
   }
 
   if (dailyUsed >= DAILY_PER_IP) {
@@ -191,7 +223,7 @@ export async function consumeAiLimit(ip: string, now = Date.now()): Promise<Limi
   entry.hits = entry.hits.filter((t) => now - t < MINUTE_MS)
   if (entry.hits.length >= BURST_PER_MIN) {
     const oldest = entry.hits[0]
-    bursts.set(burstKey, entry)
+    if (count) bursts.set(burstKey, entry)
     return {
       allowed: false,
       retryAfter: Math.max(1, Math.ceil((oldest + MINUTE_MS - now) / 1000)),
@@ -200,29 +232,49 @@ export async function consumeAiLimit(ip: string, now = Date.now()): Promise<Limi
       resetAt,
     }
   }
-  entry.hits.push(now)
-  bursts.set(burstKey, entry)
+  if (count) {
+    entry.hits.push(now)
+    bursts.set(burstKey, entry)
 
-  // All gates passed — count the request.
-  if (durable) {
-    // Upstash INCR already ran above.
-  } else {
-    const day = days.get(ip) ?? { day: today, count: 0 }
-    if (day.day !== today) {
-      day.day = today
-      day.count = 0
+    // All gates passed — count the request.
+    if (durable) {
+      // Upstash INCR already ran above.
+    } else {
+      const day = days.get(ip) ?? { day: today, count: 0 }
+      if (day.day !== today) {
+        day.day = today
+        day.count = 0
+      }
+      day.count += 1
+      days.set(ip, day)
     }
-    day.count += 1
-    days.set(ip, day)
+    globalCount += 1
   }
-  globalCount += 1
 
   return {
     allowed: true,
     limit: DAILY_PER_IP,
-    remainingToday: Math.max(0, DAILY_PER_IP - dailyUsed - 1),
+    remainingToday: Math.max(0, DAILY_PER_IP - dailyUsed - (count ? 1 : 0)),
     resetAt,
   }
+}
+
+/**
+ * Consume one AI task for `ip` under `bucket` ('ai' groups all AI tasks —
+ * one attacker rotating endpoints must not multiply their quota).
+ */
+export async function consumeAiLimit(ip: string, now = Date.now()): Promise<LimitDecision> {
+  return evaluateAiLimit(ip, true, now)
+}
+
+/**
+ * Read-only twin of consumeAiLimit for /api/ai/status: same decision shape,
+ * but no counter is incremented (burst hits, daily tasks, global budget and
+ * the durable Upstash counter all stay untouched). Checking the meter must
+ * not cost quota.
+ */
+export async function peekAiLimit(ip: string, now = Date.now()): Promise<LimitDecision> {
+  return evaluateAiLimit(ip, false, now)
 }
 
 /* ------------------------------------------------------------------ */

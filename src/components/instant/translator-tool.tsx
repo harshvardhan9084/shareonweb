@@ -171,6 +171,7 @@ export function TranslatorTool() {
           </div>
           <Textarea
             id="tr-in"
+            dir="auto"
             value={text}
             onChange={(e) => {
               const v = e.target.value
@@ -200,6 +201,7 @@ export function TranslatorTool() {
           </div>
           <Textarea
             id="tr-out"
+            dir="auto"
             value={out}
             readOnly
             placeholder={running ? 'Translating…' : 'The translation lands here'}

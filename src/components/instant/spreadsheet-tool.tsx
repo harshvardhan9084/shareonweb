@@ -150,6 +150,29 @@ function isErrDisplay(v: Val | undefined): boolean {
   return v !== undefined && typeof v === 'object' && 'err' in v
 }
 
+/**
+ * Excel/Sheets-compatible ROUND core: half away from zero, computed against
+ * the decimal the cell actually shows, not the binary float behind it.
+ * Two steps:
+ *  1) Number(n.toPrecision(12)) resyncs the float with its 12-significant-
+ *     digit decimal — a computed 1.00499999999999989 reads back as 1.005.
+ *  2) The ×10^d shift parses exponent notation on that decimal string
+ *     ("1.005e2" → exactly 100.5) instead of multiplying, because the binary
+ *     multiply lands on 100.49999999999999 and would round 1.005 down to
+ *     1.00 where Excel prints 1.01. Same for 0.145 → 0.15 and 1.255 → 1.26.
+ * Values whose toString() is already exponential (|x| < 1e-6 or ≥ 1e21)
+ * cannot splice an exponent, so they take the plain-multiply fallback; at
+ * those magnitudes the product either rounds to 0 or has no fractional
+ * bits left, so the .5 boundary case cannot occur there.
+ */
+function roundHalfAwayFromZero(n: number, d: number): number {
+  const base = Number(n.toPrecision(12))
+  const shifted = Number(`${base}e${d}`)
+  const x = Number.isNaN(shifted) ? base * Math.pow(10, d) : shifted
+  // Math.round is half-up on |x|; reapplying the sign makes it half-away.
+  return (Math.sign(x) * Math.round(Math.abs(x))) / Math.pow(10, d)
+}
+
 // -------------------------------------------------------- formula engine
 
 class FormulaError extends Error {
@@ -331,10 +354,8 @@ function runFormula(src: string, valAt: (r: number, c: number) => Val): Val {
         needArgs(args, 1, 2)
         const n = asNum(asVal(args[0]))
         const d = args.length === 2 ? Math.trunc(asNum(asVal(args[1]))) : 0
-        const f = Math.pow(10, d)
-        const x = n * f
-        // Excel-style: half away from zero.
-        const r = (Math.sign(x) * Math.round(Math.abs(x))) / f
+        // Half away from zero on the visible decimal, not the binary float.
+        const r = roundHalfAwayFromZero(n, d)
         return Number.isFinite(r) ? r : { err: '#NUM!' }
       }
       case 'ABS': {
@@ -1146,7 +1167,7 @@ export function SpreadsheetTool() {
               className={cn(
                 'min-h-10 rounded-full border px-3.5 text-xs font-medium transition-colors',
                 i === activeIdx
-                  ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-400 dark:bg-emerald-400 dark:text-emerald-950'
+                  ? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-400 dark:bg-emerald-400 dark:text-emerald-950'
                   : 'border-border bg-background text-muted-foreground hover:bg-muted',
               )}
             >
@@ -1287,11 +1308,12 @@ export function SpreadsheetTool() {
           onKeyDown={gridKeyDown}
           className="ss-scroll max-h-[26rem] overflow-auto rounded-lg border focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-600"
         >
-          <table className="w-max border-collapse">
+          <table role="grid" className="w-max border-collapse">
             <thead>
-              <tr>
+              <tr role="row">
                 <th
                   scope="col"
+                  role="columnheader"
                   aria-label="Row numbers"
                   className="sticky left-0 top-0 z-30 w-10 min-w-10 border-b border-r border-border/60 bg-muted p-0 text-xs font-medium text-muted-foreground"
                 >
@@ -1303,6 +1325,7 @@ export function SpreadsheetTool() {
                     <th
                       key={c}
                       scope="col"
+                      role="columnheader"
                       aria-sort={sortState === 'asc' ? 'ascending' : sortState === 'desc' ? 'descending' : undefined}
                       className="sticky top-0 z-20 border-b border-r border-border/60 bg-muted p-0"
                     >
@@ -1330,9 +1353,10 @@ export function SpreadsheetTool() {
             </thead>
             <tbody>
               {rowsToRender.map((r) => (
-                <tr key={r} className="hover:bg-muted/30">
+                <tr key={r} role="row" className="hover:bg-muted/30">
                   <th
                     scope="row"
+                    role="rowheader"
                     className="sticky left-0 z-10 w-10 border-b border-r border-border/60 bg-muted px-1 text-right text-[11px] font-medium text-muted-foreground"
                   >
                     {r + 1}
@@ -1348,6 +1372,8 @@ export function SpreadsheetTool() {
                     return (
                       <td
                         key={c}
+                        role="gridcell"
+                        aria-selected={isSelected}
                         data-testid={`spreadsheet-cell-r${r}c${c}`}
                         data-row={r}
                         data-col={c}
@@ -1492,7 +1518,11 @@ export function SpreadsheetTool() {
                 </div>
               </div>
               {pivot.length > 0 ? (
-                <div className="ss-scroll max-h-56 overflow-auto rounded-lg border">
+                <div
+                  tabIndex={0}
+                  aria-label="Pivot summary, scrollable"
+                  className="ss-scroll max-h-56 overflow-auto rounded-lg border focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-600"
+                >
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="bg-muted/60">

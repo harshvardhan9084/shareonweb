@@ -185,7 +185,12 @@ function evalRpn(rpn: Tok[], deg: boolean): number {
       switch (tok.v) {
         case 'sin': r = Math.sin(toRad(a)); break
         case 'cos': r = Math.cos(toRad(a)); break
-        case 'tan': r = Math.tan(toRad(a)); break
+        case 'tan': {
+          // tan is undefined where cos vanishes (90°, 270°, …); the float
+          // residue Math.tan(Math.PI/2) ≈ 1.6e16 must not print as an answer.
+          if (Math.abs(Math.cos(toRad(a))) < 1e-15) throw new Error(`tan(${a}) is outside the function's domain`)
+          r = Math.tan(toRad(a)); break
+        }
         case 'asin': r = fromRad(Math.asin(a)); break
         case 'acos': r = fromRad(Math.acos(a)); break
         case 'atan': r = fromRad(Math.atan(a)); break

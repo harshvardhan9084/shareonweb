@@ -25,7 +25,7 @@ import type {
 } from '@/lib/types'
 import { BrandMark } from '@/components/platform/app-icon'
 import { SessionGate } from '@/components/platform/session-gate'
-import type { RoomFile } from '@/components/session/drop-panel'
+import { PullFileProvider, type RoomFile } from '@/components/session/drop-panel'
 import { CanvasPanel } from '@/components/session/canvas-panel'
 import { RoundtablePanel } from '@/components/session/roundtable-panel'
 import { CoBrowsePanel } from '@/components/session/cobrowse-panel'
@@ -332,13 +332,27 @@ export function SessionView({ session }: { session: SessionInfo }) {
           }
         }
         const myClientId = getClientId()
+        // Snapshot files map to per-file rows. Fat snapshots carry full chunk
+        // arrays; lean snapshots (this client joined with leanFiles: true)
+        // carry metadata plus `receivedBytes` only — those rows render as
+        // "Ready to download" and pull their chunks on demand via pullFile.
+        // Rows for files still mid-transfer adopt live file:chunk broadcasts
+        // through the same chunks ledger either way.
         setFiles(
-          s.files.map((f: FileMeta & { chunks?: (string | null)[] }) => ({
-            ...f,
-            chunks: f.chunks ?? new Array(f.chunkCount).fill(null),
-            received: (f.chunks ?? []).filter(Boolean).length,
-            mine: f.ownerId ? f.ownerId === myClientId : f.from === name && f.device === device,
-          })),
+          s.files.map(
+            (
+              f: FileMeta & {
+                chunks?: (string | null)[]
+                /** Lean snapshots: payload bytes the relay already stores. */
+                receivedBytes?: number
+              },
+            ) => ({
+              ...f,
+              chunks: f.chunks ?? new Array(f.chunkCount).fill(null),
+              received: (f.chunks ?? []).filter(Boolean).length,
+              mine: f.ownerId ? f.ownerId === myClientId : f.from === name && f.device === device,
+            }),
+          ),
         )
       }),
       client.on('joinerror', (r) => {
@@ -350,10 +364,20 @@ export function SessionView({ session }: { session: SessionInfo }) {
               ? 'That session expired'
               : reason === 'closed'
                 ? 'The session was ended'
-                : 'Could not join the session room'
+                : reason === 'timeout'
+                  ? 'The session took too long to answer'
+                  : 'Could not join the session room'
         // The relay re-fires this on every auto-retry, so keep the state
         // object stable while the reason is unchanged.
         setJoinFailed((prev) => (prev && prev.reason === reason ? prev : { reason, message }))
+        // A definitive refusal (ended / expired / unknown code) never heals by
+        // retrying — the relay answers every reconnect with the same refusal,
+        // so stop the background rejoin storm. stopReconnecting() keeps the
+        // client usable, so the dead-end's "Try again" still dials manually.
+        // Transient errors (timeouts, network) keep the normal auto-reconnect.
+        if (reason === 'not_found' || reason === 'expired' || reason === 'closed') {
+          clientRef.current?.stopReconnecting()
+        }
       }),
       client.on('presence', (p) => {
         const pp = p as { participants: Participant[] }
@@ -620,8 +644,39 @@ export function SessionView({ session }: { session: SessionInfo }) {
       await client.removeFile(fileId)
       // Only the relay's own 'fileremoved' broadcast (sent to every socket,
       // sender included) drops the row — never filter locally on a failure.
-    } catch {
-      toast.error('Could not remove the file — the room may be reconnecting')
+    } catch (err) {
+      // The relay can refuse the removal (reconnecting, quota); surface its
+      // message instead of silently doing nothing.
+      toast.error(humanError(err, 'Could not remove the file — the room may be reconnecting'))
+    }
+  }, [])
+
+  // Pull the stored chunks of a lean-snapshot row ("Ready to download") into
+  // this device. RoomClient.pullFile loops acked file:pull requests; the
+  // batches arrive as regular file:chunk events and merge through the same
+  // handler live transfers use, so the row's progress is driven twice over:
+  // by the filechunk merger (incremental) and by onProgress (absolute count
+  // from the client's chunk ledger — they always agree). Errors land on the
+  // row like transfer errors do; the row keeps its Download trigger so the
+  // pull can be retried from there.
+  const pullFile = useCallback(async (fileId: string) => {
+    const client = clientRef.current
+    if (!client) return
+    try {
+      const res = await client.pullFile(fileId, (received) => {
+        setFiles((prev) => prev.map((f) => (f.fileId === fileId ? { ...f, received } : f)))
+      })
+      if (res.complete) {
+        setFiles((prev) =>
+          prev.map((f) => (f.fileId === fileId ? { ...f, complete: true, error: undefined } : f)),
+        )
+      }
+      // complete === false: the sender is still uploading — the row stays on
+      // its live progress; the download can be asked again once it lands.
+    } catch (err) {
+      const message = humanError(err, 'Could not download the file.')
+      setFiles((prev) => prev.map((f) => (f.fileId === fileId ? { ...f, error: message } : f)))
+      toast.error(message)
     }
   }, [])
 
@@ -817,7 +872,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
       className: 'bg-destructive/10 text-destructive',
       icon: <WifiOff className="size-3.5" aria-hidden="true" />,
     },
-    closed: { label: 'Ended', className: 'bg-muted text-muted-foreground', icon: <Timer className="size-3.5" aria-hidden="true" /> },
+    closed: { label: 'Disconnected', className: 'bg-destructive/10 text-destructive', icon: <WifiOff className="size-3.5" aria-hidden="true" /> },
   }
   const conn = connMeta[connState]
 
@@ -827,7 +882,12 @@ export function SessionView({ session }: { session: SessionInfo }) {
       <p aria-live="polite" role="status" className="sr-only">{announcement}</p>
       {/* ------------------------------------------------------------ header */}
       <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-        <Button variant="ghost" size="sm" className="-ml-1 h-8 gap-1.5 text-muted-foreground" onClick={leave}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="-ml-1 h-11 gap-1.5 text-muted-foreground sm:h-9"
+          onClick={leave}
+        >
           <ArrowLeft className="size-4" aria-hidden="true" /> {app.name}
         </Button>
         {variantInfo?.app.variants?.length ? (
@@ -851,7 +911,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
                   : 'You are offline; we rejoin the session when the internet is back'
                 : connState === 'connecting'
                   ? 'Reaching the session…'
-                  : 'This session has ended'
+                  : 'The relay closed this connection — dial again below to rejoin'
           }
         >
           {conn.icon} {conn.label}
@@ -1102,13 +1162,13 @@ export function SessionView({ session }: { session: SessionInfo }) {
       </Card>
 
       {/* ------------------------------------------------- connection banner */}
-      {(connState === 'reconnecting' || connState === 'offline') && (
+      {(connState === 'reconnecting' || connState === 'offline' || connState === 'closed') && (
         <div
           role="alert"
           aria-live="assertive"
           className={cn(
             'mt-4 flex items-start gap-3 overflow-hidden rounded-xl border px-4 py-3.5 text-sm shadow-sm',
-            connState === 'offline'
+            connState === 'offline' || connState === 'closed'
               ? 'border-destructive/40 bg-destructive/5 text-destructive'
               : 'border-warning/40 bg-warning/10 text-warning-foreground',
           )}
@@ -1116,13 +1176,13 @@ export function SessionView({ session }: { session: SessionInfo }) {
           <span
             className={cn(
               'relative mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border',
-              connState === 'offline'
+              connState === 'offline' || connState === 'closed'
                 ? 'border-destructive/30 bg-destructive/10'
                 : 'border-warning/30 bg-warning/10',
             )}
           >
-            {connState === 'offline' ? (
-              <WifiOff className="size-4 animate-pulse" aria-hidden="true" />
+            {connState === 'offline' || connState === 'closed' ? (
+              <WifiOff className={cn('size-4', connState === 'offline' && 'animate-pulse')} aria-hidden="true" />
             ) : (
               <RefreshCw className="size-4 animate-spin" aria-hidden="true" />
             )}
@@ -1133,10 +1193,14 @@ export function SessionView({ session }: { session: SessionInfo }) {
                 ? netOnline
                   ? 'Can’t reach the session relay'
                   : 'You lost your internet connection'
-                : 'Connection hiccup, getting you back in…'}
+                : connState === 'closed'
+                  ? 'Disconnected — dial again'
+                  : 'Connection hiccup, getting you back in…'}
             </p>
             <p className="mt-0.5 text-xs leading-relaxed opacity-80">
-              {connState === 'offline' && netOnline ? (
+              {connState === 'closed' ? (
+                'The relay closed this connection and it does not come back on its own — nothing retries in the background. Dial again to rejoin: same code, same session, no reload.'
+              ) : connState === 'offline' && netOnline ? (
                 relayMisconfigured() ? (
                   <>Your connection is fine, but this deployment has no relay URL configured, so
                   sessions cannot connect. Set <code className="font-mono">RELAY_URL</code> (or{' '}
@@ -1153,12 +1217,14 @@ export function SessionView({ session }: { session: SessionInfo }) {
                 pauses until the line is back.`
               )}
             </p>
-            {downSeconds >= 90 && (
+            {(connState === 'closed' || downSeconds >= 90) && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <p className="w-full text-xs font-medium opacity-90">
-                  Been trying for {Math.floor(downSeconds / 60)} min {downSeconds % 60} s — the relay
-                  may be asleep or down. Nothing was lost on this device.
-                </p>
+                {connState !== 'closed' && (
+                  <p className="w-full text-xs font-medium opacity-90">
+                    Been trying for {Math.floor(downSeconds / 60)} min {downSeconds % 60} s — the relay
+                    may be asleep or down. Nothing was lost on this device.
+                  </p>
+                )}
                 <Button
                   size="sm"
                   variant="outline"
@@ -1166,9 +1232,11 @@ export function SessionView({ session }: { session: SessionInfo }) {
                 >
                   <RefreshCw className="size-3.5" aria-hidden="true" /> Dial again now
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => void quickStart(rawId)}>
-                  Start a fresh session
-                </Button>
+                {connState !== 'closed' && (
+                  <Button size="sm" variant="outline" onClick={() => void quickStart(rawId)}>
+                    Start a fresh session
+                  </Button>
+                )}
               </div>
             )}
           </div>
@@ -1193,7 +1261,9 @@ export function SessionView({ session }: { session: SessionInfo }) {
                     ? 'Sessions live for 24 hours — starting a new one takes one click.'
                     : joinFailed.reason === 'closed'
                       ? 'A participant ended this room; everything in it was discarded.'
-                      : 'The session relay did not accept the join. Check the connection, then try again.'}
+                      : joinFailed.reason === 'timeout'
+                        ? 'The relay never answered the join. Check the connection, then try again.'
+                        : 'The session relay did not accept the join. Check the connection, then try again.'}
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-2.5">
                 <Button
@@ -1221,23 +1291,25 @@ export function SessionView({ session }: { session: SessionInfo }) {
           <SessionGate appId={app.id} code={session.code} compact />
         )}
         {clientReady && resolveAppId(rawId) === 'share' && (
-          <ShareFamilyPanel
-            client={clientRef.current}
-            texts={texts}
-            sentIdsRef={sentIdsRef}
-            files={panelFiles}
-            connected={connState === 'connected'}
-            onSendText={sendText}
-            onClearTexts={clearTexts}
-            onSendFiles={sendFiles}
-            onSendFolder={sendFiles}
-            onRemoveFile={removeFile}
-            onRetryFile={retryFile}
-            onRetryAll={retryFailedFiles}
-            initialMode={shareModeForAppId(rawId)}
-            showInviteOnMount={rawId === 'quick-pair'}
-            onRequestInvite={() => setQrOpen(true)}
-          />
+          <PullFileProvider value={pullFile}>
+            <ShareFamilyPanel
+              client={clientRef.current}
+              texts={texts}
+              sentIdsRef={sentIdsRef}
+              files={panelFiles}
+              connected={connState === 'connected'}
+              onSendText={sendText}
+              onClearTexts={clearTexts}
+              onSendFiles={sendFiles}
+              onSendFolder={sendFiles}
+              onRemoveFile={removeFile}
+              onRetryFile={retryFile}
+              onRetryAll={retryFailedFiles}
+              initialMode={shareModeForAppId(rawId)}
+              showInviteOnMount={rawId === 'quick-pair'}
+              onRequestInvite={() => setQrOpen(true)}
+            />
+          </PullFileProvider>
         )}
         {clientReady && roomStateLoaded && rawId === 'canvas' && (
           <CanvasPanel client={clientRef.current} initialStrokes={initialStrokes} connected={connState === 'connected'} />

@@ -357,7 +357,7 @@ export function FlashcardsTool() {
             <Button
               variant="ghost"
               className="h-11 gap-2"
-              onClick={() => downloadBlob(new Blob([toCsv(cards)], { type: 'text/csv' }), 'flashcards.csv')}
+              onClick={() => downloadBlob(new Blob([`\uFEFF${toCsv(cards)}`], { type: 'text/csv' }), 'flashcards.csv')}
             >
               <Download className="size-4" aria-hidden="true" /> CSV (Anki-ready)
             </Button>
@@ -372,7 +372,11 @@ export function FlashcardsTool() {
           <p className="mt-1 text-xs text-muted-foreground">
             This is the raw output — press the button again for another take. Nothing was lost.
           </p>
-          <pre className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-md bg-muted/40 p-3 text-xs">
+          <pre
+            tabIndex={0}
+            aria-label="Raw model output, scrollable"
+            className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-md bg-muted/40 p-3 text-xs"
+          >
             {raw}
           </pre>
         </div>
