@@ -173,7 +173,7 @@ export function RateView() {
 
         <div>
           <label htmlFor="rate-note" className="mb-1.5 block text-sm font-medium">
-            A note, if you want one (kept just as locally)
+            A note, if you want one (kept on this device only)
           </label>
           <Textarea
             id="rate-note"

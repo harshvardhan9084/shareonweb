@@ -84,7 +84,7 @@ export function LinksView() {
     <ContentShell
       related={SITE_RELATED["links"]}
       eyebrow="Links"
-      title="Hi — I'm Harsh Vardhan. I built ShareOnWeb, and this is everything else I've made."
+      title="Hi — I'm Harsh Vardhan. I built ShareOnWeb, and this is everything I've made."
       description="One person builds this whole site. Here is my story, my source code, my other products, and every place you can actually reach me — each link described honestly, in my own words."
     >
       <div className="space-y-4">
@@ -93,7 +93,7 @@ export function LinksView() {
           Most tools on the web are faceless — you cannot tell who made them, what else
           they have built, or whether a human stands behind the service. I did not want
           ShareOnWeb to feel like that. I am one person: I design it, I code it, I read
-          the bug reports, I write the changelog. When you email or message me, it is me
+          the bug reports, I write the changelog. When you message me, it is me
           on the other side, not a support queue.
         </ProseP>
         <ProseP>

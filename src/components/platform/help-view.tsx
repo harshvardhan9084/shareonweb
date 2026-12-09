@@ -22,7 +22,7 @@ const TROUBLESHOOTING = [
     ],
   },
   {
-    title: 'A file is not arriving in Drop',
+    title: 'A file is not arriving in Share (Files mode)',
     steps: [
       'Keep the tab open on both devices until the transfer finishes. The transfer only runs while both are connected.',
       'Files are limited to 50 MB each, and a session holds up to 80 MB of files in total.',
@@ -30,7 +30,7 @@ const TROUBLESHOOTING = [
     ],
   },
   {
-    title: 'A folder is not arriving in Folder Share',
+    title: 'A folder is not arriving in Share (Folder mode)',
     steps: [
       'Keep the tab open on both devices; a folder only arrives while every device stays connected.',
       'A session holds up to 80 MB in total and 50 MB per file. Bigger folders need a second session.',
@@ -96,11 +96,11 @@ const FAQ = [
   },
   {
     q: 'Where do my files and text go?',
-    a: 'Through the live session, from one of your devices to the others. Nothing is written to a server disk; when the session ends or expires, everything is discarded. Temporary by construction, not by policy.',
+    a: 'Through the live session, from one of your devices to the others. The relay holds the room state only for the session’s life — at most 24 hours — and then deletes it; nothing is kept after that. Temporary by construction, not by policy.',
   },
   {
     q: 'Is it encrypted?',
-    a: 'Traffic runs over HTTPS/WSS, so it is encrypted in transit, and calls and screen sharing are encrypted a second time by the WebRTC layer itself, browser to browser. ShareOnWeb never stores your content after a session ends. The one gap we state plainly: file chunks that fall back through the relay — when no direct browser-to-browser path is possible — are not end-to-end encrypted yet.',
+    a: 'Traffic runs over HTTPS/WSS, so it is encrypted in transit, and calls and screen sharing are encrypted a second time by the WebRTC layer itself, browser to browser. ShareOnWeb never stores your content after a session ends. The one gap we state plainly: file (and text) transfers pass through the relay over HTTPS/WSS — encrypted in transit, not end-to-end yet.',
   },
   {
     q: 'Why did the connection drop?',
@@ -120,7 +120,7 @@ const FAQ = [
   },
   {
     q: 'Can I get around with just the keyboard?',
-    a: 'Yes — most navigation works with standard buttons: / focuses the search, t jumps to the catalog, m opens the menu, g then h/s/c switches between Discover, My Sessions and Help Center, and ? opens the full shortcuts sheet. Single keys never fire while you are typing in a field.',
+    a: 'Yes — most navigation works with standard buttons: / focuses the search on Discover, t scrolls to the catalog on Discover, m opens the menu, g then h/s/c switches between Discover, My Sessions and Help Center, and ? opens the full shortcuts sheet. Single keys never fire while you are typing in a field.',
   },
   {
     q: 'Can I install ShareOnWeb like an app?',
@@ -131,7 +131,7 @@ const FAQ = [
     a: 'The app itself does: once you have visited, the landing pages open instantly and still open without a connection, so an installed app never shows a blank screen. Sessions do not — they run live between browsers, so joining and sharing need a network. If you open a session link while offline you get an honest offline page instead of a broken room.',
   },
   {
-    q: 'How does Folder Share rebuild my folder?',
+    q: 'How does Share (Folder mode) rebuild my folder?',
     a: 'Files keep their relative paths inside the session. When everything is delivered, “Download all” bundles them into a ZIP with the same structure; unzip it and the folder is back. You can also save files one by one.',
   },
   {

@@ -41,10 +41,11 @@ export function AboutView() {
           The premise is simple. Most everyday jobs — zipping a folder, compressing a
           photo for a form, hashing a download, making a QR code — do not need a server,
           an account, or an ad. They need a bit of code and your own device. So nearly
-          every instant tool here runs entirely in your browser: nothing uploads, nothing
-          is stored, nothing follows you — and the honest exceptions — the AI tools and
-          the link previewer — each make exactly one disclosed network trip, named on
-          their pages. When you use the image compressor, your photos
+          every instant tool here runs entirely in your browser: nothing uploads,
+          nothing is stored, nothing follows you. The few honest exceptions, named
+          on their own pages, each make exactly one disclosed network trip: the AI
+          tools, the link previewer, the background remover’s one-time model
+          download and the speed test. When you use the image toolkit, your photos
           never leave your laptop. When you generate a password, my servers could not
           see it even if they wanted to — no server is involved.
         </ProseP>
@@ -62,7 +63,7 @@ export function AboutView() {
         <ShotFrame url="shareonweb.vercel.app" label="the catalog" className="max-w-xl">
           <ShotTools />
         </ShotFrame>
-        <ProseMeta>Stylized preview of the catalog — the real thing lives at the home page.</ProseMeta>
+        <ProseMeta>Stylized preview of the catalog — the real thing lives on Discover.</ProseMeta>
       </div>
 
       <div className="space-y-4">
@@ -90,7 +91,7 @@ export function AboutView() {
           in AI &amp; ML. And I made a decision that explains everything you are looking
           at: I shifted from building what I felt like, to building what people actually
           search for and need. That is why ShareOnWeb exists — every tool here answers a
-          search someone genuinely typed. My notebook line for this year reads: "Cover
+          search someone genuinely typed. My notebook line from back then reads: "Cover
           all needy fields. Make products. Provide service. Solve problems." This site is
           that line, turned into a product.
         </ProseP>
@@ -217,8 +218,7 @@ export function AboutView() {
 
       <ProseMeta>
         ShareOnWeb is built and maintained by Harsh Vardhan, independently, with the
-        source public on GitHub. This page was last reviewed against the live site
-        before publishing.
+        source public on GitHub. Last reviewed 2026-12-09 against the live site.
       </ProseMeta>
     </ContentShell>
   )

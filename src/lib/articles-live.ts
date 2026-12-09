@@ -9,7 +9,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
   share: {
     lede: [
       'Share is the everything-transfer tool. Paste a link on your phone and it lands on your laptop. Drag in photos and they arrive as you drop them. Hand over a whole folder with its structure intact. One session does all of it, because text, files and folders live side by side in the same room and one code covers every mode.',
-      'The transfers do not pass through an upload form or a storage bucket. They travel through the live session itself, device to device, and when the session ends the content is discarded. Nothing was ever held on our side to begin with.',
+      'The transfers do not pass through an upload form or a storage bucket. They travel through the live session itself, device to device, held only in memory while the session lives. When the session ends the content is discarded — nothing is written to disk, and there is no archive to delete.',
     ],
     sections: [
       {
@@ -44,7 +44,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'Details worth knowing',
         paragraphs: [
-          'Files transfer at up to 50 MB each, with no compression and no re-encoding: what arrives is byte-for-byte what was sent. Folders keep their nested structure, and the receiving side can download everything back as one ZIP rebuilt in that structure.',
+          'Files transfer at up to 50 MB each, and a session moves at most 80 MB in total — for a folder session, the total is the binding constraint. There is no compression and no re-encoding: what arrives is byte-for-byte what was sent. Folders keep their nested structure, and the receiving side can download everything back as one ZIP rebuilt in that structure.',
           'Recent rooms for this tool are kept on the device only, so a mistaken back-click never strands you. The Paste button uses your browser clipboard only when you tap it, and your browser asks permission first.',
         ],
       },
@@ -63,7 +63,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
         paragraphs: [
           'Pick the shape of the conversation and start the room. One click creates it and shows the code, the QR and the link. Everyone you invite clicks, scans or types, and they are in, straight from whatever browser they already have. The mode picker on the landing page sets the room\u2019s roles before anyone joins: presenter and viewers for a webinar, teacher and students for a class, plain equals for a call.',
           'Video and audio stream peer to peer when the networks allow, which keeps latency low and keeps the media off other people\u2019s servers. On weak connections, voice-only mode carries the conversation on a fraction of the data. Hand-raise, spotlight and reactions give a group its manners; chat exists in every room.',
-          'Before the first camera turns on there is a device check, so a dead microphone is caught before the meeting starts, not five minutes into it. You can join with camera and mic off and enable them later.',
+          'Before the first camera turns on there is a device check, so a dead microphone is caught before the meeting starts, not five minutes into it. You can mute the camera or the microphone at any moment during the call.',
         ],
       },
       {
@@ -90,7 +90,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'Details worth knowing',
         paragraphs: [
-          'The browser will ask for camera and microphone permission before you start, and you control each independently during the call. Interview rooms keep a notes pane private to your side. Classroom and webinar modes give the starter real presenter controls: spotlight, muting and the hand-raise queue.',
+          'The browser will ask for camera and microphone permission before you start, and you control each independently during the call. Interview rooms keep a notes pane private to your side. Classroom and webinar modes give the starter real presenter controls: spotlight, viewers muted by design, and the hand-raise queue.',
           'Rooms are temporary by design: 24 hours at the longest, or end them sooner. If a network blocks direct video, the connection status says so plainly instead of failing silently.',
         ],
       },
@@ -135,7 +135,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'Details worth knowing',
         paragraphs: [
-          'What can be shared is decided by your browser\u2019s own picker, not by us. Phone screens can be watched on a computer, and computer screens can be watched on a phone, one-way and live. Some strict corporate networks block direct video; when that happens the connection status says so honestly instead of failing silently.',
+          'What can be shared is decided by your browser\u2019s own picker, not by us. Computer screens can be watched on a phone, one-way and live. Some strict corporate networks block direct video; when that happens the connection status says so honestly instead of failing silently.',
           'Remote assist is view-only by design: nobody takes over anyone else\u2019s keyboard or mouse. The person being helped stays in control the entire time.',
         ],
       },
@@ -242,7 +242,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
         heading: 'How writing together works',
         paragraphs: [
           'Pick prose or code and start the note. Everyone joins with the code or QR and types. Edits sync as each writer pauses, and when two people type at once the merge is handled safely rather than clobbering one side.',
-          'Counts run live as you write: words, characters, lines. Code mode adds syntax-aware editing, a follow-my-cursor mode and snapshots, so you can restore any earlier version of the snippet without leaving the page.',
+          'Counts run live as you write: words, characters, lines. Code mode adds syntax-aware editing, live caret chips that show which line each person is on, and snapshots, so you can restore any earlier version of the snippet without leaving the page.',
           'The note can be copied or downloaded as a .txt at any time. That download is the only copy that survives the session, and it is yours, on your device.',
         ],
       },
@@ -279,7 +279,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
   // ----------------------------------------------------------------- present
   present: {
     lede: [
-      'Present is the full presenting loop without the upload form. Load slides on your laptop. The audience follows on their phones at full quality. Reactions roll in live. Your phone becomes the clicker with next, back, blank and a laser pointer.',
+      'Present is the full presenting loop without the upload form. Load slides on your laptop. The audience follows on their phones at full quality. Reactions roll in live. Your phone becomes the clicker with next, back, blank and a live preview of the current slide.',
       'Slides travel through the session, not through a platform\u2019s upload queue. When the presentation ends and the session expires, the deck exists only where it started: on your machine.',
     ],
     sections: [
@@ -287,7 +287,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
         heading: 'How presenting works',
         paragraphs: [
           'Add slides on the presenting device. Everyone who joins with the code sees exactly the slide you are on, automatically, at full quality, on whatever screen they brought. No app, no \u201Cjoin from the website\u201D dance: the code or QR is the whole ticket.',
-          'Join the same session from your own phone and it turns into the remote: next, back, blank the screen, a preview of the current slide, and a pointer to draw attention during a live presentation.',
+          'Join the same session from your own phone and it turns into the remote: next, back, blank the screen and a live preview of the current slide. The pointer is not on the phone — move your mouse over the stage and everyone sees your pointer.',
           'The audience is not passive. Lightweight reactions come in live, so you can feel the room without reading faces through a webcam.',
         ],
       },
@@ -323,16 +323,16 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------------ canvas
   canvas: {
     lede: [
-      'Canvas is one whiteboard under many hands. Strokes appear live on every screen as you draw: sketch an idea during a call, explain a shape to a colleague, or doodle with a kid across town.',
+      'Canvas is one whiteboard under many hands. Freehand strokes sync as they are drawn, and shapes commit as one clean shape on release: sketch an idea during a call, explain a diagram to a colleague, or doodle with a kid across town.',
       'Touch, stylus, trackpad and mouse all work. The board lives in the session: when it expires, the drawing is gone unless someone exported it first.',
     ],
     sections: [
       {
         heading: 'How the board works',
         paragraphs: [
-          'Create a board and share the code or QR with everyone who should draw. Every stroke syncs as it is drawn, so the sketch grows on all screens together instead of waiting for a save.',
-          'The toolset is deliberately small: six colors, an adjustable brush size, an eraser. Undo and clear are synced for everyone, so the board never forks into personal and shared states.',
-          'Export the board as a PNG when it is worth keeping. That file lands on the exporter\u2019s device, which is the only place a copy of a temporary board should ever be.',
+          'Create a board and share the code or QR with everyone who should draw. Freehand strokes sync as they are drawn, so the sketch grows on all screens together; shapes commit as one clean shape on release, landing everywhere at once instead of streaming every intermediate wiggle.',
+          'The toolset stays lean: pen, eraser, rectangle, ellipse, line and arrow, six colors, an adjustable brush size. Undo and clear are synced for everyone; redo is local to your device, so it can never resurrect strokes the rest of the board has already let go of.',
+          'Export the board as a PNG or an SVG when it is worth keeping. That file lands on the exporter\u2019s device, which is the only place a copy of a temporary board should ever be.',
         ],
       },
       {
@@ -351,14 +351,14 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
         heading: 'What happens to the strokes',
         paragraphs: [
           'Strokes pass through the session to the screens drawing on it. There is no gallery of boards, no template library storing your sketch, nothing indexed or backed up.',
-          'When the session ends, the board ceases to exist. Export first if it matters; the PNG is yours alone.',
+          'When the session ends, the board ceases to exist. Export a PNG or an SVG first if it matters; the file is yours alone.',
         ],
       },
       {
         heading: 'Details worth knowing',
         paragraphs: [
           'Input works with finger, stylus, trackpad and mouse, on phones and desktops alike, which is what makes a kid-on-a-tablet and a colleague-on-a-laptop equal participants.',
-          'The board is a canvas, not a diagramming tool: freehand drawing, erasing and color are the vocabulary. That smallness is why it opens in a second and works for a five-year-old.',
+          'The board is a canvas, not a diagramming suite: freehand strokes, four shape tools, erasing and color are the whole vocabulary, and templates only lay a faint guide layer under them. That smallness is why it opens in a second and works for a five-year-old.',
         ],
       },
     ],
@@ -411,7 +411,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
   // ---------------------------------------------------------------- co-browse
   'co-browse': {
     lede: [
-      'Collaborative Browsing puts everyone on the same page, literally. Synced scrolling, a shared pointer, and one-click link sharing: open a page together and point at what matters.',
+      'Collaborative Browsing puts everyone on the same page, literally. One URL lands on every screen at once, a shared pointer shows what you mean, and a shared notes strip collects what the group finds: open a page together and point at what matters.',
       'The page opens on each device directly, through the browser everyone already has. There is no proxy server fetching pages for the group and logging what you looked at.',
     ],
     sections: [
@@ -419,7 +419,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
         heading: 'How browsing together works',
         paragraphs: [
           'Paste the page you want to visit together. Everyone in the session follows in one click, and the page loads on their own device from its own origin.',
-          'Scroll position stays synced, so when you scroll to the pricing table, the other screens arrive with you. Pointer mode draws a shared cursor so you can show rather than describe.',
+          'Scrolling is not synced: each screen scrolls its own view, so nobody is dragged through anyone else\u2019s reading pace. Pointer mode draws a shared cursor so you can show rather than describe, and the shared notes strip collects what the group finds as the tour moves.',
           'Links shared inside the session appear one click away, so the tour can move: product page, documentation, comparison, decision.',
         ],
       },
@@ -446,7 +446,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
         heading: 'Details worth knowing',
         paragraphs: [
           'Because pages load on each device, logins stay personal: if a page needs an account, each person can use their own, or none. Nothing about your credentials passes through the session.',
-          'Pointer mode is one toggle. Turn it off and the screens scroll independently, which is handy once the tour becomes exploration.',
+          'Pointer mode is one toggle. Turn it off and the connection reduces to the URL itself: each screen scrolls its own view, which is handy once the tour becomes exploration.',
         ],
       },
     ],
@@ -534,7 +534,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
         heading: 'Details worth knowing',
         paragraphs: [
           'Microphone permission is asked before listening starts, and the caption feed is shared: every device in the room sees the same stream, translated per viewer.',
-          'Translation quality follows the browser\u2019s own capabilities, and captions are best-effort text of live speech. Treat them as an aid to understanding, not a certified record.',
+          'Captions follow the browser\u2019s speech recognition (Chrome, Edge or Safari); translation runs through the session\u2019s translate service and is best-effort — if it is ever unavailable, the feed keeps the original text. Treat them as an aid to understanding, not a certified record.',
         ],
       },
     ],

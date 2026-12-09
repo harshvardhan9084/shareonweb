@@ -124,7 +124,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: 'The AI gateway and nine AI tools',
     items: [
       'An AI gateway ships with layered rate limits, and nine tools run on it: document summarizer, chat with PDF, email assistant, meeting notes, translator, grammar studio, flashcards, quiz generator and math solver. Each reads your file or text locally first and sends only that text once to build the answer, and each is marked as server-assisted everywhere the site counts.',
-      'Seventeen on-device tools ship in the same batch: OCR studio, duplicate file finder, citation generator, API tester, SQL playground, Open Graph preview, and the business and study set — mini CRM, quotation generator, appointment scheduler, mind map maker, expense tracker, inventory manager, payment reminders, proposal builder, profit & loss calculator, study planner and flowchart maker.',
+      'Sixteen on-device tools ship in the same batch alongside the Open Graph previewer, whose one cross-origin fetch runs on the server: OCR studio, duplicate file finder, citation generator, API tester, SQL playground, and the business and study set — mini CRM, quotation generator, appointment scheduler, mind map maker, expense tracker, inventory manager, payment reminders, proposal builder, profit & loss calculator, study planner and flowchart maker.',
       'Search grows 220 crawlable /search/<query> pages with real matching tools, and every instant tool gains an /embed/<slug> embed.',
     ],
   },

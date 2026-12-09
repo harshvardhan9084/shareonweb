@@ -44,7 +44,7 @@ export function PrivacyView() {
       related={SITE_RELATED["privacy"]}
       eyebrow="Privacy"
       title="Privacy policy"
-      description="Last updated 2026-12-08. This policy is written to be checkable: it states exactly what data exists and where, in plain sentences, and the source code that backs every claim is public."
+      description="Last updated 2026-12-09. This policy is written to be checkable: it states exactly what data exists and where, in plain sentences, and the source code that backs every claim is public."
     >
       <nav aria-label="On this page" className="rounded-xl border bg-card p-4">
         <p className="text-sm font-semibold text-foreground">On this page</p>
@@ -223,13 +223,14 @@ export function PrivacyView() {
             'kontivo-checklist-v1: your Checklist tool items, saved the same way.',
             'sow.loc.v1: your settings for the live location panel in sessions.',
             'sow.audio.profile: your audio processing choices for calls.',
-            'sow.notes.<code> and sow.present.notes.<code>: notes you write in a call or a presentation, keyed by session code, kept on your device and never transmitted.',
+            'sow.notes.<code> (plus sow.notes.tmp while you wait in the lobby before joining) and sow.present.notes.<code>: notes you write in a call or a presentation, keyed by session code, kept on your device and never transmitted.',
             'The business and instant tools autosave their drafts locally as sow-<tool>-v1 — mini-crm (sow-mini-crm-v1), quotation (sow-quotes-v1), appointment scheduler (sow-appt-v1), expense tracker, inventory manager, payment reminder, proposal builder, profit & loss (sow-pl-v1), study planner, mind map, flowchart, invoice, time card, vCard, calendar link, chart maker, citation list, SQL playground, HTML CSS JS Playground (sow-playground-v1), Markdown editor (sow-markdown-v1), the text kit (sow-text-kit-v1), regex studio (sow-regex-v1), code formatter (sow-beautify-v1), Morse (sow-morse-v1), binary converter (sow-binary-v1), font changer (sow-font-changer-v1) and API tester (sow-api-tester-v1). Each draft lives in this browser only and never uploads.',
-            'The AI tools autosave your input and the last answer the same way (sow-<tool>-v1: translator, document summarizer, email assistant, grammar studio, math solver, quiz generator, flashcards, meeting notes) so an accidental reload does not lose work. The text itself still travels to the AI gateway per run; the draft never leaves the device.',
+            'Eight of the AI tools autosave your input and the last answer the same way (sow-<tool>-v1: translator, document summarizer, email assistant, grammar studio, math solver, quiz generator, flashcards, meeting notes) so an accidental reload does not lose work — Chat with PDF keeps nothing between visits. The text itself still travels to the AI gateway per run; the draft never leaves the device.',
             'sow-speed-units-v1: your Mbps / MB/s display choice for the speed test — a preference, not content.',
             'sow-speed-history-v1: your last five completed speed-test runs — the download and upload numbers and when they ran — so the history list survives a reload. Measured numbers only, and no server copy.',
+            'sow-arcade-snake-best and sow-arcade-flappy-best: your best scores in the Mini Arcade games (Snake and Flappy), kept on this device.',
             'sow-api-tester-history-v1: the last 10 requests you sent from the API tester — method, URL, headers, body and the status each got — so the history list survives a reload. The request itself goes straight from your browser to the API you are testing; only this history copy stays on the device.',
-            'sow.tools.recent.v1 and sow.tools.pinned.v1: the tools you have opened and the ones you starred, capped at 12 each, shown as Your tools on the home page. A list of tool names, nothing else.',
+            'sow.tools.recent.v1 and sow.tools.pinned.v1: the tools you have opened and the ones you starred, capped at 12 each, shown as Your tools on Discover. A list of tool names, nothing else.',
             'sow-ai-usage-v1: the on-device tally of your AI runs that draws the free daily quota meter. It is a local count, not a server record.',
           ]}
         />

@@ -24,7 +24,7 @@ const POST_DATA: BlogPost[] = [
     slug: 'why-every-tool-runs-on-your-device',
     title: 'Why every tool on ShareOnWeb runs on your device',
     description:
-      'No uploads, no accounts, no server round-trips for the instant tools. The architectural reason ShareOnWeb computes locally — and what that buys you beyond privacy.',
+      'No uploads, no accounts — and no server round-trips for the instant tools that run on your device. The architectural reason ShareOnWeb computes locally — and what that buys you beyond privacy.',
     date: '2026-11-26',
     readingMinutes: 4,
     intro:
@@ -40,8 +40,8 @@ const POST_DATA: BlogPost[] = [
       {
         heading: 'The privacy story falls out of the architecture',
         paragraphs: [
-          'When a file never leaves your device, there is no copy to leak, no retention policy to read, no deletion request to file. The privacy promise on this site is short because it can be: instant tools physically cannot send your data to us. The page shows exactly what moved — usually, nothing.',
-          'That is also why the honest exceptions are marked instead of hidden. The AI background remover fetches a one-time model (~80 MB) from the vendor CDN — your image still never uploads, but the model does download, and the tool says so before you run it. The speed test talks to Cloudflare\u2019s public measurement endpoints, because measuring throughput without moving bytes is not a thing. Those are disclosed in the interface, in plain sentences.',
+          'When a file never leaves your device, there is no copy to leak, no retention policy to read, no deletion request to file. The privacy promise on this site is short because it can be: on-device instant tools physically cannot send your data to us — and the exceptions (the AI tools that send your text once, the background remover\u2019s one-time model download, the speed test\u2019s Cloudflare probes) are marked in the interface, in plain sentences.',
+          'The AI background remover fetches a one-time model (~80 MB) from the vendor CDN — your image still never uploads, but the model does download, and the tool says so before you run it. The speed test talks to Cloudflare\u2019s public measurement endpoints, because measuring throughput without moving bytes is not a thing.',
         ],
       },
       {
@@ -53,7 +53,7 @@ const POST_DATA: BlogPost[] = [
       {
         heading: 'What this costs, honestly',
         paragraphs: [
-          'Local-first means the heavy lifting depends on your hardware, and browser capabilities differ. A five-year-old phone will feel the upscaler. Some jobs — real video encoding — run inside WebAssembly and take the time they take. We think that trade is right: a tool that is slower on old hardware but cannot leak your files beats a fast one that uploads everything. Every tool page states what runs where, so you can decide with the facts.',
+          'Local-first means the heavy lifting depends on your hardware, and browser capabilities differ. A five-year-old phone will feel the upscaler. Some jobs — real video encoding — run inside WebAssembly and take the time they take. I think that trade is right: a tool that is slower on old hardware but cannot leak your files beats a fast one that uploads everything. Every tool page states what runs where, so you can decide with the facts.',
         ],
       },
     ],
@@ -105,7 +105,7 @@ const POST_DATA: BlogPost[] = [
     date: '2026-11-25',
     readingMinutes: 4,
     intro:
-      'The catalog grew from a dozen tools to a hundred in about a week, and the only way that stays coherent is if every tool ships through the same door. This is the door. It is written down so anyone can audit it — including you.',
+      'The catalog went from a dozen tools toward a hundred in its first four days, and the only way that stays coherent is if every tool ships through the same door. This is the door. It is written down so anyone can audit it — including you.',
     sections: [
       {
         heading: 'It starts with an intention, not an idea',

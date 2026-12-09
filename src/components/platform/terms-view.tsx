@@ -44,7 +44,7 @@ export function TermsView() {
       related={SITE_RELATED["terms"]}
       eyebrow="Terms"
       title="Terms of use"
-      description="Last updated 2026-11-30. These terms are written the way the product is built: plainly, with nothing buried. Using ShareOnWeb means you accept them."
+      description="Last updated 2026-12-09. These terms are written the way the product is built: plainly, with nothing buried. Using ShareOnWeb means you accept them."
     >
       <nav aria-label="On this page" className="rounded-xl border bg-card p-4">
         <p className="text-sm font-semibold text-foreground">On this page</p>
@@ -235,6 +235,7 @@ export function TermsView() {
             'Speed test: talks to Cloudflare’s public measurement endpoints at speed.cloudflare.com, because throughput cannot be measured without moving bytes. The test prints exactly how much data it moved, and no result is stored anywhere.',
             'Calls and screen sharing: browsers connect over WebRTC and use Google’s public STUN servers to discover a network path. The media itself is encrypted by the browser.',
             'Live caption translation inside a session: caption text, in capped batches, is sent through the ShareOnWeb server to an AI translation model and returned to the session.',
+            'The AI tools: the text you provide, or the text extracted locally from your file, is sent once to the AI provider behind the gateway — Inception Labs and Google’s Gemini API. Nothing is stored, and the free quota is counted per IP, not per profile.',
             'Hosting: the website runs on Vercel and the session relay runs on its own hosted infrastructure.',
           ]}
         />

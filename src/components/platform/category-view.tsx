@@ -76,7 +76,9 @@ export function CategoryView({ categoryId }: { categoryId: string }) {
     [cat.id],
   )
   const sessionCount = apps.filter((a) => a.kind !== 'instant').length
-  const instantCount = apps.length - sessionCount
+  const instantApps = apps.filter((a) => a.kind === 'instant')
+  const serverAssistedCount = instantApps.filter((a) => a.serverAssisted).length
+  const onDeviceCount = instantApps.length - serverAssistedCount
 
   // Similar themes: the hand-curated adjacent themes.
   const similarThemes: RelatedEntry[] = (cat.related ?? [])
@@ -117,7 +119,11 @@ export function CategoryView({ categoryId }: { categoryId: string }) {
       </p>
       <p className="mt-3 max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
         {cat.purpose}. {sessionCount} of them open live sessions between devices;{' '}
-        {instantCount} run entirely on your own device. Not here? The catalog is{' '}
+        {onDeviceCount} run entirely on your own device
+        {serverAssistedCount > 0
+          ? `; ${serverAssistedCount} make one named server stop — their pages say what is sent`
+          : ''}
+        . Not here? The catalog is{' '}
         {LIVE_TOOL_COUNT} tools and growing —{' '}
         <a
           {...spaAnchorProps('/feature-request', () => navigate({ name: 'feature-request' }))}

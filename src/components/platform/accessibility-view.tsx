@@ -16,10 +16,10 @@ import { Github, Lightbulb } from 'lucide-react'
 
 // Rendered as <kbd> rows: consistent with the shortcuts sheet in the app.
 const KEYS: { keys: string; does: string }[] = [
-  { keys: '/', does: 'focuses the search box on the home page (“what do you want to do?”)' },
+  { keys: '/', does: 'focuses the search box on Discover (“what do you want to do?”)' },
   { keys: 'm', does: 'opens the menu — a real panel that traps focus and returns it when closed' },
   { keys: 'Ctrl K or ⌘K', does: 'opens the command palette: start any tool, join a code, jump to any page' },
-  { keys: 'g then h / s / c', does: 'jumps to the home page, My Sessions, or the Help Center' },
+  { keys: 'g then h / s / c', does: 'jumps to Discover, My Sessions, or the Help Center' },
   { keys: '?', does: 'opens the keyboard shortcuts sheet with the full map' },
   { keys: 'Tab', does: 'walks every control in order; Shift+Tab walks back' },
   { keys: 'Escape', does: 'closes whatever you opened — menu, palette, dialog — in order' },

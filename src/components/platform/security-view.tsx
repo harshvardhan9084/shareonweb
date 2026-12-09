@@ -24,7 +24,7 @@ export function SecurityView() {
       related={SITE_RELATED["security"]}
       eyebrow="Security"
       title="What this architecture means for your data"
-      description="Security here is mostly an absence: no accounts to breach, no uploads to intercept, no database of your content. This page says exactly what does move, where it lives, and how to report a problem."
+      description="Security here is mostly an absence: no accounts to breach, no storage bucket holding your files, no database of your content. This page says exactly what does move, where it lives, and how to report a problem."
     >
       <div className="space-y-4">
         <ProseH2>The model: the instant tools have nothing to breach</ProseH2>

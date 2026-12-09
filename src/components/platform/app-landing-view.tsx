@@ -304,7 +304,7 @@ export function AppLandingView({ appId }: { appId: string }) {
                     <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Starting…
                   </>
                 ) : (
-                  `Start ${mode && mode.name !== app.name ? mode.name.toLowerCase() : 'a session'} now`
+                  `Start ${mode && mode.name !== app.name ? `${mode.name} mode` : 'a session'} now`
                 )}
               </Button>
               {mode && (
@@ -327,8 +327,8 @@ export function AppLandingView({ appId }: { appId: string }) {
                 disabled={joining}
               />
               <p className="mt-2.5 text-xs text-muted-foreground">
-                Have a code from the other device? The sixth character joins. Pasting a whole
-                join link works too.
+                Have a code from the other device? Typing the sixth character joins on its own.
+                Pasting a whole join link works too.
               </p>
               {joining && (
                 <p
@@ -508,7 +508,7 @@ export function AppLandingView({ appId }: { appId: string }) {
           {mode && shown.features.length > 0 && (
             <section className="mt-8">
               <h2 className="text-lg font-semibold tracking-tight">
-                What {mode.name.toLowerCase()} does
+                What the {mode.name} mode does
               </h2>
               <ul className="mt-4 space-y-2.5">
                 {shown.features.map((f) => (

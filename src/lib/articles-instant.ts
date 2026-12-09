@@ -53,22 +53,22 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------------ image
   image: {
     lede: [
-      'Image Toolkit is one workbench for the six things images always need: compress to a target size or quality, convert between PNG, JPEG and WebP, resize by pixels or percentage, crop to an absolute pixel box, rotate in quarter turns, and mirror horizontally or vertically — in batches.',
+      'Image Toolkit is one workbench for the eight things images always need: compress to a target size or quality, convert between PNG, JPEG and WebP, resize by pixels or percentage, crop with a draggable box or exact pixel fields, rotate by quarter turns or fine degrees, mirror, pixelate a whole image or a selection, and turn it black & white — in batches.',
       'Every pixel is processed on this device with the browser\u2019s own encoder. Your photos are never uploaded to anyone: there is no upload step, so there is no upload risk, just the work, done in seconds, where the files already are.',
     ],
     sections: [
       {
         heading: 'How the workbench works',
         paragraphs: [
-          'Drop one image or fifty. Pick the job: compress with a quality slider, or aim at an exact target size and let the tool walk the quality down until the file fits; convert to another format; resize by pixel dimensions or a percentage with the aspect ratio locked.',
-          'A before-and-after preview shows the real numbers, not promises: the size before, the size after, the saving. Results download one by one or all at once.',
+          'Drop one image or fifty. Pick the job: compress with a quality slider, or aim at an exact target size and let a binary search walk the quality down until the file fits; convert between PNG, JPEG and WebP; resize by pixel dimensions or a percentage with the aspect ratio locked, or take a fit-within preset — Instagram square, Story/Reel, HD, Full HD, 4K, avatar — that lands the image inside the frame without ever distorting; crop with the draggable box; rotate; flip; pixelate; turn it black & white. Enlarging past the original size is allowed, with an honest warning that the extra pixels are interpolation, not recovered detail.',
+          'A before-and-after preview shows the real numbers, not promises: the size before, the size after, the saving. In the results, a draggable divider slides the original and the result over each other, so the quality call is made with your own eyes. Results download one by one or all at once.',
           'Because the encoder is the browser\u2019s, output quality matches what your own device would produce, and the whole batch finishes in the time an upload to a converter site would still be spending in its queue.',
         ],
       },
       {
         heading: 'Crop, rotate and flip — the framing jobs',
         paragraphs: [
-          'Crop takes an absolute pixel box — left, top, width, height — and applies it to every image in the batch, clamped to each image\u2019s own bounds so one setting always yields a valid rectangle per file. The clamping is stated, not silent: a box wider than the image crops to the image, it does not error the batch.',
+          'Crop is drawn on the image, not typed blind: a draggable box sits on the live preview with corner and edge handles, ten ratio presets — 1:1, 4:3, 16:9, 3:2, 5:4, Golden, A4, Story, Original and a free box — with orientation swap, a rule-of-thirds grid, and Shift to break the ratio mid-drag (in Free mode, Shift locks to the image\u2019s own proportions instead). Arrow keys move the box — Shift+Arrow moves it 10 px at a time, Alt+Arrow resizes it from the bottom-right corner — and the box stays in two-way sync with the left/top/width/height fields, so exact pixels and dragging edit the same rectangle. The box set on the first image is applied to every file in the batch, clamped to each image\u2019s own bounds so one setting always yields a valid rectangle per file. The clamping is stated, not silent: a box wider than the image crops to the image, it does not error the batch.',
           'Rotate has quarter turns — 90°, 180°, 270° — which move pixels without resampling them: no blur, no interpolation softening, exactly the pixels you dropped in, rearranged, with 90° and 270° swapping the width and height. A fine-angle dial from −180° to +180° straightens crooked shots; those angles resample, so the page says so instead of pretending they do not, and an Enlarge-background switch pads the canvas so the corners survive.',
           'Flip mirrors horizontally, vertically or both (both at once is a 180° rotation, and the page says so rather than pretending they differ). Together with crop, the framing jobs cover the pre-processing every screenshot, scan and marketplace photo needs before it is useful.',
         ],
@@ -98,7 +98,8 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
         heading: 'Details worth knowing',
         paragraphs: [
           'PNG keeps transparency, JPEG squeezes photos hardest, WebP usually beats both for the web. Conversion between them is exact where the format allows, and where a format cannot express something (transparency in JPEG, for example) the tool fills it honestly rather than pretending.',
-          'Target-size compression is iterative: the tool re-encodes at descending quality until the file lands at or under the size you asked for, and it tells you the quality it settled on.',
+          'Target-size compression is a binary search: the tool re-encodes, halves the quality range, and settles on the largest quality that lands at or under the size you asked for. The result card shows dimensions and sizes, not the settled quality — the file itself is the proof. Compress exports WebP, because it is usually the smallest re-encode the browser can produce.',
+          'Files above 100 megapixels are refused with a message that says exactly that, and the work itself happens at up to 25 megapixels. Each result carries a metadata strip — dims · size · format — and a generated sample image means every mode can be tried before a real photo is dropped in.',
         ],
       },
     ],
@@ -114,8 +115,8 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'How verification works',
         paragraphs: [
-          'Drop the file, or switch to text mode and paste. All four checksums appear at once, in the hex form publishers use. Switch to verify, paste the expected hash, and the page compares them character by character and gives a clear match or no-match, ignoring case and spacing differences.',
-          'Big files are read in chunks and hashed incrementally, so an ISO or a disk image is processed without loading the whole thing into memory. A several-gigabyte file takes as long as reading it from disk, and nothing more.',
+          'Drop the file, or switch to text mode and paste. MD5, SHA-1 and SHA-256 always appear at once, in the hex form publishers use; SHA-512 joins them for files up to 64 MB and is skipped past that, with the reason stated, because the browser offers no streaming form of it. Switch to verify, paste the expected hash, and the page compares them character by character and gives a clear match or no-match, ignoring case and spacing differences.',
+          'Big files are read in chunks and hashed incrementally, so an ISO or a disk image is processed without loading the whole thing into memory. Past the 2 GB refusal cap the page stops with an honest message; below it, a big file takes as long as reading it from disk, and nothing more.',
           'Text mode is for the small cases: verify a pasted string, a config value or a token matches what it should be, without a terminal.',
         ],
       },
@@ -276,7 +277,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
         heading: 'Details worth knowing',
         paragraphs: [
           'Reading time assumes roughly 200 words per minute, the commonly used average for adult readers; treat it as an estimate, not a stopwatch.',
-          'The regex box is real regex, applied per line over the whole text, with the same engine your browser\u2019s console uses. Invalid patterns are reported instead of silently matching nothing.',
+          'The regex box is real regex, applied across the whole text, with the same engine your browser\u2019s console uses. Invalid patterns are reported instead of silently matching nothing.',
         ],
       },
     ],
@@ -329,7 +330,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // --------------------------------------------------------------------- qr
   qr: {
     lede: [
-      'QR Studio takes codes from gimmick to production. Five payload types — links, plain text, Wi-Fi join codes, vCard 3.0 contact cards and UPI payment intents — plus the design controls that decide whether a code actually scans in the real world: error correction, quiet zone, contrast checking and an optional center logo with honest guidance.',
+      'QR Studio takes codes from gimmick to production. Seven payload types — links, plain text, Wi-Fi join codes, vCard 3.0 contact cards, UPI payment intents, pre-addressed email and phone-dial codes — plus the design controls that decide whether a code actually scans in the real world: error correction, quiet zone, contrast checking and an optional center logo with honest guidance.',
       'Every code is drawn on this device, and the raw encoded payload is always visible before you print. That combination is the difference between a code that works at the cash counter and one that fails in front of a customer: you can verify exactly what is encoded, at exactly the size it will print.',
     ],
     sections: [
@@ -358,7 +359,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'Verify before you print',
         paragraphs: [
-          'The raw payload string is shown under the preview at all times, with a copy button. For payment and Wi-Fi codes this matters: you can confirm the VPA, the amount and the note exactly as a phone will read them. The Scan tab (camera or image upload) decodes real-world codes too, so you can round-trip a printed sheet before ordering a thousand stickers.',
+          'The raw payload string is shown under the preview at all times, with a copy button. For payment and Wi-Fi codes this matters: you can confirm the VPA, the amount and the note exactly as a phone will read them. The Scan tab (camera or image upload) decodes real-world codes too, so you can round-trip a printed sheet before ordering a thousand stickers. Present mode fills the screen with the code at projector scale on plain white, quiet zone intact, and Esc is the exit. For print shops, SVG export downloads a vector drawn from the raw matrix itself — a center logo remains PNG-only, because the logo is layered over the matrix rather than encoded in it.',
           'Static codes like these are permanent by construction. The "editable" QR codes on marketing sites encode a redirect the vendor controls — when the subscription lapses, the poster goes dark. A code built here answers to nobody.',
         ],
       },
@@ -633,8 +634,8 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------------ audio
   audio: {
     lede: [
-      'Audio Toolkit is a small bench for the audio jobs that come up in a normal week: cut the dead air off a voice memo, join two recordings into one, speed a lecture up to save twenty minutes, bring a quiet recording up to a sane loudness, or soften a hard cut with a fade. Everything happens in one page, on one device.',
-      'The page decodes your file with the browser\u2019s own Web Audio engine, draws the waveform from the real samples \u2014 not a proxy thumbnail \u2014 and renders your edits into a finished clip that is encoded right here as 16-bit WAV or real MP3. There is no upload step anywhere in that journey, which is why there is nothing to promise about privacy: your audio never leaves the tab.',
+      'Audio Toolkit is a small bench for the audio jobs that come up in a normal week: cut the dead air off a voice memo, join two recordings into one, speed a lecture up to save twenty minutes, bring a quiet recording up to a sane loudness, or soften a hard cut with a fade. And, beyond the trim bench: a Pitch & Key mode that moves a recording up to twelve semitones either way without changing its tempo, a Karaoke mode that removes center-panned vocals by phase cancellation \u2014 honestly labeled as cancellation, not AI separation \u2014 and a Tempo & Key analyzer that estimates BPM with its confidence in plain words and the key with its closest alternates, all on this device.',
+      'The page decodes your file with the browser\u2019s own Web Audio engine, draws the waveform from the real samples \u2014 not a proxy thumbnail \u2014 and renders your edits into a finished clip that is encoded right here as 16-bit WAV or real MP3. Pitch & Key and Karaoke run on a self-hosted ffmpeg.wasm engine instead \u2014 about 32 MB fetched once from this site, then cached. On the trim bench, an audition preview plays or loops the selected span at 0.5\u00d7 to 2\u00d7, with a keep-pitch toggle. There is no upload step anywhere in that journey, which is why there is nothing to promise about privacy: your audio never leaves the tab.',
     ],
     sections: [
       {
@@ -661,7 +662,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'What happens to your audio',
         paragraphs: [
-          'The file is read into this tab\u2019s memory, decoded to raw samples, edited there and re-encoded to the download you take away. No network request carries any of it \u2014 open the browser\u2019s network tab and watch: nothing leaves. A recording of a private meeting stays as private as it was on your phone.',
+          'The file is read into this tab\u2019s memory, decoded to raw samples, edited there and re-encoded to the download you take away. No network request ever carries your audio \u2014 the only fetch this page can make is the ffmpeg engine itself, once, from this site, for the pitch and karaoke modes. A recording of a private meeting stays as private as it was on your phone.',
           'Close the tab and the samples are gone. There is no server copy to request deletion of, no retention window to trust, no account history to purge.',
         ],
       },
@@ -685,7 +686,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'Video to GIF, with the controls that matter',
         paragraphs: [
-          'You choose the start point, the length, the frame rate and the output width \u2014 the four numbers that determine both what the GIF says and what it weighs. The frame rate is capped at a sensible 20 fps because GIF playback is delay-based anyway; the width defaults to 480 px, which is where chat apps display it.',
+          'You choose the start point, the length, the frame rate and the output width \u2014 the four numbers that determine both what the GIF says and what it weighs. The frame rate is capped at a sensible 20 fps because GIF playback is delay-based anyway; the width defaults to 480 px, which is where chat apps display it. A playback speed control \u2014 0.25\u00d7 to 4\u00d7 \u2014 re-times the sampled frames rather than dropping or duplicating them, and it warns when a speed pushes the per-frame delay below what GIF players actually honor. Quality presets \u2014 Smaller, Balanced, Sharpest \u2014 cover both directions, so the same three-way trade applies to making a GIF and to shrinking one.',
           'Every frame is quantized against its own palette, which keeps colors honest even when the scene changes \u2014 a global palette from one frame would tint the rest. Dithering is optional: on for gradients and screen recordings, off for flat art where you want clean edges.',
         ],
       },
@@ -764,15 +765,15 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // --------------------------------------------------------------- recorder
   recorder: {
     lede: [
-      'Screen & Mic Recorder captures what is happening on your device \u2014 the screen, a window, or a single browser tab, with your microphone mixed in for narration \u2014 or your voice alone. It uses the browser\u2019s own capture and encoding, and hands you the file the moment you press stop.',
+      'Screen & Mic Recorder captures what is happening on your device \u2014 the screen, a window, or a single browser tab, with your microphone mixed in for narration \u2014 or your voice alone \u2014 or point it at your camera: front or back, with the preview mirrored the way a mirror is (the recording is not). It uses the browser\u2019s own capture and encoding, and hands you the file the moment you press stop.',
       'The design rule of this page is that recording is a local act. The stream goes from the browser\u2019s capture API straight into its media recorder and into a download. No processing service, no cloud folder, no account \u2014 which is why a recording of anything sensitive (a customer\u2019s screen, an internal demo, a voice note) is exactly as private as your downloads folder.',
     ],
     sections: [
       {
         heading: 'How a take works',
         paragraphs: [
-          'Pick the surface: the browser will ask which screen, window or tab to capture \u2014 that dialog is the browser\u2019s, and nothing records until you confirm it. Microphone mixing is a toggle, not a surprise: if it is on, your voice rides along into the same track.',
-          'While recording, a muted live preview and an elapsed timer that only counts recorded time (pause stops the clock) tell you where you are. Pause and resume mid-take for jumping over interruptions. When you stop, the take lands as a finished WebM with its duration and size, and you keep it or throw it away \u2014 nothing was written anywhere in the meantime.',
+          'Pick the surface: the browser will ask which screen, window or tab to capture \u2014 that dialog is the browser\u2019s, and nothing records until you confirm it. Before the dialog opens, a cancelable 3-2-1 countdown runs, so a change of mind in those three seconds strands nothing: no prompt raised, nothing armed. Microphone mixing is a toggle, not a surprise: if it is on, your voice rides along into the same track, and tab or system audio can join the narration in the same mix, routed through one audio graph. Video quality is a two-position selector, Standard (2.5 Mbps) or High (8 Mbps), named in numbers rather than adjectives.',
+          'While recording, a muted live preview, a 20-segment level meter and an elapsed timer that only counts recorded time (pause stops the clock) tell you where you are. Pause and resume mid-take for jumping over interruptions. When you stop, the take lands as a finished WebM with its duration and size, and you keep it or throw it away \u2014 discarding is a two-step confirm, so a slip cannot delete a take you meant to keep \u2014 and nothing was written anywhere in the meantime.',
         ],
       },
       {
@@ -841,7 +842,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
         heading: 'Details worth knowing',
         paragraphs: [
           'PNG export is lossless and is the right choice for screenshots and line art; JPEG and WebP exports with a quality control are better for photographs heading to the web. Output dimensions are shown before download \u2014 no surprises.',
-          'Very large targets (a 4000\u00d73000 source at 4\u00d7) are bounded by device memory, and the page states the limit instead of failing silently. Sharpening is applied after enlargement only \u2014 your source file is never modified.',
+          'Targets past 80 megapixels are refused outright with a plain-language message; below that, the bound is device memory, and the page states it instead of failing silently. Sharpening is applied after enlargement only \u2014 your source file is never modified.',
         ],
       },
     ],
@@ -1723,7 +1724,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ---------------------------------------------------------------------- csv
   csv: {
     lede: [
-      'CSV & JSON Studio converts CSV to JSON and JSON to CSV with a real RFC 4180 parser — quoted fields, escaped quotes, embedded commas and newlines, CRLF endings, your choice of delimiter (comma, semicolon, tab, pipe) — instead of split(","), which is the difference between parsing a spreadsheet format and mangling one.',
+      'CSV & JSON Studio converts CSV to JSON and JSON to CSV with a real RFC 4180 parser — quoted fields, escaped quotes, embedded commas and newlines, CRLF endings, your choice of delimiter (comma, semicolon, tab, pipe) — or let Auto-detect pick the delimiter and show you which one it found — instead of split(","), which is the difference between parsing a spreadsheet format and mangling one.',
       'The parsed grid previews before you commit, type inference turns "42" into 42 when you want it, unclosed quotes are warned about by line number, and both directions download as .json or .csv. Everything runs in this tab; spreadsheets never leave the device.',
     ],
     sections: [
@@ -1864,7 +1865,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ---------------------------------------------------------------- timezone
   timezone: {
     lede: [
-      'Time Zone Studio does the three jobs behind every “what time is it in…” search: convert one moment across any set of zones with the day shift named in words, keep a live world clock for the cities you actually care about, and lay out a meeting-planner strip that shows — hour by hour, in color — who is at work, who is awake and who is asleep.',
+      'Time Zone Studio does the four jobs behind every “what time is it in…” search: convert one moment across any set of zones with the day shift named in words, compare two to four cities side by side at one shared instant — each row naming its UTC offset and its difference from the first row — keep a live world clock for the cities you actually care about, and lay out a meeting-planner strip that shows — hour by hour, in color — who is at work, who is awake and who is asleep.',
       'Every zone comes from your browser\u2019s own Intl database, the same IANA tables your operating system updates. Conversions are computed on this device from those tables; there is no server round-trip and no hardcoded, quietly outdated timezone list baked into the page.',
     ],
     sections: [
@@ -2004,7 +2005,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'The sizes, and what eats them',
         paragraphs: [
-          'Browser tabs want 16 and 32; the classic favicon.ico carries 48; iOS home screens want the 180 apple-touch icon; PWA manifests reference 192 and 512. The generated HTML snippet maps each file to the tag that serves it, so the ZIP drops into a web root and the snippet drops into a <head> and the job is done in both directions at once.',
+          'Browser tabs want 16 and 32; the classic favicon.ico carries the 16/32/48 trio; iOS home screens want the 180 apple-touch icon; PWA manifests reference 192 and 512. The generated HTML snippet maps each file to the tag that serves it, so the ZIP drops into a web root and the snippet drops into a <head> and the job is done in both directions at once.',
         ],
       },
       {
@@ -2044,7 +2045,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'Format-faithful export',
         paragraphs: [
-          'JPEG in, JPEG out, at a quality you set; PNG in, PNG out with alpha preserved. Files are named original.watermarked.ext so the batch sorts next to its sources. The preview canvas renders image one at full settings — check it at small size for legibility — and the apply pass runs the identical stamping across the batch.',
+          'JPEG in, JPEG out, at a quality you set; PNG (and WebP) in, PNG out with alpha preserved. Files are named original.watermarked.ext so the batch sorts next to its sources. The preview canvas renders image one at full settings — check it at small size for legibility — and the apply pass runs the identical stamping across the batch.',
         ],
       },
     ],
@@ -2268,7 +2269,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'The two knobs that move the size',
         paragraphs: [
-          'Render scale (0.75× to 2×) sets the pixel density of the rasterized page; JPEG quality (30–95%) sets how aggressively each one is compressed. For a scanned document, 1× at 60% typically lands well below the original; for a text-heavy export, no setting beats the original\'s vector compression, and the before/after panel will say so with the numbers.',
+          'Render scale (0.75× to 2×) sets the pixel density of the rasterized page; JPEG quality (30–95%) sets how aggressively each one is compressed. For a scanned document, 1× at 60% typically lands well below the original; for a text-heavy export, no setting beats the original\'s vector compression, and the before/after panel will say so with the numbers. If naming numbers feels like too much, quality presets — Screen, Ebook, Printer — set a sensible combination in one click. Two caps are stated where you meet them: a PDF over 100 pages is refused with a recommendation to split it first, and a single PDF over 100 MB is refused with the reason.',
           'Page dimensions are preserved regardless: the new page carries the scale-1 point size, so print layout never changes — only the pixel density inside it does.',
         ],
       },
@@ -2358,7 +2359,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'How the canvas works',
         paragraphs: [
-          'Drop in a picture (PNG, JPEG or WebP) or load the built-in sample to try the controls. The image is drawn at its own resolution up to a sensible maximum, captions render live as you type, and the download is exactly what the preview shows — a PNG at the image\u2019s own size.',
+          'Drop in a picture (PNG, JPEG or WebP, plus GIF, AVIF and BMP — any image/* the browser decodes) or load the built-in sample to try the controls. The canvas fits the photo between 400 and 800 px wide, aspect preserved, with portrait heights capped at 1600 px so captions stay legible on any input; captions render live as you type, and the download is exactly the canvas you previewed.',
           'Long captions wrap: if a line would overflow the image, it splits at the space that balances the two halves best, with up to two lines per caption. A single word too wide to fit is drawn as-is rather than mangled — the honest failure for a word you clearly want at that size.',
           'The font-size slider changes the type, not the image, so a small caption on a big photo and a big caption on a small photo both stay readable.',
         ],
@@ -2388,7 +2389,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------ svg-convert
   'svg-convert': {
     lede: [
-      'SVG to PNG/JPG rasterizes vector markup into a bitmap at exactly the size you need: the native size, 2×, 4×, or a custom box with the aspect ratio locked, onto a transparent, white, black or custom background.',
+      'SVG to PNG/JPG rasterizes vector markup into a bitmap at exactly the size you need: the native size, 0.5×, 2×, 4×, or a custom box with the aspect ratio locked, onto a transparent, white, black or custom background.',
       'Paste the markup or drop an .svg file — the render updates live as you edit, and the download is the canvas you previewed, nothing more.',
     ],
     sections: [
@@ -2713,7 +2714,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // -------------------------------------------------------------------- tts
   tts: {
     lede: [
-      'Text to Speech Reader speaks any text through your browser\u2019s own voices — the ones your operating system already ships, nothing downloaded, nothing uploaded. Voice, rate, pitch and volume are yours to set, and pause, resume and stop actually control the audio clock.',
+      'Text to Speech Reader speaks any text through your browser\u2019s own voices — the ones your operating system and browser already ship, with local voices preferred and network ones labelled. Voice, rate, pitch and volume are yours to set, and pause, resume and stop actually control the audio clock.',
       'The design problem worth explaining is length: browsers silently truncate or stall a single long utterance, so pasting a whole article into one speak() call fails in a way you cannot see. This tool splits text into sentence-bounded chunks, queues them in order, highlights the one being spoken, and shows real progress — chunk 3 of 9 — so playback is stable and inspectable.',
     ],
     sections: [
@@ -3017,7 +3018,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'Data in, any shape',
         paragraphs: [
-          'Paste from any spreadsheet: commas, tabs or semicolons are detected, the first column becomes the category axis, and every further column becomes a series you can show or hide independently. Percent signs and thousands separators are cleaned from numbers automatically, so pasted accounting formats just work.',
+          'Paste from any spreadsheet: commas, tabs or semicolons are detected, the first column becomes the category axis, and every further column becomes a series you can show or hide independently. Percent signs and thousands separators are cleaned from numbers automatically, so pasted accounting formats just work. A "Start from a template" row offers pre-filled charts — pick one and it loads with data, chart type and styling, ready to edit.',
           'The stats strip under the chart gives each series its n, sum, average and range — the sanity check that catches the one mistyped cell before it becomes the wrong slide in a board meeting.',
         ],
       },
@@ -3054,7 +3055,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'ATS-friendly by construction',
         paragraphs: [
-          'Applicant tracking systems parse text, and they are clumsy. This builder deliberately ships single-column layouts, standard section headings, no tables for structure, no images of text, and real selectable characters — the exact checklist recruiters repeat. A soft counter nudges the summary under 600 characters because wall-of-text summaries read badly in both contexts: human and parser.',
+          'Applicant tracking systems parse text, and they are clumsy. This builder ships three layout templates — Classic single column, Sidebar two-column, Compact dense — and, right beside the two-column and compact options, says plainly that two-column layouts can scramble strict ATS parsers and that Classic is the safe pick for automated screening. Standard section headings, no tables for structure, no images of text, and real selectable characters remain the baseline — the exact checklist recruiters repeat. A soft counter nudges the summary under 600 characters because wall-of-text summaries read badly in both contexts: human and parser.',
           'Three themes (serif classic, modern sans, compact) with four accent colors change presentation without touching structure — the parse-safe skeleton stays constant underneath.',
         ],
       },
@@ -3101,7 +3102,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------ bg-remove
   'bg-remove': {
     lede: [
-      'Background Remover gives you two honest engines on one page: an AI cutout that segments people, products and pets with a real ISNet model running in this browser, and a solid-color key that is pure canvas math for flat backgrounds. Both export a transparent PNG, and neither one uploads your image anywhere.',
+      'Background Remover gives you two honest engines on one page: an AI cutout that segments people, products and pets with a real ISNet model running in this browser, and a solid-color key that is pure canvas math for flat backgrounds. Both export a transparent PNG, and neither one uploads your image anywhere. And once the cutout exists, the page composites it back onto transparent, white, black, a custom color — or a blurred version of the original, with a strength dial — live, without re-running anything.',
       'The privacy model is structural, not a promise: there is no upload code on this page at all. The AI engine fetches its model binary once (tens of MB from the vendor CDN, then browser-cached) — after that, every cutout is computed on your CPU, which is also why it works on a plane, on a locked-down work laptop, and on photos you would rather not hand to a stranger\u2019s processing queue.',
     ],
     sections: [
@@ -3121,7 +3122,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'What happens to your files',
         paragraphs: [
-          'The image decodes to a bitmap in this tab, the mask is computed here, and the result re-encodes straight to a PNG download. PNG is non-negotiable because it is the format that carries alpha; JPEG would flatten your cutout onto black. The result card prints the before/after sizes honestly — a transparent PNG of a cutout can be larger than the compressed JPEG you started with, and pretending otherwise would be a lie.',
+          'The image decodes to a bitmap in this tab, the mask is computed here, and the result re-encodes straight to a PNG download. PNG is non-negotiable because it is the format that carries alpha; JPEG would flatten your cutout onto black. The result card prints the before/after sizes honestly — a transparent PNG of a cutout can be larger than the compressed JPEG you started with, and pretending otherwise would be a lie. And when a composite keeps a background, the filename says which: -on-white for white, the hex code for a custom color.',
         ],
         list: [
           'Profile photos and team pages — AI cutout, then drop the PNG onto any background',
@@ -3137,7 +3138,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   'speed-test': {
     lede: [
       'Speed Test measures what your connection actually does, in this tab, in about fifteen seconds: download, upload, ping, jitter, and the one number the big apps hide — how much your latency degrades while the line is busy. It then turns those numbers into answers, with a capacity table that says plainly whether 4K streaming, cloud gaming, HD group calls and cloud backups fit on the line you just measured.',
-      'There is no app to install and no account behind a paywall, and nothing is stored — the probes go from this browser straight to Cloudflare\u2019s public speed endpoints, and the run is capped at roughly 48 MB down and 12 MB up, with the exact volumes printed in the result. A test that secretly drained a data plan would betray the same person it measures.',
+      'There is no app to install and no account behind a paywall, and nothing is stored on a server — past runs stay in your own browser\u2019s local history, which you can clear like any site data. The probes go from this browser straight to Cloudflare\u2019s public speed endpoints, and the run is capped at roughly 48 MB down and 12 MB up, with the exact volumes printed in the result. A test that secretly drained a data plan would betray the same person it measures.',
     ],
     sections: [
       {

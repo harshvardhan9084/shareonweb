@@ -115,10 +115,10 @@ export function PressView() {
         <ProseP>
           The permanent palette, locked in the design tokens and deduplicated:
           one green, one cyan, one cyan-family tint, one tinted paper family,
-          one amber, one red. Six swatches, no look-alikes — every color the
-          product renders resolves into exactly one of them. Dark mode
-          brightens within the same hues for contrast; the values below are
-          the light-mode source.
+          one amber, one red. Six color families, seven swatches, no
+          look-alikes — every color the product renders resolves into exactly
+          one of them. Dark mode brightens within the same hues for contrast;
+          the values below are the light-mode source.
         </ProseP>
         <div className="grid gap-3 sm:grid-cols-2">
           {PALETTE.map((swatch) => (
@@ -148,11 +148,11 @@ export function PressView() {
       <div className="space-y-4">
         <ProseH2>The mark</ProseH2>
         <ProseP>
-          Seven share nodes joined by double lines form the S+W network, and a
-          globe sits at its very center — the share nodes in Pool Cyan, the hub
-          and lines in Signal Green. It is drawn inline in the app, so the
-          favicon, the installed-app icon and the in-app mark are the same
-          drawing.
+          Six share nodes and a central hub, joined by double lines, form the
+          S+W network; a globe sits at the very center — the nodes in Pool
+          Cyan, the hub and lines in Signal Green. It is drawn inline in the
+          app, so the favicon, the installed-app icon and the in-app mark are
+          the same drawing.
         </ProseP>
         {/* Inline backgrounds here are the palette itself (Mist Tint tile) being
             displayed; every other surface uses tokens. */}

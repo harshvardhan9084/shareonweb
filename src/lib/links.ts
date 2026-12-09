@@ -86,7 +86,7 @@ export const OWNER_LINKS: OwnerLink[] = [
     label: 'Instagram — @harshvardhan_5025',
     kind: 'social',
     description:
-      'My Instagram for this site. Build progress, screenshots and the occasional launch post. I own two handles; this one is the one I keep public here.',
+      'My Instagram for this site. Build progress, screenshots and the occasional launch post. I own two handles; this is the one I keep public here.',
   },
   {
     url: 'https://t.me/harshvardhan9084',

@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMeta({
   path: '/changelog',
   title: `Changelog · ${SITE_NAME}`,
   description:
-    'Everything that shipped on ShareOnWeb, in order, dated from the repository history — from the launch of peer-to-peer sessions to the 100-tool mark and beyond.',
+    'Everything that shipped on ShareOnWeb, in order, dated from the repository history — from the launch of peer-to-peer sessions past the 100-tool mark to today.',
   keywords: ['shareonweb changelog', 'new tools', 'release history'],
 })
 

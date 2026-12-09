@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMeta({
   path: '/about',
   title: `About · ${SITE_NAME}`,
   description:
-    `What ShareOnWeb is: ${LIVE_TOOL_COUNT} instant tools that run on your device, live peer-to-peer sessions between browsers, no accounts — built solo by Harsh Vardhan, source public on GitHub.`,
+    `What ShareOnWeb is: ${LIVE_TOOL_COUNT} free tools — most run entirely on your device, plus peer-to-peer sessions, no accounts — built solo by Harsh Vardhan on GitHub.`,
   keywords: ['about shareonweb', 'free browser tools', 'no signup tools', 'open source tools'],
 })
 

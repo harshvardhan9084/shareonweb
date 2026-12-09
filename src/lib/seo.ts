@@ -45,7 +45,7 @@ const SEO_TITLES: Record<string, string> = {
   'audio': 'Audio Toolkit — trim, merge, pitch, karaoke and analyze audio',
   'gif': 'GIF Studio — video to GIF or shrink a GIF',
   'frame-grab': 'Frame Grabber — pull PNG stills from any video',
-  'recorder': 'Screen, Mic & Camera Recorder — capture to a local file',
+  'recorder': 'Screen, Camera & Mic Recorder — capture to a local file',
   'upscaler': 'Image Upscaler — enlarge photos 2–4× locally',
   'archive': 'Archive Explorer — open TAR archives, extract',
   'file-tools': 'File Workshop — split, merge and rename files',
@@ -147,6 +147,12 @@ const SEO_TITLES: Record<string, string> = {
   'html-css-playground': 'HTML CSS JS Playground — live preview, sandboxed',
   'color-palette-extractor': 'Color Palette Extractor — image colors, hex out',
   'password-strength': 'Password Strength Analyzer — entropy and crack time',
+
+  // ------------------------------------------- latest batch (131–134) — hand-tuned
+  'screen-light': 'Screen Light — white light, dimmer & strobe online',
+  'prank-screens': 'Prank Screens — fake update & hacker typer',
+  'mini-arcade': 'Mini Arcade — Snake & Flappy, free online games',
+  'card-validator': 'Card Validator — Luhn check & card verifier',
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -156,7 +162,7 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   zip:
     'Pack files or a whole folder into a ZIP, or extract any archive with its structure intact. Runs entirely in your browser — nothing is ever uploaded.',
   image:
-    'Compress photos to a target size, convert between PNG, JPEG and WebP, resize, crop, rotate and mirror whole batches. Processed locally by your browser — no uploads, no sign-up.',
+    'Compress to a target size, convert PNG/JPEG/WebP, resize, crop with a draggable box, rotate finely, pixelate, black & white — batch, local, no upload.',
   hash:
     'Get MD5, SHA-1, SHA-256 and SHA-512 checksums for any file or text, then verify against the published hash. Computed on your device, instantly.',
   encode:
@@ -168,7 +174,7 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   password:
     'Generate strong passwords and memorable passphrases with real browser randomness — length, symbols and look-alike controls, entropy shown.',
   qr:
-    'Create QR codes for links, text, Wi-Fi networks, contact cards and UPI payments. Center logos, contrast checks, quiet zones and batch ZIP export — the raw payload always shown, rendered locally.',
+    'QR codes for links, text, Wi-Fi, contacts, UPI, email and phone — logos, contrast checks, batch ZIP, SVG and Present mode, all rendered locally.',
   call:
     'One-click video or voice rooms for two people or a small group: meetings, interviews, classrooms, webinars. Everyone joins from a browser. Nothing recorded.',
   screen:
@@ -186,13 +192,13 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   roundtable:
     'Open a room, share the six-character code and run a quick discussion with live chat and instant polls. No accounts, room expires on its own.',
   'co-browse':
-    'Open a web page in a session and everyone sees the same page and scroll. Works with sites that allow embedding; logins stay on your side.',
+    'Open a web page in a session and everyone sees the same page, a shared pointer and a notes strip; each screen scrolls its own view. Logins stay on your side.',
   'location-share':
     'Share your live position with people in the session, from your browser. Only session members see it; nothing is stored afterwards.',
   'live-captions':
     'Live captions for speech in the session, with translation built in. Runs in the browser; speech recognition support varies by browser.',
   pdf:
-    'Merge PDFs in any order, rearrange pages with live thumbnails, extract ranges like 1-3 or split every N pages into a ZIP. Local with pdf-lib — nothing uploads.',
+    'Merge PDFs in any order, rearrange pages with live thumbnails, extract ranges like 1-3 or split every N pages into a ZIP — local pdf-lib, nothing uploads.',
   'pdf-view':
     'Read any PDF right in the browser: page navigation, zoom, rotation and a search that shows which pages match. Rendered locally with pdf.js, never uploaded.',
   'pdf-text':
@@ -204,35 +210,35 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   'epub-view':
     'Read DRM-free EPUB books in the browser: paginated chapters, table of contents, text-size control and live progress. Rendered locally with epub.js.',
   audio:
-    'Cut a clip from a recording, join files, change speed, normalize loudness and add fades, shift pitch, reduce vocals, and estimate a track\u2019s tempo and key \u2014 rendered by Web Audio and ffmpeg on your device, exported as WAV or MP3.',
+    'Trim, merge, speed up, normalize, shift pitch, reduce vocals, estimate tempo and key — Web Audio and ffmpeg on your device, exported as WAV or MP3.',
   gif:
     'Convert video to a looping GIF with your own start, length, fps and width, or shrink a GIF by scaling and frame-skipping. Encoded locally, nothing uploaded.',
   'frame-grab':
     'Scrub a video and grab exact frames as PNGs at native resolution, or sweep the clip every N seconds and download the set as a ZIP. Fully local.',
   recorder:
-    'Record the screen, a window or a tab — with system or tab audio and mic narration mixed in — record from the camera front or back, or capture voice alone. Pause, resume, stop and download the WebM. Nothing leaves your device.',
+    'Record the screen with system audio and mic narration, or the front or back camera — countdown, pause and resume, WebM download, nothing leaves your device.',
   upscaler:
     'Enlarge images 2×, 3× or 4× with stepped high-quality resampling plus unsharp sharpening. Before/after sizes shown side by side. Runs in your browser.',
   archive:
-    'Open .tar and .tar.gz archives, list every entry, extract a selection to a ZIP, build tar.gz from a folder or gzip one file. In your browser, nothing uploaded.',
+    'Open .tar and .tar.gz archives, list every entry, extract a selection to a ZIP, build tar.gz from a folder or gzip one file — all in your browser.',
   'file-tools':
-    'Split files into verified parts and rejoin them, bulk-rename a batch with live preview, swap extensions and find duplicates. Runs in your browser — nothing uploaded.',
+    'Split files into verified parts and rejoin them, bulk-rename with live preview, swap extensions and find duplicates — in your browser, nothing uploaded.',
   encrypt:
     'Encrypt files or text with a password: AES-256-GCM plus PBKDF2 key stretching at 310,000 iterations, all inside your browser tab. No upload, no account, no recovery.',
   'meta-scrub':
     'See every EXIF record a photo carries — camera, GPS coordinates, timestamps — then strip them losslessly: JPEG segment surgery, PNG critical-chunk rebuild. Runs in your browser, nothing uploaded.',
   jwt:
-    'Decode a JWT’s header and payload with exact error positions, read every claim as a local date with expiry distances, and verify HS*, RS*, PS* or ES* signatures with WebCrypto — all in your browser, nothing uploaded.',
+    'Decode a JWT’s header and payload, read every claim as a local date, and verify HS*, RS*, PS* or ES* signatures with WebCrypto — all in your browser.',
   'hash-file-batch':
     'Checksum many files or a whole folder with MD5, SHA-1 and SHA-256, export sha256sum-compatible lists and verify pasted checksums visually. Nothing uploads.',
   cron:
     'Read a cron expression in plain English, preview its next fire times from your device clock and simulate its per day/week/month load. Hand-written parser, real Vixie rules, nothing uploaded.',
   diff:
-    'Compare two texts with a real patience diff — word-level highlights inside edited lines, side-by-side or inline, and a unified patch export that applies with git apply. Nothing is uploaded.',
+    'Compare two texts with a real patience diff — word-level highlights, side-by-side or inline — and export a unified patch that applies with git apply. Local.',
   uuid:
-    'Generate UUID v4, UUID v7 and ULID in bulk from your browser’s crypto engine, with a monotonic ULID mode and an inspector that decodes versions, variants and embedded timestamps.',
+    'Generate UUID v4, v7 and ULID in bulk from your browser’s crypto engine — monotonic ULID mode, plus an inspector that decodes versions and timestamps.',
   'convert-units':
-    'Convert 73 units across 10 categories through exact published factors, switch numbers between bases 2–36 with two’s-complement views and read strict Roman numerals. All computed in your browser.',
+    'Convert 73 units across 10 categories through exact published factors, switch between bases 2–36 and read strict Roman numerals — computed in your browser.',
   lorem:
     'Generate Lorem ipsum or plain-English wireframe filler as paragraphs, sentences, words or lists — seeded, so the same seed rebuilds the same text. HTML mode included, nothing uploaded.',
   'fake-data':
@@ -240,115 +246,115 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   'css-tools':
     'Build CSS gradients (linear, radial, conic), layered box shadows and per-corner border radius with live previews — copy the exact CSS you are looking at. Everything runs in your browser.',
   'meta-tags':
-    'Build your page’s Open Graph, X card and search meta tags with live previews of the Google snippet, X card and Facebook card — escaped HTML output, length guidance, nothing uploaded.',
+    'Build Open Graph, X card and search meta tags with live Google and social-card previews — escaped HTML output, length guidance, nothing uploaded.',
   barcode:
     'Generate scannable Code 128 and EAN-13 barcodes as vector SVG or 3× PNG, with real EAN-13 check-digit validation and adjustable bar width and height. Rendered locally, no watermark.',
   calculator:
-    'A real online calculator: full expressions with precedence, scientific functions, DEG/RAD, memory keys and a reusable tape — parsed by hand, no eval, nothing uploaded.',
+    'A real online calculator: full expressions with precedence, scientific functions, DEG/RAD, memory keys and a reusable tape — no eval, nothing uploaded.',
   percentage:
-    'Six percentage calculators in one page: X% of Y, percent change, discounts, tips with splitting, and sales tax/VAT — every answer shows the formula behind it, computed live.',
+    'Six percentage calculators on one page: X% of Y, percent change, discounts, tips with splitting, and sales tax/VAT — every answer shows its formula.',
   'date-calculator':
-    'Age in years, months and days, days between dates, add or subtract time with real month-end clamping, business days and a live countdown — computed on your device.',
+    'Age in years, months and days, days between dates, add or subtract time with real month-end clamping, business days, a live countdown — all on your device.',
   bmi:
-    'BMI with WHO bands, BMR and TDEE calorie targets, ideal weight by four published formulas and body-fat estimates — every formula shown, nothing stored, nothing sent.',
+    'BMI with WHO bands, BMR and TDEE calorie targets, ideal weight by four published formulas and body-fat estimates — every formula shown, nothing sent.',
   loan:
-    'Loan and mortgage payments with the full amortization schedule, extra-payment savings, compound-interest projections and a savings-goal planner — exact math, CSV exports, computed locally.',
+    'Loan and mortgage payments with the full amortization schedule, extra-payment savings and a savings-goal planner — CSV exports, computed locally.',
   timer:
-    'Online stopwatch with laps, countdown with alarm, pomodoro and tabata intervals — timestamp-driven so a throttled tab cannot drift, with a local WebAudio alarm.',
+    'Online stopwatch with laps, countdown with alarm, pomodoro and tabata intervals — timestamp-driven so a throttled tab cannot drift, with a local alarm.',
   picker:
-    'Wheel of names, crypto-random numbers, coin flips, dice, list shuffling and balanced team splits — real randomness from crypto.getRandomValues, drawn entirely on your device.',
+    'Wheel of names, crypto-random numbers, coin flips, dice, list shuffling and balanced team splits — crypto.getRandomValues randomness, drawn on your device.',
   regex:
-    'Test JavaScript regexes live: highlighted matches, capture and named groups, replace preview with backreferences, zero-length-loop protection and a pattern library. Fully local.',
+    'Test JavaScript regexes live: highlighted matches, capture and named groups, replace preview, zero-length-loop protection and a pattern library. Fully local.',
   csv:
-    'Convert CSV to JSON and JSON to CSV with a real RFC 4180 parser — quoted fields, escaped quotes, CRLF, custom delimiters, type inference and honest malformed-quote warnings.',
+    'Convert CSV to JSON and JSON to CSV with a real RFC 4180 parser — quoted fields, CRLF, custom delimiters, type inference and honest malformed-quote warnings.',
   color:
-    'Convert any color between HEX, RGB and HSL with alpha, sample from an image or the screen, test WCAG 2.1 contrast, and build tints, shades and harmony palettes — all in your browser.',
+    'Convert any color between HEX, RGB and HSL with alpha, sample from an image or screen, test WCAG 2.1 contrast, and build tints, shades and harmonies.',
   signature:
     'Draw with mouse, finger or stylus, or type your name in handwriting faces — a transparent PNG trimmed to the ink bounds downloads at your chosen width. Nothing is uploaded or stored.',
   invoice:
-    'Build an invoice with line items, percent or flat discount, tax on the post-discount base, shipping and notes, then print or save as PDF from the browser dialog. No account, nothing stored.',
+    'Build an invoice with line items, percent or flat discount, tax on the post-discount base, shipping and notes, then print or save as PDF — nothing stored.',
   timezone:
-    'Convert a time across IANA zones with next-day badges, keep live world-clock cards, and read a meeting-planner strip that colors every hour and names the overlap windows. Fully local.',
+    'Convert a time across IANA zones with next-day badges, keep world-clock cards, and read a meeting-planner strip that names every overlap window. Fully local.',
   'pdf-to-image':
     'Turn PDF pages into PNG or JPG images at 1×, 2× or 3× scale with pdf.js — page thumbnails, single downloads or a ZIP of the run. The file never leaves your device.',
   'device-test':
     'Test your webcam and microphone before the real call: track resolution, measured FPS, a live mic level meter and a device info card. No recording code exists on the page.',
   beautify:
-    'Format HTML, CSS and JavaScript with js-beautify and SQL with sql-formatter (five dialects), compact with calc-safe minifiers, and pin JSON errors to the exact line and column — all local.',
+    'Format HTML, CSS and JavaScript with js-beautify and SQL with sql-formatter, compact with calc-safe minifiers, and pin JSON errors to the line — all local.',
   favicon:
-    'One image becomes every favicon: 16–512 px PNGs, a genuine multi-size .ico built to spec, an apple-touch icon and the copy-paste link tags — previewed at true size, packed as a ZIP.',
+    'One image becomes every favicon: 16–512 px PNGs, a genuine multi-size .ico built to spec, an apple-touch icon and the link tags — true-size previews, ZIP out.',
   watermark:
     'Stamp text or your logo across a batch of photos with position, rotation, opacity and tiling, preview live, and download the watermarked set as a ZIP. Nothing uploads.',
   'typing-test':
-    'Measure real typing speed: WPM, CPM, accuracy and consistency over 15 seconds to 3 minutes on a locally generated word stream. The clock starts on your first keystroke, not on load.',
+    'Measure real typing speed: WPM, CPM, accuracy and consistency over 15 seconds to 3 minutes — the clock starts on your first keystroke, not on page load.',
   markdown:
     'Write Markdown with a live preview, a table generator and HTML exports from a built-in engine that escapes raw HTML by default. READMEs, drafts and docs, rendered on your device.',
   stats:
-    'Paste any list of numbers for mean, median, mode, range, quartiles, IQR, variance and standard deviation — sample or population — with outliers named by the 1.5×IQR rule and a live histogram. Runs on this device.',
+    'Paste any list of numbers for mean, median, mode, quartiles, IQR, variance and standard deviation — outliers named by the 1.5×IQR rule, plus a live histogram.',
   'number-to-words':
     'Write amounts in words the way a cheque needs: dollars and cents, euros, pounds, rupees and paise, with Indian lakh/crore or international million/billion. Truncates, never rounds, and states the limit.',
   morse:
     'Translate text to Morse code and back in one box, with live audio playback at 5–35 WPM on the standard PARIS timing and an adjustable tone. The full ITU table, unencodable characters named.',
   'font-changer':
-    'Turn text into the Unicode styles bios use — bold, italic, script, fraktur, small caps, circled, fullwidth, upside-down — thirteen styles live at once, each copied in one click, with coverage limits written on the page.',
+    'Turn text into the Unicode styles bios use — bold, italic, script, fraktur, small caps and more — thirteen styles, one-click copy, coverage limits stated.',
   emoji:
-    'Find the emoji you mean by name or keyword — “heart”, “fire”, “sad” — across nine categories, click to copy. A built-in set that works offline and tracks nothing; the scope is stated honestly.',
+    'Find the emoji you mean by name or keyword — “heart”, “fire”, “sad” — across nine categories, click to copy. Built in, works offline, tracks nothing.',
   'json-to-ts':
-    'Generate clean TypeScript interfaces from any JSON: one per distinct object shape, array items singularized, fields missing from some members marked optional, unions for mixed arrays. Local and deterministic.',
+    'Generate clean TypeScript interfaces from any JSON: one per distinct shape, missing fields marked optional, unions for mixed arrays — local and deterministic.',
   'compress-pdf':
-    'Shrink PDFs in your browser: pages rasterized at your chosen scale and JPEG quality, rebuilt at the original page size, with an honest before/after verdict — including “keep the original” when rasterization loses.',
+    'Shrink PDFs in your browser: pages rasterized at your chosen scale and JPEG quality, rebuilt at the original size, with an honest before/after verdict.',
   'time-card':
-    'Turn a week of in/out punches into hours and pay: two pairs per day, break deductions, overnight shifts across midnight, overtime after your threshold at your multiplier, gross pay with the formula printed.',
+    'Turn a week of in/out punches into hours and pay: two pairs per day, break deductions, shifts across midnight, overtime at your multiplier, gross pay shown.',
   grade:
-    'Three grade calculators: weighted grade over your coursework, the score you need on the final (algebra printed, unreachable targets named), and GPA on the standard unweighted 4.0 scale from letters or percents.',
+    'Three grade calculators: weighted grade over your coursework, the score you need on the final (algebra printed), and GPA on the standard unweighted 4.0 scale.',
   todo:
-    'A to-do list that lives in your browser only: Enter to add, click to tick, drag to reorder, filters and a Markdown export — persisted in localStorage, synced with nobody, deleted when you say so.',
+    'A to-do list that lives in your browser: Enter to add, click to tick, drag to reorder, filters and a Markdown export — persisted locally, synced with nobody.',
   meme:
-    'Turn your own picture into a classic top-and-bottom text meme: Impact-style captions, two-line wrapping, font-size control, watermark-free PNG download — rendered in your browser, nothing uploaded.',
+    'Turn your own picture into a top-and-bottom text meme: Impact-style captions, two-line wrapping, font-size control — watermark-free PNG, nothing uploaded.',
   'svg-convert':
-    'Rasterize SVG markup to PNG or JPG at any size and background: native, 2×, 4× or custom with aspect lock, transparent PNG supported, scripts stripped before render — all client-side.',
+    'Rasterize SVG markup to PNG or JPG at native, 2×, 4× or custom sizes, transparent PNG supported, scripts stripped before render — all client-side.',
   cipher:
-    'Encode and decode ROT13, Caesar, Atbash and Vigenère in one box — case and punctuation preserved, with a Caesar brute-force table showing all 25 shifts for unknown keys.',
+    'Encode and decode ROT13, Caesar, Atbash and Vigenère in one box — case and punctuation preserved, with a brute-force table of all 25 Caesar shifts.',
   'due-date':
-    'Estimate a pregnancy due date by Naegele’s rule from the last period (cycle-adjusted) or 266 days from conception — weeks pregnant today, trimester, progress and milestone dates. An estimate, not medical advice.',
+    'Due date by Naegele’s rule from the last period (cycle-adjusted) or 266 days from conception — weeks pregnant today, trimester. An estimate, not advice.',
   'word-frequency':
-    'Paste text and get a live keyword density table with a stopword switch, totals and reading time, plus Flesch reading ease and Flesch-Kincaid grade level computed from your actual words.',
+    'Paste text and get a live keyword density table with a stopword switch, totals and reading time, plus Flesch reading ease and grade level from your words.',
   vcard:
-    'Build a contact card and export it as a real vCard 3.0 .vcf file plus a QR code of the same card — only filled fields, RFC-correct escaping, UTF-8 names, generated entirely on your device.',
+    'Build a contact card and export it as a real vCard 3.0 .vcf plus a QR of the same card — only filled fields, RFC-correct escaping, UTF-8 names, all local.',
   'calendar-link':
-    'One event, every calendar: Google, Outlook and Yahoo deep links plus an RFC 5545 .ics with proper escaping and line folding. All-day events and exclusive end days handled exactly right.',
+    'One event, every calendar: Google, Outlook and Yahoo deep links plus an RFC 5545 .ics — all-day events and exclusive end days handled exactly right.',
   'px-rem':
-    'Convert px to rem, em and % at once against a configurable root and em context, with a quick-reference grid and a clamp() builder for fluid type — including the honest inverted-bounds warning.',
+    'Convert px to rem, em and % at once against a configurable root and em context, with a reference grid, a clamp() builder and the inverted-bounds warning.',
   binary:
-    'Convert text to binary, hex, octal or decimal and back, live in both directions — UTF-8 with real byte counts or strict ASCII that names the first bad character, forgiving grouping.',
+    'Convert text to binary, hex, octal or decimal and back, live both ways — UTF-8 with real byte counts, or strict ASCII that names the first bad character.',
   'sound-tools':
-    'Four sound tools on one page: a dB meter with calibration, a 20 Hz–20 kHz tone generator, an autocorrelation guitar tuner with a cents needle, and a metronome scheduled on the audio clock. Nothing is recorded.',
+    'Four sound tools on one page: a dB meter with calibration, a 20 Hz–20 kHz tone generator, an autocorrelation guitar tuner, a metronome on the audio clock.',
   tts:
-    'Read any text aloud with the voices your browser already ships — sentence-chunked playback that survives long articles, real progress, pause and stop that work, and honest states when a browser has no speech engine.',
+    'Read any text aloud with the voices your browser ships — sentence-chunked playback that survives long articles, real progress, pause and stop that work.',
   'fuel-cost':
-    'Work out a trip’s fuel cost in km or miles, L/100km, km/L or MPG (US/UK), priced per liter or gallon — with an even passenger split, round-trip toggle and the L/100km ↔ MPG equivalence shown both ways.',
+    'Work out a trip’s fuel cost in km or miles, L/100km or MPG (US/UK), per liter or gallon — with an even passenger split and the MPG equivalence both ways.',
   salary:
-    'Convert pay between hourly, daily, weekly, monthly and annual — with unpaid breaks deducted before annualizing, overtime at its multiplier on top, and the whole pipeline printed. Gross, pre-tax, honestly labelled.',
+    'Convert pay between hourly, daily, weekly, monthly and annual — unpaid breaks deducted first, overtime at its multiplier on top, gross and pre-tax throughout.',
   sleep:
-    'Bedtimes that complete 3–6 ninety-minute sleep cycles before your alarm, or wake times after whole cycles from lights-out — with adjustable fall-asleep latency and the average-cycle caveat stated, not hidden.',
+    'Bedtimes that complete 3–6 ninety-minute sleep cycles before your alarm, or wake times after whole cycles — adjustable fall-asleep latency, caveat stated.',
   pace:
-    'Pace per km and per mile, speed, an even-pace splits table, and race-time predictions for 5K, 10K, half and full marathon by Riegel’s formula — with the assumptions the formula carries stated on the page.',
+    'Pace per km and per mile, an even-pace splits table, and race-time predictions for 5K to the marathon by Riegel’s formula — assumptions stated on the page.',
   'one-rep-max':
-    'Estimate your one-rep max from weight × reps with Epley, Brzycki, Lander and Lombardi side by side, a consensus average, and the training-percentage table from 95% strength doubles down to 60% endurance work.',
+    'Estimate your one-rep max from weight × reps with Epley, Brzycki, Lander and Lombardi side by side, a consensus average, and the training-percentage table.',
   fraction:
-    'Add, subtract, multiply and divide fractions with the full worked steps — LCD rewriting, cross products, keep-change-flip, GCD reduction — plus fraction ↔ decimal conversion with repeating cycles detected and parenthesised.',
+    'Add, subtract, multiply and divide fractions with the worked steps — LCD, cross products, GCD reduction — plus decimal conversion, repeating cycles shown.',
   quadratic:
-    'Solve ax² + bx + c = 0: discriminant, real or complex roots, vertex and axis of symmetry, factored form when it prints cleanly — worked steps with your numbers, and an SVG parabola that rescales around the vertex.',
+    'Solve ax² + bx + c = 0: discriminant, real or complex roots, vertex and axis of symmetry, factored form when clean — worked steps and an SVG parabola.',
   spreadsheet:
-    'Open .xlsx, .xls and .csv in your browser tab: edit cells with a formula bar, run SUM/AVERAGE-style formulas, sort, pivot, find-and-replace, then export back to xlsx or csv. Nothing uploads.',
+    'Open .xlsx, .xls and .csv in your tab: edit cells with a formula bar, run SUM/AVERAGE-style formulas, pivot, find-and-replace, export back to xlsx or csv.',
   'chart-maker':
-    'Paste any table and get publication-ready bar, line, area, pie, donut or scatter charts — editable titles, axes and legend, PNG and SVG export, drawn entirely on this device.',
+    'Paste any table and get publication-ready bar, line, area, pie, donut or scatter charts — editable titles, axes and legend, PNG and SVG export, drawn locally.',
   resume:
-    'Build an ATS-friendly resume with a live true-scale A4 preview, three themes and reorderable bullets. Print a pixel-perfect PDF from your own browser; drafts autosave locally and never upload.',
+    'Build an ATS-friendly resume with a live true-scale A4 preview, three themes and reorderable bullets — print a pixel-perfect PDF; drafts autosave locally.',
   'video-studio':
-    'Compress video with CRF quality control and trim with fast keyframe cuts or frame-exact re-encodes — a real ffmpeg engine on your own CPU, no upload, no watermark, standard MP4 output.',
+    'Compress video with CRF quality control and trim with fast keyframe cuts or frame-exact re-encodes — real ffmpeg on your own CPU, no upload, MP4 output.',
   'bg-remove':
-    'AI cutouts and solid-color background keys computed in this tab — transparent PNG out, checkerboard compare slider, and your photo never leaves the device.',
+    'AI cutouts and solid-color keys run in this tab; swap in white, black, a custom color or a blurred backdrop, compare on a slider — nothing ever uploads.',
   'speed-test':
     'Measure real download, upload, ping, jitter and bufferbloat right in this tab — then see what your line can carry, from 4K streaming to HD calls. No app, nothing stored.',
   // --------------------------------------------------- R17 batch (101–126)
@@ -385,13 +391,13 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   'profit-loss-calculator':
     'Name revenue lines, split costs into cost-of-goods and operating, and the P&L builds itself — gross, operating and net profit with margins, print-ready.',
   'citation-generator':
-    'APA 7, MLA 9, Chicago 17 and IEEE references for websites, books, journals, news and videos — each style\'s real rules, with the in-text citation shown alongside.',
+    'APA 7, MLA 9, Chicago 17 and IEEE references for websites, books, journals, news and videos — each style\'s real rules, with the in-text citation shown.',
   'quiz-generator':
     'Paste notes, choose count and difficulty, get a multiple-choice quiz you take right in the page — score, per-question explanations and a CSV answer key.',
   'study-planner':
     'Topics, weights and confidence in, exam date in — a day-by-day plan front-loading weak topics, with spaced revision passes and a buffer day before the exam.',
   'math-solver':
-    'Paste an equation, percentage or word problem and get the full working, step by step, ending in a clear final answer. Quick mode when you only need the result.',
+    'Paste an equation, percentage or word problem and get the full working, step by step, ending in a clear final answer. Quick mode skips the steps.',
   'mind-map':
     'Paste an indented outline and the map builds itself; add, rename and drag nodes, tidy in one click. SVG and 2x PNG exports, auto-saved in this browser.',
   'flowchart-maker':
@@ -412,6 +418,16 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
     'Drop an image and a median-cut quantizer returns its real dominant colors — hex, RGB, HSL, each color\'s share of the frame, CSS and JSON out.',
   'password-strength':
     'Character-pool entropy plus the penalties that kill real passwords: common lists, keyboard walks, repeats, dates. Crack time at two attacker speeds.',
+
+  // ------------------------------------------- latest batch (131–134) — hand-tuned
+  'screen-light':
+    'Turn the whole screen into a light for photos, video calls and dead-pixel tests — white, warm, black or custom color, with dimmer, timer and strobe.',
+  'prank-screens':
+    'A Windows-style update screen crawls, stalls and parks at 99% before finishing, plus a hacker typer — Esc three times exits; the escape is on the setup page.',
+  'mini-arcade':
+    'Snake with arrows, WASD, swipe or d-pad at three speeds, and Flappy with tap or space — both auto-pause when the tab hides, best scores kept in your browser.',
+  'card-validator':
+    'Luhn shown digit by digit, the issuer from public IIN ranges, expiry and CVC checks, and a sandbox test-card generator labeled never-real — nothing stored.',
 }
 
 /**
@@ -424,7 +440,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
   share: [
     {
       q: 'Are my files uploaded to a server?',
-      a: 'No. Text, files and folders travel through the live session directly between the devices in it, and they are discarded when the session ends. The 50 MB per-file limit exists because the transfer runs peer-to-peer.',
+      a: 'No. Text, files and folders travel through the live session directly between the devices in it, and they are discarded when the session ends. The 50 MB per-file limit keeps the relay’s memory footprint sane — files live only in the session’s memory while it runs.',
     },
     {
       q: 'What happens if the connection drops mid-transfer?',
@@ -480,7 +496,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
     },
     {
       q: 'Where do my recordings go?',
-      a: 'They live inside the session and can be downloaded from it. Nothing is kept on our side once the session ends or expires.',
+      a: 'Nowhere on our side. Recorder mode saves the file to the device that recorded, the moment you press stop.',
     },
     {
       q: 'Why use a phone as a microphone?',
@@ -512,7 +528,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
     },
     {
       q: 'Can I control slides from my phone?',
-      a: 'Yes: join the same session on your phone and it becomes the remote — next, back, blank and a live pointer for the audience.',
+      a: 'Yes: join the same session on your phone and it becomes the remote — next, back, blank and a live preview of the current slide from your phone.',
     },
   ],
   canvas: [
@@ -542,7 +558,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
     },
     {
       q: 'Do the other people see my logins?',
-      a: 'No. You browse as yourself on your side; the session shares the page and scroll, not your credentials.',
+      a: 'No. You browse as yourself on your side; the session shares the page — plus a pointer and a notes strip — not your credentials.',
     },
   ],
   'location-share': [
@@ -570,7 +586,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
   zip: [
     {
       q: 'Is there a file size limit?',
-      a: 'No hard wall. Packing and unpacking run on this device, so the practical limit is its memory — and a folder that would take minutes to upload finishes in seconds because nothing ever leaves the browser.',
+      a: 'Packing is limited only by device memory. Extract-everything is capped at 1 GB uncompressed — the page counts real extracted bytes and says so — because everything lands in this tab at once; save big archives entry by entry.',
     },
     {
       q: 'Does the folder structure survive?',
@@ -837,6 +853,10 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'What file do I get?',
       a: 'WebM — VP8/VP9 video with Opus audio, or Opus alone for voice recordings. It plays in any modern browser and VLC.',
+    },
+    {
+      q: 'Can I record my camera too?',
+      a: 'Yes — the camera surface records front or back, with a probe before switching so a missing camera never surprises you. The preview is mirrored like a mirror; the recording is not.',
     },
   ],
   upscaler: [
@@ -1704,7 +1724,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
   meme: [
     {
       q: 'Is there a watermark?',
-      a: 'No. The download is exactly what the preview shows — your image and the captions, as a PNG at the image’s own resolution. No logo burned in, no paid tier that removes one, because there is no server charging rent on your picture.',
+      a: 'No. The download is exactly what the preview shows — your image and the captions as a PNG at the canvas resolution (photos wider than 800 px are scaled to fit, as the page states). No logo burned in, no paid tier, because there is no server.',
     },
     {
       q: 'What if my caption is too long for the image?',
@@ -2156,6 +2176,10 @@ export const APP_FAQS: Record<string, Faq[]> = {
       q: 'What format is the download and why PNG?',
       a: 'Always PNG, because it is the format that carries the alpha channel transparency requires — JPEG has no alpha and would flatten the cutout onto black. The result card prints the before/after sizes honestly, since a transparent PNG can be larger than the compressed JPEG you started with.',
     },
+    {
+      q: 'Can I put a new background behind the cutout?',
+      a: 'Yes — transparent, white, black, any custom color, or the original blurred behind a sharp cutout with a strength dial. It composites on canvas without re-running the model.',
+    },
   ],
 
   // ------------------------------------------------------------- speed-test
@@ -2250,7 +2274,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
     },
     {
       q: 'Why is there a 50 MB per-file limit?',
-      a: 'Because files travel directly between browsers, not through a storage server. No cloud, no account — that trade keeps your files private.',
+      a: 'Because files live only in the session’s memory while it runs — no disk, no bucket, no account. The per-file cap keeps that memory honest.',
     },
   ],
   'folder-share': [
@@ -2906,6 +2930,68 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'Why does qwerty123 score so badly?',
       a: 'It is on the common-password list AND a keyboard walk AND short. Each penalty is reported with what it costs, ranked by damage — fix the first item on the list and the score moves.',
+    },
+  ],
+
+  // ------------------------------------------- latest batch (131–134) — hand-tuned
+  'screen-light': [
+    {
+      q: 'What is a screen light for?',
+      a: 'Soft light from a screen you already own: white as a fill light for video calls, makeup and reading in the dark, warm amber as a night lamp, black for OLED checks, and red / green / blue sweeps for dead pixels and backlight uniformity.',
+    },
+    {
+      q: 'Is the strobe safe?',
+      a: 'It flashes your chosen color against black at 1–10 flashes per second, and the control says it outright: “Flashing light — skip this around photosensitive people.” Skip it if that is you or anyone nearby.',
+    },
+    {
+      q: 'Does the dimmer change my system brightness?',
+      a: 'No — it darkens the color this page draws, not the device’s brightness setting. Nothing outside the tab is touched.',
+    },
+    {
+      q: 'Does it work offline?',
+      a: 'Yes — the light is this tab rendering a color. Nothing is downloaded and nothing is sent, so the page keeps working with no connection at all.',
+    },
+  ],
+  'prank-screens': [
+    {
+      q: 'How do I exit the prank?',
+      a: 'Press Esc three times within about a second and a half, or triple-tap the percentage number (update screen) or the prompt line (typer) on a touch screen. The escape is printed on the setup page only.',
+    },
+    {
+      q: 'Is it safe to run on someone’s computer?',
+      a: 'Yes — it is just a fullscreen web page. Nothing installs, nothing is sent, and the exit always works, even when the browser refuses full screen and an honest fallback overlay is used instead.',
+    },
+    {
+      q: 'Does it do anything to my computer?',
+      a: 'No. It draws a fake screen in this tab and turns keystrokes into typed code for the typer — no files, no settings, no history. Closing the tab ends the prank completely.',
+    },
+  ],
+  'mini-arcade': [
+    {
+      q: 'What are the controls?',
+      a: 'Snake: arrow keys, WASD, swipes or the on-screen d-pad, at slow, normal or fast. Flappy: tap, click or the space bar to flap.',
+    },
+    {
+      q: 'Is there a leaderboard?',
+      a: 'No — there is no server to hold one. Each game keeps your best score in this browser’s localStorage, compared against nobody.',
+    },
+    {
+      q: 'Do my scores sync between devices?',
+      a: 'No — best scores are kept on this device, in this browser only. Clearing the site’s storage resets them, and there is no account to attach them to.',
+    },
+  ],
+  'card-validator': [
+    {
+      q: 'Does it check whether a card has money?',
+      a: 'No. It validates the number’s format — the Luhn checksum, the issuer prefix, the expiry and the CVC shape. Whether a card is live and funded is something only the issuing bank can answer.',
+    },
+    {
+      q: 'Is my card number stored or sent anywhere?',
+      a: 'No. The checks are pure math in this tab — the number never leaves the page, nothing is saved, and there is no network call to log it.',
+    },
+    {
+      q: 'What is the test-card generator for?',
+      a: 'Sandbox numbers completed from the industry’s public QA prefixes, so test forms get valid-shaped data. They pass Luhn but cannot be charged — they are labeled never-real because they are never real cards.',
     },
   ],
 }

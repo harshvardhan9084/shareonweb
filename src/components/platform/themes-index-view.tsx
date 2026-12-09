@@ -28,7 +28,7 @@ export function ThemesIndexView() {
     {
       href: '/how-to-use',
       label: 'How the whole thing works',
-      note: 'Three steps, every tool: open, share the code, end it. The two-minute tour of the session layer.',
+      note: 'Three steps, every live session: open, share the code, end it. The two-minute tour of the session layer.',
     },
     {
       href: '/sitemap',

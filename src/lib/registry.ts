@@ -159,7 +159,7 @@ export const CATEGORIES: CategoryDef[] = [
   },
   {
     id: 'screens', label: 'Screens & Support', purpose: 'Share a screen, guide someone remotely, browse a page together', icon: 'monitor',
-    intro: 'Half of remote help is just "show me your screen". These tools put one person\'s screen, or one web page, in front of everyone in the room — live, with pointer and scroll included — so you can guide instead of describe.',
+    intro: 'Half of remote help is just "show me your screen". These tools put one person\'s screen, or one web page, in front of everyone in the room — live, with a shared pointer included — so you can guide instead of describe.',
     related: ['talk', 'transfer', 'together'],
   },
   {
@@ -324,7 +324,7 @@ export const APPS: AppDef[] = [
           'Drop the folder in. Every device receives it, structure and all.',
         ],
         deviceNote:
-          'Files come across exactly as sent, up to 50 MB each. Keep both tabs open until every transfer finishes, then rebuild the folder with “Download all”.',
+          'Files come across exactly as sent, up to 50 MB each; a session holds up to 80 MB in total, so bigger folders need a second session. Keep both tabs open until every transfer finishes, then rebuild the folder with “Download all”.',
       },
       {
         id: 'quick-pair',
@@ -386,7 +386,7 @@ export const APPS: AppDef[] = [
       'Talk. End it when you are done — the room then ceases to exist.',
     ],
     deviceNote:
-      'Asks for camera and microphone permission before starting, with a pre-call device check. You can join with both off and enable them later.',
+      'Asks for camera and microphone permission before starting, with a pre-call device check. You can mute the camera or the microphone at any moment during the call.',
     variants: [
       {
         id: 'video-call',
@@ -475,9 +475,8 @@ export const APPS: AppDef[] = [
         icon: 'presentation',
         tagline: 'Present to many, with viewers muted by default.',
         features: [
-          'Presenter controls',
+          'Presenter controls, chat, reactions and raised hands',
           'Viewers join as read-only',
-          'Built-in polls, Q&A and reactions',
         ],
         howItWorks: [
           'Start the webinar; you are the presenter',
@@ -497,7 +496,7 @@ export const APPS: AppDef[] = [
     status: 'live',
     tagline: 'Show your screen to anyone — or see theirs — straight from the browser.',
     description:
-      'Every screen-to-screen moment in one tool: share a tab, a window or a whole screen with someone; keep your PC screen in your pocket on your phone; walk a parent through a fix by seeing their camera; annotate live so “click there” finally means something; run a structured support session with steps and notes. Video travels browser-to-browser: no server in the middle, nothing recorded, and the share dies with the session.',
+      'Every screen-to-screen moment in one tool: share a tab, a window or a whole screen with someone; keep your PC screen in your pocket on your phone; walk a parent through a fix by seeing their screen; annotate live so “click there” finally means something; run a structured support session with steps and notes. Video travels browser-to-browser: no server in the middle, nothing recorded, and the share dies with the session.',
     icon: 'monitor',
     intents: [
       'screen sharing session',
@@ -518,7 +517,7 @@ export const APPS: AppDef[] = [
       'Share a whole screen, a single window or one browser tab',
       'Video streams directly between devices, peer to peer',
       'Watch your computer on your phone, one-way and live',
-      'Guide someone through their camera view — view-only, no control',
+      'Guide someone through what\'s on their screen — view-only, no control',
       'Laser pointer and annotations on the shared view',
       'Structured support rooms with consent and step notes',
       'Optional system audio comes through too',
@@ -874,7 +873,7 @@ export const APPS: AppDef[] = [
         tagline: 'Edit the same code with someone, with zero setup.',
         features: [
           'Syntax-aware editing with language highlighting',
-          'Follow-my-cursor mode',
+          'Live caret chips that show which line each person is on',
           'Snapshots let you restore any earlier version',
           'Snippet history for the session',
         ],
@@ -895,7 +894,7 @@ export const APPS: AppDef[] = [
     status: 'live',
     tagline: 'Present slides to any device — and drive the deck from your phone.',
     description:
-      'The full presenting loop: load slides on your laptop, the audience follows on their phones at full quality, reactions roll in live — and your phone doubles as the clicker with next, back and a laser pointer. Slides travel through the session, not through an upload form.',
+      'The full presenting loop: load slides on your laptop, the audience follows on their phones at full quality, reactions roll in live — and your phone doubles as the remote with next, back, blank the screen and a live preview of the current slide. Slides travel through the session, not through an upload form.',
     icon: 'slides',
     intents: [
       'live presentations',
@@ -908,8 +907,7 @@ export const APPS: AppDef[] = [
     features: [
       'Everyone stays on the presenter\'s slide, full quality',
       'Lightweight reactions from the audience',
-      'Next / back / blank and a pointer from your phone',
-      'Slide preview on the remote',
+      'Next, back, blank the screen and a live preview of the current slide, from your phone',
       'Works straight from the browser, no upload',
     ],
     howItWorks: [
@@ -961,7 +959,7 @@ export const APPS: AppDef[] = [
     status: 'live',
     tagline: 'Draw together on the same whiteboard, from any device.',
     description:
-      'A shared canvas that syncs strokes as you draw: sketch an idea during a call, explain a shape to a colleague, or doodle with a kid across town. Touch, stylus and mouse all work.',
+      'A shared canvas that syncs strokes as you draw: sketch an idea during a call, explain a shape to a colleague, or doodle with a kid across town. Touch, stylus, trackpad and mouse all work.',
     icon: 'brush',
     intents: [
       'draw together online',
@@ -974,10 +972,11 @@ export const APPS: AppDef[] = [
     ],
     features: [
       'Strokes appear live on every screen as you draw',
-      'Six colors, adjustable brush size, eraser',
+      'Six colors, adjustable brush size, pen, eraser and four shape tools',
+      'Rectangle, ellipse, line and arrow shapes; undo synced for everyone, redo local to your device',
       'Works with finger, stylus, trackpad or mouse',
       'Undo and clear are synced for everyone',
-      'Export the board as a PNG',
+      'Export the board as a PNG or an SVG',
     ],
     howItWorks: [
       'Create a board',
@@ -1026,7 +1025,7 @@ export const APPS: AppDef[] = [
     status: 'live',
     tagline: 'Browse the same page together and point at things.',
     description:
-      'Open a page together, with synced scrolling, a shared pointer, and markers everyone can see.',
+      'Open a page together, with a shared pointer and a shared notes strip; each screen scrolls its own view.',
     icon: 'pointer-click',
     intents: [
       'collaborative browsing',
@@ -1034,8 +1033,7 @@ export const APPS: AppDef[] = [
       'show someone a website',
     ],
     features: [
-      'Synced page and scroll position',
-      'Shared cursor',
+      'Synced page, shared pointer and a shared notes strip',
       'One-click link sharing',
     ],
     howItWorks: [
@@ -1124,7 +1122,7 @@ export const APPS: AppDef[] = [
       'Unpack ZIPs and see every entry before extracting',
       'Download one entry or everything at once',
       'Runs entirely on this device — nothing is uploaded',
-      'No size walls: the only limit is this device\u2019s memory',
+      'Extract-everything is capped at 1 GB uncompressed so the tab never runs out of memory; packing and single entries are limited only by this device',
     ],
     howItWorks: [
       'Drop files or a folder in — or drop a ZIP to unpack',
@@ -1138,9 +1136,9 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'images',
     status: 'live',
-    tagline: 'Compress, convert, resize, crop, rotate and flip images — batch, local, instant.',
+    tagline: 'Compress, convert, resize, crop with a draggable box, rotate finely, pixelate and turn black & white — batch, local, instant.',
     description:
-      'One image workbench: shrink photos to a target size or quality, convert between PNG, JPEG and WebP, resize whole batches, crop boxes down to the pixel, and rotate or mirror quarter-turn clean. Every pixel is processed on this device with the browser\u2019s own encoder — your photos are never uploaded to anyone.',
+      'One image workbench with eight modes: shrink photos to a target size or quality, convert between PNG, JPEG and WebP, resize whole batches, crop with a draggable box on a live preview, straighten shots with fine rotation, pixelate and turn black & white. Every pixel is processed on this device with the browser\u2019s own encoder — your photos are never uploaded to anyone.',
     icon: 'image',
     intents: [
       'compress image online',
@@ -1153,19 +1151,24 @@ export const APPS: AppDef[] = [
       'reduce photo file size',
       'batch image converter',
       'make image smaller kb',
+      'pixelate image online',
+      'photo to black and white converter',
     ],
     features: [
       'Compress with a quality slider or aim at an exact target size',
       'Convert between PNG, JPEG and WebP, in batches',
       'Resize by pixels or percentage with aspect-ratio lock',
-      'Crop with absolute pixel boxes, clamped per image so a batch setting always lands',
-      'Rotate in quarter turns (no resampling) and mirror horizontally or vertically',
+      'Crop with a draggable box on a live preview — corner and edge handles, ten ratio presets, rule-of-thirds grid — clamped per image so a batch setting always lands',
+      'Quarter turns resample nothing; a fine -180..+180 dial straightens shots (resampled, stated honestly) with an enlarge-background option',
+      'Fit-within presets — Instagram square, Story, HD, 4K, Avatar and more — that never distort',
+      'Pixelate the whole image or just a selected area',
+      'Black & White: grayscale or a threshold with Otsu auto',
       'Before/after preview with the real file-size saving',
       'Everything processed locally — no uploads, ever',
     ],
     howItWorks: [
       'Drop one or many images in',
-      'Pick a mode — compress, convert, resize, crop, rotate or flip — and set the options',
+      'Pick a mode — compress, convert, resize, crop, rotate, flip, pixelate or black & white — and set the options',
       'Download results one by one or all at once',
     ],
   },
@@ -1331,7 +1334,7 @@ export const APPS: AppDef[] = [
     status: 'live',
     tagline: 'QR codes for links, Wi\u2011Fi, contact cards and UPI payments \u2014 with center logos, contrast checks and batch ZIP export, all on-device.',
     description:
-      'The studio takes QR codes from gimmick to production: payloads for links, plain text, Wi\u2011Fi join codes (with full spec escaping), vCard 3.0 contact cards and UPI payment intents (GPay, PhonePe, Paytm and bank apps). Design controls: foreground and background colors with a live contrast warning, quiet-zone width, size up to 2048 px and error-correction L\u2013H with honest guidance for center logos. The raw encoded payload is always shown so you can verify before printing. Batch mode renders one code per line into a downloadable ZIP. Everything renders locally with a scan tab to verify real-world codes.',
+      'The studio takes QR codes from gimmick to production: payloads for links, plain text, Wi\u2011Fi join codes (with full spec escaping), vCard 3.0 contact cards, UPI payment intents (GPay, PhonePe, Paytm and bank apps), email drafts and phone numbers. Design controls: foreground and background colors with a live contrast warning, quiet-zone width, size up to 2048 px and error-correction L\u2013H with honest guidance for center logos. The raw encoded payload is always shown so you can verify before printing. Download a single code as PNG or a vector SVG drawn from the raw matrix, put one code up in Present mode at projector scale for a room to scan, or verify real-world codes in the Scan tab. Batch mode renders one link or text per line into a downloadable ZIP. Everything renders locally.',
     icon: 'qr',
     intents: [
       'qr code generator',
@@ -1344,11 +1347,14 @@ export const APPS: AppDef[] = [
       'free qr code download png',
     ],
     features: [
-      'Five payload types: link, text, Wi\u2011Fi, vCard 3.0 and UPI payments',
+      'Seven payload types: link, text, Wi\u2011Fi, vCard 3.0, UPI, email and phone',
       'Center logo embedding with error-correction guidance (Q/H recommended)',
       'Contrast checker that warns before you print an unscannable code',
       'Quiet-zone, size (128\u20132048 px) and error-correction L/M/Q/H control',
-      'Batch mode: one payload per line becomes a ZIP of named PNGs',
+      'Batch mode: one link or text per line (up to 200) becomes a ZIP of named PNGs',
+      'Download as PNG (128-2048 px) or vector SVG drawn from the raw matrix',
+      'Present mode: one projector-scale code on plain white, Esc exits \u2014 built for scanning across a room',
+      'Scan tab reads codes from your camera or an image, with real actions per payload type',
       'The raw payload string is always visible \u2014 verify before you print',
     ],
     howItWorks: [
@@ -1552,9 +1558,9 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'audio',
     status: 'live',
-    tagline: 'Trim, merge, speed up and normalize audio \u2014 exported as WAV or MP3.',
+    tagline: 'Trim, merge, speed up and normalize audio, shift pitch, reduce vocals, estimate tempo and key \u2014 exported as WAV or MP3.',
     description:
-      'One audio bench for quick jobs: cut a clip out of a recording, join several files into one, change playback speed, normalize loudness to a target level, and soften the edges with fades. Everything runs through this browser\u2019s Web Audio engine \u2014 the waveform is drawn from the real samples, and the finished file is encoded on this device as WAV or MP3. Your recordings are never uploaded.',
+      'One audio bench for quick jobs: cut a clip out of a recording, join several files into one, change playback speed, normalize loudness to a target level, and soften the edges with fades \u2014 trim and speed run on the browser\u2019s Web Audio engine, the waveform drawn from the real samples. Pitch shifting and karaoke vocal reduction run on a self-hosted ffmpeg.wasm engine fetched once (~32 MB), inside this tab. The finished file is encoded on this device as 16-bit WAV or MP3. Your recordings are never uploaded.',
     icon: 'audiolines',
     intents: [
       'trim audio online',
@@ -1563,6 +1569,10 @@ export const APPS: AppDef[] = [
       'normalize audio loudness',
       'change audio speed',
       'wav to mp3 converter',
+      'change audio pitch online',
+      'remove vocals from song',
+      'bpm finder online',
+      'song key detector',
     ],
     features: [
       'Trim with a draggable selection on a real waveform, or type exact seconds',
@@ -1570,6 +1580,9 @@ export const APPS: AppDef[] = [
       'Speed from 0.25\u00d7 to 4\u00d7 (pitch shifts with it, like tape \u2014 stated, not hidden)',
       'Peak and loudness (RMS) normalization to a dB target you set',
       'Fade-in and fade-out on the exported clip',
+      'Pitch & Key: shift -12..+12 semitones while tempo and duration stay put',
+      'Karaoke: center-channel cancellation with a 50-100% vocal-reduction dial \u2014 phase cancellation, not AI separation; mono pass-through',
+      'Tempo & Key analyzer: BPM estimate with plain-language confidence, key with top-3 alternates and match percentages \u2014 read-only',
       'Export as 16-bit WAV or MP3 at 128 / 192 / 320 kbps',
     ],
     howItWorks: [
@@ -1600,6 +1613,8 @@ export const APPS: AppDef[] = [
       'Video \u2192 GIF with start point, length, fps and width under your control',
       'Per-frame color quantization with optional dithering for gradients',
       'GIF \u2192 smaller GIF: scale, frame-skip and re-encode with live size preview',
+      'Playback speed from 0.25\u00d7 to 4\u00d7 re-times the sampled frames \u2014 the GIF delay floor is stated honestly',
+      'Quality presets: Smaller, Balanced or Sharpest',
       'Frame count, delay and both sizes shown before you download',
       'Runs on the browser\u2019s own video engine \u2014 no queue, no watermark',
     ],
@@ -1641,13 +1656,13 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'recorder',
-    name: 'Screen & Mic Recorder',
+    name: 'Screen, Camera & Mic Recorder',
     kind: 'instant',
     category: 'audio',
     status: 'live',
-    tagline: 'Record your screen or microphone to a file \u2014 it never leaves this device.',
+    tagline: 'Record the screen, camera or microphone \u2014 with system audio, narration, a countdown and quality levels \u2014 to a file that never leaves this device.',
     description:
-      'Record the screen, a window or a tab (with your microphone mixed in if you want narration), or record voice alone. The capture runs on the browser\u2019s own recorder and saves a WebM you download the moment you stop \u2014 there is no upload step, no cloud folder, no processing service in between. Pause and resume mid-take, watch the elapsed time, and keep the file only if it is the take you wanted.',
+      'Three surfaces: the screen, a window or a tab; the camera \u2014 front or back, with the switch probed before it fires and a preview that is mirrored and labeled so, while the recording is not; or the microphone alone. System or tab audio mixes with your narration through one AudioContext. A cancelable 3-2-1 countdown starts the take, and Standard (2.5 Mbps) or High (8 Mbps) sets the bitrate. The capture runs on the browser\u2019s own recorder and saves a WebM you download the moment you stop \u2014 there is no upload step, no cloud folder, no processing service in between. Pause and resume mid-take, watch the elapsed time, and keep the file only if it is the take you wanted.',
     icon: 'circle-dot',
     intents: [
       'screen recorder online',
@@ -1655,16 +1670,21 @@ export const APPS: AppDef[] = [
       'voice recorder online',
       'screen recording with microphone',
       'webm screen recorder',
+      'record camera online',
+      'webcam recorder online',
+      'record screen with system audio',
     ],
     features: [
       'Record a screen, window or browser tab \u2014 you choose the surface',
-      'Mix microphone audio into the screen capture, or record voice alone',
+      'Record the camera too \u2014 front or back, switch probed first; the preview is mirrored and says so, the recording is not',
+      'Mix system or tab audio with your narration through one AudioContext, or record voice alone',
+      'A cancelable 3-2-1 countdown, then Standard (2.5 Mbps) or High (8 Mbps) quality',
       'Pause and resume; the timer only counts recorded time',
-      'Watch a live muted preview while recording',
+      'A 20-segment level meter and a live muted self-view while recording',
       'Stop and the file is ready \u2014 download it or discard it, nothing saved remotely',
     ],
     howItWorks: [
-      'Pick screen or microphone and grant the browser permission',
+      'Pick screen, camera or microphone and grant the browser permission',
       'Record \u2014 pause and resume as needed while the timer runs',
       'Stop, preview the take, download it or throw it away',
     ],
@@ -2509,6 +2529,7 @@ export const APPS: AppDef[] = [
     features: [
       'Real RFC 4180 parser: quoted fields, escaped quotes, embedded commas and newlines, CRLF, and unclosed-quote warnings that name the row',
       'Delimiter choice — comma, semicolon, tab or pipe — for European exports and TSVs alike',
+      'Auto mode sniffs the delimiter from the first lines and shows what it found',
       'CSV→JSON with header-as-keys or index keys and optional type inference (numbers, booleans, null)',
       'JSON→CSV across the union of all object keys, nested values JSON-stringified so no field is silently dropped',
       'Table viewer of the parsed grid before export, with row and column counts',
@@ -3258,8 +3279,8 @@ export const APPS: AppDef[] = [
       'Classic Impact-style captions: white fill, black outline, centered',
       'Long captions wrap to two lines instead of running off the edge',
       'Font-size slider, auto-uppercase toggle, live canvas preview',
-      'Load a generated sample image, or drop in your own PNG/JPEG/WebP',
-      'Watermark-free PNG download at the image\u2019s own resolution',
+      'Load a generated sample image, or drop in your own PNG/JPEG/WebP/GIF',
+      'Watermark-free PNG download at the preview\u2019s resolution — photos wider than 800 px are scaled down, stated on the page',
       'Rendered entirely in this tab — your photo is never uploaded',
     ],
     howItWorks: [
@@ -3595,6 +3616,7 @@ export const APPS: AppDef[] = [
       'speech synthesis online',
     ],
     features: [
+      'Drop in a .txt or .md file, or paste text — PDFs and DOCX are not supported, and the page says so',
       'Every voice your OS and browser ship, labelled local vs network',
       'Rate 0.5–2×, pitch and volume — all adjustable before and during playback',
       'Sentence-bounded chunking that survives the browser’s long-utterance truncation',
@@ -3989,9 +4011,9 @@ export const APPS: AppDef[] = [
     category: 'ai',
     status: 'live',
     ai: true,
-    tagline: 'AI cutouts and solid-color keys computed in this tab — people, products and pets, with the photo never leaving the device.',
+    tagline: 'AI cutouts and solid-color keys computed in this tab — then swap in white, black, a custom color or a blurred backdrop.',
     description:
-      'Two honest removal engines, one page. AI cutout runs an ISNet segmentation model in this browser: the model binary is a one-time download from the vendor CDN, then every image — headshots, products, pets — is segmented locally and exported as a transparent PNG. Solid-color key is pure canvas math: it samples the corners to guess the key color, applies your tolerance through a soft alpha ramp, and is instant with zero downloads — the right tool for green screens and white product shots. A drag slider compares original against cutout over a checkerboard so transparency is visible rather than guessed, and the PNG download keeps the alpha channel.',
+      'Two honest removal engines, one page. AI cutout runs an ISNet segmentation model in this browser: the model binary is a one-time download from the vendor CDN, then every image — headshots, products, pets — is segmented locally and exported as a transparent PNG. Solid-color key is pure canvas math: it samples the corners to guess the key color, applies your tolerance through a soft alpha ramp, and is instant with zero downloads — the right tool for green screens and white product shots. A drag slider compares original against cutout over a checkerboard so transparency is visible rather than guessed, and the PNG download keeps the alpha channel. After the cutout, composite onto transparent, white, black, any custom color, or the original blurred behind a sharp cutout with a strength dial — live re-compositing without re-running the model. Three generated sample scenes (a balloon, a mug and a still life) are drawn in this tab to try it without a photo of your own.',
     icon: 'image-minus',
     intents: [
       'remove background from image',
@@ -4002,11 +4024,15 @@ export const APPS: AppDef[] = [
       'product photo white background remover',
       'green screen remover online',
       'transparent png maker',
+      'blur background photo online',
+      'change background to white',
     ],
     features: [
       'AI cutout with ISNet fp16 running locally — heads, products, animals, any foreground',
       'Solid-color key with corner auto-sampling, tolerance control and a soft alpha ramp',
       'Before/after drag slider over a checkerboard — transparency you can see, not guess',
+      'Background replacement: transparent, white, black, any custom color, or the original blurred behind a sharp cutout, with a strength dial',
+      'Three generated sample scenes — balloon, mug and a still life — drawn in this tab',
       'Transparent PNG download with alpha intact and an honest before/after size readout',
       'Paste from clipboard (Ctrl+V) straight into the picker, alongside file selection',
       'Files never upload: only the one-time model binary comes from the vendor CDN',
@@ -5197,7 +5223,7 @@ export const APPS: AppDef[] = [
     status: 'live',
     tagline: 'A believable fake update screen and a hacker typer — harmless pranks with a clear way out for whoever set them up.',
     description:
-      'The two classics from the prank sites, rebuilt honestly: a Windows-style "Working on updates" screen that crawls its percentage, stalls at 99% and never quite finishes, and a hacker typer that turns any key your friend presses into an alarming stream of terminal code. Both go full screen, both look the part, and both come with an exit only the person who set them up knows: press Esc three times quickly (or triple-tap the percentage / prompt on touch screens) to drop back to the setup page. The entry screen states the escape up front — the prank stays believable only for the person who does not read it.',
+      'The two classics from the prank sites, rebuilt honestly: a Windows-style "Working on updates" screen that crawls its percentage, stalls at the worst moments and parks at 99% before finally finishing, and a hacker typer that turns any key your friend presses into an alarming stream of terminal code. Both go full screen, both look the part, and both come with an exit only the person who set them up knows: press Esc three times quickly (or triple-tap the percentage / prompt on touch screens) to drop back to the setup page. The entry screen states the escape up front — the prank stays believable only for the person who does not read it.',
     icon: 'ghost',
     intents: [
       'fake windows update screen',
@@ -5210,7 +5236,7 @@ export const APPS: AppDef[] = [
       'computer prank websites',
     ],
     features: [
-      'Fake update screen: irregular percentage crawl, 99% stall, spinner and warning text — it never finishes',
+      'Fake update screen: irregular percentage crawl, long random stalls, a 99% parking period, then 100% — it looks real the whole way',
       'Hacker typer: every keypress types realistic terminal code fast; an idle auto-type keeps the show going',
       'Full screen with one tap or the F key — and an honest fallback overlay when the browser refuses',
       'Esc three times (or a triple-tap on the screen) exits instantly — the escape is printed on the setup page only',

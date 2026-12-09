@@ -64,11 +64,12 @@ export function PricingView() {
         <ProseP>
           Because the architecture removes the costs that usually demand payment.
           Instant tools run on your device, in your browser — a thousand people
-          using the image compressor costs the same as ten. The only thing that
-          runs on a server is the small relay that lets two browsers find each
-          other for live sessions, and rooms expire after at most 24 hours, so it
-          stays small. No storage bills, no bandwidth spikes from hosting your
-          files, no support payroll.
+          using the image toolkit costs the same as ten. What runs on a server is
+          small on purpose: the relay that lets two browsers find each other
+          (rooms expire after at most 24 hours) and a quota-capped AI allowance
+          with a hard daily ceiling, so a busy day costs the same as a quiet one.
+          No storage bills, no bandwidth spikes from hosting your files, no
+          support payroll.
         </ProseP>
       </div>
 

@@ -59,7 +59,7 @@ export async function generateMetadata({
   return {
     ...base,
     description: clampDescription(
-      `${matches.length} free tool${matches.length === 1 ? '' : 's'} for “${query}” on ShareOnWeb: ${names}. No sign-up, nothing uploaded.`,
+      `${matches.length} free tool${matches.length === 1 ? '' : 's'} for “${query}” on ShareOnWeb: ${names}. No sign-up, no accounts.`,
     ),
     openGraph: searchOg(query, slug, matches.length),
   }
@@ -199,7 +199,7 @@ export default async function SearchPage({ params }: { params: Promise<{ q: stri
 
       <footer className="border-t">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground">
-          <p>{SITE_NAME} — free online tools, no accounts, nothing uploaded.</p>
+          <p>{SITE_NAME} — free online tools, no accounts, no ads.</p>
           <div className="flex gap-4">
             <a href="/about" className="hover:text-foreground">About</a>
             <a href="/how-to-use" className="hover:text-foreground">How to use</a>

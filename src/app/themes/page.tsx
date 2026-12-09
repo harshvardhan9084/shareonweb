@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMeta({
   path: '/themes',
   // ≤70 chars (Bing rule): "All 17 tool themes · ShareOnWeb".
   title: `All ${CATEGORIES.length} tool themes · ${SITE_NAME}`,
-  description: `Every ShareOnWeb tool sorted into ${CATEGORIES.length} working themes — transfer, meet, create, files, images, audio, calculators, converters, security and more. ${LIVE_TOOL_COUNT} free tools, no accounts, nothing uploaded.`,
+  description: `Every ShareOnWeb tool sorted into ${CATEGORIES.length} working themes — transfer, meet, create, files, images, audio, calculators, converters, security and more. ${LIVE_TOOL_COUNT} free tools, no accounts, no ads.`,
   keywords: [
     'tool categories',
     'browser tool themes',

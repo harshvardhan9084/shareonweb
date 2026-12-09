@@ -69,7 +69,7 @@ const related: RelatedEntry[] = [
   {
     href: '/roadmap',
     label: 'The roadmap',
-    note: 'What is being built right now and what is queued next — your request joins this list the moment it is understood.',
+    note: 'What is planned and what just shipped — your request joins this list the moment it is understood.',
   },
   {
     href: '/changelog',
@@ -139,7 +139,7 @@ export function FeatureRequestView() {
       '',
       '## Context',
       `- Filed from: ${SITE_URL}/feature-request`,
-      `- Site: ShareOnWeb — ${LIVE_TOOL_COUNT} instant browser tools + live sessions, no accounts`,
+      `- Site: ShareOnWeb — ${LIVE_TOOL_COUNT} free browser tools (instant + live sessions), no accounts`,
     ].join('\n')
     params.set('body', body)
     return `${GITHUB_REPO_URL}/issues/new?${params.toString()}`

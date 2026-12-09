@@ -208,7 +208,7 @@ export function Header() {
       })
       navigate({ name: 'session', code: session.code })
     } catch (err) {
-      toast.error('Could not rejoin — that room may have expired. Sessions live 24 h.')
+      toast.error('Could not rejoin — that session may have expired. Sessions live 24 h.')
       void err
     } finally {
       setRejoining(null)

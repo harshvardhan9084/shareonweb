@@ -31,15 +31,17 @@ export function HowToUseView() {
       <div className="space-y-4">
         <ProseH2 id="instant-tools">1. Instant tools: open, use, done</ProseH2>
         <ProseP>
-          Every tool in the catalog runs at its own address — /zip, /image, /qr, /json
-          and so on. Open one and it is live: pick a file or paste text, get the
-          result. The work happens in your browser, so the network is not in the way.
+          Nearly every tool in the catalog runs at its own address — /zip, /image,
+          /qr, /json and so on. Open one and it is live: pick a file or paste text,
+          get the result. The work happens in your browser, so the network is not
+          in the way — and the few tools that do touch the network say so on their
+          own pages before you run anything.
         </ProseP>
         <ProseUL
           items={[
             'Type what you want into the home-page search — “compress images for a form”, “make a qr for my wifi” — and press Enter to search; arrow down to a suggestion and Enter opens that tool.',
             'Each tool page has its own notes: what it does, what it deliberately will not do, and answers to common questions at the bottom.',
-            'Nothing to clean up afterwards: close the tab and there is nothing left, because nothing was sent anywhere.',
+            'Nothing to clean up afterwards: close the tab and there is nothing left, because the tools that send nothing anywhere sent nothing.',
           ]}
         />
         <div className="flex flex-wrap gap-2.5 pt-1">
@@ -72,7 +74,7 @@ export function HowToUseView() {
         </div>
         <ProseUL
           items={[
-            'Join by typing the code at the top of the home page, scanning a QR, or opening the session link the host shares.',
+            'Join by typing the code on Discover, scanning a QR, or opening the session link the host shares.',
             'Sessions live for 24 hours and then are gone — including everything that passed through them.',
             'If the connection dips mid-transfer, the session reconnects and unsent files stay queued on your side.',
           ]}
@@ -97,7 +99,7 @@ export function HowToUseView() {
         <dl className="overflow-hidden rounded-xl border text-sm">
           {[
             ['/ or s', 'Focus the search box on Discover'],
-            ['t', 'Jump to the tool catalog'],
+            ['t', 'Scroll to the tool catalog (on Discover)'],
             ['g then h / s / c', 'Discover / My Sessions / Help Center'],
             ['m', 'Open the menu (every page is in it)'],
             ['⌘K or Ctrl K', 'Command palette: start any tool, join a code'],

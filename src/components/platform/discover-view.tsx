@@ -453,7 +453,7 @@ export function DiscoverView() {
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border bg-accent/60 py-1 pl-2.5 pr-3 text-xs font-medium text-foreground">
               <span aria-hidden="true" className="sow-dot-live size-1.5 rounded-full bg-positive" />
-              {liveCount} free tools — no sign-up, nothing uploaded
+              {liveCount} free tools — no sign-up
             </p>
             <h1 className="mt-4 max-w-[24ch] font-display text-[clamp(2.4rem,5.6vw,4.1rem)] font-bold leading-[1.02] tracking-[-0.02em]">
               Every tool you need,{' '}
@@ -463,7 +463,7 @@ export function DiscoverView() {
               Zip, convert, compress, hash, format, generate —{' '}
               <span className="font-semibold text-foreground">{liveCount} tools</span> that run
               right in your browser. Need two devices? Share files, screens and calls live with a
-              code. <span className="font-semibold text-primary">Free, no accounts, nothing uploaded.</span>
+              code. <span className="font-semibold text-primary">Free, no accounts — and the few server-assisted tools say so by name.</span>
             </p>
 
             {/* the search: the hero's main object, filled button inside.
@@ -817,13 +817,13 @@ export function DiscoverView() {
             id="how-it-works"
             className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
           >
-            Three steps, every tool
+            Three steps, every live session
           </h2>
           <ol className="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-3">
             {[
               {
                 title: 'Open a tool',
-                body: 'One click creates a temporary session for it. Nothing to configure.',
+                body: 'One click creates a temporary session. Nothing to configure.',
               },
               {
                 title: 'Share the code',

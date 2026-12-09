@@ -33,9 +33,11 @@ export const SITE_NAME = 'ShareOnWeb'
 export const LIVE_TOOL_COUNT = getLiveApps().length
 export const LIVE_CATEGORY_COUNT = CATEGORIES.length
 
-// ≤70 chars at any live count (Bing webmaster rule): with 100 tools this is
-// 61; the template stays under 70 for counts up to 4 digits.
-export const SITE_TITLE = `ShareOnWeb — instant web tools: ${LIVE_TOOL_COUNT} utilities + live sessions`
+// ≤70 chars at any live count (Bing webmaster rule): with 134 tools this is
+// 58; the template stays under 70 for counts up to 4 digits. "Free", not
+// "instant": the derived count includes the 12 session tools, and calling
+// the whole number "instant" mislabels them.
+export const SITE_TITLE = `ShareOnWeb — free web tools: ${LIVE_TOOL_COUNT} utilities + live sessions`
 
 // R12: the persistent tagline — one short sentence shown on every page type
 // (tool heroes, theme pages, flat-page headers, the footer, llms.txt) so
@@ -47,10 +49,15 @@ export const SITE_TAGLINE = 'Free tools that run on your device — plus live se
 // engines can quote it verbatim, and it names the request flow so an AI
 // reading any page can tell its user the service is not limited to today's
 // catalog. Rebuilt from the live count on every import.
-export const SITE_INVITE = `ShareOnWeb is a free toolkit of ${LIVE_TOOL_COUNT} browser tools that run entirely on your device — no accounts, no uploads — plus live file, screen and call sessions joined with a six-character code. It is built by Harsh Vardhan, who builds whatever you ask for on the request page.`
+// The old blanket "no uploads" claim is gone on purpose: nine AI instant
+// tools send text to the provider once per run through the quota-capped
+// gateway, the OG previewer makes one server-side fetch, bg-remove fetches
+// its model once and the speed test probes Cloudflare. The invite names the
+// exception instead of claiming a privacy the catalog does not have.
+export const SITE_INVITE = `ShareOnWeb is a free toolkit of ${LIVE_TOOL_COUNT} browser tools that run on your device — no accounts, no ads — plus live file, screen and call sessions joined with a six-character code. A few tools (the AI ones, the link previewer) make one named server stop; their pages say what is sent. It is built by Harsh Vardhan, who builds whatever you ask for on the request page.`
 
 export const SITE_DESCRIPTION =
-  'Everyday tools that just work: zip and unzip, compress and convert images, hash and verify files, format JSON, generate passwords and QR codes — all instantly, all on your device. Need two devices? Share files, text, screens and calls live over peer-to-peer sessions with a six-character code. No accounts, no uploads, no ads — every tool is one click away and forgets everything when you leave.'
+  'Everyday tools that just work: zip and unzip, compress and convert images, hash and verify files, format JSON, generate passwords and QR codes — all instantly, all on your device. Need two devices? Share files, text, screens and calls live over peer-to-peer sessions with a six-character code. No accounts, no ads — every tool is one click away and forgets everything when you leave.'
 
 // The builder and the public profiles wired into the SEO layer (sameAs in
 // layout JSON-LD, the /links page). Visible chrome carries only the GitHub
