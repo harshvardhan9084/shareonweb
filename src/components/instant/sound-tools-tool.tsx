@@ -158,6 +158,17 @@ export function SoundToolsTool() {
   const [metroOn, setMetroOn] = useState(false)
   const [beatFlash, setBeatFlash] = useState(-1)
   const [taps, setTaps] = useState<number[]>([])
+  // The scheduler interval is created once per start, so it would otherwise
+  // read render-time bpm/beatsPerBar/accent forever and the tempo input,
+  // slider, meter select and accent switch would silently no-op while the
+  // metronome runs. The loop reads them through these refs, kept in sync
+  // below, so the controls stay live mid-play.
+  const bpmRef = useRef(bpm)
+  const beatsPerBarRef = useRef(beatsPerBar)
+  const accentRef = useRef(accent)
+  useEffect(() => { bpmRef.current = bpm }, [bpm])
+  useEffect(() => { beatsPerBarRef.current = beatsPerBar }, [beatsPerBar])
+  useEffect(() => { accentRef.current = accent }, [accent])
   const metroRefs = useRef<{
     ctx: AudioContext | null
     timer: number
@@ -236,13 +247,17 @@ export function SoundToolsTool() {
         stream.getTracks().forEach((t) => t.stop())
         return
       }
+      // park the stream in the ref before anything that can throw — if
+      // context setup fails below, the catch (and stopEverything, and
+      // unmount) must be able to release it, or the mic stays hot with the
+      // UI showing "stopped"
+      meterRefs.current.stream = stream
       const ctx = new AudioContext()
+      meterRefs.current.ctx = ctx
       const src = ctx.createMediaStreamSource(stream)
       const analyser = ctx.createAnalyser()
       analyser.fftSize = 2048
       src.connect(analyser)
-      meterRefs.current.ctx = ctx
-      meterRefs.current.stream = stream
       meterRefs.current.min = 100
       meterRefs.current.max = -100
       meterRefs.current.sum = 0
@@ -270,10 +285,20 @@ export function SoundToolsTool() {
       }
       meterRefs.current.raf = requestAnimationFrame(loop)
     } catch (e) {
+      // half-built meter: release everything that exists before reporting —
+      // the error must never hide a live capture
+      const m = meterRefs.current
+      if (m.raf) cancelAnimationFrame(m.raf)
+      m.raf = 0
+      m.stream?.getTracks().forEach((t) => t.stop())
+      m.stream = null
+      void m.ctx?.close().catch(() => undefined)
+      m.ctx = null
+      setMeterOn(false)
       setMeterError(
         e instanceof Error && e.name === 'NotAllowedError'
           ? 'Microphone permission was denied — the meter only works with mic access, and nothing is recorded even when it is granted.'
-          : 'No microphone was available. Check that a input device is connected and not held by another app.',
+          : 'No microphone was available, or the audio input could not be opened — check that an input device is connected and not held by another app.',
       )
     }
   }
@@ -340,13 +365,15 @@ export function SoundToolsTool() {
         stream.getTracks().forEach((t) => t.stop())
         return
       }
+      // park the stream in the ref before anything that can throw — same
+      // hot-mic guard as the meter above
+      tunerRefs.current.stream = stream
       const ctx = new AudioContext()
+      tunerRefs.current.ctx = ctx
       const src = ctx.createMediaStreamSource(stream)
       const analyser = ctx.createAnalyser()
       analyser.fftSize = 1024
       src.connect(analyser)
-      tunerRefs.current.ctx = ctx
-      tunerRefs.current.stream = stream
       setTunerOn(true)
       const buf = new Float32Array(analyser.fftSize)
       const loop = (ts: number) => {
@@ -362,10 +389,20 @@ export function SoundToolsTool() {
       }
       tunerRefs.current.raf = requestAnimationFrame(loop)
     } catch (e) {
+      // half-built tuner: release everything that exists before reporting —
+      // the error must never hide a live capture
+      const u = tunerRefs.current
+      if (u.raf) cancelAnimationFrame(u.raf)
+      u.raf = 0
+      u.stream?.getTracks().forEach((t) => t.stop())
+      u.stream = null
+      void u.ctx?.close().catch(() => undefined)
+      u.ctx = null
+      setTunerOn(false)
       setTunerError(
         e instanceof Error && e.name === 'NotAllowedError'
           ? 'Microphone permission was denied — the tuner listens but never records.'
-          : 'No microphone was available for pitch detection.',
+          : 'No microphone was available, or the audio input could not be opened for pitch detection.',
       )
     }
   }
@@ -381,14 +418,14 @@ export function SoundToolsTool() {
     const timer = window.setInterval(() => {
       const r = metroRefs.current
       if (!r.ctx) return
-      const spb = 60 / bpm
+      const spb = 60 / bpmRef.current
       while (r.nextTime < r.ctx.currentTime + 0.12) {
         const beat = r.beatInBar
         const click = r.ctx.createOscillator()
         const g = r.ctx.createGain()
-        click.frequency.value = accent && beat === 0 ? 1600 : 1100
+        click.frequency.value = accentRef.current && beat === 0 ? 1600 : 1100
         g.gain.setValueAtTime(0.001, r.nextTime)
-        g.gain.exponentialRampToValueAtTime(accent && beat === 0 ? 0.5 : 0.3, r.nextTime + 0.004)
+        g.gain.exponentialRampToValueAtTime(accentRef.current && beat === 0 ? 0.5 : 0.3, r.nextTime + 0.004)
         g.gain.exponentialRampToValueAtTime(0.001, r.nextTime + 0.06)
         click.connect(g)
         g.connect(r.ctx.destination)
@@ -396,7 +433,7 @@ export function SoundToolsTool() {
         click.stop(r.nextTime + 0.08)
         r.pending.push({ time: r.nextTime, beat })
         r.nextTime += spb
-        r.beatInBar = (r.beatInBar + 1) % beatsPerBar
+        r.beatInBar = (r.beatInBar + 1) % beatsPerBarRef.current
       }
     }, 25)
     metroRefs.current.timer = timer

@@ -373,8 +373,10 @@ export function OcrStudioTool() {
   // run starts (fresh drop or "Re-run with current settings").
   useEffect(() => {
     if (!anyPre || !previewFile) {
-      setPreviewUrl(null)
-      return
+      // Deferred reset — state updates go through the house setTimeout(0)
+      // probe (with cleanup) instead of running synchronously in the effect.
+      const t = window.setTimeout(() => setPreviewUrl(null), 0)
+      return () => window.clearTimeout(t)
     }
     const token = ++previewRun.current
     let alive = true

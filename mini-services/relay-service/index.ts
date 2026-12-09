@@ -1183,6 +1183,17 @@ function registerAcked(socket: Socket, event: string, handler: (payload: any, ac
   });
 }
 
+const STROKE_COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
+
+/**
+ * Stroke colors are whitelisted to hex before storage: they are echoed to
+ * peers and end up inside SVG attributes in the client's export, so any
+ * other string falls back to the default ink instead of being trusted.
+ */
+function coerceStrokeColor(raw: unknown): string {
+  return typeof raw === "string" && STROKE_COLOR_RE.test(raw) ? raw : "#000000";
+}
+
 io.on("connection", (socket) => {
   // -- join -----------------------------------------------------------------
   registerAcked(socket, "join", (payload, ack) => {
@@ -1547,7 +1558,7 @@ io.on("connection", (socket) => {
         // socket.id — a reconnect (new socket.id) or reload must not forfeit
         // undo rights over strokes that are still on the board.
         ownerId: ctx.participant.clientId,
-        color: typeof payload?.color === "string" ? payload.color : "#000000",
+        color: coerceStrokeColor(payload?.color),
         size: Number.isFinite(Number(payload?.size)) ? Number(payload?.size) : 4,
         mode: payload?.mode === "erase" ? "erase" : "draw",
         points: [],
@@ -1558,18 +1569,38 @@ io.on("connection", (socket) => {
       }
     }
 
+    // Ingest is the sanitizer: only finite [x, y] pairs are stored, truncated
+    // at MAX_STROKE_POINTS. The sanitized batch below is what peers receive —
+    // re-broadcasting the raw payload (up to 5MB, unvalidated) would ship
+    // megabyte frames and make peer boards diverge from this trimmed stroke.
+    // It is the per-segment DELTA, not the whole stored array: receivers
+    // append each echo to the stroke, so the full array would duplicate
+    // every earlier point on every flush.
+    const batch: number[][] = [];
     if (Array.isArray(payload?.points)) {
       for (const p of payload.points as unknown[]) {
         if (stroke.points.length >= MAX_STROKE_POINTS) break;
         if (Array.isArray(p) && p.length >= 2) {
           const x = Number(p[0]);
           const y = Number(p[1]);
-          if (Number.isFinite(x) && Number.isFinite(y)) stroke.points.push([x, y]);
+          if (Number.isFinite(x) && Number.isFinite(y)) {
+            stroke.points.push([x, y]);
+            batch.push([x, y]);
+          }
         }
       }
     }
 
-    socket.to(ctx.code).emit("draw:segment", payload); // EXCEPT sender, same payload
+    // EXCEPT sender — the coerced shape storage keeps (relay-tagged ownerId,
+    // whitelisted color, validated batch), never the raw payload.
+    socket.to(ctx.code).emit("draw:segment", {
+      strokeId: stroke.strokeId,
+      ownerId: stroke.ownerId,
+      color: stroke.color,
+      size: stroke.size,
+      mode: stroke.mode,
+      points: batch,
+    });
     touchRoom(ctx.code);
     ack({ ok: true });
   });

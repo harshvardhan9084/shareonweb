@@ -1082,6 +1082,9 @@ export function MetaScrubTool() {
   const thumbUrlRef = useRef<string | null>(null)
   const proofUrlRef = useRef<string | null>(null)
   const sourceUrlRef = useRef<string | null>(null)
+  /** Intake epoch — bumped at every drop so a slower, older parse can never
+   *  write its analysis or preview URLs over a newer file's panel. */
+  const fileGenRef = useRef(0)
 
   useEffect(() => {
     return () => {
@@ -1094,6 +1097,9 @@ export function MetaScrubTool() {
   const handleFile = useCallback(async (files: File[]) => {
     const file = files[0]
     if (!file) return
+    // This intake takes over the parse epoch — any older, still-running drop
+    // becomes inert and can no longer write over this file's panel.
+    const myGen = ++fileGenRef.current
     setError(null)
     setScrub(null)
     setAnalysis(null)
@@ -1113,6 +1119,9 @@ export function MetaScrubTool() {
     if (file.size > MAX_BYTES) {
       setFileInfo(null)
       fileRef.current = null
+      // No parse will run for this intake, so release the spinner an in-flight,
+      // now-superseded drop left up — its finally no longer owns the busy flag.
+      setBusy(false)
       setError(
         `That photo is ${formatBytes(file.size)} — this page caps at 100 MB per photo, because the scrub holds the file in memory twice. Use a desktop tool for anything bigger.`,
       )
@@ -1123,6 +1132,8 @@ export function MetaScrubTool() {
     setBusy(true)
     try {
       const bytes = new Uint8Array(await file.arrayBuffer()) as Bytes
+      // A newer drop arrived while this one was reading — it owns the panel.
+      if (fileGenRef.current !== myGen) return
       const format = detectFormat(bytes)
       if (!format) {
         setFileInfo(null)
@@ -1133,6 +1144,12 @@ export function MetaScrubTool() {
         return
       }
       const a = await analyze(bytes, format)
+      if (fileGenRef.current !== myGen) {
+        // Superseded mid-parse: the newer drop owns the panel. Release the
+        // thumbnail URL this run minted so it cannot leak.
+        if (a.thumbnailUrl) URL.revokeObjectURL(a.thumbnailUrl)
+        return
+      }
       if (a.thumbnailUrl) {
         thumbUrlRef.current = a.thumbnailUrl
       } else {
@@ -1144,11 +1161,15 @@ export function MetaScrubTool() {
       }
       setAnalysis(a)
     } catch (err) {
+      // A superseded run's failure must not clobber the newer file's panel.
+      if (fileGenRef.current !== myGen) return
       setFileInfo(null)
       fileRef.current = null
       setError(err instanceof Error ? err.message : 'Could not parse that file.')
     } finally {
-      setBusy(false)
+      // Only the still-current run owns the busy flag; a superseded one leaves
+      // it to the newer drop that replaced it.
+      if (fileGenRef.current === myGen) setBusy(false)
     }
   }, [])
 

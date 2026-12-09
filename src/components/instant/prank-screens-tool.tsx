@@ -159,7 +159,10 @@ export function PrankScreensTool() {
     setActive(kind)
   }, [])
 
-  const onTripleTap = useCallback(() => {
+  const onTripleTap = useCallback((e: React.PointerEvent) => {
+    // Multi-touch guard: a 3-finger palm resting on the screen must not read
+    // as three taps and spring the exit instantly.
+    if (!e.isPrimary) return
     const now = Date.now()
     const recent = tapTimesRef.current.filter((t) => now - t < TAP_WINDOW_MS)
     recent.push(now)
@@ -194,6 +197,17 @@ export function PrankScreensTool() {
       ownedFullscreenRef.current = false
     }
   }, [active])
+
+  // Unmount-only cleanup: navigating away mid-prank must not strand the next
+  // page in full screen. Gated on the ownership ref, so a full screen the
+  // user (or another surface) entered is left alone.
+  useEffect(() => {
+    return () => {
+      if (!ownedFullscreenRef.current) return
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+      ownedFullscreenRef.current = false
+    }
+  }, [])
 
   // Shared exit keys: Esc x3 within 1.5s exits; bare F re-requests full screen
   // (a no-op when already fullscreen, and never hijacks Ctrl/Cmd+F).
@@ -281,6 +295,10 @@ export function PrankScreensTool() {
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return
+      // F is the fullscreen key (the shared exit-keys effect handles it) — it
+      // must not also count as typing, or the cheat sheet's "F requests full
+      // screen" line would be wrong.
+      if (e.key.toLowerCase() === 'f') return
       if (e.key.length !== 1) return
       e.preventDefault()
       lastTypeAtRef.current = Date.now()
@@ -307,7 +325,9 @@ export function PrankScreensTool() {
   return (
     <div className="space-y-4">
       {/* The honest channel: screen readers always hear the truth; visually
-          nothing spoils the gag, and the overlays themselves are aria-hidden. */}
+          nothing spoils the gag. The overlays take focus, so they are not
+          aria-hidden — they carry honest labels instead, and only the inner
+          decoration stays hidden. */}
       <p role="status" className="sr-only">
         {active
           ? 'A harmless prank screen is currently covering the page. Nothing is installing and nothing is being sent. To leave it: press Escape three times within about one and a half seconds, or triple-tap the percentage number on the update screen or the command line on the hacker typer.'
@@ -379,8 +399,7 @@ export function PrankScreensTool() {
         <div
           ref={overlayRef}
           tabIndex={-1}
-          role="presentation"
-          aria-hidden="true"
+          aria-label="Fake update screen — a harmless prank. Press Escape three times to exit."
           className="fixed inset-0 z-50 select-none bg-[#005a9e] text-white outline-none"
         >
           <div className="flex h-full flex-col items-center justify-center px-6 text-center">
@@ -413,8 +432,7 @@ export function PrankScreensTool() {
         <div
           ref={overlayRef}
           tabIndex={-1}
-          role="presentation"
-          aria-hidden="true"
+          aria-label="Fake terminal — a harmless prank. Press Escape three times to exit."
           className="fixed inset-0 z-50 select-none bg-black text-[#00ff41] outline-none"
         >
           <style>{'@keyframes prank-cursor-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }'}</style>

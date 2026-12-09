@@ -261,8 +261,10 @@ function cropDragRect(
 }
 
 /** Otsu's threshold from a luma histogram, sampled on a small offscreen copy
- *  of the bitmap so big images stay cheap. Returns null when pixels cannot
- *  be read on this device. */
+ *  of the bitmap so big images stay cheap. Fully transparent pixels are
+ *  skipped — cutouts often store opaque black RGB under alpha 0, which would
+ *  otherwise drag the auto threshold onto the empty region. Returns null
+ *  when pixels cannot be read on this device, 128 when nothing is visible. */
 function otsuThreshold(bm: ImageBitmap): number | null {
   try {
     const k = Math.min(1, 512 / Math.max(bm.width, bm.height))
@@ -274,11 +276,18 @@ function otsuThreshold(bm: ImageBitmap): number | null {
     ctx.drawImage(bm, 0, 0, w, h)
     const data = ctx.getImageData(0, 0, w, h).data
     const hist = new Array<number>(256).fill(0)
+    let total = 0
     for (let i = 0; i < data.length; i += 4) {
+      // Alpha 0 carries no visible luma — binning it would let the empty
+      // region of a cutout decide the threshold.
+      if (data[i + 3] === 0) continue
       const l = Math.round(0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2])
       hist[l]++
+      total++
     }
-    const total = w * h
+    // Nothing visible to analyse (an empty frame): keep the neutral default
+    // instead of letting an all-zero histogram decide.
+    if (total === 0) return 128
     let sum = 0
     for (let i = 0; i < 256; i++) sum += i * hist[i]
     let sumB = 0
@@ -397,6 +406,14 @@ export function ImageTool() {
   const [compareIdx, setCompareIdx] = useState(0)
   const [comparePos, setComparePos] = useState(50)
   const outUrlsRef = useRef<string[]>([])
+  // Epoch for the batch loop: bumped on unmount so a run that outlives the
+  // component aborts and releases the URLs it already minted, instead of
+  // adopting object URLs nothing will ever revoke.
+  const batchEpochRef = useRef(0)
+  // Mirror of the images array, kept in step at every commit (handleFiles,
+  // reset), so the crop fields can be seeded from the post-commit first
+  // image synchronously — even when two drops race through the decode loop.
+  const imagesRef = useRef<InputImage[]>([])
 
   // Live proof preview: the first image re-encoded through the same encode()
   // path "Process now" uses, refreshed a beat after any control changes —
@@ -452,6 +469,9 @@ export function ImageTool() {
   const previewUrlRef = useRef<string | null>(null)
   const mintedForRef = useRef<File | null>(null)
   const wrapRef = useRef<HTMLDivElement | null>(null)
+  // The interactive crop box: focused after a drag from the box or from a
+  // handle, so arrow-key nudging keeps working either way.
+  const cropBoxRef = useRef<HTMLDivElement | null>(null)
   const dragRef = useRef<CropDragState | null>(null)
 
   const originalSize = useMemo(() => images.reduce((s, i) => s + i.file.size, 0), [images])
@@ -510,6 +530,13 @@ export function ImageTool() {
     proofRunRef.current++
   }, [])
 
+  // Same pattern as bumpProofRun, for the batch epoch: the lint forbids
+  // ref mutation inside a cleanup body, so the unmount bump lives in a
+  // stable callback.
+  const bumpBatchEpoch = useCallback(() => {
+    batchEpochRef.current++
+  }, [])
+
   // Live proof: 400ms after the last change to anything the first image's
   // encode reads, re-encode just that image. Dragging the crop box updates
   // state at pointer-move rate, so the debounce means the encode starts only
@@ -535,8 +562,9 @@ export function ImageTool() {
   useEffect(() => {
     return () => {
       for (const u of outUrlsRef.current) URL.revokeObjectURL(u)
+      bumpBatchEpoch()
     }
-  }, [])
+  }, [bumpBatchEpoch])
 
   // Reference aspect for the linked width/height fields: the first image in
   // the batch. Encoding itself already derives each file's own height from
@@ -622,8 +650,14 @@ export function ImageTool() {
       accepted.push({ file, bitmap })
     }
     if (accepted.length > 0) {
-      setImages((prev) => [...prev, ...accepted])
-      const b0 = accepted[0].bitmap
+      const next = [...imagesRef.current, ...accepted]
+      imagesRef.current = next
+      setImages(next)
+      // The crop box, live preview and proof all target images[0] — the
+      // FIRST image — so the fields are seeded from that image's bounds.
+      // On an append that is the already-loaded first image, not the file
+      // that just arrived.
+      const b0 = next[0].bitmap
       setCropX(0)
       setCropY(0)
       setCropW(b0.width)
@@ -642,6 +676,7 @@ export function ImageTool() {
   }, [clearOutputs])
 
   function reset() {
+    imagesRef.current = []
     setImages([])
     clearOutputs()
     setError(null)
@@ -793,6 +828,10 @@ export function ImageTool() {
           ctx.drawImage(small, 0, 0, gw, gh, 0, 0, w, h)
         }
       } else if (mode === 'bw') {
+        // Paint the frame first — unlike crop/rotate/flip/pixelate, this
+        // branch drew nothing, so every B&W export encoded a blank canvas.
+        // The loop below only touches RGB, so transparency survives.
+        ctx.drawImage(work, 0, 0, w, h)
         const frame = ctx.getImageData(0, 0, w, h)
         const px = frame.data
         const th = Math.min(255, Math.max(0, Math.round(bwThreshold)))
@@ -862,10 +901,24 @@ export function ImageTool() {
   async function run() {
     setBusy(true)
     setError(null)
+    const myEpoch = batchEpochRef.current
     const out: OutputImage[] = []
+    // URLs minted by an aborted or failed run have no owner — release them.
+    const discardRun = () => {
+      for (const o of out) {
+        URL.revokeObjectURL(o.url)
+        URL.revokeObjectURL(o.srcUrl)
+      }
+    }
     try {
       for (const img of images) {
         const o = await encode(img)
+        // After every await: a run that outlived its component must not
+        // adopt URLs nothing revokes — abort and release what it minted.
+        if (myEpoch !== batchEpochRef.current) {
+          discardRun()
+          return
+        }
         out.push({ ...o, url: URL.createObjectURL(o.blob), srcUrl: URL.createObjectURL(img.file) })
       }
       for (const u of outUrlsRef.current) URL.revokeObjectURL(u)
@@ -874,11 +927,7 @@ export function ImageTool() {
       setCompareIdx(0)
       setComparePos(50)
     } catch (e) {
-      // URLs minted before the failure have no owner — release them
-      for (const o of out) {
-        URL.revokeObjectURL(o.url)
-        URL.revokeObjectURL(o.srcUrl)
-      }
+      discardRun()
       setError(
         e instanceof Error && e.message === 'crop-size'
           ? 'The rectangle needs a width and a height of at least 1 pixel each.'
@@ -994,7 +1043,10 @@ export function ImageTool() {
       origRatio: srcH > 0 ? srcW / srcH : 1,
     }
     e.currentTarget.setPointerCapture(e.pointerId)
-    e.currentTarget.focus()
+    // Focus the box itself — a handle span is not focusable, and the box
+    // now lives outside the handles' layer — so arrow keys keep working
+    // after a drag from either surface.
+    cropBoxRef.current?.focus()
     e.preventDefault()
   }
 
@@ -1198,56 +1250,81 @@ export function ImageTool() {
                         : ''}
                     </p>
                     <div
-                      ref={wrapRef}
-                      className="relative mx-auto mt-3 overflow-hidden rounded-lg border bg-background"
+                      className="relative mx-auto mt-3"
                       style={{
                         aspectRatio: `${srcW} / ${srcH}`,
                         width: `min(100%, calc(420px * ${srcW / srcH}))`,
                         maxHeight: 420,
                       }}
                     >
-                      {previewUrl && (
-                        <img
-                          src={previewUrl}
-                          alt="First image with the crop rectangle overlay"
-                          className="block h-full w-full"
-                          draggable={false}
-                        />
-                      )}
+                      {/* Clipping frame: the dimming shadow must not spill
+                          past the image, so the picture and the crop box are
+                          clipped here while the handles overhang freely. */}
+                      <div ref={wrapRef} className="absolute inset-0 overflow-hidden rounded-lg border bg-background">
+                        {previewUrl && (
+                          <img
+                            src={previewUrl}
+                            alt="First image with the crop rectangle overlay"
+                            className="block h-full w-full"
+                            draggable={false}
+                          />
+                        )}
+                        <div
+                          ref={cropBoxRef}
+                          role="group"
+                          tabIndex={0}
+                          aria-label="Crop selection — arrow keys move, Shift+Arrow moves faster, Alt+Arrow resizes from the bottom-right corner"
+                          className="absolute cursor-move touch-none outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          style={{
+                            left: `${(dispX / srcW) * 100}%`,
+                            top: `${(dispY / srcH) * 100}%`,
+                            width: `${(dispW / srcW) * 100}%`,
+                            height: `${(dispH / srcH) * 100}%`,
+                            boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.45)',
+                            border: '1.5px solid rgba(255, 255, 255, 0.95)',
+                          }}
+                          onPointerDown={beginCropDrag}
+                          onPointerMove={moveCropDrag}
+                          onPointerUp={endCropDrag}
+                          onPointerCancel={endCropDrag}
+                          onKeyDown={onCropKeyDown}
+                        >
+                          {gridOn && (
+                            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                              <div className="absolute inset-y-0 left-1/3 w-px bg-white/70" />
+                              <div className="absolute inset-y-0 left-2/3 w-px bg-white/70" />
+                              <div className="absolute inset-x-0 top-1/3 h-px bg-white/70" />
+                              <div className="absolute inset-x-0 top-2/3 h-px bg-white/70" />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      {/* Handle layer: outside the clipping frame, so edge
+                          grips overhang instead of being cut. The layer
+                          ignores pointers; each grip re-enables them and
+                          centers a visible handle in a 44 px hit area. */}
                       <div
-                        role="group"
-                        tabIndex={0}
-                        aria-label="Crop selection — arrow keys move, Shift+Arrow moves faster, Alt+Arrow resizes from the bottom-right corner"
-                        className="absolute cursor-move touch-none outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        aria-hidden="true"
+                        className="pointer-events-none absolute"
                         style={{
                           left: `${(dispX / srcW) * 100}%`,
                           top: `${(dispY / srcH) * 100}%`,
                           width: `${(dispW / srcW) * 100}%`,
                           height: `${(dispH / srcH) * 100}%`,
-                          boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.45)',
-                          border: '1.5px solid rgba(255, 255, 255, 0.95)',
                         }}
-                        onPointerDown={beginCropDrag}
-                        onPointerMove={moveCropDrag}
-                        onPointerUp={endCropDrag}
-                        onPointerCancel={endCropDrag}
-                        onKeyDown={onCropKeyDown}
                       >
-                        {gridOn && (
-                          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-                            <div className="absolute inset-y-0 left-1/3 w-px bg-white/70" />
-                            <div className="absolute inset-y-0 left-2/3 w-px bg-white/70" />
-                            <div className="absolute inset-x-0 top-1/3 h-px bg-white/70" />
-                            <div className="absolute inset-x-0 top-2/3 h-px bg-white/70" />
-                          </div>
-                        )}
                         {HANDLES.map((h) => (
                           <span
                             key={h}
                             data-handle={h}
-                            aria-hidden="true"
-                            className={`absolute size-4 rounded-[3px] border border-stone-400/70 bg-white shadow-sm ${HANDLE_POS[h]}`}
-                          />
+                            className={`pointer-events-auto absolute flex size-11 touch-none items-center justify-center ${HANDLE_POS[h]}`}
+                            onPointerDown={beginCropDrag}
+                            onPointerMove={moveCropDrag}
+                            onPointerUp={endCropDrag}
+                            onPointerCancel={endCropDrag}
+                          >
+                            <span className="block size-6 rounded-[3px] border border-stone-400/70 bg-white shadow-sm" />
+                          </span>
                         ))}
                       </div>
                     </div>
@@ -1648,8 +1725,8 @@ export function ImageTool() {
             />
           </div>
           <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-            {outputs.map((o) => (
-              <li key={o.name} className="flex items-center gap-3 rounded-xl border bg-card p-3">
+            {outputs.map((o, i) => (
+              <li key={`${i}-${o.name}`} className="flex items-center gap-3 rounded-xl border bg-card p-3">
                 <img
                   src={o.url}
                   alt={`Processed result ${o.name}`}

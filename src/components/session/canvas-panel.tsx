@@ -58,6 +58,64 @@ const EMIT_INTERVAL_MS = 40
 // preview is a full redraw, wasteful to run per-move on large boards.
 const PREVIEW_INTERVAL_MS = 33
 const MAX_STROKES = 4000 // the relay's cap — redraw() must not walk unbounded history
+const MAX_STROKE_POINTS = 5000 // the relay's per-stroke trim cap — receivers stay in sync with it
+
+// ---------------------------------------------------------------- wire hygiene
+// Strokes are peer-controlled data: they are appended into local state and
+// interpolated into SVG attributes on export, so every field is coerced on
+// receipt with the same rules the relay applies to storage.
+const STROKE_COLOR_RE = /^#[0-9a-fA-F]{3,8}$/
+
+/** Coerce one raw wire point into a finite [x, y] pair, or null to drop it. */
+function coercePoint(raw: unknown): [number, number] | null {
+  if (!Array.isArray(raw) || raw.length < 2) return null
+  const x = Number(raw[0])
+  const y = Number(raw[1])
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null
+  return [x, y]
+}
+
+/**
+ * Coerce a peer-supplied stroke (live segment or snapshot entry) into a
+ * trusted Stroke: hex color (default ink otherwise), size clamped to the
+ * slider's 2–24 range, mode whitelisted to draw/erase, and points validated
+ * pair-by-pair, truncated at MAX_STROKE_POINTS like the relay trims storage.
+ * Returns null when the entry cannot be attributed (missing strokeId).
+ */
+function coerceStrokePayload(payload: unknown): Stroke | null {
+  if (typeof payload !== 'object' || payload === null) return null
+  const raw = payload as Record<string, unknown>
+  const strokeId = typeof raw.strokeId === 'string' && raw.strokeId ? raw.strokeId : ''
+  if (!strokeId) return null
+  const points: number[][] = []
+  if (Array.isArray(raw.points)) {
+    for (const p of raw.points) {
+      if (points.length >= MAX_STROKE_POINTS) break
+      const pair = coercePoint(p)
+      if (pair) points.push(pair)
+    }
+  }
+  return {
+    strokeId,
+    ownerId: typeof raw.ownerId === 'string' ? raw.ownerId : '',
+    color: typeof raw.color === 'string' && STROKE_COLOR_RE.test(raw.color) ? raw.color : COLORS[0],
+    size: Math.min(24, Math.max(2, Number(raw.size) || 4)),
+    mode: raw.mode === 'erase' ? 'erase' : 'draw',
+    points,
+  }
+}
+
+/** Escape a string for safe use inside a double-quoted XML attribute — SVG
+ * export interpolates peer-controlled values, so never trust them raw. */
+function escapeXmlAttr(value: string): string {
+  return value.replace(/[&<>"']/g, (ch) => {
+    if (ch === '&') return '&amp;'
+    if (ch === '<') return '&lt;'
+    if (ch === '>') return '&gt;'
+    if (ch === '"') return '&quot;'
+    return '&#39;'
+  })
+}
 
 type TemplateId = 'blank' | 'grid' | 'swimlane' | 'retro'
 
@@ -298,6 +356,9 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
   const wrapRef = useRef<HTMLDivElement>(null)
   const strokesRef = useRef<Stroke[]>([])
   const currentRef = useRef<Stroke | null>(null)
+  // The pointer that owns the active stroke — a second finger's moves and
+  // ups must never mutate or commit a stroke they did not start.
+  const activePointerIdRef = useRef<number | null>(null)
   const pendingRef = useRef<number[][]>([])
   const lastEmitRef = useRef(0)
   // In-flight SHAPE drag: the frozen tool kind plus the two anchor points.
@@ -388,7 +449,9 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
 
   // Canvas sizing (DPR aware) + initial strokes.
   useEffect(() => {
-    strokesRef.current = initialStrokesRef.current.map((s) => ({ ...s, points: [...s.points] }))
+    strokesRef.current = initialStrokesRef.current
+      .map((s) => coerceStrokePayload(s))
+      .filter((s): s is Stroke => s !== null)
     // Claim strokes this tab drew before a reload — the first snapshot can
     // arrive before this panel subscribes to 'state', so the mount prop is
     // the only chance to attribute them (stable clientId tagging).
@@ -420,7 +483,9 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
   const reconcile = useCallback(
     (snapStrokes: Stroke[]) => {
       const current = currentRef.current
-      strokesRef.current = snapStrokes.map((s) => ({ ...s, points: [...s.points] }))
+      strokesRef.current = snapStrokes
+        .map((s) => coerceStrokePayload(s))
+        .filter((s): s is Stroke => s !== null)
       // An in-flight stroke may not be in the snapshot yet (its segments are
       // still flushing / were lost with a relay restart) — keep it alive; the
       // next flush re-creates it server-side under the same strokeId.
@@ -456,12 +521,19 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
   useEffect(() => {
     if (!client) return
     const off1 = client.on('drawsegment', (payload) => {
-      const seg = payload as Stroke
+      // Never trust the wire: coerce before the segment touches the board —
+      // a malformed or hostile payload is dropped or truncated, never
+      // spread into the stroke arrays (a spread of a huge array throws).
+      const seg = coerceStrokePayload(payload)
+      if (!seg) return
       const stroke = strokesRef.current.find((s) => s.strokeId === seg.strokeId)
       if (stroke) {
-        stroke.points.push(...seg.points)
+        for (const p of seg.points) {
+          if (stroke.points.length >= MAX_STROKE_POINTS) break
+          stroke.points.push(p)
+        }
       } else {
-        strokesRef.current.push({ ...seg, points: [...seg.points] })
+        strokesRef.current.push(seg)
         if (strokesRef.current.length > MAX_STROKES) {
           strokesRef.current = strokesRef.current.slice(-MAX_STROKES)
         }
@@ -536,6 +608,11 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     // Offline the board is view-only: strokes would be fire-and-forget into a
     // dead socket and silently vanish, so pointer drawing is blocked instead.
     if (!client || !connected) return
+    // Single-stroke-at-a-time (palm rejection): a second finger's down is
+    // ignored while a stroke is active — interleaving two pointers over one
+    // shared current/pending pair would emit stroke A's points under stroke
+    // B's id and commit the wrong stroke on release.
+    if (currentRef.current) return
     // setPointerCapture can throw for synthetic/test pointers — drawing must
     // never depend on it succeeding.
     try {
@@ -553,6 +630,7 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
       points: [p],
     }
     currentRef.current = stroke
+    activePointerIdRef.current = e.pointerId
     strokesRef.current.push(stroke)
     if (strokesRef.current.length > MAX_STROKES) {
       strokesRef.current = strokesRef.current.slice(-MAX_STROKES)
@@ -575,6 +653,9 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
   function onPointerMove(e: React.PointerEvent<HTMLCanvasElement>) {
     const current = currentRef.current
     if (!current) return
+    // Only the pointer that started the stroke may move it — a resting palm
+    // or second finger must not mutate the active geometry.
+    if (activePointerIdRef.current !== null && e.pointerId !== activePointerIdRef.current) return
     const p = normPoint(e)
     const drag = shapeDragRef.current
     if (drag) {
@@ -613,7 +694,11 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     }
   }
 
-  function onPointerUp() {
+  function onPointerUp(e: React.PointerEvent<HTMLCanvasElement>) {
+    // A stray pointer (second finger lifting, palm leaving the glass) must
+    // not commit the stroke owned by another pointerId.
+    if (activePointerIdRef.current !== null && e.pointerId !== activePointerIdRef.current) return
+    if (activePointerIdRef.current === e.pointerId) activePointerIdRef.current = null
     const current = currentRef.current
     if (!current) return
     const drag = shapeDragRef.current
@@ -723,6 +808,7 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     if (!current) return
     shapeDragRef.current = null
     currentRef.current = null
+    activePointerIdRef.current = null
     pendingRef.current = []
     strokesRef.current = strokesRef.current.filter((s) => s.strokeId !== current.strokeId)
     myStrokeIdsRef.current.delete(current.strokeId)
@@ -747,8 +833,9 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
   })
 
   // Keyboard shortcuts for the toolbar's non-destructive tools. Same rules of
-  // engagement as the platform keyboard layer: never while typing in a field,
-  // never while a dialog is open; the undo chord works even inside a field.
+  // engagement as the platform keyboard layer: never while typing in a field
+  // (the undo/redo chords included, so native text undo keeps working inside
+  // inputs), never while a dialog is open.
   // Held keys never repeat a tool or mode switch (P / E / R / O / L / A / Esc); size and color
   // keys may repeat. Clear-all is button-only — it must keep its confirmation
   // dialog. There is no selection on this board, so Del/Backspace have no
@@ -760,13 +847,17 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
         target instanceof HTMLElement && target.closest('[role="dialog"]') != null
       if (e.metaKey || e.ctrlKey) {
         const key = e.key.toLowerCase()
-        if (!inDialog && !e.altKey && key === 'z') {
-          e.preventDefault()
-          if (e.shiftKey) void redoRef.current()
-          else void undoRef.current()
-        } else if (!inDialog && !e.altKey && key === 'y') {
-          e.preventDefault()
-          void redoRef.current()
+        // Undo/redo chords obey the same typing-target rule as the plain
+        // keys: inside a field the browser's native text undo must survive.
+        if (!inDialog && !e.altKey && !isTypingTarget(target)) {
+          if (key === 'z') {
+            e.preventDefault()
+            if (e.shiftKey) void redoRef.current()
+            else void undoRef.current()
+          } else if (key === 'y') {
+            e.preventDefault()
+            void redoRef.current()
+          }
         }
         return
       }
@@ -865,7 +956,11 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
             ? `M ${px(x0 * w)},${px(y0 * h)} L ${px(x0 * w + 0.01)},${px(y0 * h + 0.01)}`
             : `M ${s.points.map(([x, y]) => `${px(x * w)},${px(y * h)}`).join(' L ')}`
         const erase = s.mode === 'erase'
-        return `<path d="${d}" fill="none" stroke="${erase ? CANVAS_BG : s.color}" stroke-width="${s.size * (erase ? 4 : 1)}" stroke-linecap="round" stroke-linejoin="round"/>`
+        // Peer-controlled color goes through the attribute escaper even
+        // though ingest already whitelists it — defense in depth for the
+        // downloaded file.
+        const ink = escapeXmlAttr(erase ? CANVAS_BG : s.color)
+        return `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${s.size * (erase ? 4 : 1)}" stroke-linecap="round" stroke-linejoin="round"/>`
       })
       .join('')
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="${CANVAS_BG}"/>${svgGuides(w, h, templateRef.current)}${paths}</svg>`

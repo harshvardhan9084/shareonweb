@@ -44,6 +44,10 @@ export function FrameGrabTool() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const urlRef = useRef<string | null>(null)
   const nextIdRef = useRef(0)
+  // Sweep run id: cleanup() bumps it (Start over, a new ingest, unmount) so
+  // an in-flight sweep abandons itself at its next await instead of
+  // repopulating a tray the user just erased.
+  const runIdRef = useRef(0)
   // Frames sliced out of the tray by the 120-frame cap, collected by the
   // setFrames updaters (updaters must stay side-effect free) and revoked in
   // the effect below, after the render that dropped them has committed.
@@ -52,6 +56,12 @@ export function FrameGrabTool() {
   const sourceNameRef = useRef('')
 
   const cleanup = useCallback(() => {
+    // Invalidate any in-flight sweep and clear the progress line — Start
+    // over, a new ingest and unmount all want a clean slate. The sweep's
+    // loop checks the id after every await and gives up instead of writing
+    // back state this reset just erased.
+    runIdRef.current += 1
+    setBusy(null)
     if (urlRef.current) {
       URL.revokeObjectURL(urlRef.current)
       urlRef.current = null
@@ -63,7 +73,8 @@ export function FrameGrabTool() {
   }, [])
 
   // cleanup() only runs from onVideo and Start over — client-side navigation
-  // away used to leak the source video and every grabbed frame's URL.
+  // away used to leak the source video and every grabbed frame's URL. Its
+  // run-id bump is also what stops an in-flight sweep after this unmount.
   useEffect(() => cleanup, [cleanup])
 
   // Drain the eviction list after every commit. The updater runs during the
@@ -125,14 +136,29 @@ export function FrameGrabTool() {
       setBusy('Reading video…')
       // let the <video> element pick it up
       const video = videoRef.current
-      if (!video) return
+      if (!video) {
+        // Nowhere to attach: release the URL now or it leaks unreferenced.
+        URL.revokeObjectURL(url)
+        urlRef.current = null
+        setBusy(null)
+        return
+      }
       video.src = url
+      // Flips once metadata proves the ingest is good — a later error must
+      // not revoke the URL a working session still plays from.
+      let loaded = false
       video.onloadedmetadata = () => {
         if (!Number.isFinite(video.duration) || video.duration <= 0) {
+          // Failed ingest: release the source URL, nothing else holds it.
+          if (urlRef.current === url) {
+            URL.revokeObjectURL(url)
+            urlRef.current = null
+          }
           setError('This video reports no duration — it may be a live stream or damaged file.')
           setBusy(null)
           return
         }
+        loaded = true
         setDuration(video.duration)
         setDims({ w: video.videoWidth, h: video.videoHeight })
         setReady(true)
@@ -140,6 +166,12 @@ export function FrameGrabTool() {
         setCurrent(0)
       }
       video.onerror = () => {
+        // Failed ingest: the URL was parked before the metadata await —
+        // release it, or every rejected video leaks its blob.
+        if (!loaded && urlRef.current === url) {
+          URL.revokeObjectURL(url)
+          urlRef.current = null
+        }
         setError('This browser could not decode the video. WebM works everywhere; MP4/H.264 depends on the system. DRM-protected streams are refused by the browser.')
         setBusy(null)
       }
@@ -183,6 +215,10 @@ export function FrameGrabTool() {
   const runSweep = useCallback(async () => {
     const video = videoRef.current
     if (!video || !ready) return
+    // The id this sweep started under: cleanup() (Start over, new ingest,
+    // unmount) bumps it, and the loop checks it after every await so an
+    // aborted sweep never writes state back.
+    const id = runIdRef.current
     setError(null)
     setBusy('Sweeping…')
     const times: number[] = []
@@ -194,10 +230,27 @@ export function FrameGrabTool() {
       if (!times.length) times.push(video.duration / 2)
     }
     const taken: Frame[] = []
+    // An aborted sweep's frames were never adopted into state — their blob
+    // URLs are orphans only this function knows about, so release them here.
+    const abort = () => {
+      for (const f of taken) URL.revokeObjectURL(f.url)
+      taken.length = 0
+    }
     try {
       for (let i = 0; i < times.length; i++) {
+        if (runIdRef.current !== id) {
+          abort()
+          return
+        }
         setBusy(`Sweeping… ${i + 1}/${times.length}`)
-        taken.push(await grabAt(video, times[i], scale))
+        const frame = await grabAt(video, times[i], scale)
+        if (runIdRef.current !== id) {
+          // Minted for a dead run — release it with the rest.
+          URL.revokeObjectURL(frame.url)
+          abort()
+          return
+        }
+        taken.push(frame)
       }
       setFrames((prev) => {
         const merged = [...taken, ...prev]
@@ -208,10 +261,14 @@ export function FrameGrabTool() {
     } catch (err) {
       // Nothing from this sweep was adopted into state — every grabbed
       // frame's URL is an orphan, so release it before surfacing the error.
-      for (const f of taken) URL.revokeObjectURL(f.url)
-      setError(err instanceof Error ? err.message : 'The sweep failed.')
+      abort()
+      if (runIdRef.current === id) {
+        setError(err instanceof Error ? err.message : 'The sweep failed.')
+      }
     } finally {
-      setBusy(null)
+      // On abort, cleanup() already cleared the busy line for its own
+      // reason (Start over, re-ingest); don't overwrite it from here.
+      if (runIdRef.current === id) setBusy(null)
     }
   }, [grabAt, ready, scale, sweepEvery, sweepCount])
 
@@ -385,7 +442,7 @@ export function FrameGrabTool() {
               <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
                 {frames.map((f) => (
                   <li key={`${f.t}-${f.url}`} className="group relative overflow-hidden rounded-lg border bg-muted/30">
-                    <img src={f.url} alt={`Frame at ${f.t.toFixed(2)}s`} className="aspect-video w-full object-cover" />
+                    <img src={f.url} alt={`Frame at ${f.t.toFixed(2)}s`} className="aspect-video w-full bg-black/40 object-contain" />
                     <button
                       type="button"
                       className="absolute right-1 top-1 inline-flex size-11 items-center justify-center rounded-full bg-background/80 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"

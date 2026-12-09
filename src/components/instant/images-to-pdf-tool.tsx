@@ -346,7 +346,7 @@ export function ImagesToPdfTool() {
           </div>
 
           {resultSize !== null && (
-            <p className="mt-3 rounded-lg border bg-card px-3 py-2 text-sm text-muted-foreground" data-testid="images-pdf-result">
+            <p role="status" className="mt-3 rounded-lg border bg-card px-3 py-2 text-sm text-muted-foreground" data-testid="images-pdf-result">
               PDF built ({formatBytes(resultSize)}) — check your downloads.
             </p>
           )}
@@ -503,13 +503,13 @@ export function ImagesToPdfTool() {
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-1">
-                    <Button size="sm" variant="ghost" aria-label={`Move ${it.file.name} up`} disabled={idx === 0} onClick={() => move(idx, -1)}>
+                    <Button size="sm" variant="ghost" className="min-h-11 min-w-11" aria-label={`Move ${it.file.name} up`} disabled={idx === 0} onClick={() => move(idx, -1)}>
                       <ArrowUp className="size-3.5" aria-hidden="true" />
                     </Button>
-                    <Button size="sm" variant="ghost" aria-label={`Move ${it.file.name} down`} disabled={idx === items.length - 1} onClick={() => move(idx, 1)}>
+                    <Button size="sm" variant="ghost" className="min-h-11 min-w-11" aria-label={`Move ${it.file.name} down`} disabled={idx === items.length - 1} onClick={() => move(idx, 1)}>
                       <ArrowDown className="size-3.5" aria-hidden="true" />
                     </Button>
-                    <Button size="sm" variant="ghost" aria-label={`Remove ${it.file.name}`} onClick={() => removeAt(idx)}>
+                    <Button size="sm" variant="ghost" className="min-h-11 min-w-11" aria-label={`Remove ${it.file.name}`} onClick={() => removeAt(idx)}>
                       <Trash2 className="size-3.5" aria-hidden="true" />
                     </Button>
                   </span>

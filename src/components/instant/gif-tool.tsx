@@ -172,6 +172,12 @@ export function GifTool() {
   // over and re-ingest, never on unmount.
   useEffect(() => {
     return () => {
+      // Invalidate any encode still in flight BEFORE revoking: its run-id
+      // checks then fail, so it discards itself instead of minting a
+      // preview URL (or repopulating results) after this teardown — the
+      // finished GIF's blob would otherwise stay pinned by the ref, and
+      // the seek loop would keep burning CPU.
+      runId.current += 1
       if (urlRef.current) URL.revokeObjectURL(urlRef.current)
       if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
       releaseWindowHolds()
@@ -212,9 +218,22 @@ export function GifTool() {
   }, [mode, videoEpoch])
 
   const startOver = () => {
+    // Bumping the run id makes any encode still in flight abandon itself at
+    // its next loop check — safe to click mid-run, no partial result lands.
     runId.current += 1
     setBusy(null)
     setMode('idle')
+    setError(null)
+    setResult(null)
+    // The old preview is revoked, not just detached: Start over is a full
+    // reset, and the unmount hook is the only other place it is released.
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current)
+      previewUrlRef.current = null
+    }
+    setPreviewUrl(null)
+    setLastVideo(null)
+    setLastShrink(null)
     cleanup()
     releaseWindowHolds()
   }
@@ -236,9 +255,14 @@ export function GifTool() {
     setSrcGif(null)
     const isVideo = f.type.startsWith('video/')
     vidNameRef.current = isVideo ? f.name : ''
+    // The video branch parks its object URL before the metadata await — the
+    // catch below must release it when the ingest fails, or the rejected
+    // video's blob leaks for the life of the tab.
+    let sourceUrl: string | null = null
     try {
       if (isVideo) {
         const url = URL.createObjectURL(f)
+        sourceUrl = url
         urlRef.current = url
         const video = document.createElement('video')
         video.muted = true
@@ -273,6 +297,12 @@ export function GifTool() {
           .__gifFrames = { frames, w: gif.lsd.width, h: gif.lsd.height, name: f.name, size: f.size }
       }
     } catch (err) {
+      // Failed ingest: release the parked source URL. Guarded — a newer
+      // ingest may already have replaced (and revoked) it.
+      if (sourceUrl && urlRef.current === sourceUrl) {
+        URL.revokeObjectURL(sourceUrl)
+        urlRef.current = null
+      }
       setError(err instanceof Error ? err.message : 'Could not read that file.')
     } finally {
       setBusy(null)
@@ -491,7 +521,7 @@ export function GifTool() {
           <div className="flex items-center gap-2 text-sm font-medium">
             <Film className="size-4 text-primary" aria-hidden="true" />
             Video loaded — {duration.toFixed(1)} s available
-            <Button variant="ghost" size="sm" className="ml-auto" onClick={startOver} disabled={!!busy}>
+            <Button variant="ghost" size="sm" className="ml-auto" onClick={startOver}>
               Start over
             </Button>
           </div>
@@ -604,7 +634,7 @@ export function GifTool() {
           <div className="flex items-center gap-2 text-sm font-medium">
             <Film className="size-4 text-primary" aria-hidden="true" />
             GIF loaded
-            <Button variant="ghost" size="sm" className="ml-auto" onClick={startOver} disabled={!!busy}>
+            <Button variant="ghost" size="sm" className="ml-auto" onClick={startOver}>
               Start over
             </Button>
           </div>

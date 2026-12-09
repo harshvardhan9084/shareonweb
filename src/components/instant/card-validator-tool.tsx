@@ -51,6 +51,19 @@ function groupDigits(digits: string, sizes: number[]): string {
   return groups.join(' ')
 }
 
+/** Put the caret back on the digit boundary it sat on before a reformat —
+ *  reformatting must not yank the caret to the end when someone fixes a
+ *  transposed pair mid-string. */
+function restoreCaretByDigits(input: HTMLInputElement, digitsBefore: number): void {
+  let seen = 0
+  let pos = 0
+  while (pos < input.value.length && seen < digitsBefore) {
+    if (/\d/.test(input.value[pos])) seen += 1
+    pos += 1
+  }
+  input.setSelectionRange(pos, pos)
+}
+
 /** One row of Luhn working: the digit, whether doubling hit it, and what it
  *  added to the sum. Doubling counts from the right, check digit first. */
 interface LuhnRow {
@@ -136,6 +149,20 @@ const IIN_TABLE: Array<{ brand: string; prefixes: string }> = [
   { brand: 'RuPay', prefixes: '60 · 65 · 81 · 82 · 508' },
 ]
 
+/** Published card-number lengths per brand, from the brands' own public
+ *  documentation. Length alone never says "invalid" — issuers vary and this
+ *  table is advisory, so a mismatch only earns an amber "unusual" hint. */
+const BRAND_LENGTHS: Record<string, { allowed: number[]; label: string }> = {
+  'American Express': { allowed: [15], label: '15' },
+  'Diners Club': { allowed: [14], label: '14' },
+  Discover: { allowed: [16, 17, 18, 19], label: '16–19' },
+  JCB: { allowed: [16, 17, 18, 19], label: '16–19' },
+  Mastercard: { allowed: [16], label: '16' },
+  RuPay: { allowed: [16], label: '16' },
+  UnionPay: { allowed: [14, 15, 16, 17, 18, 19], label: '14–19' },
+  Visa: { allowed: [13, 16, 17, 18, 19], label: '13 or 16–19' },
+}
+
 interface IssuerGuess {
   /** Brands matching at the longest prefix typed so far. */
   brands: string[]
@@ -196,6 +223,11 @@ const PRESETS: Preset[] = [
 ]
 
 // ------------------------------------------------------------------ verdicts --
+
+// Below this many digits the Luhn verdict is withheld: a one- or two-digit
+// input sums to a multiple of 10 by accident and would read "Valid"
+// dishonestly.
+const MIN_LUHN_DIGITS = 12
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -269,6 +301,7 @@ export function CardValidatorTool() {
   const [copied, setCopied] = useState(false)
   const [now, setNow] = useState<Date | null>(null)
   const numberRef = useRef<HTMLInputElement>(null)
+  const expiryRef = useRef<HTMLInputElement>(null)
 
   // The "not in the past" clock arrives through a deferred probe — reading
   // Date at render time would bake the build machine's clock into server
@@ -276,7 +309,17 @@ export function CardValidatorTool() {
   // the kit's paste button uses for clipboard support.
   useEffect(() => {
     const t = window.setTimeout(() => setNow(new Date()), 0)
-    return () => window.clearTimeout(t)
+    // Expiry verdicts depend on the clock, so a tab left open across a month
+    // boundary would keep judging against a stale date. Re-probe whenever the
+    // tab becomes visible again.
+    const onVisible = () => {
+      if (!document.hidden) setNow(new Date())
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.clearTimeout(t)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [])
 
   useEffect(() => {
@@ -290,6 +333,14 @@ export function CardValidatorTool() {
   const brand = guess.brands.length > 0 ? guess.brands[0] : null
   const { rows, sum } = useMemo(() => luhnRows(digits), [digits])
   const luhnValid = digits.length > 0 && sum % 10 === 0
+  // Length sanity, one brand only: an overlapping prefix (65 sits in both
+  // Discover's and RuPay's lists) would make a length claim dishonest for
+  // the other brand. Mismatch is "unusual", never "invalid" — issuers vary.
+  const brandLengths = guess.brands.length === 1 ? BRAND_LENGTHS[guess.brands[0]] : null
+  const lengthMismatch =
+    brandLengths != null &&
+    digits.length >= Math.min(...brandLengths.allowed) &&
+    !brandLengths.allowed.includes(digits.length)
 
   const expiryDigits = useMemo(() => digitsOf(expiry, 4), [expiry])
   const cvcDigits = useMemo(() => digitsOf(cvc, 4), [cvc])
@@ -310,18 +361,24 @@ export function CardValidatorTool() {
     const nextGuess = detectIssuer(next)
     const nextBrand = nextGuess.brands.length > 0 ? nextGuess.brands[0] : null
     setNumber(groupDigits(next, groupSizes(nextBrand)))
-    // Put the caret back where the same digit sits — reformatting must not
-    // yank it to the end when someone fixes a transposed pair mid-string.
     requestAnimationFrame(() => {
       const input = numberRef.current
-      if (!input) return
-      let seen = 0
-      let pos = 0
-      while (pos < input.value.length && seen < digitsBefore) {
-        if (/\d/.test(input.value[pos])) seen += 1
-        pos += 1
-      }
-      input.setSelectionRange(pos, pos)
+      if (input) restoreCaretByDigits(input, digitsBefore)
+    })
+  }
+
+  const onExpiryChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const el = e.currentTarget
+    const caret = el.selectionStart ?? el.value.length
+    const digitsBefore = el.value.slice(0, caret).replace(/\D/g, '').length
+    const d = digitsOf(el.value, 4)
+    setExpiry(d.length <= 2 ? d : `${d.slice(0, 2)}/${d.slice(2)}`)
+    // Same caret-preserving reformat as the card number: mid-string edits
+    // keep the caret on the digit it was editing instead of hitting the
+    // 4-digit cap, dropping trailing digits or jumping to the end.
+    requestAnimationFrame(() => {
+      const input = expiryRef.current
+      if (input) restoreCaretByDigits(input, digitsBefore)
     })
   }
 
@@ -395,12 +452,24 @@ export function CardValidatorTool() {
                   <Badge variant="outline">Type a number to check it</Badge>
                 ) : (
                   <div className="flex flex-wrap items-center gap-2">
-                    <VerdictBadge tone={luhnValid ? 'good' : 'bad'}>
-                      {luhnValid ? 'Valid — passes the Luhn check' : 'Invalid — fails the Luhn check'}
-                    </VerdictBadge>
+                    {digits.length < MIN_LUHN_DIGITS ? (
+                      <VerdictBadge tone="neutral">Too short to judge — finish the number first</VerdictBadge>
+                    ) : (
+                      <VerdictBadge tone={luhnValid ? 'good' : 'bad'}>
+                        {luhnValid ? 'Valid — passes the Luhn check' : 'Invalid — fails the Luhn check'}
+                      </VerdictBadge>
+                    )}
                     <Badge variant="outline">{digits.length} digits</Badge>
                     {digits.length < 12 && (
                       <Badge variant="outline">Fragment — real numbers run 12–19 digits</Badge>
+                    )}
+                    {lengthMismatch && brand && (
+                      <Badge
+                        variant="outline"
+                        className="border-amber-500/40 bg-amber-500/5 text-amber-600 dark:text-amber-400"
+                      >
+                        Unusual length for {brand} — usually {BRAND_LENGTHS[brand].label} digits
+                      </Badge>
                     )}
                   </div>
                 )}
@@ -458,14 +527,12 @@ export function CardValidatorTool() {
                 <Label htmlFor="cv-expiry">Expiry (MM/YY)</Label>
                 <Input
                   id="cv-expiry"
+                  ref={expiryRef}
                   inputMode="numeric"
                   autoComplete="off"
                   spellCheck={false}
                   value={expiry}
-                  onChange={(e) => {
-                    const d = digitsOf(e.target.value, 4)
-                    setExpiry(d.length <= 2 ? d : `${d.slice(0, 2)}/${d.slice(2)}`)
-                  }}
+                  onChange={onExpiryChange}
                   placeholder="MM/YY"
                   aria-describedby="cv-expiry-verdict"
                   className="w-28 font-mono text-base md:text-sm"

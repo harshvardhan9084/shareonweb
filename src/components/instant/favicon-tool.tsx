@@ -43,6 +43,18 @@ async function loadSource(file: File): Promise<ImageBitmap | HTMLImageElement> {
   }
 }
 
+/* Rounded-rect path via arcTo — roundRect() is not available in every browser
+   this tool may land in (Safari < 16.4, older Firefox). */
+function traceRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+  ctx.beginPath()
+  ctx.moveTo(x + r, y)
+  ctx.arcTo(x + w, y, x + w, y + h, r)
+  ctx.arcTo(x + w, y + h, x, y + h, r)
+  ctx.arcTo(x, y + h, x, y, r)
+  ctx.arcTo(x, y, x + w, y, r)
+  ctx.closePath()
+}
+
 /** Draw the source into a square canvas of `size` with the chosen fit. */
 function drawSquare(
   source: CanvasImageSource & { width: number; height: number },
@@ -62,8 +74,7 @@ function drawSquare(
   }
   if (round) {
     const r = size * 0.22
-    ctx.beginPath()
-    ctx.roundRect(0, 0, size, size, r)
+    traceRoundedRect(ctx, 0, 0, size, size, r)
     ctx.clip()
   }
   ctx.imageSmoothingEnabled = true

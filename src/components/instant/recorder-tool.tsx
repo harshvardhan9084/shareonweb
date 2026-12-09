@@ -93,6 +93,10 @@ export function RecorderTool() {
   const [meter, setMeter] = useState<{ level: number; peak: number }>({ level: 0, peak: 0 })
   const [meterNote, setMeterNote] = useState<string | null>(null)
   const meterRafRef = useRef<number | null>(null)
+  // meter re-render gate: the analyser loop runs per frame but commits state
+  // at ~11 Hz (the tuner's 90 ms gate elsewhere in this codebase); the held
+  // peak still sees every frame via pendingPeak between commits
+  const meterGateRef = useRef({ last: 0, pendingPeak: 0 })
   const audioCtxRef = useRef<AudioContext | null>(null)
   // the mixing AudioContext (system audio + narration) and any extra hardware
   // streams opened for the current take — stopTracks releases both, so no
@@ -164,8 +168,20 @@ export function RecorderTool() {
         ctx = ctxIn
       } else {
         const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
-        ctx = new Ctx()
-        audioCtxRef.current = ctx
+        const created = new Ctx()
+        audioCtxRef.current = created
+        // created after awaits, away from any gesture — engines that start
+        // contexts suspended would leave a dead meter, so resume best-effort.
+        // Fire-and-forget: no new async gap in the start flow.
+        if (created.state === 'suspended') void created.resume().catch(() => undefined)
+        // a mid-take suspend would freeze the meter silently — say so instead
+        created.onstatechange = () => {
+          if (!aliveRef.current) return
+          if (created.state === 'suspended') {
+            setMeterNote('The browser suspended the audio engine — the meter is paused until the context runs again.')
+          }
+        }
+        ctx = created
       }
       const src = ctx.createMediaStreamSource(stream)
       const analyser = ctx.createAnalyser()
@@ -173,12 +189,20 @@ export function RecorderTool() {
       src.connect(analyser)
       const buf = new Float32Array(analyser.fftSize)
       setMeterNote(null)
-      const tick = () => {
+      meterGateRef.current = { last: 0, pendingPeak: 0 }
+      const tick = (ts: number) => {
         analyser.getFloatTimeDomainData(buf)
         let sum = 0
         for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i]
         const level = Math.min(1, Math.sqrt(sum / buf.length) * 3)
-        setMeter((m) => ({ level, peak: Math.max(m.peak, level) }))
+        const gate = meterGateRef.current
+        gate.pendingPeak = Math.max(gate.pendingPeak, level)
+        if (ts - gate.last >= 90) {
+          gate.last = ts
+          const commitPeak = gate.pendingPeak
+          gate.pendingPeak = 0
+          setMeter((m) => ({ level, peak: Math.max(m.peak, commitPeak) }))
+        }
         meterRafRef.current = requestAnimationFrame(tick)
       }
       meterRafRef.current = requestAnimationFrame(tick)
@@ -235,10 +259,26 @@ export function RecorderTool() {
             let mixCtx: AudioContext | null = null
             try {
               const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
-              mixCtx = new Ctx()
-              const dest = mixCtx.createMediaStreamDestination()
-              mixCtx.createMediaStreamSource(display).connect(dest)
-              mixCtx.createMediaStreamSource(mic).connect(dest)
+              const mixCreated = new Ctx()
+              mixCtx = mixCreated
+              // created after awaits, away from any gesture — a suspended
+              // context would record silence into the mixed track, so resume
+              // best-effort. Fire-and-forget: no new async gap in the
+              // aliveRef-guarded start flow.
+              if (mixCreated.state === 'suspended') void mixCreated.resume().catch(() => undefined)
+              // a mid-take suspend would silently mute the mixed narration
+              // track — surface it honestly instead
+              mixCreated.onstatechange = () => {
+                if (!aliveRef.current) return
+                if (mixCreated.state === 'suspended' && recorderRef.current?.state !== 'inactive') {
+                  setNotice(
+                    'The browser suspended the audio engine mid-take — the mixed narration track may be silent from here on. Stop and record a new take if this one matters.',
+                  )
+                }
+              }
+              const dest = mixCreated.createMediaStreamDestination()
+              mixCreated.createMediaStreamSource(display).connect(dest)
+              mixCreated.createMediaStreamSource(mic).connect(dest)
               const videoTrack = display.getVideoTracks()[0]
               const mixedTrack = dest.stream.getAudioTracks()[0]
               if (!videoTrack || !mixedTrack) throw new Error('Audio mixing produced no track.')
@@ -310,12 +350,17 @@ export function RecorderTool() {
       // the self-view preview attaches itself from streamRef once this take
       // renders (see the preview effect below)
 
-      // if the user ends sharing from the browser UI, stop the take gracefully
-      stream.getVideoTracks()[0]?.addEventListener('ended', () => {
+      // if the user ends sharing from the browser UI — or the input device
+      // dies mid-take — stop the take gracefully. Both track kinds carry the
+      // listener: a mic-only take has no video track, and a dead microphone
+      // must not record silence forever without a signal.
+      const onTrackEnded = (): void => {
         if (recorderRef.current?.state === 'recording' || recorderRef.current?.state === 'paused') {
           recorderRef.current.stop()
         }
-      })
+      }
+      stream.getVideoTracks()[0]?.addEventListener('ended', onTrackEnded)
+      stream.getAudioTracks()[0]?.addEventListener('ended', onTrackEnded)
 
       const mime = pickMime(withVideo)
       const rec = mime
@@ -517,7 +562,11 @@ export function RecorderTool() {
     const next = facing === 'user' ? 'environment' : 'user'
     setSwitchingCamera(true)
     try {
-      const probe = await navigator.mediaDevices?.getUserMedia({ video: { facingMode: next }, audio: false })
+      // exact facingMode: real phones with both cameras still pass, while a
+      // single-camera desktop rejects with OverconstrainedError and keeps the
+      // honest toast — an ideal constraint always "succeeds" and would flip
+      // the label to a camera the device does not actually have
+      const probe = await navigator.mediaDevices?.getUserMedia({ video: { facingMode: { exact: next } }, audio: false })
       if (!aliveRef.current) {
         probe?.getTracks().forEach((t) => t.stop())
         return

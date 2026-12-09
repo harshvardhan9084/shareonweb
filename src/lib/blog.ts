@@ -101,7 +101,7 @@ const POST_DATA: BlogPost[] = [
     slug: 'how-a-tool-ships',
     title: 'How a tool ships on ShareOnWeb',
     description:
-      'From a real intention to a shipped page: the eight-step checklist every tool passes — component, catalog, long-form article, SEO copy, FAQs, structured data, OG card, offline coverage. No staging drawers.',
+      'From a real intention to a shipped page: the eight-step checklist that governs the catalog — component, catalog, long-form article, SEO copy, FAQs, structured data, OG card, offline coverage. No staging drawers.',
     date: '2026-11-25',
     readingMinutes: 4,
     intro:
@@ -119,7 +119,7 @@ const POST_DATA: BlogPost[] = [
           'A registry entry: name, intents, category, icon, tagline — the catalog card.',
           'The component itself, built to do the whole job (not a demo of the job).',
           'A slot in the instant surface so the tool actually runs at /<tool>.',
-          'A long-form article for the tool page — what it does, what it will not do, and why.',
+          'A long-form article for the tool page — what it does, what it will not do, and why. The first hundred tools shipped with theirs in place; newer batches land with the rest of this list done, and the article follows as the page matures.',
           'SEO copy: a hand-tuned search title and description for that tool\u2019s terms.',
           'FAQs written from the tool\u2019s real behavior, mirrored into FAQPage structured data.',
           'A per-tool OG card so shares on social look like the product, not a gray box.',
@@ -135,7 +135,7 @@ const POST_DATA: BlogPost[] = [
       {
         heading: 'Nothing ships half-done',
         paragraphs: [
-          'A tool is either behind all eight gates or it is not in the catalog. There is no staging drawer, no "beta" tab, no hidden list. The registry counts exactly what is live, and the sitemap lists exactly those pages. When a batch ships, every QA phase runs against the real page in a real browser, not a snapshot of intent.',
+          'A tool is either behind the gates or it is not in the catalog. The first hundred passed all eight on ship day; the newer batches pass the other seven at launch — entry, component, instant slot, SEO copy, FAQs, OG card, offline coverage — and the long-form article, the eighth, ships after the page does. The gate is late, not skipped: there is no staging drawer, no "beta" tab, no hidden list. The registry counts exactly what is live, and the sitemap lists exactly those pages. When a batch ships, every QA phase runs against the real page in a real browser, not a snapshot of intent.',
         ],
       },
     ],

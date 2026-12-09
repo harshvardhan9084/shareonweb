@@ -196,8 +196,11 @@ export function WatermarkTool() {
   // Settings snapshot of the run that produced the current results, plus a
   // mirror of what the UI shows right now — together they scope the stale
   // chip to exactly "the on-screen settings differ from the ones stamped".
-  const lastRunSettings = useRef<{ opts: typeof opts; mode: Mode } | null>(null)
-  const liveSettings = useRef<{ opts: typeof opts; mode: Mode } | null>(null)
+  // quality rides in the snapshot too: it never touches the stamp itself,
+  // but it changes the JPEG bytes the results were encoded with, so the
+  // chip must fire when it moves.
+  const lastRunSettings = useRef<{ opts: typeof opts; mode: Mode; quality: number } | null>(null)
+  const liveSettings = useRef<{ opts: typeof opts; mode: Mode; quality: number } | null>(null)
 
   // Every batch mutation goes through here so imagesRef never drifts from
   // the state: append-vs-replace decisions read the ref at commit time, not
@@ -218,24 +221,39 @@ export function WatermarkTool() {
   // async code like applyAll can compare what it stamped against what the
   // user currently sees.
   useEffect(() => {
-    liveSettings.current = { opts, mode }
-  }, [opts, mode])
+    liveSettings.current = { opts, mode, quality }
+  }, [opts, mode, quality])
+
+  // What the preview canvas currently shows, by dep identity — identical
+  // deps (same target element, mode and opts object) skip the re-stamp.
+  const lastDrawnRef = useRef<{ target: SourceImage; mode: Mode; opts: typeof opts } | null>(null)
 
   // Live preview of the selected batch file — re-stamps whenever the target
-  // file, the mode or any setting changes; the cleanup flag discards stamps
+  // file, the mode or any setting changes. Debounced 300 ms so typing a
+  // watermark does not re-stamp the full-resolution bitmap on every
+  // keystroke (same pattern as the image tool's proof); the timer is
+  // cleared on dep change and unmount, and the alive flag discards stamps
   // that finish after a newer change superseded them.
   useEffect(() => {
     const canvas = previewRef.current
     if (!canvas || !previewTarget) return
+    const drawn = lastDrawnRef.current
+    if (drawn && drawn.target === previewTarget && drawn.mode === mode && drawn.opts === opts) return
     let alive = true
-    void stampImage(previewTarget.bitmap, mode, opts).then((stamped) => {
-      if (!alive) return
-      const ctx = canvas.getContext('2d')
-      canvas.width = stamped.width
-      canvas.height = stamped.height
-      ctx?.drawImage(stamped, 0, 0)
-    })
-    return () => { alive = false }
+    const t = window.setTimeout(() => {
+      void stampImage(previewTarget.bitmap, mode, opts).then((stamped) => {
+        if (!alive) return
+        lastDrawnRef.current = { target: previewTarget, mode, opts }
+        const ctx = canvas.getContext('2d')
+        canvas.width = stamped.width
+        canvas.height = stamped.height
+        ctx?.drawImage(stamped, 0, 0)
+      })
+    }, 300)
+    return () => {
+      alive = false
+      window.clearTimeout(t)
+    }
   }, [previewTarget, mode, opts])
 
   // Stale-results chip: fires only when the settings drift after a run that
@@ -247,12 +265,12 @@ export function WatermarkTool() {
   // changes — results landing from an unchanged-settings run never flag.
   useEffect(() => {
     const run = lastRunSettings.current
-    if (!run || (run.opts === opts && run.mode === mode)) return
+    if (!run || (run.opts === opts && run.mode === mode && run.quality === quality)) return
     const t = window.setTimeout(() => {
       if (resultUrls.current.length > 0) setStale(true)
     }, 0)
     return () => window.clearTimeout(t)
-  }, [opts, mode])
+  }, [opts, mode, quality])
 
   const clearResults = () => {
     for (const r of resultUrls.current) URL.revokeObjectURL(r.url)
@@ -327,8 +345,10 @@ export function WatermarkTool() {
     const file = files[0]
     if (!file) return
     try {
+      // 'from-image' honors EXIF orientation, same as the batch intake —
+      // otherwise a phone-photo logo stamps sideways.
       const bmp = typeof createImageBitmap === 'function'
-        ? await createImageBitmap(file)
+        ? await createImageBitmap(file, { imageOrientation: 'from-image' })
         : await new Promise<HTMLImageElement>((res, rej) => {
             // Object URL backs the decode only — revoke as soon as the image
             // resolves or fails, or every logo load leaks a blob URL.
@@ -379,8 +399,10 @@ export function WatermarkTool() {
       // flags them instead of presenting them as current.
       const drifted =
         liveSettings.current !== null &&
-        (liveSettings.current.opts !== opts || liveSettings.current.mode !== mode)
-      lastRunSettings.current = { opts, mode }
+        (liveSettings.current.opts !== opts ||
+          liveSettings.current.mode !== mode ||
+          liveSettings.current.quality !== quality)
+      lastRunSettings.current = { opts, mode, quality }
       resultUrls.current = out
       setStale(drifted)
       setResults(out)

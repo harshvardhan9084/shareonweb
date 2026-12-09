@@ -181,6 +181,10 @@ export function DeviceTestTool() {
     } catch (e) {
       const denied = e instanceof DOMException && (e.name === 'NotAllowedError' || e.name === 'SecurityError')
       const none = e instanceof DOMException && e.name === 'NotFoundError'
+      // Full teardown before reporting: once getUserMedia succeeded, the stream
+      // is already in its ref, so a failure here would otherwise leave the
+      // camera hot while the UI shows a stopped panel with no Stop control.
+      stopCam()
       setCam((c) => ({
         ...c,
         running: false,
@@ -225,6 +229,11 @@ export function DeviceTestTool() {
       meterRaf.current = requestAnimationFrame(meter)
     } catch (e) {
       const denied = e instanceof DOMException && (e.name === 'NotAllowedError' || e.name === 'SecurityError')
+      // Full teardown before reporting: the stream and context are already in
+      // their refs after getUserMedia succeeded, so a failure here would
+      // otherwise leave the mic hot while the UI shows a stopped panel with
+      // no Stop control.
+      stopMic()
       setMic((m) => ({
         ...m,
         running: false,

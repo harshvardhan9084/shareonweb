@@ -106,6 +106,10 @@ export function UpscalerTool() {
   const [source, setSource] = useState<Source | null>(null)
   const [factor, setFactor] = useState(2)
   const [targetWidth, setTargetWidth] = useState<number | ''>('')
+  // Raw text of the exact-width field: clamping on every keystroke made
+  // most widths untypable, so the field edits text freely and commits
+  // (clamped) on blur or Enter.
+  const [widthText, setWidthText] = useState('')
   const [strength, setStrength] = useState(0.5)
   const [fmt, setFmt] = useState<'png' | 'jpg' | 'webp'>('png')
   const [quality, setQuality] = useState(0.9)
@@ -113,12 +117,22 @@ export function UpscalerTool() {
   const [beforeUrl, setBeforeUrl] = useState<string | null>(null)
   const [afterUrl, setAfterUrl] = useState<string | null>(null)
   const srcUrlRef = useRef<string | null>(null)
+  // The committed source's bitmap, mirrored for close-on-replace:
+  // ImageBitmaps hold native memory only .close() releases, and the commit
+  // points (a new file adopted, Start over) need the previous one.
+  const sourceBitmapRef = useRef<ImageBitmap | HTMLImageElement | null>(null)
   // Mirror of afterUrl so re-renders and the unmount effect can revoke the
   // current result URL without depending on state.
   const afterUrlRef = useRef<string | null>(null)
   // Monotonic id minted per loaded source — part of the resize-cache key, so
   // a new image can never reuse the previous image's cached canvas.
   const sourceIdRef = useRef(0)
+  // Monotonic token minted per DROP attempt: when two drops decode
+  // concurrently, the slower finisher compares tokens and discards itself
+  // instead of revoking the newer file's URL under a still-displayed image.
+  // Kept separate from sourceIdRef, which must keep matching the displayed
+  // source's id for the render guards (a failed decode must not touch it).
+  const dropIdRef = useRef(0)
   // Monotonic render-run id: every run bumps it; async completions compare
   // and discard themselves when a newer run (or a new upload) took over.
   const runIdRef = useRef(0)
@@ -144,15 +158,25 @@ export function UpscalerTool() {
     }
   }, [])
 
+  // Bumping the run id from a stable callback, not inside the cleanup body:
+  // the lint rule forbids touching a ref's .current in a cleanup, and the
+  // unmount bump is what stops an in-flight render from adopting state —
+  // and keeping its blob URL alive — after this component is gone.
+  const bumpRunId = useCallback(() => {
+    runIdRef.current += 1
+  }, [])
+
   // Client-side navigation away used to keep both the source image and the
   // latest result alive in blob memory for the life of the tab.
   useEffect(() => {
     return () => {
       if (srcUrlRef.current) URL.revokeObjectURL(srcUrlRef.current)
       if (afterUrlRef.current) URL.revokeObjectURL(afterUrlRef.current)
+      if (sourceBitmapRef.current instanceof ImageBitmap) sourceBitmapRef.current.close()
       releaseResizeCache()
+      bumpRunId()
     }
-  }, [releaseResizeCache])
+  }, [releaseResizeCache, bumpRunId])
 
   const onFiles = useCallback(
     async (files: File[]) => {
@@ -161,6 +185,10 @@ export function UpscalerTool() {
       // A new upload invalidates any render still in flight and frees the
       // geometry cache — nothing from the previous image may leak into it.
       runIdRef.current += 1
+      // Claim the drop token up front: when two drops decode concurrently,
+      // the slower finisher must not win and revoke the newer file's URL
+      // under a still-displayed image.
+      const myDrop = ++dropIdRef.current
       releaseResizeCache()
       setBusy(false)
       setError(null)
@@ -184,6 +212,13 @@ export function UpscalerTool() {
           width = img.naturalWidth
           height = img.naturalHeight
         }
+        // A newer drop took over while this one decoded — discard it: the
+        // decoded bitmap and the object URL belong to a losing file.
+        if (dropIdRef.current !== myDrop) {
+          if (bitmap instanceof ImageBitmap) bitmap.close()
+          URL.revokeObjectURL(url)
+          return
+        }
         // Commit point: the file decoded, so only now is the previous
         // image's URL and result dropped. A failed decode keeps everything
         // the user had on screen.
@@ -196,11 +231,18 @@ export function UpscalerTool() {
         }
         setResult(null)
         setAfterUrl(null)
+        // The replaced bitmap is native memory only .close() releases.
+        const previousBitmap = sourceBitmapRef.current
+        if (previousBitmap instanceof ImageBitmap) previousBitmap.close()
+        sourceBitmapRef.current = bitmap
         sourceIdRef.current += 1
         setSource({ id: sourceIdRef.current, name: f.name, bitmap, width, height, size: f.size })
         // Default the width to 2× per file — unless the user typed an exact
         // width, which then survives across files.
-        if (!userSetWidthRef.current) setTargetWidth(width * 2)
+        if (!userSetWidthRef.current) {
+          setTargetWidth(width * 2)
+          setWidthText(String(width * 2))
+        }
       } catch (err) {
         URL.revokeObjectURL(url)
         setError(err instanceof Error ? err.message : 'Could not read that image.')
@@ -260,14 +302,45 @@ export function UpscalerTool() {
         out = work
       }
       const mime = fmt === 'png' ? 'image/png' : fmt === 'jpg' ? 'image/jpeg' : 'image/webp'
+      // JPEG has no alpha channel: a transparent source would encode over
+      // black. Flatten onto white first — under the existing pixels
+      // (destination-over) when `out` is the throwaway sharpened copy, but
+      // on a separate canvas when `out` is the cached resample (strength 0),
+      // which later PNG/WebP runs reuse and which must keep its alpha.
+      let encodeCanvas = out
+      if (fmt === 'jpg') {
+        if (strength > 0) {
+          const octx = out.getContext('2d')
+          if (!octx) throw new Error('Canvas is unavailable in this browser.')
+          octx.globalCompositeOperation = 'destination-over'
+          octx.fillStyle = '#ffffff'
+          octx.fillRect(0, 0, out.width, out.height)
+          octx.globalCompositeOperation = 'source-over'
+        } else {
+          const flat = document.createElement('canvas')
+          flat.width = out.width
+          flat.height = out.height
+          const fctx = flat.getContext('2d')
+          if (!fctx) throw new Error('Canvas is unavailable in this browser.')
+          fctx.fillStyle = '#ffffff'
+          fctx.fillRect(0, 0, flat.width, flat.height)
+          fctx.drawImage(out, 0, 0)
+          encodeCanvas = flat
+        }
+      }
       const blob = await new Promise<Blob>((resolve, reject) =>
-        out.toBlob((b) => (b ? resolve(b) : reject(new Error('Encoding failed.'))), mime, fmt === 'png' ? undefined : quality),
+        encodeCanvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Encoding failed.'))), mime, fmt === 'png' ? undefined : quality),
       )
       // Swap the result only when this run is still the newest — a stale
       // completion discards itself instead of revoking the newer URL.
-      if (source.id !== sourceIdRef.current || myRun !== runIdRef.current) return
-      if (afterUrlRef.current) URL.revokeObjectURL(afterUrlRef.current)
       const nextUrl = URL.createObjectURL(blob)
+      if (source.id !== sourceIdRef.current || myRun !== runIdRef.current) {
+        // This run lost the race after minting its URL — release it, or a
+        // discarded render would retain a blob forever.
+        URL.revokeObjectURL(nextUrl)
+        return
+      }
+      if (afterUrlRef.current) URL.revokeObjectURL(afterUrlRef.current)
       afterUrlRef.current = nextUrl
       setAfterUrl(nextUrl)
       setResult({ blob, ext: fmt, width: targetW, height: targetH })
@@ -302,6 +375,26 @@ export function UpscalerTool() {
     ? `${source.name.replace(/\.[^.]+$/, '')}-${result.width}x${result.height}.${result.ext}`
     : 'shareonweb-upscaled.png'
 
+  // Commit the exact-width field: clamp to at least the source width (the
+  // rule the field used to enforce on every keystroke, which made most
+  // widths untypable), mark the width hand-set, and write the committed
+  // value back so the display never disagrees with what will render.
+  function commitWidthText() {
+    if (!source) return
+    const v = Number(widthText)
+    if (!Number.isFinite(v)) {
+      // '1e999' parses to Infinity and would render the error as
+      // "(Infinity×Infinity)" — keep the previous width instead.
+      setWidthText(targetWidth === '' ? '' : String(targetWidth))
+      return
+    }
+    // Remember the hand-set width so the next upload keeps it.
+    userSetWidthRef.current = true
+    const clamped = Math.max(source.width, v)
+    setTargetWidth(clamped)
+    setWidthText(String(clamped))
+  }
+
   return (
     <div>
       {/* ------------------------------------------------------------ action */}
@@ -333,6 +426,8 @@ export function UpscalerTool() {
                   URL.revokeObjectURL(afterUrlRef.current)
                   afterUrlRef.current = null
                 }
+                if (sourceBitmapRef.current instanceof ImageBitmap) sourceBitmapRef.current.close()
+                sourceBitmapRef.current = null
                 setSource(null)
                 setBeforeUrl(null)
                 setAfterUrl(null)
@@ -354,12 +449,14 @@ export function UpscalerTool() {
                   if (e.target.value === 'custom') {
                     userSetWidthRef.current = true
                     setTargetWidth(source.width * 2)
+                    setWidthText(String(source.width * 2))
                   } else {
                     // Picking a factor clears the exact-width intent, so a
                     // later upload returns to the 2× default.
                     userSetWidthRef.current = false
                     setFactor(Number(e.target.value))
                     setTargetWidth('')
+                    setWidthText('')
                   }
                 }}
               >
@@ -379,16 +476,11 @@ export function UpscalerTool() {
                   className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm"
                   min={source.width}
                   max={Math.round(source.width * 8)}
-                  value={targetWidth}
-                  onChange={(e) => {
-                    // '1e999' parses to Infinity and would render the error
-                    // as "(Infinity×Infinity)" — a non-finite entry keeps
-                    // the previous width instead.
-                    const v = Number(e.target.value)
-                    if (!Number.isFinite(v)) return
-                    // Remember the hand-set width so the next upload keeps it.
-                    userSetWidthRef.current = true
-                    setTargetWidth(Math.max(source.width, v))
+                  value={widthText}
+                  onChange={(e) => setWidthText(e.target.value)}
+                  onBlur={commitWidthText}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') commitWidthText()
                   }}
                 />
               </label>

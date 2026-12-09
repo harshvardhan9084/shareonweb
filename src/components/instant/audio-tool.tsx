@@ -11,7 +11,7 @@
 // no network. The waveform is drawn from the decoded samples, so the
 // selection is real, not a stylized proxy. Doctrine: DESIGN.md at the repo root.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Activity, AudioLines, Download, KeyRound, Loader2, Mic, Pause, Play, Scissors, Waves } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -52,6 +52,13 @@ interface AnalysisResult {
 }
 
 type ToolMode = 'trim' | 'pitch' | 'karaoke' | 'analyze'
+
+// Ingest caps. The size cap bounds what the decoder is handed; the decoded
+// cap bounds what the tab actually holds — 200 MB of 320 kbps MP3 is over 80
+// minutes of stereo, which decodes past 1.5 GB of float32 PCM, so files that
+// decode beyond the minute limit are refused regardless of their size.
+const MAX_INGEST_BYTES = 200 * 1024 * 1024
+const MAX_DECODED_MINUTES = 30
 
 function fmtTime(s: number): string {
   const m = Math.floor(s / 60)
@@ -231,13 +238,18 @@ function pitchArgs(semitones: number, sampleRate: number): string[] {
  * Center-channel cancellation mixed back against the original: the input is
  * split, one branch carries the fully cancelled signal
  * (pan=stereo|c0=c0-c1|c1=c1-c0 — each output channel is L−R / R−L, which
- * kills center-panned content), the weights balance the two branches, and
- * amix without normalization sums them: out = (1−k)·orig + k·cancelled per
- * channel, k = the vocal-reduction slider mapped to 0…1.
+ * kills center-panned content but reaches ±2.0, so the branch is scaled by ½
+ * the way classic karaoke does — at full scale the int16 encoder would
+ * hard-clip), the weights balance the two branches, and amix without
+ * normalization sums them: out = (1−k)·orig + k·½·(L−R) per channel,
+ * k = the vocal-reduction slider mapped to 0…1.
  */
 function karaokeFilterComplex(k: number): string {
   const keep = (1 - k).toFixed(6)
-  const cut = k.toFixed(6)
+  // the dial weight applies after the ½ headroom scale, so the slider still
+  // means "amount of cancellation": 0 plays the original, 100% is classic
+  // karaoke with complete center removal and no clipping
+  const cut = (0.5 * k).toFixed(6)
   return (
     '[0:a]asplit=2[orig][cancel];' +
     `[orig]volume=${keep}[origw];` +
@@ -309,6 +321,20 @@ const BPM_PRIOR_SIGMA = 0.75
 // metrical-level preference: promote the double-time reading when it explains
 // the periodicity nearly as well and carries real onset energy of its own
 const BPM_METRIC_TOL = 0.55
+// honest floor for a tempo read: below ~3.5 s of envelope frames — two full
+// passes over the longest folded lag — the autocorrelation is overlap noise
+// and two onsets can outscore every real periodicity, so no BPM is reported
+// from audio shorter than this
+const BPM_MIN_EXCERPT_S = 3.5
+// plain-language rendering of the confidence labels for the UI: the number
+// behind them is a peak-to-mean prominence of the folded autocorrelation, not
+// an agreement statistic, so the panel says how clearly a beat pattern reads
+// instead of claiming statistical agreement
+const BPM_CONF_TEXT: { [key in AnalysisResult['bpmConfidence']]: string } = {
+  'strong agreement': 'clear beat pattern',
+  'moderate agreement': 'moderately clear beat pattern',
+  'weak agreement': 'faint beat pattern',
+}
 
 const PITCH_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
 
@@ -380,13 +406,15 @@ export function onsetEnvelope(
  * double-time reading when it explains the periodicity nearly as well and has
  * real onset energy of its own. The winning integer lag is parabolic-refined;
  * confidence is the peak-to-mean ratio of the final score. Returns bpm 0 when
- * the excerpt is too short for the lag range.
+ * the excerpt is under the honest minimum length (BPM_MIN_EXCERPT_S) or too
+ * short for the lag range.
  */
 export function estimateBpm(env: Float64Array, fps: number): BpmEstimate {
   const n = env.length
   const lagFor = (bpm: number) => (60 * fps) / bpm
   const lagMin = lagFor(BPM_MAX) // shortest useful lag (fastest tempo)
   const lagMax = lagFor(BPM_MIN) // longest useful lag (slowest tempo)
+  if (n < Math.ceil(BPM_MIN_EXCERPT_S * fps)) return { bpm: 0, confidence: 'weak agreement' }
   // compute the raw ACF beyond the candidate range so the folded lag/2 and
   // lag·2 terms exist for every candidate
   const lo = Math.max(1, Math.floor(lagMin / 2) - 2)
@@ -614,6 +642,14 @@ export function AudioTool() {
   const [error, setError] = useState<string | null>(null)
   const [selStart, setSelStart] = useState(0)
   const [selEnd, setSelEnd] = useState(0)
+  // Start/End fields hold raw keystrokes; the number is clamped and committed
+  // on blur or Enter. Clamping on every keystroke made multi-digit entry
+  // impossible — typing "12" against a 1.0 s end committed 0.9 after the "1"
+  // and the "2" never landed. External selection changes resync the text in
+  // the effect below; while typing, the selection does not move, so the
+  // fields are never clobbered mid-edit.
+  const [startText, setStartText] = useState('0.0')
+  const [endText, setEndText] = useState('0.0')
   const [speed, setSpeed] = useState(1)
   const [normMode, setNormMode] = useState<'off' | 'peak' | 'rms'>('off')
   const [targetDb, setTargetDb] = useState(-1)
@@ -829,19 +865,20 @@ export function AudioTool() {
   )
 
   // ------------------------------------------------------------- waveform
+  // Waveform source, memoized on the clip set only: the draw effect below
+  // re-runs on every selection drag, and re-concatenating every clip's PCM
+  // there re-copied potentially hundreds of MB per frame. A single clip reads
+  // its own samples — nothing is copied for that case.
+  const waveData = useMemo(() => {
+    if (!clips.length) return null
+    return clips.length > 1
+      ? concatBuffers(clips.map((c) => c.buffer)).getChannelData(0)
+      : clips[0].buffer.getChannelData(0)
+  }, [clips])
   useEffect(() => {
     const canvas = canvasRef.current
-    const first = clips[0]
-    if (!canvas || !first) return
-    // single clip: its own samples. several clips: the merged mono mixdown,
-    // so the selection overlay matches the merged timeline being rendered.
-    let data: Float32Array
-    if (clips.length > 1) {
-      const merged = concatBuffers(clips.map((c) => c.buffer))
-      data = merged.getChannelData(0)
-    } else {
-      data = first.buffer.getChannelData(0)
-    }
+    if (!canvas || !waveData) return
+    const data = waveData
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     const w = canvas.clientWidth
     const h = 120
@@ -889,7 +926,7 @@ export function AudioTool() {
       ctx.fillRect(x, h - 8, 1, 8)
       if (t % 1 === 0 && x < w - 30) ctx.fillText(fmtTime(t), x + 2, h - 12)
     }
-  }, [clips, selStart, selEnd, total])
+  }, [waveData, selStart, selEnd, total])
 
   // click on the waveform moves the nearest selection edge
   const onWaveClick = useCallback(
@@ -903,6 +940,38 @@ export function AudioTool() {
     },
     [selStart, selEnd, total],
   )
+
+  // keep the field text in step with the real selection (commit, waveform
+  // click, freshly loaded files)
+  useEffect(() => {
+    setStartText(selStart.toFixed(1))
+    setEndText(selEnd.toFixed(1))
+  }, [selStart, selEnd])
+
+  // commit-on-blur/Enter helpers: clamp against the other edge and the
+  // timeline, then let the sync effect reformat; an unparseable field snaps
+  // back to the current selection
+  const commitSelStart = useCallback(() => {
+    const v = Number.parseFloat(startText)
+    if (Number.isFinite(v)) {
+      const next = Math.max(0, Math.min(v, selEnd - 0.1))
+      if (next !== selStart) setSelStart(next)
+      else setStartText(next.toFixed(1))
+    } else {
+      setStartText(selStart.toFixed(1))
+    }
+  }, [startText, selStart, selEnd])
+
+  const commitSelEnd = useCallback(() => {
+    const v = Number.parseFloat(endText)
+    if (Number.isFinite(v)) {
+      const next = Math.max(selStart + 0.1, Math.min(v, total))
+      if (next !== selEnd) setSelEnd(next)
+      else setEndText(next.toFixed(1))
+    } else {
+      setEndText(selEnd.toFixed(1))
+    }
+  }, [endText, selStart, selEnd, total])
 
   // --------------------------------------------------------------- ingest
   const onFiles = useCallback(async (files: File[]) => {
@@ -925,12 +994,20 @@ export function AudioTool() {
       const next: Clip[] = []
       try {
         for (const f of files) {
-          if (f.size > 200 * 1024 * 1024) {
-            setError(`"${f.name}" is ${formatBytes(f.size)} — over the 200 MB this tab can decode safely.`)
+          if (f.size > MAX_INGEST_BYTES) {
+            setError(`"${f.name}" is ${formatBytes(f.size)} — over the 200 MB this tab decodes in one go.`)
             continue
           }
           try {
             const buf = await ctx.decodeAudioData(await f.arrayBuffer())
+            // decoded PCM is the real memory cost — a file can fit the size
+            // cap and still decode past what the tab can hold
+            if (buf.duration > MAX_DECODED_MINUTES * 60) {
+              setError(
+                `"${f.name}" decodes to ${Math.round(buf.duration / 60)} minutes of raw audio — over the ${MAX_DECODED_MINUTES}-minute decoded limit this tab holds. Split it into shorter parts first.`,
+              )
+              continue
+            }
             next.push({ name: f.name, buffer: buf, sizeBytes: f.size })
           } catch {
             setError(`"${f.name}" could not be decoded by this browser — try WAV, MP3, OGG, FLAC or M4A.`)
@@ -1103,7 +1180,7 @@ export function AudioTool() {
       await yieldToUi()
       const bpmEst = estimateBpm(env, fps)
       if (bpmEst.bpm <= 0) {
-        throw new Error('This file is too short for a tempo estimate — it needs at least a couple of seconds of audio.')
+        throw new Error('This file is too short for a tempo estimate — it needs at least a few seconds of audio.')
       }
       await yieldToUi()
       // key: mono middle excerpt → FFT chroma → Krumhansl–Kessler profiles
@@ -1360,7 +1437,7 @@ export function AudioTool() {
                           {analysis.bpm.toFixed(1)} BPM
                         </p>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          {analysis.bpmConfidence} between beats · read {fmtTime(analysis.bpmSeconds)} from the middle
+                          {BPM_CONF_TEXT[analysis.bpmConfidence]} · read {fmtTime(analysis.bpmSeconds)} from the middle
                         </p>
                       </div>
                       <div className="rounded-lg border bg-card p-3" data-testid="audio-key-card">
@@ -1488,8 +1565,12 @@ export function AudioTool() {
                 step={0.1}
                 min={0}
                 max={total}
-                value={selStart.toFixed(1)}
-                onChange={(e) => setSelStart(Math.min(Number(e.target.value), selEnd - 0.1))}
+                value={startText}
+                onChange={(e) => setStartText(e.target.value)}
+                onBlur={commitSelStart}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') commitSelStart()
+                }}
               />
             </label>
             <label className="text-xs font-medium text-muted-foreground">
@@ -1500,8 +1581,12 @@ export function AudioTool() {
                 step={0.1}
                 min={0}
                 max={total}
-                value={selEnd.toFixed(1)}
-                onChange={(e) => setSelEnd(Math.max(Number(e.target.value), selStart + 0.1))}
+                value={endText}
+                onChange={(e) => setEndText(e.target.value)}
+                onBlur={commitSelEnd}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') commitSelEnd()
+                }}
               />
             </label>
             {toolMode === 'trim' && (

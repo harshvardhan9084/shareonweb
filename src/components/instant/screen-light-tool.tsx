@@ -111,7 +111,9 @@ export function ScreenLightTool() {
     // "Esc brings you back" means the regular page — if the light session
     // (or the user) put the document in full screen, undo that too.
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
-    goButtonRef.current?.focus()
+    // Focus lands on the next frame: this commit still carries inert on the
+    // setup card, and a synchronous focus() would be refused by the browser.
+    requestAnimationFrame(() => goButtonRef.current?.focus())
   }, [])
 
   const enterLight = useCallback(() => {
@@ -223,7 +225,12 @@ export function ScreenLightTool() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border bg-card p-4 sm:p-5">
+      {/* While the light covers the page, the setup controls must not stay
+          tabbable behind the fixed overlay: inert pulls this whole card out
+          of the tab order and pointer/AT interaction until the light exits.
+          React 19 supports the boolean inert prop; Escape still works because
+          the light's keys are document-level. */}
+      <div className="rounded-xl border bg-card p-4 sm:p-5" inert={active || undefined}>
         <p id="screen-light-colors-label" className="text-sm font-medium">
           Color presets
         </p>
@@ -297,9 +304,11 @@ export function ScreenLightTool() {
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <Label htmlFor="screen-light-brightness">Brightness — {brightness}%</Label>
+            {/* Neither Slider can take an html-associable id: Radix puts it on
+                the root span, which is not labelable, so the old htmlFor
+                pairing did nothing. The thumbs carry aria-labels instead. */}
+            <Label>Brightness — {brightness}%</Label>
             <Slider
-              id="screen-light-brightness"
               data-testid="screen-light-brightness"
               aria-label="Brightness"
               min={20}
@@ -353,9 +362,8 @@ export function ScreenLightTool() {
             </p>
           </div>
           <div>
-            <Label htmlFor="screen-light-strobe-hz">Strobe rate — {strobeHz} flashes/s</Label>
+            <Label>Strobe rate — {strobeHz} flashes/s</Label>
             <Slider
-              id="screen-light-strobe-hz"
               data-testid="screen-light-strobe-hz"
               aria-label="Strobe rate"
               min={1}

@@ -275,7 +275,7 @@ export function SignatureTool() {
               aria-pressed={mode === m}
               onClick={() => setMode(m)}
               className={cn(
-                'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
+                'inline-flex min-h-11 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
                 mode === m ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
               )}
             >
@@ -326,7 +326,7 @@ export function SignatureTool() {
                       aria-label={p.label}
                       onClick={() => setPenColor(p.color)}
                       className={cn(
-                        'size-9 -m-0.5 rounded-full border-2 transition-transform',
+                        'size-11 -m-0.5 rounded-full border-2 transition-transform',
                         penColor === p.color ? 'border-foreground scale-110' : 'border-transparent',
                       )}
                       style={{ backgroundColor: p.color }}
@@ -347,10 +347,10 @@ export function SignatureTool() {
                 />
               </div>
               <div className="flex gap-2 pb-0.5">
-                <Button type="button" variant="outline" size="sm" onClick={undo} disabled={!strokes.length}>
+                <Button type="button" variant="outline" size="sm" className="min-h-11 sm:min-h-8" onClick={undo} disabled={!strokes.length}>
                   <RotateCcw className="size-4" aria-hidden="true" /> Undo
                 </Button>
-                <Button type="button" variant="outline" size="sm" onClick={clear} disabled={!strokes.length}>
+                <Button type="button" variant="outline" size="sm" className="min-h-11 sm:min-h-8" onClick={clear} disabled={!strokes.length}>
                   <Eraser className="size-4" aria-hidden="true" /> Clear
                 </Button>
               </div>
@@ -369,7 +369,7 @@ export function SignatureTool() {
                   id="sig-font"
                   value={fontId}
                   onChange={(e) => setFontId(e.target.value)}
-                  className="h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  className="min-h-11 w-full rounded-md border bg-background px-3 text-base sm:min-h-9 sm:text-sm"
                 >
                   {FONTS.map((f) => (
                     <option key={f.id} value={f.id}>{f.label}</option>
@@ -421,7 +421,7 @@ export function SignatureTool() {
               id="sig-export"
               value={exportWidth}
               onChange={(e) => setExportWidth(Number(e.target.value))}
-              className="h-9 rounded-md border bg-background px-3 text-sm font-mono"
+              className="min-h-11 rounded-md border bg-background px-3 text-sm font-mono"
             >
               <option value={400}>400 px</option>
               <option value={600}>600 px</option>

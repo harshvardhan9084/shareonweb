@@ -219,13 +219,20 @@ export function PaletteExtractorTool() {
   const [copiedShare, setCopiedShare] = useState(false)
   const imgRef = useRef<HTMLImageElement | null>(null)
   const urlRef = useRef<string>('')
+  /** Load epoch — bumped at every intake (file or sample) so a deferred
+   *  extraction from the previous image can never repaint under the new one. */
+  const loadGenRef = useRef(0)
 
   const run = useCallback(
     (img: HTMLImageElement, n: number) => {
+      const gen = loadGenRef.current
       setBusy(true)
       setError('')
       // yield a frame so the spinner paints before the pixel walk
-      setTimeout(() => {
+      window.setTimeout(() => {
+        // A newer load superseded this extraction — repaint nothing and leave
+        // the busy flag to the run that replaced it.
+        if (loadGenRef.current !== gen) return
         try {
           setSwatches(extract(img, n))
         } catch {
@@ -239,7 +246,13 @@ export function PaletteExtractorTool() {
 
   const loadFile = useCallback(
     (file: File) => {
+      // Every intake — valid or not — takes over the load epoch.
+      loadGenRef.current += 1
+      const gen = loadGenRef.current
       if (!file.type.startsWith('image/')) {
+        // No run will start for this file, so release the spinner a
+        // now-superseded extraction may have left up.
+        setBusy(false)
         setError('That file is not an image. PNG, JPG, WebP, GIF and BMP work.')
         return
       }
@@ -249,12 +262,21 @@ export function PaletteExtractorTool() {
       setPreviewUrl(url)
       const img = new Image()
       img.onload = () => {
+        // A newer intake replaced this image while it was decoding — its
+        // palette must never land here.
+        if (loadGenRef.current !== gen) return
         imgRef.current = img
         setImgName(file.name)
         setHasImage(true)
         run(img, count)
       }
-      img.onerror = () => setError('That image could not be decoded.')
+      img.onerror = () => {
+        // Nothing will extract for this failed decode — clear the busy flag a
+        // superseded run can no longer clear itself.
+        if (loadGenRef.current !== gen) return
+        setBusy(false)
+        setError('That image could not be decoded.')
+      }
       img.src = url
     },
     [count, run],
@@ -262,6 +284,9 @@ export function PaletteExtractorTool() {
 
   const loadSample = useCallback(
     (css: string, label: string) => {
+      // Intake takes over the load epoch, exactly like a file drop.
+      loadGenRef.current += 1
+      const gen = loadGenRef.current
       const canvas = document.createElement('canvas')
       canvas.width = 640
       canvas.height = 400
@@ -280,11 +305,18 @@ export function PaletteExtractorTool() {
       const dataUrl = canvas.toDataURL()
       const img = new Image()
       img.onload = () => {
+        // A newer intake took over while this sample was decoding.
+        if (loadGenRef.current !== gen) return
         imgRef.current = img
         setImgName(`${label} sample`)
         setHasImage(true)
         setPreviewUrl(dataUrl)
         run(img, count)
+      }
+      img.onerror = () => {
+        if (loadGenRef.current !== gen) return
+        setBusy(false)
+        setError('The sample image could not be rendered.')
       }
       img.src = dataUrl
     },
@@ -329,10 +361,20 @@ export function PaletteExtractorTool() {
     [loadFile],
   )
 
+  // Honest swatch copy: the check appears only when the hex actually reached
+  // the clipboard (async API or the execCommand fallback) — never on failure.
   const copyHex = (hex: string) => {
-    void navigator.clipboard?.writeText(hex)
-    setCopiedHex(hex)
-    setTimeout(() => setCopiedHex(''), 1200)
+    const done = () => {
+      setCopiedHex(hex)
+      window.setTimeout(() => setCopiedHex(''), 1200)
+    }
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(hex).then(done).catch(() => {
+        if (legacyCopy(hex)) done()
+      })
+    } else if (legacyCopy(hex)) {
+      done()
+    }
   }
 
   const cssOut = `:root {\n${swatches.map((s, i) => `  --palette-${i + 1}: ${s.hex}; /* ${Math.round(s.share * 100)}% */`).join('\n')}\n}`
@@ -367,7 +409,7 @@ export function PaletteExtractorTool() {
     2,
   )
 
-  const copyExport = (value: string, what: 'css' | 'json') => {
+  const copyExport = (value: string, what: 'css' | 'json' | 'all') => {
     const done = () => {
       setCopiedExport(what)
       window.setTimeout(() => setCopiedExport(''), 1400)
@@ -572,11 +614,10 @@ export function PaletteExtractorTool() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => {
-                  void navigator.clipboard?.writeText(swatches.map((s) => s.hex).join(', '))
-                }}
+                onClick={() => copyExport(swatches.map((s) => s.hex).join(', '), 'all')}
+                aria-label="Copy every hex value"
               >
-                <Copy className="h-4 w-4 mr-1" /> Copy all hex
+                {copiedExport === 'all' ? <Check className="h-4 w-4 mr-1" /> : <Copy className="h-4 w-4 mr-1" />} Copy all hex
               </Button>
               <Button
                 variant="outline"

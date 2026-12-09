@@ -320,6 +320,28 @@ export function BgRemoveTool() {
   // Parameters of the most recently STARTED key run; the debounced auto
   // re-run skips itself when these exact parameters are already covered.
   const lastKeySigRef = useRef<string | null>(null)
+  // Engine work parked while a run held the busy flag; the run's finally
+  // re-dispatches it. pendingAiRef holds the latest committed-but-unrun
+  // image with the generation it was committed under (dropping or pasting
+  // mid-run used to discard it silently), and pendingKeySigRef holds the
+  // signature the auto-kick effect computed for a tolerance or key-color
+  // change whose retries gave up mid-run.
+  const pendingAiRef = useRef<{ file: File; gen: number } | null>(null)
+  const pendingKeySigRef = useRef<string | null>(null)
+  /* runKey and runAi hand parked work to each other (a finishing key run
+     re-dispatches a parked image, a finishing AI run re-kicks a parked key
+     signature). The indirection refs carry that mutual recursion without a
+     use-before-declaration cycle between the two useCallbacks. */
+  const runAiRef = useRef<((f: File) => Promise<void>) | null>(null)
+  const runKeyRef = useRef<((color: string, tol: number) => Promise<void>) | null>(null)
+  /* Read-and-clear for the parked image. Going through a function (instead of
+     touching the ref inline) keeps TypeScript's flow analysis from wrongly
+     narrowing .current to null inside the run functions' finally blocks. */
+  const takePendingAi = () => {
+    const p = pendingAiRef.current
+    pendingAiRef.current = null
+    return p
+  }
 
   /* Object URLs: revoke the previous value when replaced, and on unmount. */
   useEffect(() => {
@@ -524,6 +546,22 @@ export function BgRemoveTool() {
       } finally {
         busyRef.current = false
         setKeyPending(false)
+        /* The engine just freed: re-kick whatever was parked mid-run — a
+           tolerance or key-color change parked after the auto-kick retries
+           gave up re-keys with its own parameters (skipped when this run
+           already covered that signature), and an image parked by AI
+           intake starts here. */
+        const queuedAi = takePendingAi()
+        const pendingSig = pendingKeySigRef.current
+        pendingKeySigRef.current = null
+        if (queuedAi) {
+          void runAiRef.current?.(queuedAi.file)
+        } else if (pendingSig && pendingSig !== lastKeySigRef.current) {
+          const parts = pendingSig.split('|')
+          const pColor = parts[1] ?? ''
+          const pTol = Number(parts[2])
+          if (pColor && Number.isFinite(pTol)) void runKeyRef.current?.(pColor, pTol)
+        }
       }
     },
     [setResult],
@@ -535,6 +573,9 @@ export function BgRemoveTool() {
     async (f: File) => {
       const gen = fileGenRef.current
       if (busyRef.current) return
+      // This run owns the intake queue slot — anything parked before is
+      // either this same file or superseded by it.
+      pendingAiRef.current = null
       busyRef.current = true
       setPhase('engine')
       setStatusText('Fetching the segmentation model — one-time download, cached by the browser…')
@@ -565,30 +606,63 @@ export function BgRemoveTool() {
         )
       } finally {
         busyRef.current = false
+        /* Work parked while this run held the engine: a newer committed
+           image (its generation differs) starts now; otherwise a key
+           signature parked by a mid-run tolerance or color tweak re-keys. */
+        const queuedAi = takePendingAi()
+        const pendingSig = pendingKeySigRef.current
+        pendingKeySigRef.current = null
+        if (queuedAi && queuedAi.gen !== gen) {
+          void runAiRef.current?.(queuedAi.file)
+        } else if (pendingSig && pendingSig !== lastKeySigRef.current) {
+          const parts = pendingSig.split('|')
+          const pColor = parts[1] ?? ''
+          const pTol = Number(parts[2])
+          if (pColor && Number.isFinite(pTol)) void runKeyRef.current?.(pColor, pTol)
+        }
       }
     },
     [setResult],
   )
 
+  /* Keep the dispatch refs pointed at the latest callbacks. */
+  useEffect(() => {
+    runAiRef.current = runAi
+    runKeyRef.current = runKey
+  }, [runAi, runKey])
+
   /* Key-mode auto re-run: 300 ms after the last change to the mode, key
      color, tolerance or loaded file, re-key on canvas so the compare layer
      proves every tweak live. All state changes happen inside the timeout
      callback or inside the async run — never directly in the effect body.
-     If a run is still in flight, the kick retries instead of dropping the
-     change. AI mode deliberately never auto-runs: the one-time model
-     download is too large to start without an explicit action. */
+     If a run is still in flight, the kick retries for ~3 s and then parks
+     the change's signature — the run's finally re-keys it, so a tweak made
+     during a long run is applied instead of dropped. AI mode deliberately
+     never auto-runs: the one-time model download is too large to start
+     without an explicit action. */
   useEffect(() => {
     if (mode !== 'key' || !file) return
     let timer = 0
     let tries = 0
     const kick = () => {
       timer = window.setTimeout(() => {
-        if (busyRef.current && tries < 10) {
-          tries += 1
-          kick()
+        const sig = `${fileGenRef.current}|${keyColor}|${tolerance}`
+        if (busyRef.current) {
+          if (tries < 10) {
+            tries += 1
+            kick()
+            return
+          }
+          /* Retries exhausted mid-run: park this signature for the run's
+             finally — unless the in-flight run already covers it (the
+             tweak was reverted), in which case a parked one is stale. */
+          if (lastKeySigRef.current === sig) {
+            pendingKeySigRef.current = null
+          } else {
+            pendingKeySigRef.current = sig
+          }
           return
         }
-        const sig = `${fileGenRef.current}|${keyColor}|${tolerance}`
         if (lastKeySigRef.current === sig) return
         void runKey(keyColor, tolerance)
       }, 300)
@@ -619,7 +693,15 @@ export function BgRemoveTool() {
       setPhase('idle')
       setStatusText(IDLE_STATUS[mode])
       if (mode === 'ai') {
-        void runAi(f)
+        if (busyRef.current) {
+          /* An AI run holds the engine: park the file so that run's finally
+             starts it — the busy guard in runAi would otherwise drop it
+             silently, and "Model not loaded" would be a lie mid-run. */
+          pendingAiRef.current = { file: f, gen: fileGenRef.current }
+          setStatusText('An AI run is already in flight — this image is queued and starts when it finishes.')
+        } else {
+          void runAi(f)
+        }
       } else {
         void sampleCorners(url)
       }
@@ -652,6 +734,11 @@ export function BgRemoveTool() {
       if (next === mode) return
       setMode(next)
       setPhase('idle')
+      /* Parked engine work belongs to the mode it was parked in — the
+         toggle is explicit intent, so drop it. (Key mode re-keys the
+         loaded file on its own; AI mode runs only on a new intake.) */
+      pendingAiRef.current = null
+      pendingKeySigRef.current = null
       /* The cutout is engine-agnostic — it stays visible across the toggle
          instead of being destroyed. Only the status text changes, and it
          says honestly what will replace the cutout and when. */

@@ -17,7 +17,7 @@ export function ChangelogView() {
       related={SITE_RELATED["changelog"]}
       eyebrow="Changelog"
       title="Everything that shipped, in order"
-      description="One entry per batch, dated from the repository history. The catalog went from launch to 100 tools in four days — this is the record of how."
+      description="One entry per batch, dated from the repository history. The catalog went from launch past the 100-tool mark to today — this is the record of how."
     >
       <ol className="relative space-y-8 border-l pl-6">
         {CHANGELOG.map((entry) => (

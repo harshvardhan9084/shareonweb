@@ -62,7 +62,7 @@ const GAP_SHRINK_PER_POINT = 2.2
 const SWIPE_THRESHOLD = 24
 
 type Mode = 'snake' | 'flappy'
-type Phase = 'idle' | 'running' | 'paused' | 'over'
+type Phase = 'idle' | 'running' | 'paused' | 'over' | 'won'
 type Vec = { x: number; y: number }
 
 const UP: Vec = { x: 0, y: -1 }
@@ -296,7 +296,7 @@ export function MiniArcadeTool() {
     }
   }, [setPhaseSafe])
 
-  const gameOver = useCallback(() => {
+  const gameOver = useCallback((won = false) => {
     const s = scoreRef.current
     const m = modeRef.current
     if (s > bestsRef.current[m]) {
@@ -304,7 +304,9 @@ export function MiniArcadeTool() {
       setBests((b) => ({ ...b, [m]: s }))
       setNewBest(true)
     }
-    setPhaseSafe('over')
+    // A board-filling Snake run is a win, not a loss — it gets its own phase
+    // so the overlay can say so honestly.
+    setPhaseSafe(won ? 'won' : 'over')
   }, [setPhaseSafe])
 
   // ------------------------------------------------------------------
@@ -341,7 +343,7 @@ export function MiniArcadeTool() {
           setScore(scoreRef.current)
           const food = spawnFood(run.snake)
           if (!food) {
-            gameOver() // every cell filled — the run is complete
+            gameOver(true) // every cell filled — the run is complete, not lost
             return
           }
           run.food = food
@@ -557,8 +559,10 @@ export function MiniArcadeTool() {
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
     const resize = () => {
+      // dpr is re-read on every resize — a monitor switch or browser zoom
+      // changes it without remounting, and a stale value blurs the board.
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
       const w = canvas.clientWidth
       const h = canvas.clientHeight
       if (w === 0 || h === 0) return
@@ -708,6 +712,11 @@ export function MiniArcadeTool() {
     setScore(0)
     setNewBest(false)
     setPhaseSafe('running')
+    // The overlay button that launched the run unmounts with its overlay, so
+    // keyboard focus would fall to <body> and the window key handler (which
+    // only acts inside the tool root) would go dead. Pull focus onto the
+    // canvas — it is tabbable (tabIndex={0}) and already the play surface.
+    canvasRef.current?.focus()
   }
 
   const switchMode = (m: Mode) => {
@@ -731,6 +740,18 @@ export function MiniArcadeTool() {
   const onCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     e.currentTarget.focus() // so Space/keys land inside the tool afterwards
     if (mode === 'flappy' && phaseRef.current === 'running') flap()
+  }
+
+  // D-pad keyboard activation: pointer presses go through onPointerDown;
+  // Enter and Space are handled on keydown instead of click, so a focused
+  // d-pad button steers for keyboard users without ever double-firing for
+  // touch (the pointerdown already preventDefaults, and a keydown never
+  // follows a pointer press).
+  const onDpadKey = (dir: Vec) => (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      steer(dir)
+    }
   }
 
   const best = bests[mode]
@@ -782,7 +803,7 @@ export function MiniArcadeTool() {
           )}
           <div className="ml-auto flex items-center gap-2">
             {showPause && (
-              <Button type="button" variant="outline" size="sm" onClick={togglePause}>
+              <Button type="button" variant="outline" size="sm" className="min-h-11 sm:min-h-8" onClick={togglePause}>
                 {phase === 'running' ? (
                   <>
                     <Pause className="size-3.5" aria-hidden="true" /> Pause
@@ -794,11 +815,11 @@ export function MiniArcadeTool() {
                 )}
               </Button>
             )}
-            <Button type="button" variant="outline" size="sm" onClick={startRun}>
+            <Button type="button" variant="outline" size="sm" className="min-h-11 sm:min-h-8" onClick={startRun}>
               <RotateCcw className="size-3.5" aria-hidden="true" /> Restart
             </Button>
             {best > 0 && (
-              <Button type="button" variant="ghost" size="sm" onClick={clearBest}>
+              <Button type="button" variant="ghost" size="sm" className="min-h-11 sm:min-h-8" onClick={clearBest}>
                 <Trophy className="size-3.5" aria-hidden="true" /> Clear best
               </Button>
             )}
@@ -843,8 +864,8 @@ export function MiniArcadeTool() {
                     ? 'Arrows, WASD, swipe or the d-pad steer the snake.'
                     : 'Tap, click or press Space to flap between the pipes.'}
                 </CardDescription>
-                <Button type="button" size="sm" className="mx-auto" onClick={startRun}>
-                  <Play className="size-3.5" aria-hidden="true" /> Start
+                <Button type="button" className="mx-auto min-h-11" onClick={startRun}>
+                  <Play className="size-4" aria-hidden="true" /> Start
                 </Button>
               </Card>
             </div>
@@ -855,8 +876,8 @@ export function MiniArcadeTool() {
               <Card className="w-full max-w-[250px] gap-3 rounded-xl px-5 py-5 text-center">
                 <CardTitle className="text-base">Paused</CardTitle>
                 <CardDescription>The run froze itself — the tab lost focus or you pressed P.</CardDescription>
-                <Button type="button" size="sm" className="mx-auto" autoFocus onClick={togglePause}>
-                  <Play className="size-3.5" aria-hidden="true" /> Resume
+                <Button type="button" className="mx-auto min-h-11" autoFocus onClick={togglePause}>
+                  <Play className="size-4" aria-hidden="true" /> Resume
                 </Button>
               </Card>
             </div>
@@ -867,8 +888,20 @@ export function MiniArcadeTool() {
               <Card className="w-full max-w-[250px] gap-2 rounded-xl px-5 py-5 text-center">
                 <CardTitle className="text-base">Game over — score {score} · best {best}</CardTitle>
                 {newBest && <p className="text-sm font-semibold text-primary">New best!</p>}
-                <Button type="button" size="sm" className="mx-auto" autoFocus onClick={startRun}>
-                  <RotateCcw className="size-3.5" aria-hidden="true" /> Restart
+                <Button type="button" className="mx-auto min-h-11" autoFocus onClick={startRun}>
+                  <RotateCcw className="size-4" aria-hidden="true" /> Restart
+                </Button>
+              </Card>
+            </div>
+          )}
+
+          {phase === 'won' && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/55 p-4">
+              <Card className="w-full max-w-[250px] gap-2 rounded-xl px-5 py-5 text-center">
+                <CardTitle className="text-base">Board filled — perfect run! Score {score} · best {best}</CardTitle>
+                {newBest && <p className="text-sm font-semibold text-primary">New best!</p>}
+                <Button type="button" className="mx-auto min-h-11" autoFocus onClick={startRun}>
+                  <RotateCcw className="size-4" aria-hidden="true" /> Play again
                 </Button>
               </Card>
             </div>
@@ -901,6 +934,7 @@ export function MiniArcadeTool() {
                 e.preventDefault()
                 steer(UP)
               }}
+              onKeyDown={onDpadKey(UP)}
               className="flex size-11 touch-none select-none items-center justify-center rounded-lg border bg-card shadow-sm active:bg-muted"
             >
               <ChevronUp className="size-5" aria-hidden="true" />
@@ -913,6 +947,7 @@ export function MiniArcadeTool() {
                 e.preventDefault()
                 steer(LEFT)
               }}
+              onKeyDown={onDpadKey(LEFT)}
               className="flex size-11 touch-none select-none items-center justify-center rounded-lg border bg-card shadow-sm active:bg-muted"
             >
               <ChevronLeft className="size-5" aria-hidden="true" />
@@ -924,6 +959,7 @@ export function MiniArcadeTool() {
                 e.preventDefault()
                 steer(DOWN)
               }}
+              onKeyDown={onDpadKey(DOWN)}
               className="flex size-11 touch-none select-none items-center justify-center rounded-lg border bg-card shadow-sm active:bg-muted"
             >
               <ChevronDown className="size-5" aria-hidden="true" />
@@ -935,6 +971,7 @@ export function MiniArcadeTool() {
                 e.preventDefault()
                 steer(RIGHT)
               }}
+              onKeyDown={onDpadKey(RIGHT)}
               className="flex size-11 touch-none select-none items-center justify-center rounded-lg border bg-card shadow-sm active:bg-muted"
             >
               <ChevronRight className="size-5" aria-hidden="true" />

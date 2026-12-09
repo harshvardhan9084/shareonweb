@@ -49,6 +49,9 @@ const CURATED: string[] = [
   'quiz generator', 'mcq generator', 'practice test', 'math solver',
   'step by step math', 'study planner', 'revision timetable', 'flowchart maker',
   'flowchart', 'diagram maker', 'decision tree', 'process flow',
+  'white screen', 'screen light', 'fake update screen', 'hacker typer',
+  'prank screen', 'snake game', 'flappy bird', 'luhn check',
+  'credit card validator', 'test credit card numbers',
 ]
 
 export function slugifyQuery(q: string): string {
