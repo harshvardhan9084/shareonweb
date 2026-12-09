@@ -23,6 +23,10 @@ interface SourceImage {
 
 interface Result {
   name: string
+  /** Source file this result was stamped from. Results are self-describing
+   *  (never index-linked to `images`) so appends, per-file removal and the
+   *  ZIP stay correct; removeImage filters on it. */
+  sourceName: string
   blob: Blob
   url: string
 }
@@ -34,6 +38,11 @@ const POSITIONS: Array<{ id: Pos; label: string }> = [
 ]
 
 const OPACITY_PRESETS = [0.25, 0.5, 0.75, 1]
+
+/** Hard cap on the batch size (decodes run on the main thread; past this the
+ *  tab starts to feel it). Files appended to an existing batch count toward
+ *  the same cap. */
+const MAX_BATCH = 60
 
 const TEXT_COLORS = [
   { id: 'white', label: 'White', color: '#ffffff' },
@@ -163,8 +172,19 @@ export function WatermarkTool() {
   const [results, setResults] = useState<Result[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  // Which batch file the live preview renders (clamped on every read; the
+  // chips in the batch list switch it).
+  const [previewIdx, setPreviewIdx] = useState(0)
+  // True when the settings changed after the last run: the results on screen
+  // are real files from the old settings, so they stay downloadable while a
+  // chip warns that re-running will change them.
+  const [stale, setStale] = useState(false)
   const previewRef = useRef<HTMLCanvasElement>(null)
   const resultUrls = useRef<Result[]>([])
+  // Ref mirror of `images` — async drops and removeImage branch on the real
+  // current batch instead of a render closure that a slow decode can leave
+  // several steps behind.
+  const imagesRef = useRef<SourceImage[]>([])
 
   // One stable options object per setting change — the live-preview effect
   // depends on it as a whole (each field is covered by the memo deps).
@@ -173,13 +193,42 @@ export function WatermarkTool() {
     [text, textColor, textScale, logo, logoScale, opacity, rotation, position, margin, tile],
   )
 
-  // Live preview of the first image.
+  // Settings snapshot of the run that produced the current results, plus a
+  // mirror of what the UI shows right now — together they scope the stale
+  // chip to exactly "the on-screen settings differ from the ones stamped".
+  const lastRunSettings = useRef<{ opts: typeof opts; mode: Mode } | null>(null)
+  const liveSettings = useRef<{ opts: typeof opts; mode: Mode } | null>(null)
+
+  // Every batch mutation goes through here so imagesRef never drifts from
+  // the state: append-vs-replace decisions read the ref at commit time, not
+  // from a closure that a slow decode leaves behind.
+  const commitImages = (next: SourceImage[]) => {
+    imagesRef.current = next
+    setImages(next)
+  }
+
+  // Preview target follows previewIdx, clamped so removals can never point
+  // outside the batch. Appends reuse the same element objects, so adding
+  // files never re-stamps the preview.
+  const previewTarget = images[Math.min(previewIdx, Math.max(0, images.length - 1))]
+  // Appends leave loaded images without results until the next run.
+  const uncovered = Math.max(0, images.length - results.length)
+
+  // The live-settings mirror is kept in an effect (not during render) so
+  // async code like applyAll can compare what it stamped against what the
+  // user currently sees.
+  useEffect(() => {
+    liveSettings.current = { opts, mode }
+  }, [opts, mode])
+
+  // Live preview of the selected batch file — re-stamps whenever the target
+  // file, the mode or any setting changes; the cleanup flag discards stamps
+  // that finish after a newer change superseded them.
   useEffect(() => {
     const canvas = previewRef.current
-    const first = images[0]
-    if (!canvas || !first) return
+    if (!canvas || !previewTarget) return
     let alive = true
-    void stampImage(first.bitmap, mode, opts).then((stamped) => {
+    void stampImage(previewTarget.bitmap, mode, opts).then((stamped) => {
       if (!alive) return
       const ctx = canvas.getContext('2d')
       canvas.width = stamped.width
@@ -187,12 +236,29 @@ export function WatermarkTool() {
       ctx?.drawImage(stamped, 0, 0)
     })
     return () => { alive = false }
-  }, [images, mode, opts])
+  }, [previewTarget, mode, opts])
+
+  // Stale-results chip: fires only when the settings drift after a run that
+  // produced results. The setState is deferred to a macrotask so nothing is
+  // written synchronously inside the effect body (react-hooks /
+  // set-state-in-effect), and it re-checks the ref at fire time so results
+  // cleared in the interim never flag. lastRunSettings is written when a run
+  // adopts its results, so the snapshot comparison scopes this to post-run
+  // changes — results landing from an unchanged-settings run never flag.
+  useEffect(() => {
+    const run = lastRunSettings.current
+    if (!run || (run.opts === opts && run.mode === mode)) return
+    const t = window.setTimeout(() => {
+      if (resultUrls.current.length > 0) setStale(true)
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [opts, mode])
 
   const clearResults = () => {
     for (const r of resultUrls.current) URL.revokeObjectURL(r.url)
     resultUrls.current = []
     setResults([])
+    setStale(false)
   }
 
   const onFiles = async (files: File[]) => {
@@ -202,8 +268,16 @@ export function WatermarkTool() {
       setError('Those are not image files. Drop JPEG, PNG or WebP.')
       return
     }
+    // Room left in the batch — drops that land while images are already
+    // loaded append, so the cap applies to the total, not just the new files.
+    const room = Math.max(0, MAX_BATCH - imagesRef.current.length)
+    if (room === 0) {
+      setError(`The batch already holds ${MAX_BATCH} images — remove some to add more.`)
+      return
+    }
+    const notes: string[] = []
     const loaded: SourceImage[] = []
-    for (const file of ok.slice(0, 60)) {
+    for (const file of ok.slice(0, room)) {
       try {
         if (typeof createImageBitmap === 'function') {
           // honor EXIF orientation so phone photos are not watermarked sideways
@@ -226,11 +300,27 @@ export function WatermarkTool() {
           loaded.push({ file, bitmap: img })
         }
       } catch {
-        setError(`"${file.name}" could not be read as an image and was skipped.`)
+        notes.push(`"${file.name}" could not be read as an image and was skipped.`)
       }
     }
-    clearResults()
-    setImages(loaded)
+    if (ok.length > room) {
+      notes.push(`The batch caps at ${MAX_BATCH} images — ${ok.length - room} file${ok.length - room === 1 ? ' was' : 's were'} not added.`)
+    }
+    if (notes.length > 0) setError(notes.join(' '))
+    // A failed decode must never destroy the batch that is already there.
+    if (loaded.length === 0) return
+    // Replace-vs-append is decided at commit time from the ref, not the
+    // render closure, so a slow decode cannot clobber files that landed
+    // while it was running. Appends clear nothing: every Result carries its
+    // own source name, so existing results stay valid and the appended
+    // files simply have no results until the next run.
+    if (imagesRef.current.length === 0) {
+      clearResults()
+      setPreviewIdx(0)
+      commitImages(loaded)
+    } else {
+      commitImages([...imagesRef.current, ...loaded])
+    }
   }
 
   const onLogo = async (files: File[]) => {
@@ -266,6 +356,8 @@ export function WatermarkTool() {
     if (!images.length) return
     setBusy(true)
     setError('')
+    // Also clears the stale flag — everything below re-stamps with the
+    // settings this button captured, so the results that follow are fresh.
     clearResults()
     const out: Result[] = []
     try {
@@ -279,9 +371,18 @@ export function WatermarkTool() {
         if (!blob) throw new Error(`Could not encode "${img.file.name}"`)
         const base = img.file.name.replace(/\.[^.]+$/, '')
         const name = `${base}.watermarked.${isJpeg ? 'jpg' : 'png'}`
-        out.push({ name, blob, url: URL.createObjectURL(blob) })
+        out.push({ name, sourceName: img.file.name, blob, url: URL.createObjectURL(blob) })
       }
+      // Adopt atomically and snapshot what this run stamped with. If the
+      // settings changed WHILE the batch ran, the results were still stamped
+      // with the button's captured settings — drift says so and the chip
+      // flags them instead of presenting them as current.
+      const drifted =
+        liveSettings.current !== null &&
+        (liveSettings.current.opts !== opts || liveSettings.current.mode !== mode)
+      lastRunSettings.current = { opts, mode }
       resultUrls.current = out
+      setStale(drifted)
       setResults(out)
     } catch (e) {
       // Mid-batch failure: results are only adopted into resultUrls.current
@@ -312,8 +413,22 @@ export function WatermarkTool() {
   }, [])
 
   const removeImage = (idx: number) => {
-    setImages((xs) => xs.filter((_, i) => i !== idx))
-    clearResults()
+    const target = imagesRef.current[idx]
+    if (!target) return
+    const remaining = imagesRef.current.filter((_, i) => i !== idx)
+    commitImages(remaining)
+    // Keep the preview pointed at a file that still exists.
+    setPreviewIdx((i) => Math.max(0, Math.min(i, remaining.length - 1)))
+    // Drop only this file's results: every Result records its source file's
+    // name, so the linkage is exact and the other files' results stay valid
+    // and downloadable. (Same-named files in one batch are indistinguishable
+    // by name — their shared-name results all go; Watermark all rebuilds.)
+    const dropped = resultUrls.current.filter((r) => r.sourceName === target.file.name)
+    if (dropped.length === 0) return
+    const keep = resultUrls.current.filter((r) => r.sourceName !== target.file.name)
+    for (const r of dropped) URL.revokeObjectURL(r.url)
+    resultUrls.current = keep
+    setResults(keep)
   }
 
   return (
@@ -333,10 +448,12 @@ export function WatermarkTool() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm">
                 <span className="font-medium">{images.length} image{images.length === 1 ? '' : 's'}</span>
-                <span className="text-muted-foreground"> loaded · preview shows the first one</span>
+                <span className="text-muted-foreground">
+                  {images.length > 1 ? ' loaded · tap a file chip to switch the preview' : ' loaded'}
+                </span>
               </p>
               <div className="flex gap-2">
-                <Button type="button" variant="ghost" size="sm" onClick={() => { setImages([]); clearResults() }}>
+                <Button type="button" variant="ghost" size="sm" onClick={() => { commitImages([]); setPreviewIdx(0); clearResults() }}>
                   <X className="size-4" aria-hidden="true" /> Clear all
                 </Button>
               </div>
@@ -344,24 +461,57 @@ export function WatermarkTool() {
             {images.length > 1 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {images.map((im, i) => (
-                  <span key={`${im.file.name}-${i}`} className="flex items-center gap-1 rounded-full border bg-muted/40 px-2.5 py-0.5 text-xs">
-                    {im.file.name.length > 22 ? `${im.file.name.slice(0, 20)}…` : im.file.name}
-                    <button type="button" aria-label={`Remove ${im.file.name}`} onClick={() => removeImage(i)}>
-                      <X className="size-3" aria-hidden="true" />
+                  <span
+                    key={`${im.file.name}-${i}`}
+                    className={cn(
+                      'flex items-center overflow-hidden rounded-full border text-xs',
+                      i === previewIdx ? 'border-primary bg-primary/10' : 'border-border bg-muted/40',
+                    )}
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={i === previewIdx}
+                      aria-label={`Preview ${im.file.name}`}
+                      onClick={() => setPreviewIdx(i)}
+                      className="min-h-[44px] max-w-[14rem] truncate px-3 font-medium transition-colors hover:bg-muted"
+                    >
+                      {im.file.name.length > 22 ? `${im.file.name.slice(0, 20)}…` : im.file.name}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${im.file.name}`}
+                      onClick={() => removeImage(i)}
+                      className="flex min-h-[44px] min-w-[44px] items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      <X className="size-3.5" aria-hidden="true" />
                     </button>
                   </span>
                 ))}
               </div>
             )}
 
+            <div className="mt-3">
+              <DropZone
+                onFiles={onFiles}
+                accept="image/jpeg,image/png,image/webp"
+                compact
+                title="Add more images"
+                hint="Appended to the batch — existing results stay"
+              />
+            </div>
+
             <div className="mt-4 grid gap-4 lg:grid-cols-[1.1fr_1fr]">
               {/* preview */}
               <div>
                 <div className="overflow-hidden rounded-lg border bg-muted/30">
-                  <canvas ref={previewRef} className="max-h-72 w-full object-contain" aria-label="Watermark preview on the first image" />
+                  <canvas
+                    ref={previewRef}
+                    className="max-h-72 w-full object-contain"
+                    aria-label={previewTarget ? `Watermark preview on ${previewTarget.file.name}` : 'Watermark preview'}
+                  />
                 </div>
                 <p className="mt-1.5 text-xs text-muted-foreground">
-                  Live preview on {images[0]?.file.name} — {images[0]?.bitmap.width}×{images[0]?.bitmap.height}
+                  Live preview on {previewTarget.file.name} — {previewTarget.bitmap.width}×{previewTarget.bitmap.height}
                 </p>
               </div>
 
@@ -375,7 +525,7 @@ export function WatermarkTool() {
                       aria-pressed={mode === m}
                       onClick={() => setMode(m)}
                       className={cn(
-                        'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
+                        'flex min-h-[44px] items-center rounded-full border px-3.5 text-xs font-medium transition-colors',
                         mode === m ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
                       )}
                     >
@@ -519,22 +669,49 @@ export function WatermarkTool() {
               <div className="mt-4 rounded-lg border bg-muted/30 p-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-medium">{results.length} watermarked file{results.length === 1 ? '' : 's'} ready</p>
-                  {results.length > 1 && (
-                    <Button type="button" variant="outline" size="sm" onClick={downloadZip}>
-                      <Download className="size-3.5" aria-hidden="true" /> Download all as ZIP
-                    </Button>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {stale && (
+                      <p
+                        aria-live="polite"
+                        data-testid="wm-stale-chip"
+                        className="rounded-full border border-amber-600/40 bg-amber-500/10 px-3 py-1 text-xs text-amber-800 dark:text-amber-300"
+                      >
+                        Settings changed since these results — Watermark all to refresh.
+                      </p>
+                    )}
+                    {results.length > 1 && (
+                      <Button type="button" variant="outline" size="sm" onClick={downloadZip}>
+                        <Download className="size-3.5" aria-hidden="true" /> Download all as ZIP
+                      </Button>
+                    )}
+                  </div>
                 </div>
+                {uncovered > 0 && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {uncovered} of the {images.length} loaded images {uncovered === 1 ? 'is not' : 'are not'} in this run — Watermark all to include the rest.
+                  </p>
+                )}
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {results.map((r) => (
+                  {results.map((r, i) => (
                     <button
-                      key={r.name}
+                      key={`${i}-${r.name}`}
                       type="button"
                       onClick={() => downloadBlob(r.blob, r.name)}
-                      className="rounded-full border bg-background px-2.5 py-1 text-xs hover:bg-muted"
+                      aria-label={`Download ${r.name}`}
+                      className="flex items-center gap-2 rounded-lg border bg-background p-1.5 pr-3 text-left text-xs hover:bg-muted"
                     >
-                      <Download className="mr-1 inline size-3" aria-hidden="true" />
-                      {r.name.length > 26 ? `${r.name.slice(0, 24)}…` : r.name}
+                      <img
+                        src={r.url}
+                        alt={`Watermarked preview of ${r.sourceName}`}
+                        className="size-12 rounded-md border object-cover"
+                        loading="lazy"
+                      />
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate font-medium">{r.name.length > 26 ? `${r.name.slice(0, 24)}…` : r.name}</span>
+                        <span className="mt-0.5 inline-flex items-center gap-1 text-muted-foreground">
+                          <Download className="size-3" aria-hidden="true" /> Download
+                        </span>
+                      </span>
                     </button>
                   ))}
                 </div>

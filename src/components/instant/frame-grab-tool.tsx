@@ -6,7 +6,7 @@
 // ZIP. Everything is local; the video never leaves this device.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Camera, Download, Loader2, Trash2 } from 'lucide-react'
+import { Camera, Download, Loader2, Trash2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { downloadBlob, DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
@@ -76,7 +76,7 @@ export function FrameGrabTool() {
     for (const f of doomed) URL.revokeObjectURL(f.url)
   })
 
-  // grab the frame currently under the playhead of the hidden video element
+  // grab the frame currently under the playhead of the visible video element
   const grabAt = useCallback(async (video: HTMLVideoElement, t: number, outScale: number): Promise<Frame> => {
     await new Promise<void>((resolve) => {
       const done = () => {
@@ -165,6 +165,21 @@ export function FrameGrabTool() {
     }
   }, [grabAt, ready, scale])
 
+  // Discard one frame: removed from state now, its object URL revoked after
+  // the commit that dropped it — the same deferred-revoke pattern as the
+  // cap evictions, so a URL is never released while its <img> is on screen.
+  // The ZIP path packs blobs, so a discarded frame can never dangle there.
+  const discardFrame = useCallback((url: string) => {
+    setFrames((prev) => {
+      const idx = prev.findIndex((f) => f.url === url)
+      if (idx === -1) return prev
+      const next = prev.slice()
+      const [doomed] = next.splice(idx, 1)
+      evictedRef.current.push(doomed)
+      return next
+    })
+  }, [])
+
   const runSweep = useCallback(async () => {
     const video = videoRef.current
     if (!video || !ready) return
@@ -228,9 +243,11 @@ export function FrameGrabTool() {
         />
       </div>
 
+      {/* The visible playhead: the scrubber seeks this element, and what it
+          shows at the scrub position is exactly what Grab captures. */}
       <video
         ref={videoRef}
-        className={ready ? 'sr-only' : 'hidden'}
+        className={ready ? 'block max-h-[360px] w-full rounded-lg border bg-black object-contain' : 'hidden'}
         muted
         playsInline
         preload="auto"
@@ -257,7 +274,7 @@ export function FrameGrabTool() {
             </Button>
           </div>
 
-          {/* scrubber: click seeks the hidden video; preview canvas is the grab target */}
+          {/* scrubber: click seeks the visible video above — the playhead frame is the grab target */}
           <div className="mt-3">
             <input
               type="range"
@@ -363,13 +380,21 @@ export function FrameGrabTool() {
                 />
               </div>
               <p className="mt-1 text-xs text-muted-foreground" data-testid="grab-capnote">
-                The tray holds at most 120 frames — extra grabs beyond that are dropped. The ZIP export packs whatever the tray holds.
+                The tray holds at most 120 frames — extra grabs beyond that are dropped, and the button on each tile discards that one frame. The ZIP export packs whatever the tray holds.
               </p>
               <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
                 {frames.map((f) => (
                   <li key={`${f.t}-${f.url}`} className="group relative overflow-hidden rounded-lg border bg-muted/30">
-                    { }
                     <img src={f.url} alt={`Frame at ${f.t.toFixed(2)}s`} className="aspect-video w-full object-cover" />
+                    <button
+                      type="button"
+                      className="absolute right-1 top-1 inline-flex size-11 items-center justify-center rounded-full bg-background/80 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background"
+                      aria-label={`Discard frame at ${f.t.toFixed(2)}s`}
+                      data-testid="frame-grab-discard"
+                      onClick={() => discardFrame(f.url)}
+                    >
+                      <X className="size-4" aria-hidden="true" />
+                    </button>
                     <div className="flex items-center justify-between px-2 py-1.5 text-xs">
                       <span className="font-mono text-muted-foreground">{f.t.toFixed(2)}s</span>
                       <button

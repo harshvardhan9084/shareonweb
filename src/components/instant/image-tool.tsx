@@ -398,6 +398,20 @@ export function ImageTool() {
   const [comparePos, setComparePos] = useState(50)
   const outUrlsRef = useRef<string[]>([])
 
+  // Live proof preview: the first image re-encoded through the same encode()
+  // path "Process now" uses, refreshed a beat after any control changes —
+  // visible proof of every setting before anything is committed.
+  const [proofUrl, setProofUrl] = useState<string | null>(null)
+  const [proofInfo, setProofInfo] = useState<{ width: number; height: number; bytes: number } | null>(null)
+  const [proofBusy, setProofBusy] = useState(false)
+  const [proofError, setProofError] = useState<string | null>(null)
+  const proofUrlRef = useRef<string | null>(null)
+  const proofRunRef = useRef(0)
+  const proofTimerRef = useRef<number | null>(null)
+  // Holds the latest render's runProof so the debounced effect can fire it
+  // without listing the function — and re-running — on every render.
+  const proofFnRef = useRef<() => void>(() => {})
+
   // compress
   const [quality, setQuality] = useState(75)
   const [targetKB, setTargetKB] = useState<number | null>(null)
@@ -459,6 +473,16 @@ export function ImageTool() {
         setPreviewUrl(null)
       }
       if (old) URL.revokeObjectURL(old)
+      // A proof belongs to the first image it was rendered from — drop it the
+      // moment that image changes, so a previous batch's result is never
+      // shown for the new one. (Appending files that keep the same first
+      // image takes the early return above and keeps the proof.)
+      const oldProof = proofUrlRef.current
+      proofUrlRef.current = null
+      setProofUrl(null)
+      setProofInfo(null)
+      setProofError(null)
+      if (oldProof) URL.revokeObjectURL(oldProof)
     }, 0)
     return () => window.clearTimeout(t)
   }, [images])
@@ -466,8 +490,41 @@ export function ImageTool() {
   useEffect(() => {
     return () => {
       if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+      if (proofUrlRef.current) URL.revokeObjectURL(proofUrlRef.current)
     }
   }, [])
+
+  // runProof is a component-scope function (it closes over the current
+  // controls exactly like run() does); this keeps the ref pointed at the
+  // latest render's copy so the debounced effect below can fire it while
+  // its dependency list stays exactly the inputs the encode reads.
+  useEffect(() => {
+    proofFnRef.current = runProof
+  })
+
+  // Bumping the run id from a stable callback: the lint rule forbids touching
+  // a ref's .current inside a cleanup body, and the bump must use the live
+  // value (a value copied at effect-setup time could collide with an in-flight
+  // run's id), so the mutation lives here where both hold.
+  const bumpProofRun = useCallback(() => {
+    proofRunRef.current++
+  }, [])
+
+  // Live proof: 400ms after the last change to anything the first image's
+  // encode reads, re-encode just that image. Dragging the crop box updates
+  // state at pointer-move rate, so the debounce means the encode starts only
+  // once the pointer rests. Cleanup cancels the pending encode and bumps the
+  // run id, discarding a result whose settings have since been superseded.
+  useEffect(() => {
+    if (proofTimerRef.current != null) window.clearTimeout(proofTimerRef.current)
+    proofTimerRef.current = window.setTimeout(() => {
+      void proofFnRef.current()
+    }, 400)
+    return () => {
+      if (proofTimerRef.current != null) window.clearTimeout(proofTimerRef.current)
+      bumpProofRun()
+    }
+  }, [images, mode, quality, targetKB, target, resizeMode, pct, widthPx, heightPx, lockAspect, fitWithin, cropX, cropY, cropW, cropH, angle, rotateExpand, flipH, flipV, pixelBlock, pixelRegion, bwMode, bwThreshold, bumpProofRun])
 
   const clearOutputs = useCallback(() => {
     for (const u of outUrlsRef.current) URL.revokeObjectURL(u)
@@ -767,6 +824,38 @@ export function ImageTool() {
       originalSize: img.file.size,
       width: w,
       height: h,
+    }
+  }
+
+  /** Live proof for the first image: the same encode() path "Process now"
+    runs, without the batch loop or URL minting (run() owns those). Fired
+    from the debounced effect's timer; the run id discards a result whose
+    settings were superseded mid-encode, and a failure keeps the previous
+    proof on screen, changing only the message. */
+  async function runProof() {
+    const img = images[0]
+    if (!img) return
+    const myRun = ++proofRunRef.current
+    setProofBusy(true)
+    try {
+      const o = await encode(img)
+      if (myRun !== proofRunRef.current) return
+      const url = URL.createObjectURL(o.blob)
+      const old = proofUrlRef.current
+      proofUrlRef.current = url
+      setProofUrl(url)
+      setProofInfo({ width: o.width, height: o.height, bytes: o.blob.size })
+      setProofError(null)
+      if (old) URL.revokeObjectURL(old)
+    } catch (e) {
+      if (myRun !== proofRunRef.current) return
+      setProofError(
+        e instanceof Error && e.message === 'crop-size'
+          ? 'The rectangle needs a width and a height of at least 1 pixel each.'
+          : 'Live preview could not render these settings.',
+      )
+    } finally {
+      if (myRun === proofRunRef.current) setProofBusy(false)
     }
   }
 
@@ -1467,6 +1556,75 @@ export function ImageTool() {
                 </p>
               </>
             )}
+          </div>
+
+          {/* live proof — the first image re-encoded with the current settings */}
+          <div className="mt-5 rounded-xl border bg-muted/30 p-4" data-testid="img-proof">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-medium">Live preview</p>
+              <p aria-live="polite" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                {proofBusy ? (
+                  <>
+                    <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                    Updating…
+                  </>
+                ) : proofInfo ? (
+                  <span>
+                    {proofInfo.width}×{proofInfo.height} · {formatBytes(proofInfo.bytes)}
+                  </span>
+                ) : null}
+              </p>
+            </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div>
+                <div className="flex min-h-32 items-center justify-center overflow-hidden rounded-lg border bg-background p-2">
+                  {previewUrl ? (
+                    <img
+                      src={previewUrl}
+                      alt={`Original first image — ${srcW}×${srcH} pixels`}
+                      className="block max-h-56 w-full object-contain"
+                    />
+                  ) : (
+                    <span className="text-xs text-muted-foreground">Loading the original…</span>
+                  )}
+                </div>
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  Original · {srcW}×{srcH} · {formatBytes(images[0].file.size)}
+                </p>
+              </div>
+              <div>
+                <div
+                  className="flex min-h-32 items-center justify-center overflow-hidden rounded-lg border p-2"
+                  style={{ background: CHECKER }}
+                >
+                  {proofUrl ? (
+                    <img
+                      src={proofUrl}
+                      alt={proofInfo ? `Live result — ${proofInfo.width}×${proofInfo.height} pixels` : 'Live result'}
+                      className="block max-h-56 w-full object-contain"
+                    />
+                  ) : (
+                    <span className="px-3 text-center text-xs text-muted-foreground">
+                      Rendering the first image with your current settings…
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  {proofInfo
+                    ? `Result · ${proofInfo.width}×${proofInfo.height} · ${formatBytes(proofInfo.bytes)}`
+                    : 'Result · rendering…'}
+                </p>
+              </div>
+            </div>
+            {proofError && (
+              <p role="status" className="mt-2 text-xs text-destructive">
+                {proofError}
+              </p>
+            )}
+            <p className="mt-2 text-xs text-muted-foreground">
+              Every tweak re-renders the first image as it will be saved. &ldquo;Process now&rdquo; applies the same
+              settings to all {images.length} image{images.length === 1 ? '' : 's'}.
+            </p>
           </div>
         </div>
       )}

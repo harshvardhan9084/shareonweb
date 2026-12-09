@@ -75,6 +75,8 @@ interface Analysis {
 
 interface ScrubResult {
   blob: Blob
+  /** Object URL of the cleaned blob, for the inline before/after proof strip. */
+  url: string
   filename: string
   methodNote: string
   fallbackReason?: string
@@ -1074,12 +1076,18 @@ export function MetaScrubTool() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null)
   const [scrub, setScrub] = useState<ScrubResult | null>(null)
   const [scrubBusy, setScrubBusy] = useState(false)
+  /** Object URL for the source photo when the file carries no EXIF thumbnail. */
+  const [sourceUrl, setSourceUrl] = useState<string | null>(null)
   const fileRef = useRef<File | null>(null)
   const thumbUrlRef = useRef<string | null>(null)
+  const proofUrlRef = useRef<string | null>(null)
+  const sourceUrlRef = useRef<string | null>(null)
 
   useEffect(() => {
     return () => {
       if (thumbUrlRef.current) URL.revokeObjectURL(thumbUrlRef.current)
+      if (proofUrlRef.current) URL.revokeObjectURL(proofUrlRef.current)
+      if (sourceUrlRef.current) URL.revokeObjectURL(sourceUrlRef.current)
     }
   }, [])
 
@@ -1089,9 +1097,18 @@ export function MetaScrubTool() {
     setError(null)
     setScrub(null)
     setAnalysis(null)
+    setSourceUrl(null)
     if (thumbUrlRef.current) {
       URL.revokeObjectURL(thumbUrlRef.current)
       thumbUrlRef.current = null
+    }
+    if (proofUrlRef.current) {
+      URL.revokeObjectURL(proofUrlRef.current)
+      proofUrlRef.current = null
+    }
+    if (sourceUrlRef.current) {
+      URL.revokeObjectURL(sourceUrlRef.current)
+      sourceUrlRef.current = null
     }
     if (file.size > MAX_BYTES) {
       setFileInfo(null)
@@ -1116,7 +1133,15 @@ export function MetaScrubTool() {
         return
       }
       const a = await analyze(bytes, format)
-      if (a.thumbnailUrl) thumbUrlRef.current = a.thumbnailUrl
+      if (a.thumbnailUrl) {
+        thumbUrlRef.current = a.thumbnailUrl
+      } else {
+        // No embedded thumbnail — mint one from the source file for the
+        // before/after proof strip; lifecycle rides sourceUrlRef like thumbUrlRef.
+        const srcUrl = URL.createObjectURL(file)
+        sourceUrlRef.current = srcUrl
+        setSourceUrl(srcUrl)
+      }
       setAnalysis(a)
     } catch (err) {
       setFileInfo(null)
@@ -1172,8 +1197,14 @@ export function MetaScrubTool() {
       const blob = new Blob([out], { type: mime })
       const verify = await analyze(new Uint8Array(await blob.arrayBuffer()) as Bytes, analysis.format)
       const base = fileInfo.name.replace(/\.[^.]+$/, '') || 'photo'
+      // Mint the proof-strip URL only after the verify parse has succeeded, so
+      // a throw above can never leave the previous preview revoked.
+      const url = URL.createObjectURL(blob)
+      if (proofUrlRef.current) URL.revokeObjectURL(proofUrlRef.current)
+      proofUrlRef.current = url
       setScrub({
         blob,
+        url,
         filename: `${base}-clean.${ext}`,
         methodNote,
         fallbackReason,
@@ -1361,6 +1392,33 @@ export function MetaScrubTool() {
 
               {scrub && (
                 <div className="mt-4 space-y-3 border-t pt-4">
+                  <div
+                    className="grid gap-3 sm:grid-cols-2"
+                    data-testid="meta-scrub-proof"
+                    aria-label="Original and cleaned image, side by side"
+                  >
+                    <figure className="rounded-lg border bg-muted/30 p-3">
+                      <figcaption className="text-xs font-semibold text-muted-foreground">Original</figcaption>
+                      <img
+                        src={analysis.thumbnailUrl ?? sourceUrl ?? undefined}
+                        alt="Original photo before the scrub"
+                        className="mx-auto mt-2 max-h-48 w-auto max-w-full rounded border bg-background object-contain"
+                      />
+                    </figure>
+                    <figure className="rounded-lg border bg-muted/30 p-3">
+                      <figcaption className="text-xs font-semibold text-muted-foreground">Cleaned</figcaption>
+                      <img
+                        src={scrub.url}
+                        alt="Cleaned photo after metadata removal"
+                        className="mx-auto mt-2 max-h-48 w-auto max-w-full rounded border bg-background object-contain"
+                      />
+                    </figure>
+                    <p aria-live="polite" className="text-xs text-muted-foreground sm:col-span-2">
+                      {scrub.fallbackReason
+                        ? 'Preview proof: the cleaned file renders here exactly as it will save — this one was re-encoded, so its pixels were redrawn rather than kept byte-identical.'
+                        : 'Pixels are byte-identical — the same image with its metadata removed.'}
+                    </p>
+                  </div>
                   <p className="flex items-start gap-2 text-sm font-medium text-primary" role="status">
                     <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     {scrub.methodNote}

@@ -202,6 +202,11 @@ function extract(img: HTMLImageElement, count: number): Swatch[] {
 export function PaletteExtractorTool() {
   const [count, setCount] = useState(8)
   const [swatches, setSwatches] = useState<Swatch[]>([])
+  // True once an image (file or sample) has decoded — keeps the loaded-image UI
+  // up even when an extraction comes back empty, so no re-upload is forced.
+  const [hasImage, setHasImage] = useState(false)
+  /** Display URL for the loaded image: the file's object URL, or a sample's data URL. */
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [imgName, setImgName] = useState('')
   const [busy, setBusy] = useState(false)
   const [copiedHex, setCopiedHex] = useState('')
@@ -241,10 +246,12 @@ export function PaletteExtractorTool() {
       if (urlRef.current) URL.revokeObjectURL(urlRef.current)
       const url = URL.createObjectURL(file)
       urlRef.current = url
+      setPreviewUrl(url)
       const img = new Image()
       img.onload = () => {
         imgRef.current = img
         setImgName(file.name)
+        setHasImage(true)
         run(img, count)
       }
       img.onerror = () => setError('That image could not be decoded.')
@@ -265,13 +272,21 @@ export function PaletteExtractorTool() {
       stops.forEach((hex, i) => grad.addColorStop(i / Math.max(stops.length - 1, 1), hex))
       ctx.fillStyle = grad
       ctx.fillRect(0, 0, 640, 400)
+      // A sample replaces any dropped file: its object URL is dead weight now.
+      if (urlRef.current) {
+        URL.revokeObjectURL(urlRef.current)
+        urlRef.current = ''
+      }
+      const dataUrl = canvas.toDataURL()
       const img = new Image()
       img.onload = () => {
         imgRef.current = img
         setImgName(`${label} sample`)
+        setHasImage(true)
+        setPreviewUrl(dataUrl)
         run(img, count)
       }
-      img.src = canvas.toDataURL()
+      img.src = dataUrl
     },
     [count, run],
   )
@@ -453,7 +468,7 @@ export function PaletteExtractorTool() {
 
   return (
     <div className="space-y-4" onPaste={onPaste}>
-      {!swatches.length ? (
+      {!hasImage ? (
         <DropZone
           onFiles={(files) => loadFile(files[0])}
           accept="image/*"
@@ -488,6 +503,37 @@ export function PaletteExtractorTool() {
       )}
 
       {error && <p className="text-sm text-destructive">{error}</p>}
+
+      {hasImage && previewUrl && (
+        <img
+          src={previewUrl}
+          alt={`Loaded image: ${imgName}`}
+          className="max-h-40 w-auto max-w-full rounded-lg border object-contain"
+          data-testid="pal-source-thumb"
+        />
+      )}
+
+      {hasImage && !swatches.length && !busy && !error && (
+        <p
+          className="rounded-lg border bg-card px-3 py-2 text-sm text-muted-foreground"
+          role="status"
+          data-testid="pal-empty-result"
+        >
+          No distinct colors could be pulled from this image — it may be fully transparent or empty. Change the color
+          count and re-extract, or drop a different image.
+        </p>
+      )}
+
+      {hasImage && !swatches.length && !busy && (
+        <DropZone
+          onFiles={(files) => loadFile(files[0])}
+          accept="image/*"
+          multiple={false}
+          compact
+          title="Drop a different image"
+          hint="Replaces the current one — nothing uploads."
+        />
+      )}
 
       {swatches.length > 0 && (
         <Card>
@@ -547,7 +593,7 @@ export function PaletteExtractorTool() {
         </Card>
       )}
 
-      {!swatches.length && (
+      {!hasImage && (
         <Card>
           <CardContent className="p-4">
             <p className="text-sm text-muted-foreground mb-2">No image handy? Bend one of these:</p>

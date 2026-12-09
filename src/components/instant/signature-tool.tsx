@@ -77,6 +77,58 @@ function inkBounds(canvas: HTMLCanvasElement): { x: number; y: number; w: number
   return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 }
 }
 
+const CSS_W = 640
+const CSS_H = 240
+
+/** Transparency checkerboard shared by the pad, the typed preview and the
+ *  export preview — transparent PNG areas must never read as white. */
+const CHECKER = {
+  backgroundImage:
+    'linear-gradient(45deg, oklch(0.93 0.008 173) 25%, transparent 25%), linear-gradient(-45deg, oklch(0.93 0.008 173) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, oklch(0.93 0.008 173) 75%), linear-gradient(-45deg, transparent 75%, oklch(0.93 0.008 173) 75%)',
+  backgroundSize: '16px 16px',
+  backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0',
+} as const
+
+/** Render committed strokes to a fresh offscreen canvas at the same size and
+ *  transform as the live pad (same dpr backing, same paint order), so the
+ *  export from this canvas is pixel-equivalent to exporting the pad itself.
+ *  Pure: the live draw pad is never touched. */
+function renderDrawCanvas(strokes: Stroke[], dpr: number): HTMLCanvasElement | null {
+  if (strokes.length === 0) return null
+  const canvas = document.createElement('canvas')
+  canvas.width = CSS_W * dpr
+  canvas.height = CSS_H * dpr
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  for (const s of strokes) paintStroke(ctx, s)
+  return canvas
+}
+
+/** Trim a source canvas to its ink bounds, add padding, and rescale to the
+ *  requested width. Pure: reads pixels, never mutates the source. Returns
+ *  null when the source is missing or carries no ink. */
+function buildExportCanvas(source: HTMLCanvasElement | null, width: number): HTMLCanvasElement | null {
+  if (!source) return null
+  const bounds = inkBounds(source)
+  if (!bounds) return null
+  const pad = Math.max(6, Math.round(bounds.w * 0.04))
+  const out = document.createElement('canvas')
+  const scale = width / bounds.w
+  out.width = width
+  out.height = Math.max(1, Math.round(bounds.h * scale) + pad * 2)
+  const ctx = out.getContext('2d')
+  if (!ctx) return null
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(
+    source,
+    bounds.x, bounds.y, bounds.w, bounds.h,
+    pad, pad, Math.round(bounds.w * scale), Math.round(bounds.h * scale),
+  )
+  return out
+}
+
 export function SignatureTool() {
   const [mode, setMode] = useState<Mode>('draw')
   const [penColor, setPenColor] = useState(PENS[0].color)
@@ -87,14 +139,13 @@ export function SignatureTool() {
   const [fontSlant, setFontSlant] = useState(false)
   const [fontSize, setFontSize] = useState(64)
   const [exportWidth, setExportWidth] = useState(600)
+  const [exportPreview, setExportPreview] = useState<string | null>(null)
   const hasInk = mode === 'draw' ? strokes.length > 0 : typed.trim() !== ''
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const drawing = useRef(false)
   const current = useRef<Stroke | null>(null)
 
-  const CSS_W = 640
-  const CSS_H = 240
   const font = FONTS.find((f) => f.id === fontId) ?? FONTS[0]
 
   /** Repaint everything currently committed (used after undo / clear / resize). */
@@ -134,6 +185,22 @@ export function SignatureTool() {
     ctx2.fillText(typed, pad, canvas.height / 2)
     return canvas
   }, [typed, font, fontSlant, fontSize, penColor])
+
+  // Live export preview: the exact trim-to-ink + rescale transform the
+  // download applies, re-rendered debounced (~200ms) so every committed
+  // stroke, typed change and width change shows its real export result.
+  useEffect(() => {
+    if (!hasInk) {
+      const t = window.setTimeout(() => setExportPreview(null), 0)
+      return () => window.clearTimeout(t)
+    }
+    const t = window.setTimeout(() => {
+      const source = mode === 'draw' ? renderDrawCanvas(strokes, window.devicePixelRatio || 1) : renderTyped(1)
+      const out = buildExportCanvas(source, exportWidth)
+      setExportPreview(out ? out.toDataURL('image/png') : null)
+    }, 200)
+    return () => window.clearTimeout(t)
+  }, [hasInk, mode, strokes, renderTyped, exportWidth])
 
   // Pointer handlers (mouse, touch, pen — unified by Pointer Events).
   const posFrom = (e: React.PointerEvent<HTMLCanvasElement>): Point => {
@@ -180,36 +247,16 @@ export function SignatureTool() {
   const undo = () => setStrokes((s) => s.slice(0, -1))
   const clear = () => setStrokes([])
 
-  /** Build the trimmed export canvas at the requested width. */
-  const buildExport = (): HTMLCanvasElement | null => {
-    let source: HTMLCanvasElement | null = null
-    if (mode === 'draw') {
-      source = canvasRef.current
-    } else {
-      source = renderTyped(1)
-    }
-    if (!source) return null
-    const bounds = inkBounds(source)
-    if (!bounds) return null
-    const pad = Math.max(6, Math.round(bounds.w * 0.04))
-    const out = document.createElement('canvas')
-    const scale = exportWidth / bounds.w
-    out.width = exportWidth
-    out.height = Math.max(1, Math.round(bounds.h * scale) + pad * 2)
-    const ctx = out.getContext('2d')
-    if (!ctx) return null
-    ctx.imageSmoothingEnabled = true
-    ctx.imageSmoothingQuality = 'high'
-    ctx.drawImage(
-      source,
-      bounds.x, bounds.y, bounds.w, bounds.h,
-      pad, pad, Math.round(bounds.w * scale), Math.round(bounds.h * scale),
-    )
-    return out
+  /** Build the trimmed export canvas at the requested width from the given
+   *  strokes (draw mode) or the typed signature. Pure: the draw pad is never
+   *  mutated, so downloading never disturbs what is on screen. */
+  const buildExport = (strokesIn: Stroke[], width: number): HTMLCanvasElement | null => {
+    const source = mode === 'draw' ? renderDrawCanvas(strokesIn, window.devicePixelRatio || 1) : renderTyped(1)
+    return buildExportCanvas(source, width)
   }
 
   const download = () => {
-    const out = buildExport()
+    const out = buildExport(strokes, exportWidth)
     if (!out) return
     out.toBlob((blob) => {
       if (blob) downloadBlob(blob, mode === 'draw' ? 'signature-drawn.png' : 'signature-typed.png')
@@ -244,10 +291,7 @@ export function SignatureTool() {
               className="relative w-full overflow-hidden rounded-lg border"
               style={{
                 aspectRatio: `${CSS_W} / ${CSS_H}`,
-                backgroundImage:
-                  'linear-gradient(45deg, oklch(0.93 0.008 173) 25%, transparent 25%), linear-gradient(-45deg, oklch(0.93 0.008 173) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, oklch(0.93 0.008 173) 75%), linear-gradient(-45deg, transparent 75%, oklch(0.93 0.008 173) 75%)',
-                backgroundSize: '16px 16px',
-                backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0',
+                ...CHECKER,
               }}
             >
               <canvas
@@ -358,12 +402,7 @@ export function SignatureTool() {
             {/* typed preview */}
             <div
               className="flex min-h-28 items-center justify-center overflow-hidden rounded-lg border p-4"
-              style={{
-                backgroundImage:
-                  'linear-gradient(45deg, oklch(0.93 0.008 173) 25%, transparent 25%), linear-gradient(-45deg, oklch(0.93 0.008 173) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, oklch(0.93 0.008 173) 75%), linear-gradient(-45deg, transparent 75%, oklch(0.93 0.008 173) 75%)',
-                backgroundSize: '16px 16px',
-                backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0',
-              }}
+              style={{ ...CHECKER }}
             >
               <span
                 className="truncate"
@@ -393,6 +432,23 @@ export function SignatureTool() {
             <Download className="size-4" aria-hidden="true" /> Download PNG
           </Button>
         </div>
+
+        {exportPreview ? (
+          <figure className="mt-3 flex flex-wrap items-center gap-4 rounded-lg border p-3" data-testid="sig-export-preview">
+            <div className="shrink-0 rounded-md border p-1.5" style={{ ...CHECKER }}>
+              <img
+                src={exportPreview}
+                alt="Export preview: trimmed to the ink and rescaled"
+                className="block max-h-20 w-auto max-w-[280px]"
+              />
+            </div>
+            <figcaption className="min-w-0 text-xs leading-relaxed text-muted-foreground">
+              Export preview — {exportWidth}px wide, trimmed to the ink. The download applies exactly this transform.
+            </figcaption>
+          </figure>
+        ) : (
+          <p className="mt-3 text-xs text-muted-foreground">The trimmed export preview appears here once the signature has ink.</p>
+        )}
 
         <PrivacyStrip detail="The signature is drawn and rendered on a canvas inside this tab and handed straight to your downloads. It is never uploaded, stored or analyzed — there is no server code on this page to send it to." />
       </div>

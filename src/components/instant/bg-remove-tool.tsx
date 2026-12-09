@@ -20,6 +20,10 @@
  * no model re-run) and three generated sample scenes so first-time users
  * can try the tool without a photo.
  *
+ * Live proof: in solid-key mode the cutout re-keys itself (debounced) as
+ * the color/tolerance change, and the finished cutout survives AI↔key
+ * mode switches instead of being wiped.
+ *
  * SSR rules respected: no window/screen/navigator during render; engine
  * loads happen inside async event handlers only.
  */
@@ -39,7 +43,7 @@ type Phase = 'idle' | 'engine' | 'processing' | 'done' | 'error'
 
 const IDLE_STATUS: Record<Mode, string> = {
   ai: 'Model not loaded — it fetches on first use (~80 MB one-time from the vendor CDN, then cached by the browser).',
-  key: 'Pick or auto-sample the key color, set the tolerance, then apply.',
+  key: 'Pick or auto-sample the key color and set the tolerance — the cutout re-keys automatically as you adjust.',
 }
 
 /* -------------------------------- helpers --------------------------------- */
@@ -295,10 +299,27 @@ export function BgRemoveTool() {
   const [compositeUrl, setCompositeUrl] = useState<string | null>(null)
   const [compositeBlob, setCompositeBlob] = useState<Blob | null>(null)
   const [bgSwapState, setBgSwapState] = useState<'idle' | 'working' | 'ready' | 'failed'>('idle')
+  // True while a solid-key run is in flight: drives the "Updating cutout…"
+  // chip by the compare layer while the previous cutout stays on screen.
+  const [keyPending, setKeyPending] = useState(false)
   const compositeUrlRef = useRef<string | null>(null)
 
   const fileRef = useRef<File | null>(null)
   const srcUrlRef = useRef<string | null>(null)
+  // Mirror of the phase-derived busy flag, readable inside run guards and
+  // the debounce timer without making the run callbacks depend on phase
+  // state (which would re-arm the auto re-run on every phase flip).
+  const busyRef = useRef(false)
+  // Incremented on every accepted file; engine runs capture it and discard
+  // their completion when a newer file has taken over.
+  const fileGenRef = useRef(0)
+  // Set when the user hand-picks a key color; auto-sampling on new files
+  // then stops overwriting it. The explicit Sample-corners button passes
+  // force and always samples — an explicit action wins.
+  const userPickedColorRef = useRef(false)
+  // Parameters of the most recently STARTED key run; the debounced auto
+  // re-run skips itself when these exact parameters are already covered.
+  const lastKeySigRef = useRef<string | null>(null)
 
   /* Object URLs: revoke the previous value when replaced, and on unmount. */
   useEffect(() => {
@@ -418,7 +439,10 @@ export function BgRemoveTool() {
 
   /* ------------------------------ solid-key ------------------------------ */
 
-  const sampleCorners = useCallback(async (url: string) => {
+  const sampleCorners = useCallback(async (url: string, opts?: { force?: boolean }) => {
+    /* Auto-sampling (new file) must not clobber a hand-picked key color;
+       the explicit Sample-corners button passes force and always samples. */
+    if (!opts?.force && userPickedColorRef.current) return
     try {
       const img = await loadImage(url)
       const scale = Math.min(1, 320 / Math.max(img.naturalWidth, img.naturalHeight))
@@ -452,8 +476,12 @@ export function BgRemoveTool() {
     async (color: string, tol: number) => {
       const f = fileRef.current
       const url = srcUrlRef.current
-      if (!f || !url || busy) return
+      const gen = fileGenRef.current
+      if (!f || !url || busyRef.current) return
+      busyRef.current = true
+      lastKeySigRef.current = `${gen}|${color}|${tol}`
       setPhase('processing')
+      setKeyPending(true)
       setStatusText('Keying out the background on canvas…')
       try {
         const img = await loadImage(url)
@@ -483,22 +511,31 @@ export function BgRemoveTool() {
         ctx.putImageData(data, 0, 0)
         const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
         if (!blob) throw new Error('PNG encoding failed in this browser.')
+        /* A newer file took over while this run was in flight — discard the
+           stale cutout instead of pasting it under the wrong image. */
+        if (gen !== fileGenRef.current) return
         setResult(blob)
         setPhase('done')
         setStatusText(`Done — ${formatBytes(f.size)} in, ${formatBytes(blob.size)} out (transparent PNG).`)
       } catch (err) {
+        if (gen !== fileGenRef.current) return
         setPhase('error')
         setStatusText(err instanceof Error ? err.message : 'Keying failed.')
+      } finally {
+        busyRef.current = false
+        setKeyPending(false)
       }
     },
-    [busy, setResult],
+    [setResult],
   )
 
   /* -------------------------------- AI mode ------------------------------ */
 
   const runAi = useCallback(
     async (f: File) => {
-      if (busy) return
+      const gen = fileGenRef.current
+      if (busyRef.current) return
+      busyRef.current = true
       setPhase('engine')
       setStatusText('Fetching the segmentation model — one-time download, cached by the browser…')
       try {
@@ -514,20 +551,51 @@ export function BgRemoveTool() {
             }
           },
         })
+        if (gen !== fileGenRef.current) return
         setResult(blob)
         setPhase('done')
         setStatusText(`Done — ${formatBytes(f.size)} in, ${formatBytes(blob.size)} out (transparent PNG).`)
       } catch (err) {
+        if (gen !== fileGenRef.current) return
         setPhase('error')
         setStatusText(
           err instanceof Error
             ? `${err.message} — if the model failed to download, solid-key mode works without it.`
             : 'The AI engine failed to load. Solid-key mode works without any download.',
         )
+      } finally {
+        busyRef.current = false
       }
     },
-    [busy, setResult],
+    [setResult],
   )
+
+  /* Key-mode auto re-run: 300 ms after the last change to the mode, key
+     color, tolerance or loaded file, re-key on canvas so the compare layer
+     proves every tweak live. All state changes happen inside the timeout
+     callback or inside the async run — never directly in the effect body.
+     If a run is still in flight, the kick retries instead of dropping the
+     change. AI mode deliberately never auto-runs: the one-time model
+     download is too large to start without an explicit action. */
+  useEffect(() => {
+    if (mode !== 'key' || !file) return
+    let timer = 0
+    let tries = 0
+    const kick = () => {
+      timer = window.setTimeout(() => {
+        if (busyRef.current && tries < 10) {
+          tries += 1
+          kick()
+          return
+        }
+        const sig = `${fileGenRef.current}|${keyColor}|${tolerance}`
+        if (lastKeySigRef.current === sig) return
+        void runKey(keyColor, tolerance)
+      }, 300)
+    }
+    kick()
+    return () => window.clearTimeout(timer)
+  }, [mode, keyColor, tolerance, file, runKey])
 
   /* ------------------------------ file intake ---------------------------- */
 
@@ -540,6 +608,7 @@ export function BgRemoveTool() {
         setStatusText('That file is not an image. Drop a PNG, JPEG, WebP or similar.')
         return
       }
+      fileGenRef.current += 1
       fileRef.current = f
       setFile(f)
       const url = URL.createObjectURL(f)
@@ -549,7 +618,6 @@ export function BgRemoveTool() {
       setResultUrl(null)
       setPhase('idle')
       setStatusText(IDLE_STATUS[mode])
-      setCompare(50)
       if (mode === 'ai') {
         void runAi(f)
       } else {
@@ -584,11 +652,18 @@ export function BgRemoveTool() {
       if (next === mode) return
       setMode(next)
       setPhase('idle')
-      setStatusText(IDLE_STATUS[next])
-      setResultBlob(null)
-      setResultUrl(null)
+      /* The cutout is engine-agnostic — it stays visible across the toggle
+         instead of being destroyed. Only the status text changes, and it
+         says honestly what will replace the cutout and when. */
+      setStatusText(
+        resultBlob
+          ? next === 'key'
+            ? 'Cutout from the previous engine is still shown — adjust the key color or tolerance and the key engine re-keys automatically.'
+            : 'Cutout from the previous engine is still shown — loading a file or a sample re-runs the AI engine.'
+          : IDLE_STATUS[next],
+      )
     },
-    [mode],
+    [mode, resultBlob],
   )
 
   /* Paste-from-clipboard support (Ctrl+V pastes a screenshot straight in). */
@@ -694,7 +769,10 @@ export function BgRemoveTool() {
                 id="bg-key-color"
                 type="color"
                 value={keyColor}
-                onChange={(e) => setKeyColor(e.target.value)}
+                onChange={(e) => {
+                  userPickedColorRef.current = true
+                  setKeyColor(e.target.value)
+                }}
                 data-testid="bg-key-color"
                 className="h-11 w-14 cursor-pointer rounded border border-border bg-card"
               />
@@ -703,7 +781,7 @@ export function BgRemoveTool() {
                 variant="outline"
                 className="min-h-[44px] border-border"
                 onClick={() => {
-                  if (srcUrlRef.current) void sampleCorners(srcUrlRef.current)
+                  if (srcUrlRef.current) void sampleCorners(srcUrlRef.current, { force: true })
                 }}
                 disabled={busy || !srcUrl}
                 data-testid="bg-resample"
@@ -754,7 +832,19 @@ export function BgRemoveTool() {
       {srcUrl ? (
         <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm">
           <div>
-            <Label htmlFor="bg-compare">Compare — drag the slider: original on the left, cutout on the right</Label>
+            <div className="flex flex-wrap items-center gap-2">
+              <Label htmlFor="bg-compare">Compare — drag the slider: original on the left, cutout on the right</Label>
+              {keyPending ? (
+                <span
+                  aria-live="polite"
+                  data-testid="bg-key-updating"
+                  className="inline-flex items-center gap-1.5 rounded-full border bg-muted/60 px-2 py-0.5 text-xs text-muted-foreground"
+                >
+                  <span className="inline h-3 w-3 animate-spin rounded-full border-2 border-border border-t-primary" aria-hidden="true" />
+                  Updating cutout…
+                </span>
+              ) : null}
+            </div>
             <div className="relative mt-2 overflow-hidden rounded-lg border" data-testid="bg-compare">
               <img src={srcUrl} alt="Original image" className="block w-full" data-testid="bg-src-img" />
               {resultUrl ? (

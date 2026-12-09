@@ -3,6 +3,8 @@
 // Image Upscaler — stepped high-quality resampling (2× doubling stages) plus
 // an unsharp-mask pass with a strength slider, all on canvases in this tab.
 // Honest about what it is: careful resampling + sharpening, not AI SR.
+// The result re-renders automatically (debounced) whenever a control changes,
+// and the previous output stays on screen until the new one replaces it.
 // Doctrine: DESIGN.md at the repo root.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -11,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { downloadBlob, DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
 
 interface Source {
+  id: number
   name: string
   bitmap: ImageBitmap | HTMLImageElement
   width: number
@@ -110,9 +113,36 @@ export function UpscalerTool() {
   const [beforeUrl, setBeforeUrl] = useState<string | null>(null)
   const [afterUrl, setAfterUrl] = useState<string | null>(null)
   const srcUrlRef = useRef<string | null>(null)
-  // Mirror of afterUrl so the unmount effect can revoke the current result
-  // URL without depending on state.
+  // Mirror of afterUrl so re-renders and the unmount effect can revoke the
+  // current result URL without depending on state.
   const afterUrlRef = useRef<string | null>(null)
+  // Monotonic id minted per loaded source — part of the resize-cache key, so
+  // a new image can never reuse the previous image's cached canvas.
+  const sourceIdRef = useRef(0)
+  // Monotonic render-run id: every run bumps it; async completions compare
+  // and discard themselves when a newer run (or a new upload) took over.
+  const runIdRef = useRef(0)
+  // Parameters of the most recently STARTED render. The debounced effect
+  // skips itself when the Upscale button already ran these exact parameters.
+  const lastSigRef = useRef<string | null>(null)
+  // Cache of the expensive stepped-resize output, keyed by geometry only
+  // (source id | factor | target width). Sharpening/format/quality changes
+  // reuse it and repeat only the sharpen + encode steps.
+  const resizeCacheRef = useRef<{ key: string; canvas: HTMLCanvasElement } | null>(null)
+  // True once the user hand-sets a target width — the choice then survives
+  // across files instead of being reset to 2× on every upload.
+  const userSetWidthRef = useRef(false)
+
+  // Drop the cached resize canvas. HTMLCanvasElement has no close(), so
+  // zeroing its dimensions releases the backing store eagerly.
+  const releaseResizeCache = useCallback(() => {
+    const cached = resizeCacheRef.current
+    if (cached) {
+      cached.canvas.width = 0
+      cached.canvas.height = 0
+      resizeCacheRef.current = null
+    }
+  }, [])
 
   // Client-side navigation away used to keep both the source image and the
   // latest result alive in blob memory for the life of the tab.
@@ -120,51 +150,78 @@ export function UpscalerTool() {
     return () => {
       if (srcUrlRef.current) URL.revokeObjectURL(srcUrlRef.current)
       if (afterUrlRef.current) URL.revokeObjectURL(afterUrlRef.current)
+      releaseResizeCache()
     }
-  }, [])
+  }, [releaseResizeCache])
 
-  const onFiles = useCallback(async (files: File[]) => {
-    const f = files[0]
-    setError(null)
-    setResult(null)
-    setAfterUrl(null)
-    if (srcUrlRef.current) URL.revokeObjectURL(srcUrlRef.current)
-    try {
+  const onFiles = useCallback(
+    async (files: File[]) => {
+      const f = files[0]
+      if (!f) return
+      // A new upload invalidates any render still in flight and frees the
+      // geometry cache — nothing from the previous image may leak into it.
+      runIdRef.current += 1
+      releaseResizeCache()
+      setBusy(false)
+      setError(null)
       const url = URL.createObjectURL(f)
-      srcUrlRef.current = url
-      setBeforeUrl(url)
-      let bitmap: ImageBitmap | HTMLImageElement
-      let width: number
-      let height: number
-      if ('createImageBitmap' in window) {
-        bitmap = await createImageBitmap(f, { imageOrientation: 'from-image' })
-        width = bitmap.width
-        height = bitmap.height
-      } else {
-        const img = new Image()
-        img.src = url
-        await new Promise<void>((resolve, reject) => {
-          img.onload = () => resolve()
-          img.onerror = () => reject(new Error('This file could not be decoded as an image.'))
-        })
-        bitmap = img
-        width = img.naturalWidth
-        height = img.naturalHeight
+      try {
+        let bitmap: ImageBitmap | HTMLImageElement
+        let width: number
+        let height: number
+        if ('createImageBitmap' in window) {
+          bitmap = await createImageBitmap(f, { imageOrientation: 'from-image' })
+          width = bitmap.width
+          height = bitmap.height
+        } else {
+          const img = new Image()
+          img.src = url
+          await new Promise<void>((resolve, reject) => {
+            img.onload = () => resolve()
+            img.onerror = () => reject(new Error('This file could not be decoded as an image.'))
+          })
+          bitmap = img
+          width = img.naturalWidth
+          height = img.naturalHeight
+        }
+        // Commit point: the file decoded, so only now is the previous
+        // image's URL and result dropped. A failed decode keeps everything
+        // the user had on screen.
+        if (srcUrlRef.current) URL.revokeObjectURL(srcUrlRef.current)
+        srcUrlRef.current = url
+        setBeforeUrl(url)
+        if (afterUrlRef.current) {
+          URL.revokeObjectURL(afterUrlRef.current)
+          afterUrlRef.current = null
+        }
+        setResult(null)
+        setAfterUrl(null)
+        sourceIdRef.current += 1
+        setSource({ id: sourceIdRef.current, name: f.name, bitmap, width, height, size: f.size })
+        // Default the width to 2× per file — unless the user typed an exact
+        // width, which then survives across files.
+        if (!userSetWidthRef.current) setTargetWidth(width * 2)
+      } catch (err) {
+        URL.revokeObjectURL(url)
+        setError(err instanceof Error ? err.message : 'Could not read that image.')
       }
-      setSource({ name: f.name, bitmap, width, height, size: f.size })
-      setTargetWidth(width * 2)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not read that image.')
-    }
-  }, [])
+    },
+    [releaseResizeCache],
+  )
 
   const upscale = useCallback(async () => {
     if (!source) return
+    // Monotonic run id: any newer render (or new upload) invalidates this
+    // one, and its async completions discard themselves below.
+    const myRun = runIdRef.current + 1
+    runIdRef.current = myRun
+    const sig = `${source.id}|${factor}|${targetWidth}|${strength}|${fmt}|${quality}`
+    lastSigRef.current = sig
     setError(null)
-    setResult(null)
     setBusy(true)
     try {
       await new Promise((r) => setTimeout(r, 20))
+      if (source.id !== sourceIdRef.current || myRun !== runIdRef.current) return
       const scale = targetWidth ? targetWidth / source.width : factor
       const targetW = Math.round(source.width * scale)
       const targetH = Math.round(source.height * scale)
@@ -173,23 +230,73 @@ export function UpscalerTool() {
           `That target (${targetW}×${targetH}) is beyond what this device's memory can render safely — try a smaller width.`,
         )
       }
-      const { canvas, ctx } = steppedResize(source.bitmap, targetW, targetH)
-      unsharp(ctx, targetW, targetH, strength)
+      // Expensive step: the stepped resample, cached by geometry only
+      // (source id | factor | target width). A change to sharpening, format
+      // or quality reuses the cached canvas and repeats just sharpen + encode.
+      const geoKey = `${source.id}|${factor}|${targetWidth}`
+      if (resizeCacheRef.current?.key !== geoKey) {
+        const { canvas } = steppedResize(source.bitmap, targetW, targetH)
+        const previous = resizeCacheRef.current
+        if (previous) {
+          previous.canvas.width = 0
+          previous.canvas.height = 0
+        }
+        resizeCacheRef.current = { key: geoKey, canvas }
+      }
+      if (myRun !== runIdRef.current) return
+      const pristine = resizeCacheRef.current.canvas
+      // Sharpen a COPY: the cached canvas stays unsharpened, so a later run
+      // with a different strength starts from clean resampled pixels
+      // instead of compounding the mask.
+      let out = pristine
+      if (strength > 0) {
+        const work = document.createElement('canvas')
+        work.width = targetW
+        work.height = targetH
+        const wctx = work.getContext('2d', { willReadFrequently: true })
+        if (!wctx) throw new Error('Canvas is unavailable in this browser.')
+        wctx.drawImage(pristine, 0, 0)
+        unsharp(wctx, targetW, targetH, strength)
+        out = work
+      }
       const mime = fmt === 'png' ? 'image/png' : fmt === 'jpg' ? 'image/jpeg' : 'image/webp'
       const blob = await new Promise<Blob>((resolve, reject) =>
-        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Encoding failed.'))), mime, fmt === 'png' ? undefined : quality),
+        out.toBlob((b) => (b ? resolve(b) : reject(new Error('Encoding failed.'))), mime, fmt === 'png' ? undefined : quality),
       )
-      if (afterUrl) URL.revokeObjectURL(afterUrl)
+      // Swap the result only when this run is still the newest — a stale
+      // completion discards itself instead of revoking the newer URL.
+      if (source.id !== sourceIdRef.current || myRun !== runIdRef.current) return
+      if (afterUrlRef.current) URL.revokeObjectURL(afterUrlRef.current)
       const nextUrl = URL.createObjectURL(blob)
       afterUrlRef.current = nextUrl
       setAfterUrl(nextUrl)
       setResult({ blob, ext: fmt, width: targetW, height: targetH })
     } catch (err) {
+      if (source.id !== sourceIdRef.current || myRun !== runIdRef.current) return
       setError(err instanceof Error ? err.message : 'Upscaling failed.')
     } finally {
-      setBusy(false)
+      // Only the run that is still current may release busy — a stale run's
+      // flags belong to whichever run (or upload) replaced it.
+      if (source.id === sourceIdRef.current && myRun === runIdRef.current) {
+        setBusy(false)
+      }
     }
-  }, [source, factor, targetWidth, strength, fmt, quality, afterUrl])
+  }, [source, factor, targetWidth, strength, fmt, quality])
+
+  // Live proof: 300 ms after the last change to any render input, re-run
+  // the render on this device. All state updates happen inside the timeout
+  // callback or inside the async render — never directly in the effect
+  // body. The lastSig check keeps this from duplicating a render the
+  // Upscale button already kicked off with the same parameters.
+  useEffect(() => {
+    if (!source) return
+    const timer = window.setTimeout(() => {
+      const sig = `${source.id}|${factor}|${targetWidth}|${strength}|${fmt}|${quality}`
+      if (lastSigRef.current === sig) return
+      void upscale()
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [source, factor, targetWidth, strength, fmt, quality, upscale])
 
   const outName = source && result
     ? `${source.name.replace(/\.[^.]+$/, '')}-${result.width}x${result.height}.${result.ext}`
@@ -213,10 +320,24 @@ export function UpscalerTool() {
               size="sm"
               className="ml-auto"
               onClick={() => {
+                // Invalidate any in-flight render and free everything the
+                // previous image owned.
+                runIdRef.current += 1
+                releaseResizeCache()
+                setBusy(false)
+                if (srcUrlRef.current) {
+                  URL.revokeObjectURL(srcUrlRef.current)
+                  srcUrlRef.current = null
+                }
+                if (afterUrlRef.current) {
+                  URL.revokeObjectURL(afterUrlRef.current)
+                  afterUrlRef.current = null
+                }
                 setSource(null)
+                setBeforeUrl(null)
+                setAfterUrl(null)
                 setResult(null)
                 setError(null)
-                if (srcUrlRef.current) URL.revokeObjectURL(srcUrlRef.current)
               }}
             >
               Start over
@@ -230,8 +351,13 @@ export function UpscalerTool() {
                 className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm"
                 value={targetWidth ? 'custom' : String(factor)}
                 onChange={(e) => {
-                  if (e.target.value === 'custom') setTargetWidth(source.width * 2)
-                  else {
+                  if (e.target.value === 'custom') {
+                    userSetWidthRef.current = true
+                    setTargetWidth(source.width * 2)
+                  } else {
+                    // Picking a factor clears the exact-width intent, so a
+                    // later upload returns to the 2× default.
+                    userSetWidthRef.current = false
                     setFactor(Number(e.target.value))
                     setTargetWidth('')
                   }
@@ -260,6 +386,8 @@ export function UpscalerTool() {
                     // the previous width instead.
                     const v = Number(e.target.value)
                     if (!Number.isFinite(v)) return
+                    // Remember the hand-set width so the next upload keeps it.
+                    userSetWidthRef.current = true
                     setTargetWidth(Math.max(source.width, v))
                   }}
                 />
@@ -334,8 +462,9 @@ export function UpscalerTool() {
             )}
           </div>
 
-          {/* honest before/after comparison */}
-          {afterUrl && (
+          {/* honest before/after comparison — also shown while a render is
+              pending, with the previous output kept until the new one lands */}
+          {(afterUrl || busy) && (
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <figure className="rounded-lg border bg-muted/30 p-2">
                 <figcaption className="text-xs font-medium text-muted-foreground">
@@ -348,10 +477,27 @@ export function UpscalerTool() {
               </figure>
               <figure className="rounded-lg border bg-muted/30 p-2">
                 <figcaption className="text-xs font-medium text-muted-foreground">
-                  After — {result?.width}×{result?.height} · {formatBytes(result?.blob.size ?? 0)}
+                  {result
+                    ? `After — ${result.width}×${result.height} · ${formatBytes(result.blob.size)}`
+                    : 'After — first render in progress'}
+                  {busy && (
+                    <span
+                      aria-live="polite"
+                      data-testid="upscaler-updating"
+                      className="ml-2 mt-2 inline-flex items-center gap-1.5 rounded-full border bg-background px-2 py-0.5 text-xs font-normal text-muted-foreground"
+                    >
+                      <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+                      {afterUrl ? 'Updating…' : 'Rendering…'}
+                    </span>
+                  )}
                 </figcaption>
-                { }
-                <img src={afterUrl} alt="Upscaled image" className="mt-2 max-h-56 w-full rounded border object-contain" />
+                {afterUrl ? (
+                  <img src={afterUrl} alt="Upscaled image" className="mt-2 max-h-56 w-full rounded border object-contain" />
+                ) : (
+                  <div className="mt-2 flex h-40 items-center justify-center rounded border text-xs text-muted-foreground">
+                    Rendering the enlarged copy on this device…
+                  </div>
+                )}
               </figure>
             </div>
           )}

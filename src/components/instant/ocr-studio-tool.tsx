@@ -12,7 +12,7 @@
 // so memory stays flat.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, Copy, FileDown, FileText, Loader2, ScanText, X } from 'lucide-react'
+import { Check, Copy, FileDown, FileText, Loader2, RotateCcw, ScanText, X } from 'lucide-react'
 import type { createWorker, LoggerMessage } from 'tesseract.js'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -153,6 +153,16 @@ export function OcrStudioTool() {
   const [preBinarize, setPreBinarize] = useState(false)
   const [previewFile, setPreviewFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  // The last accepted drop is kept so settings changes can be re-run on the
+  // same files without dropping them again.
+  const [lastFiles, setLastFiles] = useState<File[]>([])
+  // Files pushed by the run currently in flight (0 until its first push), so
+  // the header can count this run honestly while the previous run's results
+  // are still on screen.
+  const [scanned, setScanned] = useState(0)
+  // Settings snapshot of the run that produced what is on screen — lets the
+  // UI say honestly when the toggles no longer match the shown results.
+  const [runSettingsKey, setRunSettingsKey] = useState<string | null>(null)
   const previewRun = useRef(0)
   const runId = useRef(0)
   const workerRef = useRef<OcrWorker | null>(null)
@@ -161,26 +171,32 @@ export function OcrStudioTool() {
 
   const run = useCallback(async (queue: File[], langs: string[], pre: PreprocessOpts) => {
     if (langs.length === 0) {
-      setError('Pick at least one language above, then drop the files again.')
+      setError('Pick at least one language, then press Re-run with current settings.')
       return
     }
     const id = ++runId.current
     setPhase('running')
     setQueued(queue.length)
-    setResults([])
+    setScanned(0)
+    // Results are deliberately NOT wiped here: the previous run stays visible
+    // until this run's first push replaces the array wholesale (push sets the
+    // state from this run's own accumulator), so old and new files never mix.
     setError(null)
-    setSkippedNote(null)
     setCancelled(false)
     setProgress(null)
     setCurrent(null)
     setStatus('Loading the OCR engine…')
     setCopiedKey(null)
     setCopiedAll(false)
+    setRunSettingsKey(`${langs.join('+')}|${pre.gray ? 'g' : ''}${pre.contrast ? 'c' : ''}${pre.binarize ? 'b' : ''}`)
+    // skippedNote is deliberately not reset: it describes the drop that built
+    // this queue, and a re-run scans that same queue.
 
     const out: OcrFileResult[] = []
     const push = (result: OcrFileResult) => {
       out.push(result)
       setResults([...out])
+      setScanned(out.length)
     }
 
     try {
@@ -320,10 +336,21 @@ export function OcrStudioTool() {
       )
       // The preview uses the first real image (PDFs render only during the scan).
       setPreviewFile(usable.find((f) => IMAGE_TYPES.has(f.type)) ?? null)
+      // Queue the accepted files even before the run starts — including when
+      // no language is selected yet and run() bails: the queue survives so a
+      // re-run needs no re-drop.
+      setLastFiles(usable)
       void run(usable, selected, { gray: preGray, contrast: preContrast, binarize: preBinarize })
     },
     [run, selected, preGray, preContrast, preBinarize],
   )
+
+  // Re-scan the last accepted queue with the current languages and
+  // preprocessing — no re-drop needed.
+  const rerunLast = useCallback(() => {
+    if (lastFiles.length === 0 || phase === 'running') return
+    void run(lastFiles, selected, { gray: preGray, contrast: preContrast, binarize: preBinarize })
+  }, [lastFiles, phase, run, selected, preGray, preContrast, preBinarize])
 
   function cancelRun() {
     runId.current += 1
@@ -342,7 +369,8 @@ export function OcrStudioTool() {
   }
 
   // Live preview of the preprocessing filters on the most recent image. It is
-  // only a preview — files already scanned are not re-run until dropped again.
+  // only a preview — applying the filters to the queued files happens when a
+  // run starts (fresh drop or "Re-run with current settings").
   useEffect(() => {
     if (!anyPre || !previewFile) {
       setPreviewUrl(null)
@@ -379,6 +407,10 @@ export function OcrStudioTool() {
       .join('\n\n')
 
   const allText = results.map(fileText).join('\n\n\n')
+
+  // What the on-screen results were produced with, versus the current toggles.
+  const settingsKey = `${selected.join('+')}|${preGray ? 'g' : ''}${preContrast ? 'c' : ''}${preBinarize ? 'b' : ''}`
+  const settingsChanged = runSettingsKey !== null && runSettingsKey !== settingsKey
 
   const totalWords = results.reduce((s, r) => s + r.pages.reduce((a, p) => a + countWords(p.text), 0), 0)
   const totalChars = results.reduce((s, r) => s + r.pages.reduce((a, p) => a + p.text.length, 0), 0)
@@ -487,8 +519,8 @@ export function OcrStudioTool() {
                 className="max-h-32 w-auto max-w-[220px] rounded-md border bg-white"
               />
               <figcaption className="text-xs leading-relaxed text-muted-foreground">
-                Preview of “{previewFile?.name}” with the current filters. It is a preview only — the toggles
-                apply to the next drop; files already scanned are not re-run until you drop them again.
+                Preview of “{previewFile?.name}” with the current filters. Toggles do not re-scan by themselves —
+                press Re-run with current settings to apply them to the queued files.
               </figcaption>
             </figure>
           )}
@@ -504,6 +536,16 @@ export function OcrStudioTool() {
             </p>
           )}
         </div>
+
+        {settingsChanged && lastFiles.length > 0 && phase !== 'running' && (
+          <p
+            className="mt-3 w-fit rounded-full border border-primary/40 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary"
+            aria-live="polite"
+            data-testid="ocr-settings-changed"
+          >
+            Settings changed — press Re-run with current settings to apply them to the queued files.
+          </p>
+        )}
 
         <div className="mt-4">
           {phase !== 'running' ? (
@@ -555,11 +597,35 @@ export function OcrStudioTool() {
             {error}
           </p>
         )}
+
+        {lastFiles.length > 0 && phase !== 'running' && results.length === 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="min-h-11"
+              data-testid="ocr-rerun-queued"
+              onClick={rerunLast}
+              aria-label={`Re-run OCR on the ${lastFiles.length} queued file${lastFiles.length === 1 ? '' : 's'} with the current languages and preprocessing`}
+            >
+              <RotateCcw className="size-4" aria-hidden="true" /> Re-run with current settings
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              {lastFiles.length} file{lastFiles.length === 1 ? '' : 's'} from your last drop are queued — pick at least one language and press this instead of dropping again.
+            </p>
+          </div>
+        )}
       </div>
 
       {cancelled && (
         <p className="mt-3 text-sm text-muted-foreground">
-          Run cancelled{results.length ? ' — files scanned before the stop are below.' : ' before anything was scanned.'}
+          Run cancelled
+          {scanned > 0
+            ? ' — files scanned before the stop are below.'
+            : results.length
+              ? ' before anything was scanned — the results below are from the previous run.'
+              : ' before anything was scanned.'}
         </p>
       )}
 
@@ -572,7 +638,7 @@ export function OcrStudioTool() {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">
                     {phase === 'running'
-                      ? `Scanned ${results.length} of ${queued} files…`
+                      ? `Scanned ${scanned} of ${queued} files…`
                       : `${results.length} file${results.length === 1 ? '' : 's'} scanned`}
                   </p>
                   <p className="text-xs text-muted-foreground">
@@ -581,16 +647,30 @@ export function OcrStudioTool() {
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
+                {lastFiles.length > 0 && phase !== 'running' && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="min-h-11"
+                    data-testid="ocr-rerun"
+                    onClick={rerunLast}
+                    aria-label={`Re-run OCR on the same ${lastFiles.length} file${lastFiles.length === 1 ? '' : 's'} with the current languages and preprocessing`}
+                  >
+                    <RotateCcw className="size-4" aria-hidden="true" /> Re-run with current settings
+                  </Button>
+                )}
                 <Button
                   size="sm"
                   variant="outline"
+                  className="min-h-11"
                   disabled={phase === 'running' || totalChars === 0}
                   onClick={() => void copyText(allText, '__all__')}
                 >
                   {copiedAll ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
                   {copiedAll ? 'Copied' : 'Copy all'}
                 </Button>
-                <Button size="sm" disabled={phase === 'running' || totalChars === 0} onClick={downloadTxt}>
+                <Button size="sm" className="min-h-11" disabled={phase === 'running' || totalChars === 0} onClick={downloadTxt}>
                   <FileDown className="size-4" aria-hidden="true" /> Download .txt
                 </Button>
               </div>

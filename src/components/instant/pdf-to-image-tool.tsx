@@ -14,6 +14,12 @@ import { DropZone, DownloadAllButton, downloadBlob, formatBytes, PrivacyStrip } 
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
 import { cn } from '@/lib/utils'
 
+type PdfjsModule = Awaited<ReturnType<typeof getPdfjs>>
+
+/** A parsed pdf.js document — cached for the loaded file so scale, format and
+ *  quality changes reuse it instead of re-reading and re-parsing the PDF. */
+type PdfDoc = Awaited<ReturnType<PdfjsModule['getDocument']>['promise']>
+
 interface RenderedPage {
   page: number
   blob: Blob
@@ -80,6 +86,12 @@ export function PdfToImageTool() {
   const [busy, setBusy] = useState(false)
   const fileRef = useRef<File | null>(null)
   const runId = useRef(0)
+  // The parsed document is cached per loaded file: changing scale, format,
+  // quality or the Pages spec re-renders from the cached doc instead of
+  // re-reading and re-parsing the PDF bytes on every tweak.
+  const docRef = useRef<PdfDoc | null>(null)
+  const docFileRef = useRef<File | null>(null)
+  const qualityTimer = useRef<number | null>(null)
 
   const cleanup = () => {
     setPages((prev) => {
@@ -88,29 +100,64 @@ export function PdfToImageTool() {
     })
   }
 
+  const clearQualityTimer = useCallback(() => {
+    if (qualityTimer.current !== null) {
+      window.clearTimeout(qualityTimer.current)
+      qualityTimer.current = null
+    }
+  }, [])
+
+  const destroyDoc = useCallback(() => {
+    const doc = docRef.current
+    docRef.current = null
+    docFileRef.current = null
+    if (doc) doc.destroy()
+  }, [])
+
+  /** Return the parsed document for `file`, parsing (and caching) only when
+   *  the cache holds a different File. Callers must re-check their runId
+   *  after every await: a newer run may have destroyed and replaced the
+   *  cached document mid-flight, and a stale run must never touch it. */
+  const ensureDoc = useCallback(async (file: File): Promise<PdfDoc> => {
+    const cached = docRef.current
+    if (cached && docFileRef.current === file) return cached
+    destroyDoc()
+    const pdfjs = await getPdfjs()
+    const data = await fileToPdfData(file)
+    const doc = await pdfjs.getDocument({ data }).promise
+    // A newer run may have cached its own document while this parse was in
+    // flight — the loser destroys itself; its caller's runId guard discards
+    // the result without touching the winner's cached document.
+    if (docRef.current) {
+      doc.destroy()
+      throw new Error('This document was replaced while it was loading.')
+    }
+    docRef.current = doc
+    docFileRef.current = file
+    return doc
+  }, [destroyDoc])
+
   const renderAll = useCallback(async (file: File, scale: number, format: 'png' | 'jpg', quality: number, spec: string) => {
     const id = ++runId.current
+    clearQualityTimer()
     setBusy(true)
     setError('')
     cleanup()
     try {
-      const pdfjs = await getPdfjs()
-      const data = await fileToPdfData(file)
-      const doc = await pdfjs.getDocument({ data }).promise
+      const doc = await ensureDoc(file)
+      if (runId.current !== id) return
       // The Pages choice is bounds-checked here, where the real page count is known.
       const parsed = parsePageSpec(spec, doc.numPages)
       if (parsed.error) {
         setError(parsed.error)
         setPageCount(doc.numPages)
         setProgress(null)
-        doc.destroy()
         return
       }
       if (parsed.pages.length > PAGE_CAP) {
         setError(`That range covers ${parsed.pages.length.toLocaleString()} pages — one run renders at most ${PAGE_CAP}. Split it into two passes.`)
         setPageCount(doc.numPages)
         setProgress(null)
-        doc.destroy()
         return
       }
       const list = parsed.pages
@@ -118,6 +165,7 @@ export function PdfToImageTool() {
       setProgress({ done: 0, total: list.length })
       // Base size of the first selected page drives the honest per-page estimate.
       const first = await doc.getPage(list[0])
+      if (runId.current !== id) return
       const baseViewport = first.getViewport({ scale: 1 })
       setBaseDims({ w: baseViewport.width, h: baseViewport.height })
       first.cleanup()
@@ -125,9 +173,9 @@ export function PdfToImageTool() {
       let done = 0
       for (const i of list) {
         if (runId.current !== id) {
-          // superseded by a newer run — release what this one already minted
+          // superseded by a newer run — release what this one already minted;
+          // the cached doc now belongs to the newer run, so it is left alone
           for (const p of out) URL.revokeObjectURL(p.url)
-          doc.destroy()
           return
         }
         const page = await doc.getPage(i)
@@ -162,7 +210,8 @@ export function PdfToImageTool() {
       if (!spec.trim() && doc.numPages > PAGE_CAP) {
         setError(`Rendered the first ${PAGE_CAP} of ${doc.numPages} pages — this browser tab's memory is the honest limit. Split the file and run the rest.`)
       }
-      doc.destroy()
+      // The doc stays cached for the next settings change; it is destroyed
+      // when the file changes, is cleared, or the tab unmounts.
     } catch (e) {
       if (runId.current === id) {
         setError(e instanceof Error ? e.message : 'This PDF could not be read. Encrypted or malformed files are named honestly.')
@@ -170,7 +219,7 @@ export function PdfToImageTool() {
     } finally {
       if (runId.current === id) setBusy(false)
     }
-  }, [])
+  }, [clearQualityTimer, ensureDoc])
 
   const onFiles = (files: File[]) => {
     const file = files.find((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'))
@@ -202,10 +251,36 @@ export function PdfToImageTool() {
     void renderAll(file, nextScale, nextFormat, quality, nextSpec)
   }
 
+  // The debounced quality re-render must read the settings as they are when
+  // the timer fires (another control may have changed in the meantime), not
+  // the closure that scheduled it — hence the ref-held latest rerender.
+  const rerenderRef = useRef<() => void>(() => {})
+  useEffect(() => {
+    rerenderRef.current = rerender
+  })
+
+  // Keyboard parity for the JPG quality slider: onChange (arrow keys, drag)
+  // schedules a debounced re-render ~250ms after the last input, while
+  // onMouseUp/onTouchEnd still commit immediately (renderAll cancels any
+  // pending debounce when it starts, so the two never double-render).
+  const onQualityInput = (value: number) => {
+    setQuality(value)
+    clearQualityTimer()
+    qualityTimer.current = window.setTimeout(() => {
+      qualityTimer.current = null
+      rerenderRef.current()
+    }, 250)
+  }
+
   useEffect(() => {
     return () => {
       // eslint-disable-next-line react-hooks/exhaustive-deps -- unmount-only run invalidation: the live runId must be bumped so in-flight renderAll() work discards its result
       runId.current++
+      if (qualityTimer.current !== null) window.clearTimeout(qualityTimer.current)
+      const doc = docRef.current
+      docRef.current = null
+      docFileRef.current = null
+      if (doc) doc.destroy()
       setPages((prev) => {
         for (const p of prev) URL.revokeObjectURL(p.url)
         return []
@@ -259,6 +334,8 @@ export function PdfToImageTool() {
                 size="sm"
                 onClick={() => {
                   fileRef.current = null
+                  clearQualityTimer()
+                  destroyDoc()
                   setFileName('')
                   setPageCount(0)
                   setProgress(null)
@@ -329,7 +406,7 @@ export function PdfToImageTool() {
                     max={1}
                     step={0.02}
                     value={quality}
-                    onChange={(e) => setQuality(Number(e.target.value))}
+                    onChange={(e) => onQualityInput(Number(e.target.value))}
                     onMouseUp={() => rerender()}
                     onTouchEnd={() => rerender()}
                     className="w-40"
@@ -367,7 +444,8 @@ export function PdfToImageTool() {
                 <div role="status" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                   {pages.map((p) => (
                     <figure key={p.page} className="group relative overflow-hidden rounded-lg border bg-muted/30">
-                      <img src={p.url} alt={`Page ${p.page} rendered at ${p.width}×${p.height}`} className="aspect-[3/4] w-full object-cover" loading="lazy" />
+                      {/* object-contain keeps landscape/tall pages shape-faithful in the grid */}
+                      <img src={p.url} alt={`Page ${p.page} rendered at ${p.width}×${p.height}`} className="aspect-[3/4] w-full object-contain" loading="lazy" />
                       <figcaption className="flex items-center justify-between gap-2 px-2.5 py-2 text-xs">
                         <span className="font-medium">Page {p.page}</span>
                         <span className="text-muted-foreground">{p.width}×{p.height}</span>

@@ -5,7 +5,7 @@
 // are all under your control; pdf-lib does the assembly, the browser's own
 // canvas normalizes anything that is not already a PNG or JPEG.
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDown, ArrowUp, FileDown, FileImage, Loader2, Trash2,
 } from 'lucide-react'
@@ -23,6 +23,17 @@ type Margin = 0 | 18 | 36
 interface Item {
   file: File
   id: string
+  /** Object URL for the row thumbnail — revoked on remove, clear and unmount. */
+  url: string
+}
+
+/** The assembled PDF stays alive for the inline preview and re-download. */
+interface LastPdf {
+  blob: Blob
+  name: string
+  url: string
+  settingsKey: string
+  listKey: string
 }
 
 const A4: [number, number] = [595.28, 841.89]
@@ -34,6 +45,11 @@ const IMAGE_TYPES = /^image\/(jpeg|png|webp|gif|bmp|avif)$/
 // one tab.
 const IMAGE_CAP_BYTES = 15 * 1024 ** 2
 const IMAGE_COUNT_CAP = 30
+
+// Bounding box the page-shape preview renders inside (px) — the box itself is
+// sized purely from the page aspect ratio, so the shape stays true.
+const PREVIEW_MAX_H = 224
+const PREVIEW_MAX_W = 288
 
 function isImage(f: File): boolean {
   return IMAGE_TYPES.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name)
@@ -73,8 +89,64 @@ export function ImagesToPdfTool() {
   const [progress, setProgress] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [resultSize, setResultSize] = useState<number | null>(null)
+  const [lastPdf, setLastPdf] = useState<LastPdf | null>(null)
+  // w/h ratio of the first image, read off the preview img once it loads — lets
+  // the page-shape preview mirror "fit to image" and auto orientation live.
+  const [firstImageAspect, setFirstImageAspect] = useState<number | null>(null)
+
+  // Mirror for the unmount cleanup: a []-deps effect cannot read fresh state,
+  // so every minted thumbnail URL stays reachable through this ref.
+  const itemsRef = useRef<Item[]>([])
+  const lastPdfUrlRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    itemsRef.current = items
+  }, [items])
+
+  useEffect(() => {
+    return () => {
+      for (const it of itemsRef.current) URL.revokeObjectURL(it.url)
+      if (lastPdfUrlRef.current) URL.revokeObjectURL(lastPdfUrlRef.current)
+    }
+  }, [])
 
   const totalSize = useMemo(() => items.reduce((s, i) => s + i.file.size, 0), [items])
+
+  const currentSettingsKey = `${pageSize}|${orientation}|${margin}|${quality}`
+  const currentListKey = items.map((i) => i.id).join('|')
+  const settingsStale = lastPdf !== null && lastPdf.settingsKey !== currentSettingsKey
+  const listStale = lastPdf !== null && lastPdf.listKey !== currentListKey
+
+  // Page-shape preview: the same numbers the build uses, expressed as a CSS box
+  // (aspect ratio + inset percentages). No canvas — the first image renders
+  // object-contain inside the page-minus-margin area, like the build places it.
+  const pageBox = useMemo(() => {
+    if (pageSize === 'fit') {
+      const aspect = firstImageAspect ?? 0.75
+      return {
+        w: aspect,
+        h: 1,
+        marginX: 0,
+        marginY: 0,
+        label: 'Fit to image — each page takes its image’s own size',
+      }
+    }
+    const [short, long] = pageSize === 'a4' ? A4 : LETTER
+    const landscape =
+      orientation === 'landscape' || (orientation === 'auto' && (firstImageAspect ?? 0) > 1)
+    const pw = landscape ? long : short
+    const ph = landscape ? short : long
+    return {
+      w: pw,
+      h: ph,
+      marginX: (margin / pw) * 100,
+      marginY: (margin / ph) * 100,
+      label: `${Math.round(pw)} × ${Math.round(ph)} pt · margin ${margin} pt`,
+    }
+  }, [pageSize, orientation, margin, firstImageAspect])
+
+  const previewRatio = pageBox.w / pageBox.h
+  const previewHeight = Math.min(PREVIEW_MAX_H, Math.round(PREVIEW_MAX_W / previewRatio))
 
   function addFiles(files: File[]) {
     setError(null)
@@ -104,10 +176,12 @@ export function ImagesToPdfTool() {
     }
     if (notes.length > 0) setError(notes.join(' '))
     if (room === 0) return
-    setItems((prev) => [
-      ...prev,
-      ...accepted.slice(0, room).map((f, i) => ({ file: f, id: `${Date.now()}-${prev.length}-${i}-${f.name}` })),
-    ])
+    const added = accepted.slice(0, room).map((f, i) => ({
+      file: f,
+      id: `${Date.now()}-${items.length}-${i}-${f.name}`,
+      url: URL.createObjectURL(f),
+    }))
+    setItems((prev) => [...prev, ...added])
   }
 
   function move(idx: number, dir: -1 | 1) {
@@ -119,6 +193,24 @@ export function ImagesToPdfTool() {
       next.splice(to, 0, m)
       return next
     })
+  }
+
+  function removeAt(idx: number) {
+    const victim = items[idx]
+    if (victim) URL.revokeObjectURL(victim.url)
+    setItems((prev) => prev.filter((_, i) => i !== idx))
+  }
+
+  function clearAll() {
+    for (const it of items) URL.revokeObjectURL(it.url)
+    setItems([])
+    setResultSize(null)
+    setFirstImageAspect(null)
+    if (lastPdf) {
+      URL.revokeObjectURL(lastPdf.url)
+      lastPdfUrlRef.current = null
+      setLastPdf(null)
+    }
   }
 
   async function build() {
@@ -181,8 +273,20 @@ export function ImagesToPdfTool() {
         page.drawImage(embed, { x: (pw - w) / 2, y: (ph - h) / 2, width: w, height: h })
       }
       const blob = pdfToBlob(await out.save())
-      setResultSize(blob.size)
       const name = outName.endsWith('.pdf') ? outName : `${outName || 'images'}.pdf`
+      // Keep the built PDF: its object URL feeds the inline preview and
+      // "Download again" without a rebuild. The previous build is revoked here.
+      const url = URL.createObjectURL(blob)
+      if (lastPdfUrlRef.current) URL.revokeObjectURL(lastPdfUrlRef.current)
+      lastPdfUrlRef.current = url
+      setResultSize(blob.size)
+      setLastPdf({
+        blob,
+        name,
+        url,
+        settingsKey: `${pageSize}|${orientation}|${margin}|${quality}`,
+        listKey: items.map((i) => i.id).join('|'),
+      })
       downloadBlob(blob, name)
     } catch {
       setError('Building the PDF failed — one of the images may be too large for this device\u2019s memory. Try fewer images at once.')
@@ -224,7 +328,18 @@ export function ImagesToPdfTool() {
                 {building ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <FileDown className="size-4" aria-hidden="true" />}
                 {building ? progress || 'Building…' : 'Build & download PDF'}
               </Button>
-              <Button size="sm" variant="outline" onClick={() => { setItems([]); setResultSize(null) }}>
+              {lastPdf && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="min-h-11"
+                  onClick={() => downloadBlob(lastPdf.blob, lastPdf.name)}
+                >
+                  <FileDown className="size-4" aria-hidden="true" />
+                  Download again
+                </Button>
+              )}
+              <Button size="sm" variant="outline" onClick={clearAll}>
                 Clear
               </Button>
             </div>
@@ -234,6 +349,30 @@ export function ImagesToPdfTool() {
             <p className="mt-3 rounded-lg border bg-card px-3 py-2 text-sm text-muted-foreground" data-testid="images-pdf-result">
               PDF built ({formatBytes(resultSize)}) — check your downloads.
             </p>
+          )}
+
+          {lastPdf && (
+            <section
+              className="mt-3 rounded-xl border bg-card p-4"
+              aria-label="Built PDF preview"
+              data-testid="images-pdf-preview"
+            >
+              {(settingsStale || listStale) && (
+                <p
+                  aria-live="polite"
+                  className="mb-3 inline-block rounded-full border border-amber-500/50 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-700 dark:text-amber-400"
+                >
+                  {settingsStale && !listStale
+                    ? 'Built with earlier settings — rebuild to apply these'
+                    : 'Built from an earlier image list or with earlier settings — rebuild to apply these'}
+                </p>
+              )}
+              <iframe src={lastPdf.url} title="Built PDF preview" className="h-96 w-full rounded-lg border" />
+              <p className="mt-2 text-xs text-muted-foreground">
+                {lastPdf.name} · {formatBytes(lastPdf.blob.size)} — rendered by this browser’s own PDF viewer; the
+                download above saved the same file.
+              </p>
+            </section>
           )}
 
           <section className="mt-3 grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Page options">
@@ -289,6 +428,55 @@ export function ImagesToPdfTool() {
             </label>
           </section>
 
+          <section
+            className="mt-3 rounded-xl border bg-card p-4"
+            aria-label="Page shape preview"
+            data-testid="images-pdf-page-preview"
+          >
+            <div className="flex flex-wrap items-center gap-5">
+              <div
+                className="relative shrink-0 rounded-md border-2 border-dashed border-muted-foreground/40 bg-background"
+                style={{ height: previewHeight, aspectRatio: `${pageBox.w} / ${pageBox.h}` }}
+              >
+                <div
+                  className={
+                    pageBox.marginX > 0 || pageBox.marginY > 0
+                      ? 'absolute border border-dashed border-muted-foreground/25'
+                      : 'absolute'
+                  }
+                  style={{
+                    top: `${pageBox.marginY}%`,
+                    bottom: `${pageBox.marginY}%`,
+                    left: `${pageBox.marginX}%`,
+                    right: `${pageBox.marginX}%`,
+                  }}
+                >
+                  {items[0] && (
+                    <img
+                      src={items[0].url}
+                      alt={`First image, ${items[0].file.name}, placed on the page`}
+                      className="size-full object-contain"
+                      onLoad={(e) => {
+                        const { naturalWidth, naturalHeight } = e.currentTarget
+                        if (naturalWidth > 0 && naturalHeight > 0) {
+                          setFirstImageAspect(naturalWidth / naturalHeight)
+                        }
+                      }}
+                    />
+                  )}
+                </div>
+              </div>
+              <div className="min-w-0 text-xs text-muted-foreground">
+                <p className="text-sm font-medium text-foreground">Page 1 of {items.length} at current settings</p>
+                <p className="mt-1">{pageBox.label}</p>
+                <p className="mt-1 max-w-[46ch]">
+                  Dashed box: the page. Inner outline: the margin. The image is centered, object-contain inside the
+                  margins — the build places it exactly like this.
+                </p>
+              </div>
+            </div>
+          </section>
+
           {error && (
             <p role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
               {error}
@@ -303,6 +491,12 @@ export function ImagesToPdfTool() {
                     <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
                       {idx + 1}
                     </span>
+                    <img
+                      src={it.url}
+                      alt=""
+                      aria-hidden="true"
+                      className="size-12 shrink-0 rounded border object-cover"
+                    />
                     <span className="min-w-0">
                       <span className="block truncate font-mono text-xs">{it.file.name}</span>
                       <span className="text-xs text-muted-foreground">{formatBytes(it.file.size)}</span>
@@ -315,8 +509,7 @@ export function ImagesToPdfTool() {
                     <Button size="sm" variant="ghost" aria-label={`Move ${it.file.name} down`} disabled={idx === items.length - 1} onClick={() => move(idx, 1)}>
                       <ArrowDown className="size-3.5" aria-hidden="true" />
                     </Button>
-                    <Button size="sm" variant="ghost" aria-label={`Remove ${it.file.name}`}
-                      onClick={() => setItems((prev) => prev.filter((_, i) => i !== idx))}>
+                    <Button size="sm" variant="ghost" aria-label={`Remove ${it.file.name}`} onClick={() => removeAt(idx)}>
                       <Trash2 className="size-3.5" aria-hidden="true" />
                     </Button>
                   </span>

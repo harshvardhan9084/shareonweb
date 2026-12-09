@@ -1138,7 +1138,7 @@ export const APPS: AppDef[] = [
     status: 'live',
     tagline: 'Compress, convert, resize, crop with a draggable box, rotate finely, pixelate and turn black & white — batch, local, instant.',
     description:
-      'One image workbench with eight modes: shrink photos to a target size or quality, convert between PNG, JPEG and WebP, resize whole batches, crop with a draggable box on a live preview, straighten shots with fine rotation, pixelate and turn black & white. Every pixel is processed on this device with the browser\u2019s own encoder — your photos are never uploaded to anyone.',
+      'One image workbench with eight modes: shrink photos to a target size or quality, convert between PNG, JPEG and WebP, resize whole batches, crop with a draggable box on a live preview, straighten shots with fine rotation, pixelate and turn black & white. A live preview re-renders the first image with your current settings on every tweak — the result you see is the file you save. Every pixel is processed on this device with the browser\u2019s own encoder — your photos are never uploaded to anyone.',
     icon: 'image',
     intents: [
       'compress image online',
@@ -1163,12 +1163,13 @@ export const APPS: AppDef[] = [
       'Fit-within presets — Instagram square, Story, HD, 4K, Avatar and more — that never distort',
       'Pixelate the whole image or just a selected area',
       'Black & White: grayscale or a threshold with Otsu auto',
-      'Before/after preview with the real file-size saving',
+      'Live proof: the first image re-renders as you tweak any control — no button hunt to see the result',
+      'Before/after compare with the real file-size saving on batch results',
       'Everything processed locally — no uploads, ever',
     ],
     howItWorks: [
       'Drop one or many images in',
-      'Pick a mode — compress, convert, resize, crop, rotate, flip, pixelate or black & white — and set the options',
+      'Pick a mode — compress, convert, resize, crop, rotate, flip, pixelate or black & white — and watch the live preview update as you set the options',
       'Download results one by one or all at once',
     ],
   },
@@ -1477,8 +1478,9 @@ export const APPS: AppDef[] = [
     ],
     features: [
       'JPEG, PNG, WebP, GIF, BMP and AVIF input',
-      'Ordered pages with up/down controls and a live list',
+      'Ordered pages with up/down controls, thumbnails and a live list',
       'A4, US Letter or fit-to-image pages; auto/portrait/landscape',
+      'A page-shape preview shows the first page at your current size, orientation and margin',
       'None, small or large margins; JPEG quality slider for size control',
       'EXIF rotation baked in \u2014 phone photos come out upright',
       'Assembled locally with pdf-lib \u2014 images never leave the device',
@@ -1486,7 +1488,7 @@ export const APPS: AppDef[] = [
     howItWorks: [
       'Drop your images in any order',
       'Reorder them, pick page size, orientation, margin and quality',
-      'Build the PDF and it downloads \u2014 with a size readout',
+      'Build the PDF — it downloads, previews inline in the page, and a download-again button re-serves it without a rebuild',
     ],
   },
   {
@@ -1610,18 +1612,18 @@ export const APPS: AppDef[] = [
       'webm to gif',
     ],
     features: [
-      'Video \u2192 GIF with start point, length, fps and width under your control',
+      'Video \u2192 GIF with the video visible in the page — set the start from the playhead; length, fps and width under your control',
       'Per-frame color quantization with optional dithering for gradients',
-      'GIF \u2192 smaller GIF: scale, frame-skip and re-encode with live size preview',
+      'GIF \u2192 smaller GIF: scale, frame-skip and re-encode — a size estimate appears once you have encoded',
       'Playback speed from 0.25\u00d7 to 4\u00d7 re-times the sampled frames \u2014 the GIF delay floor is stated honestly',
       'Quality presets: Smaller, Balanced or Sharpest',
-      'Frame count, delay and both sizes shown before you download',
+      'Frame count and both file sizes shown with the result — and the GIF plays inline before you download',
       'Runs on the browser\u2019s own video engine \u2014 no queue, no watermark',
     ],
     howItWorks: [
       'Drop a video to make a GIF, or a GIF to shrink one',
       'Set the range, size and frame rate (or scale + frame skip)',
-      'Render, check the before/after sizes, download the GIF',
+      'Render, watch the GIF play inline with its before/after sizes, download',
     ],
   },
   {
@@ -1642,7 +1644,7 @@ export const APPS: AppDef[] = [
       'grab frame from mp4',
     ],
     features: [
-      'Scrub anywhere and grab the exact frame at native resolution',
+      'Scrub the visible video and grab the exact frame at native resolution',
       'Batch sweep: every N seconds or an even count across the clip',
       'Frames preview as a contact sheet \u2014 keep some, discard the rest',
       'Download a single PNG or the whole set as a ZIP',
@@ -1651,7 +1653,7 @@ export const APPS: AppDef[] = [
     howItWorks: [
       'Drop a video (WebM or MP4 your browser can play)',
       'Scrub to a moment and grab it, or sweep the whole clip',
-      'Pick frames from the contact sheet, download PNGs or a ZIP',
+      'Pick frames from the contact sheet, discard the misses, download PNGs or a ZIP',
     ],
   },
   {
@@ -1697,7 +1699,7 @@ export const APPS: AppDef[] = [
     status: 'live',
     tagline: 'Make images bigger with clean edges \u2014 2\u00d7 to 4\u00d7, sharpened locally.',
     description:
-      'Enlarge a photo 2\u00d7, 3\u00d7 or 4\u00d7 (or to an exact width) using stepped high-quality resampling \u2014 doubling in stages beats one giant jump \u2014 followed by an unsharp-mask pass with a strength you control, so edges stay crisp instead of mushy. The before/after sizes and file weights are shown side by side. Honest by design: this is careful resampling and sharpening, not an invented-detail AI model. Every pixel is computed in this tab.',
+      'Enlarge a photo 2\u00d7, 3\u00d7 or 4\u00d7 (or to an exact width) using stepped high-quality resampling \u2014 doubling in stages beats one giant jump \u2014 followed by an unsharp-mask pass with a strength you control, so edges stay crisp instead of mushy. The before/after comparison re-renders itself as you tweak any control \u2014 sizes and file weights side by side. Honest by design: this is careful resampling and sharpening, not an invented-detail AI model. Every pixel is computed in this tab.',
     icon: 'expand',
     intents: [
       'image upscaler online',
@@ -1710,13 +1712,13 @@ export const APPS: AppDef[] = [
       '2\u00d7, 3\u00d7, 4\u00d7 or a target width \u2014 your choice, with the math shown',
       'Stepped resampling: doubling in stages preserves far more than one jump',
       'Unsharp-mask sharpening with a strength slider, applied on the enlarged image',
-      'Before/after dimensions and file sizes, side by side',
+      'Before/after comparison that re-renders as you tweak — dimensions and file sizes side by side',
       'Export as PNG (lossless) or JPEG/WebP at a quality you pick',
     ],
     howItWorks: [
       'Drop an image (PNG, JPEG or WebP)',
       'Choose the enlargement and sharpening strength',
-      'Compare before/after, then download the result',
+      'The comparison re-renders as you tweak — download when it looks right',
     ],
   },
   {
@@ -1848,12 +1850,13 @@ export const APPS: AppDef[] = [
       'JPEG scrub is a lossless segment strip — pixels stay byte-identical, only APPn/COM segments are cut, with every dropped segment listed by name and size',
       'PNG scrub rebuilds the file from critical chunks (IHDR/PLTE/IDAT/IEND) with checksums recomputed',
       'A proof pass re-parses the cleaned file in memory and shows the resulting record count instead of promising',
+      'A side-by-side proof strip: the cleaned image next to the original — pixels identical on the lossless JPEG path',
       'Runs entirely in this tab — no upload code, files never leave the device',
     ],
     howItWorks: [
       'Drop a JPEG or PNG — every metadata record is parsed and shown, GPS flagged the moment it appears',
       'Press scrub: metadata segments are cut (or the PNG rebuilt from critical chunks), and the dropped list is shown with sizes',
-      'The cleaned file is re-parsed as proof, then downloads under your original name plus "-clean"',
+      'The cleaned file is re-parsed as proof and shown beside the original — it downloads under your original name plus "-clean"',
     ],
   },
   {
@@ -2597,7 +2600,7 @@ export const APPS: AppDef[] = [
     ],
     features: [
       'Draw mode: pointer-event canvas that works with mouse, trackpad, touch and stylus pen, with pressure giving natural width variation where the hardware reports it',
-      'Stroke-by-stroke undo and clear, a guide baseline that never exports, and a replay-free flat export — what you see is exactly the PNG',
+      'Stroke-by-stroke undo and clear, a guide baseline that never exports, and a live export preview of the trimmed PNG before you download',
       'Type mode: five handwriting-style faces, adjustable size and slant, rendered through canvas so it exports identically everywhere',
       'Transparent background by default, with a checkerboard preview that shows the transparency honestly',
       'Trim-to-ink export: the PNG is cropped to the actual signature bounds with padding, so it sits in a document without dead space',
@@ -2821,7 +2824,7 @@ export const APPS: AppDef[] = [
     status: 'live',
     tagline: 'Stamp text or a logo onto a batch of photos — position, opacity, rotation and tiling — and download the watermarked set as a ZIP, entirely on this device.',
     description:
-      'The batch watermark photographers and agencies actually want, without shipping the originals to a stranger\u2019s server. Drop one image or fifty; watermark them with styled text (content, font size relative to the image, color, opacity, rotation, any of the nine positions with a margin, or a diagonal tile grid) or with your own logo image (scale, opacity, position, margin, tiling). A live preview renders the first image with your settings before you commit the batch. Export keeps each file\u2019s format — JPEG stays JPEG at a quality you set, PNG stays PNG with its alpha — and the watermarked set downloads individually or as one ZIP. The canvas work happens per image in this tab; the originals and the outputs never leave the device.',
+      'The batch watermark photographers and agencies actually want, without shipping the originals to a stranger\u2019s server. Drop one image or fifty; watermark them with styled text (content, font size relative to the image, color, opacity, rotation, any of the nine positions with a margin, or a diagonal tile grid) or with your own logo image (scale, opacity, position, margin, tiling). A live preview renders any file in the batch with your settings — pick one from the tray — and a chip warns when your settings have moved past the finished results. Export keeps each file\u2019s format — JPEG stays JPEG at a quality you set, PNG stays PNG with its alpha — and the watermarked set downloads individually or as one ZIP. The canvas work happens per image in this tab; the originals and the outputs never leave the device.',
     icon: 'stamp',
     intents: [
       'watermark photos online free',
@@ -2836,14 +2839,15 @@ export const APPS: AppDef[] = [
     features: [
       'Text watermark: content, size scaled to the image, color, opacity, rotation, nine-position grid with margin, or diagonal tile mode',
       'Logo watermark: use your own PNG/SVG-style image with scale, opacity, position, margin and tiling',
-      'Batch honest: the preview shows image one at full settings, then the same stamping runs across every file',
+      'Batch honest: preview any file at full settings — thumbnails on every result — then the same stamping runs across every file',
       'Format-faithful export — JPEG in, JPEG out with a quality slider; PNG in, PNG out with alpha preserved',
       'Per-image downloads or one ZIP of the whole watermarked run, named originalname.watermarked.ext',
+      'Add more images at any point — they join the batch without disturbing the rest',
       'Nothing uploads: the images are drawn, stamped and exported inside this tab',
     ],
     howItWorks: [
       'Drop images; pick text or logo mode and set content, size, opacity, position (or tiling)',
-      'Check the live preview on the first image; adjust until it reads well at small sizes',
+      'Check the live preview — click any file in the tray to preview it; adjust until it reads well at small sizes',
       'Apply to the batch, then download files individually or as one ZIP',
     ],
   },
@@ -4029,7 +4033,7 @@ export const APPS: AppDef[] = [
     ],
     features: [
       'AI cutout with ISNet fp16 running locally — heads, products, animals, any foreground',
-      'Solid-color key with corner auto-sampling, tolerance control and a soft alpha ramp',
+      'Solid-color key with corner auto-sampling — the cutout re-keys live as you drag the tolerance or change the color — and a soft alpha ramp',
       'Before/after drag slider over a checkerboard — transparency you can see, not guess',
       'Background replacement: transparent, white, black, any custom color, or the original blurred behind a sharp cutout, with a strength dial',
       'Three generated sample scenes — balloon, mug and a still life — drawn in this tab',
@@ -4110,6 +4114,7 @@ export const APPS: AppDef[] = [
       'Eight languages, combinable — eng+hin for mixed pages, per-run selection',
       'Per-file and per-page result labels with word and character counts',
       'The engine\'s real progress percentage — no fake spinners',
+      'A preprocessing panel — grayscale, contrast, binarize — with a live filter preview, and Re-run rescans your files when settings change',
       'Copy per file, copy everything, or download the whole extraction as .txt',
       'Runs on-device: the images never leave the browser',
     ],
@@ -5134,6 +5139,8 @@ export const APPS: AppDef[] = [
       'HEX, RGB and HSL per color; click any value to copy',
       'WCAG contrast math picks the readable text color per swatch',
       'Export the palette as CSS variables or JSON',
+      'A share link encodes the palette in the URL — send the exact colors, not a screenshot',
+      'If extraction finds nothing (a fully transparent image, say), the tool says so and you can re-extract without re-uploading',
       'The image is read on a local canvas — nothing uploads',
     ],
     howItWorks: [

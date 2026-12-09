@@ -16,7 +16,7 @@ import { Pipette, Eraser, Lock, LockOpen, Shuffle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { DropZone, PrivacyStrip } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
 
 // ------------------------------------------------------------------- model ---
@@ -371,6 +371,28 @@ export function ColorTool() {
     img.src = url
   }, [])
 
+  // The shared DropZone feeds the same loader the old hidden input used; its
+  // picker resets the input value after each change, so the same file can be
+  // re-picked (and re-dropped) to refresh the sampler.
+  const onImageFiles = useCallback((files: File[]) => {
+    const file = files.find((f) => f.type.startsWith('image/')) ?? files[0]
+    if (file) loadImage(file)
+  }, [loadImage])
+
+  // Clear the sampler: wipe the canvas pixels and drop the has-image state.
+  // The canvas element stays mounted (the loader draws into it by ref), it is
+  // just hidden until the next image arrives.
+  const removeImage = useCallback(() => {
+    const canvas = canvasRef.current
+    if (canvas) {
+      canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
+      canvas.width = 0
+      canvas.height = 0
+    }
+    setHasImage(false)
+    setImageMsg('')
+  }, [])
+
   // Palette studio: regenerate every unlocked swatch, keep the locked ones
   // verbatim (hue included, so the next roll steers around them).
   const generateSwatches = useCallback(() => {
@@ -427,25 +449,7 @@ export function ColorTool() {
                   <Pipette className="size-3.5" aria-hidden="true" /> Pick from screen
                 </Button>
               )}
-              <label>
-                <span className="sr-only">Load an image to sample colors from</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="sr-only"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0]
-                    if (f) loadImage(f)
-                    e.target.value = ''
-                  }}
-                  id="color-image-file"
-                />
-                <Button type="button" variant="outline" size="sm" onClick={() => document.getElementById('color-image-file')?.click()}>
-                  <Pipette className="size-3.5" aria-hidden="true" /> Sample from an image
-                </Button>
-              </label>
             </div>
-            {imageMsg && <p className="text-xs text-muted-foreground">{imageMsg}</p>}
           </div>
           <div className="flex flex-col items-center gap-2">
             <div
@@ -471,11 +475,35 @@ export function ColorTool() {
       </div>
 
       {/* ---------------------------------------------------------- image */}
-      <div className={cn('rounded-xl border bg-card p-4 sm:p-5', !hasImage && 'hidden')}>
-        <h2 className="text-sm font-semibold">Image sampler</h2>
+      <div className="rounded-xl border bg-card p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold">Image sampler</h2>
+          {hasImage && (
+            <button
+              type="button"
+              onClick={removeImage}
+              aria-label="Remove the sampled image and clear the sampler"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <Eraser className="size-3.5" aria-hidden="true" /> Remove image
+            </button>
+          )}
+        </div>
+        <div className="mt-3">
+          <DropZone
+            onFiles={onImageFiles}
+            accept="image/*"
+            multiple={false}
+            compact
+            title="Drop an image to sample colors from it"
+            hint="Click to browse or drag an image in — drawn to a local canvas, never uploaded"
+          />
+        </div>
+        {/* The canvas stays mounted even when empty: the image loader draws
+            into it by ref the moment a file arrives, before hasImage flips. */}
         <canvas
           ref={canvasRef}
-          className="mt-3 max-h-96 w-full cursor-crosshair rounded-lg border object-contain"
+          className={cn('mt-3 max-h-96 w-full cursor-crosshair rounded-lg border object-contain', !hasImage && 'hidden')}
           onMouseMove={(e) => {
             const rect = e.currentTarget.getBoundingClientRect()
             const scaleX = e.currentTarget.width / rect.width
@@ -491,6 +519,7 @@ export function ColorTool() {
           }}
           aria-label="Image canvas — move to inspect colors, click to pick"
         />
+        {imageMsg && <p className="mt-2 text-xs text-muted-foreground">{imageMsg}</p>}
       </div>
 
       {/* ------------------------------------------------------- contrast */}

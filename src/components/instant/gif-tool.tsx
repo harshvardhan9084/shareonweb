@@ -141,6 +141,15 @@ export function GifTool() {
   // flight — its loop checks the id and gives up instead of repopulating
   // results after the reset. Same pattern as the PDF compressor.
   const runId = useRef(0)
+  // Bumped after every ingest completes: each video ingest parks a fresh
+  // element on window.__gifVideo, so the append effect below must re-run
+  // even when the tool was already in video mode.
+  const [videoEpoch, setVideoEpoch] = useState(0)
+  // The setup-card host the parked video is appended into, plus the element
+  // this effect currently attached — cleanup detaches exactly that element,
+  // never whatever happens to be parked at cleanup time.
+  const videoHostRef = useRef<HTMLDivElement | null>(null)
+  const hostVideoRef = useRef<HTMLVideoElement | null>(null)
 
   const cleanup = () => {
     if (urlRef.current) {
@@ -168,6 +177,39 @@ export function GifTool() {
       releaseWindowHolds()
     }
   }, [])
+
+  // Show the source video: the parked element is appended into the setup
+  // card so the moment can be picked visually (scrub + playhead) instead of
+  // by typing blind numbers. Deferred one tick — the effect body only moves
+  // DOM and mutates refs, it never setState. The element belongs to the
+  // window hold; this moves it in and out of the DOM without destroying it,
+  // so the encode loop and Start over keep working with the same node.
+  useEffect(() => {
+    if (mode !== 'video') return
+    const timer = window.setTimeout(() => {
+      const host = videoHostRef.current
+      const video = (window as unknown as { __gifVideo?: HTMLVideoElement }).__gifVideo
+      if (!host || !video) return
+      video.controls = true
+      video.muted = true
+      video.playsInline = true
+      video.className = 'w-full rounded-lg border bg-black object-contain'
+      video.style.maxHeight = '360px'
+      // Belt and braces: the host must never hold two sources at once.
+      const prev = hostVideoRef.current
+      if (prev && prev !== video && prev.parentElement === host) host.removeChild(prev)
+      hostVideoRef.current = video
+      if (!host.contains(video)) host.appendChild(video)
+    }, 0)
+    return () => {
+      window.clearTimeout(timer)
+      // Detach what THIS effect attached (its parent knows where it lives),
+      // leaving the element itself alive for whatever still references it.
+      const attached = hostVideoRef.current
+      if (attached?.parentElement) attached.parentElement.removeChild(attached)
+      hostVideoRef.current = null
+    }
+  }, [mode, videoEpoch])
 
   const startOver = () => {
     runId.current += 1
@@ -234,6 +276,9 @@ export function GifTool() {
       setError(err instanceof Error ? err.message : 'Could not read that file.')
     } finally {
       setBusy(null)
+      // Every ingest either parks a fresh video or releases the old one —
+      // re-run the append effect so the host shows exactly what is parked.
+      setVideoEpoch((v) => v + 1)
     }
   }, [])
 
@@ -242,7 +287,8 @@ export function GifTool() {
     if (!video) return
     const id = ++runId.current
     setError(null)
-    setResult(null)
+    // The previous GIF stays on screen until this encode lands — a failed
+    // or superseded run must never blank the last good result.
     setBusy('Capturing frames…')
     try {
       await new Promise((r) => setTimeout(r, 20))
@@ -305,6 +351,15 @@ export function GifTool() {
     }
   }, [start, clipLen, fps, speed, width, dither, duration])
 
+  // Copy the visible playhead into Start — same clamp as the Start input,
+  // so the clip still ends inside the video (near the end, the encoder's
+  // effective length shortens to fit what remains).
+  const setStartFromPlayhead = useCallback(() => {
+    const video = (window as unknown as { __gifVideo?: HTMLVideoElement }).__gifVideo
+    if (!video || !Number.isFinite(video.currentTime)) return
+    setStart(Math.max(0, Math.min(video.currentTime, duration - 0.1)))
+  }, [duration])
+
   // ------------------------------------------------------- gif → smaller
   const shrinkGif = useCallback(async () => {
     const held = (window as unknown as {
@@ -313,7 +368,8 @@ export function GifTool() {
     if (!held) return
     const id = ++runId.current
     setError(null)
-    setResult(null)
+    // Previous result stays visible until the new encode lands (same
+    // contract as the video→GIF run above).
     setBusy('Re-encoding…')
     try {
       await new Promise((r) => setTimeout(r, 20))
@@ -439,12 +495,27 @@ export function GifTool() {
               Start over
             </Button>
           </div>
+          {/* Live source video: scrub it here, then pull the playhead into Start. The host renders nothing until the append effect attaches the parked element. */}
+          <div ref={videoHostRef} data-testid="gif-video-host" className="mt-3" />
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            <label className="text-xs font-medium text-muted-foreground">
-              Start (s)
-              <Input type="number" className="mt-1 h-9" step={0.1} min={0} max={duration} value={start}
-                onChange={(e) => setStart(Math.max(0, Math.min(Number(e.target.value), duration - 0.1)))} />
-            </label>
+            <div>
+              <label className="text-xs font-medium text-muted-foreground">
+                Start (s)
+                <Input type="number" className="mt-1 h-9" step={0.1} min={0} max={duration} value={start}
+                  onChange={(e) => setStart(Math.max(0, Math.min(Number(e.target.value), duration - 0.1)))} />
+              </label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-1.5 w-full min-h-11 px-2 text-xs"
+                onClick={setStartFromPlayhead}
+                aria-label="Set the clip start to the current playhead position of the video above"
+                data-testid="gif-start-playhead"
+              >
+                Set start from playhead
+              </Button>
+            </div>
             <label className="text-xs font-medium text-muted-foreground">
               Length (s)
               <Input type="number" className="mt-1 h-9" step={0.5} min={0.5} max={Math.min(30, duration)} value={clipLen}

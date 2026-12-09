@@ -10,7 +10,6 @@ import { Download, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { DropZone, downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
-import { cn } from '@/lib/utils'
 
 const SIZES = [16, 32, 48, 64, 96, 128, 180, 192, 512] as const
 const ICO_SIZES = [16, 32, 48] as const
@@ -168,12 +167,20 @@ export function FaviconTool() {
   const [zipping, setZipping] = useState(false)
   const sourceRef = useRef<File | null>(null)
   const runId = useRef(0)
+  // Decode cache: the bitmap plus the exact File it was decoded from. Re-runs
+  // reuse it instead of re-decoding the same file on every toggle; the file
+  // identity check is what stops a replaced image from reusing the previous
+  // file's pixels.
+  const decodedRef = useRef<{ file: File; img: ImageBitmap | HTMLImageElement } | null>(null)
+  // Ref mirror of `entries` — revocations run against the mirror so the swap
+  // in generate() is a plain synchronous operation, never a side effect
+  // hidden inside a state updater.
+  const entriesRef = useRef<Entry[]>([])
 
   const cleanup = () => {
-    setEntries((prev) => {
-      for (const e of prev) URL.revokeObjectURL(e.url)
-      return []
-    })
+    for (const e of entriesRef.current) URL.revokeObjectURL(e.url)
+    entriesRef.current = []
+    setEntries([])
   }
 
   const generate = useCallback(async () => {
@@ -182,13 +189,21 @@ export function FaviconTool() {
     const id = ++runId.current
     setBusy(true)
     setError('')
-    cleanup()
+    const out: Entry[] = []
     try {
-      const img = await loadSource(src)
+      // Reuse the bitmap already decoded for this exact file; decode only
+      // when genuinely missing.
+      const cached = decodedRef.current
+      const img = cached && cached.file === src ? cached.img : await loadSource(src)
+      // The decode cache is safe to fill even when superseded: it is keyed
+      // by file identity, so a newer run for a different file ignores it.
+      decodedRef.current = { file: src, img }
+      // A run superseded mid-decode commits nothing else — a stale decode
+      // can never feed the UI (or a newer run) the wrong image.
+      if (runId.current !== id) return
       setSource(img)
       setSourceInfo(`${img.width} × ${img.height} px source`)
       const pngs = new Map<number, Blob>()
-      const out: Entry[] = []
       for (const size of SIZES) {
         const canvas = steppedDraw(img, size, fit, bg, transparentBg, round)
         const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
@@ -196,15 +211,28 @@ export function FaviconTool() {
         pngs.set(size, blob)
         out.push({ size, blob, url: URL.createObjectURL(blob) })
       }
+      // The whole set — including the .ico — is built BEFORE anything on
+      // screen is touched, so the grid never blanks between toggles: the old
+      // entries stay rendered and downloadable while this run works.
+      const icoBlob = await buildIco(pngs)
       if (runId.current !== id) {
-        // superseded by a newer run — release what this one minted
+        // superseded by a newer run — release everything this one minted;
+        // the newer run owns the grid
         for (const e of out) URL.revokeObjectURL(e.url)
         return
       }
+      const prev = entriesRef.current
+      entriesRef.current = out
+      for (const e of prev) URL.revokeObjectURL(e.url)
       setEntries(out)
-      setIco(await buildIco(pngs))
+      setIco(icoBlob)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The image could not be processed.')
+      // Nothing this run minted was adopted — release it all so failures
+      // never leak blob URLs; the previous entries stay on screen.
+      for (const e of out) URL.revokeObjectURL(e.url)
+      if (runId.current === id) {
+        setError(e instanceof Error ? e.message : 'The image could not be processed.')
+      }
     } finally {
       if (runId.current === id) setBusy(false)
     }
@@ -218,6 +246,10 @@ export function FaviconTool() {
     }
     sourceRef.current = file
     setSourceName(file.name)
+    // The old bitmap belongs to the previous image — drop it before the new
+    // run so nothing can reuse the wrong pixels.
+    decodedRef.current = null
+    setSource(null)
     void generate()
   }
 
@@ -226,16 +258,22 @@ export function FaviconTool() {
     if (sourceRef.current) void generate()
   }, [fit, bg, transparentBg, round, generate])
 
+  // Bump the live run id from a stable callback — the lint rule forbids
+  // touching a ref's .current inside a cleanup body, and a value copied at
+  // effect-setup time could collide with an in-flight run's id.
+  const bumpRunId = useCallback(() => {
+    runId.current++
+  }, [])
+
+  // Unmount-only: bump the live runId so in-flight generate() work discards
+  // itself (and revokes what it minted), then release every adopted URL.
   useEffect(() => {
     return () => {
-      // eslint-disable-next-line react-hooks/exhaustive-deps -- unmount-only run invalidation: the live runId must be bumped so in-flight generate() work discards its result
-      runId.current++
-      setEntries((prev) => {
-        for (const e of prev) URL.revokeObjectURL(e.url)
-        return []
-      })
+      bumpRunId()
+      for (const e of entriesRef.current) URL.revokeObjectURL(e.url)
+      entriesRef.current = []
     }
-  }, [])
+  }, [bumpRunId])
 
   const downloadOne = (e: Entry) => {
     const suffix = e.size === 180 ? '-apple-touch' : ''
@@ -322,7 +360,12 @@ export function FaviconTool() {
                 variant="ghost"
                 size="sm"
                 onClick={() => {
+                  // Invalidate any in-flight run first so it can neither
+                  // adopt entries for a cleared image nor leave `busy` stuck.
+                  runId.current++
+                  setBusy(false)
                   sourceRef.current = null
+                  decodedRef.current = null
                   setSourceName('')
                   setSource(null)
                   setSourceInfo('')
