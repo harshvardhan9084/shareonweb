@@ -432,7 +432,7 @@ export function JsonDiffTool() {
                 </div>
               </div>
               {view === 'list' ? (
-                <ul data-testid="json-diff-output" className="max-h-96 space-y-1 overflow-y-auto px-4 py-3">
+                <ul data-testid="json-diff-output" tabIndex={0} aria-label="Diff list, scrollable" className="max-h-96 space-y-1 overflow-y-auto px-4 py-3">
                   {diff?.map((row, i) => (
                     <li
                       key={i}
@@ -443,6 +443,22 @@ export function JsonDiffTool() {
                         row.kind === 'changed' && 'border-muted-foreground/40 bg-muted/40',
                       )}
                     >
+                      {/* Sign marker: color alone never carries the kind (1.4.1) —
+                          the visible glyph is hidden from AT, which reads the word. */}
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'font-mono text-xs',
+                          row.kind === 'added' && 'text-emerald-700 dark:text-emerald-400',
+                          row.kind === 'removed' && 'text-rose-700 dark:text-rose-400',
+                          row.kind === 'changed' && 'text-foreground',
+                        )}
+                      >
+                        {row.kind === 'added' ? '+' : row.kind === 'removed' ? '−' : '~'}
+                      </span>
+                      <span className="sr-only">
+                        {row.kind === 'added' ? 'added:' : row.kind === 'removed' ? 'removed:' : 'changed:'}
+                      </span>
                       <code className="font-mono text-xs text-muted-foreground">{row.path}</code>
                       <span className="font-mono text-xs">{truncate(row.kind === 'added' ? row.new : row.old)}</span>
                       {row.kind === 'changed' && (

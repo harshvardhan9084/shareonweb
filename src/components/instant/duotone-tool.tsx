@@ -539,6 +539,7 @@ export function DuotoneTool() {
               <Label htmlFor="duotone-strength">Strength: {settings.strength}%</Label>
               <Slider
                 id="duotone-strength"
+                aria-label="Strength, 0 to 100 percent"
                 min={0}
                 max={100}
                 step={1}
@@ -574,6 +575,7 @@ export function DuotoneTool() {
                   <Label htmlFor="duotone-quality">Quality: {settings.quality}%</Label>
                   <Slider
                     id="duotone-quality"
+                    aria-label="Quality, 5 to 100 percent"
                     min={5}
                     max={100}
                     step={1}

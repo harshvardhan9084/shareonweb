@@ -815,7 +815,7 @@ function CharCount({ value, softMax }: { value: string; softMax: number }) {
     <span
       className={cn(
         'text-[11px] tabular-nums',
-        over ? 'font-medium text-amber-600 dark:text-amber-400' : 'text-muted-foreground',
+        over ? 'font-medium text-amber-700 dark:text-amber-400' : 'text-muted-foreground',
       )}
     >
       {value.length} / {softMax} chars
@@ -1361,7 +1361,7 @@ function SummaryEditor({ value, onChange }: { value: string; onChange: (v: strin
       <div className="flex flex-wrap items-center justify-between gap-2">
         <CharCount value={value} softMax={SUMMARY_SOFT_MAX} />
         {value.length > SUMMARY_SOFT_MAX ? (
-          <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
+          <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400">
             Over the skimmable sweet spot — cut about {value.length - SUMMARY_SOFT_MAX} characters.
           </span>
         ) : (

@@ -416,6 +416,33 @@ export function DocumentScannerTool() {
     e.currentTarget.releasePointerCapture(e.pointerId)
   }
 
+  // Keyboard path for the corner handles: arrow keys nudge the focused
+  // corner in the same 0-100 percent space the pointer drag writes
+  // (1% of the frame per press, Shift = 5%).
+  const nudgeCorner = (idx: number, dx: number, dy: number) => {
+    setPending((p) => {
+      if (!p) return p
+      const pt = p.quad[idx]
+      const x = Math.min(100, Math.max(0, pt.x + dx))
+      const y = Math.min(100, Math.max(0, pt.y + dy))
+      return { ...p, quad: p.quad.map((q, qi) => (qi === idx ? { x, y } : q)) as QuadPct }
+    })
+  }
+
+  const cornerKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    const step = e.shiftKey ? 5 : 1
+    const d =
+      e.key === 'ArrowLeft' ? [-step, 0]
+      : e.key === 'ArrowRight' ? [step, 0]
+      : e.key === 'ArrowUp' ? [0, -step]
+      : e.key === 'ArrowDown' ? [0, step]
+      : null
+    if (d) {
+      e.preventDefault()
+      nudgeCorner(idx, d[0], d[1])
+    }
+  }
+
   // ------------------------------------------------------------ pages ----
   const usePage = () => {
     if (!preview) return
@@ -615,6 +642,7 @@ export function DocumentScannerTool() {
           <p role="status" aria-live="polite" className="mt-1.5 text-xs text-muted-foreground">
             {pending.detectNote}
           </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Corners can also be nudged with the arrow keys.</p>
 
           <div
             ref={overlayRef}
@@ -638,7 +666,7 @@ export function DocumentScannerTool() {
               <button
                 key={key}
                 type="button"
-                aria-label={`Drag the ${['top-left', 'top-right', 'bottom-right', 'bottom-left'][i]} page corner`}
+                aria-label={`${['Top-left', 'Top-right', 'Bottom-right', 'Bottom-left'][i]} page corner — drag, or use arrow keys to nudge`}
                 data-testid={`document-scanner-corner-${key}`}
                 onPointerDown={(e) => {
                   dragIdxRef.current = i
@@ -647,6 +675,7 @@ export function DocumentScannerTool() {
                 onPointerMove={cornerPointerMove}
                 onPointerUp={cornerPointerEnd}
                 onPointerCancel={cornerPointerEnd}
+                onKeyDown={(e) => cornerKeyDown(e, i)}
                 className="absolute z-10 flex size-11 -translate-x-1/2 -translate-y-1/2 touch-none items-center justify-center rounded-full"
                 style={{ left: `${pending.quad[i].x}%`, top: `${pending.quad[i].y}%` }}
               >
@@ -663,6 +692,7 @@ export function DocumentScannerTool() {
               </div>
               <Slider
                 id="scan-contrast"
+                aria-label="Contrast boost, 0 to 100"
                 className="mt-3"
                 min={0}
                 max={100}

@@ -501,6 +501,7 @@ export function VignetteTool() {
               <Label htmlFor="vignette-strength">Strength: {settings.strength}%</Label>
               <Slider
                 id="vignette-strength"
+                aria-label="Strength, 0 to 100 percent"
                 min={0}
                 max={100}
                 step={1}
@@ -530,6 +531,7 @@ export function VignetteTool() {
               <Label htmlFor="vignette-inner">Inner radius: {settings.inner}%</Label>
               <Slider
                 id="vignette-inner"
+                aria-label="Inner radius, 20 to 90 percent"
                 min={20}
                 max={90}
                 step={1}
@@ -546,6 +548,7 @@ export function VignetteTool() {
               <Label htmlFor="vignette-softness">Softness: {settings.softness}%</Label>
               <Slider
                 id="vignette-softness"
+                aria-label="Softness, 5 to 90 percent"
                 min={5}
                 max={90}
                 step={1}
@@ -581,6 +584,7 @@ export function VignetteTool() {
                   <Label htmlFor="vignette-quality">Quality: {settings.quality}%</Label>
                   <Slider
                     id="vignette-quality"
+                    aria-label="Quality, 5 to 100 percent"
                     min={5}
                     max={100}
                     step={1}

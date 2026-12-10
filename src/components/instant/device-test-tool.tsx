@@ -46,7 +46,7 @@ const rangeLabel = (r: RangeCaps | undefined): string => {
 
 // Meter segment bands: green through ~70%, amber to ~90%, red near clipping.
 const segmentBand = (i: number): string =>
-  i < 14 ? 'bg-emerald-500' : i < 18 ? 'bg-amber-500' : 'bg-destructive'
+  i < 14 ? 'bg-emerald-600' : i < 18 ? 'bg-amber-600' : 'bg-destructive'
 
 interface CamState {
   running: boolean

@@ -487,7 +487,7 @@ export function MarkdownTableTool() {
             </div>
           )}
           {table.rows.length > 0 && (
-            <div className="max-h-96 overflow-auto border-t" data-testid="markdown-table-preview">
+            <div tabIndex={0} aria-label="Rendered table preview, scrollable" className="max-h-96 overflow-auto border-t" data-testid="markdown-table-preview">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 bg-card">
                   <tr>

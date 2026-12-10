@@ -274,4 +274,29 @@ console.log('wrote sample.epub')
   console.log('wrote qr-sample.png (encodes shareonweb-scan-check-2026)')
 }
 
+// ---------------------------------------------------------------- perf gate
+// PERF=1 additionally writes the performance-gate fixture: exactly 50 MB of
+// deterministic seeded pseudo-random bytes (mulberry32, fixed seed), so hash
+// timings are reproducible release over release — random data, no compression
+// shortcuts, same bytes every run. The default run (PERF unset) writes nothing
+// here, so final-qa.sh is unaffected.
+async function makePerfFixture() {
+  const BYTES = 50_000_000
+  const buf = Buffer.allocUnsafe(BYTES)
+  // mulberry32 — tiny, fast, fully deterministic for a fixed seed
+  let a = 0x1a2b3c4d
+  for (let i = 0; i < BYTES; i++) {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    buf[i] = ((t ^ (t >>> 14)) >>> 0) & 0xff
+  }
+  fs.writeFileSync(join(OUT, 'perf-50mb.bin'), buf)
+  console.log(`wrote perf-50mb.bin (${BYTES.toLocaleString('en-US')} bytes, seeded PRNG)`)
+}
+
+if (process.env.PERF === '1') {
+  await makePerfFixture()
+}
+
 console.log('fixtures ready in ' + OUT)

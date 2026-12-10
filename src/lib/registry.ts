@@ -23,6 +23,15 @@ import { DATA_B_APPS } from '@/lib/registry-fragments/data-b'
 import { IMAGE_TOOLS_APPS } from '@/lib/registry-fragments/images'
 import { AI_TOOLS_APPS } from '@/lib/registry-fragments/ai'
 import { SCAN_APPS } from '@/lib/registry-fragments/scan'
+import { AUDIO_A_APPS } from '@/lib/registry-fragments/audio-a'
+import { AUDIO_B_APPS } from '@/lib/registry-fragments/audio-b'
+import { TEXT_A_APPS } from '@/lib/registry-fragments/text-a'
+import { TEXT_B_APPS } from '@/lib/registry-fragments/text-b'
+import { IMAGE_Q5_APPS } from '@/lib/registry-fragments/images-q5'
+import { CODES_Q6_APPS } from '@/lib/registry-fragments/codes-q6'
+import { CONVERTERS_Q6_APPS } from '@/lib/registry-fragments/converters-q6'
+import { SECURITY_Q6_APPS } from '@/lib/registry-fragments/security-q6'
+import { VIEWERS_Q6_APPS } from '@/lib/registry-fragments/viewers-q6'
 
 export type AppCategory =
   | 'transfer'
@@ -195,13 +204,13 @@ export const CATEGORIES: CategoryDef[] = [
     related: ['viewers', 'images', 'ai'],
   },
   {
-    id: 'viewers', label: 'View & Read', purpose: 'Open PDFs, Word, Excel and e-books right here in the browser', icon: 'book-open',
-    intro: 'A file you can only open by installing something is a file you cannot quickly check. These viewers open PDFs, Word, Excel and e-books right in the tab — search, zoom, contents, progress — and keep the document on your device the whole time.',
+    id: 'viewers', label: 'View & Read', purpose: 'Open PDFs, Word, Excel, e-books, mail, fonts, logs and MIDI right here in the browser', icon: 'book-open',
+    intro: 'A file you can only open by installing something is a file you cannot quickly check. These viewers open PDFs, Word, Excel and e-books right in the tab, plus the formats most sites refuse: raw bytes as a hex dump, font files, service logs, SVG, whole .eml emails and MIDI scores — search, zoom, contents and progress included, and the document stays on your device the whole time.',
     related: ['files', 'converters', 'ai'],
   },
   {
     id: 'images', label: 'Images', purpose: 'Compress, convert, resize, watermark and edit images', icon: 'image',
-    intro: 'Image work is where "upload it to a converter site" hurts most — the files are big and often personal. These tools compress, convert, resize, watermark, duotone, posterize, redact and cut out backgrounds locally — real pixel work on your own machine.',
+    intro: 'Image work is where "upload it to a converter site" hurts most — the files are big and often personal. These tools compress, convert, resize, watermark, duotone, posterize, redact and cut out backgrounds locally — and when the job is many files, the batch pair resizes or converts a whole folder in one local pass and hands you a ZIP. EXIF Studio reads what the camera wrote inside a photo — camera, exposure, GPS — and hands you a clean copy.',
     related: ['video', 'files', 'audio', 'converters'],
   },
   {
@@ -216,7 +225,7 @@ export const CATEGORIES: CategoryDef[] = [
   },
   {
     id: 'audio', label: 'Audio & Sound', purpose: 'Trim, merge, record and convert audio — every byte stays local', icon: 'audiolines',
-    intro: 'Trim a voice note, merge recordings, clean up a podcast track, tune a guitar. The audio tools decode and re-encode in the browser with Web Audio, so a recording that never leaves your device still gets studio-style editing.',
+    intro: 'Trim a voice note, merge recordings, clean up a podcast track, tune a guitar. The audio tools decode and re-encode in the browser with Web Audio, so a recording that never leaves your device still gets studio-style editing — cut a ringtone from a song, even out loudness, ride fade curves drawn on the real waveform, shift pitch, read a spectrogram, export a music video, or dictate notes with the browser\'s own speech engine. One tool, TTS File Export, is honest about being the exception: the text makes one stop at the AI gateway.',
     related: ['devices', 'images', 'talk'],
   },
   {
@@ -225,23 +234,23 @@ export const CATEGORIES: CategoryDef[] = [
     related: ['converters', 'everyday', 'ai'],
   },
   {
-    id: 'converters', label: 'Converters', purpose: 'Turn one format into another: units, number bases, PDFs, data files', icon: 'convert-units',
+    id: 'converters', label: 'Converters', purpose: 'Turn one format into another: units, number bases, PDFs, data files, URLs, dates and measures', icon: 'convert-units',
     intro: 'One format in, another out: units, number bases, PDF pages to images, CSV to JSON, SVG to PNG. Conversions happen where the data already is — your browser — so even a 200-megabyte spreadsheet never makes a round trip to a stranger\'s server.',
     related: ['files', 'calculators', 'text'],
   },
   {
     id: 'text', label: 'Text & Writing', purpose: 'Count, clean, compare and dress up text in one page', icon: 'type',
-    intro: 'Words are the easiest thing to paste into a browser and the easiest thing to lose track of. These tools count, clean, compare, convert and decorate text — diff two drafts, find keyword density, fake up styled fonts — all instantly and locally.',
+    intro: 'Words are the easiest thing to paste into a browser and the easiest thing to lose track of. These tools count, clean, compare, convert and decorate text — diff two drafts, score readability with the formulas shown, check two texts for shared phrases, fit a post to every platform\'s limit with real SMS segmentation, strip accents or hashtags, translate words into emoji, hunt the invisible characters pasted from other apps, and read the signals of a copied-in review. All instantly and locally.',
     related: ['web', 'converters', 'ai'],
   },
   {
-    id: 'security', label: 'Security & Privacy', purpose: 'Passwords, AES encryption, checksums and metadata scrubbing', icon: 'encrypt',
-    intro: 'The privacy theme is the site\'s spine. Encrypt files with AES-256-GCM in the browser, generate passwords from real randomness, verify checksums, strip EXIF and GPS from photos — the whole point is that the sensitive thing never has to leave your hands.',
+    id: 'security', label: 'Security & Privacy', purpose: 'Passwords, AES encryption, checksums, 2FA codes, secret splitting and metadata scrubbing', icon: 'encrypt',
+    intro: 'The privacy theme is the site\'s spine. Encrypt files with AES-256-GCM in the browser, generate passwords from real randomness, verify checksums, strip EXIF and GPS from photos — and do the crypto math itself on-device: time-based 2FA codes from your own secret, HMAC signatures for API debugging, a secret split into shares that only recombine together, and messages hidden in the low bits of a PNG. The sensitive thing never has to leave your hands.',
     related: ['files', 'web', 'codes'],
   },
   {
-    id: 'codes', label: 'QR & Codes', purpose: 'QR codes, barcodes, contact cards and calendar links', icon: 'qr',
-    intro: 'Codes are how the physical world links to the web. Generate QR codes with logos and contrast checks, print-scannable barcodes, contact cards as .vcf, add-to-calendar links with a real .ics file — drawn in your browser, downloadable on the spot.',
+    id: 'codes', label: 'QR & Codes', purpose: 'QR codes, barcodes, DataMatrix, Aztec, GTIN checks, contact cards and calendar links', icon: 'qr',
+    intro: 'Codes are how the physical world links to the web — in both directions. Generate QR codes with logos and contrast checks, print-scannable barcodes, DataMatrix and Aztec for labels and tickets, contact cards as .vcf, add-to-calendar links with a real .ics file; point the reader at an image and the codes come back as text, with GTIN check digits verified digit by digit. Everything is drawn and decoded in your browser, downloadable on the spot.',
     related: ['everyday', 'text', 'web'],
   },
   {
@@ -5387,6 +5396,35 @@ export const APPS: AppDef[] = [
   ...IMAGE_TOOLS_APPS,
   ...AI_TOOLS_APPS,
   ...SCAN_APPS,
+
+  // ---- Q5 — the sound and the words ----
+  // The audio category grows to its pillar-1 target of twelve (ringtone
+  // trimmer, normalizer, fades, pitch, spectrogram, visualizer, voice
+  // notes, TTS file export — the last one the first gateway AUDIO task),
+  // text grows to twenty (readability, overlap, accents, platform limits,
+  // hashtag helpers, emoji translation, unicode inspection, review
+  // signals), and images gains the batch pair and EXIF studio. Spread from
+  // the batch fragments so each build batch stays its own reviewable file.
+  ...AUDIO_A_APPS,
+  ...AUDIO_B_APPS,
+  ...TEXT_A_APPS,
+  ...TEXT_B_APPS,
+  ...IMAGE_Q5_APPS,
+
+  // ---- Q6 — the codes, the conversions, the keys and the viewers ----
+  // Four thin categories get their families: codes gains a reader (QR always
+  // via jsQR, the rest where the browser ships BarcodeDetector) and real
+  // second-symbology generators (DataMatrix, Aztec on bwip-js) beside the
+  // GTIN discipline; converters covers the desk work (URL, entities, epoch,
+  // recipe measures, case, coordinates); security does the crypto math
+  // (TOTP, HMAC, Shamir split, LSB steganography) entirely on WebCrypto;
+  // viewers open the formats nobody else opens (hex, fonts, logs, SVG,
+  // .eml mail, MIDI). Spread from the batch fragments so each build batch
+  // stays its own reviewable file.
+  ...CODES_Q6_APPS,
+  ...CONVERTERS_Q6_APPS,
+  ...SECURITY_Q6_APPS,
+  ...VIEWERS_Q6_APPS,
 ]
 
 // ---------------------------------------------------------------------------

@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Hanken_Grotesk, Geist_Mono } from "next/font/google";
+import {
+  Bricolage_Grotesque,
+  Hanken_Grotesk,
+  Geist_Mono,
+  Noto_Sans_Devanagari,
+} from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/platform/theme";
 import { SwRegister } from "@/components/platform/sw-register";
@@ -24,6 +29,15 @@ const bodyFace = Hanken_Grotesk({
 const monoFace = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// Devanagari face for the Hindi interface (Q4 i18n start): globals.css chains
+// it after the Latin faces when html.lang-hi is set, so Hindi glyphs resolve
+// in Noto Sans Devanagari while Latin glyphs keep Hanken/Bricolage.
+const devanagariFace = Noto_Sans_Devanagari({
+  variable: "--font-devanagari",
+  subsets: ["devanagari"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -169,6 +183,16 @@ function buildJsonLd(): string {
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
 }
 
+const LANGUAGE_PREPAINT = `(function(){
+  try {
+    if (localStorage.getItem('sow.language.v1') === 'hi') {
+      var d = document.documentElement;
+      d.lang = 'hi';
+      d.classList.add('lang-hi');
+    }
+  } catch (e) {}
+})();`;
+
 // The install event is captured HERE, in plain script that runs before
 // React hydrates (R15 fix): Chrome can fire `beforeinstallprompt` while the
 // page is still hydrating on a slow phone, and a listener registered only
@@ -201,7 +225,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${displayFace.variable} ${bodyFace.variable} ${monoFace.variable}`}
+      className={`${displayFace.variable} ${bodyFace.variable} ${monoFace.variable} ${devanagariFace.variable}`}
     >
       {/* NO bg class on <body> (R13): html carries the page background
           (globals.css). An opaque body background paints ABOVE every
@@ -210,6 +234,19 @@ export default function RootLayout({
           "there is no three.js!". With a transparent body, both fixed layers
           show through and every card keeps its own surface. */}
       <body className="antialiased text-foreground">
+        {/* Q4 i18n: language pre-paint fix. The i18n store boots 'en' so the
+            first painted strings are English (the server HTML must match the
+            first client render), but the SCREEN-READER VOICE and the
+            Devanagari font chain must not wait a frame: this plain inline
+            script (same rationale as INSTALL_CAPTURE below — part of the
+            HTML, no next/script hydration warnings) reads the persisted
+            language and flips <html lang> + the .lang-hi class BEFORE paint.
+            The strings themselves upgrade one frame later via the store's
+            hydrate(). */}
+        <script
+          id="sow-language-prepaint"
+          dangerouslySetInnerHTML={{ __html: LANGUAGE_PREPAINT }}
+        />
         <script
           id="sow-install-capture"
           dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE }}

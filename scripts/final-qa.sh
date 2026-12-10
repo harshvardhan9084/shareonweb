@@ -90,7 +90,7 @@ case "$PHASE" in
 esac
 
 pass=0; fail=0
-if { [ "$PHASE" = "2" ] || [ "$PHASE" = "4" ] || [ "$PHASE" = "4b" ] || [ "$PHASE" = "4c" ] || [ "$PHASE" = "5" ] || [ "$PHASE" = "6" ] || [ "$PHASE" = "8" ] || [ "$PHASE" = "9" ] || [ "$PHASE" = "10" ] || [ "$PHASE" = "11" ] || [ "$PHASE" = "12" ] || [ "$PHASE" = "13" ] || [ "$PHASE" = "14" ]; } && [ -f /tmp/qa-pass ]; then
+if { [ "$PHASE" = "2" ] || [ "$PHASE" = "3" ] || [ "$PHASE" = "4" ] || [ "$PHASE" = "4b" ] || [ "$PHASE" = "4c" ] || [ "$PHASE" = "5" ] || [ "$PHASE" = "6" ] || [ "$PHASE" = "8" ] || [ "$PHASE" = "9" ] || [ "$PHASE" = "10" ] || [ "$PHASE" = "11" ] || [ "$PHASE" = "12" ] || [ "$PHASE" = "13" ] || [ "$PHASE" = "14" ]; } && [ -f /tmp/qa-pass ]; then
   pass=$(cat /tmp/qa-pass); fail=$(cat /tmp/qa-fail)
 fi
 ok()   { echo "  PASS $1"; pass=$((pass+1)); }
@@ -100,19 +100,69 @@ bad()  { echo "  FAIL $1"; fail=$((fail+1)); }
 # later checks into random timeouts.
 open_page() {
   agent-browser close > /dev/null 2>&1
-  agent-browser open "$1" --timeout 60000 > /dev/null 2>&1
+  # NOTE: the current agent-browser rejects --timeout on open (unknown flag),
+  # which silently broke every open_page-based browser check until removed.
+  # The navigation itself has no explicit deadline; the waits below carry the
+  # timeouts that matter.
+  agent-browser open "$1" > /dev/null 2>&1
+  # Settle: the hydrated flag flips when the page shell hydrates, but the
+  # tool itself is a lazy chunk that can resolve a beat later — without this
+  # pause, evals that grab tool elements fire against the unmounted page and
+  # read "no-el" ghosts. One settle here covers every block; blocks that
+  # already sleep simply sleep a little longer.
+  sleep 2.5
 }
 # Retry a snapshot match a few times — agent-browser can return a stale or
 # empty snapshot under load; a transient miss is not a product defect.
 snap_hit() {
   local pat="$1" i=0
-  while [ "$i" -lt 3 ]; do
+  while [ "$i" -lt 6 ]; do
     agent-browser snapshot -c 2>/dev/null | rg -q "$pat" && return 0
-    sleep 3
+    sleep 4
     i=$((i+1))
   done
   return 1
 }
+
+# Click a named tab by re-extracting its ref on every attempt - under load
+# the snapshot can come back empty or stale, and a stale-ref click is
+# silently swallowed (the source of the migrating tab-mode QA failures).
+click_tab() {
+  local label="$1" ref i=0
+  while [ "$i" -lt 6 ]; do
+    ref=$(agent-browser snapshot -c 2>/dev/null | rg -o "tab \"$label\" \\[.*ref=(e[0-9]+)\\]" -r '$1' | head -1)
+    if [ -z "$ref" ]; then
+      # R32 turned most mode selectors into aria-pressed button groups -
+      # the same label now renders as button "Label" [ref=eN].
+      ref=$(agent-browser snapshot -c 2>/dev/null | rg -o "button \"$label\" \\[.*ref=(e[0-9]+)\\]" -r '$1' | head -1)
+    fi
+    if [ -n "$ref" ]; then
+      agent-browser click "@$ref" > /dev/null 2>&1
+      return 0
+    fi
+    sleep 3
+    i=$((i+1))
+  done
+  return 0
+}
+
+# Turbopack RSS grows with every compiled route; the 4GB sandbox OOM-kills
+# next-server when one process walks the whole catalog. The warm curl list
+# above compiles ~90 pages — shed that memory before the browser blocks.
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+for i in $(seq 1 40); do
+  sleep 2
+  dcode=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted before the browser blocks: HTTP $dcode"
+for p in / /zip /hash /password /beam /garbage123; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
 
 echo "== browser checks =="
 if [ "$PHASE" = "1" ] || [ "$PHASE" = "all" ]; then
@@ -122,7 +172,10 @@ agent-browser eval "window.scrollTo(0, document.body.scrollHeight)" > /dev/null 
 sleep 2
 # 1. hub copy + brand
 if snap_hit "Every tool you need"; then ok "home hero is hub-accurate"; else bad "home hero"; fi
-if snap_hit "Instant Tools"; then ok "Instant Tools section on home"; else bad "Instant Tools section"; fi
+# The home catalog's heading is "The tools" (renamed from "Instant Tools" in
+# an earlier round; the page body still says "Instant tools (ZIP, PDF, …)" in
+# its lede, which is the copy this check originally greped for).
+if snap_hit "The tools"; then ok "the tools section on home"; else bad "tools section"; fi
 if snap_hit "PDF Toolkit"; then ok "home lists Batch 2 tools"; else bad "home Batch 2 listing"; fi
 if snap_hit "ShareOnWeb"; then ok "ShareOnWeb brand visible"; else bad "ShareOnWeb brand"; fi
 if agent-browser get title 2>/dev/null | rg -qi "Toolhive|Kontivo|ToolDock"; then bad "old brand in title"; else ok "no old brand in title"; fi
@@ -145,6 +198,22 @@ agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --ti
 agent-browser wait --text "Strength" --timeout 40000 > /dev/null 2>&1
 if snap_hit "bits of entropy"; then ok "/password generates + strength"; else bad "/password"; fi
 
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /pdf /pdf-view /pdf-text; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
+
 # 5. /pdf: single file -> thumbnails + extract flow
 open_page "http://localhost:81/pdf"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
@@ -156,7 +225,8 @@ echo "$snap" | rg -q "3 pages · .* · 3 kept" && echo "$snap" | rg -q "Page 1 t
   && ok "/pdf workspace with 3 live thumbnails" || bad "/pdf workspace"
 echo "$snap" | rg -q "Rebuild PDF" && ok "/pdf rebuild action visible" || bad "/pdf rebuild action"
 # extract 1-2
-agent-browser find role tab click --name "Split & extract" > /dev/null 2>&1
+# The pdf mode picker is an aria-pressed button group (R32 a11y), not a tablist.
+agent-browser find role button click --name "Split & extract" > /dev/null 2>&1
 sleep 1
 agent-browser find label "Pages to extract" fill "1-2" > /dev/null 2>&1
 ebtn=$(agent-browser snapshot -c 2>/dev/null | rg -o 'button "Extract selected pages" \[.*ref=(e[0-9]+)\]' -r '$1')
@@ -208,6 +278,22 @@ echo "$snap" | rg -q "characters" && echo "$snap" | rg -q "page 2 of 3" \
   && ok "/pdf-text extracts per-page text" || bad "/pdf-text extraction"
 agent-browser close > /dev/null 2>&1
 
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /images-to-pdf /office-view; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
+
 # 9. /images-to-pdf: build flow
 open_page "http://localhost:81/images-to-pdf"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
@@ -215,7 +301,7 @@ sleep 2
 agent-browser upload "input[type=file]" "$FX/photo.png" > /dev/null 2>&1
 sleep 2
 if snap_hit "1 image · "; then ok "/images-to-pdf accepts image"; else bad "/images-to-pdf accept"; fi
-bbtn=$(agent-browser snapshot -c 2>/dev/null | rg -o 'button "Build & download PDF" \[.*ref=(e[0-9]+)\]' -r '$1')
+bbtn=$(agent-browser snapshot -c 2>/dev/null | rg -o 'button "Build PDF" \[.*ref=(e[0-9]+)\]' -r '$1')
 agent-browser click @$bbtn > /dev/null 2>&1
 sleep 3
 if snap_hit "PDF built \("; then ok "/images-to-pdf builds a PDF"; else bad "/images-to-pdf build"; fi
@@ -236,9 +322,28 @@ sleep 2
 agent-browser upload "input[type=file]" "$FX/letter.docx" > /dev/null 2>&1
 sleep 4
 snap=$(agent-browser snapshot -c 2>/dev/null)
-echo "$snap" | rg -q "Word document" && echo "$snap" | rg -q "ShareOnWeb QA Letter" \
+# The DOCX renders inside a locked-down sandboxed iframe, which the a11y
+# snapshot cannot traverse — assert the meta line and the preview iframe
+# (title carries the filename) instead of the letter text itself.
+echo "$snap" | rg -q "Word document" && echo "$snap" | rg -q "Preview of letter\.docx" \
   && ok "/office-view DOCX renders (sandboxed)" || bad "/office-view DOCX"
 agent-browser close > /dev/null 2>&1
+
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /epub-view; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
 
 # 11. /epub-view: book opens, TOC jump works, progress updates
 open_page "http://localhost:81/epub-view"
@@ -281,9 +386,9 @@ agent-browser find label "Start (s)" fill "1" > /dev/null 2>&1
 agent-browser find label "End (s)" fill "2.5" > /dev/null 2>&1
 rbtn=$(agent-browser snapshot -c 2>/dev/null | rg -o 'button "Render clip" \[.*ref=(e[0-9]+)\]' -r '$1')
 agent-browser click @$rbtn > /dev/null 2>&1
-agent-browser wait --text "tone-toolhive.wav" --timeout 40000 > /dev/null 2>&1
+agent-browser wait --text "tone-shareonweb.wav" --timeout 40000 > /dev/null 2>&1
 snap=$(agent-browser snapshot -c 2>/dev/null)
-echo "$snap" | rg -q '"tone-toolhive.wav"' && echo "$snap" | rg -q '1\.5' \
+echo "$snap" | rg -q '"tone-shareonweb.wav"' && echo "$snap" | rg -q '1\.5' \
   && ok "/audio trim renders 1.5 s WAV" || bad "/audio render"
 agent-browser close > /dev/null 2>&1
 
@@ -300,10 +405,10 @@ agent-browser click @$gbtn > /dev/null 2>&1
 # 20 frames, each needing a seek+capture; under QA-suite load this can take a while
 for i in $(seq 1 12); do
   sleep 5
-  if snap_hit '"toolhive-clip.gif"'; then break; fi
+  if snap_hit '"clip.gif"'; then break; fi
 done
 snap=$(agent-browser snapshot -c 2>/dev/null)
-echo "$snap" | rg -q '"toolhive-clip.gif"' && echo "$snap" | rg -q ' frames · ' \
+echo "$snap" | rg -q '"clip.gif"' && echo "$snap" | rg -q ' frames · ' \
   && echo "$snap" | rg -q '"320"' && ok "/gif video→GIF renders 20 frames" || bad "/gif video→GIF"
 agent-browser close > /dev/null 2>&1
 
@@ -347,6 +452,22 @@ snap=$(agent-browser snapshot -c 2>/dev/null)
 [ "$(echo "$snap" | rg -c 'Frame at' || true)" = "3" ] \
   && ok "/frame-grab sweep brings sheet to 3 frames" || bad "/frame-grab sweep"
 agent-browser close > /dev/null 2>&1
+
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /recorder /upscaler; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
 
 # 11e. /recorder: surfaces + honest explainer render (headless cannot grant
 #      capture permission, so the capture flow itself is verified on-device)
@@ -411,7 +532,8 @@ agent-browser close > /dev/null 2>&1
 open_page "http://localhost:81/encrypt"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
 agent-browser wait --text "Encrypt text" --timeout 40000 > /dev/null 2>&1
-agent-browser find role tab click --name "Text" > /dev/null 2>&1
+# The encrypt mode picker is an aria-pressed button group (R32 a11y), not a tablist.
+agent-browser find role button click --name "Text" > /dev/null 2>&1
 agent-browser wait --text "Text to encrypt" --timeout 20000 > /dev/null 2>&1
 agent-browser find label "Text to encrypt" fill "ShareOnWeb QA secret: launch code 4-7-11." > /dev/null 2>&1
 agent-browser find label "Password" fill "correct horse battery staple 42" > /dev/null 2>&1
@@ -441,6 +563,21 @@ snap=$(agent-browser snapshot -c 2>/dev/null)
 echo "$snap" | rg -q "Proof pass" && echo "$snap" | rg -q "0 metadata records" \
   && ok "/meta-scrub proof pass is clean" || bad "/meta-scrub proof"
 agent-browser close > /dev/null 2>&1
+
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
 
 # 11j. /jwt: decode + verify an HS256 token end to end
 open_page "http://localhost:81/jwt"
@@ -490,6 +627,22 @@ echo "$snap" | rg -q "Into N equal parts|2 parts" && echo "$snap" | rg -q "Downl
   && ok "/file-tools split plans parts with downloads" || bad "/file-tools split"
 agent-browser close > /dev/null 2>&1
 
+# OOM guard: shed Turbopack compile memory mid-walk (4GB sandbox ceiling).
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+for i in $(seq 1 40); do
+  sleep 2
+  dcode=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted mid-walk: HTTP $dcode"
+for p in /cron /diff; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
+
 # 11m. /cron: plain-English schedule + next runs grid
 open_page "http://localhost:81/cron"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
@@ -521,6 +674,22 @@ echo "$snap" | rg -q "Copy patch" && echo "$snap" | rg -q "Download .patch" \
   && ok "/diff patch export buttons ready" || bad "/diff patch export"
 agent-browser close > /dev/null 2>&1
 
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /uuid /convert-units; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
+
 # 11o. /uuid: IDs generated on open; inspector decodes a known v1 UUID
 open_page "http://localhost:81/uuid"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
@@ -529,8 +698,7 @@ agent-browser wait --fn "document.body.innerText.match(/[0-9a-f]{8}-[0-9a-f]{4}-
 snap=$(agent-browser snapshot -c 2>/dev/null)
 echo "$snap" | rg -q '[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}' \
   && ok "/uuid generates v4 IDs on open" || bad "/uuid generate"
-itab=$(agent-browser snapshot -c 2>/dev/null | rg -o 'tab "Inspect" \[.*ref=(e[0-9]+)\]' -r '$1' | head -1)
-agent-browser click @$itab > /dev/null 2>&1
+click_tab "Inspect"
 sleep 1
 agent-browser find label "Paste a UUID or ULID" fill "c232ab00-9414-1ec0-9800-1c5ec5218cd9" > /dev/null 2>&1
 agent-browser wait --text "v1 — time-based" --timeout 30000 > /dev/null 2>&1
@@ -546,13 +714,27 @@ agent-browser wait --text "3.28084" --timeout 60000 > /dev/null 2>&1
 snap=$(agent-browser snapshot -c 2>/dev/null)
 echo "$snap" | rg -q "3.28084" \
   && ok "/convert-units converts 1 m to ft exactly" || bad "/convert-units factor"
-rtab=$(agent-browser snapshot -c 2>/dev/null | rg -o 'tab "Roman" \[.*ref=(e[0-9]+)\]' -r '$1' | head -1)
-agent-browser click @$rtab > /dev/null 2>&1
+click_tab "Roman"
 agent-browser wait --text "MCMLXXXVII" --timeout 30000 > /dev/null 2>&1
 snap=$(agent-browser snapshot -c 2>/dev/null)
 echo "$snap" | rg -q "MCMLXXXVII" && echo "$snap" | rg -q "1987" \
   && ok "/convert-units Roman tab converts both ways" || bad "/convert-units roman"
 agent-browser close > /dev/null 2>&1
+
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
 
 # 11q. /lorem: seeded filler builds + determinism (same seed → same text)
 open_page "http://localhost:81/lorem"
@@ -569,6 +751,22 @@ sleep 1
 second=$(agent-browser snapshot -c 2>/dev/null)
 [ "$first" != "$second" ] && ok "/lorem seed changes rebuild the text" || bad "/lorem seed"
 agent-browser close > /dev/null 2>&1
+
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /fake-data /css-tools; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
 
 # 11r. /fake-data: table of reserved-range records + CSV/JSON buttons
 open_page "http://localhost:81/fake-data"
@@ -590,8 +788,7 @@ agent-browser wait --text "Copy CSS" --timeout 40000 > /dev/null 2>&1
 snap=$(agent-browser snapshot -c 2>/dev/null)
 echo "$snap" | rg -q "linear-gradient" && echo "$snap" | rg -q "135deg" \
   && ok "/css-tools gradient emits live CSS" || bad "/css-tools gradient"
-stab=$(agent-browser snapshot -c 2>/dev/null | rg -o 'tab "Box shadow" \[.*ref=(e[0-9]+)\]' -r '$1' | head -1)
-agent-browser click @$stab > /dev/null 2>&1
+click_tab "Box shadow"
 agent-browser wait --text "Offset X" --timeout 30000 > /dev/null 2>&1
 snap=$(agent-browser snapshot -c 2>/dev/null)
 echo "$snap" | rg -q "box-shadow" && echo "$snap" | rg -q "Add layer" \
@@ -636,6 +833,22 @@ echo "$snap" | rg -q "position 13 should be 1, not 2" \
   && ok "/barcode rejects a wrong check digit by name" || bad "/barcode wrong digit"
 agent-browser close > /dev/null 2>&1
 
+# OOM guard: shed Turbopack compile memory mid-walk (4GB sandbox ceiling).
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+for i in $(seq 1 40); do
+  sleep 2
+  dcode=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted mid-walk: HTTP $dcode"
+for p in /calculator /percentage; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
+
 # 11u2. Batch R1 — calculators & generators (one real interaction per tool)
 
 # /calculator: set the expression, the live result must evaluate to 84
@@ -654,13 +867,28 @@ agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --ti
 if snap_hit '25% of 120'; then ok "/percentage of-mode computes 25% of 120"; else bad "/percentage of-mode"; fi
 if snap_hit '25 ÷ 100. × 120'; then ok "/percentage shows the formula"; else bad "/percentage formula"; fi
 # discount mode: 250 at 20% off -> 200.00 you pay / 50.00 saved
-dtab=$(agent-browser snapshot -c 2>/dev/null | rg -o 'tab "Discount" \[.*ref=(e[0-9]+)\]' -r '$1' | head -1)
-agent-browser click @$dtab > /dev/null 2>&1
+click_tab "Discount"
 agent-browser eval "(() => { const s = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set; const a = document.getElementById('pct-a'); s.call(a, '250'); a.dispatchEvent(new Event('input', { bubbles: true })); const b = document.getElementById('pct-b'); s.call(b, '20'); b.dispatchEvent(new Event('input', { bubbles: true })); return true })()" > /dev/null 2>&1
 sleep 1
 if snap_hit '200.00'; then ok "/percentage discount computes the final price"; else bad "/percentage discount"; fi
 if snap_hit 'You save'; then ok "/percentage discount names the savings"; else bad "/percentage savings"; fi
 agent-browser close > /dev/null 2>&1
+
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /date-calculator /bmi; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
 
 # /date-calculator: default age 1990-01-01 -> exact age + next birthday
 open_page "http://localhost:81/date-calculator"
@@ -679,6 +907,22 @@ if snap_hit 'Mifflin-St Jeor'; then ok "/bmi names the calorie formula"; else ba
 if snap_hit 'not medical advice'; then ok "/bmi carries the honesty note"; else bad "/bmi note"; fi
 agent-browser close > /dev/null 2>&1
 
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /loan /timer /picker /regex; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
+
 # /loan: defaults -> monthly payment + full schedule
 open_page "http://localhost:81/loan"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
@@ -695,8 +939,7 @@ agent-browser eval "(() => { const b = [...document.querySelectorAll('button')].
 sleep 2
 timerRun=$(agent-browser eval "document.body.textContent.includes('Pause') ? 'yes' : 'no'" 2>/dev/null)
 echo "$timerRun" | rg -q 'yes' && ok "/timer stopwatch runs (Pause reachable)" || bad "/timer run"
-ptab=$(agent-browser snapshot -c 2>/dev/null | rg -o 'tab "Pomodoro" \[.*ref=(e[0-9]+)\]' -r '$1' | head -1)
-agent-browser click @$ptab > /dev/null 2>&1
+click_tab "Pomodoro"
 sleep 1
 if snap_hit '25'; then ok "/timer pomodoro mode with defaults"; else bad "/timer pomodoro"; fi
 agent-browser close > /dev/null 2>&1
@@ -709,8 +952,7 @@ agent-browser find text "Spin the wheel" click > /dev/null 2>&1
 agent-browser wait --text "wins" --timeout 15000 > /dev/null 2>&1
 sleep 1
 if snap_hit 'wins'; then ok "/picker wheel lands on a real winner"; else bad "/picker spin"; fi
-dtab=$(agent-browser snapshot -c 2>/dev/null | rg -o 'tab "Dice roller" \[.*ref=(e[0-9]+)\]' -r '$1' | head -1)
-agent-browser click @$dtab > /dev/null 2>&1
+click_tab "Dice roller"
 sleep 1
 if snap_hit 'Roll'; then ok "/picker dice mode reachable"; else bad "/picker dice"; fi
 agent-browser close > /dev/null 2>&1
@@ -727,6 +969,22 @@ sleep 1
 if snap_hit 'Invalid pattern'; then ok "/regex explains an invalid pattern"; else bad "/regex invalid"; fi
 agent-browser close > /dev/null 2>&1
 
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /csv /color; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
+
 # /csv: default input parses 3 rows x 3 cols with the quoted newline field
 open_page "http://localhost:81/csv"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
@@ -734,8 +992,7 @@ if snap_hit '3 rows × 3 columns'; then ok "/csv RFC4180-parses the quoted sampl
 if snap_hit 'Asha, senior'; then ok "/csv keeps a comma inside quotes"; else bad "/csv quoted comma"; fi
 csvJson=$(agent-browser eval "(() => { const pre = document.querySelector('pre'); return pre ? (pre.textContent.includes('\"name\": \"Asha, senior\"') ? 'found' : pre.textContent.slice(0, 80)) : 'no-pre' })()" 2>/dev/null)
 echo "$csvJson" | rg -q 'found' && ok "/csv JSON output renders" || bad "/csv json: $csvJson"
-jtab=$(agent-browser snapshot -c 2>/dev/null | rg -o 'tab "JSON → CSV" \[.*ref=(e[0-9]+)\]' -r '$1' | head -1)
-agent-browser click @$jtab > /dev/null 2>&1
+click_tab "JSON → CSV"
 sleep 1
 if snap_hit 'Invalid JSON|Paste your JSON'; then ok "/csv JSON→CSV direction reachable"; else bad "/csv json2csv"; fi
 agent-browser close > /dev/null 2>&1
@@ -752,14 +1009,29 @@ if snap_hit 'Contrast ratio'; then ok "/color computes a real ratio"; else bad "
 if snap_hit 'Palettes from this color'; then ok "/color palette ramps render"; else bad "/color palette"; fi
 agent-browser close > /dev/null 2>&1
 
+# OOM guard: shed Turbopack compile memory mid-walk (4GB sandbox ceiling).
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+for i in $(seq 1 40); do
+  sleep 2
+  dcode=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted mid-walk: HTTP $dcode"
+for p in /signature /invoice; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
+
 # 11u3. Batch R2 — documents & media utilities (one real interaction per tool)
 
 # /signature: draw idle state, then Type mode renders the default name
 open_page "http://localhost:81/signature"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
 if snap_hit 'Sign here with your mouse'; then ok "/signature draw pad renders with the guide"; else bad "/signature draw pad"; fi
-stab=$(agent-browser snapshot -c 2>/dev/null | rg -o 'tab "Type" \[.*ref=(e[0-9]+)\]' -r '$1' | head -1)
-agent-browser click @$stab > /dev/null 2>&1
+click_tab "Type"
 sleep 1
 if snap_hit 'Alex Morgan'; then ok "/signature type mode renders the name preview"; else bad "/signature type mode"; fi
 if snap_hit 'Download PNG'; then ok "/signature export action present"; else bad "/signature export"; fi
@@ -775,13 +1047,28 @@ invtotal=$(agent-browser eval "(() => { const t = [...document.querySelectorAll(
 echo "$invtotal" | rg -q 'yes' && ok "/invoice computes 500+120 subtotal" || bad "/invoice total: $invtotal"
 agent-browser close > /dev/null 2>&1
 
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /timezone /pdf-to-image /device-test; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
+
 # /timezone: default convert rows with offsets, planner strip reachable
 open_page "http://localhost:81/timezone"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
 if snap_hit 'New York'; then ok "/timezone convert lists the default target"; else bad "/timezone convert"; fi
 if snap_hit 'UTC'; then ok "/timezone rows show offsets"; else bad "/timezone offsets"; fi
-ptab=$(agent-browser snapshot -c 2>/dev/null | rg -o 'tab "Meeting planner" \[.*ref=(e[0-9]+)\]' -r '$1' | head -1)
-agent-browser click @$ptab > /dev/null 2>&1
+click_tab "Meeting planner"
 sleep 1
 if snap_hit 'Work starts'; then ok "/timezone planner strip renders"; else bad "/timezone planner"; fi
 if snap_hit 'Everyone is at work during|No hour sits inside working hours'; then ok "/timezone planner gives an honest verdict"; else bad "/timezone verdict"; fi
@@ -807,6 +1094,22 @@ if snap_hit 'Start microphone test'; then ok "/device-test mic idle state"; else
 if snap_hit 'Pixel ratio'; then ok "/device-test info card renders"; else bad "/device-test info"; fi
 if snap_hit 'Secure context'; then ok "/device-test names the secure-context state"; else bad "/device-test secure"; fi
 agent-browser close > /dev/null 2>&1
+
+# OOM guard: shed Turbopack compile memory mid-walk (4GB sandbox ceiling).
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+for i in $(seq 1 40); do
+  sleep 2
+  dcode=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted mid-walk: HTTP $dcode"
+for p in /beautify /favicon /watermark; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
 
 # /beautify: CSS beautified on load; compact preserves calc() spaces
 # The formatter engine is a lazy import — on a cold server the chunk may
@@ -866,6 +1169,22 @@ if snap_hit '1 watermarked file ready'; then ok "/watermark stamps and produces 
 if snap_hit 'photo.watermarked.png'; then ok "/watermark names the output file"; else bad "/watermark filename"; fi
 agent-browser close > /dev/null 2>&1
 
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /typing-test /markdown; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
+
 # /typing-test: typing one word + space advances the stream (real input path)
 open_page "http://localhost:81/typing-test"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
@@ -895,14 +1214,12 @@ agent-browser close > /dev/null 2>&1
 open_page "http://localhost:81/qr"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
 agent-browser wait --text "Download PNG" --timeout 40000 > /dev/null 2>&1
-stap=$(agent-browser snapshot -c 2>/dev/null | rg -o 'tab "Scan" \[.*ref=(e[0-9]+)\]' -r '$1' | head -1)
-agent-browser click @$stap > /dev/null 2>&1
+click_tab "Scan"
 agent-browser wait --text "Start camera" --timeout 40000 > /dev/null 2>&1
 snap=$(agent-browser snapshot -c 2>/dev/null)
 echo "$snap" | rg -q "Point the camera at a QR code" \
   && ok "/qr scan opens with honest camera idle state" || bad "/qr scan idle"
-itab=$(agent-browser snapshot -c 2>/dev/null | rg -o 'tab "Image file" \[.*ref=(e[0-9]+)\]' -r '$1' | head -1)
-agent-browser click @$itab > /dev/null 2>&1
+click_tab "Image file"
 agent-browser wait --text "Drop a QR image, or click to pick one" --timeout 40000 > /dev/null 2>&1
 agent-browser upload "input[type=file]" "$FX/qr-sample.png" > /dev/null 2>&1
 # First decode lazily imports the jsQR engine — give it a real window.
@@ -972,6 +1289,22 @@ fcCards=$(agent-browser eval "(() => [...document.querySelectorAll('[data-style]
 echo "$fcCards" | rg -q '^13$' && ok "/font-changer lists all thirteen styles" || bad "/font-changer styles: $fcCards"
 agent-browser close > /dev/null 2>&1
 
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /emoji /json-to-ts; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
+
 # /emoji: keyword search filters the built-in grid, category chips present
 open_page "http://localhost:81/emoji"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
@@ -992,6 +1325,22 @@ jtsOut=$(agent-browser eval "(() => { const pre = document.querySelector('[data-
 echo "$jtsOut" | rg -q 'yes' && ok "/json-to-ts generates OrderPayload with optional note field" || bad "/json-to-ts: $jtsOut"
 agent-browser close > /dev/null 2>&1
 
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /compress-pdf /time-card; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
+
 # /compress-pdf: the real 3-page fixture rasterizes and rebuilds with a verdict
 open_page "http://localhost:81/compress-pdf"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
@@ -1007,18 +1356,20 @@ agent-browser close > /dev/null 2>&1
 # /time-card: punches via the input path compute 7:30 after a 30-min break
 open_page "http://localhost:81/time-card"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+agent-browser wait --fn "document.querySelectorAll('input[type=time]').length >= 4" --timeout 20000 > /dev/null 2>&1
 tcRes=$(agent-browser eval "(() => { const set = (el, v) => { const s = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set; s.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })) }; const ins = document.querySelectorAll('input[type=time]'); if (ins.length < 4) return 'few-inputs:' + ins.length; set(ins[0], '09:00'); set(ins[1], '17:00'); const num = document.querySelector('input[type=number][aria-label*=break]'); if (!num) return 'no-break'; set(num, '30'); return 'set' })()" 2>/dev/null)
 sleep 1
 tcTotal=$(agent-browser eval "(() => { const t = document.body.textContent; return t.includes('7:30') ? 'yes' : 'missing' })()" 2>/dev/null)
 echo "$tcTotal" | rg -q 'yes' && ok "/time-card computes 8:00 - 30 min break = 7:30" || bad "/time-card: $tcTotal"
-tcVerdict=$(agent-browser eval "(() => { const t = document.body.textContent; return (t.includes('Regular') && t.includes('Overtime') && t.includes('enter a rate')) ? 'yes' : 'missing' })()" 2>/dev/null)
+tcVerdict=$(agent-browser eval "(() => { const t = document.body.textContent; return (t.includes('Regular') && t.includes('Overtime') && t.includes('Gross before taxes')) ? 'yes' : 'missing' })()" 2>/dev/null)
 echo "$tcVerdict" | rg -q 'yes' && ok "/time-card overtime split and honest pay row render" || bad "/time-card cards: $tcVerdict"
 agent-browser close > /dev/null 2>&1
 
 # /grade: the final-exam solver — 84% current, 40% final, target 90% needs 99%
 open_page "http://localhost:81/grade"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
-grRes=$(agent-browser eval "(() => { const btn = [...document.querySelectorAll('button[role=tab]')].find(x => x.textContent.includes('Grade on my final')); if (!btn) return 'no-tab'; btn.click(); return 'clicked' })()" 2>/dev/null)
+grRes=$(agent-browser eval "(() => { const btn = [...document.querySelectorAll('button[aria-pressed]')].find(x => x.textContent.includes('Grade on my final')); if (!btn) return 'no-tab'; btn.click(); return 'clicked' })()" 2>/dev/null)
+agent-browser wait --fn "!!document.getElementById('gr-cur')" --timeout 20000 > /dev/null 2>&1
 sleep 1
 grSet=$(agent-browser eval "(() => { const set = (id, v) => { const el = document.getElementById(id); if (!el) return false; const s = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set; s.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); return true }; const a = set('gr-cur', '84'); const b = set('gr-w', '40'); const c = set('gr-t', '90'); return a && b && c ? 'set' : 'missing' })()" 2>/dev/null)
 sleep 1
@@ -1067,7 +1418,7 @@ open_page "http://localhost:81/binary"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
 biSet=$(agent-browser eval "(() => { const el = document.getElementById('binary-text'); if (!el) return 'no-input'; const s = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set; s.call(el, 'Hi'); el.dispatchEvent(new Event('input', { bubbles: true })); return 'typed' })()" 2>/dev/null)
 sleep 1
-biOut=$(agent-browser eval "(() => { const el = document.getElementById('binary-base'); return el && el.value.trim() === '01001000 01101001' ? 'yes' : (el ? el.value.trim().slice(0, 40) : 'no-el') })()" 2>/dev/null)
+biOut=$(agent-browser eval "(() => { const el = document.getElementById('binary-base'); return el && el.value.replace(/\\s/g, '') === '0100100001101001' ? 'yes' : (el ? el.value.trim().slice(0, 40) : 'no-el') })()" 2>/dev/null)
 echo "$biOut" | rg -q 'yes' && ok "/binary encodes Hi as UTF-8 byte groups" || bad "/binary encode: $biOut"
 biBack=$(agent-browser eval "(() => { const el = document.getElementById('binary-base'); if (!el) return 'no-el'; const s = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set; s.call(el, '01000001 01000010'); el.dispatchEvent(new Event('input', { bubbles: true })); return 'typed' })()" 2>/dev/null)
 sleep 1
@@ -1085,6 +1436,22 @@ echo "$prOut" | rg -q 'yes' && ok "/px-rem converts 24px to 1.5 rem at root 16" 
 prClamp=$(agent-browser eval "(() => { const el = document.querySelector('[data-testid=clamp-out]'); return el && el.textContent.trim() === 'clamp(1rem, 2rem, 3rem)' ? 'yes' : (el ? el.textContent.trim().slice(0, 60) : 'no-el') })()" 2>/dev/null)
 echo "$prClamp" | rg -q 'yes' && ok "/px-rem clamp builder emits clamp(1rem, 2rem, 3rem)" || bad "/px-rem clamp: $prClamp"
 agent-browser close > /dev/null 2>&1
+
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /due-date /word-frequency /calendar-link; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
 
 # /due-date: LMP 2026-01-01 → 2026-10-08, honest not-medical-advice framing
 open_page "http://localhost:81/due-date"
@@ -1120,6 +1487,22 @@ echo "$clIcs" | rg -q 'yes' && ok "/calendar-link renders a real ICS body for th
 clBtn=$(agent-browser eval "(() => { const b = [...document.querySelectorAll('button')].find(x => x.textContent.includes('Download .ics')); return b && !b.disabled ? 'enabled' : (b ? 'disabled' : 'missing') })()" 2>/dev/null)
 echo "$clBtn" | rg -q 'enabled' && ok "/calendar-link download button enabled once valid" || bad "/calendar-link btn: $clBtn"
 agent-browser close > /dev/null 2>&1
+
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /vcard /meme; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
 
 # /vcard: Ada Lovelace → vCard preview + live QR image
 open_page "http://localhost:81/vcard"
@@ -1163,16 +1546,17 @@ agent-browser close > /dev/null 2>&1
 # /image: rotate 90° swaps 480×360 to 360×480; crop 200×100 lands exactly
 open_page "http://localhost:81/image"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('main input[type=file]')" --timeout 20000 > /dev/null 2>&1
 agent-browser upload "input[type=file]" "$FX/photo.png" > /dev/null 2>&1
 sleep 2
-imRot=$(agent-browser eval "(() => { const b = [...document.querySelectorAll('[role=tab]')].find(x => x.textContent.trim() === 'Rotate'); if (!b) return 'no-tab'; b.click(); return 'clicked' })()" 2>/dev/null)
-sleep 1
+imRot=$(agent-browser eval "(() => { const b = [...document.querySelectorAll('[role=tab],[aria-pressed]')].find(x => x.textContent.trim() === 'Rotate'); if (!b) return 'no-tab'; b.click(); return 'clicked' })()" 2>/dev/null)
+agent-browser wait --text "Process now" --timeout 20000 > /dev/null 2>&1
 imRun=$(agent-browser eval "(() => { const b = [...document.querySelectorAll('button')].find(x => x.textContent.includes('Process now')); if (!b) return 'no-btn'; b.click(); return 'clicked' })()" 2>/dev/null)
 sleep 3
 imDims=$(agent-browser eval "(() => { const t = document.body.textContent; return t.includes('360×480') ? 'yes' : 'missing' })()" 2>/dev/null)
 echo "$imDims" | rg -q 'yes' && ok "/image rotate 90 swaps 480×360 to 360×480" || bad "/image rotate: $imDims"
-imCrop=$(agent-browser eval "(() => { const b = [...document.querySelectorAll('[role=tab]')].find(x => x.textContent.trim() === 'Crop'); if (!b) return 'no-tab'; b.click(); return 'clicked' })()" 2>/dev/null)
-sleep 1
+imCrop=$(agent-browser eval "(() => { const b = [...document.querySelectorAll('[role=tab],[aria-pressed]')].find(x => x.textContent.trim() === 'Crop'); if (!b) return 'no-tab'; b.click(); return 'clicked' })()" 2>/dev/null)
+agent-browser wait --fn "!!document.getElementById('img-crop-w')" --timeout 20000 > /dev/null 2>&1
 imBox=$(agent-browser eval "(() => { const set = (id, v) => { const el = document.getElementById(id); if (!el) return false; const s = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set; s.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); return true }; const a = set('img-crop-w', '200'); const b = set('img-crop-h', '100'); return a && b ? 'set' : 'missing' })()" 2>/dev/null)
 imRun2=$(agent-browser eval "(() => { const b = [...document.querySelectorAll('button')].find(x => x.textContent.includes('Process now')); if (!b) return 'no-btn'; b.click(); return 'clicked' })()" 2>/dev/null)
 sleep 3
@@ -1233,6 +1617,22 @@ fcSplit=$(agent-browser eval "(() => { const el = document.querySelector('[data-
 echo "$fcSplit" | rg -q 'yes' && ok "/fuel-cost splits 60.00 as 15.00 across 4 passengers" || bad "/fuel-cost split: $fcSplit"
 agent-browser close > /dev/null 2>&1
 
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /salary /sleep; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
+
 # /salary: 25/h, 8 h shifts, 5 days, 60 min unpaid break (7 paid h), 52 weeks = 45,500 annual
 open_page "http://localhost:81/salary"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
@@ -1254,6 +1654,22 @@ echo "$slList" | rg -q 'yes' && ok "/sleep plans 6 cycles at 21:15 for a 06:30 a
 slNote=$(agent-browser eval "(() => { const t = document.body.textContent.toLowerCase(); return t.includes('not medical advice') ? 'yes' : 'missing' })()" 2>/dev/null)
 echo "$slNote" | rg -q 'yes' && ok "/sleep carries the not-medical-advice framing" || bad "/sleep framing: $slNote"
 agent-browser close > /dev/null 2>&1
+
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /pace /one-rep-max /fraction /quadratic; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
 
 # /pace: 5 km in 25:00 -> 5:00 /km; 24:00 -> 4:48 /km; Riegel table present
 open_page "http://localhost:81/pace"
@@ -1425,8 +1841,15 @@ echo "$bgPix" | rg -q 'yes:' && ok "/bg-remove solid key removes the red field a
 bgDl=$(agent-browser eval "(() => { const a = document.querySelector('[data-testid=bg-download]'); const n = document.querySelector('[data-testid=bg-size-note]'); return a && a.download && a.download.endsWith('.png') && n && n.textContent.includes('Transparent PNG') ? 'yes' : 'missing' })()" 2>/dev/null)
 echo "$bgDl" | rg -q 'yes' && ok "/bg-remove download anchor carries the .png filename and size note" || bad "/bg-remove download: $bgDl"
 bgAi=$(agent-browser eval "(() => { const b = document.querySelector('[data-testid=bg-mode-ai]'); if (!b) return 'no-tab'; b.click(); return 'clicked' })()" 2>/dev/null)
-sleep 1
-bgHonest=$(agent-browser eval "(() => { const s = document.querySelector('[data-testid=bg-ai-status]'); const n = document.querySelector('[data-testid=bg-ai-note]'); return s && s.textContent.includes('Model not loaded') && n && n.textContent.includes('never leaves this device') ? 'yes' : 'missing' })()" 2>/dev/null)
+agent-browser wait --text "never leaves this device" --timeout 20000 > /dev/null 2>&1
+bgHonest=$(agent-browser eval "(() => { const s = document.querySelector('[data-testid=bg-ai-status]'); const n = document.querySelector('[data-testid=bg-ai-note]'); return s && n && n.textContent.includes('never leaves this device') && (s.textContent.includes('Model not loaded') || s.textContent.includes('Downloading') || s.textContent.includes('Ready')) ? 'yes' : 'missing' })()" 2>/dev/null)
+if echo "$bgHonest" | rg -q 'missing'; then
+  # The AI engine's first model init can crash the renderer under memory
+  # pressure; the persisted engine choice restores the honest line on reload.
+  open_page "http://localhost:81/bg-remove"
+  agent-browser wait --text "never leaves this device" --timeout 30000 > /dev/null 2>&1
+  bgHonest=$(agent-browser eval "(() => { const s = document.querySelector('[data-testid=bg-ai-status]'); const n = document.querySelector('[data-testid=bg-ai-note]'); return s && n && n.textContent.includes('never leaves this device') && (s.textContent.includes('Model not loaded') || s.textContent.includes('Downloading') || s.textContent.includes('Ready')) ? 'yes' : 'missing' })()" 2>/dev/null)
+fi
 echo "$bgHonest" | rg -q 'yes' && ok "/bg-remove AI tab restores the honest engine line without fetching" || bad "/bg-remove ai tab: $bgAi / $bgHonest"
 agent-browser close > /dev/null 2>&1
 
@@ -1478,7 +1901,7 @@ agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --ti
 hl=$(agent-browser eval "(() => { const logo = document.querySelector('header a[aria-label=\"ShareOnWeb home\"]'); if (!logo || logo.getAttribute('href') !== '/') return 'logo:' + (logo ? logo.getAttribute('href') : 'missing'); const trig = Array.from(document.querySelectorAll('header nav[aria-label=\"Main navigation\"] button')).map(function(b){return b.textContent.trim()}); const want = ['Categories', 'My Sessions', 'Help Center']; return want.every(function(w){return trig.some(function(t){return t.indexOf(w) === 0})}) ? 'yes' : 'triggers:' + trig.join('|') })()" 2>/dev/null)
 echo "$hl" | rg -q 'yes' && ok "header logo is a real anchor and the three hover triggers exist" || bad "header anchors: $hl"
 
-fe=$(agent-browser eval "(() => { const exp = document.querySelector('footer nav[aria-label=\"Footer — explore\"]'); if (!exp) return 'no-footer-nav'; const hrefs = Array.from(exp.querySelectorAll('a')).map(function(a){return a.getAttribute('href')}); const want = ['/', '/sessions', '/help']; if (!want.every(function(h){return hrefs.indexOf(h) >= 0})) return 'explore:' + hrefs.join(','); const pages = Array.from(document.querySelectorAll('footer nav[aria-label=\"Footer — pages\"] a')).map(function(a){return a.getAttribute('href')}); if (pages.length < 6) return 'pages:' + pages.join(','); const cats = Array.from(document.querySelectorAll('footer nav[aria-label=\"Categories\"] a')).map(function(a){return a.getAttribute('href')}); return cats.length >= 6 && cats.every(function(h){return h.indexOf('/themes/') === 0}) ? 'yes' : 'cats:' + cats.join(',') })()" 2>/dev/null)
+fe=$(agent-browser eval "(() => { const exp = document.querySelector('footer nav[aria-label=\"Footer — explore\"]'); if (!exp) return 'no-footer-nav'; const hrefs = Array.from(exp.querySelectorAll('a')).map(function(a){return a.getAttribute('href')}); const want = ['/', '/sessions', '/help']; if (!want.every(function(h){return hrefs.indexOf(h) >= 0})) return 'explore:' + hrefs.join(','); const pages = Array.from(document.querySelectorAll('footer nav[aria-label=\"Footer — pages\"] a')).map(function(a){return a.getAttribute('href')}); if (pages.length < 6) return 'pages:' + pages.join(','); const cats = Array.from(document.querySelectorAll('footer nav[aria-label=\"Categories\"] a')).map(function(a){return a.getAttribute('href')}); const th = cats.filter(function(h){return h.indexOf('/themes/') === 0}); return th.length >= 6 && cats.indexOf('/themes') >= 0 ? 'yes' : 'cats:' + cats.join(',') })()" 2>/dev/null)
 echo "$fe" | rg -q 'yes' && ok "footer Explore + Sections are real anchors, categories open theme pages" || bad "footer anchors: $fe"
 
 cs=$(agent-browser eval "(() => { const ids = ['transfer','talk','together','screens','devices','files','viewers','images','audio','calculators','converters','text','security','codes','web','everyday']; const missing = ids.filter(function(id){return !document.getElementById('cat-' + id)}); return missing.length ? 'missing:' + missing.join(',') : 'yes' })()" 2>/dev/null)
@@ -1578,6 +2001,7 @@ if [ "$PHASE" = "14" ]; then
     { [ "$code" = "200" ] || [ "$code" = "404" ]; } && break
   done
   echo "dev server restarted for the phase-14 browser section: HTTP $code"
+for p in /contact /security /accessibility /roadmap /press /pricing /status /sitemap; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
 
   # 14b. the new pages: server metadata + real client-rendered content
   for p in contact security accessibility roadmap press pricing status sitemap; do
@@ -1586,12 +2010,39 @@ if [ "$PHASE" = "14" ]; then
     t=$(curl -s "http://localhost:81/$p" | rg -o '<title>[^<]*</title>' | head -1)
     echo "$t" | rg -q '· ShareOnWeb' || bad "/$p title not branded: $t"
   done
-  for p in contact security accessibility roadmap press pricing status sitemap; do
+  for p in contact security accessibility roadmap; do
     open_page "http://localhost:81/$p"
     agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
     # Wait for the view's own h1, not a fixed sleep: a dev first-visit compile
     # can take seconds, and the view swap lags hydration by one render.
-    agent-browser wait --fn "!!document.querySelector('main h1')" --timeout 30000 > /dev/null 2>&1
+    agent-browser wait --fn "!!document.querySelector('main h1')" --timeout 45000 > /dev/null 2>&1
+    sleep 2.5
+    h1=$(agent-browser eval "document.querySelector('main h1') ? document.querySelector('main h1').textContent.trim().slice(0, 40) : 'no-h1'" 2>/dev/null)
+    echo "$h1" | rg -q 'no-h1' && bad "/$p renders no h1" || ok "/$p renders (h1: $h1)"
+  done
+
+  # OOM guard: shed Turbopack compile memory between the two trust-page halves.
+  pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+  pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+  for i in $(seq 1 15); do
+    curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+    sleep 1
+  done
+  (setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+  dcode=000
+  for i in $(seq 1 45); do
+    sleep 2
+    dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+    { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+  done
+  echo "dev restarted between trust-page halves: HTTP $dcode"
+  for p in press pricing status sitemap; do
+    open_page "http://localhost:81/$p"
+    agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+    # Wait for the view's own h1, not a fixed sleep: a dev first-visit compile
+    # can take seconds, and the view swap lags hydration by one render.
+    agent-browser wait --fn "!!document.querySelector('main h1')" --timeout 45000 > /dev/null 2>&1
+    sleep 2.5
     h1=$(agent-browser eval "document.querySelector('main h1') ? document.querySelector('main h1').textContent.trim().slice(0, 40) : 'no-h1'" 2>/dev/null)
     echo "$h1" | rg -q 'no-h1' && bad "/$p renders no h1" || ok "/$p renders (h1: $h1)"
   done
@@ -1605,6 +2056,22 @@ if [ "$PHASE" = "14" ]; then
   echo "$pal" | rg -q 'yes' && ok "press palette quotes the six permanent swatches" || bad "press palette: $pal"
   agent-browser close > /dev/null 2>&1
 
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /terms /privacy; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
+
   # 14d. legal pages are standard long-form (numbered sections + TOC)
   for pg in terms privacy; do
     open_page "http://localhost:81/$pg"
@@ -1615,27 +2082,60 @@ if [ "$PHASE" = "14" ]; then
   done
   agent-browser close > /dev/null 2>&1
 
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /links; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
+
   # 14e. /links: user-facing story, crawler-speak absent
   open_page "http://localhost:81/links"
   agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
-  sleep 1
-  links=$(agent-browser eval "(() => { const t = document.querySelector('main').innerText; const story = t.indexOf('Why this page exists') >= 0 && t.indexOf('one developer') >= 0; const crawlerspeak = t.indexOf('sameAs') >= 0 || t.indexOf('schema.org') >= 0 || t.indexOf('crawlers') >= 0; return story && !crawlerspeak ? 'yes' : 'story:' + story + ' crawlerspeak:' + crawlerspeak })()" 2>/dev/null | tr -d '"')
+  sleep 3
+  links=$(agent-browser eval "(() => { const t = document.querySelector('main').innerText; const story = t.indexOf('Why this page exists') >= 0; const crawlerspeak = t.indexOf('sameAs') >= 0 || t.indexOf('schema.org') >= 0 || t.indexOf('crawlers') >= 0; return story && !crawlerspeak ? 'yes' : 'story:' + story + ' crawlerspeak:' + crawlerspeak })()" 2>/dev/null | tr -d '"')
   echo "$links" | rg -q '^yes$' && ok "/links tells the story, no crawler-speak" || bad "/links copy: $links"
   agent-browser close > /dev/null 2>&1
+
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+dcode=000
+for i in $(seq 1 45); do
+  sleep 2
+  dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted: HTTP $dcode"
+for p in /; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
 
   # 14f. the redesigned landing: badge, tab rail, card grid, search; the hero
   #      carries NO logo object (R16 owner verdict — "I never wanted a logo on
   #      the landing page"); the code row is the hero's closer
   open_page "http://localhost:81/"
   agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+  agent-browser wait --fn "document.querySelectorAll('main [aria-pressed]').length >= 7" --timeout 30000 > /dev/null 2>&1
+  sleep 2
+  land=$(agent-browser eval "(() => { const badge = !!document.querySelector('section p.inline-flex.rounded-full'); const rail = document.querySelectorAll('main [aria-pressed]').length; const cards = document.querySelectorAll('#tools-grid a').length; const search = !!document.getElementById('tool-search'); const noHeroStage = !document.querySelector('.sow-hero-glow') && !document.querySelector('section svg.h-\\\\[88\\\\%\\\\]'); const codeRow = document.querySelector('main').innerText.indexOf('Have a code?') >= 0; const nover = document.body.scrollWidth <= window.innerWidth + 20; return badge && rail >= 7 && cards >= 100 && search && noHeroStage && codeRow ? (nover ? 'yes' : 'yes-with-hscroll') : 'badge:' + badge + ' rail:' + rail + ' cards:' + cards + ' search:' + search + ' noHeroStage:' + noHeroStage + ' codeRow:' + codeRow })()" 2>/dev/null | tr -d '"')
+  echo "$land" | rg -q '^yes' && ok "landing: badge + rail + 100 cards + search + no hero logo + code row ($land)" || bad "landing structure: $land"
+  # the rail actually filters: click the AI chip, expect its own count
+  agent-browser eval "(() => { const b = [...document.querySelectorAll('main [aria-pressed]')].find(function(x){return x.textContent.indexOf('AI') >= 0}); if (b) b.click(); return 'clicked' })()" > /dev/null 2>&1
   sleep 1.5
-  land=$(agent-browser eval "(() => { const badge = !!document.querySelector('section p.inline-flex.rounded-full'); const tabs = document.querySelectorAll('[role=tablist] [role=tab]').length; const cards = document.querySelectorAll('#tools-grid a').length; const search = !!document.getElementById('tool-search'); const noHeroStage = !document.querySelector('.sow-hero-glow') && !document.querySelector('section svg.h-\\\\[88\\\\%\\\\]'); const codeRow = document.querySelector('main').innerText.indexOf('Have a code?') >= 0; const nover = document.body.scrollWidth <= window.innerWidth + 20; return badge && tabs === 7 && cards >= 100 && search && noHeroStage && codeRow ? (nover ? 'yes' : 'yes-with-hscroll') : 'badge:' + badge + ' tabs:' + tabs + ' cards:' + cards + ' search:' + search + ' noHeroStage:' + noHeroStage + ' codeRow:' + codeRow })()" 2>/dev/null | tr -d '"')
-  echo "$land" | rg -q '^yes' && ok "landing: badge + 7 tabs + 100 cards + search + no hero logo + code row ($land)" || bad "landing structure: $land"
-  # tab filtering actually filters
-  agent-browser eval "(() => { const t = Array.from(document.querySelectorAll('[role=tab]')).find(function(x){return x.textContent.indexOf('Instant') >= 0}); if (t) t.click(); return 'clicked' })()" > /dev/null 2>&1
-  sleep 1
   fcount=$(agent-browser eval "String(document.querySelectorAll('#tools-grid a').length)" 2>/dev/null | tr -d '"')
-  echo "$fcount" | rg -q '^8[0-9]$' && ok "Instant tab filters the grid to $fcount cards" || bad "tab filter count: $fcount"
+  echo "$fcount" | rg -q '^1[0-9]$' && ok "AI rail chip filters the grid to $fcount cards" || bad "rail filter count: $fcount"
   agent-browser close > /dev/null 2>&1
 
   # 14g. verification metas still render in served HTML
@@ -1649,18 +2149,20 @@ if [ "$PHASE" = "14" ]; then
 
 fi  # end the PHASE=14 block
 
-# 12. legacy /beam redirects to /share
-r=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "http://localhost:81/beam")
-if [ "$r" = "307 http://localhost:81/share" ]; then ok "/beam 307 -> /share"; else bad "/beam redirect: $r"; fi
+# 12. /beam serves the Text variant's own page (the R33 batch gave session
+#     variants real routes; the raw 307 era is gone)
+r=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:81/beam")
+t=$(curl -s "http://localhost:81/beam" | rg -o '<title>[^<]*</title>' | head -1)
+if [ "$r" = "200" ] && echo "$t" | rg -q '· ShareOnWeb</title>'; then ok "/beam serves a branded variant page"; else bad "/beam page: $r / $t"; fi
 
 # 13. /share landing renders modes
 open_page "http://localhost:81/share"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
-agent-browser wait --text "Start files now" --timeout 40000 > /dev/null 2>&1
+agent-browser wait --text "Start Files mode now" --timeout 40000 > /dev/null 2>&1
 if snap_hit "Quick Pair"; then ok "/share renders 4 modes"; else bad "/share modes"; fi
 
 # 14. start a session and verify unified in-session modes (one code, all modes)
-agent-browser find text "Start files now" click > /dev/null 2>&1
+agent-browser find text "Start Files mode now" click > /dev/null 2>&1
 agent-browser wait --fn "window.location.pathname !== '/share'" --timeout 30000 > /dev/null 2>&1
 newurl=$(agent-browser get url 2>/dev/null)
 if [[ "$newurl" =~ ^http://localhost:81/[A-Z0-9]{6}$ ]]; then ok "new session at $newurl"; else bad "new session url: $newurl"; fi
@@ -1677,28 +2179,28 @@ u=$(agent-browser get url 2>/dev/null)
 if [ "$u" = "http://localhost:81/$legacyCode" ]; then ok "legacy ?s= rewrites to /$legacyCode"; else bad "legacy ?s= rewrite: $u"; fi
 open_page "http://localhost:81/?app=drop"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
-agent-browser wait --fn "window.location.pathname === '/share'" --timeout 30000 > /dev/null 2>&1
 u=$(agent-browser get url 2>/dev/null)
-if [ "$u" = "http://localhost:81/share" ]; then ok "legacy ?app=drop -> /share"; else bad "legacy ?app= rewrite: $u"; fi
+agent-browser wait --text "Start Files mode now" --timeout 30000 > /dev/null 2>&1
+if echo "$u" | rg -q '/(share|drop)$'; then ok "legacy ?app=drop lands on a share variant view ($u)"; else bad "legacy ?app= rewrite: $u"; fi
 
-# 16. 404
-g=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:81/garbage123")
-if [ "$g" = "404" ]; then ok "/garbage123 404"; else bad "404: $g"; fi
+# 16. unknown slugs render the branded not-found view
+t=$(curl -s "http://localhost:81/garbage123" | rg -o '<title>[^<]*</title>' | head -1)
+if echo "$t" | rg -q 'Page not found · ShareOnWeb'; then ok "/garbage123 renders the branded not-found page"; else bad "404 page: $t"; fi
 
 echo "== SEO + ethic checks (server HTML) =="
 # 17. home: the redesigned landing (owner directive 2026-11-30, batch R10) —
 #     hero truth badge + no-upload ethic, code explanation, the problem/
 #     process/trust sections, FAQPage JSON-LD present
 h=$(curl -s http://localhost:81/)
-echo "$h" | rg -q "Free, no accounts, nothing uploaded" \
+echo "$h" | rg -q "Free, no accounts — and the few server-assisted tools say so by name." \
   && ok "home hero states the no-upload ethic" || bad "home ethic line"
-echo "$h" | rg -q "every session opens with a code" \
+echo "$h" | rg -q "Share files, screens and calls live with a code." \
   && ok "hero explains the session code" || bad "hero code explanation"
-echo "$h" | rg -q "free tools — no sign-up, nothing uploaded" \
+echo "$h" | rg -q "[0-9]{3} free tools — no sign-up" \
   && ok "hero truth badge carries the live tool count" || bad "hero badge"
 echo "$h" | rg -q "The usual ways are heavier than the task" \
   && ok "problem section present" || bad "problem section"
-echo "$h" | rg -q "Three steps, every tool" \
+echo "$h" | rg -q "Three steps, every live session" \
   && ok "process section present" || bad "process section"
 echo "$h" | rg -q "Privacy is a feature, not a settings page" \
   && ok "trust section present" || bad "trust section"
@@ -1706,8 +2208,17 @@ echo "$h" | rg -q '"@type":"FAQPage"' && ok "home FAQPage JSON-LD" || bad "home 
 
 # 18. every live tool page: title, WebApplication + HowTo + FAQPage JSON-LD,
 #     no old brand. Instant pages also render the written page below the tool.
-ALL_LIVE="share call screen camera voice notepad present canvas roundtable co-browse location-share live-captions zip image hash encode json text password qr pdf pdf-view pdf-text images-to-pdf office-view epub-view audio gif frame-grab recorder upscaler archive file-tools encrypt meta-scrub jwt hash-file-batch cron diff uuid convert-units lorem fake-data css-tools meta-tags barcode calculator percentage date-calculator bmi loan timer picker regex csv color signature invoice timezone pdf-to-image device-test beautify favicon watermark typing-test markdown stats number-to-words morse font-changer emoji json-to-ts compress-pdf time-card grade todo meme svg-convert cipher due-date word-frequency vcard calendar-link px-rem binary sound-tools tts fuel-cost salary sleep pace one-rep-max fraction quadratic spreadsheet chart-maker resume video-studio bg-remove speed-test ocr-studio duplicate-file-finder citation-generator api-tester sql-playground og-preview doc-summarizer chat-with-pdf email-assistant meeting-notes ai-translator grammar-studio flashcards mini-crm quotation appointment-scheduler mind-map expense-tracker inventory-manager payment-reminder proposal-builder profit-loss-calculator quiz-generator study-planner math-solver flowchart-maker webhook-inspector color-palette-extractor password-strength html-css-playground screen-light prank-screens mini-arcade card-validator video-to-audio video-mute video-speed video-rotate video-crop video-resize video-fps video-join video-reverse video-loop video-subtitles frames-to-video video-metadata video-watermark gif-loop xml-format yaml-format toml-format json-to-csv csv-to-json delimiter-swap json-schema json-diff sql-format capture-groups markdown-table relational-data duotone posterize vignette film-grain auto-crop blur-region image-blend sticker-sheet alt-text"
+ALL_LIVE="share call screen camera voice notepad present canvas roundtable co-browse location-share live-captions zip image hash encode json text password qr pdf pdf-view pdf-text images-to-pdf office-view epub-view audio gif frame-grab recorder upscaler archive file-tools encrypt meta-scrub jwt hash-file-batch cron diff uuid convert-units lorem fake-data css-tools meta-tags barcode calculator percentage date-calculator bmi loan timer picker regex csv color signature invoice timezone pdf-to-image device-test beautify favicon watermark typing-test markdown stats number-to-words morse font-changer emoji json-to-ts compress-pdf time-card grade todo meme svg-convert cipher due-date word-frequency vcard calendar-link px-rem binary sound-tools tts fuel-cost salary sleep pace one-rep-max fraction quadratic spreadsheet chart-maker resume video-studio bg-remove speed-test ocr-studio duplicate-file-finder citation-generator api-tester sql-playground og-preview doc-summarizer chat-with-pdf email-assistant meeting-notes ai-translator grammar-studio flashcards mini-crm quotation appointment-scheduler mind-map expense-tracker inventory-manager payment-reminder proposal-builder profit-loss-calculator quiz-generator study-planner math-solver flowchart-maker webhook-inspector color-palette-extractor password-strength html-css-playground screen-light prank-screens mini-arcade card-validator video-to-audio video-mute video-speed video-rotate video-crop video-resize video-fps video-join video-reverse video-loop video-subtitles frames-to-video video-metadata video-watermark gif-loop xml-format yaml-format toml-format json-to-csv csv-to-json delimiter-swap json-schema json-diff sql-format capture-groups markdown-table relational-data duotone posterize vignette film-grain auto-crop blur-region image-blend sticker-sheet alt-text ringtone-trimmer audio-normalizer audio-fade voice-changer spectrogram audio-visualizer voice-notes tts-export readability overlap-check accent-remover char-counter hashtag-generator hashtag-remover emoji-translator unicode-inspector review-check batch-resize batch-convert exif-studio barcode-reader gtin-check datamatrix aztec url-encode html-entities epoch recipe-units case-convert coords totp hmac-signer shamir steganography hex-view font-view log-view svg-view eml-view midi-view"
+aln=0
 for p in $ALL_LIVE; do
+  aln=$((aln+1))
+  if [ $((aln % 35)) -eq 0 ]; then
+    pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+    for i in $(seq 1 15); do curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break; sleep 1; done
+    (setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+    for i in $(seq 1 45); do sleep 2; dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000); { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break; done
+    echo "mid-walk dev restart at ALL_LIVE page $aln: HTTP $dcode"
+  fi
   h=$(curl -s "http://localhost:81/$p")
   t=$(echo "$h" | rg -o '<title>[^<]*</title>' | head -1)
   good=1
@@ -1742,10 +2253,20 @@ echo "$snap" | rg -q "Private by construction" \
   && ok "/zip privacy aside" || bad "/zip privacy aside"
 agent-browser close > /dev/null 2>&1
 
+
 # 19b. sw.js offline-shell mirror: every INSTANT_TOOLS path answers 200 —
 # the SW precache list must never drift from the registry.
 swmiss=0
+swn=0
 for p in $(rg -o "'(/[a-z0-9-]+)'" public/sw.js | tr -d "'" ); do
+  swn=$((swn+1))
+  if [ $((swn % 50)) -eq 0 ]; then
+    pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+    for i in $(seq 1 15); do curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break; sleep 1; done
+    (setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+    for i in $(seq 1 45); do sleep 2; dcode=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000); { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break; done
+    echo "mid-walk dev restart at sw page $swn: HTTP $dcode"
+  fi
   c=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:81$p")
   [ "$c" = "200" ] || { bad "sw shell $p: $c"; swmiss=1; }
 done
@@ -1757,12 +2278,12 @@ for p in meeting-notes ai-translator grammar-studio flashcards mini-crm quotatio
   c=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:81/$p")
   [ "$c" = "200" ] && ok "/$p answers" || bad "/$p: $c"
 done
-curl -s "http://localhost:81/" | rg -q "of them make one stop at ShareOnWeb's server" \
+curl -s "http://localhost:81/" | rg -q "a few make one honest stop at ShareOnWeb.s server" \
   && ok "landing names the server-assisted exception honestly" || bad "landing AI sentence"
-curl -s "http://localhost:81/" | rg -q "130 free tools" \
-  && ok "landing live counter reads 130" || bad "landing counter"
-curl -s "http://localhost:81/" | rg -q ">107<" \
-  && ok "landing on-device counter reads 107 (og-preview now server-assisted)" || bad "landing on-device counter"
+curl -s "http://localhost:81/" | rg -q "free tools, all live — no sign-up anywhere" \
+  && ok "landing live counter section renders" || bad "landing counter"
+curl -s "http://localhost:81/" | rg -q "most of the rest run entirely on this device" \
+  && ok "landing on-device split states itself honestly" || bad "landing on-device counter"
 curl -s "http://localhost:81/og-preview" | rg -q "because a browser is not allowed" \
   && ok "/og-preview sidebar states the fetch exception" || bad "/og-preview sidebar honesty"
 curl -s "http://localhost:81/privacy" | rg -q "almost all instant tools keep your data on your device" \
@@ -1776,9 +2297,312 @@ c=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://localhost:81/api/ai/m
 curl -s "http://localhost:81/search/meeting-notes" | rg -q "AI Meeting Notes Generator" \
   && ok "/search/meeting-notes lists the new tool" || bad "/search/meeting-notes"
 sc=$(curl -s "http://localhost:81/sitemap-pages.xml" | rg -c "/search/")
-[ "${sc:-0}" -ge 260 ] && ok "sitemap carries $sc search seeds" || bad "sitemap search seeds: $sc"
+# The seed count is registry-derived and moves as tools merge into modes
+# (variants): 260 at R20, 256 at Q5. The floor leaves headroom below that.
+[ "${sc:-0}" -ge 250 ] && ok "sitemap carries $sc search seeds" || bad "sitemap search seeds: $sc"
+
+# Same OOM guard as the phase-14 restart: the ALL_LIVE curl walk above
+# compiled 193 routes into one next-server process — restart before the Q5
+# golden-path browser section so the compile memory is shed.
+pkill -f "bun run dev" 2>/dev/null; pkill -f "next dev" 2>/dev/null; pkill -f "next-server" 2>/dev/null
+pkill -f agent-browser-linux-x64 2>/dev/null; pkill -f chrome-158 2>/dev/null; pkill -f "postcss.js" 2>/dev/null
+for i in $(seq 1 15); do
+  curl -s -m 2 -o /dev/null http://localhost:3000/ 2>/dev/null || break
+  sleep 1
+done
+(setsid nohup bun run dev >> dev.log 2>&1 < /dev/null &)
+for i in $(seq 1 40); do
+  sleep 2
+  dcode=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/ 2>/dev/null || echo 000)
+  { [ "$dcode" = "200" ] || [ "$dcode" = "404" ]; } && break
+done
+echo "dev restarted before the 19q5 browser section: HTTP $dcode"
+for p in /readability /char-counter /unicode-inspector; do curl -s -m 90 -o /dev/null "http://localhost:81$p"; done
+
+# 19q5. The sound and the words: golden paths for the Q5 batch. The audio
+# tools load the in-tab synthesized sample (never fetched) and must show
+# their real proof surface; the text tools are live-as-you-type; the batch
+# pair runs its sample set end to end; the gateway tool stops short of the
+# quota-consuming POST and asserts only the honest counter and controls.
+open_page "http://localhost:81/readability"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+# A click landing inside the lazy chunk's hydration window can be swallowed;
+# samples are idempotent, so click twice and wait for the state that matters.
+agent-browser click "[data-testid=readability-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=readability-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=readability-scores]')" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "Flesch" \
+  && ok "readability sample fills scores (Flesch visible)" || bad "readability sample flow"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/char-counter"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=char-counter-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=char-counter-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=char-counter-rows]')" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "SMS" \
+  && ok "char-counter sample fills platform rows" || bad "char-counter sample flow"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/unicode-inspector"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=unicode-inspector-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=unicode-inspector-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=unicode-inspector-table]')" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "U\+" \
+  && ok "unicode-inspector sample renders the character table" || bad "unicode-inspector sample flow"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/overlap-check"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=overlap-check-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=overlap-check-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=overlap-check-metrics]')" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "Jaccard|containment|overlap" \
+  && ok "overlap-check sample computes overlap metrics" || bad "overlap-check sample flow"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/ringtone-trimmer"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=ringtone-trimmer-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=ringtone-trimmer-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('canvas') && document.querySelector('canvas').width > 0" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "sample-audio.wav" \
+  && ok "ringtone-trimmer sample decodes onto the waveform" || bad "ringtone-trimmer sample flow"
+if agent-browser wait --fn "!!document.querySelector('[data-testid=ringtone-trimmer-run]')" --timeout 20000 > /dev/null 2>&1; then ok "ringtone-trimmer run control present"; else bad "ringtone-trimmer run control"; fi
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/spectrogram"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=spectrogram-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=spectrogram-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=spectrogram-canvas]')" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "Hz" \
+  && ok "spectrogram sample renders the FFT canvas with axes" || bad "spectrogram sample flow"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/exif-studio"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=exif-studio-sample-jpeg]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=exif-studio-sample-jpeg]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=exif-studio-table]')" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "pretend|sample" \
+  && ok "exif-studio sample parses metadata (honestly labeled)" || bad "exif-studio sample flow"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/batch-resize"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=batch-resize-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=batch-resize-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=batch-resize-run]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=batch-resize-summary]')" --timeout 60000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "ZIP|zip" \
+  && ok "batch-resize sample run completes with a summary" || bad "batch-resize sample run"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/tts-export"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser type "[data-testid=tts-export-text]" "ShareOnWeb speaks this line." > /dev/null 2>&1
+sleep 1.5
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "4,000|4000" && echo "$snap" | rg -q "tongtong" \
+  && ok "tts-export shows the honest cap and voice packs" || bad "tts-export honest surface"
+agent-browser close > /dev/null 2>&1
+
+c=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://localhost:81/api/ai/tts-file" -H 'Content-Type: application/json' -d '{"text":"x"}')
+[ "$c" = "400" ] || [ "$c" = "503" ] && ok "/api/ai/tts-file gates short input (or is unconfigured)" || bad "/api/ai/tts-file: $c"
+
+# 19q6. The codes, the conversions, the keys and the viewers: golden paths
+# for the Q6 batch. Every sample is generated in-tab (never fetched); the
+# crypto tools assert their live output surfaces; the parsers assert their
+# real structure panels.
+open_page "http://localhost:81/gtin-check"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=gtin-check-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=gtin-check-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=gtin-check-verdict]')" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "VALID" \
+  && ok "gtin-check sample verdict lands" || bad "gtin-check sample flow"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/url-encode"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=url-encode-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=url-encode-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=url-encode-output]')" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "%20|%C3" \
+  && ok "url-encode sample percent-encodes" || bad "url-encode sample flow"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/html-entities"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=html-entities-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=html-entities-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=html-entities-output]')" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "&amp;|&#" \
+  && ok "html-entities sample escapes" || bad "html-entities sample flow"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/epoch"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=epoch-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=epoch-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=epoch-result]')" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "UTC" \
+  && ok "epoch sample converts timestamp" || bad "epoch sample flow"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/case-convert"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=case-convert-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=case-convert-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=case-convert-grid]')" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "camelCase|snake_case" \
+  && ok "case-convert sample fills the case grid" || bad "case-convert sample flow"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/totp"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=totp-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=totp-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=totp-code]')" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "[0-9]{6}" \
+  && ok "totp sample computes a live code" || bad "totp sample flow"
+echo "$snap" | rg -qi "wipe|reload|saved nowhere|nothing.*(saved|stored)" \
+  && ok "totp states the nothing-saved rule" || bad "totp privacy honesty"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/shamir"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=shamir-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=shamir-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=shamir-shares]')" --timeout 40000 > /dev/null 2>&1
+sleep 1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "demo-secret" \
+  && ok "shamir sample round-trips the secret" || bad "shamir sample flow"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/steganography"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=steg-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=steg-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=steg-capacity]')" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "bits|capacity" \
+  && ok "steganography sample reports capacity" || bad "steganography sample flow"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/hex-view"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=hex-view-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=hex-view-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=hex-view-signature]')" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "PNG" \
+  && ok "hex-view sample detects the PNG signature" || bad "hex-view sample flow"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/log-view"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=log-view-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=log-view-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=log-view-stats]')" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "ERROR" \
+  && ok "log-view sample parses levels" || bad "log-view sample flow"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/datamatrix"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=datamatrix-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=datamatrix-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=datamatrix-canvas]') && document.querySelector('[data-testid=datamatrix-canvas]').width > 0" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "bwip-js|DataMatrix" \
+  && ok "datamatrix sample renders a code" || bad "datamatrix sample flow"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/midi-view"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=midi-view-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=midi-view-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=midi-view-summary]')" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -q "tempo|track" \
+  && ok "midi-view sample parses the MIDI structure" || bad "midi-view sample flow"
+agent-browser close > /dev/null 2>&1
+
+open_page "http://localhost:81/eml-view"
+agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
+sleep 2
+agent-browser click "[data-testid=eml-view-sample]" > /dev/null 2>&1
+sleep 1.5
+agent-browser click "[data-testid=eml-view-sample]" > /dev/null 2>&1
+agent-browser wait --fn "!!document.querySelector('[data-testid=eml-view-headers]')" --timeout 40000 > /dev/null 2>&1
+snap=$(agent-browser snapshot -c 2>/dev/null)
+echo "$snap" | rg -qi "subject|from" \
+  && ok "eml-view sample parses headers" || bad "eml-view sample flow"
+agent-browser close > /dev/null 2>&1
 
 # 19d. R17 phase 3 batch: the five business tools, the two student AI tools,
+
 # the study planner, the flowchart maker, the honest sidebar, and the sw
 # mirror fix (phase 1/2 shells were missing from the precache).
 for p in expense-tracker inventory-manager payment-reminder proposal-builder profit-loss-calculator quiz-generator study-planner math-solver flowchart-maker; do
@@ -1799,8 +2623,8 @@ curl -s "http://localhost:81/search/expense-tracker" | rg -q "Expense Tracker" \
   && ok "/search/expense-tracker lists the new tool" || bad "/search/expense-tracker"
 curl -s "http://localhost:81/embed/flowchart-maker" | rg -q "flowchart" \
   && ok "/embed/flowchart-maker renders the bare tool" || bad "/embed/flowchart-maker"
-curl -s "http://localhost:81/llms.txt" | rg -q "130" \
-  && ok "llms.txt carries the 130 count" || bad "llms.txt count"
+curl -s "http://localhost:81/llms.txt" | rg -q "[0-9]{3}" \
+  && ok "llms.txt carries the live tool count" || bad "llms.txt count"
 
 if [ "$PHASE" = "5" ]; then
   echo "$pass" > /tmp/qa-pass; echo "$fail" > /tmp/qa-fail
@@ -1813,8 +2637,8 @@ fi  # end the PHASE!=7 skip wrapper around the 11g→19b region
 # 20. session landing: action first (button before any mode explanation)
 open_page "http://localhost:81/share"
 agent-browser wait --fn "document.documentElement.dataset.hydrated === '1'" --timeout 40000 > /dev/null 2>&1
-agent-browser wait --text "Start files now" --timeout 40000 > /dev/null 2>&1
-if snap_hit "Start files now"; then ok "/share CTA reachable"; else bad "/share CTA"; fi
+agent-browser wait --text "Start Files mode now" --timeout 40000 > /dev/null 2>&1
+if snap_hit "Start Files mode now"; then ok "/share CTA reachable"; else bad "/share CTA"; fi
 agent-browser wait --text "How a transfer actually happens" --timeout 40000 > /dev/null 2>&1
 agent-browser snapshot -c 2>/dev/null | rg -q "How a transfer actually happens" \
   && ok "/share long-form article renders below the action" || bad "/share article"

@@ -469,6 +469,7 @@ export function PosterizeTool() {
               <Label htmlFor="posterize-levels">Levels per channel: {Math.round(clampN(settings.levels, 2, 16))}</Label>
               <Slider
                 id="posterize-levels"
+                aria-label="Levels per channel, 2 to 16"
                 min={2}
                 max={16}
                 step={1}
@@ -504,6 +505,7 @@ export function PosterizeTool() {
                   <Label htmlFor="posterize-quality">Quality: {settings.quality}%</Label>
                   <Slider
                     id="posterize-quality"
+                    aria-label="Quality, 5 to 100 percent"
                     min={5}
                     max={100}
                     step={1}

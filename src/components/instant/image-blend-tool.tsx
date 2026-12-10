@@ -601,6 +601,7 @@ export function ImageBlendTool() {
               <Label htmlFor="image-blend-opacity">Layer opacity: {settings.opacity}%</Label>
               <Slider
                 id="image-blend-opacity"
+                aria-label="Blend opacity, 0 to 100 percent"
                 min={0}
                 max={100}
                 step={1}
@@ -636,6 +637,7 @@ export function ImageBlendTool() {
                   <Label htmlFor="image-blend-quality">Quality: {settings.quality}%</Label>
                   <Slider
                     id="image-blend-quality"
+                    aria-label="Quality, 5 to 100 percent"
                     min={5}
                     max={100}
                     step={1}

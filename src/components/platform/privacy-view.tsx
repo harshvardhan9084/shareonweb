@@ -15,44 +15,61 @@ import { SITE_RELATED } from '@/lib/related-links'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { GITHUB_REPO_URL } from '@/lib/site'
+import { useLanguage, useT } from '@/lib/i18n/store'
+import type { PrivacySectionKey } from '@/lib/i18n/types'
 
 const LINK = 'font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground'
 
-const SECTIONS: { id: string; label: string }[] = [
-  { id: 'p-1', label: 'Introduction and scope' },
-  { id: 'p-2', label: 'The short version' },
-  { id: 'p-3', label: 'What is not collected' },
-  { id: 'p-4', label: 'What never leaves your device' },
-  { id: 'p-5', label: 'What exists on a server during live sessions' },
-  { id: 'p-6', label: 'Storage on your device' },
-  { id: 'p-7', label: 'Service worker and offline cache' },
-  { id: 'p-8', label: 'Third-party touchpoints' },
-  { id: 'p-9', label: 'Data retention' },
-  { id: 'p-10', label: 'Your rights and choices' },
-  { id: 'p-11', label: 'Children' },
-  { id: 'p-12', label: 'Security' },
-  { id: 'p-13', label: 'International transfers' },
-  { id: 'p-14', label: 'Changes to this policy' },
-  { id: 'p-15', label: 'Contact' },
+// The 15 numbered sections, in order. Only the ids and the dictionary keys
+// live here — the labels come from the i18n dictionary (privacy.sections),
+// so the TOC and the headings always render in the interface language while
+// the anchor ids and the numbering never move.
+const SECTIONS: { id: string; key: PrivacySectionKey }[] = [
+  { id: 'p-1', key: 'p1' },
+  { id: 'p-2', key: 'p2' },
+  { id: 'p-3', key: 'p3' },
+  { id: 'p-4', key: 'p4' },
+  { id: 'p-5', key: 'p5' },
+  { id: 'p-6', key: 'p6' },
+  { id: 'p-7', key: 'p7' },
+  { id: 'p-8', key: 'p8' },
+  { id: 'p-9', key: 'p9' },
+  { id: 'p-10', key: 'p10' },
+  { id: 'p-11', key: 'p11' },
+  { id: 'p-12', key: 'p12' },
+  { id: 'p-13', key: 'p13' },
+  { id: 'p-14', key: 'p14' },
+  { id: 'p-15', key: 'p15' },
 ]
 
 export function PrivacyView() {
   const navigate = usePlatform((s) => s.navigate)
+  // Q4 i18n: the shell, the intro, the short version and the 15 section
+  // headings come from the dictionary; boot state is 'en' so the first render
+  // matches the server HTML (see i18n/store.ts). The deep sections (3–15) stay
+  // English until the Hindi translation is human-reviewed — while lang is
+  // 'hi', an honest note after section 2 says exactly that.
+  const t = useT()
+  const lang = useLanguage((s) => s.lang)
+  // The numbered heading text, shared by the TOC and the ProseH2s so the two
+  // can never drift apart.
+  const sectionHeading = (n: number, key: PrivacySectionKey): string =>
+    `${n}. ${t.privacy.sections[key]}`
 
   return (
     <ContentShell
       related={SITE_RELATED["privacy"]}
-      eyebrow="Privacy"
-      title="Privacy policy"
-      description="Last updated 2026-12-10. This policy is written to be checkable: it states exactly what data exists and where, in plain sentences, and the source code that backs every claim is public."
+      eyebrow={t.privacy.eyebrow}
+      title={t.privacy.title}
+      description={t.privacy.description}
     >
       <nav aria-label="On this page" className="rounded-xl border bg-card p-4">
-        <p className="text-sm font-semibold text-foreground">On this page</p>
+        <p className="text-sm font-semibold text-foreground">{t.privacy.tocTitle}</p>
         <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
           {SECTIONS.map((s, i) => (
             <li key={s.id} className="text-sm">
               <a href={`#${s.id}`} className={LINK}>
-                {i + 1}. {s.label}
+                {i + 1}. {t.privacy.sections[s.key]}
               </a>
             </li>
           ))}
@@ -60,58 +77,42 @@ export function PrivacyView() {
       </nav>
 
       <div className="space-y-4">
-        <ProseH2 id="p-1">1. Introduction and scope</ProseH2>
+        <ProseH2 id="p-1">{sectionHeading(1, 'p1')}</ProseH2>
+        <ProseP>{t.privacy.introP1}</ProseP>
         <ProseP>
-          This policy covers the ShareOnWeb website, its instant tools, and its live
-          sessions joined by a six-character code. It is published by me,
-          Harsh Vardhan, who runs the service solo from India. There is no data team
-          and no data operation, because there is barely any data; that is a design
-          decision, not an accident, and this page describes the design.
-        </ProseP>
-        <ProseP>
-          The full source code is public at{' '}
+          {t.privacy.introP2Before}
           <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
             github.com/harshvardhan9084/shareonweb
           </a>
-          , including the relay service that handles live sessions. That matters for a
-          privacy policy: instead of trusting a summary, you can compare every claim
-          here against what the code actually does. Section 2 gives the short version;
-          the rest of the page is the detail behind it. These pages are companions to
-          the{' '}
+          {t.privacy.introP2Mid}
           <a
             {...spaAnchorProps('/terms', () => navigate({ name: 'terms' }))}
             className={LINK}
           >
-            terms of use
+            {t.privacy.termsLink}
           </a>
-          .
+          {t.privacy.introP2After}
         </ProseP>
       </div>
 
       <div className="space-y-4">
-        <ProseH2 id="p-2">2. The short version</ProseH2>
-        <ProseP>
-          For the instant tools, almost everything happens in your browser, so your
-          files and text never leave your device. The handful of server-assisted
-          exceptions — the nine AI gateway tools and the link previewer — send one request
-          to a provider or to the ShareOnWeb server and store nothing; each says so
-          on its own page before you run anything.
-        </ProseP>
-        <ProseP>
-          For live sessions, a relay server holds session state (the code, the
-          participants, the shared content of the session) for the life of the
-          session, at most 24 hours, and then deletes it.
-        </ProseP>
-        <ProseP>
-          Your browser keeps a handful of preferences and drafts on your own device
-          until you clear them. There are no accounts, no analytics, no ads, no
-          trackers, and no cookies set by the app. If you read only this section, you
-          have the policy; the rest is evidence.
-        </ProseP>
+        <ProseH2 id="p-2">{sectionHeading(2, 'p2')}</ProseH2>
+        <ProseP>{t.privacy.s2p1}</ProseP>
+        <ProseP>{t.privacy.s2p2}</ProseP>
+        <ProseP>{t.privacy.s2p3}</ProseP>
+        {/* Q4 honest disclosure, rendered only while the interface is Hindi:
+            the sections below have not been human-reviewed, and the English
+            text stays authoritative. In English nothing renders and nothing
+            changes visually. */}
+        {lang === 'hi' && (
+          <p className="rounded-lg border border-dashed bg-muted/40 p-3 text-sm leading-relaxed text-muted-foreground">
+            {t.privacy.noteWhileReviewing}
+          </p>
+        )}
       </div>
 
       <div className="space-y-4">
-        <ProseH2 id="p-3">3. What is not collected</ProseH2>
+        <ProseH2 id="p-3">{sectionHeading(3, 'p3')}</ProseH2>
         <ProseP>
           The absence list is the most important part of this policy, so it comes
           early and plainly:
@@ -133,7 +134,7 @@ export function PrivacyView() {
       </div>
 
       <div className="space-y-4">
-        <ProseH2 id="p-4">4. What never leaves your device</ProseH2>
+        <ProseH2 id="p-4">{sectionHeading(4, 'p4')}</ProseH2>
         <ProseP>
           Most instant tools compute locally. Zipping a folder, compressing or
           converting an image, hashing a file to verify a download, formatting JSON,
@@ -163,7 +164,7 @@ export function PrivacyView() {
       </div>
 
       <div className="space-y-4">
-        <ProseH2 id="p-5">5. What exists on a server during live sessions</ProseH2>
+        <ProseH2 id="p-5">{sectionHeading(5, 'p5')}</ProseH2>
         <ProseP>
           Two strangers’ browsers cannot find each other without help, so a live
           session starts with a registry call: the server allocates a six-character
@@ -205,7 +206,7 @@ export function PrivacyView() {
       </div>
 
       <div className="space-y-4">
-        <ProseH2 id="p-6">6. Storage on your device</ProseH2>
+        <ProseH2 id="p-6">{sectionHeading(6, 'p6')}</ProseH2>
         <ProseP>
           The site keeps preferences and drafts in your browser’s localStorage. These
           stay on your device until you clear them, and no server copy exists to
@@ -225,14 +226,15 @@ export function PrivacyView() {
             'sow.audio.profile: your audio processing choices for calls.',
             'sow.share.mode.v1: the last Share tab you chose (Text, Files or Folder), so the next session opens there; kept on this device only.',
             'sow.notes.<code> (plus sow.notes.tmp while you wait in the lobby before joining) and sow.present.notes.<code>: notes you write in a call or a presentation, keyed by session code, kept on your device and never transmitted.',
-            'The business and instant tools autosave their drafts locally as sow-<tool>-v1 — mini-crm (sow-mini-crm-v1), quotation (sow-quotes-v1), appointment scheduler (sow-appt-v1), expense tracker, inventory manager, payment reminder, proposal builder, profit & loss (sow-pl-v1), study planner, mind map, flowchart, invoice, time card, vCard, calendar link, chart maker, citation list, SQL playground, HTML CSS JS Playground (sow-playground-v1), Markdown editor (sow-markdown-v1), the text kit (sow-text-kit-v1), regex studio (sow-regex-v1), code formatter (sow-beautify-v1), Morse (sow-morse-v1), binary converter (sow-binary-v1), font changer (sow-font-changer-v1) and API tester (sow-api-tester-v1). Each draft lives in this browser only and never uploads.',
+            'The business and instant tools autosave their drafts locally as sow-<tool>-v1 — mini-crm (sow-mini-crm-v1), quotation (sow-quotes-v1), appointment scheduler (sow-appt-v1), expense tracker, inventory manager, payment reminder, proposal builder, profit & loss (sow-pl-v1), study planner, mind map, flowchart, invoice, time card, vCard, calendar link, chart maker, citation list, SQL playground, HTML CSS JS Playground (sow-playground-v1), Markdown editor (sow-markdown-v1), the text kit (sow-text-kit-v1), regex studio (sow-regex-v1), code formatter (sow-beautify-v1), Morse (sow-morse-v1), binary converter (sow-binary-v1), font changer (sow-font-changer-v1) and API tester (sow-api-tester-v1). Each draft lives in this browser only and never uploads. The Q5 text tools draft the same way: readability (sow-readability-draft-v1), accent remover (sow-accent-remover-draft-v1), char counter (sow-char-counter-draft-v1), hashtag remover (sow-hashtag-remover-draft-v1) and voice notes (sow-voice-notes-draft-v1, your dictated transcript). The Q6 batch drafts these inputs: url encode (sow-url-encode-draft-v1), HTML entities (sow-html-entities-draft-v1), epoch (sow-epoch-draft-v1), recipe converter (sow-recipe-units-draft-v1), case converter (sow-case-convert-draft-v1), coordinates (sow-coords-draft-v1), GTIN check (sow-gtin-check-draft-v1), DataMatrix (sow-datamatrix-draft-v1), Aztec (sow-aztec-draft-v1), the log viewer\u2019s pasted text (sow-log-view-text-v1) and the SVG viewer\u2019s pasted markup (sow-svg-view-markup-v1) — each in this browser only and never uploaded.',
             'Eight of the AI tools autosave your input and the last answer the same way (sow-<tool>-v1: translator, document summarizer, email assistant, grammar studio, math solver, quiz generator, flashcards, meeting notes) so an accidental reload does not lose work — Chat with PDF keeps nothing between visits, and neither does Alt Text Generator: no image, no answer, and its consent checkbox is never remembered. The text itself still travels to the AI gateway per run; the draft never leaves the device.',
-            'Every instant tool keeps its control panel under sow-<tool>-settings-v1 (image, watermark, meme, favicon, signature, palette, bgremove, upscale, svgconvert, color, barcode, qr, ocr, pdf, compresspdf, pdftoimage, pdftext, imagestopdf, pdfview, officeview, epubview, audio, soundtools, recorder, tts, videostudio, gif, framegrab, sleep, csv, diff, encode, hash, zip, archive, metascrub, filetools, dupfinder, hashbatch, spreadsheet, todo, json, jsontots, csstools, pxrem, jwt, uuid, cron, metatags, ogpreview, emoji, lorem, picker, n2w, fakedata, wordfreq, stats, typingtest, calculator, convertunits, datecalc, duedate, timezone, quadratic, percentage, fraction, loan, bmi, orm, pace, salary, fuelcost, grade, timer, screenlight, videotoaudio, videomute, videospeed, videorotate, videocrop, videosizeresize, videofps, videojoin, videoreverse, videoloop, videosubtitles, framestovideo, videometadata, videowatermark, gifloop, xmlformat, yamlformat, tomlformat, jsontocsv, csvtojson, delimiterswap, jsonschema, jsondiff, sqlformat, capturegroups, markdowntable, relationaldata, duotone, posterize, vignette, filmgrain, autocrop, blurregion, imageblend, stickersheet, alttext, documentscanner, businesscard, whiteboardcapture) — the choices you last made: format, quality, units, toggles, sort orders. Files, audio, video and document contents are never in these keys, and the tools whose input is itself a secret keep nothing at all (password, encrypt, cipher, password strength, card validator; hash, encode, JWT, barcode and QR keep options only, never the payload).',
+            'Every instant tool keeps its control panel under sow-<tool>-settings-v1 (image, watermark, meme, favicon, signature, palette, bgremove, upscale, svgconvert, color, barcode, qr, ocr, pdf, compresspdf, pdftoimage, pdftext, imagestopdf, pdfview, officeview, epubview, audio, soundtools, recorder, tts, videostudio, gif, framegrab, sleep, csv, diff, encode, hash, zip, archive, metascrub, filetools, dupfinder, hashbatch, spreadsheet, todo, json, jsontots, csstools, pxrem, jwt, uuid, cron, metatags, ogpreview, emoji, lorem, picker, n2w, fakedata, wordfreq, stats, typingtest, calculator, convertunits, datecalc, duedate, timezone, quadratic, percentage, fraction, loan, bmi, orm, pace, salary, fuelcost, grade, timer, screenlight, videotoaudio, videomute, videospeed, videorotate, videocrop, videosizeresize, videofps, videojoin, videoreverse, videoloop, videosubtitles, framestovideo, videometadata, videowatermark, gifloop, xmlformat, yamlformat, tomlformat, jsontocsv, csvtojson, delimiterswap, jsonschema, jsondiff, sqlformat, capturegroups, markdowntable, relationaldata, duotone, posterize, vignette, filmgrain, autocrop, blurregion, imageblend, stickersheet, alttext, documentscanner, businesscard, whiteboardcapture) — the choices you last made: format, quality, units, toggles, sort orders. Files, audio, video and document contents are never in these keys, and the tools whose input is itself a secret keep nothing at all (password, encrypt, cipher, password strength, card validator; hash, encode, JWT, barcode and QR keep options only, never the payload). The Q5 tools join with their ids spelled the way their keys spell them: sow-ringtone-trimmer-settings-v1, sow-audio-normalizer-settings-v1, sow-audio-fade-settings-v1, sow-voice-changer-settings-v1, sow-spectrogram-settings-v1, sow-audio-visualizer-settings-v1, sow-voice-notes-settings-v1, sow-tts-export-settings-v1, sow-readability-settings-v1, sow-overlap-check-settings-v1, sow-accent-remover-settings-v1, sow-char-counter-settings-v1, sow-hashtag-generator-settings-v1, sow-hashtag-remover-settings-v1, sow-emoji-translator-settings-v1, sow-unicode-inspector-settings-v1, sow-review-check-settings-v1, sow-batch-resize-settings-v1, sow-batch-convert-settings-v1 and sow-exif-studio-settings-v1 — again control choices only; the audio, batch and EXIF tools never place a file, a waveform or a transcript in these keys. The Q6 tools continue the list: sow-barcode-reader-settings-v1, sow-gtin-check-settings-v1, sow-datamatrix-settings-v1, sow-aztec-settings-v1, sow-url-encode-settings-v1, sow-html-entities-settings-v1, sow-epoch-settings-v1, sow-recipe-units-settings-v1, sow-case-convert-settings-v1, sow-coords-settings-v1, sow-totp-settings-v1, sow-hmac-signer-settings-v1, sow-shamir-settings-v1, sow-hex-view-settings-v1, sow-font-view-settings-v1, sow-log-view-settings-v1, sow-svg-view-settings-v1, sow-eml-view-settings-v1 and sow-midi-view-settings-v1 — control choices only, and the crypto ones (2FA generator, HMAC signer, secret split) keep just the numeric defaults like digits and share counts, never a secret, a key or a share; steganography keeps nothing at all.',
             'sow-speed-units-v1: your Mbps / MB/s display choice for the speed test — a preference, not content.',
             'sow-speed-history-v1: your last five completed speed-test runs — the download and upload numbers and when they ran — so the history list survives a reload. Measured numbers only, and no server copy.',
             'sow-arcade-snake-best and sow-arcade-flappy-best: your best scores in the Mini Arcade games (Snake and Flappy), kept on this device. sow-arcade-settings-v1: your picker preferences (last game and speed) used only when a game link has no deep link of its own.',
             'sow-api-tester-history-v1: the last 10 requests you sent from the API tester — method, URL, headers, body and the status each got — so the history list survives a reload. The request itself goes straight from your browser to the API you are testing; only this history copy stays on the device.',
             'sow.tools.recent.v1 and sow.tools.pinned.v1: the tools you have opened and the ones you starred, capped at 12 each, shown as Your tools on Discover. A list of tool names, nothing else.',
+            'sow.language.v1: your interface-language choice (English or the machine-drafted Hindi), so the site opens in it again. A single word — nothing you type on any page is in this key, and the translation status is disclosed wherever the language is shown.',
             'sow-ai-usage-v1: the on-device tally of your AI runs that draws the free daily quota meter. It is a local count, not a server record.',
           ]}
         />
@@ -274,7 +276,7 @@ export function PrivacyView() {
       </div>
 
       <div className="space-y-4">
-        <ProseH2 id="p-7">7. Service worker and offline cache</ProseH2>
+        <ProseH2 id="p-7">{sectionHeading(7, 'p7')}</ProseH2>
         {/* keep in sync with VERSION in public/sw.js */}
         <ProseP>
           In production builds the site registers a service worker (the shell
@@ -296,7 +298,7 @@ export function PrivacyView() {
       </div>
 
       <div className="space-y-4">
-        <ProseH2 id="p-8">8. Third-party touchpoints</ProseH2>
+        <ProseH2 id="p-8">{sectionHeading(8, 'p8')}</ProseH2>
         <ProseP>
           The honest list of every place a third party can be involved, beyond the
           hosting itself:
@@ -316,7 +318,7 @@ export function PrivacyView() {
       </div>
 
       <div className="space-y-4">
-        <ProseH2 id="p-9">9. Data retention</ProseH2>
+        <ProseH2 id="p-9">{sectionHeading(9, 'p9')}</ProseH2>
         <ProseP>
           Session registry rows and room state live at most 24 hours from session
           creation, then are deleted at expiry. A room nobody is in is swept after 2
@@ -333,7 +335,7 @@ export function PrivacyView() {
       </div>
 
       <div className="space-y-4">
-        <ProseH2 id="p-10">10. Your rights and choices</ProseH2>
+        <ProseH2 id="p-10">{sectionHeading(10, 'p10')}</ProseH2>
         <ProseP>
           There is no account to delete and no profile to export or correct, because
           no identity data exists. The choices that matter are all in your hands:
@@ -359,7 +361,7 @@ export function PrivacyView() {
       </div>
 
       <div className="space-y-4">
-        <ProseH2 id="p-11">11. Children</ProseH2>
+        <ProseH2 id="p-11">{sectionHeading(11, 'p11')}</ProseH2>
         <ProseP>
           The service does not knowingly collect personal data from children, because
           it does not knowingly collect personal data from anyone. There is no age
@@ -375,7 +377,7 @@ export function PrivacyView() {
       </div>
 
       <div className="space-y-4">
-        <ProseH2 id="p-12">12. Security</ProseH2>
+        <ProseH2 id="p-12">{sectionHeading(12, 'p12')}</ProseH2>
         <ProseP>
           What is in place: transport encryption for the site and the relay, WebRTC
           media encrypted by the browser itself, six-character session codes that
@@ -404,7 +406,7 @@ export function PrivacyView() {
       </div>
 
       <div className="space-y-4">
-        <ProseH2 id="p-13">13. International transfers</ProseH2>
+        <ProseH2 id="p-13">{sectionHeading(13, 'p13')}</ProseH2>
         <ProseP>
           The website and the relay run on commercial hosting platforms that operate
           in several regions, so the session registry rows and room state described in
@@ -421,7 +423,7 @@ export function PrivacyView() {
       </div>
 
       <div className="space-y-4">
-        <ProseH2 id="p-14">14. Changes to this policy</ProseH2>
+        <ProseH2 id="p-14">{sectionHeading(14, 'p14')}</ProseH2>
         <ProseP>
           The date at the top of the page moves whenever this policy changes, and
           material changes also get an entry in the{' '}
@@ -441,7 +443,7 @@ export function PrivacyView() {
       </div>
 
       <div className="space-y-4">
-        <ProseH2 id="p-15">15. Contact</ProseH2>
+        <ProseH2 id="p-15">{sectionHeading(15, 'p15')}</ProseH2>
         <ProseP>
           Questions about this policy, or a privacy concern with a specific tool? The{' '}
           <a

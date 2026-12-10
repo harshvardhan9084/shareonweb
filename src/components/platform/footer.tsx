@@ -9,6 +9,7 @@ import { useShortcuts } from '@/hooks/use-keyboard-nav'
 import { CATEGORIES } from '@/lib/registry'
 import { GITHUB_PROFILE_URL, GITHUB_REPO_URL, SITE_TAGLINE } from '@/lib/site'
 import { cn } from '@/lib/utils'
+import { useLanguage, useT } from '@/lib/i18n/store'
 import { Github } from 'lucide-react'
 
 // Render the year once at module scope so SSR and hydration always agree; it
@@ -25,6 +26,11 @@ export function Footer() {
   const openShortcuts = useShortcuts((s) => s.setOpen)
   const { canInstall, installed, promptInstall } = usePwaInstall()
   const setInstallOpen = useInstallDialog((s) => s.setOpen)
+  // Q4 i18n: chrome strings from the dictionary; boot state is 'en' so the
+  // first render matches the server HTML (see i18n/store.ts).
+  const t = useT()
+  const lang = useLanguage((s) => s.lang)
+  const setLang = useLanguage((s) => s.setLang)
 
   // One-tap when the browser offers its prompt; the dialog's manual steps
   // otherwise. The link stays visible on every view while not installed.
@@ -49,24 +55,24 @@ export function Footer() {
   // one column over in Explore); the list renders two-up so the mast stays
   // compact.
   const pages = [
-    { href: '/about', label: 'About', action: () => navigate({ name: 'about' }) },
-    { href: '/how-to-use', label: 'How to use', action: () => navigate({ name: 'how-to-use' }) },
-    { href: '/blog', label: 'Blog', action: () => navigate({ name: 'blog' }) },
-    { href: '/changelog', label: 'Changelog', action: () => navigate({ name: 'changelog' }) },
-    { href: '/roadmap', label: 'Roadmap', action: () => navigate({ name: 'roadmap' }) },
-    { href: '/pricing', label: 'Pricing', action: () => navigate({ name: 'pricing' }) },
-    { href: '/rate', label: 'Rate', action: () => navigate({ name: 'rate' }) },
-    { href: '/feature-request', label: 'Request a tool', action: () => navigate({ name: 'feature-request' }) },
-    { href: '/contact', label: 'Contact', action: () => navigate({ name: 'contact' }) },
-    { href: '/security', label: 'Security', action: () => navigate({ name: 'security' }) },
-    { href: '/accessibility', label: 'Accessibility', action: () => navigate({ name: 'accessibility' }) },
-    { href: '/status', label: 'Status', action: () => navigate({ name: 'status' }) },
-    { href: '/press', label: 'Press kit', action: () => navigate({ name: 'press' }) },
-    { href: '/sitemap', label: 'Sitemap', action: () => navigate({ name: 'site-map' }) },
-    { href: '/search-visibility', label: 'Search visibility', action: () => navigate({ name: 'search-visibility' }) },
-    { href: '/privacy', label: 'Privacy', action: () => navigate({ name: 'privacy' }) },
-    { href: '/terms', label: 'Terms', action: () => navigate({ name: 'terms' }) },
-    { href: '/links', label: 'Links', action: () => navigate({ name: 'links' }) },
+    { href: '/about', label: t.chrome.footer.pages.about, action: () => navigate({ name: 'about' }) },
+    { href: '/how-to-use', label: t.chrome.footer.pages.howToUse, action: () => navigate({ name: 'how-to-use' }) },
+    { href: '/blog', label: t.chrome.footer.pages.blog, action: () => navigate({ name: 'blog' }) },
+    { href: '/changelog', label: t.chrome.footer.pages.changelog, action: () => navigate({ name: 'changelog' }) },
+    { href: '/roadmap', label: t.chrome.footer.pages.roadmap, action: () => navigate({ name: 'roadmap' }) },
+    { href: '/pricing', label: t.chrome.footer.pages.pricing, action: () => navigate({ name: 'pricing' }) },
+    { href: '/rate', label: t.chrome.footer.pages.rate, action: () => navigate({ name: 'rate' }) },
+    { href: '/feature-request', label: t.chrome.footer.pages.requestTool, action: () => navigate({ name: 'feature-request' }) },
+    { href: '/contact', label: t.chrome.footer.pages.contact, action: () => navigate({ name: 'contact' }) },
+    { href: '/security', label: t.chrome.footer.pages.security, action: () => navigate({ name: 'security' }) },
+    { href: '/accessibility', label: t.chrome.footer.pages.accessibility, action: () => navigate({ name: 'accessibility' }) },
+    { href: '/status', label: t.chrome.footer.pages.status, action: () => navigate({ name: 'status' }) },
+    { href: '/press', label: t.chrome.footer.pages.pressKit, action: () => navigate({ name: 'press' }) },
+    { href: '/sitemap', label: t.chrome.footer.pages.sitemap, action: () => navigate({ name: 'site-map' }) },
+    { href: '/search-visibility', label: t.chrome.footer.pages.searchVisibility, action: () => navigate({ name: 'search-visibility' }) },
+    { href: '/privacy', label: t.chrome.footer.pages.privacy, action: () => navigate({ name: 'privacy' }) },
+    { href: '/terms', label: t.chrome.footer.pages.terms, action: () => navigate({ name: 'terms' }) },
+    { href: '/links', label: t.chrome.footer.pages.links, action: () => navigate({ name: 'links' }) },
   ]
 
   return (
@@ -81,50 +87,49 @@ export function Footer() {
               </span>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-              {SITE_TAGLINE} A session exists when you open it; when it ends or expires,
-              everything inside it is discarded.
+              {SITE_TAGLINE} {t.chrome.footer.sessionLife}
             </p>
             <div className="space-y-2.5">
               <button
                 onClick={() => openJoin()}
                 className="block whitespace-nowrap text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
               >
-                Have a code? Join a session
+                {t.chrome.footer.haveCode}
               </button>
               {!installed && (
                 <button
                   onClick={() => void onFooterInstall()}
                   className="flex w-fit items-center gap-1.5 whitespace-nowrap text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 >
-                  Install as an app
+                  {t.chrome.footer.installAsApp}
                 </button>
               )}
             </div>
           </div>
 
-          <nav aria-label="Footer — explore" className="space-y-2.5 text-sm">
-            <p className="font-medium">Explore</p>
+          <nav aria-label={t.chrome.footer.navExploreAria} className="space-y-2.5 text-sm">
+            <p className="font-medium">{t.chrome.footer.exploreTitle}</p>
             <ul className="space-y-2 text-muted-foreground">
               <li>
                 <a {...spaAnchorProps('/', () => navigate({ name: 'home' }))} className={linkClass}>
-                  Discover tools
+                  {t.chrome.footer.discoverTools}
                 </a>
               </li>
               <li>
                 <a {...spaAnchorProps('/sessions', () => navigate({ name: 'sessions' }))} className={linkClass}>
-                  My Sessions
+                  {t.chrome.footer.mySessions}
                 </a>
               </li>
               <li>
                 <a {...spaAnchorProps('/help', () => navigate({ name: 'help' }))} className={linkClass}>
-                  Help Center
+                  {t.chrome.footer.helpCenter}
                 </a>
               </li>
             </ul>
           </nav>
 
-          <nav aria-label="Footer — pages" className="space-y-2.5 text-sm">
-            <p className="font-medium">Pages</p>
+          <nav aria-label={t.chrome.footer.navPagesAria} className="space-y-2.5 text-sm">
+            <p className="font-medium">{t.chrome.footer.pagesTitle}</p>
             <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-muted-foreground">
               {pages.slice(0, 12).map((p) => (
                 <li key={p.href}>
@@ -137,7 +142,7 @@ export function Footer() {
                   button styled like its anchor siblings. */}
               <li>
                 <button type="button" onClick={() => openShortcuts(true)} className={linkClass}>
-                  Keyboard shortcuts
+                  {t.chrome.footer.shortcuts}
                 </button>
               </li>
               {pages.slice(12).map((p) => (
@@ -150,15 +155,15 @@ export function Footer() {
             </ul>
           </nav>
 
-          <nav aria-label="Categories" className="space-y-2.5 text-sm">
-            <p className="font-medium">Sections</p>
+          <nav aria-label={t.chrome.footer.navSectionsAria} className="space-y-2.5 text-sm">
+            <p className="font-medium">{t.chrome.footer.sectionsTitle}</p>
             <ul className="space-y-2 text-muted-foreground">
               <li>
                 <a
                   {...spaAnchorProps('/themes', () => navigateView('/themes'))}
                   className={cn(linkClass, 'font-medium text-foreground')}
                 >
-                  All {CATEGORIES.length} themes
+                  {t.chrome.footer.allThemes(CATEGORIES.length)}
                 </a>
               </li>
               {CATEGORIES.map((c) => (
@@ -177,8 +182,7 @@ export function Footer() {
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t pt-5 text-xs text-muted-foreground">
           <span>
-            © {YEAR} Harsh Vardhan. ShareOnWeb works device to device — nothing you share
-            is stored beyond the life of its session.
+            {t.chrome.footer.copyright(YEAR)}
           </span>
           <span className="flex items-center gap-3">
             <a
@@ -186,21 +190,43 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-              aria-label="ShareOnWeb on GitHub"
+              aria-label={t.chrome.footer.sourceAria}
             >
-              <Github className="size-3.5" aria-hidden="true" /> Source
+              <Github className="size-3.5" aria-hidden="true" /> {t.chrome.footer.source}
             </a>
             <a
               href={GITHUB_PROFILE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-              aria-label="My GitHub profile"
+              aria-label={t.chrome.footer.profileAria}
             >
-              <Github className="size-3.5" aria-hidden="true" /> Profile
+              <Github className="size-3.5" aria-hidden="true" /> {t.chrome.footer.profile}
             </a>
+            {/* Q4 i18n: the honest language toggle. The label shows the TARGET
+                language in its own script; the title always carries the
+                translation-status disclosure — machine-drafted, pending human
+                review, English authoritative. */}
+            <button
+              type="button"
+              data-testid="footer-language-toggle"
+              onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}
+              className="inline-flex items-center transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              aria-label={t.chrome.footer.languageToggleAria}
+              title={t.chrome.footer.disclosure}
+            >
+              {t.chrome.footer.languageToggleLabel}
+            </button>
           </span>
         </div>
+        {/* Q4 i18n: the disclosure is VISIBLE (not a hidden tooltip) whenever
+            the interface itself is Hindi — the spine rule from
+            docs/vision-1-year.md: never machine-published silently. */}
+        {lang === 'hi' && (
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+            {t.chrome.footer.disclosure}
+          </p>
+        )}
       </div>
     </footer>
   )

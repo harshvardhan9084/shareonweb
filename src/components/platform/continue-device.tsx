@@ -169,7 +169,16 @@ export function ContinueDevice({ appId }: { appId: string }) {
       <PopoverContent align="end" className="w-80 space-y-3">
         <div className="text-sm font-medium">Continue on another device</div>
         <div className="flex justify-center rounded-lg border bg-background p-3">
-          <QrCode value={sessionUrl ?? toolUrl} size={160} aria-hidden="true" />
+          <div
+            role="img"
+            aria-label={
+              sessionUrl
+                ? 'QR code — scan to open the session and pick up the file'
+                : 'QR code — scan to open this tool on the other device'
+            }
+          >
+            <QrCode value={sessionUrl ?? toolUrl} size={160} />
+          </div>
         </div>
         {sessionUrl ? (
           <p className="text-xs text-muted-foreground" role="status">

@@ -27,6 +27,7 @@ import { normalizeCode, looksLikeSessionCode } from '@/lib/code'
 import { scrollToTop, scrollToY } from '@/lib/scroll'
 import { warmRelay } from '@/lib/relay-endpoint'
 import { useToolHistory } from '@/lib/tool-history'
+import { useLanguage } from '@/lib/i18n/store'
 import { ConnectionPill } from '@/components/platform/connection-pill'
 import type { View } from '@/lib/store'
 import { getTopApp } from '@/lib/registry'
@@ -278,6 +279,11 @@ export function AppShell({ initialView }: { initialView?: View }) {
     // R28: load the tool memory (recent + pinned) from localStorage so the
     // home strip and the palette's "Your tools" group can render it.
     useToolHistory.getState().hydrate()
+    // Q4 i18n: upgrade the interface language right after boot. The store
+    // boots 'en' so the first render matches the server-prerendered English
+    // HTML, then this re-renders the chrome in the persisted language (see
+    // the boot note in i18n/store.ts).
+    useLanguage.getState().hydrate()
 
     // Start the hosted relay's cold start on the very first render — while
     // the person is surfing or setting up tools, not while they wait inside

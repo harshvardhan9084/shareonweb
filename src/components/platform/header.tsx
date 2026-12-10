@@ -70,6 +70,7 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useT } from '@/lib/i18n/store'
 import { toast } from 'sonner'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 
@@ -184,6 +185,9 @@ export function Header() {
   const setInstallOpen = useInstallDialog((s) => s.setOpen)
   const [rejoining, setRejoining] = useState<string | null>(null)
   const liveApps = getLiveApps()
+  // Q4 i18n: the chrome strings come from the dictionary; boot state is 'en'
+  // so the first render matches the server HTML (see i18n/store.ts).
+  const t = useT()
 
   // Re-sync from localStorage when the bar mounts (same as My Sessions view).
   useEffect(() => {
@@ -208,7 +212,7 @@ export function Header() {
       })
       navigate({ name: 'session', code: session.code })
     } catch (err) {
-      toast.error('Could not rejoin — that session may have expired. Sessions live 24 h.')
+      toast.error(t.chrome.header.rejoinErrorToast)
       void err
     } finally {
       setRejoining(null)
@@ -257,7 +261,7 @@ export function Header() {
     }
     const outcome = await promptInstall()
     if (outcome === 'accepted')
-      toast.success('ShareOnWeb was installed. Find it on your home screen.')
+      toast.success(t.chrome.header.installToast)
     else if (outcome === 'unavailable') setInstallOpen(true)
   }
 
@@ -279,15 +283,14 @@ export function Header() {
         <nav className="ml-3 hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">
           {/* Categories — the light hover panel; items open theme pages. */}
           <HoverMenu
-            label="Categories"
+            label={t.chrome.header.categories}
             icon={<LayoutGrid className="size-3.5" aria-hidden="true" />}
-            ariaLabel="Browse tool categories — opens on hover"
+            ariaLabel={t.chrome.header.categoriesAria}
             current={current === 'categories'}
             contentClassName="w-[26rem]"
           >
             <DropdownMenuLabel className="text-xs text-muted-foreground">
-              {liveApps.length} tools, in {CATEGORIES.length} working themes — each theme has
-              its own page
+              {t.chrome.header.categoriesPanelNote(liveApps.length, CATEGORIES.length)}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             {/* The dedicated shelf (R13): /themes names all seventeen in one breath. */}
@@ -299,9 +302,9 @@ export function Header() {
                 <LayoutGrid className="size-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-medium">All {CATEGORIES.length} themes</span>
+                <span className="block text-sm font-medium">{t.chrome.header.allThemes(CATEGORIES.length)}</span>
                 <span className="block text-xs text-muted-foreground">
-                  every theme on one page, sorted by the job
+                  {t.chrome.header.allThemesDesc}
                 </span>
               </span>
               <ArrowRight className="ml-auto size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -321,7 +324,7 @@ export function Header() {
                     <span className="block truncate text-sm font-medium">{cat.label}</span>
                     <span className="block text-xs text-muted-foreground">
                       {liveApps.filter((a) => a.category === cat.id).length}{' '}
-                      {liveApps.filter((a) => a.category === cat.id).length === 1 ? 'tool' : 'tools'}
+                      {t.chrome.header.toolWord(liveApps.filter((a) => a.category === cat.id).length)}
                     </span>
                   </span>
                 </DropdownMenuItem>
@@ -331,20 +334,19 @@ export function Header() {
 
           {/* My Sessions — the three latest on this device, then everything. */}
           <HoverMenu
-            label="My Sessions"
+            label={t.chrome.header.sessions}
             icon={<History className="size-3.5" aria-hidden="true" />}
-            ariaLabel="My Sessions — your recent sessions, opens on hover"
+            ariaLabel={t.chrome.header.sessionsAria}
             current={current === 'sessions'}
             contentClassName="w-80"
           >
             <DropdownMenuLabel className="text-xs text-muted-foreground">
-              Latest on this device — sessions live 24 h
+              {t.chrome.header.sessionsPanelNote}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             {recent.length === 0 ? (
               <div className="px-2.5 py-3 text-xs leading-relaxed text-muted-foreground">
-                No sessions yet. Start one from any live tool — files, screens and calls move
-                between devices with a six-character code.
+                {t.chrome.header.sessionsEmpty}
               </div>
             ) : (
               recent.slice(0, 3).map((r) => {
@@ -371,7 +373,7 @@ export function Header() {
                       </span>
                       <span className="block font-mono text-xs text-muted-foreground">
                         {r.code}
-                        {rejoining === r.code ? ' · rejoining…' : ''}
+                        {rejoining === r.code ? ` · ${t.chrome.header.rejoining}` : ''}
                       </span>
                     </span>
                   </DropdownMenuItem>
@@ -380,55 +382,55 @@ export function Header() {
             )}
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => navigate({ name: 'sessions' })}>
-              <span className="text-sm font-medium">More sessions</span>
+              <span className="text-sm font-medium">{t.chrome.header.moreSessions}</span>
               <span className="ml-auto text-xs text-muted-foreground">
-                {recent.length > 3 ? `${recent.length - 3} more` : 'all'}
+                {recent.length > 3 ? t.chrome.header.moreRemaining(recent.length - 3) : t.chrome.header.remainingAll}
               </span>
             </DropdownMenuItem>
           </HoverMenu>
 
           {/* Help Center — the individual help kinds, on hover. */}
           <HoverMenu
-            label="Help Center"
+            label={t.chrome.header.help}
             icon={<BookOpen className="size-3.5" aria-hidden="true" />}
-            ariaLabel="Help Center — help and answers, opens on hover"
+            ariaLabel={t.chrome.header.helpAria}
             contentClassName="w-72"
           >
             <DropdownMenuLabel className="text-xs text-muted-foreground">
-              Help, by kind
+              {t.chrome.header.helpPanelNote}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => navigate({ name: 'how-to-use' })}>
               <BookOpen className="size-4 text-muted-foreground" aria-hidden="true" />
-              <span className="text-sm">How to use — the guide</span>
+              <span className="text-sm">{t.chrome.header.helpGuide}</span>
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => navigate({ name: 'blog' })}>
               <Newspaper className="size-4 text-muted-foreground" aria-hidden="true" />
-              <span className="text-sm">Blog &amp; explainers</span>
+              <span className="text-sm">{t.chrome.header.helpBlog}</span>
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => navigate({ name: 'feature-request' })}>
               <Lightbulb className="size-4 text-muted-foreground" aria-hidden="true" />
-              <span className="text-sm">Request a tool or feature</span>
+              <span className="text-sm">{t.chrome.header.helpRequest}</span>
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => navigate({ name: 'contact' })}>
               <Mail className="size-4 text-muted-foreground" aria-hidden="true" />
-              <span className="text-sm">Contact me</span>
+              <span className="text-sm">{t.chrome.header.helpContact}</span>
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => navigate({ name: 'status' })}>
               <Activity className="size-4 text-muted-foreground" aria-hidden="true" />
-              <span className="text-sm">Status of the services</span>
+              <span className="text-sm">{t.chrome.header.helpStatus}</span>
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => navigate({ name: 'accessibility' })}>
               <PersonStanding className="size-4 text-muted-foreground" aria-hidden="true" />
-              <span className="text-sm">Accessibility &amp; keyboard</span>
+              <span className="text-sm">{t.chrome.header.helpAccessibility}</span>
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => navigate({ name: 'security' })}>
               <ShieldCheck className="size-4 text-muted-foreground" aria-hidden="true" />
-              <span className="text-sm">Security &amp; privacy</span>
+              <span className="text-sm">{t.chrome.header.helpSecurity}</span>
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => openPalette(true)}>
               <Keyboard className="size-4 text-muted-foreground" aria-hidden="true" />
-              <span className="text-sm">Quick actions</span>
+              <span className="text-sm">{t.chrome.header.quickActions}</span>
               <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground">
                 ⌘K
               </kbd>
@@ -440,11 +442,11 @@ export function Header() {
           <button
             onClick={() => openPalette(true)}
             className="hidden h-9 items-center gap-2 rounded-lg border bg-muted/50 px-3 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground xl:flex"
-            aria-label="Open quick actions (Command palette)"
+            aria-label={t.chrome.header.quickActionsAria}
             title="Quick actions (⌘K)"
           >
             <Command className="size-3.5" aria-hidden="true" />
-            <span>Quick actions</span>
+            <span>{t.chrome.header.quickActions}</span>
             <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-0.5 rounded border bg-background px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
               ⌘K
             </kbd>
@@ -454,7 +456,7 @@ export function Header() {
             size="icon"
             className="size-11 sm:size-9 xl:hidden"
             onClick={() => openPalette(true)}
-            aria-label="Open quick actions (Command palette)"
+            aria-label={t.chrome.header.quickActionsAria}
           >
             <Command className="size-4" aria-hidden="true" />
           </Button>
@@ -467,7 +469,7 @@ export function Header() {
               onClick={() => void onHeaderInstall()}
             >
               <Download className="size-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Install app</span>
+              <span className="hidden sm:inline">{t.chrome.header.installApp}</span>
             </Button>
           )}
 
@@ -478,11 +480,11 @@ export function Header() {
           <Button
             size="sm"
             className="h-9 gap-1.5"
-            aria-label="Request a tool"
+            aria-label={t.chrome.header.requestTool}
             onClick={() => navigate({ name: 'feature-request' })}
           >
             <Lightbulb className="size-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Request a tool</span>
+            <span className="hidden sm:inline">{t.chrome.header.requestTool}</span>
           </Button>
 
           <ThemeToggle />
@@ -496,7 +498,7 @@ export function Header() {
                 variant="ghost"
                 size="icon"
                 className="size-11 sm:size-9"
-                aria-label="Open menu"
+                aria-label={t.chrome.header.openMenu}
               >
                 <Menu className="size-4" />
               </Button>
@@ -504,16 +506,18 @@ export function Header() {
             <SheetContent side="right" className="flex w-72 flex-col overflow-y-auto sm:w-80">
               <SheetHeader className="text-left">
                 <SheetTitle className="flex items-center gap-2 font-display text-base">
-                  <BrandMark className="size-5" /> Menu
+                  <BrandMark className="size-5" /> {t.chrome.header.menuTitle}
                 </SheetTitle>
                 <SheetDescription className="text-xs">
-                  Every page on ShareOnWeb, one panel. Press <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">Esc</kbd> to close.
+                  {t.chrome.header.menuDescriptionBefore}{' '}
+                  <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">Esc</kbd>{' '}
+                  {t.chrome.header.menuDescriptionAfter}
                 </SheetDescription>
               </SheetHeader>
 
               <nav aria-label="Menu — main" className="px-3">
                 <p className="px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  Browse
+                  {t.chrome.header.menuBrowse}
                 </p>
                 <ul className="space-y-0.5">
                   <li>
@@ -525,7 +529,7 @@ export function Header() {
                       aria-current={view.name === 'home' ? 'page' : undefined}
                       className={cn(menuItemClass, view.name === 'home' && 'bg-accent font-medium')}
                     >
-                      All {liveApps.length} tools
+                      {t.chrome.header.allTools(liveApps.length)}
                     </a>
                   </li>
                   <li>
@@ -537,7 +541,7 @@ export function Header() {
                       aria-current={view.name === 'sessions' ? 'page' : undefined}
                       className={cn(menuItemClass, view.name === 'sessions' && 'bg-accent font-medium')}
                     >
-                      My Sessions
+                      {t.chrome.header.sessions}
                     </a>
                   </li>
                   <li>
@@ -548,7 +552,7 @@ export function Header() {
                       })}
                       className={menuItemClass}
                     >
-                      Help Center
+                      {t.chrome.header.help}
                     </a>
                   </li>
                   <li>
@@ -560,13 +564,13 @@ export function Header() {
                       className={cn(menuItemClass, 'text-primary')}
                     >
                       <Lightbulb className="size-4" aria-hidden="true" />
-                      Request a tool or feature
+                      {t.chrome.header.helpRequest}
                     </a>
                   </li>
                 </ul>
 
                 <p className="px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  Themes
+                  {t.chrome.header.menuThemes}
                 </p>
                 <ul className="grid grid-cols-2 gap-x-2 space-y-0.5">
                   {CATEGORIES.slice(0, 8).map((cat) => (
@@ -600,7 +604,7 @@ export function Header() {
                 </ul>
 
                 <p className="px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  Product
+                  {t.chrome.header.menuProduct}
                 </p>
                 <ul className="space-y-0.5">
                   {productPages.map((item) => (
@@ -620,7 +624,7 @@ export function Header() {
                 </ul>
 
                 <p className="px-2.5 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  Trust &amp; info
+                  {t.chrome.header.menuTrust}
                 </p>
                 <ul className="space-y-0.5">
                   {trustPages.map((item) => (
@@ -640,7 +644,7 @@ export function Header() {
                 </ul>
 
                 <p className="px-2.5 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  Actions
+                  {t.chrome.header.menuActions}
                 </p>
                 <ul className="space-y-0.5 pb-2">
                   <li>
@@ -652,7 +656,7 @@ export function Header() {
                       }}
                     >
                       <Keyboard className="size-4 text-muted-foreground" aria-hidden="true" />
-                      Quick actions
+                      {t.chrome.header.quickActions}
                       <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground">
                         ⌘K
                       </kbd>
@@ -667,7 +671,7 @@ export function Header() {
                       }}
                     >
                       <Download className="size-4 text-muted-foreground" aria-hidden="true" />
-                      Install as an app
+                      {t.chrome.header.installAsApp}
                     </button>
                   </li>
                   <li>
@@ -679,13 +683,13 @@ export function Header() {
                       }}
                     >
                       <MessagesSquare className="size-4 text-muted-foreground" aria-hidden="true" />
-                      I have a code
+                      {t.chrome.header.iHaveACode}
                     </button>
                   </li>
                 </ul>
 
                 <p className="px-2.5 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  Legal
+                  {t.chrome.header.menuLegal}
                 </p>
                 <ul className="space-y-0.5 pb-2">
                   {legal.map((item) => (
@@ -707,7 +711,7 @@ export function Header() {
 
               <div className="mt-auto border-t px-3 py-3">
                 <p className="px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  Open source
+                  {t.chrome.header.menuOpenSource}
                 </p>
                 <ul className="space-y-0.5">
                   <li>
@@ -718,7 +722,7 @@ export function Header() {
                       className={menuItemClass}
                     >
                       <Github className="size-4 text-muted-foreground" aria-hidden="true" />
-                      This project on GitHub
+                      {t.chrome.header.menuGithubRepo}
                     </a>
                   </li>
                   <li>
@@ -729,7 +733,7 @@ export function Header() {
                       className={menuItemClass}
                     >
                       <Github className="size-4 text-muted-foreground" aria-hidden="true" />
-                      My GitHub profile
+                      {t.chrome.header.menuGithubProfile}
                     </a>
                   </li>
                 </ul>

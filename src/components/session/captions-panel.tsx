@@ -826,9 +826,10 @@ export function CaptionsPanel({
           <span className="rounded-full border border-stage-border bg-stage-soft px-2.5 py-0.5 text-[11px] text-stage-muted">
             {lines.length} line{lines.length === 1 ? '' : 's'}
           </span>
+          {/* stage is always dark — bright shade, not the theme-dependent token */}
           {listening && (
             <span
-              className="inline-flex items-center gap-1.5 rounded-full bg-positive/15 px-2.5 py-0.5 text-[11px] font-medium text-positive"
+              className="inline-flex items-center gap-1.5 rounded-full bg-positive/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300"
               role="status"
             >
               <span className="relative flex size-2">
@@ -838,8 +839,9 @@ export function CaptionsPanel({
               You are the source
             </span>
           )}
+          {/* stage is always dark — bright shade, not the theme-dependent token */}
           {!supported && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-2.5 py-0.5 text-[11px] font-medium text-warning-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-2.5 py-0.5 text-[11px] font-medium text-amber-300">
               <MicOff className="size-3" aria-hidden="true" /> no speech engine, manual only
             </span>
           )}

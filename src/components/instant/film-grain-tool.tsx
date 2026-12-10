@@ -511,6 +511,7 @@ export function FilmGrainTool() {
               <Label htmlFor="film-grain-intensity">Intensity: {settings.intensity}%</Label>
               <Slider
                 id="film-grain-intensity"
+                aria-label="Grain intensity, 0 to 100 percent"
                 min={0}
                 max={100}
                 step={1}
@@ -602,6 +603,7 @@ export function FilmGrainTool() {
                   <Label htmlFor="film-grain-quality">Quality: {settings.quality}%</Label>
                   <Slider
                     id="film-grain-quality"
+                    aria-label="Quality, 5 to 100 percent"
                     min={5}
                     max={100}
                     step={1}

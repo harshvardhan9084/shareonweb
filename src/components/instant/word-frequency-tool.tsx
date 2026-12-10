@@ -249,7 +249,7 @@ export function WordFrequencyTool() {
       </div>
 
       {analysis.hasText && !analysis.hasPunctuation && (
-        <p className="text-xs text-amber-600 dark:text-amber-500" role="note">
+        <p className="text-xs text-amber-700 dark:text-amber-500" role="note">
           No ending punctuation found — the whole text is counted as one sentence.
         </p>
       )}
@@ -390,7 +390,7 @@ export function WordFrequencyTool() {
               difficult.
             </p>
             {flesch !== null && flesch > 100 && (
-              <p className="mt-2 text-xs font-medium text-emerald-600 dark:text-emerald-500">
+              <p className="mt-2 text-xs font-medium text-emerald-700 dark:text-emerald-500">
                 Above the standard 0–100 scale — the label reads Very easy; the raw score is kept as computed.
               </p>
             )}

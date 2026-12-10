@@ -140,6 +140,11 @@ export function CoBrowsePanel({
   // to localStorage. While on, this device stops broadcasting its own pointer
   // and the host's cursor is emphasized so the room can shadow it.
   const [followHost, setFollowHost] = useState(false)
+  // Navigations other devices take are otherwise silent — an sr-only live
+  // region near the frame announces each one. Cleared shortly after so the
+  // same page taken twice in a row re-announces (status regions only fire on
+  // content change).
+  const [navAnnouncement, setNavAnnouncement] = useState('')
 
   const lastPointerSentRef = useRef(0)
   const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
@@ -220,6 +225,9 @@ export function CoBrowsePanel({
         const url = typeof p?.url === 'string' ? p.url : ''
         if (!url) return
         setCurrent(url)
+        setNavAnnouncement(`${ev.name} took everyone to ${linkLabel(url)}`)
+        const t = setTimeout(() => setNavAnnouncement(''), 2000)
+        timersRef.current.add(t)
         setHistory((prev) => {
           const next =
             prev[prev.length - 1]?.url === url
@@ -419,7 +427,7 @@ export function CoBrowsePanel({
 
       {/* ------------------------------------------------------- back-to chips */}
       {backLinks.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2" aria-label="Earlier shared links">
+        <div role="group" aria-label="Earlier shared links" className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <History className="size-3.5" aria-hidden="true" /> Back to:
           </span>
@@ -494,6 +502,8 @@ export function CoBrowsePanel({
 
         <CardContent className="p-4">
           <div className="relative overflow-hidden bg-stage-soft">
+            {/* navigations by others, announced politely (sr-only, no layout) */}
+            <p role="status" className="sr-only">{navAnnouncement}</p>
             {current ? (
               <iframe
                 key={current}
@@ -554,7 +564,7 @@ export function CoBrowsePanel({
             {/* pointer capture overlay — blocks iframe interaction while pointing */}
             {pointerMode && current && (
               <div
-                role="application"
+                role="img"
                 aria-label="Pointer broadcast surface, your moves are shown to everyone"
                 className="absolute inset-0 z-10 cursor-crosshair"
                 onPointerMove={onOverlayMove}
@@ -627,7 +637,7 @@ export function CoBrowsePanel({
               <Send className="size-4" aria-hidden="true" />
             </Button>
           </form>
-          <div className="max-h-96 min-h-16 space-y-2 overflow-y-auto px-4 py-3">
+          <div role="list" className="max-h-96 min-h-16 space-y-2 overflow-y-auto px-4 py-3">
             {notes.length === 0 && (
               <p className="py-6 text-center text-xs text-muted-foreground">
                 No notes yet. Drop timestamps, names, or anything worth remembering while you
@@ -637,6 +647,7 @@ export function CoBrowsePanel({
             {notes.slice(0, MAX_NOTES).map((n) => (
               <div
                 key={n.id}
+                role="listitem"
                 className={cn('rounded-lg px-3 py-2', n.mine ? 'bg-primary/10' : 'bg-muted/60')}
               >
                 <p className="text-[11px] font-semibold text-muted-foreground">

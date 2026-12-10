@@ -1079,13 +1079,13 @@ function GpsCard({ gps }: { gps: GpsInfo }) {
       <p className="mt-2 font-mono text-lg tabular-nums text-foreground">
         {Math.abs(gps.latDec).toFixed(6)}° {gps.latHemi}, {Math.abs(gps.lonDec).toFixed(6)}° {gps.lonHemi}
       </p>
-      <p className="mt-1 text-xs text-amber-800/80 dark:text-amber-300/80">
+      <p className="mt-1 text-xs text-amber-800 dark:text-amber-300/80">
         Signed decimals: {gps.latHemi === 'S' ? '-' : ''}
         {gps.latDec.toFixed(6)}, {gps.lonHemi === 'W' ? '-' : ''}
         {gps.lonDec.toFixed(6)} · DMS: {gps.latDms}, {gps.lonDms} · plain coordinates only — no map, no lookup
       </p>
-      {gps.altitude && <p className="mt-1 text-xs text-amber-800/80 dark:text-amber-300/80">Altitude: {gps.altitude}</p>}
-      {gps.when && <p className="mt-1 text-xs text-amber-800/80 dark:text-amber-300/80">Fix time: {gps.when}</p>}
+      {gps.altitude && <p className="mt-1 text-xs text-amber-800 dark:text-amber-300/80">Altitude: {gps.altitude}</p>}
+      {gps.when && <p className="mt-1 text-xs text-amber-800 dark:text-amber-300/80">Fix time: {gps.when}</p>}
     </div>
   )
 }

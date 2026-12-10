@@ -1,0 +1,164 @@
+// Generates the Q5 OG cards (1200x630) for the twenty "sound and the words"
+// tools, matching the house card style: tint background, brand mark +
+// wordmark, big teal title, honest description, footer rule + line.
+// Run: bun scripts/gen-og-q5.mjs
+// Output: public/og/<id>.png (idempotent — safe to re-run).
+import sharp from 'sharp'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const CARDS = [
+  {
+    id: 'ringtone-trimmer',
+    title: 'Ringtone Trimmer',
+    desc: 'Cut a ringtone from any song on the real waveform, with edge fades. M4A, MP3 or WAV — entirely on your device.',
+  },
+  {
+    id: 'audio-normalizer',
+    title: 'Audio Normalizer',
+    desc: 'Even out loudness to −16, −14 or −23 LUFS with ffmpeg, and see the before/after RMS table. Nothing uploads.',
+  },
+  {
+    id: 'audio-fade',
+    title: 'Fade In/Out',
+    desc: 'Draw fade-in and fade-out curves over the real waveform — linear, log, exponential or quarter-sine.',
+  },
+  {
+    id: 'voice-changer',
+    title: 'Voice Changer',
+    desc: 'Shift a voice −12 to +12 semitones with tempo compensation and an in-tab preview. On-device.',
+  },
+  {
+    id: 'spectrogram',
+    title: 'Spectrogram Viewer',
+    desc: 'See sound as a picture: a real FFT spectrogram with hover readouts and PNG export, computed in this tab.',
+  },
+  {
+    id: 'audio-visualizer',
+    title: 'Audio Visualizer Export',
+    desc: 'Record your audio as an animated video — bars, wave or ripple — captured in real time in this tab.',
+  },
+  {
+    id: 'voice-notes',
+    title: 'Voice Notes',
+    desc: 'Dictate notes with your browser’s own speech engine and keep the transcript as a text file.',
+  },
+  {
+    id: 'tts-export',
+    title: 'TTS File Export',
+    desc: 'Turn text into a spoken WAV with the AI gateway’s voice packs. Nothing stored — audio assembles in your tab.',
+  },
+  {
+    id: 'readability',
+    title: 'Readability Panel',
+    desc: 'Six readability scores with every formula shown, plus a what-to-tighten panel. Live, in this tab.',
+  },
+  {
+    id: 'overlap-check',
+    title: 'Overlap Checker',
+    desc: 'Compare two texts for shared phrases — Jaccard, containment and the top matches. A heuristic, not a verdict.',
+  },
+  {
+    id: 'accent-remover',
+    title: 'Accent Remover',
+    desc: 'Strip accents and straighten smart punctuation, with a change list. The text never leaves the page.',
+  },
+  {
+    id: 'char-counter',
+    title: 'Char Counter',
+    desc: 'Fit any post to ten platform limits, with real SMS segmentation and live gauges.',
+  },
+  {
+    id: 'hashtag-generator',
+    title: 'Hashtag Generator',
+    desc: 'Hashtag suggestions ranked from your own words — no trending data, no network call.',
+  },
+  {
+    id: 'hashtag-remover',
+    title: 'Hashtag Remover',
+    desc: 'Remove hashtags three ways without touching URL fragments. Live in your browser tab.',
+  },
+  {
+    id: 'emoji-translator',
+    title: 'Emoji Translator',
+    desc: 'Add emoji to everyday words from an honest 150-entry dictionary, with a live coverage line.',
+  },
+  {
+    id: 'unicode-inspector',
+    title: 'Unicode Inspector',
+    desc: 'Every character on a row — and the invisible passengers named and flagged. Runs in this tab.',
+  },
+  {
+    id: 'review-check',
+    title: 'Review Authenticity Check',
+    desc: 'Nine transparent signal meters for the textual signs of an inauthentic review. A heuristic, not a verdict.',
+  },
+  {
+    id: 'batch-resize',
+    title: 'Batch Resize',
+    desc: 'Resize many photos to one size in one local pass — fit or exact — with per-file byte deltas and a ZIP.',
+  },
+  {
+    id: 'batch-convert',
+    title: 'Batch Convert',
+    desc: 'Convert a batch of images to PNG, JPEG or WebP with per-file byte deltas. Nothing uploads.',
+  },
+  {
+    id: 'exif-studio',
+    title: 'EXIF Studio',
+    desc: 'Read a photo’s EXIF — camera, exposure, GPS — then export a clean copy that drops every metadata block.',
+  },
+]
+
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+
+function cardSvg({ title, desc }) {
+  const words = desc.split(' ')
+  const lines = []
+  let line = ''
+  for (const w of words) {
+    if ((line + ' ' + w).trim().length > 52) {
+      lines.push(line.trim())
+      line = w
+    } else {
+      line = (line + ' ' + w).trim()
+    }
+  }
+  if (line) lines.push(line.trim())
+  const titleSize = title.length > 18 ? 78 : 96
+  const descSvg = lines
+    .slice(0, 3)
+    .map(
+      (l, i) =>
+        `<text x="84" y="${418 + i * 50}" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="36" font-weight="500" fill="#17332e">${esc(l)}</text>`,
+    )
+    .join('\n    ')
+
+  return `<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="630" fill="#f2f9fb"/>
+  <image href="/tmp/og-logo-72.png" x="84" y="56" width="72" height="72"/>
+  <text x="172" y="104" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="42" font-weight="700" fill="#00866d">ShareOnWeb</text>
+  <text x="84" y="330" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="${titleSize}" font-weight="800" fill="#00866d">${esc(title)}</text>
+    ${descSvg}
+  <line x1="84" y1="566" x2="1116" y2="566" stroke="#9fc7bd" stroke-width="2"/>
+  <text x="84" y="604" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="600" fill="#5b7a73">Free · No accounts · Nothing stored · Runs straight between browsers</text>
+</svg>`
+}
+
+// The logo is rasterized first at exactly 72px so the card's <image> is a
+// flat, correctly sized layer (nested SVG transforms are unreliable in the
+// compositor).
+const logoSvg = readFileSync(join(process.cwd(), 'public/logo.svg'))
+const logoPng = await sharp(logoSvg, { density: 72 }).resize(72, 72).png().toBuffer()
+await sharp(logoPng).toFile('/tmp/og-logo-72.png')
+
+for (const card of CARDS) {
+  const svg = Buffer.from(cardSvg(card))
+  const out = join(process.cwd(), 'public/og', `${card.id}.png`)
+  const logo = await sharp('/tmp/og-logo-72.png').png().toBuffer()
+  await sharp(svg)
+    .composite([{ input: logo, left: 84, top: 56 }])
+    .png({ quality: 90 })
+    .toFile(out)
+  console.log('wrote', out)
+}

@@ -352,7 +352,7 @@ export function CaptureGroupsTool() {
               The pattern compiles but matched nothing in this text.
             </p>
           ) : (
-            <div className="max-h-96 overflow-y-auto" data-testid="capture-groups-table">
+            <div tabIndex={0} aria-label="Capture-group matches table, scrollable" className="max-h-96 overflow-y-auto" data-testid="capture-groups-table">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 bg-card">
                   <tr>

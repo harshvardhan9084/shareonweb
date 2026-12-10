@@ -599,6 +599,7 @@ export function BusinessCardTool() {
                 if (e.key === 'ArrowRight') setRect((r) => (r ? { ...r, x: Math.min(source.w - r.w, r.x + 4) } : r))
                 if (e.key === 'ArrowUp') setRect((r) => (r ? { ...r, y: Math.max(0, r.y - 4) } : r))
                 if (e.key === 'ArrowDown') setRect((r) => (r ? { ...r, y: Math.min(source.h - r.h, r.y + 4) } : r))
+                if (e.key.startsWith('Arrow')) e.preventDefault()
               }}
               className="absolute cursor-move touch-none rounded-md border-2 border-primary"
               style={{
@@ -611,11 +612,21 @@ export function BusinessCardTool() {
             />
             <button
               type="button"
-              aria-label="Drag to resize the crop rectangle"
+              aria-label="Resize the crop rectangle — drag, or use arrow keys to resize"
               onPointerDown={(e) => beginDrag(e, 'resize')}
               onPointerMove={cropPointerMove}
               onPointerUp={cropPointerEnd}
               onPointerCancel={cropPointerEnd}
+              onKeyDown={(e) => {
+                if (!rect || !source) return
+                const dx = Math.max(1, Math.round(source.w * (e.shiftKey ? 0.05 : 0.01)))
+                const dy = Math.max(1, Math.round(source.h * (e.shiftKey ? 0.05 : 0.01)))
+                if (e.key === 'ArrowLeft') setRect((r) => (r ? { ...r, w: Math.max(16, r.w - dx) } : r))
+                if (e.key === 'ArrowRight') setRect((r) => (r ? { ...r, w: Math.min(source.w - r.x, r.w + dx) } : r))
+                if (e.key === 'ArrowUp') setRect((r) => (r ? { ...r, h: Math.max(16, r.h - dy) } : r))
+                if (e.key === 'ArrowDown') setRect((r) => (r ? { ...r, h: Math.min(source.h - r.y, r.h + dy) } : r))
+                if (e.key.startsWith('Arrow')) e.preventDefault()
+              }}
               className="absolute z-10 flex size-11 -translate-x-1/2 -translate-y-1/2 touch-none items-center justify-center rounded-full"
               style={{
                 left: `${((rect.x + rect.w) / source.w) * 100}%`,

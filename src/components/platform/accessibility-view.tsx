@@ -67,12 +67,45 @@ export function AccessibilityView() {
       </div>
 
       <div className="space-y-4">
+        <ProseH2>How the AA claim is checked</ProseH2>
+        <ProseP>
+          The claim is checkable, not asserted. Every tool is measured against
+          a ten-point gate — name, role and value on every control; announced
+          results; focus order; visible focus; 24px targets; contrast against
+          the real composited background; reduced motion; errors not in color
+          alone; keyboard-complete (drags included, with the arrow-key and
+          numeric alternatives named in the checklist); zoom 200% — and the
+          full checklist with the evidence it cites lives in the repo:
+        </ProseP>
+        <ProseUL
+          items={[
+            <>
+              <Github className="mr-1 inline size-3.5 shrink-0 align-[-2px]" aria-hidden="true" />
+              The ten-point per-tool gate:{' '}
+              <a
+                href={`${GITHUB_REPO_URL}/blob/main/docs/a11y-checklist.md`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                docs/a11y-checklist.md
+              </a>{' '}
+              — the same checklist this statement’s keyboard list is drawn
+              from, with the reference implementations named.
+            </>,
+            'The Q4 2026 audit pass, fixed in the same round: the whole new-tool surface audited against the gate, every hardcoded text/background pair contrast-computed (the failures — old amber/emerald literals, the session-stage chips — darkened), slider thumbs given back their spoken names, three drag-only interactions given keyboard alternatives, and the newest async flows made to announce. What a software pass cannot cover is named in the checklist too: the VoiceOver/NVDA hardware passes.',
+          ]}
+        />
+      </div>
+
+      <div className="space-y-4">
         <ProseH2>Known limitations</ProseH2>
         <ProseUL
           items={[
-            'Inside a live room the text side now speaks: chat and captions are live regions, and the room announces participants joining and leaving, new polls, files received, webhook arrivals and the session ending. What remains thinner is the visual half — the video stage, the shared canvas and pointer-drawn boards evolve fastest and are still the least polished accessibility surface.',
+            'Inside a live room the text side now speaks: chat and captions are live regions, and the room announces participants joining and leaving, new polls, files received, webhook arrivals, waiting-room requests and the session ending. What remains thinner is the visual half — the video stage, the shared canvas and pointer-drawn boards evolve fastest and are still the least polished accessibility surface.',
             'Some instant tools are inherently visual (image workbench, color studio); their output cannot be fully described in text, though their controls are labeled and reachable.',
-            'Color contrast is designed against the tinted paper palette, but combinations in charts and tool previews have not all been audited against AA ratios.',
+            'Color contrast is audited by computation: every hardcoded text/background pair in the components was scanned and the failures fixed in the Q4 2026 pass. What stays open is the dynamic tail — chart and preview colors that depend on user-drawn data are generated at run time and are not all pre-verified against AA ratios.',
+            'The site ships in English, with a machine-drafted Hindi translation of the interface chrome and the privacy page’s opening sections. Where the translation is shown, the page says in place that it is pending human review and the English text is authoritative — accessibility includes not pretending a translation has been reviewed when it has not.',
           ]}
         />
         <ProseP>
@@ -105,7 +138,7 @@ export function AccessibilityView() {
         </ProseP>
       </div>
 
-      <ProseMeta>Statement date: 2026-12-10. Reviewed as the product ships; the date changes when the statement does.</ProseMeta>
+      <ProseMeta>Statement date: 2026-12-10 (Q4 audit pass landed the same day). Reviewed as the product ships; the date changes when the statement does.</ProseMeta>
     </ContentShell>
   )
 }

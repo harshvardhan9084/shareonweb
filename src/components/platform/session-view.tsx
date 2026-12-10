@@ -150,9 +150,11 @@ export function formatBytes(bytes: number): string {
 
 function deviceIcon(d: string) {
   const cls = 'size-3.5 shrink-0 text-muted-foreground'
-  if (d === 'phone') return <Smartphone className={cls} aria-hidden="true" />
-  if (d === 'tablet') return <Tablet className={cls} aria-hidden="true" />
-  return <Monitor className={cls} aria-hidden="true" />
+  // role="img" makes the inline SVG's aria-label actually reachable by screen
+  // readers — without it the device word silently disappears.
+  if (d === 'phone') return <Smartphone className={cls} role="img" aria-label="phone" />
+  if (d === 'tablet') return <Tablet className={cls} role="img" aria-label="tablet" />
+  return <Monitor className={cls} role="img" aria-label="computer" />
 }
 
 function initials(name: string): string {
@@ -547,6 +549,16 @@ export function SessionView({ session }: { session: SessionInfo }) {
               if (toastSeenClientIds.delete(x.id) && !quiet) leftNames.push(x.name)
             }
           }
+          // Idle transitions for people present on both sides — the roster
+          // marks a hidden tab "asleep"; announce the flip in both directions.
+          const prevById = new Map(prevParticipants.map((x) => [x.id, x]))
+          for (const x of next) {
+            const before = prevById.get(x.id)
+            if (!before) continue
+            if (Boolean(x.idle) !== Boolean(before.idle)) {
+              announce(x.idle ? `${x.name}'s tab went to sleep` : `${x.name} is back`)
+            }
+          }
           if (joinedNames.length > 0) toast(`${joinedNames.join(', ')} joined the room`)
           if (leftNames.length > 0) toast(`${leftNames.join(', ')} left`)
         }
@@ -647,6 +659,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
         if (payload.event === 'new' && payload.participant) {
           const joiner = payload.participant
           setWaiting((prev) => (prev.some((x) => x.waitId === joiner.waitId) ? prev : [...prev, joiner]))
+          announce(`${joiner.name} is waiting to join`)
         } else if (payload.event === 'left' && typeof payload.waitId === 'string') {
           const gone = payload.waitId
           setWaiting((prev) => prev.filter((x) => x.waitId !== gone))
@@ -971,14 +984,15 @@ export function SessionView({ session }: { session: SessionInfo }) {
   // The Q3 client controls are fire-and-forget with an ack callback — the
   // relay answers {ok:false, reason} for non-hosts, and no throw is possible,
   // so all error surfacing happens through the callback.
-  const admitPending = useCallback((waitId: string, admit: boolean) => {
+  const admitPending = useCallback((waitId: string, name: string, admit: boolean) => {
     const client = clientRef.current
     if (!client) return
     client.decideWaiting(waitId, admit, (res) => {
       if (!res.ok) toast.error(res.error || (admit ? 'Could not admit them.' : 'Could not deny them.'))
+      else announce(admit ? `${name} admitted` : `${name} denied`)
       // Success settles through the 'wait' delta events; nothing else to do.
     })
-  }, [])
+  }, [announce])
 
   const toggleGate = useCallback((next: boolean) => {
     const client = clientRef.current
@@ -1690,7 +1704,8 @@ export function SessionView({ session }: { session: SessionInfo }) {
                           size="sm"
                           className="h-11 sm:h-9"
                           data-testid={`wait-${w.name}-admit`}
-                          onClick={() => admitPending(w.waitId, true)}
+                          aria-label={`Admit ${w.name}`}
+                          onClick={() => admitPending(w.waitId, w.name, true)}
                         >
                           Admit
                         </Button>
@@ -1699,7 +1714,8 @@ export function SessionView({ session }: { session: SessionInfo }) {
                           variant="ghost"
                           className="h-11 sm:h-9"
                           data-testid={`wait-${w.name}-deny`}
-                          onClick={() => admitPending(w.waitId, false)}
+                          aria-label={`Deny ${w.name}`}
+                          onClick={() => admitPending(w.waitId, w.name, false)}
                         >
                           Deny
                         </Button>

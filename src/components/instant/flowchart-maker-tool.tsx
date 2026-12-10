@@ -2,9 +2,10 @@
 
 // Diagram & Flowchart Maker — boxes, diamonds and arrows on one SVG, drawn by
 // hand or tidied by algorithm. Connect mode: click source, click target, the
-// arrow appears (labelable for the yes/no branches). Drag anything anywhere;
-// Tidy restores layered order; Undo covers the last 24 moves; auto-save in
-// localStorage; exports are honest SVG / 2x PNG rendered on this device.
+// arrow appears (labelable for the yes/no branches). Drag anything anywhere,
+// or nudge the focused shape with the arrow keys; Tidy restores layered
+// order; Undo covers the last 24 moves; auto-save in localStorage; exports
+// are honest SVG / 2x PNG rendered on this device.
 
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Download, FileImage, Link2, Plus, RotateCcw, Trash2, Undo2, X } from 'lucide-react'
@@ -197,6 +198,9 @@ export function FlowchartMakerTool() {
   const [linkFrom, setLinkFrom] = useState<string | null>(null)
   const svgRef = useRef<SVGSVGElement | null>(null)
   const dragRef = useRef<{ id: string; dx: number; dy: number } | null>(null)
+  // id of the node in an open keyboard-nudge burst (its pre-move state is
+  // already on the undo stack); null means no burst
+  const nudgeRef = useRef<string | null>(null)
   const snapshotRef = useRef<Stored | null>(null)
   const undoRef = useRef<Stored[]>([])
   const [undoLen, setUndoLen] = useState(0)
@@ -443,6 +447,49 @@ export function FlowchartMakerTool() {
     snapshotRef.current = null
   }, [state])
 
+  /* ------------------------------------------------------ keyboard move */
+  // Arrow keys nudge the focused node, same pattern as the mind-map tool:
+  // one undo snapshot per burst (not per keypress), Shift gives a finer step,
+  // Escape deselects. No guard for the rename input is needed — it lives in
+  // the panel above the SVG, so keys typed there never reach these handlers.
+  const nudge = useCallback(
+    (id: string, dx: number, dy: number) => {
+      const node = state.nodes.find((n) => n.id === id)
+      if (!node) return
+      if (nudgeRef.current !== id) {
+        undoRef.current = [...undoRef.current.slice(-24), state]
+        setUndoLen(undoRef.current.length)
+        nudgeRef.current = id
+      }
+      write(
+        {
+          nodes: state.nodes.map((n) => (n.id === id ? { ...n, x: Math.round(node.x + dx), y: Math.round(node.y + dy) } : n)),
+          edges: state.edges,
+        },
+        true, // a nudge is a discrete committed move — persist like pointer-up
+      )
+    },
+    [state],
+  )
+
+  const onNodeKeyDown = useCallback((e: React.KeyboardEvent<SVGGElement>, id: string) => {
+    const step = e.shiftKey ? 1 : 10
+    const d =
+      e.key === 'ArrowLeft' ? [-step, 0]
+      : e.key === 'ArrowRight' ? [step, 0]
+      : e.key === 'ArrowUp' ? [0, -step]
+      : e.key === 'ArrowDown' ? [0, step]
+      : null
+    if (d) {
+      e.preventDefault()
+      nudge(id, d[0], d[1])
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      e.currentTarget.blur()
+      select(null)
+    }
+  }, [nudge, select])
+
   /* ---------------------------------------------------------- exports */
   const svgMarkup = useCallback((): string | null => {
     if (!svgRef.current) return null
@@ -627,7 +674,7 @@ export function FlowchartMakerTool() {
           ref={svgRef}
           viewBox={`${box.x} ${box.y} ${Math.max(560, box.w)} ${Math.max(320, box.h)}`}
           className="h-auto w-full min-w-[560px] touch-none select-none"
-          role="img"
+          role="group"
           aria-label="Flowchart canvas"
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -709,8 +756,15 @@ export function FlowchartMakerTool() {
             return (
               <g
                 key={n.id}
+                tabIndex={0}
+                role="button"
+                aria-label={n.label}
+                aria-pressed={isSel}
                 onPointerDown={(e) => onPointerDown(e, n.id)}
                 onClick={() => onNodeClick(n)}
+                onFocus={() => { if (selected !== n.id) select(n) }}
+                onBlur={() => { nudgeRef.current = null }}
+                onKeyDown={(e) => onNodeKeyDown(e, n.id)}
                 style={{ cursor: connectMode ? 'crosshair' : 'grab' }}
               >
                 {shape.kind === 'polygon' ? (
@@ -763,7 +817,8 @@ export function FlowchartMakerTool() {
 
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
         {state.nodes.length} shapes · {state.edges.length} arrows · click an arrow to label or delete it · the diagram
-        auto-saves in this browser. Export SVG for docs, PNG for slides — both generated right here.
+        auto-saves in this browser. Nodes also move with the arrow keys. Export SVG for docs, PNG for slides — both
+        generated right here.
       </p>
 
       <PrivacyStrip detail="The diagram lives in this browser's localStorage and exports are generated on this device — labels, positions and arrows never touch a server." />

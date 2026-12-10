@@ -426,12 +426,14 @@ export function ClickerPanel({
 
   const connection = useMemo(() => {
     if (!connected) {
-      return { icon: <WifiOff className="size-3" aria-hidden="true" />, text: 'Offline, reconnecting…', cls: 'bg-warning/15 text-warning-foreground' }
+      // stage is always dark — bright shade, not the theme-dependent token
+      return { icon: <WifiOff className="size-3" aria-hidden="true" />, text: 'Offline, reconnecting…', cls: 'bg-warning/15 text-amber-300' }
     }
     if (!view) {
       return { icon: <Wifi className="size-3" aria-hidden="true" />, text: 'Waiting for the stage…', cls: 'bg-stage-raised text-stage-muted' }
     }
-    return { icon: <Wifi className="size-3" aria-hidden="true" />, text: 'Live', cls: 'bg-primary/15 text-positive' }
+    // stage is always dark — bright shade, not the theme-dependent token
+    return { icon: <Wifi className="size-3" aria-hidden="true" />, text: 'Live', cls: 'bg-primary/15 text-emerald-300' }
   }, [connected, view])
 
   return (
@@ -466,8 +468,9 @@ export function ClickerPanel({
               >
                 {stageChip}
               </span>
+              {/* stage is always dark — bright shade, not the theme-dependent token */}
               {blank && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2.5 py-0.5 text-[11px] font-medium text-warning-foreground">
+                <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2.5 py-0.5 text-[11px] font-medium text-amber-300">
                   <Moon className="size-3" aria-hidden="true" /> blanked
                 </span>
               )}

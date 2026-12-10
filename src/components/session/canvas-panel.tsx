@@ -1423,10 +1423,11 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
           aria-label="Shared whiteboard. Draw with mouse, touch or stylus."
         />
         {!connected && (
+          // stage is always dark — bright shade, not the theme-dependent token
           <div
             role="status"
             aria-live="polite"
-            className="absolute inset-x-0 top-0 z-10 border-b border-warning/40 bg-warning/15 px-3 py-1.5 text-center text-xs font-medium text-warning-foreground"
+            className="absolute inset-x-0 top-0 z-10 border-b border-warning/40 bg-warning/15 px-3 py-1.5 text-center text-xs font-medium text-amber-300"
           >
             The board is offline — strokes won't reach others. Undo still works.
           </div>

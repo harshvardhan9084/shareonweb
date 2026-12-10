@@ -70,6 +70,10 @@
      own surface on top. */
   html {
     @apply bg-background;
+    /* WCAG 2.2 2.4.11 (focus not obscured): same-page keyboard jumps — the
+       privacy TOC, /#cat-<id> deep links, #the-tools — must land clear of
+       the 56px sticky header (h-14 + its border). */
+    scroll-padding-top: 4rem;
   }
   body {
     @apply text-foreground;
@@ -109,6 +113,22 @@
   *::-webkit-scrollbar-thumb:hover {
     background: color-mix(in oklch, var(--muted-foreground) 55%, transparent);
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Hindi interface (html.lang-hi is set before paint by layout.tsx and     */
+/* kept in step by the i18n store): Devanagari glyphs resolve in Noto      */
+/* Sans Devanagari and Latin keeps Hanken, because the stack falls        */
+/* through per glyph. Unlayered on purpose — these must win over the      */
+/* preflight body font AND the .font-display utility (cascade layers      */
+/* beat specificity, so a base-layer override could not).                 */
+/* ------------------------------------------------------------------ */
+html.lang-hi,
+html.lang-hi body {
+  font-family: var(--font-body), var(--font-devanagari), system-ui, sans-serif;
+}
+html.lang-hi .font-display {
+  font-family: var(--font-face-display), var(--font-devanagari), system-ui, sans-serif;
 }
 
 /* ------------------------------------------------------------------ motion */

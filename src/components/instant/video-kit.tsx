@@ -255,7 +255,8 @@ export function VideoProbe({
             onScrub?.(t)
           }}
           className="w-full accent-primary"
-          aria-label="Scrub the input video"
+          aria-label="Scrub the input video, in seconds"
+          aria-valuetext={formatTimestamp(time)}
           data-testid={`${testId}-scrubber`}
         />
         <span className="shrink-0 font-mono text-xs text-muted-foreground" data-testid={`${testId}-time`}>
@@ -263,7 +264,7 @@ export function VideoProbe({
           {meta && meta.duration > 0 ? ` / ${formatTimestamp(meta.duration)}` : ''}
         </span>
       </div>
-      <p className="text-xs text-muted-foreground" data-testid={`${testId}-meta`}>
+      <p role="status" className="text-xs text-muted-foreground" data-testid={`${testId}-meta`}>
         {file.name} — {formatBytes(file.size)}
         {meta && meta.width > 0 ? ` — ${meta.width}×${meta.height}${meta.duration > 0 ? `, ${meta.duration.toFixed(1)}s` : ''}` : ' — reading video…'}
       </p>
@@ -283,7 +284,7 @@ export function EngineStatusLine({ status, busy }: { status: EngineStatus; busy:
     error: 'Engine failed to load.',
   }
   return (
-    <p className="text-xs text-muted-foreground" data-testid="video-engine-status">
+    <p role="status" className="text-xs text-muted-foreground" data-testid="video-engine-status">
       {status === 'loading' || busy ? (
         <Loader2 className="mr-1 inline h-3.5 w-3.5 animate-spin" aria-hidden="true" />
       ) : (

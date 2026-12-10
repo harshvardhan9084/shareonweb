@@ -410,7 +410,7 @@ export function DropPanel({ files, onSendFiles, onRemove, onRetry, onRetryAll, c
           </p>
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <div className="space-y-2.5" role="list">
           {files.map((f) => (
             <FileRow
               key={f.fileId}
@@ -566,7 +566,7 @@ function FileRow({
   }
 
   return (
-    <Card data-testid={transferring ? 'drop-progress-row' : undefined}>
+    <Card role="listitem" data-testid={transferring ? 'drop-progress-row' : undefined}>
       <CardContent className="flex items-center gap-3 p-3.5">
         {isImage && objUrl ? (
           <img src={objUrl} alt={`Preview of ${file.name}`} className="size-12 shrink-0 rounded-lg border object-cover" />

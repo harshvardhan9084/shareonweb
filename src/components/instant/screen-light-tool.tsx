@@ -370,7 +370,7 @@ export function ScreenLightTool() {
               />
               Strobe (flashing)
             </label>
-            <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
+            <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
               Flashing light — skip this around photosensitive people.
             </p>
           </div>

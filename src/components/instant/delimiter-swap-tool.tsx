@@ -428,7 +428,7 @@ export function DelimiterSwapTool() {
                   : 'all rows shown'}
               </span>
             </div>
-            <div data-testid={`${TOOL_ID}-preview`} className="max-h-96 overflow-y-auto">
+            <div data-testid={`${TOOL_ID}-preview`} tabIndex={0} aria-label="Delimiter-swapped preview, scrollable" className="max-h-96 overflow-y-auto">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 bg-card">
                   <tr>

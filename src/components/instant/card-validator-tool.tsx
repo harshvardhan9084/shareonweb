@@ -466,7 +466,7 @@ export function CardValidatorTool() {
                     {lengthMismatch && brand && (
                       <Badge
                         variant="outline"
-                        className="border-amber-500/40 bg-amber-500/5 text-amber-600 dark:text-amber-400"
+                        className="border-amber-500/40 bg-amber-500/5 text-amber-700 dark:text-amber-400"
                       >
                         Unusual length for {brand} — usually {BRAND_LENGTHS[brand].label} digits
                       </Badge>

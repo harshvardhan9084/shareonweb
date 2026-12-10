@@ -569,7 +569,7 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
             <p className="font-semibold text-sm flex items-center gap-2">
               <Inbox className="h-4 w-4 text-primary" /> Inbox
               <Badge variant="outline">{events.length}</Badge>
-              {!connected && <Badge variant="outline" className="text-amber-600">reconnecting…</Badge>}
+              {!connected && <Badge variant="outline" className="text-amber-700">reconnecting…</Badge>}
             </p>
             {events.length > 0 && (
               <AlertDialog>
@@ -702,7 +702,7 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
                     <div>
                       <p className="text-xs font-semibold text-muted-foreground mb-1">
                         Body {ev.size > 0 && <span className="font-normal">({(ev.size / 1024).toFixed(1)} KB)</span>}
-                        {ev.truncated && <span className="font-normal text-amber-600"> — truncated, view was capped</span>}
+                        {ev.truncated && <span className="font-normal text-amber-700"> — truncated, view was capped</span>}
                       </p>
                       <pre className="max-h-64 overflow-auto rounded border bg-muted/30 p-2 font-mono text-xs whitespace-pre-wrap break-all">
                         {prettyBody(ev) || '(no body)'}

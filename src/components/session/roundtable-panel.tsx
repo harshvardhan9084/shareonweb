@@ -117,6 +117,7 @@ export function RoundtablePanel({ client, chat, polls, participants, selfId, con
       if (!raised && pid === selfId) {
         setMyHand(false)
         setMyHandAt(null)
+        toast.info('The host lowered your hand.')
       }
     })
   }, [client, selfId])
@@ -454,7 +455,7 @@ function PollsColumn({
               return (
                 <div key={poll.id} className="rounded-lg border p-3.5">
                   <p className="text-sm font-medium">{poll.question}</p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 text-[11px] text-muted-foreground" aria-live="polite">
                     {formatDistanceToNowStrict(new Date(poll.createdAt), { addSuffix: true })}
                     {' · '}
                     {total} vote{total === 1 ? '' : 's'}

@@ -219,14 +219,14 @@ type LastEncrypt =
 
 const TONE_CLASS: Record<Strength['tone'], string> = {
   rose: 'text-rose-600 dark:text-rose-400',
-  amber: 'text-amber-600 dark:text-amber-400',
-  teal: 'text-teal-600 dark:text-teal-400',
+  amber: 'text-amber-700 dark:text-amber-400',
+  teal: 'text-teal-700 dark:text-teal-400',
   emerald: 'text-primary',
 }
 const TONE_FILL: Record<Strength['tone'], string> = {
-  rose: 'bg-rose-500',
-  amber: 'bg-amber-500',
-  teal: 'bg-teal-500',
+  rose: 'bg-rose-600',
+  amber: 'bg-amber-600',
+  teal: 'bg-teal-600',
   emerald: 'bg-primary',
 }
 
@@ -655,7 +655,7 @@ export function EncryptTool() {
           )}
 
           {direction === 'encrypt' && picked?.name.toLowerCase().endsWith('.enc') && (
-            <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
+            <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
               That file is already a ShareOnWeb container — encrypting again adds a second layer, which is allowed but rarely what you want.
             </p>
           )}

@@ -783,9 +783,9 @@ export function SpeedTestTool() {
                   className={
                     'mt-1 text-xs ' +
                     (bloat.tone === 'good'
-                      ? 'text-emerald-600 dark:text-emerald-400'
+                      ? 'text-emerald-700 dark:text-emerald-400'
                       : bloat.tone === 'ok'
-                        ? 'text-amber-600 dark:text-amber-400'
+                        ? 'text-amber-700 dark:text-amber-400'
                         : 'text-red-600 dark:text-red-400')
                   }
                 >
@@ -819,9 +819,9 @@ export function SpeedTestTool() {
                   className={
                     'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ' +
                     (row.status === 'yes'
-                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                       : row.status === 'marginal'
-                        ? 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                        ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400'
                         : 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400')
                   }
                   aria-hidden="true"

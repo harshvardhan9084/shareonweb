@@ -293,6 +293,13 @@ const EFFECTS: Array<{ key: RegionEffect; label: string }> = [
   { key: 'solid', label: 'Solid (redact)' },
 ]
 
+const REGION_FIELD_LABEL: Record<'x' | 'y' | 'w' | 'h', string> = {
+  x: 'left X',
+  y: 'top Y',
+  w: 'width',
+  h: 'height',
+}
+
 export function BlurRegionTool() {
   const [img, setImg] = useState<LoadedImage | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -303,6 +310,9 @@ export function BlurRegionTool() {
   const [draft, setDraft] = useState<DraftRect | null>(null)
   const nextIdRef = useRef(1)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  // Row elements keyed by region id, for focusing a row after a keyboard add.
+  const regionRowRefs = useRef<Map<number, HTMLLIElement | null>>(new Map())
+  const pendingFocusIdRef = useRef<number | null>(null)
   const [filterNote, setFilterNote] = useState<string | null>(null)
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
@@ -526,6 +536,49 @@ export function BlurRegionTool() {
     setDraft(null)
   }
 
+  /** Keyboard alternative to dragging: seed a region over the middle third of
+   *  the image (33/33/33, expressed in the same pixel coordinates a drag
+   *  produces) and move focus to its row for immediate numeric editing. */
+  function addRegion() {
+    if (!img) return
+    const bw = img.bitmap.width
+    const bh = img.bitmap.height
+    const x = Math.round(clampN(bw / 3, 0, Math.max(0, bw - 1)))
+    const y = Math.round(clampN(bh / 3, 0, Math.max(0, bh - 1)))
+    const w = Math.round(clampN(bw / 3, 1, Math.max(1, bw - x)))
+    const h = Math.round(clampN(bh / 3, 1, Math.max(1, bh - y)))
+    const id = nextIdRef.current++
+    pendingFocusIdRef.current = id
+    setRegions((prev) => [...prev, { id, x, y, w, h, effect: settings.effect }])
+  }
+
+  /** Numeric X/Y/W/H editing for one region's box, clamped the same way the
+   *  drag path clamps: the rect stays on the image and at least 1 px. */
+  function updateRegionBox(id: number, field: 'x' | 'y' | 'w' | 'h', raw: string) {
+    const n = Math.round(Number(raw))
+    if (!Number.isFinite(n)) return
+    const bw = img?.bitmap.width ?? 0
+    const bh = img?.bitmap.height ?? 0
+    setRegions((prev) =>
+      prev.map((p) => {
+        if (p.id !== id) return p
+        if (field === 'x') return { ...p, x: Math.round(clampN(n, 0, Math.max(0, bw - p.w))) }
+        if (field === 'y') return { ...p, y: Math.round(clampN(n, 0, Math.max(0, bh - p.h))) }
+        if (field === 'w') return { ...p, w: Math.round(clampN(n, 1, Math.max(1, bw - p.x))) }
+        return { ...p, h: Math.round(clampN(n, 1, Math.max(1, bh - p.y))) }
+      }),
+    )
+  }
+
+  // After a programmatic add, move focus to the new region's row. tabIndex=-1
+  // keeps the row out of the tab order while allowing programmatic focus.
+  useEffect(() => {
+    if (pendingFocusIdRef.current == null) return
+    const id = pendingFocusIdRef.current
+    pendingFocusIdRef.current = null
+    regionRowRefs.current.get(id)?.focus()
+  }, [regions])
+
   async function encodeCanvas(
     canvas: OffscreenCanvas,
     w: number,
@@ -717,10 +770,22 @@ export function BlurRegionTool() {
           </p>
 
           <div className="mt-4">
-            <p className="text-sm font-medium">Draw regions</p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-medium">Draw regions</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-[44px]"
+                onClick={addRegion}
+                data-testid="blur-region-add"
+              >
+                Add a region
+              </Button>
+            </div>
             <p className="mt-0.5 text-xs text-muted-foreground">
               Draw rectangles over anything the export must hide — the export applies exactly these regions.
-              Drag on the preview to draw one; each row below can be switched or removed.
+              Drag on the preview or press Add a region; each row below can be edited, switched or removed.
             </p>
             <div
               className="relative mx-auto mt-3"
@@ -738,7 +803,7 @@ export function BlurRegionTool() {
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
                 onPointerCancel={onPointerCancel}
-                aria-label="Region drawing canvas — drag to draw a rectangle over content to hide"
+                aria-label="Region drawing canvas — drag to draw a rectangle over content to hide, or use Add a region for keyboard entry"
                 data-testid="blur-region-canvas"
               />
             </div>
@@ -757,20 +822,36 @@ export function BlurRegionTool() {
             </div>
             {regions.length === 0 ? (
               <p className="mt-1 text-xs text-muted-foreground">
-                No regions yet — drag on the preview above. The proof still renders (unchanged) until a region
-                exists.
+                No regions yet — drag on the preview above or press Add a region. The proof still renders
+                (unchanged) until a region exists.
               </p>
             ) : (
               <ul className="mt-2 grid gap-2">
                 {regions.map((r, idx) => (
                   <li
                     key={r.id}
+                    ref={(el) => {
+                      regionRowRefs.current.set(r.id, el)
+                    }}
+                    tabIndex={-1}
                     className="flex flex-wrap items-center gap-2 rounded-lg border bg-background px-3 py-2"
                     data-testid={`blur-region-row-${r.id}`}
                   >
                     <span className="text-sm font-medium">Region {idx + 1}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {r.w}×{r.h} px at ({r.x}, {r.y})
+                    <span className="flex items-center gap-1">
+                      {(['x', 'y', 'w', 'h'] as const).map((f) => (
+                        <input
+                          key={f}
+                          type="number"
+                          step={1}
+                          min={f === 'w' || f === 'h' ? 1 : 0}
+                          aria-label={`Region ${idx + 1} ${REGION_FIELD_LABEL[f]} (px)`}
+                          value={r[f]}
+                          onChange={(e) => updateRegionBox(r.id, f, e.target.value)}
+                          className="h-9 w-14 rounded-md border bg-background px-1.5 text-sm tabular-nums"
+                          data-testid={`blur-region-${f}-${r.id}`}
+                        />
+                      ))}
                     </span>
                     <select
                       aria-label={`Effect for region ${idx + 1}`}
@@ -828,6 +909,7 @@ export function BlurRegionTool() {
               <Label htmlFor="blur-region-radius">Blur radius: {Math.round(clampN(settings.radius, 4, 24))} px</Label>
               <Slider
                 id="blur-region-radius"
+                aria-label="Blur radius, 4 to 24 pixels"
                 min={4}
                 max={24}
                 step={1}
@@ -862,6 +944,7 @@ export function BlurRegionTool() {
                   <Label htmlFor="blur-region-quality">Quality: {settings.quality}%</Label>
                   <Slider
                     id="blur-region-quality"
+                    aria-label="Quality, 5 to 100 percent"
                     min={5}
                     max={100}
                     step={1}

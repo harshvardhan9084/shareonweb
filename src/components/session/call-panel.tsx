@@ -380,6 +380,8 @@ function VideoTile({
 
   return (
     <div
+      role="group"
+      aria-label={`${label} — ${micOn ? 'microphone on' : 'muted'}, ${camOn ? 'camera on' : 'camera off'}`}
       className={cn(
         'group relative overflow-hidden rounded-2xl border bg-stage transition-[transform,box-shadow] duration-300',
         spotlight ? 'ring-2 ring-primary' : '',
@@ -417,7 +419,7 @@ function VideoTile({
               ? 'bg-stage/70 backdrop-blur-[3px]'
               : 'bg-black/25',
           )}
-          role={linkState === 'dropped' ? 'status' : undefined}
+          role="status"
         >
           {linkState === 'dropped' ? (
             <>
@@ -905,6 +907,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
         if (!raised && pid === selfId) {
           setMyHand(false)
           setMyHandAt(null)
+          toast.info('The host lowered your hand.')
         }
         return
       }
@@ -1220,7 +1223,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
   useEffect(() => {
     if (!config.ptt || phase !== 'live') return
     const down = (e: KeyboardEvent) => {
-      if (e.code === 'Space' && !e.repeat && !(e.target as HTMLElement)?.closest('input, textarea')) {
+      if (e.code === 'Space' && !e.repeat && !(e.target as HTMLElement)?.closest('input, textarea, button, a, select, [role="button"], [role="slider"]')) {
         e.preventDefault()
         setPtt(true)
       }
@@ -1717,6 +1720,19 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                     onPointerDown={() => setPtt(true)}
                     onPointerUp={() => setPtt(false)}
                     onPointerLeave={() => pttTalking && setPtt(false)}
+                    onKeyDown={(e) => {
+                      // Space on the focused button talks too, matching the
+                      // pointer behavior. preventDefault stops keyup from
+                      // ALSO clicking the button (the global handler already
+                      // skips keys pressed inside buttons).
+                      if (e.code === 'Space' && !e.repeat) {
+                        e.preventDefault()
+                        setPtt(true)
+                      }
+                    }}
+                    onKeyUp={(e) => {
+                      if (e.code === 'Space') setPtt(false)
+                    }}
                     className={cn(
                       'flex h-14 select-none items-center gap-3 rounded-full px-8 text-base font-semibold transition-[transform,background-color,border-color,box-shadow] active:scale-95',
                       pttTalking
@@ -1792,7 +1808,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                 )}
 
                 {config.levelMeter && (
-                  <div className="flex h-11 items-center gap-2 rounded-full bg-stage-soft px-4" title="Input level">
+                  <div className="flex h-11 items-center gap-2 rounded-full bg-stage-soft px-4" role="img" title="Input level" aria-label="Microphone input level">
                     <Volume2 className="size-4 text-stage-muted" aria-hidden="true" />
                     <span className="h-2 w-24 overflow-hidden rounded-full bg-stage-raised">
                       <span
@@ -2032,6 +2048,11 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                 )}
                 {screenActive && <span>Presenting your screen</span>}
                 {spotlightId && <span>Spotlight: {nameFor(spotlightId)}</span>}
+                {/* spotlight changes for screen readers — the strip itself is
+                    plain layout text, so changes inside it are not announced */}
+                <span role="status" className="sr-only">
+                  {spotlightId ? `Spotlight: ${nameFor(spotlightId)}` : ''}
+                </span>
                 {config.monitor && phase === 'live' && wakeLockSupported && (
                   <span data-testid="wake-lock" role="status" className="inline-flex items-center gap-1.5">
                     {wakeHeld

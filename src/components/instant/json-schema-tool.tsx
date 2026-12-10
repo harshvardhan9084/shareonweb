@@ -694,7 +694,7 @@ export function JsonSchemaTool() {
           ) : validation.errors.length === 0 ? (
             <p className="px-4 py-3 text-sm" data-testid="json-schema-valid">The instance satisfies every keyword this tool checks.</p>
           ) : (
-            <ul data-testid="json-schema-errors" className="max-h-96 space-y-2 overflow-y-auto px-4 py-3">
+            <ul data-testid="json-schema-errors" tabIndex={0} aria-label="Validation errors, scrollable" className="max-h-96 space-y-2 overflow-y-auto px-4 py-3">
               {validation.errors.map((e, i) => (
                 <li key={i} className="flex flex-wrap items-baseline gap-x-2 text-sm">
                   <code className="font-mono text-xs text-muted-foreground">{e.path}</code>

@@ -54,6 +54,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useT } from '@/lib/i18n/store'
 
 const QUICK_START_LABELS: Record<string, string> = {
   beam: 'Share text now',
@@ -128,6 +129,13 @@ const THEME_DIVISIONS = CATEGORIES.map((c) => ({
   icon: c.icon,
   count: LIVE_APPS_BY_CATEGORY.get(c.id)?.length ?? 0,
 }))
+
+// Q4-D: instant tools live today — the honest "today" on the 240-target line
+// under the theme division (docs/vision-1-year.md, Pillar 1: 123 becomes 240
+// instant tools in one year). Derived once at module scope like every number
+// above; LIVE_APPS is already live-only (getLiveApps), so the filter is on
+// kind alone.
+const INSTANT_LIVE_COUNT = LIVE_APPS.filter((a) => a.kind === 'instant').length
 
 // The mood row (crazygames' mood-collection pattern): one curated shelf that
 // answers "I have two minutes" — ids hand-picked from the registry. The
@@ -306,6 +314,11 @@ export function DiscoverView() {
   const [joinCode, setJoinCode] = useState('')
   const [joining, setJoining] = useState(false)
   const [joinError, setJoinError] = useState<string | null>(null)
+  // Q4 i18n: the listed home strings come from the dictionary; boot state is
+  // 'en' so the first render matches the server HTML (see i18n/store.ts).
+  // Only text nodes change between languages — no conditional return path
+  // changes shape, so the server-prerendered markup stays hydration-safe.
+  const t = useT()
 
   // Async handlers below (joinSession) settle after an await — every setState
   // behind the await is guarded so an unmount (navigation, session handoff)
@@ -394,7 +407,7 @@ export function DiscoverView() {
   async function joinSession(raw?: string) {
     const normalized = normalizeCode(raw ?? joinCode)
     if (normalized.length !== 6) {
-      setJoinError('Enter the 6-character code your host shared — it starts with a number, like 7K2-T29.')
+      setJoinError(t.home.joinErrorFormat)
       return
     }
     setJoining(true)
@@ -414,7 +427,7 @@ export function DiscoverView() {
       navigate({ name: 'session', code: session.code })
     } catch (err) {
       if (!mountedRef.current) return
-      setJoinError(err instanceof Error ? err.message : 'Could not join, please try again.')
+      setJoinError(err instanceof Error ? err.message : t.home.joinErrorFallback)
     } finally {
       if (mountedRef.current) setJoining(false)
     }
@@ -483,17 +496,17 @@ export function DiscoverView() {
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border bg-accent/60 py-1 pl-2.5 pr-3 text-xs font-medium text-foreground">
               <span aria-hidden="true" className="sow-dot-live size-1.5 rounded-full bg-positive" />
-              {liveCount} free tools — no sign-up
+              {t.home.heroBadge(liveCount)}
             </p>
             <h1 className="mt-4 max-w-[24ch] font-display text-[clamp(2.4rem,5.6vw,4.1rem)] font-bold leading-[1.02] tracking-[-0.02em]">
-              Every tool you need,{' '}
-              <span className="sm:whitespace-nowrap">already open.</span>
+              {t.home.heroTitleBefore}{' '}
+              <span className="sm:whitespace-nowrap">{t.home.heroTitleAfter}</span>
             </h1>
             <p className="mt-4 max-w-[54ch] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Zip, convert, compress, hash, format, generate —{' '}
-              <span className="font-semibold text-foreground">{liveCount} tools</span> that run
-              right in your browser. Need two devices? Share files, screens and calls live with a
-              code. <span className="font-semibold text-primary">Free, no accounts — and the few server-assisted tools say so by name.</span>
+              {t.home.sublineA}
+              <span className="font-semibold text-foreground">{t.home.toolsCount(liveCount)}</span>{' '}
+              {t.home.sublineB}{' '}
+              <span className="font-semibold text-primary">{t.home.sublineC}</span>
             </p>
 
             {/* the search: the hero's main object, filled button inside.
@@ -528,8 +541,8 @@ export function DiscoverView() {
                 aria-activedescendant={
                   suggestionsOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined
                 }
-                placeholder="What do you want to do?"
-                aria-label="Find a tool by describing what you want to do"
+                placeholder={t.home.searchPlaceholder}
+                aria-label={t.home.searchAria}
                 className="h-13 w-full rounded-full border bg-card py-3.5 pl-12 pr-32 text-base shadow-none transition-colors placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring sm:text-[15px]"
               />
               <Button
@@ -537,7 +550,7 @@ export function DiscoverView() {
                 className="absolute right-1.5 top-1/2 h-10 -translate-y-1/2 gap-1.5 rounded-full px-5"
                 onClick={openSearchPage}
               >
-                Search
+                {t.home.searchButton}
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Button>
               {suggestionsOpen && (
@@ -655,8 +668,7 @@ export function DiscoverView() {
             <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
               <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
                 <span className="flex items-center gap-1.5 text-sm font-medium">
-                  <KeyRound className="size-4 text-muted-foreground" aria-hidden="true" /> Have a
-                  code?
+                  <KeyRound className="size-4 text-muted-foreground" aria-hidden="true" /> {t.home.haveCode}
                 </span>
                 <CodeInput
                   value={joinCode}
@@ -676,8 +688,7 @@ export function DiscoverView() {
                   role="status"
                   className="flex items-center gap-2 text-xs text-muted-foreground"
                 >
-                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> Checking the
-                  code…
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> {t.home.checkingCode}
                 </p>
               )}
               {joinError && (
@@ -694,7 +705,7 @@ export function DiscoverView() {
                 onClick={() => openJoin('', true)}
                 className="text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
               >
-                or scan a QR
+                {t.home.orScanQr}
               </button>
             </div>
           </div>
@@ -727,18 +738,10 @@ export function DiscoverView() {
             id="live-stat-heading"
             className="max-w-[46ch] font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
           >
-            The catalog, counted live
+            {t.home.statHeading}
           </h2>
           <p className="mt-2 max-w-[64ch] text-pretty text-sm leading-relaxed text-muted-foreground">
-            These numbers are read straight from the tool registry — ShareOnWeb ships {liveCount} free tools today, and the counter moves
-            the day the next one lands. The two big numbers are the whole catalog and the
-            themes it divides into; the cards under them are that division itself, one per
-            theme, and they sum exactly to {liveCount} because every tool lives in exactly
-            one theme. Where the work happens: {sessionToolCount} tools open live rooms
-            between devices, most of the rest run entirely on this device, and a few make
-            one honest stop at ShareOnWeb&apos;s server — the AI tools&apos; answers, and
-            the one cross-origin fetch a browser is not allowed to make itself — with
-            nothing stored there.
+            {t.home.statParagraph(liveCount, sessionToolCount)}
           </p>
           {/* R23: two primary numbers, then the division as child cards — the
               owner's structure. Each child card is a real link to that
@@ -748,7 +751,7 @@ export function DiscoverView() {
                 flex column keeps the big number visually on top. */}
             <div className="flex flex-col-reverse rounded-xl border bg-card p-5 sm:p-6">
               <dt className="mt-1.5 text-sm text-muted-foreground">
-                free tools, all live — no sign-up anywhere
+                {t.home.statDtTools}
               </dt>
               <dd className="font-display text-5xl font-bold tabular-nums tracking-[-0.02em] text-foreground">
                 {liveCount}
@@ -756,7 +759,7 @@ export function DiscoverView() {
             </div>
             <div className="flex flex-col-reverse rounded-xl border bg-card p-5 sm:p-6">
               <dt className="mt-1.5 text-sm text-muted-foreground">
-                working themes — AI is one of them, and it leads the shelf
+                {t.home.statDtThemes}
               </dt>
               <dd className="font-display text-5xl font-bold tabular-nums tracking-[-0.02em] text-foreground">
                 {themeCount}
@@ -764,32 +767,48 @@ export function DiscoverView() {
             </div>
           </dl>
           <p className="mt-7 text-sm font-medium text-foreground">
-            The division of the {liveCount}, every tool counted once:
+            {t.home.statDivision(liveCount)}
           </p>
           <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-            {THEME_DIVISIONS.map((t) => (
-              <li key={t.id}>
+            {/* `th`, not `t`: the dictionary `t` is in scope now — no shadowing. */}
+            {THEME_DIVISIONS.map((th) => (
+              <li key={th.id}>
                 <a
-                  {...spaAnchorProps(`/themes/${t.id}`, () =>
-                    navigate({ name: 'category', categoryId: t.id }),
+                  {...spaAnchorProps(`/themes/${th.id}`, () =>
+                    navigate({ name: 'category', categoryId: th.id }),
                   )}
                   className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2.5 transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
-                  aria-label={`${t.label} theme: ${t.count} live tools`}
-                  title={`${t.label} — ${t.count} live tools`}
+                  aria-label={`${th.label} theme: ${th.count} live tools`}
+                  title={`${th.label} — ${th.count} live tools`}
                 >
                   <AppIcon
-                    name={t.icon}
+                    name={th.icon}
                     className="size-4 shrink-0 text-primary"
                     aria-hidden="true"
                   />
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{t.label}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{th.label}</span>
                   <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
-                    {t.count}
+                    {th.count}
                   </span>
                 </a>
               </li>
             ))}
           </ul>
+          {/* Q4-D: the 240-milestone progress line — registry-derived truth
+              against the plan in docs/vision-1-year.md (Pillar 1: 123 instant
+              tools becomes 240 in one year). The count is computed once at
+              module scope (INSTANT_LIVE_COUNT, above); the 240 is the plan,
+              stated as a plan and linked to the document. A plain <p> keeps
+              the semantics simple. */}
+          <p className="mt-3 text-sm text-muted-foreground">
+            <a
+              {...spaAnchorProps('/roadmap', () => navigate({ name: 'roadmap' }))}
+              className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {t.home.roadmapLink}
+            </a>{' '}
+            {t.home.roadmapRest(INSTANT_LIVE_COUNT)}
+          </p>
         </div>
       </section>
 
@@ -847,7 +866,7 @@ export function DiscoverView() {
             id="how-it-works"
             className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
           >
-            Three steps, every live session
+            {t.home.headingSteps}
           </h2>
           <ol className="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-3">
             {[
@@ -891,11 +910,14 @@ export function DiscoverView() {
             }}
           />
           <div className="flex flex-wrap items-end justify-between gap-3">
+            {/* scroll-mt-20: a keyboard jump to #the-tools (footer Sections,
+                the CTA button below) must land clear of the 56px sticky
+                header — WCAG 2.2 2.4.11; scroll-padding-top covers it too. */}
             <h2
               id="the-tools"
-              className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
+              className="scroll-mt-20 font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
             >
-              The tools
+              {t.home.headingTools}
             </h2>
             <p className="text-sm text-muted-foreground">
               {liveCount} live, free, no account anywhere.
@@ -970,7 +992,7 @@ export function DiscoverView() {
           <section aria-labelledby="got-two-minutes" className="mt-7">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h3 id="got-two-minutes" className="font-display text-lg font-semibold tracking-[-0.01em]">
-                Got two minutes?
+                {t.home.headingQuick}
               </h3>
               <p className="text-sm text-muted-foreground">Quick tools for a quick gap — open, use, close.</p>
             </div>
@@ -1021,7 +1043,7 @@ export function DiscoverView() {
             id="privacy-strip"
             className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
           >
-            Privacy is a feature, not a settings page
+            {t.home.headingPrivacy}
           </h2>
           <p className="mt-3 max-w-[62ch] text-pretty leading-relaxed text-muted-foreground">
             No sign-up, no profile, no tracking pixels. A session exists when you open it, and
@@ -1049,7 +1071,7 @@ export function DiscoverView() {
             id="faq"
             className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
           >
-            Questions first-time visitors ask
+            {t.home.headingFaq}
           </h2>
           <ul className="mt-4 max-w-3xl">
             {HOME_FAQS.map((f) => (
@@ -1065,7 +1087,7 @@ export function DiscoverView() {
         <section className="border-t py-10 sm:py-12" aria-label="Start now">
           <div className="rounded-xl border bg-card p-6 sm:p-8">
             <h2 className="max-w-[30ch] font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
-              Start with what you need right now.
+              {t.home.headingStart}
             </h2>
             <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-muted-foreground">
               One click opens a working session and its code. Anyone you hand it to joins from
@@ -1088,7 +1110,7 @@ export function DiscoverView() {
                 className="h-11 bg-transparent"
                 onClick={() => scrollToEl(document.getElementById('the-tools'))}
               >
-                Browse all {liveCount} tools
+                {t.home.browseAll(liveCount)}
               </Button>
             </div>
           </div>

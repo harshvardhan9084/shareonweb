@@ -8,6 +8,22 @@
 // picked on the tool's landing page.
 
 import type { AppDef } from '@/lib/registry'
+import {
+  CODES_Q6_SEO_TITLES,
+  CODES_Q6_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/codes-q6'
+import {
+  CONVERTERS_Q6_SEO_TITLES,
+  CONVERTERS_Q6_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/converters-q6'
+import {
+  SECURITY_Q6_SEO_TITLES,
+  SECURITY_Q6_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/security-q6'
+import {
+  VIEWERS_Q6_SEO_TITLES,
+  VIEWERS_Q6_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/viewers-q6'
 
 export interface Faq {
   q: string
@@ -196,6 +212,36 @@ const SEO_TITLES: Record<string, string> = {
   'image-blend': 'Blend Two Images — Multiply, Screen, Overlay Modes',
   'sticker-sheet': 'Sticker Sheet Maker — Print Grid For Up To 20 Images',
   'alt-text': 'Alt Text Generator — accessible image descriptions',
+
+  // Q5 — the sound and the words.
+  'ringtone-trimmer': 'Ringtone Trimmer — Cut a Song into a Ringtone',
+  'audio-normalizer': 'Audio Normalizer — Even Loudness in Your Browser',
+  'audio-fade': 'Fade In/Out — Add Fades to Audio in Your Browser',
+  'voice-changer': 'Voice Changer — Shift Voice Pitch in Your Browser',
+  spectrogram: 'Spectrogram Viewer — See Sound as a Picture',
+  'audio-visualizer': 'Audio Visualizer — Export Your Music as a Video',
+  'voice-notes': 'Voice Notes — Speech to Text in Your Browser',
+  'tts-export': 'TTS File Export — Text to a Spoken WAV via AI',
+  readability: 'Readability Panel — six readability scores, live',
+  'overlap-check': 'Overlap Checker — compare two texts for shared phrases',
+  'accent-remover': 'Accent Remover — strip accents and straighten punctuation',
+  'char-counter': 'Char Counter — platform limits and real SMS segmentation',
+  'hashtag-generator': 'Hashtag Generator — tags from your own words',
+  'hashtag-remover': 'Hashtag Remover — Strip Hashtags from Text',
+  'emoji-translator': 'Emoji Translator — Add Emoji to Everyday Words',
+  'unicode-inspector': 'Unicode Inspector — Find Invisible Characters',
+  'review-check': 'Review Authenticity Check — Heuristic Fake-Review Signals',
+  'batch-resize': 'Batch Resize Images — One Size For Many Photos',
+  'batch-convert': 'Batch Convert Images — PNG, JPEG, WebP In-Browser',
+  'exif-studio': 'EXIF Studio — Read Photo Metadata, Get A Clean Copy',
+
+  // Q6 — the codes, the conversions, the keys and the viewers. Titles live in
+  // the batch fragments so the copy stays beside the implementation it
+  // describes; they are spread here exactly as written there.
+  ...CODES_Q6_SEO_TITLES,
+  ...CONVERTERS_Q6_SEO_TITLES,
+  ...SECURITY_Q6_SEO_TITLES,
+  ...VIEWERS_Q6_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -553,6 +599,54 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
     'Compose 1–20 images into one print-ready PNG grid — cell size, columns, gap, margin, background and labels. Live preview — runs entirely on your device.',
   'alt-text':
     'Three alt-text candidates and a longer description, written for screen readers. The picture goes to the AI gateway once, with your consent — nothing stored.',
+
+  // Q5 — the sound and the words.
+  'ringtone-trimmer':
+    'Cut a ringtone from any song in your browser: drag the region on the real waveform, add edge fades, export M4A, MP3 or WAV. On-device, nothing uploads.',
+  'audio-normalizer':
+    'Normalize audio loudness to \u221216, \u221214 or \u221223 LUFS with ffmpeg loudnorm, on your device. A real before/after RMS and peak table proves the change.',
+  'audio-fade':
+    'Add fade-in and fade-out to any audio clip with linear, log, exponential or quarter-sine curves, drawn over the waveform live. WAV or MP3, nothing uploads.',
+  'voice-changer':
+    'Shift a voice \u221212 to +12 semitones with Deep, Monster, Chipmunk and Squeaky presets. Tempo-compensated, previewed in-tab, exported on-device.',
+  spectrogram:
+    'Turn any audio file into a real spectrogram in your browser — FFT computed in this tab, hover to read time, frequency and dB, export a PNG. Nothing uploads.',
+  'audio-visualizer':
+    'Record an animated video of your audio — bars, wave or dual ripple, teal, amber or monochrome, 720p or 1080p. Captured in real time here; nothing uploads.',
+  'voice-notes':
+    'Dictate notes with your browser\u2019s own speech engine and keep the transcript as a text file. Speech goes to your browser\u2019s vendor, never to ShareOnWeb\u2019s servers.',
+  'tts-export':
+    'Turn text into a spoken WAV with the AI gateway\u2019s voice packs. The text goes to the gateway once, is not stored, and the audio assembles in your browser.',
+  readability:
+    'Flesch, Flesch–Kincaid, Gunning Fog, SMOG, Coleman–Liau and ARI with every formula shown, plus a what-to-tighten panel. Runs entirely in this tab; the draft autosaves to this browser only.',
+  'overlap-check':
+    'Word-shingle overlap, Jaccard similarity, containment both ways and the top shared phrases between two texts. A heuristic self-check — the sources never leave the tab.',
+  'accent-remover':
+    'Strip Latin accents, straighten smart quotes and dashes, normalize the ellipsis and collapse whitespace, with a change list. The text never leaves this page.',
+  'char-counter':
+    'Live gauges for ten platform limits and an SMS row with real GSM-7/UCS-2 segmentation. Limits labeled as publicly documented; the draft autosaves to this browser only.',
+  'hashtag-generator':
+    'Frequency-ranked hashtag suggestions from your own words, with a copyable selection and an X budget check. No trending data — no network call.',
+  'hashtag-remover':
+    'Remove hashtags three ways — delete, keep the words, or move them to the end — without touching URL fragments like example.com/#anchor. Runs live in your browser tab.',
+  'emoji-translator':
+    'Add emoji to everyday words from a built-in dictionary of 150 honest entries. Append, replace, or an emoji-only line — with a live matched-X-of-Y coverage line. Runs in your browser tab.',
+  'unicode-inspector':
+    'Every character, one row: code point, decimal, UTF-8 bytes, class — with invisible passengers (zero-width, BOM, NBSP, soft hyphen) named and flagged. Runs in your browser tab.',
+  'review-check':
+    'A heuristic, not a verdict: nine transparent meters score the textual signals associated with inauthentic reviews, with thresholds and weights shown. Runs in your browser tab.',
+  'batch-resize':
+    'Resize many photos to one size in one local pass — fit or exact, pad, crop or stretch. Per-file byte deltas, ZIP download — runs entirely on your device.',
+  'batch-convert':
+    'Convert a batch of images to PNG, JPEG or WebP with per-file byte deltas and a first-file proof. Nothing uploads — runs entirely on your device.',
+  'exif-studio':
+    'Read a photo\u2019s EXIF — camera, exposure, GPS — in a plain table, then export a clean re-encode that drops every metadata block. Runs on your device.',
+
+  // Q6 — same discipline as the titles: the fragments own the copy.
+  ...CODES_Q6_SEO_DESCRIPTIONS,
+  ...CONVERTERS_Q6_SEO_DESCRIPTIONS,
+  ...SECURITY_Q6_SEO_DESCRIPTIONS,
+  ...VIEWERS_Q6_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -3119,7 +3213,1132 @@ export const APP_FAQS: Record<string, Faq[]> = {
       a: 'Sandbox numbers completed from the industry’s public QA prefixes, so test forms get valid-shaped data. They pass Luhn but cannot be charged — they are labeled never-real because they are never real cards.',
     },
   ],
+
+  // ---- Q2 batch FAQs (the video and data and image tools; the graph had gone dark) ----
+  'video-to-audio': [
+    {
+      q: 'Does extracting the audio change the video’s quality?',
+      a: 'There is no video quality involved — the picture is discarded, and the track is demuxed and re-encoded to your chosen audio format. Duration stays exactly the same.',
+    },
+    {
+      q: 'Which formats and bitrates can I get?',
+      a: 'MP3 at 320, 192 or 128 kbps, AAC M4A at 192 or 128, or uncompressed 16-bit WAV. MP4, WebM, MOV and MKV inputs all decode, and the exported audio plays in the tab before you download.',
+    },
+    {
+      q: 'Is my video uploaded?',
+      a: 'No — ffmpeg.wasm decodes and re-encodes the audio on your CPU in this tab, and the file never leaves the device. The 300 MB input cap is stated with its reason: the job holds the file in memory several times over.',
+    },
+  ],
+  'video-mute': [
+    {
+      q: 'Does muting re-encode the video?',
+      a: 'No — it is a remux. The video stream is copied bit-for-bit into a fresh container and only the audio track is left out, so quality is unchanged and a large file finishes in seconds, not minutes.',
+    },
+    {
+      q: 'Which containers are kept?',
+      a: 'MP4, MOV, MKV and WebM come out in their own container, and an optional toggle strips subtitle and data tracks too. The muted result plays in the tab before you download.',
+    },
+    {
+      q: 'Does anything upload?',
+      a: 'No — the remux runs on your CPU in this tab via ffmpeg.wasm, with a progress bar and an honest failure line when a container cannot carry the copy.',
+    },
+  ],
+  'video-speed': [
+    {
+      q: 'Does the audio keep its pitch?',
+      a: 'No, and the page says so plainly: this is a plain resample, so pitch rises when you speed up and falls when you slow down. One toggle mutes the audio instead.',
+    },
+    {
+      q: 'What speeds are available?',
+      a: 'Presets at 0.5x, 1x, 1.5x, 2x and 4x, plus a custom slider from 0.25x to 4x in 0.05 steps, with a live duration estimate for the clip at the chosen speed.',
+    },
+    {
+      q: 'Where does the encoding run?',
+      a: 'On your CPU in this tab via ffmpeg.wasm — nothing uploads, the re-timed result plays in the tab before download, and the 300 MB input cap is stated with its memory reason.',
+    },
+  ],
+  'video-rotate': [
+    {
+      q: 'Why does rotating have to re-encode?',
+      a: 'Rotation rewrites the frame geometry, so the pixels have to be re-encoded — the tool is upfront about that instead of pretending otherwise. The audio track, meanwhile, is stream-copied untouched.',
+    },
+    {
+      q: 'What rotations are available?',
+      a: '90 degrees clockwise or counter-clockwise, 180, and horizontal or vertical flips. Quarter turns transpose the width and height, and the output dimensions are shown before you commit.',
+    },
+    {
+      q: 'Can I see the result before the encode?',
+      a: 'Yes — a proof frame rendered from your own file goes through the same canvas transform as the export, and you can scrub the input to pick the moment it shows.',
+    },
+  ],
+  'video-crop': [
+    {
+      q: 'Why are crop sizes forced to even numbers?',
+      a: 'Video encoders need even dimensions, so width, height and position are clamped to the source and snapped even. Ratio presets — Source, 16:9, 1:1, 9:16, 4:5 — recompute a centered crop for you.',
+    },
+    {
+      q: 'Can I preview exactly what stays?',
+      a: 'Yes — the proof frame dims everything outside the crop rectangle, rendered from your own file, and you can scrub to pick the moment it shows before the encode runs.',
+    },
+    {
+      q: 'Is the audio affected?',
+      a: 'No. The picture re-encodes at x264 CRF 20 and the audio track is stream-copied untouched — all on your CPU in this tab, with nothing uploading.',
+    },
+  ],
+  'video-resize': [
+    {
+      q: 'What target sizes are offered?',
+      a: 'Widths of 1920, 1280, 854, 640 and 480 pixels with the aspect kept and the height snapped even, plus an optional retime to 30 or 24 fps in the same pass.',
+    },
+    {
+      q: 'Will upscaling make my video sharper?',
+      a: 'No, and the page warns you when the target beats the source width — upscaling adds pixels, not detail. Downscaling for the web is the honest use.',
+    },
+    {
+      q: 'Does the audio survive the resize?',
+      a: 'Yes — it is stream-copied untouched while the picture re-encodes at x264 CRF 20, and a proof frame drawn at the target size shows the framing before the encode runs.',
+    },
+  ],
+  'video-fps': [
+    {
+      q: 'Does converting to 60 fps make my video smoother?',
+      a: 'Not by itself — raising the frame rate duplicates existing frames, and the page says so up front: no detail can be invented that was never captured. Lowering the rate is the useful direction; it genuinely shrinks the file.',
+    },
+    {
+      q: 'What frame rates can I target?',
+      a: '60, 30, 24 or 15 fps, re-encoded at x264 CRF 20 with the audio track stream-copied untouched.',
+    },
+    {
+      q: 'Where does the retime run?',
+      a: 'On this device — ffmpeg.wasm retimes the clip on your CPU in this tab, nothing uploads, and the result plays in the tab before download.',
+    },
+  ],
+  'video-join': [
+    {
+      q: 'Why does Fast mode refuse some clips?',
+      a: 'Stream copy through the concat demuxer only works when every clip already shares codec and resolution. When ffmpeg refuses, the page names the mismatch instead of shipping a broken file — Re-encode mode then letterboxes every clip into the first clip’s frame size, slower but it always works.',
+    },
+    {
+      q: 'How many clips can I join?',
+      a: 'Two to six, in the order you list them, with a per-clip first-frame thumbnail so the order is visible before you run. Total input is capped at 300 MB, stated plainly with the memory reason.',
+    },
+    {
+      q: 'Is anything uploaded?',
+      a: 'No — concatenation and any re-encode run on your CPU in this tab via ffmpeg.wasm, and the combined video plays there before you download.',
+    },
+  ],
+  'video-reverse': [
+    {
+      q: 'Why does a long clip warn past 60 seconds?',
+      a: 'Reversing buffers every decoded frame in memory, so the page warns honestly when the clip passes a minute rather than letting the tab die quietly.',
+    },
+    {
+      q: 'What happens to the audio?',
+      a: 'It either runs backwards with the picture (optional, as AAC 128 kbps) or is dropped — reversed speech usually sounds odd, and the choice is yours. The picture re-encodes at x264 CRF 20 and the reversed result plays in the tab before download.',
+    },
+    {
+      q: 'Can I stop a run?',
+      a: 'Yes — Cancel terminates the job immediately, and the engine reloads on the next run, which takes a second or two.',
+    },
+  ],
+  'video-loop': [
+    {
+      q: 'What is the difference between Repeat and Boomerang?',
+      a: 'Repeat plays the whole file 2 to 5 times end to end through stream copy — instant, quality untouched, audio included. Boomerang concatenates the clip with a reversed copy of itself for the forward-then-back effect, which is a real re-encode.',
+    },
+    {
+      q: 'Why does Boomerang export video only?',
+      a: 'Reversed audio sounds odd in most cases, so boomerang drops it and the page says so honestly. Repeat keeps the audio untouched.',
+    },
+    {
+      q: 'Will I know how long the result is?',
+      a: 'Yes — a duration estimate for the repeated clip is shown before you run, and the looped video plays in the tab before download.',
+    },
+  ],
+  'video-subtitles': [
+    {
+      q: 'What is the difference between Attach and Burn in?',
+      a: 'Attach packs the .srt as a soft mov_text track inside an MP4 with video and audio stream-copied untouched — the track stays selectable in players that support soft subs. Burn renders the text into every frame with a re-encode, so it is visible in any player.',
+    },
+    {
+      q: 'Why does Attach need an MP4 source?',
+      a: 'The soft mov_text track rides in an MP4 container — hand it an MKV or WebM and the page says so and points at Burn in. If this engine cannot render burned text, the honest failure message points back at Attach.',
+    },
+    {
+      q: 'Can I check the .srt before running?',
+      a: 'Yes — the file is parsed in the tab and the first cues show before anything encodes, and a 3-letter language tag (defaulting to eng) labels the track.',
+    },
+  ],
+  'frames-to-video': [
+    {
+      q: 'How many images can become one video?',
+      a: 'Two to fifty. Each is decoded with EXIF orientation honored, letterboxed onto a black canvas sized to the largest image’s even-rounded dimensions, and encoded into one MP4 — nothing is stretched and nothing uploads.',
+    },
+    {
+      q: 'How fast does the slideshow go?',
+      a: 'You choose half a second to two seconds per frame, and the total runtime is shown before you encode.',
+    },
+    {
+      q: 'Will the video look like the preview?',
+      a: 'Yes — a proof strip shows the exact composited frames before the encode runs, because the sheet you see is the frame you get. Cancel stops the job mid-run; the engine reloads on the next run.',
+    },
+  ],
+  'video-metadata': [
+    {
+      q: 'What metadata gets removed?',
+      a: 'Global tags — title, author, creation date, comments, encoder lines — and chapter lists, while every video and audio stream is copied bit-for-bit. Playback is identical and the size is near-identical.',
+    },
+    {
+      q: 'Does it re-encode?',
+      a: 'No — it is a remux, so it takes seconds not minutes and quality is bit-identical. MP4, WebM, MOV and MKV keep their container, and the before/after byte sizes are printed on the result card.',
+    },
+    {
+      q: 'How do I verify what was removed?',
+      a: 'The result card prints before and after sizes, and the streams are copied untouched — so the difference is exactly the metadata. Drop the cleaned file back in and the probe shows what remains.',
+    },
+  ],
+  'video-watermark': [
+    {
+      q: 'What can the stamp be?',
+      a: 'Text or a logo image. Text sizes as a share of the video’s height, a logo keeps its own aspect ratio, and both sit on a nine-position grid with opacity and margin controls — remembered between visits, while the logo file never is.',
+    },
+    {
+      q: 'Can I see the stamp before encoding?',
+      a: 'Yes — the stamp is composited onto a real frame grabbed from your file and shown as a proof before the encode runs, so position and opacity are decided on your own footage.',
+    },
+    {
+      q: 'Is the watermark removable later?',
+      a: 'No, and the page is honest about that: the stamp becomes part of the picture once encoded. The audio track is copied untouched.',
+    },
+  ],
+  'gif-loop': [
+    {
+      q: 'Does changing the loop count re-encode the GIF?',
+      a: 'No — it is a lossless byte patch. The tool rewrites the Netscape loop block in place (inserting one after the color table when the file has none) and every other byte stays identical.',
+    },
+    {
+      q: 'What loop settings can I set?',
+      a: 'Forever, a fixed count from 1 to 100, or effectively once. The current state is read and reported honestly first: forever, N times, or no loop block at all.',
+    },
+    {
+      q: 'Does it need ffmpeg or an upload?',
+      a: 'Neither — it is a synchronous byte patch in this tab, with no engine loads and nothing uploading, and the preview plays before you download.',
+    },
+  ],
+  'xml-format': [
+    {
+      q: 'How are XML attributes handled in the JSON output?',
+      a: 'They come back as @_name keys and comments as #comment, the fast-xml-parser conventions stated on the page — so a round trip keeps attributes, text nodes and comments distinguishable.',
+    },
+    {
+      q: 'What happens to JSON with no single root element?',
+      a: 'JSON to XML wraps awkward roots — arrays, bare values, multi-key objects — in a <root> element and says so in the output rather than doing it silently.',
+    },
+    {
+      q: 'How big a document can it take?',
+      a: 'Inputs over 2 MB are refused inline — this tab parses, it does not stream. Element counting also stops at depth 10 and labels itself when it stops there.',
+    },
+  ],
+  'yaml-format': [
+    {
+      q: 'Does re-formatting preserve my comments?',
+      a: 'No — Format is a parse-then-emit cycle and the yaml library does not round-trip comments, so they are dropped on re-emit. The output hint says so rather than letting you discover it in a diff.',
+    },
+    {
+      q: 'What do the errors look like?',
+      a: 'They carry the exact line and column from the yaml library and are shown unchanged — a broken indent is pinned to its line, not described vaguely.',
+    },
+    {
+      q: 'What are the modes?',
+      a: 'YAML to JSON, JSON to YAML, and Format, which re-emits the document with your indent (2 or 4 spaces) and wraps long lines at 100 columns. Inputs over 2 MB are refused inline.',
+    },
+  ],
+  'toml-format': [
+    {
+      q: 'Why did my nulls disappear?',
+      a: 'TOML has no null, so JSON nulls are removed before conversion and the count is shown — including a note that a null dropped from an array shifts every element after it. Honest accounting beats silent mangling.',
+    },
+    {
+      q: 'Can I convert a JSON array at the top level?',
+      a: 'No — the JSON root must be an object; arrays and bare values are refused with an explanation instead of producing a broken TOML document.',
+    },
+    {
+      q: 'Are errors locatable?',
+      a: 'Yes — parse errors carry line and column from the smol-toml parser and are shown unchanged. Inputs over 2 MB are refused inline.',
+    },
+  ],
+  'json-to-csv': [
+    {
+      q: 'How are nested objects and arrays handled?',
+      a: 'Nested objects flatten to dot paths, arrays join into one cell, and the column order follows the first-seen keys across all rows — nothing is dropped to make the grid rectangular.',
+    },
+    {
+      q: 'What if a row is not an object?',
+      a: 'It is refused with the offending row indexes listed, not quietly stringified — messy input surfaces its problems instead of producing wrong cells.',
+    },
+    {
+      q: 'Can I trust the preview?',
+      a: 'Yes — the first-ten-rows table is built from the same cells the CSV text uses, and RFC 4180 quoting (doubled quotes, quoted newlines, or quote-everything) applies to the download. Inputs over 2 MB are refused inline.',
+    },
+  ],
+  'csv-to-json': [
+    {
+      q: 'What happens with malformed quoting?',
+      a: 'It is an error naming the exact line and column, not a silent guess — a file with a broken quote surfaces its problem instead of quietly corrupting every row after it.',
+    },
+    {
+      q: 'How are types handled?',
+      a: 'The type-inference toggle turns numbers, booleans and empty cells into real types; off, every cell stays a string — safer when leading zeros matter. Without a header row, keys become r1, r2, r3…',
+    },
+    {
+      q: 'Does it detect the delimiter?',
+      a: 'Yes, and the detection is stated rather than applied silently — comma, semicolon or tab can be pinned by hand. Output is a JSON array or NDJSON, one object per line.',
+    },
+  ],
+  'delimiter-swap': [
+    {
+      q: 'Will it guess my delimiter?',
+      a: 'It detects the source delimiter from the text and states it — along with row and column counts — before you pick a target. Detection is shown honestly, never applied silently.',
+    },
+    {
+      q: 'When do fields get quoted?',
+      a: 'Only when a field actually contains the target delimiter, a quote or a newline — RFC 4180 re-quoting, not quote-everything noise. Quoted fields, escaped quotes and embedded newlines parse correctly on the way in.',
+    },
+    {
+      q: 'What does the download come out as?',
+      a: 'The right extension for the target: .csv, .tsv or .txt. Inputs over 2 MB are refused inline — this tab parses, it does not stream.',
+    },
+  ],
+  'json-schema': [
+    {
+      q: 'Is the generated schema ready to ship?',
+      a: 'It is labeled “inferred, review before use” for a reason: one sample can only guess. You get draft-07 types, null unions when a field flips, required lists built from every sampled array element, and format guesses for dates, emails, URIs and UUIDs — each honestly labeled.',
+    },
+    {
+      q: 'Which validation keywords are supported?',
+      a: 'The common draft-07 keywords — not the full spec. Anything outside that list is reported as “not checked” rather than silently ignored, and every error carries its JSON path and the keyword that failed.',
+    },
+    {
+      q: 'Why did inference stop early?',
+      a: 'The walk caps at depth 8 and says so out loud when it stops there; inputs are capped at 2 MB so the walk cannot stall the tab.',
+    },
+  ],
+  'json-diff': [
+    {
+      q: 'Can I get a patch instead of a list?',
+      a: 'Yes — the JSON Patch view emits RFC 6902 add, remove and replace operations with properly escaped JSON Pointers, alongside the readable color-coded list with truncated before and after values.',
+    },
+    {
+      q: 'What about arrays?',
+      a: 'They are compared by index path (a.b[0].c), so the diff is exact — but index shifts can make a generated patch apply differently than intended, and the tool says so rather than pretending patches are reorder-safe.',
+    },
+    {
+      q: 'How big can the documents be?',
+      a: 'Either over 2 MB is refused with an inline notice. Empty objects and arrays are compared too, not skipped, and identical documents are stated plainly instead of faking a near-diff.',
+    },
+  ],
+  'sql-format': [
+    {
+      q: 'Will formatting change what my query does?',
+      a: 'No — formatting is whitespace and casing only, and the tool never rewrites the query’s meaning. Pick 2 spaces, 4 spaces or tabs, and whether keywords go UPPERCASE or stay as written.',
+    },
+    {
+      q: 'Which dialects are supported?',
+      a: 'Standard SQL, PostgreSQL, MySQL, SQLite, MariaDB and BigQuery — the sql-formatter library’s dialects, with its own parse errors shown unchanged, position info included.',
+    },
+    {
+      q: 'How big a script can it take?',
+      a: 'Inputs over 2 MB are refused — split large scripts and format them in pieces. Output re-renders live about a quarter-second after you stop typing, and downloads as .sql.',
+    },
+  ],
+  'capture-groups': [
+    {
+      q: 'What does one row show?',
+      a: 'Index, position, the full match, every numbered group and every named group — so you can check at a glance what your regex actually captures on real text, then export the table as JSON or CSV.',
+    },
+    {
+      q: 'Which flags work?',
+      a: 'The i, m and s flags are checkboxes, g is always on and labeled as such, and x (free-spacing) is emulated locally because JavaScript has no x flag — labeled as an emulation, not PCRE-exact.',
+    },
+    {
+      q: 'Why did matching stop at 5,000 matches?',
+      a: 'That is the stated cap that keeps the main thread responsive; test text over 200 KB is refused too. The fix is the honest one: refine the pattern rather than paging through ten thousand rows.',
+    },
+  ],
+  'markdown-table': [
+    {
+      q: 'How is the direction detected?',
+      a: 'It is auto-detected and stated: rows that start and end with a pipe plus a --- separator row mark a markdown table; CSV or JSON input generates one. What cannot be detected is said plainly rather than guessed.',
+    },
+    {
+      q: 'What happens to pipes and newlines inside cells?',
+      a: 'In markdown output they are escaped — pipes as \\| and newlines folded to <br> — so the generated table does not break itself. Per-column alignment colons, trim-cells and header toggles are yours to set.',
+    },
+    {
+      q: 'Which exports are available?',
+      a: 'A markdown table exports as CSV, TSV, JSON or an HTML table, and the rendered preview is built from the same parsed rows the exports use. Inputs are capped at 2 MB.',
+    },
+  ],
+  'relational-data': [
+    {
+      q: 'Is the data really deterministic?',
+      a: 'Yes — your seed text is hashed (FNV-1a) into a mulberry32 PRNG, so the same seed always yields the exact same customers, orders and line items. Re-run it tomorrow and the rows match.',
+    },
+    {
+      q: 'Are the foreign keys real?',
+      a: 'Yes — every child row points at a parent generated in the same run, and order totals match their line items, so the dataset loads with constraints intact. Emails are derived names at example.com: plausible shape, never a real address.',
+    },
+    {
+      q: 'What exports are there?',
+      a: 'One relational JSON object, SQL with CREATE TABLEs and escaped INSERTs, or one CSV per table in a ZIP. Root rows go 5–200 and children per parent 1–5; totals beyond 20,000 rows are refused with a note to dial it down.',
+    },
+  ],
+  duotone: [
+    {
+      q: 'How does the two-color map work?',
+      a: 'Every pixel is rewritten from its luminance — dark areas take the shadow color, bright areas the highlight color — and a strength slider blends the effect back toward the original. Noir, Sepia, Cyan and Forest presets set both colors in one click.',
+    },
+    {
+      q: 'Is my photo uploaded?',
+      a: 'No — the whole map runs on the browser Canvas in this tab, with a live before/after proof re-rendering on every change. The download is the exact PNG, JPEG or WebP the proof showed.',
+    },
+    {
+      q: 'What happens with a huge photo?',
+      a: 'Images over 100 MP are refused and anything over 25 MP is downscaled first so the tab stays responsive — and the page tells you which happened rather than shrinking silently.',
+    },
+  ],
+  posterize: [
+    {
+      q: 'What does the levels slider do?',
+      a: 'It snaps each red, green and blue channel to 2–16 evenly spaced values, collapsing smooth gradients into flat tonal bands. Two levels per channel is harsh black-and-white; sixteen is nearly continuous.',
+    },
+    {
+      q: 'Does it destroy transparency?',
+      a: 'No — alpha is never touched, so cutouts keep their transparency. The live proof re-renders on every slider move, and the download matches it exactly.',
+    },
+    {
+      q: 'Where does the processing run?',
+      a: 'On this device — plain per-pixel math on the browser Canvas in this tab, with PNG, JPEG or WebP export and a quality slider. Photos over 100 MP are refused and anything over 25 MP is downscaled first, stated on the page.',
+    },
+  ],
+  vignette: [
+    {
+      q: 'What do the three sliders control?',
+      a: 'Inner radius is where pixels stay untouched, softness is the span where the falloff eases in and out, and strength caps the effect at the farthest corner. The falloff is a smooth curve, so there are no hard rings.',
+    },
+    {
+      q: 'Can the vignette be a color other than black?',
+      a: 'Yes — black darkens the edges, and any other color tints them; warm browns give the faded-print look. The live before/after proof re-renders on every change, and the PNG, JPEG or WebP export matches it.',
+    },
+    {
+      q: 'Does it upload my photo?',
+      a: 'No — the falloff is computed per pixel on the browser Canvas in this tab. Images over 100 MP are refused and anything over 25 MP is downscaled first, and the page says which.',
+    },
+  ],
+  'film-grain': [
+    {
+      q: 'What does the seed do?',
+      a: 'A seeded PRNG (mulberry32) drives the speckle pattern, so the same seed re-renders the exact same grain — a saved look stays reproducible instead of reshuffling on every export.',
+    },
+    {
+      q: 'Mono or color grain?',
+      a: 'Monochrome drives all three channels with one noise value for the classic emulsion feel; color noise gives each channel its own. Block size of 1–3 px sets how coarse the grain reads, with the intensity slider on top.',
+    },
+    {
+      q: 'Is the download the same as the proof?',
+      a: 'Yes — the pass runs on the browser Canvas in this tab and the export goes through the same encode path: PNG, JPEG or WebP with a quality slider. Nothing uploads.',
+    },
+  ],
+  'auto-crop': [
+    {
+      q: 'How does border detection work?',
+      a: 'It samples the four corners and walks rows and columns inward while every pixel stays within tolerance of that reference color — the tolerance slider runs 0–60, and an optional color match lets you pick the border color yourself.',
+    },
+    {
+      q: 'Can I fix the rectangle by hand?',
+      a: 'Yes — the X/Y/W/H fields are always editable, and editing one honestly switches the tool to manual until Re-detect is pressed. When no uniform border matches, it says so plainly instead of faking a crop.',
+    },
+    {
+      q: 'Is the result previewed?',
+      a: 'Yes — a live cropped-versus-original proof renders before download, and the scan runs on the browser Canvas in this tab with nothing uploaded.',
+    },
+  ],
+  'blur-region': [
+    {
+      q: 'What can I do to a region?',
+      a: 'Blur it (4–24 px), pixelate it (collapsed to 1/12 size and re-scaled), or black it out entirely — each dragged rectangle gets its own effect, and rows are switchable or removable before the export.',
+    },
+    {
+      q: 'Which mode actually redacts?',
+      a: 'Solid black removes the pixels outright; blur and pixelate obscure rather than erase — the pixelate blocks are 1/12 of the image size re-scaled up, so fine text survives as smudge, not as letters. The export applies exactly the listed regions and nothing more.',
+    },
+    {
+      q: 'Does it work in every browser?',
+      a: 'Yes, with an honest fallback: where canvas filters are unsupported, blur falls back to a box blur and the page notes it. Everything runs on the browser Canvas in this tab; nothing uploads.',
+    },
+  ],
+  'image-blend': [
+    {
+      q: 'Which blend modes are there?',
+      a: 'Multiply, screen, overlay, difference, lighten and darken — six classic per-channel modes, each with one honest line explaining what it does, plus a layer opacity slider from base untouched to full blend.',
+    },
+    {
+      q: 'What happens to the layer’s size?',
+      a: 'It is scaled to cover the base frame and cover-cropped, never stretched, and the result always comes out at the base size. The base is capped at 12 MP so the pixel pass stays responsive.',
+    },
+    {
+      q: 'Will the download match what I see?',
+      a: 'Yes — the live render runs through the same encode path as the download, so the result card shows exactly what gets saved. Everything is per-pixel math on the Canvas in this tab; no filters, no servers.',
+    },
+  ],
+  'sticker-sheet': [
+    {
+      q: 'How many images fit on one sheet?',
+      a: 'One to twenty, added or removed freely. Every cell is cover-cropped to fill, so nothing is squashed, and the sheet is one printable PNG.',
+    },
+    {
+      q: 'What can I control?',
+      a: 'Cell size (128, 256 or 384 px), columns (2–6), gap, margin and background — transparent, white or custom, and PNG keeps transparency — plus rounded corners and small index labels as toggles.',
+    },
+    {
+      q: 'Is the preview the real sheet?',
+      a: 'Yes — the live preview composes the exact sheet the export saves, all on the browser Canvas in this tab. Images over 100 MP are refused and anything over 12 MP is downscaled first, which cells never exceed anyway.',
+    },
+  ],
+  'alt-text': [
+    {
+      q: 'Where does my image go?',
+      a: 'Only where you approve: drop the image, tick the required consent box, and the picture bytes go to the AI gateway for that one run — nothing is stored, not the image, not the text. Consent is asked every visit and never remembered.',
+    },
+    {
+      q: 'What does it return?',
+      a: 'Three concise alt-text candidates, each 125 characters or fewer and never “Image of”, plus a 2–4 sentence longer description for figures and captions — all copy-ready for a screen reader to speak.',
+    },
+    {
+      q: 'Is there a usage limit?',
+      a: 'The free daily AI quota applies, and the meter shows what is left with the midnight-UTC reset stated plainly; a Via line names the model that answered. Images over 8 MB are refused before the run, so compress first.',
+    },
+    {
+      q: 'Is the preview sent anywhere?',
+      a: 'No — the image is previewed and read on this device, and nothing is sent until you tick the consent box and press the button. Only the Concise/Detailed mode is remembered in this browser.',
+    },
+  ],
+  'document-scanner': [
+    {
+      q: 'Where do the scanned pages go?',
+      a: 'Nowhere — the camera feed, every page and the finished PDF stay in this tab, and pdf-lib assembles the multi-page PDF locally at each page’s own size.',
+    },
+    {
+      q: 'How does corner detection behave?',
+      a: 'A lightweight on-device scan proposes the page corners with a confidence score and says honestly when it is not confident — the corners stay draggable either way, and misses are disclosed, never faked.',
+    },
+    {
+      q: 'Does the camera stay on?',
+      a: 'No — the camera releases the moment a frame is grabbed, and a permission refusal is reported with the photo-file fallback offered inline. Contrast comes from a 0–100 auto-levels slider you dial per page.',
+    },
+  ],
+  'business-card': [
+    {
+      q: 'Does the card photo upload anywhere?',
+      a: 'No — OCR runs on this device with tesseract.js. The language model (~10–15 MB) downloads once, is disclosed before the first run, then caches; the card itself never leaves the tab.',
+    },
+    {
+      q: 'How accurate is the field parsing?',
+      a: 'It is honest regex heuristics, not understanding: email, phone, website, a name guess and an organization guess, with everything else landing in an address/notes bucket. Card layouts vary, the tool says so, and every field lands editable next to the raw OCR text so you can check each one.',
+    },
+    {
+      q: 'What is the output?',
+      a: 'The same RFC 2426-escaped vCard 3.0 the vCard tool writes — download the .vcf or copy the text. Seven OCR languages are supported and the choice is remembered for next time.',
+    },
+  ],
+  'whiteboard-capture': [
+    {
+      q: 'Why does my gray board photo come out white?',
+      a: 'Flat-field white balance: the board’s own brightness map becomes the white point, so shading and glare cannot hold the board gray. A light auto-levels pass then pins the ink black.',
+    },
+    {
+      q: 'What is the ink boost for?',
+      a: 'Faint markers. It is an optional contrast curve, off by default — raise it only if the proof shows washed-out ink, and the before/after proof shows the exact image the PNG download saves.',
+    },
+    {
+      q: 'Does it upload the photo?',
+      a: 'No — the pipeline is plain canvas math in this tab. Glare and shadows stay in the photo if the stretch cannot lift them, so frame the board squarely and avoid reflections for the cleanest result.',
+    },
+  ],
+
+  // ---- Q5 batch FAQs (the sound and the words) ----
+  'ringtone-trimmer': [
+    {
+      q: 'Is the cut exactly what I selected?',
+      a: 'Yes — the real decoded waveform is drawn in the tab, you drag the region (or tap a 15, 20, 30 or 40-second preset), and ffmpeg.wasm cuts exactly what is highlighted, on your CPU. The result plays in the tab before download.',
+    },
+    {
+      q: 'Which formats does it export?',
+      a: 'M4A (AAC 256 kbps) for phone ringtone slots, MP3 (320 kbps) or WAV (PCM 16-bit). Optional fade-in and fade-out at 0.5, 1 or 2 seconds soften both edges.',
+    },
+    {
+      q: 'Is my song uploaded?',
+      a: 'No — the audio never leaves the tab. The 300 MB input cap is stated with its reason (the job holds the file in memory several times over), and only your format, length and fade choices are remembered — never the files.',
+    },
+  ],
+  'audio-normalizer': [
+    {
+      q: 'What do the three targets mean?',
+      a: '−16 LUFS for podcast delivery, −14 for streaming platforms, −23 for broadcast — chosen in plain language and applied with ffmpeg’s loudnorm filter under a −1.5 dBTP true-peak ceiling.',
+    },
+    {
+      q: 'How do I know it actually normalized?',
+      a: 'The proof is measured, not claimed: the source is decoded and measured before the run (RMS and peak in dBFS), the export is measured the same way after, and a before/after table shows exactly what moved — with an honest note that dBFS is not LUFS.',
+    },
+    {
+      q: 'Can I stop a long run?',
+      a: 'Yes — Cancel terminates the job and the engine reloads on the next run. Files never leave the tab, the 300 MB cap is stated, and only the target and format are remembered.',
+    },
+  ],
+  'audio-fade': [
+    {
+      q: 'Will the fade I see be the fade I get?',
+      a: 'Yes — the envelope is drawn over the real decoded waveform on the real timeline before anything encodes: the rise and fall you see is the shape the encoder applies, with linear, logarithmic, exponential or quarter-sine curves.',
+    },
+    {
+      q: 'What if my fade is longer than the clip?',
+      a: 'It is trimmed to fit the clip’s real duration, and the result says so rather than silently cutting the curve short.',
+    },
+    {
+      q: 'What are the exports?',
+      a: 'WAV or MP3 (320 kbps), playable in the tab before download. It runs on ffmpeg.wasm on your CPU — the 300 MB cap is stated with its reason, and only durations, curve and format are remembered.',
+    },
+  ],
+  'voice-changer': [
+    {
+      q: 'Does the pitch shift change the length?',
+      a: 'No — the shift is tempo-compensated: asetrate retunes the samples and atempo stretches time back, so the exported file keeps the original duration. The math is shown on the page.',
+    },
+    {
+      q: 'Why does the preview sound different from the export?',
+      a: 'The in-tab preview is honest about being approximate: it plays the samples at the shifted rate, so pitch and speed both move. The export is the exact tempo-compensated audio as WAV or MP3 (320 kbps).',
+    },
+    {
+      q: 'What are the presets?',
+      a: 'Deep at −6 semitones, Monster at −10, Chipmunk at +8 and Squeaky at +12, plus a custom slider from −12 to +12. Nothing auto-plays — the preview starts only when you press Start.',
+    },
+  ],
+  spectrogram: [
+    {
+      q: 'Is it a real FFT or a fake picture?',
+      a: 'Real — a hand-rolled radix-2 FFT with a Hann window runs on this CPU, with frame sizes of 1024, 2048 or 4096 trading frequency detail against time detail. Time runs left to right, 0 Hz at the bottom and the Nyquist limit at the top.',
+    },
+    {
+      q: 'What can I read off it?',
+      a: 'Hover the canvas for the exact time, frequency and level under the pointer; three colormaps (perceptual magma, grayscale, teal-to-amber) map −90 to −10 dB with the floor stated rather than hidden. Playback sweeps a playhead across the spectrogram in sync.',
+    },
+    {
+      q: 'What does the export save?',
+      a: 'A PNG of the exact canvas you are looking at, one click. Decode, transform, render and export all run in this tab — nothing leaves the browser, and the sample audio is synthesized here so you can try it without a file.',
+    },
+  ],
+  'audio-visualizer': [
+    {
+      q: 'Why does exporting take as long as the song?',
+      a: 'The capture runs in real time — the canvas and audio are recorded together by MediaRecorder, so a three-minute track takes three minutes, with a live elapsed counter and a Stop button that finalizes early. The page says this plainly instead of faking a progress bar.',
+    },
+    {
+      q: 'Which browsers can record?',
+      a: 'Ones with MediaRecorder and canvas capture — Chrome, Edge and Firefox do. Without it the page says so honestly rather than pretending to record; the drawing and recording run in this tab and the file never uploads.',
+    },
+    {
+      q: 'What styles and sizes are there?',
+      a: 'Frequency bars, a wave line or a mirrored dual ripple, in teal, amber or monochrome on a dark stage, at 720p or 1080p — what you preview is what gets recorded, into a WebM with an honest codec fallback chain.',
+    },
+  ],
+  'voice-notes': [
+    {
+      q: 'Where does my speech go?',
+      a: 'To your browser’s own speech engine — on Chrome that is the browser vendor’s service — never to ShareOnWeb’s servers. The data flow is stated exactly on the page, and the transcript itself autosaves in this browser only.',
+    },
+    {
+      q: 'Which browsers support dictation?',
+      a: 'Chrome, Edge and other Chromium browsers have the Web Speech API today; Firefox and Safari do not, and the page says so plainly with typing still working. Eleven languages are offered, with availability depending honestly on your browser.',
+    },
+    {
+      q: 'Can I edit while speaking?',
+      a: 'Yes — the transcript is an ordinary textarea: finalized words land as you speak, interim text shows separately below, and you can type corrections mid-session. Copy or download the result as a .txt.',
+    },
+    {
+      q: 'Can I keep the audio too?',
+      a: 'Optionally — a toggle records a WebM in this tab, and the decision must be made before you start, never mid-session. The live mic-level meter runs as its own second stream, honestly labeled.',
+    },
+  ],
+  'tts-export': [
+    {
+      q: 'Where does my text go?',
+      a: 'To the AI gateway for the one run you trigger — encrypted, used to speak, nothing stored. The typed text is deliberately not persisted; only voice and speed are remembered in this browser.',
+    },
+    {
+      q: 'How much text fits in one run?',
+      a: '4,000 characters, spoken in up to four sentence-boundary chunks of 1,000. A live counter shows the cap and the chunk count before you spend the run.',
+    },
+    {
+      q: 'What comes out?',
+      a: 'One downloadable WAV: the chunks come back and are decoded and stitched together in this tab (mono/stereo handled), then play here before download. Speed runs 0.5× to 2×.',
+    },
+    {
+      q: 'Is it free?',
+      a: 'The free daily AI quota applies, with the meter showing what is left and the midnight-UTC reset stated. For playback-only reading that sends nothing anywhere, the browser’s own TTS reader is the honest alternative.',
+    },
+  ],
+  readability: [
+    {
+      q: 'Which scores does it compute?',
+      a: 'Six, live as you type: Flesch Reading Ease, Flesch–Kincaid Grade, Gunning Fog, SMOG, Coleman–Liau and the Automated Readability Index — with every formula shown verbatim under a disclosure, and the plain-English Flesch band table beside them.',
+    },
+    {
+      q: 'How accurate are the scores?',
+      a: 'Honest about their limits: syllable counts come from a documented vowel-group heuristic, so treat the numbers as approximations, especially on short texts. There is no fake precision — the same text always produces the same numbers.',
+    },
+    {
+      q: 'What is “What to tighten”?',
+      a: 'The panel that makes it actionable: the three longest sentences with their word counts, the -ly adverbs and a rough passive-voice count. The draft autosaves to this browser only, and the whole panel copies as a plain-text report.',
+    },
+  ],
+  'overlap-check': [
+    {
+      q: 'Is this a plagiarism checker?',
+      a: 'No, and it says so from the first line: it is a heuristic self-check for reuse, accidental duplication and consistent sourcing — never a verdict. A plagiarism service compares against a corpus; this compares exactly two texts you paste.',
+    },
+    {
+      q: 'What does it measure?',
+      a: 'Word-shingle overlap with the window selectable from 1 to 5 words (default 3), Jaccard similarity, containment of A in B and B in A, and a table of the top 12 shared phrases — phrases extend across shared windows, so a repeated sentence shows up whole.',
+    },
+    {
+      q: 'Where do my two texts go?',
+      a: 'Nowhere — they stay in tab memory only, not even saved as a draft, and nothing is uploaded. One side over 300,000 characters is refused with a notice to trim.',
+    },
+  ],
+  'accent-remover': [
+    {
+      q: 'Will it mangle Cyrillic, Greek or CJK text?',
+      a: 'No — the diacritic rule is deliberately narrow: marks come off Latin letters only, other scripts pass through untouched, and the tool counts how many characters it left alone. ß, æ and ø are distinct letters, not accents, so they stay too.',
+    },
+    {
+      q: 'What punctuation gets straightened?',
+      a: 'Smart quotes and dashes map to straight ASCII over a documented list, the ellipsis becomes three full stops, and repeated whitespace collapses while paragraph breaks survive — each on its own remembered switch.',
+    },
+    {
+      q: 'How do I check what changed?',
+      a: 'A changed-character count plus a before→after list of the first 12 distinct replacements make the transform checkable by eye. The draft autosaves to this browser only; nothing is transmitted.',
+    },
+  ],
+  'char-counter': [
+    {
+      q: 'Which limits does it track?',
+      a: 'Ten rows live as you type: X/Twitter post, SMS, Meta title and description, Instagram caption, LinkedIn post, YouTube title and description, Pinterest description and Reddit title — each with used/limit, a gauge bar and characters remaining.',
+    },
+    {
+      q: 'Is the SMS count real?',
+      a: 'Yes — real GSM 03.38 work: GSM-7 detection with the extension table costing two units per character, a switch to UCS-2 at 70/67 per segment the moment any character falls outside GSM-7, and segments shown in a live preview line.',
+    },
+    {
+      q: 'Are the limits guaranteed current?',
+      a: 'They are labeled as publicly documented, and the footnote says exactly that platforms change them — the tool does not pretend to scrape live policies. Over-limit rows say “over” outright, never color alone.',
+    },
+  ],
+  'hashtag-generator': [
+    {
+      q: 'Does it know what is trending?',
+      a: 'No — suggestions come only from your own words, ranked by frequency, and the honest line sits at the top of the page: no trending data, because that would need a network call this page does not make.',
+    },
+    {
+      q: 'How are candidates chosen?',
+      a: 'Single words (numbers, one-letter tokens and a built-in list of ~120 filler words filtered) plus multi-word phrases from adjacent bigrams and trigrams seen at least twice, with a two-word phrase folded into an equally frequent three-word one that covers it.',
+    },
+    {
+      q: 'What does the selection block do?',
+      a: 'Click rows to toggle tags into a copyable selection with a total character count and the X budget check — “X leaves <n> characters for the post body”. The text itself is never stored; only the panel choices persist.',
+    },
+  ],
+  'hashtag-remover': [
+    {
+      q: 'Will it break links or things like C#?',
+      a: 'No — a # only counts as a hashtag after a space, the start of the text or an opening bracket, so example.com/#anchor keeps its fragment and C# stays whole. The boundary rule is stated on the page where you can check it.',
+    },
+    {
+      q: 'What are the three modes?',
+      a: 'Remove tags entirely, keep the words and drop only the #, or move every tag to the end as one block. An optional toggle also strips http(s) and www. URLs, and removed tags are counted and listed.',
+    },
+    {
+      q: 'What about “#great!”?',
+      a: 'The exclamation mark stays with the sentence — trailing punctuation is treated as the sentence’s, not the tag’s. Everything runs in this tab and the text autosaves to this browser only.',
+    },
+  ],
+  'emoji-translator': [
+    {
+      q: 'How big is the dictionary?',
+      a: '150 curated entries covering everyday food, animals, weather, objects, places and feelings — the full list with every keyword is printed on the page, and there is no network lookup behind it. The honest smallness is the feature.',
+    },
+    {
+      q: 'Why did some words not get emoji?',
+      a: 'Matching is whole-word and case-insensitive with one documented plural rule (cherries → cherry) and nothing more — no silent stemming. The live coverage line tells you exactly what matched: “matched X of Y words”.',
+    },
+    {
+      q: 'What are the three modes?',
+      a: 'Append the emoji after each matched word, replace the words with emoji, or gather an emoji-only line below the text. The pasted text stays in this tab only; only the mode choice persists.',
+    },
+  ],
+  'unicode-inspector': [
+    {
+      q: 'What is it for?',
+      a: 'Catching the invisible passengers that ride along when text is copied between apps — zero-width spaces, joiners, soft hyphens, BOMs, direction marks and isolates get a named, tinted row, while every character also shows its U+ code point, decimal value and UTF-8 bytes.',
+    },
+    {
+      q: 'Will ordinary accented text set off alarms?',
+      a: 'No — combining accents are listed as Mark and never tinted, so é in résumé is not a false positive. Typographic spaces (em space, thin space…) are flagged honestly as not-a-plain-space.',
+    },
+    {
+      q: 'How much text can it take?',
+      a: 'The per-character table shows the first 2,000 characters and analysis scans up to 100,000 — both caps are stated when hit, not silent truncation. Copy the report as TSV with control characters safely escaped.',
+    },
+  ],
+  'review-check': [
+    {
+      q: 'Does a high score mean the review is fake?',
+      a: 'No — and the honesty line sits at the top: a high score means worth a closer look, never proof. A real review can contain every flagged pattern and a fake one can contain none; the meters are deliberately neutral gray because color must not imply a verdict.',
+    },
+    {
+      q: 'What do the nine meters measure?',
+      a: 'Exclamation density, ALL-CAPS words, superlatives, generic adjectives, missing first-person pronouns and missing specifics (as inverted trust signals, labeled as such), repeated phrases, punctuation runs and unusual length — each with its computed value, threshold and one plain-English reason.',
+    },
+    {
+      q: 'How is the overall score built?',
+      a: 'A weighted 0–100 blend with the weights shown, and the three strongest signals quote the exact sentences behind them. Copy the plain-text report — every raw value, threshold and weight rides along.',
+    },
+  ],
+  'batch-resize': [
+    {
+      q: 'How many photos can one run take?',
+      a: 'Up to 200 files or 50 MB total, because every file is held and re-encoded in this tab’s memory — files past the caps are skipped and counted out loud, not silently dropped.',
+    },
+    {
+      q: 'What happens to aspect ratios?',
+      a: 'Fit-within never enlarges unless you switch upscaling on (it defaults to off); exact sizes come as contain-pad (white or transparent), a centered cover-crop, or a plain stretch — each option says what it does to the ratio.',
+    },
+    {
+      q: 'Can I stop mid-batch?',
+      a: 'Yes — cancel stops the run between files, with a canvas pass already underway finishing first; that is stated, not faked. A per-file table shows real bytes in and out, the first result gets a proof, and the ZIP is named after the target size.',
+    },
+  ],
+  'batch-convert': [
+    {
+      q: 'Why did my file get bigger after converting?',
+      a: 'Because the delta depends on the pair: WebP usually shrinks a JPEG, and PNG from a JPEG usually grows. The per-file table shows the honest before-and-after bytes with thumbnails rather than promising every row shrinks.',
+    },
+    {
+      q: 'What happens to transparency in JPEG?',
+      a: 'JPEG has none, so transparent areas flatten to white by default, with black or a custom color one toggle away. GIF and BMP decode to their first frame, and GIF re-encodes as PNG or WebP because browsers cannot encode GIF.',
+    },
+    {
+      q: 'What if one file fails to decode?',
+      a: 'It fails its own row with its reason and the run continues — one bad file never stops 200 good ones. Caps are 200 files or 50 MB total per run, all on this device, with a ZIP named after the target format.',
+    },
+  ],
+  'exif-studio': [
+    {
+      q: 'What metadata can it read?',
+      a: 'JPEG EXIF decoded byte by byte — camera make and model, software, orientation, shutter speed, f-number, ISO, focal length, white balance, flash and dates — plus PNG text chunks. Formats this page cannot read say so honestly.',
+    },
+    {
+      q: 'Why is the GPS row tinted?',
+      a: 'Because GPS records where the photo was taken — the coordinates are decoded to plain decimal and marked with an explicit privacy warning, so you decide whether they should travel with the file.',
+    },
+    {
+      q: 'How do I get a clean copy?',
+      a: 'One button re-encodes the photo on a canvas and drops every metadata block, with an original-versus-clean proof that should look identical; the original can always be saved untouched. Files are capped at 100 MB because parsing and re-encoding happen in this tab’s memory.',
+    },
+  ],
+
+  // ---- Q6 batch FAQs (the codes, the conversions, the keys and the viewers) ----
+  'barcode-reader': [
+    {
+      q: 'Which barcode types can it read?',
+      a: 'QR codes decode in every browser here \u2014 the image is drawn to a canvas and decoded with the jsQR engine in this tab. The other symbologies (EAN, Code 128, UPC, DataMatrix, Aztec, PDF417) ride the browser\u2019s own BarcodeDetector, so they work only where your browser ships it; the availability card on the page names your browser\u2019s capability honestly instead of pretending.',
+    },
+    {
+      q: 'Why did a real barcode come back empty?',
+      a: 'Photos of codes fail most often on glare, blur or a code that fills the frame without a quiet zone. Try a straighter, sharper shot; the upscale-retry toggle re-attempts small codes at double size before giving up.',
+    },
+    {
+      q: 'What happens to the images I drop?',
+      a: 'They are decoded to pixels on a canvas in this tab and nothing is sent anywhere \u2014 decoding runs entirely on your device, and nothing about the codes or the files is stored.',
+    },
+  ],
+  'gtin-check': [
+    {
+      q: 'What does the verdict actually check?',
+      a: 'The GS1 mod-10 check digit: every position is weighted 3 or 1 from the right, the products are summed, and the digit that would complete the next multiple of ten is computed. A valid code passes; a wrong digit is named with its exact position \u2014 and the step table shows the whole computation so you can check the checker.',
+    },
+    {
+      q: 'Which families does it know?',
+      a: 'GTIN-8 (EAN-8), GTIN-12 (UPC-A), GTIN-13 (EAN-13, including ISBN-13 prefixes 978/979) and GTIN-14 (ITF-14 carton codes), plus a GS1 element-string decoder for the common application identifiers \u2014 GTIN, lot, serial, best-before dates and the net-weight fields with their decimal positions.',
+    },
+    {
+      q: 'Is the prefix table complete?',
+      a: 'No, and it says so: the table carries the published GS1 prefix ranges abridged to the common ones. A prefix outside the table is not an error \u2014 it just means this page does not name the region.',
+    },
+  ],
+  datamatrix: [
+    {
+      q: 'What is DataMatrix used for?',
+      a: 'Small, dense two-dimensional codes on parts, parcels, labels and industrial marks \u2014 it packs more into less space than a QR at the same data. This studio renders it with the bwip-js engine in this tab, with scale, color and rectangular-shape controls and a contrast warning before you print something a scanner would refuse.',
+    },
+    {
+      q: 'What can I encode and how big can it get?',
+      a: 'Plain text, URLs, Wi-Fi join strings or GS1-style data with the ^FNC1 parse switch. DataMatrix tops out around 2,335 alphanumeric characters at the largest square size; data beyond that fails with the engine\u2019s real error message instead of a silently truncated code.',
+    },
+    {
+      q: 'Can I get a vector export?',
+      a: 'Yes when the bwip-js build in your bundle exposes its SVG writer; otherwise you get a PNG raster export and the page says which one happened \u2014 no pretending.',
+    },
+  ],
+  aztec: [
+    {
+      q: 'How is Aztec different from a QR code?',
+      a: 'Aztec needs no quiet zone, encodes more data per area, and is the code on airline boarding passes and transit tickets. Error correction is yours to set from 10% to 90% of the codewords \u2014 higher percentages survive more damage but carry less data.',
+    },
+    {
+      q: 'What are the layer options?',
+      a: 'Auto (the engine picks the smallest valid layout), Compact (the small family, one to four layers) or Full-range (one to thirty-two). The applied options are printed under the controls so what you exported is never a mystery.',
+    },
+    {
+      q: 'Where does the rendering happen?',
+      a: 'In this tab, with the bwip-js engine loaded only when this page opens. Nothing about the payload or the export leaves your device.',
+    },
+  ],
+  'url-encode': [
+    {
+      q: 'Why are there three encode modes?',
+      a: 'Because the standards differ: component encoding escapes everything a single value needs (including & and =), full-URI encoding keeps reserved separators intact for a complete URL, and strict RFC 3986 additionally escapes the characters JavaScript\u2019s own functions leave alone (the !\'()* set). The mode chips say which one is applied.',
+    },
+    {
+      q: 'What does the parse panel do?',
+      a: 'It takes a complete URL apart with the browser\u2019s URL parser: scheme, host, port, path, fragment and a query table with every parameter percent-decoded \u2014 so you can see exactly what a tracking-laden link carries. Broken %XX escapes are reported with their exact index instead of a generic failure.',
+    },
+    {
+      q: 'Does anything leave this tab?',
+      a: 'No. Encoding, decoding and parsing are pure text work in your browser \u2014 the URL is never fetched, only parsed.',
+    },
+  ],
+  'html-entities': [
+    {
+      q: 'What is the difference between the escape modes?',
+      a: 'Basic escapes only the five characters HTML syntax requires (& < > " \'), all-numeric turns every non-ASCII character into a numeric reference for maximum transport safety, and named-where-possible uses real HTML5 entity names from a built-in table \u2014 with a numeric fallback for anything the table does not carry, so the output is always valid.',
+    },
+    {
+      q: 'What happens to entities it does not recognize?',
+      a: 'On unescape, unknown names pass through untouched and are counted \u2014 the page names the count instead of silently mangling them. Recognized named, decimal and hexadecimal references decode with a per-entity breakdown you can check.',
+    },
+    {
+      q: 'Why would I escape at all?',
+      a: 'To paste text containing markup or unicode into HTML, JSON strings or CMS fields where a raw < or a curly quote would break the surrounding syntax \u2014 the escape list shows exactly which characters were replaced.',
+    },
+  ],
+  epoch: [
+    {
+      q: 'Does it know seconds from milliseconds?',
+      a: 'Yes \u2014 ten-digit values are treated as seconds and thirteen-digit values as milliseconds, the assumption is stated on the card, and a toggle overrides it for ambiguous inputs. Either way the conversion is exact integer math, not floating-point guesswork.',
+    },
+    {
+      q: 'What is the ISO week number about?',
+      a: 'ISO-8601 weeks start on Monday and week 1 contains the year\u2019s first Thursday \u2014 a definition simple-looking formulas get wrong at year boundaries. This page implements the full algorithm, so December 29th saying "week 1" is the truth, not a bug.',
+    },
+    {
+      q: 'Is there a year-2038 catch?',
+      a: 'The honest note is on the page: 32-bit time_t overflows in January 2038. This tool works on the wide range JavaScript numbers give you, so dates beyond 2038 convert correctly \u2014 but systems storing timestamps as 32-bit signed integers will not.',
+    },
+  ],
+  'recipe-units': [
+    {
+      q: 'How accurate are the cup-to-gram numbers?',
+      a: 'They are the commonly published per-cup averages \u2014 a cup of flour is 120 grams on paper, but scooping style, brand and humidity move the real number. The page labels the table as good estimates, not lab values, which is exactly what a home kitchen needs and no more than the truth.',
+    },
+    {
+      q: 'Why do US and UK measures differ?',
+      a: 'Because the gallons do: a US fluid ounce is 29.57 ml and an imperial one 28.41 ml, and a UK pint is about 20% larger than a US pint. Both exact sets are on the panel with their anchors stated, so a British recipe does not silently shrink.',
+    },
+    {
+      q: 'What does the recipe scaler do with lines it cannot parse?',
+      a: 'It passes them through unchanged and counts them \u2014 a line like "salt to taste" travels to the output as-is. Recognized lines get their quantity (decimals, fractions like \u00bd, and mixed "1 \u00bd") multiplied by the chosen factor, with units never silently converted.',
+    },
+  ],
+  'case-convert': [
+    {
+      q: 'How does it handle acronyms?',
+      a: 'The splitter treats consecutive capitals as one token \u2014 XMLHttpRequest becomes XML, Http, Request, so to_camel_case yields xmlHttpRequest while PRESERVE-style names stay whole. The token split is shown as chips above the results so you can see exactly how your text was read before trusting any output.',
+    },
+    {
+      q: 'Which cases are covered?',
+      a: 'camelCase, PascalCase, snake_case, CONSTANT_CASE, kebab-case, dot.case, Title Case, Sentence case, lower/UPPER and path/case \u2014 twelve rows, each with its own copy button, all computed live as you type.',
+    },
+    {
+      q: 'What happens to numbers?',
+      a: 'Digit runs stay whole: route66mapper splits as route, 66, mapper, giving route_66_mapper instead of the mangled route6_6mapper a naive per-character splitter produces.',
+    },
+  ],
+  coords: [
+    {
+      q: 'Which formats does it convert between?',
+      a: 'Decimal degrees, degrees-minutes-seconds (DMS) and degrees-decimal-minutes (DM) \u2014 live in both directions, with hemisphere letters from the sign and range errors named (a latitude of 95 is refused with the reason, not clamped).',
+    },
+    {
+      q: 'Where do the map links go?',
+      a: 'Google Maps and OpenStreetMap links are built locally from your coordinates \u2014 constructing a URL, never fetching one \u2014 and each has its own copy button.',
+    },
+    {
+      q: 'Can I use coordinates from a photo?',
+      a: 'Yes \u2014 EXIF Studio decodes a photo\u2019s GPS block to plain decimal coordinates; paste them here to get DMS and the map links. Both tools run on-device, so checking where a photo was taken leaks nothing.',
+    },
+  ],
+  totp: [
+    {
+      q: 'Is my 2FA secret safe here?',
+      a: 'The secret never leaves this tab and is never written to storage \u2014 no localStorage, no sessionStorage, nothing saved; reloading the page wipes every account. The codes are computed with the WebCrypto HMAC your browser provides, per RFC 6238.',
+    },
+    {
+      q: 'What inputs does it accept?',
+      a: 'A full otpauth:// URI (label, issuer, digits and period from the URI are honored) or a raw base32 secret with spaces, dashes or missing padding tolerated. HOTP URIs are refused by name because counter-based codes are a different algorithm, not a broken TOTP.',
+    },
+    {
+      q: 'Why show the secret as a QR?',
+      a: 'So you can enroll the same account on another device \u2014 the QR is drawn in this tab from your own secret. The page says plainly what that means: anyone who sees the QR can generate your codes, so treat it like the secret itself.',
+    },
+  ],
+  'hmac-signer': [
+    {
+      q: 'What is this for?',
+      a: 'Checking that your HMAC computation matches what an API expects before you ship code \u2014 paste the message and key, pick the algorithm, and get the digest in hex, Base64 or Base64url with all three encodings shown. It is a debugging bench, not a library.',
+    },
+    {
+      q: 'Is the key stored anywhere?',
+      a: 'No. The key input is never persisted; the message persists only while the treat-as-secret toggle is off, and switching it on deletes the stored draft immediately. Everything is computed with WebCrypto in this tab.',
+    },
+    {
+      q: 'How honest is the "constant-time" compare?',
+      a: 'The page says exactly what it is: all bytes are XOR-folded into one accumulator so there is no early exit, which is better than a naive comparison \u2014 but JavaScript cannot guarantee constant-time execution, and the note says so rather than overselling.',
+    },
+  ],
+  shamir: [
+    {
+      q: 'What does K-of-N actually mean?',
+      a: 'The secret is split into N shares and any K of them recombine it \u2014 with K of 3 and N of 5, any three shares restore the secret while two reveal nothing about it, mathematically. Shares are checked with CRC-32 and duplicate indices are rejected by name during recombination.',
+    },
+    {
+      q: 'Where do the shares live?',
+      a: 'Nowhere but your clipboard and your own storage \u2014 the split happens in this tab with coefficients from crypto.getRandomValues, nothing is saved, and the privacy strip repeats it: losing K of the N shares loses the secret forever.',
+    },
+    {
+      q: 'Is this real Shamir or a demo?',
+      a: 'Real Shamir over GF(256) with the AES polynomial \u2014 hand-written log/exp tables, one polynomial per secret byte, Lagrange interpolation at zero for recombination. The implementation is small enough to read in the page source, which is part of the point.',
+    },
+  ],
+  steganography: [
+    {
+      q: 'How much text fits in one image?',
+      a: 'Three bits per pixel (one in each of R, G and B) minus an 8-byte header \u2014 the capacity readout computes it for your exact image before encoding and tells you the shortfall if the message does not fit, instead of silently truncating.',
+    },
+    {
+      q: 'Why PNG only?',
+      a: 'Because the message lives in the least-significant bits, and JPEG is lossy \u2014 re-encoding rewrites those bits and the payload is gone. A dropped JPEG is refused with that reason; the hidden data survives only in the exact PNG this tool exports.',
+    },
+    {
+      q: 'Can anyone else read the hidden message?',
+      a: 'Anyone who knows the layout \u2014 the SGW1 header, scanline order and channel order are documented on the page itself so third-party tools can decode it. This is steganography for transport, not encryption: encrypt separately if secrecy matters.',
+    },
+  ],
+  'hex-view': [
+    {
+      q: 'How big a file can it open?',
+      a: 'Up to 50 MB, capped honestly because the whole file is held in a typed array in this tab\u2019s memory. The dump renders a moving window of rows, so even the cap opens instantly instead of mounting millions of DOM nodes.',
+    },
+    {
+      q: 'What do the signature and structure panels show?',
+      a: 'Magic-byte detection for the common formats \u2014 PNG, JPEG, GIF, PDF, ZIP, GZIP, MP4, WAV, WebP, FLAC, ELF and more \u2014 each with a confidence note. PNG and JPEG additionally get a real structure walk: chunks with types and sizes, or JPEG markers with the image dimensions decoded.',
+    },
+    {
+      q: 'What is the entropy strip for?',
+      a: 'It colors 64 KB blocks by their Shannon entropy (the formula is shown) \u2014 compressed or encrypted regions read near 8 bits per byte, plain text sits far lower, and the boundary between them is visible at a glance. It is a heuristic lens, and the page says so.',
+    },
+  ],
+  'font-view': [
+    {
+      q: 'Which font formats work?',
+      a: 'TrueType, OpenType with CFF, WOFF and WOFF2 \u2014 the file is sniffed by its real magic bytes (not the extension) and the format is named on the descriptor row. Loading uses the browser\u2019s own FontFace API, so rendering is exactly what your browser would do with a webfont.',
+    },
+    {
+      q: 'Why does bold look synthesized?',
+      a: 'Because most font files ship a single weight, and the browser fakes bold by smearing glyphs \u2014 the page labels that honestly instead of implying the font carries real bold. If the file is a variable font, your browser renders the axis natively.',
+    },
+    {
+      q: 'How does the coverage probe work?',
+      a: 'It renders code points from Basic Latin through Latin Extended, Greek, Cyrillic, Devanagari and a CJK sample and compares measurements against a fallback font \u2014 a measure-based probe that the page notes can misreport a few complex scripts, with the missing code points listed by name.',
+    },
+  ],
+  'log-view': [
+    {
+      q: 'What log formats does it understand?',
+      a: 'Plain text lines with level words (ERROR, WARN, INFO, DEBUG and their variants, bracketed forms included), JSON-lines with a level field, and timestamps in ISO, bracket, syslog or epoch styles. Lines that continue a stack trace (leading whitespace, "at ...", "Caused by") attach to the entry above, and the UI says when continuations were merged.',
+    },
+    {
+      q: 'How large a log can it take?',
+      a: 'Up to 50 MB, parsed in a deferred tick so typing in the filters never blocks the page. Filtering covers up to 200,000 lines and says so when it truncates; rendering itself is windowed so even long result lists stay responsive.',
+    },
+    {
+      q: 'Can I get just the errors out?',
+      a: 'Yes \u2014 tick the level boxes, filter by text or regex (invalid patterns are named, not silently swallowed), then export the filtered view as .txt or JSON. Level colors always ride with the word, so the meaning survives a black-and-white export.',
+    },
+  ],
+  'svg-view': [
+    {
+      q: 'Is opening an SVG file safe here?',
+      a: 'The SVG renders inside an img element, where scripts never run and external references do not execute \u2014 the browser\u2019s own sandbox, stated on the page. The info panel reads the markup with DOMParser separately and never injects it into the document.',
+    },
+    {
+      q: 'What does the info panel tell me?',
+      a: 'Dimensions and viewBox (with an honest note when it is missing), a census of the shapes inside \u2014 paths, rects, circles, text, embedded images \u2014 the top colors used, and whether the file carries a script element, which stays inert but is named.',
+    },
+    {
+      q: 'What does the PNG export include?',
+      a: 'A rasterization at 1\u00d7, 2\u00d7 or 4\u00d7 on transparent or white, plus a proof pair that draws the live render beside the export at the same scale \u2014 so a rendering mismatch is visible before the file matters.',
+    },
+  ],
+  'eml-view': [
+    {
+      q: 'What parts of an email does it show?',
+      a: 'The headers (From, To, Subject, Date, Message-ID \u2014 RFC 2047 encoded-words decoded by hand), the body with a plain-text and a sandboxed HTML view, and every attachment with its real bytes decoded for download. The HTML view runs in an iframe with no script permission, and the page says so.',
+    },
+    {
+      q: 'Which encodings are supported?',
+      a: 'Quoted-printable and base64 transfer encodings, multipart trees with nesting, and the common charsets through the browser\u2019s TextDecoder \u2014 UTF-8, Latin-1 and Windows-1252, with a note when decoding had to fall back. The MIME walk is hand-written, which is why parse failures can name the exact header or boundary that broke.',
+    },
+    {
+      q: 'What about encrypted or signed mail?',
+      a: 'Listed, not decrypted: PGP and S/MIME parts are named as the opaque blocks they are, .msg files are refused by name (they are OLE containers, not MIME), and winmail.dat is flagged as TNEF. Pretending to open what cannot be opened is not honesty.',
+    },
+  ],
+  'midi-view': [
+    {
+      q: 'What does the inspector parse?',
+      a: 'The full standard MIDI file structure with a hand-written running-status reader: header format and division (PPQ or SMPTE, both decoded), every track\u2019s notes, the tempo map, time signatures and program names \u2014 with malformed chunks reported at their byte offset and a partial parse continuing where safe.',
+    },
+    {
+      q: 'What is on the piano roll?',
+      a: 'Every note as a rectangle positioned by beat and pitch, tinted by velocity, with tempo markers along the top and a hover readout naming the note, its start and its duration. Very long files cap the roll at a stated note count rather than pretending to draw them all.',
+    },
+    {
+      q: 'Can I get the notes out as data?',
+      a: 'Yes \u2014 a per-note table (track, channel, note name, start, duration, velocity) with a CSV export, so a riff you found in a .mid file becomes rows you can sort, filter or feed into something else. Parsing happens entirely in this tab.',
+    },
+  ],
 }
+
 
 /** Home-page FAQs: the questions a first-time visitor asks. */
 export const HOME_FAQS: Faq[] = [

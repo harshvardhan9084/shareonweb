@@ -364,6 +364,7 @@ export function WhiteboardCaptureTool() {
             </div>
             <Slider
               id="wb-ink"
+              aria-label="Ink boost, 0 to 100"
               className="mt-3"
               min={0}
               max={100}

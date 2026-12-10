@@ -279,7 +279,7 @@ export function DueDateTool() {
               30-day cycle moves the due date 2 days past it. Range accepted: {CYCLE_MIN}–{CYCLE_MAX} days.
             </p>
             {cycleClamped && (
-              <p className="mt-1 text-xs font-medium text-amber-600 dark:text-amber-500">
+              <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-500">
                 Cycles outside {CYCLE_MIN}–{CYCLE_MAX} days are unusual — the estimate clamps to the nearest end of
                 the range rather than pretending precision.
               </p>
@@ -354,7 +354,7 @@ export function DueDateTool() {
                 </p>
               )}
               {gestational?.phase === 'before' && (
-                <p className="mt-2 text-xs font-medium text-amber-600 dark:text-amber-500">
+                <p className="mt-2 text-xs font-medium text-amber-700 dark:text-amber-500">
                   The date you picked is {Math.abs(gestational.elapsed)} day{plural(gestational.elapsed)} in the
                   future — these numbers start once the pregnancy is under way.
                 </p>

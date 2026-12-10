@@ -27,7 +27,8 @@ export function PrivacyStrip({ detail }: { detail: string }) {
  *  pattern, like the color tool's EyeDropper check): these pages are
  *  server-rendered, and a render-time navigator check would mismatch. When
  *  the browser has no clipboard-reading API the button renders disabled with
- *  an explanatory title instead of failing at click time.
+ *  an explanatory title, and an sr-only note referenced by aria-describedby
+ *  spells out the reason for assistive tech instead of failing at click time.
  */
 export function PasteButton({ target, onPaste, className }: {
   /** Where the text lands, woven into the accessible name — "JSON input",
@@ -61,18 +62,26 @@ export function PasteButton({ target, onPaste, className }: {
   }
 
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      className={cn('size-9 shrink-0 text-muted-foreground', className)}
-      aria-label={`Paste into ${target}`}
-      title={supported ? undefined : 'Clipboard reading not supported here'}
-      disabled={!supported}
-      onClick={paste}
-    >
-      <ClipboardPaste className="size-4" aria-hidden="true" />
-    </Button>
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className={cn('size-9 shrink-0 text-muted-foreground', className)}
+        aria-label={`Paste into ${target}`}
+        aria-describedby={supported ? undefined : 'paste-unsupported-note'}
+        title={supported ? undefined : 'Clipboard reading not supported here'}
+        disabled={!supported}
+        onClick={paste}
+      >
+        <ClipboardPaste className="size-4" aria-hidden="true" />
+      </Button>
+      {!supported && (
+        <span id="paste-unsupported-note" className="sr-only">
+          Clipboard reading is not supported in this browser
+        </span>
+      )}
+    </>
   )
 }
 

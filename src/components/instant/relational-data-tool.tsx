@@ -556,6 +556,7 @@ export function RelationalDataTool() {
             <Slider
               id="relational-data-root-count"
               data-testid="relational-data-root-count"
+              aria-label="Root rows, 5 to 200"
               min={5}
               max={200}
               step={1}
@@ -572,6 +573,7 @@ export function RelationalDataTool() {
             <Slider
               id="relational-data-children"
               data-testid="relational-data-children"
+              aria-label="Children per parent, 1 to 5"
               min={1}
               max={5}
               step={1}
@@ -649,7 +651,7 @@ export function RelationalDataTool() {
                   <h3 className="text-sm font-semibold">{t.name}</h3>
                   <p className="text-xs text-muted-foreground">first {Math.min(PREVIEW_ROWS, t.rows.length)} of {t.rows.length.toLocaleString('en-US')} rows</p>
                 </div>
-                <div className="max-h-96 overflow-y-auto">
+                <div className="max-h-96 overflow-y-auto" tabIndex={0} aria-label={`${t.name} preview table, scrollable`}>
                   <table className="w-full text-sm">
                     <thead className="sticky top-0 bg-card">
                       <tr>

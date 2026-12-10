@@ -694,6 +694,7 @@ export function AutoCropTool() {
               <Label htmlFor="auto-crop-tolerance">Tolerance: {Math.round(clampN(settings.tolerance, 0, 60))}</Label>
               <Slider
                 id="auto-crop-tolerance"
+                aria-label="Tolerance, 0 to 60"
                 min={0}
                 max={60}
                 step={1}
@@ -777,6 +778,7 @@ export function AutoCropTool() {
                   <Label htmlFor="auto-crop-quality">Quality: {settings.quality}%</Label>
                   <Slider
                     id="auto-crop-quality"
+                    aria-label="Quality, 5 to 100 percent"
                     min={5}
                     max={100}
                     step={1}

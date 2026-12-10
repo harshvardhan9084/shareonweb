@@ -364,7 +364,7 @@ export function TimeZoneTool() {
                           {r.shift !== 'same day' ? (
                             <span className={cn(
                               'rounded-full px-2 py-0.5 text-xs font-medium',
-                              r.shift === 'next day' ? 'bg-amber-500/20 text-amber-700 dark:text-amber-400' : 'bg-muted text-muted-foreground',
+                              r.shift === 'next day' ? 'bg-amber-500/20 text-amber-800 dark:text-amber-400' : 'bg-muted text-muted-foreground',
                             )}>
                               {r.shift}, {r.wall.weekday} {r.wall.day} {r.wall.month}
                             </span>

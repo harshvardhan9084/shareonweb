@@ -521,7 +521,7 @@ export function FlashcardsTool() {
                             <RotateCcw className="size-3.5" aria-hidden="true" /> Again
                           </Button>
                           {isAgain && (
-                            <span className="text-xs text-amber-600 dark:text-amber-500">re-queued to the end</span>
+                            <span className="text-xs text-amber-700 dark:text-amber-500">re-queued to the end</span>
                           )}
                         </>
                       )}

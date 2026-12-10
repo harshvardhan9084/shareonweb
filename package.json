@@ -13,7 +13,8 @@
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset",
     "postinstall": "node scripts/sync-pdf-worker.mjs",
-    "titles": "bun scripts/title-check.ts"
+    "titles": "bun scripts/title-check.ts",
+    "perf": "bun scripts/perf-gate.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",
@@ -57,6 +58,7 @@
     "@reactuses/core": "^6.0.5",
     "@tanstack/react-query": "^5.82.0",
     "@tanstack/react-table": "^8.21.3",
+    "bwip-js": "^4.11.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",

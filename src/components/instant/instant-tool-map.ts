@@ -173,6 +173,53 @@ import { AltTextTool } from '@/components/instant/alt-text-tool'
 const DocumentScannerTool = nextDynamic(() => import('@/components/instant/document-scanner-tool').then((m) => m.DocumentScannerTool))
 const BusinessCardTool = nextDynamic(() => import('@/components/instant/business-card-tool').then((m) => m.BusinessCardTool))
 const WhiteboardCaptureTool = nextDynamic(() => import('@/components/instant/whiteboard-capture-tool').then((m) => m.WhiteboardCaptureTool))
+// Q5 — the sound and the words. All twenty stay lazy for the same reason:
+// a cold boot of the catalog must not pay for the ffmpeg client, the audio
+// kit's decoders or the FFT work until a page actually opens them.
+const RingtoneTrimmerTool = nextDynamic(() => import('@/components/instant/ringtone-trimmer-tool').then((m) => m.RingtoneTrimmerTool))
+const AudioNormalizerTool = nextDynamic(() => import('@/components/instant/audio-normalizer-tool').then((m) => m.AudioNormalizerTool))
+const AudioFadeTool = nextDynamic(() => import('@/components/instant/audio-fade-tool').then((m) => m.AudioFadeTool))
+const VoiceChangerTool = nextDynamic(() => import('@/components/instant/voice-changer-tool').then((m) => m.VoiceChangerTool))
+const SpectrogramTool = nextDynamic(() => import('@/components/instant/spectrogram-tool').then((m) => m.SpectrogramTool))
+const AudioVisualizerTool = nextDynamic(() => import('@/components/instant/audio-visualizer-tool').then((m) => m.AudioVisualizerTool))
+const VoiceNotesTool = nextDynamic(() => import('@/components/instant/voice-notes-tool').then((m) => m.VoiceNotesTool))
+const TtsExportTool = nextDynamic(() => import('@/components/instant/tts-export-tool').then((m) => m.TtsExportTool))
+const ReadabilityTool = nextDynamic(() => import('@/components/instant/readability-tool').then((m) => m.ReadabilityTool))
+const OverlapCheckTool = nextDynamic(() => import('@/components/instant/overlap-check-tool').then((m) => m.OverlapCheckTool))
+const AccentRemoverTool = nextDynamic(() => import('@/components/instant/accent-remover-tool').then((m) => m.AccentRemoverTool))
+const CharCounterTool = nextDynamic(() => import('@/components/instant/char-counter-tool').then((m) => m.CharCounterTool))
+const HashtagGeneratorTool = nextDynamic(() => import('@/components/instant/hashtag-generator-tool').then((m) => m.HashtagGeneratorTool))
+const HashtagRemoverTool = nextDynamic(() => import('@/components/instant/hashtag-remover-tool').then((m) => m.HashtagRemoverTool))
+const EmojiTranslatorTool = nextDynamic(() => import('@/components/instant/emoji-translator-tool').then((m) => m.EmojiTranslatorTool))
+const UnicodeInspectorTool = nextDynamic(() => import('@/components/instant/unicode-inspector-tool').then((m) => m.UnicodeInspectorTool))
+const ReviewCheckTool = nextDynamic(() => import('@/components/instant/review-check-tool').then((m) => m.ReviewCheckTool))
+const BatchResizeTool = nextDynamic(() => import('@/components/instant/batch-resize-tool').then((m) => m.BatchResizeTool))
+const BatchConvertTool = nextDynamic(() => import('@/components/instant/batch-convert-tool').then((m) => m.BatchConvertTool))
+const ExifStudioTool = nextDynamic(() => import('@/components/instant/exif-studio-tool').then((m) => m.ExifStudioTool))
+// Q6 — the viewers batch. Lazy like the Q5 block: these parsers pull real
+// weight and must not boot with the catalog.
+const HexViewTool = nextDynamic(() => import('@/components/instant/hex-view-tool').then((m) => m.HexViewTool))
+const FontViewTool = nextDynamic(() => import('@/components/instant/font-view-tool').then((m) => m.FontViewTool))
+const LogViewTool = nextDynamic(() => import('@/components/instant/log-view-tool').then((m) => m.LogViewTool))
+const SvgViewTool = nextDynamic(() => import('@/components/instant/svg-view-tool').then((m) => m.SvgViewTool))
+const EmlViewTool = nextDynamic(() => import('@/components/instant/eml-view-tool').then((m) => m.EmlViewTool))
+const MidiViewTool = nextDynamic(() => import('@/components/instant/midi-view-tool').then((m) => m.MidiViewTool))
+// Q6 — codes, converters and security. Lazy for the same reason: bwip-js, the
+// crypto panels and the GS1 tables must not boot with the catalog.
+const BarcodeReaderTool = nextDynamic(() => import('@/components/instant/barcode-reader-tool').then((m) => m.BarcodeReaderTool))
+const GtinCheckTool = nextDynamic(() => import('@/components/instant/gtin-check-tool').then((m) => m.GtinCheckTool))
+const DataMatrixTool = nextDynamic(() => import('@/components/instant/datamatrix-tool').then((m) => m.DataMatrixTool))
+const AztecTool = nextDynamic(() => import('@/components/instant/aztec-tool').then((m) => m.AztecTool))
+const UrlEncodeTool = nextDynamic(() => import('@/components/instant/url-encode-tool').then((m) => m.UrlEncodeTool))
+const HtmlEntitiesTool = nextDynamic(() => import('@/components/instant/html-entities-tool').then((m) => m.HtmlEntitiesTool))
+const EpochTool = nextDynamic(() => import('@/components/instant/epoch-tool').then((m) => m.EpochTool))
+const RecipeUnitsTool = nextDynamic(() => import('@/components/instant/recipe-units-tool').then((m) => m.RecipeUnitsTool))
+const CaseConvertTool = nextDynamic(() => import('@/components/instant/case-convert-tool').then((m) => m.CaseConvertTool))
+const CoordsTool = nextDynamic(() => import('@/components/instant/coords-tool').then((m) => m.CoordsTool))
+const TotpTool = nextDynamic(() => import('@/components/instant/totp-tool').then((m) => m.TotpTool))
+const HmacSignerTool = nextDynamic(() => import('@/components/instant/hmac-signer-tool').then((m) => m.HmacSignerTool))
+const ShamirTool = nextDynamic(() => import('@/components/instant/shamir-tool').then((m) => m.ShamirTool))
+const SteganographyTool = nextDynamic(() => import('@/components/instant/steganography-tool').then((m) => m.SteganographyTool))
 
 
 export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
@@ -340,5 +387,51 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'document-scanner': DocumentScannerTool,
   'business-card': BusinessCardTool,
   'whiteboard-capture': WhiteboardCaptureTool,
+
+  // Q5 — the sound and the words.
+  'ringtone-trimmer': RingtoneTrimmerTool,
+  'audio-normalizer': AudioNormalizerTool,
+  'audio-fade': AudioFadeTool,
+  'voice-changer': VoiceChangerTool,
+  spectrogram: SpectrogramTool,
+  'audio-visualizer': AudioVisualizerTool,
+  'voice-notes': VoiceNotesTool,
+  'tts-export': TtsExportTool,
+  readability: ReadabilityTool,
+  'overlap-check': OverlapCheckTool,
+  'accent-remover': AccentRemoverTool,
+  'char-counter': CharCounterTool,
+  'hashtag-generator': HashtagGeneratorTool,
+  'hashtag-remover': HashtagRemoverTool,
+  'emoji-translator': EmojiTranslatorTool,
+  'unicode-inspector': UnicodeInspectorTool,
+  'review-check': ReviewCheckTool,
+  'batch-resize': BatchResizeTool,
+  'batch-convert': BatchConvertTool,
+  'exif-studio': ExifStudioTool,
+
+  // Q6 — the viewers batch.
+  'hex-view': HexViewTool,
+  'font-view': FontViewTool,
+  'log-view': LogViewTool,
+  'svg-view': SvgViewTool,
+  'eml-view': EmlViewTool,
+  'midi-view': MidiViewTool,
+
+  // Q6 — codes, converters and security.
+  'barcode-reader': BarcodeReaderTool,
+  'gtin-check': GtinCheckTool,
+  datamatrix: DataMatrixTool,
+  aztec: AztecTool,
+  'url-encode': UrlEncodeTool,
+  'html-entities': HtmlEntitiesTool,
+  epoch: EpochTool,
+  'recipe-units': RecipeUnitsTool,
+  'case-convert': CaseConvertTool,
+  coords: CoordsTool,
+  totp: TotpTool,
+  'hmac-signer': HmacSignerTool,
+  shamir: ShamirTool,
+  steganography: SteganographyTool,
 }
 

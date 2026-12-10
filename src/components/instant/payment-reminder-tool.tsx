@@ -372,7 +372,7 @@ export function PaymentReminderTool() {
                     days === 0
                       ? 'bg-muted text-muted-foreground'
                       : days <= 7
-                        ? 'bg-amber-500/15 text-amber-600'
+                        ? 'bg-amber-500/15 text-amber-800'
                         : 'bg-destructive/10 text-destructive',
                   )}
                 >

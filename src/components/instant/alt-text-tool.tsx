@@ -321,7 +321,7 @@ export function AltTextTool() {
           device…
         </p>
       )}
-      {readError && <p className="mt-3 text-sm text-destructive">{readError}</p>}
+      {readError && <p role="alert" className="mt-3 text-sm text-destructive">{readError}</p>}
 
       {file && (
         <figure className="mt-4">

@@ -280,7 +280,7 @@ export function PasswordStrengthTool() {
             <div className="h-2 rounded-full bg-muted overflow-hidden" role="img" aria-label={`Strength: ${meta.label}`}>
               <div
                 className={`h-full transition-all duration-300 ${
-                  a.score === 0 ? 'bg-red-500' : a.score === 1 ? 'bg-orange-500' : a.score === 2 ? 'bg-amber-500' : a.score === 3 ? 'bg-emerald-500' : 'bg-green-600'
+                  a.score === 0 ? 'bg-red-500' : a.score === 1 ? 'bg-orange-600' : a.score === 2 ? 'bg-amber-600' : a.score === 3 ? 'bg-emerald-600' : 'bg-green-600'
                 }`}
                 style={{ width: `${Math.min(100, (a.score / 4) * 100 + (a.score > 0 ? 4 : 2))}%` }}
               />

@@ -759,7 +759,7 @@ export function PlaygroundTool() {
           <div className="max-h-48 overflow-y-auto font-mono text-xs space-y-0.5" aria-live="polite">
             {logs.length === 0 && <p className="text-muted-foreground py-2">console.log output and errors appear here.</p>}
             {logs.map((l) => (
-              <p key={l.id} className={l.level === 'error' ? 'text-red-600 dark:text-red-400' : l.level === 'warn' ? 'text-amber-600 dark:text-amber-400' : ''}>
+              <p key={l.id} className={l.level === 'error' ? 'text-red-600 dark:text-red-400' : l.level === 'warn' ? 'text-amber-700 dark:text-amber-400' : ''}>
                 <span className="opacity-50 mr-2">{l.level}</span>
                 {l.text}
               </p>

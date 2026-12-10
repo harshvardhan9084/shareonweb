@@ -1,5 +1,6 @@
 // /api/ai/[task] — the AI tools' single gateway. Tasks: summarize, chat-doc,
-// email, meeting-notes, translate, grammar, flashcards, quiz, math, alt-text.
+// email, meeting-notes, translate, grammar, flashcards, quiz, math, alt-text,
+// tts-file.
 // Everything
 // the owner asked of this layer lives here or in the two libs it composes
 // (ai-limiter: layered rate limiting; ai-providers: the dual-key provider
@@ -28,7 +29,7 @@ const HISTORY_CAP = 6 // chat turns kept
 // and rides the vision mirror below — same env pool, same guarantees (see
 // its note). ai-providers.ts does not take image parts, and the route may
 // not edit that lib, so the mirror lives here.
-type GatewayTask = AiTask | 'alt-text'
+type GatewayTask = AiTask | 'alt-text' | 'tts-file'
 
 const IMAGE_CAP_BYTES = 8_000_000 // honest ~8 MB ceiling on the decoded image
 
@@ -43,6 +44,9 @@ const MAX_TOKENS: Record<GatewayTask, number> = {
   quiz: 2000,
   math: 1600,
   'alt-text': 1000,
+  // tts-file never reaches runAi (it speaks, it does not write) — the entry
+  // exists only so the Record type stays total over the task union.
+  'tts-file': 0,
 }
 
 const TASKS: GatewayTask[] = [
@@ -56,6 +60,7 @@ const TASKS: GatewayTask[] = [
   'quiz',
   'math',
   'alt-text',
+  'tts-file',
 ]
 
 function clientIp(req: NextRequest): string {
@@ -100,6 +105,10 @@ interface Body {
   // when the response returns — nothing about it is logged or stored.
   image?: string
   mime?: string
+  // tts-file only: the voice pack name (validated against TTS_VOICES) and a
+  // speaking-rate clamped to the service's 0.5-2.0 range.
+  voice?: string
+  speed?: number
 }
 
 const SYSTEMS: Record<GatewayTask, string> = {
@@ -123,6 +132,9 @@ const SYSTEMS: Record<GatewayTask, string> = {
     'You are a careful math tutor inside ShareOnWeb. Solve the given problem exactly — never invent numbers, never skip a step silently. Work symbolically where possible, show each step in order with a short reason, and state the final answer on its own line prefixed "Answer:". Where cheap, verify by substitution and say so. If the problem is ambiguous or under-specified, say exactly what is unclear instead of guessing. Keep the user\'s language. Output plain text only — no markdown fences.',
   'alt-text':
     'You write alt text for screen readers inside ShareOnWeb, a privacy-first toolbox. Describe only what the image shows: no invented facts, no speculation about intent, no commentary about the task. Output ONLY a valid JSON object with keys "alts" and "description" — "alts" is an array of exactly 3 concise alternative-text candidates (each at most 125 characters, descriptive, never starting with "Image of" or "Picture of"), "description" is a 2-4 sentence longer description of what the image shows. No markdown fences, no commentary.',
+  // tts-file is audio, not text: it never reaches the provider pool, so its
+  // system entry stays empty by the same total-type reasoning as MAX_TOKENS.
+  'tts-file': '',
 }
 
 /* ------------------------------------------------------------------ */
@@ -358,7 +370,114 @@ async function runVisionAi(args: {
   throw new AiUnavailableError('the AI providers are rate-limited right now', 60)
 }
 
-function taskPrompt(task: GatewayTask, b: Body): string | null {
+/* ------------------------------------------------------------------ */
+/* tts-file — the gateway's one audio task                              */
+/*                                                                      */
+/* Text comes in, spoken WAV chunks come out. The SDK caps one request  */
+/* at 1024 characters, so the text is split at sentence boundaries      */
+/* server-side, spoken chunk by chunk, and returned as base64 WAV —     */
+/* the client decodes and stitches them into one file with the audio    */
+/* kit's WAV encoder. Rules identical to the rest of the gateway: the   */
+/* input is capped before any provider traffic, the limiter and the     */
+/* one concurrency slot apply, and nothing about the text is logged     */
+/* or stored.                                                           */
+/* ------------------------------------------------------------------ */
+
+const TTS_TEXT_CAP = 4_000 // chars of input per run (≈ 4 spoken chunks)
+const TTS_CHUNK_CHARS = 1_000 // the service's own per-request ceiling is 1024
+const TTS_MAX_CHUNKS = 4
+const TTS_VOICES = ['tongtong', 'chuichui', 'xiaochen', 'jam', 'kazi', 'douji', 'luodo'] as const
+
+type TtsVoice = (typeof TTS_VOICES)[number]
+
+/** Sentence-boundary chunking for speech: a chunk is as long as the service
+ *  accepts, never cuts a sentence open unless one sentence alone exceeds it. */
+function splitTtsChunks(text: string): string[] {
+  const sentences = text.match(/[^.!?…\n]+[.!?…]+\s*|[^.!?…\n]+$/g) ?? [text]
+  const chunks: string[] = []
+  let cur = ''
+  for (const s of sentences) {
+    if ((cur + s).length <= TTS_CHUNK_CHARS) {
+      cur += s
+      continue
+    }
+    if (cur.trim()) chunks.push(cur.trim())
+    if (s.length <= TTS_CHUNK_CHARS) {
+      cur = s
+    } else {
+      // One sentence longer than the cap: split it on words instead.
+      let piece = ''
+      for (const w of s.split(/\s+/)) {
+        if ((piece + ' ' + w).trim().length <= TTS_CHUNK_CHARS) {
+          piece = (piece + ' ' + w).trim()
+        } else {
+          if (piece) chunks.push(piece)
+          piece = w
+        }
+      }
+      cur = piece
+    }
+  }
+  if (cur.trim()) chunks.push(cur.trim())
+  return chunks
+}
+
+/** tts-file's input guards — before any quota is consumed, each refusal
+ *  names exactly what to fix. Same { error, status } shape as altTextGuard. */
+function ttsGuard(b: Body): { error: string; status: number } | null {
+  const text = typeof b.text === 'string' ? b.text.trim() : ''
+  if (text.length < 2) {
+    return { error: 'Write something first — the file needs words to speak.', status: 400 }
+  }
+  if (text.length > TTS_TEXT_CAP) {
+    return {
+      error: `This page generates up to ${TTS_TEXT_CAP.toLocaleString()} characters per run — trim the text or split it into parts.`,
+      status: 413,
+    }
+  }
+  if (splitTtsChunks(text).length > TTS_MAX_CHUNKS) {
+    return {
+      error: `This text would need more than ${TTS_MAX_CHUNKS} speech chunks — keep it within ${TTS_TEXT_CAP.toLocaleString()} characters.`,
+      status: 413,
+    }
+  }
+  if (b.voice != null && !TTS_VOICES.includes(b.voice as TtsVoice)) {
+    return { error: 'Pick one of the listed voice packs.', status: 400 }
+  }
+  return null
+}
+
+/** Speak every chunk with the SDK and hand back base64 WAV. The voice and
+ *  speed returned are the canonical ones the client should disclose. */
+async function runTtsTask(
+  b: Body,
+): Promise<{ chunks: string[]; voice: TtsVoice; speed: number }> {
+  const text = (b.text || '').trim()
+  const voice: TtsVoice = TTS_VOICES.includes(b.voice as TtsVoice) ? (b.voice as TtsVoice) : 'tongtong'
+  const rawSpeed = typeof b.speed === 'number' && Number.isFinite(b.speed) ? b.speed : 1
+  const speed = Math.min(2, Math.max(0.5, rawSpeed))
+  const parts = splitTtsChunks(text)
+  const { default: ZAI } = await import('z-ai-web-dev-sdk')
+  const zai = await ZAI.create()
+  const chunks: string[] = []
+  for (const part of parts) {
+    const response = await zai.audio.tts.create({
+      input: part,
+      voice,
+      speed,
+      response_format: 'wav',
+      stream: false,
+    })
+    const ab = await response.arrayBuffer()
+    if (ab.byteLength === 0) {
+      throw new AiUnavailableError('the speech service returned silence')
+    }
+    chunks.push(Buffer.from(new Uint8Array(ab)).toString('base64'))
+  }
+  return { chunks, voice, speed }
+}
+
+function taskPrompt(task: Exclude<GatewayTask, 'tts-file'>, b: Body): string | null {
   switch (task) {
     case 'summarize': {
       const src = (b.text || '').trim()
@@ -519,6 +638,68 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ task: stri
     const guard = altTextGuard(body)
     if (guard) {
       return NextResponse.json({ ok: false, error: guard.error }, { status: guard.status })
+    }
+  }
+
+  // tts-file returns audio, not text, so it never reaches taskPrompt/runAi —
+  // it gets its own guard, the same limiter, the same one concurrency slot,
+  // and the same refusal taxonomy before any speech service traffic.
+  if (task === 'tts-file') {
+    const guard = ttsGuard(body)
+    if (guard) {
+      return NextResponse.json({ ok: false, error: guard.error }, { status: guard.status })
+    }
+    const decision = await consumeAiLimit(clientIp(req))
+    if (!decision.allowed) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            decision.retryAfter && decision.retryAfter > 120
+              ? 'The free daily AI quota is used up. The meter resets at midnight UTC.'
+              : 'Too many requests in a short window — try again shortly.',
+        },
+        { status: 429, headers: rateHeaders(decision) },
+      )
+    }
+    const slot = await acquireSlot()
+    if (slot === 'busy') {
+      return NextResponse.json(
+        { ok: false, error: 'The AI tools are busy right now — a moment, then try again.' },
+        { status: 429, headers: { ...rateHeaders(decision), 'Retry-After': '15' } },
+      )
+    }
+    try {
+      const out = await runTtsTask(body)
+      return NextResponse.json(
+        {
+          ok: true,
+          audio: out.chunks,
+          voice: out.voice,
+          speed: out.speed,
+          meta: { provider: 'tts', model: out.voice },
+        },
+        { headers: rateHeaders(decision) },
+      )
+    } catch (err) {
+      if (err instanceof AiUnavailableError) {
+        return NextResponse.json(
+          { ok: false, error: err.message },
+          {
+            status: err.retryAfterSec ? 429 : 503,
+            headers: {
+              ...rateHeaders(decision),
+              ...(err.retryAfterSec ? { 'Retry-After': String(err.retryAfterSec) } : {}),
+            },
+          },
+        )
+      }
+      return NextResponse.json(
+        { ok: false, error: 'The speech service could not finish this text. Nothing was stored.' },
+        { status: 503, headers: rateHeaders(decision) },
+      )
+    } finally {
+      releaseSlot()
     }
   }
 

@@ -250,7 +250,7 @@ export function InventoryManagerTool() {
         </div>
         <div className={cn('rounded-xl border bg-card p-3.5', lowCount > 0 && 'border-amber-500/50 bg-amber-500/10')}>
           <p className="text-xs text-muted-foreground">Low stock</p>
-          <p className={cn('mt-0.5 text-lg font-bold tabular-nums', lowCount > 0 && 'text-amber-600')}>{lowCount}</p>
+          <p className={cn('mt-0.5 text-lg font-bold tabular-nums', lowCount > 0 && 'text-amber-800')}>{lowCount}</p>
         </div>
       </div>
 
@@ -344,11 +344,11 @@ export function InventoryManagerTool() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className={cn('text-lg font-bold leading-none tabular-nums', low && 'text-amber-600')}>
+                    <p className={cn('text-lg font-bold leading-none tabular-nums', low && 'text-amber-800')}>
                       {it.qty}
                       <span className="ml-1 text-xs font-medium text-muted-foreground">{it.unit}</span>
                     </p>
-                    {low && <p className="mt-0.5 text-[11px] font-semibold text-amber-600">low — reorder at {it.reorderAt}</p>}
+                    {low && <p className="mt-0.5 text-[11px] font-semibold text-amber-800">low — reorder at {it.reorderAt}</p>}
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Button size="sm" variant="outline" className="h-9 gap-1" onClick={() => move(it.id, -1)} aria-label={`Stock out ${it.name}`}>

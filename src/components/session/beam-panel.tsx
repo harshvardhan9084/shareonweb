@@ -220,14 +220,11 @@ export function BeamPanel({ client, texts, sentIdsRef, onSend, onClear, connecte
                         aria-label="Copy this text"
                       >
                         {copiedId === item.id ? (
-                          <>
-                            <Check className="size-3.5 text-primary" aria-hidden="true" /> Copied
-                          </>
+                          <Check className="size-3.5 text-primary" aria-hidden="true" />
                         ) : (
-                          <>
-                            <Copy className="size-3.5" aria-hidden="true" /> Copy
-                          </>
+                          <Copy className="size-3.5" aria-hidden="true" />
                         )}
+                        <span role="status">{copiedId === item.id ? 'Copied' : 'Copy'}</span>
                       </Button>
                     </div>
                   </li>

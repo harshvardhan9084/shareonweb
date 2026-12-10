@@ -1,0 +1,76 @@
+{
+  "generatedAt": "2026-12-10T18:41:01.517Z",
+  "mode": "dev-server",
+  "commit": "7e6d38b",
+  "url": "http://localhost:3000",
+  "results": [
+    {
+      "tool": "image",
+      "metric": "open-to-interactive",
+      "valueMs": 1382,
+      "threshold": "1800 ms",
+      "pass": true,
+      "note": "first (cold) navigation 1735 ms — median of 3 measured passes (runs 1486, 1382, 1248 ms)"
+    },
+    {
+      "tool": "pdf",
+      "metric": "open-to-interactive",
+      "valueMs": 1296,
+      "threshold": "1800 ms",
+      "pass": true,
+      "note": "first (cold) navigation 1486 ms — median of 3 measured passes (runs 1504, 1296, 1102 ms)"
+    },
+    {
+      "tool": "hash",
+      "metric": "open-to-interactive",
+      "valueMs": 1384,
+      "threshold": "1800 ms",
+      "pass": true,
+      "note": "first (cold) navigation 1487 ms — median of 3 measured passes (runs 1385, 1384, 996 ms)"
+    },
+    {
+      "tool": "json",
+      "metric": "open-to-interactive",
+      "valueMs": 986,
+      "threshold": "1800 ms",
+      "pass": true,
+      "note": "first (cold) navigation 1827 ms — median of 3 measured passes (runs 986, 943, 1255 ms)"
+    },
+    {
+      "tool": "document-scanner",
+      "metric": "open-to-interactive",
+      "valueMs": 1225,
+      "threshold": "1800 ms",
+      "pass": true,
+      "note": "first (cold) navigation 1700 ms — median of 3 measured passes (runs 1348, 1225, 1113 ms)"
+    },
+    {
+      "tool": "video-to-audio",
+      "metric": "open-to-interactive",
+      "valueMs": 1467,
+      "threshold": "1800 ms",
+      "pass": true,
+      "note": "first (cold) navigation 1726 ms — median of 3 measured passes (runs 1467, 1358, 1661 ms)"
+    },
+    {
+      "tool": "duotone",
+      "metric": "input-to-proof",
+      "valueMs": 297,
+      "threshold": "800 ms",
+      "pass": true,
+      "note": "median of 5 keyboard-driven slider runs (max 341 ms; runs 311, 297, 293, 296, 341) — includes the tool's 250 ms proof debounce"
+    },
+    {
+      "tool": "hash",
+      "metric": "memory-delta-50mb",
+      "valueBytes": 145018644,
+      "threshold": "250 MB",
+      "pass": true
+    }
+  ],
+  "summary": {
+    "pass": 8,
+    "fail": 0,
+    "skipped": 0
+  }
+}
