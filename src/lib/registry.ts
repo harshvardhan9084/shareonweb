@@ -22,6 +22,7 @@ import { DATA_A_APPS } from '@/lib/registry-fragments/data-a'
 import { DATA_B_APPS } from '@/lib/registry-fragments/data-b'
 import { IMAGE_TOOLS_APPS } from '@/lib/registry-fragments/images'
 import { AI_TOOLS_APPS } from '@/lib/registry-fragments/ai'
+import { SCAN_APPS } from '@/lib/registry-fragments/scan'
 
 export type AppCategory =
   | 'transfer'
@@ -115,6 +116,14 @@ export interface AppDef {
   deviceNote?: string
   /** Live tools to suggest instead, for coming-soon tools. */
   relatedLive?: string[]
+  /**
+   * Q3 share/file-handoff: lowercase extensions (with dot) this tool can
+   * actually open as input — the honest basis for "open in <tool>" handoffs
+   * when a file arrives via the OS share target or a PWA file launch.
+   * Every claim was checked against the tool's real input; absent means the
+   * tool takes no file input today.
+   */
+  accepts?: string[]
   /** Modes of this tool. Absent = the tool is its own single mode. */
   variants?: AppVariant[]
   /** Variant used by one-click starts that only name the tool. */
@@ -1158,6 +1167,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'images',
     status: 'live',
+    accepts: ['.png', '.jpg', '.jpeg', '.webp', '.gif'],
     tagline: 'Compress, convert, resize, crop with a draggable box, rotate finely, flip, pixelate and turn black & white — batch, local, instant.',
     description:
       'One image workbench with eight modes: shrink photos to a target size or quality, convert between PNG, JPEG and WebP, resize whole batches, crop with a draggable box on a live preview, straighten shots with fine rotation, flip them horizontally or vertically, pixelate and turn black & white. A live preview re-renders the first image with your current settings on every tweak — the result you see is the file you save. Every pixel is processed on this device with the browser\u2019s own encoder — your photos are never uploaded to anyone.',
@@ -1393,6 +1403,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'files',
     status: 'live',
+    accepts: ['.pdf'],
     tagline: 'Merge, organize, rotate and split PDFs \u2014 with a visible page for every move.',
     description:
       'Drop one PDF and rearrange it page by page with live thumbnails \u2014 reorder, rotate, delete. Drop two or more and they merge in your chosen order. Splitting is precise: extract ranges like 1-3, 7 or cut the file every N pages and take the parts as a ZIP. All of the surgery happens on this device with pdf-lib; nothing is uploaded.',
@@ -1426,6 +1437,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'viewers',
     status: 'live',
+    accepts: ['.pdf'],
     tagline: 'Read any PDF in the browser \u2014 page nav, zoom, rotation, full-document search.',
     description:
       'Open a PDF and just read it: crisp rendering with page navigation and a direct page box, fit-width or stepped zoom, view rotation, and a search that scans every page and tells you exactly which pages contain the phrase \u2014 click a hit to jump there. The file is rendered locally by pdf.js and never uploaded.',
@@ -1457,6 +1469,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'files',
     status: 'live',
+    accepts: ['.pdf'],
     tagline: 'Pull every word out of a PDF \u2014 per page, copyable, downloadable as .txt.',
     description:
       'Turn any text-based PDF into plain text: every page is read locally with pdf.js, shown page by page with character counts, and exported either as one continuous .txt or a page-marked one. Scanned image-only PDFs are detected and reported honestly \u2014 no fake OCR, no silent empty results.',
@@ -1487,6 +1500,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'files',
     status: 'live',
+    accepts: ['.png', '.jpg', '.jpeg', '.webp', '.gif'],
     tagline: 'Turn photos and scans into one ordered PDF \u2014 A4 or Letter, margins included.',
     description:
       'Feed in JPEG, PNG, WebP, GIF, BMP or AVIF images and get one PDF with each image on its own page, in your chosen order. Page size is A4, US Letter or exactly the image; orientation follows the image or your pick; margins and JPEG quality are yours to set. Phone photos arrive straight-side-up \u2014 EXIF rotation is applied before embedding. Built locally with pdf-lib.',
@@ -1520,6 +1534,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'viewers',
     status: 'live',
+    accepts: ['.docx', '.xlsx', '.xls'],
     tagline: 'Read Word, Excel and CSV files in the browser \u2014 convert them too.',
     description:
       'Open .docx, .xlsx, .xls and .csv files without installing anything: Word documents render as formatted HTML inside a locked-down sandbox (headings, lists, tables, images), spreadsheets show as a grid with sheet tabs. Convert on the way out \u2014 DOCX to HTML or plain text, CSV to XLSX, any sheet to CSV. Everything is parsed locally with mammoth and SheetJS.',
@@ -2539,6 +2554,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'files',
     status: 'live',
+    accepts: ['.csv', '.tsv'],
     tagline: 'CSV to JSON and back with a real RFC 4180 parser — quoted fields, CRLF, any delimiter, type inference, malformed-quote warnings — all in this tab.',
     description:
       'The conversion behind half of all spreadsheet-and-API work, done properly instead of with split(","). A real RFC 4180 parser handles quoted fields, escaped quotes, embedded commas and newlines, CRLF endings and your choice of delimiter (comma, semicolon, tab, pipe) — and it warns honestly about unclosed quotes instead of silently mangling the row. CSV→JSON uses your header row as keys (or index keys when there is none), with optional type inference turning "42" into 42 and "true" into true. JSON→CSV flattens an array of objects across the union of all keys, stringifying nested values so nothing is dropped. A table viewer shows the parsed grid before you commit, and both directions export: download the JSON, download the CSV, copy either. Files, pastes and conversions never leave this tab.',
@@ -2710,6 +2726,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'converters',
     status: 'live',
+    accepts: ['.pdf'],
     tagline: 'Render every PDF page to PNG or JPG at 1×, 2× or 3× scale, preview each one, download a page or the whole set as a ZIP — rendered by pdf.js on this device.',
     description:
       'The reverse of images-to-PDF and the honest way to get pictures out of a document: the same pdf.js engine Firefox uses renders each page to a canvas at the scale you pick (1× ≈ 72 dpi screen, 2× and 3× for print work), and the page exports as PNG (lossless) or JPG with a quality slider. Every page gets a live thumbnail in a grid before you commit; download one page or pack the whole run into a ZIP named after the file. Pages render sequentially with a visible progress count, so a 100-page document does not freeze the tab — and the honest cap is memory, stated plainly when a very large file hits it. The PDF never leaves this device: it is read into this tab\u2019s memory, rasterized here, and written back out as downloads.',
@@ -2915,6 +2932,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'text',
     status: 'live',
+    accepts: ['.md', '.txt'],
     tagline: 'Write Markdown with a live preview, a table generator and clean HTML export — rendered by a built-in engine that escapes raw HTML by default.',
     description:
       'A Markdown workbench for READMEs, blog drafts and documentation: the editor sits beside a live preview rendered by a built-in engine covering what people actually write — headings through h6, bold, italic, strikethrough, inline code and fenced code blocks with a language label, links and images, blockquotes, horizontal rules, ordered and unordered lists with nesting, and GFM tables with alignment. Raw HTML is escaped by default — pasted <script> renders as text, which is the safe default for a tool you paste other people\u2019s text into — with an explicit allow-HTML switch when you genuinely want it. The table generator builds aligned GFM tables from a rows × columns grid so the syntax nobody remembers is one click. Exports: standalone HTML (a complete styled document, not a fragment), raw HTML, or the Markdown itself; stats for words, characters and lines update live. Everything renders in this tab.',
@@ -3153,6 +3171,7 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'files',
     status: 'live',
+    accepts: ['.pdf'],
     tagline: 'Shrink PDFs by rasterizing pages at your chosen scale and JPEG quality and rebuilding the file with pdf-lib — with an honest before/after verdict either way.',
     description:
       'The rasterization route, stated plainly: every page is rendered by pdf.js at a chosen scale (0.75× to 2×), encoded as JPEG at a chosen quality (30–95%), and the images are rebuilt into a fresh PDF at the original page size — genuinely shrinking scan-heavy and photo-heavy files, often by a lot. The page tells the truth in both directions: a vector-heavy file (text, line art) can come out LARGER, and the result card names that outcome instead of pretending, with the recommendation to keep the original. The honest cost is on the page before you run it: rasterized pages are images, so text stops being selectable and searchable. Page dimensions stay at the original print size regardless of render scale — only the pixel density changes. Progress reports per page, settings re-run on the loaded file, and the whole pipeline (pdf.js render, pdf-lib rebuild) runs in this tab with no upload step.',
@@ -5367,6 +5386,7 @@ export const APPS: AppDef[] = [
   ...DATA_B_APPS,
   ...IMAGE_TOOLS_APPS,
   ...AI_TOOLS_APPS,
+  ...SCAN_APPS,
 ]
 
 // ---------------------------------------------------------------------------

@@ -16,6 +16,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { downloadBlob } from '@/components/instant/instant-kit'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { toast } from 'sonner'
+import { peekIncoming, subscribeIncoming, takeIncoming } from '@/lib/incoming-file'
 import { useDraft } from '@/hooks/use-draft'
 import { cn } from '@/lib/utils'
 
@@ -342,6 +344,35 @@ export function MarkdownTool() {
   const [tableCols, setTableCols] = useState('3')
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null)
   const editorRef = useRef<HTMLTextAreaElement>(null)
+
+  // Q3 share/launch adoption: an .md/.txt opened via the OS ("Open with")
+  // or shared into the app replaces the draft once hydration settles — the
+  // explicit share is the newer intent. Nothing else reads the mailbox.
+  useEffect(() => {
+    if (!hydrated) return
+    const adopt = () => {
+      const incoming = peekIncoming()
+      const file = incoming?.files?.[0]
+      if (!file) return
+      if (!/\.(md|markdown|txt)$/i.test(file.name)) {
+        takeIncoming()
+        toast.error(`${file.name} is not a markdown or text file — it wasn't opened.`)
+        return
+      }
+      takeIncoming()
+      void file
+        .text()
+        .then((t) => {
+          queueMicrotask(() => {
+            setText(t)
+            toast.info(`opened ${file.name} from your share`)
+          })
+        })
+        .catch(() => toast.error(`could not read ${file.name}.`))
+    }
+    adopt()
+    return subscribeIncoming(adopt)
+  }, [hydrated, setText])
 
   // Mirror of the hook's debounced write: once hydration has happened, flip
   // the saved clock when the autosave lands (same delay, so the label only

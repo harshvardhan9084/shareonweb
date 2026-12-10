@@ -6,9 +6,10 @@
 // unclosed quotes, and downloads built from the same parsed arrays the
 // table renders. Everything runs in this tab.
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Download } from 'lucide-react'
 import { toast } from 'sonner'
+import { peekIncoming, subscribeIncoming, takeIncoming } from '@/lib/incoming-file'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -229,6 +230,33 @@ export function CsvTool() {
   const [settings, set] = useToolSettings<CsvSettings>('csv', DEFAULTS)
   const { dir, delimChoice, quote, hasHeader, inferTypes, outputFormat, previewRows } = settings
   const [input, setInput] = useState('name,role,tags\n"Asha, senior",lead,"on-call,\n rotations"\nBen,reviewer,\nChen,reviewer,')
+
+  // Q3 share/launch adoption: a .csv/.tsv opened via the OS or shared into
+  // the app lands in the input panel the same way a paste would.
+  useEffect(() => {
+    const adopt = () => {
+      const incoming = peekIncoming()
+      const file = incoming?.files?.[0]
+      if (!file) return
+      if (!/\.(csv|tsv)$/i.test(file.name)) {
+        takeIncoming()
+        toast.error(`${file.name} is not a CSV or TSV file — it wasn't opened.`)
+        return
+      }
+      takeIncoming()
+      void file
+        .text()
+        .then((t) => {
+          queueMicrotask(() => {
+            setInput(t)
+            toast.info(`opened ${file.name} from your share`)
+          })
+        })
+        .catch(() => toast.error(`could not read ${file.name}.`))
+    }
+    adopt()
+    return subscribeIncoming(adopt)
+  }, [setInput])
   const [copied, setCopied] = useState(false)
 
   // Auto mode: sniff the delimiter from the pasted text; a manual choice

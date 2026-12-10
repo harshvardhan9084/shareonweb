@@ -11,6 +11,11 @@
  *
  * Also exposes an internal-only HTTP POST /close/:code endpoint (guarded by
  * the `x-relay-key` header) to manually end a session.
+ *
+ * Q3 additions (all in-memory, NEVER persisted to the store): a bounded
+ * per-room replay ring of sanitized broadcasts for reconnect continuity, a
+ * host-enforced waiting-room gate, per-participant idle presence, and
+ * degraded-health reporting (relay:health event + /healthz).
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { Server, type Socket } from "socket.io";
@@ -173,6 +178,11 @@ const EVENT_RATE_CLASS: Record<string, { cls: RateClass; mode: "ack" | "silent" 
   "file:remove": { cls: "generic", mode: "ack" },
   "file:chunk": { cls: "fileChunk", mode: "ack" },
   "file:pull": { cls: "filePull", mode: "ack" },
+  // Q3 host controls + idle presence ride the existing generic bucket
+  "room:gate": { cls: "generic", mode: "ack" },
+  "wait:decide": { cls: "generic", mode: "ack" },
+  "room:muteall": { cls: "generic", mode: "ack" },
+  "presence:idle": { cls: "generic", mode: "ack" },
 };
 const RATE_KEY_IDLE_MS = 60_000; // buckets idle this long are pruned
 const socketRates = new Map<string, { tokens: number; updated: number }>();
@@ -190,7 +200,13 @@ function consumeRate(socketId: string, cls: RateClass): boolean {
     bucket.tokens = Math.min(cfg.capacity, bucket.tokens + ((now - bucket.updated) / 1000) * cfg.refillPerSec);
   }
   bucket.updated = now;
-  if (bucket.tokens < 1) return false;
+  if (bucket.tokens < 1) {
+    // Q3 health signal: remember the throttled event; the health tick prunes
+    // the sliding window and flags 'rate-limit-storm' past RATE_STORM_LIMIT.
+    if (rateStormSamples.length < RATE_STORM_SAMPLE_CAP) rateStormSamples.push(now);
+    if (rateStormSamples.length === RATE_STORM_LIMIT + 1) refreshHealth(); // just crossed
+    return false;
+  }
   bucket.tokens -= 1;
   return true;
 }
@@ -229,6 +245,8 @@ interface Participant {
   name: string;
   device: Device;
   joinedAt: string; // ISO string
+  /** Q3: this device's self-reported idle flag (presence:idle). */
+  idle?: boolean;
 }
 
 interface TextItem {
@@ -324,6 +342,28 @@ interface SessionMeta {
   closed: boolean;
 }
 
+/** Q3: one parked waiting-room arrival (gate on), keyed by waitId. */
+interface WaitingEntry {
+  waitId: string;
+  clientId: string;
+  name: string;
+  device: Device;
+  joinedAt: number; // ms — PendingJoin.joinedAt rides as a number
+  socketId: string;
+  /** Original join flags — admission completes the join with the same
+   *  snapshot shape (lean/fat) and replay the parked client asked for. */
+  leanFiles: boolean;
+  wantsReplay: boolean;
+}
+
+/** Q3 resilience: one SANITIZED room broadcast kept for reconnect
+ *  continuity. Memory only — never persisted to the store. */
+interface ReplayEvent {
+  seq: number;
+  type: string;
+  payload: Record<string, unknown>;
+}
+
 interface Room {
   code: string;
   createdAt: string;
@@ -337,6 +377,11 @@ interface Room {
   appEvents: AppEventRow[]; // persisted custom events for late joiners
   eventSeq: number; // last seq stamped onto a persisted app event
   hookResponse: HookResponseConfig | null; // what /api/hook/:code answers with
+  gate: { enabled: boolean }; // Q3 waiting-room gate (live-only, never persisted)
+  waiting: Map<string, WaitingEntry>; // Q3 parked gate arrivals by waitId (live-only)
+  knownClients: Set<string>; // Q3 clientIds ever admitted — reconnects bypass the gate (live-only)
+  replay: ReplayEvent[]; // Q3 sanitized-broadcast ring for reconnect continuity (live-only)
+  replaySeq: number; // Q3 last seq stamped onto a replay entry
   emptySince: number | null; // timestamp when participant count went to 0
 }
 
@@ -395,12 +440,99 @@ async function flushDirtyRooms(): Promise<void> {
       // the store so the persisted write never re-serializes multi-MB state.
       const { snapshot, json } = buildRoomSnapshot(room as unknown as SnapshotRoomInput);
       await store.putRoom(snapshot, roomTtlSec(code), json);
+      noteStoreWrite(true); // Q3 health: a clean write resets the failure streak
     } catch (err) {
       console.error(`[relay-service] failed to persist room ${code}:`, err);
       dirtyRooms.add(code); // retried on the next flush tick
+      noteStoreWrite(false); // Q3 health: count consecutive persistence failures
     }
   }
 }
+
+// ---------------------------------------------------------------------------
+// Q3 degraded health (Watchdog escalation honesty) — memory only
+//
+// Three machine-readable signals flip short reason codes on:
+//   store-write-failures — 3 consecutive persistence write errors
+//   memory-pressure      — rss above 1.5 GB (re-checked in the sweep timer)
+//   rate-limit-storm     — more than 300 rate-limited events in 60s
+// Every change of the reasons list broadcasts io.emit('relay:health',
+// {ok, reasons}) to ALL sockets; /healthz mirrors the same snapshot. A
+// cleared reason must stay clear for RECOVERY_CONFIRM_MS before the ok
+// broadcast goes out, so a flapping signal never spams every device.
+// ---------------------------------------------------------------------------
+const MEMORY_PRESSURE_BYTES = Math.round(1.5 * 1024 * 1024 * 1024);
+const RATE_STORM_LIMIT = 300;
+const RATE_STORM_WINDOW_MS = 60_000;
+const RATE_STORM_SAMPLE_CAP = 2_000; // far past the limit; bounds the sample array
+const RECOVERY_CONFIRM_MS = 60_000;
+const HEALTH_REASON_ORDER = ["store-write-failures", "memory-pressure", "rate-limit-storm"] as const;
+const relayHealth: { ok: boolean; reasons: string[] } = { ok: true, reasons: [] };
+const healthActive = new Set<string>();
+const healthClearedAt = new Map<string, number>();
+let storeWriteFailures = 0;
+let memoryPressure = false;
+const rateStormSamples: number[] = [];
+
+/** Recompute the health reason set; broadcast relay:health on any change. */
+function refreshHealth(): void {
+  const now = Date.now();
+  while (rateStormSamples.length > 0 && now - rateStormSamples[0] > RATE_STORM_WINDOW_MS) {
+    rateStormSamples.shift();
+  }
+  const desired = new Set<string>();
+  if (storeWriteFailures >= 3) desired.add("store-write-failures");
+  if (memoryPressure) desired.add("memory-pressure");
+  if (rateStormSamples.length > RATE_STORM_LIMIT) desired.add("rate-limit-storm");
+
+  let changed = false;
+  for (const reason of desired) {
+    if (!healthActive.has(reason)) {
+      healthActive.add(reason);
+      changed = true;
+    }
+    healthClearedAt.delete(reason);
+  }
+  for (const reason of Array.from(healthActive)) {
+    if (desired.has(reason)) continue;
+    // Pending recovery: confirmed only after the reason stays clear long
+    // enough to prove the signal actually recovered.
+    const clearedAt = healthClearedAt.get(reason) ?? now;
+    if (now - clearedAt >= RECOVERY_CONFIRM_MS) {
+      healthActive.delete(reason);
+      healthClearedAt.delete(reason);
+      changed = true;
+    } else {
+      healthClearedAt.set(reason, clearedAt);
+    }
+  }
+  if (!changed) return;
+  relayHealth.reasons = HEALTH_REASON_ORDER.filter((r) => healthActive.has(r));
+  relayHealth.ok = relayHealth.reasons.length === 0;
+  io.emit("relay:health", { ok: relayHealth.ok, reasons: relayHealth.reasons });
+  console.log(
+    `[relay-service] health ${relayHealth.ok ? "recovered" : "degraded"}: ${relayHealth.reasons.join(", ") || "none"}`,
+  );
+}
+
+/** Track persistence writes: flag 'store-write-failures' after 3 consecutive
+ *  errors; any successful write resets the streak (and can clear the flag). */
+function noteStoreWrite(ok: boolean): void {
+  if (ok) {
+    if (storeWriteFailures !== 0) {
+      storeWriteFailures = 0;
+      refreshHealth();
+    }
+    return;
+  }
+  storeWriteFailures += 1;
+  if (storeWriteFailures === 3) refreshHealth(); // crossing the flag threshold
+}
+
+// Health tick: evaluates pending recoveries and prunes the rate-storm window
+// even when no new events arrive (a storm that simply stops must still clear).
+const healthTimer = setInterval(refreshHealth, 10_000);
+(healthTimer as unknown as { unref?: () => void }).unref?.();
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -507,6 +639,8 @@ async function handleControlRequest(req: IncomingMessage, res: ServerResponse): 
       rooms: rooms.size,
       sessions: sessions.size,
       store: store.kind,
+      // Q3 degraded-health mirror (top-level ok stays a pure liveness probe)
+      health: { ok: relayHealth.ok, reasons: relayHealth.reasons },
     });
     return true;
   }
@@ -671,6 +805,7 @@ async function handleControlRequest(req: IncomingMessage, res: ServerResponse): 
     if (room.participants.size === 0 && room.emptySince === null) room.emptySince = rateNow; // unviewed rooms still sweep
     persistAppEvent(room, envelope);
     io.to(code).emit("app:event", envelope);
+    recordReplay(room, "app:event", envelope); // Q3 replay ring (every app:event broadcast)
     touchRoom(code);
     console.log(`[relay-service] webhook ${method} ${url} -> ${code} (${rawBody.length}B)`);
 
@@ -732,8 +867,10 @@ async function handleControlRequest(req: IncomingMessage, res: ServerResponse): 
     sessions.set(meta.code, meta);
     try {
       await store.putSession(meta); // durable before the code is handed out
+      noteStoreWrite(true);
     } catch (err) {
       console.error(`[relay-service] failed to persist session ${meta.code}:`, err);
+      noteStoreWrite(false);
     }
     console.log(`[relay-service] session ${meta.code} registered (appId=${meta.appId})`);
     sendJson(res, 201, sessionResponse(meta));
@@ -796,9 +933,13 @@ async function handleControlRequest(req: IncomingMessage, res: ServerResponse): 
         return true;
       }
       meta.title = body.title.trim().slice(0, TITLE_MAX) || null;
-      store.putSession(meta).catch((err) =>
-        console.error(`[relay-service] failed to persist rename for ${code}:`, err),
-      );
+      store
+        .putSession(meta)
+        .then(() => noteStoreWrite(true))
+        .catch((err) => {
+          console.error(`[relay-service] failed to persist rename for ${code}:`, err);
+          noteStoreWrite(false);
+        });
       // Live-sync the rename to every device inside the session room so the
       // header title updates everywhere without a reload.
       io.to(code).emit("session:title", { code, title: meta.title });
@@ -838,6 +979,11 @@ function getOrCreateRoom(code: string): Room {
       appEvents: [],
       eventSeq: 0,
       hookResponse: null,
+      gate: { enabled: false }, // Q3: waiting-room gate, live-only
+      waiting: new Map(), // Q3: parked gate arrivals, live-only
+      knownClients: new Set(), // Q3: reconnect-bypass memory, live-only
+      replay: [], // Q3: reconnect-continuity ring, live-only
+      replaySeq: 0,
       emptySince: null,
     };
     rooms.set(code, room);
@@ -900,6 +1046,80 @@ function persistAppEvent(room: Room, envelope: AppEventRow): void {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Q3 reconnect-continuity replay ring (memory only — never persisted)
+//
+// Every room-wide broadcast of the continuity event set is appended here in
+// its SANITIZED broadcast shape (never the raw client payload). Rejoining
+// clients ask for it with `replay: true` in the join and receive only the
+// VOLATILE CONTINUITY types — strokes, texts, notes, polls and other
+// snapshot-borne state are deliberately NOT duplicated.
+// ---------------------------------------------------------------------------
+const REPLAY_RING_MAX = 120;
+const REPLAY_CAP_LINES = 20;
+// App-event types whose newest broadcast fully describes live-only state.
+const REPLAY_CONTINUITY_LAST = new Set([
+  "present:pointer",
+  "browse:pointer",
+  "browse:url",
+  "present:index",
+  "call:spotlight",
+  "call:ptt",
+  "clicker:state",
+]);
+
+/** Append one sanitized broadcast to the room's replay ring (bounded). */
+function recordReplay(room: Room, type: string, payload: unknown): void {
+  room.replay.push({
+    seq: ++room.replaySeq,
+    type,
+    payload: (payload ?? {}) as Record<string, unknown>,
+  });
+  if (room.replay.length > REPLAY_RING_MAX) {
+    room.replay.splice(0, room.replay.length - REPLAY_RING_MAX);
+  }
+}
+
+/**
+ * Extract the reconnect-continuity slice of the replay ring: the newest
+ * broadcast per volatile latest-state app type, the latest still-raised hand
+ * per sender (call:hand {raised, pid}), and the last 20 caption lines.
+ * Entries keep the app:event envelope shape clients already apply, wrapped
+ * as ReplayEvent {seq, type: 'app:event', payload: envelope}.
+ */
+function replayContinuity(room: Room): ReplayEvent[] {
+  const latest = new Map<string, ReplayEvent>();
+  const latestRaise = new Map<string, ReplayEvent>();
+  const capLines: ReplayEvent[] = [];
+  for (const ev of room.replay) {
+    if (ev.type !== "app:event") continue;
+    const envelope = ev.payload as unknown as {
+      type?: unknown;
+      from?: unknown;
+      payload?: unknown;
+    };
+    const appType = typeof envelope?.type === "string" ? envelope.type : "";
+    if (REPLAY_CONTINUITY_LAST.has(appType)) {
+      latest.set(appType, ev);
+    } else if (appType === "call:hand") {
+      const inner = (envelope.payload ?? {}) as { pid?: unknown; raised?: unknown };
+      let who = "?";
+      if (typeof inner.pid === "string" && inner.pid) who = inner.pid;
+      else if (typeof envelope.from === "string") who = envelope.from;
+      // "Latest raise per sender": a hand lowered before the drop must NOT
+      // come back raised after a reconnect.
+      if (inner.raised === true) latestRaise.set(who, ev);
+      else latestRaise.delete(who);
+    } else if (appType === "cap:line") {
+      capLines.push(ev);
+      if (capLines.length > REPLAY_CAP_LINES) capLines.shift();
+    }
+  }
+  const out = [...latest.values(), ...latestRaise.values(), ...capLines];
+  out.sort((a, b) => a.seq - b.seq); // original broadcast order — apply-path safe
+  return out;
+}
+
 function sortedParticipants(room: Room): Participant[] {
   return Array.from(room.participants.values()).sort((a, b) =>
     a.joinedAt < b.joinedAt ? -1 : a.joinedAt > b.joinedAt ? 1 : 0,
@@ -930,6 +1150,20 @@ function sanitizedPoll(poll: Poll) {
  */
 function roomStatePayload(room: Room, selfId: string, opts?: { leanFiles?: boolean }) {
   const leanFiles = opts?.leanFiles === true;
+  // Q3: the waiting-room gate rides every snapshot; the parked queue rides
+  // only in snapshots requested by the host (earliest joinedAt participant).
+  const roster = sortedParticipants(room);
+  const host = roster[0];
+  const waiting =
+    host && host.id === selfId
+      ? Array.from(room.waiting.values()).map((e) => ({
+          waitId: e.waitId,
+          clientId: e.clientId,
+          name: e.name,
+          device: e.device,
+          joinedAt: e.joinedAt,
+        }))
+      : undefined;
   return {
     code: room.code,
     createdAt: room.createdAt,
@@ -937,7 +1171,9 @@ function roomStatePayload(room: Room, selfId: string, opts?: { leanFiles?: boole
     // from this snapshot; live renames arrive as a `session:title` broadcast.
     title: sessions.get(room.code)?.title ?? null,
     selfId,
-    participants: sortedParticipants(room),
+    participants: roster,
+    gate: { enabled: room.gate.enabled },
+    ...(waiting ? { waiting } : {}),
     texts: room.texts.slice(),
     chat: room.chat.slice(),
     polls: Array.from(room.polls.values()).map(sanitizedPoll),
@@ -1000,6 +1236,30 @@ function removeFromRoom(socketId: string): void {
     } else {
       broadcastPresence(room);
     }
+  }
+}
+
+/** Q3: drop a socket's parked waiting entries and tell the host it left. */
+function parkedCleanup(room: Room, socketId: string): void {
+  for (const [waitId, entry] of Array.from(room.waiting)) {
+    if (entry.socketId !== socketId) continue;
+    room.waiting.delete(waitId);
+    const host = sortedParticipants(room)[0];
+    if (host) io.to(host.id).emit("wait:left", { waitId });
+  }
+}
+
+// Q3: the live-only reconnect memory stays bounded — one room cannot collect
+// more distinct clientIds than joiners, but a public code hammered for hours
+// still must not grow the set without limit.
+const MAX_KNOWN_CLIENTS = 1000;
+
+/** Remember a clientId as having been admitted, so its reconnects skip the gate. */
+function rememberClient(room: Room, clientId: string): void {
+  room.knownClients.add(clientId);
+  if (room.knownClients.size > MAX_KNOWN_CLIENTS) {
+    const oldest = room.knownClients.values().next().value;
+    if (oldest !== undefined) room.knownClients.delete(oldest);
   }
 }
 
@@ -1110,8 +1370,10 @@ async function handleCloseRequest(req: IncomingMessage, res: ServerResponse): Pr
       await store.putClosed({ code, until: new Date(Date.now() + SESSION_TTL_MS).toISOString() });
     }
     await store.forgetRoom(code);
+    noteStoreWrite(true);
   } catch (err) {
     console.error(`[relay-service] failed to persist close for ${code}:`, err);
+    noteStoreWrite(false);
   }
 
   console.log(`[relay-service] room ${code} closed via /close endpoint`);
@@ -1250,14 +1512,68 @@ io.on("connection", (socket) => {
       typeof payload?.clientId === "string" && payload.clientId
         ? payload.clientId.slice(0, 64)
         : socket.id;
+    const wantsReplay = payload?.replay === true;
+
+    // -- Q3 waiting-room gate -------------------------------------------------
+    // While the host screens arrivals, NEW clientIds park here instead of
+    // joining. Honest bypasses keep the gate from ever locking a room's own
+    // people out of their session:
+    //   - a clientId already in the roster, or seen here before (the
+    //     live-only knownClients memory), is a RECONNECTING participant, not
+    //     a new arrival — parking them would strand every network blip (and
+    //     the replay-continuity path) behind an empty chair;
+    //   - an empty room has nobody able to admit anyone, so the first joiner
+    //     through an enabled gate IS the host and walks straight in.
+    const knownClient =
+      room.knownClients.has(clientId) ||
+      Array.from(room.participants.values()).some((p) => p.clientId === clientId);
+    if (room.gate.enabled && room.participants.size > 0 && !knownClient) {
+      // The same client parking twice (socket re-join, fresh socket after a
+      // drop whose disconnect has not landed yet) must not stack duplicate
+      // prompts for the host — drop the stale entries first.
+      const purged: string[] = [];
+      for (const [oldWaitId, entry] of Array.from(room.waiting)) {
+        if (entry.clientId === clientId || entry.socketId === socket.id) {
+          room.waiting.delete(oldWaitId);
+          purged.push(oldWaitId);
+        }
+      }
+      const waitId = makeId();
+      const parkedAt = Date.now();
+      room.waiting.set(waitId, {
+        waitId,
+        clientId,
+        name,
+        device,
+        joinedAt: parkedAt,
+        socketId: socket.id,
+        leanFiles: payload?.leanFiles === true,
+        wantsReplay,
+      });
+      ack({ ok: true, pending: true, waitId });
+      const host = sortedParticipants(room)[0];
+      if (host) {
+        for (const oldWaitId of purged) io.to(host.id).emit("wait:left", { waitId: oldWaitId });
+        // Host socket ONLY — parked arrivals are nobody else's business.
+        io.to(host.id).emit("wait:new", {
+          participant: { waitId, clientId, name, device, joinedAt: parkedAt },
+        });
+      }
+      console.log(`[relay-service] ${socket.id} parked at the gate of ${code} as ${name} (${device})`);
+      return;
+    }
 
     room.participants.set(socket.id, { id: socket.id, clientId, name, device, joinedAt: nowIso() });
     room.emptySince = null;
+    rememberClient(room, clientId); // Q3: this clientId may now reconnect past the gate
 
     ack({
       ok: true,
       selfId: socket.id,
       state: roomStatePayload(room, socket.id, { leanFiles: payload?.leanFiles === true }),
+      // Q3: reconnect continuity — volatile live-state only, never a copy of
+      // what the snapshot already carries.
+      ...(wantsReplay ? { replay: replayContinuity(room) } : {}),
     });
     broadcastPresence(room); // to the whole room, including the new socket
     console.log(`[relay-service] ${socket.id} joined ${code} as ${name} (${device})`);
@@ -1267,6 +1583,8 @@ io.on("connection", (socket) => {
   registerAcked(socket, "leave", (_payload, ack) => {
     const code = socketRooms.get(socket.id);
     if (code) {
+      const leavingRoom = rooms.get(code);
+      if (leavingRoom) parkedCleanup(leavingRoom, socket.id); // Q3: a parked socket leaving
       socket.leave(code);
       removeFromRoom(socket.id);
       console.log(`[relay-service] ${socket.id} left ${code}`);
@@ -1283,6 +1601,111 @@ io.on("connection", (socket) => {
       selfId: socket.id,
       state: roomStatePayload(ctx.room, socket.id, { leanFiles: payload?.leanFiles === true }),
     });
+  });
+
+  // -- Q3 waiting-room gate + host-only room controls -------------------------
+  // The "host" is the room's earliest joinedAt participant — the same
+  // de-facto convention the file-removal check uses. Every control below is
+  // enforced relay-side; the client UI is never trusted to decide who hosts.
+  // All ride the generic rate bucket.
+
+  registerAcked(socket, "room:gate", (payload, ack) => {
+    const ctx = roomCtx(socket.id);
+    if (!ctx) return ack({ ok: false, error: "Not in a room" });
+    if (sortedParticipants(ctx.room)[0]?.id !== socket.id) {
+      return ack({ ok: false, reason: "host only", error: "Only the session host can change the waiting room" });
+    }
+    const enabled = payload?.enabled === true;
+    ctx.room.gate.enabled = enabled;
+    // Live-only state (never persisted) — no touchRoom here.
+    io.to(ctx.code).emit("gate:changed", { enabled }); // ALL room sockets, parked ones included
+    if (!enabled && ctx.room.waiting.size > 0) {
+      // Closing the gate removes its only future (admission): sockets still
+      // parked would otherwise wait forever on a room that can no longer let
+      // them in. Each gets an honest denial and is dropped — their client
+      // then rejoins through the now-open door if the page stays open.
+      const parked = Array.from(ctx.room.waiting.values());
+      ctx.room.waiting.clear();
+      for (const entry of parked) {
+        io.to(entry.socketId).emit("wait:denied", { reason: "the host closed the waiting room" });
+      }
+      setTimeout(() => {
+        for (const entry of parked) io.sockets.sockets.get(entry.socketId)?.disconnect(true);
+      }, 150);
+    }
+    ack({ ok: true, enabled });
+    console.log(`[relay-service] gate ${enabled ? "enabled" : "disabled"} in ${ctx.code} by ${socket.id}`);
+  });
+
+  registerAcked(socket, "wait:decide", (payload, ack) => {
+    const ctx = roomCtx(socket.id);
+    if (!ctx) return ack({ ok: false, error: "Not in a room" });
+    if (sortedParticipants(ctx.room)[0]?.id !== socket.id) {
+      return ack({ ok: false, reason: "host only", error: "Only the session host can decide the waiting room" });
+    }
+    const waitId = typeof payload?.waitId === "string" ? payload.waitId : "";
+    const entry = waitId ? ctx.room.waiting.get(waitId) : undefined;
+    if (!entry) return ack({ ok: false, error: "Unknown waiting entry" });
+    const admit = payload?.admit === true;
+    ctx.room.waiting.delete(waitId);
+    io.to(socket.id).emit("wait:left", { waitId }); // the host's prompt is settled
+    if (admit) {
+      // Complete the join exactly like a normal join completion.
+      rememberClient(ctx.room, entry.clientId); // Q3: admitted clients reconnect past the gate
+      ctx.room.participants.set(entry.socketId, {
+        id: entry.socketId,
+        clientId: entry.clientId,
+        name: entry.name,
+        device: entry.device,
+        joinedAt: nowIso(),
+      });
+      ctx.room.emptySince = null;
+      broadcastPresence(ctx.room);
+      io.to(entry.socketId).emit("wait:admitted", {
+        selfId: entry.socketId,
+        state: roomStatePayload(ctx.room, entry.socketId, { leanFiles: entry.leanFiles }),
+        ...(entry.wantsReplay ? { replay: replayContinuity(ctx.room) } : {}),
+      });
+      console.log(`[relay-service] ${entry.socketId} admitted to ${ctx.code} as ${entry.name} (${entry.device})`);
+    } else {
+      io.to(entry.socketId).emit("wait:denied", { reason: "the host didn't admit you" });
+      const sid = entry.socketId;
+      // Same beat as the room:closed kick — let the denial flush first.
+      setTimeout(() => io.sockets.sockets.get(sid)?.disconnect(true), 150);
+      console.log(`[relay-service] ${entry.socketId} denied at the gate of ${ctx.code}`);
+    }
+    ack({ ok: true, waitId, admitted: admit });
+  });
+
+  registerAcked(socket, "room:muteall", (_payload, ack) => {
+    const ctx = roomCtx(socket.id);
+    if (!ctx) return ack({ ok: false, error: "Not in a room" });
+    if (sortedParticipants(ctx.room)[0]?.id !== socket.id) {
+      return ack({ ok: false, reason: "host only", error: "Only the session host can mute everyone" });
+    }
+    // app:event-shaped, volatile, sender-excluded. Not persisted and NOT
+    // given a replay ring slot: a muteall replayed into a reconnect would
+    // mute devices the host never muted.
+    socket.to(ctx.code).emit("app:event", {
+      from: socket.id,
+      name: ctx.participant.name,
+      device: ctx.participant.device,
+      type: "call:muteall",
+      payload: {},
+      at: nowIso(),
+    });
+    ack({ ok: true });
+    console.log(`[relay-service] muteall broadcast in ${ctx.code} by ${socket.id}`);
+  });
+
+  registerAcked(socket, "presence:idle", (payload, ack) => {
+    const ctx = roomCtx(socket.id);
+    if (!ctx) return ack({ ok: false, error: "Not in a room" });
+    // Any participant may flag their own idle state; the full-roster presence
+    // broadcast lets every client render (and clear) it with no extra events.
+    ctx.participant.idle = Boolean(payload?.idle);
+    broadcastPresence(ctx.room);
+    ack({ ok: true });
   });
 
   // -- text sharing ----------------------------------------------------------
@@ -1309,6 +1732,7 @@ io.on("connection", (socket) => {
       ctx.room.texts.splice(0, ctx.room.texts.length - MAX_TEXTS);
     }
     io.to(ctx.code).emit("text:new", item); // ALL sockets, including sender
+    recordReplay(ctx.room, "text:new", item); // Q3 replay ring
     touchRoom(ctx.code);
     ack({ ok: true, item });
   });
@@ -1318,6 +1742,7 @@ io.on("connection", (socket) => {
     if (!ctx) return ack({ ok: false, error: "Not in a room" });
     ctx.room.texts = [];
     io.to(ctx.code).emit("text:cleared", {}); // ALL sockets, including sender
+    recordReplay(ctx.room, "text:cleared", {}); // Q3 replay ring
     touchRoom(ctx.code);
     ack({ ok: true });
   });
@@ -1593,14 +2018,16 @@ io.on("connection", (socket) => {
 
     // EXCEPT sender — the coerced shape storage keeps (relay-tagged ownerId,
     // whitelisted color, validated batch), never the raw payload.
-    socket.to(ctx.code).emit("draw:segment", {
+    const drawn = {
       strokeId: stroke.strokeId,
       ownerId: stroke.ownerId,
       color: stroke.color,
       size: stroke.size,
       mode: stroke.mode,
       points: batch,
-    });
+    };
+    socket.to(ctx.code).emit("draw:segment", drawn);
+    recordReplay(ctx.room, "draw:segment", drawn); // Q3 replay ring (sanitized batch)
     touchRoom(ctx.code);
     ack({ ok: true });
   });
@@ -1615,6 +2042,7 @@ io.on("connection", (socket) => {
       ctx.room.strokes.splice(idx, 1);
       removed = true;
       socket.to(ctx.code).emit("draw:undo", { strokeId }); // EXCEPT sender
+      recordReplay(ctx.room, "draw:undo", { strokeId }); // Q3 replay ring
       touchRoom(ctx.code);
     }
     ack({ ok: true, removed });
@@ -1625,6 +2053,7 @@ io.on("connection", (socket) => {
     if (!ctx) return ack({ ok: false, error: "Not in a room" });
     ctx.room.strokes = [];
     socket.to(ctx.code).emit("draw:cleared", {}); // EXCEPT sender
+    recordReplay(ctx.room, "draw:cleared", {}); // Q3 replay ring
     touchRoom(ctx.code);
     ack({ ok: true });
   });
@@ -1653,6 +2082,7 @@ io.on("connection", (socket) => {
       ctx.room.chat.splice(0, ctx.room.chat.length - MAX_CHAT);
     }
     io.to(ctx.code).emit("chat:new", msg); // ALL sockets, including sender
+    recordReplay(ctx.room, "chat:new", msg); // Q3 replay ring
     touchRoom(ctx.code);
     ack({ ok: true, item: msg });
   });
@@ -1695,7 +2125,9 @@ io.on("connection", (socket) => {
       if (oldest !== undefined) ctx.room.polls.delete(oldest);
     }
 
-    io.to(ctx.code).emit("poll:update", { poll: sanitizedPoll(poll) }); // ALL, incl. sender
+    const update = { poll: sanitizedPoll(poll) };
+    io.to(ctx.code).emit("poll:update", update); // ALL, incl. sender
+    recordReplay(ctx.room, "poll:update", update); // Q3 replay ring
     touchRoom(ctx.code);
     ack({ ok: true });
   });
@@ -1725,7 +2157,9 @@ io.on("connection", (socket) => {
       poll.voters[voterKey] = optionIndex;
     }
 
-    io.to(ctx.code).emit("poll:update", { poll: sanitizedPoll(poll) }); // ALL, incl. sender
+    const update = { poll: sanitizedPoll(poll) };
+    io.to(ctx.code).emit("poll:update", update); // ALL, incl. sender
+    recordReplay(ctx.room, "poll:update", update); // Q3 replay ring
     touchRoom(ctx.code);
     ack({ ok: true });
   });
@@ -1760,7 +2194,9 @@ io.on("connection", (socket) => {
     doc.updatedAt = nowIso();
     ctx.room.doc = doc;
 
-    io.to(ctx.code).emit("doc:changed", { doc: { ...doc } }); // ALL, incl. sender (rev confirm)
+    const changed = { doc: { ...doc } };
+    io.to(ctx.code).emit("doc:changed", changed); // ALL, incl. sender (rev confirm)
+    recordReplay(ctx.room, "doc:changed", changed); // Q3 replay ring
     touchRoom(ctx.code);
     ack({ ok: true, doc: { ...doc } });
   });
@@ -1849,6 +2285,7 @@ io.on("connection", (socket) => {
     if (payload?.persist === true) {
       persistAppEvent(ctx.room, envelope);
       io.to(ctx.code).emit("app:event", envelope); // ALL sockets, incl. sender
+      recordReplay(ctx.room, "app:event", envelope); // Q3 replay ring (persisted types too)
       touchRoom(ctx.code);
     } else {
       const to = typeof payload?.to === "string" ? payload.to : "";
@@ -1859,6 +2296,7 @@ io.on("connection", (socket) => {
         io.to(to).emit("app:event", envelope);
       } else {
         socket.to(ctx.code).emit("app:event", envelope); // everyone EXCEPT sender
+        recordReplay(ctx.room, "app:event", envelope); // Q3 replay ring (volatile room-wide)
       }
     }
     ack({ ok: true });
@@ -1866,6 +2304,11 @@ io.on("connection", (socket) => {
 
   // -- disconnect --------------------------------------------------------------
   socket.on("disconnect", () => {
+    const goneCode = socketRooms.get(socket.id);
+    if (goneCode) {
+      const goneRoom = rooms.get(goneCode);
+      if (goneRoom) parkedCleanup(goneRoom, socket.id); // Q3: a parked socket dropped
+    }
     removeFromRoom(socket.id);
     forgetSocketRates(socket.id); // free this socket's rate buckets
     console.log(`[relay-service] ${socket.id} disconnected`);
@@ -1877,10 +2320,28 @@ io.on("connection", (socket) => {
 // ---------------------------------------------------------------------------
 const sweepTimer = setInterval(() => {
   const now = Date.now();
+  // Q3 health: re-check the memory-pressure signal on every sweep.
+  {
+    const wasPressure = memoryPressure;
+    memoryPressure = process.memoryUsage().rss > MEMORY_PRESSURE_BYTES;
+    if (memoryPressure !== wasPressure) refreshHealth();
+  }
   for (const [code, room] of rooms) {
     if (room.participants.size === 0 && room.emptySince !== null && now - room.emptySince > EMPTY_ROOM_TTL_MS) {
       rooms.delete(code);
       dirtyRooms.delete(code);
+      // Q3: parked gate sockets are connections, not data — the room is gone
+      // under them, so give them the same close choreography /close uses
+      // (announce, let it flush, then drop) instead of leaving them parked
+      // against a room that no longer exists.
+      const hadSockets = Array.from(socketRooms.values()).some((c) => c === code);
+      if (hadSockets) {
+        for (const [sid, roomCode] of Array.from(socketRooms.entries())) {
+          if (roomCode === code) socketRooms.delete(sid);
+        }
+        io.to(code).emit("room:closed", { code, reason: "expired" });
+        setTimeout(() => io.in(code).disconnectSockets(true), 150);
+      }
       store.forgetRoom(code).catch((err) =>
         console.error(`[relay-service] failed to forget room ${code}:`, err),
       );
@@ -1960,6 +2421,15 @@ const fileGcTimer = setInterval(() => {
       touchRoom(code); // reservations shrank — persist the freed state
       console.log(`[relay-service] gc: dropped ${dropped} abandoned transfer(s) in room ${code}`);
     }
+    // Q3: prune waiting entries whose socket vanished without a disconnect
+    // event — a missed socket close must not park a ghost prompt forever.
+    for (const [waitId, entry] of Array.from(room.waiting)) {
+      if (io.sockets.sockets.has(entry.socketId)) continue;
+      room.waiting.delete(waitId);
+      const host = sortedParticipants(room)[0];
+      if (host) io.to(host.id).emit("wait:left", { waitId });
+      console.log(`[relay-service] gc: pruned stale gate entry in room ${code}`);
+    }
   }
   pruneSocketRates(); // keep the per-socket rate table bounded
 }, FILE_GC_INTERVAL_MS);
@@ -1983,6 +2453,13 @@ const flushTimer = setInterval(() => void flushDirtyRooms(), PERSIST_FLUSH_MS);
         // Participants are connections, not data — a restored room starts
         // empty (emptySince set) and devices simply rejoin by code.
         const restored = hydrateRoom(snap) as unknown as Room;
+        // Q3 live-only fields are never persisted — a restored room starts
+        // gate-closed with no parked sockets and an empty replay ring.
+        restored.gate = { enabled: false };
+        restored.waiting = new Map();
+        restored.knownClients = new Set();
+        restored.replay = [];
+        restored.replaySeq = 0;
         // Seed the seq counter past every persisted event so replay keys stay
         // collision-free across a restart.
         let maxSeq = 0;

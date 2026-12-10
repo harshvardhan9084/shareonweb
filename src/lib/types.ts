@@ -17,6 +17,8 @@ export interface Participant {
   name: string
   device: DeviceType
   joinedAt: string
+  /** Q3 presence: true while the device reports itself idle (presence:idle). */
+  idle?: boolean
 }
 
 export interface TextItem {
@@ -94,6 +96,11 @@ export interface RoomSnapshot {
   title?: string | null
   selfId: string
   participants: Participant[]
+  /** Q3 waiting-room gate state — always present in relay snapshots. */
+  gate?: { enabled: boolean }
+  /** Q3 parked gate arrivals — included ONLY in snapshots requested by the
+   *  host (the earliest joinedAt participant). */
+  waiting?: PendingJoin[]
   texts: TextItem[]
   chat: ChatMsg[]
   polls: Poll[]
@@ -101,4 +108,32 @@ export interface RoomSnapshot {
   files: FileMeta[]
   doc: NoteDoc | null
   appEvents: AppEvent[]
+}
+
+// ---------------------------------------------------------------------------
+// Q3 relay resilience additions (shared with the relay service; all of this
+// state lives in relay memory only — it is never written to the store).
+// ---------------------------------------------------------------------------
+
+/** One parked waiting-room arrival the host can admit or deny. */
+export interface PendingJoin {
+  waitId: string
+  clientId: string
+  name: string
+  device: string
+  joinedAt: number
+}
+
+/** One sanitized room broadcast kept in the relay's bounded replay ring and
+ *  handed back to reconnecting clients for volatile-state continuity. */
+export interface ReplayEvent {
+  seq: number
+  type: string
+  payload: Record<string, unknown>
+}
+
+/** Degraded-health report carried by the `relay:health` event and /healthz. */
+export interface RelayHealth {
+  ok: boolean
+  reasons: string[]
 }

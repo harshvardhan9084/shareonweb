@@ -16,7 +16,10 @@ import type {
   FileMeta,
   NoteDoc,
   Participant,
+  PendingJoin,
   Poll,
+  RelayHealth,
+  ReplayEvent,
   RoomSnapshot,
   Stroke,
 } from '@/lib/types'
@@ -192,6 +195,10 @@ export class RoomClient {
   /** Cancels the pending join attempt (its timeout timer) — used on disconnect. */
   private joinCancel: (() => void) | null = null
   private lostSince: number | null = null
+  /** Q3 replay continuity array from the latest (re)join ack — emitted right
+   *  AFTER the snapshot 'state' event so volatile state wins over anything
+   *  stale inside the snapshot itself. */
+  private pendingReplayEvents: ReplayEvent[] | null = null
 
   constructor(code: string, profile: RoomProfile, relayUrl?: string) {
     this.code = code
@@ -249,17 +256,30 @@ export class RoomClient {
             // pullFile() ('file:pull'). Older relays ignore the flag and send
             // the legacy fat snapshot — both shapes are handled below.
             leanFiles: true,
+            // Q3 reconnect continuity: only a rejoin after a lost line asks
+            // for the relay's memory-only replay of volatile live-state
+            // (pointer positions, spotlight, raised hands, captions…).
+            replay: wasLost,
           },
           (res: AckResult) => {
             if (settled) return // late ack after a timeout/cancel — nothing to settle
             settled = true
             clearTimeout(timer)
             this.joinCancel = null
+            if (res.ok && res.pending === true) {
+              // Q3: parked by the host's waiting-room gate — NOT joined yet,
+              // no state set. The timeout timer is cleared so parking never
+              // degrades into a fake 'joinerror'; the wait:admitted listener
+              // completes the join later, or wait:denied ends it honestly.
+              this.emitLocal('pending', { waitId: res.waitId })
+              return
+            }
             if (res.ok) {
               this.joined = true
               this.seedChunkLedger(res.state as RoomSnapshot)
               this.emitLocal('conn', 'connected')
               if (wasLost) this.emitLocal('reconnected', {})
+              this.pendingReplayEvents = Array.isArray(res.replay) ? (res.replay as ReplayEvent[]) : null
               resolve(res.state as RoomSnapshot)
             } else {
               this.emitLocal('joinerror', res.reason ?? res.error ?? 'unknown')
@@ -269,7 +289,14 @@ export class RoomClient {
         )
       })
       this.joinPromise
-        .then((state) => this.emitLocal('state', state))
+        .then((state) => {
+          this.emitLocal('state', state)
+          // Replay continuity lands AFTER the snapshot so the newest volatile
+          // continuity state always wins the last write.
+          const events = this.pendingReplayEvents
+          this.pendingReplayEvents = null
+          if (events) this.emitLocal('replay', { events })
+        })
         .catch(() => undefined)
     })
 
@@ -331,6 +358,32 @@ export class RoomClient {
     this.socket.on('rtc:signal', (m: { from: string; data: unknown }) =>
       this.emitLocal('rtcsignal', m),
     )
+
+    // -- Q3 resilience + presence + waiting-room gate ---------------------------
+    this.socket.on('relay:health', (h: RelayHealth) => this.emitLocal('degraded', h))
+    this.socket.on('gate:changed', (g: { enabled: boolean }) => this.emitLocal('gate', g))
+    this.socket.on('wait:new', (p: { participant: PendingJoin }) =>
+      this.emitLocal('wait', { event: 'new', participant: p.participant }),
+    )
+    this.socket.on('wait:left', (p: { waitId: string }) =>
+      this.emitLocal('wait', { event: 'left', waitId: p.waitId }),
+    )
+    this.socket.on(
+      'wait:admitted',
+      (m: { selfId: string; state: RoomSnapshot; replay?: ReplayEvent[] }) => {
+        // Exactly the successful-join-ack completion path: mark joined,
+        // reseed the pull ledger, announce the state, then the reconnected
+        // beat (every gate park ends in a fresh join from the client's point
+        // of view), then replay continuity if the relay sent one.
+        this.joined = true
+        this.seedChunkLedger(m.state)
+        this.emitLocal('conn', 'connected')
+        this.emitLocal('state', m.state)
+        this.emitLocal('reconnected', {})
+        if (Array.isArray(m.replay)) this.emitLocal('replay', { events: m.replay })
+      },
+    )
+    this.socket.on('wait:denied', (p: { reason: string }) => this.emitLocal('waitdenied', p))
   }
 
   // ------------------------------------------------------------- subscription
@@ -653,11 +706,12 @@ export class RoomClient {
   /**
    * Save the shared note. `baseRev` is the revision this edit started from;
    * on conflict the ack carries the current doc (ok=false, conflict=true).
+   * Refusals (too long, invalid revision) carry a human `error` string.
    */
   async sendDoc(
     content: string,
     baseRev: number,
-  ): Promise<{ ok: boolean; conflict?: boolean; doc?: NoteDoc }> {
+  ): Promise<{ ok: boolean; conflict?: boolean; doc?: NoteDoc; error?: string }> {
     this.assertJoined()
     return this.ack('doc:update', { content, baseRev })
   }
@@ -684,6 +738,31 @@ export class RoomClient {
       to: opts?.to,
     })
     if (!res.ok) throw new Error(res.error ?? 'Could not send')
+  }
+
+  // ------------------------------------------- Q3 host controls + idle presence
+  // Fire-and-forget controls with an optional ack callback. The relay enforces
+  // host-only rights server-side (earliest joinedAt participant); a non-host
+  // caller simply receives {ok:false, reason:'host only'} through the callback.
+
+  /** Host: open or close the waiting-room gate for new arrivals. */
+  setGate(enabled: boolean, onAck?: (res: AckResult) => void) {
+    this.socket.emit('room:gate', { enabled }, (res: AckResult) => onAck?.(res))
+  }
+
+  /** Host: admit or deny one parked waiting-room arrival. */
+  decideWaiting(waitId: string, admit: boolean, onAck?: (res: AckResult) => void) {
+    this.socket.emit('wait:decide', { waitId, admit }, (res: AckResult) => onAck?.(res))
+  }
+
+  /** Host: ask every other device in the room to mute itself (call:muteall). */
+  muteAll(onAck?: (res: AckResult) => void) {
+    this.socket.emit('room:muteall', {}, (res: AckResult) => onAck?.(res))
+  }
+
+  /** Any participant: report this device's idle flag to the whole roster. */
+  emitIdle(idle: boolean, onAck?: (res: AckResult) => void) {
+    this.socket.emit('presence:idle', { idle }, (res: AckResult) => onAck?.(res))
   }
 
   /** Update the display name by re-joining (server upserts the participant). */

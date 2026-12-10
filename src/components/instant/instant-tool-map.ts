@@ -7,6 +7,7 @@
 // sits in both graphs as plain code.
 
 import type React from 'react'
+import nextDynamic from 'next/dynamic'
 
 import { ZipTool } from '@/components/instant/zip-tool'
 import { ImageTool } from '@/components/instant/image-tool'
@@ -166,8 +167,15 @@ import { BlurRegionTool } from '@/components/instant/blur-region-tool'
 import { ImageBlendTool } from '@/components/instant/image-blend-tool'
 import { StickerSheetTool } from '@/components/instant/sticker-sheet-tool'
 import { AltTextTool } from '@/components/instant/alt-text-tool'
+// Q3 — the camera-first scanner tools. These three stay lazy on purpose:
+// the map is a client-graph list and a cold boot of this catalog must not
+// pay for the OCR engine chunk until a scanner page actually opens.
+const DocumentScannerTool = nextDynamic(() => import('@/components/instant/document-scanner-tool').then((m) => m.DocumentScannerTool))
+const BusinessCardTool = nextDynamic(() => import('@/components/instant/business-card-tool').then((m) => m.BusinessCardTool))
+const WhiteboardCaptureTool = nextDynamic(() => import('@/components/instant/whiteboard-capture-tool').then((m) => m.WhiteboardCaptureTool))
 
-export const INSTANT_TOOLS: Record<string, () => React.ReactElement> = {
+
+export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   zip: ZipTool,
   image: ImageTool,
   hash: HashTool,
@@ -329,5 +337,8 @@ export const INSTANT_TOOLS: Record<string, () => React.ReactElement> = {
   'image-blend': ImageBlendTool,
   'sticker-sheet': StickerSheetTool,
   'alt-text': AltTextTool,
+  'document-scanner': DocumentScannerTool,
+  'business-card': BusinessCardTool,
+  'whiteboard-capture': WhiteboardCaptureTool,
 }
 

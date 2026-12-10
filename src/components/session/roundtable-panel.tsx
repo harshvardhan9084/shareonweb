@@ -51,11 +51,22 @@ function initials(name: string) {
 
 export function RoundtablePanel({ client, chat, polls, participants, selfId, connected }: RoundtablePanelProps) {
   // Raised hands — exact same app-event contract as call-panel ('call:hand'
-  // with {raised, pid}), so both panels interoperate in one room. Volatile
-  // app events are not echoed to the sender, so the self hand is local state
-  // (call-panel does the same).
-  const [rawHands, setRawHands] = useState<Map<string, boolean>>(new Map())
+  // with {raised, pid, at?}), so both panels interoperate in one room. The
+  // map holds the raise TIME (pid -> ms) so the speaking order is the order
+  // hands went up: payload.at (the raiser's clock) when present, else the
+  // relay-stamped arrival time. Cross-device clocks can skew, so absolute
+  // order is approximate; first-come-first-served per this device is the
+  // honest fallback. Volatile app events are not echoed to the sender, so the
+  // self hand is local state (call-panel does the same).
+  const [rawHands, setRawHands] = useState<Map<string, number>>(new Map())
   const [myHand, setMyHand] = useState(false)
+  const [myHandAt, setMyHandAt] = useState<number | null>(null)
+  // Live roster for the listener (the host check must not re-subscribe on
+  // every presence change).
+  const participantsRef = useRef(participants)
+  useEffect(() => {
+    participantsRef.current = participants
+  })
   // Presence-derived view of the hands map: a pid that left the room must not
   // keep a dangling raised hand. Derived during render (pure) instead of
   // pruning state in an effect.
@@ -72,16 +83,41 @@ export function RoundtablePanel({ client, chat, polls, participants, selfId, con
     return client.on('appevent', (raw) => {
       const ev = raw as AppEvent
       if (ev.type !== 'call:hand' || ev.from === selfId) return
-      const s = ev.payload as { raised?: boolean; pid?: string }
+      const s = ev.payload as { raised?: boolean; pid?: string; at?: number }
+      const raised = Boolean(s?.raised)
       // payload.pid is client-supplied and kept for backward-compat reading,
       // but ev.from is stamped by the relay and is the only trusted sender:
-      // a pid that disagrees with it is a spoofed hand and is dropped.
-      if (typeof s?.pid === 'string' && s.pid && s.pid !== ev.from) return
+      // a pid that disagrees with it is a spoofed hand and is dropped. The
+      // one exception is the host acknowledging (lowering) a queued hand
+      // from the call panel — the same host trust root its spotlight uses.
+      const hostId = participantsRef.current[0]?.id
+      const fromHost = hostId != null && ev.from === hostId
+      const pid = typeof s?.pid === 'string' && s.pid ? s.pid : ev.from
+      if (pid !== ev.from && !(fromHost && !raised)) return
       setRawHands((prev) => {
         const next = new Map(prev)
-        next.set(ev.from, Boolean(s?.raised))
+        if (!raised) {
+          next.delete(pid)
+          return next
+        }
+        // Keep the FIRST raise time: a duplicate raise must not push the
+        // person to the back of the speaking order. payload.at is the
+        // raiser's clock — cross-device clocks can skew, so absolute order
+        // is approximate; the relay-stamped arrival time is the fallback.
+        if (prev.has(pid)) return prev
+        const at =
+          typeof s?.at === 'number' && Number.isFinite(s.at) && s.at > 0
+            ? s.at
+            : Date.parse(ev.at) || Date.now()
+        next.set(pid, at)
         return next
       })
+      // The host lowered my hand from the call panel's speaker queue — sync
+      // my own button so it does not keep claiming a hand that is down.
+      if (!raised && pid === selfId) {
+        setMyHand(false)
+        setMyHandAt(null)
+      }
     })
   }, [client, selfId])
 
@@ -92,24 +128,38 @@ export function RoundtablePanel({ client, chat, polls, participants, selfId, con
       return
     }
     const next = !myHand
+    const at = Date.now()
+    const prevAt = myHandAt
     setMyHand(next) // optimistic — revert if the room refuses it
-    c.sendAppEvent('call:hand', { raised: next, pid: selfId })
+    setMyHandAt(next ? at : null)
+    // `at` is this device's raise time — it orders the speaking order. It is
+    // the sender's clock, so cross-device order is approximate; arrival
+    // order at each device is the honest fallback.
+    c.sendAppEvent('call:hand', { raised: next, pid: selfId, at })
       .then(() => toast.success(next ? 'Your hand is up.' : 'Hand lowered.'))
       .catch(() => {
         setMyHand(!next)
+        setMyHandAt(prevAt)
         toast.error('Could not update your hand — the room may be reconnecting. Try again in a moment.')
       })
-  }, [client, myHand, selfId])
+  }, [client, myHand, selfId, myHandAt])
 
-  const raisedHands = useMemo(() => {
-    const names: string[] = []
+  // The speaking order: everyone with a raised hand, ordered by raise time
+  // ascending. The self hand participates with the same clock so it orders
+  // honestly against everyone else's.
+  const handQueue = useMemo(() => {
+    const entries: Array<{ id: string; name: string; self: boolean }> = []
     for (const p of participants) {
-      if (p.id === selfId) {
-        if (myHand) names.push(`${p.name} (you)`)
-      } else if (hands.get(p.id)) names.push(p.name)
+      const at =
+        p.id === selfId
+          ? myHand
+            ? (myHandAt ?? Date.now())
+            : null
+          : hands.get(p.id)
+      if (at != null) entries.push({ id: p.id, name: p.name, self: p.id === selfId })
     }
-    return names
-  }, [participants, selfId, myHand, hands])
+    return entries
+  }, [participants, selfId, myHand, myHandAt, hands])
 
   return (
     <>
@@ -139,7 +189,7 @@ export function RoundtablePanel({ client, chat, polls, participants, selfId, con
               selfId={selfId}
               hands={hands}
               myHand={myHand}
-              raisedHands={raisedHands}
+              handQueue={handQueue}
               connected={connected}
               onToggleHand={toggleHand}
             />
@@ -157,7 +207,7 @@ export function RoundtablePanel({ client, chat, polls, participants, selfId, con
             selfId={selfId}
             hands={hands}
             myHand={myHand}
-            raisedHands={raisedHands}
+            handQueue={handQueue}
             connected={connected}
             onToggleHand={toggleHand}
           />
@@ -462,15 +512,15 @@ function PeopleColumn({
   selfId,
   hands,
   myHand,
-  raisedHands,
+  handQueue,
   connected,
   onToggleHand,
 }: {
   participants: Participant[]
   selfId: string
-  hands: Map<string, boolean>
+  hands: Map<string, number>
   myHand: boolean
-  raisedHands: string[]
+  handQueue: Array<{ id: string; name: string; self: boolean }>
   connected: boolean
   onToggleHand: () => void
 }) {
@@ -497,16 +547,31 @@ function PeopleColumn({
             <Hand className="size-3.5" aria-hidden="true" /> {myHand ? 'Hand up' : 'Raise hand'}
           </Button>
         </div>
-        {raisedHands.length > 0 && (
-          <p
-            data-testid="roundtable-raised"
-            className="mt-2.5 flex items-start gap-2 rounded-lg border border-warning/60 bg-warning/15 px-3 py-2 text-xs leading-relaxed"
-          >
-            <Hand className="mt-0.5 size-3.5 shrink-0 text-warning-foreground" aria-hidden="true" />
-            <span>
-              <span className="font-semibold">Raised hands:</span> {raisedHands.join(', ')}
-            </span>
-          </p>
+        {handQueue.length > 0 && (
+          <div className="mt-2.5 rounded-lg border bg-muted/30 px-3 py-2.5">
+            <p className="flex items-center gap-1.5 text-xs font-semibold">
+              <Hand className="size-3.5 text-warning-foreground" aria-hidden="true" />
+              Speaking order
+            </p>
+            <ol data-testid="roundtable-hand-queue" className="mt-1.5 space-y-1">
+              {handQueue.map((q, i) => (
+                <li key={q.id} className="flex items-center gap-2 text-sm">
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-warning/20 text-[10px] font-semibold text-warning-foreground">
+                    {i + 1}
+                  </span>
+                  <span className={cn('font-medium', q.self && 'font-semibold')}>
+                    {q.self ? `${q.name} (you)` : q.name}
+                  </span>
+                  {i === 0 && (
+                    <span className="text-[11px] text-muted-foreground">next up</span>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <p className="mt-1.5 text-[11px] text-muted-foreground">
+              Hands are heard in the order they were raised.
+            </p>
+          </div>
         )}
         <ul className="mt-3 space-y-2.5">
           {participants.map((p) => (
@@ -525,6 +590,10 @@ function PeopleColumn({
               )}
               {(p.id === selfId ? myHand : hands.get(p.id)) && (
                 <Hand className="size-3.5 shrink-0 text-warning-foreground" aria-hidden="true" />
+              )}
+              {/* presence:idle — this participant's tab is asleep */}
+              {p.idle === true && (
+                <span className="text-xs text-muted-foreground">· tab asleep</span>
               )}
               <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
                 {deviceGlyph(p.device)}

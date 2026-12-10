@@ -125,6 +125,7 @@ export function CoBrowsePanel({
   participants,
   initialEvents,
   connected,
+  isHost,
   profileName,
 }: CoBrowsePanelProps) {
   // ------------------------------------------------------------------- state
@@ -135,6 +136,10 @@ export function CoBrowsePanel({
   const [noteDraft, setNoteDraft] = useState('')
   const [pointerMode, setPointerMode] = useState(false)
   const [pointers, setPointers] = useState<Record<string, RemotePointer>>({})
+  // Viewer-side "follow the host" mode — component state only, never written
+  // to localStorage. While on, this device stops broadcasting its own pointer
+  // and the host's cursor is emphasized so the room can shadow it.
+  const [followHost, setFollowHost] = useState(false)
 
   const lastPointerSentRef = useRef(0)
   const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
@@ -322,6 +327,7 @@ export function CoBrowsePanel({
   /** Throttled pointer broadcast (volatile — never echoed back to the sender). */
   const sendPointer = useCallback(
     (x: number, y: number, gone: boolean) => {
+      if (followHost) return // follow mode: your pointer stays quiet, you only watch
       const c = client
       if (!c) return
       const nowMs = Date.now()
@@ -331,7 +337,7 @@ export function CoBrowsePanel({
         .sendAppEvent('browse:pointer', gone ? { x, y, gone: true } : { x, y })
         .catch(() => undefined)
     },
-    [client],
+    [client, followHost],
   )
 
   function onOverlayMove(e: React.PointerEvent<HTMLDivElement>) {
@@ -372,6 +378,9 @@ export function CoBrowsePanel({
   }, [history])
 
   const canSend = connected && Boolean(client)
+  // The session's first occupant is the host (same convention the parent uses
+  // for the isHost prop). Their pointer is the one follow-mode emphasizes.
+  const hostId = participants[0]?.id ?? null
 
   // ------------------------------------------------------------------ render
   return (
@@ -459,7 +468,28 @@ export function CoBrowsePanel({
               <MousePointer2 className="mr-1 inline size-3.5 text-positive" aria-hidden="true" />
               Show my pointer to others
             </label>
+            {!isHost && (
+              <label
+                htmlFor="cobrowse-follow-host"
+                className="ml-1 flex min-h-[44px] cursor-pointer select-none items-center gap-2 border-l border-stage-border pl-3 text-xs font-medium text-stage-muted"
+              >
+                <Switch
+                  id="cobrowse-follow-host"
+                  checked={followHost}
+                  onCheckedChange={setFollowHost}
+                  disabled={!canSend}
+                  aria-label="Follow the host cursor"
+                  data-testid="follow-host-toggle"
+                />
+                Follow the host
+              </label>
+            )}
           </div>
+          {!isHost && followHost && (
+            <p className="w-full text-[11px] leading-relaxed text-stage-muted">
+              Your pointer is quiet; you watch the host's cursor. Their cursor is the enlarged, glowing one.
+            </p>
+          )}
         </div>
 
         <CardContent className="p-4">
@@ -484,24 +514,41 @@ export function CoBrowsePanel({
             {/* remote pointer dots — above the annotation layer so other
                 devices' pointers stay visible while you draw */}
             <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
-              {Object.entries(pointers).map(([id, ptr]) => (
-                <span
-                  key={id}
-                  className="absolute flex items-center"
-                  style={{ left: `${ptr.x * 100}%`, top: `${ptr.y * 100}%` }}
-                >
+              {Object.entries(pointers).map(([id, ptr]) => {
+                const followed = followHost && id === hostId
+                return (
                   <span
-                    className="size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full"
-                    style={{
-                      backgroundColor: `hsl(${ptr.hue} 75% 55%)`,
-                      boxShadow: `0 0 14px 5px hsl(${ptr.hue} 90% 60% / 0.65)`,
-                    }}
-                  />
-                  <span className="max-w-[140px] truncate rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-semibold text-white">
-                    {ptr.name}
+                    key={id}
+                    className="absolute flex items-center"
+                    style={{ left: `${ptr.x * 100}%`, top: `${ptr.y * 100}%` }}
+                  >
+                    {followed && (
+                      <span
+                        aria-hidden="true"
+                        className="motion-safe:animate-pulse absolute size-10 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                        style={{
+                          backgroundColor: `hsl(${ptr.hue} 90% 60% / 0.16)`,
+                          boxShadow: `0 0 26px 9px hsl(${ptr.hue} 90% 60% / 0.55)`,
+                        }}
+                      />
+                    )}
+                    <span
+                      className={cn(
+                        '-translate-x-1/2 -translate-y-1/2 rounded-full',
+                        followed ? 'size-5' : 'size-3.5',
+                      )}
+                      style={{
+                        backgroundColor: `hsl(${ptr.hue} 75% 55%)`,
+                        boxShadow: `0 0 ${followed ? 20 : 14}px ${followed ? 7 : 5}px hsl(${ptr.hue} 90% 60% / ${followed ? 0.75 : 0.65})`,
+                      }}
+                    />
+                    <span className="max-w-[140px] truncate rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-semibold text-white">
+                      {ptr.name}
+                      {followed && <span className="ml-1 font-normal text-white/70">host</span>}
+                    </span>
                   </span>
-                </span>
-              ))}
+                )
+              })}
             </div>
 
             {/* pointer capture overlay — blocks iframe interaction while pointing */}

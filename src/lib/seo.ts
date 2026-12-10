@@ -154,6 +154,11 @@ const SEO_TITLES: Record<string, string> = {
   'mini-arcade': 'Mini Arcade — Snake & Flappy, free online games',
   'card-validator': 'Card Validator — Luhn check & card verifier',
 
+  // ------------------------------------- Q3 batch — live and mobile
+  'document-scanner': 'Document Scanner — Photos To PDF In Your Browser',
+  'business-card': 'Business Card Scanner — OCR To vCard On Your Device',
+  'whiteboard-capture': 'Whiteboard Capture — Clean Board Photos In-Browser',
+
   // ------------------------------------- Q2 batch — the mass quarter
   'video-to-audio': 'Video to MP3 — Extract Audio as MP3, M4A or WAV',
   'video-mute': 'Remove Audio from Video — Mute MP4, WebM, MOV',
@@ -466,6 +471,14 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
     'Snake with arrows, WASD, swipe or d-pad at three speeds, and Flappy with tap or space — both auto-pause when the tab hides, best scores kept in your browser.',
   'card-validator':
     'Luhn shown digit by digit, the issuer from public IIN ranges, expiry and CVC checks, and a sandbox test-card generator labeled never-real — nothing stored.',
+
+  // ------------------------------------- Q3 batch — live and mobile
+  'document-scanner':
+    'Capture pages with your camera or a photo, straighten the corners and build a multi-page PDF with an honest live proof — runs entirely on your device.',
+  'business-card':
+    'Photograph a card and read it on this device — parsed fields land editable and export as vCard 3.0. The OCR model downloads once and runs locally.',
+  'whiteboard-capture':
+    'Turn a gray board photo into a clean white one with a flat-field white balance and an optional ink-boost curve, then download the PNG — on your device.',
 
   // ------------------------------------- Q2 batch — the mass quarter
   'video-to-audio':

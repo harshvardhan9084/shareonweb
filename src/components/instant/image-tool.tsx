@@ -9,9 +9,11 @@
 // persists in this browser (sow-image-settings-v1), so the next output never
 // needs the panel re-entered.
 
+import { clearContinueFile, setContinueFile } from '@/lib/continue-file'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Contrast, Copy, Grid2x2, Image as ImageIcon, Link2, Link2Off, Loader2, RefreshCcw, SlidersHorizontal, Sparkles, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { peekIncoming, subscribeIncoming, takeIncoming } from '@/lib/incoming-file'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -745,6 +747,14 @@ export function ImageTool() {
     setSettings({ lockAspect: false, widthPx: p.w, heightPx: p.h, fitWithin: false })
   }
 
+  // Q3 cross-device continue: the first loaded image is what
+    // "Continue on your phone" offers to send through a Drop room; the slot
+  // clears when the tool unmounts or the batch empties.
+  useEffect(() => {
+    if (images[0]) setContinueFile(images[0].file)
+    else clearContinueFile()
+  }, [images])
+  useEffect(() => () => clearContinueFile(), [])
   const handleFiles = useCallback(async (files: File[]) => {
     setError(null)
     clearOutputs()
@@ -802,6 +812,25 @@ export function ImageTool() {
     }
     if (notes.length > 0) setError(notes.join(' '))
   }, [clearOutputs, setSettings])
+
+  // Q3 share/launch adoption: files that arrived from outside the app
+  // (OS share target, PWA "Open with") are adopted on mount and on every
+  // mailbox change, through the SAME handleFiles path the dropzone uses —
+  // every guard inside applies unchanged.
+  useEffect(() => {
+    const adopt = () => {
+      const incoming = peekIncoming()
+      if (!incoming?.files?.length) return
+      const shared = takeIncoming()?.files ?? []
+      if (!shared.length) return
+      queueMicrotask(() => {
+        void handleFiles(shared)
+        toast.info(shared.length === 1 ? '1 file opened from your share' : `${shared.length} files opened from your share`)
+      })
+    }
+    adopt()
+    return subscribeIncoming(adopt)
+  }, [handleFiles])
 
   // Clears the loaded images and their results. Settings persist — that is
   // exactly what makes the next batch a no-re-entry affair.

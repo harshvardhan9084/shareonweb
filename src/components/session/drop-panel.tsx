@@ -33,6 +33,7 @@ import {
   File as FileIcon,
   FileText,
   Image as ImageIcon,
+  ArrowUpRight,
   Monitor,
   Music,
   RotateCcw,
@@ -43,6 +44,9 @@ import {
 import { cn } from '@/lib/utils'
 import { chunksAreComplete, chunksToBlob, formatBytes } from '@/lib/file-blob'
 import { CHUNK_SIZE } from '@/lib/room-client'
+import { peekIncoming, setIncoming, subscribeIncoming, takeIncoming } from '@/lib/incoming-file'
+import { appForFile } from '@/lib/file-handoff'
+import { usePlatform } from '@/lib/store'
 import { toast } from 'sonner'
 
 export interface RoomFile {
@@ -134,6 +138,46 @@ interface DropPanelProps {
 export function DropPanel({ files, onSendFiles, onRemove, onRetry, onRetryAll, connected }: DropPanelProps) {
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  // Count of files adopted from the share mailbox in the most recent
+  // hand-off — surfaced as a quiet status line (drop-adopt-shared) so the
+  // moment is real in the DOM, not just a toast that disappears.
+  const [adoptedCount, setAdoptedCount] = useState<number | null>(null)
+
+  // Q3 share handoff — files that arrived from outside the app (OS share
+  // target, PWA file launch) are adopted on mount and on every mailbox
+  // change, and routed through the SAME onSendFiles path the dropzone uses:
+  // the 50 MB per-file check and every other pre-send rule in the session
+  // view apply unchanged. The panel does not own the send list (the session
+  // view does), so adoption is only possible while a Share session is open;
+  // a payload that lands on a tool page waits in the mailbox until then.
+  const sendRef = useRef(onSendFiles)
+  useEffect(() => {
+    sendRef.current = onSendFiles
+  }, [onSendFiles])
+  useEffect(() => {
+    const adoptShared = () => {
+      const incoming = peekIncoming()
+      if (!incoming?.files?.length) return
+      const payload = takeIncoming()
+      const shared = payload?.files ?? []
+      if (!shared.length) return
+      queueMicrotask(() => {
+        void sendRef.current(shared)
+        setAdoptedCount(shared.length)
+        toast.info(
+          shared.length === 1
+            ? '1 file added from your share'
+            : `${shared.length} files added from your share`,
+        )
+        // A share can carry text alongside files; the Files tab took the
+        // whole payload, so the text part is re-queued for the text panel.
+        const rest = { text: payload?.text, title: payload?.title, url: payload?.url }
+        if (rest.text || rest.title || rest.url) setIncoming(rest)
+      })
+    }
+    adoptShared()
+    return subscribeIncoming(adoptShared)
+  }, [])
 
   const totalBytes = useMemo(() => files.reduce((sum, f) => sum + f.size, 0), [files])
   // "Delivered" means the row reached its final state for this device:
@@ -239,6 +283,17 @@ export function DropPanel({ files, onSendFiles, onRemove, onRetry, onRetryAll, c
       }}
     >
       {/* dropzone */}
+      {adoptedCount !== null && (
+        <p
+          data-testid="drop-adopt-shared"
+          role="status"
+          className="sr-only"
+        >
+          {adoptedCount === 1
+            ? '1 file added from your share'
+            : `${adoptedCount} files added from your share`}
+        </p>
+      )}
       <div
         role="button"
         tabIndex={0}
@@ -419,6 +474,12 @@ function FileRow({
   const receivedPct = Math.min(100, Math.round((file.received / Math.max(1, file.chunkCount)) * 100))
   const sendPct = Math.min(100, Math.round((file.sendProgress ?? 0) * 100))
 
+  // Q3 handoff: once this device holds the bytes, a tool that can open the
+  // file gets an "open in" chip. Only when a match exists — the chip never
+  // promises a tool that is not there — and never for metadata-only rows
+  // (nothing to open until the bytes are pulled).
+  const openTool = objUrl ? appForFile(file.name) : null
+
   // Byte counts from the chunk ledger: chunks travel in order (the sender
   // awaits each ack), so received/sent chunks × CHUNK_SIZE is exact except
   // for the final partial chunk — capped at the file size either way.
@@ -559,6 +620,35 @@ function FileRow({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
+          {openTool && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="min-h-[44px] gap-1.5"
+              data-testid={`drop-open-in-${openTool.id}`}
+              aria-label={`Open ${file.name} in ${openTool.name}`}
+              title={`Open this file in ${openTool.name}`}
+              onClick={() => {
+                // Rebuild the local bytes: the object URL is a pointer, not
+                // a blob. The File goes through the same mailbox the OS
+                // share target uses, and the tool page adopts it on mount.
+                const blob = chunksToBlob(file.chunks, file.type)
+                if (!blob) return
+                setIncoming({
+                  files: [
+                    new File([blob], file.name, {
+                      type: file.type || 'application/octet-stream',
+                    }),
+                  ],
+                })
+                usePlatform.getState().openApp(openTool.id)
+              }}
+            >
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">open in {openTool.name}</span>
+              <span className="sm:hidden">{openTool.name}</span>
+            </Button>
+          )}
           {canRetry && (
             <Button
               variant="outline"

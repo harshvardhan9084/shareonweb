@@ -33,6 +33,7 @@ import { getTopApp } from '@/lib/registry'
 import { Header } from '@/components/platform/header'
 import { Footer } from '@/components/platform/footer'
 import { InstallDialog } from '@/components/platform/install-dialog'
+import LaunchIntent from '@/components/platform/launch-intent'
 import { DiscoverView } from '@/components/platform/discover-view'
 import { CategoryView } from '@/components/platform/category-view'
 import { ThemesIndexView } from '@/components/platform/themes-index-view'
@@ -442,6 +443,10 @@ export function AppShell({ initialView }: { initialView?: View }) {
       {/* The install dialog — mounted once, reachable from the header button,
           the hamburger, the footer link and the landing banner (R15). */}
       <InstallDialog />
+      {/* Q3: the launch-intent consumer — PWA file launches and OS share
+          hand-offs enter here once per load and navigate through the same
+          platform store every other navigation uses. Renders nothing. */}
+      <LaunchIntent />
       {/* First Tab stop on every page: the standard skip link, visible only
           while focused, so keyboard and screen-reader users can step past
           the header on every view change. */}

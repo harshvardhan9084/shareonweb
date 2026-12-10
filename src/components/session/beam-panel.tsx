@@ -20,6 +20,7 @@ import {
 import { toast } from 'sonner'
 import { format } from 'date-fns'
 import { humanError } from '@/lib/utils'
+import { peekIncoming, subscribeIncoming, takeIncoming } from '@/lib/incoming-file'
 import { Check, ClipboardPaste, Copy, Eraser, Monitor, Smartphone, Send, Tablet } from 'lucide-react'
 
 interface BeamPanelProps {
@@ -45,6 +46,37 @@ export function BeamPanel({ client, texts, sentIdsRef, onSend, onClear, connecte
   const [sending, setSending] = useState(false)
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
+
+  // Q3 share handoff: text that arrived from the OS share target (title,
+  // text, url params) prefills the draft — it never sends itself; the
+  // person still presses Send. A payload that carries files belongs to the
+  // Files tab and is skipped here (the Files panel re-queues the text part
+  // of a mixed share, which this panel then picks up on the next notify).
+  useEffect(() => {
+    const adoptShared = () => {
+      const incoming = peekIncoming()
+      if (!incoming || incoming.files?.length) return
+      if (!incoming.text && !incoming.title && !incoming.url) return
+      const payload = takeIncoming()
+      if (!payload) return
+      queueMicrotask(() => {
+        const text = [payload.title, payload.text, payload.url]
+          .filter((s): s is string => Boolean(s))
+          .join('\n')
+          .slice(0, 100_000)
+        if (!text) return
+        setDraft((d) => (d ? `${d}\n${text}` : text))
+        toast.info('Text arrived from your share — press Send to share it.')
+        // The hand-off URL's params have served their purpose; a reload or
+        // a back press must not replay the share.
+        if (window.location.search) {
+          window.history.replaceState(null, '', window.location.pathname)
+        }
+      })
+    }
+    adoptShared()
+    return subscribeIncoming(adoptShared)
+  }, [])
 
   // Keep the newest item visible.
   useEffect(() => {

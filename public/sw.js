@@ -10,8 +10,15 @@
 // ShareOnWeb runs between live browsers, and nothing here pretends otherwise.
 //
 // Bump VERSION whenever the precache list or a strategy changes; activation
-// deletes every older cache.
-const VERSION = 'sow-shell-v25'
+// deletes every older cache — except the share inbox below, which outlives
+// worker updates on purpose.
+const VERSION = 'sow-shell-v26'
+
+// Q3 share target: the inbox where OS-shared files wait for the Share tab.
+// Deliberately NOT named after VERSION — a worker update must never wipe
+// files the person shared before the tab claimed them. Slots are deleted
+// on read (see the fetch handler and the /share client that claims them).
+const SHARE_INBOX_CACHE = 'sow-share-inbox-v1'
 
 // R33: install precaches the shell plus the ten most-used tool shells — no
 // longer the whole catalog. The v24 install loop fetched 115 tool-page HTMLs
@@ -93,7 +100,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       for (const key of await caches.keys()) {
-        if (key !== VERSION) await caches.delete(key)
+        // The share inbox is not a versioned shell cache: a pending share
+        // must survive this update (its slots are deleted on read, not here).
+        if (key !== VERSION && key !== SHARE_INBOX_CACHE) await caches.delete(key)
       }
       await self.clients.claim()
     })(),
@@ -125,11 +134,74 @@ async function cachedHtml(cache, key) {
   })
 }
 
+// Q3 share target: the installed PWA hands an OS share to exactly one
+// route — a same-origin POST navigation to /share-receive (manifest
+// share_target, multipart/form-data). Shared files wait in a browser cache
+// slot until the Share tab claims them; the slot is deleted on read. The
+// Cache API on this device is the whole inbox: nothing is uploaded
+// anywhere, and the slot dies with the browser's storage.
+async function handleSharePost(request) {
+  try {
+    const form = await request.formData()
+    const files = form.getAll('files').filter((v) => v instanceof Blob)
+    if (files.length > 0) {
+      const token = crypto.randomUUID()
+      const cache = await caches.open(SHARE_INBOX_CACHE)
+      for (let i = 0; i < files.length; i++) {
+        const blob = files[i]
+        await cache.put(
+          '/share-inbox/' + token + '/' + i,
+          new Response(blob, {
+            headers: {
+              'x-sow-name': blob.name || 'shared-' + (i + 1),
+              'x-sow-type': blob.type || 'application/octet-stream',
+            },
+          }),
+        )
+      }
+      await cache.put(
+        '/share-inbox/' + token,
+        new Response(JSON.stringify({ n: files.length }), {
+          headers: { 'content-type': 'application/json' },
+        }),
+      )
+      return Response.redirect(new URL('/share?shared=' + token, self.location.origin).href, 302)
+    }
+    // No files: pass the text fields that exist straight through to Share.
+    const params = new URLSearchParams()
+    for (const field of ['title', 'text', 'url']) {
+      const value = form.get(field)
+      if (typeof value === 'string' && value) params.set(field, value)
+    }
+    const qs = params.toString()
+    return Response.redirect(new URL('/share' + (qs ? '?' + qs : ''), self.location.origin).href, 302)
+  } catch {
+    // A body that will not parse (or a cache failure) still lands the
+    // person on Share — the shared payload is gone, and this must not
+    // pretend otherwise.
+    return Response.redirect(new URL('/share', self.location.origin).href, 302)
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request
+  const url = new URL(request.url)
+
+  // The share-target POST is a navigation like any other — but only that
+  // one route and only same-origin. Everything below still opens with the
+  // GET check, so live traffic is untouched.
+  if (
+    request.method === 'POST' &&
+    (request.mode === 'navigate' || request.destination === 'document') &&
+    url.origin === self.location.origin &&
+    url.pathname === '/share-receive'
+  ) {
+    event.respondWith(handleSharePost(request))
+    return
+  }
+
   if (request.method !== 'GET') return
 
-  const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
 
   // Always live: relay socket polling (gateway query), the socket.io path and

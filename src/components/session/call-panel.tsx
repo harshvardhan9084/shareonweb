@@ -13,7 +13,14 @@
 // Sync protocol (via RoomClient app events):
 //   'call:state'    volatile {micOn, camOn, screen}   per-device media state
 //   'call:ptt'      volatile {talking}                push-to-talk broadcast
-//   'call:hand'     volatile {raised}                 hand raise
+//   'call:hand'     volatile {raised, pid?, at?}      hand raise; `at` is the
+//                                                     raiser's clock and orders
+//                                                     the speaker queue; the host
+//                                                     may send raised:false to
+//                                                     acknowledge a queued hand
+//   'call:muteall'  volatile {}                       host mute-all broadcast
+//                                                     (volatile events are never
+//                                                     echoed to the sender)
 //   'call:spotlight' persisted {target}              host pin (late joiners see it)
 //   'react'         volatile {emoji}                  floating reactions
 
@@ -28,6 +35,7 @@ import {
   type MediaKind,
 } from '@/lib/media-rtc'
 import type { AppEvent, ChatMsg, Participant } from '@/lib/types'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -39,6 +47,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import {
@@ -59,6 +68,7 @@ import {
   NotebookPen,
   PartyPopper,
   Phone,
+  PictureInPicture2,
   Pin,
   PinOff,
   Radio,
@@ -312,6 +322,12 @@ interface TileProps {
   screen?: boolean
   level?: number
   spotlight?: boolean
+  /** Relay presence flag: this participant's tab is asleep. */
+  idle?: boolean
+  /** Offer the picture-in-picture control (capability-checked inside). */
+  showPip?: boolean
+  /** Honest note rendered under the avatar (e.g. audio-only camera pause). */
+  pausedNote?: string
   onSnapshot?: () => void
   onPin?: () => void
   pinned?: boolean
@@ -334,6 +350,9 @@ function VideoTile({
   screen,
   level = 0,
   spotlight,
+  idle = false,
+  showPip = false,
+  pausedNote,
   onSnapshot,
   onPin,
   pinned,
@@ -355,6 +374,9 @@ function VideoTile({
   }, [stream])
 
   const hasVideo = stream != null && stream.getVideoTracks().length > 0 && camOn
+  // Honest capability check: the control does not render at all when the
+  // browser does not expose the Picture-in-Picture API (or disabled it).
+  const pipAvailable = typeof document !== 'undefined' && document.pictureInPictureEnabled === true
 
   return (
     <div
@@ -375,10 +397,13 @@ function VideoTile({
             className="size-full object-cover"
           />
         ) : (
-          <div className="flex size-full items-center justify-center bg-stage-soft">
+          <div className="flex size-full flex-col items-center justify-center bg-stage-soft">
             <span className="flex size-14 items-center justify-center rounded-full border border-stage-border bg-stage-soft text-base font-semibold text-stage-muted">
               {initials(label)}
             </span>
+            {pausedNote && (
+              <span className="mt-3 px-4 text-center text-xs text-stage-muted">{pausedNote}</span>
+            )}
           </div>
         )}
       </div>
@@ -429,6 +454,11 @@ function VideoTile({
           <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">
             <Pin className="size-3" aria-hidden="true" /> spotlight
           </span>
+        )}
+        {idle && (
+          <Badge variant="outline" className="border-white/15 bg-black/60 text-white/60 backdrop-blur">
+            tab asleep
+          </Badge>
         )}
       </div>
 
@@ -495,6 +525,23 @@ function VideoTile({
               {pinned ? <PinOff className="size-3.5" aria-hidden="true" /> : <Pin className="size-3.5" aria-hidden="true" />}
             </button>
           )}
+          {showPip && pipAvailable && hasVideo && (
+            <button
+              onClick={() => {
+                const v = videoRef.current
+                if (!v) return
+                v.requestPictureInPicture().catch(() =>
+                  toast.error('Picture-in-picture didn’t start.'),
+                )
+              }}
+              className="inline-flex size-11 items-center justify-center rounded-full bg-black/60 text-white opacity-100 backdrop-blur transition-opacity hover:bg-black/80 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+              title="Open picture-in-picture"
+              aria-label={`Open picture-in-picture for ${label}`}
+              data-testid={`tile-pip-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+            >
+              <PictureInPicture2 className="size-3.5" aria-hidden="true" />
+            </button>
+          )}
         </span>
       </div>
     </div>
@@ -535,15 +582,21 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
   const [mediaStates, setMediaStates] = useState<Map<string, DeviceMediaState>>(new Map())
   // ptt states of others
   const [pttStates, setPttStates] = useState<Map<string, boolean>>(new Map())
-  // raised hands (keyed by participant id — the relay-stamped ev.from)
-  const [hands, setHands] = useState<Map<string, boolean>>(new Map())
+  // raised hands — an ORDERED QUEUE: pid -> raise time (the raiser's payload
+  // `at` when present, else the relay-stamped arrival time). The FIRST raise
+  // wins: a retransmitted raise never pushes anyone to the back of the queue.
+  const [hands, setHands] = useState<Map<string, number>>(new Map())
   const [myHand, setMyHand] = useState(false)
+  const [myHandAt, setMyHandAt] = useState<number | null>(null)
   // spotlight (persisted — late joiners see it)
   const [spotlightId, setSpotlightId] = useState<string | null>(null)
   // floating reactions
   const [floaters, setFloaters] = useState<FloatReaction[]>([])
   // monitor alert (baby monitor)
   const [alerting, setAlerting] = useState(false)
+  // baby-monitor extras: screen wake-lock state + audio-only sending
+  const [wakeHeld, setWakeHeld] = useState(false)
+  const [audioOnly, setAudioOnly] = useState(false)
 
   // levels (0..1) keyed 'self' or peerId
   const [levels, setLevels] = useState<Record<string, number>>({})
@@ -605,6 +658,18 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
   useEffect(() => {
     participantsRef.current = participants
   })
+  // Latest config for listeners that must not re-subscribe on every parent
+  // render (the parent builds a fresh config object per render).
+  const configRef = useRef(config)
+  useEffect(() => {
+    configRef.current = config
+  })
+  // Latest honest media state for the mute-all listener, which must broadcast
+  // without re-subscribing whenever mic/cam/screen change.
+  const mediaStateRef = useRef({ micOn, camOn, screen: screenActive })
+  useEffect(() => {
+    mediaStateRef.current = { micOn, camOn, screen: screenActive }
+  })
   // Stable per-tab id: chat items carry the sender's own as `fromId`, so the
   // "You" marker never depends on display names (two Guests stay distinct).
   const myClientId = useMemo(() => getClientId(), [])
@@ -634,6 +699,8 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
         const { stream, kind } = p as { stream: MediaStream | null; kind: MediaKind | null }
         setLocalStream(stream)
         if (kind === 'audio') setCamOn(false)
+        // A fresh stream starts with every track enabled — audio-only is off.
+        setAudioOnly(false)
         // rebuild self meter
         const meters = metersRef.current
         meters.get('self')?.stop()
@@ -772,17 +839,73 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
         })
         return
       }
+      if (ev.type === 'call:muteall') {
+        // Volatile broadcast — the relay never echoes it to the sender, so
+        // receiving it already means someone else sent it. The relay does not
+        // enforce host-only on app events, so the panel double-checks that the
+        // sender is the host (same trust root as spotlight) before acting.
+        const hostId = participantsRef.current[0]?.id
+        if (hostId == null || ev.from !== hostId) return
+        if (phaseRef.current !== 'live') return // no live media to mute yet
+        const rtc = rtcRef.current
+        if (!rtc) return
+        // Idempotent mute: an already-muted mic stays muted, state never flips.
+        rtc.setMicEnabled(false)
+        const actual = rtc.isMicEnabled()
+        setMicOn(actual)
+        if (configRef.current.ptt) {
+          // An open push-to-talk stops transmitting — tell the room.
+          setPttTalking(false)
+          void client?.sendAppEvent('call:ptt', { talking: false }).catch(() => undefined)
+        }
+        broadcastState({
+          micOn: actual,
+          camOn: mediaStateRef.current.camOn,
+          screen: mediaStateRef.current.screen,
+        })
+        toast('The host muted everyone.')
+        return
+      }
       if (ev.type === 'call:hand' && !mine) {
-        const s = ev.payload as { raised?: boolean; pid?: string }
+        const s = ev.payload as { raised?: boolean; pid?: string; at?: number }
+        const raised = Boolean(s?.raised)
+        const hostId = participantsRef.current[0]?.id
+        const fromHost = hostId != null && ev.from === hostId
         // payload.pid is client-supplied and kept for backward-compat reading,
         // but ev.from is stamped by the relay and is the only trusted sender:
-        // a pid that disagrees with it is a spoofed hand and is dropped.
-        if (typeof s?.pid === 'string' && s.pid && s.pid !== ev.from) return
+        // a pid that disagrees with it is a spoofed hand and is dropped. The
+        // one exception is the host acknowledging (lowering) a queued hand —
+        // the same host trust root the spotlight event already uses.
+        const pid = typeof s?.pid === 'string' && s.pid ? s.pid : ev.from
+        if (pid !== ev.from && !(fromHost && !raised)) return
         setHands((prev) => {
+          if (!raised) {
+            if (!prev.has(pid)) return prev
+            const next = new Map(prev)
+            next.delete(pid)
+            return next
+          }
+          // Keep the FIRST raise time: a duplicate raise must not push the
+          // person to the back of the speaker queue.
+          if (prev.has(pid)) return prev
+          // Queue time: the raiser's payload.at (their clock, stamped at raise
+          // time) when present, else the relay-stamped arrival time. Cross-
+          // device clocks can skew, so absolute order is approximate; the
+          // honest guarantee is first-come-first-served per this client.
+          const at =
+            typeof s?.at === 'number' && Number.isFinite(s.at) && s.at > 0
+              ? s.at
+              : Date.parse(ev.at) || Date.now()
           const next = new Map(prev)
-          next.set(ev.from, Boolean(s?.raised))
+          next.set(pid, at)
           return next
         })
+        // The host lowered my hand from the speaker queue — sync my own
+        // button so it does not keep claiming a hand that is down.
+        if (!raised && pid === selfId) {
+          setMyHand(false)
+          setMyHandAt(null)
+        }
         return
       }
       if (ev.type === 'call:spotlight') {
@@ -811,7 +934,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
         return
       }
     })
-  }, [client, selfId])
+  }, [client, selfId, broadcastState])
 
   // ---------------------------------------------------------------- levels rAF
   useEffect(() => {
@@ -908,6 +1031,83 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
     }
   }, [alerting])
 
+  // ------------------------------------------------------- monitor wake lock
+  // While the baby/pet monitor streams, hold a screen wake lock so the
+  // watching device does not doze off mid-feed. The platform releases the
+  // lock whenever the tab is hidden; we re-acquire on visibility regain for
+  // as long as the monitor is still live. Unsupported browsers get nothing
+  // rendered — no fake controls.
+  const wakeLockSupported = useMemo(
+    () => typeof navigator !== 'undefined' && 'wakeLock' in navigator,
+    [],
+  )
+  useEffect(() => {
+    if (!config.monitor || phase !== 'live' || !wakeLockSupported) return
+    let sentinel: WakeLockSentinel | null = null
+    let disposed = false
+    const acquire = () => {
+      navigator.wakeLock
+        .request('screen')
+        .then((s) => {
+          if (disposed) {
+            void s.release().catch(() => undefined)
+            return
+          }
+          sentinel = s
+          setWakeHeld(true)
+          s.addEventListener('release', () => {
+            // The platform auto-releases while the tab is hidden.
+            if (sentinel === s) {
+              sentinel = null
+              setWakeHeld(false)
+            }
+          })
+        })
+        .catch(() => setWakeHeld(false)) // refusal is honest: no lock, no claim
+    }
+    acquire()
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible' && !sentinel) acquire()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      disposed = true
+      document.removeEventListener('visibilitychange', onVisibility)
+      if (sentinel) {
+        void sentinel.release().catch(() => undefined)
+        sentinel = null
+      }
+      setWakeHeld(false)
+    }
+  }, [config.monitor, phase, wakeLockSupported])
+
+  // ------------------------------------------------- monitor audio-only send
+  // Stops SENDING the camera while the mic keeps going. Mechanism: the
+  // engine's setCameraEnabled flips track.enabled on the local video track
+  // that every peer sender shares — the cheapest per-track path, no
+  // renegotiation needed. The local preview shows an honest paused note.
+  const setAudioOnlyMode = useCallback(
+    (on: boolean) => {
+      const rtc = rtcRef.current
+      if (!rtc) return
+      rtc.setCameraEnabled(!on)
+      const actual = rtc.isCameraEnabled()
+      if (actual === on) {
+        // Wanted the camera paused but it still transmits (or wanted it back
+        // and it stays dark) — keep the UI honest instead of pretending.
+        setAudioOnly(false)
+        setCamOn(actual)
+        broadcastState({ micOn, camOn: actual, screen: screenActive })
+        toast.error('The camera did not respond to the audio-only switch.')
+        return
+      }
+      setAudioOnly(on)
+      setCamOn(!on)
+      broadcastState({ micOn, camOn: !on, screen: screenActive })
+    },
+    [micOn, screenActive, broadcastState],
+  )
+
   // ------------------------------------------------------------- chat autoscroll
   useEffect(() => {
     const el = chatScrollRef.current
@@ -954,6 +1154,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
     rtcRef.current?.stopLocal()
     setPhase('idle')
     setAlerting(false)
+    setAudioOnly(false)
     setQuality(null)
     broadcastState({ micOn: false, camOn: false, screen: false })
   }, [broadcastState])
@@ -1038,21 +1239,59 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
 
   const toggleHand = useCallback(() => {
     const next = !myHand
+    const at = Date.now()
+    const prevAt = myHandAt
     setMyHand(next)
+    setMyHandAt(next ? at : null)
     client
-      ?.sendAppEvent('call:hand', { raised: next, pid: selfId })
+      // `at` is this device's raise time — it orders the speaker queue. It is
+      // the sender's clock, so cross-device order is approximate; arrival
+      // order at each client is the honest fallback.
+      ?.sendAppEvent('call:hand', { raised: next, pid: selfId, at })
       .then(() => toast.success(next ? 'Your hand is up.' : 'Hand lowered.'))
       .catch(() => {
         // The relay refused it — put the local state back instead of lying.
         setMyHand(!next)
+        setMyHandAt(prevAt)
         toast.error('Could not update your hand — check the connection.')
       })
-  }, [client, myHand, selfId])
+  }, [client, myHand, selfId, myHandAt])
 
   const sendSpotlight = useCallback(
     (target: string | null) => {
       setSpotlightId(target)
       void client?.sendAppEvent('call:spotlight', { target }, { persist: true }).catch(() => undefined)
+    },
+    [client],
+  )
+
+  // Teacher/host queue actions: spotlight the next speaker, then acknowledge
+  // (lower) their hand so the queue advances on every device. Declared after
+  // sendSpotlight — a dep cannot reference a later declaration.
+  const callOnHand = useCallback(
+    (q: { id: string; name: string; self: boolean }) => {
+      sendSpotlight(q.id)
+      toast.success(
+        q.self
+          ? 'You are spotlighted — the room is looking at you.'
+          : `Calling on ${q.name} — the spotlight is on them.`,
+      )
+    },
+    [sendSpotlight],
+  )
+
+  const acknowledgeHand = useCallback(
+    (q: { id: string; name: string; self: boolean }) => {
+      const c = client
+      if (!c) return
+      if (q.self) {
+        setMyHand(false)
+        setMyHandAt(null)
+      }
+      void c
+        .sendAppEvent('call:hand', { raised: false, pid: q.id })
+        .then(() => toast.success(`${q.name}'s hand is lowered.`))
+        .catch(() => toast.error('Could not lower the hand — check the connection.'))
     },
     [client],
   )
@@ -1220,6 +1459,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
       stream: MediaStream | null
       label: string
       isSelf: boolean
+      idle: boolean
       state: DeviceMediaState
       speaking: boolean
       talking: boolean
@@ -1231,6 +1471,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
         stream: localStream,
         label: 'You',
         isSelf: true,
+        idle: participants.find((p) => p.id === selfId)?.idle === true,
         state: { micOn: micOn && !pttTalking ? micOn : config.ptt ? pttTalking : micOn, camOn, screen: screenActive },
         speaking: (levels['self'] ?? 0) > 0.1,
         talking: config.ptt ? pttTalking : (levels['self'] ?? 0) > 0.1,
@@ -1247,6 +1488,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
         stream,
         label: p.name,
         isSelf: false,
+        idle: p.idle === true,
         state: ms ?? { micOn: true, camOn: stream != null && stream.getVideoTracks().length > 0, screen: false },
         speaking: (levels[p.id] ?? 0) > 0.1,
         talking: config.ptt ? (pttStates.get(p.id) ?? false) : (levels[p.id] ?? 0) > 0.1,
@@ -1266,15 +1508,23 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
     micOn, pttTalking, camOn, screenActive, config.ptt, pttStates, spotlightId, peerStates,
   ])
 
-  const raisedHands = useMemo(() => {
-    const names: string[] = []
+  // The speaker queue: everyone with a raised hand, ordered by raise time
+  // ascending. The self hand participates with the same clock so the teacher's
+  // own raise orders honestly against everyone else's.
+  const handQueue = useMemo(() => {
+    const entries: Array<{ id: string; name: string; self: boolean; at: number }> = []
     for (const p of participants) {
-      if (p.id === selfId) {
-        if (myHand) names.push(`${p.name} (you)`)
-      } else if (hands.get(p.id)) names.push(p.name)
+      const at =
+        p.id === selfId
+          ? myHand
+            ? (myHandAt ?? Date.now())
+            : null
+          : hands.get(p.id)
+      if (at != null) entries.push({ id: p.id, name: p.name, self: p.id === selfId, at })
     }
-    return names
-  }, [participants, selfId, myHand, hands])
+    entries.sort((a, b) => a.at - b.at)
+    return entries
+  }, [participants, selfId, myHand, myHandAt, hands])
 
   const connectedPeers = remotePeerIds.filter(
     (id) => peerStates.get(id) === 'connected',
@@ -1424,6 +1674,9 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                       camOn={t.state.camOn}
                       screen={t.state.screen}
                       level={levels[t.id === 'self' ? 'self' : t.id] ?? 0}
+                      idle={t.idle}
+                      showPip={config.kind === 'av' && (t.isSelf ? hints.length === 0 : true)}
+                      pausedNote={t.isSelf && audioOnly ? 'Camera paused for audio-only' : undefined}
                       spotlight={t.id === spotlightId}
                       canPin={Boolean(config.spotlight && isHost)}
                       pinned={t.id === spotlightId}
@@ -1597,6 +1850,25 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                   </Popover>
                 )}
 
+                {config.monitor && phase === 'live' && localStream != null && (
+                  <label
+                    htmlFor="audio-only-toggle"
+                    className="flex h-11 cursor-pointer select-none items-center gap-2.5 rounded-full bg-stage-soft px-4"
+                    title="Audio only — sends sound only, saves data"
+                  >
+                    <Switch
+                      id="audio-only-toggle"
+                      checked={audioOnly}
+                      onCheckedChange={setAudioOnlyMode}
+                      aria-label="Send audio only"
+                      data-testid="audio-only-toggle"
+                    />
+                    <span className="whitespace-nowrap text-xs font-medium text-stage-foreground">
+                      Audio only <span className="text-stage-muted">— sends sound only, saves data</span>
+                    </span>
+                  </label>
+                )}
+
                 {config.record && (
                   <Button
                     variant="secondary"
@@ -1760,24 +2032,75 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                 )}
                 {screenActive && <span>Presenting your screen</span>}
                 {spotlightId && <span>Spotlight: {nameFor(spotlightId)}</span>}
+                {config.monitor && phase === 'live' && wakeLockSupported && (
+                  <span data-testid="wake-lock" role="status" className="inline-flex items-center gap-1.5">
+                    {wakeHeld
+                      ? 'Keeps the screen awake while watching'
+                      : 'Wake lock not held — the screen may sleep'}
+                  </span>
+                )}
               </div>
             </>
           )}
         </CardContent>
       </Card>
 
-      {/* ------------------------------------------------------- raised hands */}
-      {config.handRaise && raisedHands.length > 0 && (
-        <div className="flex items-center gap-2 rounded-xl border border-warning/60 bg-warning/15 px-4 py-2.5 text-sm">
-          <Hand className="size-4 text-warning-foreground" aria-hidden="true" />
-          <span>
-            <span className="font-semibold">Raised hands:</span> {raisedHands.join(', ')}
-          </span>
-          {isHost && (
-            <span className="ml-auto text-xs text-muted-foreground">
-              Pin someone to spotlight them
+      {/* ------------------------------------------------- speaker queue */}
+      {config.handRaise && handQueue.length > 0 && (
+        <div
+          data-testid="hand-queue"
+          className="rounded-xl border border-warning/60 bg-warning/15 px-4 py-3 text-sm"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <Hand className="size-4 text-warning-foreground" aria-hidden="true" />
+            <span className="font-semibold">Speaker queue</span>
+            <span className="text-xs text-muted-foreground">
+              Hands are heard in the order they were raised.
             </span>
-          )}
+          </div>
+          <ol className="mt-2.5 space-y-2">
+            {handQueue.map((q, i) => (
+              <li key={q.id} className="flex flex-wrap items-center gap-2">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-warning/30 text-xs font-semibold text-warning-foreground">
+                  {i + 1}
+                </span>
+                {i === 0 ? (
+                  <span className="font-semibold">
+                    next up: {q.name}
+                    {q.self && <span className="font-normal text-muted-foreground"> (you)</span>}
+                  </span>
+                ) : (
+                  <span className="font-medium">
+                    {q.name}
+                    {q.self && <span className="font-normal text-muted-foreground"> (you)</span>}
+                  </span>
+                )}
+                {isHost && config.spotlight && (
+                  <span className="ml-auto flex items-center gap-1.5">
+                    <Button
+                      variant="outline"
+                      className="h-11 gap-1.5 border-warning/60 bg-warning/15 hover:bg-warning/25"
+                      data-testid={i === 0 ? 'hand-queue-next' : `hand-queue-call-${i + 1}`}
+                      onClick={() => callOnHand(q)}
+                      aria-label={`Call on ${q.name}`}
+                    >
+                      <Pin className="size-3.5" aria-hidden="true" />
+                      Call on {q.name}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="h-11 px-3 text-muted-foreground hover:text-foreground"
+                      data-testid={i === 0 ? 'hand-queue-done' : `hand-queue-lower-${i + 1}`}
+                      onClick={() => acknowledgeHand(q)}
+                      aria-label={`Done with ${q.name}'s hand`}
+                    >
+                      Done
+                    </Button>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
         </div>
       )}
 

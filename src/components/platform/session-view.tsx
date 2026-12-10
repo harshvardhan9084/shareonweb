@@ -10,13 +10,19 @@ import { closeSession, renameSession } from '@/lib/api'
 import { formatCode, joinUrl } from '@/lib/code'
 import { loadProfileName, saveProfileName, usePlatform } from '@/lib/store'
 import { getApp, getTopApp, getVariant, resolveAppId } from '@/lib/registry'
+import { buildHandoff, handoffFilename, parseHandoff, type HandoffApp, type HandoffArtifact } from '@/lib/room-handoff'
+import { usePresenceIdle } from '@/hooks/use-presence-idle'
+import { QrSheet } from '@/components/session/qr-sheet'
 import type {
   AppEvent,
   ChatMsg,
   FileMeta,
   NoteDoc,
   Participant,
+  PendingJoin,
   Poll,
+  ReplayEvent,
+  RelayHealth,
   RoomSnapshot,
   SessionInfo,
   Stroke,
@@ -42,8 +48,10 @@ import {
 } from '@/components/session/family-panels'
 import { QuickPairPanel } from '@/components/session/quick-pair-panel'
 import { quickStart } from '@/lib/quick-start'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { Switch } from '@/components/ui/switch'
 import {
   Dialog,
   DialogContent,
@@ -74,20 +82,26 @@ import { formatDistanceToNowStrict, intervalToDuration } from 'date-fns'
 import {
   ArrowLeft,
   Check,
+  Circle,
   CircleAlert,
   Copy,
+  DoorOpen,
+  Download,
   KeyRound,
   Loader2,
   Monitor,
   Pencil,
   QrCode,
   RefreshCw,
+  Settings2,
   ShieldCheck,
   Smartphone,
   Tablet,
   Tag,
   Timer,
+  Upload,
   Users,
+  VolumeX,
   WifiOff,
 } from 'lucide-react'
 import { cn, humanError } from '@/lib/utils'
@@ -99,6 +113,29 @@ const TEXTS_CAP = 50
 const CHAT_CAP = 200
 // Bound for the echo-dedupe set of ids this device sent.
 const SENT_IDS_CAP = 1000
+
+// Call-family variants (the only apps where a host "mute everyone" makes
+// sense — the media panels own real microphones there).
+const CALL_FAMILY_RAWIDS = ['video-call', 'group-meeting', 'audio-call', 'interview-room', 'classroom', 'webinar-room']
+
+// Relay health reason codes -> plain words (RoomClient 'degraded' event).
+const DEGRADED_REASON_COPY: Record<string, string> = {
+  'store-write-failures': "The relay can't save room snapshots right now",
+  'memory-pressure': 'The relay is under memory pressure',
+  'rate-limit-storm': 'The relay is throttling unusual traffic',
+}
+
+// Handoff replay pacing: the relay's per-socket draw bucket allows a
+// sustained 12 strokes/s with a burst of 60 (RATE_CLASSES.draw in
+// mini-services/relay-service/index.ts). 105 ms per stroke is ~9.5 strokes/s,
+// ~80% of that refill, so even a full 1500-stroke import never trips the
+// limiter — which drops silently, with no ack to tell us a stroke was lost.
+const HANDOFF_STROKE_INTERVAL_MS = 105
+// The code:doc app event rides one app:emit — the relay refuses a single
+// event payload above 48 KB (MAX_APP_EVENT_BYTES, relay-service index.ts).
+// The editor mirrors that ceiling in practice; imports beyond it are refused
+// honestly instead of replaying a partial document.
+const HANDOFF_CODE_EVENT_MAX_CHARS = 45_000
 
 export function uid(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
@@ -191,6 +228,45 @@ export function SessionView({ session }: { session: SessionInfo }) {
   const [titleDraft, setTitleDraft] = useState('')
   const [savingTitle, setSavingTitle] = useState(false)
 
+  // -------------------------------------------------- Q3 session-view UX state
+  // Mirror of the connection state for closures that must not re-subscribe on
+  // every flip (join/leave toast suppression while the banner is down).
+  const connStateRef = useRef<ConnState>('connecting')
+  // Degraded relay health (RoomClient 'degraded' local event). Rendered as an
+  // honest banner above the connection banner while !ok; hidden again on ok.
+  const [relayHealth, setRelayHealth] = useState<RelayHealth | null>(null)
+  // Waiting room (classroom set): the host's pending roster, the gate switch
+  // state, and this device's own pending/denied join state.
+  const [waiting, setWaiting] = useState<PendingJoin[]>([])
+  const [gateEnabled, setGateEnabled] = useState(false)
+  const [waitPendingId, setWaitPendingId] = useState<string | null>(null)
+  const waitPendingIdRef = useRef<string | null>(null)
+  const [waitDenied, setWaitDenied] = useState<{ reason: string } | null>(null)
+  const [optionsOpen, setOptionsOpen] = useState(false)
+  const [hostQrOpen, setHostQrOpen] = useState(false)
+  // Room state handoff (canvas / shared-docs / code-editor). The parsed file
+  // lives in this tab's memory only; replay pushes it through the room's
+  // normal write paths and clears the artifact afterwards.
+  const [handoffImport, setHandoffImport] = useState<{ artifact: HandoffArtifact; trimmedStrokes: number } | null>(null)
+  const [handoffError, setHandoffError] = useState<string | null>(null)
+  const handoffInputRef = useRef<HTMLInputElement | null>(null)
+  // Replay seeds: imported content reaches THIS device's panels through the
+  // same snapshot-derived props the panels already re-seed from, while the
+  // paced wire replay carries it to the relay and the other participants.
+  // (The relay excludes the sender from draw:segment broadcasts, so replayed
+  // strokes never double-apply here.)
+  const handoffSeedStrokesRef = useRef<Stroke[]>([])
+  const [handoffSeedStrokes, setHandoffSeedStrokes] = useState<Stroke[]>([])
+  const [handoffSeedCodeEvent, setHandoffSeedCodeEvent] = useState<AppEvent | null>(null)
+  const [handoffImportCount, setHandoffImportCount] = useState(0)
+  // Latest doc/code revisions seen in the room — import replays ride on top
+  // of them (doc:update conflicts back to the relay's truth and retries).
+  const docRevRef = useRef(0)
+  const codeRevRef = useRef(0)
+  // Highest replay seq already applied (RoomClient 'replay' continuity
+  // events) — strictly increasing application, duplicates dropped.
+  const replaySeqRef = useRef(-1)
+
   // Expiry countdown (ticks every 30s).
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
@@ -239,6 +315,16 @@ export function SessionView({ session }: { session: SessionInfo }) {
     if (ended) announce(ended === 'closed' ? 'This session was ended' : 'This session expired')
   }, [ended, announce])
 
+  // ------------------------------------------------------------ idle presence
+  // Hidden-tab detection (use-presence-idle) is only meaningful while the
+  // room link is up; each change is pushed to the relay so other devices can
+  // mark this participant "away — tab asleep".
+  const idle = usePresenceIdle(connState === 'connected')
+  useEffect(() => {
+    if (connState !== 'connected') return
+    clientRef.current?.emitIdle(idle)
+  }, [idle, connState, clientReady])
+
   // ------------------------------------------------------------ relay wiring
   // Track the browser's real connectivity for honest banner copy.
   useEffect(() => {
@@ -271,6 +357,36 @@ export function SessionView({ session }: { session: SessionInfo }) {
     // join/leave diffs and the poll ids already seen in a snapshot.
     let prevParticipants: Participant[] = []
     const knownPollIds = new Set<string>()
+    // Client ids already toasted as present — join/leave toasts fire once per
+    // arrival/departure, never twice for the same client (and never while the
+    // connection banner is down, so flappy networks stay toast-storm-free).
+    const toastSeenClientIds = new Set<string>()
+
+    // The one app-event dispatcher this view owns: raised hands and webhook
+    // arrivals become announcements (the panels render their own visual
+    // feedback from their own 'appevent' subscriptions). The RoomClient
+    // 'replay' continuity path feeds the same function, so replayed events
+    // follow exactly the dispatch live traffic uses.
+    const applyAppEvent = (ev: AppEvent) => {
+      if (ev.type === 'call:hand') {
+        const s = (ev.payload ?? {}) as { raised?: boolean; pid?: string }
+        if (!s.raised) return
+        // payload.pid is client-supplied — kept for backward-compat reading
+        // only; when it disagrees with the relay-stamped ev.from the event
+        // is a spoofed hand and is ignored. (Replayed continuity events carry
+        // no sender identity, so pid-less replays announce "Someone".)
+        if (typeof s.pid === 'string' && s.pid && s.pid !== ev.from) return
+        const who = prevParticipants.find((x) => x.id === ev.from)?.name ?? 'Someone'
+        announce(`${who} raised a hand`)
+      } else if (ev.type === 'webhook:in') {
+        announce('New webhook received')
+      } else if (ev.type === 'code:doc') {
+        // Keep the room's latest code revision on file — handoff imports for
+        // the code editor replay on top of it.
+        const p = (ev.payload ?? {}) as { rev?: number }
+        if (typeof p.rev === 'number' && p.rev > codeRevRef.current) codeRevRef.current = p.rev
+      }
+    }
 
     void (async () => {
       const relayUrl = await resolveRelayUrl()
@@ -282,6 +398,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
       offs = [
       client.on('conn', (s) => {
         const state = s as ConnState
+        connStateRef.current = state
         setConnState(state)
         if (state === 'connected') {
           wasConnectedRef.current = true
@@ -309,6 +426,23 @@ export function SessionView({ session }: { session: SessionInfo }) {
         prevParticipants = s.participants
         knownPollIds.clear()
         for (const p of s.polls) knownPollIds.add(p.id)
+        // Waiting-room + gate state rides the snapshot (host-facing fields;
+        // guests simply never receive them). A snapshot only lands after a
+        // successful join, so being admitted also clears the pending and
+        // denied cards here.
+        if (s.gate) setGateEnabled(Boolean(s.gate.enabled))
+        if (Array.isArray(s.waiting)) setWaiting(s.waiting)
+        waitPendingIdRef.current = null
+        setWaitPendingId(null)
+        setWaitDenied(null)
+        // Fresh truth for handoff replay bookkeeping.
+        docRevRef.current = s.doc?.rev ?? 0
+        for (const ev of Array.isArray(s.appEvents) ? s.appEvents : []) {
+          if (ev.type === 'code:doc') {
+            const p = (ev.payload ?? null) as { rev?: number } | null
+            if (p && typeof p.rev === 'number' && p.rev > codeRevRef.current) codeRevRef.current = p.rev
+          }
+        }
         // Session titles sync: a device that joins (or rejoins) reads the
         // current title straight from the snapshot.
         if (s.title !== undefined) setTitle(s.title)
@@ -388,8 +522,33 @@ export function SessionView({ session }: { session: SessionInfo }) {
         if (prevParticipants.length > 0) {
           const prevIds = new Set(prevParticipants.map((x) => x.id))
           const nextIds = new Set(next.map((x) => x.id))
-          for (const x of next) if (!prevIds.has(x.id)) announce(`${x.name} joined`)
-          for (const x of prevParticipants) if (!nextIds.has(x.id)) announce(`${x.name} left`)
+          // Visual join/leave toasts ride alongside the announcements — but
+          // they stay quiet while the connection banner is down (reconnecting
+          // /offline): a flappy network would otherwise toast every roster
+          // churn twice. The seen-set dedupes by client so a tab that joins
+          // and leaves repeatedly in one session still toasts per arrival.
+          const quiet = connStateRef.current === 'reconnecting' || connStateRef.current === 'offline'
+          const joinedNames: string[] = []
+          const leftNames: string[] = []
+          for (const x of next) {
+            if (!prevIds.has(x.id)) {
+              announce(`${x.name} joined`)
+              if (!quiet && !toastSeenClientIds.has(x.id)) {
+                toastSeenClientIds.add(x.id)
+                joinedNames.push(x.name)
+              }
+            }
+          }
+          for (const x of prevParticipants) {
+            if (!nextIds.has(x.id)) {
+              announce(`${x.name} left`)
+              // Only toast a departure for someone whose arrival was toasted;
+              // quiet-joiners leave quietly too, keeping the pair honest.
+              if (toastSeenClientIds.delete(x.id) && !quiet) leftNames.push(x.name)
+            }
+          }
+          if (joinedNames.length > 0) toast(`${joinedNames.join(', ')} joined the room`)
+          if (leftNames.length > 0) toast(`${leftNames.join(', ')} left`)
         }
         prevParticipants = next
         setParticipants(next)
@@ -470,22 +629,88 @@ export function SessionView({ session }: { session: SessionInfo }) {
           expiresAt: session.expiresAt,
         })
       }),
-      client.on('appevent', (raw) => {
-        // Raised hands and webhook inbox arrivals — the panels render their
-        // own visual feedback; this makes them audible to screen readers.
-        const ev = raw as AppEvent
-        if (ev.type === 'call:hand') {
-          const s = (ev.payload ?? {}) as { raised?: boolean; pid?: string }
-          if (!s.raised) return
-          // payload.pid is client-supplied — kept for backward-compat reading
-          // only; when it disagrees with the relay-stamped ev.from the event
-          // is a spoofed hand and is ignored.
-          if (typeof s.pid === 'string' && s.pid && s.pid !== ev.from) return
-          const who = prevParticipants.find((x) => x.id === ev.from)?.name ?? 'Someone'
-          announce(`${who} raised a hand`)
-        } else if (ev.type === 'webhook:in') {
-          announce('New webhook received')
+      client.on('degraded', (h) => {
+        // Relay-reported health (store write failures, memory pressure,
+        // rate-limit storms). Banner above the connection banner while !ok;
+        // an ok:true report clears it again.
+        setRelayHealth(h as RelayHealth)
+      }),
+      client.on('gate', (g) => {
+        // Authoritative gate state (own change, another device's, or a fresh
+        // snapshot) — keeps the host's switch honest without guessing.
+        setGateEnabled(Boolean((g as { enabled?: boolean }).enabled))
+      }),
+      client.on('wait', (w) => {
+        // Host-facing roster of pending joiners, as deltas. A 'left' for this
+        // device's own waitId also clears the pending card.
+        const payload = (w ?? {}) as { event?: 'new' | 'left'; participant?: PendingJoin; waitId?: string }
+        if (payload.event === 'new' && payload.participant) {
+          const joiner = payload.participant
+          setWaiting((prev) => (prev.some((x) => x.waitId === joiner.waitId) ? prev : [...prev, joiner]))
+        } else if (payload.event === 'left' && typeof payload.waitId === 'string') {
+          const gone = payload.waitId
+          setWaiting((prev) => prev.filter((x) => x.waitId !== gone))
+          if (gone === waitPendingIdRef.current) {
+            waitPendingIdRef.current = null
+            setWaitPendingId(null)
+          }
         }
+      }),
+      client.on('pending', (p) => {
+        // This device's join is held by the waiting room — show the honest
+        // waiting card until the admit lands (a snapshot follows it).
+        const waitId = (p as { waitId?: string }).waitId || 'pending'
+        waitPendingIdRef.current = waitId
+        setWaitPendingId(waitId)
+      }),
+      client.on('waitdenied', (p) => {
+        const reason = String((p as { reason?: string }).reason ?? '')
+        waitPendingIdRef.current = null
+        setWaitPendingId(null)
+        setWaitDenied({ reason })
+      }),
+      client.on('reconnected', () => {
+        // A rejoin that reached a room means this device is not waiting in a
+        // gate — clear the pending card alongside the snapshot path.
+        waitPendingIdRef.current = null
+        setWaitPendingId(null)
+      }),
+      client.on('replay', (r) => {
+        // Volatile continuity events buffered by the relay across a
+        // reconnect (pointer, present, browse, call, caption state). Applied
+        // strictly-increasing by seq, deduped here, through the SAME
+        // dispatcher live app:event traffic uses — a tunnel flip restores
+        // the room's continuity instead of dropping it. The relay's ring
+        // wraps each sanitized app:event envelope as ReplayEvent
+        // {seq, type: 'app:event', payload: envelope} — unwrap it so the
+        // dispatch sees the inner app event's real type (flat entries, if an
+        // older relay sends them, pass through unchanged).
+        const { events } = (r ?? {}) as { events?: ReplayEvent[] }
+        if (!Array.isArray(events)) return
+        for (const ev of events) {
+          if (!ev || typeof ev.seq !== 'number' || ev.seq <= replaySeqRef.current) continue
+          replaySeqRef.current = ev.seq
+          const envelope =
+            ev.type === 'app:event' && typeof ev.payload === 'object' && ev.payload !== null
+              ? (ev.payload as Record<string, unknown>)
+              : (ev as unknown as Record<string, unknown>)
+          applyAppEvent({
+            from: typeof envelope.from === 'string' ? envelope.from : '',
+            name: typeof envelope.name === 'string' ? envelope.name : '',
+            device: typeof envelope.device === 'string' ? envelope.device : '',
+            type: typeof envelope.type === 'string' ? envelope.type : '',
+            payload: envelope.payload ?? null,
+            at: typeof envelope.at === 'string' ? envelope.at : '',
+          })
+        }
+      }),
+      client.on('doc', (d) => {
+        // Track the room's latest note revision for handoff doc replay.
+        const rev = (d as NoteDoc | null)?.rev
+        if (typeof rev === 'number' && rev > docRevRef.current) docRevRef.current = rev
+      }),
+      client.on('appevent', (raw) => {
+        applyAppEvent(raw as AppEvent)
       }),
       ]
     })()
@@ -742,6 +967,241 @@ export function SessionView({ session }: { session: SessionInfo }) {
     }
   }, [files, retryFile])
 
+  // ------------------------------------------------------- host room controls
+  // The Q3 client controls are fire-and-forget with an ack callback — the
+  // relay answers {ok:false, reason} for non-hosts, and no throw is possible,
+  // so all error surfacing happens through the callback.
+  const admitPending = useCallback((waitId: string, admit: boolean) => {
+    const client = clientRef.current
+    if (!client) return
+    client.decideWaiting(waitId, admit, (res) => {
+      if (!res.ok) toast.error(res.error || (admit ? 'Could not admit them.' : 'Could not deny them.'))
+      // Success settles through the 'wait' delta events; nothing else to do.
+    })
+  }, [])
+
+  const toggleGate = useCallback((next: boolean) => {
+    const client = clientRef.current
+    if (!client) return
+    // Optimistic — the relay's own 'gate' event (and snapshot) keeps the
+    // switch honest; a refusal rolls the flip back.
+    setGateEnabled(next)
+    client.setGate(next, (res) => {
+      if (!res.ok) {
+        setGateEnabled(!next)
+        toast.error(res.error || 'Could not change the waiting room.')
+      }
+    })
+  }, [])
+
+  const muteEveryone = useCallback(() => {
+    const client = clientRef.current
+    if (!client) return
+    client.muteAll((res) => {
+      if (res.ok) toast.success('Mute-all sent.')
+      else toast.error(res.error || 'Could not send mute-all.')
+    })
+  }, [])
+
+  // ---------------------------------------------------------- room handoff
+  // Which handoff flavor this session can export/import (canvas /
+  // shared-docs / code-editor), or null for every other app.
+  const handoffApp: HandoffApp | null =
+    rawId === 'canvas' ? 'canvas' : rawId === 'shared-docs' ? 'shared-docs' : rawId === 'code-editor' ? 'code-editor' : null
+
+  const exportRoomState = useCallback(() => {
+    if (!handoffApp) return
+    // Built from the same in-memory sources the snapshot re-seeds the panels
+    // from (initialStrokes / initialDoc / initialEvents) plus this device's
+    // live text list. Honest boundary: strokes or doc edits made after the
+    // last snapshot live in the panels, not here — the next rejoin refreshes
+    // them into this state.
+    const parts: {
+      strokes?: unknown[]
+      doc?: { content: string; rev?: number }
+      code?: { content: string; lang?: string; rev?: number }
+      texts?: unknown[]
+    } = { texts }
+    if (handoffApp === 'canvas') parts.strokes = initialStrokes
+    if (handoffApp === 'shared-docs' && initialDoc) {
+      parts.doc = { content: initialDoc.content, rev: initialDoc.rev }
+    }
+    if (handoffApp === 'code-editor') {
+      const docs = initialEvents.filter((e) => e.type === 'code:doc')
+      const last = docs.length > 0 ? docs[docs.length - 1] : null
+      const p = (last?.payload ?? null) as { content?: string; lang?: string; rev?: number } | null
+      if (p && typeof p.content === 'string') {
+        parts.code = {
+          content: p.content,
+          ...(typeof p.lang === 'string' ? { lang: p.lang } : {}),
+          ...(typeof p.rev === 'number' ? { rev: p.rev } : {}),
+        }
+      }
+    }
+    const { artifact } = buildHandoff(handoffApp, parts, session.code)
+    const blob = new Blob([JSON.stringify(artifact)], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = handoffFilename(handoffApp, session.code)
+    a.click()
+    URL.revokeObjectURL(a.href)
+    toast.success('Exported. Your file — nothing stored on the relay.')
+  }, [handoffApp, texts, initialStrokes, initialDoc, initialEvents, session.code])
+
+  const onHandoffFile = useCallback(
+    async (file: File | undefined) => {
+      setHandoffError(null)
+      if (!file) return
+      try {
+        const { artifact, trimmed } = await parseHandoff(file)
+        if (handoffApp && artifact.app !== handoffApp) {
+          setHandoffError(
+            `This file was exported from a ${artifact.app} session — it cannot be opened in a ${handoffApp} session.`,
+          )
+          return
+        }
+        if ((trimmed.strokes ?? 0) > 0) {
+          toast.info(`The file held more than 1500 strokes — only the most recent 1500 will be replayed.`)
+        }
+        setHandoffImport({ artifact, trimmedStrokes: trimmed.strokes ?? 0 })
+      } catch (err) {
+        setHandoffError(err instanceof Error ? err.message : 'That file could not be read as a handoff.')
+      }
+    },
+    [handoffApp],
+  )
+
+  // Replay an imported handoff once the room is actually joined. Canvas
+  // strokes are relabeled with fresh ids and pushed through the exact path
+  // live drawing uses (client.sendDrawSegment) at ~80% of the relay's draw
+  // bucket refill; the doc goes through the editor's sendDoc (conflict-aware)
+  // and the code doc through the editor's code:doc app event. The parsed
+  // artifact is dropped once the replay has been kicked off.
+  const lastReplayedArtifactRef = useRef<HandoffArtifact | null>(null)
+  useEffect(() => {
+    const artifact = handoffImport?.artifact
+    if (!artifact || !roomStateLoaded) return
+    if (lastReplayedArtifactRef.current === artifact) return
+    lastReplayedArtifactRef.current = artifact
+    const client = clientRef.current
+    if (!client) return
+
+    void (async () => {
+      try {
+        if (artifact.app === 'canvas') {
+          const raw = Array.isArray(artifact.state.strokes) ? artifact.state.strokes : []
+          const strokes = raw.filter(
+            (s): s is Stroke =>
+              typeof s === 'object' &&
+              s !== null &&
+              Array.isArray((s as { points?: unknown }).points),
+          )
+          if (strokes.length === 0) {
+            toast.info('The file carried no strokes to replay.')
+            return
+          }
+          // Fresh stroke ids: a collision with an existing board stroke would
+          // merge points into it instead of adding a drawing. The relay
+          // excludes the sender from draw:segment broadcasts, so replaying
+          // never double-applies on this device — the board here is seeded
+          // below (the same snapshot path panels re-seed from), while peers
+          // receive the paced broadcast.
+          const relabeled: Stroke[] = strokes.map((s) => ({
+            ...(s as Stroke),
+            strokeId: uid(),
+            ownerId: '',
+          }))
+          handoffSeedStrokesRef.current = [...handoffSeedStrokesRef.current, ...relabeled]
+          setHandoffSeedStrokes(handoffSeedStrokesRef.current)
+          setHandoffImportCount((n) => n + 1)
+          const progressId = 'handoff-replay'
+          toast.loading(`Replaying your board… ${relabeled.length} strokes left`, {
+            id: progressId,
+            duration: Infinity,
+          })
+          let sent = 0
+          for (const stroke of relabeled) {
+            // Never buffer into a dead socket: wait (bounded) for the line,
+            // then keep pacing. Gives up honestly if it never comes back —
+            // strokes already sent stay on the relay.
+            let guard = 0
+            while (!client.socket.connected && guard < 240) {
+              await new Promise((r) => setTimeout(r, 250))
+              guard += 1
+            }
+            if (!client.socket.connected) {
+              throw new Error(
+                'The connection dropped during the replay, so the board may be incomplete.',
+              )
+            }
+            client.sendDrawSegment(stroke)
+            sent += 1
+            if (sent < relabeled.length) {
+              toast.loading(`Replaying your board… ${relabeled.length - sent} strokes left`, {
+                id: progressId,
+                duration: Infinity,
+              })
+              await new Promise((r) => setTimeout(r, HANDOFF_STROKE_INTERVAL_MS))
+            }
+          }
+          toast.success(`Imported ${sent} strokes.`, { id: progressId, duration: 6000 })
+        } else if (artifact.app === 'shared-docs' && artifact.state.doc) {
+          const content = artifact.state.doc.content
+          let baseRev = docRevRef.current
+          let ok = false
+          let lastError = ''
+          for (let attempt = 0; attempt < 5; attempt++) {
+            const res = await client.sendDoc(content, baseRev)
+            if (res.ok) {
+              ok = true
+              break
+            }
+            if (res.conflict && res.doc) {
+              // Someone wrote while we were importing — ride on their rev.
+              baseRev = res.doc.rev
+              continue
+            }
+            lastError = typeof res.error === 'string' && res.error ? res.error : ''
+            break
+          }
+          if (ok) toast.success('Imported the document.')
+          else toast.error(lastError || 'Could not import the document — try again once the room settles.')
+        } else if (artifact.app === 'code-editor' && artifact.state.code) {
+          const { content } = artifact.state.code
+          const lang = artifact.state.code.lang
+          if (content.length > HANDOFF_CODE_EVENT_MAX_CHARS) {
+            toast.error(
+              'The relay caps a single code document at 48 KB, and this file holds more — trim it and export again.',
+            )
+            return
+          }
+          const rev = codeRevRef.current + 1
+          await client.sendAppEvent(
+            'code:doc',
+            { content, lang: typeof lang === 'string' ? lang : 'javascript', rev },
+            { persist: true },
+          )
+          // Seed THIS device's editor through the same snapshot-events prop it
+          // rebuilds from — its live path ignores the sender's own echo.
+          setHandoffSeedCodeEvent({
+            from: selfId,
+            name: profileName,
+            device,
+            type: 'code:doc',
+            payload: { content, lang, rev },
+            at: new Date().toISOString(),
+          })
+          toast.success('Imported the document.')
+        }
+      } catch (err) {
+        toast.error(humanError(err, 'Could not import this handoff.'))
+      } finally {
+        // The parsed artifact is consumed — only the derived seeds stay.
+        setHandoffImport(null)
+      }
+    })()
+  }, [handoffImport, roomStateLoaded, selfId, profileName, device])
+
   const endSession = useCallback(async () => {
     setOwning(true)
     try {
@@ -800,11 +1260,32 @@ export function SessionView({ session }: { session: SessionInfo }) {
       .catch(() => toast.error('Your browser blocked clipboard access, copy manually instead.'))
   }
 
+  // Handoff seeds merge into the same snapshot-derived props the panels
+  // re-seed from. The canvas key flips on each import so the board remounts
+  // with the imported strokes seeded (its strokesRef only reads the prop at
+  // mount); the notepad editor rebuilds from a changed events array.
+  const canvasSeed = useMemo(
+    () => (handoffSeedStrokes.length > 0 ? [...initialStrokes, ...handoffSeedStrokes] : initialStrokes),
+    [initialStrokes, handoffSeedStrokes],
+  )
+  const notepadSeedEvents = useMemo(
+    () => (handoffSeedCodeEvent ? [...initialEvents, handoffSeedCodeEvent] : initialEvents),
+    [initialEvents, handoffSeedCodeEvent],
+  )
+
   // ------------------------------------------------------------------ render
   if (!app) return null
 
   const code = formatCode(session.code)
   const url = joinUrl(session.code)
+  // Host convention: the first participant in the roster is the room's owner.
+  const isHost = participants[0]?.id === selfId
+  // Relay health reasons in plain words; unknown codes keep their raw form
+  // rather than being guessed at.
+  const degradedSentence = (relayHealth?.reasons ?? [])
+    .map((r) => DEGRADED_REASON_COPY[r] ?? `The relay reports "${r}"`)
+    .join('. ')
+  const preJoin = !clientReady || ((rawId === 'canvas' || resolveAppId(rawId) === 'notepad') && !roomStateLoaded)
 
   if (ended) {
     return (
@@ -1084,9 +1565,150 @@ export function SessionView({ session }: { session: SessionInfo }) {
             >
               <QrCode className="size-5" aria-hidden="true" />
             </Button>
+            <Popover open={optionsOpen} onOpenChange={setOptionsOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="size-11 shrink-0"
+                  aria-label="Session options"
+                  data-testid="session-options"
+                >
+                  <Settings2 className="size-5" aria-hidden="true" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-80">
+                <p className="text-sm font-semibold">Session options</p>
+                {isHost && (
+                  <div className="mt-3 flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium">Waiting room</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                        New joiners wait for your approval before they see the room.
+                      </p>
+                    </div>
+                    <Switch
+                      checked={gateEnabled}
+                      onCheckedChange={(v) => toggleGate(v)}
+                      aria-label="Waiting room"
+                      data-testid="gate-toggle"
+                      className="mt-1 shrink-0"
+                    />
+                  </div>
+                )}
+                {isHost && CALL_FAMILY_RAWIDS.includes(rawId) && (
+                  <div className="mt-3 border-t pt-3">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-11 w-full sm:h-9"
+                      data-testid="mute-all"
+                      onClick={muteEveryone}
+                    >
+                      <VolumeX className="size-4" aria-hidden="true" /> Mute everyone
+                    </Button>
+                    <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                      Mutes everyone's microphone now; they can unmute.
+                    </p>
+                  </div>
+                )}
+                {handoffApp && (
+                  <div className="mt-3 border-t pt-3">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-11 w-full sm:h-9"
+                      data-testid="handoff-export"
+                      onClick={exportRoomState}
+                    >
+                      <Download className="size-4" aria-hidden="true" /> Export room state
+                    </Button>
+                    <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                      Saves this device's copy of the room as a file you can open on the join screen
+                      of another session. Nothing is uploaded.
+                    </p>
+                  </div>
+                )}
+                {isHost && (rawId === 'classroom' || rawId === 'webinar-room') && (
+                  <div className="mt-3 border-t pt-3">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-11 w-full sm:h-9"
+                      data-testid="qr-sheet-open"
+                      onClick={() => {
+                        setOptionsOpen(false)
+                        setHostQrOpen(true)
+                      }}
+                    >
+                      <QrCode className="size-4" aria-hidden="true" /> Join sheet for the room
+                    </Button>
+                  </div>
+                )}
+              </PopoverContent>
+            </Popover>
           </div>
 
           <div className="flex items-center gap-4 sm:ml-auto">
+            {isHost && (gateEnabled || waiting.length > 0) && (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-11 gap-1.5 sm:h-9"
+                    aria-label={`Waiting room, ${waiting.length} waiting`}
+                    data-testid="waiting-room"
+                  >
+                    <DoorOpen className="size-4" aria-hidden="true" />
+                    <span className="hidden sm:inline">Waiting</span>
+                    {waiting.length > 0 && <Badge className="h-5 min-w-5 px-1.5 tabular-nums">{waiting.length}</Badge>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end" className="w-80">
+                  <p className="text-sm font-semibold">Waiting room</p>
+                  {gateEnabled ? (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      New joiners wait for your approval before they see the room.
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      The waiting room is currently off.
+                    </p>
+                  )}
+                  <ul className="mt-3 space-y-2">
+                    {waiting.length === 0 && (
+                      <li className="rounded-lg border border-dashed px-3 py-3 text-center text-xs text-muted-foreground">
+                        Nobody is waiting.
+                      </li>
+                    )}
+                    {waiting.map((w) => (
+                      <li key={w.waitId} className="flex items-center gap-2 rounded-lg border px-2.5 py-2">
+                        {deviceIcon(w.device)}
+                        <span className="min-w-0 flex-1 truncate text-sm font-medium">{w.name}</span>
+                        <Button
+                          size="sm"
+                          className="h-11 sm:h-9"
+                          data-testid={`wait-${w.name}-admit`}
+                          onClick={() => admitPending(w.waitId, true)}
+                        >
+                          Admit
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-11 sm:h-9"
+                          data-testid={`wait-${w.name}-deny`}
+                          onClick={() => admitPending(w.waitId, false)}
+                        >
+                          Deny
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                </PopoverContent>
+              </Popover>
+            )}
             <Popover open={namePopoverOpen} onOpenChange={setNamePopoverOpen}>
               <PopoverTrigger asChild>
                 <button
@@ -1099,12 +1721,24 @@ export function SessionView({ session }: { session: SessionInfo }) {
                       <span
                         key={p.id}
                         className={cn(
-                          'flex size-7 items-center justify-center rounded-full border-2 border-background text-[10px] font-semibold',
+                          'relative flex size-7 items-center justify-center rounded-full border-2 border-background text-[10px] font-semibold',
                           p.id === selfId ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground',
                         )}
-                        title={`${p.name} (${p.device})`}
+                        title={`${p.name} (${p.device})${p.idle ? ' — tab asleep' : ''}`}
                       >
                         {initials(p.name)}
+                        {p.idle && (
+                          <span
+                            className="absolute -bottom-0.5 -right-0.5 flex size-3 items-center justify-center rounded-full border-2 border-background bg-background"
+                            role="img"
+                            aria-label="away — tab asleep"
+                          >
+                            <Circle
+                              className="size-1.5 fill-muted-foreground text-muted-foreground"
+                              aria-hidden="true"
+                            />
+                          </span>
+                        )}
                       </span>
                     ))}
                     {participants.length > 4 && (
@@ -1142,6 +1776,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
                       {deviceIcon(p.device)}
                       <span className="font-medium text-foreground">{p.name}</span>
                       {p.id === selfId && <span className="text-primary">· you</span>}
+                      {p.idle && <span>· tab asleep</span>}
                     </li>
                   ))}
                 </ul>
@@ -1161,6 +1796,22 @@ export function SessionView({ session }: { session: SessionInfo }) {
           </span>
         </div>
       </Card>
+
+      {/* ------------------------------------------------- relay health banner */}
+      {relayHealth && !relayHealth.ok && (
+        <div
+          role="status"
+          data-testid="relay-degraded-banner"
+          className="mt-4 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3.5 text-sm shadow-sm"
+        >
+          <p className="font-semibold text-warning-foreground">
+            {degradedSentence}. Sessions in progress continue; new joins may fail.
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-warning-foreground/80">
+            Reported by the relay as: {relayHealth.reasons.join(', ')}
+          </p>
+        </div>
+      )}
 
       {/* ------------------------------------------------- connection banner */}
       {(connState === 'reconnecting' || connState === 'offline' || connState === 'closed') && (
@@ -1244,6 +1895,60 @@ export function SessionView({ session }: { session: SessionInfo }) {
         </div>
       )}
 
+      {/* ---------------------------------------------- waiting-room cards */}
+      {waitPendingId && !waitDenied && (
+        <Card className="mt-4" data-testid="wait-pending-card">
+          <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+            <div role="status" className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">Waiting for the host</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                The host turned on a waiting room. You'll join once they approve you.
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-11 shrink-0 sm:h-9"
+              onClick={() => {
+                waitPendingIdRef.current = null
+                setWaitPendingId(null)
+                leave()
+              }}
+            >
+              Leave
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+      {waitDenied && (
+        <Card className="mt-4 border-destructive/30" data-testid="wait-denied-card">
+          <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+            <div role="alert" className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-destructive">The host didn't admit you</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                {waitDenied.reason
+                  ? `The relay gave this reason: ${waitDenied.reason}. You can try the code again later.`
+                  : 'You can try the code again later.'}
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-11 shrink-0 sm:h-9"
+              onClick={() => {
+                setWaitDenied(null)
+                // Retry without approval just re-pends — stop the background
+                // loop and leave instead of spinning on a refusal.
+                clientRef.current?.stopReconnecting()
+                leave()
+              }}
+            >
+              Close
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
       {/* -------------------------------------------------------------- panel */}
       <div className="mt-5">
         {joinFailed ? (
@@ -1287,6 +1992,55 @@ export function SessionView({ session }: { session: SessionInfo }) {
             legacy session, or the tool id itself) picks the initial mode, but
             every mode of the tool lives inside this one session — one code
             covers them all. */}
+        {preJoin && handoffApp && (
+          <Card className="mb-4">
+            <CardContent className="p-4 sm:p-5">
+              <p className="text-sm font-semibold">Bring a previous room's state into this session</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Open a handoff file exported from another{' '}
+                {handoffApp === 'canvas' ? 'board' : handoffApp === 'shared-docs' ? 'document' : 'code'} session.
+                It is replayed into this room from this device — the relay never sees the file itself.
+              </p>
+              <input
+                ref={handoffInputRef}
+                type="file"
+                accept=".json,application/json"
+                className="sr-only"
+                aria-label="Open a handoff file"
+                data-testid="handoff-import"
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  e.target.value = ''
+                  void onHandoffFile(file)
+                }}
+              />
+              <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-11 sm:h-9"
+                  onClick={() => handoffInputRef.current?.click()}
+                >
+                  <Upload className="size-4" aria-hidden="true" /> Open a handoff file
+                </Button>
+                {handoffImport && (
+                  <span role="status" className="text-xs text-muted-foreground">
+                    Loaded — it will be replayed once the room opens.
+                  </span>
+                )}
+              </div>
+              {handoffError && (
+                <p
+                  role="alert"
+                  data-testid="handoff-import-error"
+                  className="mt-2.5 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs leading-relaxed text-destructive"
+                >
+                  {handoffError}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        )}
         {(!clientReady ||
           ((rawId === 'canvas' || resolveAppId(rawId) === 'notepad') && !roomStateLoaded)) && (
           <SessionGate appId={app.id} code={session.code} compact />
@@ -1331,7 +2085,12 @@ export function SessionView({ session }: { session: SessionInfo }) {
           </PullFileProvider>
         )}
         {clientReady && roomStateLoaded && rawId === 'canvas' && (
-          <CanvasPanel client={clientRef.current} initialStrokes={initialStrokes} connected={connState === 'connected'} />
+          <CanvasPanel
+            key={handoffImportCount > 0 ? `canvas-handoff-${handoffImportCount}` : 'canvas-base'}
+            client={clientRef.current}
+            initialStrokes={canvasSeed}
+            connected={connState === 'connected'}
+          />
         )}
         {clientReady && rawId === 'roundtable' && (
           <RoundtablePanel
@@ -1377,7 +2136,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
             connected={connState === 'connected'}
             initialAppId={rawId}
             initialDoc={initialDoc}
-            initialEvents={initialEvents}
+            initialEvents={notepadSeedEvents}
             isHost={participants[0]?.id === selfId}
             profileName={profileName}
             device={device}
@@ -1477,6 +2236,16 @@ export function SessionView({ session }: { session: SessionInfo }) {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* ------------------------------------------------ classroom join sheet */}
+      <QrSheet
+        open={hostQrOpen}
+        onOpenChange={setHostQrOpen}
+        url={url}
+        rawCode={session.code}
+        code={code}
+        title={title}
+      />
     </div>
   )
 }

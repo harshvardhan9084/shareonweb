@@ -15,6 +15,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { Check, Flag, Link2, Share2, Star } from 'lucide-react'
+import { ContinueDevice } from '@/components/platform/continue-device'
 
 /** The one-shot sessionStorage handoff into the request form (R29). Same
  * pattern as the generator's suggestion handoff: written here, consumed and
@@ -75,6 +76,7 @@ export function ToolActions({ appId, name }: { appId: string; name: string }) {
 
   return (
     <div role="group" aria-label={`${name} page actions`} className="flex items-center gap-2">
+      <ContinueDevice appId={appId} />
       <Button
         variant="outline"
         size="sm"
