@@ -119,7 +119,7 @@ export interface CategoryDef {
    * context, not just a grid). */
   intro?: string
   /** R23: the theme's own data-flow sentence for its meta description. The
-   * generic template says "everything runs in your browser" — true of fifteen
+   * generic template says "everything runs in your browser" — true of sixteen
    * themes and false of the AI one (nine of its ten tools make the gateway
    * stop), so a theme can override the sentence with an honest one. */
   privacyLine?: string
@@ -1136,9 +1136,9 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'images',
     status: 'live',
-    tagline: 'Compress, convert, resize, crop with a draggable box, rotate finely, pixelate and turn black & white — batch, local, instant.',
+    tagline: 'Compress, convert, resize, crop with a draggable box, rotate finely, flip, pixelate and turn black & white — batch, local, instant.',
     description:
-      'One image workbench with eight modes: shrink photos to a target size or quality, convert between PNG, JPEG and WebP, resize whole batches, crop with a draggable box on a live preview, straighten shots with fine rotation, pixelate and turn black & white. A live preview re-renders the first image with your current settings on every tweak — the result you see is the file you save. Every pixel is processed on this device with the browser\u2019s own encoder — your photos are never uploaded to anyone.',
+      'One image workbench with eight modes: shrink photos to a target size or quality, convert between PNG, JPEG and WebP, resize whole batches, crop with a draggable box on a live preview, straighten shots with fine rotation, flip them horizontally or vertically, pixelate and turn black & white. A live preview re-renders the first image with your current settings on every tweak — the result you see is the file you save. Every pixel is processed on this device with the browser\u2019s own encoder — your photos are never uploaded to anyone.',
     icon: 'image',
     intents: [
       'compress image online',
@@ -1160,6 +1160,7 @@ export const APPS: AppDef[] = [
       'Resize by pixels or percentage with aspect-ratio lock',
       'Crop with a draggable box on a live preview — corner and edge handles, ten ratio presets, rule-of-thirds grid — clamped per image so a batch setting always lands',
       'Quarter turns resample nothing; a fine -180..+180 dial straightens shots (resampled, stated honestly) with an enlarge-background option',
+      'Flip the image horizontally or vertically, live-previewed with everything else',
       'Fit-within presets — Instagram square, Story, HD, 4K, Avatar and more — that never distort',
       'Pixelate the whole image or just a selected area',
       'Black & White: grayscale or a threshold with Otsu auto',

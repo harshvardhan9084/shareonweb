@@ -151,8 +151,9 @@ export default async function SearchPage({ params }: { params: Promise<{ q: stri
         {matches.length > 0 ? (
           <>
             <p className="mt-2 text-muted-foreground">
-              {matches.length} tool{matches.length === 1 ? '' : 's'} — no sign-up, nothing
-              uploaded, everything runs straight in your browser.
+              {matches.length} tool{matches.length === 1 ? '' : 's'} — no sign-up, and each
+              tool’s page states where it runs: on your device, or with its one network
+              step named.
             </p>
             <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {matches.map((app) => (

@@ -11,6 +11,10 @@ import { GITHUB_PROFILE_URL, GITHUB_REPO_URL, SITE_TAGLINE } from '@/lib/site'
 import { cn } from '@/lib/utils'
 import { Github } from 'lucide-react'
 
+// Render the year once at module scope so SSR and hydration always agree; it
+// advances on its own instead of waiting for an edit nobody remembers.
+const YEAR = new Date().getFullYear()
+
 // Footer nav items are real anchors: hover shows the URL, right-click offers
 // open-in-new-tab, plain clicks stay in the SPA.
 export function Footer() {
@@ -173,7 +177,7 @@ export function Footer() {
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t pt-5 text-xs text-muted-foreground">
           <span>
-            © 2026 Harsh Vardhan. ShareOnWeb works device to device — nothing you share
+            © {YEAR} Harsh Vardhan. ShareOnWeb works device to device — nothing you share
             is stored beyond the life of its session.
           </span>
           <span className="flex items-center gap-3">

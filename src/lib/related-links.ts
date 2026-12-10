@@ -18,7 +18,7 @@ const links: RelatedEntry = {
 const contact: RelatedEntry = {
   href: '/contact',
   label: 'Contact me',
-  note: 'Telegram and GitHub issues — the fastest ways to reach the one person who builds all of this.',
+  note: 'GitHub issues — the fastest way to reach the one person who builds all of this; Telegram lives on the links page.',
 }
 const security: RelatedEntry = {
   href: '/security',

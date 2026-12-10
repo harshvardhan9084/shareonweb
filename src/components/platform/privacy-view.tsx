@@ -44,7 +44,7 @@ export function PrivacyView() {
       related={SITE_RELATED["privacy"]}
       eyebrow="Privacy"
       title="Privacy policy"
-      description="Last updated 2026-12-09. This policy is written to be checkable: it states exactly what data exists and where, in plain sentences, and the source code that backs every claim is public."
+      description="Last updated 2026-12-10. This policy is written to be checkable: it states exactly what data exists and where, in plain sentences, and the source code that backs every claim is public."
     >
       <nav aria-label="On this page" className="rounded-xl border bg-card p-4">
         <p className="text-sm font-semibold text-foreground">On this page</p>
@@ -93,7 +93,7 @@ export function PrivacyView() {
         <ProseP>
           For the instant tools, almost everything happens in your browser, so your
           files and text never leave your device. The handful of server-assisted
-          exceptions — the nine AI tools and the link previewer — send one request
+          exceptions — the nine AI gateway tools and the link previewer — send one request
           to a provider or to the ShareOnWeb server and store nothing; each says so
           on its own page before you run anything.
         </ProseP>
@@ -146,7 +146,7 @@ export function PrivacyView() {
         <ProseP>
           A tool that genuinely needs the network says so on its own page, before
           you run anything. The full list of instant tools with a network step, so
-          this section stays checkable: the nine AI tools read your file or text
+          this section stays checkable: the nine AI gateway tools read your file or text
           locally first and send only the extracted text to the AI provider once to
           build the answer — nothing stored, a live meter showing the free daily
           quota; the Open Graph previewer has the page’s meta tags fetched once by

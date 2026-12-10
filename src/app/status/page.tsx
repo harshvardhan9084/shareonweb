@@ -9,7 +9,7 @@ export const metadata: Metadata = pageMeta({
   path: '/status',
   title: `Status · ${SITE_NAME}`,
   description:
-    'A live status check that runs from your browser: instant tools always work on-device, and the page asks the config endpoint which relay this deployment uses, timing the round-trip — no invented uptime numbers.',
+    'A live status check that runs from your browser: instant tools compute on-device (the few with a network step are named on their own pages), and the page asks the config endpoint which relay this deployment uses, timing the round-trip — no invented uptime numbers.',
   keywords: ['shareonweb status', 'relay status', 'is it down', 'service status'],
 })
 

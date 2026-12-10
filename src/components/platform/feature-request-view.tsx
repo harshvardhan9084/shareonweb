@@ -79,7 +79,7 @@ const related: RelatedEntry[] = [
   {
     href: '/contact',
     label: 'Direct contact',
-    note: 'Prefer to just talk? Telegram and the contact page reach me directly — requests in plain chat work just as well.',
+    note: 'Prefer to just talk? The contact page reaches me directly, and the links page has my Telegram and Instagram for plain chat.',
   },
 ]
 
@@ -329,11 +329,11 @@ export function FeatureRequestView() {
       <div className="space-y-3">
         <ProseH2>Every tool here started exactly like this</ProseH2>
         <ProseP>
-          Nobody asked for &quot;a website with a hundred tools&quot;. Someone needed to move a
-          4 GB video from a phone to a laptop without a USB cable — that became the Share tool.
-          Someone needed to check a PDF before printing it at a shop — that became the viewer.
-          The catalog is not my product list; it is a pile of answered requests, mine and
-          other people&apos;s.
+          Nobody asked for &quot;a website with a hundred tools&quot;. Someone needed to get
+          photos and clips from a phone to a laptop without hunting for a USB cable —
+          that became the Share tool. Someone needed to check a PDF before printing it
+          at a shop — that became the viewer. The catalog is not my product list; it is
+          a pile of answered requests, mine and other people&apos;s.
         </ProseP>
         <ProseP>
           So this is the most valuable thing you can give this site — more than a star, more

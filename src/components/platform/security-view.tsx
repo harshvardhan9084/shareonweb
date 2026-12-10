@@ -34,7 +34,7 @@ export function SecurityView() {
           your file, because there is no upload at all. A breach of this site would
           not expose your data, because your data never arrives here. The honest
           exceptions are disclosed in each tool’s interface before it runs: the nine
-          AI tools send only the locally extracted text to the AI provider once
+          AI gateway tools send only the locally extracted text to the AI provider once
           (nothing stored, quota counted per IP, no profile), the link previewer has
           the target page’s meta tags fetched once by the server (the URL is stored
           nowhere), the background remover fetches its model once from the vendor CDN
@@ -152,7 +152,7 @@ export function SecurityView() {
       </div>
 
       <ProseMeta>
-        Last reviewed 2026-12-06 against the code as it ships. If a claim here and
+        Last reviewed 2026-12-10 against the code as it ships. If a claim here and
         the source disagree, trust the source and open an issue.
       </ProseMeta>
     </ContentShell>

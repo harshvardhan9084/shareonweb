@@ -201,9 +201,11 @@ export function StatusView() {
                 aria-hidden="true"
               />
               <div className="min-w-0">
-                <p className="text-sm font-medium">Instant tools — always work on your device</p>
+                <p className="text-sm font-medium">Instant tools — run on your device</p>
                 <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
-                  They run in your browser and have nothing on a server to go down.
+                  They compute in your browser; the handful with a network step (the AI
+                  gateway tools, the link previewer, background removal’s model fetch, the
+                  speed test) are named on their own pages.
                 </p>
               </div>
             </li>

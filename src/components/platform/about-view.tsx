@@ -218,7 +218,7 @@ export function AboutView() {
 
       <ProseMeta>
         ShareOnWeb is built and maintained by Harsh Vardhan, independently, with the
-        source public on GitHub. Last reviewed 2026-12-09 against the live site.
+        source public on GitHub. Last reviewed 2026-12-10 against the live site.
       </ProseMeta>
     </ContentShell>
   )

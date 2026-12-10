@@ -11,6 +11,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-10',
+    title: 'Every mode is now an address',
+    items: [
+      'All 26 live-room variants open at their own address: /video-call, /quick-pair, /walkie-talkie and the rest now arrive with that mode already active, and each address carries its own generated social card — a link shared from a phone shows the room you are inviting people into, not a generic tile.',
+      'Quick Pair stopped hiding its work behind a dialog: the QR is the hero — big and scannable, with the code and its copy actions under it and an animated waiting state — then a slim "Paired with" strip once a device joins, and the QR moves into a popover when you pair yet another device. Beam and Drop compose below it, so text and files stay on one surface.',
+      'The interrupted landing experiment is gone as rejected by history: the Lenis scroll layer, the three.js hero logo and constellation, the orphaned dependencies that came with them, and the never-referenced hero script left behind in public/.',
+    ],
+  },
+  {
+    date: '2026-12-09',
+    title: 'The proof is the product: every image feature shows its result live',
+    items: [
+      'The Image Toolkit now re-encodes the first image 400ms after any control settles, in all eight modes — original beside result with real dimensions and byte sizes, crop-box drags included. "The result you see is the file you save" is literal: the preview and the download run the same encode pipeline.',
+      'Getting another output never costs a re-input, across every tool that edits images: the upscaler\u2019s before/after re-renders as you tweak and a hand-set exact width survives a new file; the background remover re-keys live as tolerance or key color moves and keeps the finished cutout across mode switches; GIF Studio and Frame Grabber finally show the video they are cutting; Images to PDF previews the built document and re-serves the stored blob on Download-again without a rebuild; the metadata cleaner renders the cleaned file beside the original; the palette extractor keeps its controls when a run finds zero swatches; Watermark Studio\u2019s results carry thumbnails and appending files no longer disturbs the batch; Favicon Studio regenerates without blanking the grid; PDF to Image caches the parsed document between scale changes; Signature Studio previews the trimmed export live; OCR Studio rescans the same files with current settings, no re-upload.',
+      'Then the batch got audited — 68 verified gaps closed, the P0 being Image Toolkit\u2019s black & white export reading pixels from a canvas nothing was ever painted on, which had blanked every B&W export — plus the copy that had drifted behind the code, trued to match.',
+    ],
+  },
+  {
     date: '2026-12-08',
     title: 'The inspiration batch, round two — deeper parity with the tools people already love',
     items: [

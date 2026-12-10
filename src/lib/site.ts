@@ -35,7 +35,7 @@ export const LIVE_CATEGORY_COUNT = CATEGORIES.length
 
 // ≤70 chars at any live count (Bing webmaster rule): with 134 tools this is
 // 58; the template stays under 70 for counts up to 4 digits. "Free", not
-// "instant": the derived count includes the 12 session tools, and calling
+// "instant": the derived count includes the 13 session tools, and calling
 // the whole number "instant" mislabels them.
 export const SITE_TITLE = `ShareOnWeb — free web tools: ${LIVE_TOOL_COUNT} utilities + live sessions`
 

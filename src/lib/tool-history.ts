@@ -2,8 +2,8 @@ import { create } from 'zustand'
 import { resolveAppId } from '@/lib/registry'
 
 // The platform's memory of the tools a person actually uses (R28). Until now
-// every returning visit started from zero: 130 tools, no recents, no pins —
-// the one experience layer every loved tool hub ships (Raycast, VS Code,
+// every returning visit started from zero — no recents, no pins across the
+// catalog — the one experience layer every loved tool hub ships (Raycast, VS Code,
 // Notion all remember what you reach for). Two lists, localStorage only:
 //
 // - recent: the tools opened, most-recent-first (deduped, capped). Written

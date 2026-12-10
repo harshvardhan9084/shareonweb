@@ -270,6 +270,12 @@ export function InstantSurface({ appId }: { appId: string }) {
                 exception is the AI answer: your text is sent to the AI provider once, used to build
                 the reply, and never stored. No logs, no database.
               </p>
+            ) : app.ai ? (
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {app.name} runs entirely in this browser tab — your files are processed on
+                your device and never upload. The one thing that travels is the model
+                itself, fetched once from the vendor CDN so the work can happen here.
+              </p>
             ) : (
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 {app.name} runs entirely in this browser tab. Your files are processed on your

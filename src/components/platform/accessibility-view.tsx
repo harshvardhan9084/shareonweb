@@ -105,7 +105,7 @@ export function AccessibilityView() {
         </ProseP>
       </div>
 
-      <ProseMeta>Statement date: 2026-12-08. Reviewed as the product ships; the date changes when the statement does.</ProseMeta>
+      <ProseMeta>Statement date: 2026-12-10. Reviewed as the product ships; the date changes when the statement does.</ProseMeta>
     </ContentShell>
   )
 }

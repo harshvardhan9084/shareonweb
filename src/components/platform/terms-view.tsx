@@ -44,7 +44,7 @@ export function TermsView() {
       related={SITE_RELATED["terms"]}
       eyebrow="Terms"
       title="Terms of use"
-      description="Last updated 2026-12-09. These terms are written the way the product is built: plainly, with nothing buried. Using ShareOnWeb means you accept them."
+      description="Last updated 2026-12-10. These terms are written the way the product is built: plainly, with nothing buried. Using ShareOnWeb means you accept them."
     >
       <nav aria-label="On this page" className="rounded-xl border bg-card p-4">
         <p className="text-sm font-semibold text-foreground">On this page</p>

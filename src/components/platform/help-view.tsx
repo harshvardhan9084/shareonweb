@@ -84,7 +84,7 @@ const TROUBLESHOOTING = [
 const FAQ = [
   {
     q: 'Do I need an account?',
-    a: 'No. You never sign up or log in. A session is created on demand and identified only by its code. Your name in a session is optional and stored only on your own device.',
+    a: 'No. You never sign up or log in. A session is created on demand and identified only by its code. Your name in a session is optional: it stays in this browser between visits, is visible to the room while the session lives, and is discarded when the session ends.',
   },
   {
     q: 'How long does a session live?',

@@ -206,10 +206,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
         ? `${name}${SUFFIX}`
         : `${name.slice(0, 70 - SUFFIX.length).replace(/\s+\S*$/, '').trimEnd()}${SUFFIX}`
     // The variant's tagline carries the what; the suffix carries the
-    // who/where/how-much, mirroring appMeta's description grammar.
+    // who/where/how-much, mirroring appMeta's description grammar. Session
+    // modes transit the relay, so the claim is "nothing stored", never
+    // "runs entirely in your browser".
     const description =
-      variant.tagline.length + 64 <= 158
-        ? `${variant.tagline} Free on ShareOnWeb — no account, runs entirely in your browser.`
+      variant.tagline.length + 68 <= 158
+        ? `${variant.tagline} Free on ShareOnWeb — no account, nothing stored beyond the session.`
         : variant.tagline
     const url = `${SITE_URL}/${app.id}`
     const og = ogImageFor(lowerSlug, app.id)

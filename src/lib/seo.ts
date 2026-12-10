@@ -2537,7 +2537,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
   flashcards: [
     {
       q: 'How many cards per run?',
-      a: 'You choose, from 4 to 24, before the run. Questions stay specific and unambiguous; answers are brief and self-contained.',
+      a: 'You choose, from 6 to 24, before the run. Questions stay specific and unambiguous; answers are brief and self-contained.',
     },
     {
       q: 'Can I use the cards in Anki?',
@@ -3012,7 +3012,7 @@ export const HOME_FAQS: Faq[] = [
   },
   {
     q: 'Where does my content go?',
-    a: 'Most of it, nowhere: instant tools compute on your device, and live sessions pass content directly between the devices in the room — discarded when the session ends. The honest exceptions are named on their pages: the AI tools send only the extracted text to the AI provider once, never stored, and the link previewer has the page\u2019s meta tags fetched once by the server, stored nowhere. There is no storage bucket and no profile on our side.',
+    a: 'Most of it, nowhere: instant tools compute on your device, and live sessions pass content directly between the devices in the room — discarded when the session ends. The honest exceptions are named on their pages: the AI gateway tools send only the extracted text to the AI provider once, never stored; the link previewer has the page\u2019s meta tags fetched once by the server, stored nowhere; background removal downloads its model once so it can run on your device; and optional caption translation in a session routes capped caption text through the server to a translation model. There is no storage bucket and no profile on our side.',
   },
   {
     q: 'Does it work on phones?',
@@ -3061,7 +3061,7 @@ export function appMeta(app: AppDef): {
   // site (owner's SERP-context rule): the tool's own tagline carries the
   // what, and the suffix carries the who/where/how-much. Truncation, when it
   // happens, lands on a sentence or word boundary — never mid-thought.
-  const fallbackBase = SEO_DESCRIPTIONS[app.id] ?? `${app.tagline} Free on ShareOnWeb — no account, runs entirely in your browser.`
+  const fallbackBase = SEO_DESCRIPTIONS[app.id] ?? `${app.tagline} Free on ShareOnWeb — no account, nothing stored.`
   const description =
     fallbackBase.length <= 158
       ? fallbackBase

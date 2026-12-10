@@ -40,7 +40,7 @@ const POST_DATA: BlogPost[] = [
       {
         heading: 'The privacy story falls out of the architecture',
         paragraphs: [
-          'When a file never leaves your device, there is no copy to leak, no retention policy to read, no deletion request to file. The privacy promise on this site is short because it can be: on-device instant tools physically cannot send your data to us — and the exceptions (the AI tools that send your text once, the background remover\u2019s one-time model download, the speed test\u2019s Cloudflare probes) are marked in the interface, in plain sentences.',
+          'When a file never leaves your device, there is no copy to leak, no retention policy to read, no deletion request to file. The privacy promise on this site is short because it can be: on-device instant tools physically cannot send your data to us — and the exceptions (the AI gateway tools that send your text once, the link previewer\u2019s one server-side fetch, the background remover\u2019s one-time model download, the speed test\u2019s Cloudflare probes) are marked in the interface, in plain sentences.',
           'The AI background remover fetches a one-time model (~80 MB) from the vendor CDN — your image still never uploads, but the model does download, and the tool says so before you run it. The speed test talks to Cloudflare\u2019s public measurement endpoints, because measuring throughput without moving bytes is not a thing.',
         ],
       },
