@@ -9,13 +9,13 @@
 // files are never kept.
 
 import { useCallback, useState } from 'react'
-import { Copy, Check, Eraser, FileText, Loader2 } from 'lucide-react'
+import { Copy, Check, Eraser, FileText, Loader2, RotateCcw } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { DropZone, downloadBlob, formatBytes, PasteButton, PrivacyStrip, useRunShortcut } from '@/components/instant/instant-kit'
-import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
+import { AiErrorLine, AiMeter, AiModelLine, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { useDraft } from '@/hooks/use-draft'
@@ -34,6 +34,16 @@ const SUMMARY_LENGTHS: Array<{ id: SummaryLength; label: string; hint: string }>
 
 const SAMPLE_TEXT =
   'Quarterly revenue grew 14 percent to 42 crore rupees, led by the subscription tier, which added 9,000 paying users. Margins tightened slightly because freight costs rose through the second half. The board approved hiring for two engineering roles and deferred the warehouse expansion to the next financial year.'
+
+// Intent-phrased example prompts (the chat-with-pdf chip pattern): one click
+// fills the text box with the phrasing, and the user pastes their document
+// under it. Distinct from the sample text above — these state an intent, not
+// content to summarize.
+const EXAMPLE_PROMPTS = [
+  'Summarize this product spec in five bullets',
+  'Give me the action items from these meeting notes',
+  'TL;DR this article for a busy reader',
+]
 
 interface DocSummarizerDraft {
   text: string
@@ -79,6 +89,11 @@ export function DocSummarizerTool() {
   const [error, setError] = useState<AiCallError | null>(null)
   const [readError, setReadError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  // Provenance of the displayed summary, from the last successful run — set
+  // on success, cleared wherever the summary itself goes away (file load,
+  // Clear all, Load sample). Not persisted: after a reload the summary simply
+  // carries no "Via" caption rather than a stale one.
+  const [meta, setMeta] = useState<{ model?: string; provider?: string } | null>(null)
 
   const onFiles = useCallback(async (files: File[]) => {
     const file = files[0]
@@ -86,6 +101,7 @@ export function DocSummarizerTool() {
     setReading(true)
     setReadError(null)
     setDraft((d) => ({ ...d, summary: '' }))
+    setMeta(null)
     setSource(`${file.name} · ${formatBytes(file.size)}`)
     try {
       const extracted = await docToText(file)
@@ -113,6 +129,7 @@ export function DocSummarizerTool() {
     try {
       const result = await callAiTask('summarize', { text, length: summaryLength })
       setDraft((d) => ({ ...d, summary: result.text }))
+      setMeta({ model: result.model, provider: result.provider })
     } catch (err) {
       setError(err instanceof AiCallError ? err : new AiCallError('Something went wrong.', 'error'))
     } finally {
@@ -126,6 +143,7 @@ export function DocSummarizerTool() {
     setReadError(null)
     setError(null)
     setCopied(false)
+    setMeta(null)
   }, [resetDraft])
 
   const overCap = text.length > MAX_CHARS
@@ -162,6 +180,24 @@ export function DocSummarizerTool() {
         <div className="mb-1.5 flex items-center gap-1">
           <Label htmlFor="ds-in">Text to summarize</Label>
           <PasteButton target="the text to summarize" onPaste={(t) => setDraft((d) => ({ ...d, text: t }))} />
+        </div>
+        <div
+          data-testid="summarizer-suggest-chips"
+          aria-label="Example prompts — clicking one fills the text box below, then paste your document under it"
+          className="mb-2.5 flex flex-wrap items-center gap-2"
+        >
+          <span className="text-xs text-muted-foreground">Try:</span>
+          {EXAMPLE_PROMPTS.map((s) => (
+            <button
+              key={s}
+              type="button"
+              disabled={running || reading}
+              onClick={() => setDraft((d) => ({ ...d, text: s }))}
+              className="rounded-full border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+            >
+              {s}
+            </button>
+          ))}
         </div>
         <Textarea
           id="ds-in"
@@ -213,6 +249,15 @@ export function DocSummarizerTool() {
         <span className="text-xs text-muted-foreground">⌘/Ctrl+Enter to run</span>
         <Button
           type="button"
+          variant="ghost"
+          size="sm"
+          onClick={resetDraft}
+          aria-label="Restore the sample text and clear the saved summary"
+        >
+          <RotateCcw className="size-3.5" aria-hidden="true" /> Load sample
+        </Button>
+        <Button
+          type="button"
           variant="outline"
           size="sm"
           onClick={clearAll}
@@ -260,6 +305,7 @@ export function DocSummarizerTool() {
           <pre tabIndex={0} aria-label="Generated summary, scrollable" className="max-h-96 overflow-y-auto whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground/90">
             {summary}
           </pre>
+          <AiModelLine model={meta?.model} provider={meta?.provider} />
         </div>
       )}
 

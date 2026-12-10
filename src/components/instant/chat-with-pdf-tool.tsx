@@ -10,7 +10,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
-import { AiErrorLine, AiMeter, AiNotice, AiSetupCard } from '@/components/instant/ai-panel'
+import { AiErrorLine, AiMeter, AiModelLine, AiNotice, AiSetupCard } from '@/components/instant/ai-panel'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 
@@ -30,6 +30,11 @@ interface Turn {
   id: number
   role: 'user' | 'assistant'
   content: string
+  /** Provenance of an assistant turn, straight from the gateway result —
+   *  rendered as a "Via …" caption under the answer. Session-only state;
+   *  the transcript is never persisted. */
+  model?: string
+  provider?: string
 }
 
 let turnSeq = 0
@@ -102,7 +107,7 @@ export function ChatWithPdfTool() {
     setError(null)
     try {
       const result = await callAiTask('chat-doc', { docText, question: q, messages: history })
-      const answerTurn: Turn = { id: nextTurnId(), role: 'assistant', content: result.text }
+      const answerTurn: Turn = { id: nextTurnId(), role: 'assistant', content: result.text, model: result.model, provider: result.provider }
       setTurns((prev) => [...prev, answerTurn])
     } catch (err) {
       setTurns((prev) => prev.slice(0, -1)) // put the question back
@@ -217,6 +222,7 @@ export function ChatWithPdfTool() {
                         {copiedIdx === t.id ? 'Copied' : 'Copy'}
                       </button>
                     )}
+                    {t.role === 'assistant' && <AiModelLine model={t.model} provider={t.provider} />}
                   </div>
                 </div>
               ))}

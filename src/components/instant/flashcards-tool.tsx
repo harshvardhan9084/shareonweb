@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { copyWithFeedback, DropZone, downloadBlob, PasteButton, PrivacyStrip, useRunShortcut } from '@/components/instant/instant-kit'
-import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
+import { AiErrorLine, AiMeter, AiModelLine, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
 import { useDraft } from '@/hooks/use-draft'
@@ -141,6 +141,10 @@ export function FlashcardsTool() {
   const [studyOn, setStudyOn] = useState(false)
   const [known, setKnown] = useState<Set<number>>(new Set())
   const [againSet, setAgainSet] = useState<Set<number>>(new Set())
+  // Provenance of the displayed deck (or raw fallback), from the last
+  // successful run. Not persisted — after a reload the deck simply carries
+  // no "Via" caption rather than a stale one.
+  const [meta, setMeta] = useState<{ model?: string; provider?: string } | null>(null)
 
   /** Display order — falls back to canonical whenever the deck changed
    *  underneath (new generation, file load) so indices stay honest. */
@@ -164,6 +168,7 @@ export function FlashcardsTool() {
     setReadError(null)
     setDraft((d) => ({ ...d, cards: [] }))
     setRaw(null)
+    setMeta(null)
     setFlipped(new Set())
     setOrder(null)
     setKnown(new Set())
@@ -194,6 +199,7 @@ export function FlashcardsTool() {
     setAgainSet(new Set())
     try {
       const result = await callAiTask('flashcards', { text, count })
+      setMeta({ model: result.model, provider: result.provider })
       const parsed = parseCards(result.text)
       if (parsed) setDraft((d) => ({ ...d, cards: parsed }))
       else setRaw(result.text)
@@ -208,6 +214,8 @@ export function FlashcardsTool() {
    *  in storage so a reload does not resurrect the sample. */
   const clearAll = () => {
     setDraft({ text: '', count: 12, cards: [] })
+    setRaw(null)
+    setMeta(null)
     resetStudy()
   }
 
@@ -379,6 +387,7 @@ export function FlashcardsTool() {
           >
             {raw}
           </pre>
+          <AiModelLine model={meta?.model} provider={meta?.provider} />
         </div>
       )}
 
@@ -417,6 +426,7 @@ export function FlashcardsTool() {
               </Button>
             </div>
           </div>
+          <AiModelLine model={meta?.model} provider={meta?.provider} />
           {studyOn && (
             <p className="mt-1 text-xs text-muted-foreground">
               Mark cards as you go — “Again” sends a card to the end of the deck for another pass, “Known” retires it.

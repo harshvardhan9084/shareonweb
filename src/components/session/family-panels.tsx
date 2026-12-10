@@ -93,6 +93,39 @@ export function shareModeForAppId(appId: string): ShareMode {
   }
 }
 
+// ------------------------------------------------------------ last Share tab
+
+const SHARE_MODE_KEY = 'sow.share.mode.v1'
+
+/**
+ * The last Share tab the user picked manually, kept on this device only
+ * (cobalt-style persistent mode preference). Stored as the plain tab id;
+ * reads validate against the real tab list, so corrupted, foreign or
+ * unknown values — and unreadable storage — fall back to null instead of
+ * throwing or restoring a tab that does not exist.
+ */
+function readStoredShareMode(): ShareMode | null {
+  try {
+    if (typeof window === 'undefined') return null
+    const raw = window.localStorage.getItem(SHARE_MODE_KEY)
+    if (!raw) return null
+    const id = raw.trim()
+    return SHARE_TABS.some((t) => t.id === id) ? (id as ShareMode) : null
+  } catch {
+    return null
+  }
+}
+
+function writeStoredShareMode(mode: ShareMode): void {
+  try {
+    if (typeof window === 'undefined') return
+    window.localStorage.setItem(SHARE_MODE_KEY, mode)
+  } catch {
+    // Private mode or blocked storage: the session still works, the
+    // preference just does not survive the tab.
+  }
+}
+
 interface ShareFamilyProps {
   client: RoomClient | null
   texts: TextItem[]
@@ -134,7 +167,15 @@ export function ShareFamilyPanel({
   showInviteOnMount,
   onRequestInvite,
 }: ShareFamilyProps) {
-  const [mode, setMode] = useState<ShareMode>(initialMode)
+  const [mode, setMode] = useState<ShareMode>(() => {
+    // Legacy addresses seed the tab and keep winning: /beam, /quick-pair and
+    // /folder-share sessions arrive with their own explicit mode ('text' or
+    // 'folder'), which the stored preference never overrides. Only the
+    // default seed ('files' — what /drop and the unified share tool both
+    // resolve to) yields to the last tab the user picked on this device.
+    if (initialMode !== 'files') return initialMode
+    return readStoredShareMode() ?? initialMode
+  })
 
   useEffect(() => {
     if (showInviteOnMount) onRequestInvite?.()
@@ -146,7 +187,14 @@ export function ShareFamilyPanel({
       <ModeTabs
         modes={SHARE_TABS}
         active={mode}
-        onChange={(id) => setMode(id as ShareMode)}
+        onChange={(id) => {
+          // ModeTabs only emits known tab ids; the guard keeps an unknown
+          // value from ever reaching state or storage.
+          if (!SHARE_TABS.some((t) => t.id === id)) return
+          const next = id as ShareMode
+          setMode(next)
+          writeStoredShareMode(next)
+        }}
         label="Share modes"
       />
       <div className={cn(mode !== 'text' && 'hidden')}>

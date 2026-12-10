@@ -7,7 +7,9 @@
 // syncs score / game-over to React state — never per frame. Best scores live
 // in localStorage and are read in a deferred probe after mount so the first
 // render shows 0 and hydration never mismatches. There is no server: no
-// accounts, no leaderboard, nothing uploaded.
+// accounts, no leaderboard, nothing uploaded. While the board idles, an
+// attract mode silently self-plays the picked game behind the overlay, and
+// ?game= / ?speed= deep links preselect the pickers without starting a run.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
@@ -46,6 +48,20 @@ const BEST_KEYS = {
   snake: 'sow-arcade-snake-best',
   flappy: 'sow-arcade-flappy-best',
 } as const
+
+// What a death actually was, straight from the collision checks in the step
+// functions — one honest tip per cause on the game-over card. The ceiling
+// death gets its own line because "dropped below" would be a lie for it.
+type DeathCause = 'wall' | 'tail' | 'pipe-top' | 'pipe-bottom' | 'ground' | 'ceiling'
+
+const DEATH_TIPS: Record<DeathCause, string> = {
+  wall: 'Caught the wall — straighten out earlier',
+  tail: 'Caught your own tail — steer wider',
+  'pipe-top': 'Hit the pipe — small taps stay level',
+  'pipe-bottom': 'Hit the pipe — small taps stay level',
+  ground: 'Dropped below — tap to lift',
+  ceiling: 'Flew off the top — ease off the taps',
+}
 
 // flappy tuning — gravity/flap per the spec, dt clamped at 32ms in the loop
 const GRAVITY = 1500
@@ -200,6 +216,227 @@ function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: n
 }
 
 // ---------------------------------------------------------------------------
+// shared simulation — one copy of the physics, stepped by both the real game
+// loop and the attract-mode demo, so the demo shows exactly how the game
+// plays. Each helper mutates its run and reports what happened; the caller
+// decides what a death or a point means (score, overlay, silent restart).
+// ---------------------------------------------------------------------------
+
+type SnakeCause = Extract<DeathCause, 'wall' | 'tail'>
+type FlappyCause = Extract<DeathCause, 'pipe-top' | 'pipe-bottom' | 'ground' | 'ceiling'>
+
+interface SnakeStep {
+  ate: boolean
+  won: boolean
+  cause: SnakeCause | null
+}
+
+/** One snake grid step: shift the queued turn, advance, eat. Returns the
+ * collision cause when the move kills the run. */
+function advanceSnake(run: SnakeRun): SnakeStep {
+  const next = run.queue.shift()
+  if (next) run.dir = next
+  const head = run.snake[0]
+  const nx = head.x + run.dir.x
+  const ny = head.y + run.dir.y
+  if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) return { ate: false, won: false, cause: 'wall' }
+  const eating = nx === run.food.x && ny === run.food.y
+  // the tail tip vacates this step unless we grow — stepping into it is fair
+  const body = eating ? run.snake : run.snake.slice(0, -1)
+  if (body.some((seg) => seg.x === nx && seg.y === ny)) return { ate: false, won: false, cause: 'tail' }
+  run.snake.unshift({ x: nx, y: ny })
+  if (!eating) {
+    run.snake.pop()
+    return { ate: false, won: false, cause: null }
+  }
+  const food = spawnFood(run.snake)
+  if (!food) return { ate: true, won: true, cause: null }
+  run.food = food
+  return { ate: true, won: false, cause: null }
+}
+
+interface FlappyStep {
+  gained: number
+  cause: FlappyCause | null
+}
+
+/** One flappy physics frame: gravity, pipes, scoring, collisions. `score`
+ * feeds the gap-shrink curve exactly like the real run's score does. */
+function advanceFlappy(run: FlappyRun, dt: number, score: number): FlappyStep {
+  run.vy += GRAVITY * dt
+  run.y += run.vy * dt
+  run.wing += dt * 16
+  run.groundX = (run.groundX - PIPE_SPEED * dt) % 26
+
+  run.spawnAcc += dt
+  if (run.spawnAcc >= PIPE_EVERY) {
+    run.spawnAcc -= PIPE_EVERY
+    run.pipes.push(makePipe(score))
+  }
+  // react-hooks/immutability: pipes are replaced with fresh objects each
+  // step instead of mutated in place
+  run.pipes = run.pipes
+    .map((p) => ({ ...p, x: p.x - PIPE_SPEED * dt }))
+    .filter((p) => p.x + PIPE_W >= -8)
+
+  let gained = 0
+  run.pipes = run.pipes.map((p) => {
+    if (!p.passed && p.x + PIPE_W < BIRD_X - BIRD_R) {
+      gained += 1
+      return { ...p, passed: true }
+    }
+    return p
+  })
+
+  if (run.y + BIRD_R >= VH - GROUND_H) return { gained, cause: 'ground' }
+  if (run.y - BIRD_R <= 0) return { gained, cause: 'ceiling' }
+  const bottomH = (p: Pipe) => VH - GROUND_H - p.gapTop - p.gapH
+  for (const p of run.pipes) {
+    if (circleHitsRect(BIRD_X, run.y, BIRD_R, p.x, 0, PIPE_W, p.gapTop)) return { gained, cause: 'pipe-top' }
+    if (circleHitsRect(BIRD_X, run.y, BIRD_R, p.x, p.gapTop + p.gapH, PIPE_W, bottomH(p))) {
+      return { gained, cause: 'pipe-bottom' }
+    }
+  }
+  return { gained, cause: null }
+}
+
+// attract-mode steering — a tiny brain, just good enough to look alive
+
+const DIRS: Vec[] = [UP, DOWN, LEFT, RIGHT]
+
+/** Whether the head moving one cell in `d` stays inside the grid and off the
+ * body (tail tip excluded — it vacates, same grace the real game gives). */
+function demoCellSafe(run: SnakeRun, d: Vec): boolean {
+  const head = run.snake[0]
+  const nx = head.x + d.x
+  const ny = head.y + d.y
+  if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) return false
+  const body = run.snake.slice(0, -1)
+  return !body.some((seg) => seg.x === nx && seg.y === ny)
+}
+
+/** The whole board scene in virtual 480×360 space — the real loop, the idle
+ * repaint and the attract-mode demo all render through this one function, so
+ * the demo is pixel-identical to real play. Callers guard for a sized canvas. */
+function drawScene(ctx: CanvasRenderingContext2D, mode: Mode, snakeRun: SnakeRun, flappyRun: FlappyRun): void {
+  const canvas = ctx.canvas
+  ctx.setTransform(canvas.width / VW, 0, 0, canvas.height / VH, 0, 0)
+
+  ctx.fillStyle = '#0b1220'
+  ctx.fillRect(0, 0, VW, VH)
+
+  if (mode === 'snake') {
+    const run = snakeRun
+    // faint checkerboard
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.055)'
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = y % 2; x < COLS; x += 2) ctx.fillRect(x * CELL, y * CELL, CELL, CELL)
+    }
+    // food
+    const fx = (run.food.x + 0.5) * CELL
+    const fy = (run.food.y + 0.5) * CELL
+    ctx.fillStyle = '#ef4444'
+    ctx.beginPath()
+    ctx.arc(fx, fy, CELL * 0.32, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)'
+    ctx.beginPath()
+    ctx.arc(fx - 2, fy - 2.5, CELL * 0.1, 0, Math.PI * 2)
+    ctx.fill()
+    // body (tail first) then head
+    for (let i = run.snake.length - 1; i >= 1; i--) {
+      const seg = run.snake[i]
+      ctx.fillStyle = i % 2 === 0 ? '#16a34a' : '#15803d'
+      rr(ctx, seg.x * CELL + 2, seg.y * CELL + 2, CELL - 4, CELL - 4, 5)
+      ctx.fill()
+    }
+    const head = run.snake[0]
+    const hx = (head.x + 0.5) * CELL
+    const hy = (head.y + 0.5) * CELL
+    ctx.fillStyle = '#4ade80'
+    rr(ctx, head.x * CELL + 1, head.y * CELL + 1, CELL - 2, CELL - 2, 6)
+    ctx.fill()
+    // eyes look where the snake is going
+    const perpX = -run.dir.y
+    const perpY = run.dir.x
+    ctx.fillStyle = '#f8fafc'
+    for (const sign of [1, -1]) {
+      ctx.beginPath()
+      ctx.arc(hx + run.dir.x * 3 + perpX * 3.5 * sign, hy + run.dir.y * 3 + perpY * 3.5 * sign, 1.9, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'
+    ctx.strokeRect(0.5, 0.5, VW - 1, VH - 1)
+  } else {
+    const run = flappyRun
+    // pipes (body + lip + shaded edge)
+    for (const p of run.pipes) {
+      const bottomY = p.gapTop + p.gapH
+      const bottomH = VH - GROUND_H - bottomY
+      ctx.fillStyle = '#16a34a'
+      ctx.fillRect(p.x, 0, PIPE_W, p.gapTop)
+      ctx.fillRect(p.x, bottomY, PIPE_W, bottomH)
+      ctx.fillStyle = '#22c55e'
+      ctx.fillRect(p.x - 2.5, p.gapTop - 12, PIPE_W + 5, 12)
+      ctx.fillRect(p.x - 2.5, bottomY, PIPE_W + 5, 12)
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)'
+      ctx.fillRect(p.x + PIPE_W - 4, 0, 4, p.gapTop)
+      ctx.fillRect(p.x + PIPE_W - 4, bottomY, 4, bottomH)
+    }
+    // ground strip — grass on dirt, notches scroll with the pipes
+    const gy = VH - GROUND_H
+    ctx.fillStyle = '#3f2d20'
+    ctx.fillRect(0, gy, VW, GROUND_H)
+    ctx.fillStyle = '#15803d'
+    ctx.fillRect(0, gy, VW, 6)
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)'
+    ctx.lineWidth = 3
+    const off = ((run.groundX % 26) + 26) % 26
+    for (let x = -26 + off; x < VW + 26; x += 26) {
+      ctx.beginPath()
+      ctx.moveTo(x, gy + 9)
+      ctx.lineTo(x - 9, VH - 3)
+      ctx.stroke()
+    }
+    ctx.lineWidth = 1
+    // bird — circle body, oscillating wing, tilt follows velocity
+    const tilt = Math.max(-0.4, Math.min(0.9, run.vy / 700))
+    const wingAngle = Math.sin(run.wing) * 0.85
+    ctx.save()
+    ctx.translate(BIRD_X, run.y)
+    ctx.rotate(tilt)
+    ctx.fillStyle = '#fbbf24'
+    ctx.beginPath()
+    ctx.arc(0, 0, BIRD_R, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.save()
+    ctx.translate(-2, 1)
+    ctx.rotate(wingAngle)
+    ctx.fillStyle = '#f59e0b'
+    ctx.beginPath()
+    ctx.ellipse(0, 0, 6, 3.5, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.restore()
+    ctx.fillStyle = '#f8fafc'
+    ctx.beginPath()
+    ctx.arc(4.5, -3.5, 2.6, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#1f2937'
+    ctx.beginPath()
+    ctx.arc(5.5, -3.5, 1.2, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#fb923c'
+    ctx.beginPath()
+    ctx.moveTo(9, -1)
+    ctx.lineTo(15, 1)
+    ctx.lineTo(9, 3)
+    ctx.closePath()
+    ctx.fill()
+    ctx.restore()
+  }
+}
+
+// ---------------------------------------------------------------------------
 
 export function MiniArcadeTool() {
   const [mode, setMode] = useState<Mode>('snake')
@@ -207,6 +444,9 @@ export function MiniArcadeTool() {
   const [speed, setSpeed] = useState<SpeedKey>('normal')
   const [score, setScore] = useState(0)
   const [newBest, setNewBest] = useState(false)
+  // cause-of-death line for the game-over card — matched to what the step
+  // functions actually detect; null on a win and before any run
+  const [deathTip, setDeathTip] = useState<string | null>(null)
   // both start at 0 so server and client render identically; the real values
   // land in a deferred probe after mount (no hydration mismatch)
   const [bests, setBests] = useState<{ snake: number; flappy: number }>({ snake: 0, flappy: 0 })
@@ -220,6 +460,7 @@ export function MiniArcadeTool() {
   // mirrors score / phase / best for the HUD and overlays
   const phaseRef = useRef<Phase>('idle')
   const modeRef = useRef<Mode>('snake')
+  const speedKeyRef = useRef<SpeedKey>('normal')
   const autoPausedRef = useRef(false)
   const scoreRef = useRef(0)
   const bestsRef = useRef(bests)
@@ -244,6 +485,7 @@ export function MiniArcadeTool() {
   // speed applies live — the stepper reads the interval out of the run ref
   useEffect(() => {
     snakeRef.current.interval = SPEEDS[speed]
+    speedKeyRef.current = speed
   }, [speed])
 
   /** phaseRef and React state move together, everywhere. */
@@ -252,7 +494,22 @@ export function MiniArcadeTool() {
     setPhase(p)
   }, [])
 
-  // deferred probe: best scores + coarse-pointer check, after mount
+  // The board is addressable: the share-state layer (store.ts
+  // replaceUrlForView) rewrites query params at hydration, so per-tool share
+  // state lives in the URL hash (#r=…, #pal=…) — the deep link lives there
+  // too. Written only when the player acts, never on load.
+  const writeShareHash = useCallback((m: Mode, s: SpeedKey) => {
+    try {
+      const params = new URLSearchParams({ game: m, speed: String(SPEEDS[s]) })
+      window.history.replaceState(null, '', `#${params.toString()}`)
+    } catch {
+      // URL writing is a convenience; the pickers still work without it
+    }
+  }, [])
+
+  // deferred probe: best scores, coarse-pointer check and deep-link pickers,
+  // after mount — every setState here happens inside the timeout so the
+  // react-hooks/set-state-in-effect rule stays happy
   useEffect(() => {
     const t = window.setTimeout(() => {
       setBests({ snake: readBest(BEST_KEYS.snake), flappy: readBest(BEST_KEYS.flappy) })
@@ -260,6 +517,37 @@ export function MiniArcadeTool() {
         setShowDpad(window.matchMedia('(pointer: coarse)').matches)
       } catch {
         setShowDpad(false)
+      }
+      // Deep links (#game=snake|flappy & #speed=<ms>): preselect the pickers
+      // only — starting a run is still the player's decision. Unknown game
+      // values are ignored; speed snaps to the nearest offered interval. The
+      // share-state layer (store.ts replaceUrlForView) rewrites query params
+      // at hydration, so the board's address lives in the URL hash — the same
+      // home the regex (#r=) and palette (#pal=) links use. A direct load with
+      // the params still in ?… counts too, before that sync strips them.
+      try {
+        const hashPart = window.location.hash.startsWith('#')
+          ? window.location.hash.slice(1)
+          : window.location.hash
+        const params = new URLSearchParams(hashPart)
+        const game = params.get('game') ?? new URLSearchParams(window.location.search).get('game')
+        if (game === 'snake' || game === 'flappy') setMode(game)
+        const speedRaw = params.get('speed') ?? new URLSearchParams(window.location.search).get('speed')
+        const raw = Number(speedRaw)
+        if (Number.isFinite(raw) && raw > 0) {
+          let nearest: SpeedKey = 'slow'
+          let nearestDiff = Infinity
+          for (const key of Object.keys(SPEEDS) as SpeedKey[]) {
+            const diff = Math.abs(SPEEDS[key] - raw)
+            if (diff < nearestDiff) {
+              nearestDiff = diff
+              nearest = key
+            }
+          }
+          setSpeed(nearest)
+        }
+      } catch {
+        // malformed URL state — the defaults stand
       }
     }, 0)
     return () => window.clearTimeout(t)
@@ -296,7 +584,7 @@ export function MiniArcadeTool() {
     }
   }, [setPhaseSafe])
 
-  const gameOver = useCallback((won = false) => {
+  const gameOver = useCallback((won = false, cause: DeathCause | null = null) => {
     const s = scoreRef.current
     const m = modeRef.current
     if (s > bestsRef.current[m]) {
@@ -305,7 +593,9 @@ export function MiniArcadeTool() {
       setNewBest(true)
     }
     // A board-filling Snake run is a win, not a loss — it gets its own phase
-    // so the overlay can say so honestly.
+    // so the overlay can say so honestly. The tip names what the collision
+    // check actually saw, so failure teaches something specific.
+    setDeathTip(cause ? DEATH_TIPS[cause] : null)
     setPhaseSafe(won ? 'won' : 'over')
   }, [setPhaseSafe])
 
@@ -321,34 +611,18 @@ export function MiniArcadeTool() {
       while (run.acc >= run.interval && guard < 8 && phaseRef.current === 'running') {
         guard++
         run.acc -= run.interval
-        const next = run.queue.shift()
-        if (next) run.dir = next
-        const head = run.snake[0]
-        const nx = head.x + run.dir.x
-        const ny = head.y + run.dir.y
-        if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) {
-          gameOver()
+        const out = advanceSnake(run)
+        if (out.cause) {
+          gameOver(false, out.cause)
           return
         }
-        const eating = nx === run.food.x && ny === run.food.y
-        // the tail tip vacates this step unless we grow — stepping into it is fair
-        const body = eating ? run.snake : run.snake.slice(0, -1)
-        if (body.some((seg) => seg.x === nx && seg.y === ny)) {
-          gameOver()
-          return
-        }
-        run.snake.unshift({ x: nx, y: ny })
-        if (eating) {
+        if (out.ate) {
           scoreRef.current += 1
           setScore(scoreRef.current)
-          const food = spawnFood(run.snake)
-          if (!food) {
+          if (out.won) {
             gameOver(true) // every cell filled — the run is complete, not lost
             return
           }
-          run.food = food
-        } else {
-          run.snake.pop()
         }
       }
     },
@@ -357,48 +631,12 @@ export function MiniArcadeTool() {
 
   const stepFlappy = useCallback(
     (dt: number) => {
-      const run = flappyRef.current
-      run.vy += GRAVITY * dt
-      run.y += run.vy * dt
-      run.wing += dt * 16
-      run.groundX = (run.groundX - PIPE_SPEED * dt) % 26
-
-      run.spawnAcc += dt
-      if (run.spawnAcc >= PIPE_EVERY) {
-        run.spawnAcc -= PIPE_EVERY
-        run.pipes.push(makePipe(scoreRef.current))
-      }
-      // react-hooks/immutability: pipes are replaced with fresh objects each
-      // step instead of mutated in place
-      run.pipes = run.pipes
-        .map((p) => ({ ...p, x: p.x - PIPE_SPEED * dt }))
-        .filter((p) => p.x + PIPE_W >= -8)
-
-      let gained = 0
-      run.pipes = run.pipes.map((p) => {
-        if (!p.passed && p.x + PIPE_W < BIRD_X - BIRD_R) {
-          gained += 1
-          return { ...p, passed: true }
-        }
-        return p
-      })
-      if (gained > 0) {
-        scoreRef.current += gained
+      const out = advanceFlappy(flappyRef.current, dt, scoreRef.current)
+      if (out.gained > 0) {
+        scoreRef.current += out.gained
         setScore(scoreRef.current)
       }
-
-      if (run.y + BIRD_R >= VH - GROUND_H || run.y - BIRD_R <= 0) {
-        gameOver()
-        return
-      }
-      const bottomH = (p: Pipe) => VH - GROUND_H - p.gapTop - p.gapH
-      for (const p of run.pipes) {
-        if (circleHitsRect(BIRD_X, run.y, BIRD_R, p.x, 0, PIPE_W, p.gapTop) ||
-          circleHitsRect(BIRD_X, run.y, BIRD_R, p.x, p.gapTop + p.gapH, PIPE_W, bottomH(p))) {
-          gameOver()
-          return
-        }
-      }
+      if (out.cause) gameOver(false, out.cause)
     },
     [gameOver],
   )
@@ -413,120 +651,7 @@ export function MiniArcadeTool() {
     if (!canvas || canvas.width === 0 || canvas.height === 0) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
-    ctx.setTransform(canvas.width / VW, 0, 0, canvas.height / VH, 0, 0)
-
-    ctx.fillStyle = '#0b1220'
-    ctx.fillRect(0, 0, VW, VH)
-
-    if (mode === 'snake') {
-      const run = snakeRef.current
-      // faint checkerboard
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.055)'
-      for (let y = 0; y < ROWS; y++) {
-        for (let x = y % 2; x < COLS; x += 2) ctx.fillRect(x * CELL, y * CELL, CELL, CELL)
-      }
-      // food
-      const fx = (run.food.x + 0.5) * CELL
-      const fy = (run.food.y + 0.5) * CELL
-      ctx.fillStyle = '#ef4444'
-      ctx.beginPath()
-      ctx.arc(fx, fy, CELL * 0.32, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)'
-      ctx.beginPath()
-      ctx.arc(fx - 2, fy - 2.5, CELL * 0.1, 0, Math.PI * 2)
-      ctx.fill()
-      // body (tail first) then head
-      for (let i = run.snake.length - 1; i >= 1; i--) {
-        const seg = run.snake[i]
-        ctx.fillStyle = i % 2 === 0 ? '#16a34a' : '#15803d'
-        rr(ctx, seg.x * CELL + 2, seg.y * CELL + 2, CELL - 4, CELL - 4, 5)
-        ctx.fill()
-      }
-      const head = run.snake[0]
-      const hx = (head.x + 0.5) * CELL
-      const hy = (head.y + 0.5) * CELL
-      ctx.fillStyle = '#4ade80'
-      rr(ctx, head.x * CELL + 1, head.y * CELL + 1, CELL - 2, CELL - 2, 6)
-      ctx.fill()
-      // eyes look where the snake is going
-      const perpX = -run.dir.y
-      const perpY = run.dir.x
-      ctx.fillStyle = '#f8fafc'
-      for (const sign of [1, -1]) {
-        ctx.beginPath()
-        ctx.arc(hx + run.dir.x * 3 + perpX * 3.5 * sign, hy + run.dir.y * 3 + perpY * 3.5 * sign, 1.9, 0, Math.PI * 2)
-        ctx.fill()
-      }
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'
-      ctx.strokeRect(0.5, 0.5, VW - 1, VH - 1)
-    } else {
-      const run = flappyRef.current
-      // pipes (body + lip + shaded edge)
-      for (const p of run.pipes) {
-        const bottomY = p.gapTop + p.gapH
-        const bottomH = VH - GROUND_H - bottomY
-        ctx.fillStyle = '#16a34a'
-        ctx.fillRect(p.x, 0, PIPE_W, p.gapTop)
-        ctx.fillRect(p.x, bottomY, PIPE_W, bottomH)
-        ctx.fillStyle = '#22c55e'
-        ctx.fillRect(p.x - 2.5, p.gapTop - 12, PIPE_W + 5, 12)
-        ctx.fillRect(p.x - 2.5, bottomY, PIPE_W + 5, 12)
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.25)'
-        ctx.fillRect(p.x + PIPE_W - 4, 0, 4, p.gapTop)
-        ctx.fillRect(p.x + PIPE_W - 4, bottomY, 4, bottomH)
-      }
-      // ground strip — grass on dirt, notches scroll with the pipes
-      const gy = VH - GROUND_H
-      ctx.fillStyle = '#3f2d20'
-      ctx.fillRect(0, gy, VW, GROUND_H)
-      ctx.fillStyle = '#15803d'
-      ctx.fillRect(0, gy, VW, 6)
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)'
-      ctx.lineWidth = 3
-      const off = ((run.groundX % 26) + 26) % 26
-      for (let x = -26 + off; x < VW + 26; x += 26) {
-        ctx.beginPath()
-        ctx.moveTo(x, gy + 9)
-        ctx.lineTo(x - 9, VH - 3)
-        ctx.stroke()
-      }
-      ctx.lineWidth = 1
-      // bird — circle body, oscillating wing, tilt follows velocity
-      const tilt = Math.max(-0.4, Math.min(0.9, run.vy / 700))
-      const wingAngle = Math.sin(run.wing) * 0.85
-      ctx.save()
-      ctx.translate(BIRD_X, run.y)
-      ctx.rotate(tilt)
-      ctx.fillStyle = '#fbbf24'
-      ctx.beginPath()
-      ctx.arc(0, 0, BIRD_R, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.save()
-      ctx.translate(-2, 1)
-      ctx.rotate(wingAngle)
-      ctx.fillStyle = '#f59e0b'
-      ctx.beginPath()
-      ctx.ellipse(0, 0, 6, 3.5, 0, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.restore()
-      ctx.fillStyle = '#f8fafc'
-      ctx.beginPath()
-      ctx.arc(4.5, -3.5, 2.6, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillStyle = '#1f2937'
-      ctx.beginPath()
-      ctx.arc(5.5, -3.5, 1.2, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillStyle = '#fb923c'
-      ctx.beginPath()
-      ctx.moveTo(9, -1)
-      ctx.lineTo(15, 1)
-      ctx.lineTo(9, 3)
-      ctx.closePath()
-      ctx.fill()
-      ctx.restore()
-    }
+    drawScene(ctx, mode, snakeRef.current, flappyRef.current)
   }, [mode])
 
   // main loop — only while running; dt clamped to 32ms so a throttled tab
@@ -579,6 +704,82 @@ export function MiniArcadeTool() {
     ro.observe(canvas)
     return () => ro.disconnect()
   }, [draw])
+
+  // attract mode — while the idle overlay shows, a silent self-playing demo
+  // runs on the same board, under the translucent overlay card: the shared
+  // physics helpers and renderer above, throwaway local state, simple
+  // pseudo-random steering. No score kept, no sound, no bests written. It
+  // stops on the first tick after Start (phaseRef leaves 'idle', before
+  // React even re-renders) and its state dies with this effect, so Start
+  // always begins a fresh real run from untouched refs.
+  useEffect(() => {
+    if (phase !== 'idle') return
+    let snakeRun = makeSnakeRun(SPEEDS[speed])
+    let flappyRun = makeFlappyRun()
+    let demoScore = 0 // local — feeds the pipe-tightening curve only
+    let snakeCooldown = 0
+    let raf = 0
+    let last = performance.now()
+
+    const paint = () => {
+      const canvas = canvasRef.current
+      if (!canvas || canvas.width === 0 || canvas.height === 0) return
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      drawScene(ctx, mode, snakeRun, flappyRun)
+    }
+
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick)
+      if (phaseRef.current !== 'idle') return // Start won — the real loop owns the board
+      const dt = Math.min((now - last) / 1000, 0.032)
+      last = now
+      if (mode === 'snake') {
+        snakeRun.acc += dt * 1000
+        let guard = 0
+        while (snakeRun.acc >= snakeRun.interval && guard < 8) {
+          guard++
+          snakeRun.acc -= snakeRun.interval
+          // pseudo-random steering: mostly straight on a short cooldown,
+          // never a reversal, turning early when the way ahead is a wall or
+          // its own body — the same one-queued-turn rule as steer()
+          snakeCooldown -= 1
+          const reference = snakeRun.queue.length > 0 ? snakeRun.queue[snakeRun.queue.length - 1] : snakeRun.dir
+          if (snakeCooldown <= 0 || !demoCellSafe(snakeRun, reference)) {
+            snakeCooldown = 3 + Math.floor(Math.random() * 6)
+            const options = DIRS.filter((d) => !(d.x === -reference.x && d.y === -reference.y))
+            const safe = options.filter((d) => demoCellSafe(snakeRun, d))
+            const pick = safe.length > 0 ? safe[Math.floor(Math.random() * safe.length)] : reference
+            if (pick.x !== reference.x || pick.y !== reference.y) snakeRun.queue.push(pick)
+          }
+          const out = advanceSnake(snakeRun)
+          if (out.cause !== null || out.won) {
+            snakeRun = makeSnakeRun(SPEEDS[speed]) // silent restart — attract loops forever
+            break
+          }
+        }
+      } else {
+        // flap toward the next gap's center; hover mid-board between pipes
+        const nextPipe = flappyRun.pipes.find((p) => p.x + PIPE_W >= BIRD_X - BIRD_R)
+        const targetY = nextPipe ? nextPipe.gapTop + nextPipe.gapH / 2 : VH * 0.45
+        if (flappyRun.y > targetY + 26) {
+          flappyRun.vy = FLAP_IMPULSE
+          flappyRun.wing = 0
+        }
+        const out = advanceFlappy(flappyRun, dt, demoScore)
+        if (out.gained > 0) demoScore += out.gained
+        if (out.cause !== null) {
+          flappyRun = makeFlappyRun()
+          demoScore = 0
+        }
+      }
+      paint()
+    }
+
+    paint()
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [phase, mode, speed])
 
   // auto-pause on tab hide or window blur; auto-resume only if the pause was
   // ours (a manual pause stays paused until the player resumes)
@@ -711,6 +912,7 @@ export function MiniArcadeTool() {
     autoPausedRef.current = false
     setScore(0)
     setNewBest(false)
+    setDeathTip(null)
     setPhaseSafe('running')
     // The overlay button that launched the run unmounts with its overlay, so
     // keyboard focus would fall to <body> and the window key handler (which
@@ -726,8 +928,10 @@ export function MiniArcadeTool() {
     scoreRef.current = 0
     autoPausedRef.current = false
     setMode(m)
+    writeShareHash(m, speedKeyRef.current)
     setScore(0)
     setNewBest(false)
+    setDeathTip(null)
     setPhaseSafe('idle')
   }
 
@@ -790,7 +994,14 @@ export function MiniArcadeTool() {
         {/* toolbar */}
         <div className="flex flex-wrap items-center gap-2">
           {mode === 'snake' && (
-            <Select value={speed} onValueChange={(v: string) => setSpeed(v as SpeedKey)}>
+            <Select
+              value={speed}
+              onValueChange={(v: string) => {
+                const next = v as SpeedKey
+                setSpeed(next)
+                writeShareHash(modeRef.current, next)
+              }}
+            >
               <SelectTrigger aria-label="Snake speed" className="w-[150px]">
                 <SelectValue />
               </SelectTrigger>
@@ -887,6 +1098,7 @@ export function MiniArcadeTool() {
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/55 p-4">
               <Card className="w-full max-w-[250px] gap-2 rounded-xl px-5 py-5 text-center">
                 <CardTitle className="text-base">Game over — score {score} · best {best}</CardTitle>
+                {deathTip && <p className="text-sm text-muted-foreground">{deathTip}</p>}
                 {newBest && <p className="text-sm font-semibold text-primary">New best!</p>}
                 <Button type="button" className="mx-auto min-h-11" autoFocus onClick={startRun}>
                   <RotateCcw className="size-4" aria-hidden="true" /> Restart

@@ -28,6 +28,7 @@ import { format } from 'date-fns'
 import {
   CircleAlert,
   CircleCheck,
+  ClipboardPaste,
   Download,
   File,
   FileText,
@@ -42,6 +43,7 @@ import {
 import { cn } from '@/lib/utils'
 import { chunksAreComplete, chunksToBlob, formatBytes } from '@/lib/file-blob'
 import { CHUNK_SIZE } from '@/lib/room-client'
+import { toast } from 'sonner'
 
 export interface RoomFile {
   fileId: string
@@ -110,6 +112,12 @@ function typeIcon(type: string) {
   if (type.startsWith('audio/')) return <Music className={cls} />
   if (type.startsWith('text/') || type.includes('pdf') || type.includes('document')) return <FileText className={cls} />
   return <File className={cls} />
+}
+
+/** Type → file name for clipboard payloads, which arrive nameless. */
+function clipboardFileName(type: string): string {
+  const ext = type.split('/')[1]?.replace(/[^a-z0-9]/g, '') || 'bin'
+  return `pasted-${Date.now()}.${ext}`
 }
 
 interface DropPanelProps {
@@ -184,8 +192,52 @@ export function DropPanel({ files, onSendFiles, onRemove, onRetry, onRetryAll, c
     void onSendFiles(list)
   }
 
+  // Paste-to-send via the button: clipboard.read() works without focus, so
+  // this is the reliable path when nothing inside the panel is focused.
+  // Guarded hard — clipboard.read rejects without permission or outside a
+  // user gesture, and the failure says exactly that instead of pretending.
+  async function pasteFromClipboard() {
+    try {
+      const items = await navigator.clipboard.read()
+      const files: File[] = []
+      for (const item of items) {
+        for (const type of item.types) {
+          // Clipboard items carry named text flavors plus the real file
+          // payloads — anything beyond text is a file (screenshots arrive
+          // as image/png).
+          if (type.startsWith('text/')) continue
+          const blob = await item.getType(type)
+          files.push(new File([blob], clipboardFileName(type), { type }))
+        }
+      }
+      if (files.length > 0) {
+        handleFiles(files)
+      } else {
+        toast.info('No files on the clipboard — copy a file or a screenshot first.')
+      }
+    } catch {
+      toast.error('Your browser blocked clipboard access, paste manually instead (Ctrl+V / long-press).')
+    }
+  }
+
   return (
-    <div className="space-y-4">
+    <div
+      className="space-y-4"
+      tabIndex={-1}
+      onPaste={(e) => {
+        // Paste-to-send (cobalt-style): with focus anywhere inside this
+        // panel — clicking it once is enough — a clipboard that holds files
+        // routes into the same send path the dropzone uses. One handler on
+        // the root catches pastes aimed at the dropzone, the rows and the
+        // button alike, because the paste event bubbles; a second handler
+        // on the dropzone would send every clipboard payload twice.
+        const list = e.clipboardData.files
+        if (list.length > 0) {
+          e.preventDefault()
+          handleFiles(list)
+        }
+      }}
+    >
       {/* dropzone */}
       <div
         role="button"
@@ -214,7 +266,8 @@ export function DropPanel({ files, onSendFiles, onRemove, onRetry, onRetryAll, c
           Drop files here, or <span className="text-primary underline underline-offset-2">browse</span>
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Up to 50 MB per file · they go straight to the other devices in this session
+          Up to 50 MB per file · 80 MB total per session · they go straight to the other devices in
+          this session
         </p>
         <input
           ref={inputRef}
@@ -227,6 +280,22 @@ export function DropPanel({ files, onSendFiles, onRemove, onRetry, onRetryAll, c
             e.target.value = ''
           }}
         />
+      </div>
+
+      {/* paste — the always-works path (no focus needed) next to the dropzone */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-11 gap-1.5 px-4"
+          onClick={() => void pasteFromClipboard()}
+          aria-label="Paste files from the clipboard"
+        >
+          <ClipboardPaste className="size-4" aria-hidden="true" /> Paste
+        </Button>
+        <p className="max-w-sm text-xs text-muted-foreground">
+          Paste files copied to your clipboard — screenshots included.
+        </p>
       </div>
 
       {/* summary — delivered/failed at a glance, with the queue-wide retry */}
@@ -302,7 +371,8 @@ export function DropPanel({ files, onSendFiles, onRemove, onRetry, onRetryAll, c
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <CircleAlert className="size-3.5" aria-hidden="true" />
         Files live only in this session and are discarded when it ends or expires. Keep the tab
-        open on both devices until a transfer finishes.
+        open on both devices until a transfer finishes. Transfers pause when a device sleeps —
+        the session reconnects on its own, and Retry failed sends any file that did not finish.
       </p>
     </div>
   )
@@ -359,6 +429,7 @@ function FileRow({
   const bytesLabel = file.mine
     ? `${formatBytes(sentBytes)} of ${formatBytes(file.size)}`
     : `${formatBytes(receivedBytes)} of ${formatBytes(file.size)}`
+  const inflightBytes = file.mine ? sentBytes : receivedBytes
 
   const status = useMemo(() => {
     if (pullNeeded && file.error) return { label: file.error, tone: 'text-destructive' }
@@ -383,6 +454,55 @@ function FileRow({
   ])
 
   const progress = file.mine ? sendPct : receivedPct
+
+  // Live rate + honest ETA, computed from the same progress updates that
+  // move the ledger bytes. The first sample of each flight (send, receive,
+  // pull — each restarts the clock) anchors elapsed time; rate is moved
+  // bytes ÷ elapsed, and the ETA is remaining bytes ÷ rate. Both labels
+  // render only when the math has real movement after a full second — a
+  // stalled or just-started transfer shows nothing rather than an invented
+  // number. The 1 s ticker keeps the ETA counting down between events.
+  const [, setTick] = useState(0)
+  const rateAnchorRef = useRef<{ bytes: number; at: number } | null>(null)
+  const ratePhaseRef = useRef<'send' | 'receive' | 'pull' | null>(null)
+  const rateActive = transferring || downloading
+
+  useEffect(() => {
+    if (!rateActive) return
+    const timer = window.setInterval(() => setTick((n) => n + 1), 1000)
+    return () => window.clearInterval(timer)
+  }, [rateActive])
+
+  useEffect(() => {
+    const phase = transferring ? (file.mine ? 'send' : 'receive') : downloading ? 'pull' : null
+    const anchor = rateAnchorRef.current
+    if (phase === null) {
+      rateAnchorRef.current = null
+    } else if (anchor === null || phase !== ratePhaseRef.current || inflightBytes < anchor.bytes) {
+      rateAnchorRef.current = { bytes: inflightBytes, at: Date.now() }
+    }
+    ratePhaseRef.current = phase
+  }, [transferring, downloading, file.mine, inflightBytes])
+
+  let rateLabel: string | null = null
+  let etaLabel: string | null = null
+  if (rateActive && rateAnchorRef.current) {
+    const anchor = rateAnchorRef.current
+    const elapsedS = (Date.now() - anchor.at) / 1000
+    const movedBytes = inflightBytes - anchor.bytes
+    if (elapsedS >= 1 && movedBytes > 0) {
+      const bps = movedBytes / elapsedS
+      rateLabel = `≈ ${formatBytes(bps)}/s`
+      const remainingBytes = Math.max(0, file.size - inflightBytes)
+      if (remainingBytes > 0) {
+        const etaS = remainingBytes / bps
+        etaLabel =
+          etaS < 60
+            ? `~${Math.max(1, Math.round(etaS))}s left`
+            : `~${Math.floor(etaS / 60)} m ${Math.round(etaS % 60)} s left`
+      }
+    }
+  }
 
   return (
     <Card data-testid={transferring ? 'drop-progress-row' : undefined}>
@@ -428,7 +548,7 @@ function FileRow({
           )}
           {(transferring || downloading) && (
             <p className="mt-1 text-[11px] tabular-nums text-muted-foreground">
-              {bytesLabel} · {progress}%
+              {`${bytesLabel} · ${progress}%${rateLabel ? ` · ${rateLabel}` : ''}${etaLabel ? ` · ${etaLabel}` : ''}`}
             </p>
           )}
           {pullNeeded && !downloading && !file.error && (

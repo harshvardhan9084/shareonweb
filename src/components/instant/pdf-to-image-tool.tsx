@@ -395,6 +395,13 @@ export function PdfToImageTool() {
                   <option value="png">PNG (lossless)</option>
                   <option value="jpg">JPG (smaller)</option>
                 </select>
+                {/* Format education (two lines, follows the selection) — what
+                    each format trades, stated before the render runs. */}
+                <p data-testid="pdftoimg-format-note" className="max-w-64 text-xs leading-relaxed text-muted-foreground">
+                  {format === 'png'
+                    ? 'PNG keeps every pixel exactly and supports transparency — best for screenshots, graphics and re-editing.'
+                    : 'JPG trades a little fidelity for much smaller files — best for photos and sharing.'}
+                </p>
               </div>
               {format === 'jpg' && (
                 <div className="space-y-1.5">

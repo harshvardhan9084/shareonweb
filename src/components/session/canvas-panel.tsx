@@ -5,6 +5,9 @@
 // Shape tools (rectangle / ellipse / line / arrow) keep the same stroke
 // format: their geometry is generated locally as a point batch and commits
 // as ONE segment on release, so every peer renders it from points alone.
+// A local presenter lock stops stray touches from drawing, and a symmetry
+// toggle mirrors strokes around the board center — the mirror twin is just
+// another normal stroke on the wire, so old receivers render it unchanged.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RoomClient } from '@/lib/room-client'
@@ -39,8 +42,11 @@ import {
   Download,
   Eraser,
   FileCode2,
+  FlipHorizontal2,
   Keyboard,
   LayoutTemplate,
+  Lock,
+  LockOpen,
   Minus,
   Pencil,
   Redo2,
@@ -103,6 +109,20 @@ function coerceStrokePayload(payload: unknown): Stroke | null {
     mode: raw.mode === 'erase' ? 'erase' : 'draw',
     points,
   }
+}
+
+// ----------------------------------------------------------- symmetry mirror
+// The mirror twin is a completely normal stroke: its points are the primary's
+// reflected around the board's vertical center line, its id is the primary's
+// id plus a '~m' suffix. uid() never emits '~' (UUID, or timestamp + base36),
+// so the pairing is derivable in both directions with no registry, and
+// receivers — old or new — render it through the unchanged coerce/draw path.
+// Points are normalized [0, 1], so the reflection of x is 1 - x, the same
+// reflection "width - x" describes in pixel space.
+const MIRROR_SUFFIX = '~m'
+
+function mirrorPoint(p: number[]): [number, number] {
+  return [1 - p[0], p[1]]
 }
 
 /** Escape a string for safe use inside a double-quoted XML attribute — SVG
@@ -367,9 +387,15 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
   // intermediate shape snapshots would bake every abandoned corner into the
   // peers' polyline. The whole shape commits as one segment on release.
   const shapeDragRef = useRef<{ kind: ShapeToolId; origin: [number, number]; last: [number, number] } | null>(null)
+  // The active gesture's mirror twin (symmetry on): created on pointerdown,
+  // grown on every move, emitted on every flush, dropped on up/cancel. Null
+  // for gestures drawn while symmetry is off.
+  const mirrorStrokeRef = useRef<Stroke | null>(null)
   // Redo stack — full copies of own strokes this tab undid, newest last.
-  // Cleared on any new stroke and whenever a snapshot rewrites the board.
-  const redoStackRef = useRef<Stroke[]>([])
+  // Each entry is one undo press: a symmetry gesture rides as a
+  // [primary, twin] pair so a single redo restores both halves. Cleared on
+  // any new stroke and whenever a snapshot rewrites the board.
+  const redoStackRef = useRef<Stroke[][]>([])
   const lastPreviewRef = useRef(0)
   // Selected starter template — a purely local guide layer drawn under the
   // strokes; it never enters the draw:* protocol.
@@ -393,17 +419,29 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
   const [redoDepth, setRedoDepth] = useState(0)
   const [template, setTemplate] = useState<TemplateId>('blank')
   const [tplOpen, setTplOpen] = useState(false)
+  // Presenter guard, strictly local/presentational: when locked, THIS device
+  // ignores drawing entirely. Deliberately not shared state — other devices
+  // keep drawing; it guards a live board against stray touches, nothing more.
+  const [locked, setLocked] = useState(false)
+  // Symmetry: while on, every gesture emits twice — the second batch is the
+  // mirror twin under its own derived stroke id (see MIRROR_SUFFIX). Local to
+  // this device, like the template guide layer.
+  const [mirror, setMirror] = useState(false)
   const colorRef = useRef(color)
   const sizeRef = useRef(size)
   const eraseRef = useRef(erase)
   const toolRef = useRef(tool)
+  const lockedRef = useRef(locked)
+  const mirrorRef = useRef(mirror)
   // Keep the pointer handlers in sync without re-subscribing anything.
   useEffect(() => {
     colorRef.current = color
     sizeRef.current = size
     eraseRef.current = erase
     toolRef.current = tool
-  }, [color, size, erase, tool])
+    lockedRef.current = locked
+    mirrorRef.current = mirror
+  }, [color, size, erase, tool, locked, mirror])
   // Active toolbar tool — the eraser overlays whatever base tool is picked.
   const activeTool: ToolId = erase ? 'eraser' : tool
   const ActiveIcon = TOOLS.find((t) => t.id === activeTool)?.icon ?? Pencil
@@ -491,6 +529,12 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
       // next flush re-creates it server-side under the same strokeId.
       if (current && !strokesRef.current.some((s) => s.strokeId === current.strokeId)) {
         strokesRef.current.push(current)
+      }
+      // Same grace for the symmetry twin mid-gesture: its flushed batches
+      // must keep appending to a living stroke after a resync.
+      const twin = mirrorStrokeRef.current
+      if (twin && !strokesRef.current.some((s) => s.strokeId === twin.strokeId)) {
+        strokesRef.current.push(twin)
       }
       if (strokesRef.current.length > MAX_STROKES) {
         strokesRef.current = strokesRef.current.slice(-MAX_STROKES)
@@ -602,9 +646,25 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     const points = pendingRef.current
     pendingRef.current = []
     client.sendDrawSegment({ strokeId: current.strokeId, ownerId: '', color: current.color, size: current.size, mode: current.mode, points })
+    // Symmetry: the twin rides along as its own normal batch under its own
+    // id — receivers render it unchanged, exactly like the primary.
+    const twin = mirrorStrokeRef.current
+    if (twin) {
+      client.sendDrawSegment({
+        strokeId: twin.strokeId,
+        ownerId: '',
+        color: twin.color,
+        size: twin.size,
+        mode: twin.mode,
+        points: points.map(mirrorPoint),
+      })
+    }
   }
 
   function onPointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
+    // Presenter lock, local to this device: the board ignores drawing so a
+    // stray palm or passer-by touch cannot emit a stroke everyone receives.
+    if (lockedRef.current) return
     // Offline the board is view-only: strokes would be fire-and-forget into a
     // dead socket and silently vanish, so pointer drawing is blocked instead.
     if (!client || !connected) return
@@ -621,8 +681,9 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
       // ignore — pointermove events still fire while the pointer is over us
     }
     const p = normPoint(e)
+    const strokeId = uid()
     const stroke: Stroke = {
-      strokeId: uid(),
+      strokeId,
       ownerId: getClientId(),
       color: colorRef.current,
       size: sizeRef.current,
@@ -631,6 +692,21 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     }
     currentRef.current = stroke
     activePointerIdRef.current = e.pointerId
+    // Symmetry twin: a normal stroke under a derived fresh id, pushed BEFORE
+    // the primary so the primary stays the gesture's last stroke — undo()
+    // walks the array from the end and meets the primary first.
+    if (mirrorRef.current) {
+      mirrorStrokeRef.current = {
+        strokeId: strokeId + MIRROR_SUFFIX,
+        ownerId: getClientId(),
+        color: colorRef.current,
+        size: sizeRef.current,
+        mode: eraseRef.current ? 'erase' : 'draw',
+        points: [mirrorPoint(p)],
+      }
+      strokesRef.current.push(mirrorStrokeRef.current)
+      myStrokeIdsRef.current.add(mirrorStrokeRef.current.strokeId)
+    }
     strokesRef.current.push(stroke)
     if (strokesRef.current.length > MAX_STROKES) {
       strokesRef.current = strokesRef.current.slice(-MAX_STROKES)
@@ -648,6 +724,11 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     redoStackRef.current = []
     setRedoDepth(0)
     drawIncremental([p[0] - 0.001, p[1] - 0.001], p, stroke)
+    const twin = mirrorStrokeRef.current
+    if (twin) {
+      const mp = mirrorPoint(p)
+      drawIncremental([mp[0] - 0.001, mp[1] - 0.001], mp, twin)
+    }
   }
 
   function onPointerMove(e: React.PointerEvent<HTMLCanvasElement>) {
@@ -675,6 +756,9 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
         canvas.width / dpr,
         canvas.height / dpr,
       )
+      // The twin previews mirrored through the same stroke pipeline.
+      const twin = mirrorStrokeRef.current
+      if (twin) twin.points = current.points.map(mirrorPoint)
       const now = performance.now()
       if (now - lastPreviewRef.current > PREVIEW_INTERVAL_MS) {
         lastPreviewRef.current = now
@@ -687,6 +771,14 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     current.points.push(p)
     pendingRef.current.push(p)
     drawIncremental(last, p, current)
+    // The symmetry twin grows in lockstep, mirrored around the center line.
+    const twin = mirrorStrokeRef.current
+    if (twin) {
+      const mp = mirrorPoint(p)
+      const mlast = twin.points[twin.points.length - 1]
+      twin.points.push(mp)
+      drawIncremental(mlast, mp, twin)
+    }
     const now = performance.now()
     if (now - lastEmitRef.current > EMIT_INTERVAL_MS) {
       lastEmitRef.current = now
@@ -711,18 +803,23 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
         Math.abs(drag.last[1] - drag.origin[1]) < 0.002
       ) {
         current.points = [drag.origin]
+        const twin = mirrorStrokeRef.current
+        if (twin) twin.points = [mirrorPoint(drag.origin)]
       }
       // One final batch: the whole shape rides as ONE segment under its ONE
       // stroke id, so peers receive the exact final geometry in a single
-      // append and undo removes the shape as a whole.
+      // append and undo removes the shape as a whole. The twin's mirrored
+      // batch rides along inside flushPending().
       pendingRef.current = [...current.points]
       flushPending()
       currentRef.current = null
+      mirrorStrokeRef.current = null
       redraw()
       return
     }
     flushPending()
     currentRef.current = null
+    mirrorStrokeRef.current = null
   }
 
   // -------------------------------------------------------------- actions
@@ -738,11 +835,41 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
         toast.error('Could not undo, check the connection.')
         return
       }
+      // Symmetry pairs leave together: the twin id derives from the primary's
+      // (or vice versa), so whichever half undo meets first takes the other
+      // with it. A twin the relay never saw simply acks as already gone.
+      const sIsTwin = s.strokeId.endsWith(MIRROR_SUFFIX)
+      const twinId = sIsTwin
+        ? s.strokeId.slice(0, -MIRROR_SUFFIX.length)
+        : s.strokeId + MIRROR_SUFFIX
+      const twin = strokesRef.current.find((x) => x.strokeId === twinId)
+      let twinCopy: Stroke | null = null
+      if (twin && myStrokeIdsRef.current.has(twinId)) {
+        try {
+          const twinRemoved = await client.undoStroke(twinId)
+          if (twinRemoved) twinCopy = { ...twin, points: [...twin.points] }
+          // Acked (removed or already gone server-side) — drop it locally too.
+          strokesRef.current = strokesRef.current.filter((x) => x.strokeId !== twinId)
+          myStrokeIdsRef.current.delete(twinId)
+        } catch {
+          // The twin is still live server-side — leave it on the board; the
+          // next undo removes it as a plain stroke of its own.
+          toast.error('Could not undo the mirrored twin — it may reappear.')
+        }
+      }
       // Only a stroke the relay actually removed is redoable — if it was
       // already gone (relay restart, someone's clear), re-emitting it later
       // would resurrect a ghost the board no longer holds.
-      if (removed) {
-        redoStackRef.current = [...redoStackRef.current, { ...s, points: [...s.points] }]
+      const sCopy = removed ? { ...s, points: [...s.points] } : null
+      // Redo entries keep the primary first so redo() can re-derive the
+      // twin's id from the fresh primary id it generates.
+      const primaryCopy = sIsTwin ? twinCopy : sCopy
+      const mirrorCopy = sIsTwin ? sCopy : twinCopy
+      const redoEntry: Stroke[] = []
+      if (primaryCopy) redoEntry.push(primaryCopy)
+      if (mirrorCopy) redoEntry.push(mirrorCopy)
+      if (redoEntry.length > 0) {
+        redoStackRef.current = [...redoStackRef.current, redoEntry]
         setRedoDepth(redoStackRef.current.length)
       }
       // Acked (removed or already gone server-side) — drop it locally too.
@@ -756,45 +883,57 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
   }
 
   /**
-   * Redo the last own stroke this tab undid. Re-emitted with a FRESH stroke
+   * Redo the last gesture this tab undid. Re-emitted with a FRESH stroke
    * id on purpose: the relay does not dedupe ids — draw:segment APPENDS
    * points to any stroke still living under the id it receives, so reusing
    * the undone id could double the geometry wherever the undo event was
    * missed (flaky peer, resync race). A fresh id makes redo an
    * unconditional create; undo rights survive via the stable clientId
-   * ownership, exactly like any other stroke.
+   * ownership, exactly like any other stroke. Symmetry pairs re-enter
+   * together: the first stroke takes the fresh primary id and the twin
+   * (stored id ends with the mirror suffix) derives its id from it, so the
+   * pair stays linked for the next undo.
    */
   function redo() {
     // Fire-and-forget emit like any stroke commit — offline it would strand
     // a local-only ghost, so redo (unlike undo) stays a connected action.
     if (!client || !connected) return
     const entry = redoStackRef.current[redoStackRef.current.length - 1]
-    if (!entry) return
+    if (!entry || entry.length === 0) return
     redoStackRef.current = redoStackRef.current.slice(0, -1)
     setRedoDepth(redoStackRef.current.length)
-    const stroke: Stroke = {
-      strokeId: uid(),
-      ownerId: getClientId(),
-      color: entry.color,
-      size: entry.size,
-      mode: entry.mode,
-      points: entry.points.map((p) => [p[0], p[1]]),
-    }
-    strokesRef.current.push(stroke)
-    if (strokesRef.current.length > MAX_STROKES) {
-      strokesRef.current = strokesRef.current.slice(-MAX_STROKES)
-    }
-    myStrokeIdsRef.current.add(stroke.strokeId)
+    const primaryId = uid()
+    entry.forEach((saved, index) => {
+      const strokeId =
+        index === 0
+          ? primaryId
+          : saved.strokeId.endsWith(MIRROR_SUFFIX)
+            ? primaryId + MIRROR_SUFFIX
+            : uid()
+      const stroke: Stroke = {
+        strokeId,
+        ownerId: getClientId(),
+        color: saved.color,
+        size: saved.size,
+        mode: saved.mode,
+        points: saved.points.map((p) => [p[0], p[1]]),
+      }
+      strokesRef.current.push(stroke)
+      if (strokesRef.current.length > MAX_STROKES) {
+        strokesRef.current = strokesRef.current.slice(-MAX_STROKES)
+      }
+      myStrokeIdsRef.current.add(stroke.strokeId)
+      client.sendDrawSegment({
+        strokeId: stroke.strokeId,
+        ownerId: '',
+        color: stroke.color,
+        size: stroke.size,
+        mode: stroke.mode,
+        points: stroke.points,
+      })
+    })
     setStrokeCount(strokesRef.current.length)
     setOwnStrokeCount(myStrokeIdsRef.current.size)
-    client.sendDrawSegment({
-      strokeId: stroke.strokeId,
-      ownerId: '',
-      color: stroke.color,
-      size: stroke.size,
-      mode: stroke.mode,
-      points: stroke.points,
-    })
     redraw()
   }
 
@@ -810,8 +949,11 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     currentRef.current = null
     activePointerIdRef.current = null
     pendingRef.current = []
-    strokesRef.current = strokesRef.current.filter((s) => s.strokeId !== current.strokeId)
-    myStrokeIdsRef.current.delete(current.strokeId)
+    const twin = mirrorStrokeRef.current
+    mirrorStrokeRef.current = null
+    const doomed = twin ? [current.strokeId, twin.strokeId] : [current.strokeId]
+    strokesRef.current = strokesRef.current.filter((s) => !doomed.includes(s.strokeId))
+    for (const id of doomed) myStrokeIdsRef.current.delete(id)
     setStrokeCount(strokesRef.current.length)
     setOwnStrokeCount(myStrokeIdsRef.current.size)
     redraw()
@@ -819,6 +961,11 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
     client.undoStroke(current.strokeId).catch(() => {
       toast.error('Could not cancel the stroke on the server — it may reappear.')
     })
+    if (twin) {
+      client.undoStroke(twin.strokeId).catch(() => {
+        toast.error('Could not cancel the mirrored twin on the server — it may reappear.')
+      })
+    }
   }
 
   // The window key listener below always calls the latest undo / cancel — the
@@ -1037,12 +1184,12 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
                 role="radio"
                 aria-checked={color === c && !erase}
                 aria-label={`Color ${c}`}
-                disabled={erase}
+                disabled={erase || locked}
                 onClick={() => setColor(c)}
                 className={cn(
                   'size-9 -m-0.5 rounded-full border transition-transform focus-visible:outline-2 focus-visible:outline-ring',
                   color === c && !erase ? 'scale-110 border-foreground/60 ring-2 ring-ring' : 'hover:scale-105',
-                  erase && 'opacity-40',
+                  (erase || locked) && 'opacity-40',
                 )}
                 style={{ backgroundColor: c }}
               />
@@ -1060,18 +1207,63 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
                   aria-pressed={active}
                   aria-label={t.label}
                   title={`${t.label} (${t.key})`}
+                  disabled={locked}
                   onClick={() => selectTool(t.id)}
                   className={cn(
                     'flex size-9 items-center justify-center rounded-lg border transition-colors focus-visible:outline-2 focus-visible:outline-ring',
                     active
                       ? 'border-primary/40 bg-primary/10 text-primary'
                       : 'border-border bg-muted/50 text-muted-foreground hover:border-primary/40 hover:bg-primary/10 hover:text-primary',
+                    locked && 'opacity-40',
                   )}
                 >
                   <ToolIcon className="size-4" aria-hidden="true" />
                 </button>
               )
             })}
+          </div>
+          {/* presenter guard + symmetry — both toggles live and die with this device */}
+          <div className="flex gap-1.5" role="group" aria-label="Board lock and symmetry">
+            <button
+              type="button"
+              data-testid="canvas-lock"
+              aria-pressed={locked}
+              aria-label="Lock the board so stray touches cannot draw"
+              title={
+                locked
+                  ? 'Drawing is locked on this device only — click to unlock'
+                  : 'Lock the board so stray touches cannot draw (locks this device only)'
+              }
+              onClick={() => setLocked((v) => !v)}
+              className={cn(
+                'flex size-9 items-center justify-center rounded-lg border transition-colors focus-visible:outline-2 focus-visible:outline-ring',
+                locked
+                  ? 'border-primary/40 bg-primary/10 text-primary'
+                  : 'border-border bg-muted/50 text-muted-foreground hover:border-primary/40 hover:bg-primary/10 hover:text-primary',
+              )}
+            >
+              {locked ? (
+                <Lock className="size-4" aria-hidden="true" />
+              ) : (
+                <LockOpen className="size-4" aria-hidden="true" />
+              )}
+            </button>
+            <button
+              type="button"
+              data-testid="canvas-symmetry"
+              aria-pressed={mirror}
+              aria-label="Mirror every stroke around the board center"
+              title="Symmetry: each stroke is duplicated, mirrored around the board's vertical center line (this device only)"
+              onClick={() => setMirror((v) => !v)}
+              className={cn(
+                'flex size-9 items-center justify-center rounded-lg border transition-colors focus-visible:outline-2 focus-visible:outline-ring',
+                mirror
+                  ? 'border-primary/40 bg-primary/10 text-primary'
+                  : 'border-border bg-muted/50 text-muted-foreground hover:border-primary/40 hover:bg-primary/10 hover:text-primary',
+              )}
+            >
+              <FlipHorizontal2 className="size-4" aria-hidden="true" />
+            </button>
           </div>
         </div>
 
@@ -1082,6 +1274,7 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
             min={2}
             max={24}
             step={1}
+            disabled={locked}
             onValueChange={(v) => setSize(v[0] ?? 4)}
             className="w-28"
             aria-label="Brush size"
@@ -1220,7 +1413,7 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
           ref={canvasRef}
           className={cn(
             'block w-full touch-none bg-white',
-            connected ? 'cursor-crosshair' : 'cursor-not-allowed',
+            locked || !connected ? 'cursor-not-allowed' : 'cursor-crosshair',
           )}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}

@@ -47,6 +47,14 @@ const MIME_EXT: Record<Target, string> = {
   'image/webp': 'webp',
 }
 
+/** One-line honest blurb per convert target — what each format trades, said
+ *  where the choice is made (the cloudconvert format-caption pattern). */
+const CONVERT_NOTES: Record<Target, string> = {
+  'image/png': 'PNG keeps transparency and exact pixels — bigger files.',
+  'image/jpeg': 'JPEG suits photos — smallest at a quality cost.',
+  'image/webp': 'WebP usually beats both in size, broadly supported in modern browsers.',
+}
+
 /** Resize-mode presets arm a popover with two fill actions (fit within / exact
  *  size) — they only set the width/height fields and flags; the "Process now"
  *  flow applies them, a preset never triggers processing. */
@@ -144,6 +152,15 @@ function mimeLabel(t: string): string {
   if (t === 'image/gif') return 'GIF'
   if (t === 'image/bmp') return 'BMP'
   return t || 'unknown'
+}
+
+/** One-decimal byte formatter for the live-proof rows: formatBytes shows KB
+ *  with one decimal but MB with two — the Original/Result rows want the same
+ *  one-decimal treatment at both magnitudes. */
+function formatBytes1(n: number): string {
+  if (n < 1e3) return `${n} B`
+  if (n < 1e6) return `${(n / 1e3).toFixed(1)} KB`
+  return `${(n / 1e6).toFixed(1)} MB`
 }
 
 function clampN(v: number, lo: number, hi: number): number {
@@ -314,83 +331,89 @@ function otsuThreshold(bm: ImageBitmap): number | null {
   }
 }
 
-/** A tasteful 1600×1000 scene drawn on canvas — sky, sun, mountains and a red
- *  balloon on a string — returned as a PNG File so it can flow through the
- *  same intake path as dropped files. */
+/** A 1185×667 scene drawn entirely on canvas — sky gradient, sun, two
+ *  mountain ridges, a red balloon on a string, a small house and a caption
+ *  line — returned as a PNG File so it flows through the exact same intake
+ *  path as a dropped file. Nothing is fetched; every pixel is drawn here. */
 function buildSampleFile(): Promise<File> {
+  const W = 1185
+  const H = 667
   const canvas = document.createElement('canvas')
-  canvas.width = 1600
-  canvas.height = 1000
+  canvas.width = W
+  canvas.height = H
   const ctx = canvas.getContext('2d')
   if (!ctx) return Promise.reject(new Error('canvas-unavailable'))
-  const sky = ctx.createLinearGradient(0, 0, 0, 1000)
+  const sky = ctx.createLinearGradient(0, 0, 0, H)
   sky.addColorStop(0, '#8ec9f0')
   sky.addColorStop(0.7, '#cfe6f5')
   sky.addColorStop(1, '#e8f2f7')
   ctx.fillStyle = sky
-  ctx.fillRect(0, 0, 1600, 1000)
+  ctx.fillRect(0, 0, W, H)
   ctx.fillStyle = 'rgba(255, 221, 130, 0.4)'
   ctx.beginPath()
-  ctx.arc(1280, 240, 150, 0, Math.PI * 2)
+  ctx.arc(948, 160, 111, 0, Math.PI * 2)
   ctx.fill()
   ctx.fillStyle = '#f4b942'
   ctx.beginPath()
-  ctx.arc(1280, 240, 85, 0, Math.PI * 2)
+  ctx.arc(948, 160, 64, 0, Math.PI * 2)
   ctx.fill()
   ctx.fillStyle = '#9db9cf'
   ctx.beginPath()
-  ctx.moveTo(0, 640)
-  ctx.lineTo(240, 420)
-  ctx.lineTo(430, 600)
-  ctx.lineTo(640, 380)
-  ctx.lineTo(860, 620)
-  ctx.lineTo(1080, 450)
-  ctx.lineTo(1300, 640)
-  ctx.lineTo(1600, 500)
-  ctx.lineTo(1600, 1000)
-  ctx.lineTo(0, 1000)
+  ctx.moveTo(0, 427)
+  ctx.lineTo(178, 280)
+  ctx.lineTo(318, 400)
+  ctx.lineTo(474, 253)
+  ctx.lineTo(637, 414)
+  ctx.lineTo(799, 300)
+  ctx.lineTo(962, 427)
+  ctx.lineTo(1185, 370)
+  ctx.lineTo(1185, H)
+  ctx.lineTo(0, H)
   ctx.closePath()
   ctx.fill()
   ctx.fillStyle = '#6f92ad'
   ctx.beginPath()
-  ctx.moveTo(0, 780)
-  ctx.lineTo(320, 560)
-  ctx.lineTo(560, 760)
-  ctx.lineTo(900, 520)
-  ctx.lineTo(1180, 760)
-  ctx.lineTo(1420, 600)
-  ctx.lineTo(1600, 720)
-  ctx.lineTo(1600, 1000)
-  ctx.lineTo(0, 1000)
+  ctx.moveTo(0, 520)
+  ctx.lineTo(237, 373)
+  ctx.lineTo(414, 507)
+  ctx.lineTo(666, 347)
+  ctx.lineTo(873, 507)
+  ctx.lineTo(1051, 400)
+  ctx.lineTo(1185, 480)
+  ctx.lineTo(1185, H)
+  ctx.lineTo(0, H)
   ctx.closePath()
   ctx.fill()
   ctx.fillStyle = '#7fae6f'
-  ctx.fillRect(0, 860, 1600, 140)
+  ctx.fillRect(0, 573, W, H - 573)
   ctx.strokeStyle = '#4a3b2a'
-  ctx.lineWidth = 3
+  ctx.lineWidth = 2.5
   ctx.beginPath()
-  ctx.moveTo(540, 470)
-  ctx.quadraticCurveTo(600, 620, 560, 800)
+  ctx.moveTo(400, 314)
+  ctx.quadraticCurveTo(444, 414, 415, 533)
   ctx.stroke()
   ctx.fillStyle = '#d64541'
   ctx.beginPath()
-  ctx.ellipse(540, 340, 110, 140, 0, 0, Math.PI * 2)
+  ctx.ellipse(400, 227, 81, 93, 0, 0, Math.PI * 2)
   ctx.fill()
   ctx.beginPath()
-  ctx.moveTo(540, 478)
-  ctx.lineTo(526, 506)
-  ctx.lineTo(554, 506)
+  ctx.moveTo(400, 319)
+  ctx.lineTo(389, 337)
+  ctx.lineTo(411, 337)
   ctx.closePath()
   ctx.fill()
   ctx.fillStyle = 'rgba(255, 255, 255, 0.35)'
   ctx.beginPath()
-  ctx.ellipse(500, 285, 34, 50, -0.4, 0, Math.PI * 2)
+  ctx.ellipse(370, 190, 25, 33, -0.4, 0, Math.PI * 2)
   ctx.fill()
   ctx.fillStyle = '#8a6642'
-  ctx.fillRect(534, 796, 52, 42)
+  ctx.fillRect(396, 531, 39, 28)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)'
+  ctx.font = '600 22px ui-sans-serif, system-ui, sans-serif'
+  ctx.fillText('Sample photo — drawn in this tab', 28, 640)
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
-      if (blob) resolve(new File([blob], 'sample-scene.png', { type: 'image/png' }))
+      if (blob) resolve(new File([blob], 'sample-photo.png', { type: 'image/png' }))
       else reject(new Error('sample-encode-failed'))
     }, 'image/png')
   })
@@ -1149,9 +1172,9 @@ export function ImageTool() {
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Button variant="secondary" className="min-h-11" onClick={() => void makeSample()}>
-              Try a sample image
+              Try a sample photo
             </Button>
-            <p className="text-xs text-muted-foreground">A 1600×1000 scene generated on this device — nothing is downloaded.</p>
+            <p className="text-xs text-muted-foreground">New to it? Try a sample photo — generated here, nothing fetched.</p>
           </div>
         </div>
       ) : (
@@ -1235,6 +1258,11 @@ export function ImageTool() {
                     </button>
                   ))}
                 </div>
+                {/* Format education: one honest line per selected target, so
+                    the trade being made is visible before the run. */}
+                <p data-testid="img-convert-note" aria-live="polite" className="mt-2 text-xs text-muted-foreground">
+                  {CONVERT_NOTES[target]}
+                </p>
               </div>
             )}
             {mode === 'crop' && (
@@ -1639,18 +1667,34 @@ export function ImageTool() {
           <div className="mt-5 rounded-xl border bg-muted/30 p-4" data-testid="img-proof">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-medium">Live preview</p>
-              <p aria-live="polite" className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                {proofBusy ? (
-                  <>
-                    <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                    Updating…
-                  </>
-                ) : proofInfo ? (
-                  <span>
-                    {proofInfo.width}×{proofInfo.height} · {formatBytes(proofInfo.bytes)}
-                  </span>
-                ) : null}
-              </p>
+              {/* Current-vs-Original rows (resizepixel pattern): the batch's
+                  first file beside its live re-encode. The aria-live wrapper
+                  keeps the live region — its text carries BOTH rows' numbers,
+                  so a change announces original and result together. */}
+              <div
+                aria-live="polite"
+                data-testid="img-proof-lines"
+                className="text-right text-xs leading-relaxed text-muted-foreground"
+              >
+                <p>
+                  Original {srcW}×{srcH} · {formatBytes1(images[0].file.size)}
+                  {images.length > 1 ? ` · first of ${images.length}` : ''}
+                </p>
+                <p>
+                  {proofBusy ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                      Result · updating…
+                    </span>
+                  ) : proofInfo ? (
+                    <span>
+                      Result {proofInfo.width}×{proofInfo.height} · {formatBytes1(proofInfo.bytes)}
+                    </span>
+                  ) : (
+                    <span>Result · rendering…</span>
+                  )}
+                </p>
+              </div>
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <div>

@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { DropZone, downloadBlob, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
-import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
+import { AiErrorLine, AiMeter, AiModelLine, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
 import { useDraft } from '@/hooks/use-draft'
@@ -126,6 +126,10 @@ export function QuizGeneratorTool() {
   const [error, setError] = useState<AiCallError | null>(null)
   const [readError, setReadError] = useState<string | null>(null)
   const [reading, setReading] = useState(false)
+  // Provenance of the displayed quiz (or raw fallback), from the last
+  // successful run. Not persisted — after a reload the quiz simply carries
+  // no "Via" caption rather than a stale one.
+  const [meta, setMeta] = useState<{ model?: string; provider?: string } | null>(null)
 
   const onFiles = useCallback(async (files: File[]) => {
     const file = files[0]
@@ -133,6 +137,7 @@ export function QuizGeneratorTool() {
     setReading(true)
     setReadError(null)
     setDraft((d) => ({ ...d, questions: [], raw: null, picks: [], submitted: false }))
+    setMeta(null)
     try {
       const extracted = await notesToText(file)
       if (extracted.trim().length < 80) {
@@ -154,6 +159,7 @@ export function QuizGeneratorTool() {
     setDraft((d) => ({ ...d, questions: [], raw: null, picks: [], submitted: false }))
     try {
       const result = await callAiTask('quiz', { text, count, level })
+      setMeta({ model: result.model, provider: result.provider })
       const parsed = parseQuiz(result.text)
       if (parsed) {
         setDraft((d) => ({ ...d, questions: parsed, picks: parsed.map(() => null), raw: null, submitted: false }))
@@ -173,6 +179,7 @@ export function QuizGeneratorTool() {
     resetDraft()
     setError(null)
     setReadError(null)
+    setMeta(null)
   }, [resetDraft])
 
   const overCap = text.length > MAX_CHARS
@@ -352,6 +359,7 @@ export function QuizGeneratorTool() {
           <pre tabIndex={0} aria-label="Raw model output, scrollable" className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-md bg-muted/40 p-3 text-xs">
             {raw}
           </pre>
+          <AiModelLine model={meta?.model} provider={meta?.provider} />
         </div>
       )}
 
@@ -429,6 +437,7 @@ export function QuizGeneratorTool() {
           })}
         </ol>
       )}
+      {questions.length > 0 && <AiModelLine model={meta?.model} provider={meta?.provider} />}
 
       <AiNotice />
       <PrivacyStrip detail="Your input and the last result autosave to this browser's localStorage (key sow-quiz-generator-v1) so a reload does not lose them — Clear all wipes both, quiz picks and score included. Your notes travel to the AI provider once to become questions — the answers make one stop at ShareOnWeb's server on the way, and nothing is stored there. Export the CSV to carry the quiz into any quiz app." />

@@ -129,6 +129,18 @@ const THEME_DIVISIONS = CATEGORIES.map((c) => ({
   count: LIVE_APPS_BY_CATEGORY.get(c.id)?.length ?? 0,
 }))
 
+// The mood row (crazygames' mood-collection pattern): one curated shelf that
+// answers "I have two minutes" — ids hand-picked from the registry. The
+// brief's 'picker-wheel' is not a real id, so 'picker' (Random Picker Studio,
+// the wheel-of-names/coin/dice shelf, same quick-gap role) stands in; the
+// other five are real live ids. Rendered with the same ToolCard as the
+// catalog, laid out with the category rail's horizontal scroller.
+const MOOD_ROW_IDS = ['picker', 'qr', 'morse', 'mini-arcade', 'typing-test', 'password']
+const MOOD_ROW_APPS = MOOD_ROW_IDS.flatMap((id) => {
+  const app = getApp(id)
+  return app && app.status === 'live' ? [app] : []
+})
+
 // R21: the tool card, shared by the category grid and the "AI tools" tab —
 // one definition so the AI badge lands everywhere the same way. A real anchor
 // with the tool's own path: the URL shows in the status bar on hover and the
@@ -169,6 +181,24 @@ const ToolCard = memo(function ToolCard({ app, openApp }: { app: AppDef; openApp
         <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-muted-foreground">
           {app.tagline}
         </span>
+        {/* Derived availability chip (labs.google-style): read straight from
+            the registry flags — on-device AI vs the shared gateway with its
+            daily quota. No new data, just the two flags the card already has. */}
+        {app.ai && (
+          <span
+            className={cn(
+              'mt-1.5 inline-flex w-fit shrink-0 items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium',
+              app.serverAssisted
+                ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
+                : 'bg-positive/10 text-positive',
+            )}
+            title={app.serverAssisted
+              ? 'This AI tool sends its text through the AI gateway — a free daily quota applies'
+              : 'This AI tool runs its model entirely on this device'}
+          >
+            {app.serverAssisted ? 'AI gateway · free daily quota' : 'Runs entirely on-device'}
+          </span>
+        )}
       </span>
       <span
         className={cn(
@@ -933,6 +963,23 @@ export function DiscoverView() {
               )
             })}
           </div>
+
+          {/* mood row (crazygames-style): one curated quick-gap shelf between
+              the filter rail and the catalog — the same ToolCard machinery in
+              the rail's horizontal scroller, no new card component. */}
+          <section aria-labelledby="got-two-minutes" className="mt-7">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h3 id="got-two-minutes" className="font-display text-lg font-semibold tracking-[-0.01em]">
+                Got two minutes?
+              </h3>
+              <p className="text-sm text-muted-foreground">Quick tools for a quick gap — open, use, close.</p>
+            </div>
+            <ul className="mt-3.5 flex gap-2.5 overflow-x-auto pb-1.5 [&>li]:w-64 [&>li]:shrink-0">
+              {MOOD_ROW_APPS.map((app) => (
+                <ToolCard key={app.id} app={app} openApp={openApp} />
+              ))}
+            </ul>
+          </section>
 
           {/* the grid: every tool a card — icon tile, name, tagline, open.
               In "all", the cards group under their category headers (each

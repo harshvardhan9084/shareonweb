@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { copyWithFeedback, downloadBlob, PasteButton, PrivacyStrip, useRunShortcut } from '@/components/instant/instant-kit'
-import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
+import { AiErrorLine, AiMeter, AiModelLine, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { useDraft } from '@/hooks/use-draft'
 
@@ -70,6 +70,10 @@ export function TranslatorTool() {
   const [running, setRunning] = useState(false)
   const [error, setError] = useState<AiCallError | null>(null)
   const [copied, setCopied] = useState(false)
+  // Provenance of the displayed translation, from the last successful run.
+  // Not persisted — after a reload the saved translation simply carries no
+  // "Via" caption rather than a stale one.
+  const [meta, setMeta] = useState<{ model?: string; provider?: string } | null>(null)
 
   const target = lang === 'custom' ? customLang.trim() : lang
 
@@ -81,6 +85,7 @@ export function TranslatorTool() {
     try {
       const result = await callAiTask('translate', { text, target, tone })
       setDraft((d) => ({ ...d, out: result.text }))
+      setMeta({ model: result.model, provider: result.provider })
     } catch (err) {
       setError(err instanceof AiCallError ? err : new AiCallError('Something went wrong.', 'error'))
     } finally {
@@ -90,12 +95,15 @@ export function TranslatorTool() {
 
   const swap = useCallback(() => {
     setDraft((d) => (d.out.trim() ? { ...d, text: d.out, out: '' } : d))
+    // The translation leaves the output box, so its provenance goes too.
+    setMeta(null)
   }, [setDraft])
 
   const clearAll = useCallback(() => {
     resetDraft()
     setError(null)
     setCopied(false)
+    setMeta(null)
   }, [resetDraft])
 
   const overCap = text.length > MAX_CHARS
@@ -208,6 +216,7 @@ export function TranslatorTool() {
             aria-label="Translation result"
             className="mt-1.5 min-h-44 max-h-96 overflow-y-auto bg-muted/30 text-base md:text-sm"
           />
+          {out && <AiModelLine model={meta?.model} provider={meta?.provider} />}
         </div>
       </div>
 

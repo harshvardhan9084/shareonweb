@@ -1,27 +1,48 @@
 'use client'
 
 // Shared surface for the three AI tools: the meter chip, the honest
-// server-assisted notice, and the "AI is not wired up yet" card. One place,
-// because the owner's rule is explicit — never promise local processing when
-// the data leaves the device, and always show the limits plainly.
+// server-assisted notice, the provenance caption, and the "AI is not wired
+// up yet" card. One place, because the owner's rule is explicit — never
+// promise local processing when the data leaves the device, and always show
+// the limits plainly.
 
+import { useEffect, useState } from 'react'
 import { Loader2, Server, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { AiCallError, useAiStatus, useLocalUsage } from '@/lib/ai-usage'
 
+/** UTC HH:MM out of the status payload's resetAt — epoch ms per the limiter
+ *  (an ISO string is tolerated defensively, the wire shape may move). Empty
+ *  string when unusable, so the chip simply omits the reset time instead of
+ *  showing a wrong one. */
+function utcClock(resetAt: unknown): string {
+  const d =
+    typeof resetAt === 'number' && Number.isFinite(resetAt)
+      ? new Date(resetAt)
+      : typeof resetAt === 'string' && resetAt.trim() !== ''
+        ? new Date(resetAt)
+        : null
+  if (!d || Number.isNaN(d.getTime())) return ''
+  return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`
+}
+
 /** "AI · 4 of 25 used today" — reads the server status, falls back to the
- *  local day counter when the status fetch has not landed yet. */
+ *  local day counter when the status fetch has not landed yet. When the
+ *  payload carries the daily reset time, the chip says when the count
+ *  clears ("· resets 00:00 UTC") instead of leaving the user to guess. */
 export function AiMeter() {
   const { status } = useAiStatus()
   const localUsed = useLocalUsage()
   if (!status) return null
   const used = Math.max(status.limits.dailyPerIp - status.usage.remainingToday, localUsed)
   const left = Math.max(0, status.limits.dailyPerIp - used)
+  const resetHm = utcClock(status.usage.resetAt)
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border bg-accent/60 px-3 py-1 text-xs font-medium text-muted-foreground">
       <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
       AI · {left} of {status.limits.dailyPerIp} left today
       {status.mock ? ' (mock)' : ''}
+      {resetHm ? ` · resets ${resetHm} UTC` : ''}
     </span>
   )
 }
@@ -37,6 +58,17 @@ export function AiNotice() {
       fully on-device, and it says so everywhere.
     </p>
   )
+}
+
+/** "Via {model} · {provider}" — provenance caption for an AI output. Tools
+ *  render it right under the result with whatever the gateway reported for
+ *  that run; when neither is present it renders nothing, so it can sit in
+ *  JSX unconditionally. It states only what actually produced the text
+ *  above it — no branding, no claims beyond the wire payload. */
+export function AiModelLine({ model, provider }: { model?: string; provider?: string }) {
+  const parts = [model, provider].filter((s): s is string => typeof s === 'string' && s.trim() !== '')
+  if (parts.length === 0) return null
+  return <p className="mt-2 text-xs text-muted-foreground">Via {parts.join(' · ')}</p>
 }
 
 /** Shown instead of the working tool while the owner's keys are absent —
@@ -99,7 +131,13 @@ export function AiErrorLine({ error }: { error: AiCallError | null }) {
   )
 }
 
-/** The run button shared by the three tools. */
+/** The run button shared by the AI tools. AI calls can legitimately run for
+ *  tens of seconds, so while a call is in flight the label carries a live
+ *  seconds counter ("Working… 8s") — a static "Working…" on an up-to-90s
+ *  request reads as a hang. The start point is stamped in the click handler
+ *  (the event itself — never synchronously inside an effect), every run
+ *  restarts the counter from zero, the 1s ticker is cleaned up when the run
+ *  ends or the component unmounts, and idle shows the plain label again. */
 export function AiRunButton({
   onClick,
   running,
@@ -111,10 +149,27 @@ export function AiRunButton({
   label: string
   disabled?: boolean
 }) {
+  const [startMs, setStartMs] = useState<number | null>(null)
+  const [nowMs, setNowMs] = useState(0)
+  useEffect(() => {
+    if (!running) return
+    const timer = window.setInterval(() => setNowMs(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [running])
+  const elapsed = startMs !== null ? Math.max(0, Math.floor((nowMs - startMs) / 1000)) : 0
   return (
-    <Button onClick={onClick} disabled={running || disabled} className="h-11 gap-2">
+    <Button
+      onClick={() => {
+        const started = Date.now()
+        setStartMs(started)
+        setNowMs(started)
+        onClick()
+      }}
+      disabled={running || disabled}
+      className="h-11 gap-2"
+    >
       {running ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Sparkles className="size-4" aria-hidden="true" />}
-      {running ? 'Working…' : label}
+      {running ? `Working… ${elapsed}s` : label}
     </Button>
   )
 }

@@ -14,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { PrivacyStrip, PasteButton, useRunShortcut } from '@/components/instant/instant-kit'
-import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
+import { AiErrorLine, AiMeter, AiModelLine, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { useDraft } from '@/hooks/use-draft'
 
@@ -38,6 +38,10 @@ export function MathSolverTool() {
   const [running, setRunning] = useState(false)
   const [error, setError] = useState<AiCallError | null>(null)
   const [copied, setCopied] = useState(false)
+  // Provenance of the displayed solution, from the last successful run.
+  // Not persisted — after a reload the saved answer simply carries no
+  // "Via" caption rather than a stale one.
+  const [meta, setMeta] = useState<{ model?: string; provider?: string } | null>(null)
 
   const run = useCallback(async () => {
     if (problem.trim().length < 5) return
@@ -47,6 +51,7 @@ export function MathSolverTool() {
     try {
       const result = await callAiTask('math', { text: problem, mode, level })
       setDraft((d) => ({ ...d, answer: result.text }))
+      setMeta({ model: result.model, provider: result.provider })
     } catch (err) {
       setError(err instanceof AiCallError ? err : new AiCallError('Something went wrong.', 'error'))
     } finally {
@@ -58,6 +63,7 @@ export function MathSolverTool() {
     resetDraft()
     setError(null)
     setCopied(false)
+    setMeta(null)
   }, [resetDraft])
 
   const overCap = problem.length > MAX_CHARS
@@ -179,6 +185,7 @@ export function MathSolverTool() {
           aria-busy={running}
         >
           <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">{answer}</pre>
+          <AiModelLine model={meta?.model} provider={meta?.provider} />
         </div>
       )}
 

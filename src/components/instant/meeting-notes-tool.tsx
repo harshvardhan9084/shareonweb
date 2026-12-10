@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { copyWithFeedback, DropZone, downloadBlob, formatBytes, PasteButton, PrivacyStrip, useRunShortcut } from '@/components/instant/instant-kit'
-import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
+import { AiErrorLine, AiMeter, AiModelLine, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
 import { useDraft } from '@/hooks/use-draft'
@@ -94,6 +94,10 @@ export function MeetingNotesTool() {
   const [error, setError] = useState<AiCallError | null>(null)
   const [readError, setReadError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  // Provenance of the displayed minutes, from the last successful run.
+  // Not persisted — after a reload the saved minutes simply carry no
+  // "Via" caption rather than a stale one.
+  const [meta, setMeta] = useState<{ model?: string; provider?: string } | null>(null)
 
   const onFiles = useCallback(async (files: File[]) => {
     const file = files[0]
@@ -101,6 +105,7 @@ export function MeetingNotesTool() {
     setReading(true)
     setReadError(null)
     setDraft((d) => ({ ...d, notes: '' }))
+    setMeta(null)
     setSource(`${file.name} · ${formatBytes(file.size)}`)
     try {
       const extracted = await transcriptToText(file)
@@ -126,6 +131,7 @@ export function MeetingNotesTool() {
     try {
       const result = await callAiTask('meeting-notes', { text })
       setDraft((d) => ({ ...d, notes: result.text }))
+      setMeta({ model: result.model, provider: result.provider })
     } catch (err) {
       setError(err instanceof AiCallError ? err : new AiCallError('Something went wrong.', 'error'))
     } finally {
@@ -135,7 +141,10 @@ export function MeetingNotesTool() {
 
   /** True empty state — transcript and minutes wiped; the empty draft is
    *  kept in storage so a reload does not resurrect the sample. */
-  const clearAll = () => setDraft({ text: '', notes: '' })
+  const clearAll = () => {
+    setDraft({ text: '', notes: '' })
+    setMeta(null)
+  }
 
   const overCap = text.length > MAX_CHARS
   const ready = text.trim().length >= 40 && !overCap
@@ -244,6 +253,7 @@ export function MeetingNotesTool() {
           <pre tabIndex={0} aria-label="Generated meeting minutes, scrollable" className="max-h-96 overflow-y-auto whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground/90">
             {notes}
           </pre>
+          <AiModelLine model={meta?.model} provider={meta?.provider} />
         </div>
       )}
 

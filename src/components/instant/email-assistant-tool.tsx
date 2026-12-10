@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { copyWithFeedback, PasteButton, PrivacyStrip, useRunShortcut } from '@/components/instant/instant-kit'
-import { AiErrorLine, AiMeter, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
+import { AiErrorLine, AiMeter, AiModelLine, AiNotice, AiRunButton, AiSetupCard } from '@/components/instant/ai-panel'
 import { callAiTask, AiCallError } from '@/lib/ai-usage'
 import { useDraft } from '@/hooks/use-draft'
 
@@ -56,6 +56,10 @@ export function EmailAssistantTool() {
   const [running, setRunning] = useState(false)
   const [error, setError] = useState<AiCallError | null>(null)
   const [copied, setCopied] = useState(false)
+  // Provenance of the displayed draft, from the last successful run.
+  // Not persisted — after a reload the saved draft simply carries no
+  // "Via" caption rather than a stale one.
+  const [meta, setMeta] = useState<{ model?: string; provider?: string } | null>(null)
 
   const run = useCallback(async () => {
     setRunning(true)
@@ -68,6 +72,7 @@ export function EmailAssistantTool() {
           : { mode, tone, brief }
       const result = await callAiTask('email', payload)
       setDraft((d) => ({ ...d, generated: result.text }))
+      setMeta({ model: result.model, provider: result.provider })
     } catch (err) {
       setError(err instanceof AiCallError ? err : new AiCallError('Something went wrong.', 'error'))
     } finally {
@@ -79,6 +84,7 @@ export function EmailAssistantTool() {
     resetDraft()
     setError(null)
     setCopied(false)
+    setMeta(null)
   }, [resetDraft])
 
   const ready =
@@ -251,6 +257,7 @@ export function EmailAssistantTool() {
           <pre tabIndex={0} aria-label="Generated email draft, scrollable" className="mt-3 max-h-96 overflow-y-auto whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground/90">
             {generated}
           </pre>
+          <AiModelLine model={meta?.model} provider={meta?.provider} />
         </div>
       )}
 
