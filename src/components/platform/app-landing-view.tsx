@@ -62,8 +62,15 @@ export function AppLandingView({ appId }: { appId: string }) {
 
   const app = getApp(appId)
   const modes = app ? variantsOf(app) : []
+  // Deep links (/video-call, /quick-pair) arrive with the variant id as the
+  // appId: when it names one of this tool's modes, open on THAT mode. Plain
+  // tool paths keep the tool's default variant.
   const [modeId, setModeId] = useState<string | null>(
-    app && modes.length > 1 ? (app.defaultVariantId ?? modes[0].id) : null,
+    app && modes.length > 1
+      ? (modes.find((m) => m.id === appId)?.id ??
+          app.defaultVariantId ??
+          modes[0].id)
+      : null,
   )
 
   // If the store hands us a different tool (back/forward), reset the mode.

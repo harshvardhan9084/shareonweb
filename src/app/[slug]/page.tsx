@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { AppShell } from '@/components/platform/app-shell'
-import { APP_ALIASES, APPS, getCategory, getTopApp } from '@/lib/registry'
+import { APP_ALIASES, APPS, getCategory, getTopApp, getVariant } from '@/lib/registry'
 import { CODE_PATH_RE, normalizeCode } from '@/lib/code'
 import { SITE_URL, SITE_NAME } from '@/lib/site'
 import { appMeta, defaultFaqsFor } from '@/lib/seo'
@@ -11,7 +11,8 @@ import { SITE_FEED_ALTERNATE_TYPES } from '@/lib/seo-pages'
 
 // One dynamic segment resolves the shared namespace:
 //   /share       -> the Share tool page (statically generated, indexable)
-//   /beam,/drop  -> legacy slugs, redirect to /share
+//   /beam,/drop  -> variant deep links: the merged tool with that mode open
+//                   (canonical still points at the tool page)
 //   /7K2T29      -> a session path (private, never indexed, client-hydrated)
 //   /garbage     -> a real 404
 // Static tool routes take precedence; session paths render dynamically.
@@ -122,14 +123,24 @@ function toolJsonLd(appId: string): string {
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
 }
 
-/** Per-tool OG card if it has been generated, else the site card. */
-function ogImageFor(appId: string): string {
-  try {
-    if (existsSync(join(process.cwd(), 'public', 'og', `${appId}.png`))) {
-      return `/og/${appId}.png`
+/** Per-tool OG card if one has been generated, else the site card.
+ *
+ * Accepts candidates in priority order: a variant slug (e.g. "video-call")
+ * first — sessions open under variant ids and 26 live-room variants carry
+ * their own generated cards — then the resolved tool id. Session codes can
+ * never collide with a card name: every card filename is a lowercase tool or
+ * variant id, while codes are 6–8 characters drawn from an alphabet that
+ * starts with a digit (see src/lib/code.ts), and none starts with a digit.
+ */
+function ogImageFor(...appIds: string[]): string {
+  for (const appId of appIds) {
+    try {
+      if (existsSync(join(process.cwd(), 'public', 'og', `${appId}.png`))) {
+        return `/og/${appId}.png`
+      }
+    } catch {
+      // fall through to the next candidate
     }
-  } catch {
-    // fall through
   }
   return '/og.png'
 }
@@ -141,7 +152,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (app && app.status === 'live') {
     const meta = appMeta(app)
     const url = `${SITE_URL}/${app.id}`
-    const og = ogImageFor(app.id)
+    // A variant URL (/video-call, /quick-pair) shows its own card when one
+    // was generated for it; the tool URL and unmatched slugs keep the tool
+    // card, falling back to the site card. Lowercase first: card filenames
+    // are lowercase ids while a path may arrive mixed-case.
+    const og = ogImageFor(slug.toLowerCase(), app.id)
     return {
       title: meta.title,
       description: meta.description,
@@ -167,6 +182,62 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
         card: 'summary_large_image',
         title: meta.title,
         description: meta.description,
+        images: [og],
+      },
+    }
+  }
+
+  // Variant deep links (/video-call, /quick-pair): the merged tool's modes
+  // are addressable. The canonical stays on the tool page — one indexable
+  // URL per tool, so the deep link is a UX address, not an SEO entry — but
+  // the title, description and OG card describe the mode the visitor asked
+  // for, and the mode's own generated card is served when one exists.
+  const lowerSlug = slug.toLowerCase()
+  const variantInfo = getVariant(lowerSlug)
+  if (variantInfo && variantInfo.app.status === 'live') {
+    const { app, variant } = variantInfo
+    const toolMeta = appMeta(app)
+    const SUFFIX = ' · ShareOnWeb'
+    const name = variant.name
+    // Same ≤70-char SERP seatbelt as appMeta: trim to the last whole word,
+    // never mid-word.
+    const title =
+      name.length + SUFFIX.length <= 70
+        ? `${name}${SUFFIX}`
+        : `${name.slice(0, 70 - SUFFIX.length).replace(/\s+\S*$/, '').trimEnd()}${SUFFIX}`
+    // The variant's tagline carries the what; the suffix carries the
+    // who/where/how-much, mirroring appMeta's description grammar.
+    const description =
+      variant.tagline.length + 64 <= 158
+        ? `${variant.tagline} Free on ShareOnWeb — no account, runs entirely in your browser.`
+        : variant.tagline
+    const url = `${SITE_URL}/${app.id}`
+    const og = ogImageFor(lowerSlug, app.id)
+    return {
+      title,
+      description,
+      keywords: toolMeta.keywords,
+      alternates: { canonical: url, types: SITE_FEED_ALTERNATE_TYPES },
+      openGraph: {
+        title,
+        description,
+        siteName: SITE_NAME,
+        type: 'website',
+        url,
+        locale: 'en_US',
+        images: [
+          {
+            url: og,
+            width: 1200,
+            height: 630,
+            alt: `${variant.name} — ${app.name}`,
+          },
+        ],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title,
+        description,
         images: [og],
       },
     }
@@ -218,8 +289,18 @@ export default async function Page({ params }: { params: Params }) {
     )
   }
 
-  // Legacy variant slugs (/drop, /video-call) redirect to the merged tool.
-  if (APP_ALIASES[lower]) redirect(`/${APP_ALIASES[lower]}`)
+  // Variant deep links (/drop, /video-call, /quick-pair): render the merged
+  // tool with that mode selected — every mode keeps an addressable URL while
+  // the canonical stays on the tool page (see generateMetadata). A variant
+  // of a non-live tool has nothing to open, so it goes straight to the 404
+  // the tool page would render anyway.
+  if (APP_ALIASES[lower]) {
+    const parent = getTopApp(APP_ALIASES[lower])
+    if (parent && parent.status === 'live') {
+      return <AppShell initialView={{ name: 'app', appId: lower }} />
+    }
+    notFound()
+  }
 
   // A session path: the shell hydrates it against the session API and shows
   // an honest dead-end if it does not resolve.

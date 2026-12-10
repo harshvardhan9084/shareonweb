@@ -110,8 +110,17 @@ export function parsePath(pathname: string): View | null {
   if (path === '/sitemap') return { name: 'site-map' }
   const slug = decodeURIComponent(path.slice(1))
   if (slug.includes('/')) return null
-  const resolved = resolveAppId(slug.toLowerCase())
-  if (resolved) return { name: 'app', appId: resolved }
+  const lowerSlug = slug.toLowerCase()
+  const resolved = resolveAppId(lowerSlug)
+  if (resolved) {
+    // Variant deep links (/video-call, /quick-pair): keep the variant id as
+    // the view's appId so the tool opens on that mode. Every display surface
+    // normalizes through getApp/resolveAppId, and the server page keeps the
+    // canonical on the tool URL — the variant id is a UX address, not an SEO
+    // one. Plain tool slugs resolve to themselves and are unchanged.
+    if (lowerSlug !== resolved) return { name: 'app', appId: lowerSlug }
+    return { name: 'app', appId: resolved }
+  }
   if (CODE_PATH_RE.test(slug.toUpperCase())) {
     return { name: 'session', code: slug.toUpperCase() }
   }
