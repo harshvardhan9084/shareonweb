@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  ArrowDown, ArrowUp, FileDown, FileImage, Loader2, Trash2,
+  ArrowDown, ArrowUp, FileDown, FileImage, FileText, Loader2, Trash2,
 } from 'lucide-react'
 import { pdfToBlob } from '@/lib/pdf-loader'
 import { Button } from '@/components/ui/button'
@@ -15,16 +15,21 @@ import { Input } from '@/components/ui/input'
 import {
   DropZone, downloadBlob, formatBytes, PrivacyStrip,
 } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type PageSize = 'fit' | 'a4' | 'letter'
 type Orientation = 'auto' | 'portrait' | 'landscape'
 type Margin = 0 | 18 | 36
+
+type OrderMode = 'upload' | 'name'
 
 interface Item {
   file: File
   id: string
   /** Object URL for the row thumbnail — revoked on remove, clear and unmount. */
   url: string
+  /** Insertion sequence — lets the upload-order mode be restored exactly. */
+  seq: number
 }
 
 /** The assembled PDF stays alive for the inline preview and re-download. */
@@ -55,6 +60,32 @@ function isImage(f: File): boolean {
   return IMAGE_TYPES.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name)
 }
 
+interface ImagesToPdfSettings {
+  outName: string
+  pageSize: PageSize
+  orientation: Orientation
+  margin: Margin
+  quality: number
+  /** How the list orders: as uploaded, or by file name (A to Z). */
+  order: OrderMode
+}
+
+const DEFAULTS: ImagesToPdfSettings = {
+  outName: 'images.pdf',
+  pageSize: 'a4',
+  orientation: 'auto',
+  margin: 18,
+  quality: 0.92,
+  order: 'upload',
+}
+
+/** Natural name sort — "scan2" lands before "scan10". */
+function sortByName(list: Item[]): Item[] {
+  return [...list].sort((a, b) =>
+    a.file.name.localeCompare(b.file.name, undefined, { numeric: true, sensitivity: 'base' }),
+  )
+}
+
 /** Decode an image and normalize it to JPEG bytes (EXIF orientation applied). */
 async function toJpeg(file: File, quality: number): Promise<Uint8Array> {
   const bitmap = await (async () => {
@@ -80,19 +111,20 @@ async function toJpeg(file: File, quality: number): Promise<Uint8Array> {
 
 export function ImagesToPdfTool() {
   const [items, setItems] = useState<Item[]>([])
-  const [outName, setOutName] = useState('images.pdf')
-  const [pageSize, setPageSize] = useState<PageSize>('a4')
-  const [orientation, setOrientation] = useState<Orientation>('auto')
-  const [margin, setMargin] = useState<Margin>(18)
-  const [quality, setQuality] = useState(0.92)
   const [building, setBuilding] = useState(false)
   const [progress, setProgress] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [resultSize, setResultSize] = useState<number | null>(null)
   const [lastPdf, setLastPdf] = useState<LastPdf | null>(null)
+  // Settings memory (sow-imagestopdf-settings-v1): the page shape, margin,
+  // quality, order and output name persist, so another build never re-enters
+  // them. The images themselves never persist.
+  const [settings, set] = useToolSettings<ImagesToPdfSettings>('imagestopdf', DEFAULTS)
+  const { outName, pageSize, orientation, margin, quality, order } = settings
   // w/h ratio of the first image, read off the preview img once it loads — lets
   // the page-shape preview mirror "fit to image" and auto orientation live.
   const [firstImageAspect, setFirstImageAspect] = useState<number | null>(null)
+  const nextSeqRef = useRef(0)
 
   // Mirror for the unmount cleanup: a []-deps effect cannot read fresh state,
   // so every minted thumbnail URL stays reachable through this ref.
@@ -180,8 +212,18 @@ export function ImagesToPdfTool() {
       file: f,
       id: `${Date.now()}-${items.length}-${i}-${f.name}`,
       url: URL.createObjectURL(f),
+      seq: nextSeqRef.current++,
     }))
-    setItems((prev) => [...prev, ...added])
+    const merged = [...items, ...added]
+    setItems(order === 'name' ? sortByName(merged) : merged)
+  }
+
+  /** Switch the list's order mode: name sorts naturally, upload restores the
+   *  exact insertion sequence. Either way the built result goes stale. */
+  function applyOrder(next: OrderMode) {
+    set({ order: next })
+    setItems((prev) => (next === 'name' ? sortByName(prev) : [...prev].sort((a, b) => a.seq - b.seq)))
+    setResultSize(null)
   }
 
   function move(idx: number, dir: -1 | 1) {
@@ -274,8 +316,9 @@ export function ImagesToPdfTool() {
       }
       const blob = pdfToBlob(await out.save())
       const name = outName.endsWith('.pdf') ? outName : `${outName || 'images'}.pdf`
-      // Keep the built PDF: its object URL feeds the inline preview and
-      // "Download again" without a rebuild. The previous build is revoked here.
+      // Keep the built PDF: its object URL feeds the inline preview and the
+      // download button. The build no longer downloads on its own — the file
+      // is shown (proof) first, and the download is its own click.
       const url = URL.createObjectURL(blob)
       if (lastPdfUrlRef.current) URL.revokeObjectURL(lastPdfUrlRef.current)
       lastPdfUrlRef.current = url
@@ -287,7 +330,6 @@ export function ImagesToPdfTool() {
         settingsKey: `${pageSize}|${orientation}|${margin}|${quality}`,
         listKey: items.map((i) => i.id).join('|'),
       })
-      downloadBlob(blob, name)
     } catch {
       setError('Building the PDF failed — one of the images may be too large for this device\u2019s memory. Try fewer images at once.')
     } finally {
@@ -320,25 +362,14 @@ export function ImagesToPdfTool() {
             <div className="flex flex-wrap items-center gap-2">
               <Input
                 value={outName}
-                onChange={(e) => setOutName(e.target.value)}
+                onChange={(e) => set({ outName: e.target.value })}
                 aria-label="PDF file name"
                 className="h-9 w-40"
               />
               <Button size="sm" onClick={build} disabled={building}>
-                {building ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <FileDown className="size-4" aria-hidden="true" />}
-                {building ? progress || 'Building…' : 'Build & download PDF'}
+                {building ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <FileText className="size-4" aria-hidden="true" />}
+                {building ? progress || 'Building…' : 'Build PDF'}
               </Button>
-              {lastPdf && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="min-h-11"
-                  onClick={() => downloadBlob(lastPdf.blob, lastPdf.name)}
-                >
-                  <FileDown className="size-4" aria-hidden="true" />
-                  Download again
-                </Button>
-              )}
               <Button size="sm" variant="outline" onClick={clearAll}>
                 Clear
               </Button>
@@ -346,8 +377,8 @@ export function ImagesToPdfTool() {
           </div>
 
           {resultSize !== null && (
-            <p role="status" className="mt-3 rounded-lg border bg-card px-3 py-2 text-sm text-muted-foreground" data-testid="images-pdf-result">
-              PDF built ({formatBytes(resultSize)}) — check your downloads.
+            <p role="status" aria-live="polite" className="mt-3 rounded-lg border bg-card px-3 py-2 text-sm text-muted-foreground" data-testid="images-pdf-result">
+              PDF built ({formatBytes(resultSize)}) — the preview below shows the real file; download it from there.
             </p>
           )}
 
@@ -367,20 +398,27 @@ export function ImagesToPdfTool() {
                     : 'Built from an earlier image list or with earlier settings — rebuild to apply these'}
                 </p>
               )}
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <Button size="sm" onClick={() => downloadBlob(lastPdf.blob, lastPdf.name)}>
+                  <FileDown className="size-4" aria-hidden="true" /> Download {lastPdf.name}
+                </Button>
+                <span className="text-xs text-muted-foreground">
+                  {lastPdf.name} · {formatBytes(lastPdf.blob.size)} — the same file the preview renders.
+                </span>
+              </div>
               <iframe src={lastPdf.url} title="Built PDF preview" className="h-96 w-full rounded-lg border" />
               <p className="mt-2 text-xs text-muted-foreground">
-                {lastPdf.name} · {formatBytes(lastPdf.blob.size)} — rendered by this browser’s own PDF viewer; the
-                download above saved the same file.
+                Rendered by this browser’s own PDF viewer — the Download button above saves exactly this file. Changed a setting or the list? Build again without re-adding the images.
               </p>
             </section>
           )}
 
-          <section className="mt-3 grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Page options">
+          <section className="mt-3 grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-5" aria-label="Page options">
             <label className="text-xs font-medium text-muted-foreground">
               Page size
               <select
                 value={pageSize}
-                onChange={(e) => { setPageSize(e.target.value as PageSize); setResultSize(null) }}
+                onChange={(e) => { set({ pageSize: e.target.value as PageSize }); setResultSize(null) }}
                 className="mt-1 block h-9 w-full rounded-lg border bg-background px-2 text-sm text-foreground"
               >
                 <option value="a4">A4</option>
@@ -392,7 +430,7 @@ export function ImagesToPdfTool() {
               Orientation
               <select
                 value={orientation}
-                onChange={(e) => { setOrientation(e.target.value as Orientation); setResultSize(null) }}
+                onChange={(e) => { set({ orientation: e.target.value as Orientation }); setResultSize(null) }}
                 disabled={pageSize === 'fit'}
                 className="mt-1 block h-9 w-full rounded-lg border bg-background px-2 text-sm text-foreground disabled:opacity-40"
               >
@@ -405,7 +443,7 @@ export function ImagesToPdfTool() {
               Margin
               <select
                 value={margin}
-                onChange={(e) => { setMargin(Number(e.target.value) as Margin); setResultSize(null) }}
+                onChange={(e) => { set({ margin: Number(e.target.value) as Margin }); setResultSize(null) }}
                 disabled={pageSize === 'fit'}
                 className="mt-1 block h-9 w-full rounded-lg border bg-background px-2 text-sm text-foreground disabled:opacity-40"
               >
@@ -415,13 +453,24 @@ export function ImagesToPdfTool() {
               </select>
             </label>
             <label className="text-xs font-medium text-muted-foreground">
+              Order
+              <select
+                value={order}
+                onChange={(e) => applyOrder(e.target.value as OrderMode)}
+                className="mt-1 block h-9 w-full rounded-lg border bg-background px-2 text-sm text-foreground"
+              >
+                <option value="upload">Upload order</option>
+                <option value="name">By file name (A to Z)</option>
+              </select>
+            </label>
+            <label className="text-xs font-medium text-muted-foreground">
               JPEG quality ({Math.round(quality * 100)}%)
               <input
                 type="range"
                 min={50}
                 max={100}
                 value={Math.round(quality * 100)}
-                onChange={(e) => { setQuality(Number(e.target.value) / 100); setResultSize(null) }}
+                onChange={(e) => { set({ quality: Number(e.target.value) / 100 }); setResultSize(null) }}
                 aria-label="JPEG quality"
                 className="mt-3 block w-full accent-[--primary]"
               />
@@ -527,7 +576,7 @@ export function ImagesToPdfTool() {
           />
         </>
       )}
-      <PrivacyStrip detail="The PDF is assembled on this device with pdf-lib; images are re-encoded locally by the browser's own canvas. Nothing is uploaded." />
+      <PrivacyStrip detail="The PDF is assembled on this device with pdf-lib; images are re-encoded locally by the browser's own canvas. Nothing is uploaded. Your page size, orientation, margin, order and file-name choices stay in this browser (sow-imagestopdf-settings-v1); your images never do." />
     </div>
   )
 }

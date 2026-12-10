@@ -10,14 +10,29 @@
 // most plausibly was. All integer math on Numbers — numerators and
 // denominators are clamped to ±2^53 so every product stays exact.
 
-import { useState } from 'react'
 import { Eraser } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type Op = '+' | '−' | '×' | '÷'
+
+// The panel persists under sow-fraction-settings-v1: both fraction pairs, the
+// chosen operation and the two converter inputs. Numbers are not secrets;
+// Clear all restores these defaults. There are no simplify or mixed-number
+// toggles in this tool — the reduced form, the mixed number and the decimal
+// are always all shown — so no display toggles exist to persist.
+const DEFAULTS = {
+  a1: '3',
+  a2: '4',
+  op: '+' as Op,
+  b1: '5',
+  b2: '6',
+  convFrac: '1/7',
+  convDec: '0.375',
+}
 
 /** Greatest common divisor by Euclid, on non-negative integers. */
 function gcd(a: number, b: number): number {
@@ -300,15 +315,8 @@ function decimalToFrac(raw: string): { frac: Frac | null; exact: boolean; note: 
 const OPS: Op[] = ['+', '−', '×', '÷']
 
 export function FractionTool() {
-  const [a1, setA1] = useState('3')
-  const [a2, setA2] = useState('4')
-  const [op, setOp] = useState<Op>('+')
-  const [b1, setB1] = useState('5')
-  const [b2, setB2] = useState('6')
-
-  // converter state
-  const [convFrac, setConvFrac] = useState('1/7')
-  const [convDec, setConvDec] = useState('0.375')
+  const [settings, set] = useToolSettings('fraction', DEFAULTS)
+  const { a1, a2, op, b1, b2, convFrac, convDec } = settings
 
   const n1 = Number.parseInt(a1, 10)
   const d1 = Number.parseInt(a2, 10)
@@ -426,7 +434,7 @@ export function FractionTool() {
   // converter: decimal -> fraction
   const decParsed = decimalToFrac(convDec)
 
-  const clearAll = () => { setA1('3'); setA2('4'); setOp('+'); setB1('5'); setB2('6'); setConvFrac('1/7'); setConvDec('0.375') }
+  const clearAll = () => { set({ a1: '3', a2: '4', op: '+', b1: '5', b2: '6', convFrac: '1/7', convDec: '0.375' }) }
 
   return (
     <div className="space-y-6">
@@ -446,7 +454,7 @@ export function FractionTool() {
                 type="text"
                 inputMode="numeric"
                 value={a1}
-                onChange={(e) => setA1(e.target.value)}
+                onChange={(e) => set({ a1: e.target.value })}
                 className="w-20 text-center"
               />
               <Input
@@ -455,7 +463,7 @@ export function FractionTool() {
                 type="text"
                 inputMode="numeric"
                 value={a2}
-                onChange={(e) => setA2(e.target.value)}
+                onChange={(e) => set({ a2: e.target.value })}
                 className="w-20 text-center"
               />
             </div>
@@ -471,7 +479,7 @@ export function FractionTool() {
                 className="h-8 w-10 px-0 text-base"
                 aria-pressed={op === o}
                 aria-label={`Operation ${o}`}
-                onClick={() => setOp(o)}
+                onClick={() => set({ op: o })}
               >
                 {o}
               </Button>
@@ -487,7 +495,7 @@ export function FractionTool() {
                 type="text"
                 inputMode="numeric"
                 value={b1}
-                onChange={(e) => setB1(e.target.value)}
+                onChange={(e) => set({ b1: e.target.value })}
                 className="w-20 text-center"
               />
               <Input
@@ -496,7 +504,7 @@ export function FractionTool() {
                 type="text"
                 inputMode="numeric"
                 value={b2}
-                onChange={(e) => setB2(e.target.value)}
+                onChange={(e) => set({ b2: e.target.value })}
                 className="w-20 text-center"
               />
             </div>
@@ -575,7 +583,7 @@ export function FractionTool() {
             id="frac-conv-frac"
             type="text"
             value={convFrac}
-            onChange={(e) => setConvFrac(e.target.value)}
+            onChange={(e) => set({ convFrac: e.target.value })}
             placeholder="like 1/7 or 3/8"
             className="font-mono"
           />
@@ -599,7 +607,7 @@ export function FractionTool() {
             type="text"
             inputMode="decimal"
             value={convDec}
-            onChange={(e) => setConvDec(e.target.value)}
+            onChange={(e) => set({ convDec: e.target.value })}
             placeholder="like 0.375"
             className="font-mono"
           />
@@ -615,7 +623,7 @@ export function FractionTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="Every step is computed in this tab with exact integer arithmetic — nothing is sent, nothing is stored." />
+      <PrivacyStrip detail="Every step is computed in this tab with exact integer arithmetic — nothing is sent anywhere. The fractions, operation and converter inputs are saved only in this browser (sow-fraction-settings-v1); Clear all resets them." />
     </div>
   )
 }

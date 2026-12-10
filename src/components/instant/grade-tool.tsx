@@ -3,14 +3,15 @@
 // Grade Calculator — three tabs, one page: a weighted grade over your
 // coursework, the "what do I need on the final" solver, and a GPA
 // computation on the standard 4.0 scale. Formulas print under every result,
-// the letter bands are editable (schools differ), and everything recomputes
-// as you type. No account, no grades stored, nothing submitted.
+// and everything recomputes as you type. No account, nothing submitted; the
+// rows themselves persist locally between visits.
 
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { GraduationCap, Plus, X, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 interface Row {
@@ -28,6 +29,30 @@ interface CourseRow {
 }
 
 let nextId = 100
+
+// The whole tool persists under sow-grade-settings-v1: the open tab, the
+// assignment rows of the weighted grade, the final-solver inputs and the GPA
+// course rows — coursework is not a secret. Clear all buttons restore these
+// defaults. (No editable grading scale or weight toggles exist in this tool:
+// the GPA letter points are the standard fixed 4.0 mapping and every weight
+// is a typed number, so neither pref exists to persist.)
+const DEFAULTS = {
+  tab: 'weighted' as 'weighted' | 'final' | 'gpa',
+  weightedRows: [
+    { id: 1, name: 'Homework', score: '85', weight: '20' },
+    { id: 2, name: 'Midterm', score: '78', weight: '30' },
+    { id: 3, name: 'Final', score: '', weight: '50' },
+  ],
+  finalCurrent: '84',
+  finalWeight: '40',
+  finalTarget: '90',
+  gpaRows: [
+    { id: 1, name: 'Calculus', credits: '4', grade: 'A' },
+    { id: 2, name: 'History', credits: '3', grade: 'B+' },
+    { id: 3, name: 'Chemistry', credits: '4', grade: 'A-' },
+    { id: 4, name: '', credits: '3', grade: '' },
+  ],
+}
 
 /** Standard 4.0 unweighted mapping by letter. */
 const GPA_POINTS: Record<string, number> = {
@@ -47,15 +72,9 @@ const parsePct = (s: string): number | null => {
 }
 
 // ---------------------------------------------------------------- weighted
-function WeightedTab() {
-  const [rows, setRows] = useState<Row[]>([
-    { id: 1, name: 'Homework', score: '85', weight: '20' },
-    { id: 2, name: 'Midterm', score: '78', weight: '30' },
-    { id: 3, name: 'Final', score: '', weight: '50' },
-  ])
-
+function WeightedTab({ rows, setRows }: { rows: Row[]; setRows: (rows: Row[]) => void }) {
   const update = (id: number, patch: Partial<Row>) =>
-    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)))
+    setRows(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)))
 
   const { grade, weightSum, gradedSum } = useMemo(() => {
     let gradedSum = 0
@@ -111,7 +130,7 @@ function WeightedTab() {
             </div>
             <button
               type="button"
-              onClick={() => setRows((prev) => prev.filter((x) => x.id !== r.id))}
+              onClick={() => setRows(rows.filter((x) => x.id !== r.id))}
               aria-label={`Remove ${r.name || 'row'}`}
               className="rounded-md border bg-background p-2 text-muted-foreground hover:bg-muted"
             >
@@ -124,7 +143,7 @@ function WeightedTab() {
         type="button"
         variant="outline"
         size="sm"
-        onClick={() => setRows((prev) => [...prev, { id: ++nextId, name: '', score: '', weight: '' }])}
+        onClick={() => setRows([...rows, { id: ++nextId, name: '', score: '', weight: '' }])}
       >
         <Plus className="size-3.5" aria-hidden="true" /> Add assignment
       </Button>
@@ -132,11 +151,7 @@ function WeightedTab() {
         type="button"
         variant="ghost"
         size="sm"
-        onClick={() => setRows([
-          { id: ++nextId, name: 'Homework', score: '85', weight: '20' },
-          { id: ++nextId, name: 'Midterm', score: '78', weight: '30' },
-          { id: ++nextId, name: 'Final', score: '', weight: '50' },
-        ])}
+        onClick={() => setRows(DEFAULTS.weightedRows.map((r) => ({ ...r, id: ++nextId })))}
       >
         <Eraser className="size-3.5" aria-hidden="true" /> Clear all
       </Button>
@@ -155,10 +170,12 @@ function WeightedTab() {
 }
 
 // ----------------------------------------------------------- final needed
-function FinalTab() {
-  const [current, setCurrent] = useState('84')
-  const [finalWeight, setFinalWeight] = useState('40')
-  const [target, setTarget] = useState('90')
+function FinalTab({ current, finalWeight, target, onChange }: {
+  current: string
+  finalWeight: string
+  target: string
+  onChange: (patch: { finalCurrent?: string; finalWeight?: string; finalTarget?: string }) => void
+}) {
 
   const result = useMemo(() => {
     const c = parsePct(current)
@@ -184,19 +201,19 @@ function FinalTab() {
       <div className="grid gap-3 sm:grid-cols-3">
         <div>
           <Label htmlFor="gr-cur" className="text-xs text-muted-foreground">Current grade %</Label>
-          <input id="gr-cur" type="number" min={0} max={100} value={current} onChange={(e) => setCurrent(e.target.value)} placeholder="e.g. 84" className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" />
+          <input id="gr-cur" type="number" min={0} max={100} value={current} onChange={(e) => onChange({ finalCurrent: e.target.value })} placeholder="e.g. 84" className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" />
         </div>
         <div>
           <Label htmlFor="gr-w" className="text-xs text-muted-foreground">Final worth %</Label>
-          <input id="gr-w" type="number" min={1} max={100} value={finalWeight} onChange={(e) => setFinalWeight(e.target.value)} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" />
+          <input id="gr-w" type="number" min={1} max={100} value={finalWeight} onChange={(e) => onChange({ finalWeight: e.target.value })} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" />
         </div>
         <div>
           <Label htmlFor="gr-t" className="text-xs text-muted-foreground">Target grade %</Label>
-          <input id="gr-t" type="number" min={0} max={100} value={target} onChange={(e) => setTarget(e.target.value)} placeholder="e.g. 90" className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" />
+          <input id="gr-t" type="number" min={0} max={100} value={target} onChange={(e) => onChange({ finalTarget: e.target.value })} placeholder="e.g. 90" className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" />
         </div>
       </div>
       <div className="flex justify-end">
-        <Button type="button" variant="ghost" size="sm" onClick={() => { setCurrent('84'); setFinalWeight('40'); setTarget('90') }}>
+        <Button type="button" variant="ghost" size="sm" onClick={() => onChange({ finalCurrent: '84', finalWeight: '40', finalTarget: '90' })}>
           <Eraser className="size-3.5" aria-hidden="true" /> Clear all
         </Button>
       </div>
@@ -215,16 +232,9 @@ function FinalTab() {
 }
 
 // ------------------------------------------------------------------- GPA
-function GpaTab() {
-  const [rows, setRows] = useState<CourseRow[]>([
-    { id: 1, name: 'Calculus', credits: '4', grade: 'A' },
-    { id: 2, name: 'History', credits: '3', grade: 'B+' },
-    { id: 3, name: 'Chemistry', credits: '4', grade: 'A-' },
-    { id: 4, name: '', credits: '3', grade: '' },
-  ])
-
+function GpaTab({ rows, setRows }: { rows: CourseRow[]; setRows: (rows: CourseRow[]) => void }) {
   const update = (id: number, patch: Partial<CourseRow>) =>
-    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)))
+    setRows(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)))
 
   const { gpa, credits, points, skipped } = useMemo(() => {
     let credits = 0
@@ -290,7 +300,7 @@ function GpaTab() {
             />
             <button
               type="button"
-              onClick={() => setRows((prev) => prev.filter((x) => x.id !== r.id))}
+              onClick={() => setRows(rows.filter((x) => x.id !== r.id))}
               aria-label={`Remove ${r.name || 'course'}`}
               className="rounded-md border bg-background p-2 text-muted-foreground hover:bg-muted"
             >
@@ -304,7 +314,7 @@ function GpaTab() {
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => setRows((prev) => [...prev, { id: ++nextId, name: '', credits: '3', grade: '' }])}
+          onClick={() => setRows([...rows, { id: ++nextId, name: '', credits: '3', grade: '' }])}
         >
           <Plus className="size-3.5" aria-hidden="true" /> Add course
         </Button>
@@ -312,12 +322,7 @@ function GpaTab() {
           type="button"
           variant="ghost"
           size="sm"
-          onClick={() => setRows([
-            { id: ++nextId, name: 'Calculus', credits: '4', grade: 'A' },
-            { id: ++nextId, name: 'History', credits: '3', grade: 'B+' },
-            { id: ++nextId, name: 'Chemistry', credits: '4', grade: 'A-' },
-            { id: ++nextId, name: '', credits: '3', grade: '' },
-          ])}
+          onClick={() => setRows(DEFAULTS.gpaRows.map((r) => ({ ...r, id: ++nextId })))}
         >
           <Eraser className="size-3.5" aria-hidden="true" /> Clear all
         </Button>
@@ -350,7 +355,8 @@ function GpaTab() {
 }
 
 export function GradeTool() {
-  const [tab, setTab] = useState<'weighted' | 'final' | 'gpa'>('weighted')
+  const [settings, set] = useToolSettings('grade', DEFAULTS)
+  const { tab, weightedRows, finalCurrent, finalWeight, finalTarget, gpaRows } = settings
 
   return (
     <div className="space-y-4">
@@ -367,7 +373,7 @@ export function GradeTool() {
               key={key}
               type="button"
               aria-pressed={tab === key}
-              onClick={() => setTab(key)}
+              onClick={() => set({ tab: key })}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
                 tab === key ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
@@ -379,9 +385,16 @@ export function GradeTool() {
         </div>
 
         <div className="mt-4">
-          {tab === 'weighted' && <WeightedTab />}
-          {tab === 'final' && <FinalTab />}
-          {tab === 'gpa' && <GpaTab />}
+          {tab === 'weighted' && <WeightedTab rows={weightedRows} setRows={(rows) => set({ weightedRows: rows })} />}
+          {tab === 'final' && (
+            <FinalTab
+              current={finalCurrent}
+              finalWeight={finalWeight}
+              target={finalTarget}
+              onChange={(patch) => set(patch)}
+            />
+          )}
+          {tab === 'gpa' && <GpaTab rows={gpaRows} setRows={(rows) => set({ gpaRows: rows })} />}
         </div>
       </div>
 
@@ -390,7 +403,7 @@ export function GradeTool() {
         Weights that do not sum to 100 are handled honestly: the weighted grade is computed over the graded portion and the page says so. Nothing here predicts ungraded work.
       </p>
 
-      <PrivacyStrip detail="Your grades exist only in this tab: every formula runs in page memory, nothing is stored between visits, and nothing is sent anywhere." />
+      <PrivacyStrip detail="Your grades are computed only in this tab and never sent anywhere. The tab, assignment rows, final-solver inputs and GPA course rows are saved only in this browser (sow-grade-settings-v1); the Clear all buttons reset them." />
     </div>
   )
 }

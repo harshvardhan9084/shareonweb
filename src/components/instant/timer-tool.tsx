@@ -15,9 +15,34 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 type Mode = 'stopwatch' | 'countdown' | 'pomodoro' | 'tabata'
+
+// Timer preferences persist under sow-timer-settings-v1: the mode chip, every
+// duration field of all four clocks, the countdown's loop toggle and the mute
+// choice — so a reopened timer is already configured. RUNNING CLOCKS ARE
+// SESSION STATE BY DESIGN: elapsed time, laps, phase and round counters are
+// never restored — a timer that resumes by itself after a reload would be a
+// lie. A volume slider does not exist in this tool (the alarm level is fixed
+// in the synth), so mute is the only sound pref there is to persist.
+const DEFAULTS = {
+  mode: 'stopwatch' as Mode,
+  cdH: '0',
+  cdM: '5',
+  cdS: '0',
+  cdLoop: false,
+  workMin: '25',
+  shortMin: '5',
+  longMin: '15',
+  roundsBeforeLong: '4',
+  prepSec: '10',
+  workSec: '20',
+  restSec: '10',
+  tbRounds: '8',
+  muted: false,
+}
 
 const MODES: Array<{ id: Mode; label: string }> = [
   { id: 'stopwatch', label: 'Stopwatch' },
@@ -117,46 +142,40 @@ interface Lap { n: number; split: number; total: number }
 // -------------------------------------------------------------------- ui -----
 
 export function TimerTool() {
-  const [mode, setMode] = useState<Mode>('stopwatch')
+  const [settings, set] = useToolSettings('timer', DEFAULTS)
+  const { mode, cdH, cdM, cdS, cdLoop, workMin, shortMin, longMin, roundsBeforeLong, prepSec, workSec, restSec, tbRounds, muted } = settings
 
   // shared clock state: startedAt = timestamp when the current run began,
-  // base = ms accumulated before the current run.
+  // base = ms accumulated before the current run. Session state — never restored.
   const [running, setRunning] = useState(false)
   const [now, setNow] = useState(0)
   const startedAtRef = useRef(0)
   const baseRef = useRef(0)
-  const [muted, setMuted] = useState(false)
   const beep = useBeep()
 
   // stopwatch
   const [laps, setLaps] = useState<Lap[]>([])
   const lapBaseRef = useRef(0)
 
-  // countdown
-  const [cdH, setCdH] = useState('0')
-  const [cdM, setCdM] = useState('5')
-  const [cdS, setCdS] = useState('0')
-  const [cdLoop, setCdLoop] = useState(false)
   const cdTotalRef = useRef(0)
   const [alarmActive, setAlarmActive] = useState(false)
   const alarmUntilRef = useRef(0)
   const [fired, setFired] = useState(false)
 
-  // pomodoro
-  const [workMin, setWorkMin] = useState('25')
-  const [shortMin, setShortMin] = useState('5')
-  const [longMin, setLongMin] = useState('15')
-  const [roundsBeforeLong, setRoundsBeforeLong] = useState('4')
+  // pomodoro cycling position — session state
   const [phase, setPhase] = useState<'work' | 'short' | 'long'>('work')
   const [completed, setCompleted] = useState(0)
 
-  // tabata
-  const [prepSec, setPrepSec] = useState('10')
-  const [workSec, setWorkSec] = useState('20')
-  const [restSec, setRestSec] = useState('10')
-  const [tbRounds, setTbRounds] = useState('8')
+  // tabata cycling position — session state
   const [tbPhase, setTbPhase] = useState<'prep' | 'work' | 'rest' | 'done'>('prep')
   const [tbRound, setTbRound] = useState(1)
+
+  // The mute ref must also follow a settings restore (the click handler
+  // keeps it in sync during the session); the beep object's identity changes
+  // each render, which makes this effect re-run harmlessly after each one.
+  useEffect(() => {
+    beep.setMuted(muted)
+  }, [muted, beep])
 
   useWakeLock(running)
 
@@ -300,7 +319,7 @@ export function TimerTool() {
     setPhase('work')
     setTbPhase('prep')
     setTbRound(1)
-    setMode(m)
+    set({ mode: m })
   }
 
   const lap = () => {
@@ -348,7 +367,11 @@ export function TimerTool() {
             variant="ghost"
             size="sm"
             className="ml-auto"
-            onClick={() => { setMuted((m) => { beep.setMuted(!m); return !m }) }}
+            onClick={() => {
+              const next = !muted
+              beep.setMuted(next)
+              set({ muted: next })
+            }}
             aria-label={muted ? 'Unmute alarm' : 'Mute alarm'}
           >
             {muted ? <VolumeX className="size-4" aria-hidden="true" /> : <Volume2 className="size-4" aria-hidden="true" />}
@@ -359,11 +382,11 @@ export function TimerTool() {
         {/* settings per mode */}
         {mode === 'countdown' && (
           <div className="mt-4 grid gap-3 sm:grid-cols-4">
-            <div className="space-y-1.5"><Label htmlFor="cd-h">Hours</Label><Input id="cd-h" type="number" min={0} max={99} value={cdH} onChange={(e) => { setCdH(e.target.value); cdTotalRef.current = 0 }} className="font-mono" /></div>
-            <div className="space-y-1.5"><Label htmlFor="cd-m">Minutes</Label><Input id="cd-m" type="number" min={0} max={59} value={cdM} onChange={(e) => { setCdM(e.target.value); cdTotalRef.current = 0 }} className="font-mono" /></div>
-            <div className="space-y-1.5"><Label htmlFor="cd-s">Seconds</Label><Input id="cd-s" type="number" min={0} max={59} value={cdS} onChange={(e) => { setCdS(e.target.value); cdTotalRef.current = 0 }} className="font-mono" /></div>
+            <div className="space-y-1.5"><Label htmlFor="cd-h">Hours</Label><Input id="cd-h" type="number" min={0} max={99} value={cdH} onChange={(e) => { set({ cdH: e.target.value }); cdTotalRef.current = 0 }} className="font-mono" /></div>
+            <div className="space-y-1.5"><Label htmlFor="cd-m">Minutes</Label><Input id="cd-m" type="number" min={0} max={59} value={cdM} onChange={(e) => { set({ cdM: e.target.value }); cdTotalRef.current = 0 }} className="font-mono" /></div>
+            <div className="space-y-1.5"><Label htmlFor="cd-s">Seconds</Label><Input id="cd-s" type="number" min={0} max={59} value={cdS} onChange={(e) => { set({ cdS: e.target.value }); cdTotalRef.current = 0 }} className="font-mono" /></div>
             <label className="flex items-center gap-2.5 pt-5 text-sm">
-              <Switch checked={cdLoop} onCheckedChange={(v) => { setCdLoop(v); cdTotalRef.current = 0 }} aria-label="Restart automatically" />
+              <Switch checked={cdLoop} onCheckedChange={(v) => { set({ cdLoop: v }); cdTotalRef.current = 0 }} aria-label="Restart automatically" />
               <span>Restart when done</span>
             </label>
           </div>
@@ -379,9 +402,7 @@ export function TimerTool() {
             ].map((p) => (
               <Button key={p.label} type="button" variant="outline" size="sm" onClick={() => {
                 reset(); cdTotalRef.current = p.ms
-                setCdH(String(Math.floor(p.ms / 3600000)))
-                setCdM(String(Math.floor((p.ms % 3600000) / 60000)))
-                setCdS(String(Math.floor((p.ms % 60000) / 1000)))
+                set({ cdH: String(Math.floor(p.ms / 3600000)), cdM: String(Math.floor((p.ms % 3600000) / 60000)), cdS: String(Math.floor((p.ms % 60000) / 1000)) })
               }}>
                 {p.label}
               </Button>
@@ -391,23 +412,23 @@ export function TimerTool() {
 
         {mode === 'pomodoro' && (
           <div className="mt-4 grid gap-3 sm:grid-cols-4">
-            <div className="space-y-1.5"><Label htmlFor="pm-work">Work (min)</Label><Input id="pm-work" type="number" min={1} max={120} value={workMin} onChange={(e) => setWorkMin(e.target.value)} className="font-mono" /></div>
-            <div className="space-y-1.5"><Label htmlFor="pm-short">Short break (min)</Label><Input id="pm-short" type="number" min={1} max={60} value={shortMin} onChange={(e) => setShortMin(e.target.value)} className="font-mono" /></div>
-            <div className="space-y-1.5"><Label htmlFor="pm-long">Long break (min)</Label><Input id="pm-long" type="number" min={1} max={60} value={longMin} onChange={(e) => setLongMin(e.target.value)} className="font-mono" /></div>
-            <div className="space-y-1.5"><Label htmlFor="pm-rounds">Long break every N rounds</Label><Input id="pm-rounds" type="number" min={2} max={10} value={roundsBeforeLong} onChange={(e) => setRoundsBeforeLong(e.target.value)} className="font-mono" /></div>
+            <div className="space-y-1.5"><Label htmlFor="pm-work">Work (min)</Label><Input id="pm-work" type="number" min={1} max={120} value={workMin} onChange={(e) => set({ workMin: e.target.value })} className="font-mono" /></div>
+            <div className="space-y-1.5"><Label htmlFor="pm-short">Short break (min)</Label><Input id="pm-short" type="number" min={1} max={60} value={shortMin} onChange={(e) => set({ shortMin: e.target.value })} className="font-mono" /></div>
+            <div className="space-y-1.5"><Label htmlFor="pm-long">Long break (min)</Label><Input id="pm-long" type="number" min={1} max={60} value={longMin} onChange={(e) => set({ longMin: e.target.value })} className="font-mono" /></div>
+            <div className="space-y-1.5"><Label htmlFor="pm-rounds">Long break every N rounds</Label><Input id="pm-rounds" type="number" min={2} max={10} value={roundsBeforeLong} onChange={(e) => set({ roundsBeforeLong: e.target.value })} className="font-mono" /></div>
           </div>
         )}
 
         {mode === 'tabata' && (
           <div className="mt-4 grid gap-3 sm:grid-cols-4">
-            <div className="space-y-1.5"><Label htmlFor="tb-prep">Prepare (sec)</Label><Input id="tb-prep" type="number" min={0} max={120} value={prepSec} onChange={(e) => setPrepSec(e.target.value)} className="font-mono" /></div>
-            <div className="space-y-1.5"><Label htmlFor="tb-work">Work (sec)</Label><Input id="tb-work" type="number" min={5} max={600} value={workSec} onChange={(e) => setWorkSec(e.target.value)} className="font-mono" /></div>
-            <div className="space-y-1.5"><Label htmlFor="tb-rest">Rest (sec)</Label><Input id="tb-rest" type="number" min={0} max={600} value={restSec} onChange={(e) => setRestSec(e.target.value)} className="font-mono" /></div>
-            <div className="space-y-1.5"><Label htmlFor="tb-rounds">Rounds</Label><Input id="tb-rounds" type="number" min={1} max={50} value={tbRounds} onChange={(e) => setTbRounds(e.target.value)} className="font-mono" /></div>
+            <div className="space-y-1.5"><Label htmlFor="tb-prep">Prepare (sec)</Label><Input id="tb-prep" type="number" min={0} max={120} value={prepSec} onChange={(e) => set({ prepSec: e.target.value })} className="font-mono" /></div>
+            <div className="space-y-1.5"><Label htmlFor="tb-work">Work (sec)</Label><Input id="tb-work" type="number" min={5} max={600} value={workSec} onChange={(e) => set({ workSec: e.target.value })} className="font-mono" /></div>
+            <div className="space-y-1.5"><Label htmlFor="tb-rest">Rest (sec)</Label><Input id="tb-rest" type="number" min={0} max={600} value={restSec} onChange={(e) => set({ restSec: e.target.value })} className="font-mono" /></div>
+            <div className="space-y-1.5"><Label htmlFor="tb-rounds">Rounds</Label><Input id="tb-rounds" type="number" min={1} max={50} value={tbRounds} onChange={(e) => set({ tbRounds: e.target.value })} className="font-mono" /></div>
           </div>
         )}
 
-        <PrivacyStrip detail="The clock runs on this device's high-resolution timestamps and the alarm is synthesized locally with WebAudio — no audio file, no server, no notification permission needed. Keep this tab open while it runs." />
+        <PrivacyStrip detail="The clock runs on this device's high-resolution timestamps and the alarm is synthesized locally with WebAudio — no audio file, no server, no notification permission needed. Your durations, mode and mute choice are saved only in this browser (sow-timer-settings-v1); a running clock is never restored after a reload." />
       </div>
 
       {/* ------------------------------------------------------------ clock */}

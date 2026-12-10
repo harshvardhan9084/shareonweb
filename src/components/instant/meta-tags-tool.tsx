@@ -21,6 +21,24 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
+import { cn } from '@/lib/utils'
+
+// Persisted display settings (sow-metatags-settings-v1): which previews are
+// open. The typed fields themselves are tab memory only.
+type PreviewKey = 'serp' | 'x' | 'social'
+
+const DEFAULTS: Record<PreviewKey, boolean> = {
+  serp: true,
+  x: true,
+  social: true,
+}
+
+const PREVIEW_LABEL: Record<PreviewKey, string> = {
+  serp: 'Search result',
+  x: 'X card',
+  social: 'Social card',
+}
 
 // ------------------------------------------------------------------ escape ---
 
@@ -136,7 +154,7 @@ function SocialCard({ title, description, url, image, variant }: {
   )
 }
 
-const DEFAULTS = {
+const FORM_DEFAULTS = {
   title: 'How to brew better coffee at home',
   description: 'A step-by-step guide to brewing better coffee at home — grind size, water temperature, ratios, and the gear actually worth buying.',
   url: 'https://example.com/guides/coffee',
@@ -150,10 +168,13 @@ const DEFAULTS = {
 }
 
 export function MetaTagsTool() {
-  const [form, setForm] = useState(DEFAULTS)
+  // Which previews stay open persists (sow-metatags-settings-v1); the fields
+  // are tab memory.
+  const [settings, setSettings] = useToolSettings('metatags', DEFAULTS)
+  const [form, setForm] = useState(FORM_DEFAULTS)
   const [copied, setCopied] = useState(false)
 
-  const set = (k: keyof typeof DEFAULTS) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+  const bind = (k: keyof typeof FORM_DEFAULTS) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((prev) => ({ ...prev, [k]: e.target.value }))
 
   const snippet = useMemo(() => {
@@ -200,28 +221,28 @@ export function MetaTagsTool() {
                 <Label htmlFor="mt-title">Page title</Label>
                 <LengthHint text={form.title} ideal={[50, 60]} max={70} />
               </div>
-              <Input id="mt-title" value={form.title} onChange={set('title')} placeholder="How to brew better coffee at home" />
+              <Input id="mt-title" value={form.title} onChange={bind('title')} placeholder="How to brew better coffee at home" />
             </div>
             <div className="space-y-1.5">
               <div className="flex items-baseline justify-between">
                 <Label htmlFor="mt-desc">Meta description</Label>
                 <LengthHint text={form.description} ideal={[120, 158]} max={165} />
               </div>
-              <Textarea id="mt-desc" value={form.description} onChange={set('description')} rows={3} placeholder="One honest sentence about the page, in the words a searcher would use." />
+              <Textarea id="mt-desc" value={form.description} onChange={bind('description')} rows={3} placeholder="One honest sentence about the page, in the words a searcher would use." />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="mt-url">Canonical URL</Label>
-                <Input id="mt-url" value={form.url} onChange={set('url')} placeholder="https://example.com/guides/coffee" className="font-mono text-base md:text-sm" />
+                <Input id="mt-url" value={form.url} onChange={bind('url')} placeholder="https://example.com/guides/coffee" className="font-mono text-base md:text-sm" />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="mt-site">Site name</Label>
-                <Input id="mt-site" value={form.siteName} onChange={set('siteName')} placeholder="The Morning Ledger" />
+                <Input id="mt-site" value={form.siteName} onChange={bind('siteName')} placeholder="The Morning Ledger" />
               </div>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="mt-image">Social image URL (1200×630 works everywhere)</Label>
-              <Input id="mt-image" value={form.image} onChange={set('image')} placeholder="https://example.com/og/coffee.png" className="font-mono text-base md:text-sm" />
+              <Input id="mt-image" value={form.image} onChange={bind('image')} placeholder="https://example.com/og/coffee.png" className="font-mono text-base md:text-sm" />
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">
@@ -277,18 +298,34 @@ export function MetaTagsTool() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="mt-theme">Theme color</Label>
-                <Input id="mt-theme" type="color" value={form.themeColor || '#0d9488'} onChange={set('themeColor')} className="h-9 w-20 cursor-pointer p-1" />
+                <Input id="mt-theme" type="color" value={form.themeColor || '#0d9488'} onChange={bind('themeColor')} className="h-9 w-20 cursor-pointer p-1" />
               </div>
             </div>
           </div>
-          <PrivacyStrip detail="Everything happens in this tab: the previews render from your own fields and the snippet is generated locally. Nothing is fetched from a crawler or sent anywhere." />
+          <PrivacyStrip detail="Everything happens in this tab: the previews render from your own fields and the snippet is generated locally. Nothing is fetched from a crawler or sent anywhere. Which previews you keep open persists in this browser (sow-metatags-settings-v1); the fields themselves never do." />
         </div>
 
         {/* previews */}
         <div className="space-y-4">
-          <SerpPreview title={form.title} url={form.url} description={form.description} />
-          <SocialCard variant="x" title={form.title} description={form.description} url={form.url} image={form.image} />
-          <SocialCard variant="fb" title={form.title} description={form.description} url={form.url} image={form.image} />
+          <div role="group" aria-label="Previews to show" className="flex flex-wrap gap-1.5">
+            {(Object.keys(PREVIEW_LABEL) as PreviewKey[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={settings[key]}
+                onClick={() => setSettings({ [key]: !settings[key] })}
+                className={cn(
+                  'flex min-h-11 items-center rounded-full border px-4 text-xs font-medium transition-colors',
+                  settings[key] ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
+                )}
+              >
+                {PREVIEW_LABEL[key]}
+              </button>
+            ))}
+          </div>
+          {settings.serp && <SerpPreview title={form.title} url={form.url} description={form.description} />}
+          {settings.x && <SocialCard variant="x" title={form.title} description={form.description} url={form.url} image={form.image} />}
+          {settings.social && <SocialCard variant="fb" title={form.title} description={form.description} url={form.url} image={form.image} />}
         </div>
       </div>
 
@@ -296,7 +333,7 @@ export function MetaTagsTool() {
       <div className="rounded-xl border bg-card">
         <div className="flex items-center gap-2 border-b px-4 py-2.5">
           <span className="text-xs font-medium text-muted-foreground">Paste into your page’s &lt;head&gt;</span>
-          <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => setForm(DEFAULTS)}>
+          <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => setForm(FORM_DEFAULTS)}>
             <Eraser className="size-3.5" aria-hidden="true" /> Clear all
           </Button>
           <Button type="button" variant="outline" size="sm" onClick={copy}>

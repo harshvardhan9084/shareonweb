@@ -12,6 +12,18 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-10',
+    title: 'The floor: no output ever needs its inputs retyped',
+    items: [
+      'Every instant tool now remembers its control panel. One shared settings hook gives each tool a versioned key (sow-<tool>-settings-v1) that restores exactly where you left it — format, quality, units, toggles, sort orders — whether you reopen the tool tomorrow or just want another output right now. Around seventy tools migrated in this batch; the tools whose input is itself a secret keep nothing (password, encrypt, cipher, password strength, card validator), and hash, encode, JWT, barcode and QR remember options only, never what you typed.',
+      'Proof before download became a rule with teeth. Build ZIP shows the real measured size before the download button does anything; PDF merge, rebuild and extract render the result\u2019s first page inline with a separate Download button; Images to PDF previews the built document; the Audio Toolkit\u2019s result panel plays the exact export blob before download; GIF Studio pairs the finished GIF with the source frame; Video Studio renders the trim boundary frames before the long encode; Compress PDF puts the original and compressed first page side by side with whole-file bytes.',
+      'The Image Studio grew the mode the catalog was missing: Adjust — brightness, contrast, saturation, warmth and sharpen on one panel, pixel-math so preview and download read identically in every browser. Convert gained Copy as data URI, and a quiet Next-steps row hands the same image to Upscale, Background remover, Watermark and OCR without re-uploading.',
+      'Presets landed where settings were rich: audio quality (Original / Small file / Voice mono with a real mono downmix), PDF compression (Screen / Balanced / Print quality, honest names), the barcode\u2019s quiet zone finally became a control, Frame Grabber gained PNG/JPEG/WebP with a quality dial, the CSV converter gained quote character and preview-row choices, and the recorder gained echo-cancel and noise-suppress switches.',
+      'Two platform pieces now exist for every tool that follows: ProofPair (the shared before/after compare — drag divider, arrow keys, A to flip, S for side-by-side) and useToolSettings (the shared settings memory). The privacy page\u2019s key list names the whole new family.',
+      'Fixed a real bug the type checker caught: Drop\u2019s paste-to-send path was constructing the icon component named File instead of a DOM File, so pasted clipboard files could never have worked.',
+    ],
+  },
+  {
+    date: '2026-12-10',
     title: 'Every mode is now an address',
     items: [
       'All 26 live-room variants open at their own address: /video-call, /quick-pair, /walkie-talkie and the rest now arrive with that mode already active, and each address carries its own generated social card — a link shared from a phone shows the room you are inviting people into, not a generic tile.',

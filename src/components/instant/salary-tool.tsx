@@ -8,15 +8,32 @@
 // gross, pre-tax numbers, because every "take-home" estimate that skips
 // brackets is a lie with extra steps.
 
-import { useState } from 'react'
 import { Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type Freq = 'hour' | 'day' | 'week' | 'biweek' | 'month' | 'year'
+
+// The whole schedule persists under sow-salary-settings-v1: the amount, the
+// frequency and every schedule field (shift, days, break, overtime, weeks) —
+// a reopened tool converts the same pay. Pay figures are not secrets; Clear
+// all restores these defaults. No tax or currency preference exists in this
+// tool — the numbers are gross and currency-less by design, so there is no
+// tax/currency pref to persist.
+const DEFAULTS = {
+  amount: '25',
+  freq: 'hour' as Freq,
+  shiftHours: '8',
+  daysPerWeek: '5',
+  breakMinutes: '60',
+  otHours: '0',
+  otMultiplier: '1.5',
+  weeksPerYear: '52',
+}
 
 const FREQ_LABEL: Record<Freq, string> = {
   hour: 'per hour',
@@ -38,14 +55,8 @@ function num(v: string): number {
 }
 
 export function SalaryTool() {
-  const [amount, setAmount] = useState('25')
-  const [freq, setFreq] = useState<Freq>('hour')
-  const [shiftHours, setShiftHours] = useState('8')
-  const [daysPerWeek, setDaysPerWeek] = useState('5')
-  const [breakMinutes, setBreakMinutes] = useState('60')
-  const [otHours, setOtHours] = useState('0')
-  const [otMultiplier, setOtMultiplier] = useState('1.5')
-  const [weeksPerYear, setWeeksPerYear] = useState('52')
+  const [settings, set] = useToolSettings('salary', DEFAULTS)
+  const { amount, freq, shiftHours, daysPerWeek, breakMinutes, otHours, otMultiplier, weeksPerYear } = settings
 
   const amt = num(amount)
   const shift = num(shiftHours)
@@ -110,7 +121,7 @@ export function SalaryTool() {
     { label: 'Annual', value: annual, hint: `base ${fmt(baseAnnual)} + OT ${fmt(otAnnual)}` },
   ]
 
-  const clearAll = () => { setAmount('25'); setFreq('hour'); setShiftHours('8'); setDaysPerWeek('5'); setBreakMinutes('60'); setOtHours('0'); setOtMultiplier('1.5'); setWeeksPerYear('52') }
+  const clearAll = () => { set({ amount: '25', freq: 'hour', shiftHours: '8', daysPerWeek: '5', breakMinutes: '60', otHours: '0', otMultiplier: '1.5', weeksPerYear: '52' }) }
 
   return (
     <div className="space-y-4">
@@ -127,12 +138,12 @@ export function SalaryTool() {
             type="text"
             inputMode="decimal"
             value={amount}
-            onChange={(e) => setAmount(e.target.value)}
+            onChange={(e) => set({ amount: e.target.value })}
           />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="salary-freq">Paid</Label>
-          <Select value={freq} onValueChange={(v) => setFreq(v as Freq)}>
+          <Select value={freq} onValueChange={(v) => set({ freq: v as Freq })}>
             <SelectTrigger id="salary-freq" className="w-full">
               <SelectValue />
             </SelectTrigger>
@@ -152,7 +163,7 @@ export function SalaryTool() {
             type="text"
             inputMode="numeric"
             value={weeksPerYear}
-            onChange={(e) => setWeeksPerYear(e.target.value)}
+            onChange={(e) => set({ weeksPerYear: e.target.value })}
           />
         </div>
       </div>
@@ -165,7 +176,7 @@ export function SalaryTool() {
             type="text"
             inputMode="decimal"
             value={shiftHours}
-            onChange={(e) => setShiftHours(e.target.value)}
+            onChange={(e) => set({ shiftHours: e.target.value })}
           />
         </div>
         <div className="space-y-1.5">
@@ -175,7 +186,7 @@ export function SalaryTool() {
             type="text"
             inputMode="decimal"
             value={daysPerWeek}
-            onChange={(e) => setDaysPerWeek(e.target.value)}
+            onChange={(e) => set({ daysPerWeek: e.target.value })}
           />
         </div>
         <div className="space-y-1.5">
@@ -185,7 +196,7 @@ export function SalaryTool() {
             type="text"
             inputMode="numeric"
             value={breakMinutes}
-            onChange={(e) => setBreakMinutes(e.target.value)}
+            onChange={(e) => set({ breakMinutes: e.target.value })}
           />
         </div>
         <div className="space-y-1.5">
@@ -195,7 +206,7 @@ export function SalaryTool() {
             type="text"
             inputMode="decimal"
             value={otHours}
-            onChange={(e) => setOtHours(e.target.value)}
+            onChange={(e) => set({ otHours: e.target.value })}
           />
         </div>
         <div className="space-y-1.5">
@@ -205,7 +216,7 @@ export function SalaryTool() {
             type="text"
             inputMode="decimal"
             value={otMultiplier}
-            onChange={(e) => setOtMultiplier(e.target.value)}
+            onChange={(e) => set({ otMultiplier: e.target.value })}
           />
         </div>
       </div>
@@ -252,7 +263,7 @@ export function SalaryTool() {
         to invent a “take-home” figure.
       </p>
 
-      <PrivacyStrip detail="The conversion runs in this tab on every keystroke — your pay details are not sent anywhere and not remembered by the page." />
+      <PrivacyStrip detail="The conversion runs in this tab on every keystroke — your pay details are not sent anywhere. The amount, frequency and schedule fields are saved only in this browser (sow-salary-settings-v1); Clear all resets them." />
     </div>
   )
 }

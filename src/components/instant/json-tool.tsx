@@ -11,11 +11,22 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { PasteButton, PrivacyStrip, useRunShortcut } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 type Action = 'format2' | 'format4' | 'minify' | 'sort'
+
+// Persisted control settings (options only — the JSON payload itself is never
+// stored): indent width, whether formatting also sorts keys, and which
+// transform the ⌘/Ctrl+Enter shortcut runs.
+const DEFAULTS = {
+  indent: 2 as 2 | 4,
+  sortWithFormat: false,
+  runAction: 'format' as 'format' | 'minify',
+}
 
 type View = 'text' | 'tree'
 
@@ -301,6 +312,8 @@ function JsonTreeNode({ value, keyName, index, path, depth, expanded, onToggle, 
 }
 
 export function JsonTool() {
+  const [settings, set] = useToolSettings('json', DEFAULTS)
+  const { indent, sortWithFormat, runAction } = settings
   const [input, setInput] = useState(
     '[\n  { "id": 1, "name": "Ada Lovelace", "role": "engineer", "active": true },\n  { "id": 2, "name": "Grace Hopper", "role": "admiral", "active": true },\n  { "id": 3, "name": "Alan Turing", "role": "mathematician", "active": false }\n]',
   )
@@ -415,16 +428,19 @@ export function JsonTool() {
       const parsed = JSON.parse(value) as unknown
       switch (action) {
         case 'format2':
-          setOutput(JSON.stringify(parsed, null, 2))
+        case 'format4': {
+          // The persisted "sort keys when formatting" choice applies to every
+          // beautify run, shortcut included; the buttons stay explicit about
+          // their indent width.
+          const value2 = sortWithFormat ? sortKeys(parsed) : parsed
+          setOutput(JSON.stringify(value2, null, action === 'format2' ? 2 : 4))
           break
-        case 'format4':
-          setOutput(JSON.stringify(parsed, null, 4))
-          break
+        }
         case 'minify':
           setOutput(JSON.stringify(parsed))
           break
         case 'sort':
-          setOutput(JSON.stringify(sortKeys(parsed), null, 2))
+          setOutput(JSON.stringify(sortKeys(parsed), null, indent))
           break
       }
     } catch (err) {
@@ -440,7 +456,12 @@ export function JsonTool() {
   }
 
   useRunShortcut(() => {
-    if (input.trim()) run('format2')
+    // The shortcut runs the persisted default panel — beautify at the saved
+    // indent (sorting when asked) or minify — never needing a re-choice.
+    if (!input.trim()) return
+    if (runAction === 'minify') run('minify')
+    else if (indent === 2) run('format2')
+    else run('format4')
   })
 
   return (
@@ -574,7 +595,52 @@ export function JsonTool() {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2" role="group" aria-label="Formatting defaults">
+        <span className="text-xs font-medium text-muted-foreground">Defaults</span>
+        <div className="flex items-center gap-1.5" role="group" aria-label="Indent width">
+          {([2, 4] as const).map((n) => (
+            <button
+              key={n}
+              type="button"
+              aria-pressed={indent === n}
+              onClick={() => set({ indent: n })}
+              className={cn(
+                'flex min-h-11 items-center rounded-full border px-4 text-xs font-medium transition-colors',
+                indent === n ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
+              )}
+            >
+              {n} spaces
+            </button>
+          ))}
+        </div>
+        <label className="flex items-center gap-2 text-xs">
+          <Switch checked={sortWithFormat} onCheckedChange={(v) => set({ sortWithFormat: v })} aria-label="Sort keys when formatting" />
+          Sort keys when formatting
+        </label>
+        <div className="flex items-center gap-1.5" role="group" aria-label="What the Ctrl or Cmd plus Enter shortcut runs">
+          {(
+            [
+              ['format', 'Shortcut runs Format'],
+              ['minify', 'Shortcut runs Minify'],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={runAction === key}
+              onClick={() => set({ runAction: key })}
+              className={cn(
+                'flex min-h-11 items-center rounded-full border px-4 text-xs font-medium transition-colors',
+                runAction === key ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-2 flex flex-wrap gap-2">
         {(
           [
             ['format2', 'Format (2 spaces)'],
@@ -604,7 +670,7 @@ export function JsonTool() {
         </p>
       )}
 
-      <PrivacyStrip detail="Parsing and formatting use this browser's own JSON engine. Paste API responses freely — nothing is sent anywhere." />
+      <PrivacyStrip detail="Parsing and formatting use this browser's own JSON engine. Paste API responses freely — nothing is sent anywhere. Your formatting defaults persist in this browser (sow-json-settings-v1); the JSON itself never does." />
     </div>
   )
 }

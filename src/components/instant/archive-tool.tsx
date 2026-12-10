@@ -11,6 +11,7 @@ import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { FileDown, Loader2, PackageOpen, FilePlus2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -32,6 +33,41 @@ const LIMIT_LABEL = '1 GB'
  *  any single extraction may copy out. */
 const DECOMPRESS_LIMIT = 2 * 1024 ** 3
 const DECOMPRESS_LIMIT_LABEL = '2 GB'
+
+// Q1 settings memory: the extraction/rebuild structure choice persists under
+// sow-archive-settings-v1, so the next selection never needs it re-picked.
+// The archives themselves are never stored — they live in tab memory only.
+interface ArchiveSettings {
+  /** ZIP rebuild keeps entry paths, or flattens copies into the root. */
+  keepStructure: boolean
+}
+
+const DEFAULTS: ArchiveSettings = {
+  keepStructure: true,
+}
+
+/** "a/b/c.txt" -> "c.txt" — the flat name used when structure is dropped. */
+function flatName(path: string): string {
+  return path.split('/').pop() || path
+}
+
+/** Flatten without collisions: a repeated name gets -2, -3, … before the extension. */
+function uniqueFlatName(name: string, used: Set<string>): string {
+  if (!used.has(name)) {
+    used.add(name)
+    return name
+  }
+  const dot = name.lastIndexOf('.')
+  const stem = dot > 0 ? name.slice(0, dot) : name
+  const ext = dot > 0 ? name.slice(dot) : ''
+  for (let n = 2; ; n++) {
+    const candidate = `${stem}-${n}${ext}`
+    if (!used.has(candidate)) {
+      used.add(candidate)
+      return candidate
+    }
+  }
+}
 
 // ----------------------------------------------------------- tar helpers ---
 
@@ -443,6 +479,8 @@ function typeBadge(kind: EntryKind) {
 }
 
 export function ArchiveTool() {
+  const [settings, set] = useToolSettings<ArchiveSettings>('archive', DEFAULTS)
+  const { keepStructure } = settings
   const [tab, setTab] = useState('open')
   const [openBusy, setOpenBusy] = useState<string | null>(null)
   const [openError, setOpenError] = useState<string | null>(null)
@@ -587,16 +625,26 @@ export function ArchiveTool() {
       const { default: JSZip } = await import('jszip')
       const zip = new JSZip()
       let added = 0
-      for (const i of selected) {
-        const e = entries[i]
-        if (!e) continue
-        if (e.kind === 'file') {
-          zip.file(e.path, tarBytes.subarray(e.dataStart, e.dataStart + e.size))
-          added++
-        } else if (e.kind === 'dir') {
-          zip.folder(e.path)
+      if (keepStructure) {
+        for (const i of selected) {
+          const e = entries[i]
+          if (!e) continue
+          if (e.kind === 'file') {
+            zip.file(e.path, tarBytes.subarray(e.dataStart, e.dataStart + e.size))
+            added++
+          } else if (e.kind === 'dir') {
+            zip.folder(e.path)
+          }
+          // Symlinks and hardlinks are never extracted — they stay listed only.
         }
-        // Symlinks and hardlinks are never extracted — they stay listed only.
+      } else {
+        const used = new Set<string>()
+        for (const i of selected) {
+          const e = entries[i]
+          if (!e || e.kind !== 'file') continue
+          zip.file(uniqueFlatName(flatName(e.path), used), tarBytes.subarray(e.dataStart, e.dataStart + e.size))
+          added++
+        }
       }
       if (added === 0) {
         setExtractNote('Nothing to extract in that selection (files only — folders and links carry no data).')
@@ -816,6 +864,18 @@ export function ArchiveTool() {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-2">
+                    <Label htmlFor="archive-structure" className="text-xs text-muted-foreground">Structure</Label>
+                    <select
+                      id="archive-structure"
+                      value={keepStructure ? 'keep' : 'flat'}
+                      onChange={(e) => set({ keepStructure: e.target.value === 'keep' })}
+                      className="h-9 rounded-lg border bg-background px-2 text-base md:text-sm"
+                    >
+                      <option value="keep">Keep paths</option>
+                      <option value="flat">Flatten to root</option>
+                    </select>
+                  </div>
                   <Button
                     size="sm"
                     onClick={() => void saveSelectedZip()}
@@ -918,7 +978,7 @@ export function ArchiveTool() {
             </div>
           )}
 
-          <PrivacyStrip detail="Everything is parsed and rebuilt on this device — no archive is ever uploaded. Checksums are verified per header; corrupt or truncated archives are reported with the byte offset where they broke." />
+          <PrivacyStrip detail="Everything is parsed and rebuilt on this device — no archive is ever uploaded. Only the rebuild structure choice persists in this browser as sow-archive-settings-v1. Checksums are verified per header; corrupt or truncated archives are reported with the byte offset where they broke." />
           </DropAnywhere>
         </TabsContent>
 

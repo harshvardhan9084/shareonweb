@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { downloadBlob, DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type Mode = 'idle' | 'video' | 'shrink'
 
@@ -83,6 +84,32 @@ const SHRINK_QPRESETS = [
   { id: 'sharpest', label: 'Sharpest', scale: 1, frameSkip: 1 },
 ]
 
+/** The GIF studio's encoding settings, persisted between visits
+ *  (sow-gif-settings-v1): sampling rate, playback speed, width, dithering and
+ *  the shrinker's scale/skip all restore where they were left. The source
+ *  file and the clip range are per-file — payload and selection, not
+ *  settings. Loop is not a control here: every GIF this tool writes carries
+ *  an infinite-loop flag, which is what a loop needs to be on a page. */
+interface GifSettings {
+  fps: number
+  speed: number
+  width: number
+  dither: boolean
+  scale: number
+  frameSkip: number
+}
+
+// Module-scope constant: the hook merges stored settings over it and its
+// identity is part of the hook's memo deps — never inline an object literal.
+const DEFAULTS: GifSettings = {
+  fps: 10,
+  speed: 1,
+  width: 480,
+  dither: true,
+  scale: 0.5,
+  frameSkip: 2,
+}
+
 interface GifResult {
   name: string
   blob: Blob
@@ -111,18 +138,19 @@ export function GifTool() {
   const [result, setResult] = useState<GifResult | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
 
-  // video→gif controls
+  // encoding settings, persisted in this browser (sow-gif-settings-v1) and
+  // restored on mount — a second encode never re-enters its controls
+  const [settings, set] = useToolSettings('gif', DEFAULTS)
+  const { fps, speed, width, dither, scale, frameSkip } = settings
+
+  // video→gif clip range (per-file selection — never persisted)
   const [duration, setDuration] = useState(0)
   const [start, setStart] = useState(0)
   const [clipLen, setClipLen] = useState(5)
-  const [fps, setFps] = useState(10)
-  const [speed, setSpeed] = useState(1)
-  const [width, setWidth] = useState(480)
-  const [dither, setDither] = useState(true)
 
-  // shrink controls
-  const [scale, setScale] = useState(0.5)
-  const [frameSkip, setFrameSkip] = useState(2)
+  // ProofPair: the first sampled source frame next to the finished GIF, so
+  // the sampled moment is visible against the result before download
+  const [proofFrame, setProofFrame] = useState<string | null>(null)
 
   // Size-estimate basis: measured bytes-per-frame of the last real encode.
   const [vidDims, setVidDims] = useState<{ vw: number; vh: number } | null>(null)
@@ -232,6 +260,7 @@ export function GifTool() {
       previewUrlRef.current = null
     }
     setPreviewUrl(null)
+    setProofFrame(null)
     setLastVideo(null)
     setLastShrink(null)
     cleanup()
@@ -253,6 +282,7 @@ export function GifTool() {
     setLastShrink(null)
     setVidDims(null)
     setSrcGif(null)
+    setProofFrame(null)
     const isVideo = f.type.startsWith('video/')
     vidNameRef.current = isVideo ? f.name : ''
     // The video branch parks its object URL before the metadata await — the
@@ -339,6 +369,7 @@ export function GifTool() {
       // gifenc rides in its own chunk, loaded when an encode actually runs.
       const { GIFEncoder, quantize, applyPalette } = await import('gifenc')
       const encoder = GIFEncoder()
+      let firstFrame: string | null = null
       for (let i = 0; i < frameCount; i++) {
         if (runId.current !== id) return // Start over / new ingest superseded this run
         const t = start + (i * len) / frameCount
@@ -355,6 +386,9 @@ export function GifTool() {
           }, 3000)
         })
         ctx.drawImage(video, 0, 0, w, h)
+        // ProofPair: capture the first sampled frame as drawn (no extra seek —
+        // the canvas already holds it), shown next to the finished GIF below
+        if (i === 0) firstFrame = canvas.toDataURL('image/png')
         encodeFrame(ctx.getImageData(0, 0, w, h).data, w, h, delayMs, dither, encoder, quantize, applyPalette)
         setBusy(`Capturing frames… ${i + 1}/${frameCount}`)
       }
@@ -373,6 +407,7 @@ export function GifTool() {
         height: h,
       })
       setLastVideo({ bpf: blob.size / frameCount, w, h, frames: frameCount })
+      setProofFrame(firstFrame)
       mintPreviewUrl(blob)
     } catch (err) {
       if (runId.current === id) setError(err instanceof Error ? err.message : 'GIF rendering failed.')
@@ -554,21 +589,21 @@ export function GifTool() {
             <label className="text-xs font-medium text-muted-foreground">
               Frame rate
               <select className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm" value={fps}
-                onChange={(e) => setFps(Number(e.target.value))}>
+                onChange={(e) => set({ fps: Number(e.target.value) })}>
                 {[5, 8, 10, 12, 15, 20].map((v) => <option key={v} value={v}>{v} fps</option>)}
               </select>
             </label>
             <label className="text-xs font-medium text-muted-foreground">
               Speed
               <select data-testid="gif-speed" className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm" value={speed}
-                onChange={(e) => setSpeed(Number(e.target.value))}>
+                onChange={(e) => set({ speed: Number(e.target.value) })}>
                 {SPEEDS.map((v) => <option key={v} value={v}>{v}×</option>)}
               </select>
             </label>
             <label className="text-xs font-medium text-muted-foreground">
               Width
               <select className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm" value={width}
-                onChange={(e) => setWidth(Number(e.target.value))}>
+                onChange={(e) => set({ width: Number(e.target.value) })}>
                 {[320, 480, 640, 800].map((v) => <option key={v} value={v}>{v} px</option>)}
               </select>
             </label>
@@ -583,7 +618,7 @@ export function GifTool() {
                     key={p.id}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => { setWidth(p.width); setFps(p.fps) }}
+                    onClick={() => { set({ width: p.width, fps: p.fps }) }}
                     data-testid={`gif-qpreset-${p.id}`}
                     className={cn(
                       'min-h-[44px] rounded-md border px-4 text-sm font-medium transition-colors',
@@ -611,7 +646,7 @@ export function GifTool() {
           </p>
           <label className="mt-3 flex items-center gap-2 text-sm">
             <input type="checkbox" className="accent-[oklch(0.55_0.14_190)]" checked={dither}
-              onChange={(e) => setDither(e.target.checked)} />
+              onChange={(e) => set({ dither: e.target.checked })} />
             Bayer dithering (smooth gradients — off for flat art)
           </label>
           <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -642,14 +677,14 @@ export function GifTool() {
             <label className="text-xs font-medium text-muted-foreground">
               Scale
               <select className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm" value={scale}
-                onChange={(e) => setScale(Number(e.target.value))}>
+                onChange={(e) => set({ scale: Number(e.target.value) })}>
                 {[0.25, 0.5, 0.75, 1].map((v) => <option key={v} value={v}>{Math.round(v * 100)}%</option>)}
               </select>
             </label>
             <label className="text-xs font-medium text-muted-foreground">
               Frame skip
               <select className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm" value={frameSkip}
-                onChange={(e) => setFrameSkip(Number(e.target.value))}>
+                onChange={(e) => set({ frameSkip: Number(e.target.value) })}>
                 {[1, 2, 3, 4].map((v) => <option key={v} value={v}>{v === 1 ? 'Keep all frames' : `Keep every ${v}th`}</option>)}
               </select>
             </label>
@@ -664,7 +699,7 @@ export function GifTool() {
                     key={p.id}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => { setScale(p.scale); setFrameSkip(p.frameSkip) }}
+                    onClick={() => { set({ scale: p.scale, frameSkip: p.frameSkip }) }}
                     data-testid={`gif-qpreset-${p.id}`}
                     className={cn(
                       'min-h-[44px] rounded-md border px-4 text-sm font-medium transition-colors',
@@ -719,8 +754,18 @@ export function GifTool() {
             )}
           </div>
           {previewUrl && (
-             
-            <img src={previewUrl} alt="Rendered GIF preview" className="mt-3 max-h-64 max-w-full rounded-lg border bg-[repeating-conic-gradient(#e5e5e5_0%_25%,white_0%_50%)] bg-[length:16px_16px]" />
+            <div className="mt-3 flex flex-wrap items-start gap-4">
+              {proofFrame && (
+                <figure className="max-w-[45%]">
+                  <img src={proofFrame} alt="First sampled frame of the source video" className="max-h-64 max-w-full rounded-lg border bg-[repeating-conic-gradient(#e5e5e5_0%_25%,white_0%_50%)] bg-[length:16px_16px]" data-testid="gif-proof-source" />
+                  <figcaption className="mt-1 text-xs text-muted-foreground">Source video — first sampled frame</figcaption>
+                </figure>
+              )}
+              <figure className="max-w-[45%]">
+                <img src={previewUrl} alt="Rendered GIF preview" className="max-h-64 max-w-full rounded-lg border bg-[repeating-conic-gradient(#e5e5e5_0%_25%,white_0%_50%)] bg-[length:16px_16px]" />
+                <figcaption className="mt-1 text-xs text-muted-foreground">The GIF result — {result.frames} frames</figcaption>
+              </figure>
+            </div>
           )}
         </div>
       )}
@@ -731,7 +776,7 @@ export function GifTool() {
         </p>
       )}
 
-      <PrivacyStrip detail="Frames are captured by this browser's video engine and encoded with gifenc in this tab — the video or GIF never leaves this device, and nothing is uploaded to any server." />
+      <PrivacyStrip detail="Frames are captured by this browser's video engine and encoded with gifenc in this tab — the video or GIF never leaves this device, and nothing is uploaded to any server. Your encoding settings stay in this browser (sow-gif-settings-v1); the files never do." />
     </div>
   )
 }

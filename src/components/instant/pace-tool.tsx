@@ -8,17 +8,31 @@
 // distances, which the page says honestly: a 25-minute 5K does not
 // automatically make a 4-hour marathoner.
 
-import { useState } from 'react'
 import { Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 const MI_IN_KM = 1.609344
 const MARATHON_KM = 42.195
+
+// The panel persists under sow-pace-settings-v1: the distance, its unit, the
+// clock fields and the pinned race-split table choice — a reopened tool
+// recomputes the same run. Running numbers are not secrets; Clear all
+// restores these defaults. (No stored persistence existed before this — the
+// earlier hydration work here was SSR-neutral first paint only.)
+const DEFAULTS = {
+  distance: '5',
+  unit: 'km' as 'km' | 'mi',
+  hh: '0',
+  mm: '25',
+  ss: '0',
+  racePick: null as number | null,
+}
 
 function num(v: string): number {
   const n = Number.parseFloat(v.replace(/,/g, ''))
@@ -54,11 +68,8 @@ const RACES: Race[] = [
 ]
 
 export function PaceTool() {
-  const [distance, setDistance] = useState('5')
-  const [unit, setUnit] = useState<'km' | 'mi'>('km')
-  const [hh, setHh] = useState('0')
-  const [mm, setMm] = useState('25')
-  const [ss, setSs] = useState('0')
+  const [settings, set] = useToolSettings('pace', DEFAULTS)
+  const { distance, unit, hh, mm, ss, racePick } = settings
 
   const d = num(distance)
   const h = num(hh) || 0
@@ -98,7 +109,7 @@ export function PaceTool() {
 
   // ---- race split table: kilometre-by-kilometre at the entered pace
   // null = follow the race nearest to the entered distance; a click pins one
-  const [racePick, setRacePick] = useState<number | null>(null)
+  // (the pin persists as part of the tool's split-table preferences)
   let nearestRace = 0
   let nearestDiff = Number.POSITIVE_INFINITY
   RACES.forEach((r, i) => {
@@ -132,7 +143,7 @@ export function PaceTool() {
     }
   }
 
-  const clearAll = () => { setDistance('5'); setUnit('km'); setHh('0'); setMm('25'); setSs('0') }
+  const clearAll = () => { set({ distance: '5', unit: 'km', hh: '0', mm: '25', ss: '0', racePick: null }) }
 
   return (
     <div className="space-y-4">
@@ -150,10 +161,10 @@ export function PaceTool() {
               type="text"
               inputMode="decimal"
               value={distance}
-              onChange={(e) => setDistance(e.target.value)}
+              onChange={(e) => set({ distance: e.target.value })}
               className="flex-1"
             />
-            <Select value={unit} onValueChange={(v) => setUnit(v as 'km' | 'mi')}>
+            <Select value={unit} onValueChange={(v) => set({ unit: v as 'km' | 'mi' })}>
               <SelectTrigger className="w-24" aria-label="Distance unit">
                 <SelectValue />
               </SelectTrigger>
@@ -166,15 +177,15 @@ export function PaceTool() {
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="pace-h">Hours</Label>
-          <Input id="pace-h" type="text" inputMode="numeric" value={hh} onChange={(e) => setHh(e.target.value)} />
+          <Input id="pace-h" type="text" inputMode="numeric" value={hh} onChange={(e) => set({ hh: e.target.value })} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="pace-m">Minutes</Label>
-          <Input id="pace-m" type="text" inputMode="numeric" value={mm} onChange={(e) => setMm(e.target.value)} />
+          <Input id="pace-m" type="text" inputMode="numeric" value={mm} onChange={(e) => set({ mm: e.target.value })} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="pace-s">Seconds</Label>
-          <Input id="pace-s" type="text" inputMode="numeric" value={ss} onChange={(e) => setSs(e.target.value)} />
+          <Input id="pace-s" type="text" inputMode="numeric" value={ss} onChange={(e) => set({ ss: e.target.value })} />
         </div>
       </div>
 
@@ -256,7 +267,7 @@ export function PaceTool() {
                 <button
                   key={r.label}
                   type="button"
-                  onClick={() => setRacePick(i)}
+                  onClick={() => set({ racePick: i })}
                   aria-pressed={raceIdx === i}
                   aria-label={`Show kilometre splits for the ${r.label}`}
                   data-testid={raceIdx === i ? 'pace-split-active' : undefined}
@@ -335,7 +346,7 @@ export function PaceTool() {
         training block. Splits assume an even pace; real races pacing negative or positive split differently.
       </p>
 
-      <PrivacyStrip detail="Pace, splits and predictions are computed in this tab per keystroke — your runs are not stored and not sent anywhere." />
+      <PrivacyStrip detail="Pace, splits and predictions are computed in this tab per keystroke — nothing is sent anywhere. The distance, clock fields and split-table pin are saved only in this browser (sow-pace-settings-v1); Clear all resets them." />
     </div>
   )
 }

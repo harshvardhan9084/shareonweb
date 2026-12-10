@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 // ------------------------------------------------------------------- rng -----
 
@@ -201,6 +202,19 @@ const FIELDS: FieldSpec[] = [
   { key: 'color', label: 'Color (hex)', defaultOn: false },
 ]
 
+const FIELD_DEFAULTS: Record<string, boolean> = Object.fromEntries(
+  FIELDS.map((f) => [f.key, f.defaultOn]),
+)
+
+// Persisted control settings (sow-fakedata-settings-v1): locale, record
+// count and the field set. The seed is NOT one of them — it stays in tab
+// memory, so each visit rolls fresh unless you retype it.
+const DEFAULTS = {
+  localeId: 'en',
+  count: 10,
+  fieldOn: FIELD_DEFAULTS,
+}
+
 type Row = Record<string, string | number>
 
 function generateRow(rng: Rng, locale: LocaleBank, on: Set<string>, nowYear: number | null): Row {
@@ -267,12 +281,13 @@ function toCsv(rows: Row[]): string {
 // -------------------------------------------------------------------- ui -----
 
 export function FakeDataTool() {
-  const [localeId, setLocaleId] = useState('en')
-  const [count, setCount] = useState(10)
+  // Locale, count and field set persist (see DEFAULTS); the seed stays
+  // session-only.
+  const [settings, set] = useToolSettings('fakedata', DEFAULTS)
+  const localeId = settings.localeId
+  const count = settings.count
+  const fieldOn = settings.fieldOn
   const [seedText, setSeedText] = useState('shareonweb')
-  const [fieldOn, setFieldOn] = useState<Record<string, boolean>>(
-    () => Object.fromEntries(FIELDS.map((f) => [f.key, f.defaultOn])),
-  )
   const [copied, setCopied] = useState(false)
 
   // The device year fills in after mount (deferred probe — no sync setState
@@ -331,7 +346,7 @@ export function FakeDataTool() {
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
             <Label htmlFor="fd-locale">Name locale</Label>
-            <Select value={localeId} onValueChange={setLocaleId}>
+            <Select value={localeId} onValueChange={(v) => set({ localeId: v })}>
               <SelectTrigger id="fd-locale" className="w-full">
                 <SelectValue />
               </SelectTrigger>
@@ -352,7 +367,7 @@ export function FakeDataTool() {
               value={count}
               onChange={(e) => {
                 const n = Number(e.target.value)
-                if (!Number.isNaN(n)) setCount(Math.floor(n))
+                if (!Number.isNaN(n)) set({ count: Math.floor(n) })
               }}
             />
           </div>
@@ -378,8 +393,8 @@ export function FakeDataTool() {
             {FIELDS.map((f) => (
               <label key={f.key} className="flex items-center gap-2 text-sm">
                 <Switch
-                  checked={fieldOn[f.key]}
-                  onCheckedChange={(v) => setFieldOn((prev) => ({ ...prev, [f.key]: v }))}
+                  checked={fieldOn[f.key] ?? false}
+                  onCheckedChange={(v) => set({ fieldOn: { ...fieldOn, [f.key]: v } })}
                   aria-label={`Include ${f.label}`}
                 />
                 {f.label}
@@ -387,7 +402,7 @@ export function FakeDataTool() {
             ))}
           </div>
         </div>
-        <PrivacyStrip detail="Every value is fabricated on this device from a seeded generator, and every fake identifier stays inside officially reserved space: e-mails use the IANA-reserved example.* domains, phones are the 555-01XX fictional exchange or a leading-zero (undialable) format, IPs are RFC 5737 documentation blocks. Nothing maps to a real person, and the same seed rebuilds the same dataset." />
+        <PrivacyStrip detail="Every value is fabricated on this device from a seeded generator, and every fake identifier stays inside officially reserved space: e-mails use the IANA-reserved example.* domains, phones are the 555-01XX fictional exchange or a leading-zero (undialable) format, IPs are RFC 5737 documentation blocks. Nothing maps to a real person, and the same seed rebuilds the same dataset. Your locale, record count and field set persist in this browser (sow-fakedata-settings-v1); the seed stays in tab memory." />
       </div>
 
       {/* table */}

@@ -9,13 +9,20 @@
 // most trustworthy at 1–6 reps, and nothing here replaces a properly
 // supervised true 1RM test.
 
-import { useState } from 'react'
 import { Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
+
+// Weight, unit and reps persist under sow-orm-settings-v1 — a reopened tool
+// shows the set you were programming around. Training numbers are not
+// secrets; Clear all restores these defaults. No formula-choice control
+// exists in this tool: all four formulas plus the consensus always print
+// side by side, so there is no formula pref to persist.
+const DEFAULTS = { weight: '100', unit: 'kg' as 'kg' | 'lb', reps: '5' }
 
 function num(v: string): number {
   const n = Number.parseFloat(v.replace(/,/g, ''))
@@ -54,9 +61,8 @@ const TRAINING: Array<{ pct: number; reps: string; zone: string }> = [
 ]
 
 export function OneRepMaxTool() {
-  const [weight, setWeight] = useState('100')
-  const [unit, setUnit] = useState<'kg' | 'lb'>('kg')
-  const [reps, setReps] = useState('5')
+  const [settings, set] = useToolSettings('orm', DEFAULTS)
+  const { weight, unit, reps } = settings
 
   const w = num(weight)
   const r = num(reps)
@@ -75,7 +81,7 @@ export function OneRepMaxTool() {
     { name: 'Lombardi', value: lo, note: 'w × reps^0.10 — the power-law outlier' },
   ]
 
-  const clearAll = () => { setWeight('100'); setUnit('kg'); setReps('5') }
+  const clearAll = () => { set({ weight: '100', unit: 'kg', reps: '5' }) }
 
   return (
     <div className="space-y-4">
@@ -93,10 +99,10 @@ export function OneRepMaxTool() {
               type="text"
               inputMode="decimal"
               value={weight}
-              onChange={(e) => setWeight(e.target.value)}
+              onChange={(e) => set({ weight: e.target.value })}
               className="flex-1"
             />
-            <Select value={unit} onValueChange={(v) => setUnit(v as 'kg' | 'lb')}>
+            <Select value={unit} onValueChange={(v) => set({ unit: v as 'kg' | 'lb' })}>
               <SelectTrigger className="w-20" aria-label="Weight unit">
                 <SelectValue />
               </SelectTrigger>
@@ -115,7 +121,7 @@ export function OneRepMaxTool() {
             min={1}
             max={20}
             value={reps}
-            onChange={(e) => setReps(e.target.value)}
+            onChange={(e) => set({ reps: e.target.value })}
           />
         </div>
         <p className="text-xs text-muted-foreground">
@@ -177,7 +183,7 @@ export function OneRepMaxTool() {
         sleep and bar speed all move the number day to day.
       </p>
 
-      <PrivacyStrip detail="The math runs in this tab per keystroke — your lifts are not stored and not sent anywhere." />
+      <PrivacyStrip detail="The math runs in this tab per keystroke — nothing is sent anywhere. The weight, unit and reps are saved only in this browser (sow-orm-settings-v1); Clear all resets them." />
     </div>
   )
 }

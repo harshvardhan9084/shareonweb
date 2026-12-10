@@ -15,6 +15,14 @@ import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
+
+// Persisted control settings: which generator (sub-tool) was last open.
+type SubTool = 'gradient' | 'shadow' | 'radius'
+
+const DEFAULTS = {
+  tab: 'gradient' as SubTool,
+}
 
 // ---------------------------------------------------------------- helpers ----
 
@@ -240,7 +248,7 @@ function GradientTab() {
           }}
           aria-label="Gradient preview"
         />
-        <PrivacyStrip detail="The preview applies the exact style string you copy — same state, no rendering gap." />
+        <PrivacyStrip detail="The preview applies the exact style string you copy — same state, no rendering gap. Your last generator stays selected in this browser (sow-csstools-settings-v1); the colors and values live in tab memory only." />
       </div>
     </div>
   )
@@ -381,7 +389,7 @@ function ShadowTab() {
         <div className="flex min-h-[280px] items-center justify-center rounded-lg bg-background/60 p-10">
           <div className="size-36 rounded-xl bg-card" style={{ boxShadow: css.replace(/^box-shadow:\s*/, '').replace(/;\s*$/, '').replace(/\n\s*/g, ' ') }} aria-label="Box shadow preview" />
         </div>
-        <PrivacyStrip detail="Layers composite in the order listed, exactly like the CSS cascade applies them." />
+        <PrivacyStrip detail="Layers composite in the order listed, exactly like the CSS cascade applies them. Your last generator stays selected in this browser (sow-csstools-settings-v1); the layers live in tab memory only." />
       </div>
     </div>
   )
@@ -452,7 +460,7 @@ function RadiusTab() {
             aria-label="Border radius preview"
           />
         </div>
-        <PrivacyStrip detail="The preview clamps corners to 100 px so extreme values stay visible; the copied CSS keeps the true numbers." />
+        <PrivacyStrip detail="The preview clamps corners to 100 px so extreme values stay visible; the copied CSS keeps the true numbers. Your last generator stays selected in this browser (sow-csstools-settings-v1); the corner values live in tab memory only." />
       </div>
     </div>
   )
@@ -461,9 +469,12 @@ function RadiusTab() {
 // ------------------------------------------------------------------- root ----
 
 export function CssToolsTool() {
+  // Control settings persist (sow-csstools-settings-v1): the sub-tool you
+  // used last is the one you land on.
+  const [settings, set] = useToolSettings('csstools', DEFAULTS)
   return (
     <div className="space-y-4">
-      <Tabs defaultValue="gradient">
+      <Tabs value={settings.tab} onValueChange={(v) => set({ tab: v as SubTool })}>
         <TabsList aria-label="CSS generator">
           <TabsTrigger value="gradient">Gradient</TabsTrigger>
           <TabsTrigger value="shadow">Box shadow</TabsTrigger>

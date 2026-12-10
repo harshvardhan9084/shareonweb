@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import type { Book, Rendition, NavItem } from 'epubjs'
 
 interface TocEntry {
@@ -17,6 +18,15 @@ interface TocEntry {
   href: string
   depth: number
 }
+
+/** Reader preferences worth remembering. Theme and scroll mode have no
+ *  controls in this reader (paginated flow, fixed typography theme), so only
+ *  the text size is stored. */
+interface EpubViewSettings {
+  fontSize: number
+}
+
+const DEFAULTS: EpubViewSettings = { fontSize: 16 }
 
 /** Pure recursive TOC flattener — module scope, so openBook's dependency
  *  list stays honest (nothing component-scoped to close over). */
@@ -35,7 +45,10 @@ export function EpubViewTool() {
   const [error, setError] = useState<string | null>(null)
   const [toc, setToc] = useState<TocEntry[]>([])
   const [showToc, setShowToc] = useState(false)
-  const [fontSize, setFontSize] = useState(16)
+  // Text size persists (sow-epubview-settings-v1) so every book opens at
+  // the size you left. The book itself never persists.
+  const [settings, setSettings] = useToolSettings<EpubViewSettings>('epubview', DEFAULTS)
+  const fontSize = settings.fontSize
   const [progress, setProgress] = useState(0)
   const [section, setSection] = useState('')
   const [meta, setMeta] = useState<{ title?: string; creator?: string }>({})
@@ -150,7 +163,7 @@ export function EpubViewTool() {
     setToc([])
     setMeta({})
     setError(null)
-    setFontSize(16)
+    // The text size is a persisted reader preference — it survives Close.
   }
 
   async function go(dir: -1 | 1) {
@@ -218,11 +231,11 @@ export function EpubViewTool() {
           Next <ChevronRight className="size-4" aria-hidden="true" />
         </Button>
         <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
-        <Button size="sm" variant="ghost" aria-label="Smaller text" disabled={fontSize <= 12} onClick={() => setFontSize((s) => Math.max(12, s - 1))}>
+        <Button size="sm" variant="ghost" aria-label="Smaller text" disabled={fontSize <= 12} onClick={() => setSettings({ fontSize: Math.max(12, fontSize - 1) })}>
           <Minus className="size-4" aria-hidden="true" />
         </Button>
         <span className="text-xs text-muted-foreground" aria-live="polite">{fontSize}px</span>
-        <Button size="sm" variant="ghost" aria-label="Larger text" disabled={fontSize >= 28} onClick={() => setFontSize((s) => Math.min(28, s + 1))}>
+        <Button size="sm" variant="ghost" aria-label="Larger text" disabled={fontSize >= 28} onClick={() => setSettings({ fontSize: Math.min(28, fontSize + 1) })}>
           <Plus className="size-4" aria-hidden="true" />
         </Button>
         <span className="ml-auto text-xs text-muted-foreground">Progress {progress}%</span>
@@ -269,7 +282,7 @@ export function EpubViewTool() {
       <p className="mt-3 text-xs text-muted-foreground">
         Tip: the left and right arrow keys also turn pages.
       </p>
-      <PrivacyStrip detail="Your book is rendered in this tab with epub.js — no account, no upload, no tracking." />
+      <PrivacyStrip detail="Your book is rendered in this tab with epub.js — no account, no upload, no tracking. Your text-size choice stays in this browser (sow-epubview-settings-v1); the book never does." />
     </div>
   )
 }

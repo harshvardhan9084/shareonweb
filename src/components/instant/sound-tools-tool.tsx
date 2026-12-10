@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 // ---------------------------------------------------------------- shared
@@ -29,6 +30,32 @@ const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A'
 interface GuitarString {
   name: string
   freq: number
+}
+
+/** Panel settings remembered between visits: the tone generator, the meter's
+ *  calibration offset (re-entering it every visit would be repeated input —
+ *  it is calibrated once against a real meter) and the metronome defaults.
+ *  Mic streams, audio contexts and run state stay per-session by design. */
+interface SoundSettings {
+  toneFreq: number
+  toneWave: 'sine' | 'square' | 'sawtooth' | 'triangle'
+  toneGain: number
+  calibration: number
+  bpm: number
+  beatsPerBar: number
+  accent: boolean
+}
+
+// Module-scope constant: the hook merges stored settings over it and its
+// identity is part of the hook's memo deps — never inline an object literal.
+const DEFAULTS: SoundSettings = {
+  toneFreq: 440,
+  toneWave: 'sine',
+  toneGain: 0.3,
+  calibration: 100,
+  bpm: 120,
+  beatsPerBar: 4,
+  accent: true,
 }
 
 const STRINGS: GuitarString[] = [
@@ -112,13 +139,18 @@ function autoCorrelate(buf: Float32Array, sampleRate: number): number {
 export function SoundToolsTool() {
   const [tab, setTab] = useState('meter')
 
+  // panel settings, persisted in this browser (sow-soundtools-settings-v1)
+  // and restored on mount — a second visit never re-enters the tone, the
+  // calibration offset or the metronome defaults
+  const [settings, set] = useToolSettings('soundtools', DEFAULTS)
+  const { toneFreq, toneWave, toneGain, calibration, bpm, beatsPerBar, accent } = settings
+
   // ---- meter state
   const [meterOn, setMeterOn] = useState(false)
   const [meterError, setMeterError] = useState<string | null>(null)
   const [dbfs, setDbfs] = useState<number | null>(null)
   const [peak, setPeak] = useState(-100)
   const [stats, setStats] = useState<{ min: number; max: number; avg: number; n: number } | null>(null)
-  const [calibration, setCalibration] = useState(100)
   const meterRefs = useRef<{
     ctx: AudioContext | null
     stream: MediaStream | null
@@ -129,10 +161,7 @@ export function SoundToolsTool() {
     max: number
   }>({ ctx: null, stream: null, raf: 0, sum: 0, count: 0, min: 100, max: -100 })
 
-  // ---- tone state
-  const [toneFreq, setToneFreq] = useState(440)
-  const [toneWave, setToneWave] = useState<OscillatorType>('sine')
-  const [toneGain, setToneGain] = useState(0.3)
+  // ---- tone state (frequency, waveform and volume come from settings)
   const [toneOn, setToneOn] = useState(false)
   const toneRefs = useRef<{ ctx: AudioContext | null; osc: OscillatorNode | null; gain: GainNode | null }>({
     ctx: null,
@@ -151,10 +180,7 @@ export function SoundToolsTool() {
     last: 0,
   })
 
-  // ---- metronome state
-  const [bpm, setBpm] = useState(120)
-  const [beatsPerBar, setBeatsPerBar] = useState(4)
-  const [accent, setAccent] = useState(true)
+  // ---- metronome state (tempo, meter and accent come from settings)
   const [metroOn, setMetroOn] = useState(false)
   const [beatFlash, setBeatFlash] = useState(-1)
   const [taps, setTaps] = useState<number[]>([])
@@ -340,19 +366,19 @@ export function SoundToolsTool() {
   }
 
   function changeToneFreq(f: number) {
-    setToneFreq(f)
+    set({ toneFreq: f })
     const t = toneRefs.current
     if (t.ctx && t.osc) t.osc.frequency.setTargetAtTime(f, t.ctx.currentTime, 0.01)
   }
 
-  function changeToneWave(w: OscillatorType) {
-    setToneWave(w)
+  function changeToneWave(w: SoundSettings['toneWave']) {
+    set({ toneWave: w })
     const t = toneRefs.current
     if (t.osc) t.osc.type = w
   }
 
   function changeToneGain(g: number) {
-    setToneGain(g)
+    set({ toneGain: g })
     const t = toneRefs.current
     if (t.ctx && t.gain) t.gain.gain.setTargetAtTime(g, t.ctx.currentTime, 0.01)
   }
@@ -460,7 +486,7 @@ export function SoundToolsTool() {
       for (let i = 1; i < next.length; i++) intervals.push(next[i] - next[i - 1])
       const avg = intervals.reduce((s, v) => s + v, 0) / intervals.length
       const detected = Math.round(60000 / avg)
-      if (detected >= 20 && detected <= 300) setBpm(detected)
+      if (detected >= 20 && detected <= 300) set({ bpm: detected })
     }
   }
 
@@ -548,7 +574,7 @@ export function SoundToolsTool() {
                   max={140}
                   step={1}
                   value={calibration}
-                  onChange={(e) => setCalibration(Number.parseInt(e.target.value, 10))}
+                  onChange={(e) => set({ calibration: Number.parseInt(e.target.value, 10) })}
                   className="w-full"
                 />
               </div>
@@ -610,7 +636,7 @@ export function SoundToolsTool() {
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="sound-wave">Waveform</Label>
-                <Select value={toneWave} onValueChange={(v) => changeToneWave(v as OscillatorType)}>
+                <Select value={toneWave} onValueChange={(v) => changeToneWave(v as SoundSettings['toneWave'])}>
                   <SelectTrigger id="sound-wave" aria-label="Waveform">
                     <SelectValue />
                   </SelectTrigger>
@@ -736,7 +762,7 @@ export function SoundToolsTool() {
                   value={bpm}
                   onChange={(e) => {
                     const v = Number.parseInt(e.target.value, 10)
-                    if (Number.isFinite(v) && v >= 20 && v <= 300) setBpm(v)
+                    if (Number.isFinite(v) && v >= 20 && v <= 300) set({ bpm: v })
                   }}
                   className="w-28"
                 />
@@ -748,7 +774,7 @@ export function SoundToolsTool() {
                   max={300}
                   step={1}
                   value={bpm}
-                  onChange={(e) => setBpm(Number.parseInt(e.target.value, 10))}
+                  onChange={(e) => set({ bpm: Number.parseInt(e.target.value, 10) })}
                   className="w-full"
                   aria-label="Tempo slider"
                 />
@@ -793,7 +819,7 @@ export function SoundToolsTool() {
               <div className="space-y-3 text-sm">
                 <div className="flex items-center gap-3">
                   <Label htmlFor="sound-bpb" className="w-28">Beats per bar</Label>
-                  <Select value={String(beatsPerBar)} onValueChange={(v) => setBeatsPerBar(Number.parseInt(v, 10))}>
+                  <Select value={String(beatsPerBar)} onValueChange={(v) => set({ beatsPerBar: Number.parseInt(v, 10) })}>
                     <SelectTrigger id="sound-bpb" className="w-24" aria-label="Beats per bar">
                       <SelectValue />
                     </SelectTrigger>
@@ -807,7 +833,7 @@ export function SoundToolsTool() {
                   </Select>
                 </div>
                 <label className="flex items-center gap-3">
-                  <Switch checked={accent} onCheckedChange={setAccent} aria-label="Accent the first beat" />
+                  <Switch checked={accent} onCheckedChange={(v) => set({ accent: v })} aria-label="Accent the first beat" />
                   <span className="text-foreground/90">Accent the first beat</span>
                 </label>
               </div>
@@ -821,7 +847,7 @@ export function SoundToolsTool() {
         </TabsContent>
       </Tabs>
 
-      <PrivacyStrip detail="All four modes run on this device: the microphone stream is analysed in memory and never recorded, the tone and clicks are generated locally, and nothing is sent over the network." />
+      <PrivacyStrip detail="All four modes run on this device: the microphone stream is analysed in memory and never recorded, the tone and clicks are generated locally, and nothing is sent over the network. Your tone, calibration and metronome settings stay in this browser (sow-soundtools-settings-v1); nothing else is stored." />
     </div>
   )
 }

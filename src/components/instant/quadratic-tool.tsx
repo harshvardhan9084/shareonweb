@@ -16,6 +16,13 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
+
+// Coefficients persist under sow-quadratic-settings-v1 — reopening the tool
+// restores the equation you were working on. There is no separate decimals
+// control or step-by-step toggle in this tool (the steps always print, the
+// precision is fixed at 6 decimals), so nothing else belongs in the draft.
+const DEFAULTS = { a: '1', b: '-3', c: '2' }
 
 function num(v: string): number {
   const n = Number.parseFloat(v.replace(/,/g, ''))
@@ -44,9 +51,8 @@ interface RootSet {
 }
 
 export function QuadraticTool() {
-  const [a, setA] = useState('1')
-  const [b, setB] = useState('-3')
-  const [c, setC] = useState('2')
+  const [settings, set] = useToolSettings('quadratic', DEFAULTS)
+  const { a, b, c } = settings
 
   const av = num(a)
   const bv = num(b)
@@ -173,22 +179,22 @@ export function QuadraticTool() {
         `${opensUp ? 'a > 0 → the parabola opens upward and the vertex is the minimum' : 'a < 0 → the parabola opens downward and the vertex is the maximum'}`,
       ].filter(Boolean)
 
-  const clearAll = () => { setA('1'); setB('-3'); setC('2') }
+  const clearAll = () => { set({ a: '1', b: '-3', c: '2' }) }
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-4">
         <div className="space-y-1.5">
           <Label htmlFor="quad-a">a (x²)</Label>
-          <Input id="quad-a" type="text" inputMode="decimal" value={a} onChange={(e) => setA(e.target.value)} className="w-24 text-center" />
+          <Input id="quad-a" type="text" inputMode="decimal" value={a} onChange={(e) => set({ a: e.target.value })} className="w-24 text-center" />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="quad-b">b (x)</Label>
-          <Input id="quad-b" type="text" inputMode="decimal" value={b} onChange={(e) => setB(e.target.value)} className="w-24 text-center" />
+          <Input id="quad-b" type="text" inputMode="decimal" value={b} onChange={(e) => set({ b: e.target.value })} className="w-24 text-center" />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="quad-c">c (constant)</Label>
-          <Input id="quad-c" type="text" inputMode="decimal" value={c} onChange={(e) => setC(e.target.value)} className="w-24 text-center" />
+          <Input id="quad-c" type="text" inputMode="decimal" value={c} onChange={(e) => set({ c: e.target.value })} className="w-24 text-center" />
         </div>
         <p className="flex-1 text-xs text-muted-foreground">
           {valid ? (
@@ -328,7 +334,7 @@ export function QuadraticTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="The solve, the steps and the plot are computed and drawn in this tab per keystroke — the coefficients never leave the page." />
+      <PrivacyStrip detail="The solve, the steps and the plot are computed and drawn in this tab per keystroke — nothing is sent anywhere. The three coefficients are saved only in this browser (sow-quadratic-settings-v1); Clear all resets them." />
     </div>
   )
 }

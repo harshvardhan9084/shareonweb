@@ -13,6 +13,7 @@ import {
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { DropZone, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import type { WorkBook, WorkSheet } from 'xlsx'
 
 type Kind = 'docx' | 'sheet' | 'csv'
@@ -22,6 +23,16 @@ interface Grid {
   totalRows: number
   totalCols: number
 }
+
+/** The one view preference this viewer exposes: how many rows the
+ *  spreadsheet grid shows before expanding. There is no zoom or page-fit
+ *  control here (the DOCX frame and the grid scroll natively), so this is
+ *  the only setting stored. */
+interface OfficeViewSettings {
+  rowsShown: 150 | 3000
+}
+
+const DEFAULTS: OfficeViewSettings = { rowsShown: 150 }
 
 const DOCX_IFRAME_CSS = `
   body { font-family: Georgia, 'Times New Roman', serif; line-height: 1.65; color: #1a1a1a;
@@ -44,9 +55,13 @@ export function OfficeViewTool() {
   // Shared busy flag for the four download/conversion buttons: a failed chunk
   // import or a big-sheet write no longer looks (or double-fires) like a dead click.
   const [exporting, setExporting] = useState(false)
+  // View pref persists (sow-officeview-settings-v1): the row limit carries
+  // to the next spreadsheet. The file never persists.
+  const [settings, setSettings] = useToolSettings<OfficeViewSettings>('officeview', DEFAULTS)
+  const showAllRows = settings.rowsShown > 150
   /** The parsed SheetJS workbook, kept so tabs/exports don't re-read the file. */
   const wbRef = useRef<WorkBook | null>(null)
-  const rowsShownRef = useRef(150)
+  const rowsShownRef = useRef<150 | 3000>(150)
 
   // docx state
   const [html, setHtml] = useState<string | null>(null)
@@ -57,8 +72,6 @@ export function OfficeViewTool() {
   const [sheetNames, setSheetNames] = useState<string[]>([])
   const [activeSheet, setActiveSheet] = useState('')
   const [grid, setGrid] = useState<Grid | null>(null)
-  const [showAllRows, setShowAllRows] = useState(false)
-  const [rowsShown, setRowsShown] = useState(150)
 
   function reset() {
     setFile(null)
@@ -69,7 +82,6 @@ export function OfficeViewTool() {
     setSheetNames([])
     setActiveSheet('')
     setGrid(null)
-    setShowAllRows(false)
     setError(null)
     setCopied(false)
     wbRef.current = null
@@ -102,8 +114,9 @@ export function OfficeViewTool() {
     setLoading(true)
     setError(null)
     setKind(asCsv ? 'csv' : 'sheet')
-    setRowsShown(150)
-    setShowAllRows(false)
+    // The persisted row pref applies from the first render of every sheet.
+    const initial = settings.rowsShown
+    rowsShownRef.current = initial
     try {
       const XLSX = await import('xlsx')
       const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true })
@@ -116,8 +129,7 @@ export function OfficeViewTool() {
       }
       setSheetNames(names)
       setActiveSheet(names[0])
-      rowsShownRef.current = 150
-      await renderSheet(wb, names[0], 150)
+      await renderSheet(wb, names[0], initial)
     } catch {
       setError(asCsv
         ? 'Could not parse this CSV — check the encoding and delimiter (comma or semicolon are auto-detected).'
@@ -140,7 +152,7 @@ export function OfficeViewTool() {
       blankrows: false,
     })
     const cols = matrix.reduce((m, r) => Math.max(m, r.length), 0)
-    const cap = limit ?? rowsShown
+    const cap = limit ?? rowsShownRef.current
     setGrid({
       rows: matrix.slice(0, cap).map((r) => (Array.from({ length: cols }, (_, c) => String(r[c] ?? '')))),
       totalRows: matrix.length,
@@ -150,7 +162,6 @@ export function OfficeViewTool() {
 
   async function switchSheet(name: string) {
     setActiveSheet(name)
-    setShowAllRows(false)
     const wb = wbRef.current
     if (wb) await renderSheet(wb, name, rowsShownRef.current)
   }
@@ -159,9 +170,9 @@ export function OfficeViewTool() {
     const wb = wbRef.current
     if (!wb) return
     const next = showAllRows ? 150 : 3000
+    // Persisted: the next spreadsheet opens at the same row limit.
+    setSettings({ rowsShown: next })
     rowsShownRef.current = next
-    setRowsShown(next)
-    setShowAllRows(next > 150)
     await renderSheet(wb, activeSheet, next)
   }
 
@@ -367,7 +378,7 @@ export function OfficeViewTool() {
         </p>
       )}
 
-      <PrivacyStrip detail="Parsing happens entirely in this tab (mammoth for DOCX, SheetJS for spreadsheets). The file is never uploaded." />
+      <PrivacyStrip detail="Parsing happens entirely in this tab (mammoth for DOCX, SheetJS for spreadsheets). The file is never uploaded. Your row-limit choice stays in this browser (sow-officeview-settings-v1); the file never does." />
     </div>
   )
 }

@@ -34,6 +34,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PrivacyStrip, formatBytes } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 /* ---------------------------------- types --------------------------------- */
 
@@ -82,6 +83,27 @@ const BG_SWAPS: Array<{ id: string; label: string; color: string }> = [
   { id: 'red', label: 'Red', color: '#dc2626' },
   { id: 'blurred', label: 'Blur', color: 'blur' },
 ]
+
+/** Settings that persist under sow-bgremove-settings-v1: the engine choice,
+ *  the key color and tolerance, and the background-replacement choice. The
+ *  image itself never persists — it is the payload. */
+interface BgRemoveSettings {
+  mode: Mode
+  keyColor: string
+  tolerance: number
+  bgChoice: string
+  bgCustom: string
+  bgBlur: number
+}
+
+const DEFAULTS: BgRemoveSettings = {
+  mode: 'ai',
+  keyColor: '#ffffff',
+  tolerance: 28,
+  bgChoice: 'transparent',
+  bgCustom: '#ffffff',
+  bgBlur: 12,
+}
 
 /* Chip dot fill for a background option: checkerboard for transparent, a
    soft gradient to suggest blur, the color itself otherwise. */
@@ -283,7 +305,11 @@ async function buildSampleFile(scene: SampleScene): Promise<File | null> {
 /* -------------------------------- component ------------------------------- */
 
 export function BgRemoveTool() {
-  const [mode, setMode] = useState<Mode>('ai')
+  // Settings memory (sow-bgremove-settings-v1): engine, key color, tolerance
+  // and background choice restore on reopen. The file, its URL and the
+  // cutout stay in useState/refs — payload, not panel.
+  const [settings, set] = useToolSettings<BgRemoveSettings>('bgremove', DEFAULTS)
+  const { mode, keyColor, tolerance, bgChoice, bgCustom, bgBlur } = settings
   const [file, setFile] = useState<File | null>(null)
   const [srcUrl, setSrcUrl] = useState<string | null>(null)
   const [resultUrl, setResultUrl] = useState<string | null>(null)
@@ -291,11 +317,6 @@ export function BgRemoveTool() {
   const [phase, setPhase] = useState<Phase>('idle')
   const [statusText, setStatusText] = useState<string>(IDLE_STATUS.ai)
   const [compare, setCompare] = useState(50)
-  const [keyColor, setKeyColor] = useState('#ffffff')
-  const [tolerance, setTolerance] = useState(28)
-  const [bgChoice, setBgChoice] = useState<string>('transparent')
-  const [bgCustom, setBgCustom] = useState('#ffffff')
-  const [bgBlur, setBgBlur] = useState(12)
   const [compositeUrl, setCompositeUrl] = useState<string | null>(null)
   const [compositeBlob, setCompositeBlob] = useState<Blob | null>(null)
   const [bgSwapState, setBgSwapState] = useState<'idle' | 'working' | 'ready' | 'failed'>('idle')
@@ -428,6 +449,19 @@ export function BgRemoveTool() {
 
   const busy = phase === 'engine' || phase === 'processing'
 
+  /* The status line initializes with the AI engine's idle text, but the
+     persisted engine may restore as solid-key after mount (settings land in
+     a deferred task). This corrects an UNTOUCHED idle line to match the
+     restored engine — a custom line ("Cutout from the previous engine is
+     still shown…", a run's result, an error) is never rewritten. */
+  useEffect(() => {
+    if (phase !== 'idle') return
+    const t = window.setTimeout(() => {
+      setStatusText((cur) => (cur === IDLE_STATUS.ai || cur === IDLE_STATUS.key ? IDLE_STATUS[mode] : cur))
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [mode, phase])
+
   const downloadName = useMemo(() => {
     const base = (file?.name ?? 'image').replace(/\.[^.]+$/, '')
     return `${base}-cutout.png`
@@ -488,11 +522,11 @@ export function BgRemoveTool() {
         (acc, c2) => [acc[0] + c2[0] / 4, acc[1] + c2[1] / 4, acc[2] + c2[2] / 4] as [number, number, number],
         [0, 0, 0] as [number, number, number],
       )
-      setKeyColor(rgbToHex(avg[0], avg[1], avg[2]))
+      set({ keyColor: rgbToHex(avg[0], avg[1], avg[2]) })
     } catch {
       /* sampling is best-effort; the manual color input remains */
     }
-  }, [])
+  }, [set])
 
   const runKey = useCallback(
     async (color: string, tol: number) => {
@@ -732,7 +766,7 @@ export function BgRemoveTool() {
   const switchMode = useCallback(
     (next: Mode) => {
       if (next === mode) return
-      setMode(next)
+      set({ mode: next })
       setPhase('idle')
       /* Parked engine work belongs to the mode it was parked in — the
          toggle is explicit intent, so drop it. (Key mode re-keys the
@@ -750,7 +784,7 @@ export function BgRemoveTool() {
           : IDLE_STATUS[next],
       )
     },
-    [mode, resultBlob],
+    [mode, resultBlob, set],
   )
 
   /* Paste-from-clipboard support (Ctrl+V pastes a screenshot straight in). */
@@ -857,8 +891,8 @@ export function BgRemoveTool() {
                 type="color"
                 value={keyColor}
                 onChange={(e) => {
+                  set({ keyColor: e.target.value })
                   userPickedColorRef.current = true
-                  setKeyColor(e.target.value)
                 }}
                 data-testid="bg-key-color"
                 className="h-11 w-14 cursor-pointer rounded border border-border bg-card"
@@ -884,7 +918,7 @@ export function BgRemoveTool() {
                 min={2}
                 max={80}
                 value={tolerance}
-                onChange={(e) => setTolerance(Number(e.target.value))}
+                onChange={(e) => set({ tolerance: Number(e.target.value) })}
                 data-testid="bg-tolerance"
                 className="mt-2 w-full cursor-pointer accent-primary"
               />
@@ -1015,8 +1049,8 @@ export function BgRemoveTool() {
                     type="button"
                     aria-pressed={bgChoice === s.color}
                     onClick={() => {
-                      setBgChoice(s.color)
-                      if (/^#[0-9a-f]{6}$/i.test(s.color)) setBgCustom(s.color)
+                      set({ bgChoice: s.color })
+                      if (/^#[0-9a-f]{6}$/i.test(s.color)) set({ bgCustom: s.color })
                     }}
                     data-testid={`bg-bgswap-${s.id}`}
                     className={`inline-flex min-h-[44px] items-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors ${
@@ -1040,8 +1074,7 @@ export function BgRemoveTool() {
                     type="color"
                     value={bgCustom}
                     onChange={(e) => {
-                      setBgCustom(e.target.value)
-                      setBgChoice(e.target.value)
+                      set({ bgCustom: e.target.value, bgChoice: e.target.value })
                     }}
                     data-testid="bg-bgswap-custom"
                     aria-label="Custom background color"
@@ -1053,9 +1086,9 @@ export function BgRemoveTool() {
                     value={bgCustom}
                     onChange={(e) => {
                       const v = e.target.value
-                      setBgCustom(v)
+                      set({ bgCustom: v })
                       const m = /^#?([0-9a-f]{6})$/i.exec(v.trim())
-                      if (m) setBgChoice(`#${m[1].toLowerCase()}`)
+                      if (m) set({ bgChoice: `#${m[1].toLowerCase()}` })
                     }}
                     placeholder="#336699"
                     aria-label="Custom background color as hex"
@@ -1075,7 +1108,7 @@ export function BgRemoveTool() {
                     max={40}
                     step={1}
                     value={bgBlur}
-                    onChange={(e) => setBgBlur(Number(e.target.value))}
+                    onChange={(e) => set({ bgBlur: Number(e.target.value) })}
                     aria-label="Background blur strength"
                     data-testid="bg-blur-strength"
                     className="mt-2 w-full cursor-pointer accent-primary"
@@ -1125,7 +1158,7 @@ export function BgRemoveTool() {
         </div>
       ) : null}
 
-      <PrivacyStrip detail="Both engines run in this tab: the solid-key math is plain canvas code, and the AI model (fetched once from the vendor CDN) segments locally. Your image is never uploaded — there is no upload code on this page." />
+      <PrivacyStrip detail="Both engines run in this tab: the solid-key math is plain canvas code, and the AI model (fetched once from the vendor CDN) segments locally. Your image is never uploaded — there is no upload code on this page. Your engine, key and background settings stay in this browser (sow-bgremove-settings-v1); your image never does." />
     </div>
   )
 }

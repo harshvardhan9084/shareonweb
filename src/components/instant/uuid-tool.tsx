@@ -20,6 +20,19 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
+
+type IdType = 'v4' | 'v7' | 'ulid'
+
+// Persisted generation settings (sow-uuid-settings-v1) — the format choices
+// only; generated IDs are random output, never stored.
+const DEFAULTS = {
+  type: 'v4' as IdType,
+  quantity: 10,
+  uppercase: false,
+  noHyphens: false,
+  braces: false,
+}
 
 // --------------------------------------------------------------- primitives --
 
@@ -220,8 +233,6 @@ export function inspectUlid(text: string): UlidInfo {
 
 // ---------------------------------------------------------------- component --
 
-type IdType = 'v4' | 'v7' | 'ulid'
-
 const TYPE_LABEL: Record<IdType, string> = {
   v4: 'UUID v4 — random',
   v7: 'UUID v7 — time-ordered (RFC 9562)',
@@ -229,11 +240,10 @@ const TYPE_LABEL: Record<IdType, string> = {
 }
 
 export function UuidTool() {
+  // Format settings persist (see DEFAULTS); the IDs themselves do not.
+  const [settings, set] = useToolSettings('uuid', DEFAULTS)
+  const { type, quantity, uppercase, noHyphens, braces } = settings
   const [tab, setTab] = useState('generate')
-  const [type, setType] = useState<IdType>('v4')
-  const [quantity, setQuantity] = useState(10)
-  const [uppercase, setUppercase] = useState(false)
-  const [noHyphens, setNoHyphens] = useState(false)
   const [monotonic, setMonotonic] = useState(false)
   const [seed, setSeed] = useState(0)
   const [copiedAll, setCopiedAll] = useState(false)
@@ -271,10 +281,11 @@ export function UuidTool() {
       ids.map((id) => {
         let s = id
         if (noHyphens && s.includes('-')) s = s.replace(/-/g, '')
+        if (braces) s = `{${s}}`
         if (uppercase) s = s.toUpperCase()
         return s
       }),
-    [ids, uppercase, noHyphens],
+    [ids, uppercase, noHyphens, braces],
   )
 
   const copyAll = async () => {
@@ -306,7 +317,7 @@ export function UuidTool() {
             <select
               id="uuid-type"
               value={type}
-              onChange={(e) => setType(e.target.value as IdType)}
+              onChange={(e) => set({ type: e.target.value as IdType })}
               className="mt-1.5 h-9 rounded-md border bg-transparent px-2 text-sm"
             >
               {(Object.keys(TYPE_LABEL) as IdType[]).map((t) => (
@@ -321,7 +332,7 @@ export function UuidTool() {
             <select
               id="uuid-count"
               value={quantity}
-              onChange={(e) => setQuantity(Number(e.target.value))}
+              onChange={(e) => set({ quantity: Number(e.target.value) })}
               className="mt-1.5 h-9 rounded-md border bg-transparent px-2 text-sm"
             >
               {[1, 5, 10, 25, 50, 100, 250, 500].map((n) => (
@@ -334,15 +345,21 @@ export function UuidTool() {
           {type !== 'ulid' ? (
             <>
               <div className="flex items-center gap-2 pb-0.5">
-                <Switch id="uuid-upper" checked={uppercase} onCheckedChange={setUppercase} />
+                <Switch id="uuid-upper" checked={uppercase} onCheckedChange={(v) => set({ uppercase: v })} />
                 <Label htmlFor="uuid-upper" className="text-xs font-normal">
                   Uppercase
                 </Label>
               </div>
               <div className="flex items-center gap-2 pb-0.5">
-                <Switch id="uuid-flat" checked={noHyphens} onCheckedChange={setNoHyphens} />
+                <Switch id="uuid-flat" checked={noHyphens} onCheckedChange={(v) => set({ noHyphens: v })} />
                 <Label htmlFor="uuid-flat" className="text-xs font-normal">
                   No hyphens
+                </Label>
+              </div>
+              <div className="flex items-center gap-2 pb-0.5">
+                <Switch id="uuid-braces" checked={braces} onCheckedChange={(v) => set({ braces: v })} />
+                <Label htmlFor="uuid-braces" className="text-xs font-normal">
+                  Braces
                 </Label>
               </div>
             </>
@@ -392,7 +409,7 @@ export function UuidTool() {
         <InspectPanel />
       </TabsContent>
 
-      <PrivacyStrip detail="IDs are generated from this tab's crypto engine and decoded in this tab — nothing is sent anywhere, and there is no upload code on this page at all." />
+      <PrivacyStrip detail="IDs are generated from this tab's crypto engine and decoded in this tab — nothing is sent anywhere, and there is no upload code on this page at all. Your format choices persist in this browser (sow-uuid-settings-v1); the generated IDs themselves are never stored." />
     </Tabs>
   )
 }

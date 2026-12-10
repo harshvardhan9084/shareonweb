@@ -11,7 +11,14 @@ import { RotateCcw, Shuffle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
+
+// Persisted control settings (sow-typingtest-settings-v1): the last test
+// duration. Words, keystrokes and scores are tab memory only.
+const DEFAULTS = {
+  duration: 30 as 15 | 30 | 60 | 180,
+}
 
 // ~240 of the most common English words — the stream people actually type.
 const WORDS = `the be to of and a in that have I it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us man find thing tell high still small every add own life here world both under never end another between eye place big house both world large hand ask follow went show around three small set put does hand large high follow act why help school own read another change every point home water room mother write mother same near mean food feet mother light country story head stand own page should country found answer school grow study still learn plant cover food sun four state keep eye never last let thought city tree cross farm hard start might story saw far sea draw left late run press night close real life few north open seem together next white children begin got walk example ease paper often always music those both mark book letter until mile river car feet care second group carry took rain eat room friend began idea fish mountain stop once base hear horse cut sure watch color face wood main enough plain girl usual young ready above ever red list though feel talk bird soon body dog family direct leave song measure door product black short numeral class wind question happen complete ship area half rock order fire south problem piece told knew pass since top whole king space heard best hour better true during hundred five remember step early hold west ground interest reach fast verb sing listen table travel less morning ten simple several vowel war lay against pattern slow center love person money serve appear road map science rule govern pull cold notice voice fall town certain unit power fine circle scene supply town heavy dark daughter view`
@@ -42,7 +49,12 @@ interface Result {
 }
 
 export function TypingTestTool() {
-  const [duration, setDuration] = useState<number>(30)
+  // The duration choice persists (sow-typingtest-settings-v1); the run
+  // itself stays in tab memory.
+  const [settings, set] = useToolSettings('typingtest', DEFAULTS)
+  // Guard against an out-of-range stored value: only the offered durations
+  // are honored, anything else falls back to 30.
+  const duration = (DURATIONS as readonly number[]).includes(settings.duration) ? settings.duration : 30
   // The stream is random, so it must be picked AFTER mount — a render-time
   // shuffle would bake the build's words into the static HTML and mismatch
   // on hydration. Until it lands the stream area shows a stable placeholder.
@@ -221,7 +233,7 @@ export function TypingTestTool() {
               <button
                 key={d}
                 type="button"
-                onClick={() => { setDuration(d); restart() }}
+                onClick={() => { set({ duration: d }); restart() }}
                 aria-pressed={duration === d}
                 className={cn(
                   'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
@@ -344,7 +356,7 @@ export function TypingTestTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="The word stream comes from a built-in list, the timer runs on this device, and the scores are computed from your keystrokes in this tab. There is no account, no leaderboard and nothing submitted anywhere." />
+      <PrivacyStrip detail="The word stream comes from a built-in list, the timer runs on this device, and the scores are computed from your keystrokes in this tab. There is no account, no leaderboard and nothing submitted anywhere. Your duration choice persists in this browser (sow-typingtest-settings-v1); the words you typed and your scores never do." />
     </div>
   )
 }

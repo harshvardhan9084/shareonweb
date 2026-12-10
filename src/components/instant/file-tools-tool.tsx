@@ -22,6 +22,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -561,12 +562,16 @@ interface PartPlan {
   blob: Blob
 }
 
-function SplitTab({ active }: { active: boolean }) {
+function SplitTab({ active, settings, set }: {
+  active: boolean
+  settings: FileToolsSettings
+  set: (patch: Partial<FileToolsSettings>) => void
+}) {
   const [file, setFile] = useState<File | null>(null)
-  const [by, setBy] = useState<SplitBy>('size')
-  const [sizeValue, setSizeValue] = useState('100')
-  const [unit, setUnit] = useState<'KB' | 'MB'>('MB')
-  const [countValue, setCountValue] = useState('4')
+  const by = settings.splitBy
+  const sizeValue = settings.splitSize
+  const unit = settings.splitUnit
+  const countValue = settings.splitCount
   const [hash, setHash] = useState<string | null>(null)
   const [hashing, setHashing] = useState(false)
   const [hashFrac, setHashFrac] = useState(0)
@@ -721,7 +726,7 @@ function SplitTab({ active }: { active: boolean }) {
             <div className="flex flex-wrap items-end gap-3">
               <div>
                 <Label htmlFor="split-by" className="text-xs text-muted-foreground">Split</Label>
-                <Select value={by} onValueChange={(v) => setBy(v as SplitBy)}>
+                <Select value={by} onValueChange={(v) => set({ splitBy: v as SplitBy })}>
                   <SelectTrigger id="split-by" className="mt-1.5 h-9 w-44">
                     <SelectValue />
                   </SelectTrigger>
@@ -741,14 +746,14 @@ function SplitTab({ active }: { active: boolean }) {
                       min="0"
                       step="any"
                       value={sizeValue}
-                      onChange={(e) => setSizeValue(e.target.value)}
+                      onChange={(e) => set({ splitSize: e.target.value })}
                       className="mt-1.5 h-9 w-32"
                       aria-describedby="split-size-unit"
                     />
                   </div>
                   <div>
                     <Label htmlFor="split-size-unit" className="sr-only">Unit</Label>
-                    <Select value={unit} onValueChange={(v) => setUnit(v as 'KB' | 'MB')}>
+                    <Select value={unit} onValueChange={(v) => set({ splitUnit: v as 'KB' | 'MB' })}>
                       <SelectTrigger id="split-size-unit" className="mt-1.5 h-9 w-24">
                         <SelectValue />
                       </SelectTrigger>
@@ -768,7 +773,7 @@ function SplitTab({ active }: { active: boolean }) {
                     min="2"
                     step="1"
                     value={countValue}
-                    onChange={(e) => setCountValue(e.target.value)}
+                    onChange={(e) => set({ splitCount: e.target.value })}
                     className="mt-1.5 h-9 w-32"
                   />
                 </div>
@@ -1010,9 +1015,8 @@ function MergeTab({ active }: { active: boolean }) {
       const hex = await sha256Blob(rejoin, (f) => setFrac(f))
       const hashOk = manifest ? hex.toLowerCase() === manifest.sha256.toLowerCase() : null
       setResult({ sizeOk, hashOk, restoredName, restoredSize: total, blob: rejoin })
-      if (hashOk !== false && sizeOk !== false) {
-        downloadBlob(rejoin, restoredName)
-      }
+      // Q1 proof: the verdict lands on screen first; the download is its own
+      // click below, so the result is visible before anything is saved.
     } catch {
       setError('Could not read the parts — the browser refused a read. Try fewer or smaller parts.')
     } finally {
@@ -1093,7 +1097,7 @@ function MergeTab({ active }: { active: boolean }) {
               ) : (
                 <CheckCircle2 className="size-4" aria-hidden="true" />
               )}
-              {busy ? 'Verifying…' : 'Rejoin and download'}
+              {busy ? 'Verifying…' : 'Rejoin and verify'}
             </Button>
             {!busy && disableReason && (
               <p className="text-xs text-muted-foreground">{disableReason}</p>
@@ -1136,7 +1140,7 @@ function MergeTab({ active }: { active: boolean }) {
               {result.hashOk === null && result.sizeOk === null && (
                 <p className="flex items-start gap-2 text-sm text-amber-800 dark:text-amber-300">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  No manifest — joined in name order and downloaded as “{result.restoredName}”
+                  No manifest — joined in name order as “{result.restoredName}”
                   ({fmtSize(result.restoredSize)}). Integrity could not be verified.
                 </p>
               )}
@@ -1148,6 +1152,15 @@ function MergeTab({ active }: { active: boolean }) {
                 >
                   <Download className="size-4" aria-hidden="true" />
                   Download anyway (unverified)
+                </Button>
+              )}
+              {result.hashOk !== false && result.sizeOk !== false && (
+                <Button
+                  size="sm"
+                  onClick={() => downloadBlob(result.blob, result.restoredName)}
+                >
+                  <Download className="size-4" aria-hidden="true" />
+                  Download {result.restoredName} ({fmtSize(result.restoredSize)})
                 </Button>
               )}
             </div>
@@ -1162,16 +1175,20 @@ function MergeTab({ active }: { active: boolean }) {
 
 type CaseMode = 'keep' | 'lower' | 'upper'
 
-function RenameTab({ active }: { active: boolean }) {
+function RenameTab({ active, settings, set }: {
+  active: boolean
+  settings: FileToolsSettings
+  set: (patch: Partial<FileToolsSettings>) => void
+}) {
   const [files, setFiles] = useState<File[]>([])
-  const [find, setFind] = useState('')
-  const [replace, setReplace] = useState('')
-  const [prefix, setPrefix] = useState('')
-  const [suffix, setSuffix] = useState('')
-  const [numbering, setNumbering] = useState(false)
-  const [startNum, setStartNum] = useState('1')
-  const [padWidth, setPadWidth] = useState('3')
-  const [caseMode, setCaseMode] = useState<CaseMode>('keep')
+  const find = settings.renameFind
+  const replace = settings.renameReplace
+  const prefix = settings.renamePrefix
+  const suffix = settings.renameSuffix
+  const numbering = settings.renameNumbering
+  const startNum = settings.renameStart
+  const padWidth = settings.renamePad
+  const caseMode = settings.renameCase
   const filesRef = useRef<File[]>([])
 
   const addFiles = useCallback((picked: File[]) => {
@@ -1232,23 +1249,23 @@ function RenameTab({ active }: { active: boolean }) {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <Label htmlFor="rename-find" className="text-xs text-muted-foreground">Find (plain text)</Label>
-                <Input id="rename-find" value={find} onChange={(e) => setFind(e.target.value)} placeholder="e.g. IMG" className="mt-1.5 h-9" />
+                <Input id="rename-find" value={find} onChange={(e) => set({ renameFind: e.target.value })} placeholder="e.g. IMG" className="mt-1.5 h-9" />
               </div>
               <div>
                 <Label htmlFor="rename-replace" className="text-xs text-muted-foreground">Replace with</Label>
-                <Input id="rename-replace" value={replace} onChange={(e) => setReplace(e.target.value)} placeholder="e.g. PHOTO" className="mt-1.5 h-9" />
+                <Input id="rename-replace" value={replace} onChange={(e) => set({ renameReplace: e.target.value })} placeholder="e.g. PHOTO" className="mt-1.5 h-9" />
               </div>
               <div>
                 <Label htmlFor="rename-prefix" className="text-xs text-muted-foreground">Prefix</Label>
-                <Input id="rename-prefix" value={prefix} onChange={(e) => setPrefix(e.target.value)} placeholder="added in front" className="mt-1.5 h-9" />
+                <Input id="rename-prefix" value={prefix} onChange={(e) => set({ renamePrefix: e.target.value })} placeholder="added in front" className="mt-1.5 h-9" />
               </div>
               <div>
                 <Label htmlFor="rename-suffix" className="text-xs text-muted-foreground">Suffix</Label>
-                <Input id="rename-suffix" value={suffix} onChange={(e) => setSuffix(e.target.value)} placeholder="added before the extension" className="mt-1.5 h-9" />
+                <Input id="rename-suffix" value={suffix} onChange={(e) => set({ renameSuffix: e.target.value })} placeholder="added before the extension" className="mt-1.5 h-9" />
               </div>
               <div>
                 <Label htmlFor="rename-case" className="text-xs text-muted-foreground">Letter case (name only)</Label>
-                <Select value={caseMode} onValueChange={(v) => setCaseMode(v as CaseMode)}>
+                <Select value={caseMode} onValueChange={(v) => set({ renameCase: v as CaseMode })}>
                   <SelectTrigger id="rename-case" className="mt-1.5 h-9 w-full sm:w-44">
                     <SelectValue />
                   </SelectTrigger>
@@ -1262,7 +1279,7 @@ function RenameTab({ active }: { active: boolean }) {
               <div className="rounded-lg border bg-muted/30 px-3 py-2.5">
                 <div className="flex items-center justify-between gap-3">
                   <Label htmlFor="rename-numbering" className="text-xs text-muted-foreground">Add numbering (_001)</Label>
-                  <Switch id="rename-numbering" checked={numbering} onCheckedChange={setNumbering} />
+                  <Switch id="rename-numbering" checked={numbering} onCheckedChange={(v) => set({ renameNumbering: v })} />
                 </div>
                 {numbering && (
                   <div className="mt-2 flex items-center gap-2">
@@ -1272,10 +1289,10 @@ function RenameTab({ active }: { active: boolean }) {
                       min="0"
                       step="1"
                       value={startNum}
-                      onChange={(e) => setStartNum(e.target.value)}
+                      onChange={(e) => set({ renameStart: e.target.value })}
                       className="h-8 w-20"
                     />
-                    <Select value={padWidth} onValueChange={(v) => setPadWidth(v)}>
+                    <Select value={padWidth} onValueChange={(v) => set({ renamePad: v })}>
                       <SelectTrigger aria-label="Number padding width" className="h-8 w-36">
                         <SelectValue />
                       </SelectTrigger>
@@ -1326,11 +1343,15 @@ function RenameTab({ active }: { active: boolean }) {
 
 type ExtCase = 'lower' | 'upper'
 
-function ExtensionTab({ active }: { active: boolean }) {
+function ExtensionTab({ active, settings, set }: {
+  active: boolean
+  settings: FileToolsSettings
+  set: (patch: Partial<FileToolsSettings>) => void
+}) {
   const [files, setFiles] = useState<File[]>([])
-  const [ext, setExt] = useState('webp')
-  const [caseMode, setCaseMode] = useState<ExtCase>('lower')
-  const [append, setAppend] = useState(false)
+  const ext = settings.extValue
+  const caseMode = settings.extCase
+  const append = settings.extAppend
   const filesRef = useRef<File[]>([])
 
   const addFiles = useCallback((picked: File[]) => {
@@ -1393,14 +1414,14 @@ function ExtensionTab({ active }: { active: boolean }) {
                 <Input
                   id="ext-value"
                   value={ext}
-                  onChange={(e) => setExt(e.target.value)}
+                  onChange={(e) => set({ extValue: e.target.value })}
                   placeholder="webp"
                   className="mt-1.5 h-9 w-32 font-mono"
                 />
               </div>
               <div>
                 <Label htmlFor="ext-case" className="text-xs text-muted-foreground">Case</Label>
-                <Select value={caseMode} onValueChange={(v) => setCaseMode(v as ExtCase)}>
+                <Select value={caseMode} onValueChange={(v) => set({ extCase: v as ExtCase })}>
                   <SelectTrigger id="ext-case" className="mt-1.5 h-9 w-36">
                     <SelectValue />
                   </SelectTrigger>
@@ -1411,7 +1432,7 @@ function ExtensionTab({ active }: { active: boolean }) {
                 </Select>
               </div>
               <div className="flex items-center gap-2 pb-1.5">
-                <Switch id="ext-append" checked={append} onCheckedChange={setAppend} />
+                <Switch id="ext-append" checked={append} onCheckedChange={(v) => set({ extAppend: v })} />
                 <Label htmlFor="ext-append" className="text-xs text-muted-foreground">
                   Append instead of replace ({append ? 'photo.jpg → photo.jpg.' : 'photo.jpg → photo.'}
                   {newExt || 'ext'})
@@ -1769,7 +1790,49 @@ const MODES = [
   ['duplicates', 'Duplicates'],
 ] as const
 
+// Q1 settings memory — ONE hook for the whole workshop, hoisted here and
+// passed down, because all five tabs are mounted at once (forceMount) and
+// five hooks on one storage key would overwrite each other's writes. The
+// operation settings (split sizes, rename rules, case, extension ops)
+// persist under sow-filetools-settings-v1; the picked files never do.
+interface FileToolsSettings {
+  splitBy: SplitBy
+  splitSize: string
+  splitUnit: 'KB' | 'MB'
+  splitCount: string
+  renameFind: string
+  renameReplace: string
+  renamePrefix: string
+  renameSuffix: string
+  renameNumbering: boolean
+  renameStart: string
+  renamePad: string
+  renameCase: CaseMode
+  extValue: string
+  extCase: ExtCase
+  extAppend: boolean
+}
+
+const DEFAULTS: FileToolsSettings = {
+  splitBy: 'size',
+  splitSize: '100',
+  splitUnit: 'MB',
+  splitCount: '4',
+  renameFind: '',
+  renameReplace: '',
+  renamePrefix: '',
+  renameSuffix: '',
+  renameNumbering: false,
+  renameStart: '1',
+  renamePad: '3',
+  renameCase: 'keep',
+  extValue: 'webp',
+  extCase: 'lower',
+  extAppend: false,
+}
+
 export function FileToolsTool() {
+  const [settings, set] = useToolSettings<FileToolsSettings>('filetools', DEFAULTS)
   const [tab, setTab] = useState<string>('split')
   return (
     <div>
@@ -1782,23 +1845,23 @@ export function FileToolsTool() {
           ))}
         </TabsList>
         <TabsContent value="split" forceMount className="mt-4 data-[state=inactive]:hidden">
-          <SplitTab active={tab === 'split'} />
+          <SplitTab active={tab === 'split'} settings={settings} set={set} />
         </TabsContent>
         <TabsContent value="merge" forceMount className="mt-4 data-[state=inactive]:hidden">
           <MergeTab active={tab === 'merge'} />
         </TabsContent>
         <TabsContent value="rename" forceMount className="mt-4 data-[state=inactive]:hidden">
-          <RenameTab active={tab === 'rename'} />
+          <RenameTab active={tab === 'rename'} settings={settings} set={set} />
         </TabsContent>
         <TabsContent value="extension" forceMount className="mt-4 data-[state=inactive]:hidden">
-          <ExtensionTab active={tab === 'extension'} />
+          <ExtensionTab active={tab === 'extension'} settings={settings} set={set} />
         </TabsContent>
         <TabsContent value="duplicates" forceMount className="mt-4 data-[state=inactive]:hidden">
           <DuplicatesTab active={tab === 'duplicates'} />
         </TabsContent>
       </Tabs>
 
-      <PrivacyStrip detail="Everything on this page runs on this device: files are read with the browser's File API, split, hashed, renamed and compared inside this tab, and handed back as downloads. There is no upload code at all — the network tab will show nothing but the page itself." />
+      <PrivacyStrip detail="Everything on this page runs on this device: files are read with the browser's File API, split, hashed, renamed and compared inside this tab, and handed back as downloads. There is no upload code at all — the network tab will show nothing but the page itself. Only your operation settings (split sizes, rename rules, letter case, extension ops) persist in this browser as sow-filetools-settings-v1; the picked files are never stored." />
 
       <style jsx>{`
         .fw-scroll {

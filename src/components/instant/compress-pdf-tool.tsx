@@ -20,6 +20,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { DropZone, PrivacyStrip, downloadBlob, formatBytes } from '@/components/instant/instant-kit'
+import { ProofPair } from '@/components/instant/proof-pair'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { fileToPdfData, getPdfjs, pdfToBlob } from '@/lib/pdf-loader'
 import { cn } from '@/lib/utils'
 
@@ -29,11 +31,12 @@ const PAGE_CAP = 100
 const PDF_CAP_BYTES = 100 * 1024 ** 2
 
 // Named quality presets: one click sets render scale AND JPEG quality
-// together — the two knobs that decide output size and sharpness.
+// together — the two knobs that decide output size and sharpness. Neutral,
+// honest names, ordered small to large.
 const PRESETS: Array<{ name: string; scale: number; quality: number }> = [
-  { name: 'Screen', scale: 1, quality: 0.55 },
-  { name: 'Ebook', scale: 0.75, quality: 0.45 },
-  { name: 'Printer', scale: 1.5, quality: 0.8 },
+  { name: 'Screen (small)', scale: 0.75, quality: 0.45 },
+  { name: 'Balanced', scale: 1, quality: 0.55 },
+  { name: 'Print quality', scale: 1.5, quality: 0.8 },
 ]
 
 // Target-size mode: one render per attempt, hard-capped. Two probes (the
@@ -65,6 +68,24 @@ interface RasterResult {
   pageCount: number
 }
 
+interface CompressPdfSettings {
+  /** Render scale — the same knob the scale buttons set. */
+  scale: number
+  /** JPEG quality, 0–1. */
+  quality: number
+  /** Target size in KB; null = off, every run uses the knobs as-is. */
+  targetKB: number | null
+  /** Render every page as grayscale before encoding. */
+  grayscale: boolean
+}
+
+const DEFAULTS: CompressPdfSettings = {
+  scale: 1,
+  quality: 0.6,
+  targetKB: null,
+  grayscale: false,
+}
+
 const partialPagesMsg = (r: RasterResult) =>
   `Only the first ${PAGE_CAP} of ${r.pageCount} pages were compressed — tab memory is the honest limit. Split the file for the rest.`
 
@@ -79,15 +100,19 @@ interface CompressionResult {
   /** Target-size mode: the honest outcome line (achieved size and knobs, or
    *  the bottoms-out verdict) shown above the usual before/after numbers. */
   note?: string
+  /** Page-1 renders of the original and of the compressed file — the visible
+   *  proof pair, published a moment after the result itself. */
+  beforeUrl?: string
+  afterUrl?: string
 }
 
 export function PdfCompressTool() {
   const [fileName, setFileName] = useState('')
-  const [originalBytes, setOriginalBytes] = useState(0)
-  const [scale, setScale] = useState(1)
-  const [quality, setQuality] = useState(0.6)
-  // Target size in MB — empty means off, and every run uses the knobs as-is.
-  const [targetMB, setTargetMB] = useState<number | null>(null)
+  // Settings memory (sow-compresspdf-settings-v1): the preset knobs, the
+  // target size and the grayscale choice persist, so another run never
+  // re-enters them.
+  const [settings, set] = useToolSettings<CompressPdfSettings>('compresspdf', DEFAULTS)
+  const { scale, quality, targetKB, grayscale } = settings
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
   // Per-attempt status line while a target-size search is running.
   const [searchStatus, setSearchStatus] = useState<string | null>(null)
@@ -112,6 +137,7 @@ export function PdfCompressTool() {
     quality: number,
     id: number,
     onPage: (done: number, total: number) => void,
+    grayscale: boolean,
   ): Promise<RasterResult> => {
     const pdfjs = await getPdfjs()
     const data = await fileToPdfData(file)
@@ -144,6 +170,19 @@ export function PdfCompressTool() {
       ctx.fillStyle = '#ffffff'
       ctx.fillRect(0, 0, canvas.width, canvas.height)
       await page.render({ canvasContext: ctx, viewport }).promise
+      if (grayscale) {
+        // Honest grayscale: a real luminance pass over the rendered page —
+        // not a CSS filter that would never reach the encoded JPEG.
+        const px = ctx.getImageData(0, 0, canvas.width, canvas.height)
+        const d = px.data
+        for (let p = 0; p < d.length; p += 4) {
+          const g = Math.round(0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2])
+          d[p] = g
+          d[p + 1] = g
+          d[p + 2] = g
+        }
+        ctx.putImageData(px, 0, 0)
+      }
       const jpgBlob = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob(resolve, 'image/jpeg', quality),
       )
@@ -174,10 +213,49 @@ export function PdfCompressTool() {
     }
   }, [])
 
+  /** Render page 1 of the original and of the compressed file — the pair the
+   *  ProofPair widget shows. Runs after a result lands; a stale run (or a
+   *  replaced result) discards its work silently. Proof is best-effort: when
+   *  either render fails the before/after numbers carry the run alone. */
+  const publishProof = useCallback(async (file: File, blob: Blob, id: number, target: CompressionResult) => {
+    try {
+      const pdfjs = await getPdfjs()
+      const renderPageOne = async (data: Uint8Array): Promise<string | null> => {
+        const doc = await pdfjs.getDocument({ data }).promise
+        try {
+          const page = await doc.getPage(1)
+          const base = page.getViewport({ scale: 1 })
+          const viewport = page.getViewport({ scale: Math.min(1.5, 480 / base.width) })
+          const canvas = document.createElement('canvas')
+          canvas.width = Math.ceil(viewport.width)
+          canvas.height = Math.ceil(viewport.height)
+          const ctx = canvas.getContext('2d')
+          if (!ctx) return null
+          ctx.fillStyle = '#ffffff'
+          ctx.fillRect(0, 0, canvas.width, canvas.height)
+          await page.render({ canvasContext: ctx, viewport }).promise
+          const url = canvas.toDataURL('image/jpeg', 0.82)
+          page.cleanup()
+          return url
+        } finally {
+          void doc.destroy()
+        }
+      }
+      const beforeUrl = await renderPageOne(await fileToPdfData(file))
+      const afterUrl = await renderPageOne(new Uint8Array(await blob.arrayBuffer()))
+      if (runId.current !== id || resultRef.current !== target) return
+      if (!beforeUrl || !afterUrl) return
+      setResult((prev) => (prev === target ? { ...target, beforeUrl, afterUrl } : prev))
+    } catch {
+      // No proof pair this run — the numbers still tell the story.
+    }
+  }, [])
+
   /** Take ownership of a finished raster: wrap its blob in a result with a
    *  fresh object URL (the previous result's URL was already revoked by the
-   *  caller) and publish it through the ref mirror and state. */
-  const adopt = useCallback((file: File, r: RasterResult, note?: string) => {
+   *  caller) and publish it through the ref mirror and state, then start the
+   *  page-1 proof renders. */
+  const adopt = useCallback((file: File, r: RasterResult, id: number, note?: string) => {
     const newResult: CompressionResult = {
       url: URL.createObjectURL(r.blob),
       blob: r.blob,
@@ -190,11 +268,12 @@ export function PdfCompressTool() {
     if (note) newResult.note = note
     resultRef.current = newResult
     setResult(newResult)
-  }, [])
+    void publishProof(file, r.blob, id, newResult)
+  }, [publishProof])
 
   /** The plain knob run: exactly the historical behavior, one render, result
    *  published as-is. */
-  const runCompress = useCallback(async (file: File, scale: number, quality: number) => {
+  const runCompress = useCallback(async (file: File, scale: number, quality: number, grayscale: boolean) => {
     const id = ++runId.current
     setBusy(true)
     setError('')
@@ -204,12 +283,11 @@ export function PdfCompressTool() {
     if (prev) URL.revokeObjectURL(prev.url)
     resultRef.current = null
     setResult(null)
-    setOriginalBytes(file.size)
     try {
-      const r = await rasterize(file, scale, quality, id, (done, total) => setProgress({ done, total }))
+      const r = await rasterize(file, scale, quality, id, (done, total) => setProgress({ done, total }), grayscale)
       if (runId.current !== id) return
       if (r.partial) setError(partialPagesMsg(r))
-      adopt(file, r)
+      adopt(file, r, id)
     } catch (e) {
       if (runId.current === id) {
         setError(e instanceof Error ? e.message : 'This PDF could not be read. Encrypted or malformed files are named honestly.')
@@ -220,13 +298,13 @@ export function PdfCompressTool() {
   }, [adopt, rasterize])
 
   /** Target-size run: at most TARGET_SEARCH_ATTEMPTS whole renders hunting
-   *  for the best file at or under the target. Probe the knobs' floor first
-   *  (if even that misses, the file has bottomed out — say so and stop), then
-   *  the ceiling (if that already fits, the sharpest setting is simply the
-   *  answer), then binary-search the range with what is left of the budget.
-   *  The winning file is published with its real size and the knobs that
-   *  produced it — never a promise of the target itself. */
-  const runTargetSearch = useCallback(async (file: File, mb: number) => {
+   *  for the best file at or under the target (in KB). Probe the knobs' floor
+   *  first (if even that misses, the file has bottomed out — say so and
+   *  stop), then the ceiling (if that already fits, the sharpest setting is
+   *  simply the answer), then binary-search the range with what is left of
+   *  the budget. The winning file is published with its real size and the
+   *  knobs that produced it — never a promise of the target itself. */
+  const runTargetSearch = useCallback(async (file: File, kb: number) => {
     const id = ++runId.current
     setBusy(true)
     setError('')
@@ -236,9 +314,8 @@ export function PdfCompressTool() {
     if (prev) URL.revokeObjectURL(prev.url)
     resultRef.current = null
     setResult(null)
-    setOriginalBytes(file.size)
-    const targetBytes = mb * 1024 ** 2
-    const label = `${mb} MB`
+    const targetBytes = kb * 1000 // SI, matching formatBytes on this page
+    const label = `${kb} KB`
     const onPage = (done: number, total: number) => setProgress({ done, total })
     try {
       // A target the original already meets needs no run and no result —
@@ -251,15 +328,15 @@ export function PdfCompressTool() {
       // lowest quality slider value.
       let attempts = 1
       setSearchStatus(`Target-size search — attempt ${attempts} of up to ${TARGET_SEARCH_ATTEMPTS}: the strongest setting (0.75× scale, 30% quality)`)
-      const floor = await rasterize(file, 0.75, 0.3, id, onPage)
+      const floor = await rasterize(file, 0.75, 0.3, id, onPage, grayscale)
       if (runId.current !== id) return
       if (floor.blob.size > targetBytes) {
-        setScale(0.75)
-        setQuality(0.3)
+        set({ scale: 0.75, quality: 0.3 })
         if (floor.partial) setError(partialPagesMsg(floor))
         adopt(
           file,
           floor,
+          id,
           `Target ${label}: this file bottoms out at ${formatBytes(floor.blob.size)} with the strongest setting (0.75× scale, 30% JPEG quality) — ${label} is not reachable without wrecking the pages further.`,
         )
         return
@@ -268,15 +345,15 @@ export function PdfCompressTool() {
       // possible quality is under the target and the search can stop early.
       attempts = 2
       setSearchStatus(`Target-size search — attempt ${attempts} of up to ${TARGET_SEARCH_ATTEMPTS}: the sharpest setting (2× scale, 95% quality)`)
-      const top = await rasterize(file, 2, 0.95, id, onPage)
+      const top = await rasterize(file, 2, 0.95, id, onPage, grayscale)
       if (runId.current !== id) return
       if (top.blob.size <= targetBytes) {
-        setScale(2)
-        setQuality(0.95)
+        set({ scale: 2, quality: 0.95 })
         if (top.partial) setError(partialPagesMsg(top))
         adopt(
           file,
           top,
+          id,
           `Target ${label}: achieved ${formatBytes(top.blob.size)} at the sharpest setting (2× scale, 95% JPEG quality) — the highest quality already fits, so the search stopped after ${attempts} renders.`,
         )
         return
@@ -292,7 +369,7 @@ export function PdfCompressTool() {
         const knobs = targetKnobs(t)
         attempts += 1
         setSearchStatus(`Target-size search — attempt ${attempts} of up to ${TARGET_SEARCH_ATTEMPTS}: scale ${knobs.scale}×, quality ${Math.round(knobs.quality * 100)}%`)
-        const r = await rasterize(file, knobs.scale, knobs.quality, id, onPage)
+        const r = await rasterize(file, knobs.scale, knobs.quality, id, onPage, grayscale)
         if (runId.current !== id) return
         if (r.blob.size <= targetBytes) {
           lo = t
@@ -303,12 +380,12 @@ export function PdfCompressTool() {
       }
       // The knobs land on the values that produced the delivered file, so
       // the UI and the download never disagree.
-      setScale(best.scale)
-      setQuality(best.quality)
+      set({ scale: best.scale, quality: best.quality })
       if (best.r.partial) setError(partialPagesMsg(best.r))
       adopt(
         file,
         best.r,
+        id,
         `Target ${label}: achieved ${formatBytes(best.r.blob.size)} at ${best.scale}× scale and ${Math.round(best.quality * 100)}% JPEG quality — the best under-target match in ${attempts} renders.`,
       )
     } catch (e) {
@@ -321,7 +398,7 @@ export function PdfCompressTool() {
         setSearchStatus(null)
       }
     }
-  }, [adopt, rasterize])
+  }, [adopt, grayscale, rasterize, set])
 
   useEffect(() => {
     return () => {
@@ -345,16 +422,16 @@ export function PdfCompressTool() {
     }
     fileRef.current = file
     setFileName(file.name)
-    if (targetMB !== null && Number.isFinite(targetMB) && targetMB > 0) {
-      void runTargetSearch(file, targetMB)
+    if (targetKB !== null && Number.isFinite(targetKB) && targetKB > 0) {
+      void runTargetSearch(file, targetKB)
     } else {
-      void runCompress(file, scale, quality)
+      void runCompress(file, scale, quality, grayscale)
     }
   }
 
   // A target is live only when it is a real positive size; anything else —
   // empty, malformed, zero, negative — leaves the presets and knobs in charge.
-  const hasTarget = targetMB !== null && Number.isFinite(targetMB) && targetMB > 0
+  const hasTarget = targetKB !== null && Number.isFinite(targetKB) && targetKB > 0
 
   const delta = result ? result.afterBytes - result.beforeBytes : 0
   const pct = result && result.beforeBytes > 0 ? Math.round((delta / result.beforeBytes) * 100) : 0
@@ -363,15 +440,14 @@ export function PdfCompressTool() {
   // the scale buttons or the quality slider by hand clears the highlight.
   const activePreset = PRESETS.find((p) => p.scale === scale && p.quality === quality)?.name ?? null
   const applyPreset = (p: (typeof PRESETS)[number]) => {
-    setScale(p.scale)
-    setQuality(p.quality)
+    set({ scale: p.scale, quality: p.quality })
     if (!fileRef.current || busy) return
     // With a target set, presets only load their knob values for when the
     // target is emptied — the bounded search runs from the button, not from
     // a preset that would otherwise be ignored mid-run.
     if (hasTarget) return
     // explicit values, like the slider handlers — state may not be applied yet
-    void runCompress(fileRef.current, p.scale, p.quality)
+    void runCompress(fileRef.current, p.scale, p.quality, grayscale)
   }
 
   return (
@@ -412,22 +488,22 @@ export function PdfCompressTool() {
             <p className="mt-1.5 text-xs text-muted-foreground">Presets set render scale + image quality together.</p>
             <div className="mt-3 max-w-xs">
               <Label htmlFor="cp-target-mb" className="text-xs text-muted-foreground">
-                Target size (MB, optional)
+                Target size (KB, optional)
               </Label>
               <Input
                 id="cp-target-mb"
                 data-testid="pdf-target-size"
                 type="number"
-                min={0.1}
-                step={0.1}
-                inputMode="decimal"
-                placeholder="e.g. 1"
-                value={targetMB ?? ''}
+                min={10}
+                step={50}
+                inputMode="numeric"
+                placeholder="e.g. 500"
+                value={targetKB ?? ''}
                 disabled={busy}
                 aria-describedby="cp-target-hint"
                 onChange={(e) => {
                   const v = e.target.value === '' ? null : Number(e.target.value)
-                  setTargetMB(v)
+                  set({ targetKB: v })
                   setNotice('')
                 }}
                 className="mt-1.5 h-9"
@@ -435,9 +511,9 @@ export function PdfCompressTool() {
               <p id="cp-target-hint" className="mt-1 text-xs text-muted-foreground">
                 {hasTarget
                   ? 'On — each run searches up to 8 renders for the best file at or under the target. The presets and knobs pause; press “Compress to target” to run.'
-                  : targetMB !== null
+                  : targetKB !== null
                     ? 'Enter a size above zero, or empty the field to use the presets and knobs as before.'
-                    : 'Optional — set a size like 1 and the run searches for the best file at or under it instead of using the knobs directly.'}
+                    : 'Optional — set a size like 500 (KB) and the run searches for the best file at or under it instead of using the knobs directly.'}
               </p>
             </div>
           </div>
@@ -451,7 +527,7 @@ export function PdfCompressTool() {
                   <button
                     key={s}
                     type="button"
-                    onClick={() => { setScale(s); if (fileRef.current && !busy && !hasTarget) void runCompress(fileRef.current, s, quality) }}
+                    onClick={() => { set({ scale: s }); if (fileRef.current && !busy && !hasTarget) void runCompress(fileRef.current, s, quality, grayscale) }}
                     aria-pressed={scale === s}
                     className={cn(
                       'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
@@ -476,12 +552,23 @@ export function PdfCompressTool() {
                 value={quality}
                 onChange={(e) => {
                   const q = Number(e.target.value)
-                  setQuality(q)
-                  if (fileRef.current && !busy && !hasTarget) void runCompress(fileRef.current, scale, q)
+                  set({ quality: q })
+                  if (fileRef.current && !busy && !hasTarget) void runCompress(fileRef.current, scale, q, grayscale)
                 }}
                 className="mt-2 w-full accent-primary"
               />
             </div>
+            <button
+              type="button"
+              onClick={() => set({ grayscale: !grayscale })}
+              aria-pressed={grayscale}
+              className={cn(
+                'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                grayscale ? 'border-primary bg-primary text-primary-foreground' : 'bg-background text-muted-foreground hover:bg-muted',
+              )}
+            >
+              Grayscale
+            </button>
             <Button
               type="button"
               variant="outline"
@@ -489,8 +576,8 @@ export function PdfCompressTool() {
               disabled={busy}
               onClick={() => {
                 if (!fileRef.current || busy) return
-                if (targetMB !== null && Number.isFinite(targetMB) && targetMB > 0) void runTargetSearch(fileRef.current, targetMB)
-                else void runCompress(fileRef.current, scale, quality)
+                if (targetKB !== null && Number.isFinite(targetKB) && targetKB > 0) void runTargetSearch(fileRef.current, targetKB)
+                else void runCompress(fileRef.current, scale, quality, grayscale)
               }}
             >
               {hasTarget ? 'Compress to target' : 'Re-compress'}
@@ -500,6 +587,7 @@ export function PdfCompressTool() {
             {hasTarget
               ? 'With a target size set, each run searches the scale and quality knobs — at most 8 whole renders — for the best file at or under the target; the presets and knobs apply again when the field is emptied. Page dimensions stay at the original print size either way.'
               : `Changing the settings re-runs the compression on ${fileName}. Lower scale and quality mean a smaller file; page dimensions stay at the original print size either way.`}
+            {' '}Grayscale renders every page in black-and-white before encoding — usually smaller for scans.
           </p>
         </div>
       )}
@@ -558,6 +646,18 @@ export function PdfCompressTool() {
           {result.note && (
             <p data-testid="pdf-target-note" className="mt-3 text-sm font-medium">{result.note}</p>
           )}
+          {result.beforeUrl && result.afterUrl && (
+            <ProofPair
+              className="mt-3"
+              beforeUrl={result.beforeUrl}
+              afterUrl={result.afterUrl}
+              alt="Page 1 before and after compression"
+              beforeLabel="Original page 1"
+              afterLabel="Compressed page 1"
+              beforeMeta={`whole file ${formatBytes(result.beforeBytes)}`}
+              afterMeta={`whole file ${formatBytes(result.afterBytes)}`}
+            />
+          )}
           <p className="mt-3 text-xs text-muted-foreground">
             {delta < 0
               ? `Smaller by ${Math.abs(pct)}% — the JPEG re-encode won. Page size stays ${result.widthPt}×${result.heightPt} pt (the original print dimensions).`
@@ -577,7 +677,7 @@ export function PdfCompressTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="Compression happens entirely in this tab: pdf.js renders the pages to canvases, pdf-lib rebuilds the file in memory, and the download comes straight from your browser. There is no upload code on this page." />
+      <PrivacyStrip detail="Compression happens entirely in this tab: pdf.js renders the pages to canvases, pdf-lib rebuilds the file in memory, and the download comes straight from your browser. There is no upload code on this page. Your preset, target size and grayscale choice stay in this browser (sow-compresspdf-settings-v1); the PDF never does." />
     </div>
   )
 }

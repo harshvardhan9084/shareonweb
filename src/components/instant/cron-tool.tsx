@@ -30,11 +30,21 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 // ------------------------------------------------------------------ types ---
 
 type FieldKind = 'second' | 'minute' | 'hour' | 'dom' | 'month' | 'dow'
 export type Mode = 'auto' | 'five' | 'six'
+
+// Persisted control settings (sow-cron-settings-v1): field dialect, how many
+// fire times to list, and 12/24-hour display. The expression itself is tab
+// memory only.
+const DEFAULTS = {
+  mode: 'auto' as Mode,
+  count: 10 as 5 | 10 | 20,
+  clockFormat: '12h' as '12h' | '24h',
+}
 
 interface Term {
   lo: number
@@ -773,7 +783,7 @@ function useDeviceClock(): DeviceClock {
 
 // ------------------------------------------------------------------- view ---
 
-function fmtDateTime(t: Date, withSeconds: boolean): string {
+function fmtDateTime(t: Date, withSeconds: boolean, hour12: boolean): string {
   return t.toLocaleString(undefined, {
     weekday: 'short',
     year: 'numeric',
@@ -781,6 +791,7 @@ function fmtDateTime(t: Date, withSeconds: boolean): string {
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    hour12,
     ...(withSeconds ? { second: '2-digit' as const } : {}),
   })
 }
@@ -803,12 +814,15 @@ function relativeFrom(t: Date, nowTs: number): string {
 }
 
 export function CronTool() {
+  // Dialect, run count and clock format persist (sow-cron-settings-v1); the
+  // expression stays in tab memory.
+  const [settings, set] = useToolSettings('cron', DEFAULTS)
+  const { mode, count, clockFormat } = settings
   const [input, setInput] = useState('0 9 * * 1-5')
-  const [mode, setMode] = useState<Mode>('auto')
-  const [count, setCount] = useState<5 | 10 | 20>(10)
   const [copied, setCopied] = useState(false)
   const clock = useDeviceClock()
   const now = clock.now > 0 ? clock.now : null
+  const hour12 = clockFormat === '12h'
 
   const parsed = useMemo(() => parseCron(input, mode), [input, mode])
   const engine = useMemo(() => (parsed.ok ? buildEngine(parsed) : null), [parsed])
@@ -863,7 +877,7 @@ export function CronTool() {
           autoComplete="off"
         />
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <Select value={mode} onValueChange={(v) => setMode(v as Mode)}>
+          <Select value={mode} onValueChange={(v) => set({ mode: v as Mode })}>
             <SelectTrigger
               id="cron-mode"
               aria-label="How to read the fields"
@@ -877,6 +891,25 @@ export function CronTool() {
               <SelectItem value="six">Force 6-field (seconds first)</SelectItem>
             </SelectContent>
           </Select>
+          <div role="group" aria-label="Clock display" className="flex gap-1.5">
+            {(
+              [
+                ['12h', '12 h'],
+                ['24h', '24 h'],
+              ] as const
+            ).map(([key, label]) => (
+              <Button
+                key={key}
+                size="sm"
+                variant={clockFormat === key ? 'default' : 'outline'}
+                className="min-h-11 min-w-11 px-3"
+                aria-pressed={clockFormat === key}
+                onClick={() => set({ clockFormat: key })}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
           <p className="text-xs text-muted-foreground">
             Parsed as you type. Names, ranges, steps and lists all work.
           </p>
@@ -1023,7 +1056,7 @@ export function CronTool() {
                       variant={count === n ? 'default' : 'outline'}
                       className="min-h-11 min-w-11 px-3"
                       aria-pressed={count === n}
-                      onClick={() => setCount(n)}
+                      onClick={() => set({ count: n })}
                     >
                       {n}
                     </Button>
@@ -1037,12 +1070,12 @@ export function CronTool() {
             {clock.tz ? (
               <p className="mt-1 text-xs text-muted-foreground">
                 Local time — {clock.tz} · device clock ·{' '}
-                <span className="font-mono">{new Date(clock.now).toLocaleTimeString()}</span>
+                <span className="font-mono">{new Date(clock.now).toLocaleTimeString(undefined, { hour12 })}</span>
               </p>
             ) : (
               <p className="mt-1 text-xs text-muted-foreground">
                 Local time · device clock ·{' '}
-                <span className="font-mono">{new Date(clock.now).toLocaleTimeString()}</span>
+                <span className="font-mono">{new Date(clock.now).toLocaleTimeString(undefined, { hour12 })}</span>
               </p>
             )}
 
@@ -1053,7 +1086,7 @@ export function CronTool() {
                     key={t.getTime()}
                     className="flex flex-col gap-0.5 rounded-lg border bg-card px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <span className="font-mono text-sm">{fmtDateTime(t, engine?.sixField ?? false)}</span>
+                    <span className="font-mono text-sm">{fmtDateTime(t, engine?.sixField ?? false, hour12)}</span>
                     <span className="text-xs text-muted-foreground sm:text-right">
                       {relativeFrom(t, clock.now)}
                     </span>
@@ -1115,7 +1148,7 @@ export function CronTool() {
         </>
       )}
 
-      <PrivacyStrip detail="Parsing, the plain-English reading and every next-run calculation happen in this browser tab with a hand-written parser — no cron library, no session, no network request carries the expression anywhere." />
+      <PrivacyStrip detail="Parsing, the plain-English reading and every next-run calculation happen in this browser tab with a hand-written parser — no cron library, no session, no network request carries the expression anywhere. Your dialect, run-count and clock choices persist in this browser (sow-cron-settings-v1); the expression itself never does." />
     </div>
   )
 }

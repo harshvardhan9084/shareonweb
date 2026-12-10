@@ -10,7 +10,17 @@ import { useMemo, useRef, useState } from 'react'
 import { Check, Copy, Search, Smile } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
+
+// Persisted control settings (sow-emoji-settings-v1): the last category
+// filter and the grid size. Search text is tab memory only.
+type GridSize = 'comfortable' | 'large'
+
+const DEFAULTS = {
+  category: 'all',
+  grid: 'comfortable' as GridSize,
+}
 
 interface EmojiEntry {
   ch: string
@@ -1033,8 +1043,11 @@ const CATEGORIES: Category[] = [
 const TOTAL = CATEGORIES.reduce((a, c) => a + c.items.length, 0)
 
 export function EmojiTool() {
+  // Category and grid size persist (sow-emoji-settings-v1); the query and
+  // the recents row are tab memory only.
+  const [settings, set] = useToolSettings('emoji', DEFAULTS)
+  const category = settings.category
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('all')
   const [copied, setCopied] = useState<string | null>(null)
   const [recents, setRecents] = useState<string[]>([])
   const copiedTimer = useRef<number | null>(null)
@@ -1085,10 +1098,32 @@ export function EmojiTool() {
           placeholder="e.g. “heart”, “fire”, “dog”, “pizza”, “sad”…"
           className="mt-2 h-11 w-full rounded-md border bg-background px-3.5 text-base"
         />
+        <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Grid size">
+          <span className="text-xs font-medium text-muted-foreground">Size</span>
+          {(
+            [
+              ['comfortable', 'Comfortable'],
+              ['large', 'Large'],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={settings.grid === key}
+              onClick={() => set({ grid: key })}
+              className={cn(
+                'flex min-h-11 items-center rounded-full border px-4 text-xs font-medium transition-colors',
+                settings.grid === key ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Emoji category">
           <button
             type="button"
-            onClick={() => setCategory('all')}
+            onClick={() => set({ category: 'all' })}
             aria-pressed={category === 'all'}
             className={cn(
               'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
@@ -1103,7 +1138,7 @@ export function EmojiTool() {
             <button
               key={c.id}
               type="button"
-              onClick={() => setCategory(c.id)}
+              onClick={() => set({ category: c.id })}
               aria-pressed={category === c.id}
               className={cn(
                 'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
@@ -1152,7 +1187,7 @@ export function EmojiTool() {
                   onClick={() => void copy(e)}
                   className="group flex flex-col items-center rounded-lg p-1.5 transition-colors hover:bg-muted"
                 >
-                  <span className="text-2xl leading-none">{e.ch}</span>
+                  <span className={cn('leading-none', settings.grid === 'large' ? 'text-4xl' : 'text-2xl')}>{e.ch}</span>
                   <span className="mt-1 flex items-center text-[9px] leading-tight text-muted-foreground">
                     {copied === e.ch ? (
                       <>
@@ -1172,7 +1207,7 @@ export function EmojiTool() {
         ))
       )}
 
-      <PrivacyStrip detail="The emoji table is embedded on this page — search runs against it locally, clicks copy to your clipboard, and the recents row is tab memory only. Nothing is searched online or stored." />
+      <PrivacyStrip detail="The emoji table is embedded on this page — search runs against it locally, clicks copy to your clipboard, and the recents row is tab memory only. Nothing is searched online or stored. Your category and grid-size choices persist in this browser (sow-emoji-settings-v1); your search text never does." />
     </div>
   )
 }

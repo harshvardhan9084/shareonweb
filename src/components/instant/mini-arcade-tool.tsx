@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 // ---------------------------------------------------------------------------
@@ -78,6 +79,17 @@ const GAP_SHRINK_PER_POINT = 2.2
 const SWIPE_THRESHOLD = 24
 
 type Mode = 'snake' | 'flappy'
+
+// Game preferences persist under sow-arcade-settings-v1: the last game and
+// speed chosen in the PICKERS, used as the default only when the URL carries
+// no deep link. The addressable hash state (#game=…&speed=…) always wins —
+// share links behave exactly as before and are never written from the
+// settings. Best scores keep their own long-standing keys (sow-arcade-*-best).
+// No sound toggle exists in this tool — the games are silent by design.
+const DEFAULTS = {
+  mode: 'snake' as Mode,
+  speed: 'normal' as SpeedKey,
+}
 type Phase = 'idle' | 'running' | 'paused' | 'over' | 'won'
 type Vec = { x: number; y: number }
 
@@ -452,6 +464,8 @@ export function MiniArcadeTool() {
   const [bests, setBests] = useState<{ snake: number; flappy: number }>({ snake: 0, flappy: 0 })
   // d-pad visibility comes from a (pointer: coarse) probe, also deferred
   const [showDpad, setShowDpad] = useState(false)
+  // picker preferences (persisted) — the hash deep link, when present, wins
+  const [settings, set, { hydrated }] = useToolSettings('arcade', DEFAULTS)
 
   const rootRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -510,6 +524,7 @@ export function MiniArcadeTool() {
   // deferred probe: best scores, coarse-pointer check and deep-link pickers,
   // after mount — every setState here happens inside the timeout so the
   // react-hooks/set-state-in-effect rule stays happy
+  const deepLinkRef = useRef(false)
   useEffect(() => {
     const t = window.setTimeout(() => {
       setBests({ snake: readBest(BEST_KEYS.snake), flappy: readBest(BEST_KEYS.flappy) })
@@ -531,7 +546,10 @@ export function MiniArcadeTool() {
           : window.location.hash
         const params = new URLSearchParams(hashPart)
         const game = params.get('game') ?? new URLSearchParams(window.location.search).get('game')
-        if (game === 'snake' || game === 'flappy') setMode(game)
+        if (game === 'snake' || game === 'flappy') {
+          setMode(game)
+          deepLinkRef.current = true
+        }
         const speedRaw = params.get('speed') ?? new URLSearchParams(window.location.search).get('speed')
         const raw = Number(speedRaw)
         if (Number.isFinite(raw) && raw > 0) {
@@ -545,6 +563,7 @@ export function MiniArcadeTool() {
             }
           }
           setSpeed(nearest)
+          deepLinkRef.current = true
         }
       } catch {
         // malformed URL state — the defaults stand
@@ -552,6 +571,21 @@ export function MiniArcadeTool() {
     }, 0)
     return () => window.clearTimeout(t)
   }, [])
+
+  // Picker preferences, restored once the settings draft has hydrated — but
+  // only when the load carried no deep link, which always wins (see
+  // deepLinkRef above). One-shot, deferred like every other probe.
+  const prefAppliedRef = useRef(false)
+  useEffect(() => {
+    if (!hydrated || prefAppliedRef.current) return
+    prefAppliedRef.current = true
+    const t = window.setTimeout(() => {
+      if (deepLinkRef.current) return
+      if (settings.mode !== DEFAULTS.mode) setMode(settings.mode)
+      if (settings.speed !== DEFAULTS.speed) setSpeed(settings.speed)
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [hydrated, settings.mode, settings.speed])
 
   // ------------------------------------------------------------------
   // controls
@@ -928,6 +962,7 @@ export function MiniArcadeTool() {
     scoreRef.current = 0
     autoPausedRef.current = false
     setMode(m)
+    set({ mode: m }) // picker preference — not the URL hash, which only follows player actions
     writeShareHash(m, speedKeyRef.current)
     setScore(0)
     setNewBest(false)
@@ -999,6 +1034,7 @@ export function MiniArcadeTool() {
               onValueChange={(v: string) => {
                 const next = v as SpeedKey
                 setSpeed(next)
+                set({ speed: next }) // picker preference
                 writeShareHash(modeRef.current, next)
               }}
             >
@@ -1192,7 +1228,7 @@ export function MiniArcadeTool() {
         )}
       </div>
 
-      <PrivacyStrip detail="Two classics, no accounts. Best scores live in this browser only — there is no leaderboard because there is no server." />
+      <PrivacyStrip detail="Two classics, no accounts. Best scores and your last picker choices live in this browser only (sow-arcade-*-best and sow-arcade-settings-v1) — there is no leaderboard because there is no server." />
     </div>
   )
 }

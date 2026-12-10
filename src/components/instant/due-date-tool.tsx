@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 const MS_PER_DAY = 86_400_000
 const GESTATION_DAYS = 280
@@ -124,11 +125,19 @@ interface Gestational {
 
 type Mode = 'lmp' | 'conc'
 
+// Panel persists under sow-duedate-settings-v1: the method tab, the LMP and
+// conception dates and the cycle length, so a re-opened tool never asks for
+// them again. Dates are not secrets; Clear all restores these defaults.
+const DEFAULTS = {
+  mode: 'lmp' as Mode,
+  lmp: '',
+  cycleRaw: String(CYCLE_DEFAULT),
+  conc: '',
+}
+
 export function DueDateTool() {
-  const [mode, setMode] = useState<Mode>('lmp')
-  const [lmp, setLmp] = useState('')
-  const [cycleRaw, setCycleRaw] = useState(String(CYCLE_DEFAULT))
-  const [conc, setConc] = useState('')
+  const [settings, set] = useToolSettings('duedate', DEFAULTS)
+  const { mode, lmp, cycleRaw, conc } = settings
 
   // "Today" is only read inside this lazy initializer, guarded for SSR: the
   // server renders the empty state (no date picked yet), and by the time a
@@ -231,7 +240,7 @@ export function DueDateTool() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 sm:p-5">
-        <Tabs value={mode} onValueChange={(v) => setMode(v as Mode)}>
+        <Tabs value={mode} onValueChange={(v) => set({ mode: v as Mode })}>
           <TabsList aria-label="Estimation method">
             <TabsTrigger value="lmp">Last period</TabsTrigger>
             <TabsTrigger value="conc">Conception</TabsTrigger>
@@ -247,7 +256,7 @@ export function DueDateTool() {
                   id="dd-lmp"
                   type="date"
                   value={lmp}
-                  onChange={(e) => setLmp(e.target.value)}
+                  onChange={(e) => set({ lmp: e.target.value })}
                   className="mt-1.5 sm:max-w-64"
                 />
               </div>
@@ -260,7 +269,7 @@ export function DueDateTool() {
                   max={CYCLE_MAX}
                   step={1}
                   value={cycleRaw}
-                  onChange={(e) => setCycleRaw(e.target.value)}
+                  onChange={(e) => set({ cycleRaw: e.target.value })}
                   className="mt-1.5 w-32"
                 />
               </div>
@@ -284,7 +293,7 @@ export function DueDateTool() {
                 id="dd-conc"
                 type="date"
                 value={conc}
-                onChange={(e) => setConc(e.target.value)}
+                onChange={(e) => set({ conc: e.target.value })}
                 className="mt-1.5 sm:max-w-64"
               />
             </div>
@@ -300,7 +309,7 @@ export function DueDateTool() {
             type="button"
             variant="ghost"
             size="sm"
-            onClick={() => { setLmp(''); setConc(''); setCycleRaw(String(CYCLE_DEFAULT)) }}
+            onClick={() => { set({ lmp: '', conc: '', cycleRaw: String(CYCLE_DEFAULT) }) }}
           >
             <Eraser className="size-3.5" aria-hidden="true" /> Clear all
           </Button>
@@ -312,7 +321,7 @@ export function DueDateTool() {
           <CalendarDays className="mx-auto size-6 text-muted-foreground" aria-hidden="true" />
           <p className="mt-2 text-sm font-medium">Pick a date to see the estimate</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Everything below computes the moment you choose a date — nothing is stored or sent anywhere.
+            Everything below computes the moment you choose a date — nothing is sent anywhere.
           </p>
         </div>
       )}
@@ -440,7 +449,7 @@ export function DueDateTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="The dates you enter stay in this tab: the estimate is plain date arithmetic in page memory, nothing is stored between visits, and nothing is sent anywhere." />
+      <PrivacyStrip detail="The estimate is plain date arithmetic done in this tab — nothing is sent anywhere. The method, dates and cycle length are saved only in this browser (sow-duedate-settings-v1) so the next visit opens the same panel; Clear all resets it." />
     </div>
   )
 }

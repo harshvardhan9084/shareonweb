@@ -7,9 +7,9 @@
 // per liter or per gallon) is interchangeable without hidden wrong answers.
 // The equivalence line shows both directional conversions so a driver coming
 // from a MPG background can see what L/100km really means. Everything is
-// computed in this tab on every keystroke — no storage, no network.
+// computed in this tab on every keystroke — no network; the trip itself
+// persists locally between visits.
 
-import { useState } from 'react'
 import { Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -17,11 +17,28 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type DistUnit = 'km' | 'mi'
 type ConsUnit = 'l100' | 'kmpl' | 'mpgus' | 'mpguk'
 type PriceUnit = 'perL' | 'perGalUS' | 'perGalUK'
 type Currency = '$' | '€' | '£' | '₹' | 'none'
+
+// The trip persists under sow-fuelcost-settings-v1: distance, consumption and
+// price with their units, the currency symbol, the passenger count and the
+// round-trip toggle — a reopened tool prices the same trip. Travel numbers
+// are not secrets; Clear all restores these defaults.
+const DEFAULTS = {
+  distance: '500',
+  distUnit: 'km' as DistUnit,
+  cons: '8',
+  consUnit: 'l100' as ConsUnit,
+  price: '1.50',
+  priceUnit: 'perL' as PriceUnit,
+  currency: '$' as Currency,
+  passengers: '1',
+  roundTrip: false,
+}
 
 /** Prefix for display — 'none' means the user wants bare numbers. */
 function cur(c: Currency): string {
@@ -84,15 +101,8 @@ function num(v: string): number {
 }
 
 export function FuelCostTool() {
-  const [distance, setDistance] = useState('500')
-  const [distUnit, setDistUnit] = useState<DistUnit>('km')
-  const [cons, setCons] = useState('8')
-  const [consUnit, setConsUnit] = useState<ConsUnit>('l100')
-  const [price, setPrice] = useState('1.50')
-  const [priceUnit, setPriceUnit] = useState<PriceUnit>('perL')
-  const [currency, setCurrency] = useState<Currency>('$')
-  const [passengers, setPassengers] = useState('1')
-  const [roundTrip, setRoundTrip] = useState(false)
+  const [settings, set] = useToolSettings('fuelcost', DEFAULTS)
+  const { distance, distUnit, cons, consUnit, price, priceUnit, currency, passengers, roundTrip } = settings
 
   const d = num(distance)
   const c = num(cons)
@@ -115,7 +125,7 @@ export function FuelCostTool() {
   const equivMpgUS = lPerKm > 0 ? GAL_US_IN_L / (lPerKm * MI_IN_KM) : 0
   const equivMpgUK = lPerKm > 0 ? GAL_UK_IN_L / (lPerKm * MI_IN_KM) : 0
 
-  const clearAll = () => { setDistance('500'); setDistUnit('km'); setCons('8'); setConsUnit('l100'); setPrice('1.50'); setPriceUnit('perL'); setCurrency('$'); setPassengers('1'); setRoundTrip(false) }
+  const clearAll = () => { set({ distance: '500', distUnit: 'km', cons: '8', consUnit: 'l100', price: '1.50', priceUnit: 'perL', currency: '$', passengers: '1', roundTrip: false }) }
 
   return (
     <div className="space-y-4">
@@ -133,10 +143,10 @@ export function FuelCostTool() {
               type="text"
               inputMode="decimal"
               value={distance}
-              onChange={(e) => setDistance(e.target.value)}
+              onChange={(e) => set({ distance: e.target.value })}
               className="flex-1"
             />
-            <Select value={distUnit} onValueChange={(v) => setDistUnit(v as DistUnit)}>
+            <Select value={distUnit} onValueChange={(v) => set({ distUnit: v as DistUnit })}>
               <SelectTrigger className="w-24" aria-label="Distance unit">
                 <SelectValue />
               </SelectTrigger>
@@ -155,10 +165,10 @@ export function FuelCostTool() {
               type="text"
               inputMode="decimal"
               value={cons}
-              onChange={(e) => setCons(e.target.value)}
+              onChange={(e) => set({ cons: e.target.value })}
               className="flex-1"
             />
-            <Select value={consUnit} onValueChange={(v) => setConsUnit(v as ConsUnit)}>
+            <Select value={consUnit} onValueChange={(v) => set({ consUnit: v as ConsUnit })}>
               <SelectTrigger id="fuel-cons-unit" className="w-36" aria-label="Efficiency unit">
                 <SelectValue />
               </SelectTrigger>
@@ -180,10 +190,10 @@ export function FuelCostTool() {
               type="text"
               inputMode="decimal"
               value={price}
-              onChange={(e) => setPrice(e.target.value)}
+              onChange={(e) => set({ price: e.target.value })}
               className="flex-1"
             />
-            <Select value={priceUnit} onValueChange={(v) => setPriceUnit(v as PriceUnit)}>
+            <Select value={priceUnit} onValueChange={(v) => set({ priceUnit: v as PriceUnit })}>
               <SelectTrigger id="fuel-price-unit" className="w-40" aria-label="Price unit">
                 <SelectValue />
               </SelectTrigger>
@@ -205,12 +215,12 @@ export function FuelCostTool() {
               type="text"
               inputMode="numeric"
               value={passengers}
-              onChange={(e) => setPassengers(e.target.value)}
+              onChange={(e) => set({ passengers: e.target.value })}
             />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="fuel-currency">Currency</Label>
-            <Select value={currency} onValueChange={(v) => setCurrency(v as Currency)}>
+            <Select value={currency} onValueChange={(v) => set({ currency: v as Currency })}>
               <SelectTrigger id="fuel-currency" aria-label="Currency symbol">
                 <SelectValue />
               </SelectTrigger>
@@ -227,7 +237,7 @@ export function FuelCostTool() {
       </div>
 
       <label className="flex items-center gap-3 text-sm">
-        <Switch checked={roundTrip} onCheckedChange={setRoundTrip} aria-label="Count the return trip too" />
+        <Switch checked={roundTrip} onCheckedChange={(v) => set({ roundTrip: v })} aria-label="Count the return trip too" />
         <span className="text-foreground/90">Round trip — double the distance and the cost</span>
       </label>
 
@@ -276,7 +286,7 @@ export function FuelCostTool() {
         result as a planning number, not a receipt.
       </p>
 
-      <PrivacyStrip detail="Every keystroke is computed in this tab — the trip details never leave the page, and there is no history saved anywhere." />
+      <PrivacyStrip detail="Every keystroke is computed in this tab — the trip details never leave the page. The distance, consumption, price, currency, passengers and round-trip toggle are saved only in this browser (sow-fuelcost-settings-v1); Clear all resets them." />
     </div>
   )
 }

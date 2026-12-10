@@ -17,6 +17,7 @@ import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type Phase = 'idle' | 'recording' | 'paused' | 'done'
 type Surface = 'screen' | 'mic' | 'camera'
@@ -34,6 +35,40 @@ const COUNTDOWN_STEPS = 3
 // they command quality.
 const VIDEO_BITRATES: Record<VideoQuality, number> = { standard: 2_500_000, high: 8_000_000 }
 const AUDIO_BITRATE = 128_000
+
+/** The recorder's setup panel, persisted between visits (sow-recorder-settings-v1):
+ *  surface choice, mixing, capture quality and the mic processing toggles all
+ *  restore where they were left so the next take never needs re-entry. The
+ *  takes themselves are never persisted — a recorder page keeps no recordings,
+ *  only its setup. The container stays WebM (the browser's best supported
+ *  codec is picked at start time; a fake format menu would overpromise). */
+interface RecorderSettings {
+  surface: Surface
+  mixMic: boolean
+  systemAudio: boolean
+  facing: 'user' | 'environment'
+  countdownEnabled: boolean
+  showPreview: boolean
+  quality: VideoQuality
+  echoCancel: boolean
+  noiseSuppress: boolean
+}
+
+// Module-scope constant: the hook merges stored settings over it and its
+// identity is part of the hook's memo deps — never inline an object literal.
+const DEFAULTS: RecorderSettings = {
+  surface: 'screen',
+  mixMic: true,
+  systemAudio: false,
+  facing: 'user',
+  countdownEnabled: true,
+  showPreview: true,
+  quality: 'standard',
+  // the browser's own defaults for these capture constraints — the toggles
+  // exist to turn processing OFF (musicians, screen readers, comparison tests)
+  echoCancel: true,
+  noiseSuppress: true,
+}
 
 /** Pick the best recorder mime the browser actually supports. */
 function pickMime(withVideo: boolean): string {
@@ -58,17 +93,19 @@ function fmtClock(s: number): string {
 
 export function RecorderTool() {
   const [phase, setPhase] = useState<Phase>('idle')
-  const [surface, setSurface] = useState<Surface>('screen')
-  const [mixMic, setMixMic] = useState(true)
+  const [switchingCamera, setSwitchingCamera] = useState(false)
+
+  // setup options, persisted in this browser (sow-recorder-settings-v1) and
+  // restored on mount — the surface choice, narration mix, countdown, self-view,
+  // quality and mic processing all come back where they were left
+  const [settings, set] = useToolSettings('recorder', DEFAULTS)
+  const { surface, mixMic, systemAudio, facing, countdownEnabled, showPreview, quality, echoCancel, noiseSuppress } = settings
   // screen mode: ask getDisplayMedia for the surface's own audio (tab or
   // system). Default off — many surfaces have none, and the take says so
   // honestly when the browser does not grant it.
-  const [systemAudio, setSystemAudio] = useState(false)
   // camera mode: which side of the device to open; the toggle probes the
   // other side before committing, so a missing camera never silently
   // changes what the next take records
-  const [facing, setFacing] = useState<'user' | 'environment'>('user')
-  const [switchingCamera, setSwitchingCamera] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [elapsed, setElapsed] = useState(0)
@@ -79,11 +116,8 @@ export function RecorderTool() {
   const [confirmDiscard, setConfirmDiscard] = useState(false)
   const discardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // session-only setup options — a recorder page keeps no history, so none of
-  // these persist across visits
-  const [countdownEnabled, setCountdownEnabled] = useState(true)
-  const [showPreview, setShowPreview] = useState(true)
-  const [quality, setQuality] = useState<VideoQuality>('standard')
+  // capture setup options live in settings (see DEFAULTS above); nothing else
+  // in this block persists — a recorder page keeps no history of its takes
   // 3-2-1 countdown: null unless one is running, then the second on screen
   const [countdown, setCountdown] = useState<number | null>(null)
   const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -152,6 +186,15 @@ export function RecorderTool() {
     mixCtxRef.current = null
     setMeter({ level: 0, peak: 0 })
   }, [])
+
+  // Mic capture constraints from the persisted processing toggles. The
+  // browser defaults are echo cancellation and noise suppression ON — these
+  // switches let a take record the raw feed instead (music practice, ASMR,
+  // honest comparison tests). Applied to every getUserMedia that opens a mic.
+  const micAudioConstraints = useCallback(
+    (): MediaTrackConstraints => ({ echoCancellation: echoCancel, noiseSuppression: noiseSuppress }),
+    [echoCancel, noiseSuppress],
+  )
 
   /** Start the RMS level meter over a capture that actually has audio. When
    *  ctxIn is the take's mixing context the analyser rides on it — a
@@ -250,7 +293,7 @@ export function RecorderTool() {
           // system audio + narration: mix both sources through one
           // AudioContext and record its single mixed track with the video
           try {
-            const mic = await navigator.mediaDevices.getUserMedia({ audio: true })
+            const mic = await navigator.mediaDevices.getUserMedia({ audio: micAudioConstraints() })
             if (!aliveRef.current) {
               mic.getTracks().forEach((t) => t.stop())
               display.getTracks().forEach((t) => t.stop())
@@ -302,7 +345,7 @@ export function RecorderTool() {
           }
         } else if (mixMic && !systemTrack && navigator.mediaDevices?.getUserMedia) {
           try {
-            const mic = await navigator.mediaDevices.getUserMedia({ audio: true })
+            const mic = await navigator.mediaDevices.getUserMedia({ audio: micAudioConstraints() })
             if (!aliveRef.current) {
               mic.getTracks().forEach((t) => t.stop())
               display.getTracks().forEach((t) => t.stop())
@@ -332,14 +375,14 @@ export function RecorderTool() {
         }
         stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: facing },
-          audio: mixMic,
+          audio: mixMic ? micAudioConstraints() : false,
         })
         if (!aliveRef.current) {
           stream.getTracks().forEach((t) => t.stop())
           return
         }
       } else {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+        stream = await navigator.mediaDevices.getUserMedia({ audio: micAudioConstraints() })
         if (!aliveRef.current) {
           stream.getTracks().forEach((t) => t.stop())
           return
@@ -411,7 +454,7 @@ export function RecorderTool() {
       }
       setPhase('idle')
     }
-  }, [surface, mixMic, systemAudio, facing, quality, stopTracks, startMetering])
+  }, [surface, mixMic, systemAudio, facing, quality, micAudioConstraints, stopTracks, startMetering])
 
   // keep the ref in sync with the visible timer
   useEffect(() => {
@@ -576,7 +619,7 @@ export function RecorderTool() {
         return
       }
       probe.getTracks().forEach((t) => t.stop())
-      setFacing(next)
+      set({ facing: next })
     } catch (err) {
       const e = err as DOMException
       toast.error(
@@ -589,7 +632,7 @@ export function RecorderTool() {
     } finally {
       setSwitchingCamera(false)
     }
-  }, [facing, phase, countdown, switchingCamera])
+  }, [facing, phase, countdown, switchingCamera, set])
 
   const ext = 'webm'
 
@@ -601,7 +644,7 @@ export function RecorderTool() {
           <button
             aria-pressed={surface === 'screen'}
             onClick={() => {
-              setSurface('screen')
+              set({ surface: 'screen' })
               reset()
             }}
             disabled={phase === 'recording' || phase === 'paused'}
@@ -612,7 +655,7 @@ export function RecorderTool() {
           <button
             aria-pressed={surface === 'mic'}
             onClick={() => {
-              setSurface('mic')
+              set({ surface: 'mic' })
               reset()
             }}
             disabled={phase === 'recording' || phase === 'paused'}
@@ -624,7 +667,7 @@ export function RecorderTool() {
             aria-label="Camera"
             aria-pressed={surface === 'camera'}
             onClick={() => {
-              setSurface('camera')
+              set({ surface: 'camera' })
               reset()
             }}
             disabled={phase === 'recording' || phase === 'paused'}
@@ -640,7 +683,7 @@ export function RecorderTool() {
             <label className="flex min-h-11 items-center gap-2.5 text-sm text-muted-foreground">
               <Switch
                 checked={mixMic}
-                onCheckedChange={setMixMic}
+                onCheckedChange={(v) => set({ mixMic: v })}
                 aria-label="Mix in microphone (narration)"
                 data-testid="recorder-mix-mic"
               />
@@ -651,7 +694,7 @@ export function RecorderTool() {
             <label className="flex min-h-11 items-center gap-2.5 text-sm text-muted-foreground">
               <Switch
                 checked={systemAudio}
-                onCheckedChange={setSystemAudio}
+                onCheckedChange={(v) => set({ systemAudio: v })}
                 aria-label="Include system or tab audio"
                 data-testid="recorder-system-audio"
               />
@@ -662,7 +705,7 @@ export function RecorderTool() {
             <label className="flex min-h-11 items-center gap-2.5 text-sm text-muted-foreground">
               <Switch
                 checked={countdownEnabled}
-                onCheckedChange={setCountdownEnabled}
+                onCheckedChange={(v) => set({ countdownEnabled: v })}
                 disabled={countdown !== null}
                 aria-label="Countdown before start"
                 data-testid="recorder-countdown-toggle"
@@ -674,7 +717,7 @@ export function RecorderTool() {
             <label className="flex min-h-11 items-center gap-2.5 text-sm text-muted-foreground">
               <Switch
                 checked={showPreview}
-                onCheckedChange={setShowPreview}
+                onCheckedChange={(v) => set({ showPreview: v })}
                 aria-label="Show live preview"
                 data-testid="recorder-preview-toggle"
               />
@@ -684,7 +727,7 @@ export function RecorderTool() {
           {(surface === 'screen' || surface === 'camera') && phase !== 'recording' && phase !== 'paused' && (
             <div className="flex min-h-11 items-center gap-2.5 text-sm text-muted-foreground">
               <span>Video quality</span>
-              <Select value={quality} onValueChange={(v) => setQuality(v as VideoQuality)}>
+              <Select value={quality} onValueChange={(v) => set({ quality: v as VideoQuality })}>
                 <SelectTrigger
                   aria-label="Video quality"
                   data-testid="recorder-quality"
@@ -698,6 +741,32 @@ export function RecorderTool() {
                 </SelectContent>
               </Select>
             </div>
+          )}
+          {/* mic processing toggles — applied to every getUserMedia that opens
+              a mic (narration mix, camera audio, voice takes). The live meter
+              below is the realtime read on what the mic actually delivers
+              with these constraints. */}
+          {(surface === 'mic' || mixMic) && phase !== 'recording' && phase !== 'paused' && (
+            <label className="flex min-h-11 items-center gap-2.5 text-sm text-muted-foreground">
+              <Switch
+                checked={echoCancel}
+                onCheckedChange={(v) => set({ echoCancel: v })}
+                aria-label="Echo cancellation"
+                data-testid="recorder-echo-cancel"
+              />
+              Echo cancellation
+            </label>
+          )}
+          {(surface === 'mic' || mixMic) && phase !== 'recording' && phase !== 'paused' && (
+            <label className="flex min-h-11 items-center gap-2.5 text-sm text-muted-foreground">
+              <Switch
+                checked={noiseSuppress}
+                onCheckedChange={(v) => set({ noiseSuppress: v })}
+                aria-label="Noise suppression"
+                data-testid="recorder-noise-suppress"
+              />
+              Noise suppression
+            </label>
           )}
           {surface === 'camera' && (
             <Button
@@ -897,7 +966,7 @@ export function RecorderTool() {
         )}
       </div>
 
-      <PrivacyStrip detail="Captured with this browser's own recorder straight to a download — there is no upload step, no cloud copy and no account. What you record stays on this device." />
+      <PrivacyStrip detail="Captured with this browser's own recorder straight to a download — there is no upload step, no cloud copy and no account. What you record stays on this device. Your recorder setup (surface, quality, mic processing) persists in this browser (sow-recorder-settings-v1); the recordings themselves never do." />
     </div>
   )
 }

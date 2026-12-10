@@ -13,6 +13,7 @@
 
 import { useMemo, useState } from 'react'
 import { ArrowLeftRight, Check, Copy, Download, Eraser } from 'lucide-react'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -444,17 +445,33 @@ function hunkStartB(ops: LineOp[], i: number): number {
 
 // ---------------------------------------------------------------- component --
 
+// Q1 settings memory: the comparison options and the view mode persist under
+// sow-diff-settings-v1 so the next diff never needs them re-ticked. The two
+// texts themselves are the payload — they are never stored.
+interface DiffSettings {
+  /** side-by-side or inline render — the display mode this tool offers. */
+  view: 'side' | 'inline'
+  ignoreCase: boolean
+  ignoreTrail: boolean
+  ignoreBlank: boolean
+}
+
+const DEFAULTS: DiffSettings = {
+  view: 'side',
+  ignoreCase: false,
+  ignoreTrail: false,
+  ignoreBlank: false,
+}
+
 export function DiffTool() {
+  const [settings, set] = useToolSettings<DiffSettings>('diff', DEFAULTS)
+  const { view, ignoreCase, ignoreTrail, ignoreBlank } = settings
   const [aText, setAText] = useState(
     'The quick brown fox jumps over the lazy dog.\nPack my box with five dozen liquor jugs.\nHow vexingly quick daft zebras jump.',
   )
   const [bText, setBText] = useState(
     'The quick brown fox leaps over the lazy dog.\nPack my box with five dozen liquor jugs.\nHow vexingly quick daft zebras jump!',
   )
-  const [ignoreCase, setIgnoreCase] = useState(false)
-  const [ignoreTrail, setIgnoreTrail] = useState(false)
-  const [ignoreBlank, setIgnoreBlank] = useState(false)
-  const [view, setView] = useState('side')
   const [copied, setCopied] = useState(false)
 
   const over = aText.length > MAX_CHARS || bText.length > MAX_CHARS
@@ -558,19 +575,19 @@ export function DiffTool() {
       {/* ------------------------------------------------------------ options */}
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border bg-card px-4 py-3">
         <div className="flex items-center gap-2">
-          <Switch id="diff-case" checked={ignoreCase} onCheckedChange={setIgnoreCase} />
+          <Switch id="diff-case" checked={ignoreCase} onCheckedChange={(v) => set({ ignoreCase: v })} />
           <Label htmlFor="diff-case" className="text-xs font-normal">
             Ignore case
           </Label>
         </div>
         <div className="flex items-center gap-2">
-          <Switch id="diff-trail" checked={ignoreTrail} onCheckedChange={setIgnoreTrail} />
+          <Switch id="diff-trail" checked={ignoreTrail} onCheckedChange={(v) => set({ ignoreTrail: v })} />
           <Label htmlFor="diff-trail" className="text-xs font-normal">
             Ignore whitespace
           </Label>
         </div>
         <div className="flex items-center gap-2">
-          <Switch id="diff-blank" checked={ignoreBlank} onCheckedChange={setIgnoreBlank} />
+          <Switch id="diff-blank" checked={ignoreBlank} onCheckedChange={(v) => set({ ignoreBlank: v })} />
           <Label htmlFor="diff-blank" className="text-xs font-normal">
             Ignore blank lines
           </Label>
@@ -608,7 +625,7 @@ export function DiffTool() {
         </p>
       ) : hasDiff ? (
         <div className="mt-4">
-          <Tabs value={view} onValueChange={setView}>
+          <Tabs value={view} onValueChange={(v) => set({ view: v === 'inline' ? 'inline' : 'side' })}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <TabsList>
                 <TabsTrigger value="side">Side by side</TabsTrigger>
@@ -649,7 +666,7 @@ export function DiffTool() {
         </p>
       )}
 
-      <PrivacyStrip detail="Both texts are diffed in this tab with a patience diff — nothing is uploaded, and there is no upload code on this page at all." />
+      <PrivacyStrip detail="Both texts are diffed in this tab with a patience diff — nothing is uploaded, and there is no upload code on this page at all. Only your options (ignore case / whitespace / blank lines, side-by-side or inline) persist in this browser as sow-diff-settings-v1; the texts you compare are never stored." />
     </div>
   )
 }

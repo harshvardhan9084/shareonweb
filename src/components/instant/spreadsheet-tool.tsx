@@ -32,6 +32,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { cn } from '@/lib/utils'
 
@@ -137,6 +138,28 @@ function fmtPlain(n: number): string {
   if (!Number.isFinite(n)) return '#NUM!'
   if (Number.isInteger(n) && Math.abs(n) < 1e15) return String(n)
   return String(Number.parseFloat(n.toPrecision(12)))
+}
+
+// Q1 settings memory — the sheet content is session-only tab state (it was
+// never persisted and stays that way); what persists under
+// sow-spreadsheet-settings-v1 is the display preference below.
+type Decimals = 'auto' | '0' | '1' | '2' | '3'
+
+interface SpreadsheetSettings {
+  decimals: Decimals
+}
+
+const DEFAULTS: SpreadsheetSettings = {
+  decimals: 'auto',
+}
+
+/** Number display honoring the decimals preference; 'auto' is full precision. */
+function fmtFixed(n: number, decimals: Decimals): string {
+  if (!Number.isFinite(n)) return '#NUM!'
+  if (decimals === 'auto') return fmtPlain(n)
+  const d = Number(decimals)
+  if (!Number.isInteger(d) || d < 0 || d > 8) return fmtPlain(n)
+  return roundHalfAwayFromZero(n, d).toFixed(d)
 }
 
 function displayOf(v: Val | undefined): string {
@@ -665,6 +688,8 @@ function StatChip({ children }: { children: ReactNode }) {
 }
 
 export function SpreadsheetTool() {
+  const [settings, set] = useToolSettings<SpreadsheetSettings>('spreadsheet', DEFAULTS)
+  const decimals = settings.decimals
   const [sheets, setSheets] = useState<Sheet[]>(makeDemoSheets)
   const [active, setActive] = useState(0)
   const [sel, setSel] = useState({ r: 3, c: 4 }) // E4 — a formula cell, so the bar demos itself
@@ -729,6 +754,10 @@ export function SpreadsheetTool() {
     if (flashTimer.current !== null) window.clearTimeout(flashTimer.current)
     flashTimer.current = window.setTimeout(() => setFlash(null), 3200)
   }
+
+  // Number display honors the persisted decimals preference. Group keys and
+  // the CSV export stay full-precision so grouping and data fidelity never shift.
+  const fmtNum = (n: number) => fmtFixed(n, decimals)
 
   const activeIdx = Math.max(0, Math.min(active, sheets.length - 1))
   const sheet = sheets[activeIdx]
@@ -1282,10 +1311,10 @@ export function SpreadsheetTool() {
         {colStats ? (
           <>
             <StatChip>{colStats.count} numeric</StatChip>
-            <StatChip>sum {fmtPlain(colStats.sum)}</StatChip>
-            <StatChip>avg {fmtPlain(colStats.avg)}</StatChip>
-            <StatChip>min {fmtPlain(colStats.min)}</StatChip>
-            <StatChip>max {fmtPlain(colStats.max)}</StatChip>
+            <StatChip>sum {fmtNum(colStats.sum)}</StatChip>
+            <StatChip>avg {fmtNum(colStats.avg)}</StatChip>
+            <StatChip>min {fmtNum(colStats.min)}</StatChip>
+            <StatChip>max {fmtNum(colStats.max)}</StatChip>
           </>
         ) : (
           <span className="text-xs text-muted-foreground">no numeric cells in the used range of this column</span>
@@ -1296,9 +1325,26 @@ export function SpreadsheetTool() {
       <div className="rounded-xl border bg-card p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">Grid — {sheet.name}</h2>
-          <p className="text-xs text-muted-foreground">
-            click selects · double-click or Enter edits · arrows move · Delete clears
-          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className="text-xs text-muted-foreground">
+              click selects · double-click or Enter edits · arrows move · Delete clears
+            </p>
+            <div className="flex items-center gap-2">
+              <Label htmlFor="ss-decimals" className="text-xs text-muted-foreground">Decimals</Label>
+              <select
+                id="ss-decimals"
+                value={decimals}
+                onChange={(e) => set({ decimals: e.target.value as Decimals })}
+                className="h-9 rounded-lg border bg-background px-2 text-base md:text-sm"
+              >
+                <option value="auto">Auto (full)</option>
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+            </div>
+          </div>
         </div>
         <div
           ref={gridRef}
@@ -1414,7 +1460,7 @@ export function SpreadsheetTool() {
                             className="absolute inset-0 h-full w-full rounded-none border-0 bg-background px-2 py-0 text-[13px] outline-2 -outline-offset-2 outline-emerald-600 dark:outline-emerald-400"
                           />
                         ) : (
-                          <span className="block truncate">{displayOf(v)}</span>
+                          <span className="block truncate">{typeof v === 'number' ? fmtNum(v) : displayOf(v)}</span>
                         )}
                       </td>
                     )
@@ -1450,6 +1496,11 @@ export function SpreadsheetTool() {
           <p>
             Sort moves values; formula refs are not rewritten. Errors read #REF! (unknown ref), #CIRC!
             (self-reference), #ERR! (unparseable), #VALUE! (text in arithmetic), #DIV/0! (division by zero).
+          </p>
+          <p>
+            The Decimals choice only changes what the grid, column stats and pivot display — grouping keys and the
+            CSV export always carry full precision. It persists in this browser (sow-spreadsheet-settings-v1); the
+            sheet content itself is session-only and is never written to storage.
           </p>
         </div>
       </div>
@@ -1539,7 +1590,7 @@ export function SpreadsheetTool() {
                         <tr key={row.key} className="border-t border-border/50">
                           <td className="max-w-56 truncate px-3 py-1.5">{row.key}</td>
                           <td className="px-3 py-1.5 text-right tabular-nums">
-                            {row.value === null ? '—' : fmtPlain(row.value)}
+                            {row.value === null ? '—' : fmtNum(row.value)}
                           </td>
                         </tr>
                       ))}
@@ -1648,7 +1699,7 @@ export function SpreadsheetTool() {
 
       {/* ----------------------------------------------------------- footer */}
       <div className="border-t pt-2">
-        <PrivacyStrip detail="Everything runs in this tab — parsing, formulas and export included. Nothing uploads." />
+        <PrivacyStrip detail="Everything runs in this tab — parsing, formulas and export included. Nothing uploads. The sheet content is session-only; the only thing persisted is the Decimals display preference (sow-spreadsheet-settings-v1)." />
       </div>
     </div>
   )

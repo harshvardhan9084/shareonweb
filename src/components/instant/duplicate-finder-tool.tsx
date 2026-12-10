@@ -14,15 +14,40 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { FileDown, Files, Loader2, ScanSearch } from 'lucide-react'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
 import { DropZone, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
 
 const FILE_CAP = 5000
 const FAST_THRESHOLD = 256 * 1024 * 1024 // over this, head+tail fast hash
 const FAST_WINDOW = 16 * 1024 * 1024 // head and tail window for the fast hash
+
+// Q1 settings memory: how the scan compares files persists under
+// sow-dupfinder-settings-v1 — comparison mode, minimum size and the
+// subfolder scope. File paths are shown in the results but never stored;
+// nothing about the scanned files is written anywhere.
+type DupMode = 'content' | 'name' | 'size'
+
+interface DupFinderSettings {
+  /** content = SHA-256 after size bucketing; name = name+size; size = size only. */
+  mode: DupMode
+  /** Files smaller than this (KB) are skipped entirely. */
+  minSizeKb: number
+  /** Include files that live in subfolders of a picked folder tree. */
+  subfolders: boolean
+}
+
+const DEFAULTS: DupFinderSettings = {
+  mode: 'content',
+  minSizeKb: 0,
+  subfolders: true,
+}
 
 interface DupGroup {
   hash: string
@@ -85,6 +110,8 @@ function markKey(hash: string, index: number): string {
 }
 
 export function DuplicateFinderTool() {
+  const [settings, set] = useToolSettings<DupFinderSettings>('dupfinder', DEFAULTS)
+  const { mode, minSizeKb, subfolders } = settings
   const [phase, setPhase] = useState<'idle' | 'hashing' | 'done'>('idle')
   const [selection, setSelection] = useState<Selection | null>(null)
   const [progress, setProgress] = useState<HashProgress | null>(null)
@@ -93,6 +120,7 @@ export function DuplicateFinderTool() {
   const [marked, setMarked] = useState<Set<string>>(new Set())
   const [stopped, setStopped] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [filteredOut, setFilteredOut] = useState(0)
   const runId = useRef(0)
   const stopRef = useRef(false)
 
@@ -105,6 +133,7 @@ export function DuplicateFinderTool() {
     setStopped(false)
     setProgress(null)
     setError(null)
+    setFilteredOut(0)
     const bytes = files.reduce((s, f) => s + f.size, 0)
     setSelection({ count: files.length, bytes })
 
@@ -119,11 +148,47 @@ export function DuplicateFinderTool() {
       return
     }
 
+    // Q1 options shape the pool before any grouping: subfolder scope first,
+    // then the minimum-size floor.
+    const scoped = subfolders ? files : files.filter((f) => !pathOf(f).includes('/'))
+    const minBytes = Math.max(0, minSizeKb) * 1024
+    const pool = scoped.filter((f) => f.size >= minBytes)
+    setFilteredOut(files.length - pool.length)
+
     setPhase('hashing')
+
+    if (mode !== 'content') {
+      // Name+size and size-only modes are pure metadata comparisons — no file
+      // is read, no digest computed, so they finish instantly.
+      const buckets = new Map<string, { size: number; fast: boolean; hash: string; paths: string[] }>()
+      for (const f of pool) {
+        const key =
+          mode === 'name'
+            ? `name:${pathOf(f).split('/').pop() ?? pathOf(f)}|${f.size}`
+            : `size:${f.size}`
+        const entry = buckets.get(key)
+        if (entry) entry.paths.push(pathOf(f))
+        else buckets.set(key, { size: f.size, fast: false, hash: key, paths: [pathOf(f)] })
+      }
+      if (runId.current !== id) return
+      setHashed(0)
+      setProgress(null)
+      setStopped(false)
+      setGroups(
+        [...buckets.values()]
+          .filter((b) => b.paths.length >= 2)
+          .sort(
+            (a, b) =>
+              b.size * (b.paths.length - 1) - a.size * (a.paths.length - 1) || b.size - a.size,
+          ),
+      )
+      setPhase('done')
+      return
+    }
 
     // Pass 1 — exact size buckets. Singleton sizes cannot hold duplicates.
     const bySize = new Map<number, File[]>()
-    for (const f of files) {
+    for (const f of pool) {
       const bucket = bySize.get(f.size)
       if (bucket) bucket.push(f)
       else bySize.set(f.size, [f])
@@ -178,7 +243,7 @@ export function DuplicateFinderTool() {
         ),
     )
     setPhase('done')
-  }, [])
+  }, [mode, minSizeKb, subfolders])
 
   const onFiles = useCallback((files: File[]) => void scan(files), [scan])
 
@@ -199,6 +264,7 @@ export function DuplicateFinderTool() {
     setMarked(new Set())
     setStopped(false)
     setError(null)
+    setFilteredOut(0)
   }
 
   function downloadCsv() {
@@ -259,6 +325,41 @@ export function DuplicateFinderTool() {
     <div>
       {/* working area — selection first, results below */}
       <div className="rounded-xl border bg-card p-4 sm:p-6">
+        <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2" role="group" aria-label="Scan options">
+          <div className="flex items-center gap-2">
+            <Label htmlFor="dup-mode" className="text-xs text-muted-foreground">Compare by</Label>
+            <select
+              id="dup-mode"
+              value={mode}
+              onChange={(e) => set({ mode: e.target.value as DupMode })}
+              className="h-9 rounded-lg border bg-background px-2 text-base md:text-sm"
+            >
+              <option value="content">Content hash (exact)</option>
+              <option value="name">Name + size (no hashing)</option>
+              <option value="size">Size only (no hashing)</option>
+            </select>
+          </div>
+          <div className="flex items-center gap-2">
+            <Label htmlFor="dup-minsize" className="text-xs text-muted-foreground">Min size (KB)</Label>
+            <Input
+              id="dup-minsize"
+              type="number"
+              min="0"
+              step="1"
+              value={String(minSizeKb)}
+              onChange={(e) => {
+                const n = Number(e.target.value)
+                set({ minSizeKb: Number.isFinite(n) && n > 0 ? Math.floor(n) : 0 })
+              }}
+              className="h-9 w-24"
+            />
+          </div>
+          <label className="flex items-center gap-2.5 text-xs text-muted-foreground">
+            <Switch checked={subfolders} onCheckedChange={(v) => set({ subfolders: v })} aria-label="Include subfolders" />
+            Include subfolders
+          </label>
+        </div>
+
         {phase === 'idle' && (
           <DropZone
             onFiles={onFiles}
@@ -283,8 +384,13 @@ export function DuplicateFinderTool() {
                         ? `hashing ${progress.done.toLocaleString()} / ${progress.total.toLocaleString()} files`
                         : 'Grouping by size…'
                       : hashed !== null
-                        ? `${hashed.toLocaleString()} of ${selection.count.toLocaleString()} files hashed — files with a unique size were skipped without hashing.`
+                        ? mode === 'content'
+                          ? `${hashed.toLocaleString()} of ${selection.count.toLocaleString()} files hashed — files with a unique size were skipped without hashing.`
+                          : `Compared by ${mode === 'name' ? 'name and size' : 'size'} — no file was read or hashed.`
                         : 'Ready.'}
+                    {filteredOut > 0
+                      ? ` ${filteredOut.toLocaleString()} file${filteredOut === 1 ? '' : 's'} excluded by the current options.`
+                      : ''}
                   </p>
                 </div>
               </div>
@@ -339,9 +445,11 @@ export function DuplicateFinderTool() {
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {groups.length === 0
-                      ? hashed === 0
-                        ? 'No two files share a size, so nothing needed hashing — duplicates are impossible in this selection.'
-                        : 'No duplicates — every size-matched file hashed to a different value.'
+                      ? mode !== 'content'
+                        ? 'No matches under this comparison mode — every entry was unique by name and size.'
+                        : hashed === 0
+                          ? 'No two files share a size, so nothing needed hashing — duplicates are impossible in this selection.'
+                          : 'No duplicates — every size-matched file hashed to a different value.'
                       : `Wasted bytes count every copy beyond the first in each group.${
                           fastGroups > 0 ? ` ${fastGroups} ${fastGroups === 1 ? 'group is' : 'groups are'} fast-hash matched.` : ''
                         }`}
@@ -457,7 +565,7 @@ export function DuplicateFinderTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="Hashing happens in this browser — file contents never leave your device." />
+      <PrivacyStrip detail="Hashing happens in this browser — file contents never leave your device and nothing about the scan is stored. Only your scan options (comparison mode, minimum size, subfolders) persist in this browser as sow-dupfinder-settings-v1." />
     </div>
   )
 }

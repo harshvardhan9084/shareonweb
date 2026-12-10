@@ -9,6 +9,7 @@
 
 import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { ArrowDown, ArrowUp, Check, Copy, Flag, Pencil, Plus, Trash2 } from 'lucide-react'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -28,6 +29,20 @@ interface Item {
 
 const STORAGE_KEY = 'kontivo-checklist-v1'
 type Filter = 'all' | 'active' | 'done'
+
+// Q1 settings memory — the ITEMS persist under the key above (their own
+// store); what lives under sow-todo-settings-v1 is the UI preferences only:
+// the active filter and the priority-sort toggle. Nothing about the item
+// text is written to the settings key.
+interface TodoSettings {
+  filter: Filter
+  sortByPriority: boolean
+}
+
+const DEFAULTS: TodoSettings = {
+  filter: 'all',
+  sortByPriority: false,
+}
 
 /** Sort order for the priority sort: high first, then normal, then low. */
 const PRIORITY_RANK: Record<Priority, number> = { high: 0, normal: 1, low: 2 }
@@ -110,9 +125,10 @@ export function TodoTool() {
   // Server snapshot: the empty list (SSR and first client render match);
   // the real persisted list arrives with the client snapshot after hydration.
   const items = useSyncExternalStore(subscribeStore, readStore, () => EMPTY)
-  const [filter, setFilter] = useState<Filter>('all')
+  const [settings, set] = useToolSettings<TodoSettings>('todo', DEFAULTS)
+  const filter = settings.filter
   // display-order only — the stored order and manual reorder are untouched
-  const [sortByPriority, setSortByPriority] = useState(false)
+  const sortByPriority = settings.sortByPriority
   const [draft, setDraft] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingText, setEditingText] = useState('')
@@ -234,7 +250,7 @@ export function TodoTool() {
             <button
               key={key}
               type="button"
-              onClick={() => setFilter(key)}
+              onClick={() => set({ filter: key })}
               aria-pressed={filter === key}
               className={cn(
                 'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
@@ -250,7 +266,7 @@ export function TodoTool() {
           <label className="flex items-center gap-2.5 text-xs text-muted-foreground">
             <Switch
               checked={sortByPriority}
-              onCheckedChange={setSortByPriority}
+              onCheckedChange={(v) => set({ sortByPriority: v })}
               data-testid="todo-sort-priority"
               aria-label="Sort by priority"
             />
@@ -378,7 +394,7 @@ export function TodoTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="The list persists in this browser's localStorage — that is the entire storage system. No account, no sync, no server: clear your browser data or use Delete everything, and it is gone." />
+      <PrivacyStrip detail="The list persists in this browser's localStorage (key kontivo-checklist-v1) — that is the entire storage system for your items: no account, no sync, no server; clear your browser data or use Delete everything, and it is gone. Your view preferences (filter, sort by priority) persist separately as sow-todo-settings-v1 and contain no item text." />
     </div>
   )
 }

@@ -1,9 +1,9 @@
 'use client'
 
 // PDF to Image Studio — every page rendered to a canvas by pdf.js (the same
-// engine Firefox uses), exported as PNG or JPG at 1×/2×/3×, one page or a
-// ZIP of the run. The PDF is parsed and rasterized inside this tab; there is
-// no upload code on the page.
+// engine Firefox uses), exported as PNG, JPG or WebP at 1×/2×/3×, one page
+// or a ZIP of the run. The PDF is parsed and rasterized inside this tab;
+// there is no upload code on the page.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Download, X } from 'lucide-react'
@@ -11,10 +11,20 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { DropZone, DownloadAllButton, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
+import { ProofPair } from '@/components/instant/proof-pair'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
 import { cn } from '@/lib/utils'
 
 type PdfjsModule = Awaited<ReturnType<typeof getPdfjs>>
+
+type ImageFormat = 'png' | 'jpg' | 'webp'
+
+const MIME: Record<ImageFormat, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  webp: 'image/webp',
+}
 
 /** A parsed pdf.js document — cached for the loaded file so scale, format and
  *  quality changes reuse it instead of re-reading and re-parsing the PDF. */
@@ -72,18 +82,40 @@ interface BaseDims {
   h: number
 }
 
+interface PdfToImageSettings {
+  /** Export format — WebP is only offered when the canvas really encodes it. */
+  format: ImageFormat
+  /** Render scale: 1× screen, 2× print, 3× high-res. */
+  scale: number
+  /** Encoder quality for JPG/WebP, 0–1. */
+  quality: number
+  /** Page spec: empty = all pages, "3", "2-4". */
+  pagesSpec: string
+}
+
+const DEFAULTS: PdfToImageSettings = {
+  format: 'png',
+  scale: 2,
+  quality: 0.92,
+  pagesSpec: '',
+}
+
 export function PdfToImageTool() {
   const [fileName, setFileName] = useState('')
   const [pageCount, setPageCount] = useState(0)
   const [pages, setPages] = useState<RenderedPage[]>([])
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
   const [error, setError] = useState('')
-  const [scale, setScale] = useState(2)
-  const [format, setFormat] = useState<'png' | 'jpg'>('png')
-  const [quality, setQuality] = useState(0.92)
-  const [pagesSpec, setPagesSpec] = useState('')
+  // Settings memory (sow-pdftoimage-settings-v1): format, scale, quality and
+  // the page range persist, so another export never re-enters them.
+  const [settings, set] = useToolSettings<PdfToImageSettings>('pdftoimage', DEFAULTS)
+  const { scale, format, quality, pagesSpec } = settings
   const [baseDims, setBaseDims] = useState<BaseDims | null>(null)
   const [busy, setBusy] = useState(false)
+  // The first selected page as a viewer shows it (a 1× render) — the
+  // "before" side of the proof pair against the exported image.
+  const [pdfPageUrl, setPdfPageUrl] = useState<string | null>(null)
+  const [webpSupported, setWebpSupported] = useState(false)
   const fileRef = useRef<File | null>(null)
   const runId = useRef(0)
   // The parsed document is cached per loaded file: changing scale, format,
@@ -99,6 +131,23 @@ export function PdfToImageTool() {
       return []
     })
   }
+
+  // WebP support is probed after mount (the repo's deferred-probe pattern):
+  // an unsupported browser would silently hand back PNG bytes under a .webp
+  // name, so the option only appears when the canvas really encodes WebP.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      try {
+        const c = document.createElement('canvas')
+        c.width = 1
+        c.height = 1
+        setWebpSupported(c.toDataURL('image/webp').startsWith('data:image/webp'))
+      } catch {
+        setWebpSupported(false)
+      }
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [])
 
   const clearQualityTimer = useCallback(() => {
     if (qualityTimer.current !== null) {
@@ -137,7 +186,7 @@ export function PdfToImageTool() {
     return doc
   }, [destroyDoc])
 
-  const renderAll = useCallback(async (file: File, scale: number, format: 'png' | 'jpg', quality: number, spec: string) => {
+  const renderAll = useCallback(async (file: File, scale: number, format: ImageFormat, quality: number, spec: string) => {
     const id = ++runId.current
     clearQualityTimer()
     setBusy(true)
@@ -168,6 +217,19 @@ export function PdfToImageTool() {
       if (runId.current !== id) return
       const baseViewport = first.getViewport({ scale: 1 })
       setBaseDims({ w: baseViewport.width, h: baseViewport.height })
+      // Proof "before" side: the same page at viewer scale (1×), rendered
+      // once here and compared against the export in the ProofPair below.
+      const proofVp = first.getViewport({ scale: Math.min(1, 480 / baseViewport.width) })
+      const proofCanvas = document.createElement('canvas')
+      proofCanvas.width = Math.ceil(proofVp.width)
+      proofCanvas.height = Math.ceil(proofVp.height)
+      const proofCtx = proofCanvas.getContext('2d')
+      if (proofCtx) {
+        proofCtx.fillStyle = '#ffffff'
+        proofCtx.fillRect(0, 0, proofCanvas.width, proofCanvas.height)
+        await first.render({ canvasContext: proofCtx, viewport: proofVp }).promise
+        if (runId.current === id) setPdfPageUrl(proofCanvas.toDataURL('image/jpeg', 0.85))
+      }
       first.cleanup()
       const out: RenderedPage[] = []
       let done = 0
@@ -189,7 +251,7 @@ export function PdfToImageTool() {
         ctx.fillRect(0, 0, canvas.width, canvas.height) // JPG has no alpha
         await page.render({ canvasContext: ctx, viewport }).promise
         const blob = await new Promise<Blob | null>((resolve) =>
-          canvas.toBlob(resolve, format === 'png' ? 'image/png' : 'image/jpeg', quality),
+          canvas.toBlob(resolve, MIME[format], quality),
         )
         if (!blob) throw new Error('The browser refused to encode the page')
         const entry: RenderedPage = {
@@ -230,6 +292,7 @@ export function PdfToImageTool() {
     fileRef.current = file
     setFileName(file.name)
     setBaseDims(null)
+    setPdfPageUrl(null)
     void renderAll(file, scale, format, quality, pagesSpec)
   }
 
@@ -237,7 +300,7 @@ export function PdfToImageTool() {
   // commits on Enter or blur, so typing a range does not fire a run per keystroke.
   // Overrides exist because setState in the same handler is not visible yet —
   // the select handlers pass the value they just set.
-  const rerender = (overrides?: { scale?: number; format?: 'png' | 'jpg'; spec?: string }) => {
+  const rerender = (overrides?: { scale?: number; format?: ImageFormat; spec?: string }) => {
     const file = fileRef.current
     if (!file) return
     const nextScale = overrides?.scale ?? scale
@@ -264,7 +327,7 @@ export function PdfToImageTool() {
   // onMouseUp/onTouchEnd still commit immediately (renderAll cancels any
   // pending debounce when it starts, so the two never double-render).
   const onQualityInput = (value: number) => {
-    setQuality(value)
+    set({ quality: value })
     clearQualityTimer()
     qualityTimer.current = window.setTimeout(() => {
       qualityTimer.current = null
@@ -341,6 +404,7 @@ export function PdfToImageTool() {
                   setProgress(null)
                   setError('')
                   setBaseDims(null)
+                  setPdfPageUrl(null)
                   cleanup()
                 }}
               >
@@ -358,7 +422,7 @@ export function PdfToImageTool() {
                   value={pagesSpec}
                   placeholder="All pages"
                   disabled={busy}
-                  onChange={(e) => setPagesSpec(e.target.value.replace(/[^\d\-\s]/g, ''))}
+                  onChange={(e) => set({ pagesSpec: e.target.value.replace(/[^\d\-\s]/g, '') })}
                   onKeyDown={(e) => { if (e.key === 'Enter') rerender() }}
                   onBlur={() => rerender()}
                   aria-describedby="p2i-pages-hint"
@@ -374,7 +438,7 @@ export function PdfToImageTool() {
                   id="p2i-scale"
                   data-testid="pdftoimg-scale"
                   value={scale}
-                  onChange={(e) => { const v = Number(e.target.value); setScale(v); rerender({ scale: v }) }}
+                  onChange={(e) => { const v = Number(e.target.value); set({ scale: v }); rerender({ scale: v }) }}
                   disabled={busy}
                   className="h-9 rounded-md border bg-background px-3 text-sm"
                 >
@@ -388,24 +452,27 @@ export function PdfToImageTool() {
                 <select
                   id="p2i-format"
                   value={format}
-                  onChange={(e) => { const v = e.target.value as 'png' | 'jpg'; setFormat(v); rerender({ format: v }) }}
+                  onChange={(e) => { const v = e.target.value as ImageFormat; set({ format: v }); rerender({ format: v }) }}
                   disabled={busy}
                   className="h-9 rounded-md border bg-background px-3 text-sm"
                 >
                   <option value="png">PNG (lossless)</option>
                   <option value="jpg">JPG (smaller)</option>
+                  {webpSupported && <option value="webp">WebP (small, modern)</option>}
                 </select>
                 {/* Format education (two lines, follows the selection) — what
                     each format trades, stated before the render runs. */}
                 <p data-testid="pdftoimg-format-note" className="max-w-64 text-xs leading-relaxed text-muted-foreground">
                   {format === 'png'
                     ? 'PNG keeps every pixel exactly and supports transparency — best for screenshots, graphics and re-editing.'
-                    : 'JPG trades a little fidelity for much smaller files — best for photos and sharing.'}
+                    : format === 'jpg'
+                      ? 'JPG trades a little fidelity for much smaller files — best for photos and sharing.'
+                      : 'WebP trades a little fidelity for small files — usually smaller than JPG at the same quality.'}
                 </p>
               </div>
-              {format === 'jpg' && (
+              {(format === 'jpg' || format === 'webp') && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="p2i-quality">JPG quality</Label>
+                  <Label htmlFor="p2i-quality">Image quality</Label>
                   <input
                     id="p2i-quality"
                     type="range"
@@ -448,6 +515,18 @@ export function PdfToImageTool() {
 
             {pages.length > 0 && (
               <>
+                {pdfPageUrl && (
+                  <ProofPair
+                    className="mt-4"
+                    beforeUrl={pdfPageUrl}
+                    afterUrl={pages[0].url}
+                    alt={`Page ${pages[0].page} — the PDF page as a viewer shows it, against the exported ${format.toUpperCase()} image`}
+                    beforeLabel="PDF page (viewer render)"
+                    afterLabel={`${format.toUpperCase()} export`}
+                    beforeMeta="rendered at 1× from the PDF"
+                    afterMeta={`${pages[0].width}×${pages[0].height} px · ${formatBytes(pages[0].blob.size)}`}
+                  />
+                )}
                 <div role="status" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                   {pages.map((p) => (
                     <figure key={p.page} className="group relative overflow-hidden rounded-lg border bg-muted/30">
@@ -480,7 +559,7 @@ export function PdfToImageTool() {
           </>
         )}
 
-        <PrivacyStrip detail="The PDF is read into this tab's memory, each page is rasterized by pdf.js onto a local canvas, and the images are written straight to your downloads. There is no upload step anywhere on this page." />
+        <PrivacyStrip detail="The PDF is read into this tab's memory, each page is rasterized by pdf.js onto a local canvas, and the images are written straight to your downloads. There is no upload step anywhere on this page. Your format, scale, quality and page-range choices stay in this browser (sow-pdftoimage-settings-v1); the PDF never does." />
       </div>
     </div>
   )

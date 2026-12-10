@@ -30,7 +30,7 @@ import {
   CircleCheck,
   ClipboardPaste,
   Download,
-  File,
+  File as FileIcon,
   FileText,
   Image as ImageIcon,
   Monitor,
@@ -111,7 +111,7 @@ function typeIcon(type: string) {
   if (type.startsWith('image/')) return <ImageIcon className={cls} />
   if (type.startsWith('audio/')) return <Music className={cls} />
   if (type.startsWith('text/') || type.includes('pdf') || type.includes('document')) return <FileText className={cls} />
-  return <File className={cls} />
+  return <FileIcon className={cls} />
 }
 
 /** Type → file name for clipboard payloads, which arrive nameless. */
@@ -302,7 +302,7 @@ export function DropPanel({ files, onSendFiles, onRemove, onRetry, onRetryAll, c
       {files.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-muted/30 px-4 py-3 text-xs">
           <span className="flex items-center gap-1.5 font-medium">
-            <File className="size-3.5 text-muted-foreground" aria-hidden="true" />
+            <FileIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
             {files.length} {files.length === 1 ? 'file' : 'files'} · {formatBytes(totalBytes)}
           </span>
           <span className="text-muted-foreground">

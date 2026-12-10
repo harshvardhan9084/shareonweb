@@ -7,12 +7,52 @@ import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { FileDown, FileUp, Folder, Loader2, PackageOpen } from 'lucide-react'
 import { toast } from 'sonner'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { DownloadAllButton, DropZone, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
 
 type Mode = 'pack' | 'unpack'
+
+// Q1 settings memory: the compression level and the structure choice persist
+// under sow-zip-settings-v1, so the next archive never needs them re-picked.
+// The queued files themselves are never stored — they live in tab memory only.
+interface ZipSettings {
+  /** JSZip DEFLATE level: 1 fastest, 6 balanced, 9 smallest. */
+  level: 1 | 6 | 9
+  /** Keep webkitRelativePath folders, or flatten every copy into one folder. */
+  keepStructure: boolean
+}
+
+const DEFAULTS: ZipSettings = {
+  level: 6,
+  keepStructure: true,
+}
+
+/** "a/b/c.txt" -> "c.txt" — the flat name used when structure is dropped. */
+function flatName(path: string): string {
+  return path.split('/').pop() || path
+}
+
+/** Flatten without collisions: a repeated name gets -2, -3, … before the extension. */
+function uniqueFlatName(name: string, used: Set<string>): string {
+  if (!used.has(name)) {
+    used.add(name)
+    return name
+  }
+  const dot = name.lastIndexOf('.')
+  const stem = dot > 0 ? name.slice(0, dot) : name
+  const ext = dot > 0 ? name.slice(dot) : ''
+  for (let n = 2; ; n++) {
+    const candidate = `${stem}-${n}${ext}`
+    if (!used.has(candidate)) {
+      used.add(candidate)
+      return candidate
+    }
+  }
+}
 
 interface PackedItem {
   file: File
@@ -95,6 +135,8 @@ function DropAnywhere({
 }
 
 export function ZipTool() {
+  const [settings, set] = useToolSettings<ZipSettings>('zip', DEFAULTS)
+  const { level, keepStructure } = settings
   const [mode, setMode] = useState<Mode | null>(null)
   const [items, setItems] = useState<PackedItem[]>([])
   const [entries, setEntries] = useState<ZipEntry[]>([])
@@ -104,9 +146,14 @@ export function ZipTool() {
   const [progress, setProgress] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [unpacked, setUnpacked] = useState<{ name: string; blob: Blob }[] | null>(null)
+  // The built archive waits here with its measured size — the proof — so the
+  // download click hands over exactly what the page already showed. The input
+  // fingerprint lets the card admit when the file list has moved on since.
+  const [zipResult, setZipResult] = useState<{ blob: Blob; size: number; inputCount: number; inputBytes: number } | null>(null)
 
   const totalSize = useMemo(() => items.reduce((s, i) => s + i.file.size, 0), [items])
   const entriesSize = useMemo(() => entries.reduce((s, e) => s + e.size, 0), [entries])
+  const zipStale = zipResult !== null && (zipResult.inputCount !== items.length || zipResult.inputBytes !== totalSize)
 
   function reset() {
     setMode(null)
@@ -114,6 +161,7 @@ export function ZipTool() {
     setEntries([])
     setArchive(null)
     setUnpacked(null)
+    setZipResult(null)
     setError(null)
     setProgress(0)
   }
@@ -159,25 +207,39 @@ export function ZipTool() {
     })
   }
 
-  async function pack() {
+  // Q1 proof: the archive is BUILT first, its real size is shown, and only
+  // then does a second click download it — the result is visible before the
+  // download click, exactly as the owner's doctrine requires.
+  async function buildZip() {
     setBusy(true)
     setError(null)
+    setZipResult(null)
     setProgress(0)
     try {
       const { default: JSZip } = await import('jszip')
       const zip = new JSZip()
-      for (const item of items) zip.file(item.path, item.file)
+      if (keepStructure) {
+        for (const item of items) zip.file(item.path, item.file)
+      } else {
+        const used = new Set<string>()
+        for (const item of items) zip.file(uniqueFlatName(flatName(item.path), used), item.file)
+      }
       const blob = await zip.generateAsync(
-        { type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } },
+        { type: 'blob', compression: 'DEFLATE', compressionOptions: { level } },
         (meta) => setProgress(Math.round(meta.percent)),
       )
-      const name = archiveName.endsWith('.zip') ? archiveName : `${archiveName || 'archive'}.zip`
-      downloadBlob(blob, name)
+      setZipResult({ blob, size: blob.size, inputCount: items.length, inputBytes: totalSize })
     } catch {
       setError('Packing failed — most likely the combined size exceeded this device\u2019s memory. Try smaller batches.')
     } finally {
       setBusy(false)
     }
+  }
+
+  function downloadZip() {
+    if (!zipResult) return
+    const name = archiveName.endsWith('.zip') ? archiveName : `${archiveName || 'archive'}.zip`
+    downloadBlob(zipResult.blob, name)
   }
 
   async function unpackAll() {
@@ -258,7 +320,7 @@ export function ZipTool() {
             <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Reading the archive…
           </p>
         )}
-        <PrivacyStrip detail="Archives are built and read entirely on this device with JavaScript. Your files never touch a server." />
+        <PrivacyStrip detail="Archives are built and read entirely on this device with JavaScript — your files never touch a server and are never stored. Only the packing options (compression level, folder structure) persist in this browser as sow-zip-settings-v1." />
       </DropAnywhere>
     )
   }
@@ -349,7 +411,11 @@ export function ZipTool() {
             <p className="text-sm font-medium">
               {items.length} file{items.length === 1 ? '' : 's'} · {formatBytes(totalSize)}
             </p>
-            <p className="text-xs text-muted-foreground">Folder structure is preserved inside the archive.</p>
+            <p className="text-xs text-muted-foreground">
+              {keepStructure
+                ? 'Folder structure is preserved inside the archive.'
+                : 'Flattened: every copy sits in the archive root, identical names get -2, -3, ….'}
+            </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -359,14 +425,47 @@ export function ZipTool() {
             aria-label="Archive name"
             className="h-9 w-44"
           />
-          <Button size="sm" onClick={pack} disabled={busy || items.length === 0}>
-            {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <FileDown className="size-4" aria-hidden="true" />}
-            {busy ? `Packing ${progress}%` : 'Download ZIP'}
+          <Button size="sm" onClick={() => void buildZip()} disabled={busy || items.length === 0}>
+            {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <FileUp className="size-4" aria-hidden="true" />}
+            {busy ? `Packing ${progress}%` : zipResult ? 'Rebuild ZIP' : 'Build ZIP'}
           </Button>
           <Button size="sm" variant="outline" onClick={reset}>
             Start over
           </Button>
         </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-end gap-x-5 gap-y-2 rounded-xl border bg-card px-4 py-3" role="group" aria-label="Packing options">
+        <div className="flex items-center gap-2">
+          <Label htmlFor="zip-level" className="text-xs text-muted-foreground">Compression</Label>
+          <select
+            id="zip-level"
+            value={level}
+            onChange={(e) => set({ level: Number(e.target.value) as 1 | 6 | 9 })}
+            className="h-9 rounded-lg border bg-background px-2 text-base md:text-sm"
+          >
+            <option value={1}>Fastest (level 1)</option>
+            <option value={6}>Balanced (level 6)</option>
+            <option value={9}>Smallest (level 9)</option>
+          </select>
+        </div>
+        <div className="flex items-center gap-2">
+          <Label htmlFor="zip-structure" className="text-xs text-muted-foreground">Structure</Label>
+          <select
+            id="zip-structure"
+            value={keepStructure ? 'keep' : 'flat'}
+            onChange={(e) => set({ keepStructure: e.target.value === 'keep' })}
+            className="h-9 rounded-lg border bg-background px-2 text-base md:text-sm"
+          >
+            <option value="keep">Keep folder structure</option>
+            <option value="flat">Flatten to one folder</option>
+          </select>
+        </div>
+        {!keepStructure && (
+          <p className="text-xs text-muted-foreground">
+            Flattened copies keep their bare file name — identical names get -2, -3, … appended so nothing overwrites.
+          </p>
+        )}
       </div>
 
       {error && (
@@ -381,7 +480,7 @@ export function ZipTool() {
         multiple
         directory
         title="Add more files or folders"
-        hint="They join the archive with their structure intact."
+        hint={keepStructure ? 'They join the archive with their structure intact.' : 'They join the archive flattened — identical names get -2, -3, ….'}
       />
 
       {items.length > 0 && (
@@ -406,7 +505,31 @@ export function ZipTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="The archive is built entirely on this device with JavaScript. Your files never touch a server." />
+      {/* the proof: real built archive with its measured size, before any download */}
+      {zipResult && (
+        <div role="status" aria-live="polite" className="mt-4 rounded-xl border bg-card p-4">
+          <p className="text-sm font-medium">
+            {archiveName.endsWith('.zip') ? archiveName : `${archiveName || 'archive'}.zip`} built —{' '}
+            {formatBytes(zipResult.size)} from {formatBytes(totalSize)} of input
+            {level === 1 ? ' at level 1' : level === 9 ? ' at level 9' : ''}.
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            That is the real archive, already built in this tab — the download hands over exactly these bytes.
+          </p>
+          {zipStale && (
+            <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
+              The file list changed since this build — press Rebuild ZIP above to refresh the archive before saving.
+            </p>
+          )}
+          <div className="mt-3">
+            <Button size="sm" onClick={downloadZip}>
+              <FileDown className="size-4" aria-hidden="true" /> Download ZIP
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <PrivacyStrip detail="The archive is built entirely on this device with JavaScript — your files never touch a server and are never stored. Only the packing options (compression level, folder structure) persist in this browser as sow-zip-settings-v1." />
     </DropAnywhere>
   )
 }

@@ -12,7 +12,20 @@ import { Braces, Copy, Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
+
+// Persisted generation settings (options only — the JSON itself is never
+// stored): root type name, type-vs-interface, readonly, and how optional
+// fields are written.
+type OptionalStyle = 'question' | 'undefined'
+
+const DEFAULTS = {
+  rootName: 'OrderPayload',
+  useType: false,
+  readonly: false,
+  optionalStyle: 'question' as OptionalStyle,
+}
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json }
 
@@ -135,14 +148,18 @@ class Collector {
     return { expr: finalName }
   }
 
-  emit(useType: boolean, readonly: boolean): string {
+  emit(useType: boolean, readonly: boolean, optionalStyle: OptionalStyle): string {
     const lines: string[] = []
     const prefix = readonly ? 'readonly ' : ''
     for (const [name, members] of this.shapes) {
       lines.push(`export ${useType ? 'type' : 'interface'} ${name} ${useType ? '= {' : '{'}`)
       for (const { key, expr, optional } of members) {
         const propKey = /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(key) ? key : JSON.stringify(key)
-        lines.push(`  ${prefix}${propKey}${optional ? '?' : ''}: ${expr}`)
+        // Optional fields read either as `key?: T` or `key: T | undefined` —
+        // the persisted style decides.
+        const mark = optional && optionalStyle === 'question' ? '?' : ''
+        const undef = optional && optionalStyle === 'undefined' ? ' | undefined' : ''
+        lines.push(`  ${prefix}${propKey}${mark}: ${expr}${undef}`)
       }
       lines.push('}')
       lines.push('')
@@ -156,7 +173,7 @@ class Collector {
  * the root names the ITEM type (with sibling-absent fields optional) and
  * wraps it as `{ items: Item[] }`; a primitive root becomes one type alias.
  */
-function generate(value: Json, rootNameRaw: string, useType: boolean, readonly: boolean): string {
+function generate(value: Json, rootNameRaw: string, useType: boolean, readonly: boolean, optionalStyle: OptionalStyle): string {
   const rootName = pascal(rootNameRaw || 'Root')
   const collector = new Collector()
   const kw = useType ? 'type' : 'interface'
@@ -166,7 +183,7 @@ function generate(value: Json, rootNameRaw: string, useType: boolean, readonly: 
   // wrap them under the root name.
   if (Array.isArray(value) && value.some(isObject)) {
     const items = collector.name(value, `${rootName}Item`)
-    const body = collector.emit(useType, readonly)
+    const body = collector.emit(useType, readonly, optionalStyle)
     return (
       body +
       `export ${kw} ${rootName} ${open}\n` +
@@ -176,7 +193,7 @@ function generate(value: Json, rootNameRaw: string, useType: boolean, readonly: 
   }
 
   const root = collector.name(value, rootName)
-  const body = collector.emit(useType, readonly)
+  const body = collector.emit(useType, readonly, optionalStyle)
   if (body.length > 0) return body
   // Primitive or empty-array root: a single type alias carries it.
   return `export type ${rootName} = ${root.expr}\n`
@@ -197,17 +214,18 @@ const DEFAULT_JSON = JSON.stringify(
 )
 
 export function JsonToTsTool() {
+  // Control settings persist (sow-jsontots-settings-v1); the JSON input is
+  // tab memory only.
+  const [settings, set] = useToolSettings('jsontots', DEFAULTS)
+  const { rootName, useType, readonly, optionalStyle } = settings
   const [input, setInput] = useState(DEFAULT_JSON)
-  const [rootName, setRootName] = useState('OrderPayload')
-  const [useType, setUseType] = useState(false)
-  const [readonly, setReadonly] = useState(false)
   const [copied, setCopied] = useState(false)
 
   const parsed = useMemo(() => parseJson(input), [input])
   const output = useMemo(() => {
     if (!parsed.ok) return null
-    return generate(parsed.value, rootName, useType, readonly)
-  }, [parsed, rootName, useType, readonly])
+    return generate(parsed.value, rootName, useType, readonly, optionalStyle)
+  }, [parsed, rootName, useType, readonly, optionalStyle])
 
   const copy = async () => {
     if (!output) return
@@ -237,7 +255,7 @@ export function JsonToTsTool() {
               <button
                 key={key}
                 type="button"
-                onClick={() => setUseType(key === 'type')}
+                onClick={() => set({ useType: key === 'type' })}
                 aria-pressed={key === 'type' ? useType : !useType}
                 className={cn(
                   'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
@@ -251,7 +269,7 @@ export function JsonToTsTool() {
             ))}
             <button
               type="button"
-              onClick={() => setReadonly((r) => !r)}
+              onClick={() => set({ readonly: !readonly })}
               aria-pressed={readonly}
               className={cn(
                 'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
@@ -259,6 +277,28 @@ export function JsonToTsTool() {
               )}
             >
               readonly
+            </button>
+            <button
+              type="button"
+              onClick={() => set({ optionalStyle: 'question' })}
+              aria-pressed={optionalStyle === 'question'}
+              className={cn(
+                'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                optionalStyle === 'question' ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
+              )}
+            >
+              Optional ?
+            </button>
+            <button
+              type="button"
+              onClick={() => set({ optionalStyle: 'undefined' })}
+              aria-pressed={optionalStyle === 'undefined'}
+              className={cn(
+                'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                optionalStyle === 'undefined' ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
+              )}
+            >
+              Optional | undefined
             </button>
           </div>
         </div>
@@ -277,7 +317,7 @@ export function JsonToTsTool() {
             <input
               id="jts-root"
               value={rootName}
-              onChange={(e) => setRootName(e.target.value)}
+              onChange={(e) => set({ rootName: e.target.value })}
               spellCheck={false}
               className="mt-1 h-9 w-56 rounded-md border bg-background px-3 font-mono text-sm"
             />
@@ -286,7 +326,7 @@ export function JsonToTsTool() {
             type="button"
             variant="ghost"
             size="sm"
-            onClick={() => { setInput(DEFAULT_JSON); setRootName('OrderPayload'); setUseType(false); setReadonly(false) }}
+            onClick={() => { setInput(DEFAULT_JSON); set(DEFAULTS) }}
           >
             <Eraser className="size-3.5" aria-hidden="true" /> Clear all
           </Button>
@@ -324,7 +364,7 @@ export function JsonToTsTool() {
         )}
       </div>
 
-      <PrivacyStrip detail="Parsing and generation run in this tab: your JSON is held in page memory only, no paste service, no telemetry." />
+      <PrivacyStrip detail="Parsing and generation run in this tab: your JSON is held in page memory only, no paste service, no telemetry. Your naming and style choices persist in this browser (sow-jsontots-settings-v1); the JSON itself never does." />
     </div>
   )
 }

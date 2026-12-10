@@ -1,13 +1,17 @@
 'use client'
 
 // Image Toolkit — compress, convert, resize (pixel presets with fit-within, or
-// percentage), crop with a live interactive crop box (ratio locks, rule-of-thirds
-// grid, keyboard control), rotate by quarter turns or fine degrees, flip,
-// pixelate and turn images black & white — entirely on this device using the
-// Canvas API and the browser's own encoders. Nothing is uploaded.
+// percentage), adjust (brightness, contrast, saturation, warmth, sharpen), crop
+// with a live interactive crop box (ratio locks, rule-of-thirds grid, keyboard
+// control), rotate by quarter turns or fine degrees, flip, pixelate and turn
+// images black & white — entirely on this device using the Canvas API and the
+// browser's own encoders. Nothing is uploaded. Every control on every mode
+// persists in this browser (sow-image-settings-v1), so the next output never
+// needs the panel re-entered.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Contrast, Grid2x2, Image as ImageIcon, Link2, Link2Off, Loader2, RefreshCcw, SlidersHorizontal } from 'lucide-react'
+import { Check, Contrast, Copy, Grid2x2, Image as ImageIcon, Link2, Link2Off, Loader2, RefreshCcw, SlidersHorizontal, Sparkles, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -17,12 +21,17 @@ import { Switch } from '@/components/ui/switch'
 import {
   DownloadAllButton,
   DropZone,
+  copyWithFeedback,
   downloadBlob,
   formatBytes,
   PrivacyStrip,
 } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
+import { spaAnchorProps } from '@/components/platform/spa-anchor'
+import { navigateView } from '@/lib/store'
 
-type Mode = 'compress' | 'convert' | 'resize' | 'crop' | 'rotate' | 'flip' | 'pixelate' | 'bw'
+type Mode = 'compress' | 'convert' | 'resize' | 'crop' | 'rotate' | 'flip' | 'pixelate' | 'bw' | 'adjust'
 type Target = 'image/png' | 'image/jpeg' | 'image/webp'
 type CropHandle = 'nw' | 'ne' | 'sw' | 'se' | 'n' | 'e' | 's' | 'w'
 
@@ -99,6 +108,106 @@ const HANDLE_POS: Record<CropHandle, string> = {
   e: 'right-0 top-1/2 translate-x-1/2 -translate-y-1/2 cursor-ew-resize',
   w: 'left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize',
 }
+
+const MODE_LABELS: Record<Mode, string> = {
+  compress: 'Compress',
+  convert: 'Convert',
+  resize: 'Resize',
+  crop: 'Crop',
+  rotate: 'Rotate',
+  flip: 'Flip',
+  pixelate: 'Pixelate',
+  bw: 'B&W',
+  adjust: 'Adjust',
+}
+
+/** The settings that persist across visits under sow-image-settings-v1: every
+ *  control on every mode. Files, decoded bitmaps, results and view state
+ *  (compare position) stay in useState — nothing image-shaped is stored. */
+interface ImageSettings {
+  mode: Mode
+  // compress
+  quality: number
+  targetKB: number | null
+  // convert
+  target: Target
+  // resize
+  resizeMode: 'pixels' | 'pct'
+  pct: number
+  widthPx: number | ''
+  heightPx: number | ''
+  lockAspect: boolean
+  fitWithin: boolean
+  // crop / pixelate-region (absolute pixels, clamped at run time)
+  cropX: number | ''
+  cropY: number | ''
+  cropW: number | ''
+  cropH: number | ''
+  cropRatioKey: string
+  ratioSwapped: boolean
+  gridOn: boolean
+  // rotate / flip
+  angle: number
+  rotateExpand: boolean
+  flipH: boolean
+  flipV: boolean
+  // pixelate
+  pixelBlock: number
+  pixelRegion: boolean
+  // black & white
+  bwMode: 'gray' | 'threshold'
+  bwThreshold: number
+  // adjust (color + enhance, one mode)
+  adjustBrightness: number
+  adjustContrast: number
+  adjustSaturation: number
+  adjustWarmth: number
+  adjustSharpen: number
+}
+
+const DEFAULTS: ImageSettings = {
+  mode: 'compress',
+  quality: 75,
+  targetKB: null,
+  target: 'image/webp',
+  resizeMode: 'pixels',
+  pct: 50,
+  widthPx: '',
+  heightPx: '',
+  lockAspect: true,
+  fitWithin: false,
+  cropX: 0,
+  cropY: 0,
+  cropW: '',
+  cropH: '',
+  cropRatioKey: 'free',
+  ratioSwapped: false,
+  gridOn: false,
+  angle: 90,
+  rotateExpand: false,
+  flipH: true,
+  flipV: false,
+  pixelBlock: 10,
+  pixelRegion: false,
+  bwMode: 'gray',
+  bwThreshold: 128,
+  adjustBrightness: 100,
+  adjustContrast: 100,
+  adjustSaturation: 100,
+  adjustWarmth: 0,
+  adjustSharpen: 0,
+}
+
+/** One click from the results to the sibling tools that share this input.
+ *  Curation per the owner's doctrine: rare ops stay separate tools — the row
+ *  is quiet, and the handoff always starts from the saved file, not from this
+ *  tab's in-memory state (which a navigation away releases). */
+const HANDOFFS: Array<{ href: string; label: string; note: string }> = [
+  { href: '/upscaler', label: 'Image Upscaler', note: 'Enlarge the saved result 2–4× with stepped resampling.' },
+  { href: '/bg-remove', label: 'Background Remover', note: 'Cut the subject out of the saved result.' },
+  { href: '/watermark', label: 'Watermark Studio', note: 'Stamp text or a logo over the saved result.' },
+  { href: '/ocr-studio', label: 'OCR Studio', note: 'Read the text off the saved result.' },
+]
 
 const MODE_ON =
   'inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground'
@@ -422,12 +531,13 @@ function buildSampleFile(): Promise<File> {
 export function ImageTool() {
   const [images, setImages] = useState<InputImage[]>([])
   const [outputs, setOutputs] = useState<OutputImage[]>([])
-  const [mode, setMode] = useState<Mode>('compress')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // Compare view: one processed file at a time, original under the result.
   const [compareIdx, setCompareIdx] = useState(0)
   const [comparePos, setComparePos] = useState(50)
+  // Which result's data URI was just copied (convert mode's copy affordance).
+  const [copiedUri, setCopiedUri] = useState<number | null>(null)
   const outUrlsRef = useRef<string[]>([])
   // Epoch for the batch loop: bumped on unmount so a run that outlives the
   // component aborts and releases the URLs it already minted, instead of
@@ -452,37 +562,43 @@ export function ImageTool() {
   // without listing the function — and re-running — on every render.
   const proofFnRef = useRef<() => void>(() => {})
 
-  // compress
-  const [quality, setQuality] = useState(75)
-  const [targetKB, setTargetKB] = useState<number | null>(null)
-  // convert
-  const [target, setTarget] = useState<Target>('image/webp')
-  // resize — pixels or percentage
-  const [resizeMode, setResizeMode] = useState<'pixels' | 'pct'>('pixels')
-  const [pct, setPct] = useState(50)
-  const [widthPx, setWidthPx] = useState<number | ''>('')
-  const [lockAspect, setLockAspect] = useState(true)
-  const [heightPx, setHeightPx] = useState<number | ''>('')
-  const [fitWithin, setFitWithin] = useState(false)
-  // crop (absolute pixels, clamped to each image's bounds at run time)
-  const [cropX, setCropX] = useState<number | ''>(0)
-  const [cropY, setCropY] = useState<number | ''>(0)
-  const [cropW, setCropW] = useState<number | ''>('')
-  const [cropH, setCropH] = useState<number | ''>('')
-  const [cropRatioKey, setCropRatioKey] = useState('free')
-  const [ratioSwapped, setRatioSwapped] = useState(false)
-  const [gridOn, setGridOn] = useState(false)
-  // rotate / flip — one angle state shared by the quarter buttons and the fine slider
-  const [angle, setAngle] = useState(90)
-  const [rotateExpand, setRotateExpand] = useState(false)
-  const [flipH, setFlipH] = useState(true)
-  const [flipV, setFlipV] = useState(false)
-  // pixelate
-  const [pixelBlock, setPixelBlock] = useState(10)
-  const [pixelRegion, setPixelRegion] = useState(false)
-  // black & white
-  const [bwMode, setBwMode] = useState<'gray' | 'threshold'>('gray')
-  const [bwThreshold, setBwThreshold] = useState(128)
+  // Settings memory (sow-image-settings-v1): every control on every mode
+  // restores from this one object, so producing another output never needs
+  // the panel re-entered. The partial-merge restore means a stored draft
+  // written before a control existed falls back to that control's default.
+  const [settings, setSettings] = useToolSettings<ImageSettings>('image', DEFAULTS)
+  const {
+    mode,
+    quality,
+    targetKB,
+    target,
+    resizeMode,
+    pct,
+    widthPx,
+    heightPx,
+    lockAspect,
+    fitWithin,
+    cropX,
+    cropY,
+    cropW,
+    cropH,
+    cropRatioKey,
+    ratioSwapped,
+    gridOn,
+    angle,
+    rotateExpand,
+    flipH,
+    flipV,
+    pixelBlock,
+    pixelRegion,
+    bwMode,
+    bwThreshold,
+    adjustBrightness,
+    adjustContrast,
+    adjustSaturation,
+    adjustWarmth,
+    adjustSharpen,
+  } = settings
 
   // Live preview for the interactive crop box: object URL of the first file.
   // Minted in a deferred timeout (never synchronously inside the effect body)
@@ -574,7 +690,7 @@ export function ImageTool() {
       if (proofTimerRef.current != null) window.clearTimeout(proofTimerRef.current)
       bumpProofRun()
     }
-  }, [images, mode, quality, targetKB, target, resizeMode, pct, widthPx, heightPx, lockAspect, fitWithin, cropX, cropY, cropW, cropH, angle, rotateExpand, flipH, flipV, pixelBlock, pixelRegion, bwMode, bwThreshold, bumpProofRun])
+  }, [images, mode, quality, targetKB, target, resizeMode, pct, widthPx, heightPx, lockAspect, fitWithin, cropX, cropY, cropW, cropH, angle, rotateExpand, flipH, flipV, pixelBlock, pixelRegion, bwMode, bwThreshold, adjustBrightness, adjustContrast, adjustSaturation, adjustWarmth, adjustSharpen, bumpProofRun])
 
   const clearOutputs = useCallback(() => {
     for (const u of outUrlsRef.current) URL.revokeObjectURL(u)
@@ -596,55 +712,47 @@ export function ImageTool() {
   const refAspect = images[0] ? images[0].bitmap.width / images[0].bitmap.height : 1
 
   function setWidthField(v: number | '') {
-    setWidthPx(v)
-    setFitWithin(false)
-    if (!lockAspect) return
-    setHeightPx(v === '' || v <= 0 ? '' : Math.max(1, Math.round(v / refAspect)))
+    const patch: Partial<ImageSettings> = { widthPx: v, fitWithin: false }
+    if (lockAspect) patch.heightPx = v === '' || v <= 0 ? '' : Math.max(1, Math.round(v / refAspect))
+    setSettings(patch)
   }
 
   function setHeightField(v: number | '') {
-    setHeightPx(v)
-    setFitWithin(false)
-    if (!lockAspect) return
-    setWidthPx(v === '' || v <= 0 ? '' : Math.max(1, Math.round(v * refAspect)))
+    const patch: Partial<ImageSettings> = { heightPx: v, fitWithin: false }
+    if (lockAspect) patch.widthPx = v === '' || v <= 0 ? '' : Math.max(1, Math.round(v * refAspect))
+    setSettings(patch)
   }
 
   function toggleLock() {
     const next = !lockAspect
-    setLockAspect(next)
-    if (!next) return
+    const patch: Partial<ImageSettings> = { lockAspect: next }
+    if (!next) {
+      setSettings(patch)
+      return
+    }
     // locking reconciles the fields, so what is shown is what gets encoded
-    if (widthPx !== '' && widthPx > 0) setHeightPx(Math.max(1, Math.round(widthPx / refAspect)))
-    else if (heightPx !== '' && heightPx > 0) setWidthPx(Math.max(1, Math.round(heightPx * refAspect)))
+    if (widthPx !== '' && widthPx > 0) patch.heightPx = Math.max(1, Math.round(widthPx / refAspect))
+    else if (heightPx !== '' && heightPx > 0) patch.widthPx = Math.max(1, Math.round(heightPx * refAspect))
+    setSettings(patch)
   }
 
   function applyPresetFit(p: PresetSize) {
     // fit inherently preserves the ratio — the lock opens and stays open
-    setLockAspect(false)
-    setWidthPx(p.w)
-    setHeightPx(p.h)
-    setFitWithin(true)
+    setSettings({ lockAspect: false, widthPx: p.w, heightPx: p.h, fitWithin: true })
   }
 
   function applyPresetExact(p: PresetSize) {
-    setLockAspect(false)
-    setWidthPx(p.w)
-    setHeightPx(p.h)
-    setFitWithin(false)
+    setSettings({ lockAspect: false, widthPx: p.w, heightPx: p.h, fitWithin: false })
   }
 
   const handleFiles = useCallback(async (files: File[]) => {
     setError(null)
     clearOutputs()
-    // a fresh load starts the resize fields clean, so dimensions or a preset
-    // chosen for a previous batch can never leak into the new one; the crop
-    // fields prefill to the first image's full frame so the interactive box
-    // starts from a meaningful rectangle
-    setWidthPx('')
-    setHeightPx('')
-    setLockAspect(true)
-    setFitWithin(false)
-    setPixelRegion(false)
+    // Settings persist across batches on purpose (the no-re-entry rule): the
+    // quality, target format, resize fields and every other control chosen
+    // for the previous batch stay armed for this one. The one exception is
+    // the crop rectangle below — absolute pixels are geometry of the
+    // specific first image, so it is re-seeded from that image's frame.
     const imgs = files.filter(isImage)
     if (!imgs.length) {
       setError('None of those files are images. Drop PNG, JPEG, WebP, GIF or BMP files.')
@@ -681,10 +789,7 @@ export function ImageTool() {
       // On an append that is the already-loaded first image, not the file
       // that just arrived.
       const b0 = next[0].bitmap
-      setCropX(0)
-      setCropY(0)
-      setCropW(b0.width)
-      setCropH(b0.height)
+      setSettings({ cropX: 0, cropY: 0, cropW: b0.width, cropH: b0.height })
     }
     const notes: string[] = []
     if (refused.length > 0) {
@@ -696,14 +801,15 @@ export function ImageTool() {
       notes.push(`${undecodable} of the images could not be decoded by this browser.`)
     }
     if (notes.length > 0) setError(notes.join(' '))
-  }, [clearOutputs])
+  }, [clearOutputs, setSettings])
 
+  // Clears the loaded images and their results. Settings persist — that is
+  // exactly what makes the next batch a no-re-entry affair.
   function reset() {
     imagesRef.current = []
     setImages([])
     clearOutputs()
     setError(null)
-    setTargetKB(null)
   }
 
   /** Encode a bitmap to a blob with the current options. Object URLs are
@@ -873,6 +979,56 @@ export function ImageTool() {
           }
         }
         ctx.putImageData(frame, 0, 0)
+      } else if (mode === 'adjust') {
+        // Color + enhance in one pass. Tone (brightness/contrast/saturation/
+        // warmth) is plain per-pixel math rather than ctx.filter, so the
+        // preview and the download read identically in every browser; alpha
+        // is never written, so cutouts keep their transparency.
+        ctx.drawImage(work, 0, 0, w, h)
+        const frame = ctx.getImageData(0, 0, w, h)
+        const px = frame.data
+        const bF = adjustBrightness / 100
+        const cF = adjustContrast / 100
+        const sF = adjustSaturation / 100
+        const wF = (adjustWarmth / 100) * 0.3
+        if (bF !== 1 || cF !== 1 || sF !== 1 || adjustWarmth !== 0) {
+          for (let i = 0; i < px.length; i += 4) {
+            let r = px[i] * bF
+            let g = px[i + 1] * bF
+            let b = px[i + 2] * bF
+            r = (r - 128) * cF + 128
+            g = (g - 128) * cF + 128
+            b = (b - 128) * cF + 128
+            const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b
+            r = luma + (r - luma) * sF
+            g = luma + (g - luma) * sF
+            b = luma + (b - luma) * sF
+            r *= 1 + wF
+            b *= 1 - wF
+            px[i] = r
+            px[i + 1] = g
+            px[i + 2] = b
+          }
+          ctx.putImageData(frame, 0, 0)
+        }
+        if (adjustSharpen > 0) {
+          // 3×3 unsharp from a snapshot of the toned pixels: out = c + a *
+          // (neighbor sum − 4c). Edge pixels keep the toned values; the alpha
+          // byte is never touched.
+          const a = adjustSharpen / 100
+          const src = new Uint8ClampedArray(frame.data)
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const i = (y * w + x) * 4
+              for (let ch = 0; ch < 3; ch++) {
+                const c0 = src[i + ch]
+                const lap = src[i - 4 + ch] + src[i + 4 + ch] + src[i - w * 4 + ch] + src[i + w * 4 + ch] - 4 * c0
+                px[i + ch] = c0 + a * lap
+              }
+            }
+          }
+          ctx.putImageData(frame, 0, 0)
+        }
       } else {
         ctx.drawImage(work, 0, 0, w, h)
       }
@@ -961,6 +1117,26 @@ export function ImageTool() {
     }
   }
 
+  /** Convert mode's second affordance beside the download: the encoded result
+    as a data: URI on the clipboard — for pasting straight into HTML/CSS.
+    The URI is built with FileReader only when asked; a copy that the browser
+    refuses is reported honestly, never faked as copied. */
+  function copyDataUri(idx: number, blob: Blob) {
+    const reader = new FileReader()
+    reader.onload = () => {
+      void copyWithFeedback(String(reader.result), { silent: true }).then((ok) => {
+        if (ok) {
+          setCopiedUri(idx)
+          window.setTimeout(() => setCopiedUri((cur) => (cur === idx ? null : cur)), 1600)
+        } else {
+          toast.error('Copy failed — the data URI may be too large for the clipboard. Save the file instead.')
+        }
+      })
+    }
+    reader.onerror = () => toast.error('Could not read the result back for copying.')
+    reader.readAsDataURL(blob)
+  }
+
   const first = images[0] ?? null
   const srcW = first ? first.bitmap.width : 0
   const srcH = first ? first.bitmap.height : 0
@@ -1012,20 +1188,19 @@ export function ImageTool() {
   function applyRatioToRect(v: number) {
     if (!first || srcW < 1 || srcH < 1) return
     const f = ratioPair(dispW, dispH, v, 1, 1, Math.max(1, srcW - dispX), Math.max(1, srcH - dispY), 'w')
-    setCropX(dispX)
-    setCropY(dispY)
-    setCropW(f.w)
-    setCropH(f.h)
+    setSettings({ cropX: dispX, cropY: dispY, cropW: f.w, cropH: f.h })
   }
 
   function onRatioChip(key: string) {
-    setCropRatioKey(key)
+    const patch: Partial<ImageSettings> = { cropRatioKey: key }
     if (key === 'free') {
-      setGridOn(false)
-      setRatioSwapped(false)
+      patch.gridOn = false
+      patch.ratioSwapped = false
+      setSettings(patch)
       return
     }
-    setGridOn(true)
+    patch.gridOn = true
+    setSettings(patch)
     const def = CROP_RATIO_DEFS.find((r) => r.key === key)
     if (!def) return
     const base = def.key === 'orig' && srcH > 0 ? srcW / srcH : def.v
@@ -1035,7 +1210,7 @@ export function ImageTool() {
 
   function onSwapRatio() {
     const next = !ratioSwapped
-    setRatioSwapped(next)
+    setSettings({ ratioSwapped: next })
     if (cropRatioDef.key === 'free' || cropBaseRatio === null) return
     applyRatioToRect(next ? 1 / cropBaseRatio : cropBaseRatio)
   }
@@ -1080,10 +1255,7 @@ export function ImageTool() {
     // in Free mode Shift temporarily locks to the first image's own ratio.
     const ratio = e.shiftKey ? (d.ratioVal === null ? d.origRatio : null) : d.ratioVal
     const r = cropDragRect(d, (e.clientX - d.px0) / d.s, (e.clientY - d.py0) / d.s, ratio)
-    setCropX(r.x)
-    setCropY(r.y)
-    setCropW(r.w)
-    setCropH(r.h)
+    setSettings({ cropX: r.x, cropY: r.y, cropW: r.w, cropH: r.h })
     e.preventDefault()
   }
 
@@ -1109,13 +1281,17 @@ export function ImageTool() {
         activeRatioV !== null
           ? ratioPair(wantW, wantH, activeRatioV, 1, 1, maxW, maxH, key === 'ArrowUp' || key === 'ArrowDown' ? 'h' : 'w')
           : null
-      setCropX(dispX)
-      setCropY(dispY)
-      setCropW(f ? f.w : Math.round(clampN(wantW, 1, maxW)))
-      setCropH(f ? f.h : Math.round(clampN(wantH, 1, maxH)))
+      setSettings({
+        cropX: dispX,
+        cropY: dispY,
+        cropW: f ? f.w : Math.round(clampN(wantW, 1, maxW)),
+        cropH: f ? f.h : Math.round(clampN(wantH, 1, maxH)),
+      })
     } else {
-      setCropX(Math.round(clampN(dispX + (key === 'ArrowRight' ? step : key === 'ArrowLeft' ? -step : 0), 0, Math.max(0, srcW - dispW))))
-      setCropY(Math.round(clampN(dispY + (key === 'ArrowDown' ? step : key === 'ArrowUp' ? -step : 0), 0, Math.max(0, srcH - dispH))))
+      setSettings({
+        cropX: Math.round(clampN(dispX + (key === 'ArrowRight' ? step : key === 'ArrowLeft' ? -step : 0), 0, Math.max(0, srcW - dispW))),
+        cropY: Math.round(clampN(dispY + (key === 'ArrowDown' ? step : key === 'ArrowUp' ? -step : 0), 0, Math.max(0, srcH - dispH))),
+      })
     }
   }
 
@@ -1124,7 +1300,11 @@ export function ImageTool() {
     if (!bm) return
     const t = otsuThreshold(bm)
     if (t === null) setError('Could not read the first image to compute an automatic threshold.')
-    else setBwThreshold(t)
+    else setSettings({ bwThreshold: t })
+  }
+
+  function resetAdjust() {
+    setSettings({ adjustBrightness: 100, adjustContrast: 100, adjustSaturation: 100, adjustWarmth: 0, adjustSharpen: 0 })
   }
 
   function makeSample() {
@@ -1139,19 +1319,19 @@ export function ImageTool() {
     <>
       <div>
         <Label htmlFor="img-crop-x">Left X (px)</Label>
-        <Input id="img-crop-x" type="number" min={0} value={cropX} onChange={(e) => setCropX(e.target.value === '' ? '' : Number(e.target.value))} className="mt-2" />
+        <Input id="img-crop-x" type="number" min={0} value={cropX} onChange={(e) => setSettings({ cropX: e.target.value === '' ? '' : Number(e.target.value) })} className="mt-2" />
       </div>
       <div>
         <Label htmlFor="img-crop-y">Top Y (px)</Label>
-        <Input id="img-crop-y" type="number" min={0} value={cropY} onChange={(e) => setCropY(e.target.value === '' ? '' : Number(e.target.value))} className="mt-2" />
+        <Input id="img-crop-y" type="number" min={0} value={cropY} onChange={(e) => setSettings({ cropY: e.target.value === '' ? '' : Number(e.target.value) })} className="mt-2" />
       </div>
       <div>
         <Label htmlFor="img-crop-w">Width (px)</Label>
-        <Input id="img-crop-w" type="number" min={1} placeholder="e.g. 300" value={cropW} onChange={(e) => setCropW(e.target.value === '' ? '' : Number(e.target.value))} className="mt-2" />
+        <Input id="img-crop-w" type="number" min={1} placeholder="e.g. 300" value={cropW} onChange={(e) => setSettings({ cropW: e.target.value === '' ? '' : Number(e.target.value) })} className="mt-2" />
       </div>
       <div>
         <Label htmlFor="img-crop-h">Height (px)</Label>
-        <Input id="img-crop-h" type="number" min={1} placeholder="e.g. 200" value={cropH} onChange={(e) => setCropH(e.target.value === '' ? '' : Number(e.target.value))} className="mt-2" />
+        <Input id="img-crop-h" type="number" min={1} placeholder="e.g. 200" value={cropH} onChange={(e) => setSettings({ cropH: e.target.value === '' ? '' : Number(e.target.value) })} className="mt-2" />
       </div>
     </>
   )
@@ -1185,9 +1365,16 @@ export function ImageTool() {
               {images.length} image{images.length === 1 ? '' : 's'} · {formatBytes(originalSize)}
             </p>
             <div className="flex gap-2">
-              <Button size="sm" variant="outline" onClick={reset}>
-                Start over
-              </Button>
+              <TwoStepClear
+                question={`Clear all ${images.length} loaded image${images.length === 1 ? '' : 's'} and their results?`}
+                onErase={reset}
+                testId="img-clear-all"
+                trigger={
+                  <>
+                    <Trash2 className="size-4" aria-hidden="true" /> Start over
+                  </>
+                }
+              />
               <Button size="sm" onClick={run} disabled={busy}>
                 {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <SlidersHorizontal className="size-4" aria-hidden="true" />}
                 {busy ? 'Processing…' : 'Process now'}
@@ -1203,16 +1390,17 @@ export function ImageTool() {
 
           {/* mode switch */}
           <div className="mt-4 flex flex-wrap gap-1.5 rounded-full border bg-muted/40 p-1" role="group" aria-label="Image operations">
-            {(['compress', 'convert', 'resize', 'crop', 'rotate', 'flip', 'pixelate', 'bw'] as Mode[]).map((m) => (
+            {(['compress', 'convert', 'resize', 'crop', 'rotate', 'flip', 'pixelate', 'bw', 'adjust'] as Mode[]).map((m) => (
               <button
                 key={m}
                 aria-pressed={mode === m}
-                onClick={() => { setMode(m); clearOutputs() }}
+                onClick={() => { setSettings({ mode: m }); clearOutputs() }}
                 className={mode === m ? MODE_ON : MODE_OFF}
               >
                 {m === 'pixelate' && <Grid2x2 className="size-4" aria-hidden="true" />}
                 {m === 'bw' && <Contrast className="size-4" aria-hidden="true" />}
-                {m === 'compress' ? 'Compress' : m === 'convert' ? 'Convert' : m === 'resize' ? 'Resize' : m === 'crop' ? 'Crop' : m === 'rotate' ? 'Rotate' : m === 'flip' ? 'Flip' : m === 'pixelate' ? 'Pixelate' : 'B&W'}
+                {m === 'adjust' && <Sparkles className="size-4" aria-hidden="true" />}
+                {MODE_LABELS[m]}
               </button>
             ))}
           </div>
@@ -1223,7 +1411,7 @@ export function ImageTool() {
               <>
                 <div>
                   <Label htmlFor="img-quality">Quality: {quality}%</Label>
-                  <Slider id="img-quality" min={5} max={100} step={1} value={[quality]} onValueChange={([v]) => setQuality(v)} className="mt-2" />
+                  <Slider id="img-quality" min={5} max={100} step={1} value={[quality]} onValueChange={([v]) => setSettings({ quality: v })} className="mt-2" />
                 </div>
                 <div>
                   <Label htmlFor="img-target">Target size per image (KB, optional)</Label>
@@ -1233,7 +1421,7 @@ export function ImageTool() {
                     min={10}
                     placeholder="e.g. 200"
                     value={targetKB ?? ''}
-                    onChange={(e) => setTargetKB(e.target.value ? Number(e.target.value) : null)}
+                    onChange={(e) => setSettings({ targetKB: e.target.value ? Number(e.target.value) : null })}
                     className="mt-2"
                   />
                 </div>
@@ -1247,7 +1435,7 @@ export function ImageTool() {
                     <button
                       key={t}
                       aria-pressed={target === t}
-                      onClick={() => setTarget(t)}
+                      onClick={() => setSettings({ target: t })}
                       className={
                         target === t
                           ? 'inline-flex min-h-11 items-center rounded-full bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground'
@@ -1385,7 +1573,7 @@ export function ImageTool() {
                       )}
                     </div>
                     <div className="mt-3 flex items-center gap-2">
-                      <Switch id="img-crop-grid" checked={gridOn} onCheckedChange={setGridOn} />
+                      <Switch id="img-crop-grid" checked={gridOn} onCheckedChange={(v) => setSettings({ gridOn: v })} />
                       <Label htmlFor="img-crop-grid">Display grid (rule of thirds)</Label>
                     </div>
                   </div>
@@ -1407,7 +1595,7 @@ export function ImageTool() {
                       key={deg}
                       type="button"
                       aria-pressed={angle === deg}
-                      onClick={() => setAngle(deg)}
+                      onClick={() => setSettings({ angle: deg })}
                       className={angle === deg ? MODE_ON : MODE_OFF}
                     >
                       {String(deg)}°
@@ -1416,10 +1604,10 @@ export function ImageTool() {
                 </div>
                 <div className="mt-4">
                   <Label htmlFor="img-angle">Fine angle: {angle}°</Label>
-                  <Slider id="img-angle" min={-180} max={180} step={1} value={[angle]} onValueChange={([v]) => setAngle(v)} className="mt-2" />
+                  <Slider id="img-angle" min={-180} max={180} step={1} value={[angle]} onValueChange={([v]) => setSettings({ angle: v })} className="mt-2" />
                 </div>
                 <div className="mt-4 flex items-center gap-2">
-                  <Switch id="img-rot-expand" checked={rotateExpand} onCheckedChange={setRotateExpand} />
+                  <Switch id="img-rot-expand" checked={rotateExpand} onCheckedChange={(v) => setSettings({ rotateExpand: v })} />
                   <Label htmlFor="img-rot-expand">Enlarge background</Label>
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground">
@@ -1434,11 +1622,11 @@ export function ImageTool() {
             {mode === 'flip' && (
               <div className="flex flex-wrap gap-6 sm:col-span-2">
                 <div className="flex items-center gap-2">
-                  <Switch id="img-flip-h" checked={flipH} onCheckedChange={setFlipH} />
+                  <Switch id="img-flip-h" checked={flipH} onCheckedChange={(v) => setSettings({ flipH: v })} />
                   <Label htmlFor="img-flip-h">Mirror horizontally</Label>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Switch id="img-flip-v" checked={flipV} onCheckedChange={setFlipV} />
+                  <Switch id="img-flip-v" checked={flipV} onCheckedChange={(v) => setSettings({ flipV: v })} />
                   <Label htmlFor="img-flip-v">Mirror vertically</Label>
                 </div>
                 <p className="w-full text-xs text-muted-foreground">
@@ -1454,7 +1642,7 @@ export function ImageTool() {
                     <button
                       type="button"
                       aria-pressed={resizeMode === 'pixels'}
-                      onClick={() => setResizeMode('pixels')}
+                      onClick={() => setSettings({ resizeMode: 'pixels' })}
                       className={resizeMode === 'pixels' ? MODE_ON : MODE_OFF}
                     >
                       Pixels
@@ -1462,7 +1650,7 @@ export function ImageTool() {
                     <button
                       type="button"
                       aria-pressed={resizeMode === 'pct'}
-                      onClick={() => setResizeMode('pct')}
+                      onClick={() => setSettings({ resizeMode: 'pct' })}
                       className={resizeMode === 'pct' ? MODE_ON : MODE_OFF}
                     >
                       Percentage
@@ -1488,9 +1676,9 @@ export function ImageTool() {
                       value={pct}
                       onChange={(e) => {
                         const n = Number(e.target.value)
-                        if (e.target.value !== '' && Number.isFinite(n)) setPct(n)
+                        if (e.target.value !== '' && Number.isFinite(n)) setSettings({ pct: n })
                       }}
-                      onBlur={() => setPct((v) => Math.min(400, Math.max(5, Math.round(v))))}
+                      onBlur={() => setSettings({ pct: Math.min(400, Math.max(5, Math.round(pct))) })}
                       className="mt-2"
                     />
                     <p className="mt-1 text-xs text-muted-foreground">
@@ -1576,7 +1764,7 @@ export function ImageTool() {
               <>
                 <div>
                   <Label htmlFor="img-pixel-block">Block size: {blockSafe}px</Label>
-                  <Slider id="img-pixel-block" min={2} max={100} step={1} value={[blockSafe]} onValueChange={([v]) => setPixelBlock(v)} className="mt-2" />
+                  <Slider id="img-pixel-block" min={2} max={100} step={1} value={[blockSafe]} onValueChange={([v]) => setSettings({ pixelBlock: v })} className="mt-2" />
                   <Input
                     id="img-pixel-block-num"
                     aria-label="Pixelate block size in pixels"
@@ -1586,14 +1774,14 @@ export function ImageTool() {
                     value={pixelBlock}
                     onChange={(e) => {
                       const n = Number(e.target.value)
-                      if (e.target.value !== '' && Number.isFinite(n)) setPixelBlock(n)
+                      if (e.target.value !== '' && Number.isFinite(n)) setSettings({ pixelBlock: n })
                     }}
-                    onBlur={() => setPixelBlock((v) => Math.min(100, Math.max(2, Math.round(v))))}
+                    onBlur={() => setSettings({ pixelBlock: Math.min(100, Math.max(2, Math.round(pixelBlock))) })}
                     className="mt-2"
                   />
                 </div>
                 <div className="flex items-start gap-2 pt-1">
-                  <Switch id="img-pixel-region" checked={pixelRegion} onCheckedChange={setPixelRegion} />
+                  <Switch id="img-pixel-region" checked={pixelRegion} onCheckedChange={(v) => setSettings({ pixelRegion: v })} />
                   <Label htmlFor="img-pixel-region" className="leading-snug">Pixelate selection only</Label>
                 </div>
                 <p className="text-xs text-muted-foreground sm:col-span-2">
@@ -1618,7 +1806,7 @@ export function ImageTool() {
                     <button
                       type="button"
                       aria-pressed={bwMode === 'gray'}
-                      onClick={() => setBwMode('gray')}
+                      onClick={() => setSettings({ bwMode: 'gray' })}
                       className={bwMode === 'gray' ? CHIP_ON : CHIP_OFF}
                     >
                       Shades of gray
@@ -1626,7 +1814,7 @@ export function ImageTool() {
                     <button
                       type="button"
                       aria-pressed={bwMode === 'threshold'}
-                      onClick={() => setBwMode('threshold')}
+                      onClick={() => setSettings({ bwMode: 'threshold' })}
                       className={bwMode === 'threshold' ? CHIP_ON : CHIP_OFF}
                     >
                       Black & white only
@@ -1648,7 +1836,7 @@ export function ImageTool() {
                         Auto (Otsu)
                       </Button>
                     </div>
-                    <Slider id="img-bw-threshold" min={0} max={255} step={1} value={[thSafe]} onValueChange={([v]) => setBwThreshold(v)} className="mt-2" />
+                    <Slider id="img-bw-threshold" min={0} max={255} step={1} value={[thSafe]} onValueChange={([v]) => setSettings({ bwThreshold: v })} className="mt-2" />
                     <p className="mt-1 text-xs text-muted-foreground">
                       Pixels at or above the threshold become white, the rest black. Auto (Otsu) picks a
                       threshold from the first image&rsquo;s brightness histogram.
@@ -1658,6 +1846,42 @@ export function ImageTool() {
                 <p className="text-xs text-muted-foreground sm:col-span-2">
                   Shades of gray keeps the relative brightness of every pixel (BT.709 luma weights); black
                   & white only reduces the image to pure black and pure white.
+                </p>
+              </>
+            )}
+            {mode === 'adjust' && (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
+                  <Label>Color and enhance — one pass over the pixels</Label>
+                  <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={resetAdjust}>
+                    Reset sliders
+                  </Button>
+                </div>
+                <div>
+                  <Label htmlFor="img-adj-brightness">Brightness: {adjustBrightness}%</Label>
+                  <Slider id="img-adj-brightness" min={0} max={200} step={1} value={[adjustBrightness]} onValueChange={([v]) => setSettings({ adjustBrightness: v })} className="mt-2" />
+                </div>
+                <div>
+                  <Label htmlFor="img-adj-contrast">Contrast: {adjustContrast}%</Label>
+                  <Slider id="img-adj-contrast" min={0} max={200} step={1} value={[adjustContrast]} onValueChange={([v]) => setSettings({ adjustContrast: v })} className="mt-2" />
+                </div>
+                <div>
+                  <Label htmlFor="img-adj-saturation">Saturation: {adjustSaturation}%</Label>
+                  <Slider id="img-adj-saturation" min={0} max={200} step={1} value={[adjustSaturation]} onValueChange={([v]) => setSettings({ adjustSaturation: v })} className="mt-2" />
+                </div>
+                <div>
+                  <Label htmlFor="img-adj-warmth">Warmth: {adjustWarmth > 0 ? `+${adjustWarmth}` : adjustWarmth}</Label>
+                  <Slider id="img-adj-warmth" min={-100} max={100} step={1} value={[adjustWarmth]} onValueChange={([v]) => setSettings({ adjustWarmth: v })} className="mt-2" />
+                </div>
+                <div>
+                  <Label htmlFor="img-adj-sharpen">Sharpen: {adjustSharpen}</Label>
+                  <Slider id="img-adj-sharpen" min={0} max={100} step={1} value={[adjustSharpen]} onValueChange={([v]) => setSettings({ adjustSharpen: v })} className="mt-2" />
+                </div>
+                <p className="text-xs text-muted-foreground sm:col-span-2">
+                  Brightness, contrast and saturation are per-pixel rewrites around each color&rsquo;s own luma;
+                  warmth shifts the red and blue channels in opposite directions (negative cools); sharpen is a
+                  3&times;3 unsharp mask over edges — high values halo. All five keep transparency intact, and
+                  the live preview applies them in the same order the download will.
                 </p>
               </>
             )}
@@ -1786,6 +2010,18 @@ export function ImageTool() {
                     )}
                   </p>
                 </div>
+                {(mode === 'convert' ? (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => copyDataUri(i, o.blob)}
+                    aria-label={`Copy ${o.name} as a data URI`}
+                    data-testid="img-copy-data-uri"
+                  >
+                    {copiedUri === i ? <Check className="size-4 text-primary" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+                    {copiedUri === i ? 'Copied' : 'Data URI'}
+                  </Button>
+                ) : null)}
                 <Button size="sm" variant="outline" onClick={() => downloadBlob(o.blob, o.name)}>
                   Save
                 </Button>
@@ -1843,7 +2079,32 @@ export function ImageTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="Every pixel is processed by this browser's own Canvas engine — compression, conversion, resizing, cropping, rotation, mirroring, pixelation and black & white conversion alike. Your images are never uploaded to anyone." />
+      {/* Quiet handoffs: the tools that share this input, one click after the
+          results. The saved file travels with the user — these tools read it
+          from the device, not from this tab's memory. */}
+      {outputs.length > 0 && (
+        <div className="mt-4 rounded-xl border bg-card p-4" data-testid="img-next-steps">
+          <p className="text-sm font-medium">Next steps for these images</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Keep the file you just saved handy — each of these opens with it from your device.
+          </p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {HANDOFFS.map((h) => (
+              <li key={h.href}>
+                <a
+                  {...spaAnchorProps(h.href, () => navigateView(h.href))}
+                  title={h.note}
+                  className="flex min-h-11 items-center rounded-full border bg-background px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+                >
+                  {h.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <PrivacyStrip detail="Every pixel is processed by this browser's own Canvas engine — compression, conversion, resizing, adjustment, cropping, rotation, mirroring, pixelation and black & white conversion alike. Your settings stay in this browser (sow-image-settings-v1); your images never do." />
     </div>
   )
 }

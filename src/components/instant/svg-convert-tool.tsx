@@ -25,6 +25,7 @@ import { Switch } from '@/components/ui/switch'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
 import { PrivacyStrip, downloadBlob, useFilePick } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const XLINK_NS = 'http://www.w3.org/1999/xlink'
@@ -35,6 +36,29 @@ const DEBOUNCE_MS = 200
 
 type Bg = 'transparent' | 'white' | 'black' | 'custom'
 type Fmt = 'png' | 'jpg'
+
+/** Render settings persisted under sow-svgconvert-settings-v1: output size,
+ *  aspect lock, background and format/quality. The markup itself (often
+ *  someone else's artwork) never persists — payload, not panel. */
+interface SvgConvertSettings {
+  wText: string
+  hText: string
+  lock: boolean
+  bg: Bg
+  customColor: string
+  format: Fmt
+  quality: number
+}
+
+const DEFAULTS: SvgConvertSettings = {
+  wText: String(240),
+  hText: String(240),
+  lock: true,
+  bg: 'transparent',
+  customColor: '#f5f5f4',
+  format: 'png',
+  quality: 90,
+}
 
 // Self-contained sample: rounded rect + circle + text, no external
 // references, so the first viewport shows a live render before any input.
@@ -143,13 +167,11 @@ function prepareSvg(markup: string): Prepared {
 
 export function SvgConvertTool() {
   const [markup, setMarkup] = useState(SAMPLE_SVG)
-  const [wText, setWText] = useState(String(240))
-  const [hText, setHText] = useState(String(240))
-  const [lock, setLock] = useState(true)
-  const [bg, setBg] = useState<Bg>('transparent')
-  const [customColor, setCustomColor] = useState('#f5f5f4')
-  const [format, setFormat] = useState<Fmt>('png')
-  const [quality, setQuality] = useState(90)
+  // Settings memory (sow-svgconvert-settings-v1): output size, lock,
+  // background and format/quality restore on reopen. The SVG markup itself
+  // stays in useState — payload, never persisted.
+  const [settings, set] = useToolSettings<SvgConvertSettings>('svgconvert', DEFAULTS)
+  const { wText, hText, lock, bg, customColor, format, quality } = settings
   // Readout of the LAST successful render; initialized to the sample's
   // intrinsic size so the readout is correct from the very first paint.
   const [dims, setDims] = useState<{ w: number; h: number } | null>({ w: 240, h: 240 })
@@ -240,8 +262,7 @@ export function SvgConvertTool() {
         const prev = lastIntrinsic.current
         if (!prev || prev.w !== prepared.size.w || prev.h !== prepared.size.h) {
           lastIntrinsic.current = prepared.size
-          setWText(String(prepared.size.w))
-          setHText(String(prepared.size.h))
+          set({ wText: String(prepared.size.w), hText: String(prepared.size.h) })
         }
       }
     } catch {
@@ -251,7 +272,7 @@ export function SvgConvertTool() {
     } finally {
       URL.revokeObjectURL(url)
     }
-  }, [markup, wNum, hNum, effectiveBg, customColor])
+  }, [markup, wNum, hNum, effectiveBg, customColor, set])
 
   // Live render, debounced: markup edits, size changes and background
   // changes all re-render ~200ms after the last keystroke.
@@ -263,26 +284,28 @@ export function SvgConvertTool() {
   }, [renderNow])
 
   const onWidthInput = (raw: string) => {
-    setWText(raw)
+    set({ wText: raw })
     if (!lock) return
     const n = parseDim(raw)
     if (n === null) return // wait for a valid number before rescaling
-    setHText(String(Math.min(MAX_PX, Math.max(MIN_PX, Math.round(n / ratioRef.current)))))
+    set({ hText: String(Math.min(MAX_PX, Math.max(MIN_PX, Math.round(n / ratioRef.current)))) })
   }
 
   const onHeightInput = (raw: string) => {
-    setHText(raw)
+    set({ hText: raw })
     if (!lock) return
     const n = parseDim(raw)
     if (n === null) return
-    setWText(String(Math.min(MAX_PX, Math.max(MIN_PX, Math.round(n * ratioRef.current)))))
+    set({ wText: String(Math.min(MAX_PX, Math.max(MIN_PX, Math.round(n * ratioRef.current)))) })
   }
 
   // Scale buttons multiply the CURRENT width/height together, so the aspect
   // ratio is kept regardless of the lock switch state.
   const applyScale = (s: number) => {
-    setWText(String(Math.min(MAX_PX, Math.max(MIN_PX, Math.round(wNum * s)))))
-    setHText(String(Math.min(MAX_PX, Math.max(MIN_PX, Math.round(hNum * s)))))
+    set({
+      wText: String(Math.min(MAX_PX, Math.max(MIN_PX, Math.round(wNum * s)))),
+      hText: String(Math.min(MAX_PX, Math.max(MIN_PX, Math.round(hNum * s)))),
+    })
   }
 
   const onSvgFile = useCallback(async (files: File[]) => {
@@ -388,7 +411,7 @@ export function SvgConvertTool() {
                 />
               </div>
               <label className="flex items-center gap-2.5 pb-2 text-sm">
-                <Switch checked={lock} onCheckedChange={setLock} aria-label="Lock aspect ratio" />
+                <Switch checked={lock} onCheckedChange={(v) => set({ lock: v })} aria-label="Lock aspect ratio" />
                 <span>Lock aspect</span>
               </label>
             </div>
@@ -415,7 +438,7 @@ export function SvgConvertTool() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <Label htmlFor="svg-bg">Background</Label>
-                <Select value={bg} onValueChange={(v) => setBg(v as Bg)}>
+                <Select value={bg} onValueChange={(v) => set({ bg: v as Bg })}>
                   <SelectTrigger id="svg-bg" className="mt-2 w-full">
                     <SelectValue />
                   </SelectTrigger>
@@ -429,7 +452,7 @@ export function SvgConvertTool() {
               </div>
               <div>
                 <Label htmlFor="svg-format">Format</Label>
-                <Select value={format} onValueChange={(v) => setFormat(v as Fmt)}>
+                <Select value={format} onValueChange={(v) => set({ format: v as Fmt })}>
                   <SelectTrigger id="svg-format" className="mt-2 w-full">
                     <SelectValue />
                   </SelectTrigger>
@@ -448,7 +471,7 @@ export function SvgConvertTool() {
                   id="svg-color"
                   type="color"
                   value={customColor}
-                  onChange={(e) => setCustomColor(e.target.value)}
+                  onChange={(e) => set({ customColor: e.target.value })}
                   className="h-9 w-16 cursor-pointer rounded-md border bg-transparent p-1"
                 />
               </div>
@@ -462,7 +485,7 @@ export function SvgConvertTool() {
                   min={30}
                   max={95}
                   value={[quality]}
-                  onValueChange={([v]) => setQuality(v)}
+                  onValueChange={([v]) => set({ quality: v })}
                   className="mt-3"
                 />
               </div>
@@ -492,7 +515,7 @@ export function SvgConvertTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="The SVG is parsed, sanitized and rasterized in this tab: scripts and external references are stripped before anything renders, the preview is a local canvas, and the PNG/JPG download is built by your own browser. Nothing is uploaded." />
+      <PrivacyStrip detail="The SVG is parsed, sanitized and rasterized in this tab: scripts and external references are stripped before anything renders, the preview is a local canvas, and the PNG/JPG download is built by your own browser. Nothing is uploaded. Your size, background and format choices stay in this browser (sow-svgconvert-settings-v1); your SVG never does." />
     </div>
   )
 }

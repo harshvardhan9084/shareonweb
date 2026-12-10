@@ -14,6 +14,18 @@ import { Switch } from '@/components/ui/switch'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
 import { PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
+import { cn } from '@/lib/utils'
+
+// Persisted control settings (sow-wordfreq-settings-v1): stopword toggle,
+// minimum word length, how many rows to list, and case-folding. The text
+// itself is tab memory only.
+const DEFAULTS = {
+  hideStopwords: false,
+  minLength: 2 as 2 | 3 | 4,
+  topN: 20 as 10 | 20 | 50,
+  caseFold: true,
+}
 
 // ---------------------------------------------------------------------------
 // Tokenization
@@ -135,11 +147,15 @@ interface TableRowData {
 }
 
 export function WordFrequencyTool() {
+  // Analysis settings persist (see DEFAULTS); the text is tab memory only.
+  const [settings, set] = useToolSettings('wordfreq', DEFAULTS)
+  const { hideStopwords, minLength, topN, caseFold } = settings
   const [text, setText] = useState(SAMPLE)
-  const [hideStopwords, setHideStopwords] = useState(false)
 
   const analysis = useMemo(() => {
-    const tokens = text.toLowerCase().match(TOKEN_RE) ?? []
+    // Case-fold ON lowercases everything first (one count per word regardless
+    // of its casing); OFF counts letterforms as written.
+    const tokens = (caseFold ? text.toLowerCase() : text).match(TOKEN_RE) ?? []
     const words = tokens.length
     const counts = new Map<string, number>()
     for (const t of tokens) counts.set(t, (counts.get(t) ?? 0) + 1)
@@ -148,9 +164,9 @@ export function WordFrequencyTool() {
     const sentenceCount = sentences.length
 
     const rows: TableRowData[] = Array.from(counts.entries())
-      .filter(([word]) => word.length >= 2 && (!hideStopwords || !isStopword(word)))
+      .filter(([word]) => word.length >= minLength && (!hideStopwords || !isStopword(word.toLowerCase())))
       .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
-      .slice(0, 20)
+      .slice(0, topN)
       .map(([word, count]) => ({
         word,
         count,
@@ -159,7 +175,7 @@ export function WordFrequencyTool() {
 
     // how many token occurrences the stopword filter hides right now — the
     // count line under the switch updates with it
-    const stopwordHits = hideStopwords ? tokens.filter(isStopword).length : 0
+    const stopwordHits = hideStopwords ? tokens.filter((t) => isStopword(t.toLowerCase())).length : 0
 
     const readable = words > 0 && sentenceCount > 0
     const flesch = readable
@@ -182,7 +198,7 @@ export function WordFrequencyTool() {
       flesch,
       kincaid,
     }
-  }, [text, hideStopwords])
+  }, [text, hideStopwords, minLength, topN, caseFold])
 
   const { flesch } = analysis
 
@@ -238,18 +254,65 @@ export function WordFrequencyTool() {
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         {/* Default OFF: everything is shown until the reader asks to hide it. */}
-        <Switch
-          id="wf-stop"
-          data-testid="wf-stopwords"
-          checked={hideStopwords}
-          onCheckedChange={setHideStopwords}
-          aria-label="Exclude common stopwords"
-        />
-        <Label htmlFor="wf-stop" className="text-sm font-normal">
-          Exclude common stopwords
-        </Label>
+        <div className="flex items-center gap-2">
+          <Switch
+            id="wf-stop"
+            data-testid="wf-stopwords"
+            checked={hideStopwords}
+            onCheckedChange={(v) => set({ hideStopwords: v })}
+            aria-label="Exclude common stopwords"
+          />
+          <Label htmlFor="wf-stop" className="text-sm font-normal">
+            Exclude common stopwords
+          </Label>
+        </div>
+        <div role="group" aria-label="Minimum word length" className="flex items-center gap-1.5">
+          <span className="text-xs text-muted-foreground">Min length</span>
+          {([2, 3, 4] as const).map((n) => (
+            <button
+              key={n}
+              type="button"
+              aria-pressed={minLength === n}
+              onClick={() => set({ minLength: n })}
+              className={cn(
+                'flex min-h-11 items-center rounded-full border px-3.5 text-xs font-medium transition-colors',
+                minLength === n ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
+              )}
+            >
+              {n}+
+            </button>
+          ))}
+        </div>
+        <div role="group" aria-label="How many words to list" className="flex items-center gap-1.5">
+          <span className="text-xs text-muted-foreground">Top</span>
+          {([10, 20, 50] as const).map((n) => (
+            <button
+              key={n}
+              type="button"
+              aria-pressed={topN === n}
+              onClick={() => set({ topN: n })}
+              className={cn(
+                'flex min-h-11 items-center rounded-full border px-3.5 text-xs font-medium transition-colors',
+                topN === n ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
+              )}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-2">
+          <Switch
+            id="wf-fold"
+            checked={caseFold}
+            onCheckedChange={(v) => set({ caseFold: v })}
+            aria-label="Case-fold before counting"
+          />
+          <Label htmlFor="wf-fold" className="text-sm font-normal">
+            Case-fold (The = the)
+          </Label>
+        </div>
         <span className="text-xs text-muted-foreground">
           {hideStopwords
             ? `a built-in list of ~170 English function words is hiding ${analysis.stopwordHits} word ${analysis.stopwordHits === 1 ? 'occurrence' : 'occurrences'} in this text`
@@ -307,8 +370,8 @@ export function WordFrequencyTool() {
           </Table>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             Density is each word&rsquo;s share of all {analysis.words} words, to one decimal. The list shows the top
-            20 words of two letters or more; ties are ordered alphabetically. Export CSV writes exactly these
-            rows (word, count, share %), quoted per RFC 4180.
+            {` ${topN} `}words of {minLength} letters or more; ties are ordered alphabetically. Export CSV writes exactly
+            these rows (word, count, share %), quoted per RFC 4180.
           </p>
         </div>
 
@@ -357,7 +420,7 @@ export function WordFrequencyTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="The analysis runs in this tab as you type — the text is never stored between visits and never sent anywhere." />
+      <PrivacyStrip detail="The analysis runs in this tab as you type — the text is never stored between visits and never sent anywhere. Your filter choices persist in this browser (sow-wordfreq-settings-v1); the text itself never does." />
     </div>
   )
 }

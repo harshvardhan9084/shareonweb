@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { DropZone, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
 import { cn } from '@/lib/utils'
 
@@ -135,8 +136,32 @@ function saneConfidence(value: number): number | null {
   return Number.isFinite(value) ? Math.round(value) : null
 }
 
+/** Run settings persisted under sow-ocr-settings-v1: the selected languages
+ *  and the preprocessing toggles. The documents, their text and the results
+ *  never persist — payload, not panel. (Output shape is fixed: plain text,
+ *  per file and per page, with copy and .txt download.) */
+interface OcrSettings {
+  langs: string[]
+  preGray: boolean
+  preContrast: boolean
+  preBinarize: boolean
+}
+
+const DEFAULTS: OcrSettings = {
+  langs: ['eng'],
+  preGray: false,
+  preContrast: false,
+  preBinarize: false,
+}
+
 export function OcrStudioTool() {
-  const [selected, setSelected] = useState<string[]>(['eng'])
+  // Settings memory (sow-ocr-settings-v1): languages and preprocessing
+  // toggles restore on reopen, so the next scan starts where the last left
+  // off. Files and results stay in useState — payload, never persisted.
+  const [settings, set] = useToolSettings<OcrSettings>('ocr', DEFAULTS)
+  const { langs, preGray, preContrast, preBinarize } = settings
+  // A hand-edited storage entry must not crash the language chips.
+  const selected = Array.isArray(langs) ? langs : DEFAULTS.langs
   const [phase, setPhase] = useState<'idle' | 'running' | 'done'>('idle')
   const [queued, setQueued] = useState(0)
   const [results, setResults] = useState<OcrFileResult[]>([])
@@ -148,9 +173,6 @@ export function OcrStudioTool() {
   const [cancelled, setCancelled] = useState(false)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
   const [copiedAll, setCopiedAll] = useState(false)
-  const [preGray, setPreGray] = useState(false)
-  const [preContrast, setPreContrast] = useState(false)
-  const [preBinarize, setPreBinarize] = useState(false)
   const [previewFile, setPreviewFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   // The last accepted drop is kept so settings changes can be re-run on the
@@ -365,7 +387,7 @@ export function OcrStudioTool() {
   }
 
   function toggleLang(code: string) {
-    setSelected((prev) => (prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]))
+    set({ langs: selected.includes(code) ? selected.filter((c) => c !== code) : [...selected, code] })
   }
 
   // Live preview of the preprocessing filters on the most recent image. It is
@@ -490,7 +512,7 @@ export function OcrStudioTool() {
                 id="ocr-pre-gray"
                 checked={preGray}
                 disabled={phase === 'running'}
-                onCheckedChange={setPreGray}
+                onCheckedChange={(v) => set({ preGray: v })}
               />
               <Label htmlFor="ocr-pre-gray" className="text-sm">Grayscale</Label>
             </div>
@@ -499,7 +521,7 @@ export function OcrStudioTool() {
                 id="ocr-pre-contrast"
                 checked={preContrast}
                 disabled={phase === 'running'}
-                onCheckedChange={setPreContrast}
+                onCheckedChange={(v) => set({ preContrast: v })}
               />
               <Label htmlFor="ocr-pre-contrast" className="text-sm">Contrast boost</Label>
             </div>
@@ -508,7 +530,7 @@ export function OcrStudioTool() {
                 id="ocr-pre-binarize"
                 checked={preBinarize}
                 disabled={phase === 'running'}
-                onCheckedChange={setPreBinarize}
+                onCheckedChange={(v) => set({ preBinarize: v })}
               />
               <Label htmlFor="ocr-pre-binarize" className="text-sm">Binarize (threshold 140)</Label>
             </div>
@@ -757,7 +779,7 @@ export function OcrStudioTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="OCR runs entirely in this browser — the engine file downloads once from a CDN, your images and scans never leave your device." />
+      <PrivacyStrip detail="OCR runs entirely in this browser — the engine file downloads once from a CDN, your images and scans never leave your device. Your languages and preprocessing toggles stay in this browser (sow-ocr-settings-v1); your documents and their text never do." />
     </div>
   )
 }

@@ -22,8 +22,29 @@ import {
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type Format = 'CODE128' | 'EAN13'
+
+/** Layout settings persisted under sow-barcode-settings-v1: symbology, bar
+ *  geometry, quiet zone and the value toggle. The encoded value is payload —
+ *  it is usually a product or shipment code, sometimes a secret — so it never
+ *  touches storage; the field resets to its placeholder on reopen. */
+interface BarcodeSettings {
+  format: Format
+  barWidth: number
+  height: number
+  showValue: boolean
+  margin: number
+}
+
+const DEFAULTS: BarcodeSettings = {
+  format: 'CODE128',
+  barWidth: 2,
+  height: 90,
+  showValue: true,
+  margin: 12,
+}
 
 type JsBarcodeFn = (
   element: SVGSVGElement,
@@ -72,6 +93,7 @@ function renderBarcode(
   barWidth: number,
   height: number,
   showValue: boolean,
+  margin: number,
 ): Build {
   svg.replaceChildren() // clear previous render
   // JsBarcode throws on invalid input by default — caught by the caller.
@@ -82,7 +104,7 @@ function renderBarcode(
     displayValue: showValue,
     fontSize: 14,
     fontOptions: 'monospace',
-    margin: 12,
+    margin,
     lineColor: '#0c1210',
     background: 'transparent',
   })
@@ -92,11 +114,13 @@ function renderBarcode(
 }
 
 export function BarcodeTool() {
-  const [format, setFormat] = useState<Format>('CODE128')
+  // Settings memory (sow-barcode-settings-v1): symbology, size, quiet zone
+  // and value toggle restore on reopen. The content field (`raw`) is the
+  // payload — usually a product or shipment code, sometimes a secret — so it
+  // stays in useState and is never persisted.
+  const [settings, set] = useToolSettings<BarcodeSettings>('barcode', DEFAULTS)
+  const { format, barWidth, height, showValue, margin } = settings
   const [raw, setRaw] = useState('ShareOnWeb-2026')
-  const [barWidth, setBarWidth] = useState(2)
-  const [height, setHeight] = useState(90)
-  const [showValue, setShowValue] = useState(true)
   const [copied, setCopied] = useState(false)
 
   const svgRef = useRef<SVGSVGElement>(null)
@@ -162,12 +186,12 @@ export function BarcodeTool() {
       return
     }
     try {
-      const result = renderBarcode(svg, JsBarcode, format, valueToEncode, barWidth, height, showValue)
+      const result = renderBarcode(svg, JsBarcode, format, valueToEncode, barWidth, height, showValue, margin)
       setBuild(result)
     } catch {
       setBuild({ ok: false, error: validation.error ?? 'This value cannot be encoded with the chosen format.' })
     }
-  }, [format, valueToEncode, barWidth, height, showValue, validation.error])
+  }, [format, valueToEncode, barWidth, height, showValue, margin, validation.error])
 
   useEffect(() => {
     if (libReady) rerender()
@@ -225,7 +249,7 @@ export function BarcodeTool() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="bc-format">Format</Label>
-            <Select value={format} onValueChange={(v) => setFormat(v as Format)}>
+            <Select value={format} onValueChange={(v) => set({ format: v as Format })}>
               <SelectTrigger id="bc-format" className="w-full">
                 <SelectValue />
               </SelectTrigger>
@@ -249,17 +273,22 @@ export function BarcodeTool() {
           </div>
         </div>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <Label htmlFor="bc-width">Bar width — {barWidth}×</Label>
-            <Slider id="bc-width" min={1} max={4} step={1} value={[barWidth]} onValueChange={([v]) => setBarWidth(v)} className="mt-2" />
+            <Slider id="bc-width" min={1} max={4} step={1} value={[barWidth]} onValueChange={([v]) => set({ barWidth: v })} className="mt-2" />
           </div>
           <div>
             <Label htmlFor="bc-height">Height — {height}px</Label>
-            <Slider id="bc-height" min={40} max={200} step={5} value={[height]} onValueChange={([v]) => setHeight(v)} className="mt-2" />
+            <Slider id="bc-height" min={40} max={200} step={5} value={[height]} onValueChange={([v]) => set({ height: v })} className="mt-2" />
+          </div>
+          <div>
+            <Label htmlFor="bc-margin">Quiet zone — {margin}px</Label>
+            <Slider id="bc-margin" min={0} max={40} step={2} value={[margin]} onValueChange={([v]) => set({ margin: v })} className="mt-2" />
+            <p className="mt-1 text-xs text-muted-foreground">Blank border around the bars — scanners need it to find the code.</p>
           </div>
           <label className="flex items-center gap-2.5 pt-5 text-sm">
-            <Switch checked={showValue} onCheckedChange={setShowValue} aria-label="Show human-readable value" />
+            <Switch checked={showValue} onCheckedChange={(v) => set({ showValue: v })} aria-label="Show human-readable value" />
             <span>Show value under bars</span>
           </label>
         </div>
@@ -276,7 +305,7 @@ export function BarcodeTool() {
           </p>
         ) : null}
 
-        <PrivacyStrip detail="The barcode is drawn in this tab from your text. No account, no lookup service, nothing sent anywhere — and the SVG export is vector, so it prints cleanly at any size." />
+        <PrivacyStrip detail="The barcode is drawn in this tab from your text — no account, no lookup service, nothing sent anywhere; the SVG export is vector, so it prints cleanly at any size. Your symbology and layout settings stay in this browser (sow-barcode-settings-v1); the value you encode never does." />
       </div>
 
       {/* output */}

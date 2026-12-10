@@ -23,6 +23,7 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 // ------------------------------------------------------------------ corpora ---
 
@@ -103,6 +104,17 @@ const UNITS: Record<Shape, UnitSpec> = {
   sentences: { label: 'Sentences', min: 1, max: 100, def: 5 },
   words: { label: 'Words', min: 10, max: 2000, def: 100 },
   list: { label: 'List items', min: 3, max: 100, def: 8 },
+}
+
+// Persisted generator settings (sow-lorem-settings-v1): shape, corpus,
+// count and the two switches. The seed is NOT one of them — it stays in tab
+// memory, so every visit rolls fresh unless you retype it.
+const DEFAULTS = {
+  shape: 'paragraphs' as Shape,
+  corpus: 'latin' as Corpus,
+  count: UNITS.paragraphs.def,
+  startClassic: true,
+  htmlMode: false,
 }
 
 // ------------------------------------------------------------------- rng -----
@@ -270,12 +282,10 @@ function randomSeed(): string {
 }
 
 export function LoremTool() {
-  const [shape, setShape] = useState<Shape>('paragraphs')
-  const [corpus, setCorpus] = useState<Corpus>('latin')
-  const [count, setCount] = useState(UNITS.paragraphs.def)
+  // Generator settings persist (see DEFAULTS); the seed stays session-only.
+  const [settings, set] = useToolSettings('lorem', DEFAULTS)
+  const { shape, corpus, count, startClassic, htmlMode } = settings
   const [seedText, setSeedText] = useState('shareonweb')
-  const [startClassic, setStartClassic] = useState(true)
-  const [htmlMode, setHtmlMode] = useState(false)
   const [copied, setCopied] = useState(false)
 
   const unit = UNITS[shape]
@@ -317,8 +327,7 @@ export function LoremTool() {
               value={shape}
               onValueChange={(v) => {
                 const next = v as Shape
-                setShape(next)
-                setCount(UNITS[next].def)
+                set({ shape: next, count: UNITS[next].def })
               }}
             >
               <SelectTrigger id="lorem-shape" className="w-full">
@@ -335,7 +344,7 @@ export function LoremTool() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="lorem-corpus">Corpus</Label>
-            <Select value={corpus} onValueChange={(v) => setCorpus(v as Corpus)}>
+            <Select value={corpus} onValueChange={(v) => set({ corpus: v as Corpus })}>
               <SelectTrigger id="lorem-corpus" className="w-full">
                 <SelectValue />
               </SelectTrigger>
@@ -355,7 +364,7 @@ export function LoremTool() {
               value={count}
               onChange={(e) => {
                 const n = Number(e.target.value)
-                if (!Number.isNaN(n)) setCount(Math.floor(n))
+                if (!Number.isNaN(n)) set({ count: Math.floor(n) })
               }}
             />
           </div>
@@ -376,15 +385,15 @@ export function LoremTool() {
             </div>
           </div>
           <label className="flex items-center gap-2.5 pt-5 text-sm">
-            <Switch checked={startClassic} onCheckedChange={setStartClassic} aria-label="Start with Lorem ipsum" />
+            <Switch checked={startClassic} onCheckedChange={(v) => set({ startClassic: v })} aria-label="Start with Lorem ipsum" />
             <span>Start with “Lorem ipsum dolor…”</span>
           </label>
           <label className="flex items-center gap-2.5 pt-5 text-sm">
-            <Switch checked={htmlMode} onCheckedChange={setHtmlMode} aria-label="Wrap paragraphs in HTML" />
+            <Switch checked={htmlMode} onCheckedChange={(v) => set({ htmlMode: v })} aria-label="Wrap paragraphs in HTML" />
             <span>Wrap in &lt;p&gt; tags</span>
           </label>
         </div>
-        <PrivacyStrip detail="Generated on this device from a seeded generator. The same seed with the same settings always rebuilds the same text — nothing is stored, nothing is sent anywhere." />
+        <PrivacyStrip detail="Generated on this device from a seeded generator — the same seed with the same settings always rebuilds the same text, and nothing is sent anywhere. Your shape, corpus, count and switch choices persist in this browser (sow-lorem-settings-v1); the seed stays in tab memory, so each visit rolls fresh unless you retype it." />
       </div>
 
       {/* output */}

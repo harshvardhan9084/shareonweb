@@ -11,9 +11,19 @@ import type { ReactNode } from 'react'
 import { Check, Copy, FlaskConical, KeyRound, TriangleAlert, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { copyWithFeedback, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
+
+// Persisted display preferences ONLY (sow-jwt-settings-v1). The token and
+// any signing key are secrets: they live in component state and are never
+// written to storage — options yes, payloads no.
+const DEFAULTS = {
+  showSegments: true,
+  showClaimDocs: true,
+}
 
 // --------------------------------------------------------------------- types
 
@@ -491,6 +501,8 @@ function claimValue(value: unknown): string {
 // ----------------------------------------------------------------- the tool
 
 export function JwtTool() {
+  // Display choices persist; the token, the secret and the JWK never do.
+  const [settings, set] = useToolSettings('jwt', DEFAULTS)
   const [tokenInput, setTokenInput] = useState('')
   const [secret, setSecret] = useState('')
   const [jwkInput, setJwkInput] = useState('')
@@ -692,6 +704,7 @@ export function JwtTool() {
       {parsed && (
         <>
           {/* ------------------------------------------- segment color strip */}
+          {settings.showSegments && (
           <div className="mt-5">
             <div className="flex h-3 w-full gap-px overflow-hidden" aria-label="Token segments by size">
               <span className="bg-emerald-500/80 dark:bg-emerald-600" style={{ flexGrow: segLens[0], flexBasis: 0 }} />
@@ -716,6 +729,7 @@ export function JwtTool() {
               )}
             </div>
           </div>
+          )}
 
           {/* ------------------------------------------------- alg, honestly */}
           {algInfo?.family === 'none' && (
@@ -783,6 +797,14 @@ export function JwtTool() {
               <h2 className="text-sm font-semibold">Validity</h2>
               {verdict && <StatusBadge tone={verdict.tone}>{verdict.badge}</StatusBadge>}
               {verdict && <p className="text-sm text-muted-foreground">{verdict.line}</p>}
+              <label className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
+                <Switch checked={settings.showSegments} onCheckedChange={(v) => set({ showSegments: v })} aria-label="Show the segment size strip" />
+                Segment strip
+              </label>
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Switch checked={settings.showClaimDocs} onCheckedChange={(v) => set({ showClaimDocs: v })} aria-label="Show per-claim notes" />
+                Claim notes
+              </label>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
               {now !== null ? (
@@ -813,7 +835,9 @@ export function JwtTool() {
                           {localDateTime(value * 1000)} — {key === 'iat' ? `issued ${relTime(now - value * 1000)}` : relTime(value * 1000 - now)}
                         </p>
                       )}
-                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{doc}</p>
+                      {settings.showClaimDocs && (
+                        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{doc}</p>
+                      )}
                     </dd>
                   </div>
                 )
@@ -919,7 +943,7 @@ export function JwtTool() {
         </>
       )}
 
-      <PrivacyStrip detail="Decoding and verification run entirely in this tab with hand-written base64url and the browser's WebCrypto engine. The token and any key you paste never leave the device — there is no upload code on this page, and nothing is stored." />
+      <PrivacyStrip detail="Decoding and verification run entirely in this tab with hand-written base64url and the browser's WebCrypto engine. The token and any key you paste never leave the device — there is no upload code on this page, and nothing is stored. Only your display choices stay in this browser (sow-jwt-settings-v1); the token itself is never stored." />
     </div>
   )
 }

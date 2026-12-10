@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { DropZone, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 // ------------------------------------------------------------------- model ---
@@ -214,6 +215,20 @@ function generatePalette(lockedHues: number[]): PaletteColor[] {
   return Array.from({ length: 5 }, (_, i) => makeSwatch(base, i, lockedHues))
 }
 
+/** Panel choice persisted under sow-color-settings-v1: which reading leads
+ *  the converter (and the live swatch chip). The working color and contrast
+ *  background are content, not settings, and stay out of storage — as does
+ *  the generated palette, which keeps its tab-only promise. */
+type PreferredFormat = 'hex' | 'rgb' | 'hsl'
+
+interface ColorSettings {
+  preferredFormat: PreferredFormat
+}
+
+const DEFAULTS: ColorSettings = {
+  preferredFormat: 'hex',
+}
+
 /** Same copy pattern as CopyRow: clipboard write, short-lived "copied" chip.
  *  The lock row is a 44px-tall toggle with aria-pressed, per the tool's
  *  mobile-first touch rules. */
@@ -262,6 +277,11 @@ function PaletteSwatch({ swatch, onToggleLock }: { swatch: PaletteColor; onToggl
 }
 
 export function ColorTool() {
+  // Settings memory (sow-color-settings-v1): the preferred format leads the
+  // converter rows and the swatch chip. The typed color, the contrast
+  // background and the generated palette stay out of storage on purpose.
+  const [settings, set] = useToolSettings<ColorSettings>('color', DEFAULTS)
+  const { preferredFormat } = settings
   const [input, setInput] = useState('#0f766e')
   const [bgInput, setBgInput] = useState('#ffffff')
   const [imageMsg, setImageMsg] = useState('')
@@ -280,14 +300,19 @@ export function ColorTool() {
     const hexStr = color.a < 1
       ? `#${hex2(color.r)}${hex2(color.g)}${hex2(color.b)}${hex2(Math.round(color.a * 255))}`
       : `#${hex2(color.r)}${hex2(color.g)}${hex2(color.b)}`
-    return [
+    const rows = [
       { label: 'HEX', value: hexStr },
       { label: 'RGB', value: color.a < 1 ? `rgba(${color.r}, ${color.g}, ${color.b}, ${color.a})` : `rgb(${color.r}, ${color.g}, ${color.b})` },
       { label: 'HSL', value: color.a < 1 ? `hsla(${hsl.h.toFixed(0)}, ${(hsl.s * 100).toFixed(0)}%, ${(hsl.l * 100).toFixed(0)}%, ${color.a})` : `hsl(${hsl.h.toFixed(0)}, ${(hsl.s * 100).toFixed(0)}%, ${(hsl.l * 100).toFixed(0)}%)` },
       { label: 'RGB components', value: `${color.r}, ${color.g}, ${color.b}` },
       { label: 'HSL components', value: `${hsl.h.toFixed(1)}°, ${(hsl.s * 100).toFixed(1)}%, ${(hsl.l * 100).toFixed(1)}%` },
     ]
-  }, [color])
+    // The preferred reading leads: it feeds the live swatch chip and the top
+    // copy row, so the format you reach for is always the first one there.
+    const prefKey = preferredFormat === 'hex' ? 'HEX' : preferredFormat === 'rgb' ? 'RGB' : 'HSL'
+    const pref = rows.find((r) => r.label === prefKey)
+    return pref ? [pref, ...rows.filter((r) => r !== pref)] : rows
+  }, [color, preferredFormat])
 
   const ratio = useMemo(() => (color && bg ? contrastRatio(color, bg) : null), [color, bg])
 
@@ -440,7 +465,7 @@ export function ColorTool() {
               autoComplete="off"
             />
             {parsed.error && <p className="text-sm text-destructive" role="alert">{parsed.error}</p>}
-            <div className="flex flex-wrap gap-2 pt-1">
+            <div className="flex flex-wrap items-center gap-2 pt-1">
               <Button type="button" variant="ghost" size="sm" onClick={() => { setInput('#0f766e'); setBgInput('#ffffff') }}>
                 <Eraser className="size-3.5" aria-hidden="true" /> Clear all
               </Button>
@@ -449,6 +474,19 @@ export function ColorTool() {
                   <Pipette className="size-3.5" aria-hidden="true" /> Pick from screen
                 </Button>
               )}
+              <label htmlFor="color-pref" className="text-xs text-muted-foreground">
+                Preferred format
+              </label>
+              <select
+                id="color-pref"
+                value={preferredFormat}
+                onChange={(e) => set({ preferredFormat: e.target.value as PreferredFormat })}
+                className="h-9 rounded-md border bg-background px-2 text-sm"
+              >
+                <option value="hex">HEX</option>
+                <option value="rgb">RGB</option>
+                <option value="hsl">HSL</option>
+              </select>
             </div>
           </div>
           <div className="flex flex-col items-center gap-2">
@@ -471,7 +509,7 @@ export function ColorTool() {
             ))}
           </div>
         )}
-        <PrivacyStrip detail="Conversions are plain arithmetic in this tab. Images you sample are drawn to a local canvas and never leave the device." />
+        <PrivacyStrip detail="Conversions are plain arithmetic in this tab; images you sample are drawn to a local canvas and never leave the device. Only your preferred-format choice persists (sow-color-settings-v1) — your colors and the generated palette never do." />
       </div>
 
       {/* ---------------------------------------------------------- image */}

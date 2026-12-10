@@ -11,9 +11,23 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 type Mode = 'of' | 'share' | 'change' | 'discount' | 'tip' | 'tax'
+
+// The whole panel persists under sow-percentage-settings-v1: the open mode,
+// both values, the split and the two toggles, so a reopened tool answers the
+// question that was last asked. Numbers are not secrets; Clear all restores
+// these defaults. The transient "Copied …" note stays session-only.
+const DEFAULTS = {
+  mode: 'of' as Mode,
+  a: '25', // X / from / price / bill — mode-dependent label
+  b: '120', // Y / to / % / —
+  tipSplit: '4',
+  tipRound: false,
+  taxExtract: false,
+}
 
 const MODES: Array<{ id: Mode; label: string; question: string }> = [
   { id: 'of', label: 'X% of Y', question: 'What is X% of Y?' },
@@ -59,12 +73,8 @@ function ResultRow({ row, onCopy }: { row: Row; onCopy: (v: string) => void }) {
 }
 
 export function PercentageTool() {
-  const [mode, setMode] = useState<Mode>('of')
-  const [a, setA] = useState('25') // X / from / price / bill — mode-dependent label
-  const [b, setB] = useState('120') // Y / to / % / —
-  const [tipSplit, setTipSplit] = useState('4')
-  const [tipRound, setTipRound] = useState(false)
-  const [taxExtract, setTaxExtract] = useState(false)
+  const [settings, set] = useToolSettings('percentage', DEFAULTS)
+  const { mode, a, b, tipSplit, tipRound, taxExtract } = settings
   const [copied, setCopied] = useState('')
 
   const copy = async (v: string) => {
@@ -186,7 +196,7 @@ export function PercentageTool() {
     tax: 'Tax / VAT rate %',
   }
 
-  const clearAll = () => { setA('25'); setB('120'); setTipSplit('4'); setTipRound(false); setTaxExtract(false) }
+  const clearAll = () => { set({ a: '25', b: '120', tipSplit: '4', tipRound: false, taxExtract: false }) }
 
   return (
     <div className="space-y-4">
@@ -198,7 +208,7 @@ export function PercentageTool() {
               key={m.id}
               type="button"
               aria-pressed={mode === m.id}
-              onClick={() => setMode(m.id)}
+              onClick={() => set({ mode: m.id })}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
                 mode === m.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
@@ -219,32 +229,32 @@ export function PercentageTool() {
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <div className="space-y-1.5">
             <Label htmlFor="pct-a">{labelA[mode]}</Label>
-            <Input id="pct-a" type="number" inputMode="decimal" value={a} onChange={(e) => setA(e.target.value)} className="font-mono" />
+            <Input id="pct-a" type="number" inputMode="decimal" value={a} onChange={(e) => set({ a: e.target.value })} className="font-mono" />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="pct-b">{labelB[mode]}</Label>
-            <Input id="pct-b" type="number" inputMode="decimal" value={b} onChange={(e) => setB(e.target.value)} className="font-mono" />
+            <Input id="pct-b" type="number" inputMode="decimal" value={b} onChange={(e) => set({ b: e.target.value })} className="font-mono" />
           </div>
           {mode === 'tip' && (
             <div className="space-y-1.5">
               <Label htmlFor="pct-split">People splitting</Label>
-              <Input id="pct-split" type="number" min={1} value={tipSplit} onChange={(e) => setTipSplit(e.target.value)} className="font-mono" />
+              <Input id="pct-split" type="number" min={1} value={tipSplit} onChange={(e) => set({ tipSplit: e.target.value })} className="font-mono" />
             </div>
           )}
           {mode === 'tax' && (
             <label className="flex items-center gap-2.5 pt-5 text-sm">
-              <Switch checked={taxExtract} onCheckedChange={setTaxExtract} aria-label="Extract tax from gross" />
+              <Switch checked={taxExtract} onCheckedChange={(v) => set({ taxExtract: v })} aria-label="Extract tax from gross" />
               <span>Extract from gross</span>
             </label>
           )}
           {mode === 'tip' && (
             <label className="flex items-center gap-2.5 pt-5 text-sm">
-              <Switch checked={tipRound} onCheckedChange={setTipRound} aria-label="Round tip up" />
+              <Switch checked={tipRound} onCheckedChange={(v) => set({ tipRound: v })} aria-label="Round tip up" />
               <span>Round tip up</span>
             </label>
           )}
         </div>
-        <PrivacyStrip detail="The arithmetic happens in this tab as you type, using the formulas printed under each result. Nothing is stored, nothing is sent." />
+        <PrivacyStrip detail="The arithmetic happens in this tab as you type, using the formulas printed under each result. Nothing is sent anywhere. The mode, values and toggles are saved only in this browser (sow-percentage-settings-v1); Clear all resets them." />
       </div>
 
       {/* results — live region so as-you-type answers are announced */}

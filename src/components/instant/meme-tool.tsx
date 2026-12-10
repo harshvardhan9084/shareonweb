@@ -15,9 +15,27 @@ import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
 import { DropZone, PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 const MEME_FONT = 'Impact, Haettenschweiler, "Arial Black", sans-serif'
 const CAPTION_MARGIN = 14
+
+/** Caption style settings that persist under sow-meme-settings-v1. The image
+ *  is the payload and never persists; the captions are template text, so they
+ *  ride along (same doctrine as the watermark's text line). */
+interface MemeSettings {
+  top: string
+  bottom: string
+  fontSize: number
+  upper: boolean
+}
+
+const DEFAULTS: MemeSettings = {
+  top: 'TOP TEXT',
+  bottom: 'BOTTOM TEXT',
+  fontSize: 48,
+  upper: true,
+}
 
 /** Filesystem-safe slug of a caption, for the download name ('' when blank). */
 function slugify(v: string): string {
@@ -206,10 +224,10 @@ function drawCaption(
 }
 
 export function MemeTool() {
-  const [top, setTop] = useState('TOP TEXT')
-  const [bottom, setBottom] = useState('BOTTOM TEXT')
-  const [fontSize, setFontSize] = useState(48)
-  const [upper, setUpper] = useState(true)
+  // Settings memory (sow-meme-settings-v1): captions and caption style
+  // restore on reopen. The image itself never persists — it is the payload.
+  const [settings, set, { reset: resetSettings }] = useToolSettings<MemeSettings>('meme', DEFAULTS)
+  const { top, bottom, fontSize, upper } = settings
   // The decoded image lives in a ref; this counter only signals "redraw".
   const [imageVersion, setImageVersion] = useState(0)
   const [error, setError] = useState<string | null>(null)
@@ -356,8 +374,8 @@ export function MemeTool() {
             <Button type="button" variant="outline" size="sm" onClick={loadSampleImage}>
               <Sparkles className="size-3.5" aria-hidden="true" /> Load a sample image
             </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => { setTop('TOP TEXT'); setBottom('BOTTOM TEXT'); setFontSize(48); setUpper(true) }}>
-              <Eraser className="size-3.5" aria-hidden="true" /> Clear all
+            <Button type="button" variant="ghost" size="sm" onClick={resetSettings}>
+              <Eraser className="size-3.5" aria-hidden="true" /> Clear captions
             </Button>
             <span className="text-xs text-muted-foreground">
               The canvas opens with a generated sample (watermarked “SAMPLE IMAGE”) so you can try captions right away.
@@ -370,7 +388,7 @@ export function MemeTool() {
               <Input
                 id="meme-top"
                 value={top}
-                onChange={(e) => setTop(e.target.value)}
+                onChange={(e) => set({ top: e.target.value })}
                 placeholder="TOP TEXT"
                 className="mt-2"
               />
@@ -380,7 +398,7 @@ export function MemeTool() {
               <Input
                 id="meme-bottom"
                 value={bottom}
-                onChange={(e) => setBottom(e.target.value)}
+                onChange={(e) => set({ bottom: e.target.value })}
                 placeholder="BOTTOM TEXT"
                 className="mt-2"
               />
@@ -396,12 +414,12 @@ export function MemeTool() {
                 max={96}
                 step={2}
                 value={[fontSize]}
-                onValueChange={([v]) => setFontSize(v)}
+                onValueChange={([v]) => set({ fontSize: v })}
                 className="mt-3"
               />
             </div>
             <label className="flex items-center gap-2.5 text-sm sm:pt-6">
-              <Switch checked={upper} onCheckedChange={setUpper} aria-label="Auto-uppercase captions" />
+              <Switch checked={upper} onCheckedChange={(v) => set({ upper: v })} aria-label="Auto-uppercase captions" />
               <span>Auto-uppercase</span>
             </label>
           </div>
@@ -433,7 +451,7 @@ export function MemeTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="Your image and captions stay in this tab: the canvas is drawn locally and the PNG is built by your own browser. Nothing is uploaded — even the sample image is generated on your device." />
+      <PrivacyStrip detail="Your image and captions stay in this tab: the canvas is drawn locally and the PNG is built by your own browser — nothing is uploaded, and even the sample image is generated on your device. Your caption style stays in this browser (sow-meme-settings-v1); your image never does." />
     </div>
   )
 }

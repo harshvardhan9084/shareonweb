@@ -11,7 +11,7 @@
 // checks the published vectors so the local implementations prove themselves
 // on the device they run on.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, Fragment } from 'react'
 import {
   AlertTriangle,
   Check,
@@ -29,6 +29,7 @@ import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import {
   copyWithFeedback,
   DropZone,
@@ -662,12 +663,36 @@ function buildJson(items: QueueItem[]): string {
 
 // --------------------------------------------------------------- component ---
 
+// Q1 settings memory: the digest set, the GNU ./ prefix and the preferred
+// export format persist under sow-hashbatch-settings-v1, so the next batch
+// never needs them re-ticked. The queued files and their digests are never
+// stored — they live in tab memory only.
+interface BatchHashSettings {
+  algos: Record<Algo, boolean>
+  prefixDots: boolean
+  format: 'plain' | 'csv' | 'json'
+}
+
+const DEFAULTS: BatchHashSettings = {
+  algos: { md5: true, sha1: false, sha256: true },
+  prefixDots: false,
+  format: 'plain',
+}
+
 export function BatchHashTool() {
+  const [settings, set] = useToolSettings<BatchHashSettings>('hashbatch', DEFAULTS)
+  const prefixDots = settings.prefixDots
+  const format = settings.format
+  // Stored algos merge over the defaults per key, so an older draft missing a
+  // newer checkbox falls back instead of silently unchecking it.
+  const algos = useMemo<Record<Algo, boolean>>(
+    () => ({ ...DEFAULTS.algos, ...settings.algos }),
+    [settings.algos],
+  )
   const [items, setItems] = useState<QueueItem[]>([])
   const itemsRef = useRef<QueueItem[]>([])
   const idRef = useRef(1)
 
-  const [algos, setAlgosState] = useState<Record<Algo, boolean>>({ md5: true, sha1: false, sha256: true })
   const algosRef = useRef(algos)
 
   const [running, setRunning] = useState(false)
@@ -679,7 +704,6 @@ export function BatchHashTool() {
   const [runNote, setRunNote] = useState<RunNote | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
-  const [prefixDots, setPrefixDots] = useState(false)
   const [verifyText, setVerifyText] = useState('')
   const [selfTest, setSelfTest] = useState<TestRow[] | null>(null)
   const [selfTestBusy, setSelfTestBusy] = useState(false)
@@ -690,6 +714,12 @@ export function BatchHashTool() {
     itemsRef.current = updater(itemsRef.current)
     setItems(itemsRef.current)
   }, [])
+
+  // The runner reads algosRef; hydration lands a tick after mount, so the
+  // ref follows the persisted selection here (refs in effects, never render).
+  useEffect(() => {
+    algosRef.current = algos
+  }, [algos])
 
   useEffect(() => {
     if (!running) return
@@ -734,7 +764,7 @@ export function BatchHashTool() {
     if (digestLocked) return
     const next = { ...algosRef.current, [algo]: on }
     algosRef.current = next
-    setAlgosState(next)
+    set({ algos: next })
   }
 
   const startQueue = useCallback(async () => {
@@ -889,6 +919,9 @@ export function BatchHashTool() {
   const overSoftCap = queueBytes > QUEUE_SOFT_CAP
   const pct = progress.total > 0 ? Math.min(100, Math.round((progress.hashed / progress.total) * 100)) : 0
   const visibleAlgos = ALGO_ORDER.filter((a) => algos[a])
+  // Preferred format first, and rendered as the primary buttons.
+  const exportOrder: Array<'plain' | 'csv' | 'json'> =
+    format === 'csv' ? ['csv', 'json', 'plain'] : format === 'json' ? ['json', 'plain', 'csv'] : ['plain', 'csv', 'json']
 
   const canExport = useCallback(
     (algo: Algo) => items.some((i) => i.status === 'done' && i.digests?.[algo]),
@@ -1232,34 +1265,57 @@ export function BatchHashTool() {
         <section className="mt-6" aria-label="Export checksums">
           <h2 className="text-sm font-semibold">Export</h2>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            {ALGO_ORDER.map((a) => (
-              <Button
-                key={a}
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={!canExport(a)}
-                onClick={() => downloadChecksums(a)}
-                title={canExport(a) ? undefined : `${ALGO_LABEL[a]} was not computed for this batch`}
-              >
-                <Download className="size-3.5" aria-hidden="true" />
-                checksums.{a}
-              </Button>
-            ))}
-            <Button type="button" variant="outline" size="sm" onClick={downloadCsv}>
-              <Download className="size-3.5" aria-hidden="true" />
-              CSV
-            </Button>
-            <Button type="button" variant="outline" size="sm" onClick={downloadJson}>
-              <Download className="size-3.5" aria-hidden="true" />
-              JSON
-            </Button>
+            {exportOrder.map((g) =>
+              g === 'plain' ? (
+                <Fragment key="plain">
+                  {ALGO_ORDER.map((a) => (
+                    <Button
+                      key={a}
+                      type="button"
+                      variant={format === 'plain' ? 'default' : 'outline'}
+                      size="sm"
+                      disabled={!canExport(a)}
+                      onClick={() => downloadChecksums(a)}
+                      title={canExport(a) ? undefined : `${ALGO_LABEL[a]} was not computed for this batch`}
+                    >
+                      <Download className="size-3.5" aria-hidden="true" />
+                      checksums.{a}
+                    </Button>
+                  ))}
+                </Fragment>
+              ) : g === 'csv' ? (
+                <Button key="csv" type="button" variant={format === 'csv' ? 'default' : 'outline'} size="sm" onClick={downloadCsv}>
+                  <Download className="size-3.5" aria-hidden="true" />
+                  CSV
+                </Button>
+              ) : (
+                <Button key="json" type="button" variant={format === 'json' ? 'default' : 'outline'} size="sm" onClick={downloadJson}>
+                  <Download className="size-3.5" aria-hidden="true" />
+                  JSON
+                </Button>
+              ),
+            )}
           </div>
-          <div className="mt-3 flex items-center gap-2.5">
-            <Switch id="prefix-dots" checked={prefixDots} onCheckedChange={setPrefixDots} />
-            <Label htmlFor="prefix-dots" className="text-sm">
-              Prefix names with ./ (GNU style)
-            </Label>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <div className="flex items-center gap-2">
+              <Label htmlFor="hashbatch-format" className="text-xs text-muted-foreground">Preferred export format</Label>
+              <select
+                id="hashbatch-format"
+                value={format}
+                onChange={(e) => set({ format: e.target.value as 'plain' | 'csv' | 'json' })}
+                className="h-9 rounded-lg border bg-background px-2 text-base md:text-sm"
+              >
+                <option value="plain">Plain checksums (sha256sum -c)</option>
+                <option value="csv">CSV</option>
+                <option value="json">JSON</option>
+              </select>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <Switch id="prefix-dots" checked={prefixDots} onCheckedChange={(v) => set({ prefixDots: v })} />
+              <Label htmlFor="prefix-dots" className="text-sm">
+                Prefix names with ./ (GNU style)
+              </Label>
+            </div>
           </div>
           <p className="mt-2 max-w-[68ch] text-xs leading-relaxed text-muted-foreground">
             The checksum exports use the standard two-space format (&ldquo;HASH&nbsp;&nbsp;filename&rdquo;), which
@@ -1376,7 +1432,7 @@ export function BatchHashTool() {
         )}
       </section>
 
-      <PrivacyStrip detail="Every checksum is computed on this device — the files are never uploaded. There is no upload code on this page at all." />
+      <PrivacyStrip detail="Every checksum is computed on this device — the files are never uploaded, never stored, and there is no upload code on this page at all. Only your options (digest set, GNU ./ prefix, preferred export format) persist in this browser as sow-hashbatch-settings-v1." />
     </div>
   )
 }

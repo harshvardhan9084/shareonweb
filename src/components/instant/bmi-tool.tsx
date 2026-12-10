@@ -6,16 +6,36 @@
 // page states each formula next to its result and carries a standing note:
 // population estimates, not a diagnosis. Nothing leaves the tab.
 
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 type Units = 'metric' | 'imperial'
 type Sex = 'male' | 'female'
+
+// The panel persists under sow-bmi-settings-v1: unit system, sex, age, every
+// measurement field and the activity level — a reopened tool shows the same
+// body you measured yesterday. Measurements are not secrets; Clear all
+// restores these defaults.
+const DEFAULTS = {
+  units: 'metric' as Units,
+  sex: 'male' as Sex,
+  age: '30',
+  cm: '175',
+  kg: '72',
+  ft: '5',
+  inch: '9',
+  lb: '160',
+  activity: 1,
+  neck: '38',
+  waist: '85',
+  hip: '95',
+}
 
 const ACTIVITY = [
   { label: 'Sedentary — desk job, little exercise', mult: 1.2 },
@@ -61,18 +81,8 @@ function NumField({ id, label, value, onChange, unit }: { id: string; label: str
 }
 
 export function BmiTool() {
-  const [units, setUnits] = useState<Units>('metric')
-  const [sex, setSex] = useState<Sex>('male')
-  const [age, setAge] = useState('30')
-  const [cm, setCm] = useState('175')
-  const [kg, setKg] = useState('72')
-  const [ft, setFt] = useState('5')
-  const [inch, setInch] = useState('9')
-  const [lb, setLb] = useState('160')
-  const [activity, setActivity] = useState(1)
-  const [neck, setNeck] = useState('38')
-  const [waist, setWaist] = useState('85')
-  const [hip, setHip] = useState('95')
+  const [settings, set] = useToolSettings('bmi', DEFAULTS)
+  const { units, sex, age, cm, kg, ft, inch, lb, activity, neck, waist, hip } = settings
 
   // Switching systems also converts the body-fat fields, so the numbers on
   // screen always carry the unit shown next to them. (The Navy formula still
@@ -85,10 +95,7 @@ export function BmiTool() {
       const out = u === 'imperial' ? n / 2.54 : n * 2.54
       return String(Math.round(out * 10) / 10)
     }
-    setUnits(u)
-    setNeck(convert(neck))
-    setWaist(convert(waist))
-    setHip(convert(hip))
+    set({ units: u, neck: convert(neck), waist: convert(waist), hip: convert(hip) })
   }
 
   const r = useMemo(() => {
@@ -174,7 +181,7 @@ export function BmiTool() {
               <button
                 key={s}
                 type="button"
-                onClick={() => setSex(s)}
+                onClick={() => set({ sex: s })}
                 aria-pressed={sex === s}
                 className={cn(
                   'px-3 py-1.5 text-xs font-medium capitalize transition-colors',
@@ -187,32 +194,32 @@ export function BmiTool() {
           </div>
           <div className="w-44">
             <Label htmlFor="bmi-age" className="sr-only">Age</Label>
-            <Input id="bmi-age" type="number" min={2} max={120} value={age} onChange={(e) => setAge(e.target.value)} placeholder="Age" aria-label="Age in years" className="font-mono" />
+            <Input id="bmi-age" type="number" min={2} max={120} value={age} onChange={(e) => set({ age: e.target.value })} placeholder="Age" aria-label="Age in years" className="font-mono" />
           </div>
-          <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => { setUnits('metric'); setSex('male'); setAge('30'); setCm('175'); setKg('72'); setFt('5'); setInch('9'); setLb('160'); setActivity(1); setNeck('38'); setWaist('85'); setHip('95') }}>
+          <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => { set({ units: 'metric', sex: 'male', age: '30', cm: '175', kg: '72', ft: '5', inch: '9', lb: '160', activity: 1, neck: '38', waist: '85', hip: '95' }) }}>
             <Eraser className="size-3.5" aria-hidden="true" /> Clear all
           </Button>
         </div>
 
         {units === 'metric' ? (
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <NumField id="bmi-cm" label="Height" unit="cm" value={cm} onChange={setCm} />
-            <NumField id="bmi-kg" label="Weight" unit="kg" value={kg} onChange={setKg} />
+            <NumField id="bmi-cm" label="Height" unit="cm" value={cm} onChange={(v) => set({ cm: v })} />
+            <NumField id="bmi-kg" label="Weight" unit="kg" value={kg} onChange={(v) => set({ kg: v })} />
           </div>
         ) : (
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            <NumField id="bmi-ft" label="Height" unit="ft" value={ft} onChange={setFt} />
-            <NumField id="bmi-in" label="Height" unit="in (remainder)" value={inch} onChange={setInch} />
-            <NumField id="bmi-lb" label="Weight" unit="lb" value={lb} onChange={setLb} />
+            <NumField id="bmi-ft" label="Height" unit="ft" value={ft} onChange={(v) => set({ ft: v })} />
+            <NumField id="bmi-in" label="Height" unit="in (remainder)" value={inch} onChange={(v) => set({ inch: v })} />
+            <NumField id="bmi-lb" label="Weight" unit="lb" value={lb} onChange={(v) => set({ lb: v })} />
           </div>
         )}
 
         <div className="mt-4 border-t pt-4">
           <p className="text-sm font-medium">Body-fat measurements (optional) — {units === 'imperial' ? 'in' : 'cm'}</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            <NumField id="bmi-neck" label="Neck circumference" unit={units === 'imperial' ? 'in' : 'cm'} value={neck} onChange={setNeck} />
-            <NumField id="bmi-waist" label="Waist circumference" unit={units === 'imperial' ? 'in' : 'cm'} value={waist} onChange={setWaist} />
-            {sex === 'female' && <NumField id="bmi-hip" label="Hip circumference" unit={units === 'imperial' ? 'in' : 'cm'} value={hip} onChange={setHip} />}
+            <NumField id="bmi-neck" label="Neck circumference" unit={units === 'imperial' ? 'in' : 'cm'} value={neck} onChange={(v) => set({ neck: v })} />
+            <NumField id="bmi-waist" label="Waist circumference" unit={units === 'imperial' ? 'in' : 'cm'} value={waist} onChange={(v) => set({ waist: v })} />
+            {sex === 'female' && <NumField id="bmi-hip" label="Hip circumference" unit={units === 'imperial' ? 'in' : 'cm'} value={hip} onChange={(v) => set({ hip: v })} />}
           </div>
         </div>
 
@@ -221,7 +228,7 @@ export function BmiTool() {
           <select
             id="bmi-act"
             value={activity}
-            onChange={(e) => setActivity(Number(e.target.value))}
+            onChange={(e) => set({ activity: Number(e.target.value) })}
             className="h-9 w-full rounded-lg border bg-background px-3 text-sm"
           >
             {ACTIVITY.map((a, i) => (
@@ -230,7 +237,7 @@ export function BmiTool() {
           </select>
         </div>
 
-        <PrivacyStrip detail="Every formula runs in this tab from the numbers you typed. Nothing is stored, nothing is uploaded — close the tab and it is gone." />
+        <PrivacyStrip detail="Every formula runs in this tab from the numbers you typed — nothing is sent anywhere. The unit system, sex, age, measurements and activity level are saved only in this browser (sow-bmi-settings-v1); Clear all resets them." />
       </div>
 
       {!r.ok ? (

@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
 import { downloadBlob } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 type Mode = 'draw' | 'type'
@@ -29,6 +30,29 @@ const PENS = [
   { id: 'blue', label: 'Pen blue', color: '#1e3a8a' },
   { id: 'teal', label: 'Teal', color: '#0f766e' },
 ]
+
+/** Pen and style settings that persist under sow-signature-settings-v1. The
+ *  strokes on the pad and the typed name are NEVER persisted — a signature is
+ *  a personal artifact, not a preference; only the pen lives in storage. */
+interface SignatureSettings {
+  mode: Mode
+  penColor: string
+  penWidth: number
+  fontId: string
+  fontSlant: boolean
+  fontSize: number
+  exportWidth: number
+}
+
+const DEFAULTS: SignatureSettings = {
+  mode: 'draw',
+  penColor: PENS[0].color,
+  penWidth: 3,
+  fontId: FONTS[0].id,
+  fontSlant: false,
+  fontSize: 64,
+  exportWidth: 600,
+}
 
 interface Point { x: number; y: number; w: number }
 interface Stroke { points: Point[]; color: string; width: number }
@@ -130,15 +154,14 @@ function buildExportCanvas(source: HTMLCanvasElement | null, width: number): HTM
 }
 
 export function SignatureTool() {
-  const [mode, setMode] = useState<Mode>('draw')
-  const [penColor, setPenColor] = useState(PENS[0].color)
-  const [penWidth, setPenWidth] = useState(3)
+  // Settings memory (sow-signature-settings-v1): pen and type style only.
+  // The drawn strokes (`strokes`) and the typed name (`typed`) are the
+  // signature itself — a personal artifact — so they stay in useState and
+  // never touch storage.
+  const [settings, set] = useToolSettings<SignatureSettings>('signature', DEFAULTS)
+  const { mode, penColor, penWidth, fontId, fontSlant, fontSize, exportWidth } = settings
   const [strokes, setStrokes] = useState<Stroke[]>([])
   const [typed, setTyped] = useState('Alex Morgan')
-  const [fontId, setFontId] = useState(FONTS[0].id)
-  const [fontSlant, setFontSlant] = useState(false)
-  const [fontSize, setFontSize] = useState(64)
-  const [exportWidth, setExportWidth] = useState(600)
   const [exportPreview, setExportPreview] = useState<string | null>(null)
   const hasInk = mode === 'draw' ? strokes.length > 0 : typed.trim() !== ''
 
@@ -273,7 +296,7 @@ export function SignatureTool() {
               key={m}
               type="button"
               aria-pressed={mode === m}
-              onClick={() => setMode(m)}
+              onClick={() => set({ mode: m })}
               className={cn(
                 'inline-flex min-h-11 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
                 mode === m ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
@@ -324,7 +347,7 @@ export function SignatureTool() {
                       role="radio"
                       aria-checked={penColor === p.color}
                       aria-label={p.label}
-                      onClick={() => setPenColor(p.color)}
+                      onClick={() => set({ penColor: p.color })}
                       className={cn(
                         'size-11 -m-0.5 rounded-full border-2 transition-transform',
                         penColor === p.color ? 'border-foreground scale-110' : 'border-transparent',
@@ -342,7 +365,7 @@ export function SignatureTool() {
                   min={1}
                   max={14}
                   value={penWidth}
-                  onChange={(e) => setPenWidth(Math.min(14, Math.max(1, Number(e.target.value) || 1)))}
+                  onChange={(e) => set({ penWidth: Math.min(14, Math.max(1, Number(e.target.value) || 1)) })}
                   className="w-20 font-mono"
                 />
               </div>
@@ -368,7 +391,7 @@ export function SignatureTool() {
                 <select
                   id="sig-font"
                   value={fontId}
-                  onChange={(e) => setFontId(e.target.value)}
+                  onChange={(e) => set({ fontId: e.target.value })}
                   className="min-h-11 w-full rounded-md border bg-background px-3 text-base sm:min-h-9 sm:text-sm"
                 >
                   {FONTS.map((f) => (
@@ -384,7 +407,7 @@ export function SignatureTool() {
                   min={20}
                   max={140}
                   value={fontSize}
-                  onChange={(e) => setFontSize(Math.min(140, Math.max(20, Number(e.target.value) || 20)))}
+                  onChange={(e) => set({ fontSize: Math.min(140, Math.max(20, Number(e.target.value) || 20)) })}
                   className="font-mono"
                 />
               </div>
@@ -392,7 +415,7 @@ export function SignatureTool() {
                 <input
                   type="checkbox"
                   checked={fontSlant}
-                  onChange={(e) => setFontSlant(e.target.checked)}
+                  onChange={(e) => set({ fontSlant: e.target.checked })}
                   className="size-4 accent-[var(--primary)]"
                   aria-label="Slant the signature"
                 />
@@ -420,7 +443,7 @@ export function SignatureTool() {
             <select
               id="sig-export"
               value={exportWidth}
-              onChange={(e) => setExportWidth(Number(e.target.value))}
+              onChange={(e) => set({ exportWidth: Number(e.target.value) })}
               className="min-h-11 rounded-md border bg-background px-3 text-sm font-mono"
             >
               <option value={400}>400 px</option>
@@ -450,7 +473,7 @@ export function SignatureTool() {
           <p className="mt-3 text-xs text-muted-foreground">The trimmed export preview appears here once the signature has ink.</p>
         )}
 
-        <PrivacyStrip detail="The signature is drawn and rendered on a canvas inside this tab and handed straight to your downloads. It is never uploaded, stored or analyzed — there is no server code on this page to send it to." />
+        <PrivacyStrip detail="The signature is drawn and rendered on a canvas inside this tab and handed straight to your downloads. It is never uploaded, stored or analyzed — there is no server code on this page to send it to. Only your pen and style choices persist (sow-signature-settings-v1); the signature itself never leaves the tab, in any form." />
       </div>
 
       <div className="rounded-xl border bg-card p-4 text-sm text-muted-foreground sm:p-5">

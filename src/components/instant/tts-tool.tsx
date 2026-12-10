@@ -25,6 +25,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 /** Pure sentence splitter: cut after runs of terminal punctuation
@@ -92,6 +93,27 @@ function buildQueue(sentences: string[]): SpeakChunk[] {
 
 const SAMPLE =
   'Reading aloud is one of the oldest proofreading tricks. Your ear catches what your eye slides past: the repeated word, the missing comma, the sentence that never ends. Set a slower rate for proofreading, a faster one for getting through an article, and pick the voice that stays clear to you for long stretches.'
+
+/** The TTS panel settings that persist between visits (sow-tts-settings-v1):
+ *  voice, rate, pitch and volume. The typed text is deliberately NOT here —
+ *  it is a payload and can be sensitive, so it keeps zero persistence even
+ *  though useDraft could carry it. There is no export format to remember:
+ *  the browser's speech engine plays, it does not render a file. */
+interface TtsSettings {
+  voiceURI: string
+  rate: number
+  pitch: number
+  volume: number
+}
+
+// Module-scope constant: the hook merges stored settings over it and its
+// identity is part of the hook's memo deps — never inline an object literal.
+const DEFAULTS: TtsSettings = {
+  voiceURI: '',
+  rate: 1,
+  pitch: 1,
+  volume: 1,
+}
 
 /** Text-file drop-in cap: this tool reads plain text only, and the input is
  *  a textarea, not a document viewer — 200 KB is already ~30k words. */
@@ -196,17 +218,14 @@ function DropAnywhere({
 const noopSubscribe = () => () => {}
 
 export function TtsTool() {
+  // The text itself is a payload and can be sensitive — it never persists.
   const [text, setText] = useState(SAMPLE)
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
-  const [voiceURI, setVoiceURI] = useState('')
-  const [rate, setRate] = useState(1)
-  const [pitch, setPitch] = useState(1)
-  const [volume, setVolume] = useState(1)
   const [speaking, setSpeaking] = useState(false)
   const [paused, setPaused] = useState(false)
   const [sentenceIndex, setSentenceIndex] = useState(-1)
   const [loaded, setLoaded] = useState<{ name: string; words: number; encoding?: string } | null>(null)
-  const [pendingLoad, setPendingLoad] = useState<{ name: string; text: string; encoding?: string } | null>(null)
+  const [pendingLoad, setPendingLoad] = useState<{ name: string; encoding?: string; text: string } | null>(null)
   const [fileError, setFileError] = useState<string | null>(null)
   // Playback-side failure line (distinct from fileError): two utterances in a
   // row failing usually means the chosen voice cannot speak at all.
@@ -214,6 +233,19 @@ export function TtsTool() {
   const runRef = useRef(0)
   const errStreakRef = useRef(0)
   const textFileRef = useRef<HTMLInputElement | null>(null)
+
+  // panel settings, persisted in this browser (sow-tts-settings-v1) and
+  // restored on mount — voice, rate, pitch and volume come back where they
+  // were left; the text stays session-only (see above)
+  const [settings, set] = useToolSettings('tts', DEFAULTS)
+  const { voiceURI, rate, pitch, volume } = settings
+  // The voice list loads asynchronously; the loader below must see the current
+  // stored voice without re-running on every settings change, so mirror it in
+  // a ref (synced in an effect, never read during render).
+  const voiceURIRef = useRef(voiceURI)
+  useEffect(() => {
+    voiceURIRef.current = voiceURI
+  }, [voiceURI])
 
   const supported = useSyncExternalStore(
     noopSubscribe,
@@ -227,7 +259,8 @@ export function TtsTool() {
 
   // The voice list arrives asynchronously (voiceschanged event, sometimes
   // only after a short delay) — load it from timeouts and the subscription,
-  // never synchronously in the effect body.
+  // never synchronously in the effect body. A stored voice that still exists
+  // in the installed list wins; otherwise the default preference picks one.
   useEffect(() => {
     if (!supported) return
     const synth = window.speechSynthesis
@@ -235,14 +268,14 @@ export function TtsTool() {
       const list = synth.getVoices()
       if (list.length) {
         setVoices(list)
-        setVoiceURI((prev) => {
-          if (prev && list.some((v) => v.voiceURI === prev)) return prev
+        const prev = voiceURIRef.current
+        if (!(prev && list.some((v) => v.voiceURI === prev))) {
           const preferred =
             list.find((v) => v.lang.startsWith('en') && v.localService) ??
             list.find((v) => v.lang.startsWith('en')) ??
             list[0]
-          return preferred?.voiceURI ?? ''
-        })
+          set({ voiceURI: preferred?.voiceURI ?? '' })
+        }
       }
     }
     const t0 = setTimeout(load, 0)
@@ -255,7 +288,7 @@ export function TtsTool() {
       runRef.current += 1
       synth.cancel()
     }
-  }, [supported])
+  }, [supported, set])
 
   function stop() {
     runRef.current += 1
@@ -498,7 +531,7 @@ export function TtsTool() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="tts-voice">Voice ({voices.length} installed)</Label>
-          <Select value={voiceURI} onValueChange={setVoiceURI} disabled={voices.length === 0}>
+          <Select value={voiceURI} onValueChange={(v) => set({ voiceURI: v })} disabled={voices.length === 0}>
             <SelectTrigger id="tts-voice" className="w-full" aria-label="Voice">
               <SelectValue placeholder={voices.length === 0 ? 'No voices installed' : 'Pick a voice'} />
             </SelectTrigger>
@@ -521,7 +554,7 @@ export function TtsTool() {
               max={2}
               step={0.1}
               value={rate}
-              onChange={(e) => setRate(Number.parseFloat(e.target.value))}
+              onChange={(e) => set({ rate: Number.parseFloat(e.target.value) })}
               className="w-full"
               aria-valuetext={`${rate.toFixed(1)} times`}
             />
@@ -538,7 +571,7 @@ export function TtsTool() {
               max={2}
               step={0.1}
               value={pitch}
-              onChange={(e) => setPitch(Number.parseFloat(e.target.value))}
+              onChange={(e) => set({ pitch: Number.parseFloat(e.target.value) })}
               className="w-full"
             />
             <p data-testid="tts-pitch" className="text-center text-xs font-medium tabular-nums text-muted-foreground">
@@ -554,7 +587,7 @@ export function TtsTool() {
               max={1}
               step={0.05}
               value={volume}
-              onChange={(e) => setVolume(Number.parseFloat(e.target.value))}
+              onChange={(e) => set({ volume: Number.parseFloat(e.target.value) })}
               className="w-full"
               aria-valuetext={`${Math.round(volume * 100)} percent`}
             />
@@ -638,7 +671,7 @@ export function TtsTool() {
         slower and may stop working offline.
       </p>
 
-      <PrivacyStrip detail="Speech runs through the browser's own engine on this device — the text is not uploaded anywhere, and nothing is recorded." />
+      <PrivacyStrip detail="Speech runs through the browser's own engine on this device — the text is not uploaded anywhere, is never stored (it can be sensitive), and nothing is recorded. Your voice, rate and pitch settings stay in this browser (sow-tts-settings-v1)." />
     </DropAnywhere>
   )
 }

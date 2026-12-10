@@ -10,9 +10,28 @@ import { Download, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { DropZone, downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 const SIZES = [16, 32, 48, 64, 96, 128, 180, 192, 512] as const
 const ICO_SIZES = [16, 32, 48] as const
+
+/** Icon-style settings that persist under sow-favicon-settings-v1: the fit,
+ *  letterbox color, transparency and corner rounding. The source image never
+ *  persists — it is the payload. (The size set itself is the tool's fixed
+ *  contract: every favicon size a site needs, always.) */
+interface FaviconSettings {
+  fit: 'cover' | 'contain'
+  bg: string
+  transparentBg: boolean
+  round: boolean
+}
+
+const DEFAULTS: FaviconSettings = {
+  fit: 'cover',
+  bg: '#0f766e',
+  transparentBg: true,
+  round: false,
+}
 
 interface Entry {
   size: number
@@ -168,10 +187,10 @@ export function FaviconTool() {
   const [sourceInfo, setSourceInfo] = useState('')
   const [entries, setEntries] = useState<Entry[]>([])
   const [ico, setIco] = useState<Blob | null>(null)
-  const [fit, setFit] = useState<'cover' | 'contain'>('cover')
-  const [bg, setBg] = useState('#0f766e')
-  const [transparentBg, setTransparentBg] = useState(true)
-  const [round, setRound] = useState(false)
+  // Settings memory (sow-favicon-settings-v1): fit, letterbox color and
+  // corner style restore on reopen, so the next icon set needs no re-tuning.
+  const [settings, set] = useToolSettings<FaviconSettings>('favicon', DEFAULTS)
+  const { fit, bg, transparentBg, round } = settings
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -395,7 +414,7 @@ export function FaviconTool() {
                 <select
                   id="fv-fit"
                   value={fit}
-                  onChange={(e) => setFit(e.target.value as 'cover' | 'contain')}
+                  onChange={(e) => set({ fit: e.target.value as 'cover' | 'contain' })}
                   className="h-9 rounded-md border bg-background px-3 text-sm"
                 >
                   <option value="cover">Cover (center-crop)</option>
@@ -410,7 +429,7 @@ export function FaviconTool() {
                       id="fv-bg"
                       type="color"
                       value={bg}
-                      onChange={(e) => { setBg(e.target.value); setTransparentBg(false) }}
+                      onChange={(e) => set({ bg: e.target.value, transparentBg: false })}
                       className="h-9 w-14 rounded-md border bg-background p-1"
                       aria-label="Letterbox background color"
                     />
@@ -419,7 +438,7 @@ export function FaviconTool() {
                     <input
                       type="checkbox"
                       checked={transparentBg}
-                      onChange={(e) => setTransparentBg(e.target.checked)}
+                      onChange={(e) => set({ transparentBg: e.target.checked })}
                       className="size-4 accent-[var(--primary)]"
                       aria-label="Keep letterbox transparent"
                     />
@@ -431,7 +450,7 @@ export function FaviconTool() {
                 <input
                   type="checkbox"
                   checked={round}
-                  onChange={(e) => setRound(e.target.checked)}
+                  onChange={(e) => set({ round: e.target.checked })}
                   className="size-4 accent-[var(--primary)]"
                   aria-label="Rounded corners"
                 />
@@ -523,7 +542,7 @@ export function FaviconTool() {
           </>
         )}
 
-        <PrivacyStrip detail="Every icon is resized on a canvas inside this tab and handed straight to your downloads. The .ico is assembled byte-by-byte here too — no image of yours is sent to any server, because there is no upload code on this page." />
+        <PrivacyStrip detail="Every icon is resized on a canvas inside this tab and handed straight to your downloads; the .ico is assembled byte-by-byte here too — no image of yours is sent to any server, because there is no upload code on this page. Your fit and background choices stay in this browser (sow-favicon-settings-v1); your image never does." />
       </div>
     </div>
   )

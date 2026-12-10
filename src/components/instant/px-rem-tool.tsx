@@ -14,15 +14,29 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
+import { cn } from '@/lib/utils'
 
 type Unit = 'px' | 'rem' | 'em' | '%'
+type Decimals = 'auto' | 2 | 4
+
+// Persisted control settings (sow-pxrem-settings-v1): base font size,
+// conversion direction (the unit you type in) and result decimals. The
+// values themselves are tab memory only.
+const DEFAULTS = {
+  root: '16',
+  unit: 'px' as Unit,
+  decimals: 'auto' as Decimals,
+}
 
 const QUICK_PX = [4, 8, 12, 16, 24, 32, 48, 64, 96]
 
-/** Round to 4 decimals and trim trailing zeros: 1.5 stays "1.5", never "1.50". */
-function fmt(n: number): string {
+/** Round for display. 'auto' keeps 4 decimals and trims trailing zeros
+ *  (1.5 stays "1.5", never "1.50"); a fixed choice pins the decimals. */
+function fmt(n: number, decimals: Decimals = 'auto'): string {
   if (!Number.isFinite(n)) return '—'
-  return String(Math.round(n * 10000) / 10000)
+  if (decimals === 'auto') return String(Math.round(n * 10000) / 10000)
+  return n.toFixed(decimals)
 }
 
 function num(raw: string): number {
@@ -31,10 +45,14 @@ function num(raw: string): number {
 }
 
 export function PxRemTool() {
-  const [rootRaw, setRootRaw] = useState('16')
+  // Base size, direction and decimals persist; the value, context and clamp
+  // fields are tab memory.
+  const [settings, set] = useToolSettings('pxrem', DEFAULTS)
+  const rootRaw = settings.root
+  const unit = settings.unit
+  const decimals = settings.decimals
   const [ctxRaw, setCtxRaw] = useState('16')
   const [valRaw, setValRaw] = useState('24')
-  const [unit, setUnit] = useState<Unit>('px')
   const [cMinRaw, setCMinRaw] = useState('1')
   const [cIdealRaw, setCIdealRaw] = useState('2')
   const [cMaxRaw, setCMaxRaw] = useState('3')
@@ -57,7 +75,7 @@ export function PxRemTool() {
   const cMin = num(cMinRaw)
   const cIdeal = num(cIdealRaw)
   const cMax = num(cMaxRaw)
-  const clampCss = `clamp(${fmt(cMin)}${cUnit}, ${fmt(cIdeal)}${cUnit}, ${fmt(cMax)}${cUnit})`
+  const clampCss = `clamp(${fmt(cMin, decimals)}${cUnit}, ${fmt(cIdeal, decimals)}${cUnit}, ${fmt(cMax, decimals)}${cUnit})`
   const clampInvalid = !(cMin <= cIdeal && cIdeal <= cMax)
 
   function copyClamp() {
@@ -73,10 +91,9 @@ export function PxRemTool() {
   }
 
   function clearAll() {
-    setRootRaw('16')
+    set(DEFAULTS)
     setCtxRaw('16')
     setValRaw('24')
-    setUnit('px')
     setCMinRaw('1')
     setCIdealRaw('2')
     setCMaxRaw('3')
@@ -97,7 +114,7 @@ export function PxRemTool() {
               max={40}
               step={0.5}
               value={rootRaw}
-              onChange={(e) => setRootRaw(e.target.value)}
+              onChange={(e) => set({ root: e.target.value })}
               className="mt-1.5 w-28 font-mono"
             />
           </div>
@@ -138,7 +155,7 @@ export function PxRemTool() {
           </div>
           <div>
             <Label htmlFor="pxrem-unit">Unit</Label>
-            <Select value={unit} onValueChange={(v) => setUnit(v as Unit)}>
+            <Select value={unit} onValueChange={(v) => set({ unit: v as Unit })}>
               <SelectTrigger id="pxrem-unit" className="mt-1.5 w-28">
                 <SelectValue />
               </SelectTrigger>
@@ -150,20 +167,39 @@ export function PxRemTool() {
               </SelectContent>
             </Select>
           </div>
+          <div>
+            <Label htmlFor="pxrem-decimals">Decimals</Label>
+            <div id="pxrem-decimals" role="group" aria-label="Decimal places in the results" className="mt-1.5 flex gap-1.5">
+              {(['auto', 2, 4] as const).map((d) => (
+                <button
+                  key={String(d)}
+                  type="button"
+                  aria-pressed={decimals === d}
+                  onClick={() => set({ decimals: d })}
+                  className={cn(
+                    'flex min-h-11 items-center rounded-full border px-4 text-xs font-medium transition-colors',
+                    decimals === d ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
+                  )}
+                >
+                  {d === 'auto' ? 'Auto' : d}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
         <div className="mt-4 rounded-lg border bg-background p-4">
           <p className="text-xs font-semibold text-muted-foreground">All four units</p>
           <p data-testid="pxrem-result" aria-live="polite" className="mt-2 font-mono text-xl leading-loose">
-            <span className="font-semibold">{fmt(outPx)}</span>
+            <span className="font-semibold">{fmt(outPx, decimals)}</span>
             <span className="text-muted-foreground"> px</span>
             <span className="text-muted-foreground/60"> · </span>
-            <span className="font-semibold">{fmt(outRem)}</span>
+            <span className="font-semibold">{fmt(outRem, decimals)}</span>
             <span className="text-muted-foreground"> rem</span>
             <span className="text-muted-foreground/60"> · </span>
-            <span className="font-semibold">{fmt(outEm)}</span>
+            <span className="font-semibold">{fmt(outEm, decimals)}</span>
             <span className="text-muted-foreground"> em</span>
             <span className="text-muted-foreground/60"> · </span>
-            <span className="font-semibold">{fmt(outPct)}</span>
+            <span className="font-semibold">{fmt(outPct, decimals)}</span>
             <span className="text-muted-foreground"> %</span>
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
@@ -249,14 +285,14 @@ export function PxRemTool() {
         <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
           {QUICK_PX.map((p) => (
             <div key={p} className="rounded-lg border bg-background px-3 py-2 text-center">
-              <p className="font-mono text-sm font-semibold">{fmt(p / root)} rem</p>
+              <p className="font-mono text-sm font-semibold">{fmt(p / root, decimals)} rem</p>
               <p className="mt-0.5 text-xs text-muted-foreground">{p} px</p>
             </div>
           ))}
         </div>
       </section>
 
-      <PrivacyStrip detail="The converter and builder run entirely in this tab — plain arithmetic on your numbers, nothing sent or stored." />
+      <PrivacyStrip detail="The converter and builder run entirely in this tab — plain arithmetic on your numbers, nothing sent anywhere. Your base size, direction and decimal settings persist in this browser (sow-pxrem-settings-v1); the numbers themselves never do." />
     </div>
   )
 }

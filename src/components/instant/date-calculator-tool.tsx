@@ -5,16 +5,36 @@
 // new Date(y, m, d), never parsed from strings, so there is no UTC off-by-one.
 // Month arithmetic clamps at the real end of the target month.
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Eraser } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 type Mode = 'age' | 'diff' | 'addsub' | 'business' | 'countdown'
+
+// The whole control panel persists under sow-datecalc-settings-v1: the mode,
+// both dates, the end-day toggle and every add/subtract and business-day
+// amount. Dates are not secrets. d2Touched marks a deliberate edit of the
+// second date (including deliberately empty, which business days mode uses) —
+// an untouched second date keeps showing "today", as it always has.
+const DEFAULTS = {
+  mode: 'age' as Mode,
+  d1: '1990-01-01',
+  d2: '',
+  d2Touched: false,
+  excludeEnd: true,
+  yrs: '0',
+  mos: '0',
+  wks: '0',
+  ds: '7',
+  subtract: false,
+  bizDays: '10',
+}
 
 const MODES: Array<{ id: Mode; label: string }> = [
   { id: 'age', label: 'Age' },
@@ -126,33 +146,37 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 }
 
 export function DateMathTool() {
-  const [mode, setMode] = useState<Mode>('age')
-  const [d1, setD1] = useState('1990-01-01')
-  // d2 defaults to today, but today comes from the device clock — keep it
-  // neutral until mount so the prerendered input value is empty, not the
-  // build date.
-  const [d2, setD2] = useState('')
-  const [excludeEnd, setExcludeEnd] = useState(true)
-  const [yrs, setYrs] = useState('0')
-  const [mos, setMos] = useState('0')
-  const [wks, setWks] = useState('0')
-  const [ds, setDs] = useState('7')
-  const [subtract, setSubtract] = useState(false)
-  const [bizDays, setBizDays] = useState('10')
+  const [settings, set, { hydrated }] = useToolSettings('datecalc', DEFAULTS)
+  const { mode, d1, d2, d2Touched, excludeEnd, yrs, mos, wks, ds, subtract, bizDays } = settings
   const [now, setNow] = useState<number | null>(null)
 
   // The clock fills in after mount (jwt-tool pattern) — a render-time
   // Date.now() would be baked into the statically prerendered HTML and
-  // mismatch on hydration. Same for d2's "today" default.
+  // mismatch on hydration. The d2 "today" default moved below, where it can
+  // respect a restored panel instead of overwriting it.
   useEffect(() => {
     // deferred probe (appointment-tool pattern) — sync setState in an
     // effect body is a cascading-render hazard per react-hooks lint
     const t = window.setTimeout(() => {
       setNow(Date.now())
-      setD2(todayYMD())
     }, 0)
     return () => window.clearTimeout(t)
   }, [])
+
+  // One-shot "today" fill for the second date, after the settings draft has
+  // restored: an untouched d2 keeps behaving like before — it shows today,
+  // whatever day today now is — while a date the user actually typed (or
+  // deliberately emptied, which business-days mode uses) restores verbatim.
+  const d2FilledRef = useRef(false)
+  useEffect(() => {
+    if (!hydrated || d2FilledRef.current) return
+    d2FilledRef.current = true
+    if (d2Touched) return
+    const t = window.setTimeout(() => {
+      set({ d2: todayYMD() })
+    }, 0)
+    return () => window.clearTimeout(t)
+  }, [hydrated, d2Touched, set])
 
   useEffect(() => {
     if (mode !== 'countdown' && mode !== 'age') return
@@ -316,7 +340,7 @@ export function DateMathTool() {
 
   const r = 'stats' in result ? result.stats : null
 
-  const clearAll = () => { setD1('1990-01-01'); setD2(todayYMD()); setExcludeEnd(true); setYrs('0'); setMos('0'); setWks('0'); setDs('7'); setSubtract(false); setBizDays('10') }
+  const clearAll = () => { set({ d1: '1990-01-01', d2: todayYMD(), d2Touched: true, excludeEnd: true, yrs: '0', mos: '0', wks: '0', ds: '7', subtract: false, bizDays: '10' }) }
 
   return (
     <div className="space-y-4">
@@ -331,7 +355,7 @@ export function DateMathTool() {
               key={m.id}
               type="button"
               aria-pressed={mode === m.id}
-              onClick={() => setMode(m.id)}
+              onClick={() => set({ mode: m.id })}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
                 mode === m.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
@@ -351,7 +375,7 @@ export function DateMathTool() {
             <Label htmlFor="date-d1">
               {mode === 'age' ? 'Date of birth' : mode === 'addsub' ? 'Start date' : mode === 'countdown' ? 'Start date (age/diff)' : 'First date'}
             </Label>
-            <Input id="date-d1" type="date" value={d1} onChange={(e) => setD1(e.target.value)} className="font-mono" />
+            <Input id="date-d1" type="date" value={d1} onChange={(e) => set({ d1: e.target.value })} className="font-mono" />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="date-d2">
@@ -361,7 +385,7 @@ export function DateMathTool() {
               id="date-d2"
               type="date"
               value={d2}
-              onChange={(e) => setD2(e.target.value)}
+              onChange={(e) => set({ d2: e.target.value, d2Touched: true })}
               className="font-mono"
               disabled={mode === 'age' || mode === 'addsub'}
             />
@@ -370,7 +394,7 @@ export function DateMathTool() {
 
         {mode === 'diff' && (
           <label className="mt-3 flex items-center gap-2.5 text-sm">
-            <Switch checked={excludeEnd} onCheckedChange={setExcludeEnd} aria-label="Exclude the end day" />
+            <Switch checked={excludeEnd} onCheckedChange={(v) => set({ excludeEnd: v })} aria-label="Exclude the end day" />
             <span>Exclude the end day (count like a booking: Jan 1 → Jan 2 is 1 day)</span>
           </label>
         )}
@@ -379,10 +403,10 @@ export function DateMathTool() {
           <>
             <div className="mt-3 grid grid-cols-4 gap-3">
               {[
-                { label: 'Years', v: yrs, set: setYrs, id: 'add-y' },
-                { label: 'Months', v: mos, set: setMos, id: 'add-m' },
-                { label: 'Weeks', v: wks, set: setWks, id: 'add-w' },
-                { label: 'Days', v: ds, set: setDs, id: 'add-d' },
+                { label: 'Years', v: yrs, set: (v: string) => set({ yrs: v }), id: 'add-y' },
+                { label: 'Months', v: mos, set: (v: string) => set({ mos: v }), id: 'add-m' },
+                { label: 'Weeks', v: wks, set: (v: string) => set({ wks: v }), id: 'add-w' },
+                { label: 'Days', v: ds, set: (v: string) => set({ ds: v }), id: 'add-d' },
               ].map((f) => (
                 <div key={f.id} className="space-y-1.5">
                   <Label htmlFor={f.id}>{f.label}</Label>
@@ -391,7 +415,7 @@ export function DateMathTool() {
               ))}
             </div>
             <label className="mt-3 flex items-center gap-2.5 text-sm">
-              <Switch checked={subtract} onCheckedChange={setSubtract} aria-label="Subtract instead of add" />
+              <Switch checked={subtract} onCheckedChange={(v) => set({ subtract: v })} aria-label="Subtract instead of add" />
               <span>Subtract instead of add</span>
             </label>
           </>
@@ -400,11 +424,11 @@ export function DateMathTool() {
         {mode === 'business' && (
           <div className="mt-3 max-w-xs space-y-1.5">
             <Label htmlFor="biz-n">Business days to shift (leave second date empty)</Label>
-            <Input id="biz-n" type="number" value={bizDays} onChange={(e) => setBizDays(e.target.value)} className="font-mono" />
+            <Input id="biz-n" type="number" value={bizDays} onChange={(e) => set({ bizDays: e.target.value })} className="font-mono" />
           </div>
         )}
 
-        <PrivacyStrip detail="Dates are computed in this tab using your device's local calendar — no server, no storage, no UTC surprises." />
+        <PrivacyStrip detail="Dates are computed in this tab using your device's local calendar — no server, nothing sent. The mode, dates and amounts are saved only in this browser (sow-datecalc-settings-v1) so the next visit opens the same panel; Clear all resets it." />
       </div>
 
       <div className="rounded-xl border bg-card p-4 sm:p-5" aria-live="polite">

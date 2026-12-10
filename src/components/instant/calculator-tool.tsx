@@ -4,8 +4,10 @@
 // parser. No eval, no Function constructor: the expression is tokenized,
 // compiled to RPN and evaluated by an explicit stack machine, so malformed
 // input gets a named error instead of a security surprise or a NaN shrug.
-// Everything runs in this tab; the tape lives in React state and dies with
-// the page.
+// Everything runs in this tab. The tape, the angle mode, the memory slot and
+// the expression restore from the tool's settings key on the next visit —
+// the owner's rule: a calculator reopened tomorrow picks up where it left
+// off, with nothing re-typed.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Copy, Delete, Trash2 } from 'lucide-react'
@@ -14,6 +16,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 // ------------------------------------------------------------------ tokens ---
@@ -245,11 +248,21 @@ function fmt(n: number): string {
 
 interface TapeRow { expr: string; result: string }
 
-// EPHEMERAL BY DOCTRINE: the tape lives in React state and is deliberately
-// NOT persisted to localStorage. This repo's rule is that calculators are
-// retypable and session persistence is not required — the tape dies with the
-// tab. Do not "fix" this in a future sweep.
+// PERSISTED BY DOCTRINE (supersedes the old ephemerality rule): the tape,
+// the angle mode, the memory slot, ANS and the in-progress expression are the
+// calculator's working panel — restoring them is exactly what "no repeated
+// input" means. Numbers are not secrets. Cleared with Clear tape / MC, or
+// from the privacy page's key list.
 const TAPE_CAP = 60
+
+const DEFAULTS = {
+  expr: '',
+  scientific: false,
+  deg: true,
+  memory: null as number | null,
+  ans: null as number | null,
+  tape: [] as TapeRow[],
+}
 
 // --------------------------------------------------------------------- ui ----
 
@@ -286,12 +299,8 @@ const MEM_ROWS: Key[] = [
 ]
 
 export function CalculatorTool() {
-  const [expr, setExpr] = useState('')
-  const [scientific, setScientific] = useState(false)
-  const [deg, setDeg] = useState(true)
-  const [memory, setMemory] = useState<number | null>(null)
-  const [ans, setAns] = useState<number | null>(null)
-  const [tape, setTape] = useState<TapeRow[]>([])
+  const [settings, set] = useToolSettings('calculator', DEFAULTS)
+  const { expr, scientific, deg, memory, ans, tape } = settings
   const [copied, setCopied] = useState(false)
   // Newest rows sit at the bottom of the tape, so the scroller stays pinned
   // to the bottom edge whenever a row lands.
@@ -315,27 +324,25 @@ export function CalculatorTool() {
   const commit = () => {
     if (!live.ok || live.value === null) return
     const resultStr = fmt(live.value)
-    setAns(live.value)
     // Append at the bottom like a real desk tape, capped at TAPE_CAP rows —
     // the oldest entries fall off the top.
-    setTape((t) => [...t, { expr: expr.trim(), result: resultStr }].slice(-TAPE_CAP))
-    setExpr(resultStr.replace(/,/g, ''))
+    set({ ans: live.value, tape: [...tape, { expr: expr.trim(), result: resultStr }].slice(-TAPE_CAP), expr: resultStr.replace(/,/g, '') })
   }
 
-  const insert = (s: string) => setExpr((e) => e + s)
+  const insert = (s: string) => set({ expr: expr + s })
 
   const act = (k: Key) => {
     if (k.ins !== undefined) return insert(k.ins)
     switch (k.act) {
       case 'eq': return commit()
-      case 'del': return setExpr((e) => e.slice(0, -1))
-      case 'clear': return setExpr('')
+      case 'del': return set({ expr: expr.slice(0, -1) })
+      case 'clear': return set({ expr: '' })
       case 'ans': return insert(ans === null ? '' : fmt(ans).replace(/,/g, ''))
-      case 'ms': return live.ok && live.value !== null ? setMemory(live.value) : undefined
+      case 'ms': return live.ok && live.value !== null ? set({ memory: live.value }) : undefined
       case 'mr': return memory !== null ? insert(fmt(memory).replace(/,/g, '')) : undefined
-      case 'mplus': return live.ok && live.value !== null && memory !== null ? setMemory(memory + live.value) : undefined
-      case 'mminus': return live.ok && live.value !== null && memory !== null ? setMemory(memory - live.value) : undefined
-      case 'mc': return setMemory(null)
+      case 'mplus': return live.ok && live.value !== null && memory !== null ? set({ memory: memory + live.value }) : undefined
+      case 'mminus': return live.ok && live.value !== null && memory !== null ? set({ memory: memory - live.value }) : undefined
+      case 'mc': return set({ memory: null })
     }
   }
 
@@ -360,7 +367,7 @@ export function CalculatorTool() {
       <div className="rounded-xl border bg-card p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-4">
           <label className="flex items-center gap-2.5 text-sm">
-            <Switch checked={scientific} onCheckedChange={setScientific} aria-label="Scientific keypad" />
+            <Switch checked={scientific} onCheckedChange={(v) => set({ scientific: v })} aria-label="Scientific keypad" />
             <span>Scientific pad</span>
           </label>
           <div className="flex items-center gap-1.5 text-sm">
@@ -370,7 +377,7 @@ export function CalculatorTool() {
                 <button
                   key={u}
                   type="button"
-                  onClick={() => setDeg(u === 'DEG')}
+                  onClick={() => set({ deg: u === 'DEG' })}
                   aria-pressed={deg === (u === 'DEG')}
                   className={cn(
                     'px-3 py-1 text-xs font-medium transition-colors',
@@ -399,7 +406,7 @@ export function CalculatorTool() {
           <Input
             id="calc-expr"
             value={expr}
-            onChange={(e) => setExpr(e.target.value)}
+            onChange={(e) => set({ expr: e.target.value })}
             onKeyDown={onKeyDown}
             placeholder="Type an expression, e.g. 12 × (3 + 4) ÷ 5"
             className="h-14 border-0 bg-muted/50 text-right font-mono text-xl focus-visible:ring-1"
@@ -429,7 +436,7 @@ export function CalculatorTool() {
               <p className="text-sm text-destructive" role="alert">{live.error}</p>
             )}
             <div className="flex gap-2">
-              <Button type="button" variant="ghost" size="sm" onClick={() => setExpr('')} aria-label="Clear expression">
+              <Button type="button" variant="ghost" size="sm" onClick={() => set({ expr: '' })} aria-label="Clear expression">
                 Clear
               </Button>
               <Button type="button" size="sm" onClick={commit} disabled={!live.ok || live.value === null}>
@@ -438,15 +445,15 @@ export function CalculatorTool() {
             </div>
           </div>
         </div>
-        <PrivacyStrip detail="Everything is evaluated in this tab by a hand-written parser — no eval(), no server round-trip. The tape below lives in page memory and vanishes when you close the tab." />
+        <PrivacyStrip detail="Everything is evaluated in this tab by a hand-written parser — no eval(), no server round-trip. The tape, angle mode, memory slot and current expression are saved only in this browser (sow-calculator-settings-v1) so your next visit picks up where you left off; Clear tape, MC or the privacy page wipe them." />
       </div>
 
       {/* ----------------------------------------------------------- tape */}
       <div className="rounded-xl border bg-card">
         <div className="flex items-center justify-between border-b px-4 py-2.5">
-          <h2 className="text-sm font-semibold">Tape — this session’s calculations</h2>
+          <h2 className="text-sm font-semibold">Tape — your calculations</h2>
           {tape.length > 0 && (
-            <Button type="button" variant="ghost" size="sm" onClick={() => setTape([])} aria-label="Clear tape">
+            <Button type="button" variant="ghost" size="sm" onClick={() => set({ tape: [] })} aria-label="Clear tape">
               <Trash2 className="size-3.5" aria-hidden="true" /> Clear tape
             </Button>
           )}

@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PrivacyStrip, downloadBlob, formatBytes } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 /* ------------------------------ engine types ------------------------------ */
 
@@ -120,6 +121,32 @@ type CutMode = 'fast' | 'precise'
 
 const CRF: Record<Quality, number> = { high: 20, balanced: 23, small: 28, custom: 23 }
 
+/** The studio's operation settings, persisted between visits
+ *  (sow-videostudio-settings-v1): mode, quality/CRF, resolution, fps, audio
+ *  handling and cut precision all restore where they were left. The file and
+ *  the trim range are per-file — a payload and a selection, not settings. */
+interface VideoSettings {
+  mode: Mode
+  quality: Quality
+  customCrf: number
+  resolution: 'keep' | '1080' | '720' | '480'
+  fps: 'keep' | '30' | '24'
+  audio: AudioMode
+  cutMode: CutMode
+}
+
+// Module-scope constant: the hook merges stored settings over it and its
+// identity is part of the hook's memo deps — never inline an object literal.
+const DEFAULTS: VideoSettings = {
+  mode: 'compress',
+  quality: 'balanced',
+  customCrf: 23,
+  resolution: 'keep',
+  fps: 'keep',
+  audio: 'keep',
+  cutMode: 'precise',
+}
+
 // A job holds the video in memory three times over: the File object, the
 // Uint8Array copied out of it, and ffmpeg's own copy in the wasm heap
 // (MEMFS). Past this the tab is more likely to die than to finish.
@@ -128,7 +155,11 @@ const MAX_INPUT_BYTES = 300 * 1024 ** 2
 /* ------------------------------- component -------------------------------- */
 
 export function VideoStudioTool() {
-  const [mode, setMode] = useState<Mode>('compress')
+  // operation settings, persisted in this browser (sow-videostudio-settings-v1)
+  // and restored on mount — a second job never re-enters the quality, res, fps,
+  // audio or cut controls
+  const [settings, set] = useToolSettings('videostudio', DEFAULTS)
+  const { mode, quality, customCrf, resolution, fps, audio, cutMode } = settings
 
   const [engineStatus, setEngineStatus] = useState<EngineStatus>('idle')
   const [engineError, setEngineError] = useState('')
@@ -137,21 +168,15 @@ export function VideoStudioTool() {
 
   // compress state
   const [cFile, setCFile] = useState<File | null>(null)
-  const [quality, setQuality] = useState<Quality>('balanced')
-  const [customCrf, setCustomCrf] = useState(23)
-  const [resolution, setResolution] = useState<'keep' | '1080' | '720' | '480'>('keep')
-  const [fps, setFps] = useState<'keep' | '30' | '24'>('keep')
-  const [audio, setAudio] = useState<AudioMode>('keep')
   const [result, setResult] = useState<{ blob: Blob; size: number; note: string } | null>(null)
   const [error, setError] = useState('')
 
-  // trim state
+  // trim state (start/end are the per-file selection — never persisted)
   const [tFile, setTFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState('')
   const [duration, setDuration] = useState(0)
   const [start, setStart] = useState(0)
   const [end, setEnd] = useState(0)
-  const [cutMode, setCutMode] = useState<CutMode>('precise')
   const videoRef = useRef<HTMLVideoElement>(null)
   const [tResult, setTResult] = useState<{ blob: Blob; size: number } | null>(null)
   const [tError, setTError] = useState('')
@@ -167,6 +192,66 @@ export function VideoStudioTool() {
       if (previewUrl) URL.revokeObjectURL(previewUrl)
     }
   }, [previewUrl])
+
+  // Trim-boundary proof: two still frames grabbed from the file at the exact
+  // start and end of the kept range, shown BEFORE the long encode — what the
+  // cut keeps is visible up front, not only after the job. Built in a detached
+  // video element so the visible preview's playhead is never hijacked, and
+  // debounced so scrubbing the number fields does not seek per keystroke.
+  const [thumbs, setThumbs] = useState<{ first: string; last: string } | null>(null)
+  useEffect(() => {
+    if (!previewUrl || duration <= 0) return
+    let cancelled = false
+    const t = window.setTimeout(() => {
+      const v = document.createElement('video')
+      v.muted = true
+      v.preload = 'auto'
+      v.src = previewUrl
+      const grab = (time: number) =>
+        new Promise<string>((resolve, reject) => {
+          const done = () => {
+            v.removeEventListener('seeked', done)
+            const c = document.createElement('canvas')
+            c.width = v.videoWidth
+            c.height = v.videoHeight
+            const ctx = c.getContext('2d')
+            if (!ctx || !v.videoWidth) {
+              reject(new Error('no frame'))
+              return
+            }
+            ctx.drawImage(v, 0, 0)
+            resolve(c.toDataURL('image/jpeg', 0.7))
+          }
+          v.addEventListener('seeked', done)
+          v.currentTime = Math.max(0, Math.min(time, Math.max(0, v.duration - 0.03)))
+          // a swallowed seeked event must not wedge the preview — resolve with
+          // whatever is on screen once the timeout fires
+          window.setTimeout(() => {
+            v.removeEventListener('seeked', done)
+            if (v.readyState >= 2) done()
+            else reject(new Error('seek timed out'))
+          }, 3000)
+        })
+      void (async () => {
+        try {
+          await new Promise<void>((resolve, reject) => {
+            v.onloadeddata = () => resolve()
+            v.onerror = () => reject(new Error('decode failed'))
+            window.setTimeout(() => reject(new Error('decode timed out')), 6000)
+          })
+          const first = await grab(clampTime(start, duration))
+          const last = await grab(Math.max(0, clampTime(end, duration) - 0.05))
+          if (!cancelled) setThumbs({ first, last })
+        } catch {
+          if (!cancelled) setThumbs(null)
+        }
+      })()
+    }, 250)
+    return () => {
+      cancelled = true
+      window.clearTimeout(t)
+    }
+  }, [previewUrl, start, end, duration])
 
   async function ensureEngine(): Promise<FFmpegInstance> {
     setEngineError('')
@@ -289,7 +374,7 @@ export function VideoStudioTool() {
         <div className="flex flex-wrap gap-1.5 rounded-full border bg-muted/40 p-1 w-fit" role="group" aria-label="Video mode">
           <button
             aria-pressed={mode === 'compress'}
-            onClick={() => setMode('compress')}
+            onClick={() => set({ mode: 'compress' })}
             data-testid="video-mode-compress"
             className={mode === 'compress'
               ? 'rounded-full bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground inline-flex items-center gap-1.5'
@@ -299,7 +384,7 @@ export function VideoStudioTool() {
           </button>
           <button
             aria-pressed={mode === 'trim'}
-            onClick={() => setMode('trim')}
+            onClick={() => set({ mode: 'trim' })}
             data-testid="video-mode-trim"
             className={mode === 'trim'
               ? 'rounded-full bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground inline-flex items-center gap-1.5'
@@ -356,7 +441,7 @@ export function VideoStudioTool() {
                   <button
                     key={q}
                     aria-pressed={quality === q}
-                    onClick={() => setQuality(q)}
+                    onClick={() => set({ quality: q })}
                     data-testid={`video-quality-${q}`}
                     className={quality === q
                       ? 'rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground'
@@ -376,7 +461,7 @@ export function VideoStudioTool() {
                   min={18}
                   max={34}
                   value={customCrf}
-                  onChange={(e) => setCustomCrf(Number(e.target.value))}
+                  onChange={(e) => set({ customCrf: Number(e.target.value) })}
                   data-testid="video-crf"
                   className="mt-3 w-full accent-primary"
                   aria-label="Custom CRF quality slider"
@@ -388,7 +473,7 @@ export function VideoStudioTool() {
               <select
                 id="video-resolution"
                 value={resolution}
-                onChange={(e) => setResolution(e.target.value as typeof resolution)}
+                onChange={(e) => set({ resolution: e.target.value as typeof resolution })}
                 data-testid="video-resolution"
                 className="mt-2 h-10 w-fit rounded-md border border-input bg-background px-3 text-sm"
               >
@@ -403,7 +488,7 @@ export function VideoStudioTool() {
               <select
                 id="video-fps"
                 value={fps}
-                onChange={(e) => setFps(e.target.value as typeof fps)}
+                onChange={(e) => set({ fps: e.target.value as typeof fps })}
                 data-testid="video-fps"
                 className="mt-2 h-10 w-fit rounded-md border border-input bg-background px-3 text-sm"
               >
@@ -419,7 +504,7 @@ export function VideoStudioTool() {
                   <button
                     key={a}
                     aria-pressed={audio === a}
-                    onClick={() => setAudio(a)}
+                    onClick={() => set({ audio: a })}
                     data-testid={`video-audio-${a}`}
                     className={audio === a
                       ? 'rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground'
@@ -464,6 +549,7 @@ export function VideoStudioTool() {
                 setStart(0)
                 setEnd(0)
                 setDuration(0)
+                setThumbs(null)
                 if (previewUrl) URL.revokeObjectURL(previewUrl)
                 setPreviewUrl(f ? URL.createObjectURL(f) : '')
               }}
@@ -516,6 +602,21 @@ export function VideoStudioTool() {
                   Keeping {ts(clampTime(start, duration))} → {ts(clampTime(end, duration))} ({(clampTime(end, duration) - clampTime(start, duration)).toFixed(1)}s)
                 </p>
               </div>
+              {thumbs && (
+                <div className="flex flex-wrap items-start gap-4" data-testid="video-trim-frames">
+                  <figure>
+                    <img src={thumbs.first} alt="First frame the trim will keep" className="max-h-20 w-auto rounded border bg-black" />
+                    <figcaption className="mt-1 text-xs text-muted-foreground">First frame kept ({ts(clampTime(start, duration))})</figcaption>
+                  </figure>
+                  <figure>
+                    <img src={thumbs.last} alt="Last frame the trim will keep" className="max-h-20 w-auto rounded border bg-black" />
+                    <figcaption className="mt-1 text-xs text-muted-foreground">Last frame kept ({ts(Math.max(0, clampTime(end, duration) - 0.05))})</figcaption>
+                  </figure>
+                  <p className="max-w-64 text-xs text-muted-foreground">
+                    Rendered from the file itself — the cut's boundaries are visible here, before the encode runs.
+                  </p>
+                </div>
+              )}
               <div>
                 <Label>Cut precision</Label>
                 <div className="mt-2 flex gap-1.5 rounded-full border bg-muted/40 p-1 w-fit">
@@ -523,7 +624,7 @@ export function VideoStudioTool() {
                     <button
                       key={c}
                       aria-pressed={cutMode === c}
-                      onClick={() => setCutMode(c)}
+                      onClick={() => set({ cutMode: c })}
                       data-testid={`video-cut-${c}`}
                       title={c === 'fast' ? 'Instant, no re-encode, but snaps to the nearest keyframe' : 'Frame-exact, re-encodes the kept section'}
                       className={cutMode === c
@@ -595,7 +696,7 @@ export function VideoStudioTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="Decoding, re-encoding and cutting all run on your CPU inside this tab via ffmpeg.wasm — your video never uploads. First use fetches the engine from this site (~32 MB), then it is cached." />
+      <PrivacyStrip detail="Decoding, re-encoding and cutting all run on your CPU inside this tab via ffmpeg.wasm — your video never uploads. Your studio settings stay in this browser (sow-videostudio-settings-v1); the video files never do. First use fetches the engine from this site (~32 MB), then it is cached." />
     </div>
   )
 }

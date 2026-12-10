@@ -18,6 +18,8 @@ import { Input } from '@/components/ui/input'
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { downloadBlob, DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
+import { cn } from '@/lib/utils'
 import {
   applyFades,
   concatBuffers,
@@ -52,6 +54,48 @@ interface AnalysisResult {
 }
 
 type ToolMode = 'trim' | 'pitch' | 'karaoke' | 'analyze'
+
+/** The panel settings this tool remembers between visits. The loaded file and
+ *  the selection range are deliberately NOT here — a file is a payload and a
+ *  selection is per-file; everything a second render would otherwise need
+ *  re-entering is. */
+interface AudioSettings {
+  toolMode: ToolMode
+  speed: number
+  normMode: 'off' | 'peak' | 'rms'
+  targetDb: number
+  fadeIn: number
+  fadeOut: number
+  format: 'wav' | 'mp3'
+  mp3Kbps: number
+  mono: boolean
+  semitones: number
+  vocalReduce: number
+}
+
+// Module-scope constant: the hook merges stored settings over it and its
+// identity is part of the hook's memo deps — never inline an object literal.
+const DEFAULTS: AudioSettings = {
+  toolMode: 'trim',
+  speed: 1,
+  normMode: 'off',
+  targetDb: -1,
+  fadeIn: 0,
+  fadeOut: 0,
+  format: 'wav',
+  mp3Kbps: 192,
+  mono: false,
+  semitones: 0,
+  vocalReduce: 100,
+}
+
+// Quality presets — one click sets the export's size/quality knobs together,
+// with names that describe the output rather than any platform's rules.
+const AUDIO_QPRESETS = [
+  { id: 'original', label: 'Original quality', format: 'wav', mp3Kbps: 192, mono: false },
+  { id: 'small', label: 'Small file', format: 'mp3', mp3Kbps: 128, mono: false },
+  { id: 'voice', label: 'Voice (mono, compact)', format: 'mp3', mp3Kbps: 96, mono: true },
+] as const
 
 // Ingest caps. The size cap bounds what the decoder is handed; the decoded
 // cap bounds what the tab actually holds — 200 MB of 320 kbps MP3 is over 80
@@ -650,21 +694,23 @@ export function AudioTool() {
   // fields are never clobbered mid-edit.
   const [startText, setStartText] = useState('0.0')
   const [endText, setEndText] = useState('0.0')
-  const [speed, setSpeed] = useState(1)
-  const [normMode, setNormMode] = useState<'off' | 'peak' | 'rms'>('off')
-  const [targetDb, setTargetDb] = useState(-1)
-  const [fadeIn, setFadeIn] = useState(0)
-  const [fadeOut, setFadeOut] = useState(0)
-  const [format, setFormat] = useState<'wav' | 'mp3'>('wav')
-  const [mp3Kbps, setMp3Kbps] = useState(192)
   const [rendering, setRendering] = useState(false)
   const [result, setResult] = useState<RenderResult | null>(null)
 
+  // panel settings, persisted in this browser (sow-audio-settings-v1) and
+  // restored on mount — a second render never re-enters its controls. The
+  // loaded file and the selection range stay per-session by design.
+  const [settings, set] = useToolSettings('audio', DEFAULTS)
+  const { toolMode, speed, normMode, targetDb, fadeIn, fadeOut, format, mp3Kbps, mono, semitones, vocalReduce } = settings
+
+  // proof channel for the rendered result: the exact blob the download hands
+  // over, minted as an object URL so it can be played BEFORE the download
+  // click (hearing the result is the proof; the waveform selection highlight
+  // is the proof the trim range is real)
+  const [resultUrl, setResultUrl] = useState<string | null>(null)
+
   // mode system — 'trim' is the classic toolkit exactly as it was; 'pitch' and
   // 'karaoke' route the selection through the self-hosted ffmpeg engine
-  const [toolMode, setToolMode] = useState<ToolMode>('trim')
-  const [semitones, setSemitones] = useState(0)
-  const [vocalReduce, setVocalReduce] = useState(100)
   const [previewBusy, setPreviewBusy] = useState(false)
   const [renderPct, setRenderPct] = useState(0)
   // tempo & key analysis — pure Web Audio DSP over the first loaded file's
@@ -686,6 +732,7 @@ export function AudioTool() {
   const mergeRef = useRef(false)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const previewUrlRef = useRef<string | null>(null)
+  const resultUrlRef = useRef<string | null>(null)
   const builtKeyRef = useRef('')
   const playingRef = useRef(false)
   const previewBusyRef = useRef(false)
@@ -854,11 +901,13 @@ export function AudioTool() {
     return () => clearTimeout(t)
   }, [toolMode, semitones, vocalReduce, stopPreview])
 
-  // release the preview object URL when the tool unmounts; drop the ffmpeg
-  // progress sink so a pending engine job cannot setState on a dead component
+  // release the preview and result object URLs when the tool unmounts; drop
+  // the ffmpeg progress sink so a pending engine job cannot setState on a
+  // dead component
   useEffect(
     () => () => {
       if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+      if (resultUrlRef.current) URL.revokeObjectURL(resultUrlRef.current)
       progressSink = null
     },
     [],
@@ -987,6 +1036,11 @@ export function AudioTool() {
       URL.revokeObjectURL(previewUrlRef.current)
       previewUrlRef.current = null
     }
+    if (resultUrlRef.current) {
+      URL.revokeObjectURL(resultUrlRef.current)
+      resultUrlRef.current = null
+    }
+    setResultUrl(null)
     builtKeyRef.current = ''
     setDecoding(true)
     try {
@@ -1049,6 +1103,16 @@ export function AudioTool() {
     setResult(null)
     setRendering(true)
     setRenderPct(0)
+    // Hand a finished render to both the result state and the proof channel:
+    // the previous result's URL is revoked only after the new blob exists, so
+    // the player never flashes empty between renders.
+    const publish = (r: RenderResult) => {
+      if (resultUrlRef.current) URL.revokeObjectURL(resultUrlRef.current)
+      const url = URL.createObjectURL(r.blob)
+      resultUrlRef.current = url
+      setResultUrl(url)
+      setResult(r)
+    }
     try {
       await new Promise((r) => setTimeout(r, 20)) // let the spinner paint
       // 1. assemble the source span (merge mode concatenates all clips)
@@ -1082,36 +1146,51 @@ export function AudioTool() {
           modeNote = 'Mono file — karaoke cancellation needs stereo, so it passed through unchanged.'
         }
       }
+      // 2.75 mono downmix — average every channel into one, BEFORE normalize
+      // is measured: the loudness target must apply to the channel count that
+      // actually ships, and normalizing stereo then averaging would land the
+      // mono file quiet.
+      let encoded = sliced
+      if (mono && sliced.numberOfChannels > 1) {
+        const monoBuf = new AudioBuffer({ length: sliced.length, numberOfChannels: 1, sampleRate: sliced.sampleRate })
+        const dst = monoBuf.getChannelData(0)
+        const chans = sliced.numberOfChannels
+        for (let c = 0; c < chans; c++) {
+          const d = sliced.getChannelData(c)
+          for (let i = 0; i < dst.length; i++) dst[i] += d[i] / chans
+        }
+        encoded = monoBuf
+      }
       // 3. normalize the rendered clip, then fade. Gain is multiplicative, so
       // the order relative to the fades is mathematically irrelevant; the
       // encoder's clamp (encodeWav16 / the MP3 int16 path) still catches any
       // overshoot, though peak/RMS targets ≤ −1 dBFS never exceed full scale.
       if (normMode !== 'off') {
-        const norm = normalizeGain(sliced, normMode, targetDb)
-        for (let c = 0; c < sliced.numberOfChannels; c++) {
-          const d = sliced.getChannelData(c)
+        const norm = normalizeGain(encoded, normMode, targetDb)
+        for (let c = 0; c < encoded.numberOfChannels; c++) {
+          const d = encoded.getChannelData(c)
           for (let i = 0; i < d.length; i++) d[i] *= norm
         }
       }
       // 4. fades
-      applyFades(sliced, fadeIn, fadeOut)
+      applyFades(encoded, fadeIn, fadeOut)
       // 5. encode
       const base = (clips[0].name.replace(/\.[^.]+$/, '') || 'clip') + '-shareonweb'
       if (format === 'wav') {
-        const blob = encodeWav16(sliced)
-        setResult({
+        const blob = encodeWav16(encoded)
+        publish({
           name: `${base}.wav`,
           blob,
-          seconds: sliced.duration,
-          sampleRate: sliced.sampleRate,
-          channels: sliced.numberOfChannels,
+          seconds: encoded.duration,
+          sampleRate: encoded.sampleRate,
+          channels: encoded.numberOfChannels,
           note: modeNote,
         })
       } else {
         const { Mp3Encoder } = await import('@breezystack/lamejs')
-        const enc = new Mp3Encoder(Math.min(sliced.numberOfChannels, 2), sliced.sampleRate, mp3Kbps)
-        const left = sliced.getChannelData(0)
-        const right = sliced.numberOfChannels > 1 ? sliced.getChannelData(1) : null
+        const enc = new Mp3Encoder(Math.min(encoded.numberOfChannels, 2), encoded.sampleRate, mp3Kbps)
+        const left = encoded.getChannelData(0)
+        const right = encoded.numberOfChannels > 1 ? encoded.getChannelData(1) : null
         const toInt16 = (f: Float32Array) => {
           const out = new Int16Array(f.length)
           for (let i = 0; i < f.length; i++) {
@@ -1141,12 +1220,12 @@ export function AudioTool() {
         const tail = enc.flush()
         if (tail.length) chunks.push(tail)
         const blob = new Blob(chunks as BlobPart[], { type: 'audio/mpeg' })
-        setResult({
+        publish({
           name: `${base}.mp3`,
           blob,
-          seconds: sliced.duration,
-          sampleRate: sliced.sampleRate,
-          channels: sliced.numberOfChannels,
+          seconds: encoded.duration,
+          sampleRate: encoded.sampleRate,
+          channels: encoded.numberOfChannels,
           note: modeNote,
         })
       }
@@ -1155,7 +1234,7 @@ export function AudioTool() {
     } finally {
       setRendering(false)
     }
-  }, [clips, selStart, selEnd, normMode, targetDb, fadeIn, fadeOut, format, mp3Kbps, toolMode, semitones, vocalReduce, effSpeed])
+  }, [clips, selStart, selEnd, normMode, targetDb, fadeIn, fadeOut, format, mp3Kbps, mono, toolMode, semitones, vocalReduce, effSpeed])
 
   // --------------------------------------------------- tempo & key analysis
   // Runs on the FIRST loaded file's already-decoded samples (the ingest
@@ -1248,6 +1327,11 @@ export function AudioTool() {
                   URL.revokeObjectURL(previewUrlRef.current)
                   previewUrlRef.current = null
                 }
+                if (resultUrlRef.current) {
+                  URL.revokeObjectURL(resultUrlRef.current)
+                  resultUrlRef.current = null
+                }
+                setResultUrl(null)
                 builtKeyRef.current = ''
                 setClips([])
                 setResult(null)
@@ -1277,7 +1361,7 @@ export function AudioTool() {
                 type="button"
                 aria-pressed={toolMode === 'trim'}
                 data-testid="audio-mode-trim"
-                onClick={() => setToolMode('trim')}
+                onClick={() => set({ toolMode: 'trim' })}
                 className={
                   toolMode === 'trim'
                     ? 'inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground'
@@ -1291,7 +1375,7 @@ export function AudioTool() {
                 type="button"
                 aria-pressed={toolMode === 'pitch'}
                 data-testid="audio-mode-pitch"
-                onClick={() => setToolMode('pitch')}
+                onClick={() => set({ toolMode: 'pitch' })}
                 className={
                   toolMode === 'pitch'
                     ? 'inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground'
@@ -1305,7 +1389,7 @@ export function AudioTool() {
                 type="button"
                 aria-pressed={toolMode === 'karaoke'}
                 data-testid="audio-mode-karaoke"
-                onClick={() => setToolMode('karaoke')}
+                onClick={() => set({ toolMode: 'karaoke' })}
                 className={
                   toolMode === 'karaoke'
                     ? 'inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground'
@@ -1319,7 +1403,7 @@ export function AudioTool() {
                 type="button"
                 aria-pressed={toolMode === 'analyze'}
                 data-testid="audio-mode-analyze"
-                onClick={() => setToolMode('analyze')}
+                onClick={() => set({ toolMode: 'analyze' })}
                 className={
                   toolMode === 'analyze'
                     ? 'inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground'
@@ -1357,7 +1441,7 @@ export function AudioTool() {
                 max={12}
                 step={1}
                 value={[semitones]}
-                onValueChange={(v) => setSemitones(v[0] ?? 0)}
+                onValueChange={(v) => set({ semitones: v[0] ?? 0 })}
                 aria-label="Pitch shift in semitones, from minus 12 to plus 12"
               />
               <div className="mt-0.5 flex justify-between text-[10px] text-muted-foreground" aria-hidden="true">
@@ -1386,7 +1470,7 @@ export function AudioTool() {
                 max={100}
                 step={1}
                 value={[vocalReduce]}
-                onValueChange={(v) => setVocalReduce(v[0] ?? 50)}
+                onValueChange={(v) => set({ vocalReduce: v[0] ?? 50 })}
                 aria-label="Vocal reduction percent, from 50 to 100"
               />
               <div className="mt-0.5 flex justify-between text-[10px] text-muted-foreground" aria-hidden="true">
@@ -1595,7 +1679,7 @@ export function AudioTool() {
                 <select
                   className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm"
                   value={speed}
-                  onChange={(e) => setSpeed(Number(e.target.value))}
+                  onChange={(e) => set({ speed: Number(e.target.value) })}
                 >
                   {[0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4].map((v) => (
                     <option key={v} value={v}>
@@ -1610,7 +1694,7 @@ export function AudioTool() {
               <select
                 className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm"
                 value={normMode}
-                onChange={(e) => setNormMode(e.target.value as typeof normMode)}
+                onChange={(e) => set({ normMode: e.target.value as AudioSettings['normMode'] })}
               >
                 <option value="off">Off</option>
                 <option value="peak">Peak → ceiling</option>
@@ -1629,11 +1713,37 @@ export function AudioTool() {
                 max={-1}
                 step={1}
                 value={targetDb}
-                onChange={(e) => setTargetDb(Number(e.target.value))}
+                onChange={(e) => set({ targetDb: Number(e.target.value) })}
                 aria-valuetext={`${targetDb} dBFS`}
               />
             </label>
           )}
+
+          {/* quality presets — one click sets format, bitrate and channels
+              together; names describe the output size/quality, nothing else */}
+          <div className="mt-3">
+            <span className="text-xs font-medium text-muted-foreground">Quality preset — sets format, bitrate and channels together</span>
+            <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Quality preset" data-testid="audio-qpreset">
+              {AUDIO_QPRESETS.map((p) => {
+                const active = format === p.format && mp3Kbps === p.mp3Kbps && mono === p.mono
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => set({ format: p.format, mp3Kbps: p.mp3Kbps, mono: p.mono })}
+                    data-testid={`audio-qpreset-${p.id}`}
+                    className={cn(
+                      'min-h-11 rounded-md border px-4 text-sm font-medium transition-colors',
+                      active ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
+                    )}
+                  >
+                    {p.label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
 
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:items-end">
             <label className="text-xs font-medium text-muted-foreground">
@@ -1644,7 +1754,7 @@ export function AudioTool() {
                 step={0.1}
                 min={0}
                 value={fadeIn}
-                onChange={(e) => setFadeIn(Math.max(0, Number(e.target.value)))}
+                onChange={(e) => set({ fadeIn: Math.max(0, Number(e.target.value)) })}
               />
             </label>
             <label className="text-xs font-medium text-muted-foreground">
@@ -1655,7 +1765,7 @@ export function AudioTool() {
                 step={0.1}
                 min={0}
                 value={fadeOut}
-                onChange={(e) => setFadeOut(Math.max(0, Number(e.target.value)))}
+                onChange={(e) => set({ fadeOut: Math.max(0, Number(e.target.value)) })}
               />
             </label>
             <label className="text-xs font-medium text-muted-foreground">
@@ -1663,7 +1773,7 @@ export function AudioTool() {
               <select
                 className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm"
                 value={format}
-                onChange={(e) => setFormat(e.target.value as 'wav' | 'mp3')}
+                onChange={(e) => set({ format: e.target.value as AudioSettings['format'] })}
               >
                 <option value="wav">WAV (16-bit)</option>
                 <option value="mp3">MP3 (LAME)</option>
@@ -1675,9 +1785,9 @@ export function AudioTool() {
                 <select
                   className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm"
                   value={mp3Kbps}
-                  onChange={(e) => setMp3Kbps(Number(e.target.value))}
+                  onChange={(e) => set({ mp3Kbps: Number(e.target.value) })}
                 >
-                  {[128, 192, 320].map((v) => (
+                  {[96, 128, 192, 320].map((v) => (
                     <option key={v} value={v}>
                       {v} kbps
                     </option>
@@ -1685,6 +1795,17 @@ export function AudioTool() {
                 </select>
               </label>
             )}
+            <label className="text-xs font-medium text-muted-foreground">
+              Channels
+              <select
+                className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm"
+                value={mono ? 'mono' : 'keep'}
+                onChange={(e) => set({ mono: e.target.value === 'mono' })}
+              >
+                <option value="keep">Keep source</option>
+                <option value="mono">Mono downmix</option>
+              </select>
+            </label>
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -1713,13 +1834,34 @@ export function AudioTool() {
           </div>
 
           {result && (
-            <p role="status" className="mt-3 flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
-              <Waves className="size-4 text-primary" aria-hidden="true" />
-              Ready: {result.name} — {result.seconds.toFixed(1)} s ·{' '}
-              {(result.sampleRate / 1000).toFixed(1)} kHz ·{' '}
-              {result.channels === 1 ? 'mono' : 'stereo'} · {formatBytes(result.blob.size)}
-              {result.note && <span className="text-muted-foreground"> — {result.note}</span>}
-            </p>
+            <div role="status" className="mt-3 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
+              <p className="flex items-center gap-2">
+                <Waves className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                <span>
+                  Ready: {result.name} — {result.seconds.toFixed(1)} s ·{' '}
+                  {(result.sampleRate / 1000).toFixed(1)} kHz ·{' '}
+                  {result.channels === 1 ? 'mono' : 'stereo'} · {formatBytes(result.blob.size)}
+                  {result.note && <span className="text-muted-foreground"> — {result.note}</span>}
+                </span>
+              </p>
+              {/* proof: the rendered blob itself, playable before the download
+                  click — what you hear here is the file the download button
+                  hands over */}
+              {resultUrl && (
+                <div className="mt-2">
+                  <audio
+                    controls
+                    src={resultUrl}
+                    className="w-full"
+                    aria-label="Play the rendered result"
+                    data-testid="audio-result-playback"
+                  />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    This player decodes the rendered file itself — hear it before you download it.
+                  </p>
+                </div>
+              )}
+            </div>
           )}
         </div>
       )}
@@ -1735,7 +1877,7 @@ export function AudioTool() {
         </p>
       )}
 
-      <PrivacyStrip detail="Decoded, edited and encoded entirely in this tab with Web Audio, LAME and a self-hosted ffmpeg.wasm engine (fetched once from this site for pitch & key and karaoke) — the recording never leaves this device, and nothing about it is sent to any server." />
+      <PrivacyStrip detail="Your settings stay in this browser (sow-audio-settings-v1); your audio never does." />
     </div>
   )
 }

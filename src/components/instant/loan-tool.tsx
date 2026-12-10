@@ -17,9 +17,30 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 type Mode = 'loan' | 'compound' | 'goal'
+
+// The whole panel persists under sow-loan-settings-v1: the open mode, every
+// input of all three calculators, the compounding frequency and the
+// amortization table's show-all preference — the owner's doctrine in the
+// flesh: a loan computed yesterday reopens with the same amount, term and
+// extra payment. Money amounts are not secrets. Clear all restores these
+// defaults. (No currency selector exists in this tool — amounts print as
+// locale-formatted bare numbers — so there is no currency pref to persist.)
+const DEFAULTS = {
+  mode: 'loan' as Mode,
+  amount: '250000',
+  rate: '6.5',
+  years: '25',
+  extra: '0',
+  monthly: '500',
+  freq: 'monthly' as 'annual' | 'monthly' | 'daily',
+  goalAmount: '50000',
+  goalCurrent: '5000',
+  showAll: false,
+}
 
 const MODES: Array<{ id: Mode; label: string }> = [
   { id: 'loan', label: 'Loan / EMI' },
@@ -150,16 +171,8 @@ function amortize(amount: number, annualRate: number, months: number, extra: num
 // --------------------------------------------------------------------- ui ----
 
 export function LoanTool() {
-  const [mode, setMode] = useState<Mode>('loan')
-  const [amount, setAmount] = useState('250000')
-  const [rate, setRate] = useState('6.5')
-  const [years, setYears] = useState('25')
-  const [extra, setExtra] = useState('0')
-  const [monthly, setMonthly] = useState('500')
-  const [freq, setFreq] = useState<'annual' | 'monthly' | 'daily'>('monthly')
-  const [goalAmount, setGoalAmount] = useState('50000')
-  const [goalCurrent, setGoalCurrent] = useState('5000')
-  const [showAll, setShowAll] = useState(false)
+  const [settings, set] = useToolSettings('loan', DEFAULTS)
+  const { mode, amount, rate, years, extra, monthly, freq, goalAmount, goalCurrent, showAll } = settings
 
   const loan = useMemo(() => {
     if (mode !== 'loan') return null
@@ -264,7 +277,7 @@ export function LoanTool() {
     downloadBlob(new Blob([`${header}\n${body}\n`], { type: 'text/csv' }), 'compound-projection.csv')
   }
 
-  const clearAll = () => { setAmount('250000'); setRate('6.5'); setYears('25'); setExtra('0'); setMonthly('500'); setFreq('monthly'); setGoalAmount('50000'); setGoalCurrent('5000') }
+  const clearAll = () => { set({ amount: '250000', rate: '6.5', years: '25', extra: '0', monthly: '500', freq: 'monthly', goalAmount: '50000', goalCurrent: '5000' }) }
 
   return (
     <div className="space-y-4">
@@ -276,7 +289,7 @@ export function LoanTool() {
               key={m.id}
               type="button"
               aria-pressed={mode === m.id}
-              onClick={() => setMode(m.id)}
+              onClick={() => set({ mode: m.id })}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
                 mode === m.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
@@ -294,38 +307,38 @@ export function LoanTool() {
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {mode === 'loan' && (
             <>
-              <Field id="loan-amt" label="Loan amount" value={amount} onChange={setAmount} />
-              <Field id="loan-rate" label="Annual interest rate" unit="%" value={rate} onChange={setRate} step="0.01" />
-              <Field id="loan-years" label="Term" unit="years" value={years} onChange={setYears} step="0.5" />
-              <Field id="loan-extra" label="Extra payment per month (optional)" value={extra} onChange={setExtra} />
+              <Field id="loan-amt" label="Loan amount" value={amount} onChange={(v) => set({ amount: v })} />
+              <Field id="loan-rate" label="Annual interest rate" unit="%" value={rate} onChange={(v) => set({ rate: v })} step="0.01" />
+              <Field id="loan-years" label="Term" unit="years" value={years} onChange={(v) => set({ years: v })} step="0.5" />
+              <Field id="loan-extra" label="Extra payment per month (optional)" value={extra} onChange={(v) => set({ extra: v })} />
             </>
           )}
           {mode === 'compound' && (
             <>
-              <Field id="comp-amt" label="Starting amount" value={amount} onChange={setAmount} />
-              <Field id="comp-monthly" label="Monthly contribution" value={monthly} onChange={setMonthly} />
-              <Field id="comp-rate" label="Annual rate" unit="%" value={rate} onChange={setRate} step="0.01" />
+              <Field id="comp-amt" label="Starting amount" value={amount} onChange={(v) => set({ amount: v })} />
+              <Field id="comp-monthly" label="Monthly contribution" value={monthly} onChange={(v) => set({ monthly: v })} />
+              <Field id="comp-rate" label="Annual rate" unit="%" value={rate} onChange={(v) => set({ rate: v })} step="0.01" />
               <div className="space-y-1.5">
                 <Label htmlFor="comp-freq">Compounding</Label>
-                <select id="comp-freq" value={freq} onChange={(e) => setFreq(e.target.value as typeof freq)} className="h-9 w-full rounded-lg border bg-background px-3 text-sm">
+                <select id="comp-freq" value={freq} onChange={(e) => set({ freq: e.target.value as typeof freq })} className="h-9 w-full rounded-lg border bg-background px-3 text-sm">
                   <option value="annual">Annual</option>
                   <option value="monthly">Monthly</option>
                   <option value="daily">Daily</option>
                 </select>
               </div>
-              <Field id="comp-years" label="Horizon" unit="years" value={years} onChange={setYears} />
+              <Field id="comp-years" label="Horizon" unit="years" value={years} onChange={(v) => set({ years: v })} />
             </>
           )}
           {mode === 'goal' && (
             <>
-              <Field id="goal-target" label="Target amount" value={goalAmount} onChange={setGoalAmount} />
-              <Field id="goal-current" label="Already saved" value={goalCurrent} onChange={setGoalCurrent} />
-              <Field id="goal-rate" label="Expected annual return" unit="%" value={rate} onChange={setRate} step="0.01" />
-              <Field id="goal-years" label="Horizon" unit="years" value={years} onChange={setYears} />
+              <Field id="goal-target" label="Target amount" value={goalAmount} onChange={(v) => set({ goalAmount: v })} />
+              <Field id="goal-current" label="Already saved" value={goalCurrent} onChange={(v) => set({ goalCurrent: v })} />
+              <Field id="goal-rate" label="Expected annual return" unit="%" value={rate} onChange={(v) => set({ rate: v })} step="0.01" />
+              <Field id="goal-years" label="Horizon" unit="years" value={years} onChange={(v) => set({ years: v })} />
             </>
           )}
         </div>
-        <PrivacyStrip detail="Computed in this tab with the standard annuity and compound formulas — no lender quotes, no data collection, nothing stored." />
+        <PrivacyStrip detail="Computed in this tab with the standard annuity and compound formulas — no lender quotes, no data collection, nothing sent. Every input, the compounding frequency and the table preference are saved only in this browser (sow-loan-settings-v1); Clear all resets them." />
       </div>
 
       {/* ---------------------------------------------------------- loan */}
@@ -353,7 +366,7 @@ export function LoanTool() {
                   <Button type="button" variant="outline" size="sm" onClick={exportSchedule}>
                     <Download className="size-3.5" aria-hidden="true" /> CSV
                   </Button>
-                  <Button type="button" variant="outline" size="sm" onClick={() => setShowAll((s) => !s)}>
+                  <Button type="button" variant="outline" size="sm" onClick={() => set({ showAll: !showAll })}>
                     {showAll ? 'Show first 12' : `Show all ${loan.withExtra?.rows.length ?? loan.base.months}`}
                   </Button>
                 </div>

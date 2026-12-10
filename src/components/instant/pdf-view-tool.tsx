@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { DropZone, downloadBlob, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { fileToPdfData, getPdfjs } from '@/lib/pdf-loader'
 import { cn } from '@/lib/utils'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
@@ -19,6 +20,19 @@ import type { PDFDocumentProxy } from 'pdfjs-dist'
 interface Hit { page: number; count: number }
 
 const SCALE_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3]
+
+/** View preferences worth remembering across documents and visits. There is
+ *  no spread mode in this viewer (single-page flow), so none is stored. */
+interface PdfViewSettings {
+  /** Index into SCALE_STEPS, the zoom used when fit-width is off. */
+  scaleIdx: number
+  /** Fit the page to the stage width instead of a fixed zoom. */
+  fitWidth: boolean
+  /** Whether the thumbnail rail is open. */
+  railOpen: boolean
+}
+
+const DEFAULTS: PdfViewSettings = { scaleIdx: 2, fitWidth: true, railOpen: true }
 
 /** Thumbnails render one at a time (concurrency 1) at a small fixed width;
  *  the first THUMB_CAP pages are pre-drawn, anything past that renders when
@@ -30,9 +44,12 @@ export function PdfViewTool() {
   const [file, setFile] = useState<File | null>(null)
   const [pages, setPages] = useState(0)
   const [current, setCurrent] = useState(1)
-  const [scaleIdx, setScaleIdx] = useState(2) // 1.0
+  // View prefs persist (sow-pdfview-settings-v1): zoom, fit-width and the
+  // thumbnail rail survive the tab and carry to the next document. The PDF
+  // itself never persists.
+  const [settings, setSettings] = useToolSettings<PdfViewSettings>('pdfview', DEFAULTS)
+  const { scaleIdx, fitWidth, railOpen } = settings
   const [viewRotate, setViewRotate] = useState(0)
-  const [fitWidth, setFitWidth] = useState(true)
   const [rendering, setRendering] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [jump, setJump] = useState('')
@@ -41,7 +58,6 @@ export function PdfViewTool() {
   const [hits, setHits] = useState<Hit[] | null>(null)
   const [searching, setSearching] = useState(false)
 
-  const [railOpen, setRailOpen] = useState(true)
   const [thumbs, setThumbs] = useState<Record<number, string>>({})
 
   const docRef = useRef<PDFDocumentProxy | null>(null)
@@ -75,8 +91,8 @@ export function PdfViewTool() {
     setQuery('')
     setCurrent(1)
     setViewRotate(0)
-    setScaleIdx(2)
-    setFitWidth(true)
+    // Zoom, fit-width and the rail are persisted view prefs — they carry
+    // over instead of resetting per document.
     setFile(pdf)
     clearThumbs()
     setPages(0) // gates the render/thumbnail effects until the new doc is ready
@@ -313,19 +329,19 @@ export function PdfViewTool() {
         </Button>
         <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
         <Button size="sm" variant="ghost" aria-label="Zoom out" disabled={fitWidth || scaleIdx === 0}
-          onClick={() => setScaleIdx((i) => Math.max(0, i - 1))}>
+          onClick={() => setSettings({ scaleIdx: Math.max(0, scaleIdx - 1) })}>
           <ZoomOut className="size-4" aria-hidden="true" />
         </Button>
         <button
           type="button"
-          onClick={() => setFitWidth((v) => !v)}
+          onClick={() => setSettings({ fitWidth: !fitWidth })}
           className={`rounded-md px-2 py-1 text-xs font-medium ${fitWidth ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted'}`}
           aria-pressed={fitWidth}
         >
           {fitWidth ? 'Fit width' : `${Math.round(SCALE_STEPS[scaleIdx] * 100)}%`}
         </button>
         <Button size="sm" variant="ghost" aria-label="Zoom in" disabled={fitWidth || scaleIdx === SCALE_STEPS.length - 1}
-          onClick={() => setScaleIdx((i) => Math.min(SCALE_STEPS.length - 1, i + 1))}>
+          onClick={() => setSettings({ scaleIdx: Math.min(SCALE_STEPS.length - 1, scaleIdx + 1) })}>
           <ZoomIn className="size-4" aria-hidden="true" />
         </Button>
         <Button size="sm" variant="ghost" aria-label="Rotate view"
@@ -338,7 +354,7 @@ export function PdfViewTool() {
           variant="ghost"
           aria-pressed={railOpen}
           data-testid="pdfview-rail-toggle"
-          onClick={() => setRailOpen((v) => !v)}
+          onClick={() => setSettings({ railOpen: !railOpen })}
         >
           <Images className="size-4" aria-hidden="true" />
           Thumbnails
@@ -451,7 +467,7 @@ export function PdfViewTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="This viewer runs on pdf.js inside your browser tab. The document is never uploaded anywhere." />
+      <PrivacyStrip detail="This viewer runs on pdf.js inside your browser tab. The document is never uploaded anywhere. Your zoom and layout choices stay in this browser (sow-pdfview-settings-v1); the document never does." />
     </div>
   )
 }

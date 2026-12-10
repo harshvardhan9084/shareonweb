@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Download, Expand, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { downloadBlob, DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 interface Source {
   id: number
@@ -26,6 +27,29 @@ interface Upscaled {
   ext: 'png' | 'jpg' | 'webp'
   width: number
   height: number
+}
+
+/** Render settings persisted under sow-upscale-settings-v1: the enlarge
+ *  factor (or exact width), sharpening strength and the export format/quality.
+ *  The source image and the result never persist — payload, not panel. The
+ *  exact-width field is re-derived per upload (it is geometry of the specific
+ *  source), while factor/strength/format ride across sessions. */
+interface UpscalerSettings {
+  factor: number
+  targetWidth: number | ''
+  widthText: string
+  strength: number
+  fmt: 'png' | 'jpg' | 'webp'
+  quality: number
+}
+
+const DEFAULTS: UpscalerSettings = {
+  factor: 2,
+  targetWidth: '',
+  widthText: '',
+  strength: 0.5,
+  fmt: 'png',
+  quality: 0.9,
 }
 
 /**
@@ -104,15 +128,11 @@ export function UpscalerTool() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [source, setSource] = useState<Source | null>(null)
-  const [factor, setFactor] = useState(2)
-  const [targetWidth, setTargetWidth] = useState<number | ''>('')
-  // Raw text of the exact-width field: clamping on every keystroke made
-  // most widths untypable, so the field edits text freely and commits
-  // (clamped) on blur or Enter.
-  const [widthText, setWidthText] = useState('')
-  const [strength, setStrength] = useState(0.5)
-  const [fmt, setFmt] = useState<'png' | 'jpg' | 'webp'>('png')
-  const [quality, setQuality] = useState(0.9)
+  // Settings memory (sow-upscale-settings-v1): factor, sharpening and export
+  // format/quality restore on reopen; the exact-width fields are re-derived
+  // for each new upload (see onFiles).
+  const [settings, set] = useToolSettings<UpscalerSettings>('upscale', DEFAULTS)
+  const { factor, targetWidth, widthText, strength, fmt, quality } = settings
   const [result, setResult] = useState<Upscaled | null>(null)
   const [beforeUrl, setBeforeUrl] = useState<string | null>(null)
   const [afterUrl, setAfterUrl] = useState<string | null>(null)
@@ -240,15 +260,14 @@ export function UpscalerTool() {
         // Default the width to 2× per file — unless the user typed an exact
         // width, which then survives across files.
         if (!userSetWidthRef.current) {
-          setTargetWidth(width * 2)
-          setWidthText(String(width * 2))
+          set({ targetWidth: width * 2, widthText: String(width * 2) })
         }
       } catch (err) {
         URL.revokeObjectURL(url)
         setError(err instanceof Error ? err.message : 'Could not read that image.')
       }
     },
-    [releaseResizeCache],
+    [releaseResizeCache, set],
   )
 
   const upscale = useCallback(async () => {
@@ -385,14 +404,13 @@ export function UpscalerTool() {
     if (!Number.isFinite(v)) {
       // '1e999' parses to Infinity and would render the error as
       // "(Infinity×Infinity)" — keep the previous width instead.
-      setWidthText(targetWidth === '' ? '' : String(targetWidth))
+      set({ widthText: targetWidth === '' ? '' : String(targetWidth) })
       return
     }
     // Remember the hand-set width so the next upload keeps it.
     userSetWidthRef.current = true
     const clamped = Math.max(source.width, v)
-    setTargetWidth(clamped)
-    setWidthText(String(clamped))
+    set({ targetWidth: clamped, widthText: String(clamped) })
   }
 
   return (
@@ -448,15 +466,12 @@ export function UpscalerTool() {
                 onChange={(e) => {
                   if (e.target.value === 'custom') {
                     userSetWidthRef.current = true
-                    setTargetWidth(source.width * 2)
-                    setWidthText(String(source.width * 2))
+                    set({ targetWidth: source.width * 2, widthText: String(source.width * 2) })
                   } else {
                     // Picking a factor clears the exact-width intent, so a
                     // later upload returns to the 2× default.
                     userSetWidthRef.current = false
-                    setFactor(Number(e.target.value))
-                    setTargetWidth('')
-                    setWidthText('')
+                    set({ factor: Number(e.target.value), targetWidth: '', widthText: '' })
                   }
                 }}
               >
@@ -477,7 +492,7 @@ export function UpscalerTool() {
                   min={source.width}
                   max={Math.round(source.width * 8)}
                   value={widthText}
-                  onChange={(e) => setWidthText(e.target.value)}
+                  onChange={(e) => set({ widthText: e.target.value })}
                   onBlur={commitWidthText}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') commitWidthText()
@@ -499,7 +514,7 @@ export function UpscalerTool() {
                 max={1.5}
                 step={0.05}
                 value={strength}
-                onChange={(e) => setStrength(Number(e.target.value))}
+                onChange={(e) => set({ strength: Number(e.target.value) })}
               />
             </label>
           </div>
@@ -516,7 +531,7 @@ export function UpscalerTool() {
               <select
                 className="ml-1 inline h-9 rounded-md border bg-background px-2 text-sm"
                 value={fmt}
-                onChange={(e) => setFmt(e.target.value as 'png' | 'jpg' | 'webp')}
+                onChange={(e) => set({ fmt: e.target.value as 'png' | 'jpg' | 'webp' })}
               >
                 <option value="png">PNG (lossless)</option>
                 <option value="jpg">JPEG</option>
@@ -533,7 +548,7 @@ export function UpscalerTool() {
                   max={1}
                   step={0.05}
                   value={quality}
-                  onChange={(e) => setQuality(Number(e.target.value))}
+                  onChange={(e) => set({ quality: Number(e.target.value) })}
                 />
               </label>
             )}
@@ -610,7 +625,7 @@ export function UpscalerTool() {
         </p>
       )}
 
-      <PrivacyStrip detail="Resampled and sharpened on canvases in this tab — no pixel of the image is uploaded anywhere, and the source file is never modified." />
+      <PrivacyStrip detail="Resampled and sharpened on canvases in this tab — no pixel of the image is uploaded anywhere, and the source file is never modified. Your enlarge, sharpening and format settings stay in this browser (sow-upscale-settings-v1); your image never does." />
     </div>
   )
 }

@@ -154,12 +154,12 @@ agent-browser wait --text "Page 1 thumbnail" --timeout 60000 > /dev/null 2>&1
 snap=$(agent-browser snapshot -c 2>/dev/null)
 echo "$snap" | rg -q "3 pages · .* · 3 kept" && echo "$snap" | rg -q "Page 1 thumbnail" \
   && ok "/pdf workspace with 3 live thumbnails" || bad "/pdf workspace"
-echo "$snap" | rg -q "Rebuild & download" && ok "/pdf rebuild action visible" || bad "/pdf rebuild action"
+echo "$snap" | rg -q "Rebuild PDF" && ok "/pdf rebuild action visible" || bad "/pdf rebuild action"
 # extract 1-2
 agent-browser find role tab click --name "Split & extract" > /dev/null 2>&1
 sleep 1
 agent-browser find label "Pages to extract" fill "1-2" > /dev/null 2>&1
-ebtn=$(agent-browser snapshot -c 2>/dev/null | rg -o 'button "Extract & download" \[.*ref=(e[0-9]+)\]' -r '$1')
+ebtn=$(agent-browser snapshot -c 2>/dev/null | rg -o 'button "Extract selected pages" \[.*ref=(e[0-9]+)\]' -r '$1')
 agent-browser click @$ebtn > /dev/null 2>&1
 agent-browser wait --text "extracted PDF is ready" --timeout 30000 > /dev/null 2>&1
 if snap_hit "extracted PDF is ready"; then ok "/pdf extract 1-2 works"; else bad "/pdf extract"; fi
@@ -173,7 +173,7 @@ agent-browser upload "input[type=file]" "$FX/test-3pages.pdf" "$FX/test-2pages.p
 agent-browser wait --text "2 documents · 5 pages total" --timeout 60000 > /dev/null 2>&1
 snap=$(agent-browser snapshot -c 2>/dev/null)
 echo "$snap" | rg -q "2 documents · 5 pages total" && ok "/pdf merge list (2 docs, 5 pages)" || bad "/pdf merge list"
-mbtn=$(agent-browser snapshot -c 2>/dev/null | rg -o 'button "Merge & download" \[.*ref=(e[0-9]+)\]' -r '$1')
+mbtn=$(agent-browser snapshot -c 2>/dev/null | rg -o 'button "Merge PDFs" \[.*ref=(e[0-9]+)\]' -r '$1')
 agent-browser click @$mbtn > /dev/null 2>&1
 sleep 2
 err=$(agent-browser snapshot -c 2>/dev/null | rg -c "Merging failed" || echo 0)

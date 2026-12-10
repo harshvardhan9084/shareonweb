@@ -11,7 +11,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AlertTriangle, Check, Download, Loader2, MapPin, ScanSearch, X } from 'lucide-react'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
 import {
   DropZone,
   PrivacyStrip,
@@ -22,6 +24,21 @@ import {
 // -------------------------------------------------------------- constants ---
 
 const MAX_BYTES = 100 * 1024 * 1024
+
+// Q1 settings memory: which fields the scrub keeps, and the output-name
+// choice, persist under sow-metascrub-settings-v1. The photo itself is the
+// payload — it is parsed, held in tab memory and never written anywhere.
+interface MetaScrubSettings {
+  /** Keep the ICC color profile (JPEG APP2 / PNG iCCP) instead of stripping it. */
+  keepIcc: boolean
+  /** Save the cleaned file under the original name instead of adding -clean. */
+  keepFilename: boolean
+}
+
+const DEFAULTS: MetaScrubSettings = {
+  keepIcc: false,
+  keepFilename: false,
+}
 
 type Format = 'JPEG' | 'PNG'
 
@@ -85,6 +102,8 @@ interface ScrubResult {
   dropped: Container[]
   verifyRecords: number
   verifyGps: boolean
+  /** Records the re-parse is EXPECTED to find because the user kept the ICC profile. */
+  keptProfileRecords: number
 }
 
 // ---------------------------------------------------------------- helpers ---
@@ -940,11 +959,13 @@ type JpegScrub =
   | { ok: true; out: Bytes; dropped: Container[]; hadSos: boolean; eoiFound: boolean }
   | { ok: false; reason: string }
 
-function scrubJpegLossless(b: Bytes): JpegScrub {
+function scrubJpegLossless(b: Bytes, keepIcc: boolean): JpegScrub {
   const walk = walkJpeg(b)
   if (!walk.ok) return { ok: false, reason: walk.reason }
-  const keepBlocks = walk.blocks.filter((blk) => blk.marker === 0xd8 || JPEG_KEEP.has(blk.marker))
-  const droppedBlocks = walk.blocks.filter((blk) => blk.marker !== 0xd8 && !JPEG_KEEP.has(blk.marker))
+  const isKept = (marker: number) =>
+    marker === 0xd8 || JPEG_KEEP.has(marker) || (keepIcc && marker === 0xe2)
+  const keepBlocks = walk.blocks.filter((blk) => isKept(blk.marker))
+  const droppedBlocks = walk.blocks.filter((blk) => !isKept(blk.marker))
   const hadSos = keepBlocks.some((blk) => blk.marker === 0xda)
   if (!hadSos) return { ok: false, reason: 'no image data (SOS) was found, so there is nothing to keep' }
   if (!keepBlocks.some((blk) => blk.marker === 0xdb || (blk.marker >= 0xc0 && blk.marker <= 0xcf))) {
@@ -984,8 +1005,8 @@ type PngScrub =
   | { ok: true; out: Bytes; dropped: Container[] }
   | { ok: false; reason: string }
 
-/** Rebuild the PNG from critical chunks only; every written CRC is recomputed. */
-function scrubPng(b: Bytes): PngScrub {
+/** Rebuild the PNG from critical chunks (plus, optionally, iCCP); every written CRC is recomputed. */
+function scrubPng(b: Bytes, keepIcc: boolean): PngScrub {
   let chunks: PChunk[]
   try {
     chunks = walkPng(b)
@@ -998,7 +1019,7 @@ function scrubPng(b: Bytes): PngScrub {
   if (!hasIhdr || !hasIdat || !hasIend) {
     return { ok: false, reason: 'the file is missing IHDR, IDAT or IEND — a valid PNG cannot be rebuilt' }
   }
-  const kept = chunks.filter((c) => PNG_KEEP.has(c.type))
+  const kept = chunks.filter((c) => PNG_KEEP.has(c.type) || (keepIcc && c.type === 'iCCP'))
   const unknownCritical = chunks.filter((c) => !PNG_KEEP.has(c.type) && c.type[0] === c.type[0].toUpperCase())
   if (unknownCritical.length) {
     return {
@@ -1070,6 +1091,8 @@ function GpsCard({ gps }: { gps: GpsInfo }) {
 }
 
 export function MetaScrubTool() {
+  const [settings, set] = useToolSettings<MetaScrubSettings>('metascrub', DEFAULTS)
+  const { keepIcc, keepFilename } = settings
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [fileInfo, setFileInfo] = useState<{ name: string; size: number } | null>(null)
@@ -1186,16 +1209,21 @@ export function MetaScrubTool() {
       let dropped: Container[]
       let mime: string
       let ext: string
+      // Records the verify pass should attribute to the kept color profile.
+      let keptProfileRecords = 0
 
       if (analysis.format === 'JPEG') {
-        const r = scrubJpegLossless(bytes)
+        const r = scrubJpegLossless(bytes, keepIcc)
         if (r.ok) {
           out = r.out
           dropped = r.dropped
-          methodNote = 'Lossless segment strip — the pixels are byte-identical to the original; only metadata segments were cut out.'
+          methodNote = keepIcc
+            ? 'Lossless segment strip — the pixels are byte-identical to the original; metadata segments were cut out and the ICC color profile was kept as requested.'
+            : 'Lossless segment strip — the pixels are byte-identical to the original; only metadata segments were cut out.'
           fallbackReason = undefined
           mime = 'image/jpeg'
           ext = 'jpg'
+          keptProfileRecords = analysis.containers.filter((c) => c.name.startsWith('APP2')).length
         } else {
           out = await reencodeJpeg(file)
           dropped = analysis.containers
@@ -1205,14 +1233,17 @@ export function MetaScrubTool() {
           ext = 'jpg'
         }
       } else {
-        const r = scrubPng(bytes)
+        const r = scrubPng(bytes, keepIcc)
         if (!r.ok) throw new Error(`The PNG could not be rebuilt: ${r.reason}`)
         out = r.out
         dropped = r.dropped
-        methodNote = 'Critical-chunk rebuild — the PNG was rebuilt from IHDR/PLTE/IDAT/IEND only; pixel data untouched, ancillary chunks gone.'
+        methodNote = keepIcc
+          ? 'Critical-chunk rebuild — the PNG was rebuilt from IHDR/PLTE/IDAT/IEND plus the iCCP profile you chose to keep; pixel data untouched, other ancillary chunks gone.'
+          : 'Critical-chunk rebuild — the PNG was rebuilt from IHDR/PLTE/IDAT/IEND only; pixel data untouched, ancillary chunks gone.'
         fallbackReason = undefined
         mime = 'image/png'
         ext = 'png'
+        keptProfileRecords = analysis.containers.filter((c) => c.name === 'iCCP').length
       }
 
       const blob = new Blob([out], { type: mime })
@@ -1226,7 +1257,7 @@ export function MetaScrubTool() {
       setScrub({
         blob,
         url,
-        filename: `${base}-clean.${ext}`,
+        filename: keepFilename ? `${base}.${ext}` : `${base}-clean.${ext}`,
         methodNote,
         fallbackReason,
         beforeSize: fileInfo.size,
@@ -1234,13 +1265,14 @@ export function MetaScrubTool() {
         dropped,
         verifyRecords: verify.records,
         verifyGps: verify.hasGps,
+        keptProfileRecords: keepIcc ? keptProfileRecords : 0,
       })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Scrubbing failed unexpectedly.')
     } finally {
       setScrubBusy(false)
     }
-  }, [analysis, fileInfo])
+  }, [analysis, fileInfo, keepIcc, keepFilename])
 
   return (
     <div>
@@ -1397,10 +1429,24 @@ export function MetaScrubTool() {
           {analysis.records > 0 && (
             <div className="rounded-xl border bg-card p-4">
               <h3 className="text-sm font-semibold">Scrub it</h3>
+              <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2" role="group" aria-label="Scrub options">
+                <label className="flex items-center gap-2.5 text-xs text-muted-foreground">
+                  <Switch checked={keepIcc} onCheckedChange={(v) => set({ keepIcc: v })} aria-label="Keep the color profile" />
+                  Keep the color profile (ICC)
+                </label>
+                <label className="flex items-center gap-2.5 text-xs text-muted-foreground">
+                  <Switch checked={keepFilename} onCheckedChange={(v) => set({ keepFilename: v })} aria-label="Keep the original file name" />
+                  Save under the original name
+                </label>
+              </div>
               <p className="mt-1 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
                 {analysis.format === 'JPEG'
-                  ? 'The JPEG is rebuilt from its structural segments only — quantization tables, frame, Huffman tables, scan data and EOI. Every APPn (EXIF, ICC, XMP…) and every comment is cut, and the pixels stay byte-identical because nothing is re-encoded.'
-                  : 'The PNG is rebuilt from its critical chunks only — IHDR, PLTE if present, IDATs and IEND, checksums recomputed. Every ancillary chunk (text, EXIF, timestamps, color profile) is dropped, and pixel data is untouched.'}
+                  ? keepIcc
+                    ? 'The JPEG is rebuilt from its structural segments only — quantization tables, frame, Huffman tables, scan data and EOI — plus the APP2 color-profile segments you chose to keep. Every other APPn (EXIF, XMP…) and every comment is cut, and the pixels stay byte-identical because nothing is re-encoded.'
+                    : 'The JPEG is rebuilt from its structural segments only — quantization tables, frame, Huffman tables, scan data and EOI. Every APPn (EXIF, ICC, XMP…) and every comment is cut, and the pixels stay byte-identical because nothing is re-encoded.'
+                  : keepIcc
+                    ? 'The PNG is rebuilt from its critical chunks — IHDR, PLTE if present, IDATs and IEND, checksums recomputed — plus the iCCP color profile you chose to keep. Every other ancillary chunk (text, EXIF, timestamps) is dropped, and pixel data is untouched.'
+                    : 'The PNG is rebuilt from its critical chunks only — IHDR, PLTE if present, IDATs and IEND, checksums recomputed. Every ancillary chunk (text, EXIF, timestamps, color profile) is dropped, and pixel data is untouched.'}
               </p>
               <Button onClick={() => void doScrub()} disabled={scrubBusy} className="mt-3 h-11 px-5">
                 {scrubBusy ? (
@@ -1489,7 +1535,10 @@ export function MetaScrubTool() {
 
                   <p
                     className={
-                      scrub.verifyRecords === 0
+                      scrub.verifyRecords === 0 ||
+                      (scrub.keptProfileRecords > 0 &&
+                        scrub.verifyRecords === scrub.keptProfileRecords &&
+                        !scrub.verifyGps)
                         ? 'flex items-start gap-2 text-sm font-medium text-primary'
                         : 'flex items-start gap-2 text-sm font-medium text-amber-700 dark:text-amber-400'
                     }
@@ -1499,6 +1548,15 @@ export function MetaScrubTool() {
                         <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                         Proof pass: the cleaned file was re-parsed in memory — 0 metadata records, no GPS. This is the
                         result, not a promise.
+                      </>
+                    ) : scrub.keptProfileRecords > 0 &&
+                      scrub.verifyRecords === scrub.keptProfileRecords &&
+                      !scrub.verifyGps ? (
+                      <>
+                        <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                        Proof pass: the cleaned file re-parsed to {scrub.verifyRecords} record
+                        {scrub.verifyRecords === 1 ? '' : 's'} — exactly the color profile you chose to keep; no EXIF,
+                        no GPS, no text metadata. This is the result, not a promise.
                       </>
                     ) : (
                       <>
@@ -1520,7 +1578,7 @@ export function MetaScrubTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="Photos are parsed and rebuilt on this device — nothing is uploaded, there is no upload code." />
+      <PrivacyStrip detail="Photos are parsed and rebuilt on this device — nothing is uploaded, there is no upload code. Only your scrub options (keep color profile, keep file name) persist in this browser as sow-metascrub-settings-v1; the photo itself is never stored." />
     </div>
   )
 }

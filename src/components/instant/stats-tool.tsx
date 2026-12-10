@@ -14,7 +14,17 @@
 import { useMemo, useState } from 'react'
 import { BarChart3 } from 'lucide-react'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
+
+// Persisted control settings (sow-stats-settings-v1): variance flavor and
+// result decimals. The pasted numbers are tab memory only.
+type Decimals = 'auto' | 2 | 4
+
+const DEFAULTS = {
+  sampleMode: 'sample' as 'sample' | 'population',
+  decimals: 'auto' as Decimals,
+}
 
 /**
  * Pull every number out of the text: 12, 3.5 -4e2 … separated by anything.
@@ -90,10 +100,12 @@ function quantile(sorted: number[], p: number): number {
   return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo)
 }
 
-function fmt(n: number): string {
+function fmt(n: number, decimals: Decimals = 'auto'): string {
   if (!Number.isFinite(n)) return '—'
+  // A fixed choice caps the decimals (78 → "78", 84.5678 → "84.57" at 2);
+  // 'auto' keeps 6 significant digits so the math stays verifiable.
+  if (decimals !== 'auto') return n.toLocaleString(undefined, { maximumFractionDigits: decimals })
   if (Number.isInteger(n)) return n.toLocaleString()
-  // 6 significant digits is enough to verify the math without noise.
   return Number(n.toPrecision(6)).toLocaleString(undefined, { maximumFractionDigits: 6 })
 }
 
@@ -110,8 +122,15 @@ function StatCard({ label, value, hint }: StatCardProps) {
 }
 
 export function StatsTool() {
+  // Variance flavor and decimals persist (sow-stats-settings-v1); the
+  // numbers are tab memory only.
+  const [settings, set] = useToolSettings('stats', DEFAULTS)
+  const sampleMode = settings.sampleMode
+  const decimals = settings.decimals
+  // Every value on the page renders through this closure so the persisted
+  // decimal choice applies everywhere at once.
+  const fx = (n: number) => fmt(n, decimals)
   const [text, setText] = useState('78 84 91 77 85, 92\n88.5\n64')
-  const [sampleMode, setSampleMode] = useState<'sample' | 'population'>('sample')
 
   const { values, skipped, note } = useMemo(() => parseNumbers(text), [text])
 
@@ -179,28 +198,48 @@ export function StatsTool() {
           <label htmlFor="stats-input" className="text-sm font-semibold">
             Paste your numbers
           </label>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Variance mode">
-            {(
-              [
-                ['sample', 'Sample (n−1)'],
-                ['population', 'Population (n)'],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setSampleMode(key)}
-                aria-pressed={sampleMode === key}
-                className={cn(
-                  'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
-                  sampleMode === key
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'bg-background hover:bg-muted',
-                )}
-              >
-                {label}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Variance mode">
+              {(
+                [
+                  ['sample', 'Sample (n−1)'],
+                  ['population', 'Population (n)'],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => set({ sampleMode: key })}
+                  aria-pressed={sampleMode === key}
+                  className={cn(
+                    'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                    sampleMode === key
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'bg-background hover:bg-muted',
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Decimal places in the results">
+              {(['auto', 2, 4] as const).map((d) => (
+                <button
+                  key={String(d)}
+                  type="button"
+                  aria-pressed={decimals === d}
+                  onClick={() => set({ decimals: d })}
+                  className={cn(
+                    'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                    decimals === d
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'bg-background hover:bg-muted',
+                  )}
+                >
+                  {d === 'auto' ? 'Auto decimals' : `${d} decimals`}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
         <textarea
@@ -226,26 +265,26 @@ export function StatsTool() {
               <BarChart3 className="size-4 text-primary" aria-hidden="true" /> Central tendency & spread
             </h2>
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <StatCard label="Count (n)" value={fmt(stats.n)} />
-              <StatCard label="Sum" value={fmt(stats.sum)} />
-              <StatCard label="Mean (x̄)" value={fmt(stats.mean)} hint="sum ÷ n" />
-              <StatCard label="Median" value={fmt(stats.median)} hint="50th percentile" />
+              <StatCard label="Count (n)" value={fx(stats.n)} />
+              <StatCard label="Sum" value={fx(stats.sum)} />
+              <StatCard label="Mean (x̄)" value={fx(stats.mean)} hint="sum ÷ n" />
+              <StatCard label="Median" value={fx(stats.median)} hint="50th percentile" />
               <StatCard
                 label="Mode"
-                value={stats.modes.length ? fmt(stats.modes[0]) : 'none'}
+                value={stats.modes.length ? fx(stats.modes[0]) : 'none'}
                 hint={
                   stats.modes.length > 3
                     ? `${stats.modes.length} values tied at ×${stats.topCount}`
                     : stats.modes.length > 1
-                      ? `multi-modal: ${stats.modes.map((m) => fmt(m)).join(', ')}`
+                      ? `multi-modal: ${stats.modes.map((m) => fx(m)).join(', ')}`
                       : stats.modes.length === 1
                         ? `occurs ×${stats.topCount}`
                         : 'every value occurs once'
                 }
               />
-              <StatCard label="Min" value={fmt(stats.min)} />
-              <StatCard label="Max" value={fmt(stats.max)} />
-              <StatCard label="Range" value={fmt(stats.range)} hint="max − min" />
+              <StatCard label="Min" value={fx(stats.min)} />
+              <StatCard label="Max" value={fx(stats.max)} />
+              <StatCard label="Range" value={fx(stats.range)} hint="max − min" />
             </div>
           </div>
 
@@ -254,23 +293,23 @@ export function StatsTool() {
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
               <StatCard
                 label={sampleMode === 'sample' ? 'Variance (s²)' : 'Variance (σ²)'}
-                value={fmt(stats.variance)}
+                value={fx(stats.variance)}
                 hint={sampleMode === 'sample' ? 'sum of squared deviations ÷ (n−1)' : 'sum of squared deviations ÷ n'}
               />
               <StatCard
                 label={sampleMode === 'sample' ? 'Std deviation (s)' : 'Std deviation (σ)'}
-                value={fmt(stats.stdDev)}
+                value={fx(stats.stdDev)}
                 hint="√variance"
               />
-              <StatCard label="Q1 (25th %ile)" value={fmt(stats.q1)} hint="linear interpolation" />
-              <StatCard label="Q3 (75th %ile)" value={fmt(stats.q3)} hint="linear interpolation" />
-              <StatCard label="IQR" value={fmt(stats.iqr)} hint="Q3 − Q1" />
-              <StatCard label="Low fence" value={fmt(stats.lowFence)} hint="Q1 − 1.5×IQR" />
-              <StatCard label="High fence" value={fmt(stats.highFence)} hint="Q3 + 1.5×IQR" />
+              <StatCard label="Q1 (25th %ile)" value={fx(stats.q1)} hint="linear interpolation" />
+              <StatCard label="Q3 (75th %ile)" value={fx(stats.q3)} hint="linear interpolation" />
+              <StatCard label="IQR" value={fx(stats.iqr)} hint="Q3 − Q1" />
+              <StatCard label="Low fence" value={fx(stats.lowFence)} hint="Q1 − 1.5×IQR" />
+              <StatCard label="High fence" value={fx(stats.highFence)} hint="Q3 + 1.5×IQR" />
               <StatCard
                 label="Outliers"
                 value={stats.outliers.length ? String(stats.outliers.length) : 'none'}
-                hint={stats.outliers.length ? stats.outliers.slice(0, 6).map((v) => fmt(v)).join(', ') + (stats.outliers.length > 6 ? ' …' : '') : 'inside the 1.5×IQR fences'}
+                hint={stats.outliers.length ? stats.outliers.slice(0, 6).map((v) => fx(v)).join(', ') + (stats.outliers.length > 6 ? ' …' : '') : 'inside the 1.5×IQR fences'}
               />
             </div>
           </div>
@@ -282,7 +321,7 @@ export function StatsTool() {
                 {histogram.counts.map((c, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <span className="w-28 shrink-0 text-right font-mono text-[10px] text-muted-foreground">
-                      {fmt(stats.min + i * histogram.width)}
+                      {fx(stats.min + i * histogram.width)}
                     </span>
                     <div className="h-4 flex-1 overflow-hidden rounded-sm bg-muted">
                       <div
@@ -295,7 +334,7 @@ export function StatsTool() {
                 ))}
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
-                Ten equal bins across the observed range {fmt(stats.min)} → {fmt(stats.max)}; bar length is the count in that bin.
+                Ten equal bins across the observed range {fx(stats.min)} → {fx(stats.max)}; bar length is the count in that bin.
               </p>
             </div>
           )}
@@ -307,13 +346,13 @@ export function StatsTool() {
               aria-label="Sorted data, scrollable"
               className="mt-2 max-h-32 overflow-y-auto font-mono text-xs leading-relaxed text-muted-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
             >
-              {stats.sorted.map((v) => fmt(v)).join(' · ')}
+              {stats.sorted.map((v) => fx(v)).join(' · ')}
             </p>
           </div>
         </>
       )}
 
-      <PrivacyStrip detail="The numbers you paste exist only in this tab: parsing, sorting, quartiles, variance and the histogram are computed by this page on your device, and nothing is submitted anywhere." />
+      <PrivacyStrip detail="The numbers you paste exist only in this tab: parsing, sorting, quartiles, variance and the histogram are computed by this page on your device, and nothing is submitted anywhere. Your variance and decimal choices persist in this browser (sow-stats-settings-v1); the numbers themselves never do." />
     </div>
   )
 }

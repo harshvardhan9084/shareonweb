@@ -27,6 +27,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { toast } from 'sonner'
 
 // ------------------------------------------------------------- formatting ---
@@ -338,6 +339,44 @@ const DEFAULT_PAIR: Record<string, [string, string]> = {
   time: ['h', 'min'],
   pressure: ['bar', 'psi'],
   energy: ['kWh', 'BTU'],
+}
+
+// ------------------------------------------------------------------ draft ----
+
+// The whole panel persists under sow-convertunits-settings-v1: the open tab,
+// category, unit pair, both values, the active side, the precision choice and
+// the base-converter/numeral inputs. Numbers are not secrets — the Clear all
+// buttons restore these defaults.
+type ConvertUnitsSettings = {
+  tab: 'units' | 'bases' | 'roman'
+  catId: string
+  fromSym: string
+  toSym: string
+  leftText: string
+  rightText: string
+  active: 'left' | 'right'
+  sig: number
+  bValue: number
+  bTexts: Record<number, string>
+  arbBase: number
+  numText: string
+  romanText: string
+}
+
+const DEFAULTS: ConvertUnitsSettings = {
+  tab: 'units',
+  catId: 'length',
+  fromSym: DEFAULT_PAIR.length[0],
+  toSym: DEFAULT_PAIR.length[1],
+  leftText: '1',
+  rightText: '',
+  active: 'left',
+  sig: 7,
+  bValue: 10,
+  bTexts: { 2: '1010', 8: '12', 10: '10', 16: 'a' },
+  arbBase: 36,
+  numText: '1987',
+  romanText: 'MCMLXXXVII',
 }
 
 const TEMP_TO_C: Record<string, (v: number) => number> = {
@@ -690,14 +729,8 @@ function CategoryChip({ id, name, active, onPick }: { id: string; name: string; 
   )
 }
 
-function UnitsMode() {
-  const [catId, setCatId] = useState('length')
-  const [fromSym, setFromSym] = useState(DEFAULT_PAIR.length[0])
-  const [toSym, setToSym] = useState(DEFAULT_PAIR.length[1])
-  const [leftText, setLeftText] = useState('1')
-  const [rightText, setRightText] = useState('')
-  const [active, setActive] = useState<'left' | 'right'>('left')
-  const [sig, setSig] = useState(7)
+function UnitsMode({ settings, set }: { settings: ConvertUnitsSettings; set: (patch: Partial<ConvertUnitsSettings>) => void }) {
+  const { catId, fromSym, toSym, leftText, rightText, active, sig } = settings
 
   const cat = CATEGORIES.find((c) => c.id === catId) ?? CATEGORIES[0]
   const fromU = findUnit(cat, fromSym)
@@ -705,16 +738,12 @@ function UnitsMode() {
 
   function pickCategory(id: string) {
     const pair = DEFAULT_PAIR[id]
-    setCatId(id)
-    if (pair) {
-      setFromSym(pair[0])
-      setToSym(pair[1])
-    }
+    if (pair) set({ catId: id, fromSym: pair[0], toSym: pair[1] })
+    else set({ catId: id })
   }
 
   function swapUnits() {
-    setFromSym(toSym)
-    setToSym(fromSym)
+    set({ fromSym: toSym, toSym: fromSym })
   }
 
   const srcText = active === 'left' ? leftText : rightText
@@ -741,13 +770,7 @@ function UnitsMode() {
   const overflow = out !== null && !Number.isFinite(out)
 
   const resetUnits = () => {
-    setCatId('length')
-    setFromSym(DEFAULT_PAIR.length[0])
-    setToSym(DEFAULT_PAIR.length[1])
-    setLeftText('1')
-    setRightText('')
-    setActive('left')
-    setSig(7)
+    set({ catId: 'length', fromSym: DEFAULT_PAIR.length[0], toSym: DEFAULT_PAIR.length[1], leftText: '1', rightText: '', active: 'left', sig: 7 })
   }
 
   return (
@@ -775,7 +798,7 @@ function UnitsMode() {
           <Label htmlFor="units-from" className="w-12 shrink-0 text-sm">
             From
           </Label>
-          <Select value={fromU.sym} onValueChange={setFromSym}>
+          <Select value={fromU.sym} onValueChange={(v) => set({ fromSym: v })}>
             <SelectTrigger id="units-from" className="h-11 w-full shrink-0 sm:w-52" aria-label="From unit">
               <SelectValue />
             </SelectTrigger>
@@ -798,13 +821,11 @@ function UnitsMode() {
               aria-label={`Value in ${fromU.name}`}
               aria-invalid={fromError !== ''}
               onChange={(e) => {
-                setLeftText(e.target.value)
-                setActive('left')
+                set({ leftText: e.target.value, active: 'left' })
               }}
               onFocus={() => {
                 if (active !== 'left') {
-                  setLeftText(leftShown)
-                  setActive('left')
+                  set({ leftText: leftShown, active: 'left' })
                 }
               }}
               className="h-11 flex-1 font-mono text-base tabular-nums"
@@ -837,7 +858,7 @@ function UnitsMode() {
           <Label htmlFor="units-to" className="w-12 shrink-0 text-sm">
             To
           </Label>
-          <Select value={toU.sym} onValueChange={setToSym}>
+          <Select value={toU.sym} onValueChange={(v) => set({ toSym: v })}>
             <SelectTrigger id="units-to" className="h-11 w-full shrink-0 sm:w-52" aria-label="To unit">
               <SelectValue />
             </SelectTrigger>
@@ -860,13 +881,11 @@ function UnitsMode() {
               aria-label={`Value in ${toU.name}`}
               aria-invalid={toError !== ''}
               onChange={(e) => {
-                setRightText(e.target.value)
-                setActive('right')
+                set({ rightText: e.target.value, active: 'right' })
               }}
               onFocus={() => {
                 if (active !== 'right') {
-                  setRightText(rightShown)
-                  setActive('right')
+                  set({ rightText: rightShown, active: 'right' })
                 }
               }}
               className="h-11 flex-1 font-mono text-base tabular-nums"
@@ -894,7 +913,7 @@ function UnitsMode() {
           <Label htmlFor="units-sig" className="text-xs text-muted-foreground">
             Significant digits
           </Label>
-          <Select value={String(sig)} onValueChange={(s) => setSig(Number(s))}>
+          <Select value={String(sig)} onValueChange={(s) => set({ sig: Number(s) })}>
             <SelectTrigger id="units-sig" className="h-11 w-24" aria-label="Significant digits">
               <SelectValue />
             </SelectTrigger>
@@ -945,39 +964,31 @@ function UnitsMode() {
         </p>
       )}
 
-      <PrivacyStrip detail="Every unit conversion is computed in this tab — no session, no account, no upload; nothing is sent anywhere." />
+      <PrivacyStrip detail="Every unit conversion is computed in this tab — no session, no account, no upload; nothing is sent anywhere. Your category, units, values and precision choice are saved only in this browser (sow-convertunits-settings-v1), so the page opens where you left it; Clear all resets them." />
     </div>
   )
 }
 
 // ------------------------------------------------------------- bases mode ---
 
-function BasesMode() {
-  const [value, setValue] = useState(10)
-  const [texts, setTexts] = useState<Record<number, string>>({
-    2: '1010',
-    8: '12',
-    10: '10',
-    16: 'a',
-  })
+function BasesMode({ settings, set }: { settings: ConvertUnitsSettings; set: (patch: Partial<ConvertUnitsSettings>) => void }) {
+  const value = settings.bValue
+  const texts = settings.bTexts
+  const arbBase = settings.arbBase
   const [error, setError] = useState<{ base: number; why: string } | null>(null)
-  const [arbBase, setArbBase] = useState(36)
 
   function editBase(base: number, text: string) {
     const res = parseInBase(text, base)
-    setTexts((prev) => {
-      const next = { ...prev, [base]: text }
-      if (res.ok) {
-        const bases = FIXED_BASES.slice()
-        if (bases.indexOf(arbBase) === -1) bases.push(arbBase)
-        for (const b of bases) {
-          if (b !== base) next[b] = fmtInBase(res.v, b)
-        }
-      }
-      return next
-    })
+    const next = { ...texts, [base]: text }
     if (res.ok) {
-      setValue(res.v)
+      const bases = FIXED_BASES.slice()
+      if (bases.indexOf(arbBase) === -1) bases.push(arbBase)
+      for (const b of bases) {
+        if (b !== base) next[b] = fmtInBase(res.v, b)
+      }
+    }
+    set({ bTexts: next, ...(res.ok ? { bValue: res.v } : {}) })
+    if (res.ok) {
       setError(null)
     } else {
       setError(res.why === '' ? null : { base, why: res.why })
@@ -985,15 +996,12 @@ function BasesMode() {
   }
 
   function changeArbBase(b: number) {
-    setArbBase(b)
-    setTexts((prev) => ({ ...prev, [b]: fmtInBase(value, b) }))
+    set({ arbBase: b, bTexts: { ...texts, [b]: fmtInBase(value, b) } })
   }
 
   const resetBases = () => {
-    setValue(10)
-    setTexts({ 2: '1010', 8: '12', 10: '10', 16: 'a' })
+    set({ bValue: DEFAULTS.bValue, bTexts: { ...DEFAULTS.bTexts }, arbBase: DEFAULTS.arbBase })
     setError(null)
-    setArbBase(36)
   }
 
   const bits = bitLength(Math.abs(value))
@@ -1120,16 +1128,15 @@ function BasesMode() {
         </p>
       </div>
 
-      <PrivacyStrip detail="Every base conversion is computed in this tab — no session, no upload; nothing leaves the device." />
+      <PrivacyStrip detail="Every base conversion is computed in this tab — no session, no upload; nothing leaves the device. The digits in each row and your base choices are saved only in this browser (sow-convertunits-settings-v1); Clear all resets them." />
     </div>
   )
 }
 
 // ------------------------------------------------------------- roman mode ---
 
-function RomanMode() {
-  const [numText, setNumText] = useState('1987')
-  const [romanText, setRomanText] = useState('MCMLXXXVII')
+function RomanMode({ settings, set }: { settings: ConvertUnitsSettings; set: (patch: Partial<ConvertUnitsSettings>) => void }) {
+  const { numText, romanText } = settings
 
   const numRes = romanNumCheck(numText)
   const runs = numRes.ok ? romanRuns(numRes.v) : null
@@ -1137,7 +1144,7 @@ function RomanMode() {
 
   const parsed = parseRoman(romanText)
 
-  const resetRoman = () => { setNumText('1987'); setRomanText('MCMLXXXVII') }
+  const resetRoman = () => { set({ numText: DEFAULTS.numText, romanText: DEFAULTS.romanText }) }
 
   return (
     <div className="space-y-4">
@@ -1154,7 +1161,7 @@ function RomanMode() {
             autoComplete="off"
             spellCheck={false}
             aria-invalid={numRes.ok || numRes.why === '' ? false : true}
-            onChange={(e) => setNumText(e.target.value)}
+            onChange={(e) => set({ numText: e.target.value })}
             className="h-11 flex-1 font-mono text-base tabular-nums"
           />
           <CopyButton text={romanOut ?? ''} label="Copy numeral" />
@@ -1194,7 +1201,7 @@ function RomanMode() {
             autoComplete="off"
             spellCheck={false}
             aria-invalid={parsed.ok || parsed.why === '' ? false : true}
-            onChange={(e) => setRomanText(e.target.value)}
+            onChange={(e) => set({ romanText: e.target.value })}
             className="h-11 flex-1 font-mono text-base uppercase"
           />
           <CopyButton text={parsed.ok ? String(parsed.v) : ''} label="Copy number" />
@@ -1223,7 +1230,7 @@ function RomanMode() {
         </Button>
       </div>
 
-      <PrivacyStrip detail="Every numeral check is computed in this tab — no session, no upload; nothing is sent anywhere." />
+      <PrivacyStrip detail="Every numeral check is computed in this tab — no session, no upload; nothing is sent anywhere. The two inputs are saved only in this browser (sow-convertunits-settings-v1); Clear all resets them." />
     </div>
   )
 }
@@ -1231,8 +1238,13 @@ function RomanMode() {
 // ------------------------------------------------------------------ tool ----
 
 export function ConvertUnitsTool() {
+  const [settings, set] = useToolSettings('convertunits', DEFAULTS)
   return (
-    <Tabs defaultValue="units" className="w-full">
+    <Tabs
+      value={settings.tab}
+      onValueChange={(v) => set({ tab: v as ConvertUnitsSettings['tab'] })}
+      className="w-full"
+    >
       <TabsList className="h-11 w-full sm:w-auto">
         <TabsTrigger value="units" className="h-full px-4 sm:px-5">
           Units
@@ -1245,13 +1257,13 @@ export function ConvertUnitsTool() {
         </TabsTrigger>
       </TabsList>
       <TabsContent value="units" className="mt-4">
-        <UnitsMode />
+        <UnitsMode settings={settings} set={set} />
       </TabsContent>
       <TabsContent value="bases" className="mt-4">
-        <BasesMode />
+        <BasesMode settings={settings} set={set} />
       </TabsContent>
       <TabsContent value="roman" className="mt-4">
-        <RomanMode />
+        <RomanMode settings={settings} set={set} />
       </TabsContent>
     </Tabs>
   )

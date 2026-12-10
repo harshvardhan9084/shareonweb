@@ -2,13 +2,15 @@
 
 // Time Zone Studio — convert, world clock, meeting planner. All zone data
 // comes from the browser's own Intl (IANA) database; every conversion is
-// computed locally from the OS zone tables. Nothing is fetched or stored.
+// computed locally from the OS zone tables. Nothing is fetched; the zone
+// picks and planner window persist locally between visits.
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 type Mode = 'convert' | 'compare' | 'clock' | 'planner'
@@ -92,44 +94,62 @@ function city(zone: string): string {
 
 const DEFAULT_TARGETS = ['UTC', 'America/New_York', 'Europe/London', 'Asia/Kolkata', 'Asia/Tokyo']
 
+// Zone picks, the anchor moment and the working-hours window persist under
+// sow-timezone-settings-v1, so a meeting planner reopened tomorrow shows the
+// same cities. The device-dependent defaults (local zone, the current
+// date-time) fill only when nothing was saved. The 1-second tick and the
+// session's add-zone draft stay ephemeral.
+const DEFAULTS = {
+  mode: 'convert' as Mode,
+  sourceZone: '',
+  when: '',
+  targets: [] as string[],
+  clockZones: [] as string[],
+  plannerZones: [] as string[],
+  compareZones: [] as string[],
+  workStart: 9,
+  workEnd: 18,
+}
+
 export function TimeZoneTool() {
-  const [mode, setMode] = useState<Mode>('convert')
+  const [settings, set, { hydrated }] = useToolSettings('timezone', DEFAULTS)
+  const { mode, sourceZone, when, targets, clockZones, plannerZones, compareZones, workStart, workEnd } = settings
   const zones = useMemo(zoneList, [])
   // Neutral first paint: localZone() and new Date() at render time would
   // bake the build machine's zone and clock into the static HTML and
   // mismatch on hydration. Everything device-dependent fills in the
-  // deferred mount probe below.
-  const [sourceZone, setSourceZone] = useState('')
-  const [when, setWhen] = useState('')
-  const [targets, setTargets] = useState<string[]>([])
+  // hydration-gated probe below.
   const [addZone, setAddZone] = useState('')
-  const [clockZones, setClockZones] = useState<string[]>([])
   const [tick, setTick] = useState(() => new Date(0))
-  const [plannerZones, setPlannerZones] = useState<string[]>([])
-  // multi-city comparison — a small, shared-instant table (2–4 cities)
-  const [compareZones, setCompareZones] = useState<string[]>([])
-  const [workStart, setWorkStart] = useState(9)
-  const [workEnd, setWorkEnd] = useState(18)
 
-  // Deferred mount probe (appointment-tool's pattern): fill every
-  // device-dependent state in one task callback, after hydration has
-  // committed the neutral markup.
+  // Deferred probe, gated on the settings draft being restored (the draft's
+  // own restore runs first — both are mount-time task callbacks): fill only
+  // the fields still at their neutral defaults, so saved zone picks survive
+  // and a fresh visitor gets the device-derived panel. setState runs inside
+  // the task callback, never synchronously in the effect body.
+  const probeRanRef = useRef(false)
   useEffect(() => {
+    if (!hydrated || probeRanRef.current) return
+    probeRanRef.current = true
     const t = window.setTimeout(() => {
       const local = localZone()
-      setSourceZone(local)
-      const now = new Date()
-      now.setSeconds(0, 0)
-      const pad = (n: number) => String(n).padStart(2, '0')
-      setWhen(`${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`)
-      setTargets(DEFAULT_TARGETS.filter((z) => z !== local))
-      setClockZones([local, 'America/New_York', 'Europe/London', 'Asia/Tokyo'])
-      setPlannerZones([local, 'America/New_York', 'Asia/Kolkata'].filter((z, i, a) => a.indexOf(z) === i))
-      setCompareZones([local, 'America/New_York', 'Asia/Tokyo'].filter((z, i, a) => a.indexOf(z) === i))
+      const patch: Partial<typeof DEFAULTS> = {}
+      if (sourceZone === '') patch.sourceZone = local
+      if (when === '') {
+        const now = new Date()
+        now.setSeconds(0, 0)
+        const pad = (n: number) => String(n).padStart(2, '0')
+        patch.when = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`
+      }
+      if (targets.length === 0) patch.targets = DEFAULT_TARGETS.filter((z) => z !== local)
+      if (clockZones.length === 0) patch.clockZones = [local, 'America/New_York', 'Europe/London', 'Asia/Tokyo']
+      if (plannerZones.length === 0) patch.plannerZones = [local, 'America/New_York', 'Asia/Kolkata'].filter((z, i, a) => a.indexOf(z) === i)
+      if (compareZones.length === 0) patch.compareZones = [local, 'America/New_York', 'Asia/Tokyo'].filter((z, i, a) => a.indexOf(z) === i)
+      set(patch)
       setTick(new Date())
     }, 0)
     return () => window.clearTimeout(t)
-  }, [])
+  }, [hydrated, sourceZone, when, targets, clockZones, plannerZones, compareZones, set])
 
   // live tick for the world clock and the compare table — ONE interval, so
   // every city row in a view ticks off the same shared instant
@@ -255,7 +275,7 @@ export function TimeZoneTool() {
               key={m.id}
               type="button"
               aria-pressed={mode === m.id}
-              onClick={() => setMode(m.id)}
+              onClick={() => set({ mode: m.id })}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
                 mode === m.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
@@ -272,7 +292,7 @@ export function TimeZoneTool() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="tz-source">From zone</Label>
-                {zoneSelect('tz-source', sourceZone, setSourceZone)}
+                {zoneSelect('tz-source', sourceZone, (v) => set({ sourceZone: v }))}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="tz-when">Date &amp; time (in that zone)</Label>
@@ -280,7 +300,7 @@ export function TimeZoneTool() {
                   id="tz-when"
                   type="datetime-local"
                   value={when}
-                  onChange={(e) => setWhen(e.target.value)}
+                  onChange={(e) => set({ when: e.target.value })}
                   className="h-9 w-full rounded-md border bg-background px-3 text-base font-mono md:text-sm"
                 />
               </div>
@@ -298,7 +318,7 @@ export function TimeZoneTool() {
                   <option key={z} value={z}>{z}</option>
                 ))}
               </select>
-              <Button type="button" variant="outline" size="sm" onClick={() => addToList(targets, setTargets, 12)} disabled={!addZone}>
+              <Button type="button" variant="outline" size="sm" onClick={() => addToList(targets, (v) => set({ targets: v }), 12)} disabled={!addZone}>
                 <Plus className="size-4" aria-hidden="true" /> Add
               </Button>
               {targets.map((z, i) => (
@@ -307,7 +327,7 @@ export function TimeZoneTool() {
                   <button
                     type="button"
                     aria-label={`Remove ${z}`}
-                    onClick={() => removeAt(targets, setTargets, i)}
+                    onClick={() => removeAt(targets, (v) => set({ targets: v }), i)}
                     className="-mr-1.5 -my-2 flex size-9 items-center justify-center"
                   >
                     <X className="size-3" aria-hidden="true" />
@@ -396,7 +416,7 @@ export function TimeZoneTool() {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => addToList(compareZones, setCompareZones, 4)}
+                onClick={() => addToList(compareZones, (v) => set({ compareZones: v }), 4)}
                 disabled={!addZone || compareZones.length >= 4}
                 aria-label="Add the selected city to the comparison"
               >
@@ -449,7 +469,7 @@ export function TimeZoneTool() {
                             <button
                               type="button"
                               aria-label={`Remove ${z} from the comparison`}
-                              onClick={() => removeAt(compareZones, setCompareZones, i)}
+                              onClick={() => removeAt(compareZones, (v) => set({ compareZones: v }), i)}
                               className="text-muted-foreground hover:text-foreground"
                             >
                               <X className="size-3.5" aria-hidden="true" />
@@ -490,7 +510,7 @@ export function TimeZoneTool() {
                   <option key={z} value={z}>{z}</option>
                 ))}
               </select>
-              <Button type="button" variant="outline" size="sm" onClick={() => addToList(clockZones, setClockZones, 12)} disabled={!addZone}>
+              <Button type="button" variant="outline" size="sm" onClick={() => addToList(clockZones, (v) => set({ clockZones: v }), 12)} disabled={!addZone}>
                 <Plus className="size-4" aria-hidden="true" /> Add
               </Button>
             </div>
@@ -505,7 +525,7 @@ export function TimeZoneTool() {
                     <button
                       type="button"
                       aria-label={`Remove ${z}`}
-                      onClick={() => removeAt(clockZones, setClockZones, i)}
+                      onClick={() => removeAt(clockZones, (v) => set({ clockZones: v }), i)}
                       className="absolute right-0 top-0 flex size-9 items-center justify-center text-muted-foreground hover:text-foreground"
                     >
                       <X className="size-3.5" aria-hidden="true" />
@@ -532,13 +552,13 @@ export function TimeZoneTool() {
                 <div key={z} className="relative">
                   <Label htmlFor={`tz-pz-${i}`} className="text-xs text-muted-foreground">Zone {i + 1}</Label>
                   <div className="mt-1.5" id={`tz-pz-${i}`}>
-                    {zoneSelect(`tz-pz-${i}`, z, (v) => setPlannerZones((zs) => zs.map((zz, zi) => (zi === i ? v : zz))))}
+                    {zoneSelect(`tz-pz-${i}`, z, (v) => set({ plannerZones: plannerZones.map((zz, zi) => (zi === i ? v : zz)) }))}
                   </div>
                   {plannerZones.length > 1 && (
                     <button
                       type="button"
                       aria-label={`Remove zone ${i + 1}`}
-                      onClick={() => removeAt(plannerZones, setPlannerZones, i)}
+                      onClick={() => removeAt(plannerZones, (v) => set({ plannerZones: v }), i)}
                       className="absolute -right-0.5 top-5 flex size-9 items-center justify-center text-muted-foreground hover:text-foreground"
                     >
                       <X className="size-3.5" aria-hidden="true" />
@@ -552,7 +572,7 @@ export function TimeZoneTool() {
                 <Label htmlFor="tz-ws" className="text-xs text-muted-foreground">Work starts</Label>
                 <input
                   id="tz-ws" type="number" min={0} max={23} value={workStart}
-                  onChange={(e) => setWorkStart(Math.min(23, Math.max(0, Number(e.target.value) || 0)))}
+                  onChange={(e) => set({ workStart: Math.min(23, Math.max(0, Number(e.target.value) || 0)) })}
                   className="h-9 w-full rounded-md border bg-background px-3 font-mono text-base md:text-sm"
                 />
               </div>
@@ -560,7 +580,7 @@ export function TimeZoneTool() {
                 <Label htmlFor="tz-we" className="text-xs text-muted-foreground">Work ends</Label>
                 <input
                   id="tz-we" type="number" min={0} max={24} value={workEnd}
-                  onChange={(e) => setWorkEnd(Math.min(24, Math.max(0, Number(e.target.value) || 0)))}
+                  onChange={(e) => set({ workEnd: Math.min(24, Math.max(0, Number(e.target.value) || 0)) })}
                   className="h-9 w-full rounded-md border bg-background px-3 font-mono text-base md:text-sm"
                 />
               </div>
@@ -619,7 +639,7 @@ export function TimeZoneTool() {
           </div>
         )}
 
-        <PrivacyStrip detail="Zone data comes from the browser's own Intl database — the same IANA tables your operating system ships — and every conversion is computed on this device. Nothing is fetched from a server and nothing is stored." />
+        <PrivacyStrip detail="Zone data comes from the browser's own Intl database — the same IANA tables your operating system ships — and every conversion is computed on this device. Nothing is fetched from a server. Your zone picks, the anchor moment and the working-hours window are saved only in this browser (sow-timezone-settings-v1)." />
       </div>
     </div>
   )

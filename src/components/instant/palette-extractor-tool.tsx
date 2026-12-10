@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { DropZone, PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 interface Swatch {
   hex: string
@@ -28,6 +29,22 @@ interface Swatch {
 }
 
 const WORK_PIXEL_CAP = 262_144
+
+/** How the extracted swatches are ordered on screen. 'dominance' is the
+ *  extractor's own order (largest share first); 'hue' and 'lightness' re-sort
+ *  the same swatches for palette-building reads. */
+type SortBy = 'dominance' | 'hue' | 'lightness'
+
+/** Analysis + display settings persisted under sow-palette-settings-v1. */
+interface PaletteSettings {
+  count: number
+  sortBy: SortBy
+}
+
+const DEFAULTS: PaletteSettings = {
+  count: 8,
+  sortBy: 'dominance',
+}
 
 const SAMPLES: Array<{ label: string; css: string }> = [
   { label: 'Sunset', css: 'linear-gradient(135deg, #ff9a56 0%, #ff6b6b 30%, #b03a86 65%, #2b1055 100%)' },
@@ -200,7 +217,11 @@ function extract(img: HTMLImageElement, count: number): Swatch[] {
 }
 
 export function PaletteExtractorTool() {
-  const [count, setCount] = useState(8)
+  // Settings memory (sow-palette-settings-v1): the color count and the display
+  // sort restore on reopen. The image and the palette itself never persist —
+  // the palette lives in the URL hash when shared, not in storage.
+  const [settings, set] = useToolSettings<PaletteSettings>('palette', DEFAULTS)
+  const { count, sortBy } = settings
   const [swatches, setSwatches] = useState<Swatch[]>([])
   // True once an image (file or sample) has decoded — keeps the loaded-image UI
   // up even when an extraction comes back empty, so no re-upload is forced.
@@ -377,9 +398,19 @@ export function PaletteExtractorTool() {
     }
   }
 
-  const cssOut = `:root {\n${swatches.map((s, i) => `  --palette-${i + 1}: ${s.hex}; /* ${Math.round(s.share * 100)}% */`).join('\n')}\n}`
+  // The swatches as shown: the extractor's dominance order, or re-sorted by
+  // hue / lightness for palette-building reads. Everything downstream (the
+  // grid, the CSS/JSON exports, copy-all) follows this order, so what you
+  // copy is what you see.
+  const displayedSwatches = useMemo(() => {
+    if (sortBy === 'hue') return [...swatches].sort((a, b) => a.h - b.h)
+    if (sortBy === 'lightness') return [...swatches].sort((a, b) => b.l - a.l)
+    return swatches
+  }, [swatches, sortBy])
+
+  const cssOut = `:root {\n${displayedSwatches.map((s, i) => `  --palette-${i + 1}: ${s.hex}; /* ${Math.round(s.share * 100)}% */`).join('\n')}\n}`
   const jsonOut = JSON.stringify(
-    swatches.map((s) => ({ hex: s.hex, rgb: `rgb(${Math.round(s.r)}, ${Math.round(s.g)}, ${Math.round(s.b)})`, hsl: `hsl(${s.h}, ${s.s}%, ${s.l}%)`, share: +(s.share * 100).toFixed(1) })),
+    displayedSwatches.map((s) => ({ hex: s.hex, rgb: `rgb(${Math.round(s.r)}, ${Math.round(s.g)}, ${Math.round(s.b)})`, hsl: `hsl(${s.h}, ${s.s}%, ${s.l}%)`, share: +(s.share * 100).toFixed(1) })),
     null,
     2,
   )
@@ -528,7 +559,7 @@ export function PaletteExtractorTool() {
             <select
               id="palette-count"
               value={count}
-              onChange={(e) => setCount(Number(e.target.value))}
+              onChange={(e) => set({ count: Number(e.target.value) })}
               className="rounded-md border bg-background px-2 py-1.5 text-sm"
             >
               {[4, 6, 8, 10, 12, 16].map((n) => (
@@ -536,6 +567,19 @@ export function PaletteExtractorTool() {
                   {n}
                 </option>
               ))}
+            </select>
+            <label htmlFor="palette-sort" className="text-sm text-muted-foreground">
+              Sort
+            </label>
+            <select
+              id="palette-sort"
+              value={sortBy}
+              onChange={(e) => set({ sortBy: e.target.value as SortBy })}
+              className="rounded-md border bg-background px-2 py-1.5 text-sm"
+            >
+              <option value="dominance">Dominance</option>
+              <option value="hue">Hue</option>
+              <option value="lightness">Lightness</option>
             </select>
             <Button variant="outline" size="sm" onClick={() => imgRef.current && run(imgRef.current, count)} disabled={busy}>
               <RefreshCw className={`h-4 w-4 mr-1 ${busy ? 'animate-spin' : ''}`} /> Re-extract
@@ -581,7 +625,7 @@ export function PaletteExtractorTool() {
         <Card>
           <CardContent className="p-4 space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {swatches.map((s) => (
+              {displayedSwatches.map((s) => (
                 <div key={s.hex} className="rounded-xl overflow-hidden border" style={{ background: s.hex }}>
                   <div className="h-16" style={{ background: s.hex }} />
                   <div className="p-2" style={{ background: s.hex, color: readableText(s.r, s.g, s.b) }}>
@@ -614,7 +658,7 @@ export function PaletteExtractorTool() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => copyExport(swatches.map((s) => s.hex).join(', '), 'all')}
+                onClick={() => copyExport(displayedSwatches.map((s) => s.hex).join(', '), 'all')}
                 aria-label="Copy every hex value"
               >
                 {copiedExport === 'all' ? <Check className="h-4 w-4 mr-1" /> : <Copy className="h-4 w-4 mr-1" />} Copy all hex
@@ -655,7 +699,7 @@ export function PaletteExtractorTool() {
         </Card>
       )}
 
-      <PrivacyStrip detail="The image is decoded and its pixels are read on a canvas inside this tab — nothing uploads, and the palette is computed from the real pixel data with a median-cut quantizer." />
+      <PrivacyStrip detail="The image is decoded and its pixels are read on a canvas inside this tab — nothing uploads, and the palette is computed from the real pixel data with a median-cut quantizer. Your count and sort choices stay in this browser (sow-palette-settings-v1); your images and palettes never do." />
     </div>
   )
 }

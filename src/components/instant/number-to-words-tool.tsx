@@ -8,8 +8,21 @@
 
 import { useMemo, useState } from 'react'
 import { Banknote } from 'lucide-react'
+import { Switch } from '@/components/ui/switch'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
+
+type System = 'intl' | 'indian'
+
+// Persisted control settings (sow-n2w-settings-v1): numbering system,
+// currency framing and cheque-line case. The amount itself is tab memory
+// only.
+const DEFAULTS = {
+  system: 'intl' as System,
+  currency: 'usd',
+  uppercase: false,
+}
 
 const ONES = [
   'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
@@ -83,8 +96,6 @@ function intToWordsIntl(n: number): string {
   return parts.filter(Boolean).join(' ').trim()
 }
 
-type System = 'intl' | 'indian'
-
 interface CurrencyStyle {
   id: string
   label: string
@@ -105,9 +116,12 @@ const CURRENCIES: CurrencyStyle[] = [
 const MAX_INT = Number.MAX_SAFE_INTEGER // 9,007,199,254,740,991
 
 export function NumberToWordsTool() {
+  // System, currency and case persist (sow-n2w-settings-v1); the amount is
+  // tab memory.
+  const [settings, set] = useToolSettings('n2w', DEFAULTS)
+  const system = settings.system
+  const currency = settings.currency
   const [input, setInput] = useState('1234567.89')
-  const [system, setSystem] = useState<System>('intl')
-  const [currency, setCurrency] = useState('usd')
 
   const result = useMemo(() => {
     const raw = input.trim().replace(/,/g, '').replace(/^\$/, '').replace(/[₹€£]/, '')
@@ -178,7 +192,7 @@ export function NumberToWordsTool() {
                 <button
                   key={key}
                   type="button"
-                  onClick={() => setSystem(key)}
+                  onClick={() => set({ system: key })}
                   aria-pressed={system === key}
                   className={cn(
                     'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
@@ -208,7 +222,7 @@ export function NumberToWordsTool() {
             <button
               key={c.id}
               type="button"
-              onClick={() => setCurrency(c.id)}
+              onClick={() => set({ currency: c.id })}
               aria-pressed={currency === c.id}
               className={cn(
                 'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
@@ -220,6 +234,10 @@ export function NumberToWordsTool() {
               {c.label}
             </button>
           ))}
+          <label className="flex items-center gap-2.5 pl-2 text-sm">
+            <Switch checked={settings.uppercase} onCheckedChange={(v) => set({ uppercase: v })} aria-label="Print the cheque line in capitals" />
+            <span className="text-xs">CAPITALS</span>
+          </label>
         </div>
       </div>
 
@@ -238,7 +256,7 @@ export function NumberToWordsTool() {
             <div className="min-w-0">
               <p className="text-xs font-semibold text-muted-foreground">Cheque line</p>
               <p className="mt-1 break-words text-lg font-semibold leading-snug" data-testid="money-line">
-                {result.moneyLine}
+                {settings.uppercase ? result.moneyLine.toUpperCase() : result.moneyLine}
               </p>
             </div>
           </div>
@@ -259,7 +277,7 @@ export function NumberToWordsTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="The conversion runs on this device: the number you type never leaves this tab, and the words are built by the mapping rules on this page — no dictionary service, no submission." />
+      <PrivacyStrip detail="The conversion runs on this device: the number you type never leaves this tab, and the words are built by the mapping rules on this page — no dictionary service, no submission. Your system, currency and case choices persist in this browser (sow-n2w-settings-v1); the amounts themselves never do." />
     </div>
   )
 }

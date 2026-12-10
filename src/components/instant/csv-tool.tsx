@@ -9,6 +9,7 @@
 import { useMemo, useState } from 'react'
 import { Download } from 'lucide-react'
 import { toast } from 'sonner'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -18,6 +19,35 @@ import { cn } from '@/lib/utils'
 
 type Dir = 'csv2json' | 'json2csv'
 type Delim = ',' | ';' | '\t' | '|'
+type QuoteChar = '"' | "'"
+
+// Q1 settings memory: every control restores where it was left, so the next
+// conversion never needs re-entry. The pasted text itself is not persisted —
+// the demo sample below is only the first-visit starting point.
+interface CsvSettings {
+  dir: Dir
+  delimChoice: DelimChoice
+  quote: QuoteChar
+  hasHeader: boolean
+  inferTypes: boolean
+  outputFormat: 'pretty' | 'compact'
+  previewRows: number
+}
+
+const DEFAULTS: CsvSettings = {
+  dir: 'csv2json',
+  delimChoice: 'auto',
+  quote: '"',
+  hasHeader: true,
+  inferTypes: true,
+  outputFormat: 'pretty',
+  previewRows: 50,
+}
+
+const QUOTES: Array<{ id: QuoteChar; label: string }> = [
+  { id: '"', label: 'Double " (RFC 4180)' },
+  { id: "'", label: "Single '" },
+]
 
 const DELIMS: Array<{ id: Delim; label: string }> = [
   { id: ',', label: 'Comma ,' },
@@ -97,7 +127,7 @@ interface ParseResult {
  *  A leading UTF-8 BOM is stripped first: Excel-exported CSV starts with
  *  U+FEFF, and left in place it would glue itself onto the first header
  *  (`"\uFEFFname"`), breaking every obj.name lookup downstream. */
-function parseCsv(raw: string, delim: Delim): ParseResult {
+function parseCsv(raw: string, delim: Delim, quote: QuoteChar): ParseResult {
   const src = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw
   const rows: string[][] = []
   const warnings: string[] = []
@@ -118,8 +148,8 @@ function parseCsv(raw: string, delim: Delim): ParseResult {
   while (i < src.length) {
     const c = src[i]
     if (inQuotes) {
-      if (c === '"') {
-        if (src[i + 1] === '"') { field += '"'; i += 2; continue }
+      if (c === quote) {
+        if (src[i + 1] === quote) { field += quote; i += 2; continue }
         inQuotes = false
         i++
         continue
@@ -129,7 +159,7 @@ function parseCsv(raw: string, delim: Delim): ParseResult {
       i++
       continue
     }
-    if (c === '"') {
+    if (c === quote) {
       if (field === '') {
         inQuotes = true
         fieldStartLine = line
@@ -138,7 +168,7 @@ function parseCsv(raw: string, delim: Delim): ParseResult {
       }
       // quote in the middle of an unquoted field — keep it, warn
       warnings.push(`Line ${line}: a quote appears inside an unquoted field; kept as literal text.`)
-      field += '"'
+      field += quote
       i++
       continue
     }
@@ -160,10 +190,10 @@ function parseCsv(raw: string, delim: Delim): ParseResult {
 }
 
 /** CSV-escape a field when the target delimiter or structure demands it. */
-function csvEscape(v: string, delim: Delim): string {
+function csvEscape(v: string, delim: Delim, quote: QuoteChar): string {
   const s = String(v)
-  if (s.includes('"') || s.includes(delim) || s.includes('\n') || s.includes('\r')) {
-    return `"${s.replace(/"/g, '""')}"`
+  if (s.includes(quote) || s.includes(delim) || s.includes('\n') || s.includes('\r')) {
+    return `${quote}${s.replaceAll(quote, quote + quote)}${quote}`
   }
   return s
 }
@@ -196,10 +226,8 @@ interface GridResult {
 }
 
 export function CsvTool() {
-  const [dir, setDir] = useState<Dir>('csv2json')
-  const [delimChoice, setDelimChoice] = useState<DelimChoice>('auto')
-  const [hasHeader, setHasHeader] = useState(true)
-  const [inferTypes, setInferTypes] = useState(true)
+  const [settings, set] = useToolSettings<CsvSettings>('csv', DEFAULTS)
+  const { dir, delimChoice, quote, hasHeader, inferTypes, outputFormat, previewRows } = settings
   const [input, setInput] = useState('name,role,tags\n"Asha, senior",lead,"on-call,\n rotations"\nBen,reviewer,\nChen,reviewer,')
   const [copied, setCopied] = useState(false)
 
@@ -211,7 +239,7 @@ export function CsvTool() {
   // ----------------------------------------------------------- csv → json --
   const grid = useMemo<GridResult | null>(() => {
     if (dir !== 'csv2json' || input.trim() === '') return null
-    const { rows, warnings } = parseCsv(input, delim)
+    const { rows, warnings } = parseCsv(input, delim, quote)
     if (rows.length === 0) return { headers: [], rows: [], warnings }
     const width = Math.max(...rows.map((r) => r.length))
     const headers = hasHeader
@@ -219,7 +247,7 @@ export function CsvTool() {
       : Array.from({ length: width }, (_, i) => `column_${i + 1}`)
     const body = hasHeader ? rows.slice(1) : rows
     return { headers, rows: body, warnings }
-  }, [dir, input, delim, hasHeader])
+  }, [dir, input, delim, quote, hasHeader])
 
   const jsonOut = useMemo(() => {
     if (!grid || grid.rows.length === 0) return ''
@@ -231,8 +259,8 @@ export function CsvTool() {
       })
       return obj
     })
-    return JSON.stringify(objects, null, 2)
-  }, [grid, inferTypes])
+    return JSON.stringify(objects, null, outputFormat === 'compact' ? 0 : 2)
+  }, [grid, inferTypes, outputFormat])
 
   // ----------------------------------------------------------- json → csv --
   const jsonParsed = useMemo(() => {
@@ -283,10 +311,10 @@ export function CsvTool() {
 
   const csvOut = useMemo(() => {
     if (!jsonParsed.ok || csvHeaders.length === 0) return ''
-    const head = csvHeaders.map((h) => csvEscape(h, delim)).join(delim)
-    const body = csvRows.map((r) => r.map((cell) => csvEscape(cell, delim)).join(delim)).join('\n')
+    const head = csvHeaders.map((h) => csvEscape(h, delim, quote)).join(delim)
+    const body = csvRows.map((r) => r.map((cell) => csvEscape(cell, delim, quote)).join(delim)).join('\n')
     return body ? `${head}\n${body}` : head
-  }, [jsonParsed, csvHeaders, csvRows, delim])
+  }, [jsonParsed, csvHeaders, csvRows, delim, quote])
 
   // -------------------------------------------------------------- exports --
 
@@ -312,7 +340,8 @@ export function CsvTool() {
     setTimeout(() => URL.revokeObjectURL(url), 5000)
   }
 
-  const previewRows = dir === 'csv2json' ? (grid?.rows ?? []).slice(0, 50) : csvRows.slice(0, 50)
+  const previewLimit = previewRows
+  const previewRowsShown = dir === 'csv2json' ? (grid?.rows ?? []).slice(0, previewLimit) : csvRows.slice(0, previewLimit)
   const previewHeaders = dir === 'csv2json' ? (grid?.headers ?? []) : csvHeaders
   const outputText = dir === 'csv2json' ? jsonOut : csvOut
   const outputValid = dir === 'csv2json' ? grid !== null && grid.rows.length > 0 : jsonParsed.ok && csvHeaders.length > 0
@@ -330,7 +359,7 @@ export function CsvTool() {
               key={m.id}
               type="button"
               aria-pressed={dir === m.id}
-              onClick={() => setDir(m.id)}
+              onClick={() => set({ dir: m.id })}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
                 dir === m.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
@@ -346,13 +375,39 @@ export function CsvTool() {
                 <select
                   id="csv-delim"
                   value={delimChoice}
-                  onChange={(e) => setDelimChoice(e.target.value as DelimChoice)}
+                  onChange={(e) => set({ delimChoice: e.target.value as DelimChoice })}
                   className="h-9 rounded-lg border bg-background px-2 text-base md:text-sm"
                 >
                   <option value="auto">Auto-detect</option>
                   {DELIMS.map((d) => (
                     <option key={d.id} value={d.id}>{d.label}</option>
                   ))}
+                </select>
+              </div>
+              <div className="flex items-center gap-2">
+                <Label htmlFor="csv-quote" className="text-xs text-muted-foreground">Quote</Label>
+                <select
+                  id="csv-quote"
+                  value={quote}
+                  onChange={(e) => set({ quote: e.target.value as QuoteChar })}
+                  className="h-9 rounded-lg border bg-background px-2 text-base md:text-sm"
+                >
+                  {QUOTES.map((q) => (
+                    <option key={q.id} value={q.id}>{q.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex items-center gap-2">
+                <Label htmlFor="csv-preview-rows" className="text-xs text-muted-foreground">Preview rows</Label>
+                <select
+                  id="csv-preview-rows"
+                  value={String(previewRows)}
+                  onChange={(e) => set({ previewRows: Number(e.target.value) })}
+                  className="h-9 rounded-lg border bg-background px-2 text-base md:text-sm"
+                >
+                  <option value="10">10</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
                 </select>
               </div>
               {delimChoice === 'auto' && input.trim() !== '' && (
@@ -363,13 +418,13 @@ export function CsvTool() {
             </div>
             {dir === 'csv2json' && (
               <label className="flex items-center gap-2 text-xs">
-                <Switch checked={hasHeader} onCheckedChange={setHasHeader} aria-label="First row is headers" />
+                <Switch checked={hasHeader} onCheckedChange={(v) => set({ hasHeader: v })} aria-label="First row is headers" />
                 <span>First row = headers</span>
               </label>
             )}
             {dir === 'csv2json' && (
               <label className="flex items-center gap-2 text-xs">
-                <Switch checked={inferTypes} onCheckedChange={setInferTypes} aria-label="Infer types" />
+                <Switch checked={inferTypes} onCheckedChange={(v) => set({ inferTypes: v })} aria-label="Infer types" />
                 <span>Infer types</span>
               </label>
             )}
@@ -403,7 +458,7 @@ export function CsvTool() {
           </ul>
         )}
 
-        <PrivacyStrip detail="The parser runs in this tab — RFC 4180 quoted fields, escaped quotes, embedded newlines, your chosen delimiter. Nothing is uploaded, nothing is stored." />
+        <PrivacyStrip detail="The parser runs in this tab — RFC 4180 quoted fields, escaped quotes, embedded newlines, your chosen delimiter and quote character. Nothing is uploaded. Only your panel choices (delimiter, quote, direction, output format, preview rows) persist in this browser as sow-csv-settings-v1 — the text you paste is never stored." />
       </div>
 
       {/* grid preview */}
@@ -415,7 +470,7 @@ export function CsvTool() {
               {dir === 'csv2json'
                 ? `${(grid?.rows.length ?? 0).toLocaleString('en-US')} rows × ${grid?.headers.length ?? 0} columns`
                 : `${csvRows.length.toLocaleString('en-US')} rows × ${csvHeaders.length} columns (union of all keys)`}
-              {previewRows.length < (dir === 'csv2json' ? grid?.rows.length ?? 0 : csvRows.length) ? ' — first 50 shown' : ''}
+              {previewRowsShown.length < (dir === 'csv2json' ? grid?.rows.length ?? 0 : csvRows.length) ? ` — first ${previewLimit} shown` : ''}
             </span>
           </div>
           <div className="max-h-96 overflow-auto">
@@ -429,7 +484,7 @@ export function CsvTool() {
                 </tr>
               </thead>
               <tbody>
-                {previewRows.map((r, ri) => (
+                {previewRowsShown.map((r, ri) => (
                   <tr key={ri} className="hover:bg-muted/40">
                     <td className="border-b px-3 py-1.5 text-xs text-muted-foreground tabular-nums">{ri + 1}</td>
                     {previewHeaders.map((_, ci) => (
@@ -450,6 +505,20 @@ export function CsvTool() {
         <div className="rounded-xl border bg-card">
           <div className="flex items-center gap-2 border-b px-4 py-2.5">
             <h2 className="text-sm font-semibold">Output</h2>
+            {dir === 'csv2json' && (
+              <div className="flex items-center gap-2">
+                <Label htmlFor="csv-out-format" className="text-xs text-muted-foreground">JSON format</Label>
+                <select
+                  id="csv-out-format"
+                  value={outputFormat}
+                  onChange={(e) => set({ outputFormat: e.target.value as 'pretty' | 'compact' })}
+                  className="h-8 rounded-lg border bg-background px-2 text-base md:text-sm"
+                >
+                  <option value="pretty">Pretty (indented)</option>
+                  <option value="compact">Compact (one line)</option>
+                </select>
+              </div>
+            )}
             <div className="ml-auto flex gap-2">
               <Button type="button" variant="outline" size="sm" onClick={() => copy(outputText)}>
                 {copied ? 'Copied' : 'Copy'}

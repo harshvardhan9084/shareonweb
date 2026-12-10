@@ -28,12 +28,21 @@ import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 interface Preset {
   name: string
   hex: string
 }
+
+// Light preferences persist under sow-screenlight-settings-v1: the color,
+// the hex draft, brightness, the auto-close timer and the strobe settings —
+// reopening the lamp restores the same light. A color choice is not a
+// secret. The ON/OFF SESSION ITSELF IS NEVER RESTORED: a light that turns
+// itself on over the user's shoulder after a reload would be hostile.
+// (There is no separate color-temperature control — warmth lives in the
+// preset colors.)
 
 const PRESETS: Preset[] = [
   { name: 'White', hex: '#ffffff' },
@@ -45,6 +54,15 @@ const PRESETS: Preset[] = [
 ]
 
 const TIMER_OPTIONS = [0, 5, 15, 30, 60]
+
+const DEFAULTS = {
+  color: '#ffffff',
+  hexDraft: '#ffffff',
+  brightness: 100,
+  timerMinutes: 0,
+  strobe: false,
+  strobeHz: 4,
+}
 
 /** Accept #rgb or #rrggbb (leading # optional) and normalize to lowercase
  *  #rrggbb; null when the text is not a color. */
@@ -66,20 +84,17 @@ function cycleColor(hex: string, dir: 1 | -1): string {
 }
 
 export function ScreenLightTool() {
-  const [color, setColor] = useState('#ffffff')
-  // The hex text field's draft is kept in sync at every mutation point
-  // (swatch, picker, valid hex typing, preset cycling) rather than by a
-  // sync effect — setState never runs synchronously inside an effect body.
-  const [hexDraft, setHexDraft] = useState('#ffffff')
-  const [brightness, setBrightness] = useState(100)
-  // 0 = off; otherwise minutes until the light closes itself.
-  const [timerMinutes, setTimerMinutes] = useState(0)
+  const [settings, set] = useToolSettings('screenlight', DEFAULTS)
+  const { color, brightness, timerMinutes, strobe, strobeHz } = settings
+  // The hex text field's draft is persisted too (it is part of the last
+  // choice); it is kept in sync at every mutation point (swatch, picker,
+  // valid hex typing, preset cycling) rather than by a sync effect —
+  // setState never runs synchronously inside an effect body.
+  const hexDraft = settings.hexDraft
   const [active, setActive] = useState(false)
   // Strobe: when on, the overlay alternates the current color with black at
   // strobeHz flashes per second; strobeOn is which phase it is in right now.
-  const [strobe, setStrobe] = useState(false)
   const [strobeOn, setStrobeOn] = useState(false)
-  const [strobeHz, setStrobeHz] = useState(4)
   // Fullscreen capability and the document's fullscreen state are probed
   // after mount (the deferred-probe pattern): these pages are
   // server-rendered, and a render-time check would mismatch.
@@ -92,9 +107,8 @@ export function ScreenLightTool() {
   const hexInvalid = normalizeHex(hexDraft) === null
 
   const applyColor = useCallback((hex: string) => {
-    setColor(hex)
-    setHexDraft(hex)
-  }, [])
+    set({ color: hex, hexDraft: hex })
+  }, [set])
 
   const stepPreset = useCallback(
     (dir: 1 | -1) => {
@@ -128,9 +142,9 @@ export function ScreenLightTool() {
   // Turning strobe off ends the black phase immediately, so the plain color
   // and the brightness dimmer resume without waiting for a timer tick.
   const toggleStrobe = useCallback((on: boolean) => {
-    setStrobe(on)
+    set({ strobe: on })
     if (!on) setStrobeOn(false)
-  }, [])
+  }, [set])
 
   // Hand keyboard focus to the light once it exists, so Tab continues from
   // the overlay instead of the controls now hidden behind it. Deferred with
@@ -278,9 +292,8 @@ export function ScreenLightTool() {
               value={hexDraft}
               onChange={(e) => {
                 const raw = e.target.value
-                setHexDraft(raw)
                 const normalized = normalizeHex(raw)
-                if (normalized) setColor(normalized)
+                set({ hexDraft: raw, ...(normalized ? { color: normalized } : {}) })
               }}
               aria-invalid={hexInvalid}
               aria-describedby="screen-light-hex-hint"
@@ -315,13 +328,13 @@ export function ScreenLightTool() {
               max={100}
               step={1}
               value={[brightness]}
-              onValueChange={([v]) => setBrightness(v)}
+              onValueChange={([v]) => set({ brightness: v })}
               className="mt-3"
             />
           </div>
           <div>
             <Label htmlFor="screen-light-timer">Auto-close timer</Label>
-            <Select value={String(timerMinutes)} onValueChange={(v) => setTimerMinutes(Number(v))}>
+            <Select value={String(timerMinutes)} onValueChange={(v) => set({ timerMinutes: Number(v) })}>
               <SelectTrigger
                 id="screen-light-timer"
                 data-testid="screen-light-timer"
@@ -370,7 +383,7 @@ export function ScreenLightTool() {
               max={10}
               step={1}
               value={[strobeHz]}
-              onValueChange={([v]) => setStrobeHz(v)}
+              onValueChange={([v]) => set({ strobeHz: v })}
               className="mt-3"
             />
           </div>
@@ -430,7 +443,7 @@ export function ScreenLightTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="Works offline, nothing is sent: the light is just this tab painting a color — no account, no upload, no network call." />
+      <PrivacyStrip detail="Works offline, nothing is sent: the light is just this tab painting a color. Your color, brightness, timer and strobe choices are saved only in this browser (sow-screenlight-settings-v1) — the light itself never turns back on by itself after a reload." />
       <p className="text-xs text-muted-foreground">
         The light is this tab rendering a color — it cannot change your device's backlight brightness.
       </p>

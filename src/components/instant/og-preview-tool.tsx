@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 // ------------------------------------------------------------------- types
 
@@ -36,6 +37,13 @@ const PLATFORMS: Array<{ key: Platform; label: string; note: string }> = [
   { key: 'facebook', label: 'Facebook', note: 'link card — image at 1.91 : 1' },
   { key: 'linkedin', label: 'LinkedIn', note: '1.91 : 1, tighter center crop and shorter text' },
 ]
+
+// Persisted control settings (sow-ogpreview-settings-v1): the last card
+// frame you looked at. The URL you check is not stored — it is typed or
+// pasted per visit, and the server fetch keeps no record either.
+const DEFAULTS = {
+  platform: 'facebook' as Platform,
+}
 
 interface TagRow {
   tag: string
@@ -114,6 +122,10 @@ function NotSet({ label = 'not set' }: { label?: string }) {
 // --------------------------------------------------------------- component
 
 export function OgPreviewTool() {
+  // The card frame choice persists (sow-ogpreview-settings-v1); the URL is
+  // per-visit input, never stored.
+  const [settings, setPlatformSetting] = useToolSettings('ogpreview', DEFAULTS)
+  const platform = settings.platform
   const [urlInput, setUrlInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -122,7 +134,6 @@ export function OgPreviewTool() {
   const [copied, setCopied] = useState(false)
   const [imgFailed, setImgFailed] = useState(false)
   const [favFailed, setFavFailed] = useState(false)
-  const [platform, setPlatform] = useState<Platform>('facebook')
 
   const run = async () => {
     const target = normalizeUrl(urlInput)
@@ -273,7 +284,7 @@ export function OgPreviewTool() {
             </p>
           )}
         </div>
-        <PrivacyStrip detail="The URL is fetched once by ShareOnWeb's server only to read its public meta tags — nothing is stored, and the page itself is never proxied to you." />
+        <PrivacyStrip detail="The URL is fetched once by ShareOnWeb's server only to read its public meta tags — nothing is stored, and the page itself is never proxied to you. Your card platform choice persists in this browser (sow-ogpreview-settings-v1); the URL never does." />
       </div>
 
       {/* ------------------------------------------------------- previews */}
@@ -309,7 +320,7 @@ export function OgPreviewTool() {
                     aria-pressed={platform === p.key}
                     aria-label={`${p.label} card preview — ${p.note}`}
                     title={p.note}
-                    onClick={() => setPlatform(p.key)}
+                    onClick={() => setPlatformSetting({ platform: p.key })}
                     data-testid={`og-platform-${p.key}`}
                     className={
                       platform === p.key

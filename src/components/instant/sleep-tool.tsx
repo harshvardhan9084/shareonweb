@@ -8,14 +8,35 @@
 // whole number of cycles from the moment you lie down. The page says plainly
 // that cycle length varies between people and this is not medical advice.
 
-import { useState } from 'react'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 const CYCLE_MIN = 90
+
+/** The planner's inputs, persisted between visits (sow-sleep-settings-v1):
+ *  direction, anchor time and fall-asleep latency restore where they were
+ *  left, so tomorrow's check is a look, not a re-entry. This tool is a
+ *  planner, not a sound player — there is no audio here to prove, and the
+ *  computed table itself is the visible result (aria-live below). */
+interface SleepSettings {
+  mode: 'bed' | 'wake'
+  wakeAt: string
+  bedAt: string
+  latency: string
+}
+
+// Module-scope constant: the hook merges stored settings over it and its
+// identity is part of the hook's memo deps — never inline an object literal.
+const DEFAULTS: SleepSettings = {
+  mode: 'bed',
+  wakeAt: '07:00',
+  bedAt: '23:00',
+  latency: '15',
+}
 
 /** HH:MM local time -> minutes since midnight. */
 function toMinutes(hhmm: string): number {
@@ -74,10 +95,10 @@ function rowsFor(baseMinutes: number, latency: number, direction: 'bed' | 'wake'
 }
 
 export function SleepTool() {
-  const [mode, setMode] = useState<'bed' | 'wake'>('bed')
-  const [wakeAt, setWakeAt] = useState('07:00')
-  const [bedAt, setBedAt] = useState('23:00')
-  const [latency, setLatency] = useState('15')
+  // planner inputs, persisted in this browser (sow-sleep-settings-v1) and
+  // restored on mount — reopening the planner never re-enters the alarm time
+  const [settings, set] = useToolSettings('sleep', DEFAULTS)
+  const { mode, wakeAt, bedAt, latency } = settings
 
   const lat = Number.parseInt(latency, 10)
   const latValid = Number.isFinite(lat) && lat >= 0 && lat <= 120
@@ -98,7 +119,7 @@ export function SleepTool() {
           size="sm"
           variant={mode === 'bed' ? 'default' : 'outline'}
           aria-pressed={mode === 'bed'}
-          onClick={() => setMode('bed')}
+          onClick={() => set({ mode: 'bed' })}
         >
           I want to wake up at…
         </Button>
@@ -107,7 +128,7 @@ export function SleepTool() {
           size="sm"
           variant={mode === 'wake' ? 'default' : 'outline'}
           aria-pressed={mode === 'wake'}
-          onClick={() => setMode('wake')}
+          onClick={() => set({ mode: 'wake' })}
         >
           I am going to bed now…
         </Button>
@@ -121,20 +142,20 @@ export function SleepTool() {
               id="sleep-wake"
               type="time"
               value={wakeAt}
-              onChange={(e) => setWakeAt(e.target.value)}
+              onChange={(e) => set({ wakeAt: e.target.value })}
             />
           </div>
         ) : (
           <div className="space-y-1.5">
             <Label htmlFor="sleep-bed">Lights-out time</Label>
             <div className="flex gap-2">
-              <Input id="sleep-bed" type="time" value={bedAt} onChange={(e) => setBedAt(e.target.value)} />
+              <Input id="sleep-bed" type="time" value={bedAt} onChange={(e) => set({ bedAt: e.target.value })} />
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 className="shrink-0"
-                onClick={() => setBedAt(nowHHMM())}
+                onClick={() => set({ bedAt: nowHHMM() })}
               >
                 Use current time
               </Button>
@@ -148,7 +169,7 @@ export function SleepTool() {
             type="text"
             inputMode="numeric"
             value={latency}
-            onChange={(e) => setLatency(e.target.value)}
+            onChange={(e) => set({ latency: e.target.value })}
           />
         </div>
         <div className="flex items-end">
@@ -197,7 +218,7 @@ export function SleepTool() {
         not medical advice, and persistent sleep problems belong with a doctor, not a calculator.
       </p>
 
-      <PrivacyStrip detail="Times are computed in this tab from what you type — the “use current time” button reads the clock on your device and nothing is stored or sent." />
+      <PrivacyStrip detail="Times are computed in this tab from what you type — the “use current time” button reads the clock on your device, and nothing is sent anywhere. Your planner inputs stay in this browser (sow-sleep-settings-v1); nothing else is stored." />
     </div>
   )
 }

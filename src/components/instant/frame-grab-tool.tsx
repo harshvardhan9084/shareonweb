@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { downloadBlob, DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
 import { TwoStepClear } from '@/components/instant/two-step-clear'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 interface Frame {
   t: number
@@ -19,6 +20,35 @@ interface Frame {
   width: number
   height: number
   size: number
+  ext: string
+}
+
+/** The grabber's settings, persisted between visits (sow-framegrab-settings-v1):
+ *  output format, lossy-encode quality, sweep spacing and scale restore where
+ *  they were left. The video and the grabbed-frame tray are payloads/session
+ *  state, never persisted. */
+type GrabFormat = 'png' | 'jpeg' | 'webp'
+
+interface FrameGrabSettings {
+  format: GrabFormat
+  quality: number
+  sweepEvery: number
+  sweepCount: number
+  scale: number
+}
+
+// Module-scope constant: the hook merges stored settings over it and its
+// identity is part of the hook's memo deps — never inline an object literal.
+const DEFAULTS: FrameGrabSettings = {
+  format: 'png',
+  quality: 0.9,
+  sweepEvery: 1,
+  sweepCount: 0,
+  scale: 1,
+}
+
+function grabMime(format: GrabFormat): string {
+  return format === 'png' ? 'image/png' : format === 'jpeg' ? 'image/jpeg' : 'image/webp'
 }
 
 // The tray keeps the newest frames only; anything sliced off is revoked.
@@ -38,9 +68,12 @@ export function FrameGrabTool() {
   const [dims, setDims] = useState<{ w: number; h: number } | null>(null)
   const [current, setCurrent] = useState(0)
   const [frames, setFrames] = useState<Frame[]>([])
-  const [sweepEvery, setSweepEvery] = useState(1)
-  const [sweepCount, setSweepCount] = useState(0) // 0 = use interval mode
-  const [scale, setScale] = useState(1)
+
+  // grabber settings, persisted in this browser (sow-framegrab-settings-v1)
+  // and restored on mount — a second sweep never re-enters its controls
+  const [settings, set] = useToolSettings('framegrab', DEFAULTS)
+  const { format, quality, sweepEvery, sweepCount, scale } = settings
+
   const videoRef = useRef<HTMLVideoElement>(null)
   const urlRef = useRef<string | null>(null)
   const nextIdRef = useRef(0)
@@ -87,41 +120,50 @@ export function FrameGrabTool() {
     for (const f of doomed) URL.revokeObjectURL(f.url)
   })
 
-  // grab the frame currently under the playhead of the visible video element
-  const grabAt = useCallback(async (video: HTMLVideoElement, t: number, outScale: number): Promise<Frame> => {
-    await new Promise<void>((resolve) => {
-      const done = () => {
-        video.removeEventListener('seeked', done)
-        resolve()
+  // grab the frame currently under the playhead of the visible video element,
+  // encoded in the persisted format (lossy formats take the quality factor)
+  const grabAt = useCallback(
+    async (video: HTMLVideoElement, t: number, outScale: number): Promise<Frame> => {
+      await new Promise<void>((resolve) => {
+        const done = () => {
+          video.removeEventListener('seeked', done)
+          resolve()
+        }
+        video.addEventListener('seeked', done)
+        video.currentTime = Math.min(t, Math.max(0, video.duration - 0.01))
+        // fallback resolve in case the seeked event is swallowed
+        setTimeout(() => {
+          video.removeEventListener('seeked', done)
+          resolve()
+        }, 3000)
+      })
+      const w = Math.max(2, Math.round(video.videoWidth * outScale))
+      const h = Math.max(2, Math.round(video.videoHeight * outScale))
+      const canvas = document.createElement('canvas')
+      canvas.width = w
+      canvas.height = h
+      const ctx = canvas.getContext('2d')
+      if (!ctx) throw new Error('Canvas is unavailable in this browser.')
+      ctx.drawImage(video, 0, 0, w, h)
+      const blob = await new Promise<Blob>((resolve, reject) =>
+        canvas.toBlob(
+          (b) => (b ? resolve(b) : reject(new Error(`${format.toUpperCase()} encoding failed.`))),
+          grabMime(format),
+          format === 'png' ? undefined : quality,
+        ),
+      )
+      return {
+        t,
+        blob,
+        url: URL.createObjectURL(blob),
+        width: w,
+        height: h,
+        size: blob.size,
+        ext: format,
       }
-      video.addEventListener('seeked', done)
-      video.currentTime = Math.min(t, Math.max(0, video.duration - 0.01))
-      // fallback resolve in case the seeked event is swallowed
-      setTimeout(() => {
-        video.removeEventListener('seeked', done)
-        resolve()
-      }, 3000)
-    })
-    const w = Math.max(2, Math.round(video.videoWidth * outScale))
-    const h = Math.max(2, Math.round(video.videoHeight * outScale))
-    const canvas = document.createElement('canvas')
-    canvas.width = w
-    canvas.height = h
-    const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('Canvas is unavailable in this browser.')
-    ctx.drawImage(video, 0, 0, w, h)
-    const blob = await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG encoding failed.'))), 'image/png'),
-    )
-    return {
-      t,
-      blob,
-      url: URL.createObjectURL(blob),
-      width: w,
-      height: h,
-      size: blob.size,
-    }
-  }, [])
+    },
+    [format, quality],
+  )
 
   const onVideo = useCallback(
     async (files: File[]) => {
@@ -229,6 +271,8 @@ export function FrameGrabTool() {
       for (let t = sweepEvery / 2; t < video.duration; t += sweepEvery) times.push(t)
       if (!times.length) times.push(video.duration / 2)
     }
+    // first grab carries nothing extra — the sweep shares grabAt's format and
+    // quality plumbing, so every tile encodes in the persisted format
     const taken: Frame[] = []
     // An aborted sweep's frames were never adopted into state — their blob
     // URLs are orphans only this function knows about, so release them here.
@@ -278,7 +322,7 @@ export function FrameGrabTool() {
     try {
       const { default: JSZip } = await import('jszip')
       const zip = new JSZip()
-      for (const f of frames) zip.file(`frame-${f.t.toFixed(2)}s.png`, f.blob)
+      for (const f of frames) zip.file(`frame-${f.t.toFixed(2)}s.${f.ext}`, f.blob)
       const out = await zip.generateAsync({ type: 'blob' })
       const base = sourceNameRef.current.replace(/\.[^.]+$/, '').trim() || 'shareonweb-frames'
       downloadBlob(out, `${base}-frames.zip`)
@@ -373,8 +417,8 @@ export function FrameGrabTool() {
                 min={0.25}
                 value={sweepEvery}
                 onChange={(e) => {
-                  setSweepEvery(Math.max(0.25, Number(e.target.value)))
-                  setSweepCount(0)
+                  set({ sweepEvery: Math.max(0.25, Number(e.target.value)) })
+                  set({ sweepCount: 0 })
                 }}
               />
             </label>
@@ -387,7 +431,7 @@ export function FrameGrabTool() {
                 max={120}
                 placeholder="—"
                 value={sweepCount || ''}
-                onChange={(e) => setSweepCount(Math.max(0, Math.min(120, Number(e.target.value))))}
+                onChange={(e) => set({ sweepCount: Math.max(0, Math.min(120, Number(e.target.value))) })}
               />
             </label>
             <label className="text-xs font-medium text-muted-foreground">
@@ -395,7 +439,7 @@ export function FrameGrabTool() {
               <select
                 className="ml-1 inline h-9 rounded-md border bg-background px-2 text-sm"
                 value={scale}
-                onChange={(e) => setScale(Number(e.target.value))}
+                onChange={(e) => set({ scale: Number(e.target.value) })}
               >
                 {[1, 0.5, 0.25].map((v) => (
                   <option key={v} value={v}>
@@ -404,6 +448,35 @@ export function FrameGrabTool() {
                 ))}
               </select>
             </label>
+            <label className="text-xs font-medium text-muted-foreground">
+              Format
+              <select
+                className="ml-1 inline h-9 rounded-md border bg-background px-2 text-sm"
+                value={format}
+                onChange={(e) => set({ format: e.target.value as FrameGrabSettings['format'] })}
+              >
+                <option value="png">PNG (lossless)</option>
+                <option value="jpeg">JPEG (smaller)</option>
+                <option value="webp">WebP (smallest)</option>
+              </select>
+            </label>
+            {format !== 'png' && (
+              <label className="text-xs font-medium text-muted-foreground">
+                {format === 'jpeg' ? 'JPEG' : 'WebP'} quality{' '}
+                <span className="font-mono">{Math.round(quality * 100)}%</span>
+                <input
+                  type="range"
+                  className="ml-2 w-28 accent-[oklch(0.55_0.14_190)]"
+                  min={0.3}
+                  max={1}
+                  step={0.05}
+                  value={quality}
+                  onChange={(e) => set({ quality: Number(e.target.value) })}
+                  aria-label="Encoding quality for lossy formats"
+                  aria-valuetext={`${Math.round(quality * 100)} percent`}
+                />
+              </label>
+            )}
           </div>
 
           {/* contact sheet */}
@@ -456,9 +529,9 @@ export function FrameGrabTool() {
                       <span className="font-mono text-muted-foreground">{f.t.toFixed(2)}s</span>
                       <button
                         className="font-medium text-primary underline underline-offset-2"
-                        onClick={() => downloadBlob(f.blob, `frame-${f.t.toFixed(2)}s.png`)}
+                        onClick={() => downloadBlob(f.blob, `frame-${f.t.toFixed(2)}s.${f.ext}`)}
                       >
-                        PNG
+                        {f.ext.toUpperCase()}
                       </button>
                     </div>
                   </li>
@@ -480,7 +553,7 @@ export function FrameGrabTool() {
         </p>
       )}
 
-      <PrivacyStrip detail="Frames are decoded and drawn in this tab — the video never leaves this device and nothing is uploaded. What you grab stays in your downloads folder." />
+      <PrivacyStrip detail="Frames are decoded and drawn in this tab — the video never leaves this device and nothing is uploaded. What you grab stays in your downloads folder. Your grabber settings stay in this browser (sow-framegrab-settings-v1)." />
     </div>
   )
 }

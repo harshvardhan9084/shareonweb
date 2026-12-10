@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
 import { QrScanPanel } from '@/components/instant/qr-scan-panel'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type Kind = 'link' | 'text' | 'wifi' | 'vcard' | 'upi' | 'email' | 'phone' | 'scan'
 type Ecc = 'L' | 'M' | 'Q' | 'H'
@@ -122,10 +123,40 @@ function contrastRatio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05)
 }
 
+/** Style settings persisted under sow-qr-settings-v1: size, quiet zone, error
+ *  correction, module colors and logo scale — plus the last kind tab. Every
+ *  content field (URLs, text, Wi-Fi credentials, contact details, batch
+ *  payloads) is payload and often secret — none of it touches storage. */
+interface QrSettings {
+  kind: Kind
+  size: number
+  margin: number
+  ecc: Ecc
+  fg: string
+  bg: string
+  transparent: boolean
+  logoPct: number
+}
+
+const DEFAULTS: QrSettings = {
+  kind: 'link',
+  size: 512,
+  margin: 2,
+  ecc: 'M',
+  fg: '#000000',
+  bg: '#ffffff',
+  transparent: false,
+  logoPct: 22,
+}
+
 /* ------------------------------ component --------------------------------- */
 
 export function QrTool() {
-  const [kind, setKind] = useState<Kind>('link')
+  // Settings memory (sow-qr-settings-v1): style only. Kind is a panel choice
+  // and restores with the rest; every field that feeds the payload below
+  // stays in useState and never persists.
+  const [settings, set] = useToolSettings<QrSettings>('qr', DEFAULTS)
+  const { kind, size, margin, ecc, fg, bg, transparent, logoPct } = settings
   const [link, setLink] = useState('https://example.com/hello-world')
   const [text, setText] = useState('')
   const [ssid, setSsid] = useState('')
@@ -148,16 +179,8 @@ export function QrTool() {
   const [emailSubject, setEmailSubject] = useState('')
   const [phoneNum, setPhoneNum] = useState('')
 
-  const [size, setSize] = useState(512)
-  const [margin, setMargin] = useState(2)
-  const [ecc, setEcc] = useState<Ecc>('M')
-  const [fg, setFg] = useState('#000000')
-  const [bg, setBg] = useState('#ffffff')
-  const [transparent, setTransparent] = useState(false)
-
   const [logoImg, setLogoImg] = useState<HTMLImageElement | null>(null)
   const [logoName, setLogoName] = useState('')
-  const [logoPct, setLogoPct] = useState(22)
 
   const [batch, setBatch] = useState('')
   const [batchStatus, setBatchStatus] = useState('')
@@ -557,7 +580,7 @@ export function QrTool() {
         <button
           key={k}
           aria-pressed={kind === k}
-          onClick={() => setKind(k)}
+          onClick={() => set({ kind: k })}
           data-testid={`qr-mode-${k}`}
           className={
             kind === k
@@ -739,7 +762,7 @@ export function QrTool() {
                   {FG_SWATCHES.map((c) => (
                     <button
                       key={c}
-                      onClick={() => setFg(c)}
+                      onClick={() => set({ fg: c })}
                       aria-label={`Foreground color ${c}`}
                       aria-pressed={fg === c}
                       data-testid={`qr-fg-${c.replace('#', '')}`}
@@ -747,7 +770,7 @@ export function QrTool() {
                       style={{ background: c }}
                     />
                   ))}
-                  <Input type="color" value={fg} onChange={(e) => setFg(e.target.value)} aria-label="Custom foreground color" data-testid="qr-color-input" className="h-8 w-10 cursor-pointer p-0.5" />
+                  <Input type="color" value={fg} onChange={(e) => set({ fg: e.target.value })} aria-label="Custom foreground color" data-testid="qr-color-input" className="h-8 w-10 cursor-pointer p-0.5" />
                 </div>
               </div>
               <div>
@@ -757,8 +780,7 @@ export function QrTool() {
                     <button
                       key={c}
                       onClick={() => {
-                        setBg(c)
-                        setTransparent(false)
+                        set({ bg: c, transparent: false })
                       }}
                       aria-label={`Background color ${c}`}
                       aria-pressed={!transparent && bg === c}
@@ -768,7 +790,7 @@ export function QrTool() {
                     />
                   ))}
                   <label className="flex min-h-[44px] items-center gap-1.5 text-xs text-muted-foreground">
-                    <input type="checkbox" checked={transparent} onChange={(e) => setTransparent(e.target.checked)} data-testid="qr-bg-transparent" className="accent-primary" aria-label="Transparent background" />
+                    <input type="checkbox" checked={transparent} onChange={(e) => set({ transparent: e.target.checked })} data-testid="qr-bg-transparent" className="accent-primary" aria-label="Transparent background" />
                     transparent
                   </label>
                 </div>
@@ -787,7 +809,7 @@ export function QrTool() {
                     <button
                       key={level}
                       aria-pressed={ecc === level}
-                      onClick={() => setEcc(level)}
+                      onClick={() => set({ ecc: level })}
                       data-testid={`qr-ecc-${level}`}
                       title={ECC_NOTE[level]}
                       className={
@@ -803,18 +825,18 @@ export function QrTool() {
               </div>
               <div>
                 <Label htmlFor="qr-size">Download size: {size} px</Label>
-                <Input id="qr-size" type="number" min={128} max={2048} step={64} value={size} onChange={(e) => setSize(Math.min(2048, Math.max(128, Number(e.target.value) || 512)))} className="mt-2 w-28" />
+                <Input id="qr-size" type="number" min={128} max={2048} step={64} value={size} onChange={(e) => set({ size: Math.min(2048, Math.max(128, Number(e.target.value) || 512)) })} className="mt-2 w-28" />
               </div>
               <div>
                 <Label htmlFor="qr-margin">Quiet zone: {margin} modules</Label>
-                <Input id="qr-margin" type="number" min={0} max={4} value={margin} onChange={(e) => setMargin(Math.min(4, Math.max(0, Number(e.target.value) || 0)))} className="mt-2 w-20" />
+                <Input id="qr-margin" type="number" min={0} max={4} value={margin} onChange={(e) => set({ margin: Math.min(4, Math.max(0, Number(e.target.value) || 0)) })} className="mt-2 w-20" />
               </div>
             </div>
             {logoNeedsEcc && (
               <div className="flex flex-wrap items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning-foreground" data-testid="qr-logo-warning">
                 <TriangleAlert className="h-4 w-4" aria-hidden="true" />
                 A logo covers part of the code — pick error correction Q or H so it still scans.
-                <Button size="sm" variant="outline" className="min-h-[36px]" onClick={() => setEcc('H')}>Use H</Button>
+                <Button size="sm" variant="outline" className="min-h-[36px]" onClick={() => set({ ecc: 'H' })}>Use H</Button>
               </div>
             )}
           </div>
@@ -841,7 +863,7 @@ export function QrTool() {
                   min={12}
                   max={30}
                   value={logoPct}
-                  onChange={(e) => setLogoPct(Number(e.target.value))}
+                  onChange={(e) => set({ logoPct: Number(e.target.value) })}
                   data-testid="qr-logo-size"
                   className="w-44 accent-primary"
                   aria-label="Logo size as percent of code width"
@@ -949,7 +971,7 @@ export function QrTool() {
       </div>
 
       <div className="lg:col-span-2">
-        <PrivacyStrip detail="Codes are drawn on this device with a local renderer — payloads, logos and batch exports never touch a server." />
+        <PrivacyStrip detail="Codes are drawn on this device with a local renderer — payloads, logos and batch exports never touch a server. Your style settings stay in this browser (sow-qr-settings-v1); the content you encode — links, Wi-Fi passwords, contact details — never does." />
       </div>
 
       {/* Present mode — one giant code on plain white, nothing else on screen.

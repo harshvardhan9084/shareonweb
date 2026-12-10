@@ -15,9 +15,19 @@ import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
 import { TwoStepClear } from '@/components/instant/two-step-clear'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 type Mode = 'wheel' | 'numbers' | 'coin' | 'dice' | 'shuffle' | 'teams'
+
+// Persisted control settings (sow-picker-settings-v1): last mode, the
+// numbers-draw count and whether repeats are allowed. Names, bounds and
+// results are tab memory only.
+const DEFAULTS = {
+  mode: 'wheel' as Mode,
+  numUnique: false,
+  numCount: '5',
+}
 
 const MODES: Array<{ id: Mode; label: string }> = [
   { id: 'wheel', label: 'Wheel of names' },
@@ -150,7 +160,12 @@ interface HistoryRow { mode: string; text: string }
 // --------------------------------------------------------------------- ui ----
 
 export function PickerTool() {
-  const [mode, setMode] = useState<Mode>('wheel')
+  // Mode and draw settings persist (see DEFAULTS); the lists and history do
+  // not.
+  const [settings, set] = useToolSettings('picker', DEFAULTS)
+  const mode = settings.mode
+  const numUnique = settings.numUnique
+  const numCount = settings.numCount
 
   // entries shared by wheel / shuffle / teams
   const [names, setNames] = useState('Alice\nBen\nChen\nDivya\nEmeka\nFatima')
@@ -169,8 +184,6 @@ export function PickerTool() {
 
   const [numMin, setNumMin] = useState('1')
   const [numMax, setNumMax] = useState('100')
-  const [numCount, setNumCount] = useState('5')
-  const [numUnique, setNumUnique] = useState(false)
   const [numSorted, setNumSorted] = useState(false)
 
   const [diceCount, setDiceCount] = useState('2')
@@ -346,14 +359,13 @@ export function PickerTool() {
   }
 
   const clearAll = () => {
+    set(DEFAULTS)
     setNames('Alice\nBen\nChen\nDivya\nEmeka\nFatima')
     setRemoveWinner(false)
     setPickCount('3')
     setTeamCount('2')
     setNumMin('1')
     setNumMax('100')
-    setNumCount('5')
-    setNumUnique(false)
     setNumSorted(false)
     setDiceCount('2')
     setDiceSides('6')
@@ -372,7 +384,7 @@ export function PickerTool() {
               key={m.id}
               type="button"
               aria-pressed={mode === m.id}
-              onClick={() => { setMode(m.id); setWinner(null); setSpinning(false) }}
+              onClick={() => { set({ mode: m.id }); setWinner(null); setSpinning(false) }}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
                 mode === m.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
@@ -422,11 +434,11 @@ export function PickerTool() {
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5"><Label htmlFor="num-min">Minimum</Label><Input id="num-min" type="number" value={numMin} onChange={(e) => setNumMin(e.target.value)} className="font-mono" /></div>
               <div className="space-y-1.5"><Label htmlFor="num-max">Maximum</Label><Input id="num-max" type="number" value={numMax} onChange={(e) => setNumMax(e.target.value)} className="font-mono" /></div>
-              <div className="space-y-1.5"><Label htmlFor="num-count">How many</Label><Input id="num-count" type="number" min={1} max={200} value={numCount} onChange={(e) => setNumCount(e.target.value)} className="font-mono" /></div>
+              <div className="space-y-1.5"><Label htmlFor="num-count">How many</Label><Input id="num-count" type="number" min={1} max={200} value={numCount} onChange={(e) => set({ numCount: e.target.value })} className="font-mono" /></div>
             </div>
             <div className="flex flex-wrap gap-5">
               <label className="flex items-center gap-2.5 text-sm">
-                <Switch checked={numUnique} onCheckedChange={setNumUnique} aria-label="Unique draws only" />
+                <Switch checked={numUnique} onCheckedChange={(v) => set({ numUnique: v })} aria-label="Unique draws only" />
                 <span>No repeats (raffle)</span>
               </label>
               <label className="flex items-center gap-2.5 text-sm">
@@ -493,7 +505,7 @@ export function PickerTool() {
           </div>
         )}
 
-        <PrivacyStrip detail="Every draw comes from crypto.getRandomValues — the browser's cryptographic randomness, unbiased by rejection sampling. Nothing is drawn on a server and nothing about your list is stored." />
+        <PrivacyStrip detail="Every draw comes from crypto.getRandomValues — the browser's cryptographic randomness, unbiased by rejection sampling. Nothing is drawn on a server and nothing about your list is stored. Your mode and draw settings persist in this browser (sow-picker-settings-v1); your lists and results never do." />
       </div>
 
       <div className="rounded-xl border bg-card">

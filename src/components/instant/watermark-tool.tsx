@@ -11,6 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { DropZone, downloadBlob, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { cn } from '@/lib/utils'
 
 type Mode = 'text' | 'logo'
@@ -49,6 +51,38 @@ const TEXT_COLORS = [
   { id: 'black', label: 'Black', color: '#111111' },
   { id: 'teal', label: 'Teal', color: '#0f766e' },
 ]
+
+/** Settings that persist under sow-watermark-settings-v1: the stamp design
+ *  (text or logo layout, position, opacity, rotation, tiling, export quality).
+ *  The batch images and the logo file itself never persist — they are the
+ *  payload, not the panel. */
+interface WatermarkSettings {
+  mode: Mode
+  text: string
+  textColor: string
+  textScale: number
+  logoScale: number
+  opacity: number
+  rotation: number
+  position: Pos
+  margin: number
+  tile: boolean
+  quality: number
+}
+
+const DEFAULTS: WatermarkSettings = {
+  mode: 'text',
+  text: '© Your name',
+  textColor: TEXT_COLORS[0].color,
+  textScale: 6,
+  logoScale: 22,
+  opacity: 0.45,
+  rotation: 0,
+  position: 'br',
+  margin: 4,
+  tile: false,
+  quality: 0.92,
+}
 
 /** Stamp the watermark onto a canvas copy of `img` with the live settings. */
 async function stampImage(
@@ -156,19 +190,27 @@ async function stampImage(
 
 export function WatermarkTool() {
   const [images, setImages] = useState<SourceImage[]>([])
-  const [mode, setMode] = useState<Mode>('text')
-  const [text, setText] = useState('© Your name')
-  const [textColor, setTextColor] = useState(TEXT_COLORS[0].color)
-  const [textScale, setTextScale] = useState(6)
+  // Settings memory (sow-watermark-settings-v1): the whole stamp design —
+  // text, size, color, opacity, position, rotation, margin, tiling, logo
+  // scale and the JPEG export quality — restores on reopen, so re-watermarking
+  // a new batch never needs the panel re-entered. The logo file itself is a
+  // payload and stays in useState, never persisted.
+  const [settings, set] = useToolSettings<WatermarkSettings>('watermark', DEFAULTS)
+  const {
+    mode,
+    text,
+    textColor,
+    textScale,
+    logoScale,
+    opacity,
+    rotation,
+    position,
+    margin,
+    tile,
+    quality,
+  } = settings
   const [logo, setLogo] = useState<ImageBitmap | HTMLImageElement | null>(null)
   const [logoName, setLogoName] = useState('')
-  const [logoScale, setLogoScale] = useState(22)
-  const [opacity, setOpacity] = useState(0.45)
-  const [rotation, setRotation] = useState(0)
-  const [position, setPosition] = useState<Pos>('br')
-  const [margin, setMargin] = useState(4)
-  const [tile, setTile] = useState(false)
-  const [quality, setQuality] = useState(0.92)
   const [results, setResults] = useState<Result[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -366,7 +408,7 @@ export function WatermarkTool() {
           })
       setLogo(bmp)
       setLogoName(file.name)
-      setMode('logo')
+      set({ mode: 'logo' })
     } catch {
       setError('That logo file could not be read.')
     }
@@ -475,9 +517,19 @@ export function WatermarkTool() {
                 </span>
               </p>
               <div className="flex gap-2">
-                <Button type="button" variant="ghost" size="sm" onClick={() => { commitImages([]); setPreviewIdx(0); clearResults() }}>
-                  <X className="size-4" aria-hidden="true" /> Clear all
-                </Button>
+                <TwoStepClear
+                  question={`Clear all ${images.length} loaded image${images.length === 1 ? '' : 's'} and their results?`}
+                  onErase={() => {
+                    commitImages([])
+                    setPreviewIdx(0)
+                    clearResults()
+                  }}
+                  trigger={
+                    <>
+                      <X className="size-4" aria-hidden="true" /> Clear all
+                    </>
+                  }
+                />
               </div>
             </div>
             {images.length > 1 && (
@@ -545,7 +597,7 @@ export function WatermarkTool() {
                       key={m}
                       type="button"
                       aria-pressed={mode === m}
-                      onClick={() => setMode(m)}
+                      onClick={() => set({ mode: m })}
                       className={cn(
                         'flex min-h-[44px] items-center rounded-full border px-3.5 text-xs font-medium transition-colors',
                         mode === m ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
@@ -560,14 +612,14 @@ export function WatermarkTool() {
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="sm:col-span-2 space-y-1.5">
                       <Label htmlFor="wm-text">Watermark text</Label>
-                      <Input id="wm-text" value={text} onChange={(e) => setText(e.target.value)} />
+                      <Input id="wm-text" value={text} onChange={(e) => set({ text: e.target.value })} />
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="wm-color">Color</Label>
                       <select
                         id="wm-color"
                         value={textColor}
-                        onChange={(e) => setTextColor(e.target.value)}
+                        onChange={(e) => set({ textColor: e.target.value })}
                         className="h-9 w-full rounded-md border bg-background px-3 text-sm"
                       >
                         {TEXT_COLORS.map((c) => (
@@ -577,7 +629,7 @@ export function WatermarkTool() {
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="wm-tscale">Size (% of image)</Label>
-                      <Input id="wm-tscale" type="number" min={1} max={40} value={textScale} onChange={(e) => setTextScale(Math.max(1, Math.min(40, Number(e.target.value) || 1)))} className="font-mono" />
+                      <Input id="wm-tscale" type="number" min={1} max={40} value={textScale} onChange={(e) => set({ textScale: Math.max(1, Math.min(40, Number(e.target.value) || 1)) })} className="font-mono" />
                     </div>
                   </div>
                 ) : (
@@ -599,7 +651,7 @@ export function WatermarkTool() {
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="wm-lscale">Logo size (% of image)</Label>
-                      <Input id="wm-lscale" type="number" min={2} max={80} value={logoScale} onChange={(e) => setLogoScale(Math.max(2, Math.min(80, Number(e.target.value) || 2)))} className="font-mono" />
+                      <Input id="wm-lscale" type="number" min={2} max={80} value={logoScale} onChange={(e) => set({ logoScale: Math.max(2, Math.min(80, Number(e.target.value) || 2)) })} className="font-mono" />
                     </div>
                   </div>
                 )}
@@ -607,7 +659,7 @@ export function WatermarkTool() {
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div className="space-y-1.5">
                     <Label htmlFor="wm-opacity">Opacity</Label>
-                    <Input id="wm-opacity" type="number" min={0.05} max={1} step={0.05} value={opacity} onChange={(e) => setOpacity(Math.max(0.05, Math.min(1, Number(e.target.value) || 0.5)))} className="font-mono" />
+                    <Input id="wm-opacity" type="number" min={0.05} max={1} step={0.05} value={opacity} onChange={(e) => set({ opacity: Math.max(0.05, Math.min(1, Number(e.target.value) || 0.5)) })} className="font-mono" />
                     <div className="flex flex-wrap gap-1.5" role="group" aria-label="Opacity presets" data-testid="wm-opacity-presets">
                       {OPACITY_PRESETS.map((v) => (
                         <button
@@ -615,7 +667,7 @@ export function WatermarkTool() {
                           type="button"
                           aria-pressed={opacity === v}
                           aria-label={`Set opacity to ${Math.round(v * 100)} percent`}
-                          onClick={() => setOpacity(v)}
+                          onClick={() => set({ opacity: v })}
                           data-testid={`wm-opacity-preset-${Math.round(v * 100)}`}
                           className={cn(
                             'min-h-[44px] rounded-md border px-3 text-xs font-medium transition-colors',
@@ -629,25 +681,24 @@ export function WatermarkTool() {
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="wm-rot">Rotation °</Label>
-                    <Input id="wm-rot" type="number" min={-90} max={90} value={rotation} onChange={(e) => setRotation(Math.max(-90, Math.min(90, Number(e.target.value) || 0)))} className="font-mono" />
+                    <Input id="wm-rot" type="number" min={-90} max={90} value={rotation} onChange={(e) => set({ rotation: Math.max(-90, Math.min(90, Number(e.target.value) || 0)) })} className="font-mono" />
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="wm-margin">Margin %</Label>
-                    <Input id="wm-margin" type="number" min={0} max={30} value={margin} onChange={(e) => setMargin(Math.max(0, Math.min(30, Number(e.target.value) || 0)))} className="font-mono" />
+                    <Input id="wm-margin" type="number" min={0} max={30} value={margin} onChange={(e) => set({ margin: Math.max(0, Math.min(30, Number(e.target.value) || 0)) })} className="font-mono" />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
                   <Label>Position</Label>
-                  <div className="grid w-fit grid-cols-3 gap-1.5" role="radiogroup" aria-label="Watermark position" data-testid="wm-pos-grid">
+                  <div className="grid w-fit grid-cols-3 gap-1.5" role="group" aria-label="Watermark position" data-testid="wm-pos-grid">
                     {POSITIONS.map((p) => (
                       <button
                         key={p.id}
                         type="button"
-                        role="radio"
-                        aria-checked={position === p.id}
+                        aria-pressed={position === p.id}
                         aria-label={`Position watermark: ${p.label.toLowerCase()}`}
-                        onClick={() => setPosition(p.id)}
+                        onClick={() => set({ position: p.id })}
                         data-testid={`wm-pos-${p.id}`}
                         className={cn(
                           'flex min-h-[44px] items-center justify-center rounded-md border px-3 text-xs font-medium transition-colors',
@@ -665,7 +716,7 @@ export function WatermarkTool() {
 
                 <div className="flex flex-wrap items-center gap-4">
                   <label className="flex items-center gap-2.5 text-sm">
-                    <input type="checkbox" checked={tile} onChange={(e) => setTile(e.target.checked)} className="size-4 accent-[var(--primary)]" aria-label="Tile the watermark" />
+                    <input type="checkbox" checked={tile} onChange={(e) => set({ tile: e.target.checked })} className="size-4 accent-[var(--primary)]" aria-label="Tile the watermark" />
                     <span>Tile across the image</span>
                   </label>
                 </div>
@@ -679,7 +730,7 @@ export function WatermarkTool() {
               {images.some((i) => i.file.type === 'image/jpeg' || /\.jpe?g$/i.test(i.file.name)) && (
                 <label className="flex items-center gap-2 text-xs text-muted-foreground">
                   JPG quality
-                  <input type="range" min={0.5} max={1} step={0.02} value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="w-32" aria-label="JPEG export quality" />
+                  <input type="range" min={0.5} max={1} step={0.02} value={quality} onChange={(e) => set({ quality: Number(e.target.value) })} className="w-32" aria-label="JPEG export quality" />
                   <span className="font-mono">{Math.round(quality * 100)}%</span>
                 </label>
               )}
@@ -742,7 +793,7 @@ export function WatermarkTool() {
           </>
         )}
 
-        <PrivacyStrip detail="The images are decoded to bitmaps, stamped on a canvas and re-encoded inside this tab, then handed straight to your downloads. The originals and the watermarked copies never leave the device." />
+        <PrivacyStrip detail="The images are decoded to bitmaps, stamped on a canvas and re-encoded inside this tab, then handed straight to your downloads — the originals and the watermarked copies never leave the device. Your stamp settings stay in this browser (sow-watermark-settings-v1); your images and logo never do." />
       </div>
     </div>
   )

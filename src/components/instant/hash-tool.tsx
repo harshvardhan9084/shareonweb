@@ -8,9 +8,10 @@
 // up to 64 MB and left out above that, stated honestly in the UI. Text
 // hashing is unaffected — text is small by nature.
 
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Check, Copy, Fingerprint, Loader2, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { useToolSettings } from '@/hooks/use-tool-settings'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -43,6 +44,18 @@ const ALGO_META: Array<{ id: AlgoId; label: string; bytes: number }> = [
   { id: 'sha512', label: 'SHA-512', bytes: 64 },
 ]
 const ALL_ALGO_IDS: AlgoId[] = ALGO_META.map((a) => a.id)
+
+// Q1 settings memory — the algorithm choice ONLY. What is being hashed (text
+// or file) is the payload and is never persisted; even the expected-checksum
+// box stays session-only. Storing the chip selection means the next hash
+// never needs the compare set re-ticked.
+interface HashSettings {
+  algos: AlgoId[]
+}
+
+const DEFAULTS: HashSettings = {
+  algos: ['md5', 'sha1', 'sha256', 'sha512'],
+}
 
 // ------------------------------------------------------------------- MD5 ---
 function md5(bytes: Uint8Array): string {
@@ -135,9 +148,14 @@ export function HashTool() {
   const [text, setText] = useState('')
   const [fileInfo, setFileInfo] = useState<{ name: string; size: number } | null>(null)
   const [digests, setDigests] = useState<Digests | null>(null)
-  // Which digests the comparison shows. Defaults to all, and resets to all
-  // whenever the input clears, so a fresh job never inherits a half-empty view.
-  const [selected, setSelected] = useState<Set<AlgoId>>(() => new Set(ALL_ALGO_IDS))
+  // Which digests the comparison shows — persisted, so a half-ticked set
+  // survives a reload on purpose (the owner's no-re-entry rule). The old
+  // reset-to-all on clear is gone: the user's choice is the state now.
+  const [settings, set] = useToolSettings<HashSettings>('hash', DEFAULTS)
+  const selected = useMemo(
+    () => new Set(settings.algos.filter((a): a is AlgoId => ALL_ALGO_IDS.includes(a))),
+    [settings.algos],
+  )
   const [expected, setExpected] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -151,7 +169,6 @@ export function HashTool() {
     setFileInfo(null)
     if (!value) {
       setDigests(null)
-      setSelected(new Set(ALL_ALGO_IDS))
       return
     }
     void (async () => {
@@ -189,12 +206,12 @@ export function HashTool() {
   }, [])
 
   function toggleAlgo(id: AlgoId) {
-    setSelected((cur) => {
-      const next = new Set(cur)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
+    const next = new Set(selected)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    // Keep the stored order stable (ALGO_META order) so the compare list
+    // reads the same after a restore.
+    set({ algos: ALL_ALGO_IDS.filter((a) => next.has(a)) })
   }
 
   function copy(value: string, key: string) {
@@ -220,7 +237,7 @@ export function HashTool() {
           <button
             key={s}
             aria-pressed={source === s}
-            onClick={() => { setSource(s); setDigests(null); setFileInfo(null); setError(null); setSelected(new Set(ALL_ALGO_IDS)) }}
+            onClick={() => { setSource(s); setDigests(null); setFileInfo(null); setError(null) }}
             className={
               source === s
                 ? 'rounded-full bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground'
@@ -372,7 +389,7 @@ export function HashTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="Hashing runs on this device — Web Crypto for SHA, a local implementation for MD5. The file is never uploaded." />
+      <PrivacyStrip detail="Only your algorithm choice stays in this browser (sow-hash-settings-v1); what you hash is never stored. Hashing runs on this device — Web Crypto for SHA, a local implementation for MD5 — and the file is never uploaded." />
     </div>
   )
 }
