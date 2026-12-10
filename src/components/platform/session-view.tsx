@@ -40,6 +40,7 @@ import {
   ShareFamilyPanel,
   shareModeForAppId,
 } from '@/components/session/family-panels'
+import { QuickPairPanel } from '@/components/session/quick-pair-panel'
 import { quickStart } from '@/lib/quick-start'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -1292,23 +1293,41 @@ export function SessionView({ session }: { session: SessionInfo }) {
         )}
         {clientReady && resolveAppId(rawId) === 'share' && (
           <PullFileProvider value={pullFile}>
-            <ShareFamilyPanel
-              client={clientRef.current}
-              texts={texts}
-              sentIdsRef={sentIdsRef}
-              files={panelFiles}
-              connected={connState === 'connected'}
-              onSendText={sendText}
-              onClearTexts={clearTexts}
-              onSendFiles={sendFiles}
-              onSendFolder={sendFiles}
-              onRemoveFile={removeFile}
-              onRetryFile={retryFile}
-              onRetryAll={retryFailedFiles}
-              initialMode={shareModeForAppId(rawId)}
-              showInviteOnMount={rawId === 'quick-pair'}
-              onRequestInvite={() => setQrOpen(true)}
-            />
+            {rawId === 'quick-pair' ? (
+              // Quick Pair gets its own QR-first surface: the pairing IS the
+              // hero (big scannable code, waiting state, then a slim paired
+              // strip), with Beam and Drop composed below it. The Share
+              // family's tabbed surface stays for beam/drop/folder-share.
+              <QuickPairPanel
+                client={clientRef.current}
+                selfId={selfId}
+                participants={participants}
+                connected={connState === 'connected'}
+                texts={texts}
+                onSendText={sendText}
+                onClearTexts={clearTexts}
+                files={panelFiles}
+                onSendFiles={sendFiles}
+                onRemoveFile={removeFile}
+              />
+            ) : (
+              <ShareFamilyPanel
+                client={clientRef.current}
+                texts={texts}
+                sentIdsRef={sentIdsRef}
+                files={panelFiles}
+                connected={connState === 'connected'}
+                onSendText={sendText}
+                onClearTexts={clearTexts}
+                onSendFiles={sendFiles}
+                onSendFolder={sendFiles}
+                onRemoveFile={removeFile}
+                onRetryFile={retryFile}
+                onRetryAll={retryFailedFiles}
+                initialMode={shareModeForAppId(rawId)}
+                onRequestInvite={() => setQrOpen(true)}
+              />
+            )}
           </PullFileProvider>
         )}
         {clientReady && roomStateLoaded && rawId === 'canvas' && (

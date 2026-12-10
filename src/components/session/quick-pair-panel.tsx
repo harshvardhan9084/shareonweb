@@ -8,10 +8,14 @@
 // QR moves into a popover for pairing yet another device. Below it, the
 // existing Beam (text) and Drop (files) panels are composed as-is, so text and
 // files live in one place for the whole session.
+//
+// Mounted by session-view for every quick-pair session (new and legacy): the
+// Share family's tabbed surface is replaced entirely — pairing IS the hero,
+// not a dialog that opens on top of a text box.
 
 import { useRef, useState } from 'react'
 import type { RoomClient } from '@/lib/room-client'
-import type { AppEvent, DeviceType, Participant, TextItem } from '@/lib/types'
+import type { Participant, TextItem } from '@/lib/types'
 import { formatCode, joinUrl } from '@/lib/code'
 import { BeamPanel } from '@/components/session/beam-panel'
 import { DropPanel, type RoomFile } from '@/components/session/drop-panel'
@@ -30,25 +34,16 @@ function uid(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
 }
 
-// --------------------------------------------------------------- shared props
-
-interface PanelProps {
+export interface QuickPairPanelProps {
   client: RoomClient | null
   selfId: string
   participants: Participant[]
-  initialEvents: AppEvent[] // persisted events from the join snapshot
   connected: boolean
-  isHost: boolean
-  profileName: string
-  device: DeviceType
-}
-
-export interface QuickPairPanelProps extends PanelProps {
   texts: TextItem[]
   onSendText: (content: string) => Promise<void>
   onClearTexts: () => Promise<void>
   files: RoomFile[]
-  onSendFiles: (input: FileList | File[] | { file: File; relPath?: string }[]) => Promise<void>
+  onSendFiles: (files: FileList | File[]) => Promise<void>
   onRemoveFile: (fileId: string) => Promise<void>
 }
 
