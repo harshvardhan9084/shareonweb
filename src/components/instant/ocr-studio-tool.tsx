@@ -6,10 +6,11 @@
 // and read entirely in this tab. There is no upload code on the page.
 //
 // Pipeline per run: one worker per run with the selected languages joined by
-// '+'; images are decoded with createImageBitmap onto a canvas and handed to
-// tesseract as data URLs; PDF pages are rasterized by pdf.js at scale 2 and
-// OCR'd straight from the rendered canvas. Files are processed one at a time
-// so memory stays flat.
+// '+' (an empty selection falls back to English at run time and the status
+// line under the chips says so); images are decoded with createImageBitmap
+// onto a canvas and handed to tesseract as data URLs; PDF pages are
+// rasterized by pdf.js at scale 2 and OCR'd straight from the rendered
+// canvas. Files are processed one at a time so memory stays flat.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Copy, FileDown, FileText, Loader2, RotateCcw, ScanText, X } from 'lucide-react'
@@ -29,13 +30,17 @@ interface OcrLanguage {
 
 const LANGS: OcrLanguage[] = [
   { code: 'eng', label: 'English' },
-  { code: 'hin', label: 'Hindi' },
   { code: 'spa', label: 'Spanish' },
   { code: 'fra', label: 'French' },
   { code: 'deu', label: 'German' },
+  { code: 'ita', label: 'Italian' },
+  { code: 'por', label: 'Portuguese' },
+  { code: 'nld', label: 'Dutch' },
+  { code: 'rus', label: 'Russian' },
   { code: 'ara', label: 'Arabic' },
-  { code: 'chi_sim', label: 'Chinese Simplified' },
+  { code: 'hin', label: 'Hindi' },
   { code: 'jpn', label: 'Japanese' },
+  { code: 'chi_sim', label: 'Chinese Simplified' },
 ]
 
 const ACCEPT = 'image/png,image/jpeg,image/webp,image/bmp,image/tiff,application/pdf'
@@ -154,6 +159,12 @@ const DEFAULTS: OcrSettings = {
   preBinarize: false,
 }
 
+/** The languages that actually reach the engine: an empty selection must not
+ *  fail a run, so it falls back to English (the UI says so when it does). */
+function effectiveLangs(langs: string[]): string[] {
+  return langs.length > 0 ? langs : ['eng']
+}
+
 export function OcrStudioTool() {
   // Settings memory (sow-ocr-settings-v1): languages and preprocessing
   // toggles restore on reopen, so the next scan starts where the last left
@@ -167,6 +178,9 @@ export function OcrStudioTool() {
   const [results, setResults] = useState<OcrFileResult[]>([])
   const [current, setCurrent] = useState<string | null>(null)
   const [status, setStatus] = useState<string | null>(null)
+  // Set at run start when the selection was empty and English ran instead —
+  // the honest status line for the fallback; picking a language clears it.
+  const [langNote, setLangNote] = useState<string | null>(null)
   const [progress, setProgress] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [skippedNote, setSkippedNote] = useState<string | null>(null)
@@ -192,10 +206,11 @@ export function OcrStudioTool() {
   const anyPre = preGray || preContrast || preBinarize
 
   const run = useCallback(async (queue: File[], langs: string[], pre: PreprocessOpts) => {
-    if (langs.length === 0) {
-      setError('Pick at least one language, then press Re-run with current settings.')
-      return
-    }
+    // Guard: an empty selection must not fail the run — it falls back to
+    // English, and the status line under the chips says so for as long as
+    // that run's results are the ones on screen.
+    const eff = effectiveLangs(langs)
+    setLangNote(langs.length === 0 ? 'No language picked — using English' : null)
     const id = ++runId.current
     setPhase('running')
     setQueued(queue.length)
@@ -210,7 +225,7 @@ export function OcrStudioTool() {
     setStatus('Loading the OCR engine…')
     setCopiedKey(null)
     setCopiedAll(false)
-    setRunSettingsKey(`${langs.join('+')}|${pre.gray ? 'g' : ''}${pre.contrast ? 'c' : ''}${pre.binarize ? 'b' : ''}`)
+    setRunSettingsKey(`${eff.join('+')}|${pre.gray ? 'g' : ''}${pre.contrast ? 'c' : ''}${pre.binarize ? 'b' : ''}`)
     // skippedNote is deliberately not reset: it describes the drop that built
     // this queue, and a re-run scans that same queue.
 
@@ -225,7 +240,7 @@ export function OcrStudioTool() {
       // tesseract.js rides in its own chunk, loaded when a run actually starts
       // (the engine core + language data also come from a CDN at runtime).
       const { createWorker } = await import('tesseract.js')
-      const worker = await createWorker(langs.join('+'), undefined, {
+      const worker = await createWorker(eff.join('+'), undefined, {
         logger: (m: LoggerMessage) => {
           if (runId.current !== id) return
           if (m.status === 'recognizing text') {
@@ -387,6 +402,8 @@ export function OcrStudioTool() {
   }
 
   function toggleLang(code: string) {
+    // Picking a language voids the English-fallback note left by the last run.
+    setLangNote(null)
     set({ langs: selected.includes(code) ? selected.filter((c) => c !== code) : [...selected, code] })
   }
 
@@ -432,8 +449,10 @@ export function OcrStudioTool() {
 
   const allText = results.map(fileText).join('\n\n\n')
 
-  // What the on-screen results were produced with, versus the current toggles.
-  const settingsKey = `${selected.join('+')}|${preGray ? 'g' : ''}${preContrast ? 'c' : ''}${preBinarize ? 'b' : ''}`
+  // What the on-screen results were produced with, versus the current toggles
+  // (both sides normalized through the same empty-means-English rule, so a
+  // fallback run and a later English pick never disagree).
+  const settingsKey = `${effectiveLangs(selected).join('+')}|${preGray ? 'g' : ''}${preContrast ? 'c' : ''}${preBinarize ? 'b' : ''}`
   const settingsChanged = runSettingsKey !== null && runSettingsKey !== settingsKey
 
   const totalWords = results.reduce((s, r) => s + r.pages.reduce((a, p) => a + countWords(p.text), 0), 0)
@@ -474,7 +493,7 @@ export function OcrStudioTool() {
           <span className="text-sm font-medium">Languages</span>
           <span className="text-xs text-muted-foreground">More languages mean slower scans and bigger first-run downloads.</span>
         </div>
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div role="group" aria-label="Recognition languages" className="mt-2 flex flex-wrap gap-2">
           {LANGS.map((l) => {
             const active = selected.includes(l.code)
             return (
@@ -482,6 +501,7 @@ export function OcrStudioTool() {
                 key={l.code}
                 type="button"
                 aria-pressed={active}
+                data-testid={`ocr-lang-${l.code}`}
                 disabled={phase === 'running'}
                 onClick={() => toggleLang(l.code)}
                 title={`Traineddata code: ${l.code}`}
@@ -498,6 +518,21 @@ export function OcrStudioTool() {
             )
           })}
         </div>
+
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          Each language downloads its trained model once (~10–15 MB) and is cached by the OCR library afterwards —
+          recognition runs on this device.
+        </p>
+
+        {langNote && (
+          <p
+            aria-live="polite"
+            data-testid="ocr-lang-fallback"
+            className="mt-2 w-fit rounded-full border border-primary/40 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary"
+          >
+            {langNote}
+          </p>
+        )}
 
         <div className="mt-4 rounded-lg border bg-muted/20 px-3 py-3" data-testid="ocr-preprocess">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -636,7 +671,8 @@ export function OcrStudioTool() {
               <RotateCcw className="size-4" aria-hidden="true" /> Re-run with current settings
             </Button>
             <p className="text-xs text-muted-foreground">
-              {lastFiles.length} file{lastFiles.length === 1 ? '' : 's'} from your last drop are queued — pick at least one language and press this instead of dropping again.
+              {lastFiles.length} file{lastFiles.length === 1 ? '' : 's'} from your last drop are queued — press this
+              instead of dropping again; with no language picked it reads in English.
             </p>
           </div>
         )}

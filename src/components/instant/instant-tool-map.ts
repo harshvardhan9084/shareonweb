@@ -129,6 +129,43 @@ import { ScreenLightTool } from '@/components/instant/screen-light-tool'
 import { PrankScreensTool } from '@/components/instant/prank-screens-tool'
 import { MiniArcadeTool } from '@/components/instant/mini-arcade-tool'
 import { CardValidatorTool } from '@/components/instant/card-validator-tool'
+// Q2 — the mass quarter: video, data, image and AI-lane batches
+import { VideoToAudioTool } from '@/components/instant/video-to-audio-tool'
+import { VideoMuteTool } from '@/components/instant/video-mute-tool'
+import { VideoSpeedTool } from '@/components/instant/video-speed-tool'
+import { VideoRotateTool } from '@/components/instant/video-rotate-tool'
+import { VideoCropTool } from '@/components/instant/video-crop-tool'
+import { VideoResizeTool } from '@/components/instant/video-resize-tool'
+import { VideoFpsTool } from '@/components/instant/video-fps-tool'
+import { VideoJoinTool } from '@/components/instant/video-join-tool'
+import { VideoReverseTool } from '@/components/instant/video-reverse-tool'
+import { VideoLoopTool } from '@/components/instant/video-loop-tool'
+import { VideoSubtitlesTool } from '@/components/instant/video-subtitles-tool'
+import { FramesToVideoTool } from '@/components/instant/frames-to-video-tool'
+import { VideoMetadataTool } from '@/components/instant/video-metadata-tool'
+import { VideoWatermarkTool } from '@/components/instant/video-watermark-tool'
+import { GifLoopTool } from '@/components/instant/gif-loop-tool'
+import { XmlFormatTool } from '@/components/instant/xml-format-tool'
+import { YamlFormatTool } from '@/components/instant/yaml-format-tool'
+import { TomlFormatTool } from '@/components/instant/toml-format-tool'
+import { JsonToCsvTool } from '@/components/instant/json-to-csv-tool'
+import { CsvToJsonTool } from '@/components/instant/csv-to-json-tool'
+import { DelimiterSwapTool } from '@/components/instant/delimiter-swap-tool'
+import { JsonSchemaTool } from '@/components/instant/json-schema-tool'
+import { JsonDiffTool } from '@/components/instant/json-diff-tool'
+import { SqlFormatTool } from '@/components/instant/sql-format-tool'
+import { CaptureGroupsTool } from '@/components/instant/capture-groups-tool'
+import { MarkdownTableTool } from '@/components/instant/markdown-table-tool'
+import { RelationalDataTool } from '@/components/instant/relational-data-tool'
+import { DuotoneTool } from '@/components/instant/duotone-tool'
+import { PosterizeTool } from '@/components/instant/posterize-tool'
+import { VignetteTool } from '@/components/instant/vignette-tool'
+import { FilmGrainTool } from '@/components/instant/film-grain-tool'
+import { AutoCropTool } from '@/components/instant/auto-crop-tool'
+import { BlurRegionTool } from '@/components/instant/blur-region-tool'
+import { ImageBlendTool } from '@/components/instant/image-blend-tool'
+import { StickerSheetTool } from '@/components/instant/sticker-sheet-tool'
+import { AltTextTool } from '@/components/instant/alt-text-tool'
 
 export const INSTANT_TOOLS: Record<string, () => React.ReactElement> = {
   zip: ZipTool,
@@ -255,5 +292,42 @@ export const INSTANT_TOOLS: Record<string, () => React.ReactElement> = {
   'prank-screens': PrankScreensTool,
   'mini-arcade': MiniArcadeTool,
   'card-validator': CardValidatorTool,
+  // Q2 — the mass quarter
+  'video-to-audio': VideoToAudioTool,
+  'video-mute': VideoMuteTool,
+  'video-speed': VideoSpeedTool,
+  'video-rotate': VideoRotateTool,
+  'video-crop': VideoCropTool,
+  'video-resize': VideoResizeTool,
+  'video-fps': VideoFpsTool,
+  'video-join': VideoJoinTool,
+  'video-reverse': VideoReverseTool,
+  'video-loop': VideoLoopTool,
+  'video-subtitles': VideoSubtitlesTool,
+  'frames-to-video': FramesToVideoTool,
+  'video-metadata': VideoMetadataTool,
+  'video-watermark': VideoWatermarkTool,
+  'gif-loop': GifLoopTool,
+  'xml-format': XmlFormatTool,
+  'yaml-format': YamlFormatTool,
+  'toml-format': TomlFormatTool,
+  'json-to-csv': JsonToCsvTool,
+  'csv-to-json': CsvToJsonTool,
+  'delimiter-swap': DelimiterSwapTool,
+  'json-schema': JsonSchemaTool,
+  'json-diff': JsonDiffTool,
+  'sql-format': SqlFormatTool,
+  'capture-groups': CaptureGroupsTool,
+  'markdown-table': MarkdownTableTool,
+  'relational-data': RelationalDataTool,
+  duotone: DuotoneTool,
+  posterize: PosterizeTool,
+  vignette: VignetteTool,
+  'film-grain': FilmGrainTool,
+  'auto-crop': AutoCropTool,
+  'blur-region': BlurRegionTool,
+  'image-blend': ImageBlendTool,
+  'sticker-sheet': StickerSheetTool,
+  'alt-text': AltTextTool,
 }
 

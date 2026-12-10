@@ -12,6 +12,18 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-10',
+    title: 'Q2 — the mass quarter: video, data and the AI lane',
+    items: [
+      'The video category exists — eighteen tools deep. Fifteen new ones join Video Studio, GIF Studio and Frame Grabber on one shared ffmpeg client with a real cancel: extract the audio to MP3, M4A or WAV; mute by stream copy in seconds; change speed (0.25×–4×) or frame rate; rotate, flip, crop and resize with a proof frame rendered from your own file before the encode runs; reverse; repeat or boomerang; join two to six clips with per-clip thumbnails; attach or burn SRT subtitles; stamp text or a logo over a live proof composite; strip metadata by remux; and a GIF loop editor that patches the Netscape block in the bytes — lossless, no re-encode.',
+      'The data category exists — twelve tools that parse where the paste already is: XML, YAML and TOML to JSON and back with line-and-column errors; JSON to CSV and CSV to JSON under strict RFC 4180 rules with a delimiter converter beside them; a draft-07 JSON Schema generator and validator (the common keywords, stated); a path-level JSON diff that also emits RFC 6902 patches; a six-dialect SQL formatter; a regex capture-group table with JSON and CSV export; a markdown table converter that works both directions; and a seeded relational data faker — shop or org schemas with real foreign keys, same seed, same data.',
+      'Images grew eight tools, every one with a live before/after: duotone with presets, posterize, vignette, seeded film grain, auto border-crop with an editable rectangle, blur/pixelate/redact regions you draw by hand, two-image blending in six modes, and a print-ready sticker sheet for up to twenty pictures.',
+      'The on-device AI lane opened its first new tool: Alt Text Generator — three screen-reader-ready candidates and a longer description, behind an explicit consent gate that is asked every visit and never remembered. The picture goes to the gateway once, nothing is stored, and the Via line and quota meter are the same honesty surfaces every other AI tool renders. The Upscaler gained three honest algorithms — photo, pixel-art nearest, crisp — OCR Studio grew to twelve languages with a per-model download disclosure, and the Meme Maker does multi-line captions with font, stroke and per-block size control.',
+      'Embeds became a line you can use: /api/oembed answers standard oEmbed JSON for any live on-device tool, every tool page carries a Copy embed button, and the help page documents the iframe shape. The embedded tool keeps the privacy promise on the visitor\u2019s device.',
+      'Housekeeping the git log can prove: the rejected landing experiment\u2019s leftover files (Lenis scroll, GSAP SplitText, the hero-net build) were deleted from the working tree — never committed, but breaking type-checks from the sidelines. No behavior changed.',
+    ],
+  },
+  {
+    date: '2026-12-10',
     title: 'The floor: no output ever needs its inputs retyped',
     items: [
       'Every instant tool now remembers its control panel. One shared settings hook gives each tool a versioned key (sow-<tool>-settings-v1) that restores exactly where you left it — format, quality, units, toggles, sort orders — whether you reopen the tool tomorrow or just want another output right now. Around seventy tools migrated in this batch; the tools whose input is itself a secret keep nothing (password, encrypt, cipher, password strength, card validator), and hash, encode, JWT, barcode and QR remember options only, never what you typed.',

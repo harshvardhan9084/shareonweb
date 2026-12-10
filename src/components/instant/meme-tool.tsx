@@ -1,40 +1,68 @@
 'use client'
 
-// Meme maker — classic top/bottom Impact captions drawn over an image on a
-// local canvas. The tool opens with a generated, clearly watermarked sample
-// scene (built on this device with the canvas 2D API) so the first viewport
-// already shows a real meme before any upload; the PNG export never leaves
-// the tab.
+// Meme maker — classic top/bottom captions drawn over an image on a local
+// canvas: multi-line caption boxes (Enter starts a new stacked line), a font
+// choice (Impact, Hanken Grotesk, monospace), an outline stroke width and a
+// per-block size in % of image height, all in the classic white-fill /
+// black-stroke style. The tool opens with a generated, clearly watermarked
+// sample scene (built on this device with the canvas 2D API) so the first
+// viewport already shows a real meme before any upload; the PNG export never
+// leaves the tab.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Download, Eraser, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
+import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
 import { DropZone, PrivacyStrip, downloadBlob } from '@/components/instant/instant-kit'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
-const MEME_FONT = 'Impact, Haettenschweiler, "Arial Black", sans-serif'
 const CAPTION_MARGIN = 14
+
+/** The three caption fonts behind the Font select. */
+type MemeFont = 'impact' | 'hanken' | 'mono'
+
+/** Font stacks for the caption styles, with weights that read at meme sizes:
+ *  heavy Impact for the classic look, bold Hanken Grotesk as the clean sans,
+ *  bold monospace for the code-caption look. */
+function fontCss(font: MemeFont, px: number): string {
+  if (font === 'hanken') return `800 ${px}px "Hanken Grotesk", system-ui, sans-serif`
+  if (font === 'mono') return `700 ${px}px ui-monospace, monospace`
+  return `900 ${px}px Impact, Haettenschweiler, "Arial Black", sans-serif`
+}
+
+/** Guard a numeric setting against a hand-edited storage entry: anything
+ *  non-finite or off-range falls back to the given default. */
+function clampNumber(v: number, min: number, max: number, fallback: number): number {
+  return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback
+}
 
 /** Caption style settings that persist under sow-meme-settings-v1. The image
  *  is the payload and never persists; the captions are template text, so they
- *  ride along (same doctrine as the watermark's text line). */
+ *  ride along (same doctrine as the watermark's text line). Sizes are
+ *  percentages of canvas height so every aspect ratio keeps classic
+ *  proportions; stroke is an absolute pixel width. */
 interface MemeSettings {
   top: string
   bottom: string
-  fontSize: number
   upper: boolean
+  font: MemeFont
+  stroke: number
+  sizeTop: number
+  sizeBottom: number
 }
 
 const DEFAULTS: MemeSettings = {
   top: 'TOP TEXT',
   bottom: 'BOTTOM TEXT',
-  fontSize: 48,
   upper: true,
+  font: 'impact',
+  stroke: 6,
+  sizeTop: 8,
+  sizeBottom: 8,
 }
 
 /** Filesystem-safe slug of a caption, for the download name ('' when blank). */
@@ -199,26 +227,34 @@ function drawCaption(
   ctx: CanvasRenderingContext2D,
   raw: string,
   where: 'top' | 'bottom',
-  fontSize: number,
+  px: number,
+  stroke: number,
+  font: MemeFont,
   canvasW: number,
   canvasH: number,
 ): void {
-  if (!raw) return
-  ctx.font = `${fontSize}px ${MEME_FONT}`
+  // Each row of the caption box draws as its own stacked line; a blank row
+  // keeps its slot so the spacing the user typed survives. A row wider than
+  // the canvas still wraps through the midpoint rule in wrapCaption.
+  const parts = raw.split('\n').map((line) => line.trim())
+  if (parts.every((p) => p === '')) return
+  ctx.font = fontCss(font, px)
   ctx.textAlign = 'center'
   ctx.lineJoin = 'round'
   ctx.miterLimit = 2
-  ctx.lineWidth = Math.max(3, fontSize / 8)
+  ctx.lineWidth = stroke
   ctx.strokeStyle = '#000000'
   ctx.fillStyle = '#ffffff'
-  const lines = wrapCaption(ctx, raw, canvasW - CAPTION_MARGIN * 2)
-  const lineHeight = Math.round(fontSize * 1.12)
+  const maxWidth = canvasW - CAPTION_MARGIN * 2
+  const lines = parts.flatMap((p) => (p ? wrapCaption(ctx, p, maxWidth) : ['']))
+  const lineHeight = Math.round(px * 1.15)
   lines.forEach((line, i) => {
+    if (!line) return
     const baseline =
       where === 'top'
-        ? CAPTION_MARGIN + fontSize + i * lineHeight
+        ? CAPTION_MARGIN + px + i * lineHeight
         : canvasH - CAPTION_MARGIN - (lines.length - 1 - i) * lineHeight
-    ctx.strokeText(line, canvasW / 2, baseline)
+    if (stroke > 0) ctx.strokeText(line, canvasW / 2, baseline)
     ctx.fillText(line, canvasW / 2, baseline)
   })
 }
@@ -227,7 +263,14 @@ export function MemeTool() {
   // Settings memory (sow-meme-settings-v1): captions and caption style
   // restore on reopen. The image itself never persists — it is the payload.
   const [settings, set, { reset: resetSettings }] = useToolSettings<MemeSettings>('meme', DEFAULTS)
-  const { top, bottom, fontSize, upper } = settings
+  const { top, bottom, upper } = settings
+  // A hand-edited storage entry must not crash the controls: unknown fonts
+  // fall back to Impact and numbers are clamped into their slider ranges
+  // (same guard style as the OCR tool's language chips).
+  const font: MemeFont = settings.font === 'hanken' || settings.font === 'mono' ? settings.font : 'impact'
+  const stroke = clampNumber(settings.stroke, 0, 8, DEFAULTS.stroke)
+  const sizeTop = clampNumber(settings.sizeTop, 6, 20, DEFAULTS.sizeTop)
+  const sizeBottom = clampNumber(settings.sizeBottom, 6, 20, DEFAULTS.sizeBottom)
   // The decoded image lives in a ref; this counter only signals "redraw".
   const [imageVersion, setImageVersion] = useState(0)
   const [error, setError] = useState<string | null>(null)
@@ -342,9 +385,12 @@ export function MemeTool() {
     }
     ctx.drawImage(img, 0, 0, cw, ch)
     const caption = (raw: string) => (upper ? raw.toUpperCase() : raw)
-    drawCaption(ctx, caption(top), 'top', fontSize, cw, ch)
-    drawCaption(ctx, caption(bottom), 'bottom', fontSize, cw, ch)
-  }, [top, bottom, fontSize, upper])
+    // Per-block sizes are % of canvas height, so proportions hold on every
+    // aspect ratio (the old fixed 48px default on the 600px-tall sample
+    // scene is exactly 8%).
+    drawCaption(ctx, caption(top), 'top', Math.round((sizeTop / 100) * ch), stroke, font, cw, ch)
+    drawCaption(ctx, caption(bottom), 'bottom', Math.round((sizeBottom / 100) * ch), stroke, font, cw, ch)
+  }, [top, bottom, upper, font, stroke, sizeTop, sizeBottom])
 
   useEffect(() => {
     redraw()
@@ -385,21 +431,27 @@ export function MemeTool() {
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor="meme-top">Top caption</Label>
-              <Input
+              <Textarea
                 id="meme-top"
+                data-testid="meme-text-top"
+                aria-label="Top caption"
                 value={top}
                 onChange={(e) => set({ top: e.target.value })}
                 placeholder="TOP TEXT"
+                rows={2}
                 className="mt-2"
               />
             </div>
             <div>
               <Label htmlFor="meme-bottom">Bottom caption</Label>
-              <Input
+              <Textarea
                 id="meme-bottom"
+                data-testid="meme-text-bottom"
+                aria-label="Bottom caption"
                 value={bottom}
                 onChange={(e) => set({ bottom: e.target.value })}
                 placeholder="BOTTOM TEXT"
+                rows={2}
                 className="mt-2"
               />
             </div>
@@ -407,26 +459,72 @@ export function MemeTool() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <Label htmlFor="meme-size">Caption size — {fontSize}px</Label>
+              <Label htmlFor="meme-font">Font</Label>
+              <select
+                id="meme-font"
+                data-testid="meme-font"
+                className="mt-2 h-9 w-full rounded-md border bg-background px-2 text-sm"
+                value={font}
+                onChange={(e) => set({ font: e.target.value as MemeFont })}
+              >
+                <option value="impact">Impact (classic meme)</option>
+                <option value="hanken">Hanken Grotesk (clean sans)</option>
+                <option value="mono">Monospace</option>
+              </select>
+            </div>
+            <div>
+              <Label htmlFor="meme-stroke">Stroke width — {stroke}px (0 removes the outline)</Label>
               <Slider
-                id="meme-size"
-                min={24}
-                max={96}
-                step={2}
-                value={[fontSize]}
-                onValueChange={([v]) => set({ fontSize: v })}
+                id="meme-stroke"
+                data-testid="meme-stroke"
+                min={0}
+                max={8}
+                step={1}
+                value={[stroke]}
+                onValueChange={([v]) => set({ stroke: v })}
                 className="mt-3"
               />
             </div>
-            <label className="flex items-center gap-2.5 text-sm sm:pt-6">
-              <Switch checked={upper} onCheckedChange={(v) => set({ upper: v })} aria-label="Auto-uppercase captions" />
-              <span>Auto-uppercase</span>
-            </label>
           </div>
 
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="meme-size-top">Top size — {sizeTop}% of height</Label>
+              <Slider
+                id="meme-size-top"
+                data-testid="meme-size-top"
+                min={6}
+                max={20}
+                step={1}
+                value={[sizeTop]}
+                onValueChange={([v]) => set({ sizeTop: v })}
+                className="mt-3"
+              />
+            </div>
+            <div>
+              <Label htmlFor="meme-size-bottom">Bottom size — {sizeBottom}% of height</Label>
+              <Slider
+                id="meme-size-bottom"
+                data-testid="meme-size-bottom"
+                min={6}
+                max={20}
+                step={1}
+                value={[sizeBottom]}
+                onValueChange={([v]) => set({ sizeBottom: v })}
+                className="mt-3"
+              />
+            </div>
+          </div>
+
+          <label className="flex items-center gap-2.5 text-sm">
+            <Switch checked={upper} onCheckedChange={(v) => set({ upper: v })} aria-label="Auto-uppercase captions" />
+            <span>Auto-uppercase</span>
+          </label>
+
           <p className="text-xs text-muted-foreground">
-            Long captions wrap onto two balanced lines — the break happens at the space nearest the measured midpoint.
-            A single word wider than the canvas is drawn as-is rather than clipped.
+            Each caption row draws as its own stacked line — press Enter for a new line (line height is 1.15× the
+            font size). A row wider than the canvas wraps at the space nearest the measured midpoint; a single
+            unbroken word wider than the canvas is drawn as-is rather than clipped.
           </p>
 
           {error && (

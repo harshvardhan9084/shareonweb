@@ -13,6 +13,16 @@
 //    at its own path (/7K2T29). No query-param orphan links. Instant tools
 //    (kind: 'instant') are whole tools on one page with no session at all.
 
+// Q2 batches live in fragment files and are spread into APPS below. These are
+// value imports of data arrays — the fragments only import TYPES from here,
+// so there is no runtime cycle.
+import { VIDEO_A_APPS } from '@/lib/registry-fragments/video-a'
+import { VIDEO_B_APPS } from '@/lib/registry-fragments/video-b'
+import { DATA_A_APPS } from '@/lib/registry-fragments/data-a'
+import { DATA_B_APPS } from '@/lib/registry-fragments/data-b'
+import { IMAGE_TOOLS_APPS } from '@/lib/registry-fragments/images'
+import { AI_TOOLS_APPS } from '@/lib/registry-fragments/ai'
+
 export type AppCategory =
   | 'transfer'
   | 'talk'
@@ -22,6 +32,8 @@ export type AppCategory =
   | 'files'
   | 'viewers'
   | 'images'
+  | 'video'
+  | 'data'
   | 'audio'
   | 'calculators'
   | 'converters'
@@ -179,9 +191,19 @@ export const CATEGORIES: CategoryDef[] = [
     related: ['files', 'converters', 'ai'],
   },
   {
-    id: 'images', label: 'Images & Video', purpose: 'Compress, convert, resize, watermark and edit images and clips', icon: 'image',
-    intro: 'Image and video work is where "upload it to a converter site" hurts most — the files are big and often personal. These tools compress, convert, resize, watermark and cut out backgrounds locally, in some cases with a real ffmpeg engine running on your own machine.',
-    related: ['files', 'audio', 'converters'],
+    id: 'images', label: 'Images', purpose: 'Compress, convert, resize, watermark and edit images', icon: 'image',
+    intro: 'Image work is where "upload it to a converter site" hurts most — the files are big and often personal. These tools compress, convert, resize, watermark, duotone, posterize, redact and cut out backgrounds locally — real pixel work on your own machine.',
+    related: ['video', 'files', 'audio', 'converters'],
+  },
+  {
+    id: 'video', label: 'Video', purpose: 'Cut, convert, compress, stamp and remux clips on your own CPU', icon: 'film',
+    intro: 'Video work has always meant uploading a clip to a converter and waiting. This category runs a real ffmpeg engine in your tab instead: trim, compress, rotate, crop, resize, mute, extract the audio, change speed or frame rate, reverse, loop, join, subtitle, stamp and scrub metadata — with a real frame from your own file shown as proof before any encode starts.',
+    related: ['images', 'audio', 'files'],
+  },
+  {
+    id: 'data', label: 'Data & Formats', purpose: 'Convert, validate, diff and generate structured data — parsed in this tab', icon: 'database',
+    intro: 'Structured data, parsed where it already is: XML, YAML and TOML to JSON and back, CSV to JSON under strict RFC 4180 rules, JSON schema checks and path-level diffs, SQL formatting, regex capture tables, markdown tables and seeded relational test data. Paste, transform, download — the paste never leaves the tab.',
+    related: ['web', 'converters', 'files'],
   },
   {
     id: 'audio', label: 'Audio & Sound', purpose: 'Trim, merge, record and convert audio — every byte stays local', icon: 'audiolines',
@@ -1598,7 +1620,7 @@ export const APPS: AppDef[] = [
     id: 'gif',
     name: 'GIF Studio',
     kind: 'instant',
-    category: 'images',
+    category: 'video',
     status: 'live',
     tagline: 'Turn a video clip into a GIF, or shrink a GIF \u2014 all in this tab.',
     description:
@@ -1631,7 +1653,7 @@ export const APPS: AppDef[] = [
     id: 'frame-grab',
     name: 'Frame Grabber',
     kind: 'instant',
-    category: 'images',
+    category: 'video',
     status: 'live',
     tagline: 'Pull still PNG frames out of any video \u2014 one shot or the whole clip.',
     description:
@@ -1698,9 +1720,9 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'images',
     status: 'live',
-    tagline: 'Make images bigger with clean edges \u2014 2\u00d7 to 4\u00d7, sharpened locally.',
+    tagline: 'Enlarge on this device \u2014 photo smoothing, pixel-art nearest or crisp sharpening.',
     description:
-      'Enlarge a photo 2\u00d7, 3\u00d7 or 4\u00d7 (or to an exact width) using stepped high-quality resampling \u2014 doubling in stages beats one giant jump \u2014 followed by an unsharp-mask pass with a strength you control, so edges stay crisp instead of mushy. The before/after comparison re-renders itself as you tweak any control \u2014 sizes and file weights side by side. Honest by design: this is careful resampling and sharpening, not an invented-detail AI model. Every pixel is computed in this tab.',
+      'Enlarge a photo 2\u00d7, 3\u00d7 or 4\u00d7 (or to an exact width) with stepped high-quality resampling \u2014 doubling in stages beats one giant jump \u2014 in one of three algorithms: photo smooths, pixel art keeps hard edges with no sharpening, and crisp sharpens text and screenshots at half the slider strength. The before/after comparison re-renders itself as you tweak any control \u2014 sizes and file weights side by side. Honest by design: careful resampling and sharpening, not an invented-detail AI model. Every pixel is computed in this tab.',
     icon: 'expand',
     intents: [
       'image upscaler online',
@@ -1712,6 +1734,7 @@ export const APPS: AppDef[] = [
     features: [
       '2\u00d7, 3\u00d7, 4\u00d7 or a target width \u2014 your choice, with the math shown',
       'Stepped resampling: doubling in stages preserves far more than one jump',
+      'Three algorithms — photo (smooth), pixel art (nearest, no sharpening), crisp (sharper, aimed at text and screenshots)',
       'Unsharp-mask sharpening with a strength slider, applied on the enlarged image',
       'Before/after comparison that re-renders as you tweak — dimensions and file sizes side by side',
       'Export as PNG (lossless) or JPEG/WebP at a quality you pick',
@@ -3266,9 +3289,9 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'images',
     status: 'live',
-    tagline: 'Top-and-bottom text memes on your own images — classic Impact style, no watermark.',
+    tagline: 'Classic meme captions, now multi-line \u2014 fonts, stroke width and per-block sizes.',
     description:
-      'The classic meme layout, done properly: drop in your own picture, type the top and bottom captions, and the canvas draws them in the white-with-black-outline style the format demands — wrapping long lines to two, scaling the type, uppercasing on request. Download a clean PNG with no watermark and no signup, and know that the picture never left your device.',
+      'The classic meme layout, done properly: drop in your own picture, type the top and bottom captions — Enter stacks extra lines — and the canvas draws them in the white-with-black-outline style the format demands, in Impact, Hanken Grotesk or monospace, with stroke width and per-block caption size under your control. Download a clean PNG with no watermark and no signup, and know that the picture never left your device.',
     icon: 'laugh',
     intents: [
       'meme generator online',
@@ -3283,7 +3306,9 @@ export const APPS: AppDef[] = [
     features: [
       'Classic Impact-style captions: white fill, black outline, centered',
       'Long captions wrap to two lines instead of running off the edge',
-      'Font-size slider, auto-uppercase toggle, live canvas preview',
+      'Multi-line captions — Enter stacks a line inside each block',
+      'Font choice (Impact, Hanken Grotesk, monospace), stroke width and per-block caption size in percent of image height',
+      'Auto-uppercase toggle, live canvas preview',
       'Load a generated sample image, or drop in your own PNG/JPEG/WebP/GIF',
       'Watermark-free PNG download at the preview\u2019s resolution — photos wider than 800 px are scaled down, stated on the page',
       'Rendered entirely in this tab — your photo is never uploaded',
@@ -3979,7 +4004,7 @@ export const APPS: AppDef[] = [
     id: 'video-studio',
     name: 'Video Studio',
     kind: 'instant',
-    category: 'images',
+    category: 'video',
     status: 'live',
     tagline: 'Compress and trim video on your own CPU with a real ffmpeg engine — no upload queue, no watermark, no account, no file-size gate.',
     description:
@@ -4096,9 +4121,9 @@ export const APPS: AppDef[] = [
     kind: 'instant',
     category: 'files',
     status: 'live',
-    tagline: 'Pull the text out of images and scanned PDFs, in eight languages, right in this tab.',
+    tagline: 'Read text from images and scans on this device \u2014 pick any of 12 languages.',
     description:
-      'Turn a photo of a page, a screenshot or a scanned PDF into selectable, copyable text — without installing an app or uploading anything. The OCR engine (Tesseract, WebAssembly) runs on this device: images are decoded locally, scanned PDFs are rendered page by page with pdf.js and read locally, and only a one-time engine download comes from a CDN. Eight languages cover English, Hindi, Spanish, French, German, Arabic, Simplified Chinese and Japanese, combinable for mixed-language pages. Progress is the engine\'s own honest percentage, results are labelled per file and per page, and everything exports as plain text.',
+      'Turn a photo of a page, a screenshot or a scanned PDF into selectable, copyable text — without installing an app or uploading anything. The OCR engine (Tesseract, WebAssembly) runs on this device: images are decoded locally, scanned PDFs are rendered page by page with pdf.js and read locally, and only a one-time engine download comes from a CDN. Twelve languages — English, Spanish, French, German, Italian, Portuguese, Dutch, Russian, Arabic, Hindi, Japanese and Simplified Chinese — are combinable for mixed-language pages, and each language model downloads once and is cached. Progress is the engine\'s own honest percentage, results are labelled per file and per page, and everything exports as plain text.',
     icon: 'scan-text',
     intents: [
       'extract text from image',
@@ -4112,7 +4137,7 @@ export const APPS: AppDef[] = [
     ],
     features: [
       'Images (PNG, JPG, WebP, BMP) and scanned PDFs (first 8 pages, rendered at 2x)',
-      'Eight languages, combinable — eng+hin for mixed pages, per-run selection',
+      'Twelve languages, combinable — eng+hin for mixed pages; each model downloads once (~10–15 MB) and is cached',
       'Per-file and per-page result labels with word and character counts',
       'The engine\'s real progress percentage — no fake spinners',
       'A preprocessing panel — grayscale, contrast, binarize — with a live filter preview, and Re-run rescans your files when settings change',
@@ -5330,6 +5355,18 @@ export const APPS: AppDef[] = [
     deviceNote:
       'The Luhn check, issuer table and generator are pure local math. The tool never contacts a payment network — only your bank can authorize anything.',
   },
+
+  // ---- Q2 — the mass quarter ----
+  // The video category (15 new tools beside the studio/gif/frame-grab trio),
+  // the data category (12), eight more image tools and the first tool of the
+  // on-device AI lane (alt-text, gateway-backed behind consent). Spread from
+  // the batch fragments so each build batch stays its own reviewable file.
+  ...VIDEO_A_APPS,
+  ...VIDEO_B_APPS,
+  ...DATA_A_APPS,
+  ...DATA_B_APPS,
+  ...IMAGE_TOOLS_APPS,
+  ...AI_TOOLS_APPS,
 ]
 
 // ---------------------------------------------------------------------------

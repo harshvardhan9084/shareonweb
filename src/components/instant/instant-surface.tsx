@@ -14,7 +14,7 @@ import { BrandMark } from '@/components/platform/app-icon'
 import { getTopApp, getCategory, getLiveApps, type AppDef } from '@/lib/registry'
 import { getArticle } from '@/lib/content'
 import { APP_FAQS } from '@/lib/seo'
-import { SITE_TAGLINE, SITE_URL } from '@/lib/site'
+import { SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site'
 import { POSTS } from '@/lib/blog'
 import { RelatedBox, type RelatedEntry } from '@/components/platform/related-box'
 import { ToolActions } from '@/components/platform/tool-actions'
@@ -27,6 +27,16 @@ import { Button } from '@/components/ui/button'
 import { useRef, useState } from 'react'
 import { Copy } from 'lucide-react'
 import { toast } from 'sonner'
+
+// The embeddable rule is pinned by the embed twin page,
+// src/app/embed/[slug]/page.tsx (embeddableIds(), lines 28-34): a tool
+// embeds only when it is live and its kind is 'instant'. Session tools need
+// their relay context and get an honest "not embeddable" panel there
+// instead. That helper is local to the embed page's module, so the rule is
+// replicated here — keep the two in sync.
+function isEmbeddableApp(id: string): boolean {
+  return getLiveApps().some((a) => a.id === id && a.kind === 'instant')
+}
 
 function ToolHeader({ app }: { app: AppDef }) {
   // R30: instant tools get the same breadcrumb the session-tool landing pages
@@ -78,6 +88,33 @@ function ToolHeader({ app }: { app: AppDef }) {
             <BrandMark className="size-3.5" variant="mono" aria-hidden="true" />
             Instant — no session, no code
           </span>
+          {/* Q2 embeds line: a one-click Copy embed beside Pin/Share, only on
+              the tools /embed/<id> actually serves (the rule above). Same
+              snippet shape /api/oembed returns and the section below keeps. */}
+          {isEmbeddableApp(app.id) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              data-testid="embed-copy"
+              aria-label={`Copy embed code for ${app.name}`}
+              className="h-11 md:h-9 gap-1.5"
+              onClick={async () => {
+                if (typeof window === 'undefined') return
+                // One shape everywhere: the embed section below renders the
+                // site-canonical twin of this snippet, and /api/oembed emits
+                // the same fixed-size frame for consumers.
+                const snippet = `<iframe src="${window.location.origin}/embed/${app.id}" width="800" height="600" title="${app.name} — ${SITE_NAME}" loading="lazy" style="border:0;border-radius:12px" allowfullscreen></iframe>`
+                // copyWithFeedback toasts the house failure line itself when
+                // the clipboard refuses, so success is the only extra toast.
+                if (await copyWithFeedback(snippet)) {
+                  toast.success('Embed code copied — paste it into any page or CMS.')
+                }
+              }}
+            >
+              <Copy className="size-4" aria-hidden="true" />
+              Copy embed
+            </Button>
+          )}
           <ToolActions appId={app.id} name={app.name} />
         </div>
       </div>

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import { SITE_URL } from '@/lib/site'
 
 const TROUBLESHOOTING = [
   {
@@ -148,6 +149,11 @@ const FAQ = [
   },
 ]
 
+// The snippet mirrors what the Copy embed button on a tool page puts on the
+// clipboard and what GET /api/oembed?url=… returns in its html field — one
+// shape across the embed line. zip is the worked example; the slug swaps.
+const EMBED_SNIPPET = `<iframe src="${SITE_URL}/embed/zip" width="800" height="600" title="Zip & Unzip — ShareOnWeb" loading="lazy" style="border:0;border-radius:12px" allowfullscreen></iframe>`
+
 export function HelpView() {
   const navigate = usePlatform((s) => s.navigate)
   const [openItems, setOpenItems] = useState<string[]>(['faq-0'])
@@ -195,6 +201,32 @@ export function HelpView() {
           </AccordionItem>
         ))}
       </Accordion>
+
+      <h2 className="mt-10 text-lg font-semibold tracking-tight">Embed any tool on your site</h2>
+      <div className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
+        <p>
+          Any embeddable tool — the on-device ones — runs inside an iframe on someone
+          else&apos;s page exactly as it runs here: on the visitor&apos;s device, with nothing
+          uploaded. Paste this snippet into any page or CMS, swapping zip for the slug of the
+          tool you want:
+        </p>
+        <code className="block overflow-x-auto rounded-lg border bg-muted/30 px-3 py-2 font-mono text-xs text-foreground/80">
+          {EMBED_SNIPPET}
+        </code>
+        <p>
+          Link previews:{' '}
+          <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
+            GET /api/oembed?url=&lt;tool link&gt;
+          </code>{' '}
+          returns standard oEmbed JSON — paste a ShareOnWeb tool link into editors and chat apps
+          that speak oEmbed. Every embeddable tool page carries a Copy embed button that copies
+          the exact snippet.
+        </p>
+        <p>
+          Embedding needs the host page to allow iframes, and the embed keeps the
+          tool&apos;s privacy promise: files never leave the visitor&apos;s device.
+        </p>
+      </div>
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t pt-6">
         <p className="max-w-md text-sm text-muted-foreground">

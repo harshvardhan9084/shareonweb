@@ -1,7 +1,9 @@
 'use client'
 
-// Image Upscaler — stepped high-quality resampling (2× doubling stages) plus
-// an unsharp-mask pass with a strength slider, all on canvases in this tab.
+// Image Upscaler — stepped high-quality resampling (2× doubling stages) in
+// three honest algorithms: photo (smooth, the classic pipeline), pixel art
+// (nearest-neighbour at every step, no sharpening) and crisp (a lighter
+// unsharp pass for screenshots and text), all on canvases in this tab.
 // Honest about what it is: careful resampling + sharpening, not AI SR.
 // The result re-renders automatically (debounced) whenever a control changes,
 // and the previous output stays on screen until the new one replaces it.
@@ -12,6 +14,7 @@ import { Download, Expand, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { downloadBlob, DropZone, formatBytes, PrivacyStrip } from '@/components/instant/instant-kit'
 import { useToolSettings } from '@/hooks/use-tool-settings'
+import { cn } from '@/lib/utils'
 
 interface Source {
   id: number
@@ -29,16 +32,21 @@ interface Upscaled {
   height: number
 }
 
-/** Render settings persisted under sow-upscale-settings-v1: the enlarge
- *  factor (or exact width), sharpening strength and the export format/quality.
- *  The source image and the result never persist — payload, not panel. The
- *  exact-width field is re-derived per upload (it is geometry of the specific
- *  source), while factor/strength/format ride across sessions. */
+/** The three resample recipes behind the Algorithm control. */
+type UpscaleAlgorithm = 'photo' | 'pixel' | 'crisp'
+
+/** Render settings persisted under sow-upscale-settings-v1: the algorithm,
+ *  the enlarge factor (or exact width), sharpening strength and the export
+ *  format/quality. The source image and the result never persist — payload,
+ *  not panel. The exact-width field is re-derived per upload (it is geometry
+ *  of the specific source), while algorithm/factor/strength/format ride
+ *  across sessions. */
 interface UpscalerSettings {
   factor: number
   targetWidth: number | ''
   widthText: string
   strength: number
+  algorithm: UpscaleAlgorithm
   fmt: 'png' | 'jpg' | 'webp'
   quality: number
 }
@@ -48,9 +56,18 @@ const DEFAULTS: UpscalerSettings = {
   targetWidth: '',
   widthText: '',
   strength: 0.5,
+  algorithm: 'photo',
   fmt: 'png',
   quality: 0.9,
 }
+
+/** Labels for the Algorithm segmented control — each name says what the
+ *  recipe actually does, nothing more. */
+const ALGORITHMS: { value: UpscaleAlgorithm; label: string }[] = [
+  { value: 'photo', label: 'Photo (smooth)' },
+  { value: 'pixel', label: 'Pixel art (nearest)' },
+  { value: 'crisp', label: 'Crisp (sharper)' },
+]
 
 /**
  * Unsharp mask on raw pixels: blur = box blur radius 1 (cheap, separable),
@@ -91,11 +108,15 @@ function unsharp(ctx: CanvasRenderingContext2D, w: number, h: number, amount: nu
   ctx.putImageData(img, 0, 0)
 }
 
-/** Progressive resample: double (or halve-jump) toward the target in stages. */
+/** Progressive resample: double (or halve-jump) toward the target in stages.
+ *  `smooth` switches the interpolation per stage: true keeps the high-quality
+ *  bilinear-ish path, false forces nearest-neighbour at every step so pixel
+ *  art keeps its hard edges. */
 function steppedResize(
   source: ImageBitmap | HTMLImageElement | HTMLCanvasElement,
   targetW: number,
   targetH: number,
+  smooth: boolean,
 ): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
   let curW = source instanceof ImageBitmap ? source.width : 'naturalWidth' in source ? source.naturalWidth || source.width : source.width
   let curH = source instanceof ImageBitmap ? source.height : 'naturalHeight' in source ? source.naturalHeight || source.height : source.height
@@ -106,8 +127,8 @@ function steppedResize(
     next.height = curH * 2
     const nctx = next.getContext('2d')
     if (!nctx) break
-    nctx.imageSmoothingEnabled = true
-    nctx.imageSmoothingQuality = 'high'
+    nctx.imageSmoothingEnabled = smooth
+    if (smooth) nctx.imageSmoothingQuality = 'high'
     nctx.drawImage(cur as CanvasImageSource, 0, 0, next.width, next.height)
     cur = next
     curW = next.width
@@ -118,8 +139,8 @@ function steppedResize(
   out.height = targetH
   const octx = out.getContext('2d', { willReadFrequently: true })
   if (!octx) throw new Error('Canvas is unavailable in this browser.')
-  octx.imageSmoothingEnabled = true
-  octx.imageSmoothingQuality = 'high'
+  octx.imageSmoothingEnabled = smooth
+  if (smooth) octx.imageSmoothingQuality = 'high'
   octx.drawImage(cur as CanvasImageSource, 0, 0, targetW, targetH)
   return { canvas: out, ctx: octx }
 }
@@ -128,11 +149,11 @@ export function UpscalerTool() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [source, setSource] = useState<Source | null>(null)
-  // Settings memory (sow-upscale-settings-v1): factor, sharpening and export
-  // format/quality restore on reopen; the exact-width fields are re-derived
-  // for each new upload (see onFiles).
+  // Settings memory (sow-upscale-settings-v1): algorithm, factor, sharpening
+  // and export format/quality restore on reopen; the exact-width fields are
+  // re-derived for each new upload (see onFiles).
   const [settings, set] = useToolSettings<UpscalerSettings>('upscale', DEFAULTS)
-  const { factor, targetWidth, widthText, strength, fmt, quality } = settings
+  const { factor, targetWidth, widthText, strength, algorithm, fmt, quality } = settings
   const [result, setResult] = useState<Upscaled | null>(null)
   const [beforeUrl, setBeforeUrl] = useState<string | null>(null)
   const [afterUrl, setAfterUrl] = useState<string | null>(null)
@@ -276,7 +297,7 @@ export function UpscalerTool() {
     // one, and its async completions discard themselves below.
     const myRun = runIdRef.current + 1
     runIdRef.current = myRun
-    const sig = `${source.id}|${factor}|${targetWidth}|${strength}|${fmt}|${quality}`
+    const sig = `${source.id}|${algorithm}|${factor}|${targetWidth}|${strength}|${fmt}|${quality}`
     lastSigRef.current = sig
     setError(null)
     setBusy(true)
@@ -291,12 +312,14 @@ export function UpscalerTool() {
           `That target (${targetW}×${targetH}) is beyond what this device's memory can render safely — try a smaller width.`,
         )
       }
-      // Expensive step: the stepped resample, cached by geometry only
-      // (source id | factor | target width). A change to sharpening, format
-      // or quality reuses the cached canvas and repeats just sharpen + encode.
-      const geoKey = `${source.id}|${factor}|${targetWidth}`
+      // Expensive step: the stepped resample, cached by geometry + algorithm
+      // (source id | algorithm | factor | target width) — a nearest-neighbour
+      // resample differs from a smooth one at the same geometry. A change to
+      // sharpening, format or quality reuses the cached canvas and repeats
+      // just sharpen + encode.
+      const geoKey = `${source.id}|${algorithm}|${factor}|${targetWidth}`
       if (resizeCacheRef.current?.key !== geoKey) {
-        const { canvas } = steppedResize(source.bitmap, targetW, targetH)
+        const { canvas } = steppedResize(source.bitmap, targetW, targetH, algorithm !== 'pixel')
         const previous = resizeCacheRef.current
         if (previous) {
           previous.canvas.width = 0
@@ -307,28 +330,30 @@ export function UpscalerTool() {
       if (myRun !== runIdRef.current) return
       const pristine = resizeCacheRef.current.canvas
       // Sharpen a COPY: the cached canvas stays unsharpened, so a later run
-      // with a different strength starts from clean resampled pixels
-      // instead of compounding the mask.
+      // with a different amount starts from clean resampled pixels instead
+      // of compounding the mask. Photo applies the strength slider directly,
+      // crisp applies it at half strength, pixel art skips the pass entirely.
+      const sharpenAmount = algorithm === 'photo' ? strength : algorithm === 'crisp' ? strength * 0.5 : 0
       let out = pristine
-      if (strength > 0) {
+      if (sharpenAmount > 0) {
         const work = document.createElement('canvas')
         work.width = targetW
         work.height = targetH
         const wctx = work.getContext('2d', { willReadFrequently: true })
         if (!wctx) throw new Error('Canvas is unavailable in this browser.')
         wctx.drawImage(pristine, 0, 0)
-        unsharp(wctx, targetW, targetH, strength)
+        unsharp(wctx, targetW, targetH, sharpenAmount)
         out = work
       }
       const mime = fmt === 'png' ? 'image/png' : fmt === 'jpg' ? 'image/jpeg' : 'image/webp'
       // JPEG has no alpha channel: a transparent source would encode over
       // black. Flatten onto white first — under the existing pixels
       // (destination-over) when `out` is the throwaway sharpened copy, but
-      // on a separate canvas when `out` is the cached resample (strength 0),
-      // which later PNG/WebP runs reuse and which must keep its alpha.
+      // on a separate canvas when `out` is the cached resample (no sharpening
+      // ran), which later PNG/WebP runs reuse and which must keep its alpha.
       let encodeCanvas = out
       if (fmt === 'jpg') {
-        if (strength > 0) {
+        if (out !== pristine) {
           const octx = out.getContext('2d')
           if (!octx) throw new Error('Canvas is unavailable in this browser.')
           octx.globalCompositeOperation = 'destination-over'
@@ -373,7 +398,7 @@ export function UpscalerTool() {
         setBusy(false)
       }
     }
-  }, [source, factor, targetWidth, strength, fmt, quality])
+  }, [source, algorithm, factor, targetWidth, strength, fmt, quality])
 
   // Live proof: 300 ms after the last change to any render input, re-run
   // the render on this device. All state updates happen inside the timeout
@@ -383,12 +408,12 @@ export function UpscalerTool() {
   useEffect(() => {
     if (!source) return
     const timer = window.setTimeout(() => {
-      const sig = `${source.id}|${factor}|${targetWidth}|${strength}|${fmt}|${quality}`
+      const sig = `${source.id}|${algorithm}|${factor}|${targetWidth}|${strength}|${fmt}|${quality}`
       if (lastSigRef.current === sig) return
       void upscale()
     }, 300)
     return () => window.clearTimeout(timer)
-  }, [source, factor, targetWidth, strength, fmt, quality, upscale])
+  }, [source, algorithm, factor, targetWidth, strength, fmt, quality, upscale])
 
   const outName = source && result
     ? `${source.name.replace(/\.[^.]+$/, '')}-${result.width}x${result.height}.${result.ext}`
@@ -457,6 +482,35 @@ export function UpscalerTool() {
             </Button>
           </div>
 
+          {/* Algorithm: three honest resample recipes. The segmented control
+              persists like every other control; the debounced re-render picks
+              it up through the same run-id guard as the rest. */}
+          <div className="mt-3">
+            <span className="text-xs font-medium text-muted-foreground">Algorithm</span>
+            <div role="group" aria-label="Algorithm" className="mt-1 flex flex-wrap gap-2">
+              {ALGORITHMS.map((a) => (
+                <button
+                  key={a.value}
+                  type="button"
+                  aria-pressed={algorithm === a.value}
+                  data-testid={`upscale-algorithm-${a.value}`}
+                  onClick={() => set({ algorithm: a.value })}
+                  className={cn(
+                    'inline-flex h-9 items-center rounded-lg border px-3 text-sm font-medium transition-colors',
+                    algorithm === a.value
+                      ? 'border-transparent bg-primary text-primary-foreground'
+                      : 'bg-card text-muted-foreground hover:bg-accent hover:text-foreground',
+                  )}
+                >
+                  {a.label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Photo smooths, pixel art keeps hard edges, crisp sharpens text and screenshots.
+            </p>
+          </div>
+
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:items-end">
             <label className="text-xs font-medium text-muted-foreground">
               Enlarge
@@ -509,21 +563,24 @@ export function UpscalerTool() {
               (unsharp mask — high values halo)
               <input
                 type="range"
-                className="mt-1 w-full accent-[oklch(0.55_0.14_190)]"
+                className="mt-1 w-full accent-[oklch(0.55_0.14_190)] disabled:opacity-50"
                 min={0}
                 max={1.5}
                 step={0.05}
                 value={strength}
+                disabled={algorithm === 'pixel'}
                 onChange={(e) => set({ strength: Number(e.target.value) })}
               />
+              {algorithm === 'pixel' && (
+                <span className="mt-1 block font-normal">
+                  Pixel art mode skips sharpening — hard edges stay hard.
+                </span>
+              )}
+              {algorithm === 'crisp' && (
+                <span className="mt-1 block font-normal">Crisp mode applies this slider at half strength.</span>
+              )}
             </label>
           </div>
-
-          <p className="mt-2 text-xs text-muted-foreground">
-            Resampling, not detail synthesis: enlarging interpolates the pixels already there — a 4× output
-            has four times the area, not four times the detail. The sharpening slider only accentuates edges
-            that exist.
-          </p>
 
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <label className="text-xs font-medium text-muted-foreground">
@@ -615,7 +672,7 @@ export function UpscalerTool() {
           accept="image/png,image/jpeg,image/webp"
           multiple={false}
           title="Drop an image to enlarge"
-          hint="PNG, JPEG or WebP — stepped resampling + sharpening on this device"
+          hint="PNG, JPEG or WebP — stepped resampling with three algorithms, on this device"
         />
       )}
 
@@ -625,7 +682,7 @@ export function UpscalerTool() {
         </p>
       )}
 
-      <PrivacyStrip detail="Resampled and sharpened on canvases in this tab — no pixel of the image is uploaded anywhere, and the source file is never modified. Your enlarge, sharpening and format settings stay in this browser (sow-upscale-settings-v1); your image never does." />
+      <PrivacyStrip detail="Resampled and sharpened on canvases in this tab — no pixel of the image is uploaded anywhere, and the source file is never modified. Your algorithm, enlarge, sharpening and format settings stay in this browser (sow-upscale-settings-v1); your image never does." />
     </div>
   )
 }

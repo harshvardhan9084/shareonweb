@@ -42,11 +42,11 @@ const SEO_TITLES: Record<string, string> = {
   'images-to-pdf': 'Images to PDF — photos and scans into one PDF',
   'office-view': 'Word & Excel Viewer — open DOCX and XLSX online',
   'epub-view': 'EPUB Reader — read e-books in your browser',
-  'audio': 'Audio Toolkit — trim, merge, pitch, karaoke and analyze audio',
+  'audio': 'Audio Toolkit — trim, merge, pitch and analyze audio',
   'gif': 'GIF Studio — video to GIF or shrink a GIF',
   'frame-grab': 'Frame Grabber — pull PNG stills from any video',
   'recorder': 'Screen, Camera & Mic Recorder — capture to a local file',
-  'upscaler': 'Image Upscaler — enlarge photos 2–4× locally',
+  'upscaler': 'Image Upscaler — photo, pixel-art or crisp modes',
   'archive': 'Archive Explorer — open TAR archives, extract',
   'file-tools': 'File Workshop — split, merge and rename files',
   'encrypt': 'Encrypt — AES-256 password protection, no upload',
@@ -92,7 +92,7 @@ const SEO_TITLES: Record<string, string> = {
   'time-card': 'Time Card Calculator — punch hours to gross pay',
   'grade': 'Grade Calculator — weighted grades and GPA',
   'todo': 'Local Checklist — a to-do list in your browser',
-  'meme': 'Meme Maker — top and bottom text, no watermark',
+  meme: 'Meme Maker — multi-line captions, fonts, no watermark',
   'svg-convert': 'SVG to PNG/JPG Converter — any size, transparent ok',
   'cipher': 'Cipher Studio — ROT13, Caesar, Vigenère + brute',
   'due-date': 'Due Date Calculator — LMP, weeks, trimesters',
@@ -119,7 +119,7 @@ const SEO_TITLES: Record<string, string> = {
   // --------------------------------------------------- R17 batch (101–126)
   'doc-summarizer': 'AI Document Summarizer — TL;DR and key points',
   'chat-with-pdf': 'Chat with PDF — answers strictly from your document',
-  'ocr-studio': 'OCR Studio — text from images & scanned PDFs, 8 languages',
+  'ocr-studio': 'OCR Studio — text from images & scans, 12 languages',
   'email-assistant': 'AI Email Assistant — write, improve or reply, six tones',
   'meeting-notes': 'AI Meeting Notes Generator — transcripts to clean minutes',
   'ai-translator': 'AI Translator — 23 languages, natural or faithful style',
@@ -153,6 +153,44 @@ const SEO_TITLES: Record<string, string> = {
   'prank-screens': 'Prank Screens — fake update & hacker typer',
   'mini-arcade': 'Mini Arcade — Snake & Flappy, free online games',
   'card-validator': 'Card Validator — Luhn check & card verifier',
+
+  // ------------------------------------- Q2 batch — the mass quarter
+  'video-to-audio': 'Video to MP3 — Extract Audio as MP3, M4A or WAV',
+  'video-mute': 'Remove Audio from Video — Mute MP4, WebM, MOV',
+  'video-speed': 'Change Video Speed — Slow Motion and Fast Forward',
+  'video-rotate': 'Rotate a Video — 90, 180 Degrees and Flip',
+  'video-crop': 'Crop a Video — Keep Any Region in Your Browser',
+  'video-resize': 'Resize Video — 1080p, 720p and SD Web Sizes',
+  'video-fps': 'Change Video Frame Rate — Convert to 30 or 24 FPS',
+  'video-join': 'Join Videos — Merge Clips in Your Browser',
+  'video-reverse': 'Reverse a Video — Play It Backwards, With Audio',
+  'video-loop': 'Loop a Video — Repeat N Times or Boomerang It',
+  'video-subtitles': 'Add Subtitles to a Video — Soft Track or Burn In',
+  'frames-to-video': 'Turn Images Into a Video — Slideshow from Pictures',
+  'video-metadata': 'Remove Video Metadata — Strip Tags and Chapters',
+  'video-watermark': 'Add a Watermark to a Video — Text or Logo Stamp',
+  'gif-loop': 'Change GIF Loop Count — Forever or Fixed, Lossless',
+  'xml-format': 'XML Formatter — pretty-print, minify, XML to JSON',
+  'yaml-format': 'YAML Formatter — YAML to JSON & JSON to YAML',
+  'toml-format': 'TOML to JSON Converter — JSON to TOML Too',
+  'json-to-csv': 'JSON to CSV Converter — Array of Objects to CSV',
+  'csv-to-json': 'CSV to JSON Converter — RFC 4180, Type Inference',
+  'delimiter-swap': 'Delimiter Converter — CSV, TSV, Pipe & Space',
+  'json-schema': 'JSON Schema Generator & Validator',
+  'json-diff': 'JSON Diff — Compare Two JSON Documents',
+  'sql-format': 'SQL Formatter — Format Queries Online',
+  'capture-groups': 'Regex Capture Groups Extractor & Table',
+  'markdown-table': 'Markdown Table Converter — CSV, JSON, HTML',
+  'relational-data': 'Sample Database Generator — Seeded Fake Data',
+  duotone: 'Duotone Effect — Two-Color Photos In Your Browser',
+  posterize: 'Posterize Image — Flat Color Levels In Your Browser',
+  vignette: 'Vignette Effect — Soft Photo Edges In Your Browser',
+  'film-grain': 'Film Grain Effect — Seeded Photo Noise In-Browser',
+  'auto-crop': 'Auto Crop Image — Trim Uniform Borders In-Browser',
+  'blur-region': 'Blur Image Regions — Redact, Pixelate Or Black Out',
+  'image-blend': 'Blend Two Images — Multiply, Screen, Overlay Modes',
+  'sticker-sheet': 'Sticker Sheet Maker — Print Grid For Up To 20 Images',
+  'alt-text': 'Alt Text Generator — accessible image descriptions',
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -218,7 +256,7 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   recorder:
     'Record the screen with system audio and mic narration, or the front or back camera — countdown, pause and resume, WebM download, nothing leaves your device.',
   upscaler:
-    'Enlarge images 2×, 3× or 4× with stepped high-quality resampling plus unsharp sharpening. Before/after sizes shown side by side. Runs in your browser.',
+    'Enlarge images 2–4× with stepped resampling in three modes — photo smooths, pixel art keeps edges, crisp sharpens text. Live before/after. In your browser.',
   archive:
     'Open .tar and .tar.gz archives, list every entry, extract a selection to a ZIP, build tar.gz from a folder or gzip one file — all in your browser.',
   'file-tools':
@@ -309,8 +347,6 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
     'Three grade calculators: weighted grade over your coursework, the score you need on the final (algebra printed), and GPA on the standard unweighted 4.0 scale.',
   todo:
     'A to-do list that lives in your browser: Enter to add, click to tick, drag to reorder, filters and a Markdown export — persisted locally, synced with nobody.',
-  meme:
-    'Turn your own picture into a top-and-bottom text meme: Impact-style captions, two-line wrapping, font-size control — watermark-free PNG, nothing uploaded.',
   'svg-convert':
     'Rasterize SVG markup to PNG or JPG at native, 2×, 4× or custom sizes, transparent PNG supported, scripts stripped before render — all client-side.',
   cipher:
@@ -363,7 +399,9 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   'chat-with-pdf':
     'Ask your PDF questions and get answers strictly from the document. Text is read on this device, recent turns ride along for follow-ups, nothing stored.',
   'ocr-studio':
-    'Pull text from images and scanned PDFs in eight languages. The OCR engine runs in this tab — photos, screenshots and scans never leave your device.',
+    'Pull text from images and scanned PDFs in twelve languages. The OCR engine runs in this tab — photos, screenshots and scans never leave your device.',
+  meme:
+    'Classic meme captions with multi-line blocks, Impact or system fonts, stroke width and size control. Live canvas, watermark-free PNG — never uploaded.',
   'email-assistant':
     'Write from a brief, improve your draft, or reply to an incoming email — six tones, one-tap regenerate. Drafts are AI-written from your text, never stored.',
   'meeting-notes':
@@ -428,6 +466,80 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
     'Snake with arrows, WASD, swipe or d-pad at three speeds, and Flappy with tap or space — both auto-pause when the tab hides, best scores kept in your browser.',
   'card-validator':
     'Luhn shown digit by digit, the issuer from public IIN ranges, expiry and CVC checks, and a sandbox test-card generator labeled never-real — nothing stored.',
+
+  // ------------------------------------- Q2 batch — the mass quarter
+  'video-to-audio':
+    'Extract audio from a video in your browser: MP3 at 320, 192 or 128 kbps, AAC M4A or WAV. The track is demuxed on-device — duration unchanged, nothing uploads.',
+  'video-mute':
+    'Mute a video by stripping its audio track with stream copy — no re-encode, seconds not minutes, quality unchanged. MP4, MOV, MKV and WebM keep their container.',
+  'video-speed':
+    'Speed a video up or down from 0.25x to 4x in your browser. Audio resamples to match or mutes; pitch shifts with speed. Proof preview before the encode runs.',
+  'video-rotate':
+    'Rotate a video 90 or 180 degrees, or flip it horizontally or vertically. A proof frame from your own file previews the result before the on-device encode.',
+  'video-crop':
+    'Crop a video to any region in your browser. Sizes are forced even for encoders, ratio presets center the crop, and a proof frame shows the kept region first.',
+  'video-resize':
+    'Resize a video to 1920, 1280, 854, 640 or 480 pixels wide with the aspect kept. Optional 30 or 24 fps retime. Honest warning when the target upscales.',
+  'video-fps':
+    'Convert a video to 60, 30, 24 or 15 fps on this device. Lower rates shrink the file; higher rates duplicate frames and add no detail. Audio is copied.',
+  'video-join':
+    'Join 2 to 6 video clips in your browser. Fast stream copy for matching files, or a letterboxed re-encode into the first clip’s size. Nothing uploads.',
+  'video-reverse':
+    'Play a video backwards in your browser. Picture and audio are reversed on this device via ffmpeg.wasm, with a preview of the reversed clip before download.',
+  'video-loop':
+    'Loop a video in your browser: repeat the whole file 2–5 times with instant stream copy, or boomerang it forward-then-backward with a re-encode. Nothing uploads.',
+  'video-subtitles':
+    'Add subtitles to a video in your browser: attach an .srt as a selectable soft track with stream copy, or burn the text into the frames with a re-encode.',
+  'frames-to-video':
+    'Turn 2 to 50 images into a slideshow video in your browser. Each picture is letterboxed to one frame size and encoded on this device — nothing uploads.',
+  'video-metadata':
+    'Remove a video’s metadata in your browser: title, author, creation date, comments and chapters are stripped while every stream is copied untouched — a remux.',
+  'video-watermark':
+    'Watermark a video with text or a logo in your browser. A proof frame from your own file shows the stamp before the on-device encode runs. Nothing uploads.',
+  'gif-loop':
+    'Change a GIF’s loop count in your browser — forever or a fixed number of repeats. A lossless byte patch with no re-encode; every other byte stays untouched.',
+  'xml-format':
+    'Format or minify XML, and convert XML to JSON or JSON to XML. Attribute keys, comments and errors with positions. Parsing runs in your browser tab.',
+  'yaml-format':
+    'Convert YAML to JSON or JSON to YAML, or re-format with your indent. Errors carry the exact line and column. Runs entirely in your browser tab.',
+  'toml-format':
+    'Convert TOML to JSON or JSON to TOML in your browser. TOML has no null, so dropped nulls are counted and reported. Errors carry line and column.',
+  'json-to-csv':
+    'Turn a JSON array of objects into RFC 4180 CSV: dot-path flattening, first-seen column order, and a real table preview. Runs in your browser tab.',
+  'csv-to-json':
+    'Convert CSV to JSON or NDJSON with a strict RFC 4180 parser — quoted fields, embedded newlines, honest line-and-column errors. Runs in your tab.',
+  'delimiter-swap':
+    'Swap delimited text between comma, semicolon, tab, pipe and space, with RFC 4180 re-quoting. Detection is shown honestly. Runs in your browser tab.',
+  'json-schema':
+    'Generate a draft-07 JSON schema from a pasted sample, or validate JSON against a schema with the common keywords. Errors carry paths. Runs in your browser tab.',
+  'json-diff':
+    'Compare two JSON documents as a readable added/removed/changed list or an RFC 6902 JSON Patch with escaped pointers. Parsed and diffed in your browser tab.',
+  'sql-format':
+    'Format SQL online in six dialects with your indent width and keyword casing. The library’s own errors show unchanged. Formatting runs in your browser tab.',
+  'capture-groups':
+    'Turn regex matches into a table of capture groups: position, full match, numbered and named groups. Export JSON or CSV. Matching runs in your browser tab.',
+  'markdown-table':
+    'Convert markdown pipe tables to CSV, TSV, JSON or HTML, or generate an aligned markdown table from CSV and JSON. Parsing happens in your browser tab.',
+  'relational-data':
+    'Generate seeded fake datasets with real foreign keys — shop or org schemas — exported as JSON, SQL inserts, or one CSV per table. Runs in your browser tab.',
+  duotone:
+    'Map a photo onto two colors with a strength dial and Noir, Sepia, Cyan or Forest presets. Live before/after proof, PNG or WebP export — runs on your device.',
+  posterize:
+    'Snap every color channel to 2–16 flat levels for the screenprint look. Live before/after proof on every change, PNG or WebP export — runs on your device.',
+  vignette:
+    'Blend photo edges into shadow or tint with strength, inner radius, softness and color controls. Live before/after proof — runs entirely on your device.',
+  'film-grain':
+    'Add seeded, reproducible film grain — mono or color noise in 1–3 px blocks. Live before/after proof, PNG or WebP export — runs entirely on your device.',
+  'auto-crop':
+    'Detect and trim a uniform border with a tolerance slider, optional color match and an editable rectangle. Live proof before download — runs on your device.',
+  'blur-region':
+    'Drag rectangles over what the export must hide — blur, pixelate or black out exactly those regions. Live redacted proof — runs entirely on your device.',
+  'image-blend':
+    'Combine a base and layer image with multiply, screen, overlay, difference, lighten or darken plus opacity. Live render — runs entirely on your device.',
+  'sticker-sheet':
+    'Compose 1–20 images into one print-ready PNG grid — cell size, columns, gap, margin, background and labels. Live preview — runs entirely on your device.',
+  'alt-text':
+    'Three alt-text candidates and a longer description, written for screen readers. The picture goes to the AI gateway once, with your consent — nothing stored.',
 }
 
 /**

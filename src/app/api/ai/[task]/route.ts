@@ -1,5 +1,6 @@
 // /api/ai/[task] — the AI tools' single gateway. Tasks: summarize, chat-doc,
-// email, meeting-notes, translate, grammar, flashcards, quiz, math. Everything
+// email, meeting-notes, translate, grammar, flashcards, quiz, math, alt-text.
+// Everything
 // the owner asked of this layer lives here or in the two libs it composes
 // (ai-limiter: layered rate limiting; ai-providers: the dual-key provider
 // pool). Rules of the house:
@@ -21,7 +22,17 @@ export const maxDuration = 120
 const TEXT_CAP = 24_000 // chars, per document/brief
 const DOC_CAP = 30_000 // chars of document context for chat-doc
 const HISTORY_CAP = 6 // chat turns kept
-const MAX_TOKENS: Record<AiTask, number> = {
+
+// Every task the gateway dispatches: the nine text tasks ride the shared
+// provider pool in ai-providers.ts; 'alt-text' needs an image content part
+// and rides the vision mirror below — same env pool, same guarantees (see
+// its note). ai-providers.ts does not take image parts, and the route may
+// not edit that lib, so the mirror lives here.
+type GatewayTask = AiTask | 'alt-text'
+
+const IMAGE_CAP_BYTES = 8_000_000 // honest ~8 MB ceiling on the decoded image
+
+const MAX_TOKENS: Record<GatewayTask, number> = {
   summarize: 1200,
   'chat-doc': 1200,
   email: 1000,
@@ -31,9 +42,10 @@ const MAX_TOKENS: Record<AiTask, number> = {
   flashcards: 2000,
   quiz: 2000,
   math: 1600,
+  'alt-text': 1000,
 }
 
-const TASKS: AiTask[] = [
+const TASKS: GatewayTask[] = [
   'summarize',
   'chat-doc',
   'email',
@@ -43,6 +55,7 @@ const TASKS: AiTask[] = [
   'flashcards',
   'quiz',
   'math',
+  'alt-text',
 ]
 
 function clientIp(req: NextRequest): string {
@@ -61,7 +74,18 @@ interface Body {
   docText?: string
   question?: string
   messages?: ChatTurn[]
-  mode?: 'write' | 'improve' | 'reply' | 'fix' | 'standard' | 'formal' | 'simple' | 'concise' | 'steps' | 'quick'
+  mode?:
+    | 'write'
+    | 'improve'
+    | 'reply'
+    | 'fix'
+    | 'standard'
+    | 'formal'
+    | 'simple'
+    | 'concise'
+    | 'detailed'
+    | 'steps'
+    | 'quick'
   tone?: string
   brief?: string
   incoming?: string
@@ -70,9 +94,15 @@ interface Body {
   count?: number
   level?: string
   length?: 'short' | 'medium' | 'long'
+  // alt-text only. image: a data URL ('data:image/png;base64,...') or raw
+  // base64; mime: the image's type, always image/* (guarded below). The
+  // image is forwarded to the provider inside this one request and dropped
+  // when the response returns — nothing about it is logged or stored.
+  image?: string
+  mime?: string
 }
 
-const SYSTEMS: Record<AiTask, string> = {
+const SYSTEMS: Record<GatewayTask, string> = {
   summarize:
     'You are a precise summarizer inside ShareOnWeb, a privacy-first toolbox. Summarize the user document faithfully: no invented facts, no commentary about the task. Output only the summary.',
   'chat-doc':
@@ -91,9 +121,244 @@ const SYSTEMS: Record<AiTask, string> = {
     'You write multiple-choice quizzes inside ShareOnWeb. From the study material, produce questions that test real understanding: stems specific and self-contained, exactly four options each, exactly one correct, and distractors that are plausible (near-misses from the material, not jokes). Keep the material\'s language and terminology. Output ONLY a valid JSON array of objects with keys "q", "options" (array of exactly 4 strings), "answer" (the 0-based index of the correct option, as a number), and "explain" (one sentence saying why the answer is right). No markdown fences, no commentary, no trailing commas.',
   math:
     'You are a careful math tutor inside ShareOnWeb. Solve the given problem exactly — never invent numbers, never skip a step silently. Work symbolically where possible, show each step in order with a short reason, and state the final answer on its own line prefixed "Answer:". Where cheap, verify by substitution and say so. If the problem is ambiguous or under-specified, say exactly what is unclear instead of guessing. Keep the user\'s language. Output plain text only — no markdown fences.',
+  'alt-text':
+    'You write alt text for screen readers inside ShareOnWeb, a privacy-first toolbox. Describe only what the image shows: no invented facts, no speculation about intent, no commentary about the task. Output ONLY a valid JSON object with keys "alts" and "description" — "alts" is an array of exactly 3 concise alternative-text candidates (each at most 125 characters, descriptive, never starting with "Image of" or "Picture of"), "description" is a 2-4 sentence longer description of what the image shows. No markdown fences, no commentary.',
 }
 
-function taskPrompt(task: AiTask, b: Body): string | null {
+/* ------------------------------------------------------------------ */
+/* alt-text — the gateway's one vision task                             */
+/*                                                                      */
+/* ai-providers.ts runs text-only calls: its user content is a string,  */
+/* and its t2t pool's model cannot see images at all. Rather than force */
+/* the image through that shape, this block mirrors that module's       */
+/* construction exactly — the same MM env pool (AI_MM_*), the same      */
+/* OpenAI-compatible /chat/completions call, the same 25s timeout, the  */
+/* same bench-on-429/5xx key rotation and polite retry pass, the same   */
+/* AiUnavailableError taxonomy — extended with the standard vision      */
+/* content parts ({type:'text'} + {type:'image_url'}). Nothing about    */
+/* the image is logged or stored: the bytes pass from the request body  */
+/* into the provider call and are dropped when the response returns.    */
+/* ------------------------------------------------------------------ */
+
+/** Decoded byte size of a base64 payload, tolerating a data-URL prefix. */
+function base64DecodedBytes(value: string): number {
+  const b64 = value.slice(value.indexOf(',') + 1)
+  const padding = b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0
+  return Math.max(0, Math.floor((b64.length * 3) / 4) - padding)
+}
+
+/** alt-text's own input guards — run beside the prompt check, before any
+ *  quota is consumed, and each refusal names exactly what to do. The size
+ *  ceiling is a 413; the missing/wrong image a 400; the shape is the same
+ *  { ok, error } JSON every guard in this route returns. */
+function altTextGuard(b: Body): { error: string; status: number } | null {
+  const image = typeof b.image === 'string' ? b.image.trim() : ''
+  const mime = typeof b.mime === 'string' ? b.mime.trim().toLowerCase() : ''
+  if (image.length === 0) {
+    return { error: 'Add an image first — alt text needs one to describe.', status: 400 }
+  }
+  if (!mime.startsWith('image/')) {
+    return { error: 'That file is not an image the gateway can describe.', status: 400 }
+  }
+  if (image.startsWith('data:') && !/^data:image\//i.test(image)) {
+    return { error: 'That data URL is not an image the gateway can describe.', status: 400 }
+  }
+  if (base64DecodedBytes(image) > IMAGE_CAP_BYTES) {
+    return {
+      error:
+        'That image is larger than the 8 MB the AI gateway accepts — compress or resize it first, then try again.',
+      status: 413,
+    }
+  }
+  return null
+}
+
+/** Accept either a full data URL or raw base64 and hand the provider one
+ *  canonical data URL. altTextGuard has already pinned mime to image/*. */
+function normalizeImageDataUrl(image: string, mime: string): string {
+  if (image.startsWith('data:')) return image
+  return `data:${mime || 'image/png'};base64,${image}`
+}
+
+/** The model must answer {"alts":[...],"description":"..."}; models drift,
+ *  so the reply is parsed defensively (markdown fences stripped, shapes
+ *  checked) exactly like /api/translate's parseTranslations. */
+function parseAltTextJson(raw: string): { alts: string[]; description: string } | null {
+  const cleaned = raw
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '')
+    .trim()
+  try {
+    const parsed: unknown = JSON.parse(cleaned)
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+    const rec = parsed as { alts?: unknown; description?: unknown }
+    const alts = (Array.isArray(rec.alts) ? rec.alts : [])
+      .filter((a): a is string => typeof a === 'string')
+      .map((a) => a.trim())
+      .filter((a) => a.length > 0)
+      .slice(0, 3)
+    const description = typeof rec.description === 'string' ? rec.description.trim() : ''
+    if (alts.length === 0 || description.length === 0) return null
+    return { alts, description }
+  } catch {
+    return null
+  }
+}
+
+/** AI_MOCK=1 canned answer — valid alt-text JSON so the whole path (limiter,
+ *  prompt, vision call shape, parsing, meters) is exercisable without keys. */
+function mockAltTextJson(): string {
+  return JSON.stringify({
+    alts: [
+      'Mock candidate — AI_MOCK=1 is set, so no real provider saw this image.',
+      'Second placeholder candidate exercising the meter, the Via line and the copy buttons.',
+      'Third placeholder candidate, kept to the 125-character shape the tool promises.',
+    ],
+    description:
+      'This placeholder exercises the full path: limiter, prompt, vision call shape, parsing and meters. Set the AI_MM_* environment variables to go live — nothing here touched a real provider and nothing was stored.',
+  })
+}
+
+interface VisionProvider {
+  baseUrl: string
+  model: string
+  keys: string[]
+}
+
+/** The same multimodal pool ai-providers.ts reads — same env vars, same
+ *  defaults — because the owner configures one MM pool for everything that
+ *  needs to see. The text-only t2t pool is deliberately not consulted:
+ *  its model cannot look at the image, and pretending otherwise would be a
+ *  silent lie the Via line would repeat. */
+function readVisionProvider(): VisionProvider | null {
+  const keys = [process.env.AI_MM_KEY_1, process.env.AI_MM_KEY_2].filter(
+    (k): k is string => Boolean(k && k.trim()),
+  )
+  if (keys.length === 0) return null
+  return {
+    baseUrl: (
+      process.env.AI_MM_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai'
+    ).replace(/\/$/, ''),
+    model: process.env.AI_MM_MODEL || 'gemini-3.5-flash-lite',
+    keys,
+  }
+}
+
+// Per-key bench state for the vision path — the same cooldown doctrine as
+// ai-providers.ts, whose bench Map is module-private and shared with
+// nothing, so this path keeps its own.
+const VISION_TIMEOUT_MS = 25_000
+const VISION_COOLDOWN_MS = 60_000
+const visionBenched = new Map<number, number>() // key index → benched-at ms
+let visionRoundRobin = 0
+
+async function callVisionProvider(
+  p: VisionProvider,
+  keyIdx: number,
+  args: { system: string; user: string; image: string; maxTokens?: number },
+): Promise<string> {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), VISION_TIMEOUT_MS)
+  try {
+    const res = await fetch(`${p.baseUrl}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${p.keys[keyIdx]}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: p.model,
+        messages: [
+          { role: 'system', content: args.system },
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: args.user },
+              { type: 'image_url', image_url: { url: args.image } },
+            ],
+          },
+        ],
+        max_tokens: args.maxTokens ?? 1500,
+        temperature: 0.4,
+      }),
+      signal: ctrl.signal,
+    })
+    if (res.status === 429 || res.status >= 500) {
+      visionBenched.set(keyIdx, Date.now() + VISION_COOLDOWN_MS)
+      const ra = Number(res.headers.get('retry-after') || 0) || undefined
+      throw new AiUnavailableError(`upstream ${res.status}`, ra)
+    }
+    if (!res.ok) {
+      visionBenched.set(keyIdx, Date.now() + VISION_COOLDOWN_MS)
+      throw new AiUnavailableError(`upstream ${res.status}`)
+    }
+    const json = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string } }>
+    }
+    const text = json.choices?.[0]?.message?.content?.trim() ?? ''
+    if (!text) throw new AiUnavailableError('upstream returned an empty answer')
+    return text
+  } catch (err) {
+    if (err instanceof AiUnavailableError) throw err
+    if (err instanceof Error && err.name === 'AbortError') {
+      visionBenched.set(keyIdx, Date.now() + VISION_COOLDOWN_MS)
+      throw new AiUnavailableError('the AI provider took too long to answer')
+    }
+    visionBenched.set(keyIdx, Date.now() + VISION_COOLDOWN_MS)
+    throw new AiUnavailableError('the AI provider could not be reached')
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+interface VisionResult {
+  text: string
+  provider: string
+  model: string
+}
+
+/**
+ * Run the alt-text vision task — the structural twin of ai-providers.ts's
+ * runAi: rotate keys, bench the ones that just failed, one polite retry
+ * pass, then the same human-safe AiUnavailableError. Errors are collected
+ * and dropped, never logged: nothing about the image or the failure detail
+ * leaves this function, and no slot logic lives here (the caller's single
+ * acquire/release in POST still owns concurrency, exactly as runAi).
+ */
+async function runVisionAi(args: {
+  system: string
+  user: string
+  image: string
+  maxTokens?: number
+}): Promise<VisionResult> {
+  if (process.env.AI_MOCK === '1') {
+    return { text: mockAltTextJson(), provider: 'mock', model: 'mock' }
+  }
+  const p = readVisionProvider()
+  if (!p) throw new AiUnavailableError('The vision model is not configured on this deployment yet.')
+
+  const order: number[] = []
+  for (let i = 0; i < p.keys.length; i++) order.push((visionRoundRobin + i) % p.keys.length)
+  visionRoundRobin += 1
+
+  const errors: string[] = []
+  for (const pass of [0, 1]) {
+    if (pass === 1) await new Promise((r) => setTimeout(r, 2500))
+    for (const idx of order) {
+      if (Date.now() < (visionBenched.get(idx) ?? 0)) continue
+      try {
+        const text = await callVisionProvider(p, idx, args)
+        return { text, provider: 'mm', model: p.model }
+      } catch (err) {
+        errors.push(err instanceof Error ? err.message : 'unknown error')
+      }
+    }
+  }
+  throw new AiUnavailableError('the AI providers are rate-limited right now', 60)
+}
+
+function taskPrompt(task: GatewayTask, b: Body): string | null {
   switch (task) {
     case 'summarize': {
       const src = (b.text || '').trim()
@@ -216,12 +481,27 @@ PROBLEM:
 ${src.slice(0, TEXT_CAP)}
 ---`
     }
+    case 'alt-text': {
+      // The image itself rides as the vision content part (see runVisionAi);
+      // this is the text half of the user message. altTextGuard has already
+      // refused missing images, over-cap ones and non-image mimes by the
+      // time this runs — null here is a defensive backstop, not the gate.
+      const image = (b.image || '').trim()
+      const mime = (b.mime || '').trim().toLowerCase()
+      if (image.length === 0 || !mime.startsWith('image/')) return null
+      const mode = b.mode === 'detailed' ? 'detailed' : 'concise'
+      return `Write alt text for the attached image, for a screen-reader user who cannot see it. Describe what is actually shown — objects, people, actions, setting, visible text — without inventing facts the image does not support. Mode: ${
+        mode === 'detailed'
+          ? 'detailed — richer wording is welcome, but every "alts" candidate still stays at or under 125 characters.'
+          : 'concise — favor the shortest wording that still carries the information.'
+      } Output ONLY the JSON object: {"alts": ["...", "...", "..."], "description": "..."} — exactly 3 candidates in "alts", each at most 125 characters, descriptive, never starting with "Image of" or "Picture of"; "description" is 2-4 sentences.`
+    }
   }
 }
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ task: string }> }) {
-  const { task } = await ctx.params
-  if (!TASKS.includes(task as AiTask)) {
+  const task = (await ctx.params).task as GatewayTask
+  if (!TASKS.includes(task)) {
     return NextResponse.json({ ok: false, error: 'Unknown AI task.' }, { status: 404 })
   }
 
@@ -232,7 +512,17 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ task: stri
     return NextResponse.json({ ok: false, error: 'Invalid request body.' }, { status: 400 })
   }
 
-  const prompt = taskPrompt(task as AiTask, body)
+  // alt-text's image guards sit beside the prompt check — before any quota
+  // is consumed, each refusal naming exactly what to fix (the 8 MB ceiling
+  // is a 413, a missing or non-image payload a 400, same honest shape).
+  if (task === 'alt-text') {
+    const guard = altTextGuard(body)
+    if (guard) {
+      return NextResponse.json({ ok: false, error: guard.error }, { status: guard.status })
+    }
+  }
+
+  const prompt = taskPrompt(task, body)
   if (!prompt) {
     return NextResponse.json(
       { ok: false, error: 'Not enough content to work with yet.' },
@@ -268,11 +558,46 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ task: stri
   }
 
   try {
-    const result = await runAi({
-      system: SYSTEMS[task as AiTask],
-      user: prompt,
-      maxTokens: MAX_TOKENS[task as AiTask],
-    })
+    const result =
+      task === 'alt-text'
+        ? await runVisionAi({
+            system: SYSTEMS[task],
+            user: prompt,
+            maxTokens: MAX_TOKENS[task],
+            image: normalizeImageDataUrl((body.image || '').trim(), (body.mime || '').trim()),
+          })
+        : await runAi({
+            system: SYSTEMS[task],
+            user: prompt,
+            maxTokens: MAX_TOKENS[task],
+          })
+
+    // alt-text: the model's JSON is normalized here, server-side, so the
+    // client never has to trust a raw model reply. An unreadable answer is
+    // an honest failure — and still nothing about the image is kept.
+    if (task === 'alt-text') {
+      const parsed = parseAltTextJson(result.text)
+      if (!parsed) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              'The AI answer came back in a shape the tool could not read — try again. Nothing was stored.',
+          },
+          { status: 500, headers: rateHeaders(decision) },
+        )
+      }
+      return NextResponse.json(
+        {
+          ok: true,
+          alts: parsed.alts,
+          description: parsed.description,
+          meta: { provider: result.provider, model: result.model },
+        },
+        { headers: rateHeaders(decision) },
+      )
+    }
+
     return NextResponse.json(
       { ok: true, text: result.text, meta: { provider: result.provider, model: result.model } },
       { headers: rateHeaders(decision) },
