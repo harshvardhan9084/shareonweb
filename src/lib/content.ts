@@ -17,6 +17,15 @@ import { ARTICLES_Q8_K } from '@/lib/articles-q8-k'
 import { ARTICLES_Q8_L } from '@/lib/articles-q8-l'
 import { ARTICLES_Q8_M } from '@/lib/articles-q8-m'
 import { ARTICLES_Q8_N } from '@/lib/articles-q8-n'
+import { ARTICLES_Q8_O } from '@/lib/articles-q8-o'
+import { ARTICLES_Q8_P } from '@/lib/articles-q8-p'
+import { ARTICLES_Q8_Q } from '@/lib/articles-q8-q'
+import { ARTICLES_Q8_R } from '@/lib/articles-q8-r'
+import { ARTICLES_Q8_S } from '@/lib/articles-q8-s'
+import { ARTICLES_Q8_T } from '@/lib/articles-q8-t'
+import { ARTICLES_Q8_U } from '@/lib/articles-q8-u'
+import { ARTICLES_Q8_V } from '@/lib/articles-q8-v'
+import { ARTICLES_Q8_W } from '@/lib/articles-q8-w'
 
 // The merged article set: every tool page renders its article below the
 // action. Missing entries fall back to an honest minimum built from the
@@ -43,6 +52,15 @@ export const APP_ARTICLES: Record<string, AppArticle> = {
   ...ARTICLES_Q8_L,
   ...ARTICLES_Q8_M,
   ...ARTICLES_Q8_N,
+  ...ARTICLES_Q8_O,
+  ...ARTICLES_Q8_P,
+  ...ARTICLES_Q8_Q,
+  ...ARTICLES_Q8_R,
+  ...ARTICLES_Q8_S,
+  ...ARTICLES_Q8_T,
+  ...ARTICLES_Q8_U,
+  ...ARTICLES_Q8_V,
+  ...ARTICLES_Q8_W,
 }
 
 export function getArticle(appId: string): AppArticle | undefined {
