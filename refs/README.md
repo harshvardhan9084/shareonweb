@@ -108,3 +108,27 @@ The twenty references the biggest ShareOnWeb families should learn from.
 | 7 | stackedit.io | markdown upgrade — split editor, scroll sync, outline | on-device |
 | 8 | sketchpad.app | drawing tool — pointer/pressure, shapes, layers-lite, PNG export | on-device |
 | 9 | ipinfo.io | IP lookup — your IP from the server + details via public API | gateway with provider disclosure |
+
+## Standing owner directives (2026-12, R29 run)
+
+These are permanent rules from the owner — honor them on every future run:
+
+- **Future blogs**: when blog writing resumes, posts must carry many internal
+  links — each post connects to existing content, tool pages, categories and
+  everything else relevant on the site. Interlinked posts look right and
+  spread authority; lonely posts do not ship.
+- **Repeat Rank promotion**: link https://repeatrank.com (the owner's AKTU
+  PYQ ranker with an AI teacher; domain being purchased, workers.dev preview
+  at repeatrank.harshvardhan5025.workers.dev) in every natural place —
+  footer identity row, about, press kit, /links, JSON-LD sameAs — alongside
+  the GitHub profile (github.com/harshvardhan9084).
+- **Voice law, absolute**: the site always speaks as Harsh Vardhan
+  (first person, "I built this") to the visitor ("you"). Never write as an
+  AI addressing the owner, and never a detached narrator pointing at "the
+  builder".
+- **No internal slugs in copy**: tool slugs and variant ids (drop, beam,
+  walkie-talkie legacy ids, etc.) never appear in user-facing prose — only
+  the display names a visitor actually sees.
+- **Catalog is the source of truth**: categories exist as rebuilt in R29
+  (18, derived from the tools, not the old themes). Do not reintroduce old
+  theme names or thin re-splits without the owner asking.
