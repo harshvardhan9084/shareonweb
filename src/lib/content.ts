@@ -3,6 +3,12 @@ import { LIVE_ARTICLES } from '@/lib/articles-live'
 import { INSTANT_ARTICLES } from '@/lib/articles-instant'
 import { ARTICLES_Q7_A } from '@/lib/articles-q7-a'
 import { ARTICLES_Q7_B } from '@/lib/articles-q7-b'
+import { ARTICLES_Q8_A } from '@/lib/articles-q8-a'
+import { ARTICLES_Q8_B } from '@/lib/articles-q8-b'
+import { ARTICLES_Q8_C } from '@/lib/articles-q8-c'
+import { ARTICLES_Q8_D } from '@/lib/articles-q8-d'
+import { ARTICLES_Q8_E } from '@/lib/articles-q8-e'
+import { ARTICLES_Q8_F } from '@/lib/articles-q8-f'
 
 // The merged article set: every tool page renders its article below the
 // action. Missing entries fall back to an honest minimum built from the
@@ -11,10 +17,16 @@ import { ARTICLES_Q7_B } from '@/lib/articles-q7-b'
 export const APP_ARTICLES: Record<string, AppArticle> = {
   ...LIVE_ARTICLES,
   ...INSTANT_ARTICLES,
-  // Q7 deep batches merge last: where a key already exists (hash), the
-  // longer Q7 article is the one that ships.
+  // Deep batches merge last: where a key already exists, the deeper
+  // article is the one that ships.
   ...ARTICLES_Q7_A,
   ...ARTICLES_Q7_B,
+  ...ARTICLES_Q8_A,
+  ...ARTICLES_Q8_B,
+  ...ARTICLES_Q8_C,
+  ...ARTICLES_Q8_D,
+  ...ARTICLES_Q8_E,
+  ...ARTICLES_Q8_F,
 }
 
 export function getArticle(appId: string): AppArticle | undefined {
