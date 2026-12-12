@@ -25,7 +25,7 @@ export const en: Dict = {
       menuDescriptionBefore: 'Every page on ShareOnWeb, one panel. Press',
       menuDescriptionAfter: 'to close.',
       menuBrowse: 'Browse',
-      menuThemes: 'Themes',
+      menuThemes: 'Categories',
       menuProduct: 'Product',
       menuTrust: 'Trust & info',
       menuActions: 'Actions',
@@ -34,10 +34,10 @@ export const en: Dict = {
       iHaveACode: 'I have a code',
       installAsApp: 'Install as an app',
       allTools: (n) => `All ${n} tools`,
-      allThemes: (n) => `All ${n} themes`,
-      allThemesDesc: 'every theme on one page, sorted by the job',
+      allThemes: (n) => `All ${n} categories`,
+      allThemesDesc: 'every category on one page, sorted by the job',
       categoriesPanelNote: (tools, themes) =>
-        `${tools} tools, in ${themes} working themes — each theme has its own page`,
+        `${tools} tools, in ${themes} categories — each category has its own page`,
       toolWord: (n) => (n === 1 ? 'tool' : 'tools'),
       sessionsPanelNote: 'Latest on this device — sessions live 24 h',
       sessionsEmpty:
@@ -75,7 +75,7 @@ export const en: Dict = {
       shortcuts: 'Keyboard shortcuts',
       sectionsTitle: 'Sections',
       navSectionsAria: 'Categories',
-      allThemes: (n) => `All ${n} themes`,
+      allThemes: (n) => `All ${n} categories`,
       copyright: (year) =>
         `© ${year} Harsh Vardhan. ShareOnWeb works device to device — nothing you share is stored beyond the life of its session.`,
       source: 'Source',
@@ -109,11 +109,12 @@ export const en: Dict = {
     },
   },
   home: {
-    heroBadge: 'No sign-up · nothing to install',
-    heroTitleBefore: 'Click a tool.',
-    heroTitleAfter: 'It just runs.',
+    // The owner's exact heading and subheading (R29). The subheading text is
+    // also the site's real meta description (SITE_DESCRIPTION) — one sentence,
+    // two surfaces.
+    heroTitle: 'Free tools to work in browser',
     subline:
-      'Zip, convert, compress, hash: today’s task happens in this tab, and your files stay on your device. When the task needs two devices, a six-character code puts them in the same room.',
+      'Discover 300+ free online tools for PDF conversion, image editing, video compression, audio processing, file sharing, calculators and developer utilities. No sign-up required.',
     searchPlaceholder: 'Search the tools',
     searchAria: 'Find a tool by describing what you want to do',
     searchButton: 'Search',
@@ -124,47 +125,15 @@ export const en: Dict = {
     joinErrorFormat:
       'Enter the 6-character code your host shared — it starts with a number, like 7K2-T29.',
     joinErrorFallback: 'Could not join, please try again.',
-    demoLabel: 'A Drop session, mid-transfer',
-    demoDeviceA: 'This phone',
-    demoDeviceB: 'Your laptop',
-    demoFile: 'photos-041.zip',
-    demoFileSize: '24 MB',
-    demoCaption:
-      'Yours will look like this: a code of your own, a room only your devices share, and files that move straight between them.',
-    demoCta: 'Open Drop',
-    headingStance: 'Everything here runs on your device',
-    stanceP1:
-      'The instant tools are self-contained pages. Compress an image, zip a folder, hash a file, format some JSON: the page reads your file, your own processor does the work, and the result comes back as a download. Nothing uploads. The few tools that make one stop at a server, like the AI helpers, say so on their page before you run anything.',
-    stanceP2:
-      'The session tools do the one thing a single browser can’t: connect two. Open Drop, give your phone and your laptop the same six characters, and files move straight between them. A room lasts at most a day, then it’s gone for good; there is no archive to check, because nothing was kept.',
-    headingSteps: 'Three steps, every live session',
-    steps: [
-      {
-        title: 'Open a tool',
-        body: 'One click creates a session and its code. Nothing to configure.',
-      },
-      {
-        title: 'Share the code',
-        body: 'The link, the QR or the six characters bring anyone in. No account on their side either.',
-      },
-      {
-        title: 'Leave, and it’s gone',
-        body: 'Text, files and boards live inside the session only, and expire with it.',
-      },
-    ],
+    headingPinned: 'Pinned tools',
+    pinnedNote: 'your stars, kept on this device only',
+    headingRecent: 'Recently used',
+    recentNote: 'what you opened last — kept on this device only',
     headingTools: 'The tools',
     toolsNote: 'Free, no account anywhere.',
     headingQuick: 'Got two minutes?',
     quickNote: 'Quick tools for a quick gap. Open, use, close.',
-    headingPrivacy: 'Privacy, in one line',
-    privacyLine:
-      'Your files are processed on your device, sessions leave nothing behind when they end, and no account or ad exists anywhere on the site.',
-    privacyLinkText: 'Read the full policy.',
     headingFaq: 'Questions first-time visitors ask',
-    headingStart: 'Start with what you need right now.',
-    startBody:
-      'One click opens a working session and its code. Hand it to anyone and they join from their browser, no account, no install.',
-    browseAll: 'Browse the catalog',
   },
   privacy: {
     eyebrow: 'Privacy',

@@ -4,7 +4,7 @@
 // page to open if user clicks 'search' button in actual instead of selecting
 // one tool from quick results"). The hero's quick dropdown answers the happy
 // path; this page is the real results destination: every matching tool, every
-// matching theme, every matching read, and — when nothing matches — the
+// matching category, every matching read, and — when nothing matches — the
 // request form, because "not found" on this site means "tell me, I build it".
 //
 // One subtlety carried over from the R13 code rule: session codes START with
@@ -16,6 +16,7 @@ import { AppIcon } from '@/components/platform/app-icon'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { navigateView, usePlatform } from '@/lib/store'
 import { APPS, CATEGORIES, getCategory, type AppDef } from '@/lib/registry'
+import { rankApps } from '@/lib/search-engine'
 import { POSTS } from '@/lib/blog'
 import { looksLikeSessionCode, formatCode } from '@/lib/code'
 import { fetchSession } from '@/lib/api'
@@ -37,49 +38,13 @@ import {
 } from 'lucide-react'
 
 /* ------------------------------------------------------------------ */
-/* The search itself — one scorer over tools, themes and reads.        */
+/* The search itself — one engine over tools, categories and reads.    */
 /* ------------------------------------------------------------------ */
 
-interface ToolHit {
-  app: AppDef
-  score: number
-}
-
-function scoreTools(query: string): ToolHit[] {
-  const q = query.trim().toLowerCase()
-  if (!q) return []
-  const words = q.split(/\s+/)
-  const hits: ToolHit[] = []
-  for (const app of APPS) {
-    const variantText = (app.variants ?? [])
-      .map((v) => `${v.name} ${v.tagline} ${v.features.join(' ')}`)
-      .join(' ')
-      .toLowerCase()
-    const cat = getCategory(app.category).label.toLowerCase()
-    const name = app.name.toLowerCase()
-    const tagline = app.tagline.toLowerCase()
-    const desc = app.description.toLowerCase()
-    const intents = app.intents.join(' ').toLowerCase()
-    let score = 0
-    if (name.startsWith(q)) score += 10
-    if (name.includes(q)) score += 7
-    if (intents.includes(q)) score += 5
-    if (tagline.includes(q)) score += 3
-    if (variantText.includes(q)) score += 3
-    if (desc.includes(q)) score += 2
-    if (cat.includes(q)) score += 2
-    for (const w of words) {
-      if (w.length < 3) continue
-      if (name.includes(w)) score += 3
-      if (intents.includes(w)) score += 2
-      if (tagline.includes(w)) score += 1
-      if (variantText.includes(w)) score += 1
-    }
-    if (score > 0) hits.push({ app, score })
-  }
-  return hits
-    .sort((a, b) => b.score - a.score || (a.app.status === 'live' ? -1 : 1))
-}
+// Tool ranking is the TF-IDF cosine engine (R29): query tokens expand through
+// synonyms, documents are field-boosted vectors, scores are cosine similarity
+// plus exact-name bonuses — not substring counting. The same engine backs the
+// static /search/<q> pages, so the two surfaces cannot disagree.
 
 function scoreThemes(query: string): typeof CATEGORIES {
   const q = query.trim().toLowerCase()
@@ -189,7 +154,7 @@ export function SearchView({ query }: { query: string }) {
   const [joining, setJoining] = useState(false)
 
   const trimmed = query.trim()
-  const tools = useMemo(() => scoreTools(trimmed), [trimmed])
+  const tools = useMemo(() => rankApps(trimmed, 24), [trimmed])
   const themes = useMemo(() => scoreThemes(trimmed), [trimmed])
   const posts = useMemo(() => scorePosts(trimmed), [trimmed])
   const liveTools = tools.filter((t) => t.app.status === 'live')
@@ -242,7 +207,7 @@ export function SearchView({ query }: { query: string }) {
           below update silently, so a live region sums the page here. */}
       <p aria-live="polite" className="sr-only">
         {trimmed
-          ? `${total} result${total === 1 ? '' : 's'}: ${liveTools.length} tool${liveTools.length === 1 ? '' : 's'}, ${themes.length} theme${themes.length === 1 ? '' : 's'}, ${posts.length} read${posts.length === 1 ? '' : 's'}`
+          ? `${total} result${total === 1 ? '' : 's'}: ${liveTools.length} tool${liveTools.length === 1 ? '' : 's'}, ${themes.length} ${themes.length === 1 ? 'category' : 'categories'}, ${posts.length} read${posts.length === 1 ? '' : 's'}`
           : ''}
       </p>
 
@@ -358,7 +323,7 @@ export function SearchView({ query }: { query: string }) {
       {themes.length > 0 && (
         <section className="mt-9" aria-labelledby="search-themes">
           <h2 id="search-themes" className="font-display text-lg font-semibold tracking-[-0.01em]">
-            Themes{' '}
+            Categories{' '}
             <span className="ml-1 text-sm font-normal text-muted-foreground">
               {themes.length} {themes.length === 1 ? 'match' : 'matches'}
             </span>

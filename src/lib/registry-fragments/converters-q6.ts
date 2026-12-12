@@ -12,7 +12,7 @@ export const CONVERTERS_Q6_APPS: AppDef[] = [
   {
     id: 'url-encode',
     name: 'URL Encode & Parse',
-    category: 'converters',
+    category: 'developer',
     status: 'live',
     kind: 'instant',
     tagline: 'Escape, unescape and take a URL apart — with honest errors that name the exact broken %XX.',
@@ -49,7 +49,7 @@ export const CONVERTERS_Q6_APPS: AppDef[] = [
   {
     id: 'html-entities',
     name: 'HTML Entities',
-    category: 'converters',
+    category: 'developer',
     status: 'live',
     kind: 'instant',
     tagline: 'Escape and unescape HTML entities live — with real HTML5 names and honest pass-through counting.',

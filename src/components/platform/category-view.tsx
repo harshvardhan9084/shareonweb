@@ -80,7 +80,7 @@ export function CategoryView({ categoryId }: { categoryId: string }) {
   const serverAssistedCount = instantApps.filter((a) => a.serverAssisted).length
   const onDeviceCount = instantApps.length - serverAssistedCount
 
-  // Similar themes: the hand-curated adjacent themes.
+  // Similar categories: the hand-curated adjacent categories.
   const similarThemes: RelatedEntry[] = (cat.related ?? [])
     .map((id) => getCategory(id))
     .filter(Boolean)
@@ -140,7 +140,7 @@ export function CategoryView({ categoryId }: { categoryId: string }) {
         ))}
       </div>
 
-      <RelatedBox title="Similar themes" links={similarThemes} columns={3} />
+      <RelatedBox title="Similar categories" links={similarThemes} columns={3} />
       <RelatedBox title="From the blog" links={reads} columns={3} />
 
       <section className="mt-10 rounded-xl border bg-muted/40 p-6" aria-label="Request a tool">
@@ -162,13 +162,13 @@ export function CategoryView({ categoryId }: { categoryId: string }) {
       </section>
 
       <p className="mt-8 text-xs text-muted-foreground">
-        {cat.label} is one of {CATEGORIES.length} working themes on {SITE_NAME}. See them all
+        {cat.label} is one of {CATEGORIES.length} categories on {SITE_NAME}. See them all
         on{' '}
         <a
           {...spaAnchorProps('/themes', () => navigate({ name: 'themes' }))}
           className="font-medium text-foreground underline decoration-primary/50 underline-offset-4 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-ring"
         >
-          the themes page
+          the categories page
         </a>{' '}
         — or in the footer under Sections, or the header&apos;s Categories menu.
       </p>

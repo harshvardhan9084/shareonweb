@@ -129,12 +129,9 @@ export type Dict = {
     }
   }
   home: {
-    /** The truth badge: trust markers only, the tool count is not repeated here. */
-    heroBadge: string
-    /** The h1 wraps its second clause in a nowrap span; both halves live here. */
-    heroTitleBefore: string
-    heroTitleAfter: string
-    /** One paragraph, two sentences: what happens in this tab, then the rooms. */
+    /** The h1 — the owner's exact heading, first thing on the page. */
+    heroTitle: string
+    /** The subheading; the same sentence is the site's meta description. */
     subline: string
     searchPlaceholder: string
     searchAria: string
@@ -145,33 +142,17 @@ export type Dict = {
     checkingCode: string
     joinErrorFormat: string
     joinErrorFallback: string
-    /** The hero demo card: an honest illustration of a Drop session mid-transfer. */
-    demoLabel: string
-    demoDeviceA: string
-    demoDeviceB: string
-    demoFile: string
-    demoFileSize: string
-    demoCaption: string
-    demoCta: string
-    /** The stance section: what runs on the device, what the rooms do. */
-    headingStance: string
-    stanceP1: string
-    stanceP2: string
-    headingSteps: string
-    steps: Array<{ title: string; body: string }>
+    /** The two personal strips — pinned tools (hidden until one exists), then recently used. */
+    headingPinned: string
+    pinnedNote: string
+    headingRecent: string
+    recentNote: string
     headingTools: string
     /** The directory side note; the count lives in the All-tools chip alone. */
     toolsNote: string
     headingQuick: string
     quickNote: string
-    headingPrivacy: string
-    /** One confident sentence, no bullet hedges; the policy link follows it. */
-    privacyLine: string
-    privacyLinkText: string
     headingFaq: string
-    headingStart: string
-    startBody: string
-    browseAll: string
   }
   privacy: {
     eyebrow: string

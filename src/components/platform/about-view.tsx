@@ -18,7 +18,7 @@ import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { getLiveApps } from '@/lib/registry'
 import { GITHUB_PROFILE_URL, GITHUB_REPO_URL } from '@/lib/site'
-import { BookOpen, Github, MessagesSquare, Star, Terminal, LinkIcon } from 'lucide-react'
+import { BookOpen, Github, GraduationCap, MessagesSquare, Star, Terminal, LinkIcon } from 'lucide-react'
 
 export function AboutView() {
   const navigate = usePlatform((s) => s.navigate)
@@ -116,6 +116,18 @@ export function AboutView() {
           <Button variant="outline" className="bg-transparent" asChild>
             <a href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer">
               <Github className="size-4" aria-hidden="true" /> My GitHub profile
+            </a>
+          </Button>
+          {/* R29 (owner directive): Repeat Rank — my other product — gets its
+              link wherever the page can naturally carry it. */}
+          <Button variant="outline" className="bg-transparent" asChild>
+            <a
+              href="https://repeatrank.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="My AKTU previous-year-question ranker, with an AI teacher"
+            >
+              <GraduationCap className="size-4" aria-hidden="true" /> My other product: Repeat Rank
             </a>
           </Button>
           <Button variant="outline" className="bg-transparent" asChild>

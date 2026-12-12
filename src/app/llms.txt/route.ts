@@ -50,7 +50,7 @@ The technical layer under that invitation: almost every instant tool computes en
 - [How to use](${SITE_URL}/how-to-use): first tool, first session, keyboard-first navigation
 - [Request a tool or feature](${SITE_URL}/feature-request): describe a job and the developer builds it — the catalog is not fixed
 
-## The catalog by working theme
+## The catalog by category
 
 ${themes}
 
@@ -78,9 +78,9 @@ ${writing}
 - [Sitemap](${SITE_URL}/sitemap): the human-readable directory of every page
 - [Links](${SITE_URL}/links): the builder's story and every project he has made public
 - [Search visibility](${SITE_URL}/search-visibility): what AEO, GEO, AIO and SXO mean on this site, with the artifacts linked
-- [Themes](${SITE_URL}/themes): all working themes on one shelf — one page per theme at /themes/<id>, with its intro, tool grid and adjacent themes
+- [Categories](${SITE_URL}/themes): every category on one shelf — one page per category at /themes/<id>, with its intro, tool list and adjacent categories
 - [Slugs](${SITE_URL}/slugs.txt): every slug and sub-slug on this site, one line each, generated live from the registry
-- [Search](${SITE_URL}/?s=transfer): the search results page — matching tools, themes and reads for any query
+- [Search](${SITE_URL}/?s=transfer): the search results page — matching tools, categories and reads for any query
 `
 
   return new Response(body, {

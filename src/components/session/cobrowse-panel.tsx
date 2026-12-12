@@ -1,6 +1,6 @@
 'use client'
 
-// CoBrowsePanel — Collaborative Browsing: one shared page for the whole
+// CoBrowsePanel — Browse Together: one shared page for the whole
 // session. Anyone pastes a link, every device's embedded frame navigates
 // together; a pointer mode lets a device point at things on the shared page
 // for everyone else; a notes strip collects quick annotations.

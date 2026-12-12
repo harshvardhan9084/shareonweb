@@ -12,20 +12,20 @@ export const POSTS_Q7: BlogPost[] = [
     date: '2026-12-12',
     readingMinutes: 6,
     intro:
-      'Every page you open asks your browser a handful of quiet questions, and the browser answers before you have finished reading the headline. How big is the screen? Which language do you prefer, and what time zone are you in? None of that is a hack — it is how pages adapt to phones, serve the right translation and pick video quality your device can play — but it is worth knowing exactly which facts leave your device by default, which ones wait behind a permission prompt, and which never move at all. You can check all three categories yourself in Device Check Studio on this site, which reads the same facts in the open and sends nothing anywhere.',
+      'Every page you open asks your browser a handful of quiet questions, and the browser answers before you have finished reading the headline. How big is the screen? Which language do you prefer, and what time zone are you in? None of that is a hack — it is how pages adapt to phones, serve the right translation and pick video quality your device can play — but it is worth knowing exactly which facts leave your device by default, which ones wait behind a permission prompt, and which never move at all. You can check all three categories yourself in Camera & Mic Test on this site, which reads the same facts in the open and sends nothing anywhere.',
     sections: [
       {
         heading: 'What leaves your device before you click anything',
         paragraphs: [
-          'Your browser hands every site a small dossier the moment the page loads: the screen resolution and the window size inside it, the pixel ratio that distinguishes a Retina display from a standard one, your preferred languages, your time zone, and the user agent — a long string describing your browser and operating system. Alongside those travel hardware hints: how many CPU cores the device reports, a rough memory class, whether the screen is touch-enabled, and whether you are online at all. Device Check Studio lists every one of these on a single info card you can copy, because they are precisely the facts every other page receives without asking you first.',
+          'Your browser hands every site a small dossier the moment the page loads: the screen resolution and the window size inside it, the pixel ratio that distinguishes a Retina display from a standard one, your preferred languages, your time zone, and the user agent — a long string describing your browser and operating system. Alongside those travel hardware hints: how many CPU cores the device reports, a rough memory class, whether the screen is touch-enabled, and whether you are online at all. Camera & Mic Test lists every one of these on a single info card you can copy, because they are precisely the facts every other page receives without asking you first.',
           'Each fact has an honest job. Screen size drives responsive layouts. Language picks which translation a page serves you. The time zone is how a calendar shows your local noon instead of UTC. The hardware hints let a video site choose a resolution your device can actually play rather than stutter through one it cannot. The catch is not any single answer — it is the combination. A screen size, a language pair and a time zone together describe a person far more precisely than any of them alone, which is why the set is worth knowing about even though no individual item is sensitive.',
         ],
       },
       {
         heading: 'What waits for your permission',
         paragraphs: [
-          'The genuinely personal sensors are gated. Your camera and microphone stay dark until you press a button and then allow the browser\u2019s prompt — Device Check Studio requests them only when you start a test, reports what the track actually delivers, and if you have denied a permission it explains how to unblock it instead of failing silently. Location, notifications and other sensitive APIs work the same way: the page asks, the browser relays the question, and your answer is the only key. The padlock or permissions icon in your address bar shows what you have granted to the current site and lets you revoke it.',
-          'Observability is the part that matters as much as the prompt. When you close a panel in Device Check Studio, the stream stops and the hardware light goes out. There is no recording code on that page — no MediaRecorder anywhere — and the page states this in plain sentences rather than asking for trust. That is the shape of a healthy permission: narrow, visible, and yours to end.',
+          'The genuinely personal sensors are gated. Your camera and microphone stay dark until you press a button and then allow the browser\u2019s prompt — Camera & Mic Test requests them only when you start a test, reports what the track actually delivers, and if you have denied a permission it explains how to unblock it instead of failing silently. Location, notifications and other sensitive APIs work the same way: the page asks, the browser relays the question, and your answer is the only key. The padlock or permissions icon in your address bar shows what you have granted to the current site and lets you revoke it.',
+          'Observability is the part that matters as much as the prompt. When you close a panel in Camera & Mic Test, the stream stops and the hardware light goes out. There is no recording code on that page — no MediaRecorder anywhere — and the page states this in plain sentences rather than asking for trust. That is the shape of a healthy permission: narrow, visible, and yours to end.',
         ],
       },
       {
@@ -39,7 +39,7 @@ export const POSTS_Q7: BlogPost[] = [
       {
         heading: 'Check your own exposure',
         paragraphs: [
-          'You do not have to take an essay\u2019s word for any of this. Device Check Studio reads the whole default dossier — screen, window, pixel ratio, CPU cores, memory hint, touch, languages, time zone, user agent, online state, cookie and secure-context status — into one card you can copy for a support ticket. The camera and microphone panels show what a permission actually buys once granted: the camera\u2019s real resolution and a frame rate that is measured over two seconds rather than trusted, and a live microphone level meter with the sample rate beside it.',
+          'You do not have to take an essay\u2019s word for any of this. Camera & Mic Test reads the whole default dossier — screen, window, pixel ratio, CPU cores, memory hint, touch, languages, time zone, user agent, online state, cookie and secure-context status — into one card you can copy for a support ticket. The camera and microphone panels show what a permission actually buys once granted: the camera\u2019s real resolution and a frame rate that is measured over two seconds rather than trusted, and a live microphone level meter with the sample rate beside it.',
           'The privacy part is architectural, not a promise. The readings are rendered on your device, and there is no upload code on the page. The camera and microphone streams exist only inside the tab and stop the moment you press Stop or close the panel. You can even open your browser\u2019s network inspector while the page runs and watch it send nothing — the strongest kind of claim a page can make is the kind you can verify yourself.',
         ],
       },
@@ -59,7 +59,7 @@ export const POSTS_Q7: BlogPost[] = [
           'When a tool promises to handle your files, look for where the work happens — in the tab or after an upload. The tools on this site state which, on the page.',
         ],
         paragraphs: [
-          'Most of what a page sees automatically is boring, and the parts that are not are behind prompts you control. Knowing the edges — what flows by default, what waits for your yes, what never moves at all — turns a vague worry into a short checklist, and Device Check Studio exists so you can walk that checklist on your own screen, in your own browser, without taking anyone\u2019s word for it.',
+          'Most of what a page sees automatically is boring, and the parts that are not are behind prompts you control. Knowing the edges — what flows by default, what waits for your yes, what never moves at all — turns a vague worry into a short checklist, and Camera & Mic Test exists so you can walk that checklist on your own screen, in your own browser, without taking anyone\u2019s word for it.',
         ],
       },
     ],

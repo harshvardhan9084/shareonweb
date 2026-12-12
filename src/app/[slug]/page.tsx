@@ -20,21 +20,23 @@ import { SITE_FEED_ALTERNATE_TYPES } from '@/lib/seo-pages'
 type Params = Promise<{ slug: string }>
 
 const CATEGORY_SCHEMA: Record<string, string> = {
-  transfer: 'UtilitiesApplication',
-  talk: 'CommunicationApplication',
-  together: 'BusinessApplication',
-  screens: 'BusinessApplication',
-  devices: 'UtilitiesApplication',
-  files: 'UtilitiesApplication',
-  viewers: 'UtilitiesApplication',
+  live: 'CommunicationApplication',
+  ai: 'UtilitiesApplication',
+  pdf: 'UtilitiesApplication',
   images: 'MultimediaApplication',
+  video: 'MultimediaApplication',
   audio: 'MultimediaApplication',
-  calculators: 'UtilitiesApplication',
-  converters: 'UtilitiesApplication',
+  documents: 'UtilitiesApplication',
+  viewers: 'UtilitiesApplication',
+  data: 'DeveloperApplication',
+  developer: 'DeveloperApplication',
+  design: 'DesignApplication',
   text: 'UtilitiesApplication',
+  converters: 'UtilitiesApplication',
+  calculators: 'UtilitiesApplication',
   security: 'SecurityApplication',
   codes: 'UtilitiesApplication',
-  web: 'DeveloperApplication',
+  business: 'BusinessApplication',
   everyday: 'UtilitiesApplication',
 }
 
@@ -308,6 +310,19 @@ export default async function Page({ params }: { params: Params }) {
   // an honest dead-end if it does not resolve.
   if (CODE_PATH_RE.test(slug.toUpperCase())) {
     return <AppShell initialView={{ name: 'session', code: normalizeCode(slug) }} />
+  }
+
+  // R29 (owner): a not-so-exact slug typed into the address bar becomes an
+  // in-site search, not a dead end — /cleint-fast lands on the results page
+  // for "cleint fast", which ranks the closest tools by similarity. The
+  // slug is sanitized to the shape /search accepts (lowercase alphanumerics
+  // and single dashes); if nothing usable remains, the real 404 stands.
+  const searchSlug = lower
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60)
+  if (/^[a-z0-9](-?[a-z0-9])*$/i.test(searchSlug)) {
+    redirect(`/search/${searchSlug}`)
   }
 
   notFound()

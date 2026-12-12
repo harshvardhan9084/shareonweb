@@ -12,7 +12,7 @@ export const SCAN_APPS: AppDef[] = [
   {
     id: 'document-scanner',
     name: 'Document Scanner',
-    category: 'files',
+    category: 'documents',
     status: 'live',
     kind: 'instant',
     tagline: 'Capture pages with the camera or a photo, straighten the corners and build a PDF — all in this tab.',
@@ -47,8 +47,8 @@ export const SCAN_APPS: AppDef[] = [
   },
   {
     id: 'business-card',
-    name: 'Business Card Grab',
-    category: 'everyday',
+    name: 'Business Card Scanner',
+    category: 'documents',
     status: 'live',
     kind: 'instant',
     tagline: 'Photograph a card, read it on this device and hand the parse to an editable form — vCard 3.0 out.',
@@ -84,7 +84,7 @@ export const SCAN_APPS: AppDef[] = [
   {
     id: 'whiteboard-capture',
     name: 'Whiteboard Capture',
-    category: 'images',
+    category: 'documents',
     status: 'live',
     kind: 'instant',
     tagline: 'Turn a gray board photo into a clean white one — a flat-field white balance and an optional ink boost.',

@@ -1,6 +1,6 @@
 'use client'
 
-// Text Kit — counts, case conversion, line cleanup and find/replace.
+// Text Tools — counts, case conversion, line cleanup and find/replace.
 // Everything is a pure function of the textarea content; the text itself
 // autosaves to this browser's localStorage (key sow-text-kit-v1) so a reload
 // keeps it — nothing is transmitted.

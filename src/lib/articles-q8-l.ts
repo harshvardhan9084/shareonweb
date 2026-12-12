@@ -167,12 +167,12 @@ export const ARTICLES_Q8_L: Record<string, AppArticle> = {
   // ----------------------------------------------------------- business-card
   'business-card': {
     lede: [
-      'Business Card Grab reads a card so you do not have to type it: photograph the card or drop a photo, crop to the card with a rectangle you can drag or type, and the text is read on this device by a local OCR engine whose language model download is disclosed before the first run. The parse hands its guesses to an editable form — name, organization, email, phone, website, address, note — every field correctable before anything is saved. It reads one card at a time, on purpose: each card gets its own crop, its own language and its own check.',
+      'Business Card Scanner reads a card so you do not have to type it: photograph the card or drop a photo, crop to the card with a rectangle you can drag or type, and the text is read on this device by a local OCR engine whose language model download is disclosed before the first run. The parse hands its guesses to an editable form — name, organization, email, phone, website, address, note — every field correctable before anything is saved. It reads one card at a time, on purpose: each card gets its own crop, its own language and its own check.',
       'The parsing is regex heuristics, not understanding, and the tool says so: card layouts vary, stylized fonts and mixed lines produce wrong guesses, and every field lands editable next to the raw OCR text so you can check the parse against the source before trusting it. What leaves the tab is a vCard 3.0 file you approved — escaped the way the spec requires and named after the person — while the card photo itself never does. An empty parse is shown as an empty parse, not papered over with guesses.',
     ],
     sections: [
       {
-        heading: 'What Business Card Grab is for',
+        heading: 'What Business Card Scanner is for',
         paragraphs: [
           'The pocketful of cards after a conference, the one card taped inside a notebook, the visitor\u2019s card you are about to lose — the job is always the same: get the details into a phone\u2019s contacts without retyping them and without sending the card to somebody else\u2019s cloud to do it.',
           'This tool reads one card at a time, on purpose. A card deserves its own crop, its own language choice and its own field check; a bulk pipeline that reads fifty cards unattended is also a pipeline that silently files fifty wrong phone numbers. Here, every parse is shown, every field is editable, and the download is the last step, not the first.',

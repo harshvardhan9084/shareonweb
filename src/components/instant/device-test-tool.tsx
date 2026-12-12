@@ -1,6 +1,6 @@
 'use client'
 
-// Device Check Studio — camera and microphone checks with honest readouts,
+// Camera & Mic Test — camera and microphone checks with honest readouts,
 // plus a device info card for support tickets. There is no MediaRecorder on
 // this page (nothing is recorded) and every stream stops when its panel
 // closes. Permissions are requested only when you press a Start button.

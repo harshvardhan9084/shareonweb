@@ -203,6 +203,19 @@ export function Footer() {
             >
               <Github className="size-3.5" aria-hidden="true" /> {t.chrome.footer.profile}
             </a>
+            {/* R29 (owner directive): my other product gets its link wherever
+                the chrome can carry it — the footer's identity row is that
+                place, next to the GitHub links. */}
+            <a
+              href="https://repeatrank.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              aria-label="Repeat Rank — my AKTU previous-year-question ranker, opens in a new tab"
+              title="Repeat Rank — my AKTU PYQ ranker, with an AI teacher"
+            >
+              Repeat Rank
+            </a>
             {/* Q4 i18n: the honest language toggle. The label shows the TARGET
                 language in its own script; the title always carries the
                 translation-status disclosure — machine-drafted, pending human

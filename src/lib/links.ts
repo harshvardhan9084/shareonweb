@@ -61,6 +61,13 @@ export const OWNER_LINKS: OwnerLink[] = [
       'A free browser playground I built for chat-completion APIs: test streaming, tool calling, structured output and latency benchmarks against any OpenAI-compatible endpoint. No sign-up, no analytics.',
   },
   {
+    url: 'https://repeatrank.com',
+    label: 'Repeat Rank',
+    kind: 'project',
+    description:
+      'My newest product, for AKTU students: every previous-year question from 2007 to 2026 parsed question-by-question, matched across papers and ranked by how often it actually reappears — with a personal AI teacher that knows the syllabus. I built it because "important questions" circulated with no proof; Repeat Rank shows the receipts.',
+  },
+  {
     url: 'https://aktu-pyq.vercel.app',
     label: 'AKTU PYQ',
     kind: 'project',

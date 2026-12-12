@@ -241,7 +241,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------------- text
   text: {
     lede: [
-      'Text Kit is the everyday text workbench: live counts of words, characters, sentences, paragraphs and reading time; every case conversion you reach for; and one-click line cleanup, from sorting and deduping to trimming, numbering and reversing.',
+      'Text Tools is the everyday text workbench: live counts of words, characters, sentences, paragraphs and reading time; every case conversion you reach for; and one-click line cleanup, from sorting and deduping to trimming, numbering and reversing.',
       'Paste, transform, copy. The transformations preview live as you click, nothing leaves the page, and the paste field is just for you: your drafts, your logs, your lists are nobody else\u2019s business, including ours.',
     ],
     sections: [
@@ -1929,7 +1929,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------- device-test
   'device-test': {
     lede: [
-      'Device Check Studio is the pre-call check: start your camera and see its real resolution and frame rate — including a measured FPS that reflects what actually arrived, not what the track promised — start your mic and watch a level meter move with your voice, and copy a device-info card for the support ticket.',
+      'Camera & Mic Test is the pre-call check: start your camera and see its real resolution and frame rate — including a measured FPS that reflects what actually arrived, not what the track promised — start your mic and watch a level meter move with your voice, and copy a device-info card for the support ticket.',
       'The privacy model is structural: this page contains no recording code at all. No MediaRecorder, no capture graph, nothing that could write a file. Streams exist only while a panel is open and stop the moment you press Stop or close the tab.',
     ],
     sections: [

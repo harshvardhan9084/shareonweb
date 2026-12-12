@@ -1,40 +1,30 @@
 'use client'
 
-// Discover — the index. Two columns from lg up: the words and the working
-// controls on the left, a stylized Drop session shown mid-transfer on the
-// right — the product demonstrated, not described. The first screen offers
-// one primary decision (the search field); the code row is the compact
-// second door; popular searches scroll in one row instead of wrapping into
-// a tag cloud. The registry accounting is gone — the counted-live stat
-// band, the division chips, the 240-target line, the changelog strip and
-// the detours list (three paragraphs about what the site is not) — replaced
-// by one dark stance chapter, the three session steps and a one-line
-// privacy strip. R16's no-logo ruling stands: the demo card is the
-// product's own shape, not a mark.
-// R15: the three.js logo concept was removed for good with Lenis, GSAP and
-// every scroll-driven effect. R16 (owner verdict): the hero object goes too —
-// "I never wanted a logo on the landing page (the big one like today's)" —
-// so the hero is words and search only, and the mark lives in the favicon,
-// the app icons and the header, with the tile centring fixed at the source
-// (the globe on the utmost centre of every icon).
+// Discover — the index. One column: the owner's heading and subheading, the
+// search, the code row, the personal strips (pinned, recently used) and the
+// catalog — every tool listed by name and one line, grouped by the R29
+// categories rebuilt from the tools themselves. The hero badge, the demo
+// card, the dark stance band, the three-steps section, the one-line privacy
+// strip and the closing CTA box were all removed at the owner's direction
+// (R29) — nothing replaced them; the page leads with working controls and
+// the list. R16's no-logo ruling stands. R15's no-scroll-effects ruling
+// stands. The personal strips render nothing on a first visit, so the
+// hero's first impression is untouched.
 
 import { memo, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { AppIcon } from '@/components/platform/app-icon'
 import { InstallBanner } from '@/components/platform/install-banner'
-import { YourToolsStrip } from '@/components/platform/your-tools-strip'
+import { PinnedToolsStrip, RecentToolsStrip } from '@/components/platform/your-tools-strip'
 import { usePlatform } from '@/lib/store'
-import { quickStart } from '@/lib/quick-start'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { scrollToEl } from '@/lib/scroll'
 import { popularSeeds as POPULAR_SEEDS } from '@/lib/search-seeds'
 import {
   CATEGORIES,
-  INSTANT_START_APPS,
   appsByCategory,
   getLiveApps,
   searchApps,
   getApp,
-  getVariant,
   type AppDef,
 } from '@/lib/registry'
 import { HOME_FAQS } from '@/lib/seo'
@@ -49,43 +39,11 @@ import {
   Loader2,
   KeyRound,
   Sparkles,
-  Smartphone,
-  Laptop,
-  FileArchive,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useT } from '@/lib/i18n/store'
 
-const QUICK_START_LABELS: Record<string, string> = {
-  beam: 'Share text now',
-  zip: 'Zip or unzip now',
-  image: 'Compress images now',
-  hash: 'Hash a file now',
-  password: 'Generate a password now',
-  drop: 'Send files now',
-  'folder-share': 'Send a folder now',
-  canvas: 'Draw together now',
-  roundtable: 'Open a room now',
-  'shared-docs': 'Write a note together',
-  'screen-share': 'Share my screen now',
-  'video-call': 'Start a video call',
-  'audio-call': 'Start a voice call',
-  'walkie-talkie': 'Open a walkie-talkie',
-  'quick-pair': 'Pair a device now',
-  'group-meeting': 'Start a meeting room',
-}
-
-function startLabel(id: string): string {
-  const found = getVariant(id)
-  if (!found) return id
-  return QUICK_START_LABELS[id] ?? found.app.name
-}
-
-function startIcon(id: string): string {
-  return getVariant(id)?.variant.icon ?? 'zap'
-}
-
-// ---------------------------------------------------------------- registry math
+// ---------------------------------------------------------------- registry math// ---------------------------------------------------------------- registry math
 // The registry never changes at runtime, so every pure derivation of it is
 // computed ONCE at module scope instead of per render — and typing in the
 // hero search re-renders this component per keystroke, which used to re-run
@@ -121,79 +79,41 @@ const MOOD_ROW_APPS = MOOD_ROW_IDS.flatMap((id) => {
 // openApp is a zustand store action (stable reference), so a keystroke in
 // the hero search re-renders DiscoverView without re-rendering every card.
 const ToolCard = memo(function ToolCard({ app, openApp }: { app: AppDef; openApp: (id: string) => void }) {
+  // R29 (owner): the catalog is a list, not a card wall — name + one line,
+  // the llms.txt shape. Icons and badges stay out of the way; the AI mark
+  // is the one exception worth keeping visible.
   const live = app.status === 'live'
   const body = (
     <>
-      <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10">
-        <AppIcon
-          name={app.icon}
-          className={cn('size-5', live ? 'text-primary' : 'text-muted-foreground')}
-          aria-hidden="true"
-        />
-      </span>
-      <span className="min-w-0">
-        <span
-          className={cn(
-            'flex items-center gap-1.5 text-[15px] font-medium leading-snug',
-            !live && 'text-muted-foreground',
-          )}
-        >
-          {app.name}
-          {app.ai && (
-            <span
-              className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary"
-              title="AI-powered"
-            >
-              <Sparkles className="size-2.5" aria-hidden="true" />
-              AI
-            </span>
-          )}
-        </span>
-        <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-muted-foreground">
-          {app.tagline}
-        </span>
-        {/* Derived availability chip (labs.google-style): read straight from
-            the registry flags — on-device AI vs the shared gateway with its
-            daily quota. No new data, just the two flags the card already has. */}
+      <span className="flex items-center gap-2 text-sm font-medium leading-snug">
+        {app.name}
         {app.ai && (
           <span
-            className={cn(
-              'mt-1.5 inline-flex w-fit shrink-0 items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium',
-              app.serverAssisted
-                ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
-                : 'bg-positive/10 text-positive',
-            )}
-            title={app.serverAssisted
-              ? 'This AI tool sends its text through the AI gateway — a free daily quota applies'
-              : 'This AI tool runs its model entirely on this device'}
+            className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary"
+            title="AI-powered"
           >
-            {app.serverAssisted ? 'AI gateway · free daily quota' : 'Runs entirely on-device'}
+            <Sparkles className="size-2.5" aria-hidden="true" />
+            AI
+          </span>
+        )}
+        {!live && (
+          <span className="inline-flex shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+            Planned
           </span>
         )}
       </span>
-      {/* No permanent "Open" footer: 213 identical green labels read as noise
-          and bury the real buttons. The card itself is the affordance; the
-          arrow surfaces on hover/focus only. Planned tools say so here. */}
-      {!live && (
-        <span className="inline-flex w-fit rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-          Planned
-        </span>
-      )}
-      <ArrowRight
-        className="absolute right-3 top-3 size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-70 group-focus-visible:opacity-70 motion-reduce:transition-none"
-        aria-hidden="true"
-      />
+      <span className="mt-1 block truncate text-xs text-muted-foreground">{app.tagline}</span>
     </>
   )
-  const cardClass =
-    'group relative flex h-full w-full flex-col gap-3 rounded-lg border bg-card p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none hover:border-foreground/25 hover:bg-accent/50 active:bg-muted'
+  const rowClass =
+    'group relative flex h-full w-full flex-col rounded-lg border bg-card px-3.5 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none hover:border-foreground/25 hover:bg-accent/50 active:bg-muted'
   return (
     <li>
       {live ? (
         <a
           {...spaAnchorProps(`/${app.id}`, () => openApp(app.id))}
           aria-label={`Open ${app.name}: ${app.tagline}`}
-          className={cardClass}
+          className={rowClass}
         >
           {body}
         </a>
@@ -201,7 +121,7 @@ const ToolCard = memo(function ToolCard({ app, openApp }: { app: AppDef; openApp
         <button
           onClick={() => openApp(app.id)}
           aria-label={`${app.name}: ${app.tagline} (planned)`}
-          className={cardClass}
+          className={rowClass}
         >
           {body}
         </button>
@@ -259,11 +179,7 @@ export function DiscoverView() {
   // the registry never changes at runtime, so recomputing them per render —
   // per keystroke, really — was pure waste.
   const liveCount = LIVE_COUNT
-  // The one-click starts now live only in the closing CTA, where they are
-  // the single filled action; the hero keeps search + code row only.
-  const startApps = INSTANT_START_APPS.slice(0, 3)
-
-  // Close the suggestion dropdown on outside click and on blur (focusout
+  // Close the suggestion dropdown on outside click and on blur (focusout  // Close the suggestion dropdown on outside click and on blur (focusout
   // bubbles, so a keyboard user tabbing out of the list closes it too — the
   // related-target check keeps focus *inside* the container from closing).
   function closeSuggestions() {
@@ -386,34 +302,23 @@ export function DiscoverView() {
   return (
     <div>
       {/* ------------------------------------------------------------- hero */}
-      {/* Two columns from lg: the words and working controls left, the Drop
-          session demo right. R16's no-logo ruling stands — the demo card is
-          the product's own shape, not a mark. The first screen offers one
-          primary decision (the search field); the code row and the demo's
-          button are the two named doors; nothing else competes. */}
+      {/* One column: the heading, the subheading, the search and the code
+          row — the working controls first, nothing else competes. R29 (owner):
+          the badge, the demo card and every explainer band are gone; the
+          catalog and the FAQ carry the rest of the story. */}
       <section className="relative isolate overflow-hidden border-b">
-        {/* minmax(0, …) on both tracks: fr floors are min-content by default,
-            and the nowrap chips row's intrinsic width (~970px) would otherwise
-            squeeze the demo column to its own min-content. */}
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 py-12 sm:py-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
-          {/* the claim, the search, the code row — the working half */}
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full border bg-accent/60 py-1 pl-2.5 pr-3 text-xs font-medium text-foreground">
-              <span aria-hidden="true" className="sow-dot-live size-1.5 rounded-full bg-positive" />
-              {t.home.heroBadge}
-            </p>
-            <h1 className="mt-4 max-w-[20ch] font-display text-[clamp(2.4rem,5.6vw,4.1rem)] font-bold leading-[1.02] tracking-[-0.02em]">
-              {t.home.heroTitleBefore}{' '}
-              <span className="sm:whitespace-nowrap">{t.home.heroTitleAfter}</span>
-            </h1>
-            <p className="mt-4 max-w-[54ch] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-              {t.home.subline}
-            </p>
+        <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-9 sm:pb-16 sm:pt-12">
+          <h1 className="max-w-[26ch] font-display text-[clamp(2.3rem,5.4vw,3.9rem)] font-bold leading-[1.04] tracking-[-0.02em]">
+            {t.home.heroTitle}
+          </h1>
+          <p className="mt-4 max-w-[64ch] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+            {t.home.subline}
+          </p>
 
-            {/* the search: the hero's main object, filled button inside.
-                ARIA combobox per the APG pattern: the input owns the listbox
-                below (expanded/controls/activedescendant), arrows move the
-                highlight, Enter activates it, Escape closes. */}
+          {/* the search: the hero's main object, filled button inside.
+              ARIA combobox per the APG pattern: the input owns the listbox
+              below (expanded/controls/activedescendant), arrows move the
+              highlight, Enter activates it, Escape closes. */}
             <div
               ref={searchRef}
               className="relative mt-7 max-w-xl"
@@ -590,156 +495,24 @@ export function DiscoverView() {
               )}
               <button
                 onClick={() => openJoin('', true)}
-                className="text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="inline-flex items-center rounded-full border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
               >
                 {t.home.orScanQr}
               </button>
             </div>
-          </div>
 
-          {/* ------------------------------------------------- the demo */}
-          {/* A Drop session shown mid-transfer: the shape of the real thing,
-              stated as such by the caption, with the room code as the visual
-              mark. The demo proves; the button delivers to the real tool. */}
-          <div className="relative">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-6 -z-10 rounded-3xl"
-              style={{
-                background:
-                  'radial-gradient(70% 60% at 50% 42%, color-mix(in oklch, var(--primary) 10%, transparent), transparent 76%)',
-              }}
-            />
-            <figure className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
-              <figcaption className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                <span className="flex gap-1.5" aria-hidden="true">
-                  <span className="size-2 rounded-full bg-muted-foreground/30" />
-                  <span className="size-2 rounded-full bg-muted-foreground/30" />
-                  <span className="size-2 rounded-full bg-muted-foreground/30" />
-                </span>
-                {t.home.demoLabel}
-              </figcaption>
-
-              {/* the room code: the session's name, the site's recurring mark */}
-              <div className="mt-5 rounded-xl border bg-background px-4 py-4 text-center">
-                <p className="whitespace-nowrap font-mono text-[clamp(1.4rem,3vw,2rem)] font-semibold tracking-[0.18em] text-foreground">
-                  7K2-T29
-                </p>
-              </div>
-
-              {/* the transfer line: devices at the ends, the packet and the
-                  progress crossing between them (CSS classes in globals.css,
-                  frozen under prefers-reduced-motion) */}
-              <div className="mt-4 flex items-center gap-2 sm:gap-3">
-                <span className="flex shrink-0 items-center gap-1.5 rounded-full border bg-background px-3 py-2 text-xs font-medium">
-                  <Smartphone className="size-3.5 text-primary" aria-hidden="true" />
-                  {t.home.demoDeviceA}
-                </span>
-                <div className="relative h-10 min-w-0 flex-1" aria-hidden="true">
-                  <span
-                    className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2"
-                    style={{
-                      backgroundImage:
-                        'linear-gradient(to right, color-mix(in oklch, var(--muted-foreground) 45%, transparent) 33%, transparent 0%)',
-                      backgroundSize: '8px 1px',
-                    }}
-                  />
-                  <span className="sow-demo-file absolute top-1/2 size-2 -translate-y-1/2 rounded-full bg-primary" />
-                </div>
-                <span className="flex shrink-0 items-center gap-1.5 rounded-full border bg-background px-3 py-2 text-xs font-medium">
-                  <Laptop className="size-3.5 text-primary" aria-hidden="true" />
-                  {t.home.demoDeviceB}
-                </span>
-              </div>
-
-              <div className="mt-4 rounded-xl border bg-background p-3.5">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                    <FileArchive className="size-4 text-primary" aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium">{t.home.demoFile}</span>
-                    <span className="block text-xs text-muted-foreground">{t.home.demoFileSize}</span>
-                  </span>
-                </div>
-                <div className="mt-3 h-1 rounded-full bg-muted" aria-hidden="true">
-                  <div className="sow-demo-progress h-1 rounded-full bg-primary/70" />
-                </div>
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-end justify-between gap-3 border-t pt-4">
-                <p className="max-w-[40ch] text-xs leading-relaxed text-muted-foreground">
-                  {t.home.demoCaption}
-                </p>
-                <a
-                  {...spaAnchorProps('/drop', () => openApp('drop'))}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
-                >
-                  {t.home.demoCta}
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </a>
-              </div>
-            </figure>
-          </div>
         </div>
       </section>
 
       {/* ------------------------------------------------------ your tools */}
-      {/* R28: the platform memory, surfaced for returning visitors — pinned
-          first, then recently opened. Renders nothing on a first visit, so
-          the hero's first impression is untouched. */}
-      <YourToolsStrip />
-
-      {/* --------------------------------------------- the stance, one chapter */}
-      {/* The page's one dark band: what this place is, said positively — what
-          runs where, what the rooms do, the one server exception named
-          inside the paragraph that owns it. Two columns at lg keep the band
-          from squeezing into a left column. Replaces the old detour list
-          (three paragraphs about what the site is not) and the counted-live
-          stat band (registry accounting no visitor asked for). */}
-      <section className="bg-foreground text-background" aria-labelledby="what-runs-here">
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-14">
-          <h2
-            id="what-runs-here"
-            className="max-w-[30ch] font-display text-2xl font-semibold tracking-[-0.02em] sm:text-3xl"
-          >
-            {t.home.headingStance}
-          </h2>
-          <div className="mt-5 grid gap-6 lg:grid-cols-2 lg:gap-12">
-            <p className="max-w-[62ch] text-pretty leading-relaxed text-background/85">
-              {t.home.stanceP1}
-            </p>
-            <p className="max-w-[62ch] text-pretty leading-relaxed text-background/85">
-              {t.home.stanceP2}
-            </p>
-          </div>
-        </div>
-      </section>
+      {/* R29 (owner): two strips — pinned tools first, hidden until a star
+          exists, then the recently opened, renamed from "Your tools".
+          Name-only cards in a fixed grid; client memory only, nothing on a
+          first visit. */}
+      <PinnedToolsStrip />
+      <RecentToolsStrip />
 
       <div className="mx-auto max-w-6xl px-4">
-        {/* ---------------------------------------------------- the process */}
-        <section className="py-10 sm:py-12" aria-labelledby="how-it-works">
-          <h2
-            id="how-it-works"
-            className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
-          >
-            {t.home.headingSteps}
-          </h2>
-          <ol className="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-3">
-            {t.home.steps.map((s, i) => (
-              <li key={s.title} className="border-t pt-4">
-                <p className="font-semibold">
-                  <span className="mr-2 font-mono text-sm tabular-nums text-primary" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  {s.title}
-                </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
         {/* ------------------------------------------------------- directory */}
         <section className="relative border-t py-10 sm:py-12" aria-labelledby="the-tools">
           {/* a warm halo behind the catalog (R13): the "quiet white" wall
@@ -865,7 +638,8 @@ export function DiscoverView() {
                     </h3>
                     <p className="text-sm text-muted-foreground">{cat.purpose}</p>
                     <span className="ml-auto text-xs text-muted-foreground">
-                      {LIVE_APPS_BY_CATEGORY.get(cat.id)?.length ?? 0} of {apps.length} live
+                      {apps.length}
+                      <span className="sr-only"> tools</span>
                     </span>
                   </div>
                   <ul className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
@@ -877,28 +651,6 @@ export function DiscoverView() {
               )
             })}
           </div>
-        </section>
-
-        {/* ---------------------------------------------------------- trust */}
-        {/* The privacy chapter, compressed to the one line the critique asked
-            for: one confident sentence here, the checkable details one link
-            away. No bullet hedges. */}
-        <section className="border-t py-8 sm:py-9" aria-labelledby="privacy-strip">
-          <h2
-            id="privacy-strip"
-            className="font-display text-lg font-semibold tracking-[-0.01em] sm:text-xl"
-          >
-            {t.home.headingPrivacy}
-          </h2>
-          <p className="mt-2.5 max-w-[74ch] text-pretty leading-relaxed text-muted-foreground">
-            {t.home.privacyLine}{' '}
-            <a
-              {...spaAnchorProps('/privacy', () => navigate({ name: 'privacy' }))}
-              className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              {t.home.privacyLinkText}
-            </a>
-          </p>
         </section>
 
         {/* ------------------------------------------------------------ FAQ */}
@@ -917,38 +669,6 @@ export function DiscoverView() {
               </li>
             ))}
           </ul>
-        </section>
-
-        {/* ------------------------------------------------------- last CTA */}
-        <section className="border-t py-10 sm:py-12" aria-label="Start now">
-          <div className="rounded-xl border bg-card p-6 sm:p-8">
-            <h2 className="max-w-[30ch] font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
-              {t.home.headingStart}
-            </h2>
-            <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-muted-foreground">
-              {t.home.startBody}
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2.5">
-              {startApps.map((id, i) => (
-                <Button
-                  key={id}
-                  variant={i === 0 ? 'default' : 'outline'}
-                  className={cn('h-11 gap-2', i > 0 && 'bg-transparent')}
-                  onClick={() => void quickStart(id)}
-                >
-                  <AppIcon name={startIcon(id)} className="size-4.5" aria-hidden="true" />
-                  {startLabel(id)}
-                </Button>
-              ))}
-              <Button
-                variant="outline"
-                className="h-11 bg-transparent"
-                onClick={() => scrollToEl(document.getElementById('the-tools'))}
-              >
-                {t.home.browseAll}
-              </Button>
-            </div>
-          </div>
         </section>
       </div>
 

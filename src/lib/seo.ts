@@ -38,7 +38,7 @@ const SEO_TITLES: Record<string, string> = {
   hash: 'Hash & Verify — MD5 and SHA-256 checksums',
   'encode': 'Base64 Encode & Decode — text and files, data URLs',
   'json': 'JSON Formatter — format, validate and minify',
-  text: 'Text Kit — word counter, case converter, line cleanup',
+  text: 'Text Tools — word counter, case converter, line cleanup',
   'password': 'Password Generator — strong, random, in your browser',
   'qr': 'QR Studio — QR codes with logos and batch export',
   call: 'Call — video and voice rooms with a link, no accounts',
@@ -48,8 +48,8 @@ const SEO_TITLES: Record<string, string> = {
   notepad: 'Notepad — write notes and code together, live',
   present: 'Present — slides on every screen, clicker on your phone',
   canvas: 'Canvas — draw together on a live whiteboard',
-  roundtable: 'Roundtable — a quick room for chat and live polls',
-  'co-browse': 'Collaborative Browsing — browse the same page together',
+  roundtable: 'Poll Room — a quick room for chat and live polls',
+  'co-browse': 'Browse Together — browse the same page together',
   'location-share': 'Live Location — share where you are, live',
   'live-captions': 'Live Captions — caption and translate speech',
   'pdf': 'PDF Toolkit — merge, split, organize and rotate',
@@ -92,7 +92,7 @@ const SEO_TITLES: Record<string, string> = {
   'invoice': 'Invoice Studio — line items, tax, print-ready',
   'timezone': 'Time Zone Studio — world clock and meetings',
   'pdf-to-image': 'PDF to Image Studio — every page to PNG or JPG',
-  'device-test': 'Device Check Studio — webcam & mic tests, live',
+  'device-test': 'Camera & Mic Test — webcam & mic tests, live',
   'beautify': 'Code Formatter Studio — HTML, CSS, JS, SQL',
   'favicon': 'Favicon Studio — every size plus a real .ico',
   'watermark': 'Watermark Studio — text or logo, batch, tile',
@@ -762,17 +762,17 @@ export const APP_FAQS: Record<string, Faq[]> = {
   ],
   roundtable: [
     {
-      q: 'How do I get people into a Roundtable room?',
+      q: 'How do I get people into a Poll Room room?',
       a: 'Share the six-character code, the link or the QR code. They join in a browser: no app, no account.',
     },
     {
-      q: 'What is Roundtable good for?',
+      q: 'What is Poll Room good for?',
       a: 'Short, ad-hoc discussions: a quick stand-up, a decision, a class check-in. Chat keeps the context and polls settle questions in seconds.',
     },
   ],
   'co-browse': [
     {
-      q: 'Does Collaborative Browsing work with every website?',
+      q: 'Does Browse Together work with every website?',
       a: 'With sites that allow being shown inside a session page. Some (banks, portals with strict security) refuse to be embedded and cannot be co-browsed.',
     },
     {

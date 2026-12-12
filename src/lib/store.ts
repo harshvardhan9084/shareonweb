@@ -5,6 +5,7 @@ import type { SessionInfo, DeviceType } from '@/lib/types'
 import { getApp, getCategory, resolveAppId, CATEGORIES } from '@/lib/registry'
 import { appMeta } from '@/lib/seo'
 import { CODE_PATH_RE } from '@/lib/code'
+import { unslugifyQuery } from '@/lib/search-seeds'
 import { scrollToTop } from '@/lib/scroll'
 import { SITE_NAME, SITE_TITLE } from '@/lib/site'
 import { getPost } from '@/lib/blog'
@@ -88,6 +89,16 @@ export function parsePath(pathname: string): View | null {
   if (path.startsWith('/blog/')) {
     const slug = decodeURIComponent(path.slice('/blog/'.length))
     if (slug && !slug.includes('/')) return { name: 'post', slug }
+    return null
+  }
+  // R29: the crawlable search pages (/search/<q>) render the same search
+  // view as /?s= — the server page passes initialView, and the boot URL
+  // application must agree with it or the shell falls back to home.
+  if (path.startsWith('/search/')) {
+    const slug = decodeURIComponent(path.slice('/search/'.length))
+    if (slug && !slug.includes('/')) {
+      return { name: 'search', query: unslugifyQuery(slug) }
+    }
     return null
   }
   if (path === '/about') return { name: 'about' }
@@ -489,6 +500,10 @@ export function navigateView(href: string) {
  */
 export function replaceUrlForView(v: View) {
   if (typeof window === 'undefined') return
+  // The crawlable /search/<q> pages keep their address: the view is the same
+  // search surface, but rewriting the URL to /?s= would destroy the exact
+  // landing address a visitor (or a crawler) arrived on.
+  if (v.name === 'search' && window.location.pathname.startsWith('/search/')) return
   const next = urlForView(v)
   const current = window.location.pathname + window.location.search
   if (next === current) return

@@ -464,7 +464,7 @@ export function NotePanel({ client, initialDoc, participants, selfId, connected 
           <PencilLine className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
           <p>
             Two people typing at once is fine; the note merges when each of you pauses. For
-            back-and-forth discussion, <span className="font-medium text-foreground">Roundtable</span>{' '}
+            back-and-forth discussion, <span className="font-medium text-foreground">Poll Room</span>{' '}
             gives you chat and polls.
           </p>
         </div>

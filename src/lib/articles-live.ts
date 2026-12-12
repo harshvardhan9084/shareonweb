@@ -367,7 +367,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
   // --------------------------------------------------------------- roundtable
   roundtable: {
     lede: [
-      'Roundtable is a lightweight room for a quick huddle: chat that appears in real time and one-click polls with live result bars. Open it, share the link or code, talk, vote, decide.',
+      'Poll Room is a lightweight room for a quick huddle: chat that appears in real time and one-click polls with live result bars. Open it, share the link or code, talk, vote, decide.',
       'No accounts for anyone, no setup, and nothing left behind. When the room expires, the messages and the votes go with it.',
     ],
     sections: [
@@ -382,7 +382,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'When it beats a group chat',
         paragraphs: [
-          'Group chats want accounts and leave messages behind for weeks. Roundtable fits the decisions that belong to one afternoon.',
+          'Group chats want accounts and leave messages behind for weeks. Poll Room fits the decisions that belong to one afternoon.',
         ],
         list: [
           'Pick where to eat with a quick live poll',
@@ -402,7 +402,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
         heading: 'Details worth knowing',
         paragraphs: [
           'The room shows its participants, which keeps the huddle honest about who is listening. Polls stay open until the room ends, and vote changes are free.',
-          'Roundtable is deliberately not a messaging product: no message history, no direct messages, no presence beyond the room. It is the tool for the conversation that ends.',
+          'Poll Room is deliberately not a messaging product: no message history, no direct messages, no presence beyond the room. It is the tool for the conversation that ends.',
         ],
       },
     ],
@@ -411,7 +411,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
   // ---------------------------------------------------------------- co-browse
   'co-browse': {
     lede: [
-      'Collaborative Browsing puts everyone on the same page, literally. One URL lands on every screen at once, a shared pointer shows what you mean, and a shared notes strip collects what the group finds: open a page together and point at what matters.',
+      'Browse Together puts everyone on the same page, literally. One URL lands on every screen at once, a shared pointer shows what you mean, and a shared notes strip collects what the group finds: open a page together and point at what matters.',
       'The page opens on each device directly, through the browser everyone already has. There is no proxy server fetching pages for the group and logging what you looked at.',
     ],
     sections: [

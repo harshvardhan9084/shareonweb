@@ -13,6 +13,7 @@
 // the site never publishes thin content.
 
 import { getLiveApps, type AppDef } from '@/lib/registry'
+import { rankApps } from '@/lib/search-engine'
 
 /** Hand-curated high-demand queries (the words people actually type). */
 const CURATED: string[] = [
@@ -99,32 +100,14 @@ export function popularSeeds(): string[] {
   return ['share', 'compress pdf', 'qr code', 'resume', 'invoice', 'calculator', 'ocr', 'sql playground', 'password generator', 'citation generator']
 }
 
-/** Pure server-side matcher for the static pages: tokens against name, id,
- *  tagline, intents and category. Stable and simple on purpose. */
+/** Pure server-side matcher for the static pages. R29: the hand-rolled
+ *  substring scorer is gone — matching delegates to the same TF-IDF cosine
+ *  engine (rankApps) the client results page uses, so the static /search/<q>
+ *  pages and the in-app results can never disagree about what matches. */
 export function matchTools(query: string): AppDef[] {
-  const q = query.trim().toLowerCase()
-  if (!q) return []
-  const words = q.split(/\s+/).filter((w) => w.length > 1)
-  const scored: Array<{ app: AppDef; score: number }> = []
-  for (const app of getLiveApps()) {
-    const name = app.name.toLowerCase()
-    const tagline = app.tagline.toLowerCase()
-    const intents = app.intents.map((i) => i.toLowerCase()).join(' \u2028 ')
-    let score = 0
-    if (name === q || app.id === q) score += 6
-    if (name.includes(q) || q.includes(name)) score += 3
-    if (intents.includes(q)) score += 2.5
-    if (tagline.includes(q)) score += 1.5
-    for (const w of words) {
-      if (name.includes(w)) score += 1.5
-      if (app.id.includes(w)) score += 1
-      if (intents.includes(w)) score += 0.8
-      if (tagline.includes(w)) score += 0.5
-    }
-    if (score >= 1.5) scored.push({ app, score })
-  }
-  scored.sort((a, b) => b.score - a.score || a.app.name.localeCompare(b.app.name))
-  return scored.slice(0, 12).map((s) => s.app)
+  return rankApps(query, 24)
+    .filter((h) => h.score > 0)
+    .map((h) => h.app)
 }
 
 /** Related queries: other seeds sharing at least one word with this one. */

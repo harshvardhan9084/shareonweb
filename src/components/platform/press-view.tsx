@@ -239,6 +239,24 @@ export function PressView() {
       </div>
 
       <div className="space-y-4">
+        <ProseH2>About the builder</ProseH2>
+        <ProseP>
+          ShareOnWeb is built and run by Harsh Vardhan, an independent developer in India —
+          the GitHub profile and the public repo carry every commit. His other product is
+          <a
+            href="https://repeatrank.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ml-1 font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+          >
+            Repeat Rank
+          </a>
+          , an AKTU previous-year-question ranker with an AI teacher for B.Tech, B.Pharm,
+          MBA and MCA students.
+        </ProseP>
+      </div>
+
+      <div className="space-y-4">
         <ProseH2>Press contact</ProseH2>
         <ProseP>
           Questions before you publish — or a correction to send? The builder

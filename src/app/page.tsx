@@ -43,21 +43,23 @@ export const metadata: Metadata = {
 //   used to duplicate them on every crawl.
 
 const CATEGORY_SCHEMA: Record<string, string> = {
-  transfer: 'UtilitiesApplication',
-  talk: 'CommunicationApplication',
-  together: 'BusinessApplication',
-  screens: 'BusinessApplication',
-  devices: 'UtilitiesApplication',
-  files: 'UtilitiesApplication',
-  viewers: 'UtilitiesApplication',
+  live: 'CommunicationApplication',
+  ai: 'UtilitiesApplication',
+  pdf: 'UtilitiesApplication',
   images: 'MultimediaApplication',
+  video: 'MultimediaApplication',
   audio: 'MultimediaApplication',
-  calculators: 'UtilitiesApplication',
-  converters: 'UtilitiesApplication',
+  documents: 'UtilitiesApplication',
+  viewers: 'UtilitiesApplication',
+  data: 'DeveloperApplication',
+  developer: 'DeveloperApplication',
+  design: 'DesignApplication',
   text: 'UtilitiesApplication',
+  converters: 'UtilitiesApplication',
+  calculators: 'UtilitiesApplication',
   security: 'SecurityApplication',
   codes: 'UtilitiesApplication',
-  web: 'DeveloperApplication',
+  business: 'BusinessApplication',
   everyday: 'UtilitiesApplication',
 }
 

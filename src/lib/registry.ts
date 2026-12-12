@@ -33,26 +33,36 @@ import { CONVERTERS_Q6_APPS } from '@/lib/registry-fragments/converters-q6'
 import { SECURITY_Q6_APPS } from '@/lib/registry-fragments/security-q6'
 import { VIEWERS_Q6_APPS } from '@/lib/registry-fragments/viewers-q6'
 
+// R29: search lives in @/lib/search-engine (TF-IDF cosine). This is a real
+// import cycle — search-engine reads APPS/getCategory back from here — which
+// is safe because the engine builds its index lazily on the first query and
+// only uses rankApps inside searchApps below, never at module evaluation.
+import { rankApps } from '@/lib/search-engine'
+
+// R29 (owner directive): the categories were rebuilt FROM SCRATCH from the
+// tools themselves — the old theme names (transfer/talk/together/screens/
+// devices/files/web) are gone. Every live tool was listed, read one by one,
+// and clustered by the job a visitor names when the tool is what they need.
+// Eighteen categories, every tool in exactly one, counts sum to the catalog.
 export type AppCategory =
-  | 'transfer'
-  | 'talk'
-  | 'together'
-  | 'screens'
-  | 'devices'
-  | 'files'
-  | 'viewers'
+  | 'live'
+  | 'ai'
+  | 'pdf'
   | 'images'
   | 'video'
-  | 'data'
   | 'audio'
-  | 'calculators'
-  | 'converters'
+  | 'documents'
+  | 'viewers'
+  | 'data'
+  | 'developer'
+  | 'design'
   | 'text'
+  | 'converters'
+  | 'calculators'
   | 'security'
   | 'codes'
-  | 'web'
+  | 'business'
   | 'everyday'
-  | 'ai'
 
 export type AppStatus = 'live' | 'soon'
 
@@ -159,109 +169,119 @@ export interface CategoryDef {
 }
 
 export const CATEGORIES: CategoryDef[] = [
-  // R23 (owner directive): the AI tools get a theme of their own, and it
-  // leads the rail — "show AI tools" made literal in the shelf order. The
-  // intro and privacyLine keep the data flow honest: nine of the ten send
-  // the chosen text to the AI gateway for one pass, Background Remover runs
-  // its model entirely on-device. Every tool lives in exactly one theme, so
-  // the per-theme counts still sum to the catalog total.
+  // R29: rebuilt from the tools themselves. Order is the shelf order: the
+  // live rooms lead (the site's difference), then the daily media jobs, then
+  // the paper trail, the benches, and the small helpers. Every tool lives in
+  // exactly one category, so the per-category counts sum to the catalog.
   {
-    id: 'ai', label: 'AI', purpose: 'Summarize, translate, rewrite, quiz and solve — tools with a model in the loop', icon: 'sparkles',
-    intro: 'This shelf is the ten tools with a model in the loop. Nine of them send the text you choose to the AI gateway — summarize a long document, translate into 23 languages, tighten the grammar, turn a transcript into meeting minutes, build flashcards and quizzes from your notes, solve a math problem step by step, draft the email you have been putting off — and Background Remover cuts backgrounds with a model that runs entirely on your own device. Nothing you paste or upload is stored: the request is processed, the answer comes back, and the gateway keeps nothing.',
-    privacyLine: 'Nine of these make one stop at the AI gateway — the text you choose travels there for the answer and nothing is stored. Background Remover runs its model entirely on your device.',
-    related: ['text', 'viewers', 'calculators'],
-  },
-  // live session tools, grouped by what people do with them
-  {
-    id: 'transfer', label: 'Transfer & Send', purpose: 'Move files, text and folders between your devices — or to someone else', icon: 'transfer',
-    intro: 'When the job is "get this from here to there", these are the tools built for exactly that. They open a live session between two browsers — your phone and your laptop, or yours and a friend\'s — and move files, text and folders straight across, with nothing parked on a server in between.',
-    related: ['screens', 'together', 'files'],
+    id: 'live', label: 'Share & Meet', icon: 'send-horizontal',
+    purpose: 'Open a live room with a six-character code — send files, meet, draw and work together in real time',
+    intro: 'These tools do the one thing a single browser cannot: connect two. Every one opens a live room with its own six-character code — send files between your phone and your laptop, meet on video, share a screen, draw on the same whiteboard, run an instant poll. Send anyone the code, the link or the QR and they are in from their own browser, no account on their side either. A room exists while it is open, and everything inside it is discarded when it ends.',
+    privacyLine: 'A relay server holds each room while it runs — the code, the participants and the shared content — and deletes it when the room ends. Nothing is kept afterwards.',
+    related: ['documents', 'pdf', 'everyday'],
   },
   {
-    id: 'talk', label: 'Talk & Meet', purpose: 'Video calls, voice rooms and meetings that open in one click', icon: 'video',
-    intro: 'A meeting here is a link, not an account. Open a room, send the six-character code or URL, and you are talking — video, voice or chat — in the time it takes the other person to click. No sign-up gate anywhere: every "quick call" tool that asks for an account first is exactly what these replace.',
-    related: ['together', 'screens', 'devices'],
+    id: 'ai', label: 'AI Tools', icon: 'sparkles',
+    purpose: 'Summarize, translate, rewrite, quiz and solve — tools with a model in the loop',
+    intro: 'This shelf is the eleven tools with a model in the loop. Ten of them send the text you choose to the AI gateway — summarize a long document, ask questions of a PDF, translate into 23 languages, tighten the grammar, turn a transcript into meeting minutes, build flashcards and quizzes from your notes, solve a math problem step by step, draft the email you have been putting off, describe an image — and Background Remover cuts backgrounds with a model that runs entirely on your own device. Nothing you paste or upload is stored: the request is processed, the answer comes back, and the gateway keeps nothing.',
+    privacyLine: 'Ten of these make one stop at the AI gateway — the text you choose travels there for the answer and nothing is stored. Background Remover runs its model entirely on your device.',
+    related: ['text', 'pdf', 'data'],
   },
   {
-    id: 'together', label: 'Create Together', purpose: 'Whiteboards, notes, slides and polls, edited live by everyone in the room', icon: 'brush',
-    intro: 'These tools are shared canvases: everyone in the room sees every stroke, keystroke and slide change the moment it happens. Plan a lesson, sketch an idea, run a poll — the room holds the work while it is open, and nothing is stored after it closes.',
-    related: ['talk', 'screens', 'transfer'],
+    id: 'pdf', label: 'PDF', icon: 'file-text',
+    purpose: 'Merge, split, compress, convert, sign and read PDFs — nothing uploaded',
+    intro: 'The PDF is where "upload it to a converter site" hurts most — contracts, payslips, ID scans. These tools keep the whole job in the tab: merge and split documents, compress them for email, sign with a drawn or typed signature, pull the text out, turn pages into images and images back into a PDF. Everything runs on your own CPU and the result comes back as a download.',
+    related: ['documents', 'viewers', 'images'],
   },
   {
-    id: 'screens', label: 'Screens & Support', purpose: 'Share a screen, guide someone remotely, browse a page together', icon: 'monitor',
-    intro: 'Half of remote help is just "show me your screen". These tools put one person\'s screen, or one web page, in front of everyone in the room — live, with a shared pointer included — so you can guide instead of describe.',
-    related: ['talk', 'transfer', 'together'],
+    id: 'images', label: 'Images', icon: 'image',
+    purpose: 'Compress, convert, resize, watermark and edit images',
+    intro: 'Image work is where "upload it to a converter site" hurts most — the files are big and often personal. These tools compress, convert, resize, crop, blur, watermark, duotone, posterize and batch-process images locally — and when the job is many files, the batch pair resizes or converts a whole folder in one local pass and hands you a ZIP. EXIF Studio reads what the camera wrote inside a photo — camera, exposure, GPS — and hands you a clean copy.',
+    related: ['video', 'design', 'pdf'],
   },
   {
-    id: 'devices', label: 'Camera, Mic & Location', purpose: 'Put the cameras, microphones, captions and location you already own to work', icon: 'camera',
-    intro: 'Your devices already have the hardware; these tools put it to unusual work. Turn a phone into a wireless webcam or baby monitor, caption speech live, share where you are — all with the browser\'s own permissions, nothing recorded unless you say so.',
-    related: ['talk', 'audio', 'screens'],
-  },
-  // instant tools, grouped by the way they work
-  {
-    id: 'files', label: 'Files & Documents', purpose: 'Zip, split, merge, sign and organize documents — nothing uploaded', icon: 'file-stack',
-    intro: 'Everything in this theme runs on your own CPU: pick files, get results, download — the files never leave the browser tab. Zip and unpack, split and merge, sign and organize; the tool forgets everything the moment you close it.',
-    related: ['viewers', 'images', 'ai'],
+    id: 'video', label: 'Video', icon: 'film',
+    purpose: 'Cut, compress, convert, stamp and remux clips on your own CPU',
+    intro: 'Video work has always meant uploading a clip to a converter and waiting. These tools run a real ffmpeg engine in your tab instead: trim, compress, rotate, crop, resize, mute, extract the audio, change speed or frame rate, reverse, loop, join, subtitle, stamp a watermark and scrub metadata — with a real frame from your own file shown as proof before any encode starts.',
+    related: ['images', 'audio', 'pdf'],
   },
   {
-    id: 'viewers', label: 'View & Read', purpose: 'Open PDFs, Word, Excel, e-books, mail, fonts, logs and MIDI right here in the browser', icon: 'book-open',
-    intro: 'A file you can only open by installing something is a file you cannot quickly check. These viewers open PDFs, Word, Excel and e-books right in the tab, plus the formats most sites refuse: raw bytes as a hex dump, font files, service logs, SVG, whole .eml emails and MIDI scores — search, zoom, contents and progress included, and the document stays on your device the whole time.',
-    related: ['files', 'converters', 'ai'],
+    id: 'audio', label: 'Audio', icon: 'audiolines',
+    purpose: 'Trim, merge, record and convert audio — every byte stays local',
+    intro: 'Trim a voice note, merge recordings, clean up a podcast track, tune a guitar. These tools decode and re-encode in the browser with Web Audio, so a recording that never leaves your device still gets studio-style editing — cut a ringtone from a song, even out loudness, ride fade curves drawn on the real waveform, shift pitch, read a spectrogram, export a music video, or dictate notes with the browser\'s own speech engine. One tool, TTS File Export, is honest about being the exception: the text makes one stop at the AI gateway.',
+    related: ['video', 'images', 'everyday'],
   },
   {
-    id: 'images', label: 'Images', purpose: 'Compress, convert, resize, watermark and edit images', icon: 'image',
-    intro: 'Image work is where "upload it to a converter site" hurts most — the files are big and often personal. These tools compress, convert, resize, watermark, duotone, posterize, redact and cut out backgrounds locally — and when the job is many files, the batch pair resizes or converts a whole folder in one local pass and hands you a ZIP. EXIF Studio reads what the camera wrote inside a photo — camera, exposure, GPS — and hands you a clean copy.',
-    related: ['video', 'files', 'audio', 'converters'],
+    id: 'documents', label: 'Files & Scans', icon: 'file-stack',
+    purpose: 'Zip, split, clean up, scan to text and organize files — all on this device',
+    intro: 'The file chores nobody warns you about: zip and unpack archives, split a file that is too big for email and rejoin it with its checksum verified, hunt the duplicates eating your disk, turn a photo of a document into clean text, empty a business card into a contact. Every operation here runs locally — the files are read, processed and handed back inside one tab.',
+    related: ['pdf', 'viewers', 'live'],
   },
   {
-    id: 'video', label: 'Video', purpose: 'Cut, convert, compress, stamp and remux clips on your own CPU', icon: 'film',
-    intro: 'Video work has always meant uploading a clip to a converter and waiting. This category runs a real ffmpeg engine in your tab instead: trim, compress, rotate, crop, resize, mute, extract the audio, change speed or frame rate, reverse, loop, join, subtitle, stamp and scrub metadata — with a real frame from your own file shown as proof before any encode starts.',
-    related: ['images', 'audio', 'files'],
+    id: 'viewers', label: 'View & Read', icon: 'book-open',
+    purpose: 'Open PDFs, Word, Excel, e-books, mail, fonts, logs and more right here',
+    intro: 'A file you can only open by installing something is a file you cannot quickly check. These viewers open Word, Excel, e-books, whole .eml emails, font files, service logs, raw bytes as a hex dump, SVG and MIDI scores right in the tab — search, zoom and contents included, and the document stays on your device the whole time.',
+    related: ['pdf', 'documents', 'data'],
   },
   {
-    id: 'data', label: 'Data & Formats', purpose: 'Convert, validate, diff and generate structured data — parsed in this tab', icon: 'database',
-    intro: 'Structured data, parsed where it already is: XML, YAML and TOML to JSON and back, CSV to JSON under strict RFC 4180 rules, JSON schema checks and path-level diffs, SQL formatting, regex capture tables, markdown tables and seeded relational test data. Paste, transform, download — the paste never leaves the tab.',
-    related: ['web', 'converters', 'files'],
+    id: 'data', label: 'Data & Formats', icon: 'database',
+    purpose: 'Convert, validate, diff and generate structured data — parsed in this tab',
+    intro: 'Structured data, parsed where it already is: JSON formatted and validated, XML, YAML and TOML converted, CSV to JSON and back under strict RFC 4180 rules, JSON schema checks and path-level diffs, SQL written, formatted and actually executed against real tables in the playground, markdown tables, and seeded relational test data. Paste, transform, download — the paste never leaves the tab.',
+    related: ['developer', 'viewers', 'documents'],
   },
   {
-    id: 'audio', label: 'Audio & Sound', purpose: 'Trim, merge, record and convert audio — every byte stays local', icon: 'audiolines',
-    intro: 'Trim a voice note, merge recordings, clean up a podcast track, tune a guitar. The audio tools decode and re-encode in the browser with Web Audio, so a recording that never leaves your device still gets studio-style editing — cut a ringtone from a song, even out loudness, ride fade curves drawn on the real waveform, shift pitch, read a spectrogram, export a music video, or dictate notes with the browser\'s own speech engine. One tool, TTS File Export, is honest about being the exception: the text makes one stop at the AI gateway.',
-    related: ['devices', 'images', 'talk'],
+    id: 'developer', label: 'Developer Tools', icon: 'braces',
+    purpose: 'Regex, APIs, encoding, JWTs and test data — the developer bench',
+    intro: 'The developer bench, open to whoever needs it: test regex with live capture groups, call an API and read the response, forward webhooks into a live inbox, decode JWTs field by field, build cron expressions, encode and escape anything, generate reproducible test data. Every tool explains what it does to your input.',
+    related: ['data', 'security', 'design'],
   },
   {
-    id: 'calculators', label: 'Calculators', purpose: 'Money, health, dates, grades and math — exact formulas, shown openly', icon: 'calculator',
-    intro: 'A calculator you cannot audit is a calculator you have to trust blindly. Every one here shows its formula and its inputs — EMI schedules, sleep cycles, one-rep-max estimates, quadratic roots — computed live on your device, nothing sent anywhere.',
-    related: ['converters', 'everyday', 'ai'],
+    id: 'design', label: 'Design & Diagrams', icon: 'brush',
+    purpose: 'Colors, palettes, favicons, charts, mind maps and flowcharts',
+    intro: 'The visual workbench: pick and convert colors, extract a palette from a photo, generate gradients, favicons and CSS, sketch a flowchart or a mind map, chart real numbers. Everything draws in the tab and exports the moment it looks right.',
+    related: ['images', 'developer', 'video'],
   },
   {
-    id: 'converters', label: 'Converters', purpose: 'Turn one format into another: units, number bases, PDFs, data files, URLs, dates and measures', icon: 'convert-units',
-    intro: 'One format in, another out: units, number bases, PDF pages to images, CSV to JSON, SVG to PNG. Conversions happen where the data already is — your browser — so even a 200-megabyte spreadsheet never makes a round trip to a stranger\'s server.',
-    related: ['files', 'calculators', 'text'],
+    id: 'text', label: 'Text & Writing', icon: 'type',
+    purpose: 'Count, clean, compare and dress up text in one page',
+    intro: 'Words are the easiest thing to paste into a browser and the easiest thing to lose track of. These tools count, clean, compare, convert and decorate text — diff two drafts, score readability with the formulas shown, strip accents or hashtags, hunt the invisible characters pasted from other apps, translate words into emoji, and read the signals of a copied-in review. All instantly and locally.',
+    related: ['data', 'ai', 'converters'],
   },
   {
-    id: 'text', label: 'Text & Writing', purpose: 'Count, clean, compare and dress up text in one page', icon: 'type',
-    intro: 'Words are the easiest thing to paste into a browser and the easiest thing to lose track of. These tools count, clean, compare, convert and decorate text — diff two drafts, score readability with the formulas shown, check two texts for shared phrases, fit a post to every platform\'s limit with real SMS segmentation, strip accents or hashtags, translate words into emoji, hunt the invisible characters pasted from other apps, and read the signals of a copied-in review. All instantly and locally.',
-    related: ['web', 'converters', 'ai'],
+    id: 'converters', label: 'Converters', icon: 'convert-units',
+    purpose: 'Units, time zones, cases and measures — one format in, another out',
+    intro: 'One format in, another out: units and cooking measures, time zones and Unix epochs, coordinates, letter cases, numbers spoken as words. Conversions happen where the data already is — your browser — so even a huge dataset never makes a round trip to a stranger\'s server.',
+    related: ['calculators', 'text', 'everyday'],
   },
   {
-    id: 'security', label: 'Security & Privacy', purpose: 'Passwords, AES encryption, checksums, 2FA codes, secret splitting and metadata scrubbing', icon: 'encrypt',
-    intro: 'The privacy theme is the site\'s spine. Encrypt files with AES-256-GCM in the browser, generate passwords from real randomness, verify checksums, strip EXIF and GPS from photos — and do the crypto math itself on-device: time-based 2FA codes from your own secret, HMAC signatures for API debugging, a secret split into shares that only recombine together, and messages hidden in the low bits of a PNG. The sensitive thing never has to leave your hands.',
-    related: ['files', 'web', 'codes'],
+    id: 'calculators', label: 'Calculators', icon: 'calculator',
+    purpose: 'Money, health, dates, grades and math — exact formulas, shown openly',
+    intro: 'A calculator you cannot audit is a calculator you have to trust blindly. Every one here shows its formula and its inputs — loan schedules, sleep cycles, one-rep-max estimates, quadratic roots, profit and loss — computed live on your device, nothing sent anywhere.',
+    related: ['converters', 'business', 'everyday'],
   },
   {
-    id: 'codes', label: 'QR & Codes', purpose: 'QR codes, barcodes, DataMatrix, Aztec, GTIN checks, contact cards and calendar links', icon: 'qr',
-    intro: 'Codes are how the physical world links to the web — in both directions. Generate QR codes with logos and contrast checks, print-scannable barcodes, DataMatrix and Aztec for labels and tickets, contact cards as .vcf, add-to-calendar links with a real .ics file; point the reader at an image and the codes come back as text, with GTIN check digits verified digit by digit. Everything is drawn and decoded in your browser, downloadable on the spot.',
-    related: ['everyday', 'text', 'web'],
+    id: 'security', label: 'Security & Privacy', icon: 'encrypt',
+    purpose: 'Passwords, AES encryption, checksums, 2FA codes and metadata scrubbing',
+    intro: 'The privacy shelf is the site\'s spine. Encrypt files with AES-256-GCM in the browser, generate passwords from real randomness and score the ones you already use, verify checksums, strip EXIF and GPS from photos — and do the crypto math itself on-device: time-based 2FA codes from your own secret, HMAC signatures for API debugging, a secret split into shares that only recombine together, and messages hidden in the low bits of a PNG. The sensitive thing never has to leave your hands.',
+    related: ['codes', 'developer', 'images'],
   },
   {
-    id: 'web', label: 'Developer & Design', purpose: 'JSON, regex, CSS, favicons and test data — the developer bench', icon: 'braces',
-    intro: 'The developer bench, open to whoever needs it: format JSON, test regex with live groups, generate interfaces from payloads, build gradients and favicons, fake reproducible test data. Every tool explains what it does to your input.',
-    related: ['text', 'codes', 'security'],
+    id: 'codes', label: 'QR & Barcodes', icon: 'qr',
+    purpose: 'Generate and read QR codes, barcodes, DataMatrix and Aztec — plus contact cards and calendar links',
+    intro: 'Codes are how the physical world links to the web — in both directions. Generate QR codes, print-scannable barcodes, DataMatrix and Aztec for labels and tickets, contact cards as .vcf, add-to-calendar links with a real .ics file; point the reader at an image and the codes come back as text, with GTIN check digits verified digit by digit. Everything is drawn and decoded in your browser, downloadable on the spot.',
+    related: ['everyday', 'security', 'business'],
   },
   {
-    id: 'everyday', label: 'Everyday & Focus', purpose: 'Timers, pickers, checklists and small helpers for the day', icon: 'timer',
-    intro: 'The small helpers you open twice a day: a stopwatch that stays accurate in a background tab, a wheel of names that is actually fair, a checklist that lives in your browser and nowhere else. Nothing clever — just done properly.',
-    related: ['calculators', 'codes', 'text'],
+    id: 'business', label: 'Work & Business', icon: 'briefcase',
+    purpose: 'Invoices, quotes, trackers and planners for the small office',
+    intro: 'The paperwork of running something small: build the invoice, draft the quote and the proposal, track expenses and stock, schedule appointments, write the payment reminder, assemble the resume. Every tool computes on your own device — the numbers of your business never leave the tab.',
+    related: ['calculators', 'pdf', 'documents'],
+  },
+  {
+    id: 'everyday', label: 'Everyday Helpers', icon: 'timer',
+    purpose: 'Timers, pickers, checklists and small helpers for the day',
+    intro: 'The small helpers you open twice a day: a stopwatch that stays accurate in a background tab, a wheel of names that is actually fair, a checklist that lives in your browser and nowhere else, a pre-call camera and microphone check, a speed test that names the honest bottleneck. Nothing clever — just done properly.',
+    related: ['calculators', 'codes', 'converters'],
   },
 ]
 
@@ -270,7 +290,7 @@ export const APPS: AppDef[] = [
   {
     id: 'share',
     name: 'Share',
-    category: 'transfer',
+    category: 'live',
     status: 'live',
     tagline: 'Send text, files and whole folders between your devices — no uploads, no cables.',
     description:
@@ -390,7 +410,7 @@ export const APPS: AppDef[] = [
   {
     id: 'call',
     name: 'Call',
-    category: 'talk',
+    category: 'live',
     status: 'live',
     tagline: 'Video and voice rooms that open in one click and vanish when you are done.',
     description:
@@ -531,8 +551,8 @@ export const APPS: AppDef[] = [
   // ------------------------------------------------------------------ remote
   {
     id: 'screen',
-    name: 'Screen',
-    category: 'screens',
+    name: 'Screen Share',
+    category: 'live',
     status: 'live',
     tagline: 'Show your screen to anyone — or see theirs — straight from the browser.',
     description:
@@ -660,7 +680,7 @@ export const APPS: AppDef[] = [
   {
     id: 'camera',
     name: 'Camera',
-    category: 'devices',
+    category: 'live',
     status: 'live',
     tagline: 'Put a live camera wherever you need one, from the devices you already own.',
     description:
@@ -769,8 +789,8 @@ export const APPS: AppDef[] = [
 
   {
     id: 'voice',
-    name: 'Voice',
-    category: 'devices',
+    name: 'Walkie-Talkie',
+    category: 'live',
     status: 'live',
     tagline: 'Push-to-talk, wireless microphones and recorders — from the devices in your pocket.',
     description:
@@ -859,7 +879,7 @@ export const APPS: AppDef[] = [
   {
     id: 'notepad',
     name: 'Notepad',
-    category: 'together',
+    category: 'live',
     status: 'live',
     tagline: 'Write the same thing together, live — prose or code.',
     description:
@@ -930,7 +950,7 @@ export const APPS: AppDef[] = [
   {
     id: 'present',
     name: 'Present',
-    category: 'together',
+    category: 'live',
     status: 'live',
     tagline: 'Present slides to any device — and drive the deck from your phone.',
     description:
@@ -995,7 +1015,7 @@ export const APPS: AppDef[] = [
   {
     id: 'canvas',
     name: 'Canvas',
-    category: 'together',
+    category: 'live',
     status: 'live',
     tagline: 'Draw together on the same whiteboard, from any device.',
     description:
@@ -1027,8 +1047,8 @@ export const APPS: AppDef[] = [
 
   {
     id: 'roundtable',
-    name: 'Roundtable',
-    category: 'together',
+    name: 'Poll Room',
+    category: 'live',
     status: 'live',
     tagline: 'A live room for quick discussion and instant polls.',
     description:
@@ -1052,7 +1072,7 @@ export const APPS: AppDef[] = [
       'Everything disappears when the session expires',
     ],
     howItWorks: [
-      'Open a Roundtable room',
+      'Open a Poll Room room',
       'Share the link or code with the group',
       'Talk, vote, decide, then let it expire',
     ],
@@ -1060,8 +1080,8 @@ export const APPS: AppDef[] = [
 
   {
     id: 'co-browse',
-    name: 'Collaborative Browsing',
-    category: 'screens',
+    name: 'Browse Together',
+    category: 'live',
     status: 'live',
     tagline: 'Browse the same page together and point at things.',
     description:
@@ -1086,7 +1106,7 @@ export const APPS: AppDef[] = [
   {
     id: 'location-share',
     name: 'Live Location',
-    category: 'devices',
+    category: 'live',
     status: 'live',
     tagline: 'Share where you are for a limited time, only if you choose to.',
     description:
@@ -1113,7 +1133,7 @@ export const APPS: AppDef[] = [
   {
     id: 'live-captions',
     name: 'Live Captions & Translation',
-    category: 'devices',
+    category: 'live',
     status: 'live',
     tagline: 'Real-time captions and translation for any conversation.',
     description:
@@ -1143,7 +1163,7 @@ export const APPS: AppDef[] = [
     id: 'zip',
     name: 'Zip & Unzip',
     kind: 'instant',
-    category: 'files',
+    category: 'documents',
     status: 'live',
     tagline: 'Pack a folder into a ZIP, or unpack any archive — right here in the browser.',
     description:
@@ -1250,7 +1270,7 @@ export const APPS: AppDef[] = [
     id: 'encode',
     name: 'Base64 Encode & Decode',
     kind: 'instant',
-    category: 'converters',
+    category: 'developer',
     status: 'live',
     tagline: 'Turn text or files into Base64 and back — data URLs included.',
     description:
@@ -1281,7 +1301,7 @@ export const APPS: AppDef[] = [
     id: 'json',
     name: 'JSON Formatter',
     kind: 'instant',
-    category: 'web',
+    category: 'data',
     status: 'live',
     tagline: 'Format, validate and minify JSON — with the exact error position.',
     description:
@@ -1310,7 +1330,7 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'text',
-    name: 'Text Kit',
+    name: 'Text Tools',
     kind: 'instant',
     category: 'text',
     status: 'live',
@@ -1410,7 +1430,7 @@ export const APPS: AppDef[] = [
     id: 'pdf',
     name: 'PDF Toolkit',
     kind: 'instant',
-    category: 'files',
+    category: 'pdf',
     status: 'live',
     accepts: ['.pdf'],
     tagline: 'Merge, organize, rotate and split PDFs \u2014 with a visible page for every move.',
@@ -1444,7 +1464,7 @@ export const APPS: AppDef[] = [
     id: 'pdf-view',
     name: 'PDF Viewer',
     kind: 'instant',
-    category: 'viewers',
+    category: 'pdf',
     status: 'live',
     accepts: ['.pdf'],
     tagline: 'Read any PDF in the browser \u2014 page nav, zoom, rotation, full-document search.',
@@ -1476,7 +1496,7 @@ export const APPS: AppDef[] = [
     id: 'pdf-text',
     name: 'PDF Text Extractor',
     kind: 'instant',
-    category: 'files',
+    category: 'pdf',
     status: 'live',
     accepts: ['.pdf'],
     tagline: 'Pull every word out of a PDF \u2014 per page, copyable, downloadable as .txt.',
@@ -1507,7 +1527,7 @@ export const APPS: AppDef[] = [
     id: 'images-to-pdf',
     name: 'Images to PDF',
     kind: 'instant',
-    category: 'files',
+    category: 'pdf',
     status: 'live',
     accepts: ['.png', '.jpg', '.jpeg', '.webp', '.gif'],
     tagline: 'Turn photos and scans into one ordered PDF \u2014 A4 or Letter, margins included.',
@@ -1773,7 +1793,7 @@ export const APPS: AppDef[] = [
     id: 'archive',
     name: 'Archive Explorer',
     kind: 'instant',
-    category: 'files',
+    category: 'documents',
     status: 'live',
     tagline: 'Open .tar and .tar.gz archives, take what you need, build new ones — all on this device.',
     description:
@@ -1807,7 +1827,7 @@ export const APPS: AppDef[] = [
     id: 'file-tools',
     name: 'File Workshop',
     kind: 'instant',
-    category: 'files',
+    category: 'documents',
     status: 'live',
     tagline: 'Split big files into verified parts, rejoin them, rename a batch and hunt duplicates — all on this device.',
     description:
@@ -1911,7 +1931,7 @@ export const APPS: AppDef[] = [
     id: 'jwt',
     name: 'JWT Inspector',
     kind: 'instant',
-    category: 'web',
+    category: 'developer',
     status: 'live',
     tagline: 'Decode a JSON Web Token, read its claims with expiry in your local time and verify its signature — all in this tab.',
     description:
@@ -1981,7 +2001,7 @@ export const APPS: AppDef[] = [
     id: 'cron',
     name: 'Cron Studio',
     kind: 'instant',
-    category: 'web',
+    category: 'developer',
     status: 'live',
     tagline: 'Parse a cron expression, read it in plain English and preview its next fire times — computed on this device.',
     description:
@@ -2051,7 +2071,7 @@ export const APPS: AppDef[] = [
     id: 'uuid',
     name: 'ID Generator',
     kind: 'instant',
-    category: 'web',
+    category: 'developer',
     status: 'live',
     tagline: 'UUID v4, UUID v7 and ULID in bulk — plus an inspector that decodes what an ID really carries.',
     description:
@@ -2155,7 +2175,7 @@ export const APPS: AppDef[] = [
     id: 'fake-data',
     name: 'Fake Data Studio',
     kind: 'instant',
-    category: 'web',
+    category: 'developer',
     status: 'live',
     tagline: 'Realistic-looking, guaranteed-fake test records with names, e-mails, addresses and more — reproducible from a seed, exportable as CSV or JSON.',
     description:
@@ -2189,7 +2209,7 @@ export const APPS: AppDef[] = [
     id: 'css-tools',
     name: 'CSS Style Studio',
     kind: 'instant',
-    category: 'web',
+    category: 'design',
     status: 'live',
     tagline: 'Gradient, box-shadow and border-radius generators with live previews — copy the exact CSS you are looking at.',
     description:
@@ -2223,7 +2243,7 @@ export const APPS: AppDef[] = [
     id: 'meta-tags',
     name: 'Meta Tag Studio',
     kind: 'instant',
-    category: 'web',
+    category: 'developer',
     status: 'live',
     tagline: 'Build the <head> snippet for search and social, with live search-result, X-card and Open-Graph previews — generated on this device.',
     description:
@@ -2528,7 +2548,7 @@ export const APPS: AppDef[] = [
     id: 'regex',
     name: 'Regex Studio',
     kind: 'instant',
-    category: 'web',
+    category: 'developer',
     status: 'live',
     tagline: 'Live JavaScript regex testing with highlighted matches, group tables, replace preview and a pattern library — safe-guarded, entirely local.',
     description:
@@ -2561,7 +2581,7 @@ export const APPS: AppDef[] = [
     id: 'csv',
     name: 'CSV & JSON Studio',
     kind: 'instant',
-    category: 'files',
+    category: 'data',
     status: 'live',
     accepts: ['.csv', '.tsv'],
     tagline: 'CSV to JSON and back with a real RFC 4180 parser — quoted fields, CRLF, any delimiter, type inference, malformed-quote warnings — all in this tab.',
@@ -2597,7 +2617,7 @@ export const APPS: AppDef[] = [
     id: 'color',
     name: 'Color Studio',
     kind: 'instant',
-    category: 'web',
+    category: 'design',
     status: 'live',
     tagline: 'Pick, convert and check colors: eyedropper and image sampling, HEX/RGB/HSL with alpha, WCAG contrast testing and ready palettes — computed on this device.',
     description:
@@ -2631,7 +2651,7 @@ export const APPS: AppDef[] = [
     id: 'signature',
     name: 'Signature Studio',
     kind: 'instant',
-    category: 'files',
+    category: 'pdf',
     status: 'live',
     tagline: 'Draw or type a signature and download it as a transparent PNG, trimmed and sized for documents — drawn in this tab, uploaded nowhere.',
     description:
@@ -2665,7 +2685,7 @@ export const APPS: AppDef[] = [
     id: 'invoice',
     name: 'Invoice Studio',
     kind: 'instant',
-    category: 'files',
+    category: 'business',
     status: 'live',
     tagline: 'Build a clean invoice with line items, tax, discount and shipping, then print or save it as a PDF from the browser dialog — no account, nothing stored.',
     description:
@@ -2733,7 +2753,7 @@ export const APPS: AppDef[] = [
     id: 'pdf-to-image',
     name: 'PDF to Image Studio',
     kind: 'instant',
-    category: 'converters',
+    category: 'pdf',
     status: 'live',
     accepts: ['.pdf'],
     tagline: 'Render every PDF page to PNG or JPG at 1×, 2× or 3× scale, preview each one, download a page or the whole set as a ZIP — rendered by pdf.js on this device.',
@@ -2766,9 +2786,9 @@ export const APPS: AppDef[] = [
   },
   {
     id: 'device-test',
-    name: 'Device Check Studio',
+    name: 'Camera & Mic Test',
     kind: 'instant',
-    category: 'devices',
+    category: 'everyday',
     status: 'live',
     tagline: 'Test your camera and microphone before the real call: resolution and FPS readouts, live level meters, full device info — nothing is recorded, nothing is sent.',
     description:
@@ -2802,7 +2822,7 @@ export const APPS: AppDef[] = [
     id: 'beautify',
     name: 'Code Formatter Studio',
     kind: 'instant',
-    category: 'web',
+    category: 'developer',
     status: 'live',
     tagline: 'Format and compact HTML, CSS and SQL with real engines (js-beautify, sql-formatter), validate JSON along the way — minified output stays honest about what it preserves.',
     description:
@@ -2836,7 +2856,7 @@ export const APPS: AppDef[] = [
     id: 'favicon',
     name: 'Favicon Studio',
     kind: 'instant',
-    category: 'web',
+    category: 'design',
     status: 'live',
     tagline: 'One image becomes the whole favicon set: 16 to 512 px PNGs, a real multi-size .ico, an apple-touch icon and the HTML snippet — packed as a ZIP, generated on this device.',
     description:
@@ -3008,7 +3028,7 @@ export const APPS: AppDef[] = [
     id: 'number-to-words',
     name: 'Number to Words',
     kind: 'instant',
-    category: 'calculators',
+    category: 'converters',
     status: 'live',
     tagline: 'Figures into words for cheques and contracts — "Rupees and paise", dollars and cents, lakh/crore or million/billion — with the cheque line ready to copy.',
     description:
@@ -3144,7 +3164,7 @@ export const APPS: AppDef[] = [
     id: 'json-to-ts',
     name: 'JSON to TypeScript',
     kind: 'instant',
-    category: 'converters',
+    category: 'developer',
     status: 'live',
     tagline: 'Turn a JSON document into clean TypeScript interfaces — one per distinct object shape, array items singularized, sibling-absent fields marked optional.',
     description:
@@ -3178,7 +3198,7 @@ export const APPS: AppDef[] = [
     id: 'compress-pdf',
     name: 'PDF Compressor',
     kind: 'instant',
-    category: 'files',
+    category: 'pdf',
     status: 'live',
     accepts: ['.pdf'],
     tagline: 'Shrink PDFs by rasterizing pages at your chosen scale and JPEG quality and rebuilding the file with pdf-lib — with an honest before/after verdict either way.',
@@ -3555,7 +3575,7 @@ export const APPS: AppDef[] = [
     id: 'px-rem',
     name: 'px ⇄ rem Converter',
     kind: 'instant',
-    category: 'web',
+    category: 'developer',
     status: 'live',
     tagline: 'px, rem, em and % at once, with a clamp() builder for fluid type.',
     description:
@@ -3589,7 +3609,7 @@ export const APPS: AppDef[] = [
     id: 'binary',
     name: 'Binary & Hex Text Converter',
     kind: 'instant',
-    category: 'converters',
+    category: 'developer',
     status: 'live',
     tagline: 'Text ↔ binary, hex, octal and decimal — live both ways, UTF-8 and ASCII.',
     description:
@@ -3930,7 +3950,7 @@ export const APPS: AppDef[] = [
     id: 'spreadsheet',
     name: 'Spreadsheet Studio',
     kind: 'instant',
-    category: 'files',
+    category: 'data',
     status: 'live',
     tagline: 'Open xlsx or CSV, edit cells, run formulas, pivot, find-and-replace and export — a real spreadsheet that never uploads your file.',
     description:
@@ -3964,7 +3984,7 @@ export const APPS: AppDef[] = [
     id: 'chart-maker',
     name: 'Chart Maker',
     kind: 'instant',
-    category: 'web',
+    category: 'design',
     status: 'live',
     tagline: 'Paste a table, get a publication-ready bar, line, area, pie, donut or scatter chart — download as PNG or SVG, drawn locally.',
     description:
@@ -3998,7 +4018,7 @@ export const APPS: AppDef[] = [
     id: 'resume',
     name: 'Resume Builder',
     kind: 'instant',
-    category: 'files',
+    category: 'business',
     status: 'live',
     tagline: 'Build an ATS-friendly resume with a live A4 preview, themes and print-perfect PDF — autosaved only in your browser, never uploaded.',
     description:
@@ -4147,7 +4167,7 @@ export const APPS: AppDef[] = [
     id: 'ocr-studio',
     name: 'OCR Studio',
     kind: 'instant',
-    category: 'files',
+    category: 'documents',
     status: 'live',
     tagline: 'Read text from images and scans on this device \u2014 pick any of 12 languages.',
     description:
@@ -4184,7 +4204,7 @@ export const APPS: AppDef[] = [
     id: 'duplicate-file-finder',
     name: 'Duplicate File Finder',
     kind: 'instant',
-    category: 'files',
+    category: 'documents',
     status: 'live',
     tagline: 'Find duplicate files by content hash — pick a folder, see what repeats, keep the space.',
     description:
@@ -4254,7 +4274,7 @@ export const APPS: AppDef[] = [
     id: 'api-tester',
     name: 'API Tester',
     kind: 'instant',
-    category: 'web',
+    category: 'developer',
     status: 'live',
     tagline: 'Fire requests, inspect responses — no app, no account, straight from your browser.',
     description:
@@ -4290,7 +4310,7 @@ export const APPS: AppDef[] = [
     id: 'sql-playground',
     name: 'SQL Playground',
     kind: 'instant',
-    category: 'web',
+    category: 'data',
     status: 'live',
     tagline: 'A real SQLite database running in this tab — schema, queries, exports, nothing to install.',
     description:
@@ -4326,7 +4346,7 @@ export const APPS: AppDef[] = [
     id: 'og-preview',
     name: 'Open Graph Preview',
     kind: 'instant',
-    category: 'web',
+    category: 'developer',
     status: 'live',
     serverAssisted: true,
     serverNote:
@@ -4629,7 +4649,7 @@ export const APPS: AppDef[] = [
     id: 'mini-crm',
     name: 'Mini CRM',
     kind: 'instant',
-    category: 'everyday',
+    category: 'business',
     status: 'live',
     tagline: 'A freelancer-sized pipeline: five stages, deal values, notes — all on this device.',
     description:
@@ -4665,7 +4685,7 @@ export const APPS: AppDef[] = [
     id: 'quotation',
     name: 'Quotation Generator',
     kind: 'instant',
-    category: 'files',
+    category: 'business',
     status: 'live',
     tagline: 'Line items, GST or VAT, the total in words — a printable quote in one tab.',
     description:
@@ -4701,7 +4721,7 @@ export const APPS: AppDef[] = [
     id: 'appointment-scheduler',
     name: 'Appointment Scheduler',
     kind: 'instant',
-    category: 'everyday',
+    category: 'business',
     status: 'live',
     tagline: 'Define services, cut the day into slots, send .ics invites your calendar accepts.',
     description:
@@ -4737,7 +4757,7 @@ export const APPS: AppDef[] = [
     id: 'mind-map',
     name: 'Mind Map Maker',
     kind: 'instant',
-    category: 'web',
+    category: 'design',
     status: 'live',
     tagline: 'Paste an outline, get a map — then drag, branch and export it as SVG or PNG.',
     description:
@@ -4773,7 +4793,7 @@ export const APPS: AppDef[] = [
     id: 'expense-tracker',
     name: 'Expense Tracker',
     kind: 'instant',
-    category: 'everyday',
+    category: 'business',
     status: 'live',
     tagline: "Log spends, watch the month's totals, see where the money actually goes.",
     description:
@@ -4809,7 +4829,7 @@ export const APPS: AppDef[] = [
     id: 'inventory-manager',
     name: 'Inventory Manager',
     kind: 'instant',
-    category: 'everyday',
+    category: 'business',
     status: 'live',
     tagline: 'Stock by item, low-stock warnings, and the value of what you hold — live.',
     description:
@@ -4845,7 +4865,7 @@ export const APPS: AppDef[] = [
     id: 'payment-reminder',
     name: 'Payment Reminder Generator',
     kind: 'instant',
-    category: 'text',
+    category: 'business',
     status: 'live',
     tagline: 'Polite, firm or final — reminder messages for invoices that are waiting.',
     description:
@@ -4881,7 +4901,7 @@ export const APPS: AppDef[] = [
     id: 'proposal-builder',
     name: 'Proposal Builder',
     kind: 'instant',
-    category: 'files',
+    category: 'business',
     status: 'live',
     tagline: 'Fill a form, get a client proposal — print it or save it as PDF.',
     description:
@@ -5065,7 +5085,7 @@ export const APPS: AppDef[] = [
     id: 'flowchart-maker',
     name: 'Diagram & Flowchart Maker',
     kind: 'instant',
-    category: 'web',
+    category: 'design',
     status: 'live',
     tagline: 'Boxes, diamonds and arrows — build a flowchart, export it as SVG or PNG.',
     description:
@@ -5101,7 +5121,7 @@ export const APPS: AppDef[] = [
   {
     id: 'webhook-inspector',
     name: 'Webhook Inspector',
-    category: 'web',
+    category: 'developer',
     status: 'live',
     tagline: 'A live webhook inbox: a URL, incoming requests as they arrive, headers and body.',
     description:
@@ -5136,7 +5156,7 @@ export const APPS: AppDef[] = [
   {
     id: 'html-css-playground',
     name: 'HTML CSS JS Playground',
-    category: 'web',
+    category: 'developer',
     kind: 'instant',
     status: 'live',
     tagline: 'Write HTML, CSS and JS in three panes — live preview in a sandboxed frame.',
@@ -5171,7 +5191,7 @@ export const APPS: AppDef[] = [
   {
     id: 'color-palette-extractor',
     name: 'Color Palette Extractor',
-    category: 'web',
+    category: 'design',
     kind: 'instant',
     status: 'live',
     tagline: 'Drop an image, get its real palette — dominant colors, hex, and CSS out.',
@@ -5351,7 +5371,7 @@ export const APPS: AppDef[] = [
     id: 'card-validator',
     name: 'Card Validator',
     kind: 'instant',
-    category: 'web',
+    category: 'developer',
     status: 'live',
     tagline: 'Luhn-check a card number, identify the issuer from its IIN, sanity-check expiry and CVC — and generate sandbox test cards for QA.',
     description:
@@ -5555,24 +5575,8 @@ export function getCategory(id: AppCategory): CategoryDef {
 }
 
 
-/** Intention chips shown under the Discover search box. */
-export const INTENTION_CHIPS: { label: string; appId: string }[] = [
-  { label: 'Send photos from my phone to my laptop', appId: 'drop' },
-  { label: 'Share a link with my other device', appId: 'beam' },
-  { label: 'Call someone without an app', appId: 'video-call' },
-  { label: 'Draw together with my team', appId: 'canvas' },
-  { label: 'Take a quick vote in a meeting', appId: 'roundtable' },
-  { label: 'Show my screen to someone', appId: 'screen-share' },
-  { label: 'Use my phone as a webcam', appId: 'phone-webcam' },
-  { label: 'Help my parents fix their computer', appId: 'remote-assist' },
-  { label: 'Unzip an archive right now', appId: 'zip' },
-  { label: 'Compress photos before emailing', appId: 'image' },
-  { label: 'Check a download checksum', appId: 'hash' },
-  { label: 'Generate a strong password', appId: 'password' },
-]
-
 /**
- * Curated one-click set for the Discover hero + header menu (do-it-first).
+ * Curated one-click set for the header menu (do-it-first).
  * Values are VARIANT ids: each button starts a real session of that mode.
  */
 export const INSTANT_START_APPS = [
@@ -5586,43 +5590,15 @@ export const INSTANT_START_APPS = [
   'walkie-talkie',
 ]
 
-/** Simple intention-first search across names, taglines and intents. */
-export function searchApps(query: string): AppDef[] {
-  const q = query.trim().toLowerCase()
-  if (!q) return []
-  const words = q.split(/\s+/)
-  const scored: { app: AppDef; score: number }[] = []
-  for (const app of APPS) {
-    // Variant copy joins the haystack so "zip", "walkie" or "webcam" find
-    // the merged tool that contains them.
-    const variantText = (app.variants ?? [])
-      .map((v) => `${v.name} ${v.tagline} ${v.features.join(' ')}`)
-      .join(' ')
-      .toLowerCase()
-    const haystacks = [
-      app.name.toLowerCase(),
-      app.tagline.toLowerCase(),
-      app.description.toLowerCase(),
-      app.intents.join(' ').toLowerCase(),
-      variantText,
-      getCategory(app.category).label.toLowerCase(),
-    ]
-    let score = 0
-    if (app.name.toLowerCase().startsWith(q)) score += 8
-    if (app.name.toLowerCase().includes(q)) score += 6
-    for (const intent of app.intents) {
-      const il = intent.toLowerCase()
-      if (il.includes(q)) score += 5
-      const matchedWords = words.filter((w) => w.length > 2 && il.includes(w)).length
-      score += matchedWords * 2
-    }
-    if (app.tagline.toLowerCase().includes(q)) score += 2
-    if (variantText.includes(q)) score += 2
-    if (haystacks[3].split(' ').some((w) => words.includes(w))) score += 1
-    if (score > 0) scored.push({ app, score })
-  }
-  return scored
-    .sort((a, b) => b.score - a.score || (a.app.status === 'live' ? -1 : 1))
-    .slice(0, 6)
-    .map((s) => s.app)
+/**
+ * Search moved to @/lib/search-engine (R29): TF-IDF cosine similarity over
+ * every tool's name, tagline, description, intents, features, variants and
+ * category — with synonym expansion — instead of substring counting. This
+ * wrapper keeps the registry as the single import site for callers that
+ * want the ranked AppDef[] shape. Returns at most `limit` tools, live first.
+ */
+export function searchApps(query: string, limit = 8): AppDef[] {
+  return rankApps(query, limit)
+    .filter((r) => r.score > 0)
+    .map((r) => r.app)
 }
