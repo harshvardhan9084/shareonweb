@@ -109,38 +109,62 @@ export const en: Dict = {
     },
   },
   home: {
-    heroBadge: (n) => `${n} free tools — no sign-up`,
-    heroTitleBefore: 'Every tool you need,',
-    heroTitleAfter: 'already open.',
-    sublineA: 'Zip, convert, compress, hash, format, generate — ',
-    toolsCount: (n) => `${n} tools`,
-    sublineB:
-      'that run right in your browser. Need two devices? Share files, screens and calls live with a code.',
-    sublineC: 'Free, no accounts — and the few server-assisted tools say so by name.',
-    searchPlaceholder: 'What do you want to do?',
+    heroBadge: 'No sign-up · nothing to install',
+    heroTitleBefore: 'Click a tool.',
+    heroTitleAfter: 'It just runs.',
+    subline:
+      'Zip, convert, compress, hash: today’s task happens in this tab, and your files stay on your device. When the task needs two devices, a six-character code puts them in the same room.',
+    searchPlaceholder: 'Search the tools',
     searchAria: 'Find a tool by describing what you want to do',
     searchButton: 'Search',
+    popularLabel: 'Popular:',
     haveCode: 'Have a code?',
     orScanQr: 'or scan a QR',
     checkingCode: 'Checking the code…',
     joinErrorFormat:
       'Enter the 6-character code your host shared — it starts with a number, like 7K2-T29.',
     joinErrorFallback: 'Could not join, please try again.',
-    statHeading: 'The catalog, counted live',
-    statParagraph: (live, session) =>
-      `These numbers are read straight from the tool registry — ShareOnWeb ships ${live} free tools today, and the counter moves the day the next one lands. The two big numbers are the whole catalog and the themes it divides into; the cards under them are that division itself, one per theme, and they sum exactly to ${live} because every tool lives in exactly one theme. Where the work happens: ${session} tools open live rooms between devices, most of the rest run entirely on this device, and a few make one honest stop at ShareOnWeb’s server — the AI tools’ answers, and the one cross-origin fetch a browser is not allowed to make itself — with nothing stored.`,
-    statDtTools: 'free tools, all live — no sign-up anywhere',
-    statDtThemes: 'working themes — AI is one of them, and it leads the shelf',
-    statDivision: (n) => `The division of the ${n}, every tool counted once:`,
-    roadmapLink: 'The one-year roadmap',
-    roadmapRest: (n) => `targets 240 instant tools — ${n} today.`,
-    headingTools: 'The tools',
+    demoLabel: 'A Drop session, mid-transfer',
+    demoDeviceA: 'This phone',
+    demoDeviceB: 'Your laptop',
+    demoFile: 'photos-041.zip',
+    demoFileSize: '24 MB',
+    demoCaption:
+      'Yours will look like this: a code of your own, a room only your devices share, and files that move straight between them.',
+    demoCta: 'Open Drop',
+    headingStance: 'Everything here runs on your device',
+    stanceP1:
+      'The instant tools are self-contained pages. Compress an image, zip a folder, hash a file, format some JSON: the page reads your file, your own processor does the work, and the result comes back as a download. Nothing uploads. The few tools that make one stop at a server, like the AI helpers, say so on their page before you run anything.',
+    stanceP2:
+      'The session tools do the one thing a single browser can’t: connect two. Open Drop, give your phone and your laptop the same six characters, and files move straight between them. A room lasts at most a day, then it’s gone for good; there is no archive to check, because nothing was kept.',
     headingSteps: 'Three steps, every live session',
+    steps: [
+      {
+        title: 'Open a tool',
+        body: 'One click creates a session and its code. Nothing to configure.',
+      },
+      {
+        title: 'Share the code',
+        body: 'The link, the QR or the six characters bring anyone in. No account on their side either.',
+      },
+      {
+        title: 'Leave, and it’s gone',
+        body: 'Text, files and boards live inside the session only, and expire with it.',
+      },
+    ],
+    headingTools: 'The tools',
+    toolsNote: 'Free, no account anywhere.',
     headingQuick: 'Got two minutes?',
+    quickNote: 'Quick tools for a quick gap. Open, use, close.',
+    headingPrivacy: 'Privacy, in one line',
+    privacyLine:
+      'Your files are processed on your device, sessions leave nothing behind when they end, and no account or ad exists anywhere on the site.',
+    privacyLinkText: 'Read the full policy.',
     headingFaq: 'Questions first-time visitors ask',
     headingStart: 'Start with what you need right now.',
-    headingPrivacy: 'Privacy is a feature, not a settings page',
-    browseAll: (n) => `Browse all ${n} tools`,
+    startBody:
+      'One click opens a working session and its code. Hand it to anyone and they join from their browser, no account, no install.',
+    browseAll: 'Browse the catalog',
   },
   privacy: {
     eyebrow: 'Privacy',

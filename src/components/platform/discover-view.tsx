@@ -1,15 +1,16 @@
 'use client'
 
-// Discover — the index. Do-it-first: the working controls (search the
-// catalog, start a tool, join with a code) sit in the first viewport, beside
-// a stylized product mockup (the "screen-shots like" object the owner asked
-// for). The catalog renders like the directory the owner named as the
-// reference (procsctools.in/tools): a category tab rail over a real card
-// grid, with category deep links (/#cat-<id>) still landing on their group.
-// Visual direction per DESIGN.md (owner directive 2026-11-30): ryzenstudy-style
-// hero — truth badge, warm display headline, bold-clause subtitle, one big
-// search field with its filled button inside, the one-click starts and the
-// code row. Everything honest: the real thing starts one click away.
+// Discover — the index. Two columns from lg up: the words and the working
+// controls on the left, a stylized Drop session shown mid-transfer on the
+// right — the product demonstrated, not described. The first screen offers
+// one primary decision (the search field); the code row is the compact
+// second door; popular searches scroll in one row instead of wrapping into
+// a tag cloud. The registry accounting is gone — the counted-live stat
+// band, the division chips, the 240-target line, the changelog strip and
+// the detours list (three paragraphs about what the site is not) — replaced
+// by one dark stance chapter, the three session steps and a one-line
+// privacy strip. R16's no-logo ruling stands: the demo card is the
+// product's own shape, not a mark.
 // R15: the three.js logo concept was removed for good with Lenis, GSAP and
 // every scroll-driven effect. R16 (owner verdict): the hero object goes too —
 // "I never wanted a logo on the landing page (the big one like today's)" —
@@ -24,7 +25,6 @@ import { YourToolsStrip } from '@/components/platform/your-tools-strip'
 import { usePlatform } from '@/lib/store'
 import { quickStart } from '@/lib/quick-start'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
-import { CHANGELOG } from '@/lib/changelog'
 import { scrollToEl } from '@/lib/scroll'
 import { popularSeeds as POPULAR_SEEDS } from '@/lib/search-seeds'
 import {
@@ -46,12 +46,12 @@ import {
   Search,
   CircleAlert,
   ArrowRight,
-  Cable,
-  CloudUpload,
-  UserPlus,
   Loader2,
   KeyRound,
   Sparkles,
+  Smartphone,
+  Laptop,
+  FileArchive,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useT } from '@/lib/i18n/store'
@@ -85,28 +85,6 @@ function startIcon(id: string): string {
   return getVariant(id)?.variant.icon ?? 'zap'
 }
 
-// The familiar detours, and the tool that removes each one.
-const DETOURS: Array<{ detour: string; icon: typeof Cable; fix: string; appId: string }> = [
-  {
-    detour: 'Emailing files to yourself',
-    icon: CloudUpload,
-    fix: 'Drop moves them device to device: nothing uploaded, nothing waiting.',
-    appId: 'drop',
-  },
-  {
-    detour: 'Installing an app for a two-minute task',
-    icon: Cable,
-    fix: 'Every tool runs in the tab you already have open.',
-    appId: 'quick-pair',
-  },
-  {
-    detour: 'Creating an account to meet for five minutes',
-    icon: UserPlus,
-    fix: 'The code is the only ticket. Open the room, share it, done.',
-    appId: 'roundtable',
-  },
-]
-
 // ---------------------------------------------------------------- registry math
 // The registry never changes at runtime, so every pure derivation of it is
 // computed ONCE at module scope instead of per render — and typing in the
@@ -115,7 +93,6 @@ const DETOURS: Array<{ detour: string; icon: typeof Cable; fix: string; appId: s
 // return fresh filtered arrays on each call; the maps below pin one result.
 const LIVE_APPS = getLiveApps()
 const LIVE_COUNT = LIVE_APPS.length
-const SESSION_TOOL_COUNT = LIVE_APPS.filter((a) => a.kind !== 'instant').length
 const APPS_BY_CATEGORY = new Map(CATEGORIES.map((c) => [c.id, appsByCategory(c.id)]))
 const LIVE_APPS_BY_CATEGORY = new Map(
   CATEGORIES.map((c) => [
@@ -123,20 +100,6 @@ const LIVE_APPS_BY_CATEGORY = new Map(
     (APPS_BY_CATEGORY.get(c.id) ?? []).filter((a) => a.status === 'live'),
   ]),
 )
-const THEME_DIVISIONS = CATEGORIES.map((c) => ({
-  id: c.id,
-  label: c.label,
-  icon: c.icon,
-  count: LIVE_APPS_BY_CATEGORY.get(c.id)?.length ?? 0,
-}))
-
-// Q4-D: instant tools live today — the honest "today" on the 240-target line
-// under the theme division (docs/vision-1-year.md, Pillar 1: 123 becomes 240
-// instant tools in one year). Derived once at module scope like every number
-// above; LIVE_APPS is already live-only (getLiveApps), so the filter is on
-// kind alone.
-const INSTANT_LIVE_COUNT = LIVE_APPS.filter((a) => a.kind === 'instant').length
-
 // The mood row (crazygames' mood-collection pattern): one curated shelf that
 // answers "I have two minutes" — ids hand-picked from the registry. The
 // brief's 'picker-wheel' is not a real id, so 'picker' (Random Picker Studio,
@@ -208,28 +171,22 @@ const ToolCard = memo(function ToolCard({ app, openApp }: { app: AppDef; openApp
           </span>
         )}
       </span>
-      <span
-        className={cn(
-          'mt-auto inline-flex items-center gap-1 text-sm font-medium',
-          live ? 'text-primary' : 'text-muted-foreground/70',
-        )}
-      >
-        {live ? (
-          <>
-            Open
-            <ArrowRight
-              className="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-              aria-hidden="true"
-            />
-          </>
-        ) : (
-          'Planned'
-        )}
-      </span>
+      {/* No permanent "Open" footer: 213 identical green labels read as noise
+          and bury the real buttons. The card itself is the affordance; the
+          arrow surfaces on hover/focus only. Planned tools say so here. */}
+      {!live && (
+        <span className="inline-flex w-fit rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+          Planned
+        </span>
+      )}
+      <ArrowRight
+        className="absolute right-3 top-3 size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-70 group-focus-visible:opacity-70 motion-reduce:transition-none"
+        aria-hidden="true"
+      />
     </>
   )
   const cardClass =
-    'group flex h-full w-full flex-col gap-3 rounded-lg border bg-card p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none hover:border-foreground/25 hover:bg-accent/50 active:bg-muted'
+    'group relative flex h-full w-full flex-col gap-3 rounded-lg border bg-card p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none hover:border-foreground/25 hover:bg-accent/50 active:bg-muted'
   return (
     <li>
       {live ? (
@@ -252,47 +209,6 @@ const ToolCard = memo(function ToolCard({ app, openApp }: { app: AppDef; openApp
     </li>
   )
 })
-
-// The momentum row (R29): the changelog is the site's diary, yet home never
-// surfaced it — a returning visitor could not see the site moving. This reads
-// the newest entry (real git-log dates, nothing invented) and links through.
-// The date label is deterministic (no relative time) so the server HTML and
-// the hydration render always agree.
-const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-function latestUpdateLabel(iso: string): string {
-  const d = new Date(`${iso}T00:00:00`)
-  if (Number.isNaN(d.getTime())) return iso
-  return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`
-}
-
-function LatestUpdateRow() {
-  const navigate = usePlatform((s) => s.navigate)
-  const latest = CHANGELOG[0]
-  if (!latest) return null
-  return (
-    <section className="border-b" aria-label="Latest update">
-      <div className="mx-auto w-full max-w-6xl px-4 py-5">
-        <a
-          {...spaAnchorProps('/changelog', () => navigate({ name: 'changelog' }))}
-          className="group flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm"
-          aria-label={`Latest update, ${latestUpdateLabel(latest.date)}: ${latest.title} — open the changelog`}
-        >
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-primary">
-            <Sparkles className="size-3.5" aria-hidden="true" />
-            Latest update
-          </span>
-          <span className="font-medium text-foreground">{latest.title}</span>
-          <span className="text-muted-foreground">{latestUpdateLabel(latest.date)}</span>
-          <ArrowRight
-            className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-            aria-hidden="true"
-          />
-        </a>
-      </div>
-    </section>
-  )
-}
 
 export function DiscoverView() {
   const openApp = usePlatform((s) => s.openApp)
@@ -343,23 +259,9 @@ export function DiscoverView() {
   // the registry never changes at runtime, so recomputing them per render —
   // per keystroke, really — was pure waste.
   const liveCount = LIVE_COUNT
+  // The one-click starts now live only in the closing CTA, where they are
+  // the single filled action; the hero keeps search + code row only.
   const startApps = INSTANT_START_APPS.slice(0, 3)
-
-  // The live stat band: every number on this page derives from the registry,
-  // so when a tool ships (and the page rebuilds), the landing updates itself
-  // — the owner's rule that "100" was never a permanent truth, just the
-  // current count.
-  const sessionToolCount = SESSION_TOOL_COUNT
-  // R23 (owner verdict): the six-tile band had to go. Its four sub-buckets
-  // summed to 140, not 130 — the AI tile double-counted the server-assisted
-  // one — and the "one stop at the server" tile left with them. The band is
-  // now two primary numbers (the whole catalog, the themes it divides into)
-  // and the child cards are the division itself: one card per theme, every
-  // tool counted exactly once, so the row sums to the total by construction.
-  // The AI tools live in their own 'ai' theme since R23, so the AI shelf is
-  // one of the child cards. Data-flow honesty stays the paragraph's job —
-  // with words, not a competing number.
-  const themeCount = CATEGORIES.length
 
   // Close the suggestion dropdown on outside click and on blur (focusout
   // bubbles, so a keyboard user tabbing out of the list closes it too — the
@@ -484,29 +386,28 @@ export function DiscoverView() {
   return (
     <div>
       {/* ------------------------------------------------------------- hero */}
-      {/* No hero object. R16: the owner is explicit — "I never wanted a logo
-          on the landing page (the big one like today's)". The share network
-          lives where it belongs: the favicon, the app icons, the header —
-          small, centred, at every size (the tile centring the owner actually
-          asked for is fixed in the brand tile SVGs this batch). The hero is
-          the words and the search, nothing else. */}
+      {/* Two columns from lg: the words and working controls left, the Drop
+          session demo right. R16's no-logo ruling stands — the demo card is
+          the product's own shape, not a mark. The first screen offers one
+          primary decision (the search field); the code row and the demo's
+          button are the two named doors; nothing else competes. */}
       <section className="relative isolate overflow-hidden border-b">
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
-          {/* the claim, the search, the one-click starts — the whole hero */}
+        {/* minmax(0, …) on both tracks: fr floors are min-content by default,
+            and the nowrap chips row's intrinsic width (~970px) would otherwise
+            squeeze the demo column to its own min-content. */}
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 py-12 sm:py-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
+          {/* the claim, the search, the code row — the working half */}
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border bg-accent/60 py-1 pl-2.5 pr-3 text-xs font-medium text-foreground">
               <span aria-hidden="true" className="sow-dot-live size-1.5 rounded-full bg-positive" />
-              {t.home.heroBadge(liveCount)}
+              {t.home.heroBadge}
             </p>
-            <h1 className="mt-4 max-w-[24ch] font-display text-[clamp(2.4rem,5.6vw,4.1rem)] font-bold leading-[1.02] tracking-[-0.02em]">
+            <h1 className="mt-4 max-w-[20ch] font-display text-[clamp(2.4rem,5.6vw,4.1rem)] font-bold leading-[1.02] tracking-[-0.02em]">
               {t.home.heroTitleBefore}{' '}
               <span className="sm:whitespace-nowrap">{t.home.heroTitleAfter}</span>
             </h1>
             <p className="mt-4 max-w-[54ch] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-              {t.home.sublineA}
-              <span className="font-semibold text-foreground">{t.home.toolsCount(liveCount)}</span>{' '}
-              {t.home.sublineB}{' '}
-              <span className="font-semibold text-primary">{t.home.sublineC}</span>
+              {t.home.subline}
             </p>
 
             {/* the search: the hero's main object, filled button inside.
@@ -543,15 +444,15 @@ export function DiscoverView() {
                 }
                 placeholder={t.home.searchPlaceholder}
                 aria-label={t.home.searchAria}
-                className="h-13 w-full rounded-full border bg-card py-3.5 pl-12 pr-32 text-base shadow-none transition-colors placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring sm:text-[15px]"
+                className="h-13 w-full rounded-full border bg-card py-3.5 pl-12 pr-24 text-base shadow-none transition-colors placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring sm:pr-32 sm:text-[15px]"
               />
               <Button
                 size="lg"
-                className="absolute right-1.5 top-1/2 h-10 -translate-y-1/2 gap-1.5 rounded-full px-5"
+                className="absolute right-1.5 top-1/2 h-10 -translate-y-1/2 gap-1.5 rounded-full px-4 sm:px-5"
                 onClick={openSearchPage}
               >
                 {t.home.searchButton}
-                <ArrowRight className="size-4" aria-hidden="true" />
+                <ArrowRight className="hidden size-4 sm:block" aria-hidden="true" />
               </Button>
               {suggestionsOpen && (
                 <ul
@@ -633,14 +534,15 @@ export function DiscoverView() {
                 server-rendered, crawlable, with genuine matching tools. The
                 strip seeds Google's long-tail (the owner's keyword idea) and
                 doubles as one-tap shortcuts for people. */}
-            <nav className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm" aria-label="Popular searches">
-              <span className="text-muted-foreground">Popular:</span>
-              <ul className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+            <nav className="mt-3 flex items-center gap-x-2 text-sm" aria-label="Popular searches">
+              <span className="shrink-0 text-muted-foreground">{t.home.popularLabel}</span>
+              {/* one row that scrolls — never a tag cloud on narrow screens */}
+              <ul className="flex min-w-0 flex-1 flex-nowrap items-center gap-x-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none]">
                 {POPULAR_SEEDS().map((seed) => (
-                  <li key={seed}>
+                  <li key={seed} className="shrink-0">
                     <a
                       href={`/search/${seed}`}
-                      className="rounded-full border bg-card px-3 py-1 text-xs font-medium text-foreground hover:border-primary/40 hover:bg-accent"
+                      className="inline-block whitespace-nowrap rounded-full border bg-card px-3 py-1 text-xs font-medium text-foreground hover:border-primary/40 hover:bg-accent"
                     >
                       {seed.replace(/-/g, ' ')}
                     </a>
@@ -648,21 +550,6 @@ export function DiscoverView() {
                 ))}
               </ul>
             </nav>
-
-            {/* one-click starts */}
-            <div className="mt-6 flex flex-wrap gap-2.5">
-              {startApps.map((id, i) => (
-                <Button
-                  key={id}
-                  variant={i === 0 ? 'default' : 'outline'}
-                  className={cn('h-10 gap-2', i > 0 && 'bg-transparent')}
-                  onClick={() => void quickStart(id)}
-                >
-                  <AppIcon name={startIcon(id)} className="size-4" aria-hidden="true" />
-                  {startLabel(id)}
-                </Button>
-              ))}
-            </div>
 
             {/* join row: the product's second door, compact and first-viewport */}
             <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -710,6 +597,90 @@ export function DiscoverView() {
             </div>
           </div>
 
+          {/* ------------------------------------------------- the demo */}
+          {/* A Drop session shown mid-transfer: the shape of the real thing,
+              stated as such by the caption, with the room code as the visual
+              mark. The demo proves; the button delivers to the real tool. */}
+          <div className="relative">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-6 -z-10 rounded-3xl"
+              style={{
+                background:
+                  'radial-gradient(70% 60% at 50% 42%, color-mix(in oklch, var(--primary) 10%, transparent), transparent 76%)',
+              }}
+            />
+            <figure className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
+              <figcaption className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <span className="flex gap-1.5" aria-hidden="true">
+                  <span className="size-2 rounded-full bg-muted-foreground/30" />
+                  <span className="size-2 rounded-full bg-muted-foreground/30" />
+                  <span className="size-2 rounded-full bg-muted-foreground/30" />
+                </span>
+                {t.home.demoLabel}
+              </figcaption>
+
+              {/* the room code: the session's name, the site's recurring mark */}
+              <div className="mt-5 rounded-xl border bg-background px-4 py-4 text-center">
+                <p className="whitespace-nowrap font-mono text-[clamp(1.4rem,3vw,2rem)] font-semibold tracking-[0.18em] text-foreground">
+                  7K2-T29
+                </p>
+              </div>
+
+              {/* the transfer line: devices at the ends, the packet and the
+                  progress crossing between them (CSS classes in globals.css,
+                  frozen under prefers-reduced-motion) */}
+              <div className="mt-4 flex items-center gap-2 sm:gap-3">
+                <span className="flex shrink-0 items-center gap-1.5 rounded-full border bg-background px-3 py-2 text-xs font-medium">
+                  <Smartphone className="size-3.5 text-primary" aria-hidden="true" />
+                  {t.home.demoDeviceA}
+                </span>
+                <div className="relative h-10 min-w-0 flex-1" aria-hidden="true">
+                  <span
+                    className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2"
+                    style={{
+                      backgroundImage:
+                        'linear-gradient(to right, color-mix(in oklch, var(--muted-foreground) 45%, transparent) 33%, transparent 0%)',
+                      backgroundSize: '8px 1px',
+                    }}
+                  />
+                  <span className="sow-demo-file absolute top-1/2 size-2 -translate-y-1/2 rounded-full bg-primary" />
+                </div>
+                <span className="flex shrink-0 items-center gap-1.5 rounded-full border bg-background px-3 py-2 text-xs font-medium">
+                  <Laptop className="size-3.5 text-primary" aria-hidden="true" />
+                  {t.home.demoDeviceB}
+                </span>
+              </div>
+
+              <div className="mt-4 rounded-xl border bg-background p-3.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                    <FileArchive className="size-4 text-primary" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium">{t.home.demoFile}</span>
+                    <span className="block text-xs text-muted-foreground">{t.home.demoFileSize}</span>
+                  </span>
+                </div>
+                <div className="mt-3 h-1 rounded-full bg-muted" aria-hidden="true">
+                  <div className="sow-demo-progress h-1 rounded-full bg-primary/70" />
+                </div>
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-end justify-between gap-3 border-t pt-4">
+                <p className="max-w-[40ch] text-xs leading-relaxed text-muted-foreground">
+                  {t.home.demoCaption}
+                </p>
+                <a
+                  {...spaAnchorProps('/drop', () => openApp('drop'))}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+                >
+                  {t.home.demoCta}
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </a>
+              </div>
+            </figure>
+          </div>
         </div>
       </section>
 
@@ -719,149 +690,35 @@ export function DiscoverView() {
           the hero's first impression is untouched. */}
       <YourToolsStrip />
 
-      {/* -------------------------------------------------- latest update */}
-      {/* R29: the newest changelog entry as a one-line row — momentum made
-          visible for returning visitors, honest dates from the git log. */}
-      <LatestUpdateRow />
-
-      {/* --------------------------------------------------- the live count */}
-      {/* The live stat band: every number derives from the registry — computed
-          once at module scope (the registry never changes at runtime), so
-          when a tool ships and the page rebuilds, the landing updates itself
-          — the owner's rule that "100" was never a permanent truth, just the
-          current count.
-          (R15: the count-up animation is gone with GSAP — the truth renders
-          immediately, no script needed.) */}
-      <section className="border-b" aria-labelledby="live-stat-heading">
-        <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
+      {/* --------------------------------------------- the stance, one chapter */}
+      {/* The page's one dark band: what this place is, said positively — what
+          runs where, what the rooms do, the one server exception named
+          inside the paragraph that owns it. Two columns at lg keep the band
+          from squeezing into a left column. Replaces the old detour list
+          (three paragraphs about what the site is not) and the counted-live
+          stat band (registry accounting no visitor asked for). */}
+      <section className="bg-foreground text-background" aria-labelledby="what-runs-here">
+        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-14">
           <h2
-            id="live-stat-heading"
-            className="max-w-[46ch] font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
+            id="what-runs-here"
+            className="max-w-[30ch] font-display text-2xl font-semibold tracking-[-0.02em] sm:text-3xl"
           >
-            {t.home.statHeading}
+            {t.home.headingStance}
           </h2>
-          <p className="mt-2 max-w-[64ch] text-pretty text-sm leading-relaxed text-muted-foreground">
-            {t.home.statParagraph(liveCount, sessionToolCount)}
-          </p>
-          {/* R23: two primary numbers, then the division as child cards — the
-              owner's structure. Each child card is a real link to that
-              theme's page, and the row sums to the total by construction. */}
-          <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-            {/* dt must precede dd in source for a valid dl; the reversed
-                flex column keeps the big number visually on top. */}
-            <div className="flex flex-col-reverse rounded-xl border bg-card p-5 sm:p-6">
-              <dt className="mt-1.5 text-sm text-muted-foreground">
-                {t.home.statDtTools}
-              </dt>
-              <dd className="font-display text-5xl font-bold tabular-nums tracking-[-0.02em] text-foreground">
-                {liveCount}
-              </dd>
-            </div>
-            <div className="flex flex-col-reverse rounded-xl border bg-card p-5 sm:p-6">
-              <dt className="mt-1.5 text-sm text-muted-foreground">
-                {t.home.statDtThemes}
-              </dt>
-              <dd className="font-display text-5xl font-bold tabular-nums tracking-[-0.02em] text-foreground">
-                {themeCount}
-              </dd>
-            </div>
-          </dl>
-          <p className="mt-7 text-sm font-medium text-foreground">
-            {t.home.statDivision(liveCount)}
-          </p>
-          <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-            {/* `th`, not `t`: the dictionary `t` is in scope now — no shadowing. */}
-            {THEME_DIVISIONS.map((th) => (
-              <li key={th.id}>
-                <a
-                  {...spaAnchorProps(`/themes/${th.id}`, () =>
-                    navigate({ name: 'category', categoryId: th.id }),
-                  )}
-                  className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2.5 transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
-                  aria-label={`${th.label} theme: ${th.count} live tools`}
-                  title={`${th.label} — ${th.count} live tools`}
-                >
-                  <AppIcon
-                    name={th.icon}
-                    className="size-4 shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{th.label}</span>
-                  <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
-                    {th.count}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          {/* Q4-D: the 240-milestone progress line — registry-derived truth
-              against the plan in docs/vision-1-year.md (Pillar 1: 123 instant
-              tools becomes 240 in one year). The count is computed once at
-              module scope (INSTANT_LIVE_COUNT, above); the 240 is the plan,
-              stated as a plan and linked to the document. A plain <p> keeps
-              the semantics simple. */}
-          <p className="mt-3 text-sm text-muted-foreground">
-            <a
-              {...spaAnchorProps('/roadmap', () => navigate({ name: 'roadmap' }))}
-              className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              {t.home.roadmapLink}
-            </a>{' '}
-            {t.home.roadmapRest(INSTANT_LIVE_COUNT)}
-          </p>
+          <div className="mt-5 grid gap-6 lg:grid-cols-2 lg:gap-12">
+            <p className="max-w-[62ch] text-pretty leading-relaxed text-background/85">
+              {t.home.stanceP1}
+            </p>
+            <p className="max-w-[62ch] text-pretty leading-relaxed text-background/85">
+              {t.home.stanceP2}
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* (R13 trim: the old "What it looks like" screenshot wall is gone —
-          the hero's own stylized mockup already shows the product, and the
-          landing below this line is now the tools themselves. Shorter page,
-          same honesty, nothing static in the space it freed.) */}
-      <div className="px-4">
-        <InstallBanner />
-      </div>
-
       <div className="mx-auto max-w-6xl px-4">
-        {/* ------------------------------------------- the problem, answered */}
-        <section className="py-10 sm:py-12" aria-labelledby="why-this-exists">
-          <h2
-            id="why-this-exists"
-            className="max-w-[34ch] font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
-          >
-            The usual ways are heavier than the task.
-          </h2>
-          <p className="mt-3 max-w-[62ch] text-pretty leading-relaxed text-muted-foreground">
-            Moving one photo, sharing one link, meeting for five minutes: each usually drags a
-            cable, an upload or a sign-up behind it. ShareOnWeb strips that back to a single
-            idea: open a session, hand over a code, and the work happens live between the
-            browsers in the room.
-          </p>
-          <ul className="mt-6 grid gap-x-10 lg:grid-cols-3">
-            {DETOURS.map((d) => (
-              <li key={d.detour} className="border-t pt-4">
-                <p className="flex items-center gap-2 text-sm font-medium">
-                  <d.icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  {d.detour}
-                </p>
-                <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
-                  <ArrowRight
-                    className="mt-1 size-3.5 shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
-                  {d.fix}
-                </p>
-                <a
-                  {...spaAnchorProps(`/${d.appId}`, () => openApp(d.appId))}
-                  className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  Open {getApp(d.appId)?.name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
         {/* ---------------------------------------------------- the process */}
-        <section className="border-t py-10 sm:py-12" aria-labelledby="how-it-works">
+        <section className="py-10 sm:py-12" aria-labelledby="how-it-works">
           <h2
             id="how-it-works"
             className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
@@ -869,20 +726,7 @@ export function DiscoverView() {
             {t.home.headingSteps}
           </h2>
           <ol className="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-3">
-            {[
-              {
-                title: 'Open a tool',
-                body: 'One click creates a temporary session. Nothing to configure.',
-              },
-              {
-                title: 'Share the code',
-                body: 'The link, the QR or the six characters bring anyone in, with no account.',
-              },
-              {
-                title: 'End it, it is gone',
-                body: 'Text, files and boards live only inside the session, then expire on their own.',
-              },
-            ].map((s, i) => (
+            {t.home.steps.map((s, i) => (
               <li key={s.title} className="border-t pt-4">
                 <p className="font-semibold">
                   <span className="mr-2 font-mono text-sm tabular-nums text-primary" aria-hidden="true">
@@ -919,9 +763,7 @@ export function DiscoverView() {
             >
               {t.home.headingTools}
             </h2>
-            <p className="text-sm text-muted-foreground">
-              {liveCount} live, free, no account anywhere.
-            </p>
+            <p className="text-sm text-muted-foreground">{t.home.toolsNote}</p>
           </div>
 
           {/* category rail: filter the grid (the reference directory's chip
@@ -994,7 +836,7 @@ export function DiscoverView() {
               <h3 id="got-two-minutes" className="font-display text-lg font-semibold tracking-[-0.01em]">
                 {t.home.headingQuick}
               </h3>
-              <p className="text-sm text-muted-foreground">Quick tools for a quick gap — open, use, close.</p>
+              <p className="text-sm text-muted-foreground">{t.home.quickNote}</p>
             </div>
             <ul className="mt-3.5 flex gap-2.5 overflow-x-auto pb-1.5 [&>li]:w-64 [&>li]:shrink-0">
               {MOOD_ROW_APPS.map((app) => (
@@ -1038,31 +880,25 @@ export function DiscoverView() {
         </section>
 
         {/* ---------------------------------------------------------- trust */}
-        <section className="border-t py-10 sm:py-12" aria-labelledby="privacy-strip">
+        {/* The privacy chapter, compressed to the one line the critique asked
+            for: one confident sentence here, the checkable details one link
+            away. No bullet hedges. */}
+        <section className="border-t py-8 sm:py-9" aria-labelledby="privacy-strip">
           <h2
             id="privacy-strip"
-            className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
+            className="font-display text-lg font-semibold tracking-[-0.01em] sm:text-xl"
           >
             {t.home.headingPrivacy}
           </h2>
-          <p className="mt-3 max-w-[62ch] text-pretty leading-relaxed text-muted-foreground">
-            No sign-up, no profile, no tracking pixels. A session exists when you open it, and
-            everything inside it (text, files, boards, chats) is discarded when the session ends
-            or expires. Temporary by construction.
+          <p className="mt-2.5 max-w-[74ch] text-pretty leading-relaxed text-muted-foreground">
+            {t.home.privacyLine}{' '}
+            <a
+              {...spaAnchorProps('/privacy', () => navigate({ name: 'privacy' }))}
+              className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {t.home.privacyLinkText}
+            </a>
           </p>
-          <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2.5 text-sm text-muted-foreground">
-            {[
-              'No accounts anywhere',
-              'Nothing stored after a session',
-              'Files never touch a cloud server',
-              'Free, with no plans to pick',
-            ].map((fact) => (
-              <li key={fact} className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-primary/70" />
-                {fact}
-              </li>
-            ))}
-          </ul>
         </section>
 
         {/* ------------------------------------------------------------ FAQ */}
@@ -1090,8 +926,7 @@ export function DiscoverView() {
               {t.home.headingStart}
             </h2>
             <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-muted-foreground">
-              One click opens a working session and its code. Anyone you hand it to joins from
-              their browser, with no account and no install.
+              {t.home.startBody}
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5">
               {startApps.map((id, i) => (
@@ -1110,11 +945,17 @@ export function DiscoverView() {
                 className="h-11 bg-transparent"
                 onClick={() => scrollToEl(document.getElementById('the-tools'))}
               >
-                {t.home.browseAll(liveCount)}
+                {t.home.browseAll}
               </Button>
             </div>
           </div>
         </section>
+      </div>
+
+      {/* the install banner closes the page — an offer at the end, not an
+          interruption floating over the content mid-scroll */}
+      <div className="px-4 pb-12">
+        <InstallBanner />
       </div>
     </div>
   )

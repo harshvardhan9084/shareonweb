@@ -129,39 +129,49 @@ export type Dict = {
     }
   }
   home: {
-    heroBadge: (n: number) => string
+    /** The truth badge: trust markers only, the tool count is not repeated here. */
+    heroBadge: string
     /** The h1 wraps its second clause in a nowrap span; both halves live here. */
     heroTitleBefore: string
     heroTitleAfter: string
-    /** The subline interleaves three styled spans; the segments stay whole clauses. */
-    sublineA: string
-    toolsCount: (n: number) => string
-    sublineB: string
-    sublineC: string
+    /** One paragraph, two sentences: what happens in this tab, then the rooms. */
+    subline: string
     searchPlaceholder: string
     searchAria: string
     searchButton: string
+    popularLabel: string
     haveCode: string
     orScanQr: string
     checkingCode: string
     joinErrorFormat: string
     joinErrorFallback: string
-    statHeading: string
-    /** The long stat-band paragraph: live count appears twice, the session-tool count once. */
-    statParagraph: (live: number, session: number) => string
-    statDtTools: string
-    statDtThemes: string
-    statDivision: (n: number) => string
-    roadmapLink: string
-    /** The 240-target progress line's tail; the linked head is `roadmapLink`. */
-    roadmapRest: (n: number) => string
-    headingTools: string
+    /** The hero demo card: an honest illustration of a Drop session mid-transfer. */
+    demoLabel: string
+    demoDeviceA: string
+    demoDeviceB: string
+    demoFile: string
+    demoFileSize: string
+    demoCaption: string
+    demoCta: string
+    /** The stance section: what runs on the device, what the rooms do. */
+    headingStance: string
+    stanceP1: string
+    stanceP2: string
     headingSteps: string
+    steps: Array<{ title: string; body: string }>
+    headingTools: string
+    /** The directory side note; the count lives in the All-tools chip alone. */
+    toolsNote: string
     headingQuick: string
+    quickNote: string
+    headingPrivacy: string
+    /** One confident sentence, no bullet hedges; the policy link follows it. */
+    privacyLine: string
+    privacyLinkText: string
     headingFaq: string
     headingStart: string
-    headingPrivacy: string
-    browseAll: (n: number) => string
+    startBody: string
+    browseAll: string
   }
   privacy: {
     eyebrow: string
