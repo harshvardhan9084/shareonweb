@@ -13,7 +13,7 @@ const about: RelatedEntry = {
 const links: RelatedEntry = {
   href: '/links',
   label: 'My other projects',
-  note: 'Strip, AKTU PYQ, Your Life Stats and everything else I have made public — introduced in my own words.',
+  note: 'Strip, AKTU PYQ, Your Life Stats and every other public project — each with its own page.',
 }
 const contact: RelatedEntry = {
   href: '/contact',

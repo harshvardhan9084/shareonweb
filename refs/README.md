@@ -13,6 +13,12 @@ features, then iterate in our own direction (on-device-first, nothing uploads, h
 - Upload via GitHub web UI (Add file → Upload files into the right folder) or push to main,
   then tell the agent the captures are in. It pulls the repo and reads every image directly.
 
+## The most prior inspirer
+
+| # | Site | Our tool(s) | What to capture |
+|---|------|-------------|-----------------|
+| 0 | **onecompiler.com** | sql-playground, html-css-playground — and the model for a future multi-language code runner | home language grid; one compile run (editor + stdin + output panes); language picker; editor settings; terminal/output view. This one leads the queue: capture it first. |
+
 ## Priority 1 — capture these first
 
 The twenty references the biggest ShareOnWeb families should learn from.

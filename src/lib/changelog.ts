@@ -18,29 +18,29 @@ export const CHANGELOG: ChangelogEntry[] = [
       'The converters category grew from five to eleven with the desk-work six: URL Encode & Parse (three percent-encoding modes, broken %XX escapes named at their exact index, a full URL teardown with every parameter decoded), HTML Entities (basic, all-numeric, or 65 real HTML5 names with honest numeric fallbacks and a per-entity breakdown), Epoch Converter (seconds/milliseconds auto-detected and stated, full ISO week math, a 200-row batch table, and the honest 2038 time_t note), Recipe Converter (exact US and imperial volume anchored to the published gallon definitions, per-cup gram weights labeled as the estimates they are, a \u00d7\u00bc\u2013\u00d78 scaler that passes unparseable lines through untouched, oven temps with the fan rule of thumb), Case Converter (twelve cases with the token split shown as chips \u2014 acronyms kept whole, digit runs unbroken) and Coordinate Converter (decimal \u2194 DMS \u2194 DM with range errors refused by name, map links built locally, the EXIF Studio GPS pairing named).',
       'The security category grew from six to ten on pure WebCrypto math: 2FA Code Generator (RFC 6238 TOTP from an otpauth URI or base32 secret \u2014 hand-written base32 decoder, live countdown ring, next-code preview, an enrollment QR drawn in-tab, and the secret written nowhere: no localStorage, reload wipes everything), HMAC Signer (SHA-1/256/384/512 with the key never persisted, all digest encodings at once, and a compare card that says exactly how constant its constant-time compare is and is not), Secret Split (real Shamir over GF(256) \u2014 log/exp tables, CRC-checked shares, duplicate-index rejection, K-of-N recombination \u2014 with a sample that splits and recombines in one click) and Steganography (SGW1 LSB layout documented on the page itself, capacity computed before encoding, JPEG refused by name for the honest reason that lossy encoding destroys LSBs).',
       'The viewers category grew from three to nine with the formats other sites refuse: Hex Viewer (a windowed hex dump over files up to 50 MB, magic-byte signature detection with confidence notes, real PNG-chunk and JPEG-marker walks, jump-to-offset with a highlighted landing row, and a Shannon-entropy strip with its formula shown), Font Preview (FontFace loading with the format sniffed from magic bytes, a size waterfall with synthetic weights labeled as synthetic, and a measure-based coverage probe that names its own limits), Log Viewer (level and timestamp detection, stack-trace continuation merging that says when it merged, regex filters whose invalid patterns are named, filtered export), SVG Viewer (rendered inside the img sandbox where scripts cannot run \u2014 stated on the page \u2014 with a shape and color census, inert-script flagging and a 1\u00d7 proof-pair PNG export), Email Viewer (a hand-written MIME walk: quoted-printable, base64, RFC 2047 headers, sandboxed HTML, attachment downloads, PGP/S/MIME listed as the opaque blocks they are, .msg refused by name) and MIDI Inspector (a running-status parser over the full SMF spec \u2014 tempo map, time signatures, per-track summaries, a hoverable velocity-tinted piano roll and CSV note export).',
-      'Every tool stays lazy behind its own chunk, carries its OG card in the house style, and either computes on your device or says otherwise \u2014 none of the twenty touches the network. The privacy inventory names all nineteen new settings keys and eleven draft keys exactly as the code spells them, and states plainly which of the crypto tools keep nothing beyond numeric control defaults. The stat band now counts 213 live tools, 200 instant, measured toward the 240 goal.',
+      'Every tool loads only when you open it, carries its OG card in the house style, and either computes on your device or says otherwise \u2014 none of the twenty touches the network. The privacy inventory names all nineteen new settings keys and eleven draft keys, and states plainly which of the crypto tools keep nothing beyond numeric control defaults. The stat band now counts 213 live tools, 200 instant, measured toward the 240 goal.',
     ],
   },
   {
     date: '2026-12-11',
     title: 'Q5 — the sound and the words: audio reaches its twelve, text reaches its twenty, images learns batch work',
     items: [
-      'The audio category grew from four tools to its pillar-1 target of twelve on one new shared surface: a real waveform of your exact file is shown before any encode, the region you select is highlighted on it, and the result panel plays the exact export blob before download. New: Ringtone Trimmer (drag the region on the waveform, edge fades, M4A/MP3/WAV), Audio Normalizer (ffmpeg loudnorm to −16/−14/−23 LUFS with an honest before/after RMS and peak table — named RMS and peak, not LUFS readings), Fade In/Out (the fade curve you set is drawn over the real waveform before you export, four curve shapes), Voice Changer (−12 to +12 semitones, tempo-compensated, with an approximate in-tab preview labeled as approximate), Spectrogram Viewer (a real FFT computed in this tab, hover to read time, frequency and dB, PNG export), Audio Visualizer Export (bars, wave or ripple recorded in real time with your audio into a video — the runtime honesty is stated before you start) and Voice Notes (speech-to-text through the browser\u2019s own engine, with the data flow named exactly: your speech goes to your browser\u2019s vendor, never to ShareOnWeb\u2019s servers).',
+      'The audio category grew from four tools to its planned twelve on one new shared surface: a real waveform of your exact file is shown before any encode, the region you select is highlighted on it, and the result panel plays the exact export blob before download. New: Ringtone Trimmer (drag the region on the waveform, edge fades, M4A/MP3/WAV), Audio Normalizer (ffmpeg loudnorm to −16/−14/−23 LUFS with an honest before/after RMS and peak table — named RMS and peak, not LUFS readings), Fade In/Out (the fade curve you set is drawn over the real waveform before you export, four curve shapes), Voice Changer (−12 to +12 semitones, tempo-compensated, with an approximate in-tab preview labeled as approximate), Spectrogram Viewer (a real FFT computed in this tab, hover to read time, frequency and dB, PNG export), Audio Visualizer Export (bars, wave or ripple recorded in real time with your audio into a video — the runtime honesty is stated before you start) and Voice Notes (speech-to-text through the browser\u2019s own engine, with the data flow named exactly: your speech goes to your browser\u2019s vendor, never to ShareOnWeb\u2019s servers).',
       'TTS File Export is the first gateway AUDIO tool, and it says so: your text makes one stop at the AI gateway (up to 4,000 characters, split at sentence boundaries server-side), the voice packs are named with one-word characterizations, the Via line and the quota meter are the same honesty surfaces every other AI tool renders, and the returned chunks are stitched into one WAV in your tab by the audio kit\u2019s own encoder. Nothing is stored.',
-      'The text category grew from eleven to its pillar-1 target of twenty, all live-as-you-type: Readability Panel (Flesch, Flesch–Kincaid, Gunning Fog, SMOG, Coleman–Liau and ARI with every formula shown, plus a what-to-tighten panel), Overlap Checker (word-shingle overlap, Jaccard and containment between two texts — a heuristic self-check, never a plagiarism verdict), Accent Remover (diacritic strip, smart-quote straightening, a change list), Char Counter (ten platform limits with live gauges and real GSM-7/UCS-2 SMS segmentation, limits labeled as publicly documented), Hashtag Generator (ranked from your own words — no trending data, and the page says why), Hashtag Remover (three modes that leave URL fragments alone), Emoji Translator (a built-in 150-entry dictionary with a live matched-X-of-Y coverage line instead of pretending completeness), Unicode Inspector (every character on a row — code point, UTF-8 bytes, class — with invisible passengers like zero-width and BOM named and flagged) and Review Authenticity Check (nine transparent signal meters with thresholds and weights shown; a heuristic, never a verdict, and the meters stay in neutral tones so color cannot imply one).',
+      'The text category grew from eleven to its planned twenty, all live-as-you-type: Readability Panel (Flesch, Flesch–Kincaid, Gunning Fog, SMOG, Coleman–Liau and ARI with every formula shown, plus a what-to-tighten panel), Overlap Checker (word-shingle overlap, Jaccard and containment between two texts — a heuristic self-check, never a plagiarism verdict), Accent Remover (diacritic strip, smart-quote straightening, a change list), Char Counter (ten platform limits with live gauges and real GSM-7/UCS-2 SMS segmentation, limits labeled as publicly documented), Hashtag Generator (ranked from your own words — no trending data, and the page says why), Hashtag Remover (three modes that leave URL fragments alone), Emoji Translator (a built-in 150-entry dictionary with a live matched-X-of-Y coverage line instead of pretending completeness), Unicode Inspector (every character on a row — code point, UTF-8 bytes, class — with invisible passengers like zero-width and BOM named and flagged) and Review Authenticity Check (nine transparent signal meters with thresholds and weights shown; a heuristic, never a verdict, and the meters stay in neutral tones so color cannot imply one).',
       'Images gained the batch pair and EXIF Studio: Batch Resize (fit or exact, pad/crop/stretch stated honestly, per-file byte deltas, ZIP out), Batch Convert (PNG/JPEG/WebP with the transparency-flattening choice remembered) and EXIF Studio (a hand-written EXIF parser — camera, exposure and GPS in a plain table, GPS rows tinted as the privacy-sensitive ones, then a clean re-encode that drops every metadata block beside the untouched original). All pixel work runs in this tab; samples are drawn in-tab, never fetched.',
-      'The privacy inventory names every new key — twenty settings keys and five draft keys, spelled exactly as the code spells them — and the audio, batch and EXIF families keep files, waveforms and transcripts out of localStorage. The changelog you are reading and the registry count both come from the same discipline: the stat band now counts 193 instant tools, measured, toward the 240 goal.',
+      'The privacy inventory names every new key — twenty settings keys and five draft keys — and the audio, batch and EXIF families keep files, waveforms and transcripts out of localStorage. The stat band now counts 193 instant tools, measured, toward the 240 goal.',
     ],
   },
   {
     date: '2026-12-10',
     title: 'Q4 — polish and proof: the accessibility pass, the performance gate, the first translation, and the count toward 240',
     items: [
-      'The AA audit ritual ran for real, and the findings were fixed in the same round. Three read-only lanes audited the whole Q2/Q3 surface — every video, data, image and scanner tool, the live-room panels, the share-target consumer — plus a computed contrast scan of every hardcoded text/background pair in the codebase. What fell: every Radix slider thumb in the batch had lost its accessible name (the label landed on the element without the slider role — ui/slider now forwards aria-label to the thumb, and twenty call sites speak their units and ranges); seven data-tool preview panes were unreachable by keyboard; three interactions were drag-only with no alternative (document-scanner corners and the business-card resize handle now nudge with the arrow keys, blur/redact regions grew an “Add a region” button with numeric X/Y/W/H rows, and flowchart nodes move with arrow keys like mind-map nodes always could); json-diff rows said added/removed/changed in color alone; call tiles had no programmatic name or mute state; the Space push-to-talk handler could fire “leave the call” while focused on it and PTT itself was unreachable by keyboard; and the newest async flows (waiting-room arrivals, host-lowered hands, shared-page navigation, tab-asleep transitions, spotlight changes) happened silently — each now announces. The QR in Continue on your phone became a labeled image, switches hit the 24px target size, and the ten low-tier polish items (lists, groups, copy feedback) landed too.',
-      'The contrast scan computed real ratios and fixed what failed: ~25 amber-600/emerald-600/teal-600 body-size literals darkened one step (the old “fixed in R35” claim had not covered the new batch); the five warning/positive chips rendered on the always-dark session stage — some at 1.17:1 — now use bright shades with a comment explaining why the theme token cannot; the four strength/level meters that failed 3:1 darkened; and html gained scroll-padding-top so keyboard focus never lands under the sticky header. The accessibility statement now links the audit method and the ten-point per-tool gate (docs/a11y-checklist.md) so the AA claim is checkable, and its known-limitations list tells the truth about what this pass did and did not cover.',
-      'The performance gate exists: scripts/perf-gate.mjs measures tool open-to-interactive (six representative tools, warm navigation then a measured pass), input-to-proof latency on the duotone slider (five keyboard-driven runs, median), and heap delta on a 50 MB file through the hash tool — and writes public/perf-gate.json, which the status page renders as its build line with honest framing: these are dev-server lab measurements for release-over-release comparison on the same machine, recorded in the repo, not production benchmarks and not your device’s numbers. Run per release with `bun run perf`, like final-qa.sh.',
-      'i18n started honestly: a typed dictionary (src/lib/i18n) with English authoritative and a machine-drafted Hindi translation of the interface chrome — header, footer, the home hero and stat band, the join box — plus the privacy page’s opening and “the short version” and its fifteen section headings. The language toggle lives in the footer, persists under sow.language.v1 with the same boot-race self-heal every store uses, syncs <html lang> (with a pre-paint script so screen readers pick the Hindi voice immediately), and loads Noto Sans Devanagari so Hindi glyphs get a designed face. Every surface that shows Hindi also says, in place: the translation is machine-drafted, pending human review, and the English text is authoritative — the vision doc’s “never machine-published alone” honored as a disclosure, not a pretense. The rest of the privacy prose stays English by design until reviewed.',
-      'The stat band counts toward the target: under the theme division, the home page now states the one-year roadmap’s 240 instant-tool goal against today’s registry-derived count, linked to the roadmap — the milestone line the vision doc queued for this quarter, showing progress without pretending it arrived.',
+      'The accessibility pass covered the whole Q2/Q3 surface — every video, data, image and scanner tool, the live-room panels, the share-target consumer — with a computed contrast scan of every hardcoded text/background pair, and the findings were fixed in the same round. What was broken: every slider in the batch had lost its accessible name (the label landed on the element without the slider role — the slider component now forwards aria-label to the thumb, and twenty call sites announce their units and ranges); seven data-tool preview panes were unreachable by keyboard; three interactions were drag-only with no alternative (document-scanner corners and the business-card resize handle now nudge with the arrow keys, blur/redact regions grew an “Add a region” button with numeric X/Y/W/H rows, and flowchart nodes move with arrow keys like mind-map nodes always could); json-diff rows said added/removed/changed in color alone; call tiles had no programmatic name or mute state; the Space push-to-talk key could fire “leave the call” while the button itself was focused, and PTT was unreachable by keyboard; and the newest async flows (waiting-room arrivals, host-lowered hands, shared-page navigation, tab-asleep transitions, spotlight changes) happened silently — each now announces. The QR in Continue on your phone became a labeled image, switches hit the 24px target size, and the ten smaller polish items (lists, groups, copy feedback) landed too.',
+      'The contrast scan computed real ratios and darkened what failed: ~25 amber-600/emerald-600/teal-600 body-size literals went one step darker (an earlier fix round had not covered this batch); the five warning/positive chips rendered on the always-dark session stage — some at 1.17:1 — now use bright shades; the four strength/level meters that failed 3:1 darkened; and html gained scroll-padding-top so keyboard focus never lands under the sticky header. The accessibility statement now links the audit method and the ten-point per-tool checklist (docs/a11y-checklist.md) so the AA claim is checkable, and its known-limitations list says plainly what this pass did and did not cover.',
+      'A performance gate now guards every release, and the status page renders its numbers with honest framing: tool open-to-interactive on six representative tools (warm navigation, then a measured pass), input-to-proof latency on the duotone slider (five keyboard-driven runs, median) and heap delta on a 50 MB file through the hash tool — all dev-server lab measurements for release-over-release comparison on the same machine, not production benchmarks and not your device’s numbers.',
+      'A machine-drafted Hindi translation of the interface begins, with English authoritative: header, footer, the home hero and stat band, the join box, plus the privacy page’s opening and “the short version” and its fifteen section headings. The language toggle lives in the footer, persists under sow.language.v1 with the same boot-race self-heal every store uses, syncs <html lang> (with a pre-paint script so screen readers pick the Hindi voice immediately), and loads Noto Sans Devanagari so Hindi glyphs get a designed face. Every surface that shows Hindi also says, in place: the translation is machine-drafted, pending human review, and the English text is authoritative. The rest of the privacy prose stays English until it has been reviewed.',
+      'The stat band counts toward the target: under the theme division, the home page now states the one-year roadmap’s 240 instant-tool goal against today’s live count, linked to the roadmap — progress shown without pretending it has arrived.',
     ],
   },
   {
@@ -63,8 +63,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       'The data category exists — twelve tools that parse where the paste already is: XML, YAML and TOML to JSON and back with line-and-column errors; JSON to CSV and CSV to JSON under strict RFC 4180 rules with a delimiter converter beside them; a draft-07 JSON Schema generator and validator (the common keywords, stated); a path-level JSON diff that also emits RFC 6902 patches; a six-dialect SQL formatter; a regex capture-group table with JSON and CSV export; a markdown table converter that works both directions; and a seeded relational data faker — shop or org schemas with real foreign keys, same seed, same data.',
       'Images grew eight tools, every one with a live before/after: duotone with presets, posterize, vignette, seeded film grain, auto border-crop with an editable rectangle, blur/pixelate/redact regions you draw by hand, two-image blending in six modes, and a print-ready sticker sheet for up to twenty pictures.',
       'The on-device AI lane opened its first new tool: Alt Text Generator — three screen-reader-ready candidates and a longer description, behind an explicit consent gate that is asked every visit and never remembered. The picture goes to the gateway once, nothing is stored, and the Via line and quota meter are the same honesty surfaces every other AI tool renders. The Upscaler gained three honest algorithms — photo, pixel-art nearest, crisp — OCR Studio grew to twelve languages with a per-model download disclosure, and the Meme Maker does multi-line captions with font, stroke and per-block size control.',
-      'Embeds became a line you can use: /api/oembed answers standard oEmbed JSON for any live on-device tool, every tool page carries a Copy embed button, and the help page documents the iframe shape. The embedded tool keeps the privacy promise on the visitor\u2019s device.',
-      'Housekeeping the git log can prove: the rejected landing experiment\u2019s leftover files (Lenis scroll, GSAP SplitText, the hero-net build) were deleted from the working tree — never committed, but breaking type-checks from the sidelines. No behavior changed.',
+      'Embeds became a line you can use: /api/oembed answers standard oEmbed JSON for any live on-device tool, every tool page carries a Copy embed button, and the help page documents the iframe shape. The embedded tool keeps the privacy promise on your device.',
+      'Leftover files of a rejected landing experiment (Lenis scroll, GSAP SplitText, the hero-net build) are deleted for good. No behavior changed.',
     ],
   },
   {
@@ -75,8 +75,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Proof before download became a rule with teeth. Build ZIP shows the real measured size before the download button does anything; PDF merge, rebuild and extract render the result\u2019s first page inline with a separate Download button; Images to PDF previews the built document; the Audio Toolkit\u2019s result panel plays the exact export blob before download; GIF Studio pairs the finished GIF with the source frame; Video Studio renders the trim boundary frames before the long encode; Compress PDF puts the original and compressed first page side by side with whole-file bytes.',
       'The Image Studio grew the mode the catalog was missing: Adjust — brightness, contrast, saturation, warmth and sharpen on one panel, pixel-math so preview and download read identically in every browser. Convert gained Copy as data URI, and a quiet Next-steps row hands the same image to Upscale, Background remover, Watermark and OCR without re-uploading.',
       'Presets landed where settings were rich: audio quality (Original / Small file / Voice mono with a real mono downmix), PDF compression (Screen / Balanced / Print quality, honest names), the barcode\u2019s quiet zone finally became a control, Frame Grabber gained PNG/JPEG/WebP with a quality dial, the CSV converter gained quote character and preview-row choices, and the recorder gained echo-cancel and noise-suppress switches.',
-      'Two platform pieces now exist for every tool that follows: ProofPair (the shared before/after compare — drag divider, arrow keys, A to flip, S for side-by-side) and useToolSettings (the shared settings memory). The privacy page\u2019s key list names the whole new family.',
-      'Fixed a real bug the type checker caught: Drop\u2019s paste-to-send path was constructing the icon component named File instead of a DOM File, so pasted clipboard files could never have worked.',
+      'Two platform pieces now exist for every tool that follows: ProofPair (the shared before/after compare — drag divider, arrow keys, A to flip, S for side-by-side) and useToolSettings (the shared settings memory). The privacy page\u2019s key list names every new key.',
+      'Fixed a real bug: Drop\u2019s paste-to-send path was building an icon component named File instead of a DOM File, so pasted clipboard files could never have worked. They do now.',
     ],
   },
   {
@@ -85,7 +85,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       'All 26 live-room variants open at their own address: /video-call, /quick-pair, /walkie-talkie and the rest now arrive with that mode already active, and each address carries its own generated social card — a link shared from a phone shows the room you are inviting people into, not a generic tile.',
       'Quick Pair stopped hiding its work behind a dialog: the QR is the hero — big and scannable, with the code and its copy actions under it and an animated waiting state — then a slim "Paired with" strip once a device joins, and the QR moves into a popover when you pair yet another device. Beam and Drop compose below it, so text and files stay on one surface.',
-      'The interrupted landing experiment is gone as rejected by history: the Lenis scroll layer, the three.js hero logo and constellation, the orphaned dependencies that came with them, and the never-referenced hero script left behind in public/.',
+      'The interrupted landing experiment is gone: the Lenis scroll layer, the three.js hero logo and constellation, the orphaned dependencies that came with them, and the never-referenced hero script left behind in public/.',
     ],
   },
   {
@@ -94,7 +94,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       'The Image Toolkit now re-encodes the first image 400ms after any control settles, in all eight modes — original beside result with real dimensions and byte sizes, crop-box drags included. "The result you see is the file you save" is literal: the preview and the download run the same encode pipeline.',
       'Getting another output never costs a re-input, across every tool that edits images: the upscaler\u2019s before/after re-renders as you tweak and a hand-set exact width survives a new file; the background remover re-keys live as tolerance or key color moves and keeps the finished cutout across mode switches; GIF Studio and Frame Grabber finally show the video they are cutting; Images to PDF previews the built document and re-serves the stored blob on Download-again without a rebuild; the metadata cleaner renders the cleaned file beside the original; the palette extractor keeps its controls when a run finds zero swatches; Watermark Studio\u2019s results carry thumbnails and appending files no longer disturbs the batch; Favicon Studio regenerates without blanking the grid; PDF to Image caches the parsed document between scale changes; Signature Studio previews the trimmed export live; OCR Studio rescans the same files with current settings, no re-upload.',
-      'Then the batch got audited — 68 verified gaps closed, the P0 being Image Toolkit\u2019s black & white export reading pixels from a canvas nothing was ever painted on, which had blanked every B&W export — plus the copy that had drifted behind the code, trued to match.',
+      'Alongside, 68 verified gaps were closed across the batch — the largest: Image Toolkit\u2019s black & white export had been reading pixels from a canvas nothing was ever painted on, which blanked every B&W export — and on-page copy that had drifted behind the code was trued to match.',
     ],
   },
   {
@@ -121,16 +121,16 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: '2026-12-07',
-    title: 'The fifth audit, now automated',
+    title: 'A Help Center, real social cards and working feeds',
     items: [
-      'The experience audit now runs itself — a cron fires it three times a day — and this round closed what it found: a Help Center page at /help, a real social card for every one of the 130 tools, a favicon.ico that stopped 404ing, and RSS/Atom feeds that every page now advertises in its head.',
+      'This round\u2019s fixes: a Help Center page at /help, a real social card for every one of the 130 tools, a favicon.ico that stopped 404ing, and RSS/Atom feeds that every page now advertises in its head.',
       'Sitemaps dropped dead pages (live sessions and six zero-match search pages) and grew honest lastmod dates; robots blocks bare /api without touching the API tester.',
       'Embed frames can hand results to the clipboard and copy buttons stopped lying about success; double-clicking Join can no longer open two rooms, and the service worker (v24) stopped caching session codes.',
     ],
   },
   {
     date: '2026-12-07',
-    title: 'The fourth audit — nothing erases itself, nothing whispers',
+    title: 'Nothing erases itself, nothing whispers',
     items: [
       'Erasing real work now asks first: clearing an invoice, a timesheet, a bibliography, a SQL schema, a vCard, a calendar event, a chart, the spreadsheet, speed-test history, grabbed frames or the picker wheel\u2019s history all confirm before they wipe — and the spreadsheet\u2019s Reset can no longer silently swap your file for the demo budget.',
       'Composing an API request, writing in the text kit, testing a regex, formatting code or converting Morse or binary no longer evaporates on an accidental reload — those tools now autosave on this device, and the privacy page\u2019s key list says so.',
@@ -144,7 +144,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: '2026-12-07',
-    title: 'The third audit — trust lives in the details',
+    title: 'Trust lives in the details',
     items: [
       'A crashed tool no longer blanks the whole site: an honest error screen with Try again and a way back to all tools, plus quiet loading states on every content page while it arrives.',
       'Dark mode is finally whole — Chart Maker, Background Remover, Video Studio and the QR payload panel follow the dark theme completely (chart titles and labels included), and people who prefer reduced motion now get it honored everywhere.',
@@ -169,7 +169,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       'Report a problem from inside any tool page: the request form opens with the tool, its address and the kind of ask already filled in — one-shot, on this device.',
       'Keyboard and screen-reader users no longer lose their place when moving between pages: focus now moves with the view.',
-      'The home page carries a one-line Latest update row straight from this diary, so momentum is visible without hunting.',
+      'The home page carries a one-line Latest update row straight from this changelog, so the newest change is visible without hunting.',
     ],
   },
   {
@@ -178,7 +178,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       'Rooms: per-file progress rows while dropping, a green all-delivered summary, screen annotation with pen and highlighter, canvas template galleries (grid, swimlane, retro) with PNG/SVG export, and a captions toggle that dims interim text.',
       'Instant tools: resume templates with per-section reorder, audio selection audition at 0.5×–2×, a 20-segment recorder level meter, PDF page selection with honest counters, playground add-library menu, API-tester history, doc-summarizer length pills, flashcard 3D flip with a Known/Again study mode, due-date week milestones, a two-city timezone compare line, settle-up arithmetic in the expense tracker, drag-between-stages in the mini CRM, currency pickers for invoices, chart templates, QR presets with contrast checks and SVG export, speed-test history, social-frame OG previews, a discriminant explainer, typing-test instant restart.',
-      'Every theme count on the home page now sums to the real total by construction — the AI theme is a first-class shelf.',
+      'Every theme count on the home page now sums to the real total — the AI theme is a first-class shelf.',
     ],
   },
   {
@@ -203,7 +203,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-12-05',
     title: 'The new pages brought up to standard',
     items: [
-      'Every page added in the AI batch had ridden auto-generated titles with no FAQs — measurably thinner than the first hundred. All 26 got hand-tuned search titles and descriptions and 95 FAQs written from each tool\u2019s real behavior, mirrored into FAQPage structured data.',
+      'The 26 pages added in the AI batch had auto-generated search titles and no FAQs. All 26 now carry hand-tuned search titles and descriptions and 95 FAQs written from each tool\u2019s real behavior, mirrored into FAQPage structured data.',
     ],
   },
   {
@@ -219,14 +219,14 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-12-01',
     title: 'Icons centered for real',
     items: [
-      'The icon tiles had placed the mark with arithmetic that ignored its bounding box, so every rasterized copy — favicon, PWA icons, apple-touch — sat visibly off-center. The glyph now lands on the tile centre exactly at any scale, verified by pixel scan, and the landing loses the logo stage the owner never asked for.',
+      'The icon tiles had placed the mark with arithmetic that ignored its bounding box, so every rasterized copy — favicon, PWA icons, apple-touch — sat visibly off-center. The glyph now lands on the tile centre exactly at any scale, verified by pixel scan, and the landing loses its unused logo stage.',
     ],
   },
   {
     date: '2026-12-01',
     title: 'A static mark, less machinery, a visible install',
     items: [
-      'The hero keeps one static BrandMark on its own stage, and the scroll machinery is deleted outright — the smooth-scroll library, the scroll-driven 3D scene and the animation timeline are removed from the codebase, not switched off.',
+      'The hero keeps one static BrandMark on its own stage, and the scroll machinery is deleted outright — the smooth-scroll library, the scroll-driven 3D scene and the animation timeline are gone, not switched off.',
       'Install stops hiding: the browser\u2019s install prompt is captured before hydration, so Android browsers that withhold the one-tap event still see the banner, and a dialog teaches the exact per-device path.',
     ],
   },
@@ -234,7 +234,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-12-01',
     title: 'The landing sits back on white',
     items: [
-      'The owner\u2019s verdict: the page-wide morphing scene and the ambient wash are gone and the landing returns to the plain white composition; the share-network mark becomes one centered object inside the hero, sized by math instead of nudges.',
+      'The page-wide morphing scene and the ambient wash are gone, and the landing returns to the plain white composition; the share-network mark becomes one centered object inside the hero, sized by math instead of nudges.',
     ],
   },
   {
@@ -255,10 +255,10 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: '2026-11-30',
-    title: 'Sixteen working themes, and the site says I',
+    title: 'Sixteen working themes, and a personal voice',
     items: [
       'Six session-flavored categories become sixteen working themes, with every one of the 100 tools remapped by hand and the header dropdown and footer sections following.',
-      'The site switches to the builder\u2019s own first-person voice: /about becomes the real story from his public timeline, /links introduces his other projects the same way, and the person and site entities are written into the structured data. The mark settles at v10.',
+      'The site speaks in one person\u2019s own voice: /about tells the real story from that public timeline, /links introduces the other public projects the same way, and the person and site entities are written into the structured data. The mark settles at v10.',
     ],
   },
   {
@@ -267,9 +267,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       'Full keyboard navigation: / focuses search, t jumps to the catalog, m opens the menu, ? opens a shortcuts sheet, g+h / g+s / g+c jump between pages — plus a skip link and always-visible focus rings.',
       'The header menu becomes a real hamburger panel with every page in it, instead of a floating dropdown.',
-      'New pages: About, How to use, Blog, Changelog, Rate, Suggest a feature, Privacy, Terms, and a links page listing the builder\u2019s other public projects.',
+      'New pages: About, How to use, Blog, Changelog, Rate, Suggest a feature, Privacy, Terms, and a links page listing the other public projects behind this site.',
       'Screenshot-style product previews on the home page — browser-window frames showing the catalog, a live transfer and a join QR.',
-      'The mark is redrawn (v7): mirrored share-node glyphs forming an S, converging into a browser window — from the builder\u2019s own sketch. Permanent palette locked in the design tokens.',
+      'The mark is redrawn (v7): mirrored share-node glyphs forming an S, converging into a browser window. The permanent palette is locked in the design tokens.',
     ],
   },
   {

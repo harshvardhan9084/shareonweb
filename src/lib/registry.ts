@@ -174,12 +174,12 @@ export const CATEGORIES: CategoryDef[] = [
   // live session tools, grouped by what people do with them
   {
     id: 'transfer', label: 'Transfer & Send', purpose: 'Move files, text and folders between your devices — or to someone else', icon: 'transfer',
-    intro: 'When the job is "get this from here to there", these are the tools I reach for. They open a live session between two browsers — your phone and your laptop, or yours and a friend\'s — and move files, text and folders straight across, with nothing parked on a server in between.',
+    intro: 'When the job is "get this from here to there", these are the tools built for exactly that. They open a live session between two browsers — your phone and your laptop, or yours and a friend\'s — and move files, text and folders straight across, with nothing parked on a server in between.',
     related: ['screens', 'together', 'files'],
   },
   {
     id: 'talk', label: 'Talk & Meet', purpose: 'Video calls, voice rooms and meetings that open in one click', icon: 'video',
-    intro: 'A meeting here is a link, not an account. Open a room, send the six-character code or URL, and you are talking — video, voice or chat — in the time it takes the other person to click. I built these because every "quick call" tool I liked wanted a sign-up first.',
+    intro: 'A meeting here is a link, not an account. Open a room, send the six-character code or URL, and you are talking — video, voice or chat — in the time it takes the other person to click. No sign-up gate anywhere: every "quick call" tool that asks for an account first is exactly what these replace.',
     related: ['together', 'screens', 'devices'],
   },
   {
@@ -255,7 +255,7 @@ export const CATEGORIES: CategoryDef[] = [
   },
   {
     id: 'web', label: 'Developer & Design', purpose: 'JSON, regex, CSS, favicons and test data — the developer bench', icon: 'braces',
-    intro: 'This is my own workbench, left out where you can use it too: format JSON, test regex with live groups, generate interfaces from payloads, build gradients and favicons, fake reproducible test data. Every tool explains what it does to your input.',
+    intro: 'The developer bench, open to whoever needs it: format JSON, test regex with live groups, generate interfaces from payloads, build gradients and favicons, fake reproducible test data. Every tool explains what it does to your input.',
     related: ['text', 'codes', 'security'],
   },
   {

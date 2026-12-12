@@ -2,6 +2,8 @@
 // why. Dates match the git history; claims mirror actual behavior (the same
 // rule that governs seo.ts). Rendered at /blog/<slug> with Article JSON-LD.
 
+import { POSTS_Q7 } from '@/lib/blog-q7'
+
 export interface BlogSection {
   heading?: string
   paragraphs?: string[]
@@ -53,7 +55,7 @@ const POST_DATA: BlogPost[] = [
       {
         heading: 'What this costs, honestly',
         paragraphs: [
-          'Local-first means the heavy lifting depends on your hardware, and browser capabilities differ. A five-year-old phone will feel the upscaler. Some jobs — real video encoding — run inside WebAssembly and take the time they take. I think that trade is right: a tool that is slower on old hardware but cannot leak your files beats a fast one that uploads everything. Every tool page states what runs where, so you can decide with the facts.',
+          'Local-first means the heavy lifting depends on your hardware, and browser capabilities differ. A five-year-old phone will feel the upscaler. Some jobs — real video encoding — run inside WebAssembly and take the time they take. That trade is deliberate: a tool that is slower on old hardware but cannot leak your files beats a fast one that uploads everything. Every tool page states what runs where, so you can decide with the facts.',
         ],
       },
     ],
@@ -143,12 +145,13 @@ const POST_DATA: BlogPost[] = [
 ]
 
 export function getPost(slug: string): BlogPost | undefined {
-  return POST_DATA.find((p) => p.slug === slug)
+  return POST_DATA.concat(POSTS_Q7).find((p) => p.slug === slug)
 }
 
 // Newest first, computed once: every consumer derives order from this array
 // (blog index, ItemList JSON-LD, llms.txt, post-view's next-post chain, and
-// both feeds) — the array literal above is in discovery order, not date order.
-export const POSTS: BlogPost[] = [...POST_DATA].sort(
+// both feeds) — the array literals above are in discovery order, not date
+// order; Q7 posts join the same pipeline from their own file.
+export const POSTS: BlogPost[] = [...POST_DATA, ...POSTS_Q7].sort(
   (a, b) => Date.parse(b.date) - Date.parse(a.date),
 )

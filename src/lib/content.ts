@@ -1,6 +1,8 @@
 import type { AppArticle, ArticleSection, HomeArticle } from '@/lib/article-types'
 import { LIVE_ARTICLES } from '@/lib/articles-live'
 import { INSTANT_ARTICLES } from '@/lib/articles-instant'
+import { ARTICLES_Q7_A } from '@/lib/articles-q7-a'
+import { ARTICLES_Q7_B } from '@/lib/articles-q7-b'
 
 // The merged article set: every tool page renders its article below the
 // action. Missing entries fall back to an honest minimum built from the
@@ -9,6 +11,10 @@ import { INSTANT_ARTICLES } from '@/lib/articles-instant'
 export const APP_ARTICLES: Record<string, AppArticle> = {
   ...LIVE_ARTICLES,
   ...INSTANT_ARTICLES,
+  // Q7 deep batches merge last: where a key already exists (hash), the
+  // longer Q7 article is the one that ships.
+  ...ARTICLES_Q7_A,
+  ...ARTICLES_Q7_B,
 }
 
 export function getArticle(appId: string): AppArticle | undefined {

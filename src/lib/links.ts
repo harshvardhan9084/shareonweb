@@ -100,6 +100,6 @@ export const OWNER_LINKS: OwnerLink[] = [
     label: 'My Telegram AI chatbot',
     kind: 'social',
     description:
-      'A Telegram bot I shipped in 2025 — chat with it there. One of the projects that taught me how people actually talk to software.',
+      'A Telegram bot I shipped in 2025 — chat with it there.',
   },
 ]
