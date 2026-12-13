@@ -13,6 +13,11 @@
 // under the target, reports the achieved size honestly, and when even the
 // strongest setting cannot reach the target it says the file has bottomed
 // out instead of quietly delivering a bigger number.
+//
+// Proof of work before processing: dropping a file runs a PREFLIGHT only —
+// page count, file size and a page-1 thumbnail. Nothing is compressed until
+// the explicit "Compress now" button is pressed; a corrupt file is named
+// right there in the preflight, by the same honest error a run would give.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Download } from 'lucide-react'
@@ -29,6 +34,13 @@ const PAGE_CAP = 100
 // The compressor holds the original and rebuilds it page by page in this
 // tab — past this size both copies together crowd out the tab's memory.
 const PDF_CAP_BYTES = 100 * 1024 ** 2
+
+// File-discard notice, one flag per tool slug: a loaded file lives in
+// component state and is destroyed on in-app navigation. Leaving with a file
+// loaded flags it, so the next visit says what happened instead of showing a
+// bare dropzone that pretends nothing happened. Nothing about the file
+// itself is persisted — the flag is one string.
+const DISCARD_FLAG = 'sow.fileDiscarded.compress-pdf'
 
 // Named quality presets: one click sets render scale AND JPEG quality
 // together — the two knobs that decide output size and sharpness. Neutral,
@@ -106,6 +118,16 @@ interface CompressionResult {
   afterUrl?: string
 }
 
+/** What the preflight knows about a dropped file, shown before any
+ *  compression is allowed to run. */
+interface PreflightMeta {
+  pages: number
+  bytes: number
+  /** Page-1 thumbnail as a JPEG data URL; null when the render failed (the
+   *  page count and size stay honest either way). */
+  thumbUrl: string | null
+}
+
 export function PdfCompressTool() {
   const [fileName, setFileName] = useState('')
   // Settings memory (sow-compresspdf-settings-v1): the preset knobs, the
@@ -121,8 +143,16 @@ export function PdfCompressTool() {
   // Non-error honest notices (e.g. "the original is already under the target").
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  // Preflight state: metadata read before any compression is allowed.
+  const [meta, setMeta] = useState<PreflightMeta | null>(null)
+  const [preflightBusy, setPreflightBusy] = useState(false)
+  // File-discard notice (see DISCARD_FLAG) and the no-file preset hint.
+  const [discardNotice, setDiscardNotice] = useState(false)
+  const [presetHint, setPresetHint] = useState(false)
   const fileRef = useRef<File | null>(null)
   const runId = useRef(0)
+  // Invalidates a stale preflight the same way runId invalidates a stale run.
+  const preflightRun = useRef(0)
   // Mirror of result so the unmount cleanup can revoke the object URL
   // without depending on state.
   const resultRef = useRef<CompressionResult | null>(null)
@@ -271,6 +301,54 @@ export function PdfCompressTool() {
     void publishProof(file, r.blob, id, newResult)
   }, [publishProof])
 
+  /** Proof-of-work preflight: read the dropped PDF with pdf.js, take the real
+   *  page count and render page 1 as a small thumbnail — all BEFORE any
+   *  compression may run. A corrupt or encrypted file surfaces here, with
+   *  the same honest error the compression run itself would produce. */
+  const runPreflight = useCallback(async (file: File) => {
+    const id = ++preflightRun.current
+    setPreflightBusy(true)
+    setMeta(null)
+    try {
+      const pdfjs = await getPdfjs()
+      const data = await fileToPdfData(file)
+      const doc = await pdfjs.getDocument({ data }).promise
+      let thumbUrl: string | null = null
+      try {
+        const page = await doc.getPage(1)
+        const base = page.getViewport({ scale: 1 })
+        const viewport = page.getViewport({ scale: Math.min(1.5, 320 / base.width) })
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.ceil(viewport.width)
+        canvas.height = Math.ceil(viewport.height)
+        const ctx = canvas.getContext('2d')
+        if (ctx) {
+          ctx.fillStyle = '#ffffff'
+          ctx.fillRect(0, 0, canvas.width, canvas.height)
+          await page.render({ canvasContext: ctx, viewport }).promise
+          thumbUrl = canvas.toDataURL('image/jpeg', 0.8)
+        }
+        page.cleanup()
+      } catch {
+        // An exotic file can refuse the page-1 render while its metadata is
+        // still readable — the thumbnail is best-effort, never a blocker.
+        thumbUrl = null
+      }
+      const pages = doc.numPages
+      doc.destroy()
+      if (preflightRun.current !== id) return
+      setMeta({ pages, bytes: file.size, thumbUrl })
+    } catch (e) {
+      if (preflightRun.current !== id) return
+      setError(
+        e instanceof Error ? e.message : 'This PDF could not be read. Encrypted or malformed files are named honestly.',
+      )
+      setMeta(null)
+    } finally {
+      if (preflightRun.current === id) setPreflightBusy(false)
+    }
+  }, [])
+
   /** The plain knob run: exactly the historical behavior, one render, result
    *  published as-is. */
   const runCompress = useCallback(async (file: File, scale: number, quality: number, grayscale: boolean) => {
@@ -404,9 +482,39 @@ export function PdfCompressTool() {
     return () => {
       // eslint-disable-next-line react-hooks/exhaustive-deps -- unmount-only run invalidation: the live runId must be bumped so in-flight compress() work discards its result
       runId.current++
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- same unmount-only invalidation for a preflight still reading
+      preflightRun.current++
       if (resultRef.current) URL.revokeObjectURL(resultRef.current.url)
+      // Leaving with a file loaded destroys it silently — flag it so the next
+      // visit to this page says so instead of offering a bare dropzone.
+      if (fileRef.current) {
+        try {
+          window.sessionStorage.setItem(DISCARD_FLAG, '1')
+        } catch {
+          // Storage refused; the honest notice is best-effort by design.
+        }
+      }
     }
   }, [])
+
+  // A flag left by the previous visit means the file the user loaded then is
+  // gone now — say so above the dropzone, once.
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem(DISCARD_FLAG) === '1') setDiscardNotice(true)
+    } catch {
+      // Storage refused — no notice, nothing else changes.
+    }
+  }, [])
+
+  const dismissDiscardNotice = () => {
+    setDiscardNotice(false)
+    try {
+      window.sessionStorage.removeItem(DISCARD_FLAG)
+    } catch {
+      // Storage refused — the in-memory dismissal still applies.
+    }
+  }
 
   const onFiles = (files: File[]) => {
     const file = files.find((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'))
@@ -422,11 +530,29 @@ export function PdfCompressTool() {
     }
     fileRef.current = file
     setFileName(file.name)
-    if (targetKB !== null && Number.isFinite(targetKB) && targetKB > 0) {
-      void runTargetSearch(file, targetKB)
-    } else {
-      void runCompress(file, scale, quality, grayscale)
+    setPresetHint(false)
+    setDiscardNotice(false)
+    try {
+      window.sessionStorage.removeItem(DISCARD_FLAG)
+    } catch {
+      // Storage refused — the in-memory dismissal still applies.
     }
+    // A new file retires everything computed from the old one — result,
+    // run and notices — so nothing from file A can ever be shown as file B's.
+    runId.current++
+    setBusy(false)
+    const prev = resultRef.current
+    if (prev) URL.revokeObjectURL(prev.url)
+    resultRef.current = null
+    setResult(null)
+    setProgress(null)
+    setSearchStatus(null)
+    setError('')
+    setNotice('')
+    setMeta(null)
+    // Proof of work, not auto-processing: preflight only. Compression waits
+    // for the explicit "Compress now" press.
+    void runPreflight(file)
   }
 
   // A target is live only when it is a real positive size; anything else —
@@ -440,18 +566,46 @@ export function PdfCompressTool() {
   // the scale buttons or the quality slider by hand clears the highlight.
   const activePreset = PRESETS.find((p) => p.scale === scale && p.quality === quality)?.name ?? null
   const applyPreset = (p: (typeof PRESETS)[number]) => {
+    if (!fileRef.current) {
+      // No file: a preset would silently do nothing — say what is needed.
+      setPresetHint(true)
+      return
+    }
+    // A preset only arms the knobs; the run itself waits for the explicit
+    // button, same as every other setting change.
     set({ scale: p.scale, quality: p.quality })
-    if (!fileRef.current || busy) return
-    // With a target set, presets only load their knob values for when the
-    // target is emptied — the bounded search runs from the button, not from
-    // a preset that would otherwise be ignored mid-run.
-    if (hasTarget) return
-    // explicit values, like the slider handlers — state may not be applied yet
-    void runCompress(fileRef.current, p.scale, p.quality, grayscale)
+  }
+
+  // The one trigger a run has — presets and knobs arm, this fires. Requires
+  // the preflight (the visible proof of what is about to be processed).
+  const compressNow = () => {
+    if (!fileRef.current || busy || !meta) return
+    if (hasTarget) void runTargetSearch(fileRef.current, targetKB as number)
+    else void runCompress(fileRef.current, scale, quality, grayscale)
   }
 
   return (
     <div className="space-y-4">
+      {/* Left-and-come-back honesty: the file loaded last visit is gone. */}
+      {discardNotice && (
+        <div
+          className="flex items-start justify-between gap-3 rounded-xl border bg-card p-3"
+          role="status"
+          data-testid="pdf-discard-notice"
+        >
+          <p className="text-sm text-muted-foreground">
+            The file you loaded earlier was discarded when you left this page — drop it again to continue.
+          </p>
+          <button
+            type="button"
+            onClick={dismissDiscardNotice}
+            className="shrink-0 text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       <DropZone
         onFiles={onFiles}
         accept=".pdf,application/pdf"
@@ -460,33 +614,71 @@ export function PdfCompressTool() {
         hint="Rasterized and rebuilt inside this tab — nothing uploads"
       />
 
+      {/* Presets live outside the file card on purpose: they can be picked
+          before a file exists, and picking one without a file says what is
+          needed instead of doing nothing. */}
+      <div data-testid="pdf-quality-presets" className="rounded-xl border bg-card p-4 sm:p-5">
+        <p className="text-xs font-medium text-muted-foreground">Quality presets</p>
+        <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Quality presets">
+          {PRESETS.map((p) => (
+            <button
+              key={p.name}
+              type="button"
+              onClick={() => applyPreset(p)}
+              aria-pressed={activePreset === p.name}
+              className={cn(
+                'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                activePreset === p.name
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'bg-background hover:bg-muted',
+              )}
+            >
+              {p.name}
+              <span className={cn('ml-1 font-normal', activePreset === p.name ? 'opacity-75' : 'text-muted-foreground')}>
+                {p.scale}× · {Math.round(p.quality * 100)}%
+              </span>
+            </button>
+          ))}
+        </div>
+        <p className="mt-1.5 text-xs text-muted-foreground">Presets set render scale + image quality together.</p>
+        {presetHint && (
+          <p className="mt-2 text-xs text-muted-foreground" role="status" data-testid="pdf-preset-hint">
+            Drop a PDF first, then pick a preset.
+          </p>
+        )}
+      </div>
+
       {fileName && (
         <div className="rounded-xl border bg-card p-4 sm:p-5">
-          <div data-testid="pdf-quality-presets" className="mb-3">
-            <p className="text-xs font-medium text-muted-foreground">Quality presets</p>
-            <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Quality presets">
-              {PRESETS.map((p) => (
-                <button
-                  key={p.name}
-                  type="button"
-                  onClick={() => applyPreset(p)}
-                  aria-pressed={activePreset === p.name}
-                  className={cn(
-                    'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
-                    activePreset === p.name
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'bg-background hover:bg-muted',
-                  )}
-                >
-                  {p.name}
-                  <span className={cn('ml-1 font-normal', activePreset === p.name ? 'opacity-75' : 'text-muted-foreground')}>
-                    {p.scale}× · {Math.round(p.quality * 100)}%
-                  </span>
-                </button>
-              ))}
+          {/* Proof of work: what the file IS, read before anything may run. */}
+          <div className="flex flex-wrap items-center gap-4">
+            {meta?.thumbUrl && (
+              <img
+                src={meta.thumbUrl}
+                alt={`Page 1 of ${fileName}`}
+                className="h-24 w-auto shrink-0 rounded-lg border"
+              />
+            )}
+            <div className="min-w-0 flex-1 basis-48">
+              <p className="truncate text-sm font-medium">{fileName}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground" data-testid="pdf-preflight-meta">
+                {meta
+                  ? `${meta.pages} page${meta.pages === 1 ? '' : 's'} · ${formatBytes(meta.bytes)} — nothing compressed yet.`
+                  : 'Reading the PDF…'}
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                className="mt-2"
+                disabled={busy || !meta}
+                onClick={compressNow}
+                data-testid="pdf-compress-now"
+              >
+                {hasTarget ? 'Compress to target' : 'Compress now'}
+              </Button>
             </div>
-            <p className="mt-1.5 text-xs text-muted-foreground">Presets set render scale + image quality together.</p>
-            <div className="mt-3 max-w-xs">
+          </div>
+          <div className="mt-4 max-w-xs">
               <Label htmlFor="cp-target-mb" className="text-xs text-muted-foreground">
                 Target size (KB, optional)
               </Label>
@@ -516,8 +708,7 @@ export function PdfCompressTool() {
                     : 'Optional — set a size like 500 (KB) and the run searches for the best file at or under it instead of using the knobs directly.'}
               </p>
             </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
             <div className="flex-1 min-w-48">
               <Label htmlFor="cp-scale" className="text-xs text-muted-foreground">
                 Render scale — {scale}× ({scale === 0.75 ? 'smallest' : scale === 1 ? 'screen' : scale === 1.5 ? 'sharp' : 'retina'})
@@ -527,7 +718,7 @@ export function PdfCompressTool() {
                   <button
                     key={s}
                     type="button"
-                    onClick={() => { set({ scale: s }); if (fileRef.current && !busy && !hasTarget) void runCompress(fileRef.current, s, quality, grayscale) }}
+                    onClick={() => set({ scale: s })}
                     aria-pressed={scale === s}
                     className={cn(
                       'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
@@ -550,11 +741,7 @@ export function PdfCompressTool() {
                 max={0.95}
                 step={0.05}
                 value={quality}
-                onChange={(e) => {
-                  const q = Number(e.target.value)
-                  set({ quality: q })
-                  if (fileRef.current && !busy && !hasTarget) void runCompress(fileRef.current, scale, q, grayscale)
-                }}
+                onChange={(e) => set({ quality: Number(e.target.value) })}
                 className="mt-2 w-full accent-primary"
               />
             </div>
@@ -569,24 +756,11 @@ export function PdfCompressTool() {
             >
               Grayscale
             </button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={busy}
-              onClick={() => {
-                if (!fileRef.current || busy) return
-                if (targetKB !== null && Number.isFinite(targetKB) && targetKB > 0) void runTargetSearch(fileRef.current, targetKB)
-                else void runCompress(fileRef.current, scale, quality, grayscale)
-              }}
-            >
-              {hasTarget ? 'Compress to target' : 'Re-compress'}
-            </Button>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
             {hasTarget
               ? 'With a target size set, each run searches the scale and quality knobs — at most 8 whole renders — for the best file at or under the target; the presets and knobs apply again when the field is emptied. Page dimensions stay at the original print size either way.'
-              : `Changing the settings re-runs the compression on ${fileName}. Lower scale and quality mean a smaller file; page dimensions stay at the original print size either way.`}
+              : `Nothing runs until you press “Compress now”. Changing the presets or knobs just arms the settings for the next run on ${fileName} — lower scale and quality mean a smaller file; page dimensions stay at the original print size either way.`}
             {' '}Grayscale renders every page in black-and-white before encoding — usually smaller for scans.
           </p>
         </div>

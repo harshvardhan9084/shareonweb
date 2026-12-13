@@ -1,7 +1,7 @@
 'use client'
 
 // ToolActions — the two actions every tool page owes its visitor (R28):
-// Pin (star the tool into "Your tools" on Discover and the top of the
+// Pin (star the tool into "Pinned tools" on Discover and the top of the
 // ⌘K palette) and Share (the site is literally named ShareOnWeb, yet its
 // own pages had no share affordance — only the embed snippet). Share uses
 // the Web Share API where the platform has one and falls back to a plain
@@ -82,8 +82,8 @@ export function ToolActions({ appId, name }: { appId: string; name: string }) {
         size="sm"
         className="h-11 md:h-9 gap-1.5 bg-transparent"
         aria-pressed={pinned}
-        title={pinned ? `Unpin ${name} from Your tools` : `Pin ${name} to Your tools`}
-        aria-label={pinned ? `Unpin ${name} from Your tools` : `Pin ${name} to Your tools`}
+        title={pinned ? `Unpin ${name} from Pinned tools` : `Pin ${name} to Pinned tools`}
+        aria-label={pinned ? `Unpin ${name} from Pinned tools` : `Pin ${name} to Pinned tools`}
         onClick={() => togglePin(appId)}
       >
         <Star

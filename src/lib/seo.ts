@@ -4356,7 +4356,7 @@ export const HOME_FAQS: Faq[] = [
   },
   {
     q: 'Where does my content go?',
-    a: 'Most of it, nowhere: instant tools compute on your device, and live sessions pass content directly between the devices in the room — discarded when the session ends. The honest exceptions are named on their pages: the AI gateway tools send only the extracted text to the AI provider once, never stored; the link previewer has the page\u2019s meta tags fetched once by the server, stored nowhere; background removal downloads its model once so it can run on your device; and optional caption translation in a session routes capped caption text through the server to a translation model. There is no storage bucket and no profile on our side.',
+    a: 'Most of it, nowhere: instant tools compute on your device, and live sessions pass content directly between the devices in the room — discarded when the session ends. What stays behind stays in your browser — your recent and pinned tools, your drafts, your preferences — kept on this device only, never synced. The honest exceptions are named on their pages: the AI gateway tools send only the extracted text to the AI provider once, never stored; the link previewer has the page\u2019s meta tags fetched once by the server, stored nowhere; background removal downloads its model once so it can run on your device; and optional caption translation in a session routes capped caption text through the server to a translation model. There is no storage bucket and no profile on my side.',
   },
   {
     q: 'Does it work on phones?',

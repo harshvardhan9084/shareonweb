@@ -8,6 +8,12 @@
 
 import { useEffect } from 'react'
 
+// Same chunk-load escape hatch the route boundary uses: a broken lazy chunk
+// is fixed by one reload, not by re-mounting. The sessionStorage flag (per
+// path) keeps the automatic reload from looping.
+const CHUNK_ERROR_RE =
+  /ChunkLoadError|Failed to load chunk|Loading chunk|dynamically imported module|error loading chunk/i
+
 export default function GlobalError({
   error,
   reset,
@@ -17,6 +23,34 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error(error)
+  }, [error])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const key = `sow.chunkReload.${window.location.pathname}`
+    let alreadyReloaded = false
+    try {
+      alreadyReloaded = window.sessionStorage.getItem(key) === '1'
+    } catch {
+      alreadyReloaded = false
+    }
+    if (alreadyReloaded) {
+      try {
+        window.sessionStorage.removeItem(key)
+      } catch {
+        // Best-effort; the boundary UI below still renders.
+      }
+      return
+    }
+    if (!CHUNK_ERROR_RE.test(error.message)) return
+    let flagged = false
+    try {
+      window.sessionStorage.setItem(key, '1')
+      flagged = true
+    } catch {
+      // No flag, no loop guard, no automatic reload.
+    }
+    if (flagged) window.location.reload()
   }, [error])
 
   return (

@@ -38,8 +38,8 @@ const PAGE_DIRECTORY: Record<
   '/sitemap': { label: 'Sitemap', desc: 'This directory', view: { name: 'site-map' } },
   '/privacy': { label: 'Privacy', desc: 'Every byte that moves, listed plainly', view: { name: 'privacy' } },
   '/terms': { label: 'Terms', desc: 'Plain-language terms of use', view: { name: 'terms' } },
-  '/links': { label: 'Links', desc: 'My story and every project I have made public', view: { name: 'links' } },
-  '/search-visibility': { label: 'Search visibility', desc: 'What AEO, GEO, AIO and SXO mean on this site', view: { name: 'search-visibility' } },
+  '/links': { label: 'My links elsewhere', desc: 'My story and every project I have made public', view: { name: 'links' } },
+  '/search-visibility': { label: 'How this site ranks in search', desc: 'What AEO, GEO, AIO and SXO mean on this site', view: { name: 'search-visibility' } },
 }
 
 export function SiteMapView() {

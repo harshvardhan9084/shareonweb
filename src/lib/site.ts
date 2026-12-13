@@ -56,12 +56,13 @@ export const SITE_TAGLINE = 'Free tools that run on your device — plus live se
 // exception instead of claiming a privacy the catalog does not have.
 export const SITE_INVITE = `ShareOnWeb is a free toolkit of ${LIVE_TOOL_COUNT} browser tools that run on your device — no accounts, no ads — plus live file, screen and call sessions joined with a six-character code. A few tools (the AI ones, the link previewer) make one named server stop; their pages say what is sent. It is built by Harsh Vardhan, who builds whatever you ask for on the request page.`
 
-// The meta description — the owner's exact sentence (R29), unchanged: the
-// same text is the home subheading, so the promise a visitor reads and the
-// promise the SERP shows are one sentence. ~176 characters: inside the
-// window Google renders for descriptions, so no padding words were added.
-export const SITE_DESCRIPTION =
-  'Discover 300+ free online tools for PDF conversion, image editing, video compression, audio processing, file sharing, calculators and developer utilities. No sign-up required.'
+// The meta description — one sentence shared with the home subheading
+// (en.ts home.subline): the promise a visitor reads and the promise the SERP
+// shows stay one sentence (R29). Honesty rule (audit FIX-1): the count must
+// be the live registry number, never "300+", so it derives from
+// LIVE_TOOL_COUNT like every other count on the site (213 today). 156
+// characters: inside the window Google renders for descriptions.
+export const SITE_DESCRIPTION = `I built ${LIVE_TOOL_COUNT} free tools that run in your browser — PDF, image, video and audio tools, file sharing, calculators and developer utilities. No sign-up required.`
 
 // The builder and the public profiles wired into the SEO layer (sameAs in
 // layout JSON-LD, the /links page). Visible chrome carries only the GitHub

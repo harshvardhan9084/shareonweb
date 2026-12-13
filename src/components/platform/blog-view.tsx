@@ -9,6 +9,16 @@ import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { ArrowRight } from 'lucide-react'
 
+// Dates: machines keep the ISO string (the <time dateTime> attribute), people
+// read "13 Dec 2026". English month names on purpose, so the render never
+// depends on the visitor's locale settings.
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+function formatBlogDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : iso
+}
+
 export function BlogView() {
   const navigate = usePlatform((s) => s.navigate)
 
@@ -33,7 +43,7 @@ export function BlogView() {
                 {post.title}
               </h2>
               <span className="text-xs text-muted-foreground">
-                <time dateTime={post.date}>{post.date}</time> · {post.readingMinutes} min
+                <time dateTime={post.date}>{formatBlogDate(post.date)}</time> · {post.readingMinutes} min
               </span>
             </div>
             <p className="mt-2 max-w-[68ch] text-pretty text-sm leading-relaxed text-muted-foreground">

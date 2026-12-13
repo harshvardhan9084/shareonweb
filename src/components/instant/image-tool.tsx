@@ -226,6 +226,13 @@ const LOCK_OFF =
 
 const isImage = (f: File) => f.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name)
 
+// File-discard notice, one flag per tool slug: loaded images live in
+// component state and are destroyed on in-app navigation. Leaving with a
+// batch loaded flags it, so the next visit says what happened instead of
+// showing a bare dropzone that pretends nothing happened. The images
+// themselves are never persisted — the flag is one string.
+const DISCARD_FLAG = 'sow.fileDiscarded.image'
+
 const CHECKER =
   'repeating-conic-gradient(#e7e5e4 0% 25%, #fafaf9 0% 50%) 0 0 / 16px 16px'
 
@@ -535,6 +542,13 @@ export function ImageTool() {
   const [outputs, setOutputs] = useState<OutputImage[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // File-discard notice (see DISCARD_FLAG): shown once when the tool mounts
+  // and the previous visit left images behind.
+  const [discardNotice, setDiscardNotice] = useState(false)
+  // Batch loading notes: non-images skipped by a mixed drop, and the honest
+  // line when a new batch retires existing results.
+  const [skippedNote, setSkippedNote] = useState<string | null>(null)
+  const [batchNotice, setBatchNotice] = useState<string | null>(null)
   // Compare view: one processed file at a time, original under the result.
   const [compareIdx, setCompareIdx] = useState(0)
   const [comparePos, setComparePos] = useState(50)
@@ -704,8 +718,27 @@ export function ImageTool() {
     return () => {
       for (const u of outUrlsRef.current) URL.revokeObjectURL(u)
       bumpBatchEpoch()
+      // Leaving with images loaded destroys them silently — flag it so the
+      // next visit to this tool says so instead of offering a bare dropzone.
+      if (imagesRef.current.length > 0) {
+        try {
+          window.sessionStorage.setItem(DISCARD_FLAG, '1')
+        } catch {
+          // Storage refused; the honest notice is best-effort by design.
+        }
+      }
     }
   }, [bumpBatchEpoch])
+
+  // A flag left by the previous visit means the batch the user loaded then is
+  // gone now — say so above the dropzone, once.
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem(DISCARD_FLAG) === '1') setDiscardNotice(true)
+    } catch {
+      // Storage refused — no notice, nothing else changes.
+    }
+  }, [])
 
   // Reference aspect for the linked width/height fields: the first image in
   // the batch. Encoding itself already derives each file's own height from
@@ -748,22 +781,37 @@ export function ImageTool() {
   }
 
   // Q3 cross-device continue: the first loaded image is what
-    // "Continue on your phone" offers to send through a Drop room; the slot
+  // "Continue on your phone" offers to send through a Drop room; the slot
   // clears when the tool unmounts or the batch empties.
   useEffect(() => {
     if (images[0]) setContinueFile(images[0].file)
     else clearContinueFile()
   }, [images])
   useEffect(() => () => clearContinueFile(), [])
+  const dismissDiscard = () => {
+    setDiscardNotice(false)
+    try {
+      window.sessionStorage.removeItem(DISCARD_FLAG)
+    } catch {
+      // Storage refused — the in-memory dismissal still applies.
+    }
+  }
+
   const handleFiles = useCallback(async (files: File[]) => {
     setError(null)
+    setSkippedNote(null)
+    // Whatever a new batch does, the previous outputs are retired — the
+    // clear itself is honest when there was something to clear.
+    const hadOutputs = outUrlsRef.current.length > 0
     clearOutputs()
+    if (hadOutputs) setBatchNotice('New batch loaded — previous results were cleared.')
     // Settings persist across batches on purpose (the no-re-entry rule): the
     // quality, target format, resize fields and every other control chosen
     // for the previous batch stay armed for this one. The one exception is
     // the crop rectangle below — absolute pixels are geometry of the
     // specific first image, so it is re-seeded from that image's frame.
     const imgs = files.filter(isImage)
+    const skipped = files.filter((f) => !isImage(f)).map((f) => f.name)
     if (!imgs.length) {
       setError('None of those files are images. Drop PNG, JPEG, WebP, GIF or BMP files.')
       return
@@ -791,6 +839,14 @@ export function ImageTool() {
       accepted.push({ file, bitmap })
     }
     if (accepted.length > 0) {
+      // A successful drop also retires the discarded-file notice: the user
+      // is visibly continuing where they left off.
+      setDiscardNotice(false)
+      try {
+        window.sessionStorage.removeItem(DISCARD_FLAG)
+      } catch {
+        // Storage refused — the in-memory dismissal still applies.
+      }
       const next = [...imagesRef.current, ...accepted]
       imagesRef.current = next
       setImages(next)
@@ -811,6 +867,16 @@ export function ImageTool() {
       notes.push(`${undecodable} of the images could not be decoded by this browser.`)
     }
     if (notes.length > 0) setError(notes.join(' '))
+    // Mixed batches: non-images were silently dropped before — name them.
+    if (skipped.length > 0) {
+      setSkippedNote(
+        skipped.length === 1
+          ? `Skipped ${skipped[0]} — not an image.`
+          : skipped.length <= 3
+            ? `Skipped ${skipped.join(', ')} — not images.`
+            : `Skipped ${skipped.slice(0, 3).join(', ')} and ${skipped.length - 3} more — not images.`,
+      )
+    }
   }, [clearOutputs, setSettings])
 
   // Q3 share/launch adoption: files that arrived from outside the app
@@ -839,6 +905,8 @@ export function ImageTool() {
     setImages([])
     clearOutputs()
     setError(null)
+    setSkippedNote(null)
+    setBatchNotice(null)
   }
 
   /** Encode a bitmap to a blob with the current options. Object URLs are
@@ -1109,6 +1177,7 @@ export function ImageTool() {
   async function run() {
     setBusy(true)
     setError(null)
+    setBatchNotice(null)
     const myEpoch = batchEpochRef.current
     const out: OutputImage[] = []
     // URLs minted by an aborted or failed run have no owner — release them.
@@ -1373,6 +1442,25 @@ export function ImageTool() {
     <div>
       {!images.length ? (
         <div>
+          {/* Left-and-come-back honesty: the batch loaded last visit is gone. */}
+          {discardNotice && (
+            <div
+              className="mb-3 flex items-start justify-between gap-3 rounded-xl border bg-card p-3"
+              role="status"
+              data-testid="img-discard-notice"
+            >
+              <p className="text-sm text-muted-foreground">
+                The file you loaded earlier was discarded when you left this page — drop it again to continue.
+              </p>
+              <button
+                type="button"
+                onClick={dismissDiscard}
+                className="shrink-0 text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
           <DropZone
             onFiles={(f) => void handleFiles(f)}
             accept="image/*"
@@ -2001,6 +2089,31 @@ export function ImageTool() {
             </p>
           </div>
         </div>
+      )}
+
+      {/* Batch-loading notes: skipped non-images (dismissible) and the
+          retired-results line, sitting beside the decode/refusal notes. */}
+      {skippedNote && (
+        <div
+          className="mt-3 flex items-start justify-between gap-3 rounded-lg border bg-card px-3 py-2"
+          role="status"
+          data-testid="img-skipped-note"
+        >
+          <p className="text-sm text-muted-foreground">{skippedNote}</p>
+          <button
+            type="button"
+            onClick={() => setSkippedNote(null)}
+            className="shrink-0 text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {batchNotice && (
+        <p role="status" data-testid="img-batch-notice" className="mt-3 rounded-lg border bg-card px-3 py-2 text-sm text-muted-foreground">
+          {batchNotice}
+        </p>
       )}
 
       {error && (

@@ -169,12 +169,8 @@ export function DiscoverView() {
 
   const results = useMemo(() => (query.trim() ? searchApps(query) : []), [query])
   // The combobox popup — the same condition that rendered the list before;
-  // the ARIA wiring reuses it for aria-expanded.
+  // the ARIA wiring below reuses it for aria-expanded/aria-controls.
   const suggestionsOpen = focused && results.length > 0
-  // A panel (suggestion listbox OR the "nothing matches" note) is visible
-  // whenever the field is focused with non-empty text, so that — not
-  // suggestionsOpen alone — is what aria-expanded must report.
-  const searchPanelOpen = focused && query.trim().length > 0
   // Registry-derived numbers are module constants (see the top of the file):
   // the registry never changes at runtime, so recomputing them per render —
   // per keystroke, really — was pure waste.
@@ -196,6 +192,15 @@ export function DiscoverView() {
         setActiveIndex(-1)
       }
     }
+    // FIX-2 layering: the popovers hang under the input, and focus survives
+    // scrolling — when the page scrolled the input behind the sticky header,
+    // the open panel rode up with it. At z-50 it painted over the header
+    // band and its buttons were untouchable on mobile. The popovers now sit
+    // at z-30, BELOW the header's z-40: the header always paints and
+    // hit-tests above them, so a header control is never covered (an
+    // outside click on the header still lands on the control AND closes the
+    // panel via the mousedown listener above — no swallowed clicks, no
+    // focus-state dead zones).
     document.addEventListener('mousedown', onDocMousedown)
     return () => document.removeEventListener('mousedown', onDocMousedown)
   }, [])
@@ -341,8 +346,13 @@ export function DiscoverView() {
                 }}
                 onFocus={() => setFocused(true)}
                 onKeyDown={onSearchKeyDown}
-                aria-expanded={searchPanelOpen}
-                aria-controls={listId}
+                // FIX-2: expanded and controls track the LISTBOX itself. The
+                // zero-results note is a role=status message, not the owned
+                // popup — an earlier round reported expanded=true with the
+                // listbox gone; now expanded is false whenever the listbox
+                // is not in the DOM.
+                aria-expanded={suggestionsOpen}
+                aria-controls={suggestionsOpen ? listId : undefined}
                 aria-autocomplete="list"
                 aria-activedescendant={
                   suggestionsOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined
@@ -362,7 +372,7 @@ export function DiscoverView() {
               {suggestionsOpen && (
                 <ul
                   id={listId}
-                  className="absolute inset-x-0 top-full z-50 mt-2 max-h-80 overflow-y-auto rounded-xl border bg-popover p-1.5 text-left shadow-sm"
+                  className="absolute inset-x-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-xl border bg-popover p-1.5 text-left shadow-sm"
                   role="listbox"
                   aria-label="Matching tools"
                 >
@@ -400,34 +410,29 @@ export function DiscoverView() {
                         role="option"
                         aria-selected={index === activeIndex}
                       >
-                        {app.status === 'live' ? (
-                          // A real href: the browser shows the URL on hover and
-                          // offers "open in new tab" on right/middle click. A
-                          // plain click stays in the SPA; modifier clicks pass
-                          // through to the browser untouched.
-                          <a
-                            {...spaAnchorProps(`/${app.id}`, () => activateSuggestion(app))}
-                            className={itemClass}
-                          >
-                            {inner}
-                          </a>
-                        ) : (
-                          <button
-                            onClick={() => activateSuggestion(app)}
-                            className={itemClass}
-                          >
-                            {inner}
-                          </button>
-                        )}
+                        {/* FIX-2: every row is a real link. The old branch
+                            rendered non-live tools as bare buttons — dead
+                            rows with no href, no hover URL, no context menu.
+                            A plain click opens the app view (a 'soon' tool
+                            shows its honest "where this is headed" state);
+                            the href matches what search-view.tsx result
+                            cards already use. Modifier clicks keep their
+                            native browser behavior. */}
+                        <a
+                          {...spaAnchorProps(`/${app.id}`, () => activateSuggestion(app))}
+                          className={itemClass}
+                        >
+                          {inner}
+                        </a>
                       </li>
                     )
                   })}
                 </ul>
               )}
               {focused && query.trim() && results.length === 0 && (
-                <div role="status" className="absolute inset-x-0 top-full z-50 mt-2 rounded-xl border bg-popover p-4 text-left text-sm text-muted-foreground shadow-sm">
-                  Nothing matches “{query}” yet. The catalog grows around real intentions. Try
-                  “send photos”, “draw together” or “poll”.
+                <div role="status" className="absolute inset-x-0 top-full z-30 mt-2 rounded-xl border bg-popover p-4 text-left text-sm text-muted-foreground shadow-sm">
+                  Nothing matches “{query}” yet — I add tools around what people
+                  actually search for. Try “send photos”, “draw together” or “poll”.
                 </div>
               )}
             </div>
@@ -456,12 +461,16 @@ export function DiscoverView() {
               </ul>
             </nav>
 
-            {/* join row: the product's second door, compact and first-viewport */}
-            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
-              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-                <span className="flex items-center gap-1.5 text-sm font-medium">
-                  <KeyRound className="size-4 text-muted-foreground" aria-hidden="true" /> {t.home.haveCode}
-                </span>
+            {/* join row: the product's second door, compact and first-viewport.
+                FIX-1 (audit): the row's only label was a weak inline "Have a
+                code?" — nothing said the six boxes join a live session. The
+                label is now a small line above the row (one label, not two);
+                the code boxes, status and QR door sit under it. */}
+            <div className="mt-6">
+              <p className="flex items-center gap-1.5 text-sm font-medium">
+                <KeyRound className="size-4 text-muted-foreground" aria-hidden="true" /> {t.home.haveCode}
+              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-3">
                 <CodeInput
                   value={joinCode}
                   onChange={(raw) => {
@@ -474,31 +483,31 @@ export function DiscoverView() {
                   disabled={joining}
                   className="max-w-full"
                 />
+                {joining && (
+                  <p
+                    role="status"
+                    className="flex items-center gap-2 text-xs text-muted-foreground"
+                  >
+                    <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> {t.home.checkingCode}
+                  </p>
+                )}
+                {joinError && (
+                  <p
+                    id="discover-join-error"
+                    role="alert"
+                    className="flex items-start gap-2 text-xs text-destructive"
+                  >
+                    <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                    {joinError}
+                  </p>
+                )}
+                <button
+                  onClick={() => openJoin('', true)}
+                  className="inline-flex items-center rounded-full border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+                >
+                  {t.home.orScanQr}
+                </button>
               </div>
-              {joining && (
-                <p
-                  role="status"
-                  className="flex items-center gap-2 text-xs text-muted-foreground"
-                >
-                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> {t.home.checkingCode}
-                </p>
-              )}
-              {joinError && (
-                <p
-                  id="discover-join-error"
-                  role="alert"
-                  className="flex items-start gap-2 text-xs text-destructive"
-                >
-                  <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                  {joinError}
-                </p>
-              )}
-              <button
-                onClick={() => openJoin('', true)}
-                className="inline-flex items-center rounded-full border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
-              >
-                {t.home.orScanQr}
-              </button>
             </div>
 
         </div>
@@ -578,7 +587,12 @@ export function DiscoverView() {
                 <button
                   key={cat.id}
                   aria-pressed={active}
-                  onClick={() => setActiveCat(cat.id)}
+                  // FIX-2: a pressed-state button must actually toggle. It
+                  // only ever set the category, so pressing the active chip
+                  // again was a no-op — the audit's "un-press" left the grid
+                  // filtered with no way back but the All chip. Pressing the
+                  // active chip now returns to the full catalog.
+                  onClick={() => setActiveCat(active ? 'all' : cat.id)}
                   className={cn(
                     'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
                     active

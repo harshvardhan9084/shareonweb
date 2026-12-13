@@ -241,13 +241,13 @@ export function Header() {
     { label: 'Status', href: '/status', icon: Activity, action: () => navigate({ name: 'status' }) },
     { label: 'Press kit', href: '/press', icon: Megaphone, action: () => navigate({ name: 'press' }) },
     { label: 'Sitemap', href: '/sitemap', icon: ListTree, action: () => navigate({ name: 'site-map' }) },
-    { label: 'Search visibility', href: '/search-visibility', icon: ListTree, action: () => navigate({ name: 'search-visibility' }) },
+    { label: 'How this site ranks in search', href: '/search-visibility', icon: ListTree, action: () => navigate({ name: 'search-visibility' }) },
   ]
 
   const legal = [
     { label: 'Privacy', href: '/privacy', icon: ShieldCheck, action: () => navigate({ name: 'privacy' }) },
     { label: 'Terms', href: '/terms', icon: FileText, action: () => navigate({ name: 'terms' }) },
-    { label: 'Links', href: '/links', icon: LinkIcon, action: () => navigate({ name: 'links' }) },
+    { label: 'My links elsewhere', href: '/links', icon: LinkIcon, action: () => navigate({ name: 'links' }) },
   ]
 
   // The install affordance is ALWAYS present while the app is not installed

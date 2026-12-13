@@ -47,6 +47,16 @@ const POST_TOOL_LINKS: Record<string, string[]> = {
 
 const INLINE_LINK_RE = /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)/g
 
+// Dates: machines keep the ISO string (the <time dateTime> attribute), people
+// read "13 Dec 2026". English month names on purpose, so the render never
+// depends on the visitor's locale settings.
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+function formatBlogDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : iso
+}
+
 const proseLinkClass =
   'font-medium text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:decoration-primary'
 
@@ -154,7 +164,7 @@ export function PostView({ slug }: { slug: string }) {
     <ContentShell
       eyebrow={
         <time dateTime={post.date} className="contents">
-          {post.date} · {post.readingMinutes} min read
+          {formatBlogDate(post.date)} · {post.readingMinutes} min read
         </time>
       }
       title={post.title}

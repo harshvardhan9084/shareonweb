@@ -77,7 +77,7 @@ export const en: Dict = {
       navSectionsAria: 'Categories',
       allThemes: (n) => `All ${n} categories`,
       copyright: (year) =>
-        `© ${year} Harsh Vardhan. ShareOnWeb works device to device — nothing you share is stored beyond the life of its session.`,
+        `© ${year} Harsh Vardhan. ShareOnWeb works device to device — nothing shared outlives its session.`,
       source: 'Source',
       sourceAria: 'ShareOnWeb on GitHub',
       profile: 'Profile',
@@ -89,7 +89,7 @@ export const en: Dict = {
         changelog: 'Changelog',
         roadmap: 'Roadmap',
         pricing: 'Pricing',
-        rate: 'Rate',
+        rate: 'Rate ShareOnWeb',
         requestTool: 'Request a tool',
         contact: 'Contact',
         security: 'Security',
@@ -97,10 +97,10 @@ export const en: Dict = {
         status: 'Status',
         pressKit: 'Press kit',
         sitemap: 'Sitemap',
-        searchVisibility: 'Search visibility',
+        searchVisibility: 'How this site ranks in search',
         privacy: 'Privacy',
         terms: 'Terms',
-        links: 'Links',
+        links: 'My links elsewhere',
       },
       languageToggleLabel: 'हिंदी',
       languageToggleAria: 'Switch the interface language to Hindi',
@@ -111,29 +111,33 @@ export const en: Dict = {
   home: {
     // The owner's exact heading and subheading (R29). The subheading text is
     // also the site's real meta description (SITE_DESCRIPTION) — one sentence,
-    // two surfaces.
+    // two surfaces. Honesty rule (audit FIX-1): the count must be the live
+    // registry number — 213 today, never "300+"; SITE_DESCRIPTION derives it
+    // from LIVE_TOOL_COUNT, this string carries today's count in words.
     heroTitle: 'Free tools to work in browser',
     subline:
-      'Discover 300+ free online tools for PDF conversion, image editing, video compression, audio processing, file sharing, calculators and developer utilities. No sign-up required.',
+      'I built 213 free tools that run in your browser — PDF, image, video and audio tools, file sharing, calculators and developer utilities. No sign-up required.',
     searchPlaceholder: 'Search the tools',
     searchAria: 'Find a tool by describing what you want to do',
     searchButton: 'Search',
     popularLabel: 'Popular:',
-    haveCode: 'Have a code?',
+    haveCode: 'Have a session code? Join it here.',
     orScanQr: 'or scan a QR',
     checkingCode: 'Checking the code…',
     joinErrorFormat:
       'Enter the 6-character code your host shared — it starts with a number, like 7K2-T29.',
     joinErrorFallback: 'Could not join, please try again.',
     headingPinned: 'Pinned tools',
-    pinnedNote: 'your stars, kept on this device only',
+    pinnedNote: 'the tools you starred',
     headingRecent: 'Recently used',
-    recentNote: 'what you opened last — kept on this device only',
+    // The device-only claim lives once, in the FAQ answer ("Where does my
+    // content go?") — the strip notes stay short mentions, not restatements.
+    recentNote: 'what you opened last',
     headingTools: 'The tools',
     toolsNote: 'Free, no account anywhere.',
     headingQuick: 'Got two minutes?',
     quickNote: 'Quick tools for a quick gap. Open, use, close.',
-    headingFaq: 'Questions first-time visitors ask',
+    headingFaq: 'What people ask me before their first run',
   },
   privacy: {
     eyebrow: 'Privacy',

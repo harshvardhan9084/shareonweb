@@ -252,6 +252,10 @@ export function SessionView({ session }: { session: SessionInfo }) {
   const [handoffImport, setHandoffImport] = useState<{ artifact: HandoffArtifact; trimmedStrokes: number } | null>(null)
   const [handoffError, setHandoffError] = useState<string | null>(null)
   const handoffInputRef = useRef<HTMLInputElement | null>(null)
+  // The room code chip in the header — the clipboard fallback selects its
+  // text when the browser refuses programmatic copy, so manual copy is one
+  // keystroke instead of a re-type.
+  const codeChipRef = useRef<HTMLSpanElement | null>(null)
   // Replay seeds: imported content reaches THIS device's panels through the
   // same snapshot-derived props the panels already re-seed from, while the
   // paced wire replay carries it to the relay and the other participants.
@@ -1267,11 +1271,32 @@ export function SessionView({ session }: { session: SessionInfo }) {
     [session.code, setActiveSession, addRecent],
   )
 
+  // Clipboard fallback: when the browser refuses programmatic copy, put the
+  // code under the selection so "copy manually" is one keystroke (Ctrl/Cmd-C)
+  // instead of a re-type. A Range selection over the chip survives even when
+  // the Share popover is covering it.
+  function selectSessionCode() {
+    const el = codeChipRef.current
+    if (!el) return
+    try {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const selection = window.getSelection()
+      selection?.removeAllRanges()
+      selection?.addRange(range)
+    } catch {
+      // Selection is best-effort; the toast copy is still honest.
+    }
+  }
+
   function copyText(value: string, label: string) {
     navigator.clipboard
       .writeText(value)
       .then(() => toast.success(`${label} copied.`))
-      .catch(() => toast.error('Your browser blocked clipboard access, copy manually instead.'))
+      .catch(() => {
+        if (value === session.code) selectSessionCode()
+        toast.error('Your browser blocked clipboard access, copy manually instead.')
+      })
   }
 
   // Handoff seeds merge into the same snapshot-derived props the panels
@@ -1563,7 +1588,9 @@ export function SessionView({ session }: { session: SessionInfo }) {
               aria-label={`Copy session code ${code}`}
               title="Copy code"
             >
-              <span className="block font-mono text-lg font-semibold tracking-[0.25em] sm:text-xl">
+              {/* The page's central object: big, bold, mono — selected
+                  automatically as the clipboard fallback (see copyText). */}
+              <span ref={codeChipRef} className="block font-mono text-2xl font-bold tracking-wide">
                 {code}
               </span>
               <span className="mt-0.5 flex items-center justify-center gap-1 text-[10px] text-muted-foreground group-hover:text-foreground">

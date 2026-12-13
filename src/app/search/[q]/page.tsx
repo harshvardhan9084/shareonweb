@@ -16,7 +16,7 @@
 // real HTML with the results in it.
 
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { AppShell } from '@/components/platform/app-shell'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 import { matchTools, searchSeeds, unslugifyQuery } from '@/lib/search-seeds'
@@ -94,7 +94,15 @@ function searchOg(query: string, slug: string, matchCount: number): Metadata['op
 }
 
 export default async function SearchPage({ params }: { params: Promise<{ q: string }> }) {
-  const { q: slug } = await params
+  const { q: rawSlug } = await params
+  // Case-forgiving like /[slug] (FIX-2): /search/PDF redirects to /search/pdf
+  // instead of 404ing. Trim, lowercase, and redirect only when the canonical
+  // form actually differs and passes the same slug rule validated below —
+  // genuinely invalid input (>60 chars, disallowed characters) still 404s.
+  // Plain redirect(), the same helper /[slug]/page.tsx uses for its case
+  // canonicalization, so both namespaces behave identically.
+  const slug = rawSlug.trim().toLowerCase()
+  if (slug !== rawSlug && /^[a-z0-9-]{1,60}$/.test(slug)) redirect(`/search/${slug}`)
   if (!/^[a-z0-9-]{1,60}$/.test(slug)) notFound()
   const query = unslugifyQuery(slug)
   if (!query) notFound()

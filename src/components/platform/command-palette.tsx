@@ -150,7 +150,7 @@ export function CommandPalette() {
   const allLiveApps = getLiveApps()
   const liveApps = allLiveApps.slice(0, PALETTE_TOOL_CAP)
   // R28: the person's own tools lead the palette — pinned first, then the
-  // recently opened, capped so the group stays scannable. Empty until the
+  // recently opened, capped so the two groups stay scannable. Empty until the
   // shell's boot hydrate has run, which is always before a palette can open.
   const pinned = useToolHistory((s) => s.pinned)
   const recent = useToolHistory((s) => s.recent)
@@ -213,44 +213,50 @@ export function CommandPalette() {
 
         {showYours && (
           <>
-            <CommandGroup heading="Your tools">
-              {pinned.slice(0, 4).map((id) => {
-                const app = APPS.find((a) => a.id === id)
-                if (!app) return null
-                return (
-                  <CommandItem
-                    key={`pin-${id}`}
-                    value={`your pinned ${app.name} ${app.tagline} ${id}`}
-                    onSelect={() => {
-                      setOpen(false)
-                      openApp(id)
-                    }}
-                  >
-                    <AppIcon name={app.icon} className="size-4 text-primary" />
-                    <span className="text-sm">{app.name}</span>
-                    <Star className="ml-auto size-3 fill-current text-primary" aria-hidden="true" />
-                  </CommandItem>
-                )
-              })}
-              {recentOnly.map((id) => {
-                const app = APPS.find((a) => a.id === id)
-                if (!app) return null
-                return (
-                  <CommandItem
-                    key={`recent-${id}`}
-                    value={`your recent ${app.name} ${app.tagline} ${id}`}
-                    onSelect={() => {
-                      setOpen(false)
-                      openApp(id)
-                    }}
-                  >
-                    <AppIcon name={app.icon} className="size-4 text-primary" />
-                    <span className="text-sm">{app.name}</span>
-                    <Clock className="ml-auto size-3 text-muted-foreground" aria-hidden="true" />
-                  </CommandItem>
-                )
-              })}
-            </CommandGroup>
+            {pinned.length > 0 && (
+              <CommandGroup heading="Pinned tools">
+                {pinned.slice(0, 4).map((id) => {
+                  const app = APPS.find((a) => a.id === id)
+                  if (!app) return null
+                  return (
+                    <CommandItem
+                      key={`pin-${id}`}
+                      value={`your pinned ${app.name} ${app.tagline} ${id}`}
+                      onSelect={() => {
+                        setOpen(false)
+                        openApp(id)
+                      }}
+                    >
+                      <AppIcon name={app.icon} className="size-4 text-primary" />
+                      <span className="text-sm">{app.name}</span>
+                      <Star className="ml-auto size-3 fill-current text-primary" aria-hidden="true" />
+                    </CommandItem>
+                  )
+                })}
+              </CommandGroup>
+            )}
+            {recentOnly.length > 0 && (
+              <CommandGroup heading="Recently used">
+                {recentOnly.map((id) => {
+                  const app = APPS.find((a) => a.id === id)
+                  if (!app) return null
+                  return (
+                    <CommandItem
+                      key={`recent-${id}`}
+                      value={`your recent ${app.name} ${app.tagline} ${id}`}
+                      onSelect={() => {
+                        setOpen(false)
+                        openApp(id)
+                      }}
+                    >
+                      <AppIcon name={app.icon} className="size-4 text-primary" />
+                      <span className="text-sm">{app.name}</span>
+                      <Clock className="ml-auto size-3 text-muted-foreground" aria-hidden="true" />
+                    </CommandItem>
+                  )
+                })}
+              </CommandGroup>
+            )}
             <CommandSeparator />
           </>
         )}
