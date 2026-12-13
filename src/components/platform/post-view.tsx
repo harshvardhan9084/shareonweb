@@ -1,13 +1,18 @@
 'use client'
 
 // /blog/<slug> — one essay, rendered from src/lib/blog.ts (the same source
-// the server page uses for its Article JSON-LD).
+// the server page uses for its Article JSON-LD). R30: paragraphs, list items
+// and the intro may carry Markdown-style [label](/path) inline links —
+// internal paths navigate in-app through parsePath, https:// links (repeatrank.com,
+// the GitHub profile) open in a new tab; sections may carry code blocks; lists
+// render mono (shortcut sheets) or plain (prose bullets) via listStyle.
 
+import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { ContentShell, ProseH2, ProseP, ProseUL } from '@/components/platform/content-shell'
 import { POSTS, getPost } from '@/lib/blog'
 import { RelatedBox, type RelatedEntry } from '@/components/platform/related-box'
-import { usePlatform } from '@/lib/store'
+import { usePlatform, parsePath } from '@/lib/store'
 import { getApp } from '@/lib/registry'
 import { AppIcon } from '@/components/platform/app-icon'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
@@ -19,6 +24,74 @@ const POST_TOOL_LINKS: Record<string, string[]> = {
   'why-every-tool-runs-on-your-device': ['zip', 'image', 'pdf', 'encrypt', 'share'],
   'use-shareonweb-without-a-mouse': ['share', 'notepad', 'calculator', 'qr', 'password'],
   'how-a-tool-ships': ['share', 'call', 'screen'],
+  'move-files-phone-to-laptop': ['share', 'call', 'screen', 'notepad', 'present'],
+  'every-pdf-job-in-one-tab': ['pdf', 'compress-pdf', 'pdf-to-image', 'images-to-pdf', 'document-scanner'],
+  'the-image-pile-problem': ['image', 'batch-resize', 'batch-convert', 'watermark', 'exif-studio'],
+  'video-editing-without-the-upload': ['video-studio', 'video-mute', 'gif', 'gif-loop', 'frame-grab'],
+  'audio-work-in-a-tab': ['audio', 'ringtone-trimmer', 'audio-normalizer', 'recorder', 'spectrogram'],
+  'the-security-shelf': ['encrypt', 'password', 'hash', 'totp', 'meta-scrub'],
+  'qr-codes-that-earn-their-ink': ['qr', 'barcode', 'barcode-reader', 'vcard', 'calendar-link'],
+  'the-developer-bench': ['json', 'regex', 'sql-playground', 'api-tester', 'jwt'],
+  'where-your-content-goes': ['doc-summarizer', 'chat-with-pdf', 'speed-test', 'og-preview', 'device-test'],
+  'install-it-keep-it-offline': ['image', 'json', 'password', 'convert-units', 'timer'],
+  'built-for-exam-week': ['flashcards', 'quiz-generator', 'citation-generator', 'math-solver', 'study-planner'],
+  'writing-tools-that-read-your-writing': ['char-counter', 'readability', 'diff', 'markdown', 'unicode-inspector'],
+  'paperwork-for-a-one-person-business': ['invoice', 'quotation', 'mini-crm', 'expense-tracker', 'resume'],
+  'search-that-matches-what-you-meant': ['qr', 'gif', 'vcard', 'json', 'share'],
+  'how-the-catalog-is-organized': ['share', 'image', 'json', 'qr', 'calculator'],
+  'web-syntax-cheat-sheet': ['html-css-playground', 'json', 'regex', 'sql-playground', 'css-tools'],
+  'repeat-rank-my-second-site': ['flashcards', 'study-planner', 'quiz-generator', 'math-solver', 'doc-summarizer'],
+  'what-a-website-can-see-about-you': ['device-test', 'html-css-playground'],
+  'your-browser-is-a-real-computer': ['sql-playground', 'video-studio', 'ocr-studio', 'bg-remove'],
+}
+
+const INLINE_LINK_RE = /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)/g
+
+const proseLinkClass =
+  'font-medium text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:decoration-primary'
+
+// Renders one paragraph, list item or intro string with its [label](href)
+// inline links. Internal hrefs keep the SPA click — the browser sees the real
+// path on hover and modifier-clicks open a tab like any anchor; external
+// https links open in a new tab.
+function InlineText({ text }: { text: string }) {
+  const navigate = usePlatform((s) => s.navigate)
+  const nodes: ReactNode[] = []
+  let last = 0
+  for (const match of text.matchAll(INLINE_LINK_RE)) {
+    const start = match.index ?? 0
+    if (start > last) nodes.push(text.slice(last, start))
+    const [, label, href] = match
+    if (href.startsWith('http')) {
+      nodes.push(
+        <a
+          key={nodes.length}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={proseLinkClass}
+        >
+          {label}
+        </a>,
+      )
+    } else {
+      const view = parsePath(href)
+      nodes.push(
+        <a
+          key={nodes.length}
+          {...spaAnchorProps(href, () => {
+            if (view) navigate(view)
+          })}
+          className={proseLinkClass}
+        >
+          {label}
+        </a>,
+      )
+    }
+    last = start + match[0].length
+  }
+  if (last < text.length) nodes.push(text.slice(last))
+  return <>{nodes}</>
 }
 
 export function PostView({ slug }: { slug: string }) {
@@ -85,21 +158,42 @@ export function PostView({ slug }: { slug: string }) {
         </time>
       }
       title={post.title}
-      description={post.intro}
+      description={post.description}
     >
+      {/* The intro renders as the lead paragraph — the short description above
+          it is the SERP line, and the intro carries the post's own links. */}
+      <ProseP className="text-[1.02em] text-foreground/85">
+        <InlineText text={post.intro} />
+      </ProseP>
+
       {post.sections.map((section, i) => (
         <section key={i} className="space-y-4">
           {section.heading && <ProseH2>{section.heading}</ProseH2>}
           {section.paragraphs?.map((p, j) => (
-            <ProseP key={j}>{p}</ProseP>
+            <ProseP key={j}>
+              <InlineText text={p} />
+            </ProseP>
+          ))}
+          {section.code?.map((block, k) => (
+            <pre
+              key={k}
+              className="overflow-x-auto rounded-xl border bg-muted/40 p-4 font-mono text-xs leading-relaxed text-foreground/90"
+            >
+              <code>{block}</code>
+            </pre>
           ))}
           {section.list && (
             <ProseUL
-              items={section.list.map((item, j) => (
-                <span key={j} className="font-mono text-[0.925em] text-foreground/90">
-                  {item}
-                </span>
-              ))}
+              items={section.list.map((item, j) => {
+                const inline = <InlineText text={item} />
+                return (section.listStyle ?? 'mono') === 'mono' ? (
+                  <span key={j} className="font-mono text-[0.925em] text-foreground/90">
+                    {inline}
+                  </span>
+                ) : (
+                  <span key={j}>{inline}</span>
+                )
+              })}
             />
           )}
         </section>
