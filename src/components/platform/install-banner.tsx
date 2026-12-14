@@ -34,7 +34,7 @@ export function InstallBanner() {
   return (
     <section
       aria-label="Install ShareOnWeb"
-      className="sow-rise-in relative mx-auto mt-8 max-w-3xl"
+      className="sow-rise-in relative mt-8 max-w-3xl"
     >
       {/* Space reservation would need cookies; the transform reveal keeps the
           pop from jumping. (bannerVisible flips once the install probe settles

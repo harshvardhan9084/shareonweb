@@ -10,7 +10,8 @@
 // the ones the tools actually use. Nothing here is asserted that the source
 // code cannot back up.
 
-import { ContentShell, ProseH2, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
+import type { ReactNode } from 'react'
+import { ContentShell, ProseH2, ProseH3, ProseP, ProseUL, ProseMeta } from '@/components/platform/content-shell'
 import { SITE_RELATED } from '@/lib/related-links'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
@@ -19,6 +20,36 @@ import { useLanguage, useT } from '@/lib/i18n/store'
 import type { PrivacySectionKey } from '@/lib/i18n/types'
 
 const LINK = 'font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground'
+
+// Storage keys render as inline code, not body text: a tokenizer over the
+// exact same strings — no copy changes, only the wrapping. One capture
+// group, so every odd split part below is a matched key.
+const KEY_RE =
+  /(\b(?:sow|relay|kontivo)[-a-z0-9<>.]*[a-z0-9>-]|\.sowroom\.json)/gi
+const KEY_CODE = 'rounded bg-muted/40 px-1 py-0.5 font-mono text-[14px]'
+
+function keyed(text: string): ReactNode {
+  // The bare "theme" key reads as prose unless pinned out by hand.
+  if (text.startsWith('theme:')) {
+    return (
+      <>
+        <code className={KEY_CODE}>theme</code>
+        {keyed(text.slice('theme:'.length))}
+      </>
+    )
+  }
+  return text
+    .split(KEY_RE)
+    .map((part, i) =>
+      i % 2 === 1 ? (
+        <code key={i} className={KEY_CODE}>
+          {part}
+        </code>
+      ) : (
+        part
+      ),
+    )
+}
 
 // The 15 numbered sections, in order. Only the ids and the dictionary keys
 // live here — the labels come from the i18n dictionary (privacy.sections),
@@ -63,12 +94,17 @@ export function PrivacyView() {
       title={t.privacy.title}
       description={t.privacy.description}
     >
-      <nav aria-label="On this page" className="rounded-xl border bg-card p-4">
+      <nav id="toc" aria-label="On this page" className="rounded-xl border bg-card p-4">
         <p className="text-sm font-semibold text-foreground">{t.privacy.tocTitle}</p>
-        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+        {/* TOC rows are 44px tap targets at body size — fifteen 18px links
+            was too fine a target for a page this long. */}
+        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
           {SECTIONS.map((s, i) => (
-            <li key={s.id} className="text-sm">
-              <a href={`#${s.id}`} className={LINK}>
+            <li key={s.id}>
+              <a
+                href={`#${s.id}`}
+                className={`inline-flex min-h-[44px] items-center text-base ${LINK}`}
+              >
                 {i + 1}. {t.privacy.sections[s.key]}
               </a>
             </li>
@@ -78,8 +114,8 @@ export function PrivacyView() {
 
       <div className="space-y-4">
         <ProseH2 id="p-1">{sectionHeading(1, 'p1')}</ProseH2>
-        <ProseP>{t.privacy.introP1}</ProseP>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">{t.privacy.introP1}</ProseP>
+        <ProseP className="max-w-[70ch]">
           {t.privacy.introP2Before}
           <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
             github.com/harshvardhan9084/shareonweb
@@ -97,9 +133,9 @@ export function PrivacyView() {
 
       <div className="space-y-4">
         <ProseH2 id="p-2">{sectionHeading(2, 'p2')}</ProseH2>
-        <ProseP>{t.privacy.s2p1}</ProseP>
-        <ProseP>{t.privacy.s2p2}</ProseP>
-        <ProseP>{t.privacy.s2p3}</ProseP>
+        <ProseP className="max-w-[70ch]">{t.privacy.s2p1}</ProseP>
+        <ProseP className="max-w-[70ch]">{t.privacy.s2p2}</ProseP>
+        <ProseP className="max-w-[70ch]">{t.privacy.s2p3}</ProseP>
         {/* Q4 honest disclosure, rendered only while the interface is Hindi:
             the sections below have not been human-reviewed, and the English
             text stays authoritative. In English nothing renders and nothing
@@ -113,10 +149,11 @@ export function PrivacyView() {
 
       <div className="space-y-4">
         <ProseH2 id="p-3">{sectionHeading(3, 'p3')}</ProseH2>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           The absence list is the most important part of this policy, so it comes
           early and plainly:
         </ProseP>
+        <div className="max-w-[70ch]">
         <ProseUL
           items={[
             'No accounts, so no names, email addresses, phone numbers or passwords are ever asked for anywhere in the product.',
@@ -127,7 +164,8 @@ export function PrivacyView() {
             'No sale or sharing of data with data brokers, because for the instant tools the site never receives any data to sell.',
           ]}
         />
-        <ProseP>
+        </div>
+        <ProseP className="max-w-[70ch]">
           If one of these ever changes, this section changes with it, and the date at
           the top of the page moves.
         </ProseP>
@@ -135,7 +173,7 @@ export function PrivacyView() {
 
       <div className="space-y-4">
         <ProseH2 id="p-4">{sectionHeading(4, 'p4')}</ProseH2>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           Most instant tools compute locally. Zipping a folder, compressing or
           converting an image, hashing a file to verify a download, formatting JSON,
           generating QR codes and barcodes, converting units, every calculator, the
@@ -144,7 +182,7 @@ export function PrivacyView() {
           tab. Your files and text are processed in the browser and stay in the
           browser. Close the tab and there is nothing left to clean up.
         </ProseP>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           A tool that genuinely needs the network says so on its own page, before
           you run anything. The full list of instant tools with a network step, so
           this section stays checkable: the nine AI gateway tools read your file or text
@@ -165,20 +203,20 @@ export function PrivacyView() {
 
       <div className="space-y-4">
         <ProseH2 id="p-5">{sectionHeading(5, 'p5')}</ProseH2>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           Two strangers’ browsers cannot find each other without help, so a live
           session starts with a registry call: the server allocates a six-character
           code and stores a small session row containing the code, which tool the
           session is for, an optional title you set, the creation time, the expiry
           time (24 hours) and a closed flag.
         </ProseP>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           Joining connects your browser to the relay over an encrypted connection.
           The relay handles signaling: which participants are in the room (your
           display name and device type), and the technical hand-off that lets browsers
           set up their own direct connections.
         </ProseP>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           In file, text and collaboration sessions, the relay also holds the room
           state so late joiners and reconnects stay in sync: shared text items, chat
           messages, whiteboard strokes, polls, the shared note, and files that
@@ -189,7 +227,7 @@ export function PrivacyView() {
           unencrypted data at rest, though the connections to and from the relay are
           encrypted in transit.
         </ProseP>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           Screen sharing and calls are different: the browsers connect directly to
           each other over WebRTC, and the media is encrypted by the browser itself,
           because every WebRTC peer connection uses DTLS encryption as the standard
@@ -197,7 +235,7 @@ export function PrivacyView() {
           servers help the browsers discover a network path, which means those servers
           see your IP address during a call or screen share.
         </ProseP>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           Everything expires with the session. The code stops working 24 hours after
           creation and its data is deleted; a room with nobody in it is swept sooner,
           after 2 hours empty. The practical rule for you: do not put anything into a
@@ -207,28 +245,54 @@ export function PrivacyView() {
 
       <div className="space-y-4">
         <ProseH2 id="p-6">{sectionHeading(6, 'p6')}</ProseH2>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           The site keeps preferences and drafts in your browser’s localStorage. These
           stay on your device until you clear them, and no server copy exists to
           delete. Here is the complete list of keys the code actually writes, with
           what each one keeps:
         </ProseP>
+        <ProseH3>Session keys</ProseH3>
+        <div className="max-w-[70ch]">
         <ProseUL
           items={[
             'sow.recent.v1: your recent session codes (code, tool, timestamps, optional label), capped at 20, shown on the My Sessions page.',
             'sow.profile.name: the display name you type for sessions.',
-            'theme: your light or dark choice, written by the theme library.',
-            'sow.pwa.dismissedUntil: when you dismissed the install prompt, so it stops asking.',
-            'sow.rating.v1: the rating you leave on the Rate page; it lives in this browser only.',
-            'kontivo-resume-draft: your Resume Builder draft, autosaved as you type. The name is kept from an earlier version of the codebase on purpose, so saved drafts survive.',
-            'kontivo-checklist-v1: your Checklist tool items, saved the same way.',
             'sow.loc.v1: your settings for the live location panel in sessions.',
             'sow.audio.profile: your audio processing choices for calls.',
             'sow.share.mode.v1: the last Share tab you chose (Text, Files or Folder), so the next session opens there; kept on this device only.',
             'sow.notes.<code> (plus sow.notes.tmp while you wait in the lobby before joining) and sow.present.notes.<code>: notes you write in a call or a presentation, keyed by session code, kept on your device and never transmitted.',
+          ].map(keyed)}
+        />
+        </div>
+
+        <ProseH3>Draft keys</ProseH3>
+        <div className="max-w-[70ch]">
+        <ProseUL
+          items={[
+            'kontivo-resume-draft: your Resume Builder draft, autosaved as you type. The name is kept from an earlier version of the codebase on purpose, so saved drafts survive.',
+            'kontivo-checklist-v1: your Checklist tool items, saved the same way.',
             'The business and instant tools autosave their drafts locally as sow-<tool>-v1 — mini-crm (sow-mini-crm-v1), quotation (sow-quotes-v1), appointment scheduler (sow-appt-v1), expense tracker, inventory manager, payment reminder, proposal builder, profit & loss (sow-pl-v1), study planner, mind map, flowchart, invoice, time card, vCard, calendar link, chart maker, citation list, SQL playground, HTML CSS JS Playground (sow-playground-v1), Markdown editor (sow-markdown-v1), the text kit (sow-text-kit-v1), regex studio (sow-regex-v1), code formatter (sow-beautify-v1), Morse (sow-morse-v1), binary converter (sow-binary-v1), font changer (sow-font-changer-v1) and API tester (sow-api-tester-v1). Each draft lives in this browser only and never uploads. The Q5 text tools draft the same way: readability (sow-readability-draft-v1), accent remover (sow-accent-remover-draft-v1), char counter (sow-char-counter-draft-v1), hashtag remover (sow-hashtag-remover-draft-v1) and voice notes (sow-voice-notes-draft-v1, your dictated transcript). The Q6 batch drafts these inputs: url encode (sow-url-encode-draft-v1), HTML entities (sow-html-entities-draft-v1), epoch (sow-epoch-draft-v1), recipe converter (sow-recipe-units-draft-v1), case converter (sow-case-convert-draft-v1), coordinates (sow-coords-draft-v1), GTIN check (sow-gtin-check-draft-v1), DataMatrix (sow-datamatrix-draft-v1), Aztec (sow-aztec-draft-v1), the log viewer\u2019s pasted text (sow-log-view-text-v1) and the SVG viewer\u2019s pasted markup (sow-svg-view-markup-v1) — each in this browser only and never uploaded.',
             'Eight of the AI tools autosave your input and the last answer the same way (sow-<tool>-v1: translator, document summarizer, email assistant, grammar studio, math solver, quiz generator, flashcards, meeting notes) so an accidental reload does not lose work — Chat with PDF keeps nothing between visits, and neither does Alt Text Generator: no image, no answer, and its consent checkbox is never remembered. The text itself still travels to the AI gateway per run; the draft never leaves the device.',
+          ].map(keyed)}
+        />
+        </div>
+
+        <ProseH3>Settings keys</ProseH3>
+        <div className="max-w-[70ch]">
+        <ProseUL
+          items={[
             'Every instant tool keeps its control panel under sow-<tool>-settings-v1 (image, watermark, meme, favicon, signature, palette, bgremove, upscale, svgconvert, color, barcode, qr, ocr, pdf, compresspdf, pdftoimage, pdftext, imagestopdf, pdfview, officeview, epubview, audio, soundtools, recorder, tts, videostudio, gif, framegrab, sleep, csv, diff, encode, hash, zip, archive, metascrub, filetools, dupfinder, hashbatch, spreadsheet, todo, json, jsontots, csstools, pxrem, jwt, uuid, cron, metatags, ogpreview, emoji, lorem, picker, n2w, fakedata, wordfreq, stats, typingtest, calculator, convertunits, datecalc, duedate, timezone, quadratic, percentage, fraction, loan, bmi, orm, pace, salary, fuelcost, grade, timer, screenlight, videotoaudio, videomute, videospeed, videorotate, videocrop, videosizeresize, videofps, videojoin, videoreverse, videoloop, videosubtitles, framestovideo, videometadata, videowatermark, gifloop, xmlformat, yamlformat, tomlformat, jsontocsv, csvtojson, delimiterswap, jsonschema, jsondiff, sqlformat, capturegroups, markdowntable, relationaldata, duotone, posterize, vignette, filmgrain, autocrop, blurregion, imageblend, stickersheet, alttext, documentscanner, businesscard, whiteboardcapture) — the choices you last made: format, quality, units, toggles, sort orders. Files, audio, video and document contents are never in these keys, and the tools whose input is itself a secret keep nothing at all (password, encrypt, cipher, password strength, card validator; hash, encode, JWT, barcode and QR keep options only, never the payload). The Q5 tools join with their ids spelled the way their keys spell them: sow-ringtone-trimmer-settings-v1, sow-audio-normalizer-settings-v1, sow-audio-fade-settings-v1, sow-voice-changer-settings-v1, sow-spectrogram-settings-v1, sow-audio-visualizer-settings-v1, sow-voice-notes-settings-v1, sow-tts-export-settings-v1, sow-readability-settings-v1, sow-overlap-check-settings-v1, sow-accent-remover-settings-v1, sow-char-counter-settings-v1, sow-hashtag-generator-settings-v1, sow-hashtag-remover-settings-v1, sow-emoji-translator-settings-v1, sow-unicode-inspector-settings-v1, sow-review-check-settings-v1, sow-batch-resize-settings-v1, sow-batch-convert-settings-v1 and sow-exif-studio-settings-v1 — again control choices only; the audio, batch and EXIF tools never place a file, a waveform or a transcript in these keys. The Q6 tools continue the list: sow-barcode-reader-settings-v1, sow-gtin-check-settings-v1, sow-datamatrix-settings-v1, sow-aztec-settings-v1, sow-url-encode-settings-v1, sow-html-entities-settings-v1, sow-epoch-settings-v1, sow-recipe-units-settings-v1, sow-case-convert-settings-v1, sow-coords-settings-v1, sow-totp-settings-v1, sow-hmac-signer-settings-v1, sow-shamir-settings-v1, sow-hex-view-settings-v1, sow-font-view-settings-v1, sow-log-view-settings-v1, sow-svg-view-settings-v1, sow-eml-view-settings-v1 and sow-midi-view-settings-v1 — control choices only, and the crypto ones (2FA generator, HMAC signer, secret split) keep just the numeric defaults like digits and share counts, never a secret, a key or a share; steganography keeps nothing at all.',
+          ].map(keyed)}
+        />
+        </div>
+
+        <ProseH3>Preferences and history keys</ProseH3>
+        <div className="max-w-[70ch]">
+        <ProseUL
+          items={[
+            'theme: your light or dark choice, written by the theme library.',
+            'sow.pwa.dismissedUntil: when you dismissed the install prompt, so it stops asking.',
+            'sow.rating.v1: the rating you leave on the Rate page; it lives in this browser only.',
             'sow-speed-units-v1: your Mbps / MB/s display choice for the speed test — a preference, not content.',
             'sow-speed-history-v1: your last five completed speed-test runs — the download and upload numbers and when they ran — so the history list survives a reload. Measured numbers only, and no server copy.',
             'sow-arcade-snake-best and sow-arcade-flappy-best: your best scores in the Mini Arcade games (Snake and Flappy), kept on this device. sow-arcade-settings-v1: your picker preferences (last game and speed) used only when a game link has no deep link of its own.',
@@ -236,10 +300,11 @@ export function PrivacyView() {
             'sow.tools.recent.v1 and sow.tools.pinned.v1: the tools you have opened and the ones you starred, capped at 12 each, shown as Recently used and Pinned tools on Discover. A list of tool names, nothing else.',
             'sow.language.v1: your interface-language choice (English or the machine-drafted Hindi), so the site opens in it again. A single word — nothing you type on any page is in this key, and the translation status is disclosed wherever the language is shown.',
             'sow-ai-usage-v1: the on-device tally of your AI runs that draws the free daily quota meter. It is a local count, not a server record.',
-          ]}
+          ].map(keyed)}
         />
-        <ProseP>
-          A few legacy keys (relay.recent.v1, relay.profile.name, sow.pwa.dismissed)
+        </div>
+        <ProseP className="max-w-[70ch]">
+          {keyed(`A few legacy keys (relay.recent.v1, relay.profile.name, sow.pwa.dismissed)
           are read once to migrate older data and are removed when found. The
           renamed AI quota key, kontivo-ai-usage, works the same way with one
           difference: it is read as a fallback so a count saved under it continues
@@ -252,10 +317,10 @@ export function PrivacyView() {
           freshly generated password once — from the strength checker to the
           password generator — and is removed as soon as it is read. All
           three vanish when the tab closes. Clearing your
-          browser’s site data removes every item above in one step.
+          browser’s site data removes every item above in one step.`)}
         </ProseP>
-        <ProseP>
-          Two Q3 additions hold no localStorage at all. The OS share target
+        <ProseP className="max-w-[70ch]">
+          {keyed(`Two Q3 additions hold no localStorage at all. The OS share target
           (an installed app on Android or Chromium desktop) and the PWA file
           launch place files in a short-lived service-worker cache slot
           (sow-share-inbox-v1) until the Share tab or the matching tool claims
@@ -271,14 +336,14 @@ export function PrivacyView() {
           the opposite of an upload: the session’s strokes, notes or code are
           handed to you as one .sowroom.json file on your device, and opening
           it later replays them through the normal protocol — the relay only
-          ever sees what a live session already saw.
+          ever sees what a live session already saw.`)}
         </ProseP>
       </div>
 
       <div className="space-y-4">
         <ProseH2 id="p-7">{sectionHeading(7, 'p7')}</ProseH2>
         {/* keep in sync with VERSION in public/sw.js */}
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           In production builds the site registers a service worker (the shell
           cache is versioned — v26 as of this writing; the current value is
           always at the top of public/sw.js) to make the product work
@@ -288,7 +353,7 @@ export function PrivacyView() {
           time you open it. A repeat visit still opens instantly on a weak network and an
           installed app opens with no connection at all.
         </ProseP>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           Live traffic is never touched: session links, the relay socket and every API
           call pass straight through. A session link opened offline shows an honest
           offline page, never a fake room. When a new worker version activates, it
@@ -299,10 +364,11 @@ export function PrivacyView() {
 
       <div className="space-y-4">
         <ProseH2 id="p-8">{sectionHeading(8, 'p8')}</ProseH2>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           The honest list of every place a third party can be involved, beyond the
           hosting itself:
         </ProseP>
+        <div className="max-w-[70ch]">
         <ProseUL
           items={[
             'Background removal: the AI model, about 80 MB fetched once, comes from the vendor’s CDN and is then cached by your browser. Your image is segmented in your tab and never uploads.',
@@ -315,18 +381,19 @@ export function PrivacyView() {
             'Search consoles: the page head carries Google and Bing site-verification meta tags. They prove to those consoles that the site owner controls the domain; they are plain meta tags, not cookies and not tracking.',
           ]}
         />
+        </div>
       </div>
 
       <div className="space-y-4">
         <ProseH2 id="p-9">{sectionHeading(9, 'p9')}</ProseH2>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           Session registry rows and room state live at most 24 hours from session
           creation, then are deleted at expiry. A room nobody is in is swept after 2
           hours empty, and closing a session ends it immediately. The hosted stores
           behind the relay use matching expiry times, so nothing lingers past the
           session contract.
         </ProseP>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           The localStorage keys in section 6 stay on your device until you clear
           them; nothing expires behind your back and nothing is uploaded from them.
           The service worker cache holds the app’s own files until a new version
@@ -336,10 +403,11 @@ export function PrivacyView() {
 
       <div className="space-y-4">
         <ProseH2 id="p-10">{sectionHeading(10, 'p10')}</ProseH2>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           There is no account to delete and no profile to export or correct, because
           no identity data exists. The choices that matter are all in your hands:
         </ProseP>
+        <div className="max-w-[70ch]">
         <ProseUL
           items={[
             'Clear your browser’s site data to remove every localStorage key listed in section 6 at once; the My Sessions page also has its own control for clearing your recent list.',
@@ -348,7 +416,8 @@ export function PrivacyView() {
             'Use the tools knowing almost every instant one sends nothing, and read a tool’s own page when it discloses a network touchpoint — the AI tools and the link previewer are the ones that do.',
           ]}
         />
-        <ProseP>
+        </div>
+        <ProseP className="max-w-[70ch]">
           If you have a question that this page does not answer, the{' '}
           <a
             {...spaAnchorProps('/contact', () => navigate({ name: 'contact' }))}
@@ -362,13 +431,13 @@ export function PrivacyView() {
 
       <div className="space-y-4">
         <ProseH2 id="p-11">{sectionHeading(11, 'p11')}</ProseH2>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           The service does not knowingly collect personal data from children, because
           it does not knowingly collect personal data from anyone. There is no age
           gate, because there is nothing to gate; no birthdate, name or contact
           detail is ever requested.
         </ProseP>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           Live sessions are the one place a young person can meet people they do not
           know, so parental guidance is genuinely good practice here. A parent or
           guardian can review the same tools and clear the browser storage in one
@@ -378,14 +447,14 @@ export function PrivacyView() {
 
       <div className="space-y-4">
         <ProseH2 id="p-12">{sectionHeading(12, 'p12')}</ProseH2>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           What is in place: transport encryption for the site and the relay, WebRTC
           media encrypted by the browser itself, six-character session codes that
           expire, and a data floor that keeps nothing at rest beyond the 24 hour
           session window. Since most of the product never touches a server and the
           rest deletes itself, there is no large database to breach.
         </ProseP>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           The honest limits: this is a solo project. There is no SOC 2 report, no ISO
           certification and no security team, and the relay holds session room content
           unencrypted at rest, as section 5 states plainly. The strongest control is
@@ -393,7 +462,7 @@ export function PrivacyView() {
           which lets anyone compare these claims with the actual behavior line by
           line.
         </ProseP>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           If you find a security problem, report it through the{' '}
           <a
             {...spaAnchorProps('/contact', () => navigate({ name: 'contact' }))}
@@ -407,13 +476,13 @@ export function PrivacyView() {
 
       <div className="space-y-4">
         <ProseH2 id="p-13">{sectionHeading(13, 'p13')}</ProseH2>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           The website and the relay run on commercial hosting platforms that operate
           in several regions, so the session registry rows and room state described in
           section 5 may be processed in a country different from yours. Where they
           run is a deployment fact, and the code does not pin it down.
         </ProseP>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           The main safeguard is minimization: almost every instant tool sends
           nothing at all, and the few server-assisted ones send only what their page
           names — the AI tools’ extracted text and the link previewer’s URL — with
@@ -424,7 +493,7 @@ export function PrivacyView() {
 
       <div className="space-y-4">
         <ProseH2 id="p-14">{sectionHeading(14, 'p14')}</ProseH2>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           The date at the top of the page moves whenever this policy changes, and
           material changes also get an entry in the{' '}
           <a
@@ -436,7 +505,7 @@ export function PrivacyView() {
           . The date is the version: if the policy you read and the date you see
           disagree with an older copy you saved, this page is the current one.
         </ProseP>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           If a change makes a tool behave differently with your data, that tool’s own
           page says so too, because the disclosures belong where the behavior lives.
         </ProseP>
@@ -444,7 +513,7 @@ export function PrivacyView() {
 
       <div className="space-y-4">
         <ProseH2 id="p-15">{sectionHeading(15, 'p15')}</ProseH2>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           Questions about this policy, or a privacy concern with a specific tool? The{' '}
           <a
             {...spaAnchorProps('/contact', () => navigate({ name: 'contact' }))}
@@ -474,6 +543,13 @@ export function PrivacyView() {
           .
         </ProseMeta>
       </div>
+
+      <a
+        href="#toc"
+        className="inline-flex min-h-[44px] items-center text-xs text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        ↑ Back to top
+      </a>
     </ContentShell>
   )
 }

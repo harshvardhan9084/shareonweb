@@ -32,12 +32,12 @@ export function AboutView() {
       description={`ShareOnWeb is my answer: ${liveCount} practical tools plus live sessions between devices — built by me, Harsh Vardhan, run without accounts, and priced at exactly nothing.`}
     >
       <div className="space-y-4">
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           Hi, I'm Harsh Vardhan — and I want to tell you why this site exists, in my own
           words, because "who made this and why can I trust it" is a fair question to ask
           of any website.
         </ProseP>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           The premise is simple. Most everyday jobs — zipping a folder, compressing a
           photo for a form, hashing a download, making a QR code — do not need a server,
           an account, or an ad. They need a bit of code and your own device. So nearly
@@ -49,7 +49,7 @@ export function AboutView() {
           never leave your laptop. When you generate a password, my servers could not
           see it even if they wanted to — no server is involved.
         </ProseP>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           The second half of the product is for the jobs that genuinely need two
           devices: moving files from your phone to your laptop, sharing a screen,
           making a quick call, sketching on the same whiteboard. Those run as live
@@ -68,14 +68,14 @@ export function AboutView() {
 
       <div className="space-y-4">
         <ProseH2>My story: from two games in 11th grade to this site</ProseH2>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           I started building in 2023, during 11th grade. That summer I published my
           first website and put two games on Google Play — a 2D car racer where you
           dodge oncoming traffic, and a 3D ball simulator with levels and challenges.
           They were small, but seeing strangers play something I made changed what I
           wanted to do with my time.
         </ProseP>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           Since then I have shipped more than fourteen projects across Android, web and
           games, every one built from scratch — raw Kotlin, HTML/CSS/JS, Python. A
           block-based notes workspace with AI chat. A family-tree app with real-time
@@ -86,7 +86,7 @@ export function AboutView() {
           how people actually hold their phones, where real interfaces break, and why
           the best feature of any tool is that it simply works.
         </ProseP>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           In 2025 I finished Class 12, shipped six Android apps, and started my B.Tech
           in AI &amp; ML. And I made a decision that explains everything you are looking
           at: I shifted from building what I felt like, to building what people actually
@@ -99,7 +99,7 @@ export function AboutView() {
 
       <div className="space-y-4">
         <ProseH2>Who builds it, and how to check my work</ProseH2>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           One person builds and runs ShareOnWeb: me. I design it, I write the code, I
           read the bug reports, I write the changelog you can date-check against the
           repository. The full source is public — the Next.js app, the relay service
@@ -113,14 +113,14 @@ export function AboutView() {
               <Github className="size-4" aria-hidden="true" /> This project on GitHub
             </a>
           </Button>
-          <Button variant="outline" className="bg-transparent" asChild>
+          <Button variant="outline" className="bg-transparent underline decoration-primary/50 underline-offset-4 hover:decoration-primary" asChild>
             <a href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer">
               <Github className="size-4" aria-hidden="true" /> My GitHub profile
             </a>
           </Button>
           {/* R29 (owner directive): Repeat Rank — my other product — gets its
               link wherever the page can naturally carry it. */}
-          <Button variant="outline" className="bg-transparent" asChild>
+          <Button variant="outline" className="bg-transparent underline decoration-primary/50 underline-offset-4 hover:decoration-primary" asChild>
             <a
               href="https://repeatrank.com"
               target="_blank"
@@ -130,7 +130,7 @@ export function AboutView() {
               <GraduationCap className="size-4" aria-hidden="true" /> My other product: Repeat Rank
             </a>
           </Button>
-          <Button variant="outline" className="bg-transparent" asChild>
+          <Button variant="outline" className="bg-transparent underline decoration-primary/50 underline-offset-4 hover:decoration-primary" asChild>
             <a
               {...spaAnchorProps('/links', () => navigate({ name: 'links' }))}
             >
@@ -142,6 +142,7 @@ export function AboutView() {
 
       <div className="space-y-4">
         <ProseH2>What I believe a tool owes you</ProseH2>
+        <div className="max-w-[70ch]">
         <ProseUL
           items={[
             'It works before it explains. Every tool here opens ready to use — the action is the first thing on the page, not a lecture about the action.',
@@ -151,7 +152,8 @@ export function AboutView() {
             'It stays honest. When a result is approximate, the tool says so. When something is a stylized preview, it is labeled as one.',
           ]}
         />
-        <ProseP>
+        </div>
+        <ProseP className="max-w-[70ch]">
           In return, I ask small things: rate the site if it earns it, suggest what is
           missing — the catalog grows around real intentions, yours included — and star
           the repository if the source helped you. Those are the signals that keep a
@@ -161,7 +163,7 @@ export function AboutView() {
 
       <div className="space-y-4">
         <ProseH3>One more thing</ProseH3>
-        <ProseP>
+        <ProseP className="max-w-[70ch]">
           The name is the promise, and I chose it twice: sharing, on the web, between
           your own devices. ShareOnWeb is an independent project, not affiliated with
           any company. If something here breaks or feels wrong, I want to hear it

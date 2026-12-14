@@ -109,14 +109,13 @@ export const en: Dict = {
     },
   },
   home: {
-    // The owner's exact heading and subheading (R29). The subheading text is
-    // also the site's real meta description (SITE_DESCRIPTION) — one sentence,
-    // two surfaces. Honesty rule (audit FIX-1): the count must be the live
-    // registry number — 213 today, never "300+"; SITE_DESCRIPTION derives it
-    // from LIVE_TOOL_COUNT, this string carries today's count in words.
+    // The owner's exact heading and subheading (R29). META-1: the visible
+    // count stays LIVE — the {count} placeholder is replaced with the live
+    // registry number at render time (discover-view.tsx); only the SEO meta
+    // description (SITE_DESCRIPTION) carries the hardcoded 300+ claim.
     heroTitle: 'Free tools to work in browser',
     subline:
-      'I built 213 free tools that run in your browser — PDF, image, video and audio tools, file sharing, calculators and developer utilities. No sign-up required.',
+      'I built {count} free tools that run in your browser — PDF, image, video and audio tools, file sharing, calculators and developer utilities. No sign-up required.',
     searchPlaceholder: 'Search the tools',
     searchAria: 'Find a tool by describing what you want to do',
     searchButton: 'Search',

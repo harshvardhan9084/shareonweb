@@ -266,7 +266,7 @@ export function syncTitle(v: View) {
     title = `All ${CATEGORIES.length} themes · ${SITE_NAME}`
   } else if (v.name === 'category') {
     const cat = getCategory(v.categoryId as never)
-    title = `${cat.label} tools · ${SITE_NAME}`
+    title = `${cat.label.replace(/\s+tools?\s*$/i, '').trim()} tools · ${SITE_NAME}`
   } else if (v.name === 'session') {
     title = 'Join a ShareOnWeb session'
   } else if (v.name === 'sessions') {

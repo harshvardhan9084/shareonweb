@@ -258,7 +258,19 @@ export default function RootLayout({
         <ThemeProvider>
           {children}
           <SwRegister />
-          <Toaster position="top-center" richColors closeButton />
+          {/* bottom-right, docked above the iOS home indicator (viewportFit:
+              cover) — top-center toasts landed over form rows on phones. */}
+          <Toaster
+            position="bottom-right"
+            richColors
+            closeButton
+            offset={{
+              bottom: "calc(env(safe-area-inset-bottom) + 16px)",
+              right: "16px",
+              top: "16px",
+              left: "16px",
+            }}
+          />
         </ThemeProvider>
       </body>
     </html>

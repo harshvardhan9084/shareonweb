@@ -40,6 +40,20 @@ export interface ProofPairProps {
 
 type Layout = 'compare' | 'side-by-side'
 
+// Proof panes (tool-page audit): the preview surface is a token-derived
+// checkerboard — the muted surface with 6% ink tiles — instead of flat
+// muted, so transparency reads as such and a white page (the compressor's
+// output) still separates from the pane in both themes. The 1px outline is
+// ink at low alpha (stronger than the hairline border token in dark, where
+// the old border vanished against the tile).
+const PANE_STYLE: React.CSSProperties = {
+  backgroundColor: 'var(--muted)',
+  backgroundImage:
+    'repeating-conic-gradient(color-mix(in oklch, var(--foreground) 6%, transparent) 0% 25%, transparent 0% 50%)',
+  backgroundSize: '16px 16px',
+}
+const PANE_OUTLINE = 'border-foreground/20 dark:border-foreground/30'
+
 export function ProofPair({
   beforeUrl,
   afterUrl,
@@ -78,15 +92,25 @@ export function ProofPair({
       <div ref={frameRef} tabIndex={0} className={className} role="group" aria-label={alt ?? 'Before and after comparison'}>
         <div className="grid gap-3 sm:grid-cols-2">
           <figure className="min-w-0">
-            <img src={beforeUrl} alt={`${beforeLabel}${alt ? ` — ${alt}` : ''}`} className="max-h-80 w-full rounded-lg border bg-muted object-contain" />
-            <figcaption className="mt-1.5 text-xs text-muted-foreground">
+            <img
+              src={beforeUrl}
+              alt={`${beforeLabel}${alt ? ` — ${alt}` : ''}`}
+              className={`max-h-80 w-full rounded-lg border object-contain ${PANE_OUTLINE}`}
+              style={PANE_STYLE}
+            />
+            <figcaption className="mt-3 text-[13px] text-muted-foreground">
               {beforeLabel}
               {beforeMeta ? ` · ${beforeMeta}` : ''}
             </figcaption>
           </figure>
           <figure className="min-w-0">
-            <img src={afterUrl} alt={`${afterLabel}${alt ? ` — ${alt}` : ''}`} className="max-h-80 w-full rounded-lg border bg-muted object-contain" />
-            <figcaption className="mt-1.5 text-xs text-muted-foreground">
+            <img
+              src={afterUrl}
+              alt={`${afterLabel}${alt ? ` — ${alt}` : ''}`}
+              className={`max-h-80 w-full rounded-lg border object-contain ${PANE_OUTLINE}`}
+              style={PANE_STYLE}
+            />
+            <figcaption className="mt-3 text-[13px] text-muted-foreground">
               {afterLabel}
               {afterMeta ? ` · ${afterMeta}` : ''}
             </figcaption>
@@ -104,7 +128,8 @@ export function ProofPair({
   return (
     <div ref={frameRef} tabIndex={0} className={className} role="group" aria-label={alt ?? 'Before and after comparison'}>
       <div
-        className="relative select-none overflow-hidden rounded-lg border bg-muted"
+        className={`relative select-none overflow-hidden rounded-lg border ${PANE_OUTLINE}`}
+        style={PANE_STYLE}
         onPointerDown={(e) => {
           const rect = e.currentTarget.getBoundingClientRect()
           if (rect.width > 0) setPos(Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100)))
@@ -150,16 +175,16 @@ export function ProofPair({
           style={{ touchAction: 'none' }}
         />
 
-        <span className="pointer-events-none absolute left-2 top-2 rounded-full bg-background/85 px-2 py-0.5 text-[11px] font-medium text-foreground">
+        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-background/85 px-2.5 py-0.5 text-[13px] font-medium text-foreground">
           {beforeLabel}
         </span>
-        <span className="pointer-events-none absolute right-2 top-2 rounded-full bg-background/85 px-2 py-0.5 text-[11px] font-medium text-foreground">
+        <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-background/85 px-2.5 py-0.5 text-[13px] font-medium text-foreground">
           {afterLabel}
         </span>
       </div>
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           {beforeMeta || afterMeta ? (
             <>
               {beforeLabel}: {beforeMeta ?? '—'} · {afterLabel}: {afterMeta ?? '—'}

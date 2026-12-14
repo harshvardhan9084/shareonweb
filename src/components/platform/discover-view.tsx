@@ -1,8 +1,9 @@
 'use client'
 
-// Discover — the index. One column: the owner's heading and subheading, the
-// search, the code row, the personal strips (pinned, recently used) and the
-// catalog — every tool listed by name and one line, grouped by the R29
+// Discover — the index. The owner's heading and subheading, the search, the
+// join-code card (the hero's right column from lg up), the personal strips
+// (pinned, recently used) and the catalog — every tool listed by name and
+// one line, grouped by the R29
 // categories rebuilt from the tools themselves. The hero badge, the demo
 // card, the dark stance band, the three-steps section, the one-line privacy
 // strip and the closing CTA box were all removed at the owner's direction
@@ -28,6 +29,7 @@ import {
   type AppDef,
 } from '@/lib/registry'
 import { HOME_FAQS } from '@/lib/seo'
+import { LIVE_TOOL_COUNT } from '@/lib/site'
 import { fetchSession } from '@/lib/api'
 import { normalizeCode } from '@/lib/code'
 import { Button } from '@/components/ui/button'
@@ -70,6 +72,33 @@ const MOOD_ROW_APPS = MOOD_ROW_IDS.flatMap((id) => {
   return app && app.status === 'live' ? [app] : []
 })
 
+// Visual audit (search panel): the rows highlight the part of the label that
+// matched. The engine scores tokens (TF-IDF), so the visual range is computed
+// here — the trimmed query inside the name, falling back to the tagline.
+function Marked({ text, query }: { text: string; query: string }) {
+  const needle = query.trim().toLowerCase()
+  const at = needle ? text.toLowerCase().indexOf(needle) : -1
+  if (at < 0) return <>{text}</>
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark className="bg-transparent font-semibold text-foreground">
+        {text.slice(at, at + needle.length)}
+      </mark>
+      {text.slice(at + needle.length)}
+    </>
+  )
+}
+
+// Visual audit (chip rail): on select, walk the pressed chip to the
+// horizontal center of its rail so the active filter never rests clipped at
+// the edge on narrow screens. block:'nearest' keeps the page itself from
+// jumping; the motion respects the OS reduced-motion setting.
+function centerChipInRail(el: HTMLElement) {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduced ? 'auto' : 'smooth' })
+}
+
 // R21: the tool card, shared by the category grid and the "AI tools" tab —
 // one definition so the AI badge lands everywhere the same way. A real anchor
 // with the tool's own path: the URL shows in the status bar on hover and the
@@ -85,11 +114,14 @@ const ToolCard = memo(function ToolCard({ app, openApp }: { app: AppDef; openApp
   const live = app.status === 'live'
   const body = (
     <>
-      <span className="flex items-center gap-2 text-sm font-medium leading-snug">
-        {app.name}
+      {/* Visual audit: titles truncate (no wrapping rows) and the title area
+          holds a shared min height so rows in one grid line share it; the
+          10px badges read too small — text-xs. */}
+      <span className="flex min-h-[2.5rem] items-center gap-2 text-sm font-medium leading-snug">
+        <span className="min-w-0 truncate">{app.name}</span>
         {app.ai && (
           <span
-            className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary"
+            className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-primary/10 px-1 py-0.5 text-xs font-semibold text-primary"
             title="AI-powered"
           >
             <Sparkles className="size-2.5" aria-hidden="true" />
@@ -97,12 +129,12 @@ const ToolCard = memo(function ToolCard({ app, openApp }: { app: AppDef; openApp
           </span>
         )}
         {!live && (
-          <span className="inline-flex shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+          <span className="inline-flex shrink-0 rounded-full bg-muted px-1 py-0.5 text-xs font-medium text-muted-foreground">
             Planned
           </span>
         )}
       </span>
-      <span className="mt-1 block truncate text-xs text-muted-foreground">{app.tagline}</span>
+      <span className="mt-1 block truncate text-xs leading-[1.45] text-muted-foreground">{app.tagline}</span>
     </>
   )
   const rowClass =
@@ -307,170 +339,193 @@ export function DiscoverView() {
   return (
     <div>
       {/* ------------------------------------------------------------- hero */}
-      {/* One column: the heading, the subheading, the search and the code
-          row — the working controls first, nothing else competes. R29 (owner):
-          the badge, the demo card and every explainer band are gone; the
-          catalog and the FAQ carry the rest of the story. */}
+      {/* From lg up the hero is two columns: the working search on the left,
+          the join-code card on the right — the right quarter of the 1280px
+          row is no longer dead space. Below lg the blocks stack in the same
+          order as before. R29 (owner): the badge, the demo card and every
+          explainer band are gone; the catalog and the FAQ carry the story. */}
       <section className="relative isolate overflow-hidden border-b">
         <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-9 sm:pb-16 sm:pt-12">
-          <h1 className="max-w-[26ch] font-display text-[clamp(2.3rem,5.4vw,3.9rem)] font-bold leading-[1.04] tracking-[-0.02em]">
-            {t.home.heroTitle}
-          </h1>
-          <p className="mt-4 max-w-[64ch] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {t.home.subline}
-          </p>
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-8">
+            <div className="min-w-0">
+              <h1 className="max-w-[26ch] font-display text-[clamp(2.3rem,5.4vw,3.5rem)] font-bold leading-[1.04] tracking-[-0.02em]">
+                {t.home.heroTitle}
+              </h1>
+              <p className="mt-4 max-w-[64ch] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+                {t.home.subline.replace('{count}', String(LIVE_TOOL_COUNT))}
+              </p>
 
-          {/* the search: the hero's main object, filled button inside.
-              ARIA combobox per the APG pattern: the input owns the listbox
-              below (expanded/controls/activedescendant), arrows move the
-              highlight, Enter activates it, Escape closes. */}
-            <div
-              ref={searchRef}
-              className="relative mt-7 max-w-xl"
-              onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) closeSuggestions()
-              }}
-            >
-              <Search
-                className="pointer-events-none absolute left-4.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <input
-                id="tool-search"
-                type="search"
-                role="combobox"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value)
-                  setActiveIndex(-1)
+              {/* the search: the hero's main object, filled button inside.
+                  ARIA combobox per the APG pattern: the input owns the listbox
+                  below (expanded/controls/activedescendant), arrows move the
+                  highlight, Enter activates it, Escape closes. */}
+              <div
+                ref={searchRef}
+                className="relative mt-7 max-w-xl"
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) closeSuggestions()
                 }}
-                onFocus={() => setFocused(true)}
-                onKeyDown={onSearchKeyDown}
-                // FIX-2: expanded and controls track the LISTBOX itself. The
-                // zero-results note is a role=status message, not the owned
-                // popup — an earlier round reported expanded=true with the
-                // listbox gone; now expanded is false whenever the listbox
-                // is not in the DOM.
-                aria-expanded={suggestionsOpen}
-                aria-controls={suggestionsOpen ? listId : undefined}
-                aria-autocomplete="list"
-                aria-activedescendant={
-                  suggestionsOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined
-                }
-                placeholder={t.home.searchPlaceholder}
-                aria-label={t.home.searchAria}
-                className="h-13 w-full rounded-full border bg-card py-3.5 pl-12 pr-24 text-base shadow-none transition-colors placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring sm:pr-32 sm:text-[15px]"
-              />
-              <Button
-                size="lg"
-                className="absolute right-1.5 top-1/2 h-10 -translate-y-1/2 gap-1.5 rounded-full px-4 sm:px-5"
-                onClick={openSearchPage}
               >
-                {t.home.searchButton}
-                <ArrowRight className="hidden size-4 sm:block" aria-hidden="true" />
-              </Button>
-              {suggestionsOpen && (
-                <ul
-                  id={listId}
-                  className="absolute inset-x-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-xl border bg-popover p-1.5 text-left shadow-sm"
-                  role="listbox"
-                  aria-label="Matching tools"
+                <Search
+                  className="pointer-events-none absolute left-4.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <input
+                  id="tool-search"
+                  type="search"
+                  role="combobox"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value)
+                    setActiveIndex(-1)
+                  }}
+                  onFocus={() => setFocused(true)}
+                  onKeyDown={onSearchKeyDown}
+                  // FIX-2: expanded and controls track the LISTBOX itself. The
+                  // zero-results note is a role=status message, not the owned
+                  // popup — an earlier round reported expanded=true with the
+                  // listbox gone; now expanded is false whenever the listbox
+                  // is not in the DOM.
+                  aria-expanded={suggestionsOpen}
+                  aria-controls={suggestionsOpen ? listId : undefined}
+                  aria-autocomplete="list"
+                  aria-activedescendant={
+                    suggestionsOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined
+                  }
+                  placeholder={t.home.searchPlaceholder}
+                  aria-label={t.home.searchAria}
+                  className="h-13 w-full rounded-full border bg-card py-3.5 pl-12 pr-24 text-base shadow-none transition-colors placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring sm:pr-32 sm:text-[15px]"
+                />
+                <Button
+                  size="lg"
+                  className="absolute right-1.5 top-1/2 h-10 -translate-y-1/2 gap-1.5 rounded-full px-4 sm:px-5"
+                  onClick={openSearchPage}
                 >
-                  {results.map((app, index) => {
-                    const inner = (
-                      <>
-                        <AppIcon
-                          name={app.icon}
-                          className={cn(
-                            'size-4 shrink-0',
-                            app.status === 'live' ? 'text-primary' : 'text-muted-foreground',
-                          )}
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span className="flex items-center gap-2 text-sm font-medium">
-                            {app.name}
-                            {app.status !== 'live' && (
-                              <span className="text-xs font-normal text-muted-foreground">
-                                planned
+                  {t.home.searchButton}
+                  <ArrowRight className="hidden size-4 sm:block" aria-hidden="true" />
+                </Button>
+                {suggestionsOpen && (
+                  <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-xl border bg-popover text-left shadow-sm">
+                    <ul
+                      id={listId}
+                      className="max-h-80 overflow-y-auto p-1.5"
+                      role="listbox"
+                      aria-label="Matching tools"
+                    >
+                      {results.map((app, index) => {
+                        const inner = (
+                          <>
+                            <AppIcon
+                              name={app.icon}
+                              className={cn(
+                                'size-4 shrink-0',
+                                app.status === 'live' ? 'text-primary' : 'text-muted-foreground',
+                              )}
+                            />
+                            <span className="min-w-0 flex-1">
+                              <span className="flex items-center gap-2 text-sm font-medium">
+                                <Marked text={app.name} query={query} />
+                                {app.status !== 'live' && (
+                                  <span className="text-xs font-normal text-muted-foreground">
+                                    planned
+                                  </span>
+                                )}
                               </span>
-                            )}
-                          </span>
-                          <span className="block truncate text-xs text-muted-foreground">
-                            {app.tagline}
-                          </span>
-                        </span>
-                      </>
-                    )
-                    const itemClass =
-                      'flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors hover:bg-accent active:bg-muted motion-reduce:transition-none'
-                    return (
-                      <li
-                        key={app.id}
-                        id={optionId(index)}
-                        role="option"
-                        aria-selected={index === activeIndex}
-                      >
-                        {/* FIX-2: every row is a real link. The old branch
-                            rendered non-live tools as bare buttons — dead
-                            rows with no href, no hover URL, no context menu.
-                            A plain click opens the app view (a 'soon' tool
-                            shows its honest "where this is headed" state);
-                            the href matches what search-view.tsx result
-                            cards already use. Modifier clicks keep their
-                            native browser behavior. */}
+                              <span className="block truncate text-xs leading-[1.45] text-muted-foreground">
+                                <Marked text={app.tagline} query={query} />
+                              </span>
+                            </span>
+                          </>
+                        )
+                        const itemClass =
+                          'flex w-full items-center gap-3 rounded-md px-2.5 py-2.5 text-left transition-colors hover:bg-accent active:bg-muted motion-reduce:transition-none'
+                        return (
+                          <li
+                            key={app.id}
+                            id={optionId(index)}
+                            role="option"
+                            aria-selected={index === activeIndex}
+                          >
+                            {/* FIX-2: every row is a real link. The old branch
+                                rendered non-live tools as bare buttons — dead
+                                rows with no href, no hover URL, no context
+                                menu. A plain click opens the app view (a
+                                'soon' tool shows its honest "where this is
+                                headed" state); the href matches what
+                                search-view.tsx result cards already use.
+                                Modifier clicks keep their native browser
+                                behavior. */}
+                            <a
+                              {...spaAnchorProps(`/${app.id}`, () => activateSuggestion(app))}
+                              className={itemClass}
+                            >
+                              {inner}
+                            </a>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                    <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">
+                      ↑↓ navigate · ↵ open · esc close
+                    </p>
+                  </div>
+                )}
+                {focused && query.trim() && results.length === 0 && (
+                  <div role="status" className="absolute inset-x-0 top-full z-30 mt-2 rounded-xl border bg-popover p-4 text-left text-sm text-muted-foreground shadow-sm">
+                    Nothing matches “{query}” yet — I add tools around what people
+                    actually search for. Try “send photos”, “draw together” or “poll”.
+                  </div>
+                )}
+              </div>
+              <p className="mt-2.5 text-sm text-muted-foreground">
+                Try “send photos”, “compress images” or “poll the room” — or browse the shelf below.
+              </p>
+
+              {/* R17 search-SEO mesh: every chip is a real /search/<q> page —
+                  server-rendered, crawlable, with genuine matching tools. The
+                  strip seeds Google's long-tail (the owner's keyword idea) and
+                  doubles as one-tap shortcuts for people. */}
+              <nav
+                aria-label="Popular searches"
+                className={cn(
+                  'mt-3 flex items-center gap-x-2 text-sm',
+                  // while a suggestion panel (results or the zero-results
+                  // note) overlaps this row, hide it — pills painted through
+                  // the panel read as a glitch
+                  focused && Boolean(query.trim()) && 'invisible',
+                )}
+              >
+                <span className="shrink-0 text-muted-foreground">{t.home.popularLabel}</span>
+                {/* one row that scrolls — never a tag cloud on narrow screens;
+                    the right-edge fade marks the chip the row cuts off */}
+                <div className="relative min-w-0 flex-1 after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-14 after:bg-gradient-to-l after:from-background after:to-transparent after:content-['']">
+                  <ul className="flex flex-nowrap items-center gap-x-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none]">
+                    {POPULAR_SEEDS().map((seed) => (
+                      <li key={seed} className="shrink-0">
                         <a
-                          {...spaAnchorProps(`/${app.id}`, () => activateSuggestion(app))}
-                          className={itemClass}
+                          href={`/search/${seed}`}
+                          className="inline-block whitespace-nowrap rounded-full border bg-card px-3 py-1 text-xs font-medium text-foreground hover:border-primary/40 hover:bg-accent"
                         >
-                          {inner}
+                          {seed.replace(/-/g, ' ')}
                         </a>
                       </li>
-                    )
-                  })}
-                </ul>
-              )}
-              {focused && query.trim() && results.length === 0 && (
-                <div role="status" className="absolute inset-x-0 top-full z-30 mt-2 rounded-xl border bg-popover p-4 text-left text-sm text-muted-foreground shadow-sm">
-                  Nothing matches “{query}” yet — I add tools around what people
-                  actually search for. Try “send photos”, “draw together” or “poll”.
+                    ))}
+                  </ul>
                 </div>
-              )}
+              </nav>
+
             </div>
-            <p className="mt-2.5 text-sm text-muted-foreground">
-              Try “send photos”, “compress images” or “poll the room” — or browse the shelf below.
-            </p>
 
-            {/* R17 search-SEO mesh: every chip is a real /search/<q> page —
-                server-rendered, crawlable, with genuine matching tools. The
-                strip seeds Google's long-tail (the owner's keyword idea) and
-                doubles as one-tap shortcuts for people. */}
-            <nav className="mt-3 flex items-center gap-x-2 text-sm" aria-label="Popular searches">
-              <span className="shrink-0 text-muted-foreground">{t.home.popularLabel}</span>
-              {/* one row that scrolls — never a tag cloud on narrow screens */}
-              <ul className="flex min-w-0 flex-1 flex-nowrap items-center gap-x-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none]">
-                {POPULAR_SEEDS().map((seed) => (
-                  <li key={seed} className="shrink-0">
-                    <a
-                      href={`/search/${seed}`}
-                      className="inline-block whitespace-nowrap rounded-full border bg-card px-3 py-1 text-xs font-medium text-foreground hover:border-primary/40 hover:bg-accent"
-                    >
-                      {seed.replace(/-/g, ' ')}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
-            {/* join row: the product's second door, compact and first-viewport.
-                FIX-1 (audit): the row's only label was a weak inline "Have a
-                code?" — nothing said the six boxes join a live session. The
-                label is now a small line above the row (one label, not two);
-                the code boxes, status and QR door sit under it. */}
-            <div className="mt-6">
+            {/* join card: the product's second door, compact and
+                first-viewport. FIX-1 (audit) moved it into the hero's right
+                column from lg up — a card beside the search instead of a row
+                below it; below lg it stays the stacked row it always was. One
+                label line; the code boxes, status and QR door under it. */}
+            <div className="mt-6 lg:mt-0 lg:rounded-xl lg:border lg:bg-card lg:p-4">
               <p className="flex items-center gap-1.5 text-sm font-medium">
                 <KeyRound className="size-4 text-muted-foreground" aria-hidden="true" /> {t.home.haveCode}
               </p>
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-3">
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-3 lg:flex-col lg:items-start">
                 <CodeInput
                   value={joinCode}
                   onChange={(raw) => {
@@ -481,7 +536,7 @@ export function DiscoverView() {
                   invalid={Boolean(joinError)}
                   errorId={joinError ? 'discover-join-error' : undefined}
                   disabled={joining}
-                  className="max-w-full"
+                  className="max-w-full lg:gap-1.5 [&_input]:ring-1 [&_input]:ring-inset [&_input]:ring-border dark:[&_input]:ring-white/25 lg:[&_input]:size-10 [&_span]:h-auto [&_span]:w-auto [&_span]:bg-transparent [&_span]:font-semibold [&_span]:text-lg [&_span]:leading-none [&_span]:text-muted-foreground [&_span]:after:content-['–']"
                 />
                 {joining && (
                   <p
@@ -503,13 +558,13 @@ export function DiscoverView() {
                 )}
                 <button
                   onClick={() => openJoin('', true)}
-                  className="inline-flex items-center rounded-full border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+                  className="inline-flex h-12 items-center self-center rounded-full border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none lg:h-10 lg:w-full lg:justify-center"
                 >
                   {t.home.orScanQr}
                 </button>
               </div>
             </div>
-
+          </div>
         </div>
       </section>
 
@@ -541,7 +596,7 @@ export function DiscoverView() {
                 header — WCAG 2.2 2.4.11; scroll-padding-top covers it too. */}
             <h2
               id="the-tools"
-              className="scroll-mt-20 font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
+              className="scroll-mt-20 font-display text-2xl font-semibold tracking-[-0.02em] sm:text-3xl"
             >
               {t.home.headingTools}
             </h2>
@@ -551,68 +606,80 @@ export function DiscoverView() {
           {/* category rail: filter the grid (the reference directory's chip
               row). These are toggle filters, not tabs — no tablist roles, just
               pressed-state buttons (arrow keys would fight horizontal scroll
-              here; Tab works like on every chip row). */}
-          <div
-            role="group"
-            aria-label="Tool categories"
-            className="mt-5 flex gap-2 overflow-x-auto pb-1.5"
-          >
-            <button
-              aria-pressed={activeCat === 'all'}
-              onClick={() => setActiveCat('all')}
-              className={cn(
-                'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
-                activeCat === 'all'
-                  ? 'bg-primary font-medium text-primary-foreground'
-                  : 'border bg-card text-foreground hover:bg-accent',
-              )}
+              here; Tab works like on every chip row). The wrapper adds the
+              right-edge fade that marks the chip the row cuts off; the
+              scroller itself keeps its native scrollbar. */}
+          <div className="relative mt-5 after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-14 after:bg-gradient-to-l after:from-background after:to-transparent after:content-['']">
+            <div
+              role="group"
+              aria-label="Tool categories"
+              className="flex gap-2 overflow-x-auto pb-1.5"
             >
-              All tools
-              <span
+              <button
+                aria-pressed={activeCat === 'all'}
+                onClick={(e) => {
+                  setActiveCat('all')
+                  centerChipInRail(e.currentTarget)
+                }}
                 className={cn(
-                  'text-xs',
-                  activeCat === 'all' ? 'text-primary-foreground' : 'text-muted-foreground',
+                  'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
+                  activeCat === 'all'
+                    ? 'bg-primary font-medium text-primary-foreground'
+                    : 'border bg-card text-foreground hover:bg-accent',
                 )}
               >
-                {liveCount}
-              </span>
-            </button>
-            {/* R23: the AI tab is a real category now — the registry's 'ai'
-                theme, first in CATEGORIES — so it renders from the same map
-                as every other theme, same prominence, honest count. */}
-            {CATEGORIES.map((cat) => {
-              const active = activeCat === cat.id
-              const count = LIVE_APPS_BY_CATEGORY.get(cat.id)?.length ?? 0
-              return (
-                <button
-                  key={cat.id}
-                  aria-pressed={active}
-                  // FIX-2: a pressed-state button must actually toggle. It
-                  // only ever set the category, so pressing the active chip
-                  // again was a no-op — the audit's "un-press" left the grid
-                  // filtered with no way back but the All chip. Pressing the
-                  // active chip now returns to the full catalog.
-                  onClick={() => setActiveCat(active ? 'all' : cat.id)}
+                All tools
+                <span
                   className={cn(
-                    'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
-                    active
-                      ? 'bg-primary font-medium text-primary-foreground'
-                      : 'border bg-card text-foreground hover:bg-accent',
+                    'text-xs',
+                    activeCat === 'all' ? 'text-primary-foreground' : 'text-muted-foreground',
                   )}
                 >
-                  <AppIcon name={cat.icon} className="size-4" aria-hidden="true" />
-                  {cat.label}
-                  <span
+                  {liveCount}
+                </span>
+              </button>
+              {/* R23: the AI tab is a real category now — the registry's 'ai'
+                  theme, first in CATEGORIES — so it renders from the same map
+                  as every other theme, same prominence, honest count. */}
+              {CATEGORIES.map((cat) => {
+                const active = activeCat === cat.id
+                const count = LIVE_APPS_BY_CATEGORY.get(cat.id)?.length ?? 0
+                return (
+                  <button
+                    key={cat.id}
+                    aria-pressed={active}
+                    // FIX-2: a pressed-state button must actually toggle. It
+                    // only ever set the category, so pressing the active chip
+                    // again was a no-op — the audit's "un-press" left the grid
+                    // filtered with no way back but the All chip. Pressing the
+                    // active chip now returns to the full catalog. Visual
+                    // audit: the pressed chip walks to the rail center so the
+                    // selection never stays clipped at the edge.
+                    onClick={(e) => {
+                      setActiveCat(active ? 'all' : cat.id)
+                      centerChipInRail(e.currentTarget)
+                    }}
                     className={cn(
-                      'text-xs',
-                      active ? 'text-primary-foreground' : 'text-muted-foreground',
+                      'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
+                      active
+                        ? 'bg-primary font-medium text-primary-foreground'
+                        : 'border bg-card text-foreground hover:bg-accent',
                     )}
                   >
-                    {count}
-                  </span>
-                </button>
-              )
-            })}
+                    <AppIcon name={cat.icon} className="size-4" aria-hidden="true" />
+                    {cat.label}
+                    <span
+                      className={cn(
+                        'text-xs',
+                        active ? 'text-primary-foreground' : 'text-muted-foreground',
+                      )}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
           </div>
 
           {/* mood row (crazygames-style): one curated quick-gap shelf between
@@ -620,16 +687,21 @@ export function DiscoverView() {
               the rail's horizontal scroller, no new card component. */}
           <section aria-labelledby="got-two-minutes" className="mt-7">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h3 id="got-two-minutes" className="font-display text-lg font-semibold tracking-[-0.01em]">
+              <h3 id="got-two-minutes" className="font-display text-xl font-semibold tracking-[-0.01em] sm:text-2xl">
                 {t.home.headingQuick}
               </h3>
               <p className="text-sm text-muted-foreground">{t.home.quickNote}</p>
             </div>
-            <ul className="mt-3.5 flex gap-2.5 overflow-x-auto pb-1.5 [&>li]:w-64 [&>li]:shrink-0">
-              {MOOD_ROW_APPS.map((app) => (
-                <ToolCard key={app.id} app={app} openApp={openApp} />
-              ))}
-            </ul>
+            {/* The scroller keeps its visible scrollbar (audit: never hide it
+                silently) and gains a right-edge fade marking the cut-off
+                card; the cards match the catalog grid's 273px column. */}
+            <div className="relative mt-3.5 after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-14 after:bg-gradient-to-l after:from-background after:to-transparent after:content-['']">
+              <ul className="flex gap-2.5 overflow-x-auto pb-1.5 [&>li]:w-[273px] [&>li]:shrink-0">
+                {MOOD_ROW_APPS.map((app) => (
+                  <ToolCard key={app.id} app={app} openApp={openApp} />
+                ))}
+              </ul>
+            </div>
           </section>
 
           {/* the grid: every tool a card — icon tile, name, tagline, open.
@@ -645,18 +717,31 @@ export function DiscoverView() {
                   id={`cat-${cat.id}`}
                   className="scroll-mt-24"
                 >
+                  {/* Visual audit (mobile): the count lives inside the heading
+                      row — a stray "11" at the far edge read as an orphan —
+                      and the purpose line holds one truncated line on narrow
+                      screens instead of wrapping into a two-line header. */}
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <h3 className="flex items-center gap-2 font-display text-lg font-semibold tracking-[-0.01em]">
-                      <AppIcon name={cat.icon} className="size-4.5 text-primary" aria-hidden="true" />
+                    <h3 className="flex items-baseline gap-2 font-display text-lg font-semibold tracking-[-0.01em]">
+                      <AppIcon
+                        name={cat.icon}
+                        className="size-4.5 self-center text-primary"
+                        aria-hidden="true"
+                      />
                       {cat.label}
+                      <span className="text-xs font-normal text-muted-foreground">
+                        {apps.length}
+                        <span className="sr-only"> tools</span>
+                      </span>
                     </h3>
-                    <p className="text-sm text-muted-foreground">{cat.purpose}</p>
-                    <span className="ml-auto text-xs text-muted-foreground">
-                      {apps.length}
-                      <span className="sr-only"> tools</span>
-                    </span>
+                    <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground sm:whitespace-normal">
+                      {cat.purpose}
+                    </p>
                   </div>
-                  <ul className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+                  {/* Visual audit (mobile): 2-up at 375px left a 12px
+                      description with ~15 visible chars — single column until
+                      480px. */}
+                  <ul className="mt-3.5 grid grid-cols-1 min-[480px]:grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
                     {apps.map((app) => (
                       <ToolCard key={app.id} app={app} openApp={openApp} />
                     ))}
@@ -671,7 +756,7 @@ export function DiscoverView() {
         <section className="border-t py-10 sm:py-12" aria-labelledby="faq">
           <h2
             id="faq"
-            className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
+            className="font-display text-2xl font-semibold tracking-[-0.02em] sm:text-3xl"
           >
             {t.home.headingFaq}
           </h2>
@@ -687,8 +772,10 @@ export function DiscoverView() {
       </div>
 
       {/* the install banner closes the page — an offer at the end, not an
-          interruption floating over the content mid-scroll */}
-      <div className="px-4 pb-12">
+          interruption floating over the content mid-scroll. The banner sits
+          in the same 6xl container as the FAQ above it and no longer centers
+          itself (audit: one alignment system — left edge with the FAQ). */}
+      <div className="mx-auto w-full max-w-6xl px-4 pb-12">
         <InstallBanner />
       </div>
     </div>

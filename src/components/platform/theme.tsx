@@ -42,7 +42,12 @@ export function ThemeToggle() {
   // false during SSR/hydration, true afterwards — no setState-in-effect needed.
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false)
 
-  if (!mounted) {
+  // Stable neutral until the theme is actually RESOLVED, not merely mounted:
+  // next-themes' resolvedTheme settles one effect cycle after the mount flag
+  // flips, and a label computed from the unresolved value renders the opposite
+  // of the real theme (dark pages briefly advertised "Switch to dark mode").
+  const resolved = mounted && resolvedTheme != null
+  if (!resolved) {
     return (
       <Button variant="ghost" size="icon" aria-label="Toggle theme" className="size-11 sm:size-9" disabled>
         <Sun className="size-4" />

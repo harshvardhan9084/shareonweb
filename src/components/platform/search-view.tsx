@@ -67,10 +67,35 @@ function scorePosts(query: string): typeof POSTS {
 }
 
 /* ------------------------------------------------------------------ */
+/* Matched-substring emphasis — parity with the hero combobox.         */
+/* ------------------------------------------------------------------ */
+
+// Visual audit (search panel): the combobox rows (discover-view) emphasize
+// the part of the label that matched; the full results page shows the same
+// results, so it gets the same treatment. The engine scores tokens
+// (TF-IDF), so the visual range is computed here — the trimmed query inside
+// the text, plain text when nothing matches. Plain-string slices rendered
+// as React nodes: escape-safe by construction (no HTML is parsed).
+function Marked({ text, query }: { text: string; query: string }) {
+  const needle = query.trim().toLowerCase()
+  const at = needle ? text.toLowerCase().indexOf(needle) : -1
+  if (at < 0) return <>{text}</>
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark className="bg-transparent font-semibold text-foreground">
+        {text.slice(at, at + needle.length)}
+      </mark>
+      {text.slice(at + needle.length)}
+    </>
+  )
+}
+
+/* ------------------------------------------------------------------ */
 /* The card: same shape as the catalog, so results feel native.        */
 /* ------------------------------------------------------------------ */
 
-function ToolHitCard({ app }: { app: AppDef }) {
+function ToolHitCard({ app, query }: { app: AppDef; query: string }) {
   const navigate = usePlatform((s) => s.navigate)
   const live = app.status === 'live'
   const isSession = app.kind !== 'instant'
@@ -94,10 +119,14 @@ function ToolHitCard({ app }: { app: AppDef }) {
             aria-hidden="true"
           />
         </span>
+        {/* Title at 16px, truncating inside a min-w-0 row so long names never
+            push the badge out; badge 11px and shrink-0 (audit #13). */}
         <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
-          <span className="truncate text-sm font-semibold">{app.name}</span>
+          <span className="truncate text-base font-semibold">
+            <Marked text={app.name} query={query} />
+          </span>
           <span
-            className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+            className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground"
             title={
               isSession
                 ? 'Live session between devices'
@@ -126,10 +155,13 @@ function ToolHitCard({ app }: { app: AppDef }) {
           </span>
         </span>
       </div>
-      <span className="mt-2 block text-xs leading-relaxed text-muted-foreground">
-        {app.tagline}
+      <span className="mt-2 block text-[13px] leading-relaxed text-muted-foreground">
+        <Marked text={app.tagline} query={query} />
       </span>
-      <span className="mt-auto flex items-center gap-1.5 pt-3 text-xs font-medium text-muted-foreground">
+      {/* The whole card is the link; this row is the visible "open" affordance
+          and carries a 44px tap height so the bottom edge stays a target
+          (audit #13). */}
+      <span className="mt-auto flex min-h-[44px] items-center gap-1.5 pt-3 text-xs font-medium text-muted-foreground">
         {getCategory(app.category).label}
         {live && (
           <span className="ml-auto flex items-center gap-1 font-medium text-primary">
@@ -141,6 +173,20 @@ function ToolHitCard({ app }: { app: AppDef }) {
     </a>
   )
 }
+
+/* ------------------------------------------------------------------ */
+/* Weak-match threshold (audit #14).                                   */
+/* ------------------------------------------------------------------ */
+
+// Weak-match honesty: the TF-IDF engine returns EVERY tool with
+// a non-zero cosine, so a stray shared word can fill the whole 24-hit cap.
+// Threshold picked from a probe of the live index (bun script over rankApps):
+// genuine intent queries start at ≈0.21 top cosine ("compress images" 0.227,
+// "photo editor" 0.215, "crop my photo" 0.471) while filler-word queries top
+// out at ≈0.19 ("what" 0.164, "your" 0.157, "cat" 0.180, "pizza" 0.029).
+// 0.20 sits in that observed gap — below it the page labels the results as
+// nearest-neighbors instead of dressing the count up as exact matches.
+const WEAK_MATCH_TOP_SCORE = 0.2
 
 /* ------------------------------------------------------------------ */
 /* The page.                                                          */
@@ -161,6 +207,15 @@ export function SearchView({ query }: { query: string }) {
   const plannedTools = tools.filter((t) => t.app.status !== 'live')
   const total = liveTools.length + themes.length + posts.length
   const codeHit = looksLikeSessionCode(trimmed) ? formatCode(trimmed) : null
+  // Weak match (audit #14): results exist but the top TF-IDF cosine is below
+  // the honest-match bar — or no tool scored at all while substring scorers
+  // still caught categories/reads (stopword-ish queries). Labeled, not faked.
+  const topScore = tools[0]?.score ?? 0
+  const weakMatch = trimmed !== '' && total > 0 && topScore < WEAK_MATCH_TOP_SCORE
+  // The section counts stop claiming "matches" when the page itself says
+  // these are nearest-neighbors, not matches.
+  const countLabel = (n: number) =>
+    weakMatch ? `${n} nearest` : `${n} ${n === 1 ? 'match' : 'matches'}`
 
   const submit = (raw: string) => {
     const q = raw.trim()
@@ -207,7 +262,9 @@ export function SearchView({ query }: { query: string }) {
           below update silently, so a live region sums the page here. */}
       <p aria-live="polite" className="sr-only">
         {trimmed
-          ? `${total} result${total === 1 ? '' : 's'}: ${liveTools.length} tool${liveTools.length === 1 ? '' : 's'}, ${themes.length} ${themes.length === 1 ? 'category' : 'categories'}, ${posts.length} read${posts.length === 1 ? '' : 's'}`
+          ? weakMatch
+            ? `No close match for the query — showing ${total} nearest results instead`
+            : `${total} result${total === 1 ? '' : 's'}: ${liveTools.length} tool${liveTools.length === 1 ? '' : 's'}, ${themes.length} ${themes.length === 1 ? 'category' : 'categories'}, ${posts.length} read${posts.length === 1 ? '' : 's'}`
           : ''}
       </p>
 
@@ -291,17 +348,49 @@ export function SearchView({ query }: { query: string }) {
         </section>
       )}
 
+      {/* Weak-match notice (audit #14): first-person, above the results, so
+          the counts below read as "nearest", never as fake exactness. The
+          suggested queries reuse the homepage zero-state's example jobs. */}
+      {weakMatch && (
+        <section
+          className="mt-6 rounded-xl border border-dashed bg-muted/30 p-5"
+          aria-label="Weak match notice"
+        >
+          <p className="flex items-center gap-2 text-sm font-semibold">
+            <CircleAlert className="size-4 text-muted-foreground" aria-hidden="true" />
+            Nothing matches “{trimmed}” closely.
+          </p>
+          <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
+            What follows is the nearest of my catalog, not a real match — I would
+            rather show that gap honestly than dress up the hit count. Try a job
+            the tools actually serve:
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {['compress images', 'send photos', 'poll the room'].map((seed) => (
+              <button
+                key={seed}
+                type="button"
+                onClick={() => submit(seed)}
+                className="inline-flex min-h-[36px] items-center rounded-full border bg-card px-4 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+              >
+                {seed}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {liveTools.length > 0 && (
         <section className="mt-9" aria-labelledby="search-tools">
           <h2 id="search-tools" className="font-display text-lg font-semibold tracking-[-0.01em]">
             Tools{' '}
             <span className="ml-1 text-sm font-normal text-muted-foreground">
-              {liveTools.length} {liveTools.length === 1 ? 'match' : 'matches'}
+              {countLabel(liveTools.length)}
             </span>
           </h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {liveTools.slice(0, 12).map((t) => (
-              <ToolHitCard key={t.app.id} app={t.app} />
+              <ToolHitCard key={t.app.id} app={t.app} query={trimmed} />
             ))}
           </div>
         </section>
@@ -314,7 +403,7 @@ export function SearchView({ query }: { query: string }) {
           </h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {plannedTools.slice(0, 3).map((t) => (
-              <ToolHitCard key={t.app.id} app={t.app} />
+              <ToolHitCard key={t.app.id} app={t.app} query={trimmed} />
             ))}
           </div>
         </section>
@@ -325,7 +414,7 @@ export function SearchView({ query }: { query: string }) {
           <h2 id="search-themes" className="font-display text-lg font-semibold tracking-[-0.01em]">
             Categories{' '}
             <span className="ml-1 text-sm font-normal text-muted-foreground">
-              {themes.length} {themes.length === 1 ? 'match' : 'matches'}
+              {countLabel(themes.length)}
             </span>
           </h2>
           <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -343,13 +432,17 @@ export function SearchView({ query }: { query: string }) {
                       <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
                         <AppIcon name={c.icon} className="size-4.5 text-primary" aria-hidden="true" />
                       </span>
-                      <span className="truncate text-sm font-semibold">{c.label}</span>
-                      <span className="ml-auto text-[10px] font-medium text-muted-foreground">
+                      <span className="truncate text-base font-semibold">
+                        <Marked text={c.label} query={trimmed} />
+                      </span>
+                      {/* Category size at readable size and tint (audit #12):
+                          10px muted was near-invisible in dark mode. */}
+                      <span className="ml-auto text-[13px] font-medium text-foreground/70">
                         {n} tools
                       </span>
                     </span>
-                    <span className="mt-2 block text-xs leading-relaxed text-muted-foreground">
-                      {c.purpose}
+                    <span className="mt-2 block text-[13px] leading-relaxed text-muted-foreground">
+                      <Marked text={c.purpose} query={trimmed} />
                     </span>
                   </a>
                 </li>
@@ -364,7 +457,7 @@ export function SearchView({ query }: { query: string }) {
           <h2 id="search-reads" className="font-display text-lg font-semibold tracking-[-0.01em]">
             Reads{' '}
             <span className="ml-1 text-sm font-normal text-muted-foreground">
-              {posts.length} {posts.length === 1 ? 'match' : 'matches'}
+              {countLabel(posts.length)}
             </span>
           </h2>
           <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -376,12 +469,14 @@ export function SearchView({ query }: { query: string }) {
                   )}
                   className="group flex h-full flex-col rounded-xl border bg-card p-4 transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
                 >
-                  <span className="flex items-center gap-2 text-sm font-semibold">
+                  <span className="flex items-center gap-2 text-base font-semibold">
                     <Clock className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                    <span className="min-w-0 flex-1 truncate">{p.title}</span>
+                    <span className="min-w-0 flex-1 truncate">
+                      <Marked text={p.title} query={trimmed} />
+                    </span>
                   </span>
-                  <span className="mt-2 block text-xs leading-relaxed text-muted-foreground">
-                    {p.description}
+                  <span className="mt-2 block text-[13px] leading-relaxed text-muted-foreground">
+                    <Marked text={p.description} query={trimmed} />
                   </span>
                   <span className="mt-auto pt-3 text-xs font-medium text-primary">
                     {p.readingMinutes} min read
@@ -391,6 +486,16 @@ export function SearchView({ query }: { query: string }) {
             ))}
           </ul>
         </section>
+      )}
+
+      {/* The hero combobox ends its result rows with a keyboard-hint footer;
+          this page's results are plain links — no arrow-key navigation, no
+          esc handler — so the same visual line carries honest wording
+          instead of borrowed key hints. */}
+      {trimmed && total > 0 && (
+        <p className="mt-8 border-t border-border px-3 py-2 text-xs text-muted-foreground">
+          Open a tool, or refine your search above.
+        </p>
       )}
 
       {trimmed && total > 0 && (

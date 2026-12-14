@@ -36,20 +36,23 @@ export function BlogView() {
             {...spaAnchorProps(`/blog/${post.slug}`, () =>
               navigate({ name: 'post', slug: post.slug }),
             )}
-            className="group block rounded-xl border bg-card p-5 transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+            className="group flex flex-col rounded-xl border bg-card p-5 transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
           >
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h2 className="font-display text-lg font-semibold tracking-[-0.01em]">
-                {post.title}
-              </h2>
-              <span className="text-xs text-muted-foreground">
-                <time dateTime={post.date}>{formatBlogDate(post.date)}</time> · {post.readingMinutes} min
-              </span>
-            </div>
-            <p className="mt-2 max-w-[68ch] text-pretty text-sm leading-relaxed text-muted-foreground">
+            {/* Meta on its own line under the title (audit #3): inline after
+                the title it dangled ragged on long titles; stacked it reads
+                the same on every viewport. */}
+            <h2 className="font-display text-lg font-semibold tracking-[-0.01em]">
+              {post.title}
+            </h2>
+            <span className="mt-1.5 block text-xs text-muted-foreground">
+              <time dateTime={post.date}>{formatBlogDate(post.date)}</time> · {post.readingMinutes} min
+            </span>
+            {/* Excerpt clamped to two lines (audit #7) so card heights — and
+                the CTA row below, pinned with mt-auto — stop alternating. */}
+            <p className="mt-2 line-clamp-2 max-w-[68ch] text-pretty text-sm leading-relaxed text-muted-foreground">
               {post.description}
             </p>
-            <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-foreground">
+            <span className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-medium text-foreground decoration-foreground/40 underline-offset-4 group-hover:underline">
               Read the essay
               <ArrowRight
                 className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"

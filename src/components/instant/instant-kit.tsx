@@ -172,9 +172,25 @@ interface DropZoneProps {
   title: string
   hint: string
   compact?: boolean
+  /** Overrides the built-in "Choose a file/files" label (tool-page audit:
+   *  the compressor takes one PDF but reads the plural, like /image). */
+  chooseLabel?: string
+  /** Renders the choose button as the composition's primary CTA (h-11,
+   *  filled) — for empty states where this button IS the page's main action
+   *  and "Try a sample" sits beneath it as the secondary. Default keeps the
+   *  quiet outline sm button every other tool uses. */
+  choosePrimary?: boolean
 }
 
-/** Drag-and-drop target with a click-to-pick fallback and folder support. */
+/** Drag-and-drop target with a click-to-pick fallback and folder support.
+ *
+ *  Border doctrine (tool-page audit, the one shared treatment for every tool
+ *  that drops here): the resting dashes are the primary teal-green — full
+ *  primary in light mode (~5.2:1 on the paper, the documented accessible
+ *  step), 40% alpha in dark (above the 35% visibility floor for hairlines on
+ *  deep paper). Hover is a defined state: the dashes hold and a first tint
+ *  of mint fills in (dark brightens the dashes further). Drag-over stays the
+ *  strong mint: full-primary dashes over a 6% primary fill (10% in dark). */
 export function DropZone({
   onFiles,
   accept,
@@ -183,6 +199,8 @@ export function DropZone({
   title,
   hint,
   compact = false,
+  chooseLabel,
+  choosePrimary = false,
 }: DropZoneProps) {
   const [dragging, setDragging] = useState(false)
   const depthRef = useRef(0)
@@ -234,8 +252,8 @@ export function DropZone({
         'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
         compact ? 'px-4 py-6' : 'px-6 py-12',
         dragging
-          ? 'border-primary bg-primary/5'
-          : 'border-border bg-muted/30 hover:border-primary/50 hover:bg-muted/50',
+          ? 'border-primary bg-primary/[0.06] dark:bg-primary/10'
+          : 'border-primary bg-muted/30 hover:border-primary hover:bg-primary/[0.04] dark:border-primary/40 dark:hover:border-primary/60 dark:hover:bg-primary/10',
       )}
     >
       {directory ? (
@@ -248,8 +266,14 @@ export function DropZone({
         <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
       </div>
       <div className="mt-1 flex gap-2">
-        <Button type="button" size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); inputRef.current?.click() }}>
-          Choose {multiple ? 'files' : 'a file'}
+        <Button
+          type="button"
+          size={choosePrimary ? 'default' : 'sm'}
+          variant={choosePrimary ? 'default' : 'outline'}
+          className={choosePrimary ? 'h-11 px-5' : undefined}
+          onClick={(e) => { e.stopPropagation(); inputRef.current?.click() }}
+        >
+          {chooseLabel ?? `Choose ${multiple ? 'files' : 'a file'}`}
         </Button>
         {directory && (
           <Button type="button" size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); dirInputRef.current?.click() }}>
@@ -326,13 +350,14 @@ export function downloadBlob(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 5000)
 }
 
-export function DownloadAllButton({ files, archiveName }: { files: Array<{ name: string; blob: Blob }>; archiveName: string }) {
+export function DownloadAllButton({ files, archiveName, className }: { files: Array<{ name: string; blob: Blob }>; archiveName: string; /** Optional sizing hooks (h-11 on the tool pages' CTA-height scale). */ className?: string }) {
   const [busy, setBusy] = useState(false)
   if (files.length < 2) return null
   return (
     <Button
       variant="outline"
       size="sm"
+      className={className}
       disabled={busy}
       onClick={async () => {
         setBusy(true)

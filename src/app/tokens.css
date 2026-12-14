@@ -125,9 +125,11 @@
   /* dark paper is derived, not inverted: same hue, deep tinted surfaces */
   --background: oklch(0.16 0.012 173);
   --foreground: oklch(0.93 0.008 173);
-  --card: oklch(0.20 0.014 173);
+  /* card lifts one lightness step above the page paper (was 0.20 — read
+     flat against 0.16 bg at ~1.13:1; 0.235 ≈ lab 11-13 equivalent) */
+  --card: oklch(0.235 0.014 173);
   --card-foreground: oklch(0.93 0.008 173);
-  --popover: oklch(0.205 0.014 173);
+  --popover: oklch(0.24 0.014 173);
   --popover-foreground: oklch(0.93 0.008 173);
 
   /* SIGNAL GREEN, brightened within its own hue for dark paper */
@@ -144,7 +146,9 @@
   --destructive: oklch(0.704 0.191 22.216);
   /* dark-mode warning TEXT must be bright to stay readable on dark paper */
   --warning-foreground: oklch(0.86 0.09 70);
-  --border: oklch(0.80 0.02 173 / 13%);
+  /* hairline lift: 13% white was near-invisible on deep paper (dropzone
+     dashes ~1.9:1) — 26% keeps the tinted-neutral system, visible seams */
+  --border: oklch(0.80 0.02 173 / 26%);
   --input: oklch(0.80 0.02 173 / 17%);
   --ring: oklch(0.72 0.11 173.5);
 
@@ -154,13 +158,13 @@
   --chart-4: oklch(0.704 0.191 22.216);
   --chart-5: oklch(0.85 0.01 173);
 
-  --sidebar: oklch(0.20 0.014 173);
+  --sidebar: oklch(0.235 0.014 173);
   --sidebar-foreground: oklch(0.93 0.008 173);
   --sidebar-primary: oklch(0.30 0.016 173);
   --sidebar-primary-foreground: oklch(0.93 0.008 173);
   --sidebar-accent: oklch(0.27 0.015 173);
   --sidebar-accent-foreground: oklch(0.93 0.008 173);
-  --sidebar-border: oklch(0.80 0.02 173 / 13%);
+  --sidebar-border: oklch(0.80 0.02 173 / 26%);
   --sidebar-ring: oklch(0.556 0.014 173);
 
   /* the mark on deep surfaces: same hues, brighter steps */

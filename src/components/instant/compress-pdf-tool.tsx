@@ -20,12 +20,13 @@
 // right there in the preflight, by the same honest error a run would give.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Download } from 'lucide-react'
+import { Download, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { DropZone, PrivacyStrip, downloadBlob, formatBytes } from '@/components/instant/instant-kit'
 import { ProofPair } from '@/components/instant/proof-pair'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 import { fileToPdfData, getPdfjs, pdfToBlob } from '@/lib/pdf-loader'
 import { cn } from '@/lib/utils'
@@ -55,6 +56,111 @@ const PRESETS: Array<{ name: string; scale: number; quality: number }> = [
 // knobs' floor and ceiling) plus six binary-search steps — after that the
 // search stops and reports the best file it actually produced.
 const TARGET_SEARCH_ATTEMPTS = 8
+
+// ── "Try a sample PDF" ─────────────────────────────────────────────────────
+// The sample is GENERATED in this tab from hardcoded PDF syntax — nothing is
+// fetched and no asset ships in the bundle. The visible pages carry a short
+// honest report; the bulk of the bytes are invisible white filler lines, and
+// that is deliberate, disclosed here: a text-only PDF rasterized to JPEG
+// usually GROWS, so an unweighted sample would teach the wrong lesson. The
+// filler (which renders white-on-white and never shows) gives the compressor
+// real weight to shrink, so a first run ends in an honest "smaller by X%"
+// verdict. Everything below is plain ASCII, so string length == byte length
+// and the xref offsets can be computed directly.
+const SAMPLE_PDF_PAGES: string[][] = [
+  [
+    'ShareOnWeb sample document',
+    'Generated in this tab from hardcoded PDF syntax - nothing was fetched.',
+    '',
+    'This file exists so you can rehearse a compression run without spending',
+    'one of your own documents. Every line you are reading is real page',
+    'content: when the compressor runs, this page is rendered by pdf.js at the',
+    'chosen scale, encoded as a JPEG, and rebuilt into a fresh PDF at the same',
+    'print size. Nothing leaves this tab at any step.',
+    '',
+    'Text pages like this one are the honest hard case for rasterization.',
+    'Pixels of text usually weigh more than the vector operators that drew',
+    'them, so a text-only run can come out LARGER instead of smaller. When',
+    'that happens here on your own files, the result panel says so in plain',
+    'words instead of dressing the number up.',
+    '',
+    'The bulk of this file\'s bytes are invisible filler lines, which is what',
+    'gives the compressor something real to shrink in this rehearsal. Try the',
+    'Balanced preset first, then compare it with Screen (small) and look at',
+    'the page-1 proof pair under the result numbers - the sharpest setting',
+    'keeps the most legibility, the smallest one trades it for bytes.',
+    '',
+    'Two knobs decide the outcome together: render scale (how many pixels',
+    'each page becomes) and JPEG quality (how faithfully those pixels are',
+    'kept). Presets set both at once; the sliders and the target-size field',
+    'fine-tune them. A target size turns a run into a short search that',
+    'reports the best file at or under your number, and it says honestly',
+    'when the target is not reachable.',
+  ],
+  [
+    'What to expect from a run',
+    '',
+    'Scan-heavy and photo-heavy PDFs shrink the most: flat areas of a rendered',
+    'page compress cheaply, so the JPEG re-encode wins big. Vector-heavy',
+    'documents - text, line art, tables - are the opposite, and this page',
+    'will tell you when a run came out larger rather than hiding it.',
+    '',
+    'The trade worth knowing before you run: the rebuilt pages are images,',
+    'so text is no longer selectable or searchable in the compressed file.',
+    'The preflight above the run button shows what is about to be processed',
+    '- page count, file size, and a real render of page 1 - and nothing is',
+    'compressed until you press the button yourself.',
+    '',
+    'Settings persist in this browser, so the next run never needs the panel',
+    're-entered. Files do not: they live in this tab\'s memory only, and',
+    'leaving the page discards them.',
+    '',
+    'That is the whole contract: everything runs here, the numbers are the',
+    'real ones, and the verdict you read is the one the file earned.',
+  ],
+]
+
+function pdfEscapeLine(s: string): string {
+  return s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)')
+}
+
+function buildSamplePdfFile(): File {
+  const pageStream = (lines: string[]) => {
+    let s = 'BT\n/F1 11 Tf\n16 TL\n72 720 Td\n'
+    for (const line of lines) s += `(${pdfEscapeLine(line)}) Tj T*\n`
+    s += 'ET\n'
+    // The invisible weight: white 8pt lines stepping off the page bottom.
+    // They are real content operators (the file is honest to parse) and
+    // render white-on-white, so the page stays clean while the byte count
+    // gives the compressor something meaningful to shrink.
+    s += '1 1 1 rg\nBT\n/F1 8 Tf\n8 TL\n8 8 Td\n'
+    for (let i = 0; i < 3200; i++) s += `(sow sample filler line ${String(i).padStart(4, '0')}) Tj T*\n`
+    s += 'ET\n0 0 0 rg\n'
+    return s
+  }
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 7 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    ...SAMPLE_PDF_PAGES.map((lines) => {
+      const body = pageStream(lines)
+      return `<< /Length ${body.length} >>\nstream\n${body}endstream`
+    }),
+  ]
+  let pdf = '%PDF-1.4\n'
+  const offsets: number[] = []
+  objects.forEach((body, i) => {
+    offsets.push(pdf.length)
+    pdf += `${i + 1} 0 obj\n${body}\nendobj\n`
+  })
+  const xrefStart = pdf.length
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+  for (const off of offsets) pdf += `${String(off).padStart(10, '0')} 00000 n \n`
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`
+  return new File([pdf], 'sample-report.pdf', { type: 'application/pdf' })
+}
 
 /** The knobs' floor and ceiling, by the bounds the UI itself offers: the
  *  smallest scale button (0.75×) and the quality slider's minimum (0.3) are
@@ -156,6 +262,12 @@ export function PdfCompressTool() {
   // Mirror of result so the unmount cleanup can revoke the object URL
   // without depending on state.
   const resultRef = useRef<CompressionResult | null>(null)
+  // Result card anchor (result-below-the-fold audit): a fresh result scrolls
+  // itself into view — smooth by default, 'auto' when the OS asks for
+  // reduced motion. The last-scrolled URL keeps the effect from re-firing
+  // when the proof pair attaches to the same result a moment later.
+  const resultCardRef = useRef<HTMLDivElement | null>(null)
+  const scrolledResultUrl = useRef<string | null>(null)
 
   /** One full rasterize-and-rebuild pass at the given knobs. Throws on real
    *  errors; when a newer run has superseded this one it destroys the parsed
@@ -507,12 +619,57 @@ export function PdfCompressTool() {
     }
   }, [])
 
+  // Result below the fold: when a FRESH result lands, bring its card into
+  // view — smooth unless the OS asks for reduced motion, then 'auto'.
+  useEffect(() => {
+    if (!result || !resultCardRef.current) return
+    if (scrolledResultUrl.current === result.url) return
+    scrolledResultUrl.current = result.url
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    resultCardRef.current.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' })
+  }, [result])
+
   const dismissDiscardNotice = () => {
     setDiscardNotice(false)
     try {
       window.sessionStorage.removeItem(DISCARD_FLAG)
     } catch {
       // Storage refused — the in-memory dismissal still applies.
+    }
+  }
+
+  /** Start over after a compression: the loaded file, its result and the
+   *  preflight are cleared; the settings persist — the same no-re-entry
+   *  doctrine /image's reset applies, so the next run never needs the knobs
+   *  re-entered. The two-step guard mirrors /image too: erasing the loaded
+   *  file is the destructive act, so it asks once. */
+  const startOver = () => {
+    // Invalidate any in-flight run or preflight the same way unmount does.
+    runId.current++
+    preflightRun.current++
+    const prev = resultRef.current
+    if (prev) URL.revokeObjectURL(prev.url)
+    resultRef.current = null
+    fileRef.current = null
+    setBusy(false)
+    setFileName('')
+    setResult(null)
+    setMeta(null)
+    setProgress(null)
+    setSearchStatus(null)
+    setError('')
+    setNotice('')
+    setPresetHint(false)
+  }
+
+  /** "Try a sample PDF": builds the tiny generated report (see the block
+   *  comment above buildSamplePdfFile) and hands it through the SAME onFiles
+   *  path a real drop takes — every guard and the preflight apply unchanged. */
+  const makeSamplePdf = () => {
+    try {
+      onFiles([buildSamplePdfFile()])
+    } catch {
+      setError('Could not generate the sample PDF in this browser.')
     }
   }
 
@@ -612,14 +769,33 @@ export function PdfCompressTool() {
         multiple={false}
         title="Drop a PDF to compress"
         hint="Rasterized and rebuilt inside this tab — nothing uploads"
+        chooseLabel="Choose files"
       />
+
+      {/* The rehearsal affordance, centered beneath the dropzone like /image's
+          "Try a sample photo" — secondary to the dropzone's own choose
+          button, with the honest disclosure of where the file comes from. */}
+      <div className="flex flex-col items-center gap-2 text-center">
+        <Button
+          type="button"
+          variant="ghost"
+          className="h-10 rounded-full px-4 text-muted-foreground"
+          onClick={makeSamplePdf}
+          data-testid="pdf-sample"
+        >
+          Try a sample PDF
+        </Button>
+        <p className="text-xs text-muted-foreground">
+          New to it? The sample PDF is generated in this tab — nothing is fetched.
+        </p>
+      </div>
 
       {/* Presets live outside the file card on purpose: they can be picked
           before a file exists, and picking one without a file says what is
           needed instead of doing nothing. */}
       <div data-testid="pdf-quality-presets" className="rounded-xl border bg-card p-4 sm:p-5">
-        <p className="text-xs font-medium text-muted-foreground">Quality presets</p>
-        <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Quality presets">
+        <p className="text-[13px] font-medium text-foreground/70">Quality presets</p>
+        <div className="mt-2 flex flex-wrap gap-3" role="group" aria-label="Quality presets">
           {PRESETS.map((p) => (
             <button
               key={p.name}
@@ -627,7 +803,7 @@ export function PdfCompressTool() {
               onClick={() => applyPreset(p)}
               aria-pressed={activePreset === p.name}
               className={cn(
-                'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                'flex h-10 items-center rounded-full border px-3.5 text-xs font-medium transition-colors',
                 activePreset === p.name
                   ? 'border-primary bg-primary text-primary-foreground'
                   : 'bg-background hover:bg-muted',
@@ -640,36 +816,51 @@ export function PdfCompressTool() {
             </button>
           ))}
         </div>
-        <p className="mt-1.5 text-xs text-muted-foreground">Presets set render scale + image quality together.</p>
+        <p className="mt-2 text-[13px] text-foreground/70">Presets set render scale + image quality together.</p>
         {presetHint && (
-          <p className="mt-2 text-xs text-muted-foreground" role="status" data-testid="pdf-preset-hint">
+          <p className="mt-2 text-[13px] text-foreground/70" role="status" data-testid="pdf-preset-hint">
             Drop a PDF first, then pick a preset.
           </p>
         )}
       </div>
 
       {fileName && (
-        <div className="rounded-xl border bg-card p-4 sm:p-5">
-          {/* Proof of work: what the file IS, read before anything may run. */}
-          <div className="flex flex-wrap items-center gap-4">
+        <div className="rounded-xl border bg-card p-4">
+          {/* Proof of work: what the file IS, read before anything may run.
+              Stacked on mobile (thumb centered, text full-width) so the meta
+              never squeezes into an orphan beside the larger thumbnail. */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
             {meta?.thumbUrl && (
               <img
                 src={meta.thumbUrl}
                 alt={`Page 1 of ${fileName}`}
-                className="h-24 w-auto shrink-0 rounded-lg border"
+                className="h-44 w-auto shrink-0 self-center rounded-lg border sm:self-auto"
               />
             )}
-            <div className="min-w-0 flex-1 basis-48">
+            <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{fileName}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground" data-testid="pdf-preflight-meta">
-                {meta
-                  ? `${meta.pages} page${meta.pages === 1 ? '' : 's'} · ${formatBytes(meta.bytes)} — nothing compressed yet.`
-                  : 'Reading the PDF…'}
+              {/* Two-line meta grid: the filename owns the first row; pages,
+                  size and status share the second as units that wrap whole —
+                  no orphaned fragment at 390px. */}
+              <p
+                className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground"
+                data-testid="pdf-preflight-meta"
+              >
+                {meta ? (
+                  <>
+                    <span>{meta.pages} page{meta.pages === 1 ? '' : 's'}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{formatBytes(meta.bytes)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>nothing compressed yet.</span>
+                  </>
+                ) : (
+                  'Reading the PDF…'
+                )}
               </p>
               <Button
                 type="button"
-                size="sm"
-                className="mt-2"
+                className="mt-3 h-11 px-5"
                 disabled={busy || !meta}
                 onClick={compressNow}
                 data-testid="pdf-compress-now"
@@ -713,7 +904,7 @@ export function PdfCompressTool() {
               <Label htmlFor="cp-scale" className="text-xs text-muted-foreground">
                 Render scale — {scale}× ({scale === 0.75 ? 'smallest' : scale === 1 ? 'screen' : scale === 1.5 ? 'sharp' : 'retina'})
               </Label>
-              <div className="mt-1.5 flex gap-1.5" role="group" aria-label="Render scale">
+              <div className="mt-2 flex gap-3" role="group" aria-label="Render scale">
                 {[0.75, 1, 1.5, 2].map((s) => (
                   <button
                     key={s}
@@ -721,7 +912,7 @@ export function PdfCompressTool() {
                     onClick={() => set({ scale: s })}
                     aria-pressed={scale === s}
                     className={cn(
-                      'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                      'flex h-10 items-center rounded-full border px-3.5 text-xs font-medium transition-colors',
                       scale === s ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
                     )}
                   >
@@ -750,7 +941,7 @@ export function PdfCompressTool() {
               onClick={() => set({ grayscale: !grayscale })}
               aria-pressed={grayscale}
               className={cn(
-                'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                'flex h-10 shrink-0 items-center rounded-full border px-3.5 text-xs font-medium transition-colors',
                 grayscale ? 'border-primary bg-primary text-primary-foreground' : 'bg-background text-muted-foreground hover:bg-muted',
               )}
             >
@@ -795,7 +986,7 @@ export function PdfCompressTool() {
       )}
 
       {result && (
-        <div className="rounded-xl border bg-card p-4 sm:p-5" aria-live="polite">
+        <div ref={resultCardRef} className="rounded-xl border bg-card p-4 sm:p-5" aria-live="polite">
           <h2 className="text-sm font-semibold">Result</h2>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
             <div className="rounded-lg border bg-background px-3 py-2">
@@ -808,7 +999,13 @@ export function PdfCompressTool() {
             </div>
             <div className="rounded-lg border bg-background px-3 py-2">
               <p className="text-xs text-muted-foreground">Change</p>
-              <p className={`mt-0.5 font-mono text-lg font-semibold tabular-nums ${delta < 0 ? 'text-primary' : 'text-destructive'}`}>
+              {/* Green for a real shrink; AMBER for a larger output — the run
+                  succeeded, so error-red would lie about what happened. */}
+              <p
+                className={`mt-0.5 font-mono text-lg font-semibold tabular-nums ${
+                  delta < 0 ? 'text-primary' : delta > 0 ? 'text-warning-foreground' : ''
+                }`}
+              >
                 {delta < 0 ? '−' : '+'}{formatBytes(Math.abs(delta))} ({delta < 0 ? '' : '+'}{pct}%)
               </p>
             </div>
@@ -817,6 +1014,11 @@ export function PdfCompressTool() {
               <p className="mt-0.5 font-mono text-lg font-semibold tabular-nums">{result.pages}</p>
             </div>
           </div>
+          {delta > 0 && (
+            <p className="mt-2 text-[13px] text-warning-foreground">
+              Rasterization can increase size — the verdict below explains.
+            </p>
+          )}
           {result.note && (
             <p data-testid="pdf-target-note" className="mt-3 text-sm font-medium">{result.note}</p>
           )}
@@ -838,16 +1040,30 @@ export function PdfCompressTool() {
               : `This file came out ${pct}% LARGER: it is vector-heavy (text, line art), and rasterization can only lose that compression. Use the original; no pretending.`}
             {' '}The pages are now images — text is no longer selectable or searchable.
           </p>
-          <Button
-            type="button"
-            className="mt-3"
-            onClick={() => {
-              const base = fileName.replace(/\.pdf$/i, '')
-              downloadBlob(result.blob, `${base}.compressed.pdf`)
-            }}
-          >
-            <Download className="size-4" aria-hidden="true" /> Download compressed PDF
-          </Button>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              className="h-11 px-5"
+              onClick={() => {
+                const base = fileName.replace(/\.pdf$/i, '')
+                downloadBlob(result.blob, `${base}.compressed.pdf`)
+              }}
+            >
+              <Download className="size-4" aria-hidden="true" /> Download compressed PDF
+            </Button>
+            {/* Start over: the destructive act is dropping the loaded file, so
+                it asks once (TwoStepClear), exactly like /image's Start over. */}
+            <TwoStepClear
+              question="Clear the loaded PDF and its result?"
+              onErase={startOver}
+              testId="pdf-start-over"
+              trigger={
+                <>
+                  <Trash2 className="size-4" aria-hidden="true" /> Start over
+                </>
+              }
+            />
+          </div>
         </div>
       )}
 

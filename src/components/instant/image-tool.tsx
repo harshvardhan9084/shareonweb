@@ -11,7 +11,7 @@
 
 import { clearContinueFile, setContinueFile } from '@/lib/continue-file'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Contrast, Copy, Grid2x2, Image as ImageIcon, Link2, Link2Off, Loader2, RefreshCcw, SlidersHorizontal, Sparkles, Trash2 } from 'lucide-react'
+import { Check, Contrast, Copy, Download, Grid2x2, Image as ImageIcon, Link2, Link2Off, Loader2, RefreshCcw, SlidersHorizontal, Sparkles, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { peekIncoming, subscribeIncoming, takeIncoming } from '@/lib/incoming-file'
 import { Button } from '@/components/ui/button'
@@ -233,8 +233,18 @@ const isImage = (f: File) => f.type.startsWith('image/') || /\.(png|jpe?g|webp|g
 // themselves are never persisted — the flag is one string.
 const DISCARD_FLAG = 'sow.fileDiscarded.image'
 
-const CHECKER =
-  'repeating-conic-gradient(#e7e5e4 0% 25%, #fafaf9 0% 50%) 0 0 / 16px 16px'
+// Proof/preview pane surface (tool-page audit): a token-derived checkerboard
+// that adapts to the theme — the muted surface with 6% ink tiles — so
+// transparency reads as transparency and a light image still separates from
+// the pane in dark mode. 16px tiles; the panes themselves carry a 1px ink
+// outline (stronger than the border token, which vanished on dark paper).
+const CHECKER: React.CSSProperties = {
+  backgroundColor: 'var(--muted)',
+  backgroundImage:
+    'repeating-conic-gradient(color-mix(in oklch, var(--foreground) 6%, transparent) 0% 25%, transparent 0% 50%)',
+  backgroundSize: '16px 16px',
+}
+const PANE_OUTLINE = 'border-foreground/20 dark:border-foreground/30'
 
 // Pixel ceilings, consistent with the sibling tools (bg-remove works at a
 // 1600 px edge, the upscaler refuses past 80 MP): anything above 100 MP is
@@ -563,6 +573,10 @@ export function ImageTool() {
   // reset), so the crop fields can be seeded from the post-commit first
   // image synchronously — even when two drops race through the decode loop.
   const imagesRef = useRef<InputImage[]>([])
+  // Results anchor (result-below-the-fold audit): a fresh batch scrolls its
+  // verdict row into view — smooth by default, 'auto' under reduced motion.
+  const resultsRef = useRef<HTMLDivElement | null>(null)
+  const scrolledForBatch = useRef(false)
 
   // Live proof preview: the first image re-encoded through the same encode()
   // path "Process now" uses, refreshed a beat after any control changes —
@@ -713,6 +727,19 @@ export function ImageTool() {
     outUrlsRef.current = []
     setOutputs([])
   }, [])
+
+  // A fresh batch of results arrives below the fold — bring the verdict row
+  // into view once per run; clearing resets the flag for the next run.
+  useEffect(() => {
+    if (outputs.length === 0) {
+      scrolledForBatch.current = false
+      return
+    }
+    if (scrolledForBatch.current || !resultsRef.current) return
+    scrolledForBatch.current = true
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    resultsRef.current.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' })
+  }, [outputs])
 
   useEffect(() => {
     return () => {
@@ -1438,6 +1465,16 @@ export function ImageTool() {
   const cmpIdx = Math.min(compareIdx, Math.max(0, outputs.length - 1))
   const cmp = outputs[cmpIdx]
 
+  // Byte delta for the live-proof Result pane (tool-page audit: the delta was
+  // buried in the per-row meta below the fold). Compared against the FIRST
+  // image — the same file the preview renders. Green for a decrease, neutral
+  // for an increase (an increase is a fact here, not an error).
+  const proofDelta = proofInfo && images[0] ? proofInfo.bytes - images[0].file.size : null
+  const proofDeltaPct =
+    proofDelta !== null && images[0] && images[0].file.size > 0
+      ? Math.round((proofDelta / images[0].file.size) * 100)
+      : 0
+
   return (
     <div>
       {!images.length ? (
@@ -1466,16 +1503,20 @@ export function ImageTool() {
             accept="image/*"
             title="Drop one or many images"
             hint="PNG, JPEG, WebP, GIF, BMP — processed locally, in batches. Images over 100 MP are refused; anything over 25 MP is downscaled before work to protect the tab’s memory."
+            choosePrimary
           />
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <Button variant="secondary" className="min-h-11" onClick={() => void makeSample()}>
+          {/* Intentional hierarchy (tool-page audit): the dropzone's "Choose
+              files" is the primary CTA; the rehearsal affordance sits centered
+              beneath the composition as the secondary, not beside it. */}
+          <div className="mt-3 flex flex-col items-center gap-2 text-center">
+            <Button variant="ghost" className="h-10 rounded-full px-4 text-muted-foreground" onClick={() => void makeSample()}>
               Try a sample photo
             </Button>
             <p className="text-xs text-muted-foreground">New to it? Try a sample photo — generated here, nothing fetched.</p>
           </div>
         </div>
       ) : (
-        <div className="rounded-xl border bg-card p-4">
+        <div className="rounded-xl border bg-card p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="flex items-center gap-2 text-sm font-medium">
               <ImageIcon className="size-4 text-primary" aria-hidden="true" />
@@ -1492,7 +1533,7 @@ export function ImageTool() {
                   </>
                 }
               />
-              <Button size="sm" onClick={run} disabled={busy}>
+              <Button className="h-11 px-5" onClick={run} disabled={busy}>
                 {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <SlidersHorizontal className="size-4" aria-hidden="true" />}
                 {busy ? 'Processing…' : 'Process now'}
               </Button>
@@ -1523,7 +1564,7 @@ export function ImageTool() {
           </div>
 
           {/* options */}
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid gap-x-4 gap-y-5 sm:grid-cols-2">
             {mode === 'compress' && (
               <>
                 <div>
@@ -1532,6 +1573,8 @@ export function ImageTool() {
                 </div>
                 <div>
                   <Label htmlFor="img-target">Target size per image (KB, optional)</Label>
+                  {/* min-width keeps the “e.g. 200” placeholder whole at 390px —
+                      the field can no longer shrink under it. */}
                   <Input
                     id="img-target"
                     type="number"
@@ -1539,7 +1582,7 @@ export function ImageTool() {
                     placeholder="e.g. 200"
                     value={targetKB ?? ''}
                     onChange={(e) => setSettings({ targetKB: e.target.value ? Number(e.target.value) : null })}
-                    className="mt-2"
+                    className="mt-2 min-w-28"
                   />
                 </div>
               </>
@@ -2039,7 +2082,10 @@ export function ImageTool() {
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <div>
-                <div className="flex min-h-32 items-center justify-center overflow-hidden rounded-lg border bg-background p-2">
+                <div
+                  className={`flex min-h-32 items-center justify-center overflow-hidden rounded-lg border p-2 ${PANE_OUTLINE}`}
+                  style={CHECKER}
+                >
                   {previewUrl ? (
                     <img
                       src={previewUrl}
@@ -2050,14 +2096,14 @@ export function ImageTool() {
                     <span className="text-xs text-muted-foreground">Loading the original…</span>
                   )}
                 </div>
-                <p className="mt-1.5 text-xs text-muted-foreground">
+                <p className="mt-3 text-[13px] text-muted-foreground">
                   Original · {srcW}×{srcH} · {formatBytes(images[0].file.size)}
                 </p>
               </div>
               <div>
                 <div
-                  className="flex min-h-32 items-center justify-center overflow-hidden rounded-lg border p-2"
-                  style={{ background: CHECKER }}
+                  className={`flex min-h-32 items-center justify-center overflow-hidden rounded-lg border p-2 ${PANE_OUTLINE}`}
+                  style={CHECKER}
                 >
                   {proofUrl ? (
                     <img
@@ -2071,10 +2117,24 @@ export function ImageTool() {
                     </span>
                   )}
                 </div>
-                <p className="mt-1.5 text-xs text-muted-foreground">
-                  {proofInfo
-                    ? `Result · ${proofInfo.width}×${proofInfo.height} · ${formatBytes(proofInfo.bytes)}`
-                    : 'Result · rendering…'}
+                <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+                  <span>
+                    {proofInfo
+                      ? `Result · ${proofInfo.width}×${proofInfo.height} · ${formatBytes(proofInfo.bytes)}`
+                      : 'Result · rendering…'}
+                  </span>
+                  {proofInfo && proofDelta !== null && proofDelta !== 0 && (
+                    <span
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[15px] font-semibold tabular-nums ${
+                        proofDelta < 0 ? 'bg-primary/10 text-primary' : 'bg-muted text-foreground'
+                      }`}
+                      data-testid="img-proof-delta"
+                    >
+                      {proofDelta < 0 ? '−' : '+'}
+                      {formatBytes1(Math.abs(proofDelta))} ({proofDelta < 0 ? '' : '+'}
+                      {proofDeltaPct}%)
+                    </span>
+                  )}
                 </p>
               </div>
             </div>
@@ -2095,7 +2155,7 @@ export function ImageTool() {
           retired-results line, sitting beside the decode/refusal notes. */}
       {skippedNote && (
         <div
-          className="mt-3 flex items-start justify-between gap-3 rounded-lg border bg-card px-3 py-2"
+          className="mt-3 flex items-start justify-between gap-3 rounded-xl border bg-card px-3 py-2"
           role="status"
           data-testid="img-skipped-note"
         >
@@ -2111,25 +2171,36 @@ export function ImageTool() {
       )}
 
       {batchNotice && (
-        <p role="status" data-testid="img-batch-notice" className="mt-3 rounded-lg border bg-card px-3 py-2 text-sm text-muted-foreground">
+        <p role="status" data-testid="img-batch-notice" className="mt-3 rounded-xl border bg-card px-3 py-2 text-sm text-muted-foreground">
           {batchNotice}
         </p>
       )}
 
       {error && (
-        <p role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+        <p role="alert" className="mt-3 rounded-xl border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
           {error}
         </p>
       )}
 
       {outputs.length > 0 && (
-        <div className="mt-4" role="status">
+        <div ref={resultsRef} className="mt-4" role="status">
+          {/* The verdict row: compact on mobile so verdict + download read as
+              one line on 390px — a single result gets its inline Download
+              here (mobile only), since the row below sits under the fold. */}
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-4">
-            <p className="text-sm font-medium">
-              {outputs.length} result{outputs.length === 1 ? '' : 's'} · {formatBytes(outputSize)}
-              {saving > 0 && <span className="ml-1 text-primary">({saving}% smaller)</span>}
+            <p className="min-w-0 flex-1 text-sm font-medium">
+              <span className="line-clamp-2 sm:line-clamp-none">
+                {outputs.length} result{outputs.length === 1 ? '' : 's'} · {formatBytes(outputSize)}
+                {saving > 0 && <span className="ml-1 text-primary">({saving}% smaller)</span>}
+              </span>
             </p>
+            {outputs.length === 1 && (
+              <Button size="sm" variant="outline" className="h-11 shrink-0 sm:hidden" onClick={() => downloadBlob(outputs[0].blob, outputs[0].name)} data-testid="img-inline-download">
+                <Download className="size-4" aria-hidden="true" /> Download
+              </Button>
+            )}
             <DownloadAllButton
+              className="h-11"
               files={outputs.map((o) => ({ name: o.name, blob: o.blob }))}
               archiveName="images.zip"
             />
@@ -2164,7 +2235,7 @@ export function ImageTool() {
                     {copiedUri === i ? 'Copied' : 'Data URI'}
                   </Button>
                 ) : null)}
-                <Button size="sm" variant="outline" onClick={() => downloadBlob(o.blob, o.name)}>
+                <Button size="sm" variant="outline" className="h-11 px-4" onClick={() => downloadBlob(o.blob, o.name)}>
                   Save
                 </Button>
               </li>
@@ -2190,13 +2261,13 @@ export function ImageTool() {
                   </select>
                 )}
               </div>
-              <div className="relative mt-2 overflow-hidden rounded-lg border" data-testid="img-compare">
+              <div className={`relative mt-2 overflow-hidden rounded-lg border ${PANE_OUTLINE}`} data-testid="img-compare">
                 <img src={cmp.srcUrl} alt={`Original of ${cmp.name}`} className="block w-full" />
                 <img
                   src={cmp.url}
                   alt={`Processed result of ${cmp.name}`}
                   className="absolute inset-0 h-full w-full object-contain"
-                  style={{ clipPath: `inset(0 0 0 ${comparePos}%)`, background: CHECKER }}
+                  style={{ ...CHECKER, clipPath: `inset(0 0 0 ${comparePos}%)` }}
                 />
               </div>
               <input
@@ -2210,7 +2281,7 @@ export function ImageTool() {
                 className="mt-2 w-full cursor-pointer accent-[var(--primary)]"
                 data-testid="img-compare-slider"
               />
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-3 text-[13px] text-muted-foreground">
                 Drag the slider: original on the left, processed result on the right.
                 {mode === 'crop' || mode === 'rotate'
                   ? ' Crop and rotation can change the frame, so the result is letterboxed inside the original\u2019s outline.'

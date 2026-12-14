@@ -131,7 +131,7 @@ export type Dict = {
   home: {
     /** The h1 — the owner's exact heading, first thing on the page. */
     heroTitle: string
-    /** The subheading; the same sentence is the site's meta description. */
+    /** The subheading; `{count}` is replaced with the live tool count at render time. */
     subline: string
     searchPlaceholder: string
     searchAria: string

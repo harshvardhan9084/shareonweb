@@ -147,7 +147,7 @@ function HoverMenu({
       >
         <DropdownMenuTrigger asChild>
           <button
-            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none data-[state=open]:bg-accent data-[state=open]:text-foreground"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm text-muted-foreground dark:text-foreground/80 transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none data-[state=open]:bg-accent data-[state=open]:text-foreground"
             aria-label={ariaLabel}
             aria-current={current ? 'page' : undefined}
             data-active={current || undefined}
@@ -269,7 +269,7 @@ export function Header() {
     'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none'
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-background/70">
+    <header className="sticky top-0 z-40 w-full border-b bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4 sm:gap-4">
         <a
           {...spaAnchorProps('/', () => navigate({ name: 'home' }))}
@@ -431,7 +431,7 @@ export function Header() {
             <DropdownMenuItem onClick={() => openPalette(true)}>
               <Keyboard className="size-4 text-muted-foreground" aria-hidden="true" />
               <span className="text-sm">{t.chrome.header.quickActions}</span>
-              <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground">
+              <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-xs text-muted-foreground">
                 ⌘K
               </kbd>
             </DropdownMenuItem>
@@ -446,8 +446,8 @@ export function Header() {
             title="Quick actions (⌘K)"
           >
             <Command className="size-3.5" aria-hidden="true" />
-            <span>{t.chrome.header.quickActions}</span>
-            <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-0.5 rounded border bg-background px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+            <span className="text-foreground/70">{t.chrome.header.quickActions}</span>
+            <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-0.5 rounded border bg-background px-1.5 font-mono text-xs font-medium text-muted-foreground">
               ⌘K
             </kbd>
           </button>
@@ -510,7 +510,7 @@ export function Header() {
                 </SheetTitle>
                 <SheetDescription className="text-xs">
                   {t.chrome.header.menuDescriptionBefore}{' '}
-                  <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">Esc</kbd>{' '}
+                  <kbd className="rounded border bg-muted px-1 font-mono text-xs">Esc</kbd>{' '}
                   {t.chrome.header.menuDescriptionAfter}
                 </SheetDescription>
               </SheetHeader>
@@ -657,7 +657,7 @@ export function Header() {
                     >
                       <Keyboard className="size-4 text-muted-foreground" aria-hidden="true" />
                       {t.chrome.header.quickActions}
-                      <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground">
+                      <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-xs text-muted-foreground">
                         ⌘K
                       </kbd>
                     </button>

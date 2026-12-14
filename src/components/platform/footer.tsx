@@ -48,7 +48,7 @@ export function Footer() {
   // similar-themes mesh and the request invitation.
 
   const linkClass =
-    'transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring'
+    'inline-flex min-h-[44px] items-center py-2 md:min-h-0 md:py-0 text-pretty transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring'
 
   // The flat content pages — the mesh that connects every page to every page.
   // Every flat page the product ships is here (18 of them — Help Center sits
@@ -77,8 +77,8 @@ export function Footer() {
 
   return (
     <footer className="mt-auto border-t bg-muted/40 pb-[env(safe-area-inset-bottom)]">
-      <div className="mx-auto w-full max-w-6xl px-4 py-10">
-        <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1.6fr_1fr]">
+      <div className="mx-auto w-full max-w-6xl px-4 pt-10 pb-16 sm:pb-10">
+        <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_2fr_2fr]">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <BrandMark className="size-6" />
@@ -109,7 +109,7 @@ export function Footer() {
 
           <nav aria-label={t.chrome.footer.navExploreAria} className="space-y-2.5 text-sm">
             <p className="font-medium">{t.chrome.footer.exploreTitle}</p>
-            <ul className="space-y-2 text-muted-foreground">
+            <ul className="space-y-0.5 md:space-y-2 text-muted-foreground">
               <li>
                 <a {...spaAnchorProps('/', () => navigate({ name: 'home' }))} className={linkClass}>
                   {t.chrome.footer.discoverTools}
@@ -130,7 +130,7 @@ export function Footer() {
 
           <nav aria-label={t.chrome.footer.navPagesAria} className="space-y-2.5 text-sm">
             <p className="font-medium">{t.chrome.footer.pagesTitle}</p>
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-muted-foreground">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-0.5 md:gap-y-2 text-muted-foreground">
               {pages.slice(0, 12).map((p) => (
                 <li key={p.href}>
                   <a {...spaAnchorProps(p.href, p.action)} className={linkClass}>
@@ -157,7 +157,7 @@ export function Footer() {
 
           <nav aria-label={t.chrome.footer.navSectionsAria} className="space-y-2.5 text-sm">
             <p className="font-medium">{t.chrome.footer.sectionsTitle}</p>
-            <ul className="space-y-2 text-muted-foreground">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-0.5 md:gap-y-2 text-muted-foreground">
               <li>
                 <a
                   {...spaAnchorProps('/themes', () => navigateView('/themes'))}
@@ -184,12 +184,12 @@ export function Footer() {
           <span>
             {t.chrome.footer.copyright(YEAR)}
           </span>
-          <span className="flex items-center gap-3">
+          <span className="flex items-center gap-4 -mx-2 text-[13px]">
             <a
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-2 transition-colors hover:text-foreground hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
               aria-label={t.chrome.footer.sourceAria}
             >
               <Github className="size-3.5" aria-hidden="true" /> {t.chrome.footer.source}
@@ -198,7 +198,7 @@ export function Footer() {
               href={GITHUB_PROFILE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-2 transition-colors hover:text-foreground hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
               aria-label={t.chrome.footer.profileAria}
             >
               <Github className="size-3.5" aria-hidden="true" /> {t.chrome.footer.profile}
@@ -210,7 +210,7 @@ export function Footer() {
               href="https://repeatrank.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-2 transition-colors hover:text-foreground hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
               aria-label="Repeat Rank — my AKTU previous-year-question ranker, opens in a new tab"
               title="Repeat Rank — my AKTU PYQ ranker, with an AI teacher"
             >
@@ -224,7 +224,7 @@ export function Footer() {
               type="button"
               data-testid="footer-language-toggle"
               onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}
-              className="inline-flex items-center transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center px-2 transition-colors hover:text-foreground hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
               aria-label={t.chrome.footer.languageToggleAria}
               title={t.chrome.footer.disclosure}
             >

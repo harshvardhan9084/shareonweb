@@ -110,9 +110,9 @@ export function ToolActions({ appId, name }: { appId: string; name: string }) {
         <span className="hidden sm:inline">{copied ? 'Copied' : 'Share'}</span>
       </Button>
       <Button
-        variant="ghost"
+        variant="outline"
         size="sm"
-        className="h-11 md:h-9 gap-1.5 text-muted-foreground"
+        className="h-11 md:h-9 gap-1.5 bg-transparent text-muted-foreground"
         title={`Report a problem in ${name}`}
         aria-label="Report a problem"
         onClick={report}

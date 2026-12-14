@@ -29,10 +29,10 @@ function ToolCard({ app }: { app: AppDef }) {
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
           <AppIcon name={app.icon} className="size-4.5 text-primary" aria-hidden="true" />
         </span>
-        <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
+        <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
           <span className="truncate text-sm font-semibold">{app.name}</span>
           <span
-            className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+            className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground"
             title={
               isSession
                 ? 'Live session between devices'
@@ -107,17 +107,23 @@ export function CategoryView({ categoryId }: { categoryId: string }) {
 
   return (
     <article className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-        Working theme · {cat.label}
+      <a
+        {...spaAnchorProps('/themes', () => navigate({ name: 'themes' }))}
+        className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        ← All themes
+      </a>
+      <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+        Theme · {cat.label}
       </p>
       <h1 className="mt-2 font-display text-[clamp(1.9rem,4vw,2.6rem)] font-semibold leading-tight tracking-[-0.02em]">
         {cat.label} — {apps.length} {apps.length === 1 ? 'tool' : 'tools'} on ShareOnWeb
       </h1>
       <p className="mt-2 text-sm font-medium text-muted-foreground">{SITE_TAGLINE}</p>
-      <p className="mt-4 max-w-[70ch] text-pretty leading-relaxed text-muted-foreground">
+      <p className="mt-3 sm:mt-4 max-w-[70ch] text-pretty leading-relaxed text-muted-foreground">
         {cat.intro ?? cat.purpose}
       </p>
-      <p className="mt-3 max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
+      <p className="mt-2 sm:mt-3 max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
         {cat.purpose}. {sessionCount} of them open live sessions between devices;{' '}
         {onDeviceCount} run entirely on your own device
         {serverAssistedCount > 0
