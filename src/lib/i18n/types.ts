@@ -153,6 +153,22 @@ export type Dict = {
     headingQuick: string
     quickNote: string
     headingFaq: string
+    /** The focal hero stat: the label set beside the giant live tool count. */
+    focalCountLabel: string
+    /** The personal strips' empty states — what lands here, plus one next step. */
+    pinnedEmpty: string
+    recentEmpty: string
+    /** The empty state's one next step: a jump into the catalog below. */
+    browseCatalog: string
+    /** The category rail's one disclosure: collapsed offers the long tail, expanded offers fewer. */
+    moreCategories: (n: number) => string
+    fewerCategories: string
+    /** The head-of-rail chip that returns the grid to the whole catalog. */
+    allToolsChip: string
+    /** The tool card's status badge for a not-yet-live tool. */
+    plannedBadge: string
+    /** The suggestion panel's keyboard hint — the glyphs stay, the verbs translate. */
+    suggestionKeysHint: string
   }
   privacy: {
     eyebrow: string

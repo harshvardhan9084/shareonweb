@@ -9,13 +9,27 @@
 // strip and the closing CTA box were all removed at the owner's direction
 // (R29) — nothing replaced them; the page leads with working controls and
 // the list. R16's no-logo ruling stands. R15's no-scroll-effects ruling
-// stands. The personal strips render nothing on a first visit, so the
-// hero's first impression is untouched.
+// stands.
+//
+// T-2 visual hierarchy pass: the live tool count is now the hero's focal
+// point (largest, boldest, tabular figures — heading and subline demoted
+// around it); the category rail collapses its long tail behind one "+N
+// more" chip (essentials first); spacing follows the proximity law (tight
+// inside groups, clear air between them); every rendered count carries
+// tabular-nums; the FAQ rows share one rhythm; the join box's code cells
+// are visible in dark mode; and the pre-paint memory probe (see
+// your-tools-strip.tsx) reserves the personal strips' row so hydration
+// never shifts the page. The strips no longer render nothing on a first
+// visit — each shows its one-line empty state, SSR'd, so nothing pops in.
 
-import { memo, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { AppIcon } from '@/components/platform/app-icon'
 import { InstallBanner } from '@/components/platform/install-banner'
-import { PinnedToolsStrip, RecentToolsStrip } from '@/components/platform/your-tools-strip'
+import {
+  PinnedToolsStrip,
+  RecentToolsStrip,
+  STRIP_MEMORY_PROBE,
+} from '@/components/platform/your-tools-strip'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { scrollToEl } from '@/lib/scroll'
@@ -27,6 +41,7 @@ import {
   searchApps,
   getApp,
   type AppDef,
+  type CategoryDef,
 } from '@/lib/registry'
 import { HOME_FAQS } from '@/lib/seo'
 import { LIVE_TOOL_COUNT } from '@/lib/site'
@@ -38,6 +53,7 @@ import {
   Search,
   CircleAlert,
   ArrowRight,
+  ChevronDown,
   Loader2,
   KeyRound,
   Sparkles,
@@ -71,6 +87,13 @@ const MOOD_ROW_APPS = MOOD_ROW_IDS.flatMap((id) => {
   const app = getApp(id)
   return app && app.status === 'live' ? [app] : []
 })
+
+// Progressive disclosure (essentials first, T-2): the rail leads with the
+// first seven categories of the shelf order; the long tail lives behind one
+// "+N more" chip. The catalog grid below never collapses — this trims the
+// filter row only. A deep link (#cat-<id>) to a hidden category keeps its
+// chip rendered (the "stray") until the disclosure opens.
+const LEADING_CATEGORY_COUNT = 7
 
 // Visual audit (search panel): the rows highlight the part of the label that
 // matched. The engine scores tokens (TF-IDF), so the visual range is computed
@@ -111,6 +134,9 @@ const ToolCard = memo(function ToolCard({ app, openApp }: { app: AppDef; openApp
   // R29 (owner): the catalog is a list, not a card wall — name + one line,
   // the llms.txt shape. Icons and badges stay out of the way; the AI mark
   // is the one exception worth keeping visible.
+  // T-3 i18n: the Planned badge comes from the dictionary — the zustand
+  // subscription re-renders this memo card when the language changes.
+  const t = useT()
   const live = app.status === 'live'
   const body = (
     <>
@@ -130,7 +156,7 @@ const ToolCard = memo(function ToolCard({ app, openApp }: { app: AppDef; openApp
         )}
         {!live && (
           <span className="inline-flex shrink-0 rounded-full bg-muted px-1 py-0.5 text-xs font-medium text-muted-foreground">
-            Planned
+            {t.home.plannedBadge}
           </span>
         )}
       </span>
@@ -162,6 +188,49 @@ const ToolCard = memo(function ToolCard({ app, openApp }: { app: AppDef; openApp
   )
 })
 
+// T-2: one filter chip shared by the leading row, the disclosure tail and
+// the deep-link stray — pressed styling, the tabular count and the mobile
+// 44px touch floor stay identical everywhere. memo (the ToolCard/R33
+// pattern): the onSelect handler is a stable useCallback, so a keystroke
+// in the hero search re-renders DiscoverView without re-rendering the
+// chips.
+const CategoryChip = memo(function CategoryChip({
+  cat,
+  active,
+  count,
+  onSelect,
+}: {
+  cat: CategoryDef
+  active: boolean
+  count: number
+  onSelect: (id: string, el: HTMLElement) => void
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={(e) => onSelect(cat.id, e.currentTarget)}
+      className={cn(
+        'inline-flex max-sm:min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
+        active
+          ? 'bg-primary font-medium text-primary-foreground'
+          : 'border bg-card text-foreground hover:bg-accent',
+      )}
+    >
+      <AppIcon name={cat.icon} className="size-4" aria-hidden="true" />
+      {cat.label}
+      <span
+        className={cn(
+          'text-xs tabular-nums',
+          active ? 'text-primary-foreground' : 'text-muted-foreground',
+        )}
+      >
+        {count}
+      </span>
+    </button>
+  )
+})
+
 export function DiscoverView() {
   const openApp = usePlatform((s) => s.openApp)
   const setActiveSession = usePlatform((s) => s.setActiveSession)
@@ -178,6 +247,9 @@ export function DiscoverView() {
   // The catalog filter: 'all' shows every category group; otherwise the one
   // category's cards fill the grid.
   const [activeCat, setActiveCat] = useState<'all' | string>('all')
+  // Progressive disclosure: the rail's long tail starts collapsed behind the
+  // "+N more" chip (see LEADING_CATEGORY_COUNT).
+  const [allCatsOpen, setAllCatsOpen] = useState(false)
 
   const [joinCode, setJoinCode] = useState('')
   const [joining, setJoining] = useState(false)
@@ -207,6 +279,12 @@ export function DiscoverView() {
   // the registry never changes at runtime, so recomputing them per render —
   // per keystroke, really — was pure waste.
   const liveCount = LIVE_COUNT
+  // The rail's essentials and long tail: an active hidden category keeps its
+  // chip rendered (the stray) so a pressed state is never unreachable while
+  // the disclosure is closed.
+  const leadingCats = CATEGORIES.slice(0, LEADING_CATEGORY_COUNT)
+  const tailCats = CATEGORIES.slice(LEADING_CATEGORY_COUNT)
+  const strayTailCat = allCatsOpen ? undefined : tailCats.find((c) => c.id === activeCat)
   // Close the suggestion dropdown on outside click and on blur (focusout  // Close the suggestion dropdown on outside click and on blur (focusout
   // bubbles, so a keyboard user tabbing out of the list closes it too — the
   // related-target check keeps focus *inside* the container from closing).
@@ -311,6 +389,19 @@ export function DiscoverView() {
     closeSuggestions()
   }
 
+  // Stable chip handlers (CategoryChip is memoized): pressing the pressed
+  // chip returns to the full catalog (FIX-2's un-press), and the pressed
+  // chip walks to the rail center so the selection never stays clipped at
+  // the edge (visual audit).
+  const handleChipSelect = useCallback((id: string, el: HTMLElement) => {
+    setActiveCat((prev) => (prev === id ? 'all' : id))
+    centerChipInRail(el)
+  }, [])
+  const handleAllSelect = useCallback((el: HTMLElement) => {
+    setActiveCat('all')
+    centerChipInRail(el)
+  }, [])
+
   // APG combobox keyboard support: arrows move the active suggestion (with
   // wrap), Enter activates it or submits the search as before, Escape closes
   // and keeps focus in the input.
@@ -338,6 +429,13 @@ export function DiscoverView() {
 
   return (
     <div>
+      {/* Pre-paint memory probe (your-tools-strip.tsx): flags <html> from the
+          device's tool memory before first paint, so the personal strips
+          below can reserve their first card row during the hydration frame
+          instead of shifting the page. Plain inline script (the layout.tsx
+          pre-paint pattern) — runs once from the SSR HTML, never re-runs on
+          SPA re-entries, and writes nothing. */}
+      <script id="sow-strip-memory-probe" dangerouslySetInnerHTML={{ __html: STRIP_MEMORY_PROBE }} />
       {/* ------------------------------------------------------------- hero */}
       {/* From lg up the hero is two columns: the working search on the left,
           the join-code card on the right — the right quarter of the 1280px
@@ -348,11 +446,31 @@ export function DiscoverView() {
         <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-9 sm:pb-16 sm:pt-12">
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-8">
             <div className="min-w-0">
-              <h1 className="max-w-[26ch] font-display text-[clamp(2.3rem,5.4vw,3.5rem)] font-bold leading-[1.04] tracking-[-0.02em]">
+              {/* Visual hierarchy (T-2): the live count is the hero's focal
+                  point — the largest, boldest thing on the page — so the
+                  heading and subline are demoted around it: the title a step
+                  smaller, the sentence un-bumped, everything else quiet. The
+                  count's source stays LIVE_TOOL_COUNT and the subline's
+                  {count} mechanism is untouched. */}
+              <h1 className="max-w-[30ch] font-display text-[clamp(1.9rem,4.2vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.02em]">
                 {t.home.heroTitle}
               </h1>
-              <p className="mt-4 max-w-[64ch] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <p className="mt-4 max-w-[60ch] text-pretty text-base leading-relaxed text-muted-foreground">
                 {t.home.subline.replace('{count}', String(LIVE_TOOL_COUNT))}
+              </p>
+
+              {/* THE FOCAL NUMBER. The subline introduces the count; this
+                  anchors it — tabular figures so the digits never jitter as
+                  the registry grows, baseline-aligned caption, no colors the
+                  design language doesn't already carry. Mobile: the number
+                  is still the biggest, boldest element at 390px. */}
+              <p className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <span className="font-display text-[clamp(3.5rem,8vw,5.25rem)] font-bold leading-[0.9] tracking-[-0.035em] tabular-nums">
+                  {LIVE_TOOL_COUNT}
+                </span>
+                <span className="max-w-[24ch] text-sm font-medium leading-snug text-muted-foreground sm:text-base">
+                  {t.home.focalCountLabel}
+                </span>
               </p>
 
               {/* the search: the hero's main object, filled button inside.
@@ -398,7 +516,7 @@ export function DiscoverView() {
                 />
                 <Button
                   size="lg"
-                  className="absolute right-1.5 top-1/2 h-10 -translate-y-1/2 gap-1.5 rounded-full px-4 sm:px-5"
+                  className="absolute right-1.5 top-1/2 max-sm:h-11 -translate-y-1/2 gap-1.5 rounded-full px-4 sm:px-5"
                   onClick={openSearchPage}
                 >
                   {t.home.searchButton}
@@ -408,7 +526,17 @@ export function DiscoverView() {
                   <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-xl border bg-popover text-left shadow-sm">
                     <ul
                       id={listId}
-                      className="max-h-80 overflow-y-auto p-1.5"
+                      className={cn(
+                        'max-h-80 overflow-y-auto p-1.5',
+                        // Edge fade (T-2 audit): every inner scroll area needs
+                        // a visible affordance — this one fades its bottom
+                        // edge only when the list actually overflows the
+                        // 320px cap (five rows fit; six or more can scroll),
+                        // so a short list keeps its crisp edges. The desktop
+                        // scrollbar stays native and visible.
+                        results.length >= 6 &&
+                          '[mask-image:linear-gradient(to_bottom,black_calc(100%-18px),transparent_100%)]',
+                      )}
                       role="listbox"
                       aria-label="Matching tools"
                     >
@@ -466,7 +594,7 @@ export function DiscoverView() {
                       })}
                     </ul>
                     <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">
-                      ↑↓ navigate · ↵ open · esc close
+                      {t.home.suggestionKeysHint}
                     </p>
                   </div>
                 )}
@@ -477,7 +605,7 @@ export function DiscoverView() {
                   </div>
                 )}
               </div>
-              <p className="mt-2.5 text-sm text-muted-foreground">
+              <p className="mt-3 text-sm text-muted-foreground">
                 Try “send photos”, “compress images” or “poll the room” — or browse the shelf below.
               </p>
 
@@ -488,7 +616,7 @@ export function DiscoverView() {
               <nav
                 aria-label="Popular searches"
                 className={cn(
-                  'mt-3 flex items-center gap-x-2 text-sm',
+                  'mt-4 flex items-center gap-x-2 text-sm',
                   // while a suggestion panel (results or the zero-results
                   // note) overlaps this row, hide it — pills painted through
                   // the panel read as a glitch
@@ -504,7 +632,7 @@ export function DiscoverView() {
                       <li key={seed} className="shrink-0">
                         <a
                           href={`/search/${seed}`}
-                          className="inline-block whitespace-nowrap rounded-full border bg-card px-3 py-1 text-xs font-medium text-foreground hover:border-primary/40 hover:bg-accent"
+                          className="inline-flex max-sm:min-h-11 items-center whitespace-nowrap rounded-full border bg-card px-3.5 py-1 text-xs font-medium text-foreground hover:border-primary/40 hover:bg-accent"
                         >
                           {seed.replace(/-/g, ' ')}
                         </a>
@@ -522,10 +650,14 @@ export function DiscoverView() {
                 below it; below lg it stays the stacked row it always was. One
                 label line; the code boxes, status and QR door under it. */}
             <div className="mt-6 lg:mt-0 lg:rounded-xl lg:border lg:bg-card lg:p-4">
-              <p className="flex items-center gap-1.5 text-sm font-medium">
+              <p className="flex items-center gap-2 text-sm font-medium">
                 <KeyRound className="size-4 text-muted-foreground" aria-hidden="true" /> {t.home.haveCode}
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-3 lg:flex-col lg:items-start">
+                {/* T-2 audit: the code cells were barely visible in dark mode —
+                    the hairline token ring sat at 25% white on dark card. The
+                    homepage override raises the ring and lifts the cell
+                    surface; the focus ring stays the token's bright green. */}
                 <CodeInput
                   value={joinCode}
                   onChange={(raw) => {
@@ -536,7 +668,7 @@ export function DiscoverView() {
                   invalid={Boolean(joinError)}
                   errorId={joinError ? 'discover-join-error' : undefined}
                   disabled={joining}
-                  className="max-w-full lg:gap-1.5 [&_input]:ring-1 [&_input]:ring-inset [&_input]:ring-border dark:[&_input]:ring-white/25 lg:[&_input]:size-10 [&_span]:h-auto [&_span]:w-auto [&_span]:bg-transparent [&_span]:font-semibold [&_span]:text-lg [&_span]:leading-none [&_span]:text-muted-foreground [&_span]:after:content-['–']"
+                  className="max-w-full lg:gap-1.5 [&_input]:ring-1 [&_input]:ring-inset [&_input]:ring-border dark:[&_input]:ring-white/40 dark:[&_input]:bg-white/[0.06] lg:[&_input]:size-10 [&_span]:h-auto [&_span]:w-auto [&_span]:bg-transparent [&_span]:font-semibold [&_span]:text-lg [&_span]:leading-none [&_span]:text-muted-foreground [&_span]:after:content-['–']"
                 />
                 {joining && (
                   <p
@@ -605,87 +737,104 @@ export function DiscoverView() {
 
           {/* category rail: filter the grid (the reference directory's chip
               row). These are toggle filters, not tabs — no tablist roles, just
-              pressed-state buttons (arrow keys would fight horizontal scroll
-              here; Tab works like on every chip row). The wrapper adds the
-              right-edge fade that marks the chip the row cuts off; the
-              scroller itself keeps its native scrollbar. */}
-          <div className="relative mt-5 after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-14 after:bg-gradient-to-l after:from-background after:to-transparent after:content-['']">
+              pressed-state buttons (Tab works like on every chip row).
+              Progressive disclosure (T-2): the essentials — All, the
+              disclosure chip and the first seven categories of the shelf
+              order — stay visible; the long tail sits behind the "+N more"
+              chip, which wraps the rail open instead of extending the scroll.
+              The catalog grid below never collapses. The wrapper keeps the
+              right-edge fade that marks the chip the row cuts off while the
+              rail scrolls (meaningless on a wrapped row). */}
+          <div
+            className={cn(
+              'relative mt-4',
+              !allCatsOpen &&
+                "after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-14 after:bg-gradient-to-l after:from-background after:to-transparent after:content-['']",
+            )}
+          >
             <div
               role="group"
               aria-label="Tool categories"
-              className="flex gap-2 overflow-x-auto pb-1.5"
+              className={cn('flex gap-2 pb-1.5', allCatsOpen ? 'flex-wrap' : 'overflow-x-auto')}
             >
               <button
                 aria-pressed={activeCat === 'all'}
-                onClick={(e) => {
-                  setActiveCat('all')
-                  centerChipInRail(e.currentTarget)
-                }}
+                onClick={(e) => handleAllSelect(e.currentTarget)}
                 className={cn(
-                  'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
+                  'inline-flex max-sm:min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
                   activeCat === 'all'
                     ? 'bg-primary font-medium text-primary-foreground'
                     : 'border bg-card text-foreground hover:bg-accent',
                 )}
               >
-                All tools
+                {t.home.allToolsChip}
                 <span
                   className={cn(
-                    'text-xs',
+                    'text-xs tabular-nums',
                     activeCat === 'all' ? 'text-primary-foreground' : 'text-muted-foreground',
                   )}
                 >
                   {liveCount}
                 </span>
               </button>
-              {/* R23: the AI tab is a real category now — the registry's 'ai'
+              {/* the rail's one disclosure: opens the long tail in place */}
+              <button
+                type="button"
+                aria-expanded={allCatsOpen}
+                onClick={() => setAllCatsOpen((v) => !v)}
+                className="inline-flex max-sm:min-h-11 shrink-0 items-center gap-1.5 rounded-full border bg-card px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+              >
+                {allCatsOpen
+                  ? t.home.fewerCategories
+                  : t.home.moreCategories(CATEGORIES.length - LEADING_CATEGORY_COUNT)}
+                <ChevronDown
+                  className={cn(
+                    'size-4 transition-transform motion-reduce:transition-none',
+                    allCatsOpen && 'rotate-180',
+                  )}
+                  aria-hidden="true"
+                />
+              </button>
+              {/* R23: the AI tab is a real category — the registry's 'ai'
                   theme, first in CATEGORIES — so it renders from the same map
                   as every other theme, same prominence, honest count. */}
-              {CATEGORIES.map((cat) => {
-                const active = activeCat === cat.id
-                const count = LIVE_APPS_BY_CATEGORY.get(cat.id)?.length ?? 0
-                return (
-                  <button
+              {leadingCats.map((cat) => (
+                <CategoryChip
+                  key={cat.id}
+                  cat={cat}
+                  active={activeCat === cat.id}
+                  count={LIVE_APPS_BY_CATEGORY.get(cat.id)?.length ?? 0}
+                  onSelect={handleChipSelect}
+                />
+              ))}
+              {/* a deep link (or the hash effect) can land on a category the
+                  collapsed rail hides — its chip stays rendered, pressed and
+                  reachable (the un-press behavior rides through onSelect) */}
+              {strayTailCat && (
+                <CategoryChip
+                  cat={strayTailCat}
+                  active
+                  count={LIVE_APPS_BY_CATEGORY.get(strayTailCat.id)?.length ?? 0}
+                  onSelect={handleChipSelect}
+                />
+              )}
+              {allCatsOpen &&
+                tailCats.map((cat) => (
+                  <CategoryChip
                     key={cat.id}
-                    aria-pressed={active}
-                    // FIX-2: a pressed-state button must actually toggle. It
-                    // only ever set the category, so pressing the active chip
-                    // again was a no-op — the audit's "un-press" left the grid
-                    // filtered with no way back but the All chip. Pressing the
-                    // active chip now returns to the full catalog. Visual
-                    // audit: the pressed chip walks to the rail center so the
-                    // selection never stays clipped at the edge.
-                    onClick={(e) => {
-                      setActiveCat(active ? 'all' : cat.id)
-                      centerChipInRail(e.currentTarget)
-                    }}
-                    className={cn(
-                      'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
-                      active
-                        ? 'bg-primary font-medium text-primary-foreground'
-                        : 'border bg-card text-foreground hover:bg-accent',
-                    )}
-                  >
-                    <AppIcon name={cat.icon} className="size-4" aria-hidden="true" />
-                    {cat.label}
-                    <span
-                      className={cn(
-                        'text-xs',
-                        active ? 'text-primary-foreground' : 'text-muted-foreground',
-                      )}
-                    >
-                      {count}
-                    </span>
-                  </button>
-                )
-              })}
+                    cat={cat}
+                    active={activeCat === cat.id}
+                    count={LIVE_APPS_BY_CATEGORY.get(cat.id)?.length ?? 0}
+                    onSelect={handleChipSelect}
+                  />
+                ))}
             </div>
           </div>
 
           {/* mood row (crazygames-style): one curated quick-gap shelf between
               the filter rail and the catalog — the same ToolCard machinery in
               the rail's horizontal scroller, no new card component. */}
-          <section aria-labelledby="got-two-minutes" className="mt-7">
+          <section aria-labelledby="got-two-minutes" className="mt-8">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h3 id="got-two-minutes" className="font-display text-xl font-semibold tracking-[-0.01em] sm:text-2xl">
                 {t.home.headingQuick}
@@ -708,7 +857,7 @@ export function DiscoverView() {
               In "all", the cards group under their category headers (each
               group keeps its /#cat-<id> deep-link target); a filtered tab
               shows just that category's cards. */}
-          <div id="tools-grid" className="mt-6 space-y-9">
+          <div id="tools-grid" className="mt-10 space-y-9">
             {CATEGORIES.filter((cat) => activeCat === 'all' || activeCat === cat.id).map((cat) => {
               const apps = APPS_BY_CATEGORY.get(cat.id) ?? []
               return (
@@ -729,7 +878,7 @@ export function DiscoverView() {
                         aria-hidden="true"
                       />
                       {cat.label}
-                      <span className="text-xs font-normal text-muted-foreground">
+                      <span className="text-xs font-normal text-muted-foreground tabular-nums">
                         {apps.length}
                         <span className="sr-only"> tools</span>
                       </span>
@@ -760,11 +909,15 @@ export function DiscoverView() {
           >
             {t.home.headingFaq}
           </h2>
-          <ul className="mt-4 max-w-3xl">
+          {/* FAQ rhythm (T-2 audit): one row shape for every question — the
+              same padding, the same question scale, the same answer
+              typography — and the list closes with a bottom border so the
+              last row doesn't dangle over the install banner. */}
+          <ul className="mt-5 max-w-3xl">
             {HOME_FAQS.map((f) => (
-              <li key={f.q} className="border-t border-border py-4">
-                <h3 className="text-sm font-semibold">{f.q}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+              <li key={f.q} className="border-t border-border py-5 last:border-b">
+                <h3 className="text-[15px] font-semibold leading-snug sm:text-base">{f.q}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
               </li>
             ))}
           </ul>

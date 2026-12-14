@@ -136,6 +136,21 @@ export const hi: Dict = {
     headingQuick: 'दो मिनट हैं?',
     quickNote: 'जल्दी के काम के जल्दी टूल्स। खोलें, चलाएँ, बंद करें।',
     headingFaq: 'पहली बार इस्तेमाल से पहले लोग मुझसे जो पूछते हैं',
+    // The focal hero stat: the label beside the giant live count (en.ts
+    // authoritative in tone — meaning-first, product-UI voice, not machine).
+    focalCountLabel: 'मेरे कैटलॉग के मुफ़्त टूल्स',
+    // Empty states: what lands here, plus exactly one next step.
+    pinnedEmpty: 'स्टार किए गए टूल्स अगली बार के लिए यहीं रुकेंगे।',
+    recentEmpty: 'जो टूल्स आप खोलेंगे, वे यहीं दिखेंगे।',
+    browseCatalog: 'टूल्स देखें',
+    // The category rail's one disclosure chip.
+    moreCategories: (n) => `+${n} और`,
+    fewerCategories: 'कम श्रेणियाँ',
+    // discover-view के पहले से hardcoded अंग्रेज़ी स्ट्रिंग (T-3 i18n pass,
+    // en.ts के समान स्वर — कोई व्यवहार परिवर्तन नहीं).
+    allToolsChip: 'सभी टूल्स',
+    plannedBadge: 'योजना में',
+    suggestionKeysHint: '↑↓ नेविगेट करें · ↵ खोलें · esc बंद करें',
   },
   privacy: {
     eyebrow: 'गोपनीयता',

@@ -295,7 +295,7 @@ function RelatedSection({
               <span className="flex items-center gap-2 text-sm font-medium leading-snug">
                 {l.label}
                 {l.badge && (
-                  <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground">
+                  <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-normal tabular-nums text-muted-foreground">
                     {l.badge}
                   </span>
                 )}
@@ -319,8 +319,8 @@ export function PostView({ slug }: { slug: string }) {
     return (
       <ContentShell
         eyebrow="Blog"
-        title="That post does not exist"
-        description="The slug is wrong, or the post was renamed. The index below lists everything that does exist."
+        title="I could not find that post"
+        description="The address is wrong, or the essay moved. Everything I have published is listed right here, newest first — the one next step is to pick from this index."
       >
         <nav aria-label="Existing posts" className="space-y-2.5">
           {POSTS.map((p) => (
@@ -388,7 +388,10 @@ export function PostView({ slug }: { slug: string }) {
       <p className="mt-5 flex flex-col gap-1 text-xs text-muted-foreground sm:flex-row sm:items-center sm:gap-2">
         <span className="flex items-center gap-2">
           <BrandMark className="size-3.5" aria-hidden="true" />
-          <span className="font-medium text-foreground/75">ShareOnWeb</span>
+          {/* /85 over the page paper (was /75): the byline is 12px, and 75%
+              ink measured 3.38:1 in light mode — under the 4.5:1 small text
+              needs. One alpha step up clears AA in both modes. */}
+          <span className="font-medium text-foreground/85">ShareOnWeb</span>
         </span>
         <span className="hidden sm:inline" aria-hidden="true">
           ·

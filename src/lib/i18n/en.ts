@@ -137,6 +137,28 @@ export const en: Dict = {
     headingQuick: 'Got two minutes?',
     quickNote: 'Quick tools for a quick gap. Open, use, close.',
     headingFaq: 'What people ask me before their first run',
+    // The focal hero stat (visual hierarchy pass): the label sits beside the
+    // giant live count — the number is the largest thing on the page, this
+    // line is its quiet caption. The count mechanism itself ({count} in the
+    // subline above) is unchanged.
+    focalCountLabel: 'free tools in my catalog',
+    // Empty states (first visit): say what lands here in the first person,
+    // offer exactly one next step. The strip rows are server-rendered now,
+    // so a fresh visit reads them instead of finding dead space.
+    pinnedEmpty: 'The tools you star will wait here.',
+    recentEmpty: 'Tools you open will show up here.',
+    browseCatalog: 'Browse the tools',
+    // The category rail's one disclosure: the rail leads with the first
+    // seven categories and this chip offers the long tail (the count is the
+    // tail size), collapsing back to fewer when open.
+    moreCategories: (n) => `+${n} more`,
+    fewerCategories: 'Fewer categories',
+    // The catalog's return-to-all chip, the planned-tool badge and the
+    // suggestion panel's keyboard hint (formerly hardcoded in
+    // discover-view.tsx — T-3 i18n pass, no behavior change).
+    allToolsChip: 'All tools',
+    plannedBadge: 'Planned',
+    suggestionKeysHint: '↑↓ navigate · ↵ open · esc close',
   },
   privacy: {
     eyebrow: 'Privacy',

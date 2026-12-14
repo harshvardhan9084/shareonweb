@@ -30,6 +30,7 @@ import {
   History,
   CircleHelp,
   KeyRound,
+  Monitor,
   Moon,
   Sun,
   CornerDownLeft,
@@ -44,6 +45,7 @@ import {
   Clock,
 } from 'lucide-react'
 import { useTheme } from 'next-themes'
+import { THEME_CYCLE, normalizeThemeChoice } from '@/components/platform/theme'
 import { cn, humanError } from '@/lib/utils'
 
 interface PaletteStore {
@@ -156,7 +158,10 @@ export function CommandPalette() {
   const recent = useToolHistory((s) => s.recent)
   const recentOnly = recent.filter((id) => !pinned.includes(id)).slice(0, 4)
   const showYours = pinned.length > 0 || recentOnly.length > 0
-  const dark = theme === 'dark'
+  // Same 3-state cycle as the header toggle: the icon shows the SELECTED
+  // setting (Monitor = follow system) and the action moves to the next one.
+  const choice = normalizeThemeChoice(theme)
+  const nextTheme = THEME_CYCLE[choice].next
   return (
     <CommandDialog
       open={open}
@@ -472,14 +477,22 @@ export function CommandPalette() {
             <span className="text-sm">Terms</span>
           </CommandItem>
           <CommandItem
-            value="toggle theme dark light"
+            value="toggle theme light dark system"
             onSelect={() => {
-              setTheme(dark ? 'light' : 'dark')
+              setTheme(nextTheme)
               setOpen(false)
             }}
           >
-            {dark ? <Sun className="text-muted-foreground" /> : <Moon className="text-muted-foreground" />}
-            <span className="text-sm">Switch to {dark ? 'light' : 'dark'} mode</span>
+            {choice === 'system' ? (
+              <Monitor className="text-muted-foreground" />
+            ) : choice === 'light' ? (
+              <Sun className="text-muted-foreground" />
+            ) : (
+              <Moon className="text-muted-foreground" />
+            )}
+            <span className="text-sm">
+              Theme: {choice} — switch to {nextTheme}
+            </span>
           </CommandItem>
         </CommandGroup>
       </CommandList>

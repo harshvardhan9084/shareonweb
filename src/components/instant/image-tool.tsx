@@ -11,13 +11,15 @@
 
 import { clearContinueFile, setContinueFile } from '@/lib/continue-file'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Contrast, Copy, Download, Grid2x2, Image as ImageIcon, Link2, Link2Off, Loader2, RefreshCcw, SlidersHorizontal, Sparkles, Trash2 } from 'lucide-react'
+import { Check, ChevronDown, Contrast, Copy, Download, Grid2x2, Image as ImageIcon, Link2, Link2Off, Loader2, RefreshCcw, SlidersHorizontal, Sparkles, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { peekIncoming, subscribeIncoming, takeIncoming } from '@/lib/incoming-file'
 import { Button } from '@/components/ui/button'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import {
@@ -564,6 +566,12 @@ export function ImageTool() {
   const [comparePos, setComparePos] = useState(50)
   // Which result's data URI was just copied (convert mode's copy affordance).
   const [copiedUri, setCopiedUri] = useState<number | null>(null)
+  // Advanced-options disclosure (progressive-disclosure audit): ONE shared
+  // open state for the tool — at most one mode's advanced section exists in
+  // the DOM at a time, and keeping the state lifted means switching modes
+  // never collapses what the user already expanded. Settings inside live in
+  // useToolSettings and persist through every toggle.
+  const [advOpen, setAdvOpen] = useState(false)
   const outUrlsRef = useRef<string[]>([])
   // Epoch for the batch loop: bumped on unmount so a run that outlives the
   // component aborts and releases the URLs it already minted, instead of
@@ -1461,7 +1469,18 @@ export function ImageTool() {
     </>
   )
 
-  const saving = originalSize > 0 && outputSize > 0 ? Math.max(0, Math.round((1 - outputSize / originalSize) * 100)) : 0
+  // The verdict's ONE focal number (visual-hierarchy audit): the signed
+  // percent across the batch — a shrink reads green, growth reads amber and
+  // is named, never hidden. When the percent rounds away but the bytes
+  // moved, the byte delta becomes the headline instead.
+  const resultDelta = originalSize > 0 && outputSize > 0 ? outputSize - originalSize : 0
+  const resultPct = originalSize > 0 && outputSize > 0 ? Math.round((resultDelta / originalSize) * 100) : 0
+  const verdictFocal =
+    resultDelta !== 0 && resultPct !== 0
+      ? `${resultDelta < 0 ? '−' : '+'}${Math.abs(resultPct)}%`
+      : resultDelta !== 0
+        ? `${resultDelta < 0 ? '−' : '+'}${formatBytes1(Math.abs(resultDelta))}`
+        : null
   const cmpIdx = Math.min(compareIdx, Math.max(0, outputs.length - 1))
   const cmp = outputs[cmpIdx]
 
@@ -1503,6 +1522,7 @@ export function ImageTool() {
             accept="image/*"
             title="Drop one or many images"
             hint="PNG, JPEG, WebP, GIF, BMP — processed locally, in batches. Images over 100 MP are refused; anything over 25 MP is downscaled before work to protect the tab’s memory."
+            promise="I'll decode them in this tab and keep a live preview of the first one updating as you tune the settings — nothing runs until you press Process now."
             choosePrimary
           />
           {/* Intentional hierarchy (tool-page audit): the dropzone's "Choose
@@ -1518,7 +1538,7 @@ export function ImageTool() {
       ) : (
         <div className="rounded-xl border bg-card p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="flex items-center gap-2 text-sm font-medium">
+            <p className="flex items-center gap-2 text-sm font-medium tabular-nums">
               <ImageIcon className="size-4 text-primary" aria-hidden="true" />
               {images.length} image{images.length === 1 ? '' : 's'} · {formatBytes(originalSize)}
             </p>
@@ -1540,7 +1560,7 @@ export function ImageTool() {
             </div>
           </div>
 
-          <p className="mt-3 text-xs text-muted-foreground">
+          <p className="mt-3 text-xs tabular-nums text-muted-foreground">
             {images.length === 1
               ? `${srcW}×${srcH} · ${formatBytes(images[0].file.size)} · ${mimeLabel(images[0].file.type)}`
               : `${images.length} images · total ${formatBytes(originalSize)} — first: ${srcW}×${srcH} · ${mimeLabel(images[0].file.type)}`}
@@ -1571,20 +1591,37 @@ export function ImageTool() {
                   <Label htmlFor="img-quality">Quality: {quality}%</Label>
                   <Slider id="img-quality" min={5} max={100} step={1} value={[quality]} onValueChange={([v]) => setSettings({ quality: v })} className="mt-2" />
                 </div>
-                <div>
-                  <Label htmlFor="img-target">Target size per image (KB, optional)</Label>
-                  {/* min-width keeps the “e.g. 200” placeholder whole at 390px —
-                      the field can no longer shrink under it. */}
-                  <Input
-                    id="img-target"
-                    type="number"
-                    min={10}
-                    placeholder="e.g. 200"
-                    value={targetKB ?? ''}
-                    onChange={(e) => setSettings({ targetKB: e.target.value ? Number(e.target.value) : null })}
-                    className="mt-2 min-w-28"
-                  />
-                </div>
+                {/* Advanced options (progressive-disclosure audit): the quality
+                    slider is the essential; target-size mode is the long-tail.
+                    ONE collapsible per visible mode, plainly labeled,
+                    default-collapsed; the setting persists through toggling. */}
+                <Collapsible open={advOpen} onOpenChange={setAdvOpen} className="sm:col-span-2">
+                  <CollapsibleTrigger className="group flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                    Advanced options
+                    <ChevronDown className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <div className="pt-4">
+                      <div>
+                        <Label htmlFor="img-target">Target size per image (KB, optional)</Label>
+                        {/* min-width keeps the “e.g. 200” placeholder whole at 390px —
+                            the field can no longer shrink under it. */}
+                        <Input
+                          id="img-target"
+                          type="number"
+                          min={10}
+                          placeholder="e.g. 200"
+                          value={targetKB ?? ''}
+                          onChange={(e) => setSettings({ targetKB: e.target.value ? Number(e.target.value) : null })}
+                          className="mt-2 min-w-28"
+                        />
+                        <p className="mt-2 text-xs text-muted-foreground">
+                          On: each run searches the quality knob for the best file at or under the target, per image (WebP and JPEG only — PNG has no quality knob).
+                        </p>
+                      </div>
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
               </>
             )}
             {mode === 'convert' && (
@@ -1766,17 +1803,29 @@ export function ImageTool() {
                   <Label htmlFor="img-angle">Fine angle: {angle}°</Label>
                   <Slider id="img-angle" min={-180} max={180} step={1} value={[angle]} onValueChange={([v]) => setSettings({ angle: v })} className="mt-2" />
                 </div>
-                <div className="mt-4 flex items-center gap-2">
-                  <Switch id="img-rot-expand" checked={rotateExpand} onCheckedChange={(v) => setSettings({ rotateExpand: v })} />
-                  <Label htmlFor="img-rot-expand">Enlarge background</Label>
-                </div>
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Quarter turns (90°, 180°, 270°) resample nothing; 90° and 270° swap the width and height.
-                  Any other fine angle resamples the image, which can soften detail slightly; 0° re-encodes
-                  the frame unchanged. With &ldquo;Enlarge background&rdquo; on, the canvas grows to the rotated
-                  bounding box and the corners become transparent (PNG/WebP output) or white (JPEG); with it
-                  off, the output keeps the source size and the corners are clipped.
-                </p>
+                {/* Advanced options: the enlarge-background flag and the fine
+                    print. ONE collapsible per visible mode, default-collapsed. */}
+                <Collapsible open={advOpen} onOpenChange={setAdvOpen} className="mt-4">
+                  <CollapsibleTrigger className="group flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                    Advanced options
+                    <ChevronDown className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <div className="space-y-2 pt-3">
+                      <div className="flex items-center gap-2">
+                        <Switch id="img-rot-expand" checked={rotateExpand} onCheckedChange={(v) => setSettings({ rotateExpand: v })} />
+                        <Label htmlFor="img-rot-expand">Enlarge background</Label>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Quarter turns (90°, 180°, 270°) resample nothing; 90° and 270° swap the width and height.
+                        Any other fine angle resamples the image, which can soften detail slightly; 0° re-encodes
+                        the frame unchanged. With “Enlarge background” on, the canvas grows to the rotated
+                        bounding box and the corners become transparent (PNG/WebP output) or white (JPEG); with it
+                        off, the output keeps the source size and the corners are clipped.
+                      </p>
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
               </div>
             )}
             {mode === 'flip' && (
@@ -1940,23 +1989,33 @@ export function ImageTool() {
                     className="mt-2"
                   />
                 </div>
-                <div className="flex items-start gap-2 pt-1">
-                  <Switch id="img-pixel-region" checked={pixelRegion} onCheckedChange={(v) => setSettings({ pixelRegion: v })} />
-                  <Label htmlFor="img-pixel-region" className="leading-snug">Pixelate selection only</Label>
-                </div>
                 <p className="text-xs text-muted-foreground sm:col-span-2">
                   Every block of pixels collapses to one colour — blocks of 2 to 100 px. Output keeps the
                   source size and format.
                 </p>
-                {pixelRegion && (
-                  <>
-                    <p className="text-xs text-muted-foreground sm:col-span-2">
-                      Only the rectangle below is pixelated — the same fields as Crop, clamped to each
-                      image&rsquo;s own bounds at run time.
-                    </p>
-                    {cropFieldsBlock}
-                  </>
-                )}
+                {/* Advanced options: region-only pixelation and its rectangle
+                    fields. ONE collapsible per visible mode, default-collapsed. */}
+                <Collapsible open={advOpen} onOpenChange={setAdvOpen} className="sm:col-span-2">
+                  <CollapsibleTrigger className="group flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                    Advanced options
+                    <ChevronDown className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <div className="space-y-4 pt-4">
+                      <div className="flex items-start gap-2">
+                        <Switch id="img-pixel-region" checked={pixelRegion} onCheckedChange={(v) => setSettings({ pixelRegion: v })} />
+                        <Label htmlFor="img-pixel-region" className="leading-snug">Pixelate selection only</Label>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Only the rectangle below is pixelated — the same fields as Crop, clamped to each
+                        image&rsquo;s own bounds at run time.
+                      </p>
+                      {pixelRegion && (
+                        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">{cropFieldsBlock}</div>
+                      )}
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
               </>
             )}
             {mode === 'bw' && (
@@ -2058,7 +2117,7 @@ export function ImageTool() {
               <div
                 aria-live="polite"
                 data-testid="img-proof-lines"
-                className="text-right text-xs leading-relaxed text-muted-foreground"
+                className="text-right text-xs tabular-nums leading-relaxed text-muted-foreground"
               >
                 <p>
                   Original {srcW}×{srcH} · {formatBytes1(images[0].file.size)}
@@ -2096,8 +2155,8 @@ export function ImageTool() {
                     <span className="text-xs text-muted-foreground">Loading the original…</span>
                   )}
                 </div>
-                <p className="mt-3 text-[13px] text-muted-foreground">
-                  Original · {srcW}×{srcH} · {formatBytes(images[0].file.size)}
+                <p className="mt-3 text-[13px] tabular-nums text-muted-foreground">
+                  Original · {srcW}×{srcH} · {formatBytes1(images[0].file.size)}
                 </p>
               </div>
               <div>
@@ -2117,10 +2176,10 @@ export function ImageTool() {
                     </span>
                   )}
                 </div>
-                <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+                <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px] tabular-nums text-muted-foreground">
                   <span>
                     {proofInfo
-                      ? `Result · ${proofInfo.width}×${proofInfo.height} · ${formatBytes(proofInfo.bytes)}`
+                      ? `Result · ${proofInfo.width}×${proofInfo.height} · ${formatBytes1(proofInfo.bytes)}`
                       : 'Result · rendering…'}
                   </span>
                   {proofInfo && proofDelta !== null && proofDelta !== 0 && (
@@ -2182,18 +2241,63 @@ export function ImageTool() {
         </p>
       )}
 
+      {/* Skeleton audit: while a batch's FIRST run is in flight the results'
+          layout is already known — a verdict card plus one row per image.
+          Reserve that shape so the real rows replace the skeleton without a
+          jump. A re-run keeps the previous results on screen instead: the
+          run button's own spinner carries the wait there. */}
+      {busy && outputs.length === 0 && images.length > 0 && (
+        <div className="mt-4" aria-hidden="true" data-testid="img-results-skeleton">
+          <div className="rounded-xl border bg-card p-4">
+            <Skeleton className="h-8 w-32 rounded-md" />
+            <Skeleton className="mt-3 h-3.5 w-64 max-w-full rounded-md" />
+          </div>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+            {images.slice(0, 2).map((img, i) => (
+              <li key={`${img.file.name}-${i}`} className="flex items-center gap-3 rounded-xl border bg-card p-3">
+                <Skeleton className="size-14 rounded-lg" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Skeleton className="h-3.5 w-3/4 rounded-md" />
+                  <Skeleton className="h-3 w-1/2 rounded-md" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {outputs.length > 0 && (
         <div ref={resultsRef} className="mt-4" role="status">
           {/* The verdict row: compact on mobile so verdict + download read as
               one line on 390px — a single result gets its inline Download
               here (mobile only), since the row below sits under the fold. */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-4">
-            <p className="min-w-0 flex-1 text-sm font-medium">
-              <span className="line-clamp-2 sm:line-clamp-none">
-                {outputs.length} result{outputs.length === 1 ? '' : 's'} · {formatBytes(outputSize)}
-                {saving > 0 && <span className="ml-1 text-primary">({saving}% smaller)</span>}
-              </span>
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border bg-card p-4">
+            {/* ONE focal number for the batch (visual-hierarchy audit): the
+                signed percent is biggest and boldest; the count and the
+                before → after byte totals are demoted to the quiet tabular
+                line beneath, tight to the number (mt-1), away from actions. */}
+            <div className="min-w-0 flex-1">
+              {verdictFocal && (
+                <p className="flex items-baseline gap-2">
+                  <span
+                    className={
+                      resultDelta < 0
+                        ? 'text-3xl font-semibold leading-none tracking-tight tabular-nums text-primary'
+                        : 'text-3xl font-semibold leading-none tracking-tight tabular-nums text-warning-foreground'
+                    }
+                    data-testid="img-verdict-delta"
+                  >
+                    {verdictFocal}
+                  </span>
+                  <span className="text-sm font-medium text-muted-foreground">
+                    {resultDelta < 0 ? 'smaller' : 'larger'}
+                  </span>
+                </p>
+              )}
+              <p className="mt-1 text-xs tabular-nums text-muted-foreground">
+                {outputs.length} result{outputs.length === 1 ? '' : 's'} · {formatBytes(originalSize)} → {formatBytes(outputSize)}
+              </p>
+            </div>
             {outputs.length === 1 && (
               <Button size="sm" variant="outline" className="h-11 shrink-0 sm:hidden" onClick={() => downloadBlob(outputs[0].blob, outputs[0].name)} data-testid="img-inline-download">
                 <Download className="size-4" aria-hidden="true" /> Download
@@ -2216,10 +2320,10 @@ export function ImageTool() {
                 />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{o.name}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs tabular-nums text-muted-foreground">
                     {o.width}×{o.height} · {formatBytes(o.originalSize)} → {formatBytes(o.blob.size)}
                     {o.blob.size < o.originalSize && (
-                      <span className="text-primary"> ({Math.round((1 - o.blob.size / o.originalSize) * 100)}%)</span>
+                      <span> ({Math.round((1 - o.blob.size / o.originalSize) * 100)}% smaller)</span>
                     )}
                   </p>
                 </div>
@@ -2252,7 +2356,7 @@ export function ImageTool() {
                     value={cmpIdx}
                     onChange={(e) => { setCompareIdx(Number(e.target.value)); setComparePos(50) }}
                     aria-label="Processed file to compare against its original"
-                    className="h-9 rounded-md border bg-background px-2 text-sm"
+                    className="h-11 rounded-md border bg-background px-2 text-sm sm:h-9"
                     data-testid="img-compare-file"
                   >
                     {outputs.map((o, i) => (

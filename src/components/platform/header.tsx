@@ -95,6 +95,7 @@ function HoverMenu({
   label,
   icon,
   ariaLabel,
+  triggerId,
   current,
   children,
   contentClassName,
@@ -102,6 +103,12 @@ function HoverMenu({
   label: string
   icon: ReactNode
   ariaLabel: string
+  /** Stable explicit id for the trigger. Radix derives this attribute from
+   *  React useId, whose value can differ between the server render and the
+   *  hydration pass in this shell (the mismatch surfaces as a hydration
+   *  warning on these very triggers) — so the id is ours, stable on both
+   *  sides, and the panel's aria-labelledby points at the same value. */
+  triggerId: string
   /** Marks the trigger with aria-current="page" when its view is active. */
   current?: boolean
   children: ReactNode
@@ -147,7 +154,8 @@ function HoverMenu({
       >
         <DropdownMenuTrigger asChild>
           <button
-            className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm text-muted-foreground dark:text-foreground/80 transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none data-[state=open]:bg-accent data-[state=open]:text-foreground"
+            id={triggerId}
+            className="inline-flex h-9 items-center gap-2 rounded-md px-2.5 text-sm text-muted-foreground dark:text-foreground/80 transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none data-[state=open]:bg-accent data-[state=open]:text-foreground"
             aria-label={ariaLabel}
             aria-current={current ? 'page' : undefined}
             data-active={current || undefined}
@@ -161,6 +169,7 @@ function HoverMenu({
       <DropdownMenuContent
         align="start"
         className={contentClassName}
+        aria-labelledby={triggerId}
         onPointerEnter={clearTimers}
         onPointerLeave={armClose}
       >
@@ -266,14 +275,14 @@ export function Header() {
   }
 
   const menuItemClass =
-    'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none'
+    'flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none'
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4 sm:gap-4">
         <a
           {...spaAnchorProps('/', () => navigate({ name: 'home' }))}
-          className="flex items-center gap-2 rounded-md py-1 pr-2 focus-visible:outline-2 focus-visible:outline-ring"
+          className="flex h-11 items-center gap-2 rounded-md pr-2 focus-visible:outline-2 focus-visible:outline-ring"
           aria-label="ShareOnWeb home"
         >
           <BrandMark className="size-7" />
@@ -284,8 +293,9 @@ export function Header() {
           {/* Categories — the light hover panel; items open theme pages. */}
           <HoverMenu
             label={t.chrome.header.categories}
-            icon={<LayoutGrid className="size-3.5" aria-hidden="true" />}
+            icon={<LayoutGrid className="size-4" aria-hidden="true" />}
             ariaLabel={t.chrome.header.categoriesAria}
+            triggerId="sow-nav-categories"
             current={current === 'categories'}
             contentClassName="w-[26rem]"
           >
@@ -335,8 +345,9 @@ export function Header() {
           {/* My Sessions — the three latest on this device, then everything. */}
           <HoverMenu
             label={t.chrome.header.sessions}
-            icon={<History className="size-3.5" aria-hidden="true" />}
+            icon={<History className="size-4" aria-hidden="true" />}
             ariaLabel={t.chrome.header.sessionsAria}
+            triggerId="sow-nav-sessions"
             current={current === 'sessions'}
             contentClassName="w-80"
           >
@@ -392,8 +403,9 @@ export function Header() {
           {/* Help Center — the individual help kinds, on hover. */}
           <HoverMenu
             label={t.chrome.header.help}
-            icon={<BookOpen className="size-3.5" aria-hidden="true" />}
+            icon={<BookOpen className="size-4" aria-hidden="true" />}
             ariaLabel={t.chrome.header.helpAria}
+            triggerId="sow-nav-help"
             contentClassName="w-72"
           >
             <DropdownMenuLabel className="text-xs text-muted-foreground">
@@ -465,7 +477,7 @@ export function Header() {
             <Button
               variant="outline"
               size="sm"
-              className="hidden h-9 gap-1.5 bg-transparent sm:inline-flex"
+              className="hidden h-9 gap-2 bg-transparent sm:inline-flex"
               onClick={() => void onHeaderInstall()}
             >
               <Download className="size-4" aria-hidden="true" />
@@ -479,7 +491,7 @@ export function Header() {
               Tailwind v4 — the text hides on phones by design). */}
           <Button
             size="sm"
-            className="h-9 gap-1.5"
+            className="h-11 gap-2 sm:h-9"
             aria-label={t.chrome.header.requestTool}
             onClick={() => navigate({ name: 'feature-request' })}
           >
@@ -499,11 +511,20 @@ export function Header() {
                 size="icon"
                 className="size-11 sm:size-9"
                 aria-label={t.chrome.header.openMenu}
+                /* Stable explicit panel id: the trigger's aria-controls and the
+                   sheet content's id must agree on BOTH the server render and
+                   the hydration pass — Radix derives them from React useId,
+                   whose value diverges in this shell (see the HoverMenu note). */
+                aria-controls="sow-menu-sheet"
               >
                 <Menu className="size-4" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="flex w-72 flex-col overflow-y-auto sm:w-80">
+            <SheetContent
+              id="sow-menu-sheet"
+              side="right"
+              className="flex w-72 flex-col overflow-y-auto sm:w-80"
+            >
               <SheetHeader className="text-left">
                 <SheetTitle className="flex items-center gap-2 font-display text-base">
                   <BrandMark className="size-5" /> {t.chrome.header.menuTitle}

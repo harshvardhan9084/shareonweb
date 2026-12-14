@@ -108,19 +108,19 @@ export function AboutView() {
           claims than take them on faith; that is why the code is open.
         </ProseP>
         <div className="flex flex-wrap gap-2.5 pt-1">
-          <Button asChild>
+          <Button asChild className="max-sm:h-11">
             <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer">
               <Github className="size-4" aria-hidden="true" /> This project on GitHub
             </a>
           </Button>
-          <Button variant="outline" className="bg-transparent underline decoration-primary/50 underline-offset-4 hover:decoration-primary" asChild>
+          <Button variant="outline" className="max-sm:h-11 bg-transparent underline decoration-primary/50 underline-offset-4 hover:decoration-primary" asChild>
             <a href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer">
               <Github className="size-4" aria-hidden="true" /> My GitHub profile
             </a>
           </Button>
           {/* R29 (owner directive): Repeat Rank — my other product — gets its
               link wherever the page can naturally carry it. */}
-          <Button variant="outline" className="bg-transparent underline decoration-primary/50 underline-offset-4 hover:decoration-primary" asChild>
+          <Button variant="outline" className="max-sm:h-11 bg-transparent underline decoration-primary/50 underline-offset-4 hover:decoration-primary" asChild>
             <a
               href="https://repeatrank.com"
               target="_blank"
@@ -130,7 +130,7 @@ export function AboutView() {
               <GraduationCap className="size-4" aria-hidden="true" /> My other product: Repeat Rank
             </a>
           </Button>
-          <Button variant="outline" className="bg-transparent underline decoration-primary/50 underline-offset-4 hover:decoration-primary" asChild>
+          <Button variant="outline" className="max-sm:h-11 bg-transparent underline decoration-primary/50 underline-offset-4 hover:decoration-primary" asChild>
             <a
               {...spaAnchorProps('/links', () => navigate({ name: 'links' }))}
             >
@@ -232,7 +232,8 @@ export function AboutView() {
 
       <ProseMeta>
         ShareOnWeb is built and maintained by Harsh Vardhan, independently, with the
-        source public on GitHub. Last reviewed 2026-12-10 against the live site.
+        source public on GitHub. Last reviewed <span className="tabular-nums">2026-12-10</span>{' '}
+        against the live site.
       </ProseMeta>
     </ContentShell>
   )

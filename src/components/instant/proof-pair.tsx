@@ -117,7 +117,7 @@ export function ProofPair({
           </figure>
         </div>
         <div className="mt-2 flex justify-end">
-          <Button variant="ghost" size="sm" onClick={toggleLayout} className="h-8 text-xs">
+          <Button variant="ghost" size="sm" onClick={toggleLayout} className="h-11 text-xs sm:h-8">
             <SquareUser className="size-3.5" aria-hidden="true" /> Compare slider
           </Button>
         </div>
@@ -194,10 +194,10 @@ export function ProofPair({
           )}
         </p>
         <div className="flex items-center gap-1.5">
-          <Button variant="ghost" size="sm" onClick={() => setShowBeforeOnly((v) => !v)} className="h-8 text-xs" aria-pressed={showBeforeOnly}>
+          <Button variant="ghost" size="sm" onClick={() => setShowBeforeOnly((v) => !v)} className="h-11 text-xs sm:h-8" aria-pressed={showBeforeOnly}>
             {showBeforeOnly ? afterLabel : beforeLabel} only
           </Button>
-          <Button variant="ghost" size="sm" onClick={toggleLayout} className="h-8 text-xs">
+          <Button variant="ghost" size="sm" onClick={toggleLayout} className="h-11 text-xs sm:h-8">
             <Columns2 className="size-3.5" aria-hidden="true" /> Side by side
           </Button>
         </div>

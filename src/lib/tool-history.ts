@@ -17,8 +17,11 @@ import { resolveAppId } from '@/lib/registry'
 // retired tools cannot survive in storage as dead links. Nothing leaves the
 // device — same doctrine as sow.recent.v1 (sessions).
 
-const RECENT_KEY = 'sow.tools.recent.v1'
-const PINNED_KEY = 'sow.tools.pinned.v1'
+// Exported so the homepage's pre-paint probe (your-tools-strip.tsx →
+// discover-view.tsx) reads the exact same keys the store writes — no
+// duplicated literals to drift apart.
+export const RECENT_KEY = 'sow.tools.recent.v1'
+export const PINNED_KEY = 'sow.tools.pinned.v1'
 const MAX_RECENT = 12
 const MAX_PINNED = 12
 

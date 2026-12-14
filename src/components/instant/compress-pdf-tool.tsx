@@ -20,10 +20,12 @@
 // right there in the preflight, by the same honest error a run would give.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Download, Trash2 } from 'lucide-react'
+import { ChevronDown, Download, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Skeleton } from '@/components/ui/skeleton'
 import { DropZone, PrivacyStrip, downloadBlob, formatBytes } from '@/components/instant/instant-kit'
 import { ProofPair } from '@/components/instant/proof-pair'
 import { TwoStepClear } from '@/components/instant/two-step-clear'
@@ -255,6 +257,10 @@ export function PdfCompressTool() {
   // File-discard notice (see DISCARD_FLAG) and the no-file preset hint.
   const [discardNotice, setDiscardNotice] = useState(false)
   const [presetHint, setPresetHint] = useState(false)
+  // Advanced-options disclosure (one per tool, default-collapsed): its open
+  // state is component state — toggling never touches the settings inside,
+  // which live in useToolSettings and persist regardless.
+  const [advOpen, setAdvOpen] = useState(false)
   const fileRef = useRef<File | null>(null)
   const runId = useRef(0)
   // Invalidates a stale preflight the same way runId invalidates a stale run.
@@ -719,6 +725,17 @@ export function PdfCompressTool() {
   const delta = result ? result.afterBytes - result.beforeBytes : 0
   const pct = result && result.beforeBytes > 0 ? Math.round((delta / result.beforeBytes) * 100) : 0
 
+  // The result panel's ONE focal number (visual-hierarchy audit): the percent
+  // saved is the headline; when the percent rounds away but the bytes moved,
+  // the byte delta becomes the headline; zero change shows a plain "0%".
+  const focalText =
+    delta !== 0 && pct !== 0
+      ? `${delta < 0 ? '−' : '+'}${Math.abs(pct)}%`
+      : delta !== 0
+        ? `${delta < 0 ? '−' : '+'}${formatBytes(Math.abs(delta))}`
+        : '0%'
+  const focalWord = delta < 0 ? 'smaller' : delta > 0 ? 'larger' : 'same size'
+
   // A preset is highlighted only while BOTH knobs equal its values; moving
   // the scale buttons or the quality slider by hand clears the highlight.
   const activePreset = PRESETS.find((p) => p.scale === scale && p.quality === quality)?.name ?? null
@@ -768,7 +785,8 @@ export function PdfCompressTool() {
         accept=".pdf,application/pdf"
         multiple={false}
         title="Drop a PDF to compress"
-        hint="Rasterized and rebuilt inside this tab — nothing uploads"
+        hint="PDF files — rasterized and rebuilt inside this tab, nothing uploads."
+        promise="I'll read the page count and render page 1 as a preview first — nothing compresses until you press the button."
         chooseLabel="Choose files"
       />
 
@@ -803,14 +821,14 @@ export function PdfCompressTool() {
               onClick={() => applyPreset(p)}
               aria-pressed={activePreset === p.name}
               className={cn(
-                'flex h-10 items-center rounded-full border px-3.5 text-xs font-medium transition-colors',
+                'flex min-h-11 items-center rounded-full border px-3.5 text-xs font-medium transition-colors',
                 activePreset === p.name
                   ? 'border-primary bg-primary text-primary-foreground'
                   : 'bg-background hover:bg-muted',
               )}
             >
               {p.name}
-              <span className={cn('ml-1 font-normal', activePreset === p.name ? 'opacity-75' : 'text-muted-foreground')}>
+              <span className={cn('ml-1 font-normal tabular-nums', activePreset === p.name ? 'opacity-75' : 'text-muted-foreground')}>
                 {p.scale}× · {Math.round(p.quality * 100)}%
               </span>
             </button>
@@ -830,20 +848,28 @@ export function PdfCompressTool() {
               Stacked on mobile (thumb centered, text full-width) so the meta
               never squeezes into an orphan beside the larger thumbnail. */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-            {meta?.thumbUrl && (
+            {meta?.thumbUrl ? (
               <img
                 src={meta.thumbUrl}
                 alt={`Page 1 of ${fileName}`}
                 className="h-44 w-auto shrink-0 self-center rounded-lg border sm:self-auto"
               />
-            )}
+            ) : preflightBusy ? (
+              // The preview thumbnail's slot is reserved while pdf.js reads
+              // the file (skeleton audit): the real render lands in the same
+              // h-44 box, so the card never jumps when the preview arrives.
+              <Skeleton
+                className="h-44 w-36 shrink-0 self-center rounded-lg sm:self-auto"
+                aria-hidden="true"
+              />
+            ) : null}
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{fileName}</p>
               {/* Two-line meta grid: the filename owns the first row; pages,
                   size and status share the second as units that wrap whole —
                   no orphaned fragment at 390px. */}
               <p
-                className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground"
+                className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs tabular-nums text-muted-foreground"
                 data-testid="pdf-preflight-meta"
               >
                 {meta ? (
@@ -869,91 +895,112 @@ export function PdfCompressTool() {
               </Button>
             </div>
           </div>
-          <div className="mt-4 max-w-xs">
-              <Label htmlFor="cp-target-mb" className="text-xs text-muted-foreground">
-                Target size (KB, optional)
-              </Label>
-              <Input
-                id="cp-target-mb"
-                data-testid="pdf-target-size"
-                type="number"
-                min={10}
-                step={50}
-                inputMode="numeric"
-                placeholder="e.g. 500"
-                value={targetKB ?? ''}
-                disabled={busy}
-                aria-describedby="cp-target-hint"
-                onChange={(e) => {
-                  const v = e.target.value === '' ? null : Number(e.target.value)
-                  set({ targetKB: v })
-                  setNotice('')
-                }}
-                className="mt-1.5 h-9"
+          {/* Advanced options (progressive-disclosure audit): ONE disclosure
+              per tool, plainly labeled, default-collapsed. The essentials —
+              preset choice and the run button — stay visible; the long-tail
+              knobs (target-size mode, render scale, JPEG quality, grayscale)
+              live here. Toggling never resets the settings inside: they are
+              persisted by useToolSettings and survive open/close/mount. */}
+          <Collapsible open={advOpen} onOpenChange={setAdvOpen} className="mt-4" data-testid="pdf-advanced">
+            <CollapsibleTrigger
+              className="group flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-1 text-left text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Advanced options
+              <ChevronDown
+                className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180"
+                aria-hidden="true"
               />
-              <p id="cp-target-hint" className="mt-1 text-xs text-muted-foreground">
-                {hasTarget
-                  ? 'On — each run searches up to 8 renders for the best file at or under the target. The presets and knobs pause; press “Compress to target” to run.'
-                  : targetKB !== null
-                    ? 'Enter a size above zero, or empty the field to use the presets and knobs as before.'
-                    : 'Optional — set a size like 500 (KB) and the run searches for the best file at or under it instead of using the knobs directly.'}
-              </p>
-            </div>
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <div className="flex-1 min-w-48">
-              <Label htmlFor="cp-scale" className="text-xs text-muted-foreground">
-                Render scale — {scale}× ({scale === 0.75 ? 'smallest' : scale === 1 ? 'screen' : scale === 1.5 ? 'sharp' : 'retina'})
-              </Label>
-              <div className="mt-2 flex gap-3" role="group" aria-label="Render scale">
-                {[0.75, 1, 1.5, 2].map((s) => (
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="space-y-4 pb-1 pt-2">
+                <div className="max-w-xs">
+                  <Label htmlFor="cp-target-mb" className="text-xs text-muted-foreground">
+                    Target size (KB, optional)
+                  </Label>
+                  <Input
+                    id="cp-target-mb"
+                    data-testid="pdf-target-size"
+                    type="number"
+                    min={10}
+                    step={50}
+                    inputMode="numeric"
+                    placeholder="e.g. 500"
+                    value={targetKB ?? ''}
+                    disabled={busy}
+                    aria-describedby="cp-target-hint"
+                    onChange={(e) => {
+                      const v = e.target.value === '' ? null : Number(e.target.value)
+                      set({ targetKB: v })
+                      setNotice('')
+                    }}
+                    className="mt-1.5 h-9"
+                  />
+                  <p id="cp-target-hint" className="mt-1 text-xs text-muted-foreground">
+                    {hasTarget
+                      ? 'On — each run searches up to 8 renders for the best file at or under the target. The presets and knobs pause; press “Compress to target” to run.'
+                      : targetKB !== null
+                        ? 'Enter a size above zero, or empty the field to use the presets and knobs as before.'
+                        : 'Optional — set a size like 500 (KB) and the run searches for the best file at or under it instead of using the knobs directly.'}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                  <div className="flex-1 min-w-48">
+                    <Label htmlFor="cp-scale" className="text-xs text-muted-foreground">
+                      Render scale — {scale}× ({scale === 0.75 ? 'smallest' : scale === 1 ? 'screen' : scale === 1.5 ? 'sharp' : 'retina'})
+                    </Label>
+                    <div className="mt-2 flex gap-3" role="group" aria-label="Render scale">
+                      {[0.75, 1, 1.5, 2].map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() => set({ scale: s })}
+                          aria-pressed={scale === s}
+                          className={cn(
+                            'flex min-h-11 items-center rounded-full border px-3.5 text-xs font-medium tabular-nums transition-colors',
+                            scale === s ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
+                          )}
+                        >
+                          {s}×
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex-1 min-w-48">
+                    <Label htmlFor="cp-quality" className="text-xs text-muted-foreground">
+                      JPEG quality — {Math.round(quality * 100)}%
+                    </Label>
+                    <input
+                      id="cp-quality"
+                      type="range"
+                      min={0.3}
+                      max={0.95}
+                      step={0.05}
+                      value={quality}
+                      onChange={(e) => set({ quality: Number(e.target.value) })}
+                      className="mt-2 w-full accent-primary"
+                    />
+                  </div>
                   <button
-                    key={s}
                     type="button"
-                    onClick={() => set({ scale: s })}
-                    aria-pressed={scale === s}
+                    onClick={() => set({ grayscale: !grayscale })}
+                    aria-pressed={grayscale}
                     className={cn(
-                      'flex h-10 items-center rounded-full border px-3.5 text-xs font-medium transition-colors',
-                      scale === s ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
+                      'flex min-h-11 shrink-0 items-center rounded-full border px-3.5 text-xs font-medium transition-colors',
+                      grayscale ? 'border-primary bg-primary text-primary-foreground' : 'bg-background text-muted-foreground hover:bg-muted',
                     )}
                   >
-                    {s}×
+                    Grayscale
                   </button>
-                ))}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {hasTarget
+                    ? 'With a target size set, each run searches the scale and quality knobs — at most 8 whole renders — for the best file at or under the target; the presets and knobs apply again when the field is emptied. Page dimensions stay at the original print size either way.'
+                    : `Nothing runs until you press “Compress now”. Changing the presets or knobs just arms the settings for the next run on ${fileName} — lower scale and quality mean a smaller file; page dimensions stay at the original print size either way.`}
+                  {' '}Grayscale renders every page in black-and-white before encoding — usually smaller for scans.
+                </p>
               </div>
-            </div>
-            <div className="flex-1 min-w-48">
-              <Label htmlFor="cp-quality" className="text-xs text-muted-foreground">
-                JPEG quality — {Math.round(quality * 100)}%
-              </Label>
-              <input
-                id="cp-quality"
-                type="range"
-                min={0.3}
-                max={0.95}
-                step={0.05}
-                value={quality}
-                onChange={(e) => set({ quality: Number(e.target.value) })}
-                className="mt-2 w-full accent-primary"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={() => set({ grayscale: !grayscale })}
-              aria-pressed={grayscale}
-              className={cn(
-                'flex h-10 shrink-0 items-center rounded-full border px-3.5 text-xs font-medium transition-colors',
-                grayscale ? 'border-primary bg-primary text-primary-foreground' : 'bg-background text-muted-foreground hover:bg-muted',
-              )}
-            >
-              Grayscale
-            </button>
-          </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            {hasTarget
-              ? 'With a target size set, each run searches the scale and quality knobs — at most 8 whole renders — for the best file at or under the target; the presets and knobs apply again when the field is emptied. Page dimensions stay at the original print size either way.'
-              : `Nothing runs until you press “Compress now”. Changing the presets or knobs just arms the settings for the next run on ${fileName} — lower scale and quality mean a smaller file; page dimensions stay at the original print size either way.`}
-            {' '}Grayscale renders every page in black-and-white before encoding — usually smaller for scans.
-          </p>
+            </CollapsibleContent>
+          </Collapsible>
         </div>
       )}
 
@@ -962,7 +1009,7 @@ export function PdfCompressTool() {
           {searchStatus && <p className="text-sm font-medium">{searchStatus}</p>}
           {progress && (
             <>
-              <p className={cn('text-sm', searchStatus ? 'text-muted-foreground' : 'font-medium')}>
+              <p className={cn('text-sm tabular-nums', searchStatus ? 'text-muted-foreground' : 'font-medium')}>
                 Compressing… rendered {progress.done}/{progress.total}
               </p>
               <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
@@ -988,37 +1035,30 @@ export function PdfCompressTool() {
       {result && (
         <div ref={resultCardRef} className="rounded-xl border bg-card p-4 sm:p-5" aria-live="polite">
           <h2 className="text-sm font-semibold">Result</h2>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <div className="rounded-lg border bg-background px-3 py-2">
-              <p className="text-xs text-muted-foreground">Before</p>
-              <p className="mt-0.5 font-mono text-lg font-semibold tabular-nums">{formatBytes(result.beforeBytes)}</p>
-            </div>
-            <div className="rounded-lg border bg-background px-3 py-2">
-              <p className="text-xs text-muted-foreground">After</p>
-              <p className="mt-0.5 font-mono text-lg font-semibold tabular-nums">{formatBytes(result.afterBytes)}</p>
-            </div>
-            <div className="rounded-lg border bg-background px-3 py-2">
-              <p className="text-xs text-muted-foreground">Change</p>
-              {/* Green for a real shrink; AMBER for a larger output — the run
-                  succeeded, so error-red would lie about what happened. */}
-              <p
-                className={`mt-0.5 font-mono text-lg font-semibold tabular-nums ${
-                  delta < 0 ? 'text-primary' : delta > 0 ? 'text-warning-foreground' : ''
-                }`}
-              >
-                {delta < 0 ? '−' : '+'}{formatBytes(Math.abs(delta))} ({delta < 0 ? '' : '+'}{pct}%)
-              </p>
-            </div>
-            <div className="rounded-lg border bg-background px-3 py-2">
-              <p className="text-xs text-muted-foreground">Pages</p>
-              <p className="mt-0.5 font-mono text-lg font-semibold tabular-nums">{result.pages}</p>
-            </div>
-          </div>
-          {delta > 0 && (
-            <p className="mt-2 text-[13px] text-warning-foreground">
-              Rasterization can increase size — the verdict below explains.
+          {/* ONE focal number (visual-hierarchy audit): the percent saved — or
+              the byte delta when the percent rounds away — biggest, boldest,
+              tabular. Everything else (input size, output size, byte math,
+              pages, print size) is demoted to the quiet tabular line beneath.
+              Green says the shrink was real; AMBER says the file grew — the
+              run succeeded, so error-red would lie about what happened. */}
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <p
+              className={cn(
+                'text-5xl font-semibold leading-none tracking-tight tabular-nums',
+                delta < 0 ? 'text-primary' : delta > 0 ? 'text-warning-foreground' : 'text-foreground',
+              )}
+              data-testid="pdf-focal-delta"
+            >
+              {focalText}
             </p>
-          )}
+            <p className="text-sm font-medium text-muted-foreground">{focalWord}</p>
+          </div>
+          {/* The honesty line, demoted but kept: the byte math the focal
+              number summarizes, plus the pages and print size. */}
+          <p className="mt-2 text-xs tabular-nums text-muted-foreground">
+            {formatBytes(result.beforeBytes)} → {formatBytes(result.afterBytes)} ·{' '}
+            {result.pages} page{result.pages === 1 ? '' : 's'} · {result.widthPt}×{result.heightPt} pt print size
+          </p>
           {result.note && (
             <p data-testid="pdf-target-note" className="mt-3 text-sm font-medium">{result.note}</p>
           )}
@@ -1040,7 +1080,7 @@ export function PdfCompressTool() {
               : `This file came out ${pct}% LARGER: it is vector-heavy (text, line art), and rasterization can only lose that compression. Use the original; no pretending.`}
             {' '}The pages are now images — text is no longer selectable or searchable.
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <Button
               type="button"
               className="h-11 px-5"

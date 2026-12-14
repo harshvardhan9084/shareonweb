@@ -92,14 +92,14 @@ export function Footer() {
             <div className="space-y-2.5">
               <button
                 onClick={() => openJoin()}
-                className="block whitespace-nowrap text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="inline-flex max-sm:min-h-11 items-center whitespace-nowrap text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
               >
                 {t.chrome.footer.haveCode}
               </button>
               {!installed && (
                 <button
                   onClick={() => void onFooterInstall()}
-                  className="flex w-fit items-center gap-1.5 whitespace-nowrap text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  className="inline-flex max-sm:min-h-11 w-fit items-center gap-2 whitespace-nowrap text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   {t.chrome.footer.installAsApp}
                 </button>
@@ -107,9 +107,9 @@ export function Footer() {
             </div>
           </div>
 
-          <nav aria-label={t.chrome.footer.navExploreAria} className="space-y-2.5 text-sm">
+          <nav aria-label={t.chrome.footer.navExploreAria} className="text-sm">
             <p className="font-medium">{t.chrome.footer.exploreTitle}</p>
-            <ul className="space-y-0.5 md:space-y-2 text-muted-foreground">
+            <ul className="mt-2 space-y-0.5 md:space-y-2 text-muted-foreground">
               <li>
                 <a {...spaAnchorProps('/', () => navigate({ name: 'home' }))} className={linkClass}>
                   {t.chrome.footer.discoverTools}
@@ -128,9 +128,9 @@ export function Footer() {
             </ul>
           </nav>
 
-          <nav aria-label={t.chrome.footer.navPagesAria} className="space-y-2.5 text-sm">
+          <nav aria-label={t.chrome.footer.navPagesAria} className="text-sm">
             <p className="font-medium">{t.chrome.footer.pagesTitle}</p>
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-0.5 md:gap-y-2 text-muted-foreground">
+            <ul className="mt-2 grid grid-cols-2 gap-x-6 gap-y-0.5 md:gap-y-2 text-muted-foreground">
               {pages.slice(0, 12).map((p) => (
                 <li key={p.href}>
                   <a {...spaAnchorProps(p.href, p.action)} className={linkClass}>
@@ -155,13 +155,13 @@ export function Footer() {
             </ul>
           </nav>
 
-          <nav aria-label={t.chrome.footer.navSectionsAria} className="space-y-2.5 text-sm">
+          <nav aria-label={t.chrome.footer.navSectionsAria} className="text-sm">
             <p className="font-medium">{t.chrome.footer.sectionsTitle}</p>
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-0.5 md:gap-y-2 text-muted-foreground">
+            <ul className="mt-2 grid grid-cols-2 gap-x-6 gap-y-0.5 md:gap-y-2 text-muted-foreground">
               <li>
                 <a
                   {...spaAnchorProps('/themes', () => navigateView('/themes'))}
-                  className={cn(linkClass, 'font-medium text-foreground')}
+                  className={cn(linkClass, 'font-medium text-foreground tabular-nums')}
                 >
                   {t.chrome.footer.allThemes(CATEGORIES.length)}
                 </a>
@@ -181,27 +181,25 @@ export function Footer() {
         </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t pt-5 text-xs text-muted-foreground">
-          <span>
-            {t.chrome.footer.copyright(YEAR)}
-          </span>
+          <span className="tabular-nums">{t.chrome.footer.copyright(YEAR)}</span>
           <span className="flex items-center gap-4 -mx-2 text-[13px]">
             <a
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-2 transition-colors hover:text-foreground hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 px-2 transition-colors hover:text-foreground hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
               aria-label={t.chrome.footer.sourceAria}
             >
-              <Github className="size-3.5" aria-hidden="true" /> {t.chrome.footer.source}
+              <Github className="size-4" aria-hidden="true" /> {t.chrome.footer.source}
             </a>
             <a
               href={GITHUB_PROFILE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-2 transition-colors hover:text-foreground hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 px-2 transition-colors hover:text-foreground hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
               aria-label={t.chrome.footer.profileAria}
             >
-              <Github className="size-3.5" aria-hidden="true" /> {t.chrome.footer.profile}
+              <Github className="size-4" aria-hidden="true" /> {t.chrome.footer.profile}
             </a>
             {/* R29 (owner directive): my other product gets its link wherever
                 the chrome can carry it — the footer's identity row is that

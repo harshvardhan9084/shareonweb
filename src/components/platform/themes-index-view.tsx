@@ -42,10 +42,19 @@ export function ThemesIndexView() {
       <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
         The catalog at altitude
       </p>
+      {/* Visual hierarchy (owner law #1): the counts serve the title, they
+          do not compete with it — the heading is the largest thing on the
+          page and the numbers sit under it as a quiet tabular caption; each
+          theme card carries its own numbers anyway. */}
       <h1 className="mt-2 font-display text-[clamp(1.9rem,4vw,2.6rem)] font-semibold leading-tight tracking-[-0.02em]">
-        All {CATEGORIES.length} themes — {LIVE_TOOL_COUNT} tools, sorted by the job
+        All themes — sorted by the job
       </h1>
-      <p className="mt-2 text-sm font-medium text-muted-foreground">{SITE_TAGLINE}</p>
+      <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium tabular-nums text-muted-foreground">
+        <span>{CATEGORIES.length} themes</span>
+        <span aria-hidden="true">·</span>
+        <span>{LIVE_TOOL_COUNT} live tools</span>
+      </p>
+      <p className="mt-4 text-sm font-medium text-muted-foreground">{SITE_TAGLINE}</p>
       <p className="mt-4 max-w-[70ch] text-pretty leading-relaxed text-muted-foreground">
         Every tool on {SITE_NAME} belongs to one working theme — not a marketing bucket, a
         real job: moving files, meeting someone, making something, checking a number. Each
@@ -75,14 +84,14 @@ export function ThemesIndexView() {
                     <AppIcon name={c.icon} className="size-4.5 text-primary" aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold">{c.label}</span>
-                  <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                  <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold tabular-nums text-muted-foreground">
                     {live.length} live
                   </span>
                 </span>
                 <span className="mt-2.5 block text-xs leading-relaxed text-muted-foreground">
                   {c.purpose}.
                 </span>
-                <span className="mt-2.5 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
+                <span className="mt-2.5 flex flex-wrap items-center gap-3 text-[11px] tabular-nums text-muted-foreground">
                   {liveInstant > 0 && (
                     <span className="flex items-center gap-1">
                       <Zap className="size-3" aria-hidden="true" /> {liveInstant} on-device
@@ -123,7 +132,7 @@ export function ThemesIndexView() {
         </p>
         <button
           onClick={() => navigate({ name: 'feature-request' })}
-          className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring"
+          className="mt-4 inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring sm:h-10"
         >
           Request a tool or feature
           <ArrowRight className="size-4" aria-hidden="true" />

@@ -85,13 +85,13 @@ export function TwoStepClear({
           type="button"
           size="sm"
           variant="destructive"
-          className="h-8"
+          className="h-11 sm:h-8"
           onClick={erase}
           data-testid={testId ? `${testId}-erase` : undefined}
         >
           {confirmLabel}
         </Button>
-        <Button type="button" size="sm" variant="ghost" className="h-8" onClick={() => setConfirming(false)}>
+        <Button type="button" size="sm" variant="ghost" className="h-11 sm:h-8" onClick={() => setConfirming(false)}>
           {keepLabel}
         </Button>
       </span>
@@ -99,7 +99,7 @@ export function TwoStepClear({
   }
 
   return (
-    <Button ref={triggerRef} type="button" size="sm" variant="ghost" className="h-9 text-muted-foreground" onClick={arm} data-testid={testId}>
+    <Button ref={triggerRef} type="button" size="sm" variant="ghost" className="h-11 text-muted-foreground sm:h-9" onClick={arm} data-testid={testId}>
       {trigger ?? (
         <>
           <Trash2 className="size-4" aria-hidden="true" /> Clear all

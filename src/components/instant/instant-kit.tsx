@@ -180,6 +180,12 @@ interface DropZoneProps {
    *  and "Try a sample" sits beneath it as the secondary. Default keeps the
    *  quiet outline sm button every other tool uses. */
   choosePrimary?: boolean
+  /** The empty state's "what happens next" line, in the developer's first
+   *  person — what I'll do with the dropped files before anything runs.
+   *  Optional because only the tool's author knows its honest sequence; the
+   *  busiest tools state it, and no default is invented here that could lie
+   *  for a tool with a server-assisted step. */
+  promise?: string
 }
 
 /** Drag-and-drop target with a click-to-pick fallback and folder support.
@@ -201,6 +207,7 @@ export function DropZone({
   compact = false,
   chooseLabel,
   choosePrimary = false,
+  promise,
 }: DropZoneProps) {
   const [dragging, setDragging] = useState(false)
   const depthRef = useRef(0)
@@ -263,24 +270,34 @@ export function DropZone({
       )}
       <div>
         <p className="text-sm font-medium">{title}</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
+        {/* tabular-nums: hints carry the honest limits ("over 100 MP", "capped
+            at 100 MB") and aligned digits keep them steady while reading. */}
+        <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">{hint}</p>
       </div>
-      <div className="mt-1 flex gap-2">
+      <div className="mt-1 flex flex-wrap justify-center gap-2">
         <Button
           type="button"
           size={choosePrimary ? 'default' : 'sm'}
           variant={choosePrimary ? 'default' : 'outline'}
-          className={choosePrimary ? 'h-11 px-5' : undefined}
+          // Tap-target floor: 44px on touch screens (h-11), the compact
+          // desktop scale returns at sm and up.
+          className={choosePrimary ? 'h-11 px-5' : 'h-11 sm:h-9'}
           onClick={(e) => { e.stopPropagation(); inputRef.current?.click() }}
         >
           {chooseLabel ?? `Choose ${multiple ? 'files' : 'a file'}`}
         </Button>
         {directory && (
-          <Button type="button" size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); dirInputRef.current?.click() }}>
-            <FolderOpen className="size-3.5" aria-hidden="true" /> Choose a folder
+          <Button type="button" size="sm" variant="outline" className="h-11 sm:h-9" onClick={(e) => { e.stopPropagation(); dirInputRef.current?.click() }}>
+            <FolderOpen className="size-4" aria-hidden="true" /> Choose a folder
           </Button>
         )}
       </div>
+      {/* The one-line "what happens next" (empty-state audit): first-person,
+          stated where the file types are stated, so the dropzone alone tells
+          the whole story — what lands here, what I'll do, one next step. */}
+      {promise && (
+        <p className="mt-1 max-w-[52ch] text-xs leading-relaxed text-muted-foreground">{promise}</p>
+      )}
       <input
         ref={inputRef}
         type="file"

@@ -25,7 +25,6 @@ import { cn, humanError } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import {
-  ArrowRight,
   ArrowUpRight,
   CircleAlert,
   Clock,
@@ -175,6 +174,16 @@ function ToolHitCard({ app, query }: { app: AppDef; query: string }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Seed queries — the homepage zero-state's example jobs.              */
+/* ------------------------------------------------------------------ */
+
+// One shared row, offered by BOTH the no-query hint and the weak-match
+// banner, so every "empty" state on this page makes the same honest next
+// move: run a search the catalog actually serves. Exactly one next step per
+// state — never a competing CTA pair.
+const SEED_QUERIES = ['compress images', 'send photos', 'poll the room']
+
+/* ------------------------------------------------------------------ */
 /* Weak-match threshold (audit #14).                                   */
 /* ------------------------------------------------------------------ */
 
@@ -298,6 +307,30 @@ export function SearchView({ query }: { query: string }) {
         </Button>
       </form>
 
+      {/* No query yet: the empty state says first-person what shows up here
+          and offers exactly one next step — a try-row of the same seed jobs
+          the weak-match banner offers. Results are computed locally, so the
+          chips replace nothing: they sit beside the waiting field. */}
+      {!trimmed && (
+        <div className="mt-5 max-w-xl">
+          <p className="text-sm text-muted-foreground">
+            Results show up here as I match my catalog — try one of these:
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {SEED_QUERIES.map((seed) => (
+              <button
+                key={seed}
+                type="button"
+                onClick={() => submit(seed)}
+                className="inline-flex min-h-[36px] items-center rounded-full border bg-card px-4 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+              >
+                {seed}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* a code-shaped query gets the join door first */}
       {codeHit && (
         <section
@@ -326,23 +359,24 @@ export function SearchView({ query }: { query: string }) {
         </section>
       )}
 
+      {/* True zero match: first-person, one next step — browse the catalog.
+          The request form stays reachable from the result pages ("tell me the
+          job") and the weak-match banner below; two CTAs here read as a
+          fork, and a fork is not a next step. */}
       {trimmed && total === 0 && !codeHit && (
         <section className="mt-8 rounded-xl border border-dashed bg-muted/30 p-6" aria-label="No results">
           <p className="flex items-center gap-2 text-sm font-semibold">
             <CircleAlert className="size-4 text-muted-foreground" aria-hidden="true" />
-            Nothing matches “{trimmed}” yet.
+            Nothing in my catalog matches “{trimmed}”.
           </p>
           <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
-            The catalog grows around real intentions — and this one just landed on my desk.
-            Describe the job in a line and I will build the tool into the right theme, free.
+            The catalog grows around real intentions, and this one just landed
+            on my desk — if I build a tool for it, it shows up here. Until
+            then, everything already on the shelf is a tap away.
           </p>
-          <div className="mt-4 flex flex-wrap gap-2.5">
-            <Button onClick={() => navigate({ name: 'feature-request' })}>
-              Request “{trimmed.slice(0, 40)}” as a tool
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Button>
+          <div className="mt-4">
             <Button variant="outline" className="bg-transparent" onClick={() => navigate({ name: 'home' })}>
-              Browse all tools
+              Browse the catalog instead
             </Button>
           </div>
         </section>
@@ -366,7 +400,7 @@ export function SearchView({ query }: { query: string }) {
             the tools actually serve:
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {['compress images', 'send photos', 'poll the room'].map((seed) => (
+            {SEED_QUERIES.map((seed) => (
               <button
                 key={seed}
                 type="button"
@@ -384,11 +418,13 @@ export function SearchView({ query }: { query: string }) {
         <section className="mt-9" aria-labelledby="search-tools">
           <h2 id="search-tools" className="font-display text-lg font-semibold tracking-[-0.01em]">
             Tools{' '}
-            <span className="ml-1 text-sm font-normal text-muted-foreground">
+            {/* The count is a muted caption, never a headline — results lead.
+                tabular-nums: the digit width stops changing as N updates. */}
+            <span className="ml-1 text-sm font-normal tabular-nums text-muted-foreground">
               {countLabel(liveTools.length)}
             </span>
           </h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {liveTools.slice(0, 12).map((t) => (
               <ToolHitCard key={t.app.id} app={t.app} query={trimmed} />
             ))}
@@ -401,7 +437,7 @@ export function SearchView({ query }: { query: string }) {
           <h2 id="search-planned" className="text-sm font-semibold text-muted-foreground">
             On the way
           </h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {plannedTools.slice(0, 3).map((t) => (
               <ToolHitCard key={t.app.id} app={t.app} query={trimmed} />
             ))}
@@ -413,11 +449,11 @@ export function SearchView({ query }: { query: string }) {
         <section className="mt-9" aria-labelledby="search-themes">
           <h2 id="search-themes" className="font-display text-lg font-semibold tracking-[-0.01em]">
             Categories{' '}
-            <span className="ml-1 text-sm font-normal text-muted-foreground">
+            <span className="ml-1 text-sm font-normal tabular-nums text-muted-foreground">
               {countLabel(themes.length)}
             </span>
           </h2>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {themes.slice(0, 6).map((c) => {
               const n = APPS.filter((a) => a.category === c.id && a.status === 'live').length
               return (
@@ -435,9 +471,11 @@ export function SearchView({ query }: { query: string }) {
                       <span className="truncate text-base font-semibold">
                         <Marked text={c.label} query={trimmed} />
                       </span>
-                      {/* Category size at readable size and tint (audit #12):
-                          10px muted was near-invisible in dark mode. */}
-                      <span className="ml-auto text-[13px] font-medium text-foreground/70">
+                      {/* Category size at readable size (audit #12) — and at
+                          full muted ink: the earlier /70 tint measured 2.94:1
+                          on light --card, below the 4.5:1 a 13px count needs.
+                          Muted-foreground clears it in both modes. */}
+                      <span className="ml-auto text-[13px] font-medium tabular-nums text-muted-foreground">
                         {n} tools
                       </span>
                     </span>
@@ -456,11 +494,11 @@ export function SearchView({ query }: { query: string }) {
         <section className="mt-9" aria-labelledby="search-reads">
           <h2 id="search-reads" className="font-display text-lg font-semibold tracking-[-0.01em]">
             Reads{' '}
-            <span className="ml-1 text-sm font-normal text-muted-foreground">
+            <span className="ml-1 text-sm font-normal tabular-nums text-muted-foreground">
               {countLabel(posts.length)}
             </span>
           </h2>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {posts.slice(0, 6).map((p) => (
               <li key={p.slug}>
                 <a
@@ -478,7 +516,7 @@ export function SearchView({ query }: { query: string }) {
                   <span className="mt-2 block text-[13px] leading-relaxed text-muted-foreground">
                     <Marked text={p.description} query={trimmed} />
                   </span>
-                  <span className="mt-auto pt-3 text-xs font-medium text-primary">
+                  <span className="mt-auto pt-3 text-xs font-medium tabular-nums text-primary">
                     {p.readingMinutes} min read
                   </span>
                 </a>

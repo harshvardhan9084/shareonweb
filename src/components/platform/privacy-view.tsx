@@ -103,7 +103,7 @@ export function PrivacyView() {
             <li key={s.id}>
               <a
                 href={`#${s.id}`}
-                className={`inline-flex min-h-[44px] items-center text-base ${LINK}`}
+                className={`inline-flex min-h-[44px] items-center text-base tabular-nums ${LINK}`}
               >
                 {i + 1}. {t.privacy.sections[s.key]}
               </a>

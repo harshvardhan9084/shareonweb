@@ -50,7 +50,9 @@ export function ContentShell({
       <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
         <BrandMark className="size-3.5" aria-hidden="true" />
         <span>
-          <span className="font-medium text-foreground/75">ShareOnWeb</span>
+          {/* /85 over the page paper (was /75): 12px byline ink measured
+              3.38:1 in light mode — one alpha step clears AA, both modes. */}
+          <span className="font-medium text-foreground/85">ShareOnWeb</span>
           <span className="mx-1.5" aria-hidden="true">·</span>
           {SITE_TAGLINE}
         </span>

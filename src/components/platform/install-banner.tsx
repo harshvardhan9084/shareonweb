@@ -70,14 +70,15 @@ export function InstallBanner() {
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          <Button size="sm" className="h-9 gap-1.5" onClick={() => void onInstall()}>
+          {/* T-2 audit: 44px touch floor on mobile for both controls. */}
+          <Button size="sm" className="h-9 max-sm:h-11 gap-1.5" onClick={() => void onInstall()}>
             <Download className="size-4" aria-hidden="true" />
             {canInstall ? 'Install' : 'How'}
           </Button>
           <Button
             variant="ghost"
             size="icon"
-            className="size-9 text-muted-foreground hover:text-foreground"
+            className="size-9 max-sm:size-11 text-muted-foreground hover:text-foreground"
             aria-label="Dismiss install suggestion"
             onClick={dismiss}
           >
