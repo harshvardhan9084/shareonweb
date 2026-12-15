@@ -10,7 +10,7 @@ import { Download, Film, Loader2, Scissors, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { PrivacyStrip, downloadBlob, formatBytes } from '@/components/instant/instant-kit'
+import { DropZone, PrivacyStrip, downloadBlob, formatBytes } from '@/components/instant/instant-kit'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 /* ------------------------------ engine types ------------------------------ */
@@ -411,20 +411,22 @@ export function VideoStudioTool() {
 
       {mode === 'compress' ? (
         <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm">
-          <div>
-            <Label htmlFor="video-file">Video to compress</Label>
-            <Input
-              id="video-file"
-              type="file"
-              accept="video/*"
-              onChange={(e) => {
-                setCFile(e.target.files?.[0] ?? null)
+          {/* The shared DropZone, same as every other instant tool — the old
+              native file input read as a foreign element on this page. The
+              handler body below is the old onChange, moved unchanged: same
+              state (cFile), same reset of the previous result and error. */}
+          <div data-testid="video-file-input">
+            <DropZone
+              onFiles={(files) => {
+                setCFile(files[0] ?? null)
                 setResult(null)
                 setError('')
               }}
-              data-testid="video-file-input"
-              className="mt-2 cursor-pointer"
-              aria-label="Pick a video file to compress"
+              accept="video/*,.mp4,.mov,.webm,.mkv,.avi,.m4v"
+              multiple={false}
+              title="Drop a video to compress"
+              hint="MP4, MOV, WebM, MKV, AVI · capped at 300 MB, re-encoded on this device"
+              promise="I'll load the engine once, then cut and re-encode on this device — nothing uploads."
             />
             {cFile && (
               <p className="mt-2 text-sm text-muted-foreground" data-testid="video-info">
@@ -535,14 +537,13 @@ export function VideoStudioTool() {
         </div>
       ) : (
         <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm">
-          <div>
-            <Label htmlFor="video-trim-file">Video to trim</Label>
-            <Input
-              id="video-trim-file"
-              type="file"
-              accept="video/*"
-              onChange={(e) => {
-                const f = e.target.files?.[0] ?? null
+          {/* Same shared DropZone for trim: the old onChange body moved
+              unchanged into onFiles — the per-file trim selection (range,
+              duration, thumbs, preview URL) resets exactly as before. */}
+          <div data-testid="video-trim-file-input">
+            <DropZone
+              onFiles={(files) => {
+                const f = files[0] ?? null
                 setTFile(f)
                 setTResult(null)
                 setTError('')
@@ -553,9 +554,11 @@ export function VideoStudioTool() {
                 if (previewUrl) URL.revokeObjectURL(previewUrl)
                 setPreviewUrl(f ? URL.createObjectURL(f) : '')
               }}
-              data-testid="video-trim-file-input"
-              className="mt-2 cursor-pointer"
-              aria-label="Pick a video file to trim"
+              accept="video/*,.mp4,.mov,.webm,.mkv,.avi,.m4v"
+              multiple={false}
+              title="Drop a video to trim"
+              hint="MP4, MOV, WebM, MKV, AVI · capped at 300 MB, trimmed on this device"
+              promise="I'll load the engine once, then cut and re-encode on this device — nothing uploads."
             />
             {tFile && (
               <p className="mt-2 text-sm text-muted-foreground" data-testid="video-trim-info">

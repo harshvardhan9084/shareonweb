@@ -41,6 +41,7 @@ import { ThemesIndexView } from '@/components/platform/themes-index-view'
 import { SearchView } from '@/components/platform/search-view'
 import { SearchVisibilityView } from '@/components/platform/search-visibility-view'
 import { SessionGate } from '@/components/platform/session-gate'
+import { ToolViewSkeleton } from '@/components/platform/tool-view-skeleton'
 import { ShortcutsDialog } from '@/components/platform/shortcuts-dialog'
 import { useKeyboardNav, useShortcuts } from '@/hooks/use-keyboard-nav'
 import { humanError } from '@/lib/utils'
@@ -58,7 +59,8 @@ const SessionView = nextDynamic(
 // The shared fallback for every code-split view: a centered muted line in the
 // shell's own visual language, so a slow connection never leaves a blank
 // page while a chunk loads. Defined once, attached to each dynamic import
-// below.
+// below. Tool pages get their own shape-matched skeleton instead (see
+// ToolViewSkeleton) — only the two tool-page boundaries below use it.
 function ViewLoading() {
   return (
     <div
@@ -81,11 +83,11 @@ function ViewLoading() {
 
 const InstantSurface = nextDynamic(
   () => import('@/components/instant/instant-surface').then((m) => m.InstantSurface),
-  { ssr: true, loading: ViewLoading },
+  { ssr: true, loading: ToolViewSkeleton },
 )
 const AppLandingView = nextDynamic(
   () => import('@/components/platform/app-landing-view').then((m) => m.AppLandingView),
-  { ssr: true, loading: ViewLoading },
+  { ssr: true, loading: ToolViewSkeleton },
 )
 
 // Scroll restore after back/forward must run before paint (no top-flash); on

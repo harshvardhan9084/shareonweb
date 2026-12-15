@@ -154,7 +154,11 @@ export function RateView() {
               aria-pressed={n <= stars}
               aria-label={`${n} star${n > 1 ? 's' : ''}`}
               onClick={() => setPicked(n)}
-              className="rounded-md p-1 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+              // Touch-target floor (site law: >=44px on mobile): size-11 on
+              // the button below sm; desktop keeps the 40px box (32px star +
+              // p-1) exactly as it was. Flex centering keeps the star put at
+              // both sizes.
+              className="inline-flex items-center justify-center rounded-md p-1 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none max-sm:size-11"
             >
               <Star
                 className={
