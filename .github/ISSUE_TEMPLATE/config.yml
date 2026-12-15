@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Request a tool on the site
+    url: https://shareonweb.vercel.app/search
+    about: A search miss shows the Request a tool door — the fastest way to tell me the job.
+  - name: Security report
+    url: https://shareonweb.vercel.app/security
+    about: Do not open a public issue for anything that looks exploitable — read SECURITY.md.

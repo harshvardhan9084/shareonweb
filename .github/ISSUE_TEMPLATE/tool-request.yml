@@ -1,0 +1,34 @@
+name: Tool request
+description: Ask for a tool that should exist in the catalog
+labels: [tool-request]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The catalog grows around real intentions — the same job the "Request
+        a tool" door on the site collects. Name the job, not the technology.
+  - type: textarea
+    id: intention
+    attributes:
+      label: What job needs doing?
+      description: The sentence a person would actually search for, e.g. "send a file from my phone to my laptop without uploading it".
+    validations:
+      required: true
+  - type: textarea
+    id: existing
+    attributes:
+      label: What exists today?
+      description: Which ShareOnWeb tool comes closest, and why it misses the job. A search link is ideal.
+    validations:
+      required: true
+  - type: dropdown
+    id: processing
+    attributes:
+      label: Where should the bytes go?
+      description: Instant tools process in your tab by default. The AI lane uses a gateway and says so on the page.
+      options:
+        - "In the visitor's tab only (device-only)"
+        - "Server-assisted is acceptable, with honest labeling"
+        - "Either, owner's call"
+    validations:
+      required: true

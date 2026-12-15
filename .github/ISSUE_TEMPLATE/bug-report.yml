@@ -1,0 +1,45 @@
+name: Bug report
+description: Something on the site is broken or lying about itself
+labels: [bug]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: URL
+      description: The tool or page path where it happened.
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - Mobile
+        - Desktop
+        - Both
+    validations:
+      required: true
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options:
+        - Light
+        - Dark
+        - System
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened?
+      description: What you saw versus what you expected. Console errors welcome — paste them raw.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps from opening the page. If a file is involved, name its type and rough size — never attach anyone else's real files.
+    validations:
+      required: true

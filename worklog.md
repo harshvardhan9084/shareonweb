@@ -2347,3 +2347,45 @@ Execution: three parallel agents (2-a json+regex, 2-b calculator+loan, 2-c tts+c
 
 
 The codebase got its ponytail round: the build-history scaffolding is gone, the product is untouched. The article corpus — 26 round-batch files (articles-q7-a…q8-w) — is one articles-deep.ts now, and the blog's three files (blog.ts + blog-q7 + blog-r30) are one POSTS array in blog.ts. The registry fragments collapsed from 15 build-batch files to 11 category files (video, data, audio, text merged from their A/B pairs; codes/converters/security/viewers dropped the -q6 suffix), and the ten fragment SEO maps that were dead duplicates of the hand-tuned maps in seo.ts are deleted. Every value was proven before and after by bun-imported SHA checks: 213 articles, 22 posts, 213 apps — byte-identical data. The images pair (images.ts + images-q5.ts) deliberately stays two files, because merging would reorder the raw APPS array that the palette, sitemap and search tie-breaks read, and this round changes no behavior, only layout. scripts/ shrank from 26 files to 10: the three gen-og round scripts are one gen-og.mjs (43 cards, one shared template), and the fourteen one-off incident harnesses (retry / recheck / resync / verify / debug / frontier) are gone — recoverable from git history by sha — keeping the master final-qa.sh, the generic e2e trio, make-fixtures, gen-icons, perf-gate, title-check and the postinstall sync. brand/v2 (the archived old-brand backup with its RESTORE.md) went too — git history IS that backup — and brand/build-icons.mjs followed, because scripts/gen-icons.ts already owns the icon pipeline. The twelve inline blob-download dances across the instant tools and session panels now call one helper: lib/download.ts (downloadBlob + safeFilename moved out of instant-kit, which re-exports them, so no tool import churned; big transfers keep their 8s/10s revocation windows via a parameter). FILE_STRUCTURE.md now tells the truth about all of it — including the registry counts it had left at 12. Verified: lint clean, tsc clean (one honest find: a 1,100-line array literal bails TypeScript's contextual typing under satisfies — fixed with the direct-annotation pattern the originals used), dev.log error-free across every route, and the browser walked the golden path: the home hero counts 213 from the live registry, sql-playground serves its deep article, the blog index lists all 22 posts, the post body renders, and sitemap-posts.xml carries exactly 22 URLs.
+
+## 44. CTO round: the open-source layer
+
+The owner's brief moved the seat: act as the CTO of the open source project
+and public platform, find the next steps, and do them. The survey said the
+public platform surface was complete (feeds, sitemaps, llms.txt, changelog,
+roadmap, /security) but the GitHub-facing open-source layer was entirely
+missing — the repo had no README at all. So this round built that layer:
+
+- **README.md** — the front door: what ShareOnWeb is (213 live tools, 18
+  categories, intentions-first), the honest privacy pitch (device-only by
+  default, the AI lane labeled serverAssisted everywhere, relay sees only the
+  join code), the stack, getting started (`bun install` → `db:push` → `dev`),
+  the scripts table (including the new `typecheck`), the repo layout, the
+  two-minute contribution summary, and the license.
+- **CONTRIBUTING.md** — the ground rules written down so they outlive this
+  session: the voice law, claims-mirror-behavior, derived-not-duplicated, one
+  place per job (and one-off scripts are not welcome in `scripts/` — the
+  ponytail rule as policy); the exact tool-adding path (fragment → AppDef →
+  component → route, nothing else hand-edited), the blog path (one POSTS
+  array, one-post-per-day calendar), code style, and the PR checklist.
+- **SECURITY.md** — private reporting (contact form / DM, never a public
+  issue), scope led by the highest-severity class this project has (the
+  device-only claim breaking silently), relay and API scope, safe harbor.
+- **CODE_OF_CONDUCT.md** — short on purpose; harassment removed on first
+  sight.
+- **CI (`.github/workflows/ci.yml`)** — bun install frozen, prisma client,
+  lint, typecheck on every push and PR, so review moves to honesty and feel.
+  Honest wrinkle: GitHub rejected the push because this token lacks the
+  `workflow` scope, so the exact workflow is parked at `docs/ci-workflow.md`
+  (nothing pretends to run) — installing it is a one-line move with a scoped
+  credential; every script it calls already exists in `package.json`.
+- **Issue templates** — tool-request (the job, what exists, where bytes go)
+  mirroring the site's Request-a-tool door, bug-report (URL, device, theme,
+  repro), and config with blank issues disabled and security contact link.
+- `package.json` gained `typecheck: tsc --noEmit`; FILE_STRUCTURE.md root
+  table now lists the whole open-source layer.
+
+Verified: tsc clean, lint clean, dev server booted detached on 3000,
+homepage 200 with the live-derived 213 hero, /blog and /compress-pdf 200,
+browser walk clean (title honest, h1 renders, system-first theme toggle
+cycles, zero page errors). Worklog 44.
