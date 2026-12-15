@@ -83,7 +83,10 @@ function ToolHeader({ app }: { app: AppDef }) {
         {/* R28: Pin + Share on every tool page — the star writes into the
             same local memory the Discover strip and the ⌘K palette read;
             Share hands over location.href, share-state hashes included. */}
-        <div className="ml-auto flex items-center gap-3">
+        {/* Left-aligned with the icon+title rail (pixel-review fix): the old
+            ml-auto pushed the chips flush right, breaking the one-column
+            rhythm; flex-wrap keeps narrow viewports stacking without overflow. */}
+        <div className="flex flex-wrap items-center gap-3">
           <span className="hidden items-center gap-1.5 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground lg:flex">
             <BrandMark className="size-3.5" variant="mono" aria-hidden="true" />
             Instant — no session, no code

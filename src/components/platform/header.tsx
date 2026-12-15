@@ -155,7 +155,7 @@ function HoverMenu({
         <DropdownMenuTrigger asChild>
           <button
             id={triggerId}
-            className="inline-flex h-9 items-center gap-2 rounded-md px-2.5 text-sm text-muted-foreground dark:text-foreground/80 transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none data-[state=open]:bg-accent data-[state=open]:text-foreground"
+            className="inline-flex h-9 whitespace-nowrap items-center gap-2 rounded-md px-2.5 text-sm text-muted-foreground dark:text-foreground/80 transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none data-[state=open]:bg-accent data-[state=open]:text-foreground"
             aria-label={ariaLabel}
             aria-current={current ? 'page' : undefined}
             data-active={current || undefined}
@@ -453,7 +453,7 @@ export function Header() {
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <button
             onClick={() => openPalette(true)}
-            className="hidden h-9 items-center gap-2 rounded-lg border bg-muted/50 px-3 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground xl:flex"
+            className="hidden h-9 whitespace-nowrap items-center gap-2 rounded-lg border bg-muted/50 px-3 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground xl:flex"
             aria-label={t.chrome.header.quickActionsAria}
             title="Quick actions (⌘K)"
           >
