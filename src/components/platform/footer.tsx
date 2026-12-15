@@ -89,7 +89,7 @@ export function Footer() {
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
               {SITE_TAGLINE} {t.chrome.footer.sessionLife}
             </p>
-            <div className="space-y-2.5">
+            <div className="flex flex-col items-start gap-2.5">
               <button
                 onClick={() => openJoin()}
                 className="inline-flex max-sm:min-h-11 items-center whitespace-nowrap text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
