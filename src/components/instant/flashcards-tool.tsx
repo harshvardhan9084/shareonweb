@@ -442,7 +442,7 @@ export function FlashcardsTool() {
             </p>
           )}
 
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {shown.map(({ idx, card }) => {
               const show = flipped.has(idx)
               const isKnown = known.has(idx)
@@ -455,14 +455,14 @@ export function FlashcardsTool() {
                 >
                   <div className="relative [perspective:1200px]">
                     <div
-                      className="grid transition-transform duration-300 ease-out [transform-style:preserve-3d]"
+                      className="grid grid-cols-1 transition-transform duration-300 ease-out [transform-style:preserve-3d]"
                       style={{ transform: show ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
                     >
                       <div className="col-start-1 row-start-1 min-h-32 p-4 [backface-visibility:hidden]">
                         <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                           Question · card {idx + 1}
                         </span>
-                        <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed">{card.q}</p>
+                        <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed">{card.q}</p>
                       </div>
                       <div
                         className="col-start-1 row-start-1 min-h-32 rounded-xl bg-accent/50 p-4 [backface-visibility:hidden]"
@@ -471,7 +471,7 @@ export function FlashcardsTool() {
                         <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                           Answer · card {idx + 1}
                         </span>
-                        <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed">{card.a}</p>
+                        <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed">{card.a}</p>
                       </div>
                     </div>
                     <button

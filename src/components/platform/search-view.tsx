@@ -359,10 +359,10 @@ export function SearchView({ query }: { query: string }) {
         </section>
       )}
 
-      {/* True zero match: first-person, one next step — browse the catalog.
-          The request form stays reachable from the result pages ("tell me the
-          job") and the weak-match banner below; two CTAs here read as a
-          fork, and a fork is not a next step. */}
+      {/* True zero match: first-person, two doors. Owner ruling: "Request a
+          tool" belongs here — a miss is exactly the moment to tell me the
+          job. Browse stays as the quieter escape hatch for people who just
+          want to keep moving. */}
       {trimmed && total === 0 && !codeHit && (
         <section className="mt-8 rounded-xl border border-dashed bg-muted/30 p-6" aria-label="No results">
           <p className="flex items-center gap-2 text-sm font-semibold">
@@ -374,8 +374,11 @@ export function SearchView({ query }: { query: string }) {
             on my desk — if I build a tool for it, it shows up here. Until
             then, everything already on the shelf is a tap away.
           </p>
-          <div className="mt-4">
-            <Button variant="outline" className="bg-transparent" onClick={() => navigate({ name: 'home' })}>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button className="h-11" onClick={() => navigate({ name: 'feature-request' })}>
+              Request a tool
+            </Button>
+            <Button variant="outline" className="h-11 bg-transparent" onClick={() => navigate({ name: 'home' })}>
               Browse the catalog instead
             </Button>
           </div>
