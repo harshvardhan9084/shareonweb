@@ -1,13 +1,32 @@
-// Generates the Q5 OG cards (1200x630) for the twenty "sound and the words"
-// tools, matching the house card style: tint background, brand mark +
-// wordmark, big teal title, honest description, footer rule + line.
-// Run: bun scripts/gen-og-q5.mjs
+// Generates every per-tool OG card (1200x630) in one pass, matching the
+// house card style: tint background, brand mark + wordmark, big teal title,
+// honest description, footer rule. Consolidates the former gen-og-q3 / q5 /
+// q6 round scripts — the draw code was identical, only the card lists
+// differed. Run: bun scripts/gen-og.mjs
 // Output: public/og/<id>.png (idempotent — safe to re-run).
 import sharp from 'sharp'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const CARDS = [
+  // ---- the scanner trio (Q3) ----
+  {
+    id: 'document-scanner',
+    title: 'Document Scanner',
+    desc: 'Capture pages with your camera, straighten the corners and build a multi-page PDF — entirely on your device.',
+  },
+  {
+    id: 'business-card',
+    title: 'Business Card Scanner',
+    desc: 'Photograph a card and read it on this device — parsed fields land editable and export as vCard 3.0.',
+  },
+  {
+    id: 'whiteboard-capture',
+    title: 'Whiteboard Capture',
+    desc: 'Turn a gray board photo into a clean white one with flat-field white balance and an optional ink boost.',
+  },
+
+  // ---- sound and the words (Q5) ----
   {
     id: 'ringtone-trimmer',
     title: 'Ringtone Trimmer',
@@ -107,6 +126,108 @@ const CARDS = [
     id: 'exif-studio',
     title: 'EXIF Studio',
     desc: 'Read a photo’s EXIF — camera, exposure, GPS — then export a clean copy that drops every metadata block.',
+  },
+
+  // ---- codes, conversions, keys and viewers (Q6) ----
+  {
+    id: 'barcode-reader',
+    title: 'Barcode Reader',
+    desc: 'Decode barcodes from images in this tab — QR everywhere via jsQR, the rest where your browser ships BarcodeDetector.',
+  },
+  {
+    id: 'gtin-check',
+    title: 'GTIN Check',
+    desc: 'Verify check digits step by step and decode GS1 element strings — EAN, UPC, ISBN-13 and carton codes.',
+  },
+  {
+    id: 'datamatrix',
+    title: 'DataMatrix Studio',
+    desc: 'Generate Data Matrix codes with scale, color and shape control — the bwip-js engine, rendered in this tab.',
+  },
+  {
+    id: 'aztec',
+    title: 'Aztec Studio',
+    desc: 'Generate Aztec codes with error correction from 10% to 90% — boarding-pass codes, drawn in your browser.',
+  },
+  {
+    id: 'url-encode',
+    title: 'URL Encode & Parse',
+    desc: 'Three percent-encoding modes, broken escapes named at their exact index, and a full URL teardown.',
+  },
+  {
+    id: 'html-entities',
+    title: 'HTML Entities',
+    desc: 'Escape and unescape HTML entities live, with real HTML5 names, numeric fallbacks and a per-entity breakdown.',
+  },
+  {
+    id: 'epoch',
+    title: 'Epoch Converter',
+    desc: 'Unix seconds and milliseconds to dates and back — ISO week math, batch tables, and the honest 2038 note.',
+  },
+  {
+    id: 'recipe-units',
+    title: 'Recipe Converter',
+    desc: 'Cups to grams with the averages labeled as estimates, exact US and UK volumes, and a recipe scaler.',
+  },
+  {
+    id: 'case-convert',
+    title: 'Case Converter',
+    desc: 'Twelve cases from camelCase to CONSTANT_CASE, with the token split shown so you can check the parse.',
+  },
+  {
+    id: 'coords',
+    title: 'Coordinate Converter',
+    desc: 'Decimal, DMS and DM both ways — range errors refused by name, map links built locally, batch table.',
+  },
+  {
+    id: 'totp',
+    title: '2FA Code Generator',
+    desc: 'RFC 6238 codes from your own secret, computed with WebCrypto in this tab — written nowhere, wiped on reload.',
+  },
+  {
+    id: 'hmac-signer',
+    title: 'HMAC Signer',
+    desc: 'HMAC digests in hex, Base64 and Base64url for API debugging — the key never leaves this tab.',
+  },
+  {
+    id: 'shamir',
+    title: 'Secret Split',
+    desc: 'Split a secret into K-of-N Shamir shares over GF(256) — real math, CRC-checked shares, recombined in-tab.',
+  },
+  {
+    id: 'steganography',
+    title: 'Steganography',
+    desc: 'Hide a message in the low bits of a PNG and read it back — capacity checked first, PNG only, on-device.',
+  },
+  {
+    id: 'hex-view',
+    title: 'Hex Viewer',
+    desc: 'Read any file as a hex dump — signature detection, PNG and JPEG structure walks, an entropy strip.',
+  },
+  {
+    id: 'font-view',
+    title: 'Font Preview',
+    desc: 'Test any font file at eight sizes with a glyph coverage probe — sniffed by magic bytes, loaded via FontFace.',
+  },
+  {
+    id: 'log-view',
+    title: 'Log Viewer',
+    desc: 'Explore logs with level detection, timestamp parsing, stack-trace merging and filtered export — on-device.',
+  },
+  {
+    id: 'svg-view',
+    title: 'SVG Viewer',
+    desc: 'Preview SVG in the img sandbox where scripts never run, read its structure, and export a PNG with a proof pair.',
+  },
+  {
+    id: 'eml-view',
+    title: 'Email Viewer',
+    desc: 'Read .eml mail with headers, plain and sandboxed HTML views, and attachments decoded for download.',
+  },
+  {
+    id: 'midi-view',
+    title: 'MIDI Inspector',
+    desc: 'Tempo maps, per-track summaries and a hoverable piano roll for any .mid file — parsed in this tab.',
   },
 ]
 

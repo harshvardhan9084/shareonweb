@@ -9,21 +9,21 @@
 
 import type { AppDef } from '@/lib/registry'
 import {
-  CODES_Q6_SEO_TITLES,
-  CODES_Q6_SEO_DESCRIPTIONS,
-} from '@/lib/registry-fragments/codes-q6'
+  CODES_SEO_TITLES,
+  CODES_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/codes'
 import {
-  CONVERTERS_Q6_SEO_TITLES,
-  CONVERTERS_Q6_SEO_DESCRIPTIONS,
-} from '@/lib/registry-fragments/converters-q6'
+  CONVERTERS_SEO_TITLES,
+  CONVERTERS_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/converters'
 import {
-  SECURITY_Q6_SEO_TITLES,
-  SECURITY_Q6_SEO_DESCRIPTIONS,
-} from '@/lib/registry-fragments/security-q6'
+  SECURITY_SEO_TITLES,
+  SECURITY_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/security'
 import {
-  VIEWERS_Q6_SEO_TITLES,
-  VIEWERS_Q6_SEO_DESCRIPTIONS,
-} from '@/lib/registry-fragments/viewers-q6'
+  VIEWERS_SEO_TITLES,
+  VIEWERS_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/viewers'
 
 export interface Faq {
   q: string
@@ -238,10 +238,10 @@ const SEO_TITLES: Record<string, string> = {
   // Q6 — the codes, the conversions, the keys and the viewers. Titles live in
   // the batch fragments so the copy stays beside the implementation it
   // describes; they are spread here exactly as written there.
-  ...CODES_Q6_SEO_TITLES,
-  ...CONVERTERS_Q6_SEO_TITLES,
-  ...SECURITY_Q6_SEO_TITLES,
-  ...VIEWERS_Q6_SEO_TITLES,
+  ...CODES_SEO_TITLES,
+  ...CONVERTERS_SEO_TITLES,
+  ...SECURITY_SEO_TITLES,
+  ...VIEWERS_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -643,10 +643,10 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
     'Read a photo\u2019s EXIF — camera, exposure, GPS — in a plain table, then export a clean re-encode that drops every metadata block. Runs on your device.',
 
   // Q6 — same discipline as the titles: the fragments own the copy.
-  ...CODES_Q6_SEO_DESCRIPTIONS,
-  ...CONVERTERS_Q6_SEO_DESCRIPTIONS,
-  ...SECURITY_Q6_SEO_DESCRIPTIONS,
-  ...VIEWERS_Q6_SEO_DESCRIPTIONS,
+  ...CODES_SEO_DESCRIPTIONS,
+  ...CONVERTERS_SEO_DESCRIPTIONS,
+  ...SECURITY_SEO_DESCRIPTIONS,
+  ...VIEWERS_SEO_DESCRIPTIONS,
 }
 
 /**

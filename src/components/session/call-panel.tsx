@@ -49,6 +49,7 @@ import {
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
+import { downloadBlob } from '@/lib/download'
 import { cn } from '@/lib/utils'
 import {
   AudioLines,
@@ -1334,12 +1335,11 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
       }
       rec.onstop = () => {
         const blob = new Blob(chunksRef.current, { type: rec.mimeType || 'audio/webm' })
-        const url = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = `shareonweb-recording-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.webm`
-        a.click()
-        setTimeout(() => URL.revokeObjectURL(url), 8000)
+        downloadBlob(
+          blob,
+          `shareonweb-recording-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.webm`,
+          8000,
+        )
         setRecording(false)
         setRecordSecs(0)
         toast.success('Recording saved to your downloads.')
@@ -1430,13 +1430,10 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
     [noteKey],
   )
   const downloadNote = useCallback(() => {
-    const blob = new Blob([noteText], { type: 'text/plain;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `interview-notes-${client?.code ?? 'session'}.txt`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 5000)
+    downloadBlob(
+      new Blob([noteText], { type: 'text/plain;charset=utf-8' }),
+      `interview-notes-${client?.code ?? 'session'}.txt`,
+    )
   }, [noteText, client])
 
   const fullscreen = useCallback(() => {

@@ -37,6 +37,7 @@ import {
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { downloadBlob } from '@/lib/download'
 import { cn } from '@/lib/utils'
 import { chunksToBlob } from '@/lib/file-blob'
 import { dirnameOf, rootNameOf, type FolderItem } from '@/lib/folder-files'
@@ -168,14 +169,7 @@ export function FolderPanel({
       }
       const base = dir.includes('/') ? dir.slice(dir.lastIndexOf('/') + 1) : dir
       const blob = await zip.generateAsync({ type: 'blob' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `${base}.zip`
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      setTimeout(() => URL.revokeObjectURL(url), 10_000)
+      downloadBlob(blob, `${base}.zip`, 10_000)
       toast.success('Folder ZIP built, check your downloads.')
     } catch {
       toast.error('Could not build that folder ZIP, download its files individually instead.')
@@ -196,14 +190,7 @@ export function FolderPanel({
         zip.file(f.relPath || f.name, blob)
       }
       const blob = await zip.generateAsync({ type: 'blob' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `${rootLabel ?? 'shared-files'}.zip`
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      setTimeout(() => URL.revokeObjectURL(url), 10_000)
+      downloadBlob(blob, `${rootLabel ?? 'shared-files'}.zip`, 10_000)
       toast.success('ZIP built, check your downloads.')
     } catch {
       toast.error('Could not build the ZIP, download files individually instead.')

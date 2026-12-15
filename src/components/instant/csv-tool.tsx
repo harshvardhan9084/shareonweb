@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
-import { PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { downloadBlob, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 import { cn } from '@/lib/utils'
 
 type Dir = 'csv2json' | 'json2csv'
@@ -357,15 +357,7 @@ export function CsvTool() {
   }
 
   const download = (text: string, name: string, type: string) => {
-    const blob = new Blob([text], { type })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = name
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 5000)
+    downloadBlob(new Blob([text], { type }), name)
   }
 
   const previewLimit = previewRows

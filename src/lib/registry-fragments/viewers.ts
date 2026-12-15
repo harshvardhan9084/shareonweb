@@ -11,7 +11,7 @@ import type { AppDef } from '@/lib/registry'
 // and every control setting persists in this browser only — file contents
 // never do.
 
-export const VIEWERS_Q6_APPS: AppDef[] = [
+export const VIEWERS_APPS: AppDef[] = [
   {
     id: 'hex-view',
     name: 'Hex Viewer',
@@ -243,7 +243,7 @@ export const VIEWERS_Q6_APPS: AppDef[] = [
 ]
 
 /** Intent-first page titles, each kept at 55 characters or fewer. */
-export const VIEWERS_Q6_SEO_TITLES: Record<string, string> = {
+export const VIEWERS_SEO_TITLES: Record<string, string> = {
   'hex-view': 'Hex Viewer — Read A File\u2019s Bytes In Your Browser',
   'font-view': 'Font Preview — Test Any Font File In The Browser',
   'log-view': 'Log Viewer — Explore Log Files On-Device',
@@ -254,7 +254,7 @@ export const VIEWERS_Q6_SEO_TITLES: Record<string, string> = {
 
 /** Honest 140–160 character page descriptions: what the tool does and where
  *  it runs. No invented capabilities. */
-export const VIEWERS_Q6_SEO_DESCRIPTIONS: Record<string, string> = {
+export const VIEWERS_SEO_DESCRIPTIONS: Record<string, string> = {
   'hex-view':
     'Read any file as a hex dump with magic-byte signature detection, PNG/JPEG structure walks and entropy stats — parsed entirely on your device, nothing uploads.',
   'font-view':

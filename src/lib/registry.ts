@@ -16,22 +16,22 @@
 // Q2 batches live in fragment files and are spread into APPS below. These are
 // value imports of data arrays — the fragments only import TYPES from here,
 // so there is no runtime cycle.
-import { VIDEO_A_APPS } from '@/lib/registry-fragments/video-a'
-import { VIDEO_B_APPS } from '@/lib/registry-fragments/video-b'
-import { DATA_A_APPS } from '@/lib/registry-fragments/data-a'
-import { DATA_B_APPS } from '@/lib/registry-fragments/data-b'
+import { VIDEO_APPS } from '@/lib/registry-fragments/video'
+import { DATA_APPS } from '@/lib/registry-fragments/data'
+// The images category keeps its two ship-batch files (the Q2 core and the
+// Q5 additions) as two separate spreads: merging them would reorder the raw
+// APPS array — palette, sitemap and search tie-breaks read that order — and
+// this consolidation changes no behavior, only the file layout.
 import { IMAGE_TOOLS_APPS } from '@/lib/registry-fragments/images'
-import { AI_TOOLS_APPS } from '@/lib/registry-fragments/ai'
-import { SCAN_APPS } from '@/lib/registry-fragments/scan'
-import { AUDIO_A_APPS } from '@/lib/registry-fragments/audio-a'
-import { AUDIO_B_APPS } from '@/lib/registry-fragments/audio-b'
-import { TEXT_A_APPS } from '@/lib/registry-fragments/text-a'
-import { TEXT_B_APPS } from '@/lib/registry-fragments/text-b'
 import { IMAGE_Q5_APPS } from '@/lib/registry-fragments/images-q5'
-import { CODES_Q6_APPS } from '@/lib/registry-fragments/codes-q6'
-import { CONVERTERS_Q6_APPS } from '@/lib/registry-fragments/converters-q6'
-import { SECURITY_Q6_APPS } from '@/lib/registry-fragments/security-q6'
-import { VIEWERS_Q6_APPS } from '@/lib/registry-fragments/viewers-q6'
+import { AI_APPS } from '@/lib/registry-fragments/ai'
+import { SCAN_APPS } from '@/lib/registry-fragments/scan'
+import { AUDIO_APPS } from '@/lib/registry-fragments/audio'
+import { TEXT_APPS } from '@/lib/registry-fragments/text'
+import { CODES_APPS } from '@/lib/registry-fragments/codes'
+import { CONVERTERS_APPS } from '@/lib/registry-fragments/converters'
+import { SECURITY_APPS } from '@/lib/registry-fragments/security'
+import { VIEWERS_APPS } from '@/lib/registry-fragments/viewers'
 
 // R29: search lives in @/lib/search-engine (TF-IDF cosine). This is a real
 // import cycle — search-engine reads APPS/getCategory back from here — which
@@ -5409,42 +5409,20 @@ export const APPS: AppDef[] = [
   // the data category (12), eight more image tools and the first tool of the
   // on-device AI lane (alt-text, gateway-backed behind consent). Spread from
   // the batch fragments so each build batch stays its own reviewable file.
-  ...VIDEO_A_APPS,
-  ...VIDEO_B_APPS,
-  ...DATA_A_APPS,
-  ...DATA_B_APPS,
+  // ---- The batch quarters, spread in ship order (Q2, Q5, Q6) ----
+  // Each line is one category file under registry-fragments/.
+  ...VIDEO_APPS,
+  ...DATA_APPS,
   ...IMAGE_TOOLS_APPS,
-  ...AI_TOOLS_APPS,
+  ...AI_APPS,
   ...SCAN_APPS,
-
-  // ---- Q5 — the sound and the words ----
-  // The audio category grows to its pillar-1 target of twelve (ringtone
-  // trimmer, normalizer, fades, pitch, spectrogram, visualizer, voice
-  // notes, TTS file export — the last one the first gateway AUDIO task),
-  // text grows to twenty (readability, overlap, accents, platform limits,
-  // hashtag helpers, emoji translation, unicode inspection, review
-  // signals), and images gains the batch pair and EXIF studio. Spread from
-  // the batch fragments so each build batch stays its own reviewable file.
-  ...AUDIO_A_APPS,
-  ...AUDIO_B_APPS,
-  ...TEXT_A_APPS,
-  ...TEXT_B_APPS,
+  ...AUDIO_APPS,
+  ...TEXT_APPS,
   ...IMAGE_Q5_APPS,
-
-  // ---- Q6 — the codes, the conversions, the keys and the viewers ----
-  // Four thin categories get their families: codes gains a reader (QR always
-  // via jsQR, the rest where the browser ships BarcodeDetector) and real
-  // second-symbology generators (DataMatrix, Aztec on bwip-js) beside the
-  // GTIN discipline; converters covers the desk work (URL, entities, epoch,
-  // recipe measures, case, coordinates); security does the crypto math
-  // (TOTP, HMAC, Shamir split, LSB steganography) entirely on WebCrypto;
-  // viewers open the formats nobody else opens (hex, fonts, logs, SVG,
-  // .eml mail, MIDI). Spread from the batch fragments so each build batch
-  // stays its own reviewable file.
-  ...CODES_Q6_APPS,
-  ...CONVERTERS_Q6_APPS,
-  ...SECURITY_Q6_APPS,
-  ...VIEWERS_Q6_APPS,
+  ...CODES_APPS,
+  ...CONVERTERS_APPS,
+  ...SECURITY_APPS,
+  ...VIEWERS_APPS,
 ]
 
 // ---------------------------------------------------------------------------

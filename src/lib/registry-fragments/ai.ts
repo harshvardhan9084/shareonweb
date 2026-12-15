@@ -1,3 +1,6 @@
+// registry-fragments/ai — the AI lane's catalog entries. SEO copy lives in seo.ts.
+import type { AppDef } from '@/lib/registry'
+
 // Registry fragment — the AI tools' Q2 additions. The registry itself
 // (src/lib/registry.ts) is edited by its own lane; this file carries the new
 // 'alt-text' app definition and its SEO strings in the exact shapes the
@@ -6,9 +9,8 @@
 // serverAssisted register exactly (doc-summarizer, chat-with-pdf): the tool
 // is NOT on-device, it says so everywhere, and nothing is stored.
 
-import type { AppDef } from '@/lib/registry'
 
-export const AI_TOOLS_APPS: AppDef[] = [
+export const AI_APPS: AppDef[] = [
   {
     id: 'alt-text',
     name: 'Alt Text Generator',
@@ -48,12 +50,3 @@ export const AI_TOOLS_APPS: AppDef[] = [
       'Not fully on-device by nature: the image bytes go to the AI gateway for the one run you consent to, and nothing is stored. Consent is asked every visit and never remembered.',
   },
 ]
-
-export const AI_TOOLS_SEO_TITLES: Record<string, string> = {
-  'alt-text': 'Alt Text Generator — accessible image descriptions',
-}
-
-export const AI_TOOLS_SEO_DESCRIPTIONS: Record<string, string> = {
-  'alt-text':
-    'Three alt-text candidates and a longer description, written for screen readers. The picture goes to the AI gateway once, with your consent — nothing stored.',
-}

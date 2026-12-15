@@ -78,6 +78,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import QRCode from 'react-qr-code'
 import { toast } from 'sonner'
+import { downloadBlob } from '@/lib/download'
 import { formatDistanceToNowStrict, intervalToDuration } from 'date-fns'
 import {
   ArrowLeft,
@@ -1057,12 +1058,10 @@ export function SessionView({ session }: { session: SessionInfo }) {
       }
     }
     const { artifact } = buildHandoff(handoffApp, parts, session.code)
-    const blob = new Blob([JSON.stringify(artifact)], { type: 'application/json' })
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = handoffFilename(handoffApp, session.code)
-    a.click()
-    URL.revokeObjectURL(a.href)
+    downloadBlob(
+      new Blob([JSON.stringify(artifact)], { type: 'application/json' }),
+      handoffFilename(handoffApp, session.code),
+    )
     toast.success('Exported. Your file — nothing stored on the relay.')
   }, [handoffApp, texts, initialStrokes, initialDoc, initialEvents, session.code])
 

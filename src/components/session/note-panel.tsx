@@ -34,6 +34,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { toast } from 'sonner'
+import { downloadBlob } from '@/lib/download'
 import { formatDistanceToNowStrict } from 'date-fns'
 import {
   Check,
@@ -255,13 +256,10 @@ export function NotePanel({ client, initialDoc, participants, selfId, connected 
   }
 
   function downloadTxt() {
-    const blob = new Blob([state.text], { type: 'text/plain;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `shareonweb-note-${new Date().toISOString().slice(0, 10)}.txt`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 5000)
+    downloadBlob(
+      new Blob([state.text], { type: 'text/plain;charset=utf-8' }),
+      `shareonweb-note-${new Date().toISOString().slice(0, 10)}.txt`,
+    )
   }
 
   async function clearNote() {

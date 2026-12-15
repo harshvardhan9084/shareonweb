@@ -11,7 +11,7 @@ import type { AppDef } from '@/lib/registry'
 // says so in its privacy line. serverAssisted is deliberately absent on all
 // four: there is no server in the data path at all.
 
-export const SECURITY_Q6_APPS: AppDef[] = [
+export const SECURITY_APPS: AppDef[] = [
   {
     id: 'totp',
     name: '2FA Code Generator',
@@ -167,7 +167,7 @@ export const SECURITY_Q6_APPS: AppDef[] = [
 ]
 
 /** Intent-first page titles, each kept at 55 characters or fewer. */
-export const SECURITY_Q6_SEO_TITLES: Record<string, string> = {
+export const SECURITY_SEO_TITLES: Record<string, string> = {
   totp: '2FA Code Generator — RFC 6238 TOTP Codes, On-Device',
   'hmac-signer': 'HMAC Signer — SHA-256/384/512 Test Vectors In-Browser',
   shamir: 'Secret Split — Shamir Shares Over GF-256, In-Browser',
@@ -176,7 +176,7 @@ export const SECURITY_Q6_SEO_TITLES: Record<string, string> = {
 
 /** Honest 140–160 character page descriptions: what the tool does and where
  *  it runs. No invented capabilities. */
-export const SECURITY_Q6_SEO_DESCRIPTIONS: Record<string, string> = {
+export const SECURITY_SEO_DESCRIPTIONS: Record<string, string> = {
   totp:
     'Generate RFC 6238 2FA codes from an otpauth URI or base32 secret — HMAC via WebCrypto, countdown and enrollment QR. On-device; nothing is saved.',
   'hmac-signer':

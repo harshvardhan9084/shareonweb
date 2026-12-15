@@ -8,7 +8,7 @@ import type { AppDef } from '@/lib/registry'
 // run entirely on the device; control settings and text drafts stay in this
 // browser and files never persist.
 
-export const CODES_Q6_APPS: AppDef[] = [
+export const CODES_APPS: AppDef[] = [
   {
     id: 'barcode-reader',
     name: 'Barcode Reader',
@@ -164,7 +164,7 @@ export const CODES_Q6_APPS: AppDef[] = [
 ]
 
 /** Intent-first page titles, each kept at 55 characters or fewer. */
-export const CODES_Q6_SEO_TITLES: Record<string, string> = {
+export const CODES_SEO_TITLES: Record<string, string> = {
   'barcode-reader': 'Barcode Reader — Decode Barcodes From Images In-Tab',
   'gtin-check': 'GTIN Check — Validate Check Digits And Decode GS1',
   datamatrix: 'DataMatrix Studio — Generate Data Matrix Codes',
@@ -173,7 +173,7 @@ export const CODES_Q6_SEO_TITLES: Record<string, string> = {
 
 /** Honest 140–160 character page descriptions: what the tool does and where
  *  it runs. No invented capabilities. */
-export const CODES_Q6_SEO_DESCRIPTIONS: Record<string, string> = {
+export const CODES_SEO_DESCRIPTIONS: Record<string, string> = {
   'barcode-reader':
     'Read QR and other barcodes out of images in this tab — jsQR for QR everywhere, native BarcodeDetector when the browser ships one. Nothing uploads.',
   'gtin-check':

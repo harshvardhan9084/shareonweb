@@ -1,31 +1,7 @@
 import type { AppArticle, ArticleSection, HomeArticle } from '@/lib/article-types'
 import { LIVE_ARTICLES } from '@/lib/articles-live'
 import { INSTANT_ARTICLES } from '@/lib/articles-instant'
-import { ARTICLES_Q7_A } from '@/lib/articles-q7-a'
-import { ARTICLES_Q7_B } from '@/lib/articles-q7-b'
-import { ARTICLES_Q8_A } from '@/lib/articles-q8-a'
-import { ARTICLES_Q8_B } from '@/lib/articles-q8-b'
-import { ARTICLES_Q8_C } from '@/lib/articles-q8-c'
-import { ARTICLES_Q8_D } from '@/lib/articles-q8-d'
-import { ARTICLES_Q8_E } from '@/lib/articles-q8-e'
-import { ARTICLES_Q8_F } from '@/lib/articles-q8-f'
-import { ARTICLES_Q8_G } from '@/lib/articles-q8-g'
-import { ARTICLES_Q8_H } from '@/lib/articles-q8-h'
-import { ARTICLES_Q8_I } from '@/lib/articles-q8-i'
-import { ARTICLES_Q8_J } from '@/lib/articles-q8-j'
-import { ARTICLES_Q8_K } from '@/lib/articles-q8-k'
-import { ARTICLES_Q8_L } from '@/lib/articles-q8-l'
-import { ARTICLES_Q8_M } from '@/lib/articles-q8-m'
-import { ARTICLES_Q8_N } from '@/lib/articles-q8-n'
-import { ARTICLES_Q8_O } from '@/lib/articles-q8-o'
-import { ARTICLES_Q8_P } from '@/lib/articles-q8-p'
-import { ARTICLES_Q8_Q } from '@/lib/articles-q8-q'
-import { ARTICLES_Q8_R } from '@/lib/articles-q8-r'
-import { ARTICLES_Q8_S } from '@/lib/articles-q8-s'
-import { ARTICLES_Q8_T } from '@/lib/articles-q8-t'
-import { ARTICLES_Q8_U } from '@/lib/articles-q8-u'
-import { ARTICLES_Q8_V } from '@/lib/articles-q8-v'
-import { ARTICLES_Q8_W } from '@/lib/articles-q8-w'
+import { DEEP_ARTICLES } from '@/lib/articles-deep'
 
 // The merged article set: every tool page renders its article below the
 // action. Missing entries fall back to an honest minimum built from the
@@ -36,31 +12,9 @@ export const APP_ARTICLES: Record<string, AppArticle> = {
   ...INSTANT_ARTICLES,
   // Deep batches merge last: where a key already exists, the deeper
   // article is the one that ships.
-  ...ARTICLES_Q7_A,
-  ...ARTICLES_Q7_B,
-  ...ARTICLES_Q8_A,
-  ...ARTICLES_Q8_B,
-  ...ARTICLES_Q8_C,
-  ...ARTICLES_Q8_D,
-  ...ARTICLES_Q8_E,
-  ...ARTICLES_Q8_F,
-  ...ARTICLES_Q8_G,
-  ...ARTICLES_Q8_H,
-  ...ARTICLES_Q8_I,
-  ...ARTICLES_Q8_J,
-  ...ARTICLES_Q8_K,
-  ...ARTICLES_Q8_L,
-  ...ARTICLES_Q8_M,
-  ...ARTICLES_Q8_N,
-  ...ARTICLES_Q8_O,
-  ...ARTICLES_Q8_P,
-  ...ARTICLES_Q8_Q,
-  ...ARTICLES_Q8_R,
-  ...ARTICLES_Q8_S,
-  ...ARTICLES_Q8_T,
-  ...ARTICLES_Q8_U,
-  ...ARTICLES_Q8_V,
-  ...ARTICLES_Q8_W,
+  // Deep-dive batches merge last: where a key already exists, the deeper
+  // article is the one that ships.
+  ...DEEP_ARTICLES,
 }
 
 export function getArticle(appId: string): AppArticle | undefined {

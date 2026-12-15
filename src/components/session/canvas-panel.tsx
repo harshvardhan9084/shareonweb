@@ -36,6 +36,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { toast } from 'sonner'
+import { downloadBlob } from '@/lib/download'
 import {
   ArrowUpRight,
   Circle,
@@ -1076,12 +1077,7 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
         toast.error('Could not encode the image — try again.')
         return
       }
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `shareonweb-canvas-${Date.now()}.png`
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(url), 5000)
+      downloadBlob(blob, `shareonweb-canvas-${Date.now()}.png`)
     }, 'image/png')
   }
 
@@ -1111,13 +1107,10 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
       })
       .join('')
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="${CANVAS_BG}"/>${svgGuides(w, h, templateRef.current)}${paths}</svg>`
-    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `shareonweb-canvas-${Date.now()}.svg`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 5000)
+    downloadBlob(
+      new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }),
+      `shareonweb-canvas-${Date.now()}.svg`,
+    )
   }
 
   // Tool switcher: the eraser overlays the picked tool; picking a real tool

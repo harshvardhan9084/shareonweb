@@ -58,6 +58,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { toast } from 'sonner'
+import { downloadBlob } from '@/lib/download'
 import { cn } from '@/lib/utils'
 import {
   Camera,
@@ -625,13 +626,10 @@ export function CodeEditorPanel({
 
   function download() {
     const ext = LANGUAGES.find((l) => l.id === state.lang)?.ext ?? 'txt'
-    const blob = new Blob([state.content], { type: 'text/plain;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `code-${new Date().toISOString().slice(0, 10)}.${ext}`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 5000)
+    downloadBlob(
+      new Blob([state.content], { type: 'text/plain;charset=utf-8' }),
+      `code-${new Date().toISOString().slice(0, 10)}.${ext}`,
+    )
   }
 
   function saveSnapshot() {

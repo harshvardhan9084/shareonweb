@@ -288,34 +288,3 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
 ]
 
 /** Intent-first page titles, each kept at 55 characters or fewer. */
-export const IMAGE_TOOLS_SEO_TITLES: Record<string, string> = {
-  duotone: 'Duotone Effect — Two-Color Photos In Your Browser',
-  posterize: 'Posterize Image — Flat Color Levels In Your Browser',
-  vignette: 'Vignette Effect — Soft Photo Edges In Your Browser',
-  'film-grain': 'Film Grain Effect — Seeded Photo Noise In-Browser',
-  'auto-crop': 'Auto Crop Image — Trim Uniform Borders In-Browser',
-  'blur-region': 'Blur Image Regions — Redact, Pixelate Or Black Out',
-  'image-blend': 'Blend Two Images — Multiply, Screen, Overlay Modes',
-  'sticker-sheet': 'Sticker Sheet Maker — Print Grid For Up To 20 Images',
-}
-
-/** Honest 140–160 character page descriptions: what the tool does and where
- *  it runs. No invented capabilities. */
-export const IMAGE_TOOLS_SEO_DESCRIPTIONS: Record<string, string> = {
-  duotone:
-    'Map a photo onto two colors with a strength dial and Noir, Sepia, Cyan or Forest presets. Live before/after proof, PNG or WebP export — runs on your device.',
-  posterize:
-    'Snap every color channel to 2–16 flat levels for the screenprint look. Live before/after proof on every change, PNG or WebP export — runs on your device.',
-  vignette:
-    'Blend photo edges into shadow or tint with strength, inner radius, softness and color controls. Live before/after proof — runs entirely on your device.',
-  'film-grain':
-    'Add seeded, reproducible film grain — mono or color noise in 1–3 px blocks. Live before/after proof, PNG or WebP export — runs entirely on your device.',
-  'auto-crop':
-    'Detect and trim a uniform border with a tolerance slider, optional color match and an editable rectangle. Live proof before download — runs on your device.',
-  'blur-region':
-    'Drag rectangles over what the export must hide — blur, pixelate or black out exactly those regions. Live redacted proof — runs entirely on your device.',
-  'image-blend':
-    'Combine a base and layer image with multiply, screen, overlay, difference, lighten or darken plus opacity. Live render — runs entirely on your device.',
-  'sticker-sheet':
-    'Compose 1–20 images into one print-ready PNG grid — cell size, columns, gap, margin, background and labels. Live preview — runs entirely on your device.',
-}

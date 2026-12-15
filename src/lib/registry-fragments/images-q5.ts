@@ -124,19 +124,3 @@ export const IMAGE_Q5_APPS: AppDef[] = [
 ]
 
 /** Intent-first page titles, each kept at 55 characters or fewer. */
-export const IMAGE_Q5_SEO_TITLES: Record<string, string> = {
-  'batch-resize': 'Batch Resize Images — One Size For Many Photos',
-  'batch-convert': 'Batch Convert Images — PNG, JPEG, WebP In-Browser',
-  'exif-studio': 'EXIF Studio — Read Photo Metadata, Get A Clean Copy',
-}
-
-/** Honest 140–160 character page descriptions: what the tool does and where
- *  it runs. No invented capabilities. */
-export const IMAGE_Q5_SEO_DESCRIPTIONS: Record<string, string> = {
-  'batch-resize':
-    'Resize many photos to one size in one local pass — fit or exact, pad, crop or stretch. Per-file byte deltas, ZIP download — runs entirely on your device.',
-  'batch-convert':
-    'Convert a batch of images to PNG, JPEG or WebP with per-file byte deltas and a first-file proof. Nothing uploads — runs entirely on your device.',
-  'exif-studio':
-    'Read a photo\u2019s EXIF — camera, exposure, GPS — in a plain table, then export a clean re-encode that drops every metadata block. Runs on your device.',
-}

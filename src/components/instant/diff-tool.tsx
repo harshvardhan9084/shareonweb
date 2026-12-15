@@ -19,7 +19,7 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
-import { PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
+import { downloadBlob, PasteButton, PrivacyStrip } from '@/components/instant/instant-kit'
 
 // ------------------------------------------------------------------ limits ---
 
@@ -510,17 +510,12 @@ export function DiffTool() {
 
   const downloadPatch = () => {
     if (!patch) return
-    const blob = new Blob([patch + (patch.endsWith('\n') ? '' : '\n')], {
-      type: 'text/x-diff;charset=utf-8',
-    })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'changes.patch'
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 5000)
+    downloadBlob(
+      new Blob([patch + (patch.endsWith('\n') ? '' : '\n')], {
+        type: 'text/x-diff;charset=utf-8',
+      }),
+      'changes.patch',
+    )
   }
 
   const swap = () => {

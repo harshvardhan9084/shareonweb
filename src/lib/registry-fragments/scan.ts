@@ -1,4 +1,6 @@
+// registry-fragments/scan — the scanner trio's catalog entries. SEO copy lives in seo.ts.
 import type { AppDef } from '@/lib/registry'
+
 
 // Q3 camera-first scanner tools — three tools that start from a lens, not a
 // file picker. Each one discloses its whole data flow in the tool page: the
@@ -119,19 +121,3 @@ export const SCAN_APPS: AppDef[] = [
 ]
 
 /** Intent-first page titles, each kept at 55 characters or fewer. */
-export const SCAN_SEO_TITLES: Record<string, string> = {
-  'document-scanner': 'Document Scanner — Photos To PDF In Your Browser',
-  'business-card': 'Business Card Scanner — OCR To vCard On Your Device',
-  'whiteboard-capture': 'Whiteboard Capture — Clean Board Photos In-Browser',
-}
-
-/** Honest 140–160 character page descriptions: what the tool does and where
- *  it runs. No invented capabilities. */
-export const SCAN_SEO_DESCRIPTIONS: Record<string, string> = {
-  'document-scanner':
-    'Capture pages with your camera or a photo, straighten the corners and build a multi-page PDF with an honest live proof — runs entirely on your device.',
-  'business-card':
-    'Photograph a card and read it on this device — parsed fields land editable and export as vCard 3.0. The OCR model downloads once and runs locally.',
-  'whiteboard-capture':
-    'Turn a gray board photo into a clean white one with a flat-field white balance and an optional ink-boost curve, then download the PNG — on your device.',
-}

@@ -178,15 +178,12 @@ the app: `accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`
 `skeleton`, `slider`, `sonner`, `switch`, `table`, `tabs`, `textarea`, `toast`, `toaster`,
 `toggle`, `toggle-group`, `tooltip`, `sidebar`.
 
-| File | Contents |
-| --- | --- |
-| `src/components/SplitText.tsx` | GSAP SplitText wrapper for per-character/word text animation. |
-
 ## `src/lib/` — the engine room
 
 | File | Contents |
 | --- | --- |
-| `lib/registry.ts` | The single source of truth: every tool (12), its variants (26), categories, icons, statuses, legacy aliases (`APP_ALIASES`), quick-start entries. Everything else derives from this file. |
+| `lib/registry.ts` | The single source of truth: every tool (213) across 18 categories, icons, statuses, legacy aliases (`APP_ALIASES`), quick-start entries. Category data lives in `lib/registry-fragments/`. Everything else derives from this file. |
+| `lib/registry-fragments/` | Catalog data per category (video, data, images + images-q5, audio, text, ai, scan, codes, converters, security, viewers), spread into `APPS` in ship order. The former per-batch A/B files are merged; the images pair stays split only to keep the raw APPS order byte-identical. |
 | `lib/types.ts` | Shared types (`SessionInfo`, `DeviceType`, …) used by app and relay alike. |
 | `lib/store.ts` | Zustand platform store: current view, active sessions, join dialog, header state. |
 | `lib/room-client.ts` | RoomClient: browser-side socket.io client for the relay — join/leave, presence, event forwarding, WebRTC signaling channel, reconnect handling. |
@@ -205,11 +202,13 @@ the app: `accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`
 | `lib/normalize-url.ts` | Normalizes human-typed URLs from the environment (adds scheme, strips junk) — born from a prod build crash. |
 | `lib/seo.ts` | Per-tool SEO/GEO copy: titles, descriptions, FAQs (`APP_FAQS`, `HOME_FAQS`) — written per tool, not templated. |
 | `lib/site.ts` | Site constants: name, domain, default title/description used in metadata. |
-| `lib/content.ts` | Long-form article registry: merges live + instant articles, `getArticle(id)`, `HOME_ARTICLE`. |
+| `lib/content.ts` | Long-form article registry: merges live + instant + deep-dive articles, `getArticle(id)`, `HOME_ARTICLE`. |
 | `lib/article-types.ts` | Types for the long-form articles (`AppArticle`, `ArticleSection`, `HomeArticle`). |
 | `lib/articles-live.ts` | Written articles for the live tools (what it is / how it works / when to use / privacy). |
 | `lib/articles-instant.ts` | Written articles for the instant tools, same shape. |
+| `lib/articles-deep.ts` | The deep-dive article corpus — the long-form pages that shipped with the Q7/Q8 catalog batches, consolidated into one file (entry order = original batch order). |
 | `lib/db.ts` | Lazy Prisma client singleton. |
+| `lib/download.ts` | The one blob-download helper + `safeFilename` sanitizer, shared by instant tools and session panels (instant-kit re-exports both). |
 | `lib/utils.ts` | `cn()` class merger, `humanError()` (network/relay failures → human sentences). |
 | `lib/wav.ts` | WAV/PCM encoding + sample math (trim, resample, concat, peak/RMS normalize, equal-power fades) for the audio tools. |
 
@@ -229,17 +228,12 @@ the app: `accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`
 | File | Contents |
 | --- | --- |
 | `scripts/final-qa.sh` | The full browser QA suite: fixtures → routes → agent-browser checks (home, tools, sessions, redirects, SEO/JSON-LD) in one invocation. |
-| `scripts/qa-session-recheck.sh` | Focused re-check of session flows after changes. |
 | `scripts/make-fixtures.mjs` | Generates real test fixtures (PDFs with known page counts, PNGs, CSV/DOCX/EPUB) into `/tmp/qa-fixtures`. |
 | `scripts/test-e2e.ts` | End-to-end relay/room test driver (two clients, real socket.io). |
-| `scripts/drop-retry-e2e.mjs` | E2E: file-drop transfer retry/resume behavior. |
-| `scripts/folder-retry-e2e.mjs` | E2E: folder transfer retry/resume behavior. |
 | `scripts/media-e2e.mjs` | E2E: call/screen media negotiation path. |
 | `scripts/location-e2e.mjs` | E2E: live-location event flow. |
-| `scripts/canvas-resync-e2e.mjs` | E2E: whiteboard stroke ownership + resync after reconnect. |
-| `scripts/doc-sync-test.ts` | Test: shared document sync behavior. |
-| `scripts/debug-room-dump.ts` | Debug: dumps a relay room's state for inspection. |
-| `scripts/gen-icons.ts` | Generates PWA icon PNGs from the brand SVGs. |
+| `scripts/gen-icons.ts` | Generates the PWA icon set (PNGs + vector favicon/app icon) from the Waypoints motif. |
+| `scripts/gen-og.mjs` | Generates every per-tool OG card (1200×630) into `public/og/` in one idempotent pass (consolidates the former gen-og-q3/q5/q6 round scripts). |
 | `scripts/sync-pdf-worker.mjs` | Copies the pdf.js worker build into `public/` for the PDF tools. |
 
 ## `brand/` and `public/` — identity and static assets
@@ -251,10 +245,8 @@ the app: `accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`
 | `brand/brandmark-mono.svg` | Monochrome variant of the mark. |
 | `brand/apple-touch.svg` | iOS home-screen icon source. |
 | `brand/maskable.svg` | Android adaptive/maskable icon source (safe-zone padding). |
-| `brand/build-icons.mjs` | Rasterizes the brand SVGs into `public/icons/*.png`. |
-| `brand/build-og.mjs` | Generates one 1200×630 OG image per tool into `public/og/`. |
+| `brand/build-og.mjs` | Generates the site-level OG card (`public/og.png`). |
 | `brand/README.md` | How the brand assets are structured and regenerated. |
-| `brand/v2/` | Archived second brand iteration (logo, marks, its own builders, `RESTORE.md` rollback note). |
 | `public/favicon.svg` | Browser-tab favicon. |
 | `public/icon.svg` | Scalable app icon used by the manifest. |
 | `public/logo.svg` | Header/logo copy served statically. |

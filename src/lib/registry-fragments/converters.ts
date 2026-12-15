@@ -8,7 +8,7 @@ import type { AppDef } from '@/lib/registry'
 // on any of these pages; the map links are strings the page builds, not
 // requests it makes.
 
-export const CONVERTERS_Q6_APPS: AppDef[] = [
+export const CONVERTERS_APPS: AppDef[] = [
   {
     id: 'url-encode',
     name: 'URL Encode & Parse',
@@ -233,7 +233,7 @@ export const CONVERTERS_Q6_APPS: AppDef[] = [
 ]
 
 /** Intent-first page titles, each kept at 55 characters or fewer. */
-export const CONVERTERS_Q6_SEO_TITLES: Record<string, string> = {
+export const CONVERTERS_SEO_TITLES: Record<string, string> = {
   'url-encode': 'URL Encode & Parse — Percent-Encoding In-Browser',
   'html-entities': 'HTML Entities — Escape & Unescape In-Browser',
   epoch: 'Epoch Converter — Unix Timestamps, ISO Weeks',
@@ -244,7 +244,7 @@ export const CONVERTERS_Q6_SEO_TITLES: Record<string, string> = {
 
 /** Honest 140–160 character page descriptions: what the tool does and where
  *  it runs. No invented capabilities. */
-export const CONVERTERS_Q6_SEO_DESCRIPTIONS: Record<string, string> = {
+export const CONVERTERS_SEO_DESCRIPTIONS: Record<string, string> = {
   'url-encode':
     'Encode and decode URLs in three modes, take a URL apart with the browser parser, and get exact positions for broken %XX escapes — all on-device.',
   'html-entities':
