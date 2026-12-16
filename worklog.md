@@ -2469,3 +2469,33 @@ README was exactly backwards. Three product jobs this round:
 
 Verified: lint clean, tsc clean, titles pass, perf 8/8, blog titles live.
 Worklog 47.
+
+## Round 48 — README for the users, 3x, and the metadata the PAT could never write
+
+The owner's instruction: "Make the readme thrice as long covering almost
+everything. For the users." Plus: administration permission granted on the
+fine-grained PAT.
+
+- **README rewritten product-first, 88 → 272 lines (682 → 2,292 words, 3.1x).**
+  Every claim in it is script-derived from the same registry the site
+  renders, then hand-verified before writing: 213 tools across 18 themes
+  (per-theme counts summed in the catalog table), 188 instant tools that
+  never talk to a server, 12 that make one stated stop (zero overlap with
+  the session set — checked), 13 that open live connections, 22 blog posts,
+  all links to real routes (/themes/<id>, /blog/<slug>, /privacy, /pricing,
+  /accessibility). Structure: 30-second start, flagship job table, the
+  catalog tour, the three privacy lanes, what free means, PWA + keyboard +
+  intent search, a user FAQ mirroring HOME_FAQS, the blog, who builds it,
+  open-source-as-proof (kept, not fork encouragement), a compact
+  contributor block, docs index. Voice law held: first person throughout.
+- **Administration:write exercised within the hour it was granted.** PATCH
+  /repos set description ("213 free tools that run in your browser - files
+  never leave your device. No accounts, no uploads, no ads.") and homepage
+  (shareonweb.vercel.app); PUT /topics set the 12-topic list — the exact
+  calls that 403'd in worklog 46, now done by me instead of left as owner
+  homework.
+- Verified: CI completed/success on 4afa3d0, Vercel commit status success,
+  live / returns 200 and still says 213.
+
+Verified: remote main at 4afa3d0, CI green, Vercel success, live 200.
+Worklog 48.
