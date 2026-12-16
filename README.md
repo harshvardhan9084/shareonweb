@@ -1,66 +1,243 @@
 # ShareOnWeb
 
-213 free tools that run in your browser. No accounts, no uploads, nothing to
-install — and the file you just dropped into a tool never leaves your device
-unless the page says exactly where it goes.
+213 free tools that run in your browser. No accounts, no uploads, no ads —
+and the file you just dropped into a tool never leaves your device unless the
+page says exactly where it goes.
 
 **The product is the site:** https://shareonweb.vercel.app
+
+Everything on this page describes the site, not the repo. If you want the
+tools, skip the repo entirely and open the site — it is where everything
+lands first, it works on your phone and your laptop, and there is nothing to
+install, sign up for, or pay for.
+
+---
+
+## What is ShareOnWeb?
+
+Two things people do all the time with files, text and screens — done
+properly, in one place:
+
+1. **Instant tools.** You open a page, drop a file or paste some text, the
+   work happens on your own CPU, and you download the result. The tab is the
+   computer. Nothing is sent anywhere.
+2. **Live sessions.** Two of your devices (or you and another person) connect
+   with a six-character code — send files between your phone and your laptop,
+   meet on video, share a screen, draw on the same whiteboard. Everyone joins
+   from a browser; nobody makes an account.
 
 I built it around intentions, not capabilities. Nobody searches for a
 DataChannel — they search for "send a file from my phone to my laptop without
 uploading it." So every tool starts from the job, works the moment it opens,
-and keeps your bytes local.
+and tells you plainly where your data goes.
 
-## What you can do right now
+## Start in 30 seconds
 
-- **Move things between devices** — send files, folders, or text with a
-  6-character code; call, cast your screen, or leave a webhook inbox for
-  Stripe and cron to hit, all over WebRTC with a relay that only ever sees
-  the join code.
-- **Fix a PDF without uploading it** — compress for the email limit, merge,
-  split, rotate, extract pages, or redact black-boxes the text permanently.
-- **Do the image chore** — convert, crop, resize, strip metadata, remove a
-  background, write alt text.
-- **Media on your own CPU** — Video Studio runs a real ffmpeg engine in the
-  tab (~32 MB, fetched once, cached): compress, trim, cut. Audio bench cuts,
-  joins, and normalizes. No watermark, no queue, no file-size gate.
-- **Small jobs that keep interrupting** — QR codes, JSON and CSV fixes,
-  unit and currency conversion, hash and base64, a checklist that lives in
-  your browser, timers, counters.
+The fastest way to understand the site is to use one tool:
 
-## Why it stays fast and private
+1. Open https://shareonweb.vercel.app
+2. Type what you want — "compress a pdf", "make a qr code", "send files to my
+   phone" — into the search bar, or pick a theme below.
+3. Drop your file or paste your text. The tool starts working immediately.
+4. Download the result. Close the tab and the evidence is gone.
 
-- **Instant tools do the work in your tab** — ffmpeg.wasm, Canvas, JSZip,
-  pdf-lib, Tesseract running locally. Close the tab and the evidence is
-  gone; most tools even work offline once installed as an app.
-- **The exceptions say so before you use them.** The AI lane genuinely needs
-  a gateway run, and those pages state plainly that the bytes leave the tab
-  for the one run you approved and nothing is stored.
-- **No accounts, no sync, no server copies.** What a tool remembers, it
-  remembers in your browser, and the deletion story is spelled out on the
-  page.
-- **Counts and claims are derived, not vibes.** The 213 you see comes live
-  from the catalog code; the blog's claims mirror actual behavior because
-  both read from the same registry.
+If you would rather see the flagship jobs as links, here they are:
+
+| The job                                                | The tool                                             |
+| ------------------------------------------------------ | ---------------------------------------------------- |
+| Send files, folders or text between your devices        | [/share](https://shareonweb.vercel.app/share)        |
+| Compress a PDF under an email limit                     | [/compress-pdf](https://shareonweb.vercel.app/compress-pdf) |
+| Compress, trim or cut a video without uploading it      | [/video-studio](https://shareonweb.vercel.app/video-studio) |
+| Remove an image background                              | [/bg-remove](https://shareonweb.vercel.app/bg-remove) |
+| Encrypt a file with AES-256-GCM                         | [/encrypt](https://shareonweb.vercel.app/encrypt)    |
+| Make a QR code or read one                              | [/qr](https://shareonweb.vercel.app/qr)              |
+| Format a broken JSON                                    | [/json](https://shareonweb.vercel.app/json)          |
+| Build an invoice                                        | [/invoice](https://shareonweb.vercel.app/invoice)    |
+
+## What you can do — the whole catalog
+
+Every tool lives in exactly one of 18 themes, and the counts below come live
+from the same registry the site renders — I do not hand-edit them anywhere.
+
+| Theme (count)       | What lives there                                                  | Try these |
+| ------------------- | ----------------------------------------------------------------- | --------- |
+| [Share & Meet](https://shareonweb.vercel.app/themes/live) (12) | Live rooms with a six-character code: files, calls, screens, whiteboards, polls | /share, /call, /screen, /canvas, /roundtable |
+| [AI Tools](https://shareonweb.vercel.app/themes/ai) (11) | Summarize, translate, quiz, solve, draft — Background Remover runs fully on your device | /bg-remove, /doc-summarizer, /chat-with-pdf, /ai-translator, /math-solver |
+| [PDF](https://shareonweb.vercel.app/themes/pdf) (7) | Merge, split, compress, sign, extract text, pages to images | /compress-pdf, /pdf, /signature, /pdf-to-image |
+| [Images](https://shareonweb.vercel.app/themes/images) (16) | Convert, crop, resize, watermark, duotone, batch-process a whole folder | /image, /upscaler, /watermark, /blur-region, /meme |
+| [Video](https://shareonweb.vercel.app/themes/video) (18) | A real ffmpeg engine in the tab: trim, compress, join, reverse, GIFs, frames | /video-studio, /gif, /frame-grab, /video-join |
+| [Audio](https://shareonweb.vercel.app/themes/audio) (12) | Trim, merge, normalize, record, ringtone, spectrogram, voice notes | /audio, /recorder, /ringtone-trimmer, /spectrogram |
+| [Files & Scans](https://shareonweb.vercel.app/themes/documents) (8) | Zip and unpack, split and rejoin big files, OCR, duplicates, business cards | /zip, /ocr-studio, /duplicate-file-finder, /document-scanner |
+| [View & Read](https://shareonweb.vercel.app/themes/viewers) (8) | Open Word, Excel, EPUB, .eml mail, fonts, logs, hex, MIDI scores | /office-view, /epub-view, /eml-view, /hex-view |
+| [Data & Formats](https://shareonweb.vercel.app/themes/data) (16) | JSON, CSV, XML, YAML, TOML, a real SQL playground, spreadsheets | /json, /csv, /sql-playground, /spreadsheet |
+| [Developer Tools](https://shareonweb.vercel.app/themes/developer) (18) | Regex, JWTs, API calls, webhooks, cron, encoders, fake data | /regex, /jwt, /api-tester, /cron, /webhook-inspector |
+| [Design & Diagrams](https://shareonweb.vercel.app/themes/design) (7) | Colors, palettes, favicons, charts, mind maps, flowcharts | /color, /favicon, /flowchart-maker, /mind-map |
+| [Text & Writing](https://shareonweb.vercel.app/themes/text) (19) | Diff drafts, readability, citations, word frequency, ciphers | /diff, /readability, /citation-generator, /word-frequency |
+| [Converters](https://shareonweb.vercel.app/themes/converters) (6) | Units, epochs, coordinates, recipe measures, letter cases | /convert-units, /epoch, /coords, /recipe-units |
+| [Calculators](https://shareonweb.vercel.app/themes/calculators) (17) | Loans, dates, health, grades, statistics — formulas shown openly | /loan, /sleep, /stats, /date-calculator |
+| [Security & Privacy](https://shareonweb.vercel.app/themes/security) (10) | AES encryption, passwords, 2FA codes, checksums, metadata scrubbing | /encrypt, /password, /totp, /steganography, /hash |
+| [QR & Barcodes](https://shareonweb.vercel.app/themes/codes) (8) | QR, barcodes, DataMatrix, Aztec, vCards, calendar .ics files | /qr, /barcode, /vcard, /calendar-link |
+| [Work & Business](https://shareonweb.vercel.app/themes/business) (9) | Invoices, quotes, proposals, expenses, inventory, resumes | /invoice, /quotation, /resume, /expense-tracker |
+| [Everyday Helpers](https://shareonweb.vercel.app/themes/everyday) (11) | Timers, pickers, checklists, typing tests, a camera check | /timer, /todo, /picker, /speed-test, /typing-test |
+
+The counts sum to 213. Every tool has its own real URL, every live session
+gets its own path like /7K2T29, and search matches the words you would
+actually type — including "send files to my phone", which lands on Share.
+
+## Where your data goes — the three lanes
+
+This is the part worth reading. The 213 tools sort into exactly three lanes,
+and every tool page states which lane it is in before you use it:
+
+- **188 tools never talk to a server at all.** The PDF work, the image work,
+  the video encodes (a real ffmpeg engine, ~32 MB fetched once and cached),
+  the encryption, the hash checks — all of it computes on your CPU inside the
+  tab. Close the tab and the evidence is gone. There is no copy of your file
+  anywhere else, because there is no anywhere else.
+- **12 tools make one stated stop.** The AI lane genuinely needs a model to
+  run somewhere — summarize a document, chat with a PDF, translate into 23
+  languages — and those pages say so plainly: the text you choose travels to
+  the AI gateway for the one run you approved, nothing is stored, there is no
+  daily meter. Two more honest exceptions do what browsers cannot: reading
+  another origin's link preview, and exporting spoken audio as a file.
+- **13 tools open live connections.** Share, Call, Screen Share, the
+  whiteboard — a relay server holds each room *while it runs* (the code, the
+  participants, the shared content) and deletes it when the room ends. Video
+  and audio flow directly between the browsers whenever the networks allow.
+  Nothing is kept afterwards.
+
+The full document is at [/privacy](https://shareonweb.vercel.app/privacy),
+and the post [Where your content goes: the honest
+map](https://shareonweb.vercel.app/blog/where-your-content-goes) walks
+through it lane by lane. If you ever find a tool whose claim and behavior
+differ, that is the most serious bug this project has — [tell me
+privately](https://shareonweb.vercel.app/contact) and I will treat it as
+such.
+
+## What "free" means here
+
+Every tool is free: no plans, no trials, no paywalls, no ads, no watermark on
+your exports, no queue, no daily limit, no file-size gate beyond the 50 MB
+per-file cap on the live file send (it keeps the relay's memory sane — the
+instant tools have no such gate).
+
+[/pricing](https://shareonweb.vercel.app/pricing) explains why the
+architecture keeps that claim sustainable, and the open-source license below
+is part of the answer: if I ever broke the privacy story, the code to prove
+it is public.
+
+## It installs as an app — and keeps working offline
+
+Add ShareOnWeb to your home screen (Chrome and Edge: the install icon in the
+address bar; Safari on iOS: Share → Add to Home Screen) and it opens as a
+standalone app with no browser chrome. Once installed, the instant tools keep
+working without a network — the app caches its own engine files, and if you
+open a tool with no connection you get a working page, not a dinosaur.
+
+The details are in [Install this site as an app — and keep it working
+offline](https://shareonweb.vercel.app/blog/install-it-keep-it-offline).
+
+Two more things the whole site does, not just one tool:
+
+- **It works without a mouse.** Every tool is reachable and operable from the
+  keyboard, focus states are visible, and the screen-reader labels are real
+  ones. [Use ShareOnWeb without a
+  mouse](https://shareonweb.vercel.app/blog/use-shareonweb-without-a-mouse)
+  documents the whole pattern. [/accessibility](https://shareonweb.vercel.app/accessibility)
+  is the statement of record.
+- **Search matches what you meant.** Every tool carries the phrases people
+  actually type — "blur a face", "split a pdf", "make a ringtone" — so the
+  search box lands on the tool, not on a keyword index that never heard of
+  your job.
+
+## Questions people actually ask
+
+**Do I need an account?**
+No. Nothing on the site asks for one — no sign-in, no email, no tracking
+pixel pretending to be a cookie banner.
+
+**Are my files uploaded to a server?**
+For the 188 on-device tools, no — there is no upload step at all. For live
+sessions, files travel directly between the devices in the room and are
+discarded when it ends. The 12 exceptions say so before you use them.
+
+**What happens if the connection drops mid-transfer?**
+ShareOnWeb reconnects on its own, and failed files stay queued on your side
+so you can resend them with one tap once the link is back.
+
+**Are meetings or rooms recorded?**
+No. There is no recording and no cloud storage; when the session ends, it is
+gone.
+
+**Do my guests need to install anything?**
+No. Everyone joins from a browser with the code, the link or the QR — on a
+phone or a computer, with no account on their side either.
+
+**Which browsers work?**
+A current Chrome, Edge, Firefox or Safari. The heavier engines (ffmpeg video,
+AI background removal) want a recent desktop browser; most of the catalog
+runs fine on a mid-range phone.
+
+**Where does the result go when I hit download?**
+Straight to your Downloads folder, generated by your own browser. On-device
+tools never produce a server round-trip, so there is nothing to delete
+afterwards — the copy that exists is the one you downloaded.
+
+**Can I use this for real work?**
+That is what it is for — invoices, contracts, payslips, client images. The
+calculator formulas are shown openly, the PDF tools keep documents on your
+machine, and nothing about your work lands in someone else's database.
+
+## The blog
+
+I write one post a day about the product — how a tool works, what the
+browser can really do, and where claims meet behavior. Twenty-two are live:
+
+- [Why every tool on ShareOnWeb runs on your device](https://shareonweb.vercel.app/blog/why-every-tool-runs-on-your-device)
+- [Your browser is a real computer now](https://shareonweb.vercel.app/blog/your-browser-is-a-real-computer)
+- [Send files between your phone and laptop without a cable](https://shareonweb.vercel.app/blog/move-files-phone-to-laptop)
+- [The security shelf: the crypto math runs on your device](https://shareonweb.vercel.app/blog/the-security-shelf)
+- [How a tool ships on ShareOnWeb](https://shareonweb.vercel.app/blog/how-a-tool-ships)
+- [Search that matches what you meant](https://shareonweb.vercel.app/blog/search-that-matches-what-you-meant)
+
+The full list lives at [/blog](https://shareonweb.vercel.app/blog), with an
+[atom feed](https://shareonweb.vercel.app/atom.xml) if you read that way.
+
+## Who builds this
+
+Me — Harsh Vardhan. One person, no company, no funding, no analytics
+business. I ship, write the daily post, and answer the contact form myself.
+
+If something is missing or broken, the doors are open and I read all of them:
+
+- [/contact](https://shareonweb.vercel.app/contact) — direct line, including
+  the private security channel
+- [/feature-request](https://shareonweb.vercel.app/feature-request) — ask for
+  a tool
+- [/roadmap](https://shareonweb.vercel.app/roadmap) and
+  [/changelog](https://shareonweb.vercel.app/changelog) — what is coming and
+  what just landed
+- [/status](https://shareonweb.vercel.app/status) — what the site is made of,
+  in numbers
 
 ## Open source, as proof
 
 This repo is open source under MIT — not because I want you to fork it and
 run your own, but because **trust is earned in the open**: every privacy
 claim on the site is a claim about code you can read right here. If you
-really need the code, it's all here — the Next.js app, the relay service,
+really need the code, it is all here — the Next.js app, the WebRTC relay,
 the QA scripts. If you just need the tools, the site is the product, and it
 is where everything lands first.
 
-## For developers
+## For contributors
 
-The full rules live in [CONTRIBUTING.md](CONTRIBUTING.md) — the short
-version: add a tool by adding an entry to a
-`src/lib/registry-fragments/<category>.ts` file plus its component (counts,
-sitemaps, search, and related links all derive from the registry; nothing
-else is hand-edited), add blog posts to the one `POSTS` array in
-`src/lib/blog.ts`, write copy as "I" (Harsh) speaking to one person, and
-never claim what the code doesn't do.
+If you do want to touch the code, the rules live in
+[CONTRIBUTING.md](CONTRIBUTING.md) — the short version: add a tool by adding
+an entry to a `src/lib/registry-fragments/<category>.ts` file plus its
+component (counts, sitemaps, search and related links all derive from the
+registry; nothing else is hand-edited), add blog posts to the one `POSTS`
+array in `src/lib/blog.ts`, write copy as "I" (Harsh) speaking to one person,
+and never claim what the code does not do.
 
 ```sh
 bun install
@@ -79,10 +256,17 @@ bun run lint && bun run typecheck   # gates; CI runs both on every push
 | Runtime   | Bun for dev, scripts, and the relay service        |
 | Hosting   | Vercel — every push to `main` deploys              |
 
-The annotated tree is in [FILE_STRUCTURE.md](FILE_STRUCTURE.md). Found a
-security issue? [SECURITY.md](SECURITY.md) — private report, not a public
-issue.
+## Documentation
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — how to add a tool or a post, and the
+  rules the copy follows
+- [SECURITY.md](SECURITY.md) — report privately, not as a public issue
+- [FILE_STRUCTURE.md](FILE_STRUCTURE.md) — the annotated tree
+- [DESIGN.md](DESIGN.md) — the design system and tokens
+- [DEPLOY.md](DEPLOY.md) — how the site reaches Vercel
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — short, and enforced
 
 ## License
 
-[MIT](LICENSE) — Copyright (c) 2026 Harsh Vardhan.
+[MIT](LICENSE) — Copyright (c) 2026 Harsh Vardhan. Use the site freely; use
+the code if you truly need it.
