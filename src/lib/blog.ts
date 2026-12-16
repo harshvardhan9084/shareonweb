@@ -149,13 +149,13 @@ const POST_DATA: BlogPost[] = [
       {
         heading: 'Nothing ships half-done',
         paragraphs: [
-          'A tool is either behind the gates or it is not in the catalog. The first hundred passed all eight on ship day; the newer batches pass the other seven at launch — entry, component, instant slot, SEO copy, FAQs, OG card, offline coverage — and the long-form article, the eighth, ships after the page does. The gate is late, not skipped: there is no staging drawer, no "beta" tab, no hidden list. The registry counts exactly what is live, and [the sitemap](/sitemap) lists exactly those pages. When a batch ships, every QA phase runs against the real page in a real browser, not a snapshot of intent.',
+          'A tool is either behind the gates or it is not in the catalog. Seven gates — entry, component, instant slot, SEO copy, FAQs, OG card, offline coverage — are passed before a page goes live, and the long-form article, the eighth, ships right behind it. The gate is late, not skipped: there is no staging drawer, no "beta" tab, no hidden list. The registry counts exactly what is live, and [the sitemap](/sitemap) lists exactly those pages. When a tool ships, every QA phase runs against the real page in a real browser, not a snapshot of intent.',
         ],
       },
     ],
   },
-  /* ==== Q7 posts ==== */
-// Q7 batch — two essays for the whole audience, not a niche. Every claim
+  /* ==== Audience-wide essays ==== */
+// Two essays for the whole audience, not a niche. Every claim
 // mirrors actual behavior (the same rule that governs blog.ts).
 
   {
@@ -226,7 +226,7 @@ const POST_DATA: BlogPost[] = [
     date: '2026-12-11',
     readingMinutes: 6,
     intro:
-      'For most of the web\u2019s history, the browser was a viewer: pages showed you things, and anything heavy — converting a video, running a database query, reading text out of a scan — meant uploading your file and waiting for somebody else\u2019s machine. That split is no longer forced by the platform. WebAssembly lets a tab execute real compiled engines, and on this site that means a genuine SQLite database, full video encoding and optical character recognition in twelve languages now run on your device. Here is what changed, what actually runs in a tab today, where the honest limits sit, and why that architecture is also the reason the tools are free.',
+      'For most of the web\u2019s history, the browser was a viewer: pages showed you things, and anything heavy — converting a video, running a database query, reading text out of a scan — meant uploading your file and waiting for somebody else\u2019s machine. That split is no longer forced by the platform. WebAssembly lets a tab execute real compiled engines, and on this site that means a genuine SQLite database, full video encoding and optical character recognition in twelve languages now run on your device. Here is what actually runs in a tab, where the honest limits sit, and why that architecture is also the reason the tools are free.',
     sections: [
       {
         heading: 'How web tools used to work',
@@ -236,7 +236,7 @@ const POST_DATA: BlogPost[] = [
         ],
       },
       {
-        heading: 'What changed: the tab became a runtime',
+        heading: 'The tab became a runtime',
         paragraphs: [
           'WebAssembly is a binary instruction format that modern browsers execute at close to compiled speed. Instead of reimplementing engines in JavaScript, developers compile the real ones — a video encoder, a database, an OCR recognizer — to WebAssembly and load them into a page, where they run alongside the standard Web APIs for files, audio, canvas and workers. A browser tab became something you could target with serious software, not just documents and scripts.',
           'The evidence here is concrete, and each tool names its engine: ffmpeg compiled to WebAssembly drives the video work, sql.js drives the [SQL Playground](/sql-playground), Tesseract reads the text in [OCR Studio](/ocr-studio), and an image-segmentation model powers the [AI background cutout](/bg-remove). Every one of them executes on your CPU, inside the tab, after a one-time download of the engine itself — your files never join them on any server.',
@@ -732,7 +732,7 @@ const POST_DATA: BlogPost[] = [
     slug: 'built-for-exam-week',
     title: 'Built for exam week: the study shelf',
     description:
-      'Flashcards, quizzes, citations, math working shown step by step and a spaced-revision planner — plus the second site I built for exactly this week.',
+      'Flashcards, quizzes, citations, math working shown step by step and a spaced-revision planner — plus the second site I built for exactly that kind of week.',
     date: '2026-12-05',
     readingMinutes: 5,
     intro:
@@ -757,7 +757,7 @@ const POST_DATA: BlogPost[] = [
         ],
       },
       {
-        heading: 'The second site I built for this exact week',
+        heading: 'The second site I built for exam week',
         paragraphs: [
           'If your exam week is an AKTU one — Dr. A.P.J. Abdul Kalam Technical University, and its 750+ affiliated colleges — I built a second site for you. [Repeat Rank](https://repeatrank.com) parses years of previous papers question by question, matches the repeats across years, and scores how often each question truly comes back — with the receipts shown: "Asked 6x since 2019", year by year. It builds a predicted practice paper in AKTU\u2019s format (honestly framed as high-probability practice, never a guarantee), keeps the full PYQ archive browsable, and has a night-before cram mode for the 2 a.m. panic. The AI teacher on it explains in English or Hinglish until it clicks, and every feature is free for students. I wrote the full story in [Repeat Rank: my second site](/blog/repeat-rank-my-second-site).',
         ],
@@ -862,7 +862,7 @@ const POST_DATA: BlogPost[] = [
     date: '2026-12-08',
     readingMinutes: 4,
     intro:
-      'A tool catalog is only as good as its front door, because nobody browses 213 tools looking for the one they need — they type what they are stuck on and hope. So I rebuilt the search box around two ideas: every tool is described by the phrases a stuck person would actually type, and ranking weighs meaning rather than exact words. Type "shrink a video for whatsapp" and you land on [Resize Video](/video-resize) — no keyword shares "shrink" with that page.',
+      'A tool catalog is only as good as its front door, because nobody browses two hundred tools looking for the one they need — they type what they are stuck on and hope. So I rebuilt the search box around two ideas: every tool is described by the phrases a stuck person would actually type, and ranking weighs meaning rather than exact words. Type "shrink a video for whatsapp" and you land on [Resize Video](/video-resize) — no keyword shares "shrink" with that page.',
     sections: [
       {
         heading: 'Intents, not keywords',
@@ -892,13 +892,13 @@ const POST_DATA: BlogPost[] = [
   },
   {
     slug: 'how-the-catalog-is-organized',
-    title: 'How 213 tools are organized (and why I rebuilt them)',
+    title: 'How the catalog is organized (and why I rebuilt it)',
     description:
       'Eighteen categories derived from the tools themselves — not from an old theme list — with every tool in exactly one shelf and the counts summing to the catalog.',
     date: '2026-12-09',
     readingMinutes: 5,
     intro:
-      'For most of this site\u2019s life, the shelves were inherited — category names left over from an earlier structure, stretched thinner as the catalog grew. When the catalog passed two hundred live tools, I threw the old names away and rebuilt every shelf from the tools themselves: every one of the 213 listed, read one by one, clustered by the job a person names when the tool is what they need. Eighteen categories came out of that pass, and every tool lives in exactly one.',
+      'For most of this site\u2019s life, the shelves were inherited — category names left over from an earlier structure, stretched thinner as the catalog grew. When the catalog passed two hundred live tools, I threw the old names away and rebuilt every shelf from the tools themselves: every tool listed, read one by one, clustered by the job a person names when the tool is what they need. Eighteen categories came out of that pass, and every tool lives in exactly one.',
     sections: [
       {
         heading: 'The tour, shelf by shelf',
@@ -1090,27 +1090,27 @@ const POST_DATA: BlogPost[] = [
         ],
       },
       {
-        heading: 'Where it is live, and what to do from here',
+        heading: 'What to do from here',
         paragraphs: [
-          'Repeat Rank is rolling out course by course, live now for B.Tech CSE (AI&ML) Semester 3 — BCS301, BCS302, BCS303, BAS301, BAS303, BCC302 — free for every student. Start at [repeatrank.com](https://repeatrank.com), pick your subject, and look at any ranked question\u2019s receipts; the exam-week workflow that pairs it with this site is in [Built for exam week](/blog/built-for-exam-week), and my code lives on [GitHub](https://github.com/harshvardhan9084). If you know an AKTU student drowning in an unranked "imp questions" PDF, send them the link — that PDF is 19 years of repetition with the pattern still buried in it, and the pattern is the whole point.',
+          'Repeat Rank opens course by course, free for every student — start at [repeatrank.com](https://repeatrank.com), pick your subject, and look at any ranked question\u2019s receipts; the exam-week workflow that pairs it with this site is in [Built for exam week](/blog/built-for-exam-week), and my code lives on [GitHub](https://github.com/harshvardhan9084). If you know an AKTU student drowning in an unranked "imp questions" PDF, send them the link — that PDF is 19 years of repetition with the pattern still buried in it, and the pattern is the whole point.',
         ],
       },
     ],
   },
   {
     slug: 'q7-the-thin-shelves',
-    title: 'Q7: the thin shelves get their next six',
+    title: 'The thin shelves: six tools, one rejection',
     description:
-      'Two PDF jobs the toolkit never covered, two converters people type as questions, a design check for your own images, and the page that answers what is my screen resolution — 219 tools now.',
+      'A page-number stamper and a metadata editor for PDFs, a Roman-numeral converter, a transfer-time calculator, a color-blindness check for your own images, and the honest answer to "what is my screen resolution".',
     date: '2026-12-16',
     readingMinutes: 4,
     intro:
-      'The catalog counts 219 tools today, up from 213 last week. The changelog has said for two batches that the goal is 240, and the honest way to walk toward that number is to look at the shelves that are thin, not the ones that are already full. PDF had seven tools but could not stamp page numbers. Converters had six and could not answer "what is XLVIII in numbers". Design had seven and nothing that answers how a color-blind visitor sees your image. So Q7 is six tools on the thin shelves — and one tool I decided against, which is the part worth reading first.',
+      'A catalog earns its trust at the shelves that are thin, not the ones already full. PDF could compress, merge and split, but it could not stamp page numbers. Converters could not answer "what is XLVIII in numbers". Design had nothing that shows how a color-blind visitor sees your image. So six tools went to the thin shelves — and one candidate was rejected, which is the part worth reading first.',
     sections: [
       {
         heading: 'The tool I did not build',
         paragraphs: [
-          'My first sketch for design was a gradient generator. Then I did the check I do before every batch and found CSS Style Studio already draws gradients — it has carried one since the quarter that built it. Adding a second would have made the count go up and made the site worse: two tools that do one job is how tool sites rot, and the derived-not-duplicated rule exists exactly for that moment. So design got something the shelf genuinely lacked instead — more on that below. The rule is simple: a batch is judged by the jobs it covers, not the number it reaches.',
+          'My first sketch for design was a gradient generator. Then I ran the check I run before writing any tool and found CSS Style Studio already draws gradients. Adding a second would have made the count go up and made the site worse: two tools that do one job is how tool sites rot, and the derived-not-duplicated rule exists exactly for that moment. So design got something the shelf genuinely lacked instead — more on that below. The rule is simple: a tool is judged by the job it covers, not the number it moves.',
         ],
       },
       {
@@ -1132,9 +1132,9 @@ const POST_DATA: BlogPost[] = [
         ],
       },
       {
-        heading: 'The counts, stated',
+        heading: 'What they cost your privacy',
         paragraphs: [
-          'The band now reads 219 live tools, 206 of them instant, and 194 of those never talk to a server at all — the six new ones are all in that 194, computed entirely in your tab. Twelve make one stated stop, thirteen open live rooms, same as before. The two PDF tools carry exactly one new localStorage key between them (the stamp panel\u2019s remembered choices), and the other four keep none. The path from 219 to 240 runs through the same thin shelves: codes and business are next in line for families, and the [feature-request page](/feature-request) is where the strongest arguments land. [How the catalog is organized](/blog/how-the-catalog-is-organized) explains why the shelves are shaped this way at all.',
+          'These six never talk to a server at all — they sit in the lane the privacy band on every page names, computed entirely in your tab. The rest of the catalog splits between tools that make one stated server stop and tools that open live rooms; every page states which lane it runs in. The two PDF tools carry exactly one localStorage key between them (the stamp panel\u2019s remembered choices), and the other four keep none. Growth follows the same rule that killed the gradient sketch — thin shelves first, jobs over counts — and the [feature-request page](/feature-request) is where the strongest arguments land. [How the catalog is organized](/blog/how-the-catalog-is-organized) explains why the shelves are shaped this way at all.',
         ],
       },
     ],
