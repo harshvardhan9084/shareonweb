@@ -32,6 +32,7 @@ import { CODES_APPS } from '@/lib/registry-fragments/codes'
 import { CONVERTERS_APPS } from '@/lib/registry-fragments/converters'
 import { SECURITY_APPS } from '@/lib/registry-fragments/security'
 import { VIEWERS_APPS } from '@/lib/registry-fragments/viewers'
+import { Q7_APPS } from '@/lib/registry-fragments/q7'
 
 // R29: search lives in @/lib/search-engine (TF-IDF cosine). This is a real
 // import cycle — search-engine reads APPS/getCategory back from here — which
@@ -5423,6 +5424,8 @@ export const APPS: AppDef[] = [
   ...CONVERTERS_APPS,
   ...SECURITY_APPS,
   ...VIEWERS_APPS,
+  // ---- Q7: the thin shelves ----
+  ...Q7_APPS,
 ]
 
 // ---------------------------------------------------------------------------

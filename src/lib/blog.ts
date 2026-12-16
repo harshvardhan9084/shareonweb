@@ -1097,6 +1097,48 @@ const POST_DATA: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: 'q7-the-thin-shelves',
+    title: 'Q7: the thin shelves get their next six',
+    description:
+      'Two PDF jobs the toolkit never covered, two converters people type as questions, a design check for your own images, and the page that answers what is my screen resolution — 219 tools now.',
+    date: '2026-12-16',
+    readingMinutes: 4,
+    intro:
+      'The catalog counts 219 tools today, up from 213 last week. The changelog has said for two batches that the goal is 240, and the honest way to walk toward that number is to look at the shelves that are thin, not the ones that are already full. PDF had seven tools but could not stamp page numbers. Converters had six and could not answer "what is XLVIII in numbers". Design had seven and nothing that answers how a color-blind visitor sees your image. So Q7 is six tools on the thin shelves — and one tool I decided against, which is the part worth reading first.',
+    sections: [
+      {
+        heading: 'The tool I did not build',
+        paragraphs: [
+          'My first sketch for design was a gradient generator. Then I did the check I do before every batch and found CSS Style Studio already draws gradients — it has carried one since the quarter that built it. Adding a second would have made the count go up and made the site worse: two tools that do one job is how tool sites rot, and the derived-not-duplicated rule exists exactly for that moment. So design got something the shelf genuinely lacked instead — more on that below. The rule is simple: a batch is judged by the jobs it covers, not the number it reaches.',
+        ],
+      },
+      {
+        heading: 'The PDF pair',
+        paragraphs: [
+          '[Page Numbers](/pdf-page-numbers) stamps numbering onto every page, and it shows you your own first page with the stamp overlaid before you commit — top or bottom, left, center or right, margin and size in real PDF points, four formats from plain 1 to Page 1 of N, a skip-the-cover switch and a first-N cap. The numbering math is stated beside the preview so you can check it: three pages, "Page 1 of 3" lands on page 1, and a skipped cover still counts toward the total. [PDF Metadata](/pdf-metadata) is the answer to "why does this file still name its old author": all eight info fields read into an editable panel, every field clearable, one Blank-all switch for a clean copy, and after saving, the tool reloads the bytes it just wrote and shows what it read back — the proof is on the page, not in my word.',
+        ],
+      },
+      {
+        heading: 'The converters\u2019 two',
+        paragraphs: [
+          '[Roman Numerals](/roman-numerals) converts both ways over the range the notation actually covers, 1–3999, and says so instead of hiding it. The parser is strict on purpose: type VX and it explains that V never subtracts, not a generic "invalid input". Paste a list into batch mode and every line converts with its own error if it earns one. [Transfer Time](/transfer-time) answers the question every download bar hides: 50 GB at 100 Mbit/s is how long? The classic trap is named on the card — speeds are quoted in bits, sizes in bytes, 8 bits to the byte — and the result admits it is the best case, because protocol overhead eats real throughput.',
+        ],
+      },
+      {
+        heading: 'The design check and the device readout',
+        paragraphs: [
+          '[Color Blind Simulator](/color-blind) runs your image through protanopia, deuteranopia and tritanopia plus grayscale, each panel beside the untouched original, each downloadable as a PNG. The math is the published Machado matrices in linear RGB, computed per pixel on your own Canvas, and the page states plainly that the simulation is directional, not clinical — a design check, not a medical test. [Screen Info](/screen-info) is the honest version of "what is my screen resolution": screen, viewport, pixel ratio, the physical-pixel wallpaper hint, color depth, cores and memory where the browser exposes them, all read after the page mounts and live-updating as you resize, stored nowhere.',
+        ],
+      },
+      {
+        heading: 'The counts, stated',
+        paragraphs: [
+          'The band now reads 219 live tools, 206 of them instant, and 194 of those never talk to a server at all — the six new ones are all in that 194, computed entirely in your tab. Twelve make one stated stop, thirteen open live rooms, same as before. The two PDF tools carry exactly one new localStorage key between them (the stamp panel\u2019s remembered choices), and the other four keep none. The path from 219 to 240 runs through the same thin shelves: codes and business are next in line for families, and the [feature-request page](/feature-request) is where the strongest arguments land. [How the catalog is organized](/blog/how-the-catalog-is-organized) explains why the shelves are shaped this way at all.',
+        ],
+      },
+    ],
+  },
 
 ]
 

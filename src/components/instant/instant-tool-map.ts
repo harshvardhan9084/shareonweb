@@ -220,6 +220,14 @@ const TotpTool = nextDynamic(() => import('@/components/instant/totp-tool').then
 const HmacSignerTool = nextDynamic(() => import('@/components/instant/hmac-signer-tool').then((m) => m.HmacSignerTool))
 const ShamirTool = nextDynamic(() => import('@/components/instant/shamir-tool').then((m) => m.ShamirTool))
 const SteganographyTool = nextDynamic(() => import('@/components/instant/steganography-tool').then((m) => m.SteganographyTool))
+// Q7 — the thin shelves. Lazy like the Q5/Q6 blocks: pdf.js, the canvas
+// pixel pass and the strict parsers must not boot with the catalog.
+const PdfPageNumbersTool = nextDynamic(() => import('@/components/instant/pdf-page-numbers-tool').then((m) => m.PdfPageNumbersTool))
+const PdfMetadataTool = nextDynamic(() => import('@/components/instant/pdf-metadata-tool').then((m) => m.PdfMetadataTool))
+const RomanNumeralsTool = nextDynamic(() => import('@/components/instant/roman-numerals-tool').then((m) => m.RomanNumeralsTool))
+const TransferTimeTool = nextDynamic(() => import('@/components/instant/transfer-time-tool').then((m) => m.TransferTimeTool))
+const ScreenInfoTool = nextDynamic(() => import('@/components/instant/screen-info-tool').then((m) => m.ScreenInfoTool))
+const ColorBlindTool = nextDynamic(() => import('@/components/instant/color-blind-tool').then((m) => m.ColorBlindTool))
 
 
 export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
@@ -433,5 +441,13 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'hmac-signer': HmacSignerTool,
   shamir: ShamirTool,
   steganography: SteganographyTool,
+
+  // Q7 — the thin shelves.
+  'pdf-page-numbers': PdfPageNumbersTool,
+  'pdf-metadata': PdfMetadataTool,
+  'roman-numerals': RomanNumeralsTool,
+  'transfer-time': TransferTimeTool,
+  'screen-info': ScreenInfoTool,
+  'color-blind': ColorBlindTool,
 }
 

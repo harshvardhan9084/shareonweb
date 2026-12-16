@@ -2523,3 +2523,53 @@ which puts it in the reader's head. Fixed with a humanizer pass:
 
 Verified: scans clean, CI green on the pushed sha, Vercel success, live 200.
 Worklog 49.
+
+## Round 50 — Q7 ships: the thin shelves get their next six (213 → 219)
+
+The owner's directive: "Now improve the product more." The platform surfaces
+(pins, recents, palette, shortcuts, roadmap empty-state) audited as already
+mature, so the product move was the batch the changelog has been pointing at:
+toward 240, aimed at the thinnest categories.
+
+- **Six tools shipped, all instant, none server-assisted.** PDF: Page
+  Numbers (pdf.js preview of your own page 1 with the stamp position
+  overlaid live; six positions; four formats — the en-dash – 1 – exists
+  because Helvetica cannot encode U+2212, and the fragment copy mirrors
+  that) and PDF Metadata (eight /Info fields with type checks, blank keys
+  removed via PDFDict.delete because pdf-lib 1.17 setters do not accept
+  undefined, updateMetadata:false so pdf-lib never stamps ghost
+  Producer/ModDate, and a re-read line that reloads the saved bytes and
+  shows what they say). Converters: Roman Numerals (strict grammar, named
+  failures, breakdown line, batch mode) and Transfer Time (the MB/Mb ×8
+  trap named on the card, decimal convention stated, best-case caveat).
+  Design: Color Blind Simulator (Machado 2009 severity-1.0 matrices in
+  linear RGB, four panels + original, in-tab drawn sample, 2000 px cap
+  stated). Everyday: Screen Info (hydration-safe by construction — values
+  read after mount only; wallpaper hint; honest limits). Fragment:
+  src/lib/registry-fragments/q7.ts, spread last in APPS so the raw order
+  feeding palette/sitemap/search tie-breaks stays stable.
+- **Derived-not-duplicated enforced in the plan itself:** the gradient
+  generator sketch died on the CSS Studio duplication check and became
+  Color Blind Simulator; stopwatch/pomodoro/age checks killed three other
+  candidates before they were written.
+- **Storage budget: exactly one new key** (sow-pdf-page-numbers-settings-v1),
+  named in the privacy inventory; the other five tools keep none, and the
+  batch sentence was appended to the /privacy settings-keys prose.
+- **Cadence restored:** blog had gone quiet after 12-13; today's post
+  (q7-the-thin-shelves, 2026-12-16) announces the batch, leads with the
+  tool NOT built, and states the new lane counts (194 never-server / 12
+  one-stop / 13 live). Changelog gained the Q7 entry dated today. README
+  counts updated everywhere (219; pdf 9, converters 8, design 8, everyday
+  12; 194; twenty-three posts) with zero stale 213/188 left (rg-checked).
+- **Verified by hand in the browser:** roman numerals both directions +
+  named VX error; screen-info hydration + live stamp; color-blind drawn
+  sample → four panels → download buttons; PDF Metadata read of a real
+  generated file → edit → save → "Re-read from the saved file" proof line;
+  Page Numbers preview overlay → format switch → "Stamped 3 pages onto a
+  fresh copy — downloading test-numbered.pdf"; transfer-time compute.
+  Six routes 200 with real titles; home renders 219; typecheck, lint and
+  title gates clean (three type errors fixed at the seam: aliased union
+  narrowing in the Roman batch rows, PDFName as instance type).
+
+Verified: local golden paths green; push, CI, Vercel and live checks follow.
+Worklog 50.
