@@ -229,6 +229,37 @@ const CARDS = [
     title: 'MIDI Inspector',
     desc: 'Tempo maps, per-track summaries and a hoverable piano roll for any .mid file — parsed in this tab.',
   },
+  // ---- the label codes and the paperwork chain (Q8) ----
+  {
+    id: 'code39',
+    title: 'Code 39 Studio',
+    desc: 'The classic asset-tag and library barcode in the 43-character alphabet — SVG and PNG, drawn in your browser.',
+  },
+  {
+    id: 'itf14',
+    title: 'ITF-14 Carton Code',
+    desc: 'The shipping-carton barcode: 13 digits in, the check digit computed or verified, bearer bars always drawn.',
+  },
+  {
+    id: 'upc',
+    title: 'UPC-A Studio',
+    desc: 'The 12-digit North American retail code with the check digit computed or verified and the number system explained.',
+  },
+  {
+    id: 'receipt',
+    title: 'Receipt Generator',
+    desc: 'A printable proof of payment — amount, method, receipt number — with a rent-receipt template one click away.',
+  },
+  {
+    id: 'purchase-order',
+    title: 'Purchase Order Generator',
+    desc: 'The paper your vendor works from: line items with units, a deliver-to address, terms and the math shown.',
+  },
+  {
+    id: 'break-even',
+    title: 'Break-even Calculator',
+    desc: 'The units where losses stop — contribution margin, the break-even point, margin of safety and the crossover chart.',
+  },
 ]
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')

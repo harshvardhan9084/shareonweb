@@ -24,6 +24,10 @@ import {
   VIEWERS_SEO_TITLES,
   VIEWERS_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/viewers'
+import {
+  Q8_SEO_TITLES,
+  Q8_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q8'
 
 export interface Faq {
   q: string
@@ -242,6 +246,9 @@ const SEO_TITLES: Record<string, string> = {
   ...CONVERTERS_SEO_TITLES,
   ...SECURITY_SEO_TITLES,
   ...VIEWERS_SEO_TITLES,
+
+  // Q8 — the label codes and the paperwork chain, same fragment discipline.
+  ...Q8_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -647,6 +654,9 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   ...CONVERTERS_SEO_DESCRIPTIONS,
   ...SECURITY_SEO_DESCRIPTIONS,
   ...VIEWERS_SEO_DESCRIPTIONS,
+
+  // Q8 — the label codes and the paperwork chain, same fragment discipline.
+  ...Q8_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -4337,8 +4347,123 @@ export const APP_FAQS: Record<string, Faq[]> = {
       a: 'Yes \u2014 a per-note table (track, channel, note name, start, duration, velocity) with a CSV export, so a riff you found in a .mid file becomes rows you can sort, filter or feed into something else. Parsing happens entirely in this tab.',
     },
   ],
-}
 
+  // Q8 — the label codes and the paperwork chain.
+
+  code39: [
+    {
+      q: 'Which characters can a Code 39 barcode contain?',
+      a: 'The standard 43-character alphabet: digits 0-9, capital letters A-Z, the space and the symbols - . $ / + %. The validator names any character outside that set with its position, and lowercase letters are rejected with a one-click "Use capitals" fix \u2014 Code 39 has no lowercase.',
+    },
+    {
+      q: 'Why can\u2019t I turn off the white margin around the bars?',
+      a: 'Because scanners need it \u2014 the quiet zone is how a reader finds the bars in the first place. The tool fixes four modules of white margin around the symbol; removing it is how barcodes end up scanning "sometimes", which is worse than not scanning at all.',
+    },
+    {
+      q: 'Does it encode lowercase letters or full ASCII?',
+      a: 'Not in this tool, on purpose. Full-ASCII Code 39 escapes lowercase and control characters into $/+% pairs that only decode on readers configured for extended mode \u2014 the tool draws plain Code 39 so the result scans on every 1D reader, not just some.',
+    },
+    {
+      q: 'What do the SVG and PNG exports contain?',
+      a: 'The SVG is true vector \u2014 real bar geometry from the bundled bwip-js engine, so print at any size stays crisp. The PNG re-renders at your chosen 1\u20138\u00d7 multiplier with a white underlay. Both are drawn in this tab; your label never leaves the device.',
+    },
+  ],
+
+  itf14: [
+    {
+      q: 'I only have 13 digits \u2014 what does the tool print?',
+      a: 'The 14th digit of a GTIN-14 is a mod-10 check digit, so the tool computes it from your 13 digits, shows it, and prints the complete 14-digit symbol. If you already have all 14 digits, it verifies yours instead and names the digit it expected when the check fails.',
+    },
+    {
+      q: 'What are the thick horizontal bars above and below the code?',
+      a: 'The ITF-14 standard\u2019s bearer bars. Cartons get scanned at angles, edges and speeds shelf labels never meet, and the bearer bars give the scanner a defined frame so the wide ITF bars still read. The engine draws them always; they are not optional.',
+    },
+    {
+      q: 'What does the first digit of the code mean?',
+      a: 'It is the GS1 indicator digit: 0 marks a regular distribution carton of one standard item, higher digits mark aggregated packaging levels. The tool shows the breakdown \u2014 indicator, item reference, check digit \u2014 beside the preview.',
+    },
+    {
+      q: 'How is this different from GTIN Check?',
+      a: 'This tool prints the carton symbol; GTIN Check (also in this catalog) validates a number you already have against its check digit at any GTIN length. They pair: check the number first, print the case code here.',
+    },
+  ],
+
+  upc: [
+    {
+      q: 'I have 11 digits \u2014 is that enough?',
+      a: 'Yes. A UPC-A code is 11 data digits plus one mod-10 check digit; the tool computes the check, shows it, and prints the full 12-digit symbol. If you type all 12, it verifies your last digit and names the expected one when they disagree.',
+    },
+    {
+      q: 'What does the first digit of a UPC mean?',
+      a: 'The number-system character: 0, 6 and 7 are regular products, 2 is a random-weight item priced in the store, 3 is pharmaceutical, 4 is in-store use only, 5 is a coupon. The tool reads yours and says which it is beside the preview.',
+    },
+    {
+      q: 'Why are some bars longer than others?',
+      a: 'The guard bars at each end and the longer center bars are part of the standard \u2014 scanners use them to calibrate the code\u2019s timing. The engine draws them exactly where the standard places them; they are not decoration.',
+    },
+    {
+      q: 'EAN-13 and UPC-A \u2014 which do I need?',
+      a: 'Geographic convention: UPC-A (12 digits) is the North American retail standard; EAN-13 (13 digits) is used most everywhere else. Barcode Studio in this catalog draws EAN-13, and its check-digit discipline works the same way.',
+    },
+  ],
+
+  receipt: [
+    {
+      q: 'Is a receipt the same as an invoice?',
+      a: 'No. An invoice asks for payment; a receipt confirms money was received \u2014 the document a tenant keeps for the landlord or a client keeps for their books. That is why the fields are the proof-of-payment set: amount, method, date, receipt number and what it was paid toward.',
+    },
+    {
+      q: 'Can I use this as a rent receipt?',
+      a: 'Yes \u2014 the Rent Receipt example is one click away. It fills the title, a tenancy purpose line, amount and payment method for you to overwrite with your own details, and the sheet prints cleanly on A4 for the monthly copy.',
+    },
+    {
+      q: 'Where is my receipt stored?',
+      a: 'In your browser only. The draft autosaves to this browser\u2019s localStorage (sow-receipt-v1) about half a second after you stop typing, so a reload never loses it; Clear all wipes that draft. Nothing is uploaded anywhere \u2014 printing and Save as PDF happen in your own browser dialog.',
+    },
+    {
+      q: 'Do I need an account to print a receipt?',
+      a: 'No. The tool is free with no account, the sheet is the real document, and the browser\u2019s own print dialog is where Save as PDF lives. There is nothing to sign up for and no watermark.',
+    },
+  ],
+
+  'purchase-order': [
+    {
+      q: 'What is the difference between a purchase order and an invoice?',
+      a: 'Direction. The purchase order goes from buyer to vendor \u2014 what was ordered, where it ships, on what terms. The invoice goes from vendor back to buyer asking for payment. This tool prints the buyer-side paper; Invoice Studio in this catalog prints the vendor side.',
+    },
+    {
+      q: 'Why is there a separate "Deliver to" address?',
+      a: 'Because the goods usually travel somewhere other than where the paperwork lives \u2014 a site, a warehouse, a branch. The deliver-to block is kept separate from the buyer block and prints as its own section so the vendor ships to the right place.',
+    },
+    {
+      q: 'What goes in the "unit" column?',
+      a: 'Whatever your vendor prices against: pcs, kg, hrs, box, litres \u2014 the field is free text on purpose, because the tool should never guess your trade\u2019s wording. Quantity \u00d7 rate still computes the line and the totals.',
+    },
+    {
+      q: 'How is the total computed?',
+      a: 'Subtotal first, then tax as a percentage of the subtotal, then shipping on top \u2014 the full breakdown (subtotal, tax, shipping, total) is shown on screen and prints on the sheet. A percent above 100 is capped and the page says so.',
+    },
+  ],
+
+  'break-even': [
+    {
+      q: 'What exactly is the break-even point?',
+      a: 'The number of units where total contribution exactly covers your fixed costs \u2014 below it, the month loses money; above it, every unit adds its margin as profit. The calculator divides fixed costs by the contribution margin per unit (price minus variable cost) and rounds up to a whole unit you can actually sell.',
+    },
+    {
+      q: 'Why does it round 333.33 up to 334 units?',
+      a: 'Because nobody sells two-thirds of a unit. At 333 units the fixed costs are not fully covered yet, so the honest answer is the next whole unit \u2014 the page shows the exact fractional point alongside the rounded one.',
+    },
+    {
+      q: 'What does "margin of safety" mean?',
+      a: 'How far sales can fall before profit becomes loss, as a percentage: (expected sales \u2212 break-even units) \u00f7 expected sales. Type your expected monthly sales and the tool computes it alongside the projected profit at that volume.',
+    },
+    {
+      q: 'What if my variable cost is higher than my price?',
+      a: 'Then no break-even exists, and the page says so plainly: every unit deepens the loss by the gap between them. The fix is structural \u2014 raise the price, cut the variable cost, or both \u2014 and the chart draws the revenue line below the cost line so you can see the gap.',
+    },
+  ],
+}
 
 /** Home-page FAQs: the questions a first-time visitor asks. */
 export const HOME_FAQS: Faq[] = [

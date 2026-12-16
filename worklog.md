@@ -2573,3 +2573,79 @@ toward 240, aimed at the thinnest categories.
 
 Verified: local golden paths green; push, CI, Vercel and live checks follow.
 Worklog 50.
+
+## Round 51 — blogs made permanent; Q8 ships the label codes and the paperwork chain (219 → 225)
+
+The owner's directive: fix the blog disease — "Blogs are meant to be permanent…
+no one should have that vocabulary" — then "Do next jobs." Two jobs, one round.
+
+- **Evergreen pass on all 22 posts (blog.ts).** The Q7 post was a release note
+  in an essay's clothing: "counts 219 tools today, up from 213 last week", "the
+  changelog has said for two batches", "Q7", "the six new ones", "same as
+  before", "the path from 219 to 240", "codes and business are next in line".
+  All of it rewritten as standing statements: the post is now "The thin
+  shelves: six tools, one rejection" (slug kept for link stability), its intro
+  argues the principle (thin shelves, jobs over counts) with no dates, no
+  counts, no roadmap. Stale numbers elsewhere: "nobody browses 213 tools" →
+  "two hundred tools"; the catalog post's title "How 213 tools are organized"
+  → "How the catalog is organized (and why I rebuilt it)"; "every one of the
+  213 listed" → "every tool listed". Process history in how-a-tool-ships
+  ("the first hundred passed all eight on ship day; the newer batches pass the
+  other seven at launch") restated timelessly. Rollout snapshot in the Repeat
+  Rank post ("rolling out… live now for BCS301…") became "opens course by
+  course" — the course list was a status photo that expires. "Here is what
+  changed, what actually runs in a tab today" → "Here is what actually runs in
+  a tab"; heading "What changed: the tab became a runtime" → "The tab became a
+  runtime". Reader-side yesterdays ("a page you used yesterday") kept — those
+  are the reader's clock, not mine. Batch jargon scrubbed from file comments
+  too. Sweep: rg for changelog vocabulary returns only the PYQ receipts
+  example ("Asked 6x since 2019…") — product output data, not changelog.
+  **Policy: batch announcements live in the changelog; the blog carries
+  permanent essays only. No blog post announces Q8.**
+- **Q8 — six tools, all instant, none server-assisted, 225 total.** codes
+  8 → 11: Code 39 Studio (43-char alphabet enforced with position-named
+  errors, one-click "Use capitals" fix, fixed quiet zone, full-ASCII
+  deliberately not offered), ITF-14 Carton Code (13 digits → check computed
+  + GTIN-14 breakdown; 14 → verified with the expected digit named; bearer
+  bars always drawn by the standard), UPC-A Studio (11 → computed, 12 →
+  verified, number-system character read aloud 0/6/7/2/3/4/5, guard bars as
+  the standard places them). business 9 → 12: Receipt Generator (proof of
+  payment — the document the invoice never prints; rent-receipt template one
+  click away; editable doc title), Purchase Order Generator (deliver-to kept
+  separate from the buyer block, free-text unit column, expected-delivery
+  date), Break-even Calculator (contribution margin, break-even rounded up
+  with the exact fraction shown, margin of safety, the no-break-even case
+  said plainly, SVG crossover chart, 50/100/150% table). Fragment:
+  registry-fragments/q8.ts spread last; lazy map entries follow the Q7 block.
+- **Engine truth before copy:** ITF-14/UPC-A check-digit math and the
+  symbology rules were tested against the bundled bwip-js engine in node
+  (13-digit compute, 14-digit verify, error strings quoted verbatim in the
+  tools) before the registry copy was written; the UPC number-system list
+  went to the textbook set (0/6/7 regular, 2 random-weight, 3 pharma,
+  4 in-store, 5 coupon) after the first draft guessed at 8.
+- **Full gate where Q7 shipped lean:** hand-tuned SEO titles + descriptions
+  for all six via Q8_SEO_TITLES/Q8_SEO_DESCRIPTIONS in the fragment (titles
+  gate green), four FAQs each in APP_FAQS (→ FAQPage JSON-LD), six OG cards
+  generated via scripts/gen-og.mjs. Storage adds five keys and no payloads:
+  sow-code39/itf14/upc-settings-v1 (panel choices only, never the encoded
+  content), sow-receipt-v1 and sow-po-v1 (invoice's draft pattern); the
+  break-even keeps none — the privacy page names all five.
+- **Derived surfaces:** README 225 everywhere (title, codes 11, business 12
+  rows, sum, lanes: 200 never-server / 12 one-stop / 13 live rooms, on-device
+  FAQ line); stat band and sitemap/llms.txt auto-derive (llms carries the six
+  new ids; sitemap +6). rg sweep for stale 219/194/213 outside dated history
+  entries: clean.
+- **Verified in the browser (agent-browser golden paths):** home renders 225
+  with the band and title; break-even sample → contribution ₹180, BE 334
+  units (rounded from 333.33, honesty line shown), revenue ₹167,000, table
+  losses/profits exact (334 units → +₹120), variable>price → "No break-even
+  exists… ₹100 deeper per unit"; itf14 sample → check 5, canvas renders,
+  14-digit wrong check → named mismatch and the render blocked; upc sample →
+  check 2 → prints 036000291452; code39 lowercase → named alphabet error →
+  Use capitals → ASSET-2026 renders; receipt rent preset → Rent Receipt
+  RCP-014 sheet; purchase-order sample → ₹1,800.00 total, deliver-to block;
+  evergreen blog post renders its new title and sections; footer sits at
+  document end on desktop and mobile with no horizontal overflow. Six routes
+  200 with real SSR titles. typecheck, lint, titles gates clean.
+  (Dev server died twice mid-verification — dev-only ChunkLoadError from a
+  restart, fixed by fresh loads; not a code defect.)

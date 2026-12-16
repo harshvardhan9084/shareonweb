@@ -228,6 +228,16 @@ const RomanNumeralsTool = nextDynamic(() => import('@/components/instant/roman-n
 const TransferTimeTool = nextDynamic(() => import('@/components/instant/transfer-time-tool').then((m) => m.TransferTimeTool))
 const ScreenInfoTool = nextDynamic(() => import('@/components/instant/screen-info-tool').then((m) => m.ScreenInfoTool))
 const ColorBlindTool = nextDynamic(() => import('@/components/instant/color-blind-tool').then((m) => m.ColorBlindTool))
+// Q8 — the label codes and the paperwork chain. Lazy like the blocks above:
+// the bwip studios share the engine the 2D studios load, and the paperwork
+// generators print instead of export, but none of it belongs in the catalog
+// chunk.
+const Code39Tool = nextDynamic(() => import('@/components/instant/code39-tool').then((m) => m.Code39Tool))
+const Itf14Tool = nextDynamic(() => import('@/components/instant/itf14-tool').then((m) => m.Itf14Tool))
+const UpcTool = nextDynamic(() => import('@/components/instant/upc-tool').then((m) => m.UpcTool))
+const ReceiptTool = nextDynamic(() => import('@/components/instant/receipt-tool').then((m) => m.ReceiptTool))
+const PurchaseOrderTool = nextDynamic(() => import('@/components/instant/purchase-order-tool').then((m) => m.PurchaseOrderTool))
+const BreakEvenTool = nextDynamic(() => import('@/components/instant/break-even-tool').then((m) => m.BreakEvenTool))
 
 
 export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
@@ -449,5 +459,12 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'transfer-time': TransferTimeTool,
   'screen-info': ScreenInfoTool,
   'color-blind': ColorBlindTool,
+  // Q8 — the label codes and the paperwork chain.
+  'code39': Code39Tool,
+  'itf14': Itf14Tool,
+  'upc': UpcTool,
+  'receipt': ReceiptTool,
+  'purchase-order': PurchaseOrderTool,
+  'break-even': BreakEvenTool,
 }
 
