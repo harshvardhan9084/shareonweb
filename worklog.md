@@ -2404,3 +2404,29 @@ work on a cold machine, not just on mine.
 Verified: the push that adds a workflow file — which GitHub rejected last
 round for scope — was accepted; CI run status polled on the new sha; Vercel
 deploy success; live home and blog 200. Worklog 45.
+
+## 46. The forms trio, Dependabot's first catch, and a merge
+
+- **`.github/PULL_REQUEST_TEMPLATE.md`** — the CONTRIBUTING checklist as the
+  PR body, so every review starts at the honesty bar (lint, typecheck,
+  390+1280 both themes, no hardcoded counts, no one-off scripts, voice law,
+  tool runs end to end).
+- **`.github/dependabot.yml`** — weekly bumps for the GitHub Actions CI
+  depends on. Scoped on purpose: the app's own dependencies are pinned
+  through bun.lock, which Dependabot does not parse — dependency bumps there
+  stay deliberate, by hand.
+- **Dependabot proved itself within minutes**: it opened PR #1 (actions/
+  checkout 4 → 7), the pull_request trigger fired CI on the branch, the run
+  went green, and the PR was squash-merged via the API (bda617c). The whole
+  loop — workflow file, PR trigger, green run, merge — now works on a cold
+  machine, evidenced three times in one hour.
+- Honest limitation recorded: the fine-grained PAT cannot edit repository
+  metadata (description, homepage, topics) — GitHub requires
+  Administration:write and the token does not carry it. The owner's
+  one-minute manual step: Settings → General, description "213 free tools
+  that run in your browser — files never leave your device", homepage
+  https://shareonweb.vercel.app, topics nextjs/typescript/bun/tailwindcss/
+  shadcn-ui/browser-tools/web-tools/privacy/webrtc/prisma/vercel/open-source.
+
+Verified: CI success on bda617c, Vercel deployment success on the same sha,
+live homepage 200. Worklog 46.
