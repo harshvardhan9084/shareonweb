@@ -2499,3 +2499,27 @@ fine-grained PAT.
 
 Verified: remote main at 4afa3d0, CI green, Vercel success, live 200.
 Worklog 48.
+
+## Round 49 — the fork thought leaves the README entirely
+
+The owner's correction hit a real tell: the "open source, as proof" section
+said "not because I want you to fork it... but because trust is earned in
+the open", and the License line said "use the code if you truly need it".
+Both are the same mistake: naming the thing you are declining to say,
+which puts it in the reader's head. Fixed with a humanizer pass:
+
+- "Open source, so you can check my work" now states only what the code is
+  and what it is for: public under MIT, the substance behind every privacy
+  claim, the place the answer lives if the site ever looks wrong. The fork
+  word appears zero times in the README (rg-verified), along with the
+  "really need the code" and "truly need it" plants.
+- Same disease cleared elsewhere: the intro no longer says "describes the
+  site, not the repo" (stated positively), "This is the part worth reading"
+  run-up cut, "not just one tool" and the "keyword index that never heard
+  of your job" negation tails restated as plain claims. Kept the founder's
+  signature "intentions, not capabilities" line and the em-dash voice rate,
+  which match the site's established copy.
+- Length holds: 267 lines / 2,226 words (3.1x the pre-rewrite 88/682).
+
+Verified: scans clean, CI green on the pushed sha, Vercel success, live 200.
+Worklog 49.

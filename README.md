@@ -6,10 +6,10 @@ page says exactly where it goes.
 
 **The product is the site:** https://shareonweb.vercel.app
 
-Everything on this page describes the site, not the repo. If you want the
-tools, skip the repo entirely and open the site — it is where everything
-lands first, it works on your phone and your laptop, and there is nothing to
-install, sign up for, or pay for.
+This page is about the site: what it does, how your data is handled, and
+why the claims hold. The site is where everything lands first. It works on
+your phone and your laptop, and there is nothing to install, sign up for, or
+pay for.
 
 ---
 
@@ -86,8 +86,8 @@ actually type — including "send files to my phone", which lands on Share.
 
 ## Where your data goes — the three lanes
 
-This is the part worth reading. The 213 tools sort into exactly three lanes,
-and every tool page states which lane it is in before you use it:
+The 213 tools sort into exactly three lanes, and every tool page states
+which lane it is in before you use it:
 
 - **188 tools never talk to a server at all.** The PDF work, the image work,
   the video encodes (a real ffmpeg engine, ~32 MB fetched once and cached),
@@ -122,9 +122,7 @@ per-file cap on the live file send (it keeps the relay's memory sane — the
 instant tools have no such gate).
 
 [/pricing](https://shareonweb.vercel.app/pricing) explains why the
-architecture keeps that claim sustainable, and the open-source license below
-is part of the answer: if I ever broke the privacy story, the code to prove
-it is public.
+architecture keeps that claim sustainable.
 
 ## It installs as an app — and keeps working offline
 
@@ -137,7 +135,7 @@ open a tool with no connection you get a working page, not a dinosaur.
 The details are in [Install this site as an app — and keep it working
 offline](https://shareonweb.vercel.app/blog/install-it-keep-it-offline).
 
-Two more things the whole site does, not just one tool:
+Two more things the whole site does:
 
 - **It works without a mouse.** Every tool is reachable and operable from the
   keyboard, focus states are visible, and the screen-reader labels are real
@@ -147,8 +145,7 @@ Two more things the whole site does, not just one tool:
   is the statement of record.
 - **Search matches what you meant.** Every tool carries the phrases people
   actually type — "blur a face", "split a pdf", "make a ringtone" — so the
-  search box lands on the tool, not on a keyword index that never heard of
-  your job.
+  search box lands on the tool that does the job.
 
 ## Questions people actually ask
 
@@ -220,14 +217,13 @@ If something is missing or broken, the doors are open and I read all of them:
 - [/status](https://shareonweb.vercel.app/status) — what the site is made of,
   in numbers
 
-## Open source, as proof
+## Open source, so you can check my work
 
-This repo is open source under MIT — not because I want you to fork it and
-run your own, but because **trust is earned in the open**: every privacy
-claim on the site is a claim about code you can read right here. If you
-really need the code, it is all here — the Next.js app, the WebRTC relay,
-the QA scripts. If you just need the tools, the site is the product, and it
-is where everything lands first.
+The code behind the site is public under MIT: the Next.js app, the WebRTC
+relay, the QA scripts. Every privacy claim on the site is a claim about that
+code, so when a tool says your file never leaves your device, the exact
+lines that make it true are here for you to read. If something on the site
+ever looks wrong, the code is where the answer lives.
 
 ## For contributors
 
@@ -268,5 +264,4 @@ bun run lint && bun run typecheck   # gates; CI runs both on every push
 
 ## License
 
-[MIT](LICENSE) — Copyright (c) 2026 Harsh Vardhan. Use the site freely; use
-the code if you truly need it.
+[MIT](LICENSE) — Copyright (c) 2026 Harsh Vardhan.
