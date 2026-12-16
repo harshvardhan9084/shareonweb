@@ -27,7 +27,6 @@ binary icons under public/ (listed once per directory), credentials.
 | `CODE_OF_CONDUCT.md` | Community rules — short on purpose; harassment is removed on first sight. |
 | `.github/workflows/ci.yml` | CI on push/PR: install with bun, prisma client, `lint`, `typecheck`. |
 | `.github/ISSUE_TEMPLATE/` | Structured forms: tool request (the job, what exists, where bytes go) and bug report (URL, device, theme, repro). |
-| `docs/ci-workflow.md` | The exact CI workflow, parked: GitHub refuses workflow files from tokens without the `workflow` scope — move it to `.github/workflows/ci.yml` with a scoped credential. |
 | `next.config.ts` | Next.js 16 configuration (Turbopack, headers, image rules). |
 | `tsconfig.json` | TypeScript strict-mode config with the `@/*` path alias. |
 | `eslint.config.mjs` | ESLint flat config (Next.js core-web-vitals rules). |

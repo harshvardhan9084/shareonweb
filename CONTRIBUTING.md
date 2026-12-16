@@ -88,9 +88,7 @@ There is exactly one place: the `POSTS` array in `src/lib/blog.ts`.
 - [ ] New copy passes the voice law and mirrors actual behavior
 - [ ] For tool additions: the tool runs end to end locally
 
-A CI workflow (`docs/ci-workflow.md`) runs lint and typecheck on every push
-and PR — it is written and waiting for a workflow-scoped credential to park
-it at `.github/workflows/ci.yml`. Until it lands, run both gates by hand and
+CI runs lint and typecheck on every push and PR (`.github/workflows/ci.yml`);
 keep them green so review moves to what actually matters — honesty and feel.
 
 ## Bugs and tool requests

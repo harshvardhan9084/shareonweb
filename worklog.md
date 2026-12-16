@@ -2389,3 +2389,18 @@ Verified: tsc clean, lint clean, dev server booted detached on 3000,
 homepage 200 with the live-derived 213 hero, /blog and /compress-pdf 200,
 browser walk clean (title honest, h1 renders, system-first theme toggle
 cycles, zero page errors). Worklog 44.
+
+## 45. CI installed at its real home
+
+The owner re-scoped the same PAT with the `workflow` permission, so the
+wrinkle from round 44 is resolved the honest way: the exact workflow that was
+parked at `docs/ci-workflow.md` now lives at
+`.github/workflows/ci.yml` — bun install frozen, prisma client, lint,
+typecheck on every push and PR. The parked doc is gone, CONTRIBUTING states
+CI plainly again, FILE_STRUCTURE.md drops the parking note, and the first
+real proof is the run this commit itself triggers: green means the gates
+work on a cold machine, not just on mine.
+
+Verified: the push that adds a workflow file — which GitHub rejected last
+round for scope — was accepted; CI run status polled on the new sha; Vercel
+deploy success; live home and blog 200. Worklog 45.
