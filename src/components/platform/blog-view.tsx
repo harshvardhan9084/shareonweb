@@ -22,7 +22,7 @@ function formatBlogDate(iso: string): string {
   return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : iso
 }
 
-// Progressive disclosure (22 essays and counting): every anchor stays
+// Progressive disclosure (26 essays and counting): every anchor stays
 // server-rendered in the DOM — nothing is collapsed, hidden, or lazy — but
 // the flat run of cards is grouped under quiet month headers, so a long
 // chronological list scans instead of blurring. POSTS is newest-first, so

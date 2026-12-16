@@ -2649,3 +2649,46 @@ no one should have that vocabulary" — then "Do next jobs." Two jobs, one round
   200 with real SSR titles. typecheck, lint, titles gates clean.
   (Dev server died twice mid-verification — dev-only ChunkLoadError from a
   restart, fixed by fresh loads; not a code defect.)
+
+## Round 52 — the blog grows up: redates, three sibling-project essays, every post goes long (26 posts)
+
+The owner's brief: redate the newest essay to Dec 13, fill 14/15/16 with essays about the
+other projects (web-scope, llm-api-playground, strip — discussed as they describe
+themselves, dates shuffled so the promos never run consecutively), and fix the real
+complaint: every essay was too short. "A single thing has many things to be talked about."
+
+- **Calendar moves (one post per day preserved, no collisions):** q7-the-thin-shelves
+  2026-12-16 → 2026-12-13; repeat-rank-my-second-site 2026-12-13 → 2026-12-15 (vacates
+  the 13th, breaks the promo run); new web-scope-instrument-panel-for-your-device → 14th,
+  llm-api-playground-test-ai-apis-in-the-browser → 16th, strip-an-endless-strip-of-tiny-games
+  → 17th. Verified: 26 posts, 2026-11-22 → 2026-12-17 contiguous, zero gaps/collisions.
+- **Fragment corpus (src/lib/blog-posts/, types in src/lib/blog-types.ts):** privacy-core
+  (5), media (4), utilities (4), developer-meta (4), workflows (4), owner (5). blog.ts is
+  now the assembler; POSTS sort + getPost unchanged; seo-pages type import unaffected.
+  21 crew posts rewritten parallel by five subagents (Task 3-a…3-e) against a written
+  style contract: 950–1,736 words each (was ~350–600), 6–8 sections, varied kinds
+  (worked example, limits, standards background, pairings, scenarios, costs).
+- **Evergreen enforcement everywhere:** banned-vocabulary rg over all six fragments is
+  clean (just-added/recently/today/this-week/now-supports/launched/no-longer/used-to/
+  as-of/update/upgrade/since-launch). Stale anchors found and rewritten timelessly:
+  "went from a dozen tools toward a hundred in its first four days" (how-a-tool-ships),
+  "the whole chrome now answers" (without-a-mouse), total-count phrases dropped.
+  Substantive fixes the crews caught: "no file-size gate" → the real 300 MB/video memory
+  cap from ffmpeg-client; search examples re-verified against the live rankApps engine.
+- **Sibling essays from the projects' own mouths:** Web Scope (376 parameters, 21
+  categories, real rAF oscilloscope, zero-network DevTools check, not-a-scare-page,
+  Screen Info tie-in), LLM API Playground (availability probes, repeat-N latency stats,
+  feature panel, custom-provider auto-detect incl. max_tokens detection, browser-only
+  keys with passphrase option, CORS honesty, API Tester tie-in), Strip (52 cartridges,
+  XP/trophy/Daily Pick meta-game, JSON export, offline PWA, honest scope statements,
+  install-it-keep-it-offline tie-in). No internal-round numbers, no changelog vocabulary.
+- **Link audit:** 206 unique internal paths across all fragments validated
+  programmatically (parsePath + registry ids + theme ids + the 26 blog slugs): 0 invalid.
+- **Verified in the browser (agent-browser golden paths):** /blog index shows DECEMBER
+  2026 · 17 essays with the exact 13th–17th sequence; Strip essay renders date chip, 5
+  min read, all 7 sections, inline links; cross-post SPA navigation works; external
+  links carry _blank/noopener; expanded why-every-tool-runs-on-your-device renders 11
+  sections including the new worked-example and lanes sections; footer at document end
+  on mobile (390×844) and desktop with no floating gap; zero console errors; dev.log
+  clean. atom.xml 26 entries with updated=2026-12-17; sitemap-posts.xml carries all five
+  new/moved slugs; six post routes + blog index 200. lint, typecheck clean.
