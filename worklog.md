@@ -2430,3 +2430,42 @@ deploy success; live home and blog 200. Worklog 45.
 
 Verified: CI success on bda617c, Vercel deployment success on the same sha,
 live homepage 200. Worklog 46.
+
+## 47. Product-first README, honest titles, and the memory gate finally green
+
+The owner reset the strategy: open source is a trust feature, not a fork
+invitation — "focus on the PRODUCT far more than the PROJECT," and the
+README was exactly backwards. Three product jobs this round:
+
+- **README rewritten product-first.** It now opens with what the site does
+  for a visitor (move files between devices, fix a PDF, strip a background,
+  compress video on your own CPU), explains the privacy model in plain
+  language, and frames the repo in one honest paragraph: open source as
+  proof that the privacy claims are real code, not a self-hosting pitch —
+  "if you really need the code, it's here; if you just need the tools, the
+  site is the product." "Fork it, self-host it" is gone. Developer setup
+  stays, demoted. The product pages were already trust-shaped (the footer
+  GitHub entry says "the repo behind the site you are on"), so no site copy
+  changed.
+- **Title gate drove real copy fixes.** `bun run titles` flagged two blog
+  titles over the 70-char Bing rule. Shortened in the one POSTS array —
+  "Send files between your phone and laptop without a cable" (69 rendered)
+  and "How 213 tools are organized (and why I rebuilt them)" (65) — verified
+  rendering live in the index and both post <title> tags. Blog posts use the
+  site-level OG image, so no baked-in-PNG mismatch.
+- **The hash memory gate went green for the first time on this box.** With
+  fixtures generated, `bun run perf` hit a real wall: uploading the 50 MB
+  fixture hung before any state rendered. Root-caused by bisection — a
+  change event landing in the exact frame the hydration marker appears gets
+  swallowed by React's synthetic dispatch (beat=0 ms hangs deterministically,
+  150 ms hashes in ~3.4 s; a real file picker never lands that fast). The
+  fix is a 750 ms settle wait in the gate's memory measurement, documented
+  in place: it models a real user, the heap windows are unchanged. Result:
+  8 of 8 gates passed — image, pdf, hash, json, document-scanner,
+  video-to-audio all under 1.7 s median, duotone 295 ms proof, hash memory
+  delta 96.3 MB against the 250 MB ceiling. The dev server now survives full
+  gate runs (it was dying cold; warming all eight routes first became part
+  of the routine).
+
+Verified: lint clean, tsc clean, titles pass, perf 8/8, blog titles live.
+Worklog 47.

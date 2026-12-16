@@ -291,7 +291,7 @@ const POST_DATA: BlogPost[] = [
 
   {
     slug: 'move-files-phone-to-laptop',
-    title: 'Moving files between your phone and your laptop without a cable',
+    title: 'Send files between your phone and laptop without a cable',
     description:
       'The USB cable, the chat app that compresses everything, the cloud queue: what a six-character room replaces, and how to run one in under thirty seconds.',
     date: '2026-11-24',
@@ -892,7 +892,7 @@ const POST_DATA: BlogPost[] = [
   },
   {
     slug: 'how-the-catalog-is-organized',
-    title: 'How 213 tools are organized (and why I rebuilt the shelves)',
+    title: 'How 213 tools are organized (and why I rebuilt them)',
     description:
       'Eighteen categories derived from the tools themselves — not from an old theme list — with every tool in exactly one shelf and the counts summing to the catalog.',
     date: '2026-12-09',

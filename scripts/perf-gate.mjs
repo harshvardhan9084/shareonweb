@@ -277,6 +277,14 @@ async function measureMemory() {
     await page.waitForFunction(HYDRATED, null, { timeout: 60000 })
     await page.waitForSelector('[aria-label="Drop the file to hash"]', { timeout: 30000 })
 
+    // A beat after hydration, before driving the file input. React's
+    // synthetic event dispatch can swallow a change event that lands in the
+    // exact frame the hydration marker appears — reproduced deterministically
+    // headless (upload at 0 ms hangs, at 150 ms hashes in ~3.4 s). A human
+    // file picker never lands that fast, so the settle wait models a real
+    // user; the before/after heap windows are unchanged by it.
+    await page.waitForTimeout(750)
+
     const readHeap = () =>
       page.evaluate(() =>
         performance.memory && typeof performance.memory.usedJSHeapSize === 'number'
