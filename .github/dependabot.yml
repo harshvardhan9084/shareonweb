@@ -1,0 +1,9 @@
+version: 2
+updates:
+  # Bump the GitHub Actions CI depends on (checkout, setup-bun). The app's
+  # own dependencies are pinned through bun.lock, which Dependabot does not
+  # parse — dependency bumps there are done deliberately, by hand.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
