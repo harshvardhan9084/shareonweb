@@ -2692,3 +2692,43 @@ complaint: every essay was too short. "A single thing has many things to be talk
   on mobile (390×844) and desktop with no floating gap; zero console errors; dev.log
   clean. atom.xml 26 entries with updated=2026-12-17; sitemap-posts.xml carries all five
   new/moved slugs; six post routes + blog index 200. lint, typecheck clean.
+
+## Round 53 — the blog rebuilt: the sibling run reads 13-17 straight, and every page reads like a 2015 personal blog
+
+Owner verdict on the previous corpus: "I hate all your blogs... Neither visually nor the content," with two hard
+edits: Web Scope must carry Dec 16, and the four latest posts must be the sibling projects consecutively.
+
+- **Date surgery, minimal and exact:** Web Scope 14 → 16, LLM API Playground 16 → 14; Repeat Rank (15) and Strip
+  (17) already sat right. The feed's newest four entries are now the four sibling projects in a row (14 LLM API
+  Playground, 15 Repeat Rank, 16 Web Scope, 17 Strip) with the ShareOnWeb thin-shelves essay on the 13th. One-post-
+  per-day calendar intact, no gaps, blog.ts header comment rewritten to document the arrangement.
+- **All 26 posts rewritten in the flagship human-blogger voice** (pre-2020: Daring Fireball / kottke / Coding
+  Horror register). owner.ts (5 posts) rewritten by hand first as the exemplar; the five crew fragments
+  (privacy-core, media, utilities, workflows, developer-meta) rewritten by five parallel subagents (Task 2-a…2-e)
+  against a written style bible with owner.ts as the live sample. Openings vary (scene, blunt opinion, confession,
+  question), endings never repeat a closing move, one lived-in moment per post, sentence-case conversational
+  headings, pull quotes via the new optional BlogSection.quote.
+- **Humanizer enforcement, mechanically verified:** zero em/en dashes in prose (the only survivors are inside two
+  cheat-sheet code samples and comments, both exempt), zero banned AI vocabulary (delve/robust/crucial/pivotal/
+  testament/…), zero time anchors, zero "not X but Y" pivots, zero staged run-ups. Every factual claim and every
+  inline href preserved: each agent diffed its link set against the pre-rewrite file and reported zero drops
+  (206+ unique paths), code arrays byte-identical, slugs and dates untouched.
+- **The index is a blog front page again** (blog-view.tsx): serif masthead, italic one-line intro, RSS link, "26
+  essays, newest first", month chapter headers, a chronological stream of date / title / excerpt separated by
+  hairlines. Cards, "Read the essay" chips and per-card "min read" chips are gone; the title is the link. A serif
+  italic sign-off names the writer and the doors (home, GitHub, about).
+- **The reading page is a reading page** (post-view.tsx): one 42rem serif column, title / byline (Harsh Vardhan ·
+  December 16, 2026 · 973 words), larger lede, 1.75-leading prose, plain-disc lists, blockquoted pull quotes, the
+  honest end matter: Newer/Older pager with real titles (semantics fixed: the old "Next" chip actually pointed
+  older), "Mentioned in this essay" as a plain sentence of links (no icon cards, POST_TOOL_LINKS extended to the
+  five project/thin-shelf essays), and a signed author note with RSS / about / GitHub. The three product-card
+  related boxes are gone from essays.
+- **README synced:** blog count 23 → 26, "Your browser is a real computer now" label de-tensed to the essay's real
+  title, Web Scope essay added to the featured list, and the contributor note now points at
+  `src/lib/blog-posts/<fragment>.ts` (the "one POSTS array" line had gone stale when the corpus fragmented).
+- **Verified in the browser (agent-browser golden path):** /blog renders the masthead and the exact 17/16/15/14
+  sibling run under DECEMBER 2026; the Web Scope reading page shows the full byline with word count, pull quote,
+  sections; Essay pager carries both links; "Mentioned in this essay: Screen Info" renders; author note links RSS/
+  about/GitHub; zero console errors; screenshots taken at 1280 and 390 widths and both hold the layout (excerpt
+  clamping and title wrapping behave on mobile). atom.xml 26 entries with the swapped dates; post routes and the
+  index all 200 on dev:3000. lint clean, typecheck clean.

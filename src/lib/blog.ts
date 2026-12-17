@@ -1,15 +1,17 @@
-// The ShareOnWeb blog — long, honest essays about how the product works and
-// why. The corpus lives in src/lib/blog-posts/* fragments (privacy-core,
-// media, utilities, developer-meta, workflows, owner) and this file assembles
-// them. Claims mirror actual behavior (the same rule that governs seo.ts).
+// The ShareOnWeb blog: long, personal essays about how the product works and
+// why, written by the owner (Harsh) in first person. The corpus lives in
+// src/lib/blog-posts/* fragments (privacy-core, media, utilities,
+// developer-meta, workflows, owner) and this file assembles them. Claims
+// mirror actual behavior (the same rule that governs seo.ts).
 // Dates follow the owner's daily-calendar rule (R30): one post per day since
-// launch day 2026-11-22, no gaps — the Dec 13–17 stretch holds the thin-shelves
-// essay (redated to the 13th), the Web Scope, LLM API Playground and Strip
-// essays (14/16/17), and Repeat Rank (the 15th), placed so the sibling-project
-// essays never run consecutively. Rendered at /blog/<slug> with Article JSON-LD.
+// launch day 2026-11-22, no gaps. The Dec 13-17 stretch reads: the thin-shelves
+// essay on the 13th, then the four sibling-project essays consecutively, one
+// per day (LLM API Playground 14, Repeat Rank 15, Web Scope 16, Strip 17),
+// so the newest four posts in the feed are the sibling projects in a row.
+// Rendered at /blog/<slug> with Article JSON-LD.
 //
 // Inline links: any paragraph, list item or intro may carry Markdown-style
-// [label](/path) links — site-relative paths (tools, /themes/<id>, /blog/<slug>,
+// [label](/path) links. Site-relative paths (tools, /themes/<id>, /blog/<slug>,
 // /search/<q>, /privacy, …) resolve through parsePath in the SPA, and full
 // https:// links (repeatrank.com, the GitHub profile, the sibling projects)
 // open in a new tab.

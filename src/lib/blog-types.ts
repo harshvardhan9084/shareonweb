@@ -5,6 +5,9 @@
 export interface BlogSection {
   heading?: string
   paragraphs?: string[]
+  /** Optional pull quote: rendered as a serif blockquote above the section
+   * body. At most one per section, and only when the line earns it. */
+  quote?: string
   list?: string[]
   /** R30: 'mono' keeps the fixed-width rendering the shortcut lists use;
    * 'plain' renders prose bullets with inline links. Default 'mono'. */

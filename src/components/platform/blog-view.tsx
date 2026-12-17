@@ -1,32 +1,29 @@
 'use client'
 
-// /blog — the index of the essays. Cards are real anchors (/blog/<slug>).
+// /blog — the index of the essays, built like the front page of a personal
+// blog: a serif masthead, a chronological stream, hairlines between entries.
+// Titles are the links. There are no cards, no arrows, no chips.
 
-import { ContentShell, ProseMeta } from '@/components/platform/content-shell'
-import { SITE_RELATED } from '@/lib/related-links'
+import { SITE_NAME } from '@/lib/site'
 import { POSTS } from '@/lib/blog'
 import { usePlatform } from '@/lib/store'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
-import { ArrowRight } from 'lucide-react'
 
 // Dates: machines keep the ISO string (the <time dateTime> attribute), people
-// read "13 Dec 2026". English month names on purpose, so the render never
-// depends on the visitor's locale settings.
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-// Group headers spell the month out ("December 2026") — a chapter heading,
-// not another timestamp.
+// read "December 16, 2026". English month names on purpose, so the render
+// never depends on the visitor's locale settings.
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 function formatBlogDate(iso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
-  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : iso
+  return m
+    ? `${MONTH_NAMES[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}`
+    : iso
 }
 
-// Progressive disclosure (26 essays and counting): every anchor stays
-// server-rendered in the DOM — nothing is collapsed, hidden, or lazy — but
-// the flat run of cards is grouped under quiet month headers, so a long
-// chronological list scans instead of blurring. POSTS is newest-first, so
-// grouping walks it in order and never re-sorts.
+// Group headers spell the month out ("December 2026") — a chapter heading,
+// not another timestamp. POSTS is newest-first, so grouping walks it in
+// order and never re-sorts.
 const MONTH_GROUPS: Array<{ label: string; posts: typeof POSTS }> = (() => {
   const groups: Array<{ label: string; posts: typeof POSTS }> = []
   for (const post of POSTS) {
@@ -43,63 +40,93 @@ export function BlogView() {
   const navigate = usePlatform((s) => s.navigate)
 
   return (
-    <ContentShell
-      related={SITE_RELATED["blog"]}
-      eyebrow="Blog"
-      title="How this thing is built, and why"
-      description="Short, honest essays about the decisions behind the product — architecture, navigation, and the way tools ship. No growth hacks, no filler."
-    >
-      {/* The index header carries no total — titles lead. Group headers stay
-          one quiet meta line so they never compete with the essays. */}
+    <article className="mx-auto w-full max-w-2xl px-4 py-12 sm:py-16">
+      {/* Masthead: a name, a line from the writer, and the feed. The three
+          things every personal blog front page has always carried. */}
+      <header className="border-b border-foreground/15 pb-8">
+        <h1 className="font-serif text-[clamp(2.1rem,5vw,2.9rem)] font-bold leading-tight tracking-tight">
+          Blog
+        </h1>
+        <p className="mt-3 font-serif text-[17px] italic leading-relaxed text-muted-foreground">
+          Essays by Harsh Vardhan, who builds {SITE_NAME}: privacy, the
+          browser, small software, and the sibling projects.
+        </p>
+        <p className="mt-4 text-sm text-muted-foreground">
+          <a
+            href="/atom.xml"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-foreground/30 underline-offset-2 transition-colors hover:decoration-foreground"
+          >
+            RSS
+          </a>
+          <span aria-hidden="true"> · </span>
+          <span className="tabular-nums">{POSTS.length} essays, newest first</span>
+        </p>
+      </header>
+
+      {/* The stream: date, title, excerpt, hairline. The title is the link;
+          nothing else needs to be. */}
       {MONTH_GROUPS.map((group) => (
-        <section key={group.label} aria-label={group.label} className="space-y-4">
-          <h2 className="flex items-baseline gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+        <section key={group.label} aria-label={group.label} className="mt-10">
+          <h2 className="font-serif text-[13px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
             {group.label}
-            {/* Full month name reads as a chapter, not a timestamp. */}
-            <span className="font-normal normal-case tracking-normal tabular-nums text-muted-foreground">
-              {group.posts.length} {group.posts.length === 1 ? 'essay' : 'essays'}
-            </span>
           </h2>
-          {group.posts.map((post) => (
-            <a
-              key={post.slug}
-              {...spaAnchorProps(`/blog/${post.slug}`, () =>
-                navigate({ name: 'post', slug: post.slug }),
-              )}
-              className="group flex flex-col rounded-xl border bg-card p-5 transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
-            >
-              {/* Meta on its own line under the title (audit #3): inline after
-                  the title it dangled ragged on long titles; stacked it reads
-                  the same on every viewport. Grouped under month headers, the
-                  title is an h3 — the month header owns h2 in the outline. */}
-              <h3 className="font-display text-lg font-semibold tracking-[-0.01em]">
-                {post.title}
-              </h3>
-              {/* tabular-nums: dates and reading minutes render equal-width
-                  digits, so the stacked meta lines align down the column. */}
-              <span className="mt-1.5 block text-xs tabular-nums text-muted-foreground">
-                <time dateTime={post.date}>{formatBlogDate(post.date)}</time> · {post.readingMinutes} min
-              </span>
-              {/* Excerpt clamped to two lines (audit #7) so card heights — and
-                  the CTA row below, pinned with mt-auto — stop alternating. */}
-              <p className="mt-2 line-clamp-2 max-w-[68ch] text-pretty text-sm leading-relaxed text-muted-foreground">
-                {post.description}
-              </p>
-              <span className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-medium text-foreground decoration-foreground/40 underline-offset-4 group-hover:underline">
-                Read the essay
-                <ArrowRight
-                  className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-                  aria-hidden="true"
-                />
-              </span>
-            </a>
-          ))}
+          <div className="mt-2 divide-y divide-foreground/10">
+            {group.posts.map((post) => (
+              <article key={post.slug} className="py-7">
+                <p className="text-[13px] text-muted-foreground">
+                  <time dateTime={post.date}>{formatBlogDate(post.date)}</time>
+                </p>
+                <h3 className="mt-1.5 font-serif text-[1.5rem] font-bold leading-snug tracking-tight">
+                  <a
+                    {...spaAnchorProps(`/blog/${post.slug}`, () =>
+                      navigate({ name: 'post', slug: post.slug }),
+                    )}
+                    className="text-foreground underline-offset-[3px] decoration-foreground/30 hover:underline focus-visible:underline"
+                  >
+                    {post.title}
+                  </a>
+                </h3>
+                <p className="mt-2 font-serif text-[15.5px] leading-[1.65] text-muted-foreground line-clamp-3">
+                  {post.description}
+                </p>
+              </article>
+            ))}
+          </div>
         </section>
       ))}
-      <ProseMeta>
-        Each post also lives at its own address (/blog/&lt;slug&gt;) with its own
-        structured data — same doctrine as the tools.
-      </ProseMeta>
-    </ContentShell>
+
+      {/* The sign-off: who writes this, where to find the person. */}
+      <footer className="mt-14 border-t border-foreground/15 pt-7">
+        <p className="max-w-[62ch] font-serif text-[15.5px] italic leading-relaxed text-muted-foreground">
+          I am Harsh Vardhan. Everything here is written by me about software I
+          build and use, including the tools on{' '}
+          <a
+            {...spaAnchorProps('/', () => navigate({ name: 'home' }))}
+            className="underline decoration-foreground/30 underline-offset-2 hover:decoration-foreground"
+          >
+            this site
+          </a>{' '}
+          and a few sibling projects. You can find me on{' '}
+          <a
+            href="https://github.com/harshvardhan9084"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-foreground/30 underline-offset-2 hover:decoration-foreground"
+          >
+            GitHub
+          </a>{' '}
+          or read the{' '}
+          <a
+            {...spaAnchorProps('/about', () => navigate({ name: 'about' }))}
+            className="underline decoration-foreground/30 underline-offset-2 hover:decoration-foreground"
+          >
+            longer about page
+          </a>
+          .
+        </p>
+      </footer>
+    </article>
   )
 }

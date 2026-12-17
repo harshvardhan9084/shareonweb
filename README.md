@@ -187,15 +187,17 @@ machine, and nothing about your work lands in someone else's database.
 
 ## The blog
 
-I write one post a day about the product — how a tool works, what the
-browser can really do, and where claims meet behavior. Twenty-three are live:
+I write one post a day: how a tool works, what the browser can really do,
+where claims meet behavior, and the sibling projects around this site.
+Twenty-six are live:
 
 - [Why every tool on ShareOnWeb runs on your device](https://shareonweb.vercel.app/blog/why-every-tool-runs-on-your-device)
-- [Your browser is a real computer now](https://shareonweb.vercel.app/blog/your-browser-is-a-real-computer)
+- [Your browser is a real computer](https://shareonweb.vercel.app/blog/your-browser-is-a-real-computer)
 - [Send files between your phone and laptop without a cable](https://shareonweb.vercel.app/blog/move-files-phone-to-laptop)
 - [The security shelf: the crypto math runs on your device](https://shareonweb.vercel.app/blog/the-security-shelf)
 - [How a tool ships on ShareOnWeb](https://shareonweb.vercel.app/blog/how-a-tool-ships)
 - [Search that matches what you meant](https://shareonweb.vercel.app/blog/search-that-matches-what-you-meant)
+- [Web Scope: your device, measured, in plain language](https://shareonweb.vercel.app/blog/web-scope-instrument-panel-for-your-device)
 
 The full list lives at [/blog](https://shareonweb.vercel.app/blog), with an
 [atom feed](https://shareonweb.vercel.app/atom.xml) if you read that way.
@@ -231,8 +233,9 @@ If you do want to touch the code, the rules live in
 [CONTRIBUTING.md](CONTRIBUTING.md) — the short version: add a tool by adding
 an entry to a `src/lib/registry-fragments/<category>.ts` file plus its
 component (counts, sitemaps, search and related links all derive from the
-registry; nothing else is hand-edited), add blog posts to the one `POSTS`
-array in `src/lib/blog.ts`, write copy as "I" (Harsh) speaking to one person,
+registry; nothing else is hand-edited), add blog posts as a post object in a
+`src/lib/blog-posts/<fragment>.ts` file (blog.ts assembles and sorts them),
+write copy as "I" (Harsh) speaking to one person,
 and never claim what the code does not do.
 
 ```sh

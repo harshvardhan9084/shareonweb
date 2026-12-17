@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMeta({
   path: '/blog',
   title: `Blog · ${SITE_NAME}`,
   description:
-    'Short, honest essays about how ShareOnWeb works and why: running tools on your device, navigating without a mouse, and how a tool ships from an intention to the catalog.',
+    'Essays by Harsh Vardhan on privacy, the browser, and small software: how the tools on ShareOnWeb work, why they run on your device, what they refuse to do, and the sibling projects around them.',
   keywords: ['shareonweb blog', 'local first web tools', 'keyboard navigation', 'web tools engineering'],
 })
 
