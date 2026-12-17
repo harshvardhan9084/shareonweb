@@ -9494,4 +9494,159 @@ export const DEEP_ARTICLES: Record<string, AppArticle> = {
     ],
   },
 
+  // ------------------------------------------------------------------ base-converter
+  'base-converter': {
+    lede: [
+      'Base Converter does the arithmetic the binary tools here cannot: they encode text into bytes, and this converts numbers between bases — any base from 2 to 36 in, the everyday four out live, and a custom target base when the assignment asks for something else. Integers go through BigInt, fractions convert under an exact scheme that admits when a fraction repeats, and the two\u2019s complement view is there when the question is how hardware stores a negative value.',
+      'There is nothing to upload and nothing to store: the value you type is read, converted, and shown, and the conversion is checkable by hand on small numbers — which is the fastest way to trust it on large ones.',
+    ],
+    sections: [
+      {
+        heading: 'What it is for',
+        paragraphs: [
+          'Number base conversion sits under more work than people expect: reading a bitmask from a datasheet, checking an IPv4 octet, verifying an ID that arrived in base 36, homework in a computer-architecture course, debugging a color value that arrived as decimal and shipped as hex. The everyday targets (2, 8, 10, 16) answer the common cases live as you type, and the custom base box covers the rest — base 3, base 12, whatever the problem actually uses, because a converter limited to the everyday four is a converter that fails quietly when the assignment is not everyday.',
+          'The distinction from the text encoders matters once and it matters exactly here: converting the characters "255" to bytes gives you two ASCII characters, 0x32 and 0x35. Converting the number 255 gives you 0xFF. This tool does the second. The first lives with the text converters.',
+        ],
+      },
+      {
+        heading: 'How the conversion works in this tab',
+        paragraphs: [
+          'Integers are converted with BigInt arithmetic — multiply the accumulator by the source base and add each digit going in, divide by the target base collecting remainders going out — so a value like 18446744073709551615 (the full unsigned 64-bit range) arrives intact instead of rounded at the fifteenth digit. There is no floating-point stage anywhere in the integer path.',
+          'Fractional parts run on an exact numerator-over-denominator scheme: the digits after the point become a numerator over base-to-the-power-of-their-count, and each output digit is produced by multiplying through and taking the quotient. If the numerator reaches zero, the fraction terminated and the digits end. If it has not reached zero within 32 digits, the output ends with an ellipsis and the page says why: many fractions simply have no finite form in the target base, and 0.1 — one tenth — is the famous example, endless in binary. A converter that prints a rounded 0.1 as 0.0001100110011 and stops is teaching a wrong fact; the ellipsis teaches the right one.',
+          'Validation names its findings: a digit that does not exist in the declared base is quoted in the error ("g" is not a digit in base 16), a second decimal point is refused, and the prefixes 0x, 0b and 0o are read when the base selector agrees with them. Underscores in the input are treated as spacing and ignored, because that is how long literals arrive out of code editors.',
+        ],
+      },
+      {
+        heading: 'The two\u2019s complement view',
+        paragraphs: [
+          'Switch it on, pick a width — 8, 16, 32 or 64 bits — and a negative value is shown the way two\u2019s complement hardware stores it: the value added to its magnitude lands exactly on the width\u2019s wrap point. Minus one at 8 bits is FF, at 16 it is FFFF, and the binary rows make the pattern readable digit by digit.',
+          'The view states its own edges instead of pretending: a magnitude that does not fit the chosen width says so and points at the wider one, and a fractional input says that complement is an integer view with no fractional form. Both are more useful than a wrapped-around answer the reader did not ask for.',
+        ],
+      },
+      {
+        heading: 'Reading the outputs',
+        paragraphs: [
+          'Every output row carries a copy button, and long binary and hex values are grouped in fours by default — a switch turns the grouping off when the raw string is what a form wants. The grouping is spacing only: the copied value follows the switch, so what lands on the clipboard is exactly what the row shows.',
+          'The digit ruler under the input names the valid digits for the current base, which settles the frequent confusion at the edges: base 36 spends the whole alphabet, base 16 stops at f, and a value pasted from a ticket that carries a g is not a hex value no matter what the ticket says.',
+        ],
+      },
+      {
+        heading: 'Limits, stated',
+        paragraphs: [
+          'The fractional budget is 32 digits, which covers every terminating case the everyday bases produce inside that budget and honestly ellipsizes the rest; it is not arbitrary-precision for repeating decimals, and the page says so rather than implying the digits continue forever. The two\u2019s complement view is a view, not an encoder: it shows a stored form, it does not write binary files.',
+          'Very long inputs — thousands of digits — are accepted and converted, at a pace your CPU sets, because BigInt arithmetic on huge integers is real work. The everyday cases answer faster than you can read.',
+        ],
+      },
+      {
+        heading: 'What happens to your content',
+        paragraphs: [
+          'The value is converted in this tab and held in the page only. There is no localStorage key, no session, no upload: close the tab and the value is gone. The sample buttons re-fill the input locally, and nothing on the page fetches anything after the page itself loads.',
+        ],
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------ html-to-markdown
+  'html-to-markdown': {
+    lede: [
+      'HTML to Markdown is the reverse direction of the site\u2019s Markdown exporter: Markdown Studio here turns Markdown into clean HTML, and this turns HTML — a scraped page, an exported document, a pasted email — back into Markdown you can edit. Paste the markup or drop an .html file and the Markdown re-renders on every keystroke.',
+      'The parsing runs on the browser\u2019s own DOM parser inside this tab: the markup is walked as nodes and rewritten as text, never injected anywhere. Nothing is stored and nothing is sent, which is the difference between pasting a private document here and pasting it into a converter that uploads it.',
+    ],
+    sections: [
+      {
+        heading: 'What converts, and to what',
+        paragraphs: [
+          'The everyday surface survives the trip intact. Headings keep their level (h1 through h6), bold and italic land as emphasis — asterisks or underscores, a switch — strikethrough lands as tildes, and inline code is backticked, doubling the backtick when the code itself contains one. Links keep their hrefs, and a link whose text equals its address collapses to an autolink, which is what the URL-shaped text should have been all along.',
+          'Lists convert with nesting: ordered lists number themselves (honoring a start attribute), unordered lists take your bullet character — dash, star or plus — and task-list checkboxes become [x] and [ ], the shape every Markdown renderer expects. Blockquotes prefix their lines and nest correctly. Code blocks become fenced blocks, with the language recovered from class="language-x" where a highlighter left it. Tables become GFM pipe rows, with the pipes inside cell text escaped so the table stays a table.',
+          'Images convert to their Markdown form with alt and title, under a switch — off drops them and keeps the alt text of nothing, on keeps the full ![alt](src) shape — and hard breaks inside paragraphs carry over as the two-space line ending Markdown specifies.',
+        ],
+      },
+      {
+        heading: 'How the parsing works',
+        paragraphs: [
+          'The browser\u2019s DOMParser reads the markup as a document — the same parser a page itself uses — and the converter walks that tree: block elements become blocks, inline elements run the inline rules, and text nodes are whitespace-normalized so a pretty-printed HTML source does not fill your Markdown with phantom blank space. Because the walk happens on parsed nodes, the raw markup is never injected into the page; the output is a plain string in a read-only box.',
+          'Script, style, noscript, template, SVG, MathML and iframes are dropped outright — they carry no prose and converting them would be noise. The container tags people paste constantly (div, span, section, article, main, header, footer, nav, figure, form and friends) unwrap to their content, so a page built of nested divs still comes out as its paragraphs and headings rather than as one flattened run-on.',
+          'HTML entities arrive decoded, because the parser does it: &amp; is an ampersand before the Markdown rules ever see it, and the output re-escapes only what Markdown itself needs escaped. The cleanup pass trims trailing spaces, collapses triple blank lines, and trims the ends, so the output reads like Markdown a person wrote.',
+        ],
+      },
+      {
+        heading: 'Step by step',
+        paragraphs: [
+          'Paste markup into the HTML box, or drop an .html or .htm file up to 2 MB — larger files are refused with that fact and pointed at the paste box, because a browser tab walking a gigabyte of nodes is a hang, not a feature. The Markdown box updates live as you type and as you change the options.',
+          'Set the three options where you can see them: bullet character, underscore versus asterisk emphasis, and whether images stay. Copy the result, or download it as converted.md when it is a file you want to keep. The counts line above the output tracks characters, words and lines as it changes.',
+        ],
+      },
+      {
+        heading: 'When this is the right tool',
+        paragraphs: [
+          'The recurring jobs: an exported document (Word\u2019s web export, Notion\u2019s HTML export, a CMS dump) that needs to live in a Markdown README; a scraped page whose prose you want in your notes without the tag soup; a newsletter you want to file as plain text with structure. In each case the alternative is doing the edits by hand or trusting an uploader with the document; here the whole trip happens in the tab.',
+          'For the reverse job — Markdown in, HTML out — the neighbor is [Markdown Studio](/markdown), which renders and exports clean HTML from the same shelf. The two tools meet in the middle: this unwinds HTML to Markdown, that one builds HTML from Markdown.',
+        ],
+      },
+      {
+        heading: 'Limits, stated on the page',
+        paragraphs: [
+          'The converter is a prose converter, not a browser: exotic inline tags unwrap to their text rather than being invented into Markdown, because there is no Markdown for a <marquee> and pretending otherwise corrupts documents. Forms convert as whatever readable text their labels hold. A table buried inside deeply nested layout divs converts fine — the walk unwraps the containers on the way down — but layout tricks that abuse tables for positioning come out as tables, which is what the bytes say they are.',
+          'Comments are dropped, attributes other than the ones the Markdown rules consume (href, src, alt, title, class language hints, checkbox state) are ignored, and the 2 MB file cap exists because the DOM walk is real work in a tab. The paste box has no cap, and for a giant document the browser\u2019s own patience is the only limit.',
+        ],
+      },
+      {
+        heading: 'What happens to your content',
+        paragraphs: [
+          'The markup is parsed and rewritten in this tab and nothing persists: no localStorage key, no session, no upload. The file you drop is read with file.text() and nothing else; closing the tab erases both sides of the conversion. Even the sample document is a string baked into the page, so loading it touches nothing outside your device.',
+        ],
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------ file-type
+  'file-type': {
+    lede: [
+      'File Type Identifier answers the question extensions answer badly: what is this file, really? Drop any file and two small windows of its bytes — the head, and the tail when the file is big enough to have a separate one — go through a signature table of forty-plus formats. The verdict line then compares what the bytes say against what the filename claims, including the case where there is no filename to claim anything.',
+      'The read is deliberately small: the first and last 64 KB are read into the tab and nothing else. A four-gigabyte file is checked as cheaply as a four-kilobyte one, and the file itself never fully loads.',
+    ],
+    sections: [
+      {
+        heading: 'Why the bytes beat the name',
+        paragraphs: [
+          'An extension is a convention, not a property: renaming vacation.jpg to report.pdf changes the name and changes nothing about the bytes. Every file format of consequence carries its identity in the bytes themselves — the first ones usually, the tail for containers that keep their directory at the end — and reading those bytes settles the question the name only guesses at. The three failures extensions produce are the cases this tool is built for: the download that arrived with no extension at all, the file whose extension is simply wrong, and the ZIP container wearing a costume, which is what every modern Office document, EPUB, JAR and APK is.',
+        ],
+      },
+      {
+        heading: 'How the identification works',
+        paragraphs: [
+          'The head window goes through the signature table: the two-byte and four-byte magics (JPEG\u2019s FF D8 FF, PNG\u2019s signature, GIF\u2019s two variants), the four-character codes at fixed offsets (RIFF forms for WebP, WAV and AVI, with the form named), the ISO base media family read by its ftyp brand — MP4, QuickTime, M4A, AVIF, HEIC are one container wearing five brands — and the EBML magic that separates WebM from Matroska by its DocType string. Text offsets are stated in the details, because a signature check you can verify is a signature check you can trust.',
+          'ZIP containers get the interesting treatment, because ZIP is the format everything hides inside. When the head shows the local file header, the tool reads the head and tail windows as text and looks for the parts that name the wearer: [Content_Types].xml with a word/ part is a DOCX, an xl/ part is an XLSX, a ppt/ part is a PPTX, an epub mimetype entry is an EPUB, a META-INF/MANIFEST.MF is a JAR, an AndroidManifest is an APK. When the window shows none of the known parts, the tool says ZIP archive and says why — the container was identified, the costume was not in the window. The window read is a heuristic and the page says so; a container with an unusual layout may sub-identify as plain ZIP, which is the honest answer for what was visible.',
+          'Files with no signature at all fall through to the all-text heuristic: if the head is readable, the tool distinguishes XML (declaration first), HTML (doctype or the html tag), JSON (braces first and a real parse inside the window — the parse either passes or the file is called plain text, not JSON) and plain text. If the head is not readable, the tool says no known signature rather than inventing one.',
+        ],
+      },
+      {
+        heading: 'The verdict line',
+        paragraphs: [
+          'The identification alone is half the answer; the other half is the comparison. The verdict line takes the filename\u2019s extension and the identified format and says one of three things: the bytes and the name agree, the name says one thing and the bytes do not back it up, or there is no extension to check against — which is exactly the case this tool exists for, and the case where the bytes are the only claim anyone has. A fourth verdict covers extensions outside the cross-check table, stating what was identified and leaving the judgment with you instead of pretending the table knows every extension ever used.',
+        ],
+      },
+      {
+        heading: 'Step by step',
+        paragraphs: [
+          'Drop any file on the zone, or load the sample — an extension-less PNG, generated from bytes baked into the page — to watch the pipeline answer without a name to lean on. The identification, the verdict and the hex dump appear together.',
+          'The hex dump shows the first 64 bytes with offsets and an ASCII gutter, which is the evidence the verdict stands on: you can see the %PDF- or the PK or the PNG signature yourself. Copy the report when a ticket or a colleague needs it — the report carries the name, the size in bytes, the identification, the extension and the dump, which is everything a support thread asks for and none of the file.',
+        ],
+      },
+      {
+        heading: 'Limits, stated',
+        paragraphs: [
+          'A signature check is a read, not a parse: the tool identifies the container, it does not open it. A corrupt JPEG still identifies as JPEG, because the signature is intact even when the image is not — which is the correct answer to "what is this file" and the wrong answer to "is this file good", and the page will not blur the two. The text heuristic reads 4 KB, so a JSON document larger than the window with a non-JSON tail still parses fine, and a text file whose head happens to be binary-looking (a byte-order mark followed by compressed content, say) is called what its head says it is.',
+          'The signature table covers the formats people actually meet and states its boundaries by omission: a format the table does not carry comes back as no known signature with the extension verdict doing the work. Deliberately absent: formats whose identification would require parsing rather than reading, and formats so rare the table entry would be a guess.',
+        ],
+      },
+      {
+        heading: 'What happens to your content',
+        paragraphs: [
+          'Two 64 KB windows are read into the tab, checked against the table, and shown in the dump. Nothing uploads, nothing persists — no localStorage key, no session — and the full file never loads at any point. Closing the tab erases the report; the file on your disk was read, not moved, not modified, not measured beyond the windows.',
+        ],
+      },
+    ],
+  },
+
 }

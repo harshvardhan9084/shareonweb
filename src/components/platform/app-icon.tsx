@@ -247,6 +247,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   contact: Contact,
   'calendar-plus': CalendarPlus,
   ruler: Ruler,
+  'file-search': FileSearch,
   binary: Binary,
   'volume-2': Volume2,
   speech: Speech,

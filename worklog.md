@@ -2814,3 +2814,44 @@ the corpus stopped performing its own honesty.
   the scattered calendar (Strip Nov 24, Repeat Rank Dec 6, LLM Dec 10, Web Scope Dec 16 visible in the stream),
   the Web Scope essay renders full serif column with byline "December 16, 2026 · 954 words", end matter carries
   the new sentence, pager labeled without caps, desktop and mobile screenshots checked, zero console errors.
+
+## Round 56 — Q10 ships: three tools found by counting, again (229 → 232)
+
+The improvement round continued the doctrine: count the shelves, fill the ones that are genuinely thin, refuse
+every candidate that would duplicate a job.
+
+- **Gap audit, not vibes:** the registry was dumped and counted again after Q9. The thinnest shelves were now
+  converters (8) and documents (8). Candidates died on contact with derived-not-duplicated: CSV→SQL, Markdown→HTML,
+  timestamps (epoch and Date Math Studio carry them), file splitting (File Workshop), data sizes (convert-units),
+  currency (needs a network, against the doctrine). Three jobs survived: number-base arithmetic (the binary tool
+  encodes text; nothing converts numbers between bases), the reverse direction of Markdown Studio's HTML export,
+  and "what is this file" when the extension lies or is missing.
+- **Base Converter** (/base-converter, converters 8 → 9): any base 2-36 in, the everyday four out live plus a
+  custom target; BigInt integers so 2^64-1 stays exact (verified in-browser: hex ffffffffffffffff); fractions under
+  an exact numerator-over-denominator scheme where 0.1 in binary ends with an ellipsis and a stated reason instead
+  of a hidden rounding; invalid digits named exactly ("z" is not a digit in base 16, verified); opt-in two's
+  complement at 8/16/32/64 with the verified -42 → ffffffd6 and its binary, and the too-wide case stated. Two
+  rendering bugs found and fixed during verification: the digit-grouping lookahead used (?!$) which mis-fires
+  mid-string, and a negative BigInt passed into a positive-only loop produced empty digits.
+- **HTML to Markdown** (/html-to-markdown, converters 9 → 10): the reverse direction of Markdown Studio's export.
+  Paste or drop .html (2 MB cap stated), live conversion through the browser's own DOMParser walked as nodes:
+  headings, emphasis with an asterisk/underscore switch, autolinks, nested ordered/unordered/task lists with
+  checkbox mapping, blockquotes with nesting, fenced code with language hints from class="language-x", GFM pipe
+  tables with pipes escaped (verified: a|b inside a cell), hr, hard breaks; script/style/svg dropped and container
+  tags unwrapped, all stated on the page. Verified: the sample document converts heading-for-heading, task items
+  carry their bullet marker, blockquotes lose their stray padding lines. SSR-safe: the conversion runs post-mount
+  because DOMParser does not exist during server render.
+- **File Type Identifier** (/file-type, documents 8 → 9): two 64 KB windows (head and tail; the whole file never
+  loads) against a 40-plus signature table — the ZIP family sub-identified by its parts (DOCX/XLSX/PPTX/EPUB/JAR/
+  APK/ODF named when the window shows them), MP4 by ftyp brand, WebM vs Matroska by DocType, PE by a real
+  e_lfanew check, and a no-signature text heuristic that separates JSON (with a real parse) from XML, HTML and
+  plain text. The verdict line compares bytes against the filename, including the no-extension case. Verified
+  in-browser with real bytes: test-file.pdf agrees, a PNG renamed to .pdf gets the mismatch verdict, a built ZIP
+  with a word/ part and [Content_Types].xml identifies as DOCX, and the built-in extension-less sample PNG shows
+  the PNG signature in the hex dump.
+- **Claims synced to behavior everywhere the number lives:** README headline and category table (232, documents 9,
+  converters 10), the three-lanes section (207 on-device / 12 one-stop / 13 live), the where-your-content essay's
+  "207 instant tools", and the GitHub repo description via API PATCH. llms.txt and sitemap-pages.xml derive —
+  verified showing 232 and all three new tools.
+- **Verified:** lint clean, typecheck clean, zero console errors on the three tool routes; every golden path above
+  exercised through the real page in a real browser.

@@ -239,6 +239,9 @@ const ReceiptTool = nextDynamic(() => import('@/components/instant/receipt-tool'
 const CsvViewTool = nextDynamic(() => import('@/components/instant/csv-view-tool').then((m) => m.CsvViewTool))
 const AspectRatioTool = nextDynamic(() => import('@/components/instant/aspect-ratio-tool').then((m) => m.AspectRatioTool))
 const SubnetCalcTool = nextDynamic(() => import('@/components/instant/subnet-calc-tool').then((m) => m.SubnetCalcTool))
+const BaseConverterTool = nextDynamic(() => import('@/components/instant/base-converter-tool').then((m) => m.BaseConverterTool))
+const HtmlToMarkdownTool = nextDynamic(() => import('@/components/instant/html-to-markdown-tool').then((m) => m.HtmlToMarkdownTool))
+const FileTypeTool = nextDynamic(() => import('@/components/instant/file-type-tool').then((m) => m.FileTypeTool))
 const KeyCodeTool = nextDynamic(() => import('@/components/instant/keycode-tool').then((m) => m.KeyCodeTool))
 const PurchaseOrderTool = nextDynamic(() => import('@/components/instant/purchase-order-tool').then((m) => m.PurchaseOrderTool))
 const BreakEvenTool = nextDynamic(() => import('@/components/instant/break-even-tool').then((m) => m.BreakEvenTool))
@@ -474,6 +477,9 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'csv-view': CsvViewTool,
   'aspect-ratio': AspectRatioTool,
   'subnet-calc': SubnetCalcTool,
+  'base-converter': BaseConverterTool,
+  'html-to-markdown': HtmlToMarkdownTool,
+  'file-type': FileTypeTool,
   'keycode': KeyCodeTool,
 }
 
