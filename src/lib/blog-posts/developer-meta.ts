@@ -9,7 +9,7 @@ export const developerMetaPosts: BlogPost[] = [
     slug: 'the-developer-bench',
     title: 'The developer bench: paste, inspect, move on',
     description:
-      'JSON, regex, SQL, APIs, JWTs, webhooks and test data: the tools I keep open in tabs all day, and the honest limits of doing that work inside a browser tab.',
+      'JSON, regex, SQL, APIs, JWTs, webhooks and test data: the tools I keep open in tabs all day, and the limits of doing that work inside a browser tab.',
     date: '2026-12-02',
     readingMinutes: 7,
     intro:
@@ -31,19 +31,19 @@ export const developerMetaPosts: BlogPost[] = [
       {
         heading: 'Regex, with a worker and a budget',
         paragraphs: [
-          'A pattern that works in your head and fails in production is one of the oldest stories in programming, which is why pattern testing belongs on the bench. [Regex Studio](/regex) tests JavaScript regex with highlighted matches, a group table, replace preview and a pattern library, and it runs the pattern inside a worker with a stated budget, so a catastrophic pattern cannot hang your tab. [Capture Groups](/capture-groups) lays out every match\u2019s groups in one table. The guardrails are the part worth noticing: the tools name their caps, a 20,000-match stop among them, instead of pretending every regex terminates.',
+          'A pattern that works in your head and fails in production is one of the oldest stories in programming, which is why pattern testing belongs on the bench. [Regex Studio](/regex) tests JavaScript regex with highlighted matches, a group table, replace preview and a pattern library, and it runs the pattern inside a worker with a stated budget, so a catastrophic pattern cannot hang your tab. [Capture Groups](/capture-groups) lays out every match\u2019s groups in one table. The guardrails matter most: the tools name their caps, a 20,000-match stop among them, instead of pretending every regex terminates.',
         ],
       },
       {
         heading: 'Queries, requests, tokens, schedules',
         paragraphs: [
-          'The heavier jobs each get a tool of their own, and each tool states its terms. [SQL Playground](/sql-playground) runs a real SQLite database in the tab: schema, queries with Ctrl/Cmd+Enter, CSV exports, nothing to install. The database is memory-only and the page says so, with a Download .sqlite button for the artifact. [API Tester](/api-tester) fires requests from your browser and is honest that CORS is CORS: it explains the browser\u2019s rules instead of promising to bypass them. [JWT Inspector](/jwt) decodes a token, reads its claims with the expiry in your local time, and verifies signatures in-tab. [Cron Studio](/cron) parses an expression into plain English and previews its next fire times. [Webhook Inspector](/webhook-inspector) is the one session tool on the bench: a live inbox that shows incoming requests as they arrive, headers and body, and the page says plainly that the room lives for 24 hours.',
+          'The heavier jobs each get a tool of their own, and each tool states its terms. [SQL Playground](/sql-playground) runs a real SQLite database in the tab: schema, queries with Ctrl/Cmd+Enter, CSV exports, nothing to install. The database is memory-only and the page says so, with a Download .sqlite button for the artifact. [API Tester](/api-tester) fires requests from your browser and explains the browser\u2019s CORS rules when a request comes back blocked, rather than promising a bypass. [JWT Inspector](/jwt) decodes a token, reads its claims with the expiry in your local time, and verifies signatures in-tab. [Cron Studio](/cron) parses an expression into plain English and previews its next fire times. [Webhook Inspector](/webhook-inspector) is the one session tool on the bench: a live inbox that shows incoming requests as they arrive, headers and body, and the page says plainly that the room lives for 24 hours.',
         ],
       },
       {
         heading: 'Test data and the bytes underneath',
         paragraphs: [
-          'Most of what gets pasted into a half-built feature is fake, and faking it honestly is its own job. [ID Generator](/uuid) makes UUID v4, UUID v7 and ULID in bulk, plus an inspector that decodes what an ID carries. [Fake Data Studio](/fake-data) and [Relational Data](/relational-data) generate realistic-looking, guaranteed-fake test records, reproducible from a seed, so the same bug can be reproduced on demand. [Placeholder Text Studio](/lorem) does filler the same honest way. The encodings sit next door: [URL Encode & Parse](/url-encode), whose errors name the exact broken %XX; [HTML Entities](/html-entities); [Binary & Hex Text Converter](/binary); and [Hex Viewer](/hex-view) for the bytes under it all.',
+          'Most of what gets pasted into a half-built feature is fake, and faking it well is its own job. [ID Generator](/uuid) makes UUID v4, UUID v7 and ULID in bulk, plus an inspector that decodes what an ID carries. [Fake Data Studio](/fake-data) and [Relational Data](/relational-data) generate realistic-looking, guaranteed-fake test records, reproducible from a seed, so the same bug can be reproduced on demand. [Placeholder Text Studio](/lorem) does filler the same way. The encodings sit next door: [URL Encode & Parse](/url-encode), whose errors name the exact broken %XX; [HTML Entities](/html-entities); [Binary & Hex Text Converter](/binary); and [Hex Viewer](/hex-view) for the bytes under it all.',
         ],
       },
       {
@@ -58,7 +58,7 @@ export const developerMetaPosts: BlogPost[] = [
         heading: 'Neighbors, and the ceiling',
         paragraphs: [
           'The bench plugs into the rest of the catalog more tightly than it first looks. The [HTML CSS JS Playground](/html-css-playground) is where my quick frontend experiments run: three panes, live preview in a sandboxed frame, a console bridge for your script\u2019s logs, run on demand. When an experiment touches data formats, the bench catches the output, and that loop is most of my working day. The crypto half of debugging (HMAC signatures for API debugging, 2FA codes from your own secret, checksums to verify a download) lives on [the security shelf](/themes/security), and [the security post](/blog/the-security-shelf) walks that shelf. [Your browser is a real computer](/blog/your-browser-is-a-real-computer) explains how a tab can run SQLite at all, [Install it, keep it offline](/blog/install-it-keep-it-offline) keeps the bench working when the network is not, and when you cannot remember which shelf a tool lives on, type the job into the search box; [the search post](/blog/search-that-matches-what-you-meant) is about why that works.',
-          'None of this turns a browser tab into a workstation, and the ceiling deserves naming before you find it. Nothing on the bench installs packages: the [SQL Playground](/sql-playground) runs a real SQLite engine, but a memory-only one, schema in, queries out, CSV export, no extensions and no server on the other side of it. The bench cannot run servers or daemons for you either; the closest it comes is the webhook inbox, which listens for you while the tab is open. The engines are the browser\u2019s own. Regex means JavaScript regex: most patterns port cleanly, the exotic ones may not. HTTP requests obey the browser\u2019s rules, CORS included, and the tool says so instead of promising otherwise. Persistence is per-page and stated where it exists; the bench is for the work in front of you, and archiving is somebody else\u2019s job. Those limits are the price of the bench\u2019s one unbreakable property, which is that what you paste stays in the tab. For a token, a customer record, or a dump of real user data, that trade is the whole point, and every tool on the bench makes it for you by default.',
+          'None of this turns a browser tab into a workstation; the ceiling follows. Nothing on the bench installs packages: the [SQL Playground](/sql-playground) runs a real SQLite engine, but a memory-only one, schema in, queries out, CSV export, no extensions and no server on the other side of it. The bench cannot run servers or daemons for you either; the closest it comes is the webhook inbox, which listens for you while the tab is open. The engines are the browser\u2019s own. Regex means JavaScript regex: most patterns port cleanly, the exotic ones may not. HTTP requests obey the browser\u2019s rules, CORS included, and the tool says so instead of promising otherwise. Persistence is per-page and stated where it exists; the bench is for the work in front of you, and archiving is somebody else\u2019s job. Those limits are the price of the bench\u2019s one unbreakable property, which is that what you paste stays in the tab. For a token, a customer record, or a dump of real user data, that trade is the reason the bench exists, and every tool on it holds that line by default.',
         ],
       },
     ],
@@ -76,7 +76,7 @@ export const developerMetaPosts: BlogPost[] = [
       {
         heading: 'Why "picture" finds an image tool',
         paragraphs: [
-          'Every tool in the registry carries intents, the phrases people actually type when they are stuck: "send files without uploading", "compress video resolution", "check jwt expiration", "every 5 minutes cron". The search matches against those phrases first, which is why a want gets you a tool instead of a word-frequency contest. I wrote about how strictly that rule is enforced in [How a tool ships](/blog/how-a-tool-ships): a candidate tool with no honest intent does not ship.',
+          'Every tool in the registry carries intents, the phrases people actually type when they are stuck: "send files without uploading", "compress video resolution", "check jwt expiration", "every 5 minutes cron". The search matches against those phrases first, which is why a want gets you a tool instead of a word-frequency contest. I wrote about how strictly that rule is enforced in [How a tool ships](/blog/how-a-tool-ships): a candidate tool whose intent nobody would type does not ship.',
           'The distinction outlives any one implementation, so it is worth stating plainly. Keyword matching asks which pages contain the letters you typed and hands the count back as a ranking. Intent matching asks which page is the answer to the sentence you would say to a colleague. The gap between those two is where catalog searches die: you type the human word ("picture") and the docs use the product word ("image"), and no amount of keyword counting bridges a vocabulary you were never told. Intents are written in the human\u2019s vocabulary first, then matched against yours.',
         ],
       },
@@ -119,16 +119,15 @@ export const developerMetaPosts: BlogPost[] = [
       {
         heading: 'What the search refuses to do',
         paragraphs: [
-          'The refusals came before the features, and they are the part I am proudest of. It does not watch you: the scoring runs in your tab, and the query is not stored by the search itself. The one place a query exists is the address of the results page, and that exists so a search can be shared and reopened. Nothing accumulates a profile of what people look for, because the search has nowhere to put one.',
-          'It does not pretend, either. When the top score sits below the honest-match bar, the results page relabels the count, "nearest" instead of "matches", so a weak hit is announced as a weak hit. When nothing matches at all, the page says so and hands you two doors: request the tool, or browse the catalog.',
-          'And it does not guess past what you typed. There is no spell-correction. Words get stemmed, synonyms get bridged, and if the key word is misspelled the bridge can fail, at which point the honest empty state is the feature. The search covers the catalog only; nothing on a results page reads your files.',
+          'The refusals came before the features, and they came first for a reason. It does not watch you: the scoring runs in your tab, and the query is not stored by the search itself. The one place a query exists is the address of the results page, and that exists so a search can be shared and reopened. Nothing accumulates a profile of what people look for, because the search has nowhere to put one.',
+          'It does not pretend, either. When the top score sits below the match bar, the results page relabels the count, "nearest" instead of "matches", so a weak hit is announced as a weak hit. When nothing matches at all, the page says so and hands you two doors: request the tool, or browse the catalog.',
+          'And it does not guess past what you typed. There is no spell-correction. Words get stemmed, synonyms get bridged, and if the key word is misspelled the bridge can fail, at which point the empty state is the feature. The search covers the catalog only; nothing on a results page reads your files.',
         ],
       },
       {
         heading: 'Who this changes the site for',
-        quote: 'The vocabulary you need is the one you already had.',
         paragraphs: [
-          'A person who has never heard of "ffmpeg" still types "turn my video into a gif" and lands on [GIF Studio](/gif); a person who has never heard of "vCard" types "contact card qr" and lands on [vCard & QR](/vcard). The vocabulary you need is the one you already had, and that is the whole standard I hold the search to. It is also why I keep writing intents before I write components: a component is no good to someone who cannot name it in their own words, and the intent line is where I find out whether I have.',
+          'A person who has never heard of "ffmpeg" still types "turn my video into a gif" and lands on [GIF Studio](/gif); a person who has never heard of "vCard" types "contact card qr" and lands on [vCard & QR](/vcard). The vocabulary you need is the one you already had, and that is the standard I hold the search to. It is also why I keep writing intents before I write components: a component is no good to someone who cannot name it in their own words, and the intent line is where I find out whether I have.',
         ],
       },
     ],
@@ -141,7 +140,7 @@ export const developerMetaPosts: BlogPost[] = [
     date: '2026-12-09',
     readingMinutes: 5,
     intro:
-      'There was a stretch when I could not answer a simple question about my own site: why does this tool sit on this shelf? The reason was inertia. For most of this site\u2019s life the shelves were inherited, category names left over from an earlier structure, stretched thinner as the catalog grew. When the inherited names stopped holding the catalog honestly, I threw them away and rebuilt every shelf from the tools themselves: every tool listed, read one by one, clustered by the job a person names when the tool is what they need. Eighteen categories came out of that pass, and every tool lives in exactly one.',
+      'There was a stretch when I could not answer a simple question about my own site: why does this tool sit on this shelf? The reason was inertia. For most of this site\u2019s life the shelves were inherited, category names left over from an earlier structure, stretched thinner as the catalog grew. When the inherited names stopped holding the catalog, I threw them away and rebuilt every shelf from the tools themselves: every tool listed, read one by one, clustered by the job a person names when the tool is what they need. Eighteen categories came out of that pass, and every tool lives in exactly one.',
     sections: [
       {
         heading: 'Shelves that answer to a sentence',
@@ -164,7 +163,6 @@ export const developerMetaPosts: BlogPost[] = [
       },
       {
         heading: 'Counts nobody typed by hand',
-        quote: 'A hand-written count is true the day it is typed and slowly becomes a lie.',
         paragraphs: [
           'Every number you see about the shelves comes out of one registry, the single list every tool lives in. A shelf page\u2019s headline counts the tools filed under it, computed at render time. The related-shelf badges on every shelf page run the same arithmetic, and the category counts on a results page run it again. Because a tool lives in exactly one shelf, the shelf counts add up to the catalog by construction.',
           'That derivation is why the counts can never drift: there is nothing to keep in sync. Move a tool to a different shelf and the old shelf\u2019s count drops, the new one rises, and the badges follow, because none of those numbers were typed by hand anywhere. The other way lies rot: a hand-written count is true the day it is typed and slowly becomes a lie. I would rather the number be computed than remembered.',
@@ -174,14 +172,14 @@ export const developerMetaPosts: BlogPost[] = [
         heading: 'The shelves I let stay thin',
         paragraphs: [
           'Some shelves carry eight tools where others carry more than fifteen, and the unevenness is load-bearing. A shelf stays thin when its jobs are already covered; padding it would mean two tools for one job, and two tools for one job is how catalogs rot. The working rule is derived-not-duplicated: a tool earns its slot by the job it covers, and a candidate that duplicates an existing job gets rejected no matter how easy it would be to write.',
-          'The clearest worked example is [The thin shelves: six tools, one rejection](/blog/q7-the-thin-shelves). A page-number stamper and a metadata editor for PDFs, a Roman-numeral converter, a transfer-time calculator, a color-blindness check for your own images, and an honest answer to "what is my screen resolution": six tools that each went to a shelf that genuinely lacked the job. One candidate, a second gradient generator, was rejected outright because the job was already covered. That rejection is the rule doing its work, and it is the post I would read first.',
+          'The clearest worked example is [The thin shelves: six tools, one rejection](/blog/q7-the-thin-shelves). A page-number stamper and a metadata editor for PDFs, a Roman-numeral converter, a transfer-time calculator, a color-blindness check for your own images, and a straight answer to "what is my screen resolution": six tools that each went to a shelf that genuinely lacked the job. One candidate, a second gradient generator, was rejected outright because the job was already covered. That rejection is the rule doing its work, and it is the post I would read first.',
         ],
       },
       {
         heading: 'The privacy sentence, computed like the counts',
         paragraphs: [
           'Each category page opens with a short first-person intro about how I group these tools and when to reach for them. Under it sits a data-flow sentence computed from the same registry: how many of the shelf\u2019s tools open live sessions between devices, how many run entirely on your own device, and, where it applies, how many make one named server stop. Because that sentence is derived from the tools actually filed on the shelf, it cannot flatter anyone; when a shelf\u2019s tools make a server stop, the count says so on the shelf.',
-          '[AI Tools](/themes/ai) is the shelf where this matters most, and its intro says it plainly: ten of the eleven tools make the stated gateway stop, and the one that does not runs its model entirely on your own device. A shelf that cannot say its own privacy sentence honestly does not get one that lies.',
+          '[AI Tools](/themes/ai) is the shelf where this matters most, and its intro says it plainly: ten of the eleven tools make the stated gateway stop, and the one that does not runs its model entirely on your own device.',
         ],
       },
       {
@@ -198,17 +196,16 @@ export const developerMetaPosts: BlogPost[] = [
     title: 'A web-syntax cheat sheet for Python and Kotlin developers',
     description:
       'HTML, CSS and JavaScript mapped onto habits you already have from Python and Kotlin: syntax first, one-line descriptions, runnable snippets, and no lectures anywhere.',
-    date: '2026-12-10',
+    date: '2026-12-14',
     readingMinutes: 6,
     intro:
       'A friend who codes in Python and Kotlin asked me for web syntax without the lectures: syntax, one-line descriptions, examples, and nothing that explains what a variable is. This post is that cheat sheet, tidied up. It assumes you already know what a variable, a function and a class are, so it maps the web trio onto what you know and skips the concepts you already own. One habit before anything else: keep the [HTML CSS JS Playground](/html-css-playground) open in a second tab and run every block as you read it, because web syntax is muscle memory, and reading alone builds none of it.',
     sections: [
       {
         heading: 'How to work through it: read, break, fix',
-        quote: 'The break teaches more than the clean run does.',
         paragraphs: [
           'A cheat sheet read cover to cover evaporates in days; one worked through with your hands stays. The loop has three beats. Read a block and say what you expect it to do. Run it: the [HTML CSS JS Playground](/html-css-playground) runs on demand and shows your script\u2019s logs through its console bridge. Then break it on purpose. Point a selector at an element that does not exist. Misspell a property. Drop an await. Add one closing tag too many. Read the error. Fix it. Run it again.',
-          'The break teaches more than the clean run does, because syntax you have only seen working is syntax you cannot debug. The first "Unexpected token" after a stray comma should happen on purpose, with the answer one move away, so the pattern files itself under "known" instead of "scary". Three habits keep the loop honest: change one thing at a time, because two changes make two mysteries; keep each snippet small, because a small failure names its cause and a big one hides it; and read the console from the bottom, where the newest line lands.',
+          'The break teaches more than the clean run does, because syntax you have only seen working is syntax you cannot debug. The first "Unexpected token" after a stray comma should happen on purpose, with the answer one move away, so the pattern files itself under "known" instead of "scary". Three habits keep the loop tight: change one thing at a time, because two changes make two mysteries; keep each snippet small, because a small failure names its cause and a big one hides it; and read the console from the bottom, where the newest line lands.',
         ],
       },
       {
@@ -270,7 +267,7 @@ export const developerMetaPosts: BlogPost[] = [
         paragraphs: [
           'The tree the browser builds from your tags is called the DOM, and JavaScript reads and rewrites it live. querySelector takes any CSS selector, the same selectors from the CSS section above, doing double duty.',
           'Events are the listener pattern you already know, wired to every element.',
-          'Async is the part that differs most from Python and Kotlin, and the part that matters most in the browser: everything network-shaped is asynchronous, and the syntax for waiting is async/await, same words as Python\u2019s, different runtime.',
+          'Async differs most from Python and Kotlin, and it matters most in the browser: everything network-shaped is asynchronous, and the syntax for waiting is async/await, same words as Python\u2019s, different runtime.',
         ],
         code: [
           'const box = document.querySelector(".box");   // first match (CSS selector)\nconst btn = document.getElementById("btn");\ndocument.querySelectorAll("p");               // all matches\n\nbox.textContent = "Hello";                    // text only, safe\nbox.innerHTML = "<b>Hello</b>";               // parses HTML — only with trusted input\nbox.style.color = "red";\nbox.classList.add("active");  box.classList.toggle("open");\n\ndocument.body.appendChild(newDiv);            // create + attach\ndiv.remove();                                 // detach',

@@ -4,10 +4,11 @@
 // developer-meta, workflows, owner) and this file assembles them. Claims
 // mirror actual behavior (the same rule that governs seo.ts).
 // Dates follow the owner's daily-calendar rule (R30): one post per day since
-// launch day 2026-11-22, no gaps. The Dec 13-17 stretch reads: the thin-shelves
-// essay on the 13th, then the four sibling-project essays consecutively, one
-// per day (LLM API Playground 14, Repeat Rank 15, Web Scope 16, Strip 17),
-// so the newest four posts in the feed are the sibling projects in a row.
+// launch day 2026-11-22, no gaps. The four sibling-project essays are spread
+// by exchange: Web Scope holds Dec 16, and Strip (Nov 24), Repeat Rank
+// (Dec 6) and LLM API Playground (Dec 10) sit on dates swapped with regular
+// posts (move-files, writing-tools, web-syntax-cheat-sheet), so the series
+// surfaces at wide, irregular intervals and never reads as a batch.
 // Rendered at /blog/<slug> with Article JSON-LD.
 //
 // Inline links: any paragraph, list item or intro may carry Markdown-style

@@ -69,7 +69,7 @@ export function BlogView() {
           nothing else needs to be. */}
       {MONTH_GROUPS.map((group) => (
         <section key={group.label} aria-label={group.label} className="mt-10">
-          <h2 className="font-serif text-[13px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          <h2 className="text-[13px] font-medium text-muted-foreground">
             {group.label}
           </h2>
           <div className="mt-2 divide-y divide-foreground/10">
@@ -88,7 +88,7 @@ export function BlogView() {
                     {post.title}
                   </a>
                 </h3>
-                <p className="mt-2 font-serif text-[15.5px] leading-[1.65] text-muted-foreground line-clamp-3">
+                <p className="mt-2 font-serif text-[15.5px] leading-[1.65] text-muted-foreground line-clamp-2">
                   {post.description}
                 </p>
               </article>
@@ -100,8 +100,8 @@ export function BlogView() {
       {/* The sign-off: who writes this, where to find the person. */}
       <footer className="mt-14 border-t border-foreground/15 pt-7">
         <p className="max-w-[62ch] font-serif text-[15.5px] italic leading-relaxed text-muted-foreground">
-          I am Harsh Vardhan. Everything here is written by me about software I
-          build and use, including the tools on{' '}
+          I am Harsh Vardhan. The essays here are about software I build and
+          use: the tools on{' '}
           <a
             {...spaAnchorProps('/', () => navigate({ name: 'home' }))}
             className="underline decoration-foreground/30 underline-offset-2 hover:decoration-foreground"

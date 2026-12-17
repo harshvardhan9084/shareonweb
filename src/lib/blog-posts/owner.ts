@@ -1,9 +1,11 @@
 // Owner-authored posts: the thin-shelves essay plus the four sibling-project
-// essays (Web Scope, LLM API Playground, Repeat Rank, Strip). The Dec 13-17
-// stretch reads: thin shelves on the 13th, then the sibling projects one per
-// day, consecutively, with Web Scope on the 16th. Every essay is written from
-// the project's own self-description and speaks as me (Harsh). Evergreen rules
-// apply: how things work, never when they changed.
+// essays (Web Scope, LLM API Playground, Repeat Rank, Strip). Web Scope holds
+// Dec 16; the other three siblings sit on dates exchanged with regular posts
+// (Strip Nov 24, Repeat Rank Dec 6, LLM API Playground Dec 10), so the series
+// surfaces at wide, irregular intervals instead of one consecutive block.
+// Every essay is written from the project's own self-description and speaks
+// as me (Harsh). Evergreen rules apply: how things work, never when they
+// changed.
 
 import type { BlogPost } from '../blog-types'
 
@@ -12,15 +14,14 @@ export const ownerPosts: BlogPost[] = [
     slug: 'q7-the-thin-shelves',
     title: 'The thin shelves: six tools and one rejection',
     description:
-      'A page-number stamper and a metadata editor for PDFs, a Roman-numeral converter, a transfer-time calculator, a color-blindness check for your own images, and the honest answer to what is my screen resolution.',
+      'A page-number stamper and a metadata editor for PDFs, a Roman-numeral converter, a transfer-time calculator, a color-blindness check for your own images, and a straight answer to what is my screen resolution.',
     date: '2026-12-13',
     readingMinutes: 4,
     intro:
-      'A catalog earns its trust at the thin shelves, not the full ones. PDF could compress, merge and split here, but it could not stamp page numbers. The converters could not tell you what XLVIII is in numbers. Design had nothing that shows how a color-blind visitor sees your image. So six tools went onto the thin shelves, and one candidate got rejected outright, which is the part I want you to read first.',
+      'A catalog earns its trust at the thin shelves, not the full ones. PDF could compress, merge and split here, but it could not stamp page numbers. The converters could not tell you what XLVIII is in numbers. Design had nothing that shows how a color-blind visitor sees your image. So six tools went onto the thin shelves, and one candidate got rejected outright.',
     sections: [
       {
         heading: 'The tool I did not build',
-        quote: 'A tool is judged by the job it covers, not the number it moves.',
         paragraphs: [
           'My first sketch for the design shelf was a gradient generator. Then I ran the check I run before writing any tool, and found that [CSS Style Studio](/css-tools) already draws gradients. Two tools for one job makes the count go up and the site get worse. That is how tool sites rot: a hundred pages that each do half of something, none of them worth bookmarking. The derived-not-duplicated rule exists exactly for that moment, so design got something the shelf genuinely lacked instead. Every candidate since has faced the same question: does this cover a job nobody else on the shelf covers?',
         ],
@@ -43,13 +44,13 @@ export const ownerPosts: BlogPost[] = [
         heading: 'The design check and the device readout',
         paragraphs: [
           '[Color Blind Simulator](/color-blind) runs your image through protanopia, deuteranopia and tritanopia plus grayscale, each panel beside the untouched original, each downloadable as a PNG. The math is the published Machado matrices in linear RGB, computed per pixel on your own Canvas. The page states plainly that the simulation is directional and not clinical: it is a design check, and you should see a doctor about your eyes, not a website.',
-          '[Screen Info](/screen-info) is the honest version of "what is my screen resolution". Screen, viewport, pixel ratio, the physical-pixel wallpaper hint, color depth, cores and memory where the browser exposes them. Everything reads after the page mounts, updates live as you resize, and is stored nowhere, because "what is my resolution" has never once needed a database.',
+          '[Screen Info](/screen-info) is the straight version of "what is my screen resolution". Screen, viewport, pixel ratio, the physical-pixel wallpaper hint, color depth, cores and memory where the browser exposes them. Everything reads after the page mounts, updates live as you resize, and is stored nowhere, because "what is my resolution" has never once needed a database.',
         ],
       },
       {
         heading: 'How the six pair with the rest of the shelf',
         paragraphs: [
-          'A thin-shelf tool earns its slot twice: once for the job it covers, once for the workflow it completes. Page Numbers finishes what the compress-merge-split trio starts, so a scanned stack goes in raw and comes out numbered, cleaned and ordered. Roman Numerals sits next to [the developer bench](/themes/developer). Transfer Time pairs with the file shelf: before moving something by [peer-to-peer share](/share), you can know whether it is a coffee break or a lunch break. Color Blind Simulator belongs to the design shelf as a pre-flight check before palettes ship, and Screen Info pairs with [what a website can see about you](/blog/what-a-website-can-see-about-you). Your device reads the web and the web reads your device; these are the two halves of that conversation.',
+          'A thin-shelf tool earns its slot twice: once for the job it covers, once for the workflow it completes. Page Numbers finishes what the compress-merge-split trio starts, so a scanned stack goes in raw and comes out numbered, cleaned and ordered. Roman Numerals sits next to [the developer bench](/themes/developer). Transfer Time pairs with the file shelf: before moving something by [peer-to-peer share](/share), you can know whether it is a coffee break or a lunch break. Color Blind Simulator belongs to the design shelf as a pre-flight check before a palette is committed, and Screen Info pairs with [what a website can see about you](/blog/what-a-website-can-see-about-you). Your device reads the web and the web reads your device; these are the two halves of that conversation.',
         ],
       },
       {
@@ -65,7 +66,7 @@ export const ownerPosts: BlogPost[] = [
     title: 'LLM API Playground: test an AI key without a terminal',
     description:
       'Paste a key, pick a provider, and test streaming, tool calling, structured output and latency straight from the browser. Requests go browser to provider; the key stays on your device.',
-    date: '2026-12-14',
+    date: '2026-12-10',
     readingMinutes: 6,
     intro:
       'Every AI key I have ever been handed came with the same ritual. Find the docs. Paste a cURL command into a terminal. Watch it fail because the endpoint wants max_completion_tokens instead of max_tokens. Re-read the auth section. Try again. [LLM API Playground](https://harshvardhan9084.github.io/llm-api-playground/) is my answer to that ritual: paste a key, pick a provider, start testing, all in one tab, with nothing to install and no analytics watching you do it.',
@@ -73,7 +74,7 @@ export const ownerPosts: BlogPost[] = [
       {
         heading: 'Which models actually work',
         paragraphs: [
-          'The first question with any key is which models it can reach. The playground fetches the model list, then runs a live probe, a tiny real request to each model, and marks every one as working, rate-limited or billing-blocked, unavailable, or error. Pick from the dropdown and go. The probes are honest about their cost: each one is a genuine 16-token request against your quota, the site says so, and the probe ceiling stays low by default for providers that expose hundreds of models. A dropdown that says forty models work beats a docs page that says "most models" every time.',
+          'The first question with any key is which models it can reach. The playground fetches the model list, then runs a live probe, a tiny real request to each model, and marks every one as working, rate-limited or billing-blocked, unavailable, or error. Pick from the dropdown and go. The probes cost real quota: each one is a genuine 16-token request, the site says so, and the probe ceiling stays low by default for providers that expose hundreds of models. A dropdown that says forty models work beats a docs page that says "most models" every time.',
         ],
       },
       {
@@ -116,7 +117,7 @@ export const ownerPosts: BlogPost[] = [
       {
         heading: 'The limits, stated where you will read them',
         paragraphs: [
-          'Some providers block browser requests outright with CORS, and when that happens you see a network-or-CORS message. It is the provider\u2019s setting, and no client-side tool can or should bypass it. Probes spend real quota, as stated. Provider APIs drift, which is why extra_body exists and why the raw response is always one glance away. None of these are bugs I plan to fix. They are the edges of doing this honestly from a web page, written where you will actually read them.',
+          'Some providers block browser requests outright with CORS, and when that happens you see a network-or-CORS message. It is the provider\u2019s setting, and no client-side tool can or should bypass it. Probes spend real quota, as stated. Provider APIs drift, which is why extra_body exists and why the raw response is always one glance away. None of these are bugs I plan to fix. They are the edges of doing this from a web page at all, written where you will actually read them.',
         ],
       },
       {
@@ -132,7 +133,7 @@ export const ownerPosts: BlogPost[] = [
     title: 'Repeat Rank, my second site: exam guesswork, quantified',
     description:
       'AKTU previous-year papers parsed question by question since 2007, ranked by how often they genuinely come back, with the year-wise proof shown and an AI teacher that explains in English or Hinglish.',
-    date: '2026-12-15',
+    date: '2026-12-06',
     readingMinutes: 5,
     intro:
       'I built ShareOnWeb because too many tools demand an upload for a job the browser can do. I built my second site, [Repeat Rank](https://repeatrank.com), because too many students study from guesswork. Every AKTU student already knows the papers repeat. The "imp questions" circulate as photocopied booklets and Telegram PDFs, seniors swear by them, and the whole thing runs on faith. Nobody ever quantified it. Repeat Rank parses every previous-year paper into a question-level database, matches the repeats across years, and turns the pattern into a ranked, receipt-backed score, for every subject, free.',
@@ -141,19 +142,19 @@ export const ownerPosts: BlogPost[] = [
         heading: 'What it actually does',
         quote: 'Where the booklet says trust me, Repeat Rank says here are the years.',
         paragraphs: [
-          'Every PYQ from 2007 to 2026 is parsed question by question, then matched across years and scored by how often it genuinely reappears. That covers B.Tech, B.Pharm, MBA and MCA, the four courses across roughly 50 streams that AKTU\u2019s 750+ affiliated colleges teach. Every rank carries its year-wise proof, because a rank without receipts is just a vibe. "Asked 6x since 2019, with 2021, 2022 (x2), 2025, 2026" sits right under the question, with an RR score beside it. The booklet says trust me. Repeat Rank says here are the years.',
+          'Every PYQ from 2007 to 2026 is parsed question by question, then matched across years and scored by how often it genuinely reappears. That covers B.Tech, B.Pharm, MBA and MCA, the four courses across roughly 50 streams that AKTU\u2019s 750+ affiliated colleges teach. Every rank carries its year-wise proof: "Asked 6x since 2019, with 2021, 2022 (x2), 2025, 2026" sits right under the question, with an RR score beside it.',
         ],
       },
       {
         heading: 'How the pattern is measured',
         paragraphs: [
-          'The pipeline is worth understanding, because the receipt is the product. Each paper is broken into individual questions, not page ranges, questions, and each question becomes a row that remembers its exam, year, semester and subject. Matching runs across the whole database: when the same question surface appears in multiple years, those rows bind into one ranked entry whose score grows with each genuine reappearance. The proof travels with the rank, so the number on screen and the evidence for it never live in different places. A score you cannot audit is a horoscope, and students have enough of those already.',
+          'The pipeline is worth understanding, because the proof is the product. Each paper is broken into individual questions, not page ranges, questions, and each question becomes a row that remembers its exam, year, semester and subject. Matching runs across the whole database: when the same question surface appears in multiple years, those rows bind into one ranked entry whose score grows with each genuine reappearance. The proof travels with the rank, so the number on screen and the evidence for it never live in different places. A score you cannot audit is a horoscope, and students have enough of those already.',
         ],
       },
       {
         heading: 'Six tools on one engine',
         paragraphs: [
-          'The score is the headline, but the engine powers a full study set. The Next Predicted Paper is generated in AKTU\u2019s exact format, section structure, marks distribution, internal choices, sampled from the highest-probability questions and framed honestly as a high-probability practice set, never a guarantee. The classic Important Questions lists are data-backed instead of guesswork, weighted by marks, so you know what an 8-marker needs versus a 2-marker. The raw PYQ archive is browsable by year, semester and subject, free PDFs, no login walls. And Kal Paper Hai is the night-before cram pack: the tightest set of highest-repetition questions ordered by expected marks return per hour of study, built for the 2 a.m. panic we have all been through.',
+          'The score is the headline, but the engine powers a full study set. The Next Predicted Paper is generated in AKTU\u2019s exact format, section structure, marks distribution, internal choices, sampled from the highest-probability questions and framed as a high-probability practice set, never a guarantee. The classic Important Questions lists are data-backed instead of guesswork, weighted by marks, so you know what an 8-marker needs versus a 2-marker. The raw PYQ archive is browsable by year, semester and subject, free PDFs, no login walls. And Kal Paper Hai is the night-before cram pack: the tightest set of highest-repetition questions ordered by expected marks return per hour of study, built for the 2 a.m. panic we have all been through.',
         ],
       },
       {
@@ -171,13 +172,13 @@ export const ownerPosts: BlogPost[] = [
       {
         heading: 'Why I built it the same way as this site',
         paragraphs: [
-          'The two sites share a spine. Receipts over vibes: Repeat Rank shows the year-wise proof under every rank the way ShareOnWeb\u2019s tools show the honest limit under every claim. Free with no gate: every feature costs Rs 0, forever, the same way these tools run with no account. Honesty about edges: the predicted paper is practice, not a promise, the same way [the AI shelf here](/themes/ai) states exactly where your text goes. I would rather ship a tool that says what it cannot do than one that implies everything.',
+          'The two sites share a spine. Proof under every claim: Repeat Rank shows the year-wise evidence under every rank the way ShareOnWeb\u2019s tools state their limits on the page. Free with no gate: every feature costs Rs 0, forever, the same way these tools run with no account. Edges on the record: the predicted paper is practice, not a promise, the same way [the AI shelf here](/themes/ai) states exactly where your text goes. I would rather ship a tool that says what it cannot do than one that implies everything.',
         ],
       },
       {
         heading: 'If you know a student',
         paragraphs: [
-          'Repeat Rank opens course by course, free for every student, at [repeatrank.com](https://repeatrank.com). Pick a subject and look at any ranked question\u2019s receipts; the exam-week workflow that pairs it with this site is in [Built for exam week](/blog/built-for-exam-week), and my code lives on [GitHub](https://github.com/harshvardhan9084). If you know an AKTU student drowning in an unranked "imp questions" PDF, send them the link. That PDF is 19 years of repetition with the pattern still buried in it, and the pattern is the whole point.',
+          'Repeat Rank opens course by course, free for every student, at [repeatrank.com](https://repeatrank.com). Pick a subject and look at any ranked question\u2019s year list; the exam-week workflow that pairs it with this site is in [Built for exam week](/blog/built-for-exam-week), and my code lives on [GitHub](https://github.com/harshvardhan9084). If you know an AKTU student drowning in an unranked "imp questions" PDF, send them the link. That PDF is 19 years of repetition with the pattern still buried in it; the whole site exists to dig the pattern out.',
         ],
       },
     ],
@@ -186,18 +187,17 @@ export const ownerPosts: BlogPost[] = [
     slug: 'web-scope-instrument-panel-for-your-device',
     title: 'Web Scope: your device, measured, in plain language',
     description:
-      'One page that reads out everything your browser honestly knows about your machine: 376 parameters, a live frame-timing trace, zero network requests. Open source, and every number shows the API path it came from.',
+      'One page that reads out everything your browser can see about your machine: 376 parameters, a live frame-timing trace, zero network requests. Open source, and every number shows the API path it came from.',
     date: '2026-12-16',
     readingMinutes: 6,
     intro:
-      'My laptop has an About screen. My phone has one. The browser, the place I actually spend the working day, collects hundreds of signals about the machine it runs on and shows me almost none of them. When I wanted to know what my browser could honestly see, the answer was a spec sheet and a console. I found that ridiculous, so I built [Web Scope](https://harshvardhan9084.github.io/web-scope): one readable page that measures your device, live, in plain language, and keeps everything on it.',
+      'My laptop has an About screen. My phone has one. The browser, the place I actually spend the working day, collects hundreds of signals about the machine it runs on and shows me almost none of them. When I wanted to know what my browser could see, the answer was a spec sheet and a console. I found that ridiculous, so I built [Web Scope](https://harshvardhan9084.github.io/web-scope): one readable page that measures your device, live, in plain language, and keeps everything on it.',
     sections: [
       {
         heading: 'What is on the panel',
-        quote: 'An instrument that hides how it measured something is just a rumor generator.',
         paragraphs: [
           'Web Scope reads 376 parameters across 21 categories. Platform and engine build, the screen and how it refreshes, what the GPU reports about itself through both WebGL and WebGPU, battery state, which cameras and microphones are attached, codec and DRM support, the network class and round-trip time, storage quotas, the local font sweep, timezone and locale, permission states, passkey support. A few of these have obvious answers. Most do not, and a couple surprised me after ten years of building for the web.',
-          'Every value on the page carries three things beside it: a name a person can read, the raw API path the number came from, and a short note about the quirks. The API path is the part I care about most. An instrument that hides how it measured something is just a rumor generator, so I put the receipt next to every reading. If Web Scope tells you your display runs at 120 Hz, you can click through to the exact call that counted the frames.',
+          'Every value on the page carries three things beside it: a name a person can read, the raw API path the number came from, and a short note about the quirks. The API path matters most. An instrument that hides how it measured something is a rumor generator, so the raw call sits next to every reading. If Web Scope tells you your display runs at 120 Hz, you can click through to the exact call that counted the frames.',
         ],
       },
       {
@@ -223,13 +223,13 @@ export const ownerPosts: BlogPost[] = [
       {
         heading: 'A measurement page should not scream at you',
         paragraphs: [
-          'The genre this page belongs to has a bad habit: red banners announcing that you have been fingerprinted, as if the browser knowing its own screen size were a breach. Web Scope is deliberately calm. Values carry neutral status labels, quirks get honest notes, and nothing is framed as a warning, because everything the page shows is information every site you visit already receives. The only difference is direction. Here it is shown to you instead of about you. The receiving end of that exchange is covered in [what a website can see about you](/blog/what-a-website-can-see-about-you); Web Scope is the same facts held up to a mirror.',
+          'The genre this page belongs to has a bad habit: red banners announcing that you have been fingerprinted, as if the browser knowing its own screen size were a breach. Web Scope is deliberately calm. Values carry neutral status labels, quirks get plain notes, and nothing is framed as a warning, because everything the page shows is information every site you visit already receives. The only difference is direction. Here it is shown to you instead of about you. The receiving end of that exchange is covered in [what a website can see about you](/blog/what-a-website-can-see-about-you); Web Scope is the same facts held up to a mirror.',
         ],
       },
       {
         heading: 'Who actually uses it',
         paragraphs: [
-          'QA engineers filing a device report for a rendering bug. Support desks tired of asking which browser someone has and getting "the internet one". Developers chasing a quirk that only shows up on one GPU or one refresh rate. Buyer\u2019s-doubt moments: is this laptop panel actually 120 Hz, does this browser really support passkeys here. And the simply curious, which turned out to be the largest group and the honest reason I built it. The answer to "what exactly is my browser doing" should not require reading a spec sheet first.',
+          'QA engineers filing a device report for a rendering bug. Support desks tired of asking which browser someone has and getting "the internet one". Developers chasing a quirk that only shows up on one GPU or one refresh rate. Buyer\u2019s-doubt moments: is this laptop panel actually 120 Hz, does this browser really support passkeys here. And the simply curious, who turned out to be the largest group and the reason I built it at all. The answer to "what exactly is my browser doing" should not require reading a spec sheet first.',
         ],
       },
       {
@@ -245,7 +245,7 @@ export const ownerPosts: BlogPost[] = [
     title: 'Strip: one long strip of tiny games',
     description:
       'An endless strip of tiny games: scroll, play for half a minute, scroll again. Around 52 cartridges across seven families, no ads, no accounts, no server; saves, trophies and the Daily Pick all live on your own device.',
-    date: '2026-12-17',
+    date: '2026-11-24',
     readingMinutes: 6,
     intro:
       'The tiny games I liked were all trapped inside big apps. One game, five popups, an ad every two minutes, and a login screen asking for my email before it let me pop a single balloon. [Strip](https://harshvardhan9084.github.io/strip) is my answer to that: one dark little page, an endless strip of cartridges, scroll down and the next game slides in. Get bored, scroll again. That is the entire tutorial, and it fits in one sentence on purpose.',
@@ -253,14 +253,13 @@ export const ownerPosts: BlogPost[] = [
       {
         heading: 'The strip is the design',
         paragraphs: [
-          'You scroll, a game shows up, you play for half a minute, you scroll again. The name is literal. Around 52 cartridges sit on the strip, and they sort into honest families. The classics: Snake, Mini 2048, Mini Sudoku, Minesweeper, Breakout, Pong Duel, Slide Puzzle, Lights Out, Memory Match, Blockfall, Whack-a-Mole, XOX. Quick hits: Reaction Time, Type Speed, Color Snap, Balloon Pop, Stack Tower, Plinko, Rhythm Tap. Slow burns: Tower Defense, Kingdom, Trading Post, Ant Colony, Garden, Tiny Aquarium, Artillery Duel. Puzzles: Code Breaker, Crate Push, Drop Four, Unscramble, Quick Trivia. Words and cards: Lexicle, Blackjack 21, played with virtual chips only, no real money ever. Dice and nerve: Dice Pig, five turns of bank-the-pot-before-the-1-burns-it. Toys and fidgets with something real to do: Kaleidoscope, Etch Pad, Tone Pad, Breathe, Color Lab. Every cartridge gives something back, whether a score, a save, a skill, or something worth looking at.',
+          'You scroll, a game shows up, you play for half a minute, you scroll again. The name is literal. Around 52 cartridges sit on the strip, and they sort into loose families. The classics: Snake, Mini 2048, Mini Sudoku, Minesweeper, Breakout, Pong Duel, Slide Puzzle, Lights Out, Memory Match, Blockfall, Whack-a-Mole, XOX. Quick hits: Reaction Time, Type Speed, Color Snap, Balloon Pop, Stack Tower, Plinko, Rhythm Tap. Slow burns: Tower Defense, Kingdom, Trading Post, Ant Colony, Garden, Tiny Aquarium, Artillery Duel. Puzzles: Code Breaker, Crate Push, Drop Four, Unscramble, Quick Trivia. Words and cards: Lexicle, Blackjack 21, played with virtual chips only, no real money ever. Dice and nerve: Dice Pig, five turns of bank-the-pot-before-the-1-burns-it. Toys and fidgets with something real to do: Kaleidoscope, Etch Pad, Tone Pad, Breathe, Color Lab. Every cartridge gives something back, whether a score, a save, a skill, or something worth looking at.',
         ],
       },
       {
         heading: 'One meta-game underneath',
-        quote: 'A trophy is a conversation between you and the shelf.',
         paragraphs: [
-          'Everything feeds a single XP system: settling a run, a new best, a trophy, the Daily Pick, even pinning a favorite pays a floating chip. Crossing a level boundary triggers a full-screen ceremony and a new title on the way from FRESH FOAM through BUTTON TESTER toward ARCADE IMMORTAL. The economy is built so browsing cannot out-farm playing: settle XP caps per day, and a "new best" only pays when the best actually got better. The trophy case shows the three trophies you are nearest to with honest progress bars, because "almost there" is the strongest pull there is. Event trophies, the night-owl hours and record revisits, are never faked into percentages they do not have.',
+          'Everything feeds a single XP system: settling a run, a new best, a trophy, the Daily Pick, even pinning a favorite pays a floating chip. Crossing a level boundary triggers a full-screen ceremony and a new title on the way from FRESH FOAM through BUTTON TESTER toward ARCADE IMMORTAL. The economy is built so browsing cannot out-farm playing: settle XP caps per day, and a "new best" only pays when the best actually got better. The trophy case shows the three trophies you are nearest to, with progress bars on the real distance, because "almost there" is the strongest pull there is. Event trophies, the night-owl hours and record revisits, are never faked into percentages they do not have.',
         ],
       },
       {
@@ -272,7 +271,7 @@ export const ownerPosts: BlogPost[] = [
       {
         heading: 'Your saves are yours',
         paragraphs: [
-          'Scores, saves, trophies, streaks and XP live on your device. I cannot see them and neither can anyone else, because there is no server to see them on. Settings carries the exit door too: export everything as one JSON file, import it on any device, and pick up exactly where you left off, with device settings staying put on import. The honest scope of every convenience is written next to it. The daily nudge is a local notification that only functions while the app is open; there is no push server, and if you revoke its permission in the browser, the settings page says so instead of pretending the nudge still works. No leaderboards, no streak-shaming. A trophy is a conversation between you and the shelf.',
+          'Scores, saves, trophies, streaks and XP live on your device. I cannot see them and neither can anyone else, because there is no server to see them on. Settings carries the exit door too: export everything as one JSON file, import it on any device, and pick up exactly where you left off, with device settings staying put on import. The scope of every convenience is written next to it. The daily nudge is a local notification that only functions while the app is open; there is no push server, and if you revoke its permission in the browser, the settings page says so instead of pretending the nudge still works. No leaderboards, no streak-shaming. A trophy is a conversation between you and the shelf.',
         ],
       },
       {
@@ -284,13 +283,13 @@ export const ownerPosts: BlogPost[] = [
       {
         heading: 'Comfort is a setting',
         paragraphs: [
-          'Fullscreen leads the controls, then one master volume for everything, haptic strength with three levels that demos itself when you tap, on-screen hop arrows with a left-handed flip, keep-screen-awake for long runs, and interface sounds kept separate from game audio. CRT skins (ICE frost-blue, Amber, Green phosphor, Violet) re-tint the entire console in one tap while games keep their own colors, and the chassis comes in DARK, OLED or LIGHT, with OLED being the true-black battery saver. The cartridge you are on wears a sparkline of your recent plays beside your best, and games that count moves or seconds show a visible "fewer wins" note so a downward line reads correctly. A chart that lies about the direction of improvement is worse than no chart.',
+          'Fullscreen leads the controls, then one master volume for everything, haptic strength with three levels that demos itself when you tap, on-screen hop arrows with a left-handed flip, keep-screen-awake for long runs, and interface sounds kept separate from game audio. CRT skins (ICE frost-blue, Amber, Green phosphor, Violet) re-tint the entire console in one tap while games keep their own colors, and the chassis comes in DARK, OLED or LIGHT, with OLED being the true-black battery saver. The cartridge you are on wears a sparkline of your recent plays beside your best, and games that count moves or seconds show a visible "fewer wins" note so a downward line reads correctly.',
         ],
       },
       {
         heading: 'Why it lives next to this site',
         paragraphs: [
-          'Strip shares ShareOnWeb\u2019s spine: the work happens on your device, nothing watches, nothing gates, and the honest version of the limits is on the page. Where this site says a file never leaves your tab, Strip says a high score never leaves your device. Same architecture, joystick attached. The PWA mechanics are the same ones [install it, keep it offline](/blog/install-it-keep-it-offline) walks through for the tools here. Open [the strip](https://harshvardhan9084.github.io/strip), scroll once, and see which cartridge catches you. My code is on [GitHub](https://github.com/harshvardhan9084) if you want to see how the console is wired.',
+          'Strip shares ShareOnWeb\u2019s spine: the work happens on your device, nothing watches, nothing gates, and the limits are written on the page. Where this site says a file never leaves your tab, Strip says a high score never leaves your device. Same architecture, joystick attached. The PWA mechanics are the same ones [install it, keep it offline](/blog/install-it-keep-it-offline) walks through for the tools here. Open [the strip](https://harshvardhan9084.github.io/strip), scroll once, and see which cartridge catches you. My code is on [GitHub](https://github.com/harshvardhan9084) if you want to see how the console is wired.',
         ],
       },
     ],

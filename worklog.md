@@ -2773,3 +2773,44 @@ candidate that would duplicate a job.
   12×5 with the quoted comma row intact, numeric sort confirmed (12 before 18, where a string sort would lie),
   search filters 12 → 4 rows, keycode reads real presses into the log. lint clean, typecheck clean, zero console
   errors.
+
+## Round 55 — the sibling essays scattered by date exchange, the corpus de-ticked, the blog pages quieted
+
+The owner's ruling: the four sibling-project essays must never read as a batch. Web Scope holds Dec 16; the other
+three sit on dates exchanged with regular posts, and the prose itself went through the humanizer's tells list until
+the corpus stopped performing its own honesty.
+
+- **Date exchange (the owner's explicit instruction):** three 1:1 swaps — Strip ↔ move-files-phone-to-laptop
+  (Strip → Nov 24, move-files → Dec 17), Repeat Rank ↔ writing-tools-that-read-your-writing (Repeat Rank → Dec 6,
+  writing-tools → Dec 15), LLM API Playground ↔ web-syntax-cheat-sheet (LLM → Dec 10, cheat sheet → Dec 14).
+  Web Scope stays Dec 16 untouched. The sibling gaps are now 12 / 4 / 6 days — wide, irregular, no two adjacent,
+  and the newest post in the feed is a regular essay, not a project one. The exchange also improved the in-world
+  chronology: Repeat Rank (Dec 6) now sits the day after Built for exam week (Dec 5), which links to it; LLM API
+  Playground (Dec 10) lands in the developer stretch; all four siblings' outbound blog links now point at earlier
+  posts. POSTS verified: 26 posts, 26 unique dates, one per day, no gaps.
+- **The honesty-performance purged:** "honest/honestly/honesty" ran 61 occurrences across 26 essays — the corpus
+  kept telling the reader it was honest, which is exactly the tell the owner named. Now zero. Each site got a
+  plain-sentence replacement that keeps the claim ("a before/after verdict either way", "the limits are printed on
+  the page", "names the one thing it cannot guarantee"). The receipts metaphor kept only inside the Repeat Rank
+  essay, where it is the product's own language (the literal paper receipts in the paperwork essay are untouched).
+- **Manufactured profundity removed:** 13 of 17 pull quotes deleted — every remaining quote earned its place (4
+  total), and the nine cases where a section's pull quote was repeated verbatim inside its own paragraph were
+  de-duplicated (the web-scope "rumor generator" line, the RR booklet line, the exam-hall line, the break-teaches
+  line and the rest now appear once). Staged-candor openers cut ("which is the part I want you to read first",
+  "the part I am proudest of", "A confession from my early days", "The verdict is the part I insist on"), the
+  "the whole point/deal/scheme/story" closer family reduced from ten to three, and repeated cross-essay formulas
+  varied ("printed on the page rather than discovered by a hang" no longer appears twice).
+- **The self-defense sentences are gone:** the essay end matter no longer says "I write every essay here myself"
+  and the index sign-off no longer says "Everything here is written by me" — protesting the suspicion was itself
+  the offense. The end matter now reads "Harsh Vardhan builds the software described here." with the RSS/about/
+  GitHub links.
+- **Design aligned with DESIGN.md:** the blog chrome violated the locked system — tracked uppercase caps are
+  banned ("No tracked caps anywhere"), and the month headers and pager labels carried them; both now render as
+  quiet sentence-case body-face labels. Body ink went from alpha-muted (foreground/85) to full foreground per the
+  7:1 contrast target, index excerpts clamp at two lines instead of three, and the index sign-off sentence was
+  rewritten without the protest. The serif reading column stays: it is the essay surface's face.
+- **Verified:** rg sweeps — honest* zero across the corpus, receipts only where the product speaks, evergreen
+  vocabulary clean, 4 pull quotes total. lint clean, typecheck clean. agent-browser on dev:3000 — /blog renders
+  the scattered calendar (Strip Nov 24, Repeat Rank Dec 6, LLM Dec 10, Web Scope Dec 16 visible in the stream),
+  the Web Scope essay renders full serif column with byline "December 16, 2026 · 954 words", end matter carries
+  the new sentence, pager labeled without caps, desktop and mobile screenshots checked, zero console errors.

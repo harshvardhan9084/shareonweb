@@ -21,7 +21,7 @@ export interface BlogPost {
   title: string
   description: string
   /** ISO date, the day the post occupies on the one-post-per-day calendar
-   * (launch 2026-11-22 → today). */
+   * (launch 2026-11-22 onward). */
   date: string
   readingMinutes: number
   intro: string

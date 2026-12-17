@@ -1,6 +1,7 @@
 // Workflows: four posts that follow a job end to end. How a tool ships,
 // exam week, an editing pass, and a month of one-person-business paperwork.
-// Each post keeps its original slug, title and date.
+// Each post keeps its original slug and title; dates follow the owner's
+// calendar, including the exchanges with the sibling-project essays.
 
 import type { BlogPost } from '../blog-types'
 
@@ -45,9 +46,9 @@ export const workflowsPosts: BlogPost[] = [
           'The registry entry catches invented intents. A card built on phrases nobody types makes the tool unfindable and its tagline a guess.',
           'The component catches the half-job: a component that handles the tidy demo input and chokes on the messy real one. The gate is doing the whole job on the worst input.',
           'The instant slot catches the orphan. Without a real URL at /<tool>, the tool is code with no address, unreachable and unsharable.',
-          'The article catches the scope lie. When the sentence "what this tool will not do" cannot be written honestly, the tool promises more than it does.',
+          'The article catches the scope lie. When the sentence "what this tool will not do" cannot be written without lying, the tool promises more than it does.',
           'The SEO copy catches the bait. A search title promising one thing over a page delivering another is a broken promise with a ranking, so the copy is hand-tuned from the tool\u2019s actual behavior.',
-          'The FAQs catch invented behavior. Every answer must be checkable against the live page in ten seconds, which keeps the mirrored FAQPage structured data honest.',
+          'The FAQs catch invented behavior. Every answer must be checkable against the live page in ten seconds, which keeps the mirrored FAQPage structured data matching the page.',
           'The OG card catches the gray box. For most people the share card is the first sight of a tool, and a missing one makes a real product look like a dead link.',
           'The offline plan catches the tunnel. A page that opens online and dies offline breaks the promise the whole site is built on, and coverage in the service worker is what keeps it true.',
         ],
@@ -76,7 +77,7 @@ export const workflowsPosts: BlogPost[] = [
         heading: 'Watch a candidate fail, then come back',
         quote: 'Easy and wanted are different words.',
         paragraphs: [
-          'Take a generic candidate, the utility that sounds obvious for an afternoon. Gate one asks its question before any code exists: what would a stuck person type to find it? If the honest answer is "nothing in particular", the candidate dies there, and that is the cheapest death available in software. The registry exists so those two words never get confused. If the intent survives, the likeliest next death is at the article. The component is finished, the demo input behaves, and the sentence that has to say what the tool will not do refuses to be written. I have sat in exactly that spot, holding a finished component in one hand and a blank article section in the other, and the blank section was the one telling the truth: the honest sentence is "it only works when the input arrives clean", and the tool\u2019s entire job is cleaning up input that does not. That failure is the good kind. The component widens until it handles the input it was invented for, the article gets written truthfully, and the tool goes through all eight gates at once, the whole door or nothing.',
+          'Take a generic candidate, the utility that sounds obvious for an afternoon. Gate one asks its question before any code exists: what would a stuck person type to find it? If the answer is "nothing in particular", the candidate dies there, and that is the cheapest death available in software. The registry exists so those two words never get confused. If the intent survives, the likeliest next death is at the article. The component is finished, the demo input behaves, and the sentence that has to say what the tool will not do refuses to be written. I have sat in exactly that spot, holding a finished component in one hand and a blank article section in the other, and the blank section was the one telling the truth: the sentence it wants is "it only works when the input arrives clean", and the tool\u2019s entire job is cleaning up input that does not. That failure is the good kind. The component widens until it handles the input it was invented for, the article gets written, and the tool goes through all eight gates at once, the whole door or nothing.',
         ],
       },
     ],
@@ -94,12 +95,11 @@ export const workflowsPosts: BlogPost[] = [
       {
         heading: 'Getting quizzed by your own notes',
         paragraphs: [
-          '[AI Flashcard Generator](/flashcards) turns notes into recall-testing cards. Flip them in the tab, or export CSV for Anki when you want the long loop. [Quiz Generator](/quiz-generator) pastes your notes into a multiple-choice quiz you take right here, because answering with the source closed is the only recall that counts. Both are honest about being one gateway pass for the generation and entirely local study loops after that.',
+          '[AI Flashcard Generator](/flashcards) turns notes into recall-testing cards. Flip them in the tab, or export CSV for Anki when you want the long loop. [Quiz Generator](/quiz-generator) pastes your notes into a multiple-choice quiz you take right here, because answering with the source closed is the only recall that counts. Both are one gateway pass for the generation and entirely local study loops after that.',
         ],
       },
       {
         heading: 'The papers and the math',
-        quote: 'An answer without the steps does not survive the exam hall.',
         paragraphs: [
           '[Citation Generator](/citation-generator) formats APA, MLA, Chicago and IEEE references correctly, in-text forms included, and it is the fully local formatter: no network code in it at all. [Math Solver](/math-solver) gives step-by-step solutions with the working shown, because an answer without the steps does not survive the exam hall. For the paperwork side of a course, [Grade Calculator](/grade) runs the "what do I need on the final" solver and GPA on the 4.0 scale, formulas printed.',
         ],
@@ -107,13 +107,13 @@ export const workflowsPosts: BlogPost[] = [
       {
         heading: 'The part students skip',
         paragraphs: [
-          '[Study Planner](/study-planner) takes subjects in and an exam date in, and returns a day-by-day plan with spaced revision. The schedule is the part students actually skip, which is exactly why it exists as a tool here. For the reading pile, [AI Document Summarizer](/doc-summarizer) takes a TL;DR, key points and the "so what" from PDFs, DOCX or pasted text, and [Chat with PDF](/chat-with-pdf) answers questions strictly from the document. Never from the internet: that is the only way a study answer can be trusted.',
+          '[Study Planner](/study-planner) takes subjects in and an exam date in, and returns a day-by-day plan with spaced revision. The schedule is what students actually skip, which is why the tool exists. For the reading pile, [AI Document Summarizer](/doc-summarizer) takes a TL;DR, key points and the "so what" from PDFs, DOCX or pasted text, and [Chat with PDF](/chat-with-pdf) answers questions strictly from the document. Never from the internet: that is the only way a study answer can be trusted.',
         ],
       },
       {
         heading: 'The week before, day by day',
         paragraphs: [
-          'Start at t-7. Put the subjects into [Study Planner](/study-planner) with a weight for how heavy each topic is, a confidence for how well you already know it, the exam date and the hours you can honestly give. What comes back is a day-by-day plan: weak topics first with the longer blocks, every topic scheduled a second, lighter pass days later, and a buffer day before the exam. Tick sessions off as they finish; the progress bar keeps the score, and the plan regenerates whenever the syllabus moves.',
+          'Start at t-7. Put the subjects into [Study Planner](/study-planner) with a weight for how heavy each topic is, a confidence for how well you already know it, the exam date and the hours you can give. What comes back is a day-by-day plan: weak topics first with the longer blocks, every topic scheduled a second, lighter pass days later, and a buffer day before the exam. Tick sessions off as they finish; the progress bar keeps the score, and the plan regenerates whenever the syllabus moves.',
           'From t-6 to t-4, build the recall material while the notes are fresh. [AI Flashcard Generator](/flashcards) works best chapter by chapter rather than in one giant run over the whole syllabus: smaller decks get made, checked and exported to CSV for Anki while one heroic run is still generating. [Quiz Generator](/quiz-generator) takes the same notes as a multiple-choice quiz you answer in the tab, without the source open.',
           't-3 to t-2 is the reading pile. [AI Document Summarizer](/doc-summarizer) takes the TL;DR, key points and the "so what" from PDFs, DOCX or pasted text, and [Chat with PDF](/chat-with-pdf) answers questions strictly from the document, never from the internet, which is the only way a study answer can be trusted. [Math Solver](/math-solver) checks your practice working step by step while there is still time to fix a method.',
           't-1 and t-0 are the buffer day the planner put there and the morning it leads into, spent on the second pass it scheduled. Shuffle the flashcards into spaced-repetition order, retake the quiz on the topics that scored worst, flip cards instead of rereading chapters. The morning of the exam is for recall. New input can wait.',
@@ -129,13 +129,13 @@ export const workflowsPosts: BlogPost[] = [
       {
         heading: 'Built for the basement',
         paragraphs: [
-          'Exam season concentrates the worst network conditions of the year. Mine were the basement, the midnight hostel corridor and the data pack, and the shelf is built around all three. [Study Planner](/study-planner), [Timer Studio](/timer), [Citation Generator](/citation-generator) and [Grade Calculator](/grade) have no network code in them at all, so airplane mode changes nothing. The tools with a model in the loop need one pass through the gateway, and the honest strategy is to batch it: generate the decks and the quizzes while the wifi is up, then study, flip, answer, check, repeat, with the radio off. Every tool page also caches itself the first time you open it, so the pages themselves open offline from then on; the details are in [Install it, keep it offline](/blog/install-it-keep-it-offline).',
+          'Exam season concentrates the worst network conditions of the year. Mine were the basement, the midnight hostel corridor and the data pack, and the shelf is built around all three. [Study Planner](/study-planner), [Timer Studio](/timer), [Citation Generator](/citation-generator) and [Grade Calculator](/grade) have no network code in them at all, so airplane mode changes nothing. The tools with a model in the loop need one pass through the gateway, and the sensible strategy is to batch it: generate the decks and the quizzes while the wifi is up, then study, flip, answer, check, repeat, with the radio off. Every tool page also caches itself the first time you open it, so the pages themselves open offline from then on; the details are in [Install it, keep it offline](/blog/install-it-keep-it-offline).',
         ],
       },
       {
         heading: 'The second site I built for exam week',
         paragraphs: [
-          'If your exam week is an AKTU one, Dr. A.P.J. Abdul Kalam Technical University and its 750+ affiliated colleges, I built a second site for you. [Repeat Rank](https://repeatrank.com) parses years of previous papers question by question, matches the repeats across years, and scores how often each question truly comes back, receipts shown: "Asked 6x since 2019", year by year. It builds a predicted practice paper in AKTU\u2019s format, honestly framed as high-probability practice and never a guarantee, keeps the full PYQ archive browsable, and has a night-before cram mode for the 2 a.m. panic. The AI teacher on it explains in English or Hinglish until it clicks, and every feature is free for students. The full story is in [Repeat Rank: my second site, built for the exam week](/blog/repeat-rank-my-second-site).',
+          'If your exam week is an AKTU one, Dr. A.P.J. Abdul Kalam Technical University and its 750+ affiliated colleges, I built a second site for you. [Repeat Rank](https://repeatrank.com) parses years of previous papers question by question, matches the repeats across years, and scores how often each question truly comes back, with the years shown: "Asked 6x since 2019", one line each. It builds a predicted practice paper in AKTU\u2019s format, framed as high-probability practice and never a guarantee, keeps the full PYQ archive browsable, and has a night-before cram mode for the 2 a.m. panic. The AI teacher on it explains in English or Hinglish until it clicks, and every feature is free for students. The full story is in [Repeat Rank: my second site, built for the exam week](/blog/repeat-rank-my-second-site).',
           'That is the second site. This one still carries the week itself: flashcards that export to Anki, quizzes that test recall, citations that format, math that shows its work, a plan that spaces the revision, and every one states plainly where your notes go when you run it. If you are staring at a syllabus and a date, the planner is where both go, and it will do the worrying about the order.',
         ],
       },
@@ -146,7 +146,7 @@ export const workflowsPosts: BlogPost[] = [
     title: 'Writing tools that read your writing back to you',
     description:
       'Counters that know the real SMS math, six readability formulas with their limits stated, diffs that export patches, and the invisible characters that follow text home from other apps.',
-    date: '2026-12-06',
+    date: '2026-12-15',
     readingMinutes: 6,
     intro:
       'A form once rejected a token I had pasted from a chat app, and it looked identical to the one I typed by hand. I spent the better part of an hour finding the zero-width joiner hiding between two characters, a character with no width and more than enough power to ruin an evening. That evening is a big part of why the [text shelf](/themes/text) exists: small tools that read your writing back to you, all local, all instant, built for the draft that grew past its limit, the post copied out of a doc with invisible passengers, and the two versions of a paragraph you cannot tell apart.',
@@ -175,14 +175,14 @@ export const workflowsPosts: BlogPost[] = [
       {
         heading: 'Comparing, cleaning and the invisible hunt',
         paragraphs: [
-          '[Text Diff](/diff) is the tool I open when "small edit" turns into a rewrite. It compares two texts line by line, shows exactly which words moved, and exports a patch that applies. [Overlap Checker](/overlap-check) compares two texts for shared phrases and similarity, stated honestly as a heuristic self-check and never a plagiarism verdict. [Accent Remover](/accent-remover) straightens smart quotes and dashes and normalizes ellipsis live, with a change list, and [Case Converter](/case-convert) walks camelCase, snake_case and kebab with the same visible token split.',
+          '[Text Diff](/diff) is the tool I open when "small edit" turns into a rewrite. It compares two texts line by line, shows exactly which words moved, and exports a patch that applies. [Overlap Checker](/overlap-check) compares two texts for shared phrases and similarity, a heuristic self-check and never a plagiarism verdict. [Accent Remover](/accent-remover) straightens smart quotes and dashes and normalizes ellipsis live, with a change list, and [Case Converter](/case-convert) walks camelCase, snake_case and kebab with the same visible token split.',
           '[Unicode Inspector](/unicode-inspector) earns its own paragraph. It shows every character in a paste and catches the invisible ones that follow text home from other apps: zero-width joiners, direction marks, the homoglyphs that make a pasted token fail validation an hour after it looked identical. It is the tool I wish I had opened that evening, and the tool I wish every developer knew about before their first mysterious whitespace bug.',
         ],
       },
       {
         heading: 'Dressing words up and down',
         paragraphs: [
-          '[Markdown Studio](/markdown) writes Markdown with live preview, a table generator and clean HTML export, rendered by a built-in engine that escapes raw HTML by default, which is the safe default. [Font Changer](/font-changer) turns plain text into the Unicode styles bios and usernames use, with the honest limits named. [Emoji Translator](/emoji-translator) adds emoji to everyday words from a small, built-in dictionary, [Hashtag Generator](/hashtag-generator) ranks suggestions from your own words with no trending data and no network call, and [Hashtag Remover](/hashtag-remover) strips them three ways without touching URL fragments.',
+          '[Markdown Studio](/markdown) writes Markdown with live preview, a table generator and clean HTML export, rendered by a built-in engine that escapes raw HTML by default, which is the safe default. [Font Changer](/font-changer) turns plain text into the Unicode styles bios and usernames use, with the limits named. [Emoji Translator](/emoji-translator) adds emoji to everyday words from a small, built-in dictionary, [Hashtag Generator](/hashtag-generator) ranks suggestions from your own words with no trending data and no network call, and [Hashtag Remover](/hashtag-remover) strips them three ways without touching URL fragments.',
         ],
       },
       {
@@ -193,9 +193,8 @@ export const workflowsPosts: BlogPost[] = [
       },
       {
         heading: 'Where the numbers stop',
-        quote: 'Clear nonsense can score beautifully.',
         paragraphs: [
-          'A counting tool reads surfaces: lengths, counts, frequencies, formula scores. It cannot tell you whether the argument lands, whether the sentence is true, whether the joke works or a transition earns its paragraph break. The formulas have sharper limits than their precision suggests. [Readability Panel](/readability) computes syllables from a documented vowel-group heuristic, and the page says so: the scores are close enough for trend, not for phonetics, and weakest on short texts. Flesch reading ease rewards short words and short sentences, which means clear nonsense can score beautifully; a high score is evidence the prose is easy to move through, and nothing more. [Overlap Checker](/overlap-check) is described on its own page as a heuristic self-check, shared phrases and similarity, never a plagiarism verdict, and keyword density describes what a text repeats without judging whether the repeating was any good. These tools hold the mirror, and the mirror does not write.',
+          'A counting tool reads surfaces: lengths, counts, frequencies, formula scores. It cannot tell you whether the argument lands, whether the sentence is true, whether the joke works or a transition earns its paragraph break. The formulas have sharper limits than their precision suggests. [Readability Panel](/readability) computes syllables from a documented vowel-group heuristic, and the page says so: the scores are close enough for trend, not for phonetics, and weakest on short texts. Flesch reading ease rewards short words and short sentences, which means clear nonsense can score beautifully; a high score is evidence the prose is easy to move through, and nothing more. [Overlap Checker](/overlap-check) is described on its own page as a heuristic self-check, shared phrases and similarity, never a plagiarism verdict, and keyword density describes what a text repeats without judging whether the repeating was any good. These tools hold the mirror.',
         ],
       },
     ],
@@ -233,22 +232,21 @@ export const workflowsPosts: BlogPost[] = [
       },
       {
         heading: 'Break-even in plain numbers',
-        quote: 'Nobody sells two-thirds of a chair.',
         paragraphs: [
           'A profit-and-loss statement scores what already happened. The interesting question is the one it cannot answer: how much has to sell before the losses stop? [Break-even Calculator](/break-even) plans what has not happened yet, and the math is plain enough to run with your fingers. Fixed costs 20,000 a month. Price 800 a unit, variable cost 300. Each sale contributes 500 toward the fixed costs, the contribution margin, so the losses stop at 40 units and 32,000 of revenue. Add expected sales of 55 and it projects 7,500 of profit and a margin of safety of 15 units: sales can fall that far before the profit does.',
-          'The honesty sits in the details. The break-even comes in whole units, and the honest answer is always the next unit up, because nobody sells two-thirds of a chair. If the variable cost meets or passes the price, the page says plainly that no break-even exists and every extra unit digs deeper. The assumptions are printed on the page: linear pricing, one product, no capacity limits, a first map rather than a forecast. There is a crossover chart of fixed cost, total cost and revenue meeting at the point, and a 50/100/150 percent table for watching the loss narrow, vanish and flip.',
+          'The caveats sit in the details. The break-even comes in whole units, and the answer is always the next unit up, because nobody sells two-thirds of a chair. If the variable cost meets or passes the price, the page says plainly that no break-even exists and every extra unit digs deeper. The assumptions are printed on the page: linear pricing, one product, no capacity limits, a first map rather than a forecast. There is a crossover chart of fixed cost, total cost and revenue meeting at the point, and a 50/100/150 percent table for watching the loss narrow, vanish and flip.',
         ],
       },
       {
         heading: 'A QR where the money lands',
         paragraphs: [
-          'Paper carries numbers a payer has to retype; a QR carries them for you. [QR Studio](/qr) builds the payloads paperwork actually wants: a UPI payment intent that opens in GPay, PhonePe, Paytm and bank apps, a vCard contact card, or a plain link to a payment page. The raw payload is always shown beside the code so you can verify it before it goes on paper, a contrast checker warns before you print something unscannable, and the download comes as a PNG or a vector SVG. One honest seam: the invoice form prints what its fields hold, so the QR is generated beside it and travels with the sheet, pasted into the layout or sent alongside. I wrote about the codes worth their ink in [QR codes that earn their ink](/blog/qr-codes-that-earn-their-ink).',
+          'Paper carries numbers a payer has to retype; a QR carries them for you. [QR Studio](/qr) builds the payloads paperwork actually wants: a UPI payment intent that opens in GPay, PhonePe, Paytm and bank apps, a vCard contact card, or a plain link to a payment page. The raw payload is always shown beside the code so you can verify it before it goes on paper, a contrast checker warns before you print something unscannable, and the download comes as a PNG or a vector SVG. One seam to know about: the invoice form prints what its fields hold, so the QR is generated beside it and travels with the sheet, pasted into the layout or sent alongside. I wrote about the codes worth their ink in [QR codes that earn their ink](/blog/qr-codes-that-earn-their-ink).',
         ],
       },
       {
         heading: 'The calendar, the CV and the spreadsheet',
         paragraphs: [
-          '[Appointment Scheduler](/appointment-scheduler) defines services, cuts the day into slots, and sends .ics invites your calendar actually accepts, with floating times versus UTC handled honestly. [Resume Builder](/resume) builds an ATS-friendly resume with a live A4 preview, themes and print-perfect PDF, autosaved only in your browser, never uploaded. When a client asks for the formal version of a promise, [Proposal Builder](/proposal-builder) fills a form into a client proposal you print or save as PDF, stated honestly as a printable local template, not AI.',
+          '[Appointment Scheduler](/appointment-scheduler) defines services, cuts the day into slots, and sends .ics invites your calendar actually accepts, with floating times versus UTC handled in the open. [Resume Builder](/resume) builds an ATS-friendly resume with a live A4 preview, themes and print-perfect PDF, autosaved only in your browser, never uploaded. When a client asks for the formal version of a promise, [Proposal Builder](/proposal-builder) fills a form into a client proposal you print or save as PDF, a printable local template with no model involved.',
           'Every business has the one spreadsheet that runs it. [Spreadsheet Studio](/spreadsheet) opens xlsx or CSV, edits cells, runs formulas, pivots, finds and replaces, and exports: a real spreadsheet that never uploads your file. And when a number needs to cross into a legal document, [Number to Words](/number-to-words) writes figures as words for cheques and contracts, "Rupees and paise", lakh/crore or million/billion, with the cheque line ready to copy.',
         ],
       },

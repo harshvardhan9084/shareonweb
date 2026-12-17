@@ -30,22 +30,21 @@ export const mediaPosts: BlogPost[] = [
       },
       {
         heading: 'Compression, with a verdict instead of a cheer',
-        quote: 'A compressor that always says "saved 60%" is lying to someone.',
         paragraphs: [
-          '[PDF Compressor](/compress-pdf) shrinks files by rasterizing pages at your chosen scale and JPEG quality and rebuilding the file with pdf-lib, and it gives an honest before/after verdict either way. The verdict is the part I insist on. Some PDFs are already text-tight and will not shrink; a vector-heavy file can even come out larger, and the result card names that outcome and recommends keeping the original. The trade is stated before you run anything: rasterized pages are images, so text stops being selectable and searchable, while the print dimensions stay and only the pixel density changes.',
+          '[PDF Compressor](/compress-pdf) shrinks files by rasterizing pages at your chosen scale and JPEG quality and rebuilding the file with pdf-lib, and it gives a before/after verdict either way. Some PDFs are already text-tight and will not shrink; a vector-heavy file can even come out larger, and the result card names that outcome and recommends keeping the original. The trade is stated before you run anything: rasterized pages are images, so text stops being selectable and searchable, while the print dimensions stay and only the pixel density changes.',
         ],
       },
       {
         heading: 'Page numbers and the author field',
         paragraphs: [
-          'Two jobs live in the file\u2019s quiet corners, and each earned its own page. [Page Numbers](/pdf-page-numbers) stamps numbering onto every page with pdf-lib: four formats, from a plain "1" through a dash-flanked style to "Page 1 of N" and "1/N"; six positions on a top-or-bottom, left-center-right grid; a start count; an option to skip the cover; and a cap that stamps only the first N pages. The preview is your own first page with the exact stamp position overlaid, so every choice is checkable before export. [PDF Metadata](/pdf-metadata) opens the document-info dictionary the honest way: title, author, subject, keywords, creator, producer and the two dates, all eight fields shown and editable, with a Blank-all switch that empties everything at once for a clean copy. It is the tool for the moment a PDF still names its old author and you would rather it did not.',
+          'Two jobs live in the file\u2019s quiet corners, and each earned its own page. [Page Numbers](/pdf-page-numbers) stamps numbering onto every page with pdf-lib: four formats, from a plain "1" through a dash-flanked style to "Page 1 of N" and "1/N"; six positions on a top-or-bottom, left-center-right grid; a start count; an option to skip the cover; and a cap that stamps only the first N pages. The preview is your own first page with the exact stamp position overlaid, so every choice is checkable before export. [PDF Metadata](/pdf-metadata) opens the document-info dictionary: title, author, subject, keywords, creator, producer and the two dates, all eight fields shown and editable, with a Blank-all switch that empties everything at once for a clean copy. It is the tool for the moment a PDF still names its old author and you would rather it did not.',
         ],
       },
       {
         heading: 'Conversions in both directions, plus the reading step',
         paragraphs: [
           '[PDF to Image Studio](/pdf-to-image) renders every page to PNG or JPG at 1×, 2× or 3× scale, with pdf.js doing the rendering locally, each page previewed and a ZIP for the whole set. [Images to PDF](/images-to-pdf) goes the other way: photos and scans become one ordered PDF, A4 or Letter, margins included, and phone photos arrive straight-side-up because EXIF rotation is applied before embedding. [PDF Text Extractor](/pdf-text) pulls every word out per page, copyable and downloadable as .txt, which is the job you would otherwise install a desktop app for.',
-          'For the "what does this actually say" moment there is [PDF Viewer](/pdf-view): page navigation, zoom, rotation and full-document search that lists matching pages with hit counts, with the document staying on your device the whole time. Password-protected files are refused honestly, with the reason. And for the sign-it-back step, [Signature Studio](/signature) draws or types a signature and exports a trimmed transparent PNG sized for documents, drawn in the tab, uploaded nowhere.',
+          'For the "what does this actually say" moment there is [PDF Viewer](/pdf-view): page navigation, zoom, rotation and full-document search that lists matching pages with hit counts, with the document staying on your device the whole time. Password-protected files are refused, with the reason. And for the sign-it-back step, [Signature Studio](/signature) draws or types a signature and exports a trimmed transparent PNG sized for documents, drawn in the tab, uploaded nowhere.',
         ],
       },
       {
@@ -55,9 +54,9 @@ export const mediaPosts: BlogPost[] = [
         ],
       },
       {
-        heading: 'Where the honest caps sit',
+        heading: 'Where the caps sit',
         paragraphs: [
-          'The toolkit refuses files over 100 MB, and that limit is stated on the page rather than discovered by a hang; the compressor caps a run at 100 pages. Anything under the cap is a local job: the work runs at your disk\u2019s speed, on your CPU, and the bytes never make a round trip. The boundaries deserve the same honesty. The text extractor detects a scanned, image-only PDF and says so plainly, because when the words live in pictures, [OCR Studio](/ocr-studio) is the one that reads them, with Tesseract running locally in twelve languages. That is real recognition, though no tool on this shelf will invent document structure the page does not have. Rasterized compression makes text unsearchable. A password-protected file stops the viewer at the door. That is the trade I chose for the whole [PDF shelf](/themes/pdf): every capability stated, every limit on the page, and the [viewers shelf](/themes/viewers) next door for the files you only need to read. My relative\u2019s forty scanned pages never left her laptop, by the way, and that detail is the only part of the story I actually care about.',
+          'The toolkit refuses files over 100 MB, and that limit is on the page before you meet it; the compressor caps a run at 100 pages. Anything under the cap is a local job: the work runs at your disk\u2019s speed, on your CPU, and the bytes never make a round trip. The boundaries behave the same way. The text extractor detects a scanned, image-only PDF and says so plainly, because when the words live in pictures, [OCR Studio](/ocr-studio) is the one that reads them, with Tesseract running locally in twelve languages. That is real recognition, though no tool on this shelf will invent document structure the page does not have. Rasterized compression makes text unsearchable. A password-protected file stops the viewer at the door. That is the trade I chose for the whole [PDF shelf](/themes/pdf): every capability stated, every limit on the page, and the [viewers shelf](/themes/viewers) next door for the files you only need to read. My relative\u2019s forty scanned pages never left her laptop, by the way, and that detail is the only part of the story I actually care about.',
         ],
       },
     ],
@@ -76,7 +75,7 @@ export const mediaPosts: BlogPost[] = [
         heading: 'The single-file toolkit, and its two very different jobs',
         paragraphs: [
           '[Image Toolkit](/image) is the editor I reach for when the pile is really one photo with several complaints: compress with a target size in KB, convert, resize, crop with a draggable box, rotate finely, flip, pixelate, turn black & white, in a batch, locally, instantly. A live preview re-renders the first image with your current settings on every tweak, so the result you see is the file you save, and the compare view shows the real byte saving beside it.',
-          'Inside that one page sit two jobs that deserve to be kept apart. Resizing changes the pixels: fewer pixels, smaller file, and detail that is gone is gone. That is the right move when a portal wants 1200 pixels wide and your phone produces 4000. Recompressing keeps every pixel and re-encodes harder: the image looks the same at a glance and weighs less, the right move when the dimensions are fine and a size limit is the problem. Doing one when you need the other wastes quality; shrinking a JPEG through two lossy passes is how photos turn into mush. That is why the toolkit keeps the modes separate, and why compress mode aims at an exact target size in KB instead of a quality guess. Direction matters too, because enlarging creates no new detail: [Image Upscaler](/upscaler) enlarges 2×, 3× or 4× with stepped resampling, doubling in stages because that preserves far more than one giant jump, and it describes itself honestly as careful resampling and sharpening, with no invented detail.',
+          'Inside that one page sit two jobs that deserve to be kept apart. Resizing changes the pixels: fewer pixels, smaller file, and detail that is gone is gone. That is the right move when a portal wants 1200 pixels wide and your phone produces 4000. Recompressing keeps every pixel and re-encodes harder: the image looks the same at a glance and weighs less, the right move when the dimensions are fine and a size limit is the problem. Doing one when you need the other wastes quality; shrinking a JPEG through two lossy passes is how photos turn into mush. That is why the toolkit keeps the modes separate, and why compress mode aims at an exact target size in KB instead of a quality guess. Direction matters too, because enlarging creates no new detail: [Image Upscaler](/upscaler) enlarges 2×, 3× or 4× with stepped resampling, doubling in stages because that preserves far more than one giant jump, and it describes itself as careful resampling and sharpening, with no invented detail.',
         ],
       },
       {
@@ -88,7 +87,7 @@ export const mediaPosts: BlogPost[] = [
       {
         heading: 'The batch pair',
         paragraphs: [
-          '[Batch Resize](/batch-resize) brings a whole pile to one size in one local pass: fit, pad, crop or stretch, with honest byte deltas so you see what each file actually saved. [Batch Convert](/batch-convert) moves the pile to PNG, JPEG or WebP the same way, per-file deltas included, everything handed back as a ZIP. Both take up to 200 images or 50 MB per run, refuse rows over 100 megapixels, show the first result as an original-versus-output proof before you download anything, and let a cancel stop the run between files. Neither tool uploads the folder. The batch happens in your tab, at your disk\u2019s speed, and a file that fails to decode fails its own row with its reason while the run continues.',
+          '[Batch Resize](/batch-resize) brings a whole pile to one size in one local pass: fit, pad, crop or stretch, with byte deltas showing what each file saved. [Batch Convert](/batch-convert) moves the pile to PNG, JPEG or WebP the same way, per-file deltas included, everything handed back as a ZIP. Both take up to 200 images or 50 MB per run, refuse rows over 100 megapixels, show the first result as an original-versus-output proof before you download anything, and let a cancel stop the run between files. Neither tool uploads the folder. The batch happens in your tab, at your disk\u2019s speed, and a file that fails to decode fails its own row with its reason while the run continues.',
         ],
       },
       {
@@ -105,7 +104,6 @@ export const mediaPosts: BlogPost[] = [
       },
       {
         heading: 'The step people skip',
-        quote: 'A pile that gets smaller but keeps its location tags is only half finished.',
         paragraphs: [
           'Every phone photo carries what the camera wrote inside it: device, exposure, and often GPS coordinates. [EXIF Studio](/exif-studio) reads it before you share, and [Metadata Cleaner](/meta-scrub) strips every record losslessly on this device. The JPEG scrub is byte surgery that leaves the pixels identical, every dropped segment listed by name and size, with a proof pass that re-parses the cleaned file to show zero records remain. I treat the scrub as part of resizing rather than an extra step. The wider picture of what files and requests carry with them is its own post, [What a website can see about you](/blog/what-a-website-can-see-about-you).',
         ],
@@ -137,12 +135,11 @@ export const mediaPosts: BlogPost[] = [
       {
         heading: 'The two jobs most people actually have',
         paragraphs: [
-          'Compress and trim, and [Video Studio](/video-studio) does both with real controls: quality presets or a custom CRF, resolution and frame-rate options, and a choice between a fast keyframe cut (instant, cutting on the file\u2019s own keyframes) and a frame-exact re-encode (slower, cutting exactly where you asked). Output is standard MP4 (H.264 + AAC) with faststart for instant playback, and the progress bar reflects honest on-device timing, your CPU working rather than a server queue. A confession from my early days with it: I ran the frame-exact re-encode for every trim, including the ones nobody on earth could have told from a keyframe cut, and waited out full encodes for the privilege. The keyframe cut exists for the jobs where human tolerance is the standard, and it finishes in seconds.',
+          'Compress and trim, and [Video Studio](/video-studio) does both with real controls: quality presets or a custom CRF, resolution and frame-rate options, and a choice between a fast keyframe cut (instant, cutting on the file\u2019s own keyframes) and a frame-exact re-encode (slower, cutting exactly where you asked). Output is standard MP4 (H.264 + AAC) with faststart for instant playback, and the progress bar reflects on-device timing, your CPU working rather than a server queue. My first weeks with it, I ran the frame-exact re-encode for every trim, including the ones nobody on earth could have told from a keyframe cut, and waited out full encodes for the privilege. The keyframe cut exists for the jobs where human tolerance is the standard, and it finishes in seconds.',
         ],
       },
       {
         heading: 'The cheap jobs never needed the network',
-        quote: 'The upload was never the part that made the job possible.',
         paragraphs: [
           'Muting a video copies the picture stream bit-for-bit into a fresh container and drops the sound stream. Nothing is re-encoded, which is why [Mute Video](/video-mute) finishes in seconds and the quality is exactly what went in. Stripping the tags a camera baked in ([Remove Video Metadata](/video-metadata)) is the same trick: streams copied untouched, tags and chapters left behind, size near-identical. A keyframe trim copies whole groups of frames that already exist in the file. Frame grabbing decodes a picture to PNG. In every case the work has the same shape: read the bytes, rearrange or re-speak them, write them back, a job for the CPU next to you. Uploading the file to a distant CPU and waiting for it to hand the same bytes back creates a round trip and a copy of your footage on someone else\u2019s disk, for zero benefit. The re-encode jobs (compress, speed, crop, burned subtitles) do real computation, and that computation is local too.',
         ],
@@ -150,11 +147,11 @@ export const mediaPosts: BlogPost[] = [
       {
         heading: 'The one-job family',
         paragraphs: [
-          'Around the studio sits a family of tools that each do one job and leave. [Mute Video](/video-mute) strips the audio track by stream copy, quality untouched, done in seconds. [Video to Audio](/video-to-audio) extracts the sound as MP3, M4A or WAV. [Video Speed](/video-speed) runs 0.25× to 4× with a preview before the encode, and admits that audio pitch rises and falls with the speed, like tape. [Rotate Video](/video-rotate) and [Crop Video](/video-crop) each show a proof frame of exactly what the result will be before any encoding starts.',
+          'Around the studio sits a family of tools that each do one job and leave. [Mute Video](/video-mute) strips the audio track by stream copy, quality untouched, done in seconds. [Video to Audio](/video-to-audio) extracts the sound as MP3, M4A or WAV. [Video Speed](/video-speed) runs 0.25× to 4× with a preview before the encode, and says that audio pitch rises and falls with the speed, like tape. [Rotate Video](/video-rotate) and [Crop Video](/video-crop) each show a proof frame of exactly what the result will be before any encoding starts.',
         ],
         listStyle: 'plain',
         list: [
-          '[Resize Video](/video-resize) scales to 1080p, 720p or smaller with the aspect kept, and labels itself honestly.',
+          '[Resize Video](/video-resize) scales to 1080p, 720p or smaller with the aspect kept.',
           '[Video Frame Rate](/video-fps) converts to 60, 30, 24 or 15 fps and admits when the lower rate means duplicated frames.',
           '[Join Videos](/video-join) stitches 2 to 6 clips by instant stream copy, or by a letterboxed re-encode when the clips disagree.',
           '[Reverse Video](/video-reverse) and [Loop Video](/video-loop) handle the effects, previewed in the tab.',
@@ -213,7 +210,6 @@ export const mediaPosts: BlogPost[] = [
       },
       {
         heading: 'Learning to read the waveform',
-        quote: 'What you select is what gets cut.',
         paragraphs: [
           'Editing by eye on a waveform is the quiet skill of this shelf, and it is learnable in one sitting. The waveform is the recording\u2019s loudness drawn left to right. The flat line at the start of a voice memo is the silence before the first word; the tall block in the middle is the cough you are cutting out; the taper at the end is the room tone you may want to keep for a natural fade. Because the waveform comes from the decoded samples, what you select is what gets cut, with no keyframe rounding and no close-enough. The spectrogram is the second view, for the jobs ears fail at: a hum you cannot hear at playback speed shows as a solid stripe, and a clipped syllable shows as a gap in the picture. I trim on the waveform and check suspicions on the spectrogram, and the combination finds things one pass of listening misses.',
         ],
@@ -233,8 +229,8 @@ export const mediaPosts: BlogPost[] = [
       {
         heading: 'The one exception, and where the shelf strains',
         paragraphs: [
-          '[TTS File Export](/tts-export) is the shelf\u2019s one conversation with a server: text goes in, a spoken WAV file comes out, seven voice packs, one stated stop, nothing stored. [Text to Speech Reader](/tts) is the local sibling: it reads text aloud with your browser\u2019s own voices, chunked and pausable, honest that the quality is your OS\u2019s voices and nobody else\u2019s. When the job is measuring rather than editing, [Sound Tools](/sound-tools) carries a dB meter, tone generator, guitar tuner and metronome on one page.',
-          'The strain points are worth naming before you meet them. Decoding holds the whole recording as raw samples in the tab\u2019s memory, so a long file eats RAM in proportion to its length; an hour-long session is where an older device starts to sweat. The visualizer\u2019s capture runs in real time: a three-minute track takes three minutes to record, stated on the page with a Stop that finalizes early. Dictation depends on the browser: Chromium browsers carry speech recognition, Firefox and Safari do not, and the page says so instead of failing quietly. None of these limits is hidden; each one sits on the page where the job happens, which is how every shelf here is built. The shelf pairs with [Video](/themes/video) by design too: extract the track there, clean it here, and the recording never changes machines between the two. Whatever you record next, the whole route (record, trim, normalize, export) runs in one tab, and the raw audio stays on the device it was spoken into.',
+          '[TTS File Export](/tts-export) is the shelf\u2019s one conversation with a server: text goes in, a spoken WAV file comes out, seven voice packs, one stated stop, nothing stored. [Text to Speech Reader](/tts) is the local sibling: it reads text aloud with your browser\u2019s own voices, chunked and pausable, and the quality is your OS\u2019s voices and nobody else\u2019s. When the job is measuring rather than editing, [Sound Tools](/sound-tools) carries a dB meter, tone generator, guitar tuner and metronome on one page.',
+          'Three strain points, before you meet them. Decoding holds the whole recording as raw samples in the tab\u2019s memory, so a long file eats RAM in proportion to its length; an hour-long session is where an older device starts to sweat. The visualizer\u2019s capture runs in real time: a three-minute track takes three minutes to record, stated on the page with a Stop that finalizes early. Dictation depends on the browser: Chromium browsers carry speech recognition, Firefox and Safari do not, and the page says so instead of failing quietly. Each limit sits on the page where the job happens, which is how every shelf here is built. The shelf pairs with [Video](/themes/video) by design too: extract the track there, clean it here, and the recording never changes machines between the two. Whatever you record next, the whole route (record, trim, normalize, export) runs in one tab, and the raw audio stays on the device it was spoken into.',
         ],
       },
     ],

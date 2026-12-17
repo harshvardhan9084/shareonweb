@@ -40,7 +40,6 @@ export const privacyCorePosts: BlogPost[] = [
       },
       {
         heading: 'A photo, end to end',
-        quote: 'An empty request list is the architecture in one glance.',
         paragraphs: [
           'Take the commonest job there is: a 10 MB photo that has to fit in an email. In [Image Toolkit](/image) you drop the file, pick compress, aim at a target size. The browser reads the photo off your disk, decodes it into pixels, and re-encodes it with the browser\u2019s own encoder at the quality you chose. A live preview re-renders the first image on every tweak, so the result you see is the file you save. Press download and a smaller photo lands in your folder.',
           'Count the network\u2019s involvement: the page itself, already loaded. No upload leg, no queue leg, no result leg. The time it takes is your disk\u2019s read speed plus your CPU\u2019s encode speed, which on an ordinary laptop is a blink, and a whole batch follows the identical local path. Open the network inspector while it works and the request list stays empty. That empty list is the architecture in one glance, and the privacy ledger for the job is one line: nothing left the device, so there is nothing to delete or request.',
@@ -84,7 +83,7 @@ export const privacyCorePosts: BlogPost[] = [
         quote: 'No single answer gives you away; the combination does.',
         paragraphs: [
           'Your browser hands every site a small file of facts the moment the page loads: the screen resolution and the window size inside it, the pixel ratio, your preferred languages, your time zone, and the user agent, the long string describing your browser and operating system. Alongside those travel hardware hints: CPU core count, a rough memory class, whether the screen is touch-enabled, and whether you are online at all. [Camera & Mic Test](/device-test) lists every one of these on a single info card you can copy, precisely the facts every other page receives without asking you first.',
-          'Each fact has an honest job. Screen size drives responsive layouts, language picks which translation a page serves you, and the time zone is how a calendar shows your local noon instead of UTC. The hardware hints let a video site pick a resolution your device can actually play. A friend of mine once spent an evening convinced his calendar app was broken because every meeting reminded him an hour early; the app was fine, his laptop simply disagreed with his phone about the time zone. One boring fact, quietly wrong, and everything downstream looks haunted. The catch with the dossier runs the same direction: a screen size, a language pair and a time zone together describe a person far more precisely than any of them alone.',
+          'Each fact has a job. Screen size drives responsive layouts, language picks which translation a page serves you, and the time zone is how a calendar shows your local noon instead of UTC. The hardware hints let a video site pick a resolution your device can actually play. A friend of mine once spent an evening convinced his calendar app was broken because every meeting reminded him an hour early; the app was fine, his laptop simply disagreed with his phone about the time zone. One boring fact, quietly wrong, and everything downstream looks haunted. The catch with the dossier runs the same direction: a screen size, a language pair and a time zone together describe a person far more precisely than any of them alone.',
         ],
       },
       {
@@ -119,7 +118,7 @@ export const privacyCorePosts: BlogPost[] = [
       {
         heading: 'What a VPN changes, and what it cannot',
         paragraphs: [
-          'A VPN routes your traffic through somebody else\u2019s server, so sites see that server\u2019s network address instead of yours, and the network you are on sees an encrypted tunnel instead of your destinations. None of the dossier changes. Your screen size, languages, time zone, hardware hints and user agent read exactly as before, because they come from your device, and the VPN never moved your device. Mask the network address and the browser-level facts become the sharpest identification a site has left. That is honest to know and not alarming, and it is exactly what the info card lists rather than guesses at.',
+          'A VPN routes your traffic through somebody else\u2019s server, so sites see that server\u2019s network address instead of yours, and the network you are on sees an encrypted tunnel instead of your destinations. None of the dossier changes. Your screen size, languages, time zone, hardware hints and user agent read exactly as before, because they come from your device, and the VPN never moved your device. Mask the network address and the browser-level facts become the sharpest identification a site has left. The info card lists them exactly, and nothing on it guesses.',
         ],
       },
       {
@@ -144,11 +143,11 @@ export const privacyCorePosts: BlogPost[] = [
     slug: 'your-browser-is-a-real-computer',
     title: 'Your browser is a real computer',
     description:
-      'SQLite in a tab, ffmpeg encoding video on your CPU, OCR models that download once: what WebAssembly lets a plain browser tab do, and where the honest limits sit.',
+      'SQLite in a tab, ffmpeg encoding video on your CPU, OCR models that download once: what WebAssembly lets a plain browser tab do, and where the limits sit.',
     date: '2026-12-11',
     readingMinutes: 6,
     intro:
-      'I underestimated the browser for years, and I paid for it in uploads. Whenever a job got heavy, converting a video, running a database query, reading text out of a scan, I did what the whole web did: pick the file, upload it, wait for somebody else\u2019s machine. That habit is out of date. WebAssembly lets a tab execute real compiled engines, and on this site that means a genuine SQLite database, full video encoding and OCR in twelve languages run on your device. The rest of this post is how the browser earned that, where the honest limits sit, and why the same architecture keeps the tools free.',
+      'I underestimated the browser for years, and I paid for it in uploads. Whenever a job got heavy, converting a video, running a database query, reading text out of a scan, I did what the whole web did: pick the file, upload it, wait for somebody else\u2019s machine. That habit is out of date. WebAssembly lets a tab execute real compiled engines, and on this site that means a genuine SQLite database, full video encoding and OCR in twelve languages run on your device. The rest of this post is how the browser earned that, where the limits sit, and why the same architecture keeps the tools free.',
     sections: [
       {
         heading: 'Why everything used to mean an upload',
@@ -175,7 +174,7 @@ export const privacyCorePosts: BlogPost[] = [
       {
         heading: 'Video, text and code in the same tab',
         paragraphs: [
-          'The same pattern carries the heavy media. [Video Studio](/video-studio) runs a self-hosted ffmpeg engine, about 32 MB, fetched once and cached, and it compresses and trims on your CPU: quality presets or a custom CRF, resolution and frame-rate control, a fast keyframe cut or a frame-exact re-encode, standard MP4 (H.264 + AAC) output that plays anywhere. The file never uploads, and the progress bar reflects honest on-device timing. I watched that progress bar once with the wifi switched off entirely, and that was the moment the architecture clicked for me: the fan spun up, the network stayed dead, and the file got smaller anyway.',
+          'The same pattern carries the heavy media. [Video Studio](/video-studio) runs a self-hosted ffmpeg engine, about 32 MB, fetched once and cached, and it compresses and trims on your CPU: quality presets or a custom CRF, resolution and frame-rate control, a fast keyframe cut or a frame-exact re-encode, standard MP4 (H.264 + AAC) output that plays anywhere. The file never uploads, and the progress bar reflects on-device timing. I watched that progress bar once with the wifi switched off entirely, and that was the moment the architecture clicked for me: the fan spun up, the network stayed dead, and the file got smaller anyway.',
           '[OCR Studio](/ocr-studio) reads text from images and scanned PDFs with Tesseract compiled to WebAssembly, twelve combinable languages, each model a one-time cached download. Languages combine, so a mixed-language page reads in one pass: drop a photographed page, a receipt or a form, into [OCR Studio](/ocr-studio), pick your languages, and the first run fetches a language model once, roughly 10 to 15 MB, caching it so that every run after that touches nothing but your disk and CPU. The network ledger for a scan is one model download, stated before it happens, and on the second run the inspector\u2019s request list stays empty while the text appears. [Background Remover](/bg-remove) runs an image-segmentation model from its vendor\u2019s CDN the same way, and every cutout after that is computed locally.',
           'The lightest example is the most universal: the [HTML/CSS/JS playground](/html-css-playground) renders your markup in a sandboxed iframe with no same-origin access in either direction, catches your script\u2019s logs through a console bridge, and runs on demand with Ctrl/Cmd+Enter. The code executes in your browser and stays there, the same principle in miniature.',
         ],
@@ -189,9 +188,9 @@ export const privacyCorePosts: BlogPost[] = [
           'Accuracy has edges: OCR reads a straight, bright, high-contrast page far better than a skewed low-contrast scan.',
         ],
         paragraphs: [
-          'The hardware honesty cuts both ways: the work runs on your silicon, so your device sets the ceiling. RAM bounds the files a tab can hold, a long encode costs battery and heat like any native job, and a five-year-old phone feels what a desktop shrugs off. Close the tab and the job ends mid-flight; the work is yours, interruptions included.',
+          'The hardware trade cuts both ways: the work runs on your silicon, so your device sets the ceiling. RAM bounds the files a tab can hold, a long encode costs battery and heat like any native job, and a five-year-old phone feels what a desktop shrugs off. Close the tab and the job ends mid-flight; the work is yours, interruptions included.',
           'What stays on the far side: jobs that read another origin, since a browser cannot fetch a foreign page from a tab, which is why [Open Graph Preview](/og-preview) makes its one stated server stop; jobs that must run around the clock with no tab open; and jobs that need specialized hardware your device does not carry. Everything else here is a question of RAM, CPU and patience.',
-          'None of these limits is hidden. A tool that lies about its limits is not usable at all. Each page states what downloads on first use, what runs where, and what will not work: the same honesty that makes the on-device claims worth believing.',
+          'None of these limits is hidden. A tool that lies about its limits is not usable at all, so each page states what downloads on first use, what runs where, and what will not work.',
         ],
       },
       {
@@ -210,7 +209,7 @@ export const privacyCorePosts: BlogPost[] = [
   },
   {
     slug: 'where-your-content-goes',
-    title: 'Where your content goes: the honest map',
+    title: 'Where your content goes: the three lanes',
     description:
       'Every tool on this site fits one of three lanes: runs on your device, one stated server stop, or a live room. This is the map, written so you can audit any page against it yourself.',
     date: '2026-12-03',
@@ -232,10 +231,9 @@ export const privacyCorePosts: BlogPost[] = [
       },
       {
         heading: 'What does the stop promise?',
-        quote: 'If a request ever grows a side trip the map does not describe, the map is wrong, and the map is mine to fix.',
         paragraphs: [
           'Lane two earns its place on the map only because the stop is contractually narrow, so here is the whole contract. What travels: the text you choose, a paragraph to translate, a document\u2019s text to summarize, a question about a PDF you opened, and nothing alongside it. When: once, when you press the button. What comes back: the answer, in one trip. What is kept: nothing. [Chat with PDF](/chat-with-pdf) adds its own clause: answers come strictly from your document, with no trip to the internet.',
-          'The best question a reader has sent me was about this lane: does anything besides the words I type make the trip when I chat with a PDF? Nothing alongside them, per the contract above, and [Chat with PDF](/chat-with-pdf)\u2019s own clause narrows the sources further. The stop is also named where you can see it before you use it: each tool\u2019s privacy card states the arrangement in plain sentences, and [the AI shelf](/themes/ai) collects the lane-two tools so they are findable as a group. That is the whole deal. A lane-two tool is a lane-one tool plus one readable, auditable request, and if a request ever grows a side trip the map does not describe, the map is wrong and the map is mine to fix.',
+          'The best question a reader has sent me was about this lane: does anything besides the words I type make the trip when I chat with a PDF? Nothing alongside them, per the contract above, and [Chat with PDF](/chat-with-pdf)\u2019s own clause narrows the sources further. The stop is also named where you can see it before you use it: each tool\u2019s privacy card states the arrangement in plain sentences, and [the AI shelf](/themes/ai) collects the lane-two tools so they are findable as a group. A lane-two tool is a lane-one tool plus one readable, auditable request, and if a request ever grows a side trip the map does not describe, the map is wrong and the map is mine to fix.',
         ],
       },
       {
@@ -268,7 +266,7 @@ export const privacyCorePosts: BlogPost[] = [
         ],
         listStyle: 'plain',
         paragraphs: [
-          'That is the whole audit, and it takes a minute. If any page ever sends something its lane does not describe, that is a bug I want to hear about: [the contact page](/contact) reaches me directly, and [the full privacy policy](/privacy) is one short page on purpose.',
+          'The whole audit takes a minute. If any page ever sends something its lane does not describe, that is a bug I want to hear about: [the contact page](/contact) reaches me directly, and [the full privacy policy](/privacy) is one short page on purpose.',
         ],
       },
     ],
@@ -277,7 +275,7 @@ export const privacyCorePosts: BlogPost[] = [
     slug: 'install-it-keep-it-offline',
     title: 'Install this site as an app and keep it offline',
     description:
-      'The PWA install in one trip: what a manifest and a service worker do, what keeps working with the network off, and the honest edges, which airplane mode will check for you.',
+      'The PWA install in one trip: what a manifest and a service worker do, what keeps working with the network off, and the edges, which airplane mode will check for you.',
     date: '2026-12-04',
     readingMinutes: 6,
     intro:
@@ -293,7 +291,7 @@ export const privacyCorePosts: BlogPost[] = [
       {
         heading: 'The offline set builds itself',
         paragraphs: [
-          'The service worker precaches the app shell and the ten tool pages people reach for most, and every other tool page caches itself the first time you open it, so it opens offline from then on. That is the whole scheme, and it is deliberately simple: the pages you actually use become the offline set, automatically, with no "download for offline" dialog to babysit.',
+          'The service worker precaches the app shell and the ten tool pages people reach for most, and every other tool page caches itself the first time you open it, so it opens offline from then on. The scheme is deliberately simple: the pages you actually use become the offline set, automatically, with no "download for offline" dialog to babysit.',
           'The shell is the home page, the offline page and the assets they need, enough to draw the site with the connection dead. The ten precached tool pages are the daily-carry set, stored during install one page at a time, so a flaky network degrades into fewer cached tools instead of failing the whole install: [QR Studio](/qr), [Calculator Studio](/calculator), [Password Generator](/password), [Notepad](/notepad), the [Share](/share) landing page, [Camera](/camera), [Screen Share](/screen), [Call](/call), [Percentage Studio](/percentage) and [Markdown Studio](/markdown). Every other tool page caches itself on the first open, together with the static assets its page references, so the offline set grows into exactly the set you actually use.',
           'The cache is also maintained. When the worker\u2019s storage scheme changes, its activation deletes every older cache, so the offline set never rots. One cache is deliberately exempt: the share inbox that holds files your operating system hands over, because files waiting in it belong to you.',
         ],
@@ -302,7 +300,7 @@ export const privacyCorePosts: BlogPost[] = [
         heading: 'The tools that ignore the bars',
         paragraphs: [
           'The offline set is the tools whose work was never network-shaped: [Image Toolkit](/image), [JSON Formatter](/json), [Password Generator](/password), [Hash & Verify](/hash), [Unit Converter](/convert-units), [Char Counter](/char-counter) and the rest of the on-device catalog keep computing with the connection dead. The job was always going to run on your CPU anyway.',
-          'The honest edges live in one place. A page you have never opened has not cached itself yet, so a brand-new tool needs the network once; the metro mistake at the top of this post was exactly that edge. Starting a session in a live room needs the network even though the [Share](/share) page itself is precached, because connecting two devices is the job, and the job is network. The AI tools need the gateway by design, [Speed Test](/speed-test) needs something to measure against, and [Open Graph Preview](/og-preview) needs the page whose card you are fetching. Everything else, the [image shelf](/themes/images), the [PDF shelf](/themes/pdf), the [security shelf](/themes/security), the whole instant range, keeps computing with the bars gone.',
+          'The edges live in one place. A page you have never opened has not cached itself yet, so a brand-new tool needs the network once; the metro mistake at the top of this post was exactly that edge. Starting a session in a live room needs the network even though the [Share](/share) page itself is precached, because connecting two devices is the job, and the job is network. The AI tools need the gateway by design, [Speed Test](/speed-test) needs something to measure against, and [Open Graph Preview](/og-preview) needs the page whose card you are fetching. Everything else, the [image shelf](/themes/images), the [PDF shelf](/themes/pdf), the [security shelf](/themes/security), the whole instant range, keeps computing with the bars gone.',
         ],
       },
       {
@@ -329,7 +327,7 @@ export const privacyCorePosts: BlogPost[] = [
         heading: 'The two-minute check',
         paragraphs: [
           'Install it, use [the tools you actually use](/themes) for a few days, then switch on airplane mode and open the ones you have already visited. If a page you have used will not open without the network, your browser clearly can serve cached pages, so that is a bug in my offline plan; the same inspector that proves the privacy claims, the one [Where your content goes](/blog/where-your-content-goes) walks through, will show you the cache that should have served it.',
-          'As for my tunnel: one minute at home with the network on, opening the page I had skipped, and the problem has not come back. The offline set maintains itself the same way it grew, one visit at a time. Two minutes and one toggle are enough to check the whole story on your device.',
+          'As for my tunnel: one minute at home with the network on, opening the page I had skipped, and the problem has not come back. The offline set maintains itself the same way it grew, one visit at a time. Two minutes and one toggle are enough to check all of it on your device.',
         ],
       },
     ],

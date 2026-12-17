@@ -11,14 +11,13 @@ export const utilitiesPosts: BlogPost[] = [
     title: 'Send files between your phone and laptop without a cable',
     description:
       'A six-character room replaces the cable hunt, the chat app that recompresses your photos and the cloud upload queue, and I can open one in under thirty seconds.',
-    date: '2026-11-24',
+    date: '2026-12-17',
     readingMinutes: 6,
     intro:
       'Somewhere in the back of a drawer in my flat there is a cable that talks to exactly two of the devices I own. Finding it, trusting it and babysitting a file browser is the price of moving three photos from my phone to my laptop, and the alternatives are no better: a chat app that quietly compresses your photos, or an upload queue that holds your files on somebody else\u2019s server until both devices check in. [Share](/share) is my fix for the two-device job. You open the same room on both devices, and things you send arrive while you are still holding the phone.',
     sections: [
       {
         heading: 'The toll every other route collects',
-        quote: 'A two-device transfer deserves a route made of exactly two devices.',
         paragraphs: [
           'A cable turns "send these three photos over" into a ritual. You dig for the one cable with the right ends for the two ports you happen to own, unlock the phone, tap the trust prompt, work out which of the two file browsers is showing which storage, and remember which direction this particular cable allows. For a nightly backup of everything, the cable remains the right tool. For three photos, the ritual is the price.',
           'A chat app asks both devices to run it, then quietly recompresses your photos on the way through, caps what a file may weigh, and leaves the message thread as the only copy. A cloud drive asks each side to sign in and starts an upload that finishes on its own schedule; the file sits on somebody else\u2019s server until both devices have checked in, and the folder you made for one trip keeps syncing long after the trip is over. Each route installs a dependency that outlives the job. A two-device transfer deserves a route made of exactly two devices.',
@@ -34,7 +33,7 @@ export const utilitiesPosts: BlogPost[] = [
         heading: 'What the relay sees',
         paragraphs: [
           'Two browsers cannot simply shout at each other; they have to discover each other first. WebRTC, the browser\u2019s built-in peer-to-peer plumbing, begins with an exchange of connection candidates: the addresses and routes each device might be reachable on. That introduction is signaling, and it is the one thing a room needs from outside. [Share](/share) passes those envelopes through a small relay, along with the room state itself: the code, who has joined, what is waiting to be picked up. If you ever want the full inventory of what leaves a tab on this site, [Where your content goes](/blog/where-your-content-goes) walks it.',
-          'Once both devices hold each other\u2019s candidates, they usually shake hands on a direct line, and the file crosses the short way in 256 KB chunks, device to device. Some networks refuse that handshake: some office NATs, some hotel Wi-Fi, a VPN in the middle. When the direct line is refused, the relay becomes the fallback pipe and the content rides through it in small batches instead. Either way, the relay keeps nothing once the room is gone, and rooms expire on their own after 24 hours even if you forget about them. The storage policy is short enough to fit in this paragraph, which is the whole reason I like it.',
+          'Once both devices hold each other\u2019s candidates, they usually shake hands on a direct line, and the file crosses the short way in 256 KB chunks, device to device. Some networks refuse that handshake: some office NATs, some hotel Wi-Fi, a VPN in the middle. When the direct line is refused, the relay becomes the fallback pipe and the content rides through it in small batches instead. Either way, the relay keeps nothing once the room is gone, and rooms expire on their own after 24 hours even if you forget about them. The storage policy is short enough to fit in this paragraph, which is why I like it.',
         ],
       },
       {
@@ -105,7 +104,6 @@ export const utilitiesPosts: BlogPost[] = [
       },
       {
         heading: 'Who the focus rules are actually for',
-        quote: 'Keep the focus predictable, and never move it without handing it back.',
         paragraphs: [
           'Focus is the keyboard\u2019s cursor, and where it sits is managed rather than left to chance. Press Enter on the skip link and you are at the main content, past a header that would otherwise cost a dozen Tab stops of preamble on every view. The hamburger menu behaves like a room with walls: while it is open, Tab cycles inside the panel instead of wandering the page behind it, page scroll is locked so the arrow keys page the menu rather than the document, and closing it hands focus back to the button that opened it, so your next Tab starts from a sensible place.',
           'The visible focus ring serves two readers at once. A sighted keyboard user reads the ring to know where the next Enter will land. A screen-reader user gets something less visible but more important: the site walks in document order with real buttons, real links and real inputs, exactly the structure assistive tech narrates, so focus lands on something shaped like a control, in an order that matches the page\u2019s reading order. Keyboard-first and screen-reader-first turn out to be the same discipline. Keep the focus predictable, and never move it without handing it back.',
@@ -185,13 +183,12 @@ export const utilitiesPosts: BlogPost[] = [
       {
         heading: 'The other shapes, drawn and read',
         paragraphs: [
-          'Labels and tickets need more than QR. [Barcode Studio](/barcode) draws scannable Code 128 and EAN-13 barcodes as crisp SVG or print-safe PNG with checksum validation; [DataMatrix Studio](/datamatrix) and [Aztec Studio](/aztec) draw their symbols in-tab with the bwip-js engine (scale, colors, rectangular shapes and error correction, honestly labeled); and [GTIN Check](/gtin-check) validates check digits stepwise and decodes GS1 element strings with hand-written parsers, for the product-code side of the work.',
+          'Labels and tickets need more than QR. [Barcode Studio](/barcode) draws scannable Code 128 and EAN-13 barcodes as crisp SVG or print-safe PNG with checksum validation; [DataMatrix Studio](/datamatrix) and [Aztec Studio](/aztec) draw their symbols in-tab with the bwip-js engine (scale, colors, rectangular shapes and labeled error correction); and [GTIN Check](/gtin-check) validates check digits stepwise and decodes GS1 element strings with hand-written parsers, for the product-code side of the work.',
           'The reverse direction matters exactly as much: you photograph a code on a delivery slip and you need the text inside it. [Barcode Reader](/barcode-reader) decodes codes from images in this tab, QR in every browser and more formats when your browser implements the BarcodeDetector API, and the page tells you which engine is running.',
         ],
       },
       {
         heading: 'The print test, with numbers',
-        quote: 'A code that fails at the printer has failed at the tool.',
         paragraphs: [
           'Before anything on this shelf goes to a printer, the tools show their checks: contrast, quiet zone, size. They exist because a code that fails at the printer has failed at the tool; the code is equally dead either way, and only one of the two places can still fix it. If you are coding for a shop window, start at [QR Studio](/qr), pick the ECC level for outdoor wear, and let the contrast check argue with your color scheme before the laminate does.',
           'A few field numbers make the checks concrete. Keep a printed code at least 2×2 cm; smaller survives on a screen, never on a wall. Aim for 3:1 contrast or better between modules and background, and prefer matte surfaces, because glossy laminate eats contrast. Scale distance with size: what scans from a screenshot will not scan from across the street, which is why the present mode draws one projector-scale code with an oversized quiet zone for walls people read from a distance. And when the code you are printing is the door into a two-device room, the QR a [file-transfer session](/blog/move-files-phone-to-laptop) shows for pairing, the same rules apply with a friendlier margin, because the person scanning is holding the camera a hand-span away.',
@@ -203,11 +200,11 @@ export const utilitiesPosts: BlogPost[] = [
     slug: 'the-security-shelf',
     title: 'The security shelf: the crypto math runs on your device',
     description:
-      'AES-256-GCM encryption, real-random passwords, checksums, 2FA codes, HMAC, Shamir shares and metadata scrubbing, all of it done on your device, with the honest limits printed on the page.',
+      'AES-256-GCM encryption, real-random passwords, checksums, 2FA codes, HMAC, Shamir shares and metadata scrubbing, all of it done on your device, with every limit written on its page.',
     date: '2026-11-29',
     readingMinutes: 7,
     intro:
-      'Where should a key live while it is doing its job? My answer is the boring one: as close to your hands as possible. Encrypting a file on a website means trusting that site with the plaintext or the key; hashing a password on a website means sending the password. So the whole [security shelf](/themes/security) is built the other way: the sensitive thing never has to leave your hands, and the honest limits are printed on the page instead of hidden in a footer.',
+      'Where should a key live while it is doing its job? My answer is the boring one: as close to your hands as possible. Encrypting a file on a website means trusting that site with the plaintext or the key; hashing a password on a website means sending the password. So the whole [security shelf](/themes/security) is built the other way: the sensitive thing never has to leave your hands, and the limits are printed on the page instead of hidden in a footer.',
     sections: [
       {
         heading: 'The encryption card and its fine print',
@@ -217,7 +214,6 @@ export const utilitiesPosts: BlogPost[] = [
       },
       {
         heading: 'Reversible, one-way, and the middle ground',
-        quote: 'A flipped bit fails loudly instead of decrypting into plausible garbage.',
         paragraphs: [
           'Encryption and hashing answer different questions, and mixing them up is how passwords end up on their way to a server. Encryption is reversible by design: hand the key back and the ciphertext becomes the plaintext again. What makes [Encrypt](/encrypt) safe is the math around that key: AES-256-GCM, with the key stretched from your password by 310,000 rounds of PBKDF2-SHA256 and a fresh random salt and IV for every operation, so the same password never produces the same bytes twice. A wrong guess simply fails the authentication check.',
           'Hashing is the one-way sibling: any input in, a fixed-length fingerprint out, and no key that runs it backwards. That shape is the right one for "are these two things identical?", since a download matches its published checksum or it does not. Jobs split accordingly: confidentiality is encryption\u2019s, integrity is hashing\u2019s, and GCM sits in the useful middle, encrypting and authenticating in one pass so a flipped bit fails loudly instead of decrypting into plausible garbage.',
@@ -228,13 +224,13 @@ export const utilitiesPosts: BlogPost[] = [
         heading: 'How long yours would actually last',
         paragraphs: [
           'Entropy is a count of surprises in bits, and every bit doubles the guesses an attacker must make. The character pool sets the per-character budget: 26 lowercase letters is about 4.7 bits a character; add uppercase, digits and the symbol set and the pool widens to roughly 95 characters, about 6.6 bits each. So eight lowercase letters carry about 38 bits, eight characters drawn from every class carry about 52, and sixteen lowercase letters carry about 75. Per keystroke, length beats classes: doubling the length of a lowercase password outruns sprinkling two symbols into a short one.',
-          'The honest part is the framing. [Password Strength Analyzer](/password-strength) prints crack time at two attacker speeds, 100 guesses a second against a throttled web login and 100 billion a second against a stolen password database and serious GPUs, assuming an average-case attack over genuinely random characters. At 52 bits that is about six hours against the offline rig and hundreds of thousands of years against the throttled login; at 75 bits, about six thousand years even at the rig. Those are ceilings for random strings, and real passwords are not random, which is why the engine applies penalties on top of the pool math: a common-list password collapses toward instant, a reversal or keyboard walk hands a large slice of the bits back, and past 128 bits the table caps itself, since at either speed that is effectively uncrackable and the printed numbers become a floor.',
+          'The framing is the careful part. [Password Strength Analyzer](/password-strength) prints crack time at two attacker speeds, 100 guesses a second against a throttled web login and 100 billion a second against a stolen password database and serious GPUs, assuming an average-case attack over genuinely random characters. At 52 bits that is about six hours against the offline rig and hundreds of thousands of years against the throttled login; at 75 bits, about six thousand years even at the rig. Those are ceilings for random strings, and real passwords are not random, which is why the engine applies penalties on top of the pool math: a common-list password collapses toward instant, a reversal or keyboard walk hands a large slice of the bits back, and past 128 bits the table caps itself, since at either speed that is effectively uncrackable and the printed numbers become a floor.',
         ],
       },
       {
         heading: 'The 2FA bench, and the caveats next to it',
         paragraphs: [
-          '[2FA Code Generator](/totp) computes RFC 6238 codes from any otpauth URI or base32 secret, in this tab, saved nowhere, which is the entire point of a 2FA helper. [HMAC Signer](/hmac-signer) produces WebCrypto HMACs in every encoding for API debugging and is honest about the one thing it cannot guarantee: constant-time behavior in a browser. [Secret Split](/shamir) splits a secret into K-of-N Shamir shares over GF(256), checksummed, on-device, saved nowhere, with the caveat stated in plain sight: the checksum catches damage, not tampering.',
+          '[2FA Code Generator](/totp) computes RFC 6238 codes from any otpauth URI or base32 secret, in this tab, saved nowhere, which is the entire point of a 2FA helper. [HMAC Signer](/hmac-signer) produces WebCrypto HMACs in every encoding for API debugging and names the one thing it cannot guarantee: constant-time behavior in a browser. [Secret Split](/shamir) splits a secret into K-of-N Shamir shares over GF(256), checksummed, on-device, saved nowhere, with the caveat stated in plain sight: the checksum catches damage, not tampering.',
         ],
       },
       {

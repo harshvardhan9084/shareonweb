@@ -323,7 +323,7 @@ export function PostView({ slug }: { slug: string }) {
       {/* Body: one serif column at a book measure. The lede runs larger, the
           way print essays have always set their first paragraph. */}
       <div className="mt-8 font-serif">
-        <p className="text-[19px] leading-[1.6] text-foreground/90 sm:text-[20px]">
+        <p className="text-[19px] leading-[1.6] text-foreground sm:text-[20px]">
           <InlineText text={post.intro} />
         </p>
 
@@ -343,7 +343,7 @@ export function PostView({ slug }: { slug: string }) {
               {section.paragraphs?.map((p, j) => (
                 <p
                   key={j}
-                  className="text-pretty text-[16.5px] leading-[1.75] text-foreground/85 sm:text-[17px]"
+                  className="text-pretty text-[16.5px] leading-[1.75] text-foreground sm:text-[17px]"
                 >
                   <InlineText text={p} />
                 </p>
@@ -364,7 +364,7 @@ export function PostView({ slug }: { slug: string }) {
                     ) : (
                       <li
                         key={j}
-                        className="text-pretty text-[16.5px] leading-[1.75] text-foreground/85 sm:text-[17px]"
+                        className="text-pretty text-[16.5px] leading-[1.75] text-foreground sm:text-[17px]"
                       >
                         {inline}
                       </li>
@@ -384,7 +384,7 @@ export function PostView({ slug }: { slug: string }) {
           <nav aria-label="Essay pager" className="grid gap-6 sm:grid-cols-2">
             {newer ? (
               <div>
-                <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">Newer</p>
+                <p className="text-[13px] text-muted-foreground">Newer</p>
                 <a
                   {...spaAnchorProps(`/blog/${newer.slug}`, () =>
                     navigate({ name: 'post', slug: newer.slug }),
@@ -399,7 +399,7 @@ export function PostView({ slug }: { slug: string }) {
             )}
             {older && (
               <div className="sm:text-right">
-                <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">Older</p>
+                <p className="text-[13px] text-muted-foreground">Older</p>
                 <a
                   {...spaAnchorProps(`/blog/${older.slug}`, () =>
                     navigate({ name: 'post', slug: older.slug }),
@@ -435,8 +435,7 @@ export function PostView({ slug }: { slug: string }) {
         )}
 
         <p className="max-w-[58ch] font-serif text-[15.5px] italic leading-relaxed text-muted-foreground">
-          I am Harsh Vardhan, and I write every essay here myself about the
-          software I build and use. The feeds live at{' '}
+          Harsh Vardhan builds the software described here. The feeds live at{' '}
           <a
             href="/atom.xml"
             target="_blank"
