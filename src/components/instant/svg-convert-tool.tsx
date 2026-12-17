@@ -128,7 +128,7 @@ function prepareSvg(markup: string): Prepared {
     root.namespaceURI !== SVG_NS ||
     root.localName !== 'svg'
   ) {
-    throw new Error('Could not parse the markup as SVG — it must be well-formed XML with a lowercase <svg> root.')
+    throw new Error('Could not parse the markup as SVG; it must be well-formed XML with a lowercase <svg> root.')
   }
 
   let changed = false
@@ -212,7 +212,7 @@ export function SvgConvertTool() {
       setDims(null)
       setRendered(false)
       setStripped(false)
-      setError('Paste SVG markup or load a .svg file — the render appears here.')
+      setError('Paste SVG markup or load a .svg file; the render appears here.')
       return
     }
 
@@ -312,7 +312,7 @@ export function SvgConvertTool() {
     const file = files[0]
     if (!file) return
     if (!/\.svg$/i.test(file.name) && file.type !== 'image/svg+xml') {
-      setError('That is not an SVG file — drop a .svg or pick one with the button.')
+      setError('That is not an SVG file. Drop a .svg or pick one with the button.')
       return
     }
     try {
@@ -332,7 +332,7 @@ export function SvgConvertTool() {
     canvas.toBlob(
       (blob) => {
         if (blob) downloadBlob(blob, `converted-${dims.w}x${dims.h}.${isJpg ? 'jpg' : 'png'}`)
-        else toast.error('Could not encode the image — try again.')
+        else toast.error('Could not encode the image; try again.')
       },
       isJpg ? 'image/jpeg' : 'image/png',
       isJpg ? quality / 100 : undefined,
@@ -365,7 +365,7 @@ export function SvgConvertTool() {
               <Badge variant="outline" className="shrink-0 border-amber-500/40 text-amber-700 dark:text-amber-400">
                 Sanitized
               </Badge>
-              <span>Scripts and external references are stripped before rendering — nothing executes and nothing is fetched.</span>
+              <span>Scripts and external references are stripped before rendering; nothing executes and nothing is fetched.</span>
             </p>
           )}
 
@@ -376,7 +376,7 @@ export function SvgConvertTool() {
           )}
           {!error && !markup.trim() && (
             <p className="rounded-lg border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
-              Paste SVG markup or load a file — the render appears on the right as you type.
+              Paste SVG markup or load a file. The render appears on the right as you type.
             </p>
           )}
         </div>
@@ -479,7 +479,7 @@ export function SvgConvertTool() {
 
             {format === 'jpg' && (
               <div>
-                <Label htmlFor="svg-quality">JPG quality — {quality}%</Label>
+                <Label htmlFor="svg-quality">JPG quality: {quality}%</Label>
                 <Slider
                   id="svg-quality"
                   min={30}
@@ -492,7 +492,7 @@ export function SvgConvertTool() {
             )}
             {format === 'jpg' && bg === 'transparent' && (
               <p className="text-xs text-amber-700 dark:text-amber-400">
-                JPG has no transparency — the background is flattened to white in both the preview and the download.
+                JPG has no transparency. The background is flattened to white in both the preview and the download.
               </p>
             )}
           </div>
@@ -504,7 +504,7 @@ export function SvgConvertTool() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
               <p className="text-xs text-muted-foreground">
                 {rendered
-                  ? 'Rendered live in this tab — the download matches the preview.'
+                  ? 'Rendered live in this tab; the download matches the preview.'
                   : 'The render appears here once the markup parses.'}
               </p>
               <Button type="button" size="sm" onClick={download} disabled={!rendered}>

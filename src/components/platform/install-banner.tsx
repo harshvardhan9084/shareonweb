@@ -49,7 +49,7 @@ export function InstallBanner() {
           <p className="text-sm font-semibold">Install ShareOnWeb as an app</p>
           {canInstall ? (
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              Add it to your home screen. One tap to send files, share screens and meet — nothing
+              Add it to your home screen. One tap to send files, share screens and meet, nothing
               uploaded.
             </p>
           ) : isIosBanner() ? (

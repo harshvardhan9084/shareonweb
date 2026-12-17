@@ -248,11 +248,11 @@ export function FontChangerTool() {
           onChange={(e) => setText(e.target.value)}
           rows={3}
           spellCheck={false}
-          placeholder="Type a bio line or username — every style below updates as you type"
+          placeholder="Type a bio line or username; every style below updates as you type"
           className="mt-2 w-full rounded-md border bg-background px-3.5 py-2.5 text-sm leading-relaxed"
         />
         <p className="mt-2 text-xs text-muted-foreground">
-          These are Unicode characters, not installed fonts — they paste anywhere rich text does (Instagram, X, Discord bios), and they keep working when you copy them.
+          These are Unicode characters, not installed fonts; they paste anywhere rich text does (Instagram, X, Discord bios), and they keep working when you copy them.
         </p>
       </div>
 
@@ -261,9 +261,9 @@ export function FontChangerTool() {
           input above. Keys are prefixed "preview:" so these buttons never
           light up the main rows' copied state. */}
       <div className="space-y-2" data-testid="font-preview">
-        <p className="text-sm font-semibold">Paste-anywhere preview — fixed sample</p>
+        <p className="text-sm font-semibold">Paste-anywhere preview (fixed sample)</p>
         <p className="text-xs text-muted-foreground">
-          The sentence &ldquo;{PREVIEW_SAMPLE}&rdquo; rendered in every style, so you can see how each one reads in a bio or username before copying it. Styles whose Unicode block has no digits leave &ldquo;123&rdquo; untouched — that is the block&rsquo;s honest limit, not a bug.
+          The sentence &ldquo;{PREVIEW_SAMPLE}&rdquo; rendered in every style, so you can see how each one reads in a bio or username before copying it. Styles whose Unicode block has no digits leave &ldquo;123&rdquo; untouched; that is the block&rsquo;s honest limit, not a bug.
         </p>
         {STYLES.map((style) => {
           const key = `preview:${style.id}`

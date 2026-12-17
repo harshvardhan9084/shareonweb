@@ -649,7 +649,7 @@ export function DiffTool() {
           </Tabs>
           {patch && (
             <p className="mt-2 text-xs text-muted-foreground">
-              The unified diff pairs lines exactly as shown above, with 3 context lines per hunk — it
+              The unified diff pairs lines exactly as shown above, with 3 context lines per hunk, and it
               applies with <code className="font-mono">git apply</code> or{' '}
               <code className="font-mono">patch -p1</code>.
             </p>
@@ -657,11 +657,11 @@ export function DiffTool() {
         </div>
       ) : (
         <p className="mt-4 rounded-xl border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-          Paste text on both sides — the diff appears as you type, computed in this tab.
+          Paste text on both sides; the diff appears as you type, computed in this tab.
         </p>
       )}
 
-      <PrivacyStrip detail="Both texts are diffed in this tab with a patience diff — nothing is uploaded, and there is no upload code on this page at all. Only your options (ignore case / whitespace / blank lines, side-by-side or inline) persist in this browser as sow-diff-settings-v1; the texts you compare are never stored." />
+      <PrivacyStrip detail="Both texts are diffed in this tab with a patience diff; nothing is uploaded, and there is no upload code on this page at all. Only your options (ignore case / whitespace / blank lines, side-by-side or inline) persist in this browser as sow-diff-settings-v1; the texts you compare are never stored." />
     </div>
   )
 }

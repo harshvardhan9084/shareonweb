@@ -31,16 +31,16 @@ export function HowToUseView() {
       <div className="space-y-4">
         <ProseH2 id="instant-tools">1. Instant tools: open, use, done</ProseH2>
         <ProseP className="max-w-[70ch]">
-          Nearly every tool in the catalog runs at its own address — /zip, /image,
+          Nearly every tool in the catalog runs at its own address: /zip, /image,
           /qr, /json and so on. Open one and it is live: pick a file or paste text,
           get the result. The work happens in your browser, so the network is not
-          in the way — and the few tools that do touch the network say so on their
+          in the way, and the few tools that do touch the network say so on their
           own pages before you run anything.
         </ProseP>
         <div className="max-w-[70ch]">
         <ProseUL
           items={[
-            'Type what you want into the home-page search — “compress images for a form”, “make a qr for my wifi” — and press Enter to search; arrow down to a suggestion and Enter opens that tool.',
+            'Type what you want into the home-page search (“compress images for a form”, “make a qr for my wifi”) and press Enter to search; arrow down to a suggestion and Enter opens that tool.',
             'Each tool page has its own notes: what it does, what it deliberately will not do, and answers to common questions at the bottom.',
             'Nothing to clean up afterwards: close the tab and there is nothing left, because the tools that send nothing anywhere sent nothing.',
           ]}
@@ -78,7 +78,7 @@ export function HowToUseView() {
         <ProseUL
           items={[
             'Join by typing the code on Discover, scanning a QR, or opening the session link the host shares.',
-            'Sessions live for 24 hours and then are gone — including everything that passed through them.',
+            'Sessions live for 24 hours and then are gone, including everything that passed through them.',
             'If the connection dips mid-transfer, the session reconnects and unsent files stay queued on your side.',
           ]}
         />
@@ -141,8 +141,8 @@ export function HowToUseView() {
       <div className="space-y-4">
         <ProseH2 id="measure">4. Check your connection, then trust it</ProseH2>
         <ProseP className="max-w-[70ch]">
-          /speed-test measures real throughput from this tab — parallel streams,
-          latency, jitter and bufferbloat — and turns the numbers into answers: will
+          /speed-test measures real throughput from this tab (parallel streams,
+          latency, jitter and bufferbloat) and turns the numbers into answers: will
           4K streaming, cloud gaming or HD calls fit on this line? Nothing is
           stored on any server; the test rides public endpoints, prints exactly
           how much data it moved, and keeps your run history on this device only.
@@ -150,7 +150,7 @@ export function HowToUseView() {
         <ShotFrame url="shareonweb.vercel.app/speed-test" label="measured here" className="max-w-xl">
           <ShotSpeed />
         </ShotFrame>
-        <ProseMeta>Stylized preview — the real gauge runs live at /speed-test.</ProseMeta>
+        <ProseMeta>Stylized preview. The real gauge runs live at /speed-test.</ProseMeta>
       </div>
 
       <div className="space-y-4">
@@ -159,7 +159,7 @@ export function HowToUseView() {
           In Chrome or Edge, use the Install button in the header (or browser menu →
           Install app). On iPhone or iPad, open ShareOnWeb in Safari and choose Add
           to Home Screen. Installed, the tools open instantly and the shell works
-          offline for tools you have already visited — each one caches its own
+          offline for tools you have already visited. Each one caches its own
           interface, not your data.
         </ProseP>
       </div>

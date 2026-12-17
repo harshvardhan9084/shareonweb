@@ -339,14 +339,14 @@ function GpaTab({ rows, setRows }: { rows: CourseRow[]; setRows: (rows: CourseRo
             Σ(grade points × credits) ÷ Σ(credits) = {points.toFixed(1)} ÷ {credits} credit hours, unweighted 4.0 scale. Pass/fail and plus-only schemes (A+ above 4.0) vary by school — this is the standard mapping.
           </p>
           {skipped > 0 && (
-            <p className="mt-2 text-xs font-medium text-amber-700 dark:text-amber-400" role="status">
+            <p className="mt-2 text-xs font-medium text-warning-foreground" role="status">
               {skipped} row{skipped === 1 ? '' : 's'} skipped — grade text didn’t match a known grade (e.g. “A plus”, full-width “＋”), so the GPA covers only the rows that parsed. Fix the text or the credits to include them.
             </p>
           )}
         </div>
       )}
       {gpa === null && skipped > 0 && (
-        <p className="rounded-lg border border-amber-600/40 bg-amber-500/10 px-3 py-2 text-xs leading-relaxed text-amber-800 dark:text-amber-300" role="status">
+        <p className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning-foreground" role="status">
           Nothing to average yet — {skipped} row{skipped === 1 ? '' : 's'} skipped because the grade text didn’t match a known grade (e.g. “A plus”, full-width “＋”).
         </p>
       )}

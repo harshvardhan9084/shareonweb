@@ -192,7 +192,7 @@ function DropAnywhere({
         const files = Array.from(e.dataTransfer.files)
         if (files.length) onFiles(files)
         else if (e.dataTransfer.types.includes('text/plain')) {
-          toast.info('That was text, not a file — drop files instead of text')
+          toast.info('That was text, not a file. Drop files instead of text')
         }
       }}
     >
@@ -353,7 +353,7 @@ export function TtsTool() {
           setSpeaking(false)
           setPaused(false)
           setSentenceIndex(-1)
-          setPlayError('Speech playback failed — try another voice.')
+          setPlayError('Speech playback failed; try another voice.')
           return
         }
         speakChunk(i + 1)
@@ -404,32 +404,32 @@ export function TtsTool() {
     const f = files.find(isTextFile)
     if (!f) {
       setFileError(
-        'Only .txt and .md files load here — PDFs and DOCX are not supported; the document tools (chat-with-pdf, pdf-text) read those formats.',
+        'Only .txt and .md files load here. PDFs and DOCX are not supported; the document tools (chat-with-pdf, pdf-text) read those formats.',
       )
       return
     }
     if (f.size > TEXT_FILE_CAP) {
       const mb = f.size / (1024 * 1024)
       setFileError(
-        `“${f.name}” is ${mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(f.size / 1024)} KB`} — the limit here is ${TEXT_FILE_CAP_LABEL}. Paste the section you need instead.`,
+        `“${f.name}” is ${mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(f.size / 1024)} KB`}, and the limit here is ${TEXT_FILE_CAP_LABEL}. Paste the section you need instead.`,
       )
       return
     }
     const reader = new FileReader()
     reader.onload = () => {
       if (!(reader.result instanceof ArrayBuffer)) {
-        setFileError(`Could not read “${f.name}” — the browser returned no data.`)
+        setFileError(`Could not read “${f.name}”. The browser returned no data.`)
         return
       }
       const { text: content, encoding } = decodeTextBytes(new Uint8Array(reader.result))
       if (!content.trim()) {
-        setFileError(`“${f.name}” is empty — there is nothing to read aloud.`)
+        setFileError(`“${f.name}” is empty. There is nothing to read aloud.`)
         return
       }
       queueLoad(f.name, content, encoding)
     }
     reader.onerror = () => {
-      setFileError(`Could not read “${f.name}” — the browser refused the file.`)
+      setFileError(`Could not read “${f.name}”. The browser refused the file.`)
     }
     // Read raw bytes and charset-detect: readAsText's default UTF-8 turns a
     // Windows-1252 file into mojibake that would then be read aloud.
@@ -442,7 +442,7 @@ export function TtsTool() {
     <DropAnywhere onFiles={handleTextFiles} testid="tts-dropanycard" className="space-y-4">
       {support === 'none' && (
         <p role="status" data-testid="tts-unsupported" className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          This browser has no speech synthesis engine — the Web Speech API is not available here, so the page
+          This browser has no speech synthesis engine. The Web Speech API is not available here, so the page
           can only prepare text, not speak it. Chrome, Edge and Safari all ship one.
         </p>
       )}
@@ -478,7 +478,7 @@ export function TtsTool() {
           Load a .txt or .md file
         </Button>
         <span className="text-xs text-muted-foreground">
-          Up to {TEXT_FILE_CAP_LABEL} · loading replaces the text above · or drop the file anywhere on this card
+          Up to {TEXT_FILE_CAP_LABEL}. Loading replaces the text above, or drop the file anywhere on this card
         </span>
         {loaded && (
           <span
@@ -486,8 +486,8 @@ export function TtsTool() {
             role="status"
             className="rounded-full border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground"
           >
-            Loaded {loaded.name} · {loaded.words.toLocaleString()} words
-            {loaded.encoding ? ` · ${loaded.encoding}` : ''}
+            Loaded {loaded.name}: {loaded.words.toLocaleString()} words
+            {loaded.encoding ? `, ${loaded.encoding}` : ''}
           </span>
         )}
         <input
@@ -610,7 +610,7 @@ export function TtsTool() {
         </Button>
         {speaking && (
           <span data-testid="tts-progress" className="rounded-full border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground" aria-live="polite">
-            {paused ? 'Paused' : 'Speaking'} — sentence {Math.max(sentenceIndex + 1, 1)} of {sentences.length}
+            {paused ? 'Paused' : 'Speaking'}: sentence {Math.max(sentenceIndex + 1, 1)} of {sentences.length}
           </span>
         )}
       </div>
@@ -650,7 +650,7 @@ export function TtsTool() {
                   >
                     <span className="mr-2 shrink-0 font-mono text-xs">{i + 1}</span>
                     <span className="min-w-0">{sentence}</span>
-                    <span className="sr-only"> — read from here</span>
+                    <span className="sr-only">. Read from here</span>
                   </button>
                 </li>
               )
@@ -658,7 +658,7 @@ export function TtsTool() {
           </ol>
           <p className="mt-2 text-xs text-muted-foreground">
             Each sentence is spoken as its own utterance, so the accent line is always exactly what you
-            hear — lines already read dim, lines ahead stay plain. Browsers cut off single long
+            hear: lines already read dim, lines ahead stay plain. Browsers cut off single long
             utterances, so a sentence longer than {UTTERANCE_CAP} characters is still chunked internally
             before it reaches the engine.
           </p>
@@ -666,12 +666,12 @@ export function TtsTool() {
       )}
 
       <p className="rounded-lg border bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-        Voices are whatever your operating system and browser ship — nothing is downloaded here. The tool
+        Voices are whatever your operating system and browser ship. Nothing is downloaded here. The tool
         prefers a locally installed English voice by default; network voices are labelled, since they can be
         slower and may stop working offline.
       </p>
 
-      <PrivacyStrip detail="Speech runs through the browser's own engine on this device — the text is not uploaded anywhere, is never stored (it can be sensitive), and nothing is recorded. Your voice, rate and pitch settings stay in this browser (sow-tts-settings-v1)." />
+      <PrivacyStrip detail="Speech runs through the browser's own engine on this device; the text is not uploaded anywhere, is never stored (it can be sensitive), and nothing is recorded. Your voice, rate and pitch settings stay in this browser (sow-tts-settings-v1)." />
     </DropAnywhere>
   )
 }

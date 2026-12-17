@@ -393,19 +393,19 @@ export function LoremTool() {
             <span>Wrap in &lt;p&gt; tags</span>
           </label>
         </div>
-        <PrivacyStrip detail="Generated on this device from a seeded generator — the same seed with the same settings always rebuilds the same text, and nothing is sent anywhere. Your shape, corpus, count and switch choices persist in this browser (sow-lorem-settings-v1); the seed stays in tab memory, so each visit rolls fresh unless you retype it." />
+        <PrivacyStrip detail="Generated on this device from a seeded generator: the same seed with the same settings always rebuilds the same text, and nothing is sent anywhere. Your shape, corpus, count and switch choices persist in this browser (sow-lorem-settings-v1); the seed stays in tab memory, so each visit rolls fresh unless you retype it." />
       </div>
 
       {/* output */}
       <div role="status" className="rounded-xl border bg-card">
         <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2.5">
           <span className="text-xs font-medium text-muted-foreground">
-            {result.words.toLocaleString()} words · {result.chars.toLocaleString()} chars
+            {result.words.toLocaleString()} words, {result.chars.toLocaleString()} chars
             {shape === 'paragraphs'
-              ? ` · ${result.paragraphs} paragraph${result.paragraphs === 1 ? '' : 's'}`
+              ? `, ${result.paragraphs} paragraph${result.paragraphs === 1 ? '' : 's'}`
               : ''}
-            {shape === 'sentences' ? ` · ${result.sentences} sentences` : ''}
-            {shape === 'list' ? ` · ${result.paragraphs} items` : ''}
+            {shape === 'sentences' ? `, ${result.sentences} sentences` : ''}
+            {shape === 'list' ? `, ${result.paragraphs} items` : ''}
           </span>
           <div className="ml-auto flex gap-2">
             <Button type="button" variant="outline" size="sm" onClick={roll}>

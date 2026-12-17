@@ -419,9 +419,9 @@ export function VoiceNotesTool() {
   return (
     <div>
       <ol className="mb-4 list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
-        <li>Pick a language, then press Start and speak — the words land in the transcript as the engine finalizes them.</li>
-        <li>Fix, retype or restructure the transcript any time, even mid-session — it is an ordinary editable textarea.</li>
-        <li>Copy it, download it as .txt, and — if you toggled it before starting — grab the WebM audio too.</li>
+        <li>Pick a language, then press Start and speak. The words land in the transcript as the engine finalizes them.</li>
+        <li>Fix, retype or restructure the transcript any time, even mid-session; it is an ordinary editable textarea.</li>
+        <li>Copy it, download it as .txt, and (if you toggled it before starting) grab the WebM audio too.</li>
       </ol>
 
       <div className="flex flex-wrap items-end gap-3">
@@ -473,7 +473,7 @@ export function VoiceNotesTool() {
         >
           This browser has no speech recognition for web pages. Chrome, Edge and other Chromium
           browsers carry one; Firefox and Safari do not today. You can still type the note by hand
-          below — nothing on this page will pretend to listen.
+          below. Nothing on this page will pretend to listen.
         </p>
       )}
       {error && (

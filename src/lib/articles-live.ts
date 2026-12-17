@@ -9,7 +9,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
   share: {
     lede: [
       'Share is the everything-transfer tool. Paste a link on your phone and it lands on your laptop. Drag in photos and they arrive as you drop them. Hand over a whole folder with its structure intact. One session does all of it, because text, files and folders live side by side in the same room and one code covers every mode.',
-      'The transfers do not pass through an upload form or a storage bucket. They travel through the live session itself, device to device, held only in memory while the session lives. When the session ends the content is discarded — nothing is written to disk, and there is no archive to delete.',
+      'The transfers do not pass through an upload form or a storage bucket. They travel through the live session itself, device to device, held only in memory while the session lives. When the session ends the content is discarded: nothing is written to disk, and there is no archive to delete.',
     ],
     sections: [
       {
@@ -44,7 +44,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'Details worth knowing',
         paragraphs: [
-          'Files transfer at up to 50 MB each, and a session moves at most 80 MB in total — for a folder session, the total is the binding constraint. There is no compression and no re-encoding: what arrives is byte-for-byte what was sent. Folders keep their nested structure, and the receiving side can download everything back as one ZIP rebuilt in that structure.',
+          'Files transfer at up to 50 MB each, and a session moves at most 80 MB in total. For a folder session, the total is the binding constraint. There is no compression and no re-encoding: what arrives is byte-for-byte what was sent. Folders keep their nested structure, and the receiving side can download everything back as one ZIP rebuilt in that structure.',
           'Recent rooms for this tool are kept on the device only, so a mistaken back-click never strands you. The Paste button uses your browser clipboard only when you tap it, and your browser asks permission first.',
         ],
       },
@@ -287,7 +287,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
         heading: 'How presenting works',
         paragraphs: [
           'Add slides on the presenting device. Everyone who joins with the code sees exactly the slide you are on, automatically, at full quality, on whatever screen they brought. No app, no \u201Cjoin from the website\u201D dance: the code or QR is the whole ticket.',
-          'Join the same session from your own phone and it turns into the remote: next, back, blank the screen and a live preview of the current slide. The pointer is not on the phone — move your mouse over the stage and everyone sees your pointer.',
+          'Join the same session from your own phone and it turns into the remote: next, back, blank the screen and a live preview of the current slide. The pointer is not on the phone. Move your mouse over the stage and everyone sees your pointer.',
           'The audience is not passive. Lightweight reactions come in live, so you can feel the room without reading faces through a webcam.',
         ],
       },
@@ -534,7 +534,7 @@ export const LIVE_ARTICLES: Record<string, AppArticle> = {
         heading: 'Details worth knowing',
         paragraphs: [
           'Microphone permission is asked before listening starts, and the caption feed is shared: every device in the room sees the same stream, translated per viewer.',
-          'Captions follow the browser\u2019s speech recognition (Chrome, Edge or Safari); translation runs through the session\u2019s translate service and is best-effort — if it is ever unavailable, the feed keeps the original text. Treat them as an aid to understanding, not a certified record.',
+          'Captions follow the browser\u2019s speech recognition (Chrome, Edge or Safari); translation runs through the session\u2019s translate service and is best-effort: if it is ever unavailable, the feed keeps the original text. Treat them as an aid to understanding, not a certified record.',
         ],
       },
     ],

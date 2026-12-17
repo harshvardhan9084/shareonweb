@@ -332,7 +332,7 @@ export function WatermarkTool() {
     // loaded append, so the cap applies to the total, not just the new files.
     const room = Math.max(0, MAX_BATCH - imagesRef.current.length)
     if (room === 0) {
-      setError(`The batch already holds ${MAX_BATCH} images — remove some to add more.`)
+      setError(`The batch already holds ${MAX_BATCH} images. Remove some to add more.`)
       return
     }
     const notes: string[] = []
@@ -364,7 +364,7 @@ export function WatermarkTool() {
       }
     }
     if (ok.length > room) {
-      notes.push(`The batch caps at ${MAX_BATCH} images — ${ok.length - room} file${ok.length - room === 1 ? ' was' : 's were'} not added.`)
+      notes.push(`The batch caps at ${MAX_BATCH} images. ${ok.length - room} file${ok.length - room === 1 ? ' was' : 's were'} not added.`)
     }
     if (notes.length > 0) setError(notes.join(' '))
     // A failed decode must never destroy the batch that is already there.
@@ -585,7 +585,7 @@ export function WatermarkTool() {
                   />
                 </div>
                 <p className="mt-1.5 text-xs text-muted-foreground">
-                  Live preview on {previewTarget.file.name} — {previewTarget.bitmap.width}×{previewTarget.bitmap.height}
+                  Live preview on {previewTarget.file.name}: {previewTarget.bitmap.width}×{previewTarget.bitmap.height}
                 </p>
               </div>
 
@@ -749,7 +749,7 @@ export function WatermarkTool() {
                         data-testid="wm-stale-chip"
                         className="rounded-full border border-amber-600/40 bg-amber-500/10 px-3 py-1 text-xs text-amber-800 dark:text-amber-300"
                       >
-                        Settings changed since these results — Watermark all to refresh.
+                        Settings changed since these results. Watermark all to refresh.
                       </p>
                     )}
                     {results.length > 1 && (
@@ -761,7 +761,7 @@ export function WatermarkTool() {
                 </div>
                 {uncovered > 0 && (
                   <p className="mt-2 text-xs text-muted-foreground">
-                    {uncovered} of the {images.length} loaded images {uncovered === 1 ? 'is not' : 'are not'} in this run — Watermark all to include the rest.
+                    {uncovered} of the {images.length} loaded images {uncovered === 1 ? 'is not' : 'are not'} in this run. Watermark all to include the rest.
                   </p>
                 )}
                 <div className="mt-2.5 flex flex-wrap gap-1.5">

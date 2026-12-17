@@ -280,19 +280,19 @@ export function PdfTool() {
     setSplitPreview(null)
     const pdfs = files.filter(isPdf)
     if (pdfs.length === 0) {
-      setError('Drop PDF files — this tool works on .pdf documents only.')
+      setError('Drop PDF files. This tool works on .pdf documents only.')
       return
     }
     const rejected = files.length - pdfs.length
     if (rejected > 0) {
-      setError(`${rejected} non-PDF file${rejected === 1 ? ' was' : 's were'} skipped — only .pdf is supported here.`)
+      setError(`${rejected} non-PDF file${rejected === 1 ? ' was' : 's were'} skipped. Only .pdf is supported here.`)
     }
     const over = pdfs.filter((f) => f.size > PDF_CAP_BYTES)
     const usable = pdfs.filter((f) => f.size <= PDF_CAP_BYTES)
     if (over.length > 0) {
       const names = over.map((f) => `"${f.name}" (${formatBytes(f.size)})`).join(', ')
       setError(
-        `${names} ${over.length === 1 ? 'is' : 'are'} over the 100 MB per-PDF cap — these tools hold every page's bytes in this tab at once. Split the file with a desktop tool first.`,
+        `${names} ${over.length === 1 ? 'is' : 'are'} over the 100 MB per-PDF cap. These tools hold every page's bytes in this tab at once. Split the file with a desktop tool first.`,
       )
     }
     if (usable.length === 0) return
@@ -400,11 +400,11 @@ export function PdfTool() {
         page.cleanup()
         if (renderSeq.current !== seq) { pdf.destroy(); return }
         setThumbs({ ...next })
-        setBusyText(n === limit && total > limit ? `Rendered ${limit} of ${total} pages — “Load all pages” for the rest.` : null)
+        setBusyText(n === limit && total > limit ? `Rendered ${limit} of ${total} pages. “Load all pages” for the rest.` : null)
       }
       pdf.destroy()
     } catch {
-      setError(`Could not render "${name}" — the file may be corrupted. Split and merge still work on readable PDFs.`)
+      setError(`Could not render "${name}"; the file may be corrupted. Split and merge still work on readable PDFs.`)
     } finally {
       if (renderSeq.current === seq) setRendering(false)
     }
@@ -485,7 +485,7 @@ export function PdfTool() {
     if (!docBytes || !doc) return
     const live = pages.filter((p) => !p.deleted)
     if (live.length === 0) {
-      setError('Every page is marked for deletion — nothing would remain. Restore a page or split instead.')
+      setError('Every page is marked for deletion. Nothing would remain. Restore a page or split instead.')
       return
     }
     setBuilding(true)
@@ -517,7 +517,7 @@ export function PdfTool() {
         if (url) setOrganizeResult((prev) => (prev === result ? { ...result, previewUrl: url } : prev))
       })
     } catch {
-      setError('Rebuilding failed — if this PDF is encrypted or unusual, try the Split tab with a page range.')
+      setError('Rebuilding failed. If this PDF is encrypted or unusual, try the Split tab with a page range.')
     } finally {
       setBuilding(false)
     }
@@ -544,7 +544,7 @@ export function PdfTool() {
         if (url) setMergeResult((prev) => (prev === result ? { ...result, previewUrl: url } : prev))
       })
     } catch {
-      setError('Merging failed — one of these PDFs may be encrypted or corrupted.')
+      setError('Merging failed; one of these PDFs may be encrypted or corrupted.')
     } finally {
       setMerging(false)
     }
@@ -612,7 +612,7 @@ export function PdfTool() {
         })
       }
     } catch {
-      setError('Splitting failed — this PDF may be encrypted or corrupted.')
+      setError('Splitting failed: this PDF may be encrypted or corrupted.')
     } finally {
       setSplitsBusy(false)
     }
@@ -625,7 +625,7 @@ export function PdfTool() {
         <DropZone
           onFiles={handleFiles}
           accept=".pdf,application/pdf"
-          title="Drop one PDF to organize or split — or several to merge"
+          title="Drop one PDF to organize or split, or several to merge"
           hint="One PDF opens the page workspace; two or more queue up for merging. Nothing is uploaded."
         />
         {busyText && (
@@ -654,7 +654,7 @@ export function PdfTool() {
               <p className="text-sm font-medium">
                 {items.length} documents · {items.reduce((s, i) => s + i.pages, 0)} pages total
               </p>
-              <p className="text-xs text-muted-foreground">Pages are appended in this order; drag is not needed — use the arrows.</p>
+              <p className="text-xs text-muted-foreground">Pages are appended in this order; drag is not needed. Use the arrows.</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -683,7 +683,7 @@ export function PdfTool() {
         )}
         {items.some((i) => i.encrypted) && (
           <p className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
-            {items.filter((i) => i.encrypted).map((i) => i.name).join(', ')} {items.filter((i) => i.encrypted).length === 1 ? 'is' : 'are'} password-protected — merging may produce unreadable pages. Unlock the file(s) first.
+            {items.filter((i) => i.encrypted).map((i) => i.name).join(', ')} {items.filter((i) => i.encrypted).length === 1 ? 'is' : 'are'} password-protected. Merging may produce unreadable pages. Unlock the file(s) first.
           </p>
         )}
 
@@ -758,7 +758,7 @@ export function PdfTool() {
               />
             )}
             <p className="mt-2 text-xs text-muted-foreground">
-              First page of the merged file, rendered before the download. The documents stay loaded — change the name or the order and run it again.
+              First page of the merged file, rendered before the download. The documents stay loaded; change the name or the order and run it again.
             </p>
             <NextSteps />
           </section>
@@ -890,7 +890,7 @@ export function PdfTool() {
               </div>
               {organizeResult.sig !== undefined && organizeResult.sig !== pagesSig && (
                 <p className="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
-                  The grid has changed since this rebuild — run it again to include the newer edits.
+                  The grid has changed since this rebuild. Run it again to include the newer edits.
                 </p>
               )}
               {organizeResult.previewUrl && (
@@ -901,7 +901,7 @@ export function PdfTool() {
                 />
               )}
               <p className="mt-2 text-xs text-muted-foreground">
-                First page of the rebuilt file, rendered before the download — the thumbnail grid above is the live proof of every edit. Keep editing and rebuild again; the pages stay loaded.
+                First page of the rebuilt file, rendered before the download. The thumbnail grid above is the live proof of every edit. Keep editing and rebuild again; the pages stay loaded.
               </p>
               <NextSteps />
             </section>
@@ -934,7 +934,7 @@ export function PdfTool() {
                 <Scissors className="size-4 text-primary" aria-hidden="true" /> Extract pages
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Ranges like <code className="rounded bg-muted px-1">1-3, 7, 12-</code> — open ends run to page {pageCount}.
+                Ranges like <code className="rounded bg-muted px-1">1-3, 7, 12-</code>. Open ends run to page {pageCount}.
               </p>
               <Input
                 value={ranges}
@@ -946,7 +946,7 @@ export function PdfTool() {
               />
               {ranges.trim() === '' ? (
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Type a range and this counts the pages it selects — extraction takes them in document order, not the organize-tab order.
+                  Type a range and this counts the pages it selects; extraction takes them in document order, not the organize-tab order.
                 </p>
               ) : rangeInfo.error ? (
                 <p role="alert" data-testid="pdf-range-error" className="mt-2 text-xs text-destructive">
@@ -990,7 +990,7 @@ export function PdfTool() {
               <p className="text-sm font-medium" aria-live="polite">
                 {splitResults.length === 1
                   ? 'Your extracted PDF is ready.'
-                  : `Split into ${splitResults.length} files — download them one by one or all as a ZIP.`}
+                  : `Split into ${splitResults.length} files. Download them one by one or all as a ZIP.`}
               </p>
               {splitPreview && (
                 <img
@@ -1000,7 +1000,7 @@ export function PdfTool() {
                 />
               )}
               <p className="mt-2 text-xs text-muted-foreground">
-                First page of {splitResults[0].name}, rendered before the download — run either split again any time, the document stays loaded.
+                First page of {splitResults[0].name}, rendered before the download. Run either split again any time; the document stays loaded.
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <DownloadAllButton files={splitResults} archiveName={`${doc?.name.replace(/\.pdf$/i, '') ?? 'split'}-parts.zip`} />

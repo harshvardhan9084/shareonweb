@@ -243,10 +243,10 @@ export function CaptureGroupsTool() {
   }
 
   const flagDefs: Array<{ id: keyof CaptureFlags; label: string }> = [
-    { id: 'i', label: 'i — ignore case' },
-    { id: 'm', label: 'm — multiline' },
-    { id: 's', label: 's — dot matches newline' },
-    { id: 'x', label: 'x — free-spacing (emulated)' },
+    { id: 'i', label: 'i: ignore case' },
+    { id: 'm', label: 'm: multiline' },
+    { id: 's', label: 's: dot matches newline' },
+    { id: 'x', label: 'x: free-spacing (emulated)' },
   ]
 
   const matches = result && !('error' in result) ? result : null
@@ -274,9 +274,9 @@ export function CaptureGroupsTool() {
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2" role="group" aria-label="Regular expression flags">
-          <label className="flex items-center gap-2 text-xs" title="The g flag is always on here — the table lists every match">
+          <label className="flex items-center gap-2 text-xs" title="The g flag is always on here, so the table lists every match">
             <Checkbox checked disabled aria-readonly data-testid="capture-groups-flag-g" />
-            <span className="text-muted-foreground">g — global (always on)</span>
+            <span className="text-muted-foreground">g: global (always on)</span>
           </label>
           {flagDefs.map((f) => (
             <label key={f.id} className="flex items-center gap-2 text-xs">
@@ -310,17 +310,17 @@ export function CaptureGroupsTool() {
 
         {overText && (
           <p role="alert" data-testid="capture-groups-too-large" className="mt-2 text-sm text-destructive">
-            The test text is over the 200 KB cap ({text.length.toLocaleString('en-US')} chars) — matching that much on the main
+            The test text is over the 200 KB cap ({text.length.toLocaleString('en-US')} chars); matching that much on the main
             thread would stall the page. Trim it down first.
           </p>
         )}
         {regexError && (
           <p role="alert" data-testid="capture-groups-error" className="mt-2 text-sm text-destructive">
-            Invalid regular expression — {regexError}
+            Invalid regular expression: {regexError}
           </p>
         )}
 
-        <PrivacyStrip detail="The pattern compiles and runs against your text entirely in this tab — nothing is uploaded. Only the flag checkboxes persist in this browser as sow-capturegroups-settings-v1; the tool never stores the data itself (pattern and text included), everything runs in this tab." />
+        <PrivacyStrip detail="The pattern compiles and runs against your text entirely in this tab; nothing is uploaded. Only the flag checkboxes persist in this browser as sow-capturegroups-settings-v1; the tool never stores the data itself (pattern and text included), everything runs in this tab." />
       </div>
 
       {matches && (
@@ -330,8 +330,8 @@ export function CaptureGroupsTool() {
             <p data-testid="capture-groups-stats" role="status" aria-live="polite" className="text-xs text-muted-foreground">
               {matches.rows.length.toLocaleString('en-US')} match{matches.rows.length === 1 ? '' : 'es'}
               {' '}· {matches.groupCount} capture group{matches.groupCount === 1 ? '' : 's'}
-              {matches.namedNames.length > 0 && ` · ${matches.namedNames.length} named`}
-              {matches.stopped && ' — stopped at 5000 matches — refine the pattern'}
+              {matches.namedNames.length > 0 && `, ${matches.namedNames.length} named`}
+              {matches.stopped && ' (stopped at 5000 matches). Refine the pattern.'}
             </p>
             <div className="ml-auto flex gap-2">
               <Button type="button" variant="outline" size="sm" className="min-h-[44px]" data-testid="capture-groups-copy-json" onClick={copyJson} disabled={!jsonOut}>
@@ -397,7 +397,7 @@ export function CaptureGroupsTool() {
           )}
           {matches.stopped && (
             <p role="alert" className="border-t px-4 py-2.5 text-xs text-destructive">
-              stopped at 5000 matches — refine the pattern
+              Stopped at 5000 matches. Refine the pattern.
             </p>
           )}
         </div>

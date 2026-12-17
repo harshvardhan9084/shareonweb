@@ -92,9 +92,9 @@ interface RunResult {
 
 function EngineLine({ status, busy }: { status: EngineStatus; busy: boolean }) {
   const line: Record<EngineStatus, string> = {
-    idle: 'Engine not loaded yet — it fetches once (~32 MB), then comes from this device.',
+    idle: 'Engine not loaded yet; it fetches once (~32 MB), then comes from this device.',
     loading: 'Loading the ffmpeg engine…',
-    ready: 'Engine ready — processing happens entirely in this tab.',
+    ready: 'Engine ready. Processing happens entirely in this tab.',
     working: 'Working…',
     error: 'Engine failed to load.',
   }
@@ -115,12 +115,12 @@ function ProgressLine({ progress, label }: { progress: number; label: string }) 
     <div role="status" data-testid="voice-changer-progress">
       <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
         <div
-          className="h-full bg-primary transition-[width] duration-200"
-          style={{ width: `${Math.round(progress * 100)}%` }}
+          className="h-full w-full origin-left bg-primary transition-transform duration-200 motion-reduce:transition-none"
+          style={{ transform: `scaleX(${Math.min(Math.max(progress, 0), 1)})` }}
         />
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        {Math.round(progress * 100)}% — single-threaded on your CPU, so long files take real time.
+        {Math.round(progress * 100)}%. Single-threaded on your CPU, so long files take real time.
       </p>
       <span className="sr-only">{label}</span>
     </div>
@@ -269,7 +269,7 @@ export function VoiceChangerTool() {
     } catch {
       if (previewRunRef.current === run) {
         setPreviewError(
-          'This browser could not decode this file for the preview — the export may still work.',
+          'This browser could not decode this file for the preview; the export may still work.',
         )
       }
     }
@@ -285,7 +285,7 @@ export function VoiceChangerTool() {
     if (!file || busy) return
     if (file.size > MAX_INPUT_BYTES) {
       setResult(null)
-      setError(`That audio is ${formatBytes(file.size)} — ${MAX_INPUT_LINE}`)
+      setError(`That audio is ${formatBytes(file.size)}; ${MAX_INPUT_LINE}`)
       return
     }
     const runId = ++runIdRef.current
@@ -301,7 +301,7 @@ export function VoiceChangerTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}. Reload the page and try again. The engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -341,12 +341,12 @@ export function VoiceChangerTool() {
       setResult({
         blob: res.blob,
         filename: `${baseName(file)}-pitched.${format}`,
-        note: `${FORMAT_LABEL[format]} — ${stLabel(semitones)} semitones (ratio \u00d7${p.toFixed(3)}), tempo-compensated so the duration is unchanged. Listen before you download.`,
+        note: `${FORMAT_LABEL[format]}: ${stLabel(semitones)} semitones (ratio \u00d7${p.toFixed(3)}), tempo-compensated so the duration is unchanged. Listen before you download.`,
       })
     } catch (e) {
       if (consumeCancelled()) {
         setEngineStatus('idle')
-        setNotice('Canceled — the engine reloads on the next run.')
+        setNotice('Canceled. The engine reloads on the next run.')
       } else {
         setError(e instanceof Error ? e.message : 'processing failed')
       }
@@ -370,7 +370,7 @@ export function VoiceChangerTool() {
           accept={ACCEPT}
           multiple={false}
           title="Drop an audio file to shift"
-          hint="MP3, M4A, WAV, AAC, OGG, FLAC or WebM — the file stays on this device"
+          hint="MP3, M4A, WAV, AAC, OGG, FLAC or WebM; the file stays on this device"
         />
 
         {/* The proof: the real decoded input, before anything runs */}
@@ -395,8 +395,8 @@ export function VoiceChangerTool() {
             </PillGroup>
             <p className="mt-1.5 text-xs text-muted-foreground">
               {semitones === 0
-                ? 'Zero semitones re-encodes without shifting — pick a preset or move the slider.'
-                : `Ratio \u00d7${p.toFixed(3)} — the export compensates tempo (\u00d7${(1 / p).toFixed(3)}) so the duration stays put.`}
+                ? 'Zero semitones re-encodes without shifting; pick a preset or move the slider.'
+                : `Ratio \u00d7${p.toFixed(3)}. The export compensates tempo (\u00d7${(1 / p).toFixed(3)}) so the duration stays put.`}
             </p>
           </div>
 
@@ -419,7 +419,7 @@ export function VoiceChangerTool() {
               data-testid="voice-changer-semitones"
             />
             <p className="mt-2 text-xs text-muted-foreground">
-              Twelve semitones is one octave. The shift is tempo-compensated — asetrate retunes, atempo
+              Twelve semitones is one octave. The shift is tempo-compensated: asetrate retunes, atempo
               stretches time back.
             </p>
           </div>
@@ -464,7 +464,7 @@ export function VoiceChangerTool() {
                 </Button>
               )}
               <p className="text-xs text-muted-foreground" data-testid="voice-changer-preview-note">
-                Approximate in-tab preview — plays the samples at the shifted rate, so pitch and speed both
+                Approximate in-tab preview. Plays the samples at the shifted rate, so pitch and speed both
                 move. The exported file is the exact shifted audio and keeps the original duration.
               </p>
             </div>
@@ -501,7 +501,7 @@ export function VoiceChangerTool() {
           )}
           {file && !busy && (
             <p className="text-xs text-muted-foreground">
-              {FORMAT_LABEL[format]} at {stLabel(semitones)} semitones — encoded on your own CPU.
+              {FORMAT_LABEL[format]} at {stLabel(semitones)} semitones, encoded on your own CPU.
             </p>
           )}
         </div>
@@ -528,7 +528,7 @@ export function VoiceChangerTool() {
         />
       )}
 
-      <PrivacyStrip detail="Decoding, previewing and encoding run on your CPU in this tab via Web Audio and ffmpeg.wasm — the audio never uploads. Only the semitone choice and format are stored (sow-voice-changer-settings-v1, never the files), and the engine (~32 MB) is fetched once from this site, then cached." />
+      <PrivacyStrip detail="Decoding, previewing and encoding run on your CPU in this tab via Web Audio and ffmpeg.wasm; the audio never uploads. Only the semitone choice and format are stored (sow-voice-changer-settings-v1, never the files), and the engine (~32 MB) is fetched once from this site, then cached." />
     </div>
   )
 }

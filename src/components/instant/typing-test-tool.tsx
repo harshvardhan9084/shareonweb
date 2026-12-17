@@ -275,18 +275,18 @@ export function TypingTestTool() {
         </div>
         {phase === 'running' && (
           <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
-            <div className="h-full bg-primary transition-all duration-500" style={{ width: `${Math.min(100, (elapsed / duration) * 100)}%` }} />
+            <div className="h-full w-full origin-left rounded-full bg-primary transition-transform motion-reduce:transition-none" style={{ transform: `scaleX(${Math.min(1, Math.max(0, Math.min(100, (elapsed / duration) * 100)) / 100)})` }} />
           </div>
         )}
 
         {/* word stream */}
         <div className="mt-4 rounded-lg border bg-background p-4">
           {words.length === 0 ? (
-            <p className="text-lg leading-relaxed tracking-wide text-muted-foreground" aria-label="Word stream">
-              Your word stream appears here — pick a duration to begin.
+            <p className="text-lg leading-relaxed text-muted-foreground" aria-label="Word stream">
+              Your word stream appears here. Pick a duration to begin.
             </p>
           ) : (
-            <p className="text-lg leading-relaxed tracking-wide" aria-label="Word stream">
+            <p className="text-lg leading-relaxed" aria-label="Word stream">
               {doneWords.map((w, i) => (
                 <span key={i} className="mr-2 text-muted-foreground/70">{w}</span>
               ))}
@@ -313,21 +313,21 @@ export function TypingTestTool() {
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            placeholder={phase === 'idle' ? 'Start typing — the clock starts on your first letter' : ''}
+            placeholder={phase === 'idle' ? 'Start typing, and the clock starts on your first letter' : ''}
             className="h-11 w-full rounded-md border bg-background px-3.5 text-base"
             aria-label="Typing input"
           />
           <p data-testid="typing-restart-hint" className="mt-1.5 text-xs text-muted-foreground">
             <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">Tab</kbd> or{' '}
-            <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">Enter</kbd> restarts instantly — any
+            <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">Enter</kbd> restarts instantly, any
             time, mid-run included.
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {phase === 'idle'
               ? 'Words color as you go: green matches, red is a live mistake. Space moves to the next word; the timer ends the test.'
               : phase === 'running'
-                ? 'Keep going — mistakes count until you fix them, the standard way.'
-                : 'Test complete — the summary card is below. Tab or Enter starts the next run instantly.'}
+                ? 'Keep going; mistakes count until you fix them, the standard way.'
+                : 'Test complete; the summary card is below. Tab or Enter starts the next run instantly.'}
           </p>
         </div>
       </div>
@@ -351,7 +351,7 @@ export function TypingTestTool() {
             ))}
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
-            WPM is correct characters ÷ 5 ÷ minutes · accuracy counts uncorrected errors, capped at 100% (deletions rewind the tally with you) · session best {best?.wpm ?? result.wpm} WPM, kept in this tab only.
+            WPM is correct characters ÷ 5 ÷ minutes. Accuracy counts uncorrected errors, capped at 100% (deletions rewind the tally with you). Session best {best?.wpm ?? result.wpm} WPM, kept in this tab only.
           </p>
         </div>
       )}

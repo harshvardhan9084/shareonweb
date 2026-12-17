@@ -289,7 +289,7 @@ export function TransferTimeTool() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border bg-card p-4" role="group" aria-label="Transfer time inputs">
         <h2 className="text-sm font-semibold">Inputs</h2>
-        <p className="text-xs text-muted-foreground">size ÷ speed, with the units telling the truth — everything computes live</p>
+        <p className="text-xs text-muted-foreground">size ÷ speed, with the units telling the truth. Everything computes live</p>
         <div className="ml-auto flex items-center gap-2">
           <Button type="button" variant="ghost" size="sm" className="min-h-[44px]" data-testid="transfer-sample" onClick={setSample}>
             Try a sample
@@ -305,13 +305,13 @@ export function TransferTimeTool() {
       <p className="rounded-xl border bg-muted/40 px-4 py-3 text-sm leading-relaxed" data-testid="transfer-trap">
         <span className="font-semibold">The classic trap, named:</span> connection speeds are quoted in{' '}
         <span className="font-semibold">bits</span> (Mb) while file sizes are quoted in{' '}
-        <span className="font-semibold">bytes</span> (MB) — 8 bits = 1 byte, so a 50 Mbit/s line moves at most
+        <span className="font-semibold">bytes</span> (MB). 8 bits = 1 byte, so a 50 Mbit/s line moves at most
         6.25 MB per second. Both selects below spell out which is which, fully.
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="transfer-size">File size — bytes: B, KB, MB, GB, TB</Label>
+          <Label htmlFor="transfer-size">File size (bytes): B, KB, MB, GB, TB</Label>
           <div className="flex gap-2">
             <Input
               id="transfer-size"
@@ -343,11 +343,11 @@ export function TransferTimeTool() {
               </SelectContent>
             </Select>
           </div>
-          <p className="text-xs text-muted-foreground">Decimal: 1 MB = 1000 KB = 1000² B — BYTES, what the file manager shows.</p>
+          <p className="text-xs text-muted-foreground">Decimal: 1 MB = 1000 KB = 1000² B (BYTES, what the file manager shows).</p>
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="transfer-speed">Connection speed — bits per second: bit/s, Kbit/s, Mbit/s, Gbit/s</Label>
+          <Label htmlFor="transfer-speed">Connection speed (bits per second): bit/s, Kbit/s, Mbit/s, Gbit/s</Label>
           <div className="flex gap-2">
             <Input
               id="transfer-speed"
@@ -379,7 +379,7 @@ export function TransferTimeTool() {
               </SelectContent>
             </Select>
           </div>
-          <p className="text-xs text-muted-foreground">Decimal: 1 Mbit/s = 1000 Kbit/s = 10⁶ bit/s — BITS, what the ISP advertises.</p>
+          <p className="text-xs text-muted-foreground">Decimal: 1 Mbit/s = 1000 Kbit/s = 10⁶ bit/s (BITS, what the ISP advertises).</p>
         </div>
       </div>
 
@@ -408,7 +408,7 @@ export function TransferTimeTool() {
           <>
             <p className="font-mono text-3xl font-semibold tabular-nums">0 s</p>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              An empty file moves instantly at any speed — enter a size above 0 for a real answer.
+              An empty file moves instantly at any speed. Enter a size above 0 for a real answer.
             </p>
           </>
         ) : (
@@ -420,12 +420,12 @@ export function TransferTimeTool() {
 
       <p className="rounded-xl border bg-card px-4 py-3 text-xs leading-relaxed text-muted-foreground" data-testid="transfer-overhead">
         Honest fine print: this number is the best case, not a promise. Real transfers lose some throughput to
-        protocol chatter (handshakes, acknowledgements, encryption, retries) and to network variance — Wi-Fi
-        especially — so treat the clock as a floor on the wait and expect the progress bar to disagree a little.
+        protocol chatter (handshakes, acknowledgements, encryption, retries) and to network variance (Wi-Fi
+        especially), so treat the clock as a floor on the wait and expect the progress bar to disagree a little.
       </p>
 
       <div className="space-y-1.5">
-        <p className="text-xs font-medium text-muted-foreground">Reference sizes at your speed — how long each one takes:</p>
+        <p className="text-xs font-medium text-muted-foreground">Reference sizes at your speed. How long each one takes:</p>
         <div className="max-h-96 overflow-y-auto rounded-xl border bg-card pr-1" data-testid="transfer-reference">
           {speedOk ? (
             <Table>
@@ -451,7 +451,7 @@ export function TransferTimeTool() {
             </Table>
           ) : (
             <p className="px-4 py-6 text-sm text-muted-foreground">
-              Enter a valid speed above — the table converts these common sizes at your connection.
+              Enter a valid speed above. The table converts these common sizes at your connection.
             </p>
           )}
         </div>
@@ -459,7 +459,7 @@ export function TransferTimeTool() {
 
       <p className="text-xs leading-relaxed text-muted-foreground" data-testid="transfer-footnote">
         Decimal convention throughout, stated rather than hidden: 1 KB = 1000 B, 1 MB = 1000² B, 1 GB = 1000³ B,
-        1 TB = 1000⁴ B — the storage-industry convention, so this page and a drive box agree. Speeds follow the same
+        1 TB = 1000⁴ B, the storage-industry convention, so this page and a drive box agree. Speeds follow the same
         decimal ladder: 1 Kbit/s = 1000 bit/s, 1 Mbit/s = 10⁶ bit/s, 1 Gbit/s = 10⁹ bit/s. The ×8 between the two
         columns is the whole trap: bits measure the wire, bytes measure the file.
       </p>

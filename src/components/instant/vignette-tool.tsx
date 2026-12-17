@@ -240,7 +240,7 @@ export function VignetteTool() {
       } catch (e) {
         if (e instanceof Error && e.message.startsWith('too-large:')) {
           setError(
-            `${f.name} is ${e.message.slice(10)} MP — the cap here is 100 MP, because decoding and canvas work happen in this tab's memory.`,
+            `${f.name} is ${e.message.slice(10)} MP. The cap here is 100 MP, because decoding and canvas work happen in this tab's memory.`,
           )
         } else {
           setError('This browser could not decode that image.')
@@ -470,7 +470,7 @@ export function VignetteTool() {
             <Button variant="secondary" className="min-h-11" onClick={makeSample} data-testid="vignette-sample">
               Try a sample image
             </Button>
-            <p className="text-xs text-muted-foreground">Generated here in the tab — nothing is fetched.</p>
+            <p className="text-xs text-muted-foreground">Generated here in the tab; nothing is fetched.</p>
           </div>
         </div>
       ) : (
@@ -557,7 +557,7 @@ export function VignetteTool() {
                 className="mt-2"
               />
               <p className="mt-1 text-xs text-muted-foreground">
-                How far past the inner radius the falloff spreads, eased with a smooth curve — small values
+                How far past the inner radius the falloff spreads, eased with a smooth curve. Small values
                 give a tight ring, large values a gentle wash.
               </p>
             </div>
@@ -578,7 +578,7 @@ export function VignetteTool() {
                 ))}
               </div>
               {settings.format === 'image/png' ? (
-                <p className="mt-2 text-xs text-muted-foreground">PNG is lossless — no quality slider applies.</p>
+                <p className="mt-2 text-xs text-muted-foreground">PNG is lossless; no quality slider applies.</p>
               ) : (
                 <div className="mt-2">
                   <Label htmlFor="vignette-quality">Quality: {settings.quality}%</Label>
@@ -627,7 +627,7 @@ export function VignetteTool() {
                 style={{ background: CHECKER }}
               >
                 <p className="px-4 text-center text-xs text-muted-foreground">
-                  The vignette appears here as soon as the first render lands — every tweak re-renders it.
+                  The vignette appears here as soon as the first render lands; every tweak re-renders it.
                 </p>
               </div>
             )}
@@ -650,7 +650,7 @@ export function VignetteTool() {
         <div className="mt-4 rounded-xl border bg-card p-4" role="status" data-testid="vignette-result">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-sm font-medium">Result — ready to save</p>
+              <p className="text-sm font-medium">Result: ready to save</p>
               <p aria-live="polite" data-testid="vignette-result-meta" className="mt-0.5 text-xs text-muted-foreground">
                 {proofMeta.width}×{proofMeta.height} · {formatBytes1(proofMeta.bytes)} ·{' '}
                 {MIME_EXT[settings.format].toUpperCase()} · {proofMeta.name}
@@ -671,7 +671,7 @@ export function VignetteTool() {
             </div>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            The download is the exact file the live proof rendered — same pixels, same bytes.
+            The download is the exact file the live proof rendered: same pixels, same bytes.
           </p>
         </div>
       )}

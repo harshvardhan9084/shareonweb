@@ -137,12 +137,12 @@ export function CipherTool() {
 
       {mode === 'rot13' && (
         <p className="text-xs text-muted-foreground">
-          ROT13 shifts every letter 13 places — it is its own inverse, so the same action encodes and decodes.
+          ROT13 shifts every letter 13 places; it is its own inverse, so the same action encodes and decodes.
         </p>
       )}
       {mode === 'atbash' && (
         <p className="text-xs text-muted-foreground">
-          Atbash mirrors the alphabet (A↔Z, B↔Y …) — self-inverse by construction.
+          Atbash mirrors the alphabet (A↔Z, B↔Y …): self-inverse by construction.
         </p>
       )}
       {mode === 'caesar' && (
@@ -238,7 +238,7 @@ export function CipherTool() {
               {copied ? 'Copied' : 'Copy'}
             </Button>
           </div>
-          <div className="mt-2 rounded-lg border bg-background p-4">
+          <div className="mt-2 bg-background p-4">
             <p data-testid="cipher-out" aria-live="polite" className="empty:hidden break-words font-mono text-lg leading-relaxed">{output}</p>
             {output === '' && (
               <p aria-hidden="true" className="font-mono text-lg text-muted-foreground/50">the transformed text appears here as you type</p>
@@ -246,7 +246,7 @@ export function CipherTool() {
           </div>
           {keyIsEmpty && (
             <p role="status" className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
-              Key is empty — output matches the input
+              Key is empty, so output matches the input
             </p>
           )}
         </div>
@@ -256,9 +256,9 @@ export function CipherTool() {
         <section data-testid="caesar-brute" aria-label="All Caesar shifts of your text" className="rounded-xl border bg-card p-4 sm:p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="text-sm font-semibold">Every Caesar shift of your text</p>
-            <p className="text-xs text-muted-foreground">Scan the rows for readable English — the highlighted row is your current setting.</p>
+            <p className="text-xs text-muted-foreground">Scan the rows for readable English; the highlighted row is your current setting.</p>
           </div>
-          <div className="mt-3 max-h-80 divide-y divide-border overflow-y-auto rounded-lg border bg-background">
+          <div className="mt-3 max-h-80 divide-y divide-border overflow-y-auto">
             {SHIFTS.map((n) => {
               const current = n === effectiveShift
               return (
@@ -277,7 +277,7 @@ export function CipherTool() {
         </section>
       )}
 
-      <PrivacyStrip detail="Every shift, mirror and key runs in this tab with plain JavaScript — your text is never sent anywhere and nothing is stored." />
+      <PrivacyStrip detail="Every shift, mirror and key runs in this tab with plain JavaScript: your text is never sent anywhere and nothing is stored." />
     </div>
   )
 }

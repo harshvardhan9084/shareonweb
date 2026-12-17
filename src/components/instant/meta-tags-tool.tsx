@@ -145,7 +145,7 @@ function SocialCard({ title, description, url, image, variant }: {
           )}
         </div>
         <div className="border-t p-3">
-          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{hostOf(url)}</p>
+          <p className="text-xs text-muted-foreground">{hostOf(url)}</p>
           <p className="mt-0.5 line-clamp-1 text-sm font-semibold">{title || 'Your page title appears here'}</p>
           <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{description || 'Your description appears here.'}</p>
         </div>

@@ -43,8 +43,8 @@ type Mode = 'ai' | 'key'
 type Phase = 'idle' | 'engine' | 'processing' | 'done' | 'error'
 
 const IDLE_STATUS: Record<Mode, string> = {
-  ai: 'Model not loaded — it fetches on first use (~80 MB one-time from the vendor CDN, then cached by the browser).',
-  key: 'Pick or auto-sample the key color and set the tolerance — the cutout re-keys automatically as you adjust.',
+  ai: 'Model not loaded. It fetches on first use (~80 MB one-time from the vendor CDN, then cached by the browser).',
+  key: 'Pick or auto-sample the key color and set the tolerance; the cutout re-keys automatically as you adjust.',
 }
 
 /* -------------------------------- helpers --------------------------------- */
@@ -71,7 +71,7 @@ function loadImage(url: string): Promise<HTMLImageElement> {
 }
 
 const CHECKER =
-  'repeating-conic-gradient(#e7e5e4 0% 25%, #fafaf9 0% 50%) 0 0 / 16px 16px'
+  'repeating-conic-gradient(var(--muted) 0% 25%, var(--background) 0% 50%) 0 0 / 16px 16px'
 
 /* Background replacement options (transparent is the default output). 'blur'
    is a pseudo-color: instead of fillRect, the original image is re-drawn
@@ -131,9 +131,9 @@ function samplePatch(ctx: CanvasRenderingContext2D, x: number, y: number, w: num
 type SampleScene = 'balloon' | 'mug' | 'shapes'
 
 const SAMPLE_SCENES: Array<{ id: SampleScene; label: string }> = [
-  { id: 'balloon', label: 'Sample 1 — balloon' },
-  { id: 'mug', label: 'Sample 2 — mug' },
-  { id: 'shapes', label: 'Sample 3 — shapes' },
+  { id: 'balloon', label: 'Sample 1: balloon' },
+  { id: 'mug', label: 'Sample 2: mug' },
+  { id: 'shapes', label: 'Sample 3: shapes' },
 ]
 
 /* Rounded-rect path via arcTo — roundRect() is not available in every
@@ -169,7 +169,7 @@ function drawWatermark(ctx: CanvasRenderingContext2D, color: string): void {
   ctx.font = '700 26px ui-sans-serif, system-ui, sans-serif'
   ctx.fillText('SAMPLE IMAGE', 90, 500)
   ctx.font = '400 13px ui-sans-serif, system-ui, sans-serif'
-  ctx.fillText('generated on this device — not a photo', 90, 522)
+  ctx.fillText('generated on this device (not a photo)', 90, 522)
 }
 
 /* Scene 1: red balloon on a flat chroma-green wall — the flat corners make
@@ -572,7 +572,7 @@ export function BgRemoveTool() {
         if (gen !== fileGenRef.current) return
         setResult(blob)
         setPhase('done')
-        setStatusText(`Done — ${formatBytes(f.size)} in, ${formatBytes(blob.size)} out (transparent PNG).`)
+        setStatusText(`Done: ${formatBytes(f.size)} in, ${formatBytes(blob.size)} out (transparent PNG).`)
       } catch (err) {
         if (gen !== fileGenRef.current) return
         setPhase('error')
@@ -612,7 +612,7 @@ export function BgRemoveTool() {
       pendingAiRef.current = null
       busyRef.current = true
       setPhase('engine')
-      setStatusText('Fetching the segmentation model — one-time download, cached by the browser…')
+      setStatusText('Fetching the segmentation model (one-time download, cached by the browser…)')
       try {
         const mod = await import('@imgly/background-removal')
         const blob = await mod.removeBackground(f, {
@@ -620,22 +620,22 @@ export function BgRemoveTool() {
           output: { format: 'image/png' },
           progress: (key: string, cur: number, tot: number) => {
             if (key.startsWith('fetch')) {
-              setStatusText(`Downloading model — ${formatBytes(cur)} / ${formatBytes(tot)}`)
+              setStatusText(`Downloading model: ${formatBytes(cur)} / ${formatBytes(tot)}`)
             } else {
-              setStatusText('Segmenting on your CPU — this can take a few seconds per megapixel…')
+              setStatusText('Segmenting on your CPU; this can take a few seconds per megapixel…')
             }
           },
         })
         if (gen !== fileGenRef.current) return
         setResult(blob)
         setPhase('done')
-        setStatusText(`Done — ${formatBytes(f.size)} in, ${formatBytes(blob.size)} out (transparent PNG).`)
+        setStatusText(`Done: ${formatBytes(f.size)} in, ${formatBytes(blob.size)} out (transparent PNG).`)
       } catch (err) {
         if (gen !== fileGenRef.current) return
         setPhase('error')
         setStatusText(
           err instanceof Error
-            ? `${err.message} — if the model failed to download, solid-key mode works without it.`
+            ? `${err.message}. If the model failed to download, solid-key mode works without it.`
             : 'The AI engine failed to load. Solid-key mode works without any download.',
         )
       } finally {
@@ -732,7 +732,7 @@ export function BgRemoveTool() {
              starts it — the busy guard in runAi would otherwise drop it
              silently, and "Model not loaded" would be a lie mid-run. */
           pendingAiRef.current = { file: f, gen: fileGenRef.current }
-          setStatusText('An AI run is already in flight — this image is queued and starts when it finishes.')
+          setStatusText('An AI run is already in flight. This image is queued and starts when it finishes.')
         } else {
           void runAi(f)
         }
@@ -779,8 +779,8 @@ export function BgRemoveTool() {
       setStatusText(
         resultBlob
           ? next === 'key'
-            ? 'Cutout from the previous engine is still shown — adjust the key color or tolerance and the key engine re-keys automatically.'
-            : 'Cutout from the previous engine is still shown — loading a file or a sample re-runs the AI engine.'
+            ? 'Cutout from the previous engine is still shown. Adjust the key color or tolerance and the key engine re-keys automatically.'
+            : 'Cutout from the previous engine is still shown. Loading a file or a sample re-runs the AI engine.'
           : IDLE_STATUS[next],
       )
     },
@@ -851,7 +851,7 @@ export function BgRemoveTool() {
             className="mt-1 cursor-pointer"
           />
           <p className="mt-1 text-xs text-muted-foreground">
-            PNG, JPEG or WebP · drag a file onto the picker or paste with Ctrl+V · processed in this tab, never uploaded
+            PNG, JPEG or WebP. Drag a file onto the picker or paste with Ctrl+V. The image is processed in this tab, never uploaded
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label="Generated sample images">
             {SAMPLE_SCENES.map((s) => (
@@ -870,7 +870,7 @@ export function BgRemoveTool() {
             ))}
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Each sample is a small scene drawn on a canvas in this tab — a balloon on chroma green, a white mug on a blue gradient, a still life on beige. No download, no photo needed.
+            Each sample is a small scene drawn on a canvas in this tab: a balloon on chroma green, a white mug on a blue gradient, a still life on beige. No download, no photo needed.
           </p>
         </div>
 
@@ -879,7 +879,7 @@ export function BgRemoveTool() {
             <ImagePlus className="h-4 w-4 text-primary" aria-hidden="true" />
             <span className="text-sm text-muted-foreground">
               AI mode segments people, products and pets on your CPU with an ISNet model. The one-time model
-              download comes from the vendor CDN — the image itself never leaves this device.
+              download comes from the vendor CDN; the image itself never leaves this device.
             </span>
           </div>
         ) : (
@@ -954,7 +954,7 @@ export function BgRemoveTool() {
         <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <Label htmlFor="bg-compare">Compare — drag the slider: original on the left, cutout on the right</Label>
+              <Label htmlFor="bg-compare">Compare by dragging the slider: original on the left, cutout on the right</Label>
               {keyPending ? (
                 <span
                   aria-live="polite"
@@ -979,7 +979,7 @@ export function BgRemoveTool() {
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.35)]"
+                    className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_0_1px_color-mix(in_oklch,var(--foreground)_35%,transparent)]"
                     style={{ left: `${compare}%` }}
                     data-testid="bg-compare-divider"
                   >
@@ -1011,8 +1011,8 @@ export function BgRemoveTool() {
             <div className="flex flex-wrap items-center gap-3 rounded-lg border border-positive/40 bg-positive/10 px-3 py-2" data-testid="bg-result-card">
               <span className="text-sm text-positive" data-testid="bg-size-note">
                 {showComposite && compositeBlob
-                  ? `PNG with a ${bgLabel} background ready — ${formatBytes(compositeBlob.size)}${file ? ` (from ${formatBytes(file.size)})` : ''}.`
-                  : `Transparent PNG ready — ${formatBytes(resultBlob.size)}${file ? ` (from ${formatBytes(file.size)})` : ''}. PNG keeps the alpha channel; JPEG cannot.`}
+                  ? `PNG with a ${bgLabel} background ready: ${formatBytes(compositeBlob.size)}${file ? ` (from ${formatBytes(file.size)})` : ''}.`
+                  : `Transparent PNG ready: ${formatBytes(resultBlob.size)}${file ? ` (from ${formatBytes(file.size)})` : ''}. PNG keeps the alpha channel; JPEG cannot.`}
               </span>
               <a
                 href={showComposite && compositeUrl ? compositeUrl : resultUrl}
@@ -1021,7 +1021,7 @@ export function BgRemoveTool() {
                 className="inline-flex min-h-[44px] items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
               >
                 <Download className="mr-1 h-4 w-4" aria-hidden="true" />
-                {showComposite ? `Download PNG — ${bgLabel} background` : 'Download PNG'}
+                {showComposite ? `Download PNG, ${bgLabel} background` : 'Download PNG'}
               </a>
               {showComposite ? (
                 <a
@@ -1040,7 +1040,7 @@ export function BgRemoveTool() {
             <div className="rounded-lg border p-3" data-testid="bg-bgswap">
               <p className="text-sm font-medium">Background</p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Bake a flat color — or a blurred copy of the original — under the cutout on a canvas; the preview above updates live and the download buttons follow this choice. Compositing reuses the finished cutout; the model never runs again.
+                Bake a flat color, or a blurred copy of the original, under the cutout on a canvas; the preview above updates live and the download buttons follow this choice. Compositing reuses the finished cutout; the model never runs again.
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label="Background replacement">
                 {BG_SWAPS.map((s) => (
@@ -1114,13 +1114,13 @@ export function BgRemoveTool() {
                     className="mt-2 w-full cursor-pointer accent-primary"
                   />
                   <p className="mt-1 text-xs text-muted-foreground">
-                    The backdrop is the original image, blurred on this device — the subject stays sharp. The frame crops in by the blur radius so the smear does not fade at the edges.
+                    The backdrop is the original image, blurred on this device; the subject stays sharp. The frame crops in by the blur radius so the smear does not fade at the edges.
                   </p>
                 </div>
               ) : null}
               {bgChoice === 'transparent' ? (
                 <p className="mt-2 text-xs text-muted-foreground" data-testid="bg-bgswap-idle">
-                  Transparent for now — the cutout keeps its alpha channel and the main download exports it as-is. Pick a swatch or a custom color to composite one.
+                  Transparent for now. The cutout keeps its alpha channel and the main download exports it as-is. Pick a swatch or a custom color to composite one.
                 </p>
               ) : bgSwapState === 'ready' && compositeUrl ? (
                 <div className="mt-3 flex flex-wrap items-center gap-3" data-testid="bg-bgswap-result">
@@ -1132,7 +1132,7 @@ export function BgRemoveTool() {
                   />
                   <div className="min-w-0">
                     <p className="text-sm text-foreground" data-testid="bg-bgswap-note">
-                      Composite ready — {formatBytes(compositeBlob?.size ?? 0)} PNG. The main download now exports this version; “Download transparent PNG” next to it still gets the alpha cutout.
+                      Composite ready: {formatBytes(compositeBlob?.size ?? 0)} PNG. The main download now exports this version; “Download transparent PNG” next to it still gets the alpha cutout.
                     </p>
                     <a
                       href={compositeUrl}
@@ -1146,7 +1146,7 @@ export function BgRemoveTool() {
                 </div>
               ) : bgSwapState === 'failed' ? (
                 <p className="mt-2 text-xs text-destructive" data-testid="bg-bgswap-failed" aria-live="polite">
-                  Compositing failed in this browser — the transparent cutout is unaffected. Try another background or stay on Transparent.
+                  Compositing failed in this browser; the transparent cutout is unaffected. Try another background or stay on Transparent.
                 </p>
               ) : (
                 <p className="mt-2 text-xs text-muted-foreground" data-testid="bg-bgswap-working" aria-live="polite">
@@ -1158,7 +1158,7 @@ export function BgRemoveTool() {
         </div>
       ) : null}
 
-      <PrivacyStrip detail="Both engines run in this tab: the solid-key math is plain canvas code, and the AI model (fetched once from the vendor CDN) segments locally. Your image is never uploaded — there is no upload code on this page. Your engine, key and background settings stay in this browser (sow-bgremove-settings-v1); your image never does." />
+      <PrivacyStrip detail="Both engines run in this tab: the solid-key math is plain canvas code, and the AI model (fetched once from the vendor CDN) segments locally. Your image is never uploaded; there is no upload code on this page. Your engine, key and background settings stay in this browser (sow-bgremove-settings-v1); your image never does." />
     </div>
   )
 }

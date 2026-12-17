@@ -290,7 +290,7 @@ function parseExifBlock(b: Bytes, base: number, end: number): IfdBundle {
           if (v != null) out.exif.push({ label: 'Flash', value: flashWords(v) })
         }
       } catch {
-        out.exif.push({ label: 'Exposure sub-IFD', value: 'present but malformed — its fields could not be read' })
+        out.exif.push({ label: 'Exposure sub-IFD', value: 'present but malformed; its fields could not be read' })
       }
     }
   }
@@ -318,7 +318,7 @@ function parseExifBlock(b: Bytes, base: number, end: number): IfdBundle {
           out.gps.push({ label: 'Position (lat, lon)', value: out.position, gps: true })
         }
       } catch {
-        out.gps.push({ label: 'GPS block', value: 'present but malformed — its fields could not be read', gps: true })
+        out.gps.push({ label: 'GPS block', value: 'present but malformed; its fields could not be read', gps: true })
       }
     }
   }
@@ -385,7 +385,7 @@ async function parsePngMeta(b: Bytes): Promise<PngBundle> {
     const dataEnd = dataStart + len
     if (dataEnd + 4 > b.length) {
       out.partial = true
-      out.notes.push('A chunk header runs past the end of the file — the rest was not read.')
+      out.notes.push('A chunk header runs past the end of the file; the rest was not read.')
       break
     }
     const data = b.subarray(dataStart, dataEnd)
@@ -406,7 +406,7 @@ async function parsePngMeta(b: Bytes): Promise<PngBundle> {
         } else {
           const inflated = await inflateDeflate(data.subarray(nul + 2))
           if (inflated) out.rows.push({ label: key || 'compressed text chunk', value: clipText(new TextDecoder('utf-8').decode(inflated)) })
-          else out.notes.push(`The "${key}" chunk is compressed and this browser has no inflate API — it stays unread.`)
+          else out.notes.push(`The "${key}" chunk is compressed and this browser has no inflate API; it stays unread.`)
         }
       }
     } else if (type === 'iTXt') {
@@ -425,7 +425,7 @@ async function parsePngMeta(b: Bytes): Promise<PngBundle> {
             if (flag === 1) {
               const inflated = await inflateDeflate(data.subarray(p))
               if (inflated) text = new TextDecoder('utf-8').decode(inflated)
-              else out.notes.push(`The "${key}" chunk is compressed and this browser has no inflate API — it stays unread.`)
+              else out.notes.push(`The "${key}" chunk is compressed and this browser has no inflate API; it stays unread.`)
             } else {
               text = new TextDecoder('utf-8').decode(data.subarray(p))
             }
@@ -442,16 +442,16 @@ async function parsePngMeta(b: Bytes): Promise<PngBundle> {
         out.position = r.position
       } catch {
         out.partial = true
-        out.notes.push('The eXIf chunk is present but malformed — its fields could not be read.')
+        out.notes.push('The eXIf chunk is present but malformed; its fields could not be read.')
       }
     }
     if (type === 'IEND') break
     pos = dataEnd + 4
   }
   if (!out.rows.length && !out.exif.length) {
-    out.notes.push('PNG carries text chunks, not EXIF — and this file has none readable.')
+    out.notes.push('PNG carries text chunks, not EXIF, and this file has none readable.')
   } else if (!out.exif.length) {
-    out.notes.push('PNG carries text chunks, not EXIF — these rows are text records the authoring software embedded.')
+    out.notes.push('PNG carries text chunks, not EXIF; these rows are text records the authoring software embedded.')
   }
   return out
 }
@@ -475,7 +475,7 @@ async function analyzeFile(file: File): Promise<Analysis> {
     try {
       const seg = findJpegExif(b)
       if (!seg) {
-        out.notes.push('No APP1 "Exif" segment was found — this JPEG carries no EXIF this reader can find.')
+        out.notes.push('No APP1 "Exif" segment was found; this JPEG carries no EXIF this reader can find.')
       } else {
         const r = parseExifBlock(b, seg.base, seg.end)
         out.rows = [...r.ifd0, ...r.exif]
@@ -484,7 +484,7 @@ async function analyzeFile(file: File): Promise<Analysis> {
       }
     } catch (e) {
       out.partial = true
-      out.notes.push(`The EXIF block is malformed (${e instanceof Error ? e.message : 'unknown reason'}) — everything the reader recovered is shown.`)
+      out.notes.push(`The EXIF block is malformed (${e instanceof Error ? e.message : 'unknown reason'}); everything the reader recovered is shown.`)
     }
   } else if (format === 'PNG') {
     const r = await parsePngMeta(b)
@@ -496,7 +496,7 @@ async function analyzeFile(file: File): Promise<Analysis> {
   } else if (format === 'WebP' || format === 'GIF' || format === 'BMP') {
     out.notes.push(`This ${format} carries no EXIF this page can read. The clean-copy re-encode below still drops whatever else the browser kept.`)
   } else {
-    out.notes.push('This file is not a format this reader knows — no metadata was parsed.')
+    out.notes.push('This file is not a format this reader knows; no metadata was parsed.')
   }
   return out
 }
@@ -833,8 +833,8 @@ function cleanTarget(file: File): { mime: 'image/jpeg' | 'image/png' | 'image/we
   if (file.type === 'image/jpeg') return { mime: 'image/jpeg' }
   if (file.type === 'image/webp') return { mime: 'image/webp' }
   if (file.type === 'image/png') return { mime: 'image/png' }
-  if (file.type === 'image/gif') return { mime: 'image/png', note: 'GIF re-encodes as PNG (first frame) — browsers cannot encode GIF.' }
-  return { mime: 'image/png', note: 'This format re-encodes as PNG — browsers cannot encode it directly.' }
+  if (file.type === 'image/gif') return { mime: 'image/png', note: 'GIF re-encodes as PNG (first frame); browsers cannot encode GIF.' }
+  return { mime: 'image/png', note: 'This format re-encodes as PNG; browsers cannot encode it directly.' }
 }
 
 const MIME_EXT: Record<'image/jpeg' | 'image/png' | 'image/webp', string> = {
@@ -907,11 +907,11 @@ export function ExifStudioTool() {
       resetClean()
       setAnalysis(null)
       if (!isReadableImage(file)) {
-        setError('That file is not an image this tool reads — drop a PNG, JPEG, WebP, GIF or BMP.')
+        setError('That file is not an image this tool reads; drop a PNG, JPEG, WebP, GIF or BMP.')
         return
       }
       if (file.size > MAX_BYTES) {
-        setError(`That file is ${formatBytes(file.size)} — the cap here is 100 MB, because parsing and re-encoding happen in this tab's memory.`)
+        setError(`That file is ${formatBytes(file.size)}; the cap here is 100 MB, because parsing and re-encoding happen in this tab's memory.`)
         return
       }
       setParsing(true)
@@ -936,7 +936,7 @@ export function ExifStudioTool() {
               rows: [],
               gpsRows: [],
               position: null,
-              notes: ['The metadata parse failed outright — nothing could be read from this file.'],
+              notes: ['The metadata parse failed outright; nothing could be read from this file.'],
               partial: true,
             })
           }
@@ -1007,7 +1007,7 @@ export function ExifStudioTool() {
       setClean({ blob, url, name, mime: target.mime })
       downloadBlob(blob, name)
     } catch {
-      setError('The clean copy could not be re-encoded on this device — the original below is still available.')
+      setError('The clean copy could not be re-encoded on this device; the original below is still available.')
     } finally {
       setCleaning(false)
     }
@@ -1032,7 +1032,7 @@ export function ExifStudioTool() {
             accept="image/*"
             multiple={false}
             title="Drop one photo to read its metadata"
-            hint="PNG, JPEG, WebP, GIF or BMP — parsed entirely on this device. Files over 100 MB are refused."
+            hint="PNG, JPEG, WebP, GIF or BMP, parsed entirely on this device. Files over 100 MB are refused."
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Button variant="secondary" className="min-h-11" onClick={makeExifSample} data-testid="exif-studio-sample-jpeg">
@@ -1042,7 +1042,7 @@ export function ExifStudioTool() {
               Try a sample PNG (text chunks)
             </Button>
             <p className="text-xs text-muted-foreground">
-              Drawn and written here in the tab — nothing is fetched, and the sample&apos;s EXIF and GPS are pretend values.
+              Drawn and written here in the tab; nothing is fetched, and the sample&apos;s EXIF and GPS are pretend values.
             </p>
           </div>
         </div>
@@ -1066,7 +1066,7 @@ export function ExifStudioTool() {
             />
           </div>
           <p className="text-xs text-muted-foreground">
-            {loaded.width}×{loaded.height} px · {formatBytes(loaded.file.size)} · {mimeLabel(loaded.file.type)}
+            {loaded.width}×{loaded.height} px, {formatBytes(loaded.file.size)}, {mimeLabel(loaded.file.type)}
           </p>
 
           {error && (
@@ -1081,10 +1081,10 @@ export function ExifStudioTool() {
               <p className="text-sm font-medium">What travels inside this file</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 Format: {analysis.format === 'unknown' ? mimeLabel(loaded.file.type) : analysis.format}
-                {parsing ? ' · reading…' : ''}
+                {parsing ? ', reading…' : ''}
               </p>
 
-              <div className="mt-3 divide-y rounded-lg border">
+              <div className="mt-3 divide-y">
                 <div className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
                   <span className="text-muted-foreground">File name</span>
                   <span className="min-w-0 truncate font-mono text-xs">{loaded.file.name}</span>
@@ -1105,10 +1105,10 @@ export function ExifStudioTool() {
                 <>
                   {analysis.rows.length > 0 && (
                     <div className="mt-4">
-                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                      <p className="text-xs font-medium text-muted-foreground">
                         {analysis.format === 'PNG' ? 'Text chunks' : 'Image metadata (IFD0 + EXIF sub-IFD)'}
                       </p>
-                      <div className="mt-2 divide-y rounded-lg border">
+                      <div className="mt-2 divide-y">
                         {analysis.rows.map((r, i) => (
                           <div key={`${r.label}-${i}`} className="flex items-start justify-between gap-3 px-3 py-2 text-sm">
                             <span className="shrink-0 text-muted-foreground">{r.label}</span>
@@ -1120,10 +1120,10 @@ export function ExifStudioTool() {
                   )}
                   {analysis.gpsRows.length > 0 && (
                     <div className="mt-4">
-                      <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-amber-700 dark:text-amber-400">
-                        <MapPin className="size-3.5" aria-hidden="true" /> GPS — where the photo was taken
+                      <p className="flex items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+                        <MapPin className="size-3.5" aria-hidden="true" /> GPS (where the photo was taken)
                       </p>
-                      <div className="mt-2 divide-y rounded-lg border border-amber-500/30 bg-amber-500/5">
+                      <div className="mt-2 divide-y bg-amber-500/5">
                         {analysis.gpsRows.map((r, i) => (
                           <div key={`${r.label}-${i}`} className="flex items-start justify-between gap-3 px-3 py-2 text-sm">
                             <span className="shrink-0 text-amber-700 dark:text-amber-400">{r.label}</span>
@@ -1134,22 +1134,22 @@ export function ExifStudioTool() {
                       <p className="mt-2 flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400">
                         <ShieldCheck className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                         GPS rows mean the file records where the photo was taken. If the place is sensitive, share the
-                        clean copy — the re-encode drops them.
+                        clean copy; the re-encode drops them.
                       </p>
                     </div>
                   )}
                 </>
               ) : (
                 !parsing && (
-                  <p className="mt-4 rounded-lg border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
-                    No readable metadata was found — as far as this page can read, the file is already clean.
+                  <p className="mt-4 bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+                    No readable metadata was found; as far as this page can read, the file is already clean.
                   </p>
                 )
               )}
 
               {analysis.partial && (
                 <p className="mt-3 text-xs text-amber-700 dark:text-amber-400">
-                  Some fields could not be read — the metadata structure is malformed in places. Everything the reader
+                  Some fields could not be read; the metadata structure is malformed in places. Everything the reader
                   recovered is shown.
                 </p>
               )}
@@ -1182,7 +1182,7 @@ export function ExifStudioTool() {
               </Button>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
-              The clean copy is a re-encode — it drops every metadata block but recompresses pixels (quality slider
+              The clean copy is a re-encode: it drops every metadata block but recompresses pixels (quality slider
               below). The original is handed over exactly as it arrived.
             </p>
             <div className="mt-3 max-w-md">
@@ -1200,7 +1200,7 @@ export function ExifStudioTool() {
               <p className="mt-1 text-xs text-muted-foreground">
                 {qualityApplies
                   ? `Applies to the ${MIME_EXT[target?.mime ?? 'image/png'].toUpperCase()} re-encode of this file.`
-                  : 'PNG re-encodes losslessly — the slider does not change this file\u2019s clean copy.'}
+                  : 'PNG re-encodes losslessly; the slider does not change this file\u2019s clean copy.'}
               </p>
             </div>
           </div>
@@ -1225,7 +1225,7 @@ export function ExifStudioTool() {
                 className="mt-3"
               />
               <p className="mt-2 text-xs text-muted-foreground">
-                The two should look identical — if they do not, the re-encode quality is too low: raise the slider and
+                The two should look identical; if they do not, the re-encode quality is too low: raise the slider and
                 build another clean copy.
               </p>
             </div>

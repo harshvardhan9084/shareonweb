@@ -250,7 +250,7 @@ export function AudioVisualizerTool() {
         })
         .catch(() => {
           if (runRef.current === run)
-            setError('This browser could not decode this file — the format may be unsupported here.')
+            setError('This browser could not decode this file. The format may be unsupported here.')
         })
     }, 0)
     return () => window.clearTimeout(t)
@@ -288,7 +288,7 @@ export function AudioVisualizerTool() {
     if (!file || !buffer || phase === 'recording') return
     const mime = pickRecorderMime()
     if (!mime) {
-      setError('This browser has no MediaRecorder, so it cannot write a video — try Chrome, Edge or Firefox.')
+      setError('This browser has no MediaRecorder, so it cannot write a video. Try Chrome, Edge or Firefox.')
       return
     }
     const canvas = canvasRef.current
@@ -387,7 +387,7 @@ export function AudioVisualizerTool() {
       }
       recorder.onerror = () => {
         if (runRef.current !== run) return
-        setError('The recorder failed mid-capture — the partial file was discarded. Try again.')
+        setError('The recorder failed mid-capture; the partial file was discarded. Try again.')
         cleanup()
       }
       const finalize = () => {
@@ -450,10 +450,10 @@ export function AudioVisualizerTool() {
       if (runRef.current !== run) return
       const why =
         err instanceof Error && err.message === 'recstart'
-          ? 'The recorder never confirmed it started — the capture was abandoned with nothing half-written.'
+          ? 'The recorder never confirmed it started; the capture was abandoned with nothing half-written.'
           : err instanceof Error && err.message === 'suspended'
-            ? 'The browser would not start its audio engine — press play once anywhere, then try again.'
-            : 'The capture could not start in this browser — the combination of canvas, audio and recorder it needs is unavailable here.'
+            ? 'The browser would not start its audio engine. Press play once anywhere, then try again.'
+            : 'The capture could not start in this browser; the combination of canvas, audio and recorder it needs is unavailable here.'
       setError(why)
       runRef.current += 1
       teardownRef.current?.()
@@ -522,7 +522,7 @@ export function AudioVisualizerTool() {
           accept={AUDIO_ACCEPT}
           multiple={false}
           title="Drop an audio file"
-          hint="MP3, WAV, M4A, OGG and friends — analyzed in this tab"
+          hint="MP3, WAV, M4A, OGG and friends, analyzed in this tab"
         />
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -579,8 +579,8 @@ export function AudioVisualizerTool() {
       )}
       {buffer && (
         <p role="status" data-testid="audio-visualizer-meta" className="mt-3 text-xs text-muted-foreground">
-          {file?.name} — {formatBytes(file?.size ?? 0)} — {formatDuration(buffer.duration)} at{' '}
-          {buffer.sampleRate.toLocaleString()} Hz
+          {file?.name} ({formatBytes(file?.size ?? 0)}, {formatDuration(buffer.duration)} at{' '}
+          {buffer.sampleRate.toLocaleString()} Hz)
         </p>
       )}
 
@@ -589,20 +589,20 @@ export function AudioVisualizerTool() {
           ref={canvasRef}
           className="block w-full"
           style={{ aspectRatio: '16 / 9' }}
-          aria-label="Visualizer canvas — a still preview of the chosen style before recording, then the live capture"
+          aria-label="Visualizer canvas: a still preview of the chosen style before recording, then the live capture"
           data-testid="audio-visualizer-canvas"
         />
       </div>
       {phase === 'recording' ? (
         <p role="status" data-testid="audio-visualizer-elapsed" className="mt-2 text-xs text-muted-foreground">
-          Captured {formatDuration(elapsed)} of {formatDuration(buffer?.duration ?? 0)} — the capture
+          Captured {formatDuration(elapsed)} of {formatDuration(buffer?.duration ?? 0)}. The capture
           runs in real time, a {formatDuration(buffer?.duration ?? 0)} track takes{' '}
           {formatDuration(buffer?.duration ?? 0)}. Stop early any time; the recording finalizes
           automatically when the track ends.
         </p>
       ) : (
         <p className="mt-2 text-xs text-muted-foreground">
-          Still preview of the chosen style and theme at {dims.w}×{dims.h} — Generate records the
+          Still preview of the chosen style and theme at {dims.w}×{dims.h}. Generate records the
           real animation with your audio playing.
         </p>
       )}
@@ -613,7 +613,7 @@ export function AudioVisualizerTool() {
             blob={result.blob}
             filename={`${baseName}-visualizer.webm`}
             media="video"
-            note={`${result.width}×${result.height}, ${result.mime} — drawn and recorded in this tab in real time; nothing uploaded.`}
+            note={`${result.width}×${result.height}, ${result.mime}, drawn and recorded in this tab in real time; nothing uploaded.`}
             testId="audio-visualizer-result"
           />
         </div>

@@ -57,7 +57,7 @@ function mimeLabel(t: string): string {
   return t || 'unknown'
 }
 
-const CHECKER = 'repeating-conic-gradient(#e7e5e4 0% 25%, #fafaf9 0% 50%) 0 0 / 16px 16px'
+const CHECKER = 'repeating-conic-gradient(var(--muted) 0% 25%, var(--background) 0% 50%) 0 0 / 16px 16px'
 
 const CHIP_ON =
   'inline-flex min-h-11 items-center rounded-full border border-primary bg-primary px-4 text-sm font-medium text-primary-foreground'
@@ -232,10 +232,10 @@ export function DuotoneTool() {
       setError(null)
       const list = files.filter(isImage)
       if (!list.length) {
-        setError('None of those files is an image this tool can read — drop a PNG, JPEG, WebP, GIF or BMP.')
+        setError('None of those files is an image this tool can read; drop a PNG, JPEG, WebP, GIF or BMP.')
         return
       }
-      if (files.length > 1) setError('This tool works on one image at a time — only the first image was used.')
+      if (files.length > 1) setError('This tool works on one image at a time; only the first image was used.')
       const f = list[0]
       let loaded: LoadedImage
       try {
@@ -243,7 +243,7 @@ export function DuotoneTool() {
       } catch (e) {
         if (e instanceof Error && e.message.startsWith('too-large:')) {
           setError(
-            `${f.name} is ${e.message.slice(10)} MP — the cap here is 100 MP, because decoding and canvas work happen in this tab's memory.`,
+            `${f.name} is ${e.message.slice(10)} MP; the cap here is 100 MP, because decoding and canvas work happen in this tab's memory.`,
           )
         } else {
           setError('This browser could not decode that image.')
@@ -417,7 +417,7 @@ export function DuotoneTool() {
       if (old) URL.revokeObjectURL(old)
     } catch {
       if (myRun !== proofRunRef.current) return
-      setProofError('Live preview could not render these settings — the image may be too large for this device.')
+      setProofError('Live preview could not render these settings; the image may be too large for this device.')
     } finally {
       if (myRun === proofRunRef.current) setProofBusy(false)
     }
@@ -439,7 +439,7 @@ export function DuotoneTool() {
           setCopiedUri(true)
           window.setTimeout(() => setCopiedUri(false), 1600)
         } else {
-          toast.error('Copy failed — the data URI may be too large for the clipboard. Save the file instead.')
+          toast.error('Copy failed; the data URI may be too large for the clipboard. Save the file instead.')
         }
       })
     }
@@ -459,13 +459,13 @@ export function DuotoneTool() {
             accept="image/*"
             multiple={false}
             title="Drop one image to duotone"
-            hint="PNG, JPEG, WebP, GIF or BMP — processed on this device. Images over 100 MP are refused; anything over 25 MP is downscaled before work to protect this tab's memory."
+            hint="PNG, JPEG, WebP, GIF or BMP, processed on this device. Images over 100 MP are refused; anything over 25 MP is downscaled before work to protect this tab's memory."
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Button variant="secondary" className="min-h-11" onClick={makeSample} data-testid="duotone-sample">
               Try a sample image
             </Button>
-            <p className="text-xs text-muted-foreground">Generated here in the tab — nothing is fetched.</p>
+            <p className="text-xs text-muted-foreground">Generated here in the tab; nothing is fetched.</p>
           </div>
         </div>
       ) : (
@@ -487,8 +487,8 @@ export function DuotoneTool() {
             />
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            {srcW}×{srcH} px · {formatBytes1(img.file.size)} · {mimeLabel(img.file.type)}
-            {img.downscaled ? ' · downscaled from the source to protect this tab\u2019s memory' : ''}
+            {srcW}×{srcH} px, {formatBytes1(img.file.size)}, {mimeLabel(img.file.type)}
+            {img.downscaled ? ', downscaled from the source to protect this tab\u2019s memory' : ''}
           </p>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -515,7 +515,7 @@ export function DuotoneTool() {
               />
             </div>
             <div className="sm:col-span-2">
-              <Label>Presets — each sets both colors</Label>
+              <Label>Presets (each sets both colors)</Label>
               <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Duotone presets">
                 {PRESETS.map((p) => {
                   const active =
@@ -569,7 +569,7 @@ export function DuotoneTool() {
                 ))}
               </div>
               {settings.format === 'image/png' ? (
-                <p className="mt-2 text-xs text-muted-foreground">PNG is lossless — no quality slider applies.</p>
+                <p className="mt-2 text-xs text-muted-foreground">PNG is lossless; no quality slider applies.</p>
               ) : (
                 <div className="mt-2">
                   <Label htmlFor="duotone-quality">Quality: {settings.quality}%</Label>
@@ -588,7 +588,7 @@ export function DuotoneTool() {
             </div>
           </div>
 
-          <div className="mt-5 rounded-xl border bg-muted/30 p-4" data-testid="duotone-proof">
+          <div className="mt-5 bg-muted/30 p-4" data-testid="duotone-proof">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-medium">Live proof</p>
               <p aria-live="polite" data-testid="duotone-proof-status" className="text-xs text-muted-foreground">
@@ -614,11 +614,11 @@ export function DuotoneTool() {
               />
             ) : (
               <div
-                className="mt-3 flex min-h-40 items-center justify-center rounded-lg border bg-background"
+                className="mt-3 flex min-h-40 items-center justify-center bg-background"
                 style={{ background: CHECKER }}
               >
                 <p className="px-4 text-center text-xs text-muted-foreground">
-                  The duotone appears here as soon as the first render lands — every tweak re-renders it.
+                  The duotone appears here as soon as the first render lands; every tweak re-renders it.
                 </p>
               </div>
             )}
@@ -641,10 +641,10 @@ export function DuotoneTool() {
         <div className="mt-4 rounded-xl border bg-card p-4" role="status" data-testid="duotone-result">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-sm font-medium">Result — ready to save</p>
+              <p className="text-sm font-medium">Result: ready to save</p>
               <p aria-live="polite" data-testid="duotone-result-meta" className="mt-0.5 text-xs text-muted-foreground">
-                {proofMeta.width}×{proofMeta.height} · {formatBytes1(proofMeta.bytes)} ·{' '}
-                {MIME_EXT[settings.format].toUpperCase()} · {proofMeta.name}
+                {proofMeta.width}×{proofMeta.height}, {formatBytes1(proofMeta.bytes)},{' '}
+                {MIME_EXT[settings.format].toUpperCase()}, {proofMeta.name}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -662,12 +662,12 @@ export function DuotoneTool() {
             </div>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            The download is the exact file the live proof rendered — same pixels, same bytes.
+            The download is the exact file the live proof rendered: same pixels, same bytes.
           </p>
         </div>
       )}
 
-      <PrivacyStrip detail="Duotone mapping runs entirely in this browser's Canvas engine — the image never uploads and everything runs on this device. Your settings stay in this browser (sow-duotone-settings-v1); your images never do." />
+      <PrivacyStrip detail="Duotone mapping runs entirely in this browser's Canvas engine; the image never uploads and everything runs on this device. Your settings stay in this browser (sow-duotone-settings-v1); your images never do." />
     </div>
   )
 }

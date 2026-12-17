@@ -238,7 +238,7 @@ export function FuelCostTool() {
 
       <label className="flex items-center gap-3 text-sm">
         <Switch checked={roundTrip} onCheckedChange={(v) => set({ roundTrip: v })} aria-label="Count the return trip too" />
-        <span className="text-foreground/90">Round trip — double the distance and the cost</span>
+        <span className="text-foreground/90">Round trip (double the distance and the cost)</span>
       </label>
 
       <div className="grid gap-3 sm:grid-cols-3" aria-live="polite">
@@ -273,8 +273,8 @@ export function FuelCostTool() {
 
       {valid && (
         <p data-testid="fuel-equiv" className="rounded-lg border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-          {CONS_LABEL[consUnit]} {fmt(c, 2)} is the same car spoken three ways: {fmt(equivL100, 2)} L/100km ·{' '}
-          {fmt(equivMpgUS, 1)} MPG (US) · {fmt(equivMpgUK, 1)} MPG (UK). US and UK gallons differ (
+          {CONS_LABEL[consUnit]} {fmt(c, 2)} is the same car spoken three ways: {fmt(equivL100, 2)} L/100km,{' '}
+          {fmt(equivMpgUS, 1)} MPG (US), {fmt(equivMpgUK, 1)} MPG (UK). US and UK gallons differ (
           {GAL_US_IN_L.toFixed(2)} L vs {GAL_UK_IN_L.toFixed(2)} L), which is why the same “MPG” number
           means two things.
         </p>
@@ -282,11 +282,11 @@ export function FuelCostTool() {
 
       <p className="text-xs text-muted-foreground">
         The math is straight multiplication once the units agree: liters = distance × consumption, cost = liters
-        × price. Real-world consumption climbs with highway speed, roof racks, cold starts and A/C — treat the
+        × price. Real-world consumption climbs with highway speed, roof racks, cold starts and A/C, so treat the
         result as a planning number, not a receipt.
       </p>
 
-      <PrivacyStrip detail="Every keystroke is computed in this tab — the trip details never leave the page. The distance, consumption, price, currency, passengers and round-trip toggle are saved only in this browser (sow-fuelcost-settings-v1); Clear all resets them." />
+      <PrivacyStrip detail="Every keystroke is computed in this tab; the trip details never leave the page. The distance, consumption, price, currency, passengers and round-trip toggle are saved only in this browser (sow-fuelcost-settings-v1); Clear all resets them." />
     </div>
   )
 }

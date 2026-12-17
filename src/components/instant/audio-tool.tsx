@@ -212,7 +212,7 @@ async function runFfmpegToBuffer(
   onProgress?: (p: number) => void,
 ): Promise<AudioBuffer> {
   if (jobActive) {
-    throw new Error('The ffmpeg engine is already running a job in this tab — wait for it to finish.')
+    throw new Error('The ffmpeg engine is already running a job in this tab. Wait for it to finish.')
   }
   jobActive = true
   try {
@@ -223,7 +223,7 @@ async function runFfmpegToBuffer(
       progressSink = onProgress ?? null
       const code = await ff.exec(buildArgs())
       if (code !== 0) {
-        throw new Error(logTail.slice(-3).join(' · ') || `ffmpeg exited with code ${code}`)
+        throw new Error(logTail.slice(-3).join(', ') || `ffmpeg exited with code ${code}`)
       }
       const out = await ff.readFile('audio-out.wav')
       const wav = typeof out === 'string' ? new TextEncoder().encode(out) : out
@@ -321,12 +321,12 @@ const INTERVAL_NAMES: { [n: number]: string } = {
   12: 'octave',
 }
 
-/** "Up 2 semitones — major second" / "Down 3 semitones" / "No shift". */
+/** "Up 2 semitones (major second)" / "Down 3 semitones" / "No shift". */
 function pitchLabel(n: number): string {
   if (n === 0) return 'No shift'
   const a = Math.abs(n)
   const name = INTERVAL_NAMES[a]
-  return `${n > 0 ? 'Up' : 'Down'} ${a} semitone${a === 1 ? '' : 's'}${name ? ` — ${name}` : ''}`
+  return `${n > 0 ? 'Up' : 'Down'} ${a} semitone${a === 1 ? '' : 's'}${name ? ` (${name})` : ''}`
 }
 
 /* ----------- tempo & key analysis (pure Web Audio DSP) ----------- */
@@ -799,7 +799,7 @@ export function AudioTool() {
     const el = audioRef.current
     if (!el || !clips.length || previewBusyRef.current) return
     if (!hasSelection) {
-      setPreviewNote('Select a region longer than zero seconds to hear it — drag on the waveform or use the Start/End fields.')
+      setPreviewNote('Select a region longer than zero seconds to hear it. Drag on the waveform or use the Start/End fields.')
       return
     }
     setPreviewNote(null)
@@ -815,7 +815,7 @@ export function AudioTool() {
         el.src = url
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'preview failed'
-        setPreviewNote(`Could not build the preview: ${msg} — the engine may still be loading; the Render button works on its own.`)
+        setPreviewNote(`Could not build the preview: ${msg}. The engine may still be loading; the Render button works on its own.`)
         return
       } finally {
         previewBusyRef.current = false
@@ -830,7 +830,7 @@ export function AudioTool() {
       playingRef.current = true
       setPlaying(true)
     } catch {
-      setPreviewNote('Playback was blocked by the browser — press Play again.')
+      setPreviewNote('Playback was blocked by the browser. Press Play again.')
     }
   }, [buildProcessedPreview, clips, hasSelection, keepPitch, loopSel, previewRate, selEnd, selStart, semitones, toolMode, vocalReduce])
 
@@ -846,7 +846,7 @@ export function AudioTool() {
       return
     }
     if (!hasSelection) {
-      setPreviewNote('Select a region longer than zero seconds to hear it — drag on the waveform or use the Start/End fields.')
+      setPreviewNote('Select a region longer than zero seconds to hear it. Drag on the waveform or use the Start/End fields.')
       return
     }
     setPreviewNote(null)
@@ -861,7 +861,7 @@ export function AudioTool() {
         playingRef.current = true
         setPlaying(true)
       })
-      .catch(() => setPreviewNote('Playback was blocked by the browser — press Play again.'))
+      .catch(() => setPreviewNote('Playback was blocked by the browser. Press Play again.'))
   }, [clips, hasSelection, keepPitch, loopSel, previewRate, selEnd, selStart, stopPreview, toolMode, startProcessedPlayback, buildPreview])
 
   // speed / pitch / loop apply live — including mid-playback
@@ -883,7 +883,7 @@ export function AudioTool() {
   useEffect(() => {
     if (playingRef.current) {
       stopPreview()
-      setPreviewNote('Selection changed — preview stopped. Play again to hear the new region.')
+      setPreviewNote('Selection changed, so the preview stopped. Play again to hear the new region.')
     }
   }, [selStart, selEnd, stopPreview])
 
@@ -896,7 +896,7 @@ export function AudioTool() {
       stopPreview()
       previewBusyRef.current = false
       setPreviewBusy(false)
-      setPreviewNote('Mode settings changed — preview stopped. Play again to hear the new setting.')
+      setPreviewNote('Mode settings changed, so the preview stopped. Play again to hear the new setting.')
     }, 0)
     return () => clearTimeout(t)
   }, [toolMode, semitones, vocalReduce, stopPreview])
@@ -1049,7 +1049,7 @@ export function AudioTool() {
       try {
         for (const f of files) {
           if (f.size > MAX_INGEST_BYTES) {
-            setError(`"${f.name}" is ${formatBytes(f.size)} — over the 200 MB this tab decodes in one go.`)
+            setError(`"${f.name}" is ${formatBytes(f.size)}, over the 200 MB this tab decodes in one go.`)
             continue
           }
           try {
@@ -1058,13 +1058,13 @@ export function AudioTool() {
             // cap and still decode past what the tab can hold
             if (buf.duration > MAX_DECODED_MINUTES * 60) {
               setError(
-                `"${f.name}" decodes to ${Math.round(buf.duration / 60)} minutes of raw audio — over the ${MAX_DECODED_MINUTES}-minute decoded limit this tab holds. Split it into shorter parts first.`,
+                `"${f.name}" decodes to ${Math.round(buf.duration / 60)} minutes of raw audio, over the ${MAX_DECODED_MINUTES}-minute decoded limit this tab holds. Split it into shorter parts first.`,
               )
               continue
             }
             next.push({ name: f.name, buffer: buf, sizeBytes: f.size })
           } catch {
-            setError(`"${f.name}" could not be decoded by this browser — try WAV, MP3, OGG, FLAC or M4A.`)
+            setError(`"${f.name} could not be decoded by this browser. Try WAV, MP3, OGG, FLAC or M4A.`)
           }
         }
       } finally {
@@ -1136,14 +1136,14 @@ export function AudioTool() {
       if (toolMode === 'pitch' && semitones !== 0) {
         const args = pitchArgs(semitones, sliced.sampleRate)
         sliced = await runFfmpegToBuffer(sliced, () => args, setRenderPct)
-        modeNote = `${pitchLabel(semitones)} — tempo and duration preserved.`
+        modeNote = `${pitchLabel(semitones)}: tempo and duration preserved.`
       } else if (toolMode === 'karaoke') {
         if (sliced.numberOfChannels > 1) {
           const args = karaokeArgs(vocalReduce / 100)
           sliced = await runFfmpegToBuffer(sliced, () => args, setRenderPct)
-          modeNote = `Vocal reduction ${vocalReduce}% — phase cancellation removed center-panned content; Normalize can restore loudness.`
+          modeNote = `Vocal reduction ${vocalReduce}%: phase cancellation removed center-panned content; Normalize can restore loudness.`
         } else {
-          modeNote = 'Mono file — karaoke cancellation needs stereo, so it passed through unchanged.'
+          modeNote = 'Mono file: karaoke cancellation needs stereo, so it passed through unchanged.'
         }
       }
       // 2.75 mono downmix — average every channel into one, BEFORE normalize
@@ -1255,17 +1255,17 @@ export function AudioTool() {
       // tempo: mono middle excerpt → onset envelope → folded autocorrelation
       const bpmSpan = monoMiddle(buffer, BPM_EXCERPT_S)
       const { env, fps, peak } = onsetEnvelope(bpmSpan.data, buffer.sampleRate)
-      if (peak < 1e-9) throw new Error('This audio looks silent — there is nothing to measure.')
+      if (peak < 1e-9) throw new Error('This audio looks silent; there is nothing to measure.')
       await yieldToUi()
       const bpmEst = estimateBpm(env, fps)
       if (bpmEst.bpm <= 0) {
-        throw new Error('This file is too short for a tempo estimate — it needs at least a few seconds of audio.')
+        throw new Error('This file is too short for a tempo estimate; it needs at least a few seconds of audio.')
       }
       await yieldToUi()
       // key: mono middle excerpt → FFT chroma → Krumhansl–Kessler profiles
       const { chroma, seconds: keySeconds } = await chromaFromMono(bpmSpan.data, buffer.sampleRate, yieldToUi)
       if (chroma.every((v) => v === 0)) {
-        throw new Error('This audio looks silent — there is nothing to measure.')
+        throw new Error('This audio looks silent; there is nothing to measure.')
       }
       const keyEst = estimateKey(chroma)
       if (token !== analysisTokenRef.current) return // a file change superseded this run
@@ -1294,7 +1294,7 @@ export function AudioTool() {
         <DropZone
           onFiles={onFiles}
           accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aac"
-          title="Drop an audio file — or two to merge"
+          title="Drop an audio file, or two to merge"
           hint="WAV, MP3, OGG, FLAC, M4A · decoded and edited on this device"
         />
       ) : (
@@ -1309,7 +1309,7 @@ export function AudioTool() {
             <span className="text-muted-foreground">
               {clips.length > 1
                 ? `${fmtTime(total)} total`
-                : `${fmtTime(clips[0].buffer.duration)} · ${clips[0].buffer.sampleRate} Hz · ${clips[0].buffer.numberOfChannels === 1 ? 'mono' : 'stereo'}`}
+                : `${fmtTime(clips[0].buffer.duration)}, ${clips[0].buffer.sampleRate} Hz, ${clips[0].buffer.numberOfChannels === 1 ? 'mono' : 'stereo'}`}
             </span>
             {clips.length > 1 && (
               <span className="text-muted-foreground">{formatBytes(clips.reduce((a, c) => a + c.sizeBytes, 0))} in</span>
@@ -1348,7 +1348,7 @@ export function AudioTool() {
             ref={canvasRef}
             onClick={onWaveClick}
             className="mt-3 h-[120px] w-full cursor-crosshair rounded-lg border"
-            aria-label="Waveform — click to move a selection edge"
+            aria-label="Waveform: click to move a selection edge"
             role="img"
           />
 
@@ -1416,12 +1416,12 @@ export function AudioTool() {
             </div>
             {(toolMode === 'pitch' || toolMode === 'karaoke') && (
               <span className="text-xs text-muted-foreground">
-                Runs on the ffmpeg engine — first use fetches it once (~32 MB) from this site, then it is cached on this device.
+                Runs on the ffmpeg engine. First use fetches it once (~32 MB) from this site, then it is cached on this device.
               </span>
             )}
             {toolMode === 'analyze' && (
               <span className="text-xs text-muted-foreground">
-                Runs on this device with Web Audio only — no ffmpeg, nothing uploaded.
+                Runs on this device with Web Audio only: no ffmpeg, nothing uploaded.
               </span>
             )}
           </div>
@@ -1450,7 +1450,7 @@ export function AudioTool() {
                 <span>+12</span>
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
-                Pitch shifting is resynthesis-free (time-stretch after pitch) — extreme shifts (±10+) sound artifact-y; small shifts sound clean.
+                Pitch shifting is resynthesis-free (time-stretch after pitch). Extreme shifts (±10+) sound artifact-y; small shifts sound clean.
               </p>
             </div>
           )}
@@ -1482,7 +1482,7 @@ export function AudioTool() {
               </p>
               {monoSource && (
                 <p className="mt-1 text-xs text-muted-foreground">
-                  This file is mono — the reduction passes it through unchanged.
+                  This file is mono, so the reduction passes it through unchanged.
                 </p>
               )}
             </div>
@@ -1501,7 +1501,7 @@ export function AudioTool() {
                 </Button>
                 <span className="text-xs text-muted-foreground">
                   {clips.length > 1
-                    ? `Reads ${clips[0].name} — the first loaded file, not the merge — up to two minutes from the middle for tempo and up to one minute for key.`
+                    ? `Reads ${clips[0].name}, the first loaded file (not the merge): up to two minutes from the middle for tempo and up to one minute for key.`
                     : `Reads up to two minutes from the middle of ${clips[0].name} for tempo, up to one minute for key.`}
                 </span>
               </div>
@@ -1515,7 +1515,7 @@ export function AudioTool() {
                 {analysis && (
                   <div className="mt-3">
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <div className="rounded-lg border bg-card p-3" data-testid="audio-bpm-card">
+                      <div className="p-3" data-testid="audio-bpm-card">
                         <p className="text-xs font-medium text-muted-foreground">Tempo (BPM)</p>
                         <p className="mt-1 font-mono text-2xl text-foreground" data-testid="audio-bpm-value">
                           {analysis.bpm.toFixed(1)} BPM
@@ -1524,7 +1524,7 @@ export function AudioTool() {
                           {BPM_CONF_TEXT[analysis.bpmConfidence]} · read {fmtTime(analysis.bpmSeconds)} from the middle
                         </p>
                       </div>
-                      <div className="rounded-lg border bg-card p-3" data-testid="audio-key-card">
+                      <div className="p-3" data-testid="audio-key-card">
                         <p className="text-xs font-medium text-muted-foreground">Key</p>
                         <p className="mt-1 font-mono text-2xl text-foreground" data-testid="audio-key-value">
                           {analysis.key}
@@ -1536,7 +1536,7 @@ export function AudioTool() {
                           <ul className="mt-1.5 space-y-0.5 text-xs text-muted-foreground">
                             {analysis.keyAlternates.map((alt) => (
                               <li key={alt.label}>
-                                {alt.label} — {alt.pct}% match
+                                {alt.label}: {alt.pct}% match
                               </li>
                             ))}
                           </ul>
@@ -1544,8 +1544,8 @@ export function AudioTool() {
                       </div>
                     </div>
                     <p className="mt-2 text-xs text-muted-foreground">
-                      Tempo: an estimate from the audio itself — half- and double-time confusions are common in dance music. Key: a
-                      statistical estimate — no metadata is read; closely related keys (relative major/minor) can score near each other.
+                      Tempo: an estimate from the audio itself; half- and double-time confusions are common in dance music. Key: a
+                      statistical estimate. No metadata is read; closely related keys (relative major/minor) can score near each other.
                     </p>
                   </div>
                 )}
@@ -1595,7 +1595,7 @@ export function AudioTool() {
                   checked={keepPitch}
                   onCheckedChange={setKeepPitch}
                   data-testid="audio-preserve-pitch"
-                  aria-label="Preserve pitch during preview — off gives the chipmunk effect"
+                  aria-label="Preserve pitch during preview (off gives the chipmunk effect)"
                 />
                 Keep original pitch <span className="font-normal">(off = chipmunk effect)</span>
               </label>
@@ -1605,7 +1605,7 @@ export function AudioTool() {
                   onCheckedChange={(v) => {
                     setLoopSel(v)
                     if (v && !hasSelection) {
-                      setPreviewNote('Make a selection longer than zero seconds first — loop needs a region to replay.')
+                      setPreviewNote('Make a selection longer than zero seconds first; loop needs a region to replay.')
                     }
                   }}
                   data-testid="audio-loop-selection"
@@ -1618,18 +1618,18 @@ export function AudioTool() {
             <p className="mt-2 text-xs text-muted-foreground">
               {hasSelection
                 ? toolMode === 'trim' || toolMode === 'analyze' || (toolMode === 'pitch' && semitones === 0)
-                  ? `Auditions the raw selection (${fmtTime(selEnd - selStart)})${loopSel ? ' · looping until paused' : ''} — fades, normalize and the render-speed bake only into the exported file.`
+                  ? `Auditions the raw selection (${fmtTime(selEnd - selStart)})${loopSel ? ' · looping until paused' : ''}. Fades, normalize and the render-speed bake only into the exported file.`
                   : toolMode === 'pitch'
-                    ? `Auditions the selection ${pitchLabel(semitones).toLowerCase()} (${fmtTime(selEnd - selStart)})${loopSel ? ' · looping until paused' : ''} — the export runs the identical ffmpeg shift, plus any fades/normalize.`
+                    ? `Auditions the selection ${pitchLabel(semitones).toLowerCase()} (${fmtTime(selEnd - selStart)})${loopSel ? ' · looping until paused' : ''}. The export runs the identical ffmpeg shift, plus any fades/normalize.`
                     : monoSource
-                      ? `Auditions the raw selection (${fmtTime(selEnd - selStart)}) — karaoke needs stereo; mono passes through unchanged.`
-                      : `Auditions the selection with ${vocalReduce}% vocal reduction (${fmtTime(selEnd - selStart)})${loopSel ? ' · looping until paused' : ''} — the export runs the identical ffmpeg pass, plus any fades/normalize.`
-                : 'Make a selection longer than zero seconds to hear it — loop and play stay disabled until then.'}
+                      ? `Auditions the raw selection (${fmtTime(selEnd - selStart)}. Karaoke needs stereo; mono passes through unchanged.`
+                      : `Auditions the selection with ${vocalReduce}% vocal reduction (${fmtTime(selEnd - selStart)})${loopSel ? ' · looping until paused' : ''}. The export runs the identical ffmpeg pass, plus any fades/normalize.`
+                : 'Make a selection longer than zero seconds to hear it; loop and play stay disabled until then.'}
             </p>
             {previewBusy && (
               <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                Preparing the processed preview — the ffmpeg engine is running…
+                Preparing the processed preview; the ffmpeg engine is running…
               </p>
             )}
             {previewNote && <p className="mt-1 text-xs text-muted-foreground">{previewNote}</p>}
@@ -1722,7 +1722,7 @@ export function AudioTool() {
           {/* quality presets — one click sets format, bitrate and channels
               together; names describe the output size/quality, nothing else */}
           <div className="mt-3">
-            <span className="text-xs font-medium text-muted-foreground">Quality preset — sets format, bitrate and channels together</span>
+            <span className="text-xs font-medium text-muted-foreground">Quality preset: sets format, bitrate and channels together</span>
             <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Quality preset" data-testid="audio-qpreset">
               {AUDIO_QPRESETS.map((p) => {
                 const active = format === p.format && mp3Kbps === p.mp3Kbps && mono === p.mono
@@ -1838,10 +1838,10 @@ export function AudioTool() {
               <p className="flex items-center gap-2">
                 <Waves className="size-4 shrink-0 text-primary" aria-hidden="true" />
                 <span>
-                  Ready: {result.name} — {result.seconds.toFixed(1)} s ·{' '}
-                  {(result.sampleRate / 1000).toFixed(1)} kHz ·{' '}
-                  {result.channels === 1 ? 'mono' : 'stereo'} · {formatBytes(result.blob.size)}
-                  {result.note && <span className="text-muted-foreground"> — {result.note}</span>}
+                  Ready: {result.name} ({result.seconds.toFixed(1)} s,{' '}
+                  {(result.sampleRate / 1000).toFixed(1)} kHz,{' '}
+                  {result.channels === 1 ? 'mono' : 'stereo'}, {formatBytes(result.blob.size)})
+                  {result.note && <span className="text-muted-foreground">. {result.note}</span>}
                 </span>
               </p>
               {/* proof: the rendered blob itself, playable before the download
@@ -1857,7 +1857,7 @@ export function AudioTool() {
                     data-testid="audio-result-playback"
                   />
                   <p className="mt-1 text-xs text-muted-foreground">
-                    This player decodes the rendered file itself — hear it before you download it.
+                    This player decodes the rendered file itself. Hear it before you download it.
                   </p>
                 </div>
               )}

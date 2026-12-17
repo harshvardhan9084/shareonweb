@@ -105,7 +105,7 @@ export function RateView() {
 
   const save = () => {
     if (stars < 1) {
-      toast.error('Pick a star count first — that is the rating.')
+      toast.error('Pick a star count first. That is the rating.')
       return
     }
     const record: SavedRating = {
@@ -115,7 +115,7 @@ export function RateView() {
     }
     if (!note.trim() && saved?.note) record.note = saved.note
     persist(record)
-    toast.success('Saved in this browser. It stays on this device — nothing was sent.')
+    toast.success('Saved in this browser. It stays on this device. Nothing was sent.')
   }
 
   const clear = () => {
@@ -128,7 +128,7 @@ export function RateView() {
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(SITE_URL)
-      toast.success('Link copied — paste it to whoever needs these tools.')
+      toast.success('Link copied. Paste it to whoever needs these tools.')
     } catch {
       toast.error('The clipboard refused. The address is ' + SITE_URL)
     }
@@ -138,8 +138,8 @@ export function RateView() {
     <ContentShell
       related={SITE_RELATED["rate"]}
       eyebrow="Rate"
-      title="Rate ShareOnWeb — honestly, to your own browser"
-      description="There is no rating server and no account to attach a score to, so the rating you give here is stored only in this browser's local storage. The public feedback loops — the ones other people actually see — are the GitHub star and a shared link."
+      title="Rate ShareOnWeb honestly, to your own browser"
+      description="There is no rating server and no account to attach a score to, so the rating you give here is stored only in this browser's local storage. The public feedback loops (the ones other people actually see) are the GitHub star and a shared link."
     >
       <div className="space-y-5">
         {/* Toggle pattern (site-wide): Tab reaches each star, Enter/Space
@@ -200,8 +200,8 @@ export function RateView() {
           )}
           {saved && (
             <ProseMeta>
-              Saved <time dateTime={saved.updatedAt}>{new Date(saved.updatedAt).toLocaleString()}</time>{' '}
-              — {saved.stars}/5, on this device only.
+              Saved <time dateTime={saved.updatedAt}>{new Date(saved.updatedAt).toLocaleString()}</time>
+              : {saved.stars}/5, on this device only.
             </ProseMeta>
           )}
         </div>
@@ -223,7 +223,7 @@ export function RateView() {
         </div>
         <ProseP>
           Found something broken or missing? The feature-request page turns your
-          description into a ready-to-file GitHub issue — that is the fastest way to
+          description into a ready-to-file GitHub issue. That is the fastest way to
           get it fixed, and the builder reads every one.
         </ProseP>
       </div>

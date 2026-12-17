@@ -61,7 +61,7 @@ function injectEngineScript(): Promise<void> {
       existing.addEventListener('load', () => resolve(), { once: true })
       existing.addEventListener(
         'error',
-        () => reject(new Error('Could not download the SQLite engine from the CDN — check the connection and reload.')),
+        () => reject(new Error('Could not download the SQLite engine from the CDN; check the connection and reload.')),
         { once: true },
       )
       return
@@ -72,7 +72,7 @@ function injectEngineScript(): Promise<void> {
     script.dataset.sqljs = 'true'
     script.onload = () => resolve()
     script.onerror = () =>
-      reject(new Error('Could not download the SQLite engine from the CDN — check the connection and reload.'))
+      reject(new Error('Could not download the SQLite engine from the CDN; check the connection and reload.'))
     document.head.appendChild(script)
   })
 }
@@ -546,7 +546,7 @@ export function SqlPlaygroundTool() {
     if (!eng || busy) return
     if (query.trim() === '') {
       setOutcomes([])
-      setQueryFail({ message: 'There is no statement to run — the editor is empty.', line: 0, statement: 0 })
+      setQueryFail({ message: 'There is no statement to run; the editor is empty.', line: 0, statement: 0 })
       return
     }
     setBusy(true)
@@ -576,11 +576,11 @@ export function SqlPlaygroundTool() {
       if (run.failed) {
         setSchemaFail(
           `Line ${run.failed.line}, statement ${run.failed.statement}: ${run.failed.message}` +
-            (run.rolledBack ? ' — rolled back, so no part of this schema was applied.' : ''),
+            (run.rolledBack ? '; rolled back, so no part of this schema was applied.' : ''),
         )
         setSchemaNotice(null)
       } else if (run.outcomes.length === 0) {
-        setSchemaFail('Nothing to apply — the editor holds no statements, only comments.')
+        setSchemaFail('Nothing to apply; the editor holds no statements, only comments.')
         setSchemaNotice(null)
       } else {
         setSchemaFail(null)
@@ -602,12 +602,12 @@ export function SqlPlaygroundTool() {
       const run = runScript(eng.db, SAMPLE_SCRIPT, true)
       const infos = refreshTables(eng.db)
       if (run.failed) {
-        setFileError(`The sample dataset failed — line ${run.failed.line}: ${run.failed.message}`)
+        setFileError(`The sample dataset failed. Line ${run.failed.line}: ${run.failed.message}`)
         return
       }
       setDraft((d) => ({ ...d, schema: SAMPLE_DDL, query: d.query === DEFAULT_SQL_DRAFT.query ? SAMPLE_QUERY : d.query }))
       const total = infos.reduce((acc, t) => acc + t.rowCount, 0)
-      setNotice(`Sample dataset loaded — ${infos.length} tables, ${total.toLocaleString('en-US')} rows (any earlier customers, products or orders tables were replaced).`)
+      setNotice(`Sample dataset loaded: ${infos.length} tables, ${total.toLocaleString('en-US')} rows (any earlier customers, products or orders tables were replaced).`)
     } catch (e) {
       setFileError(e instanceof Error ? e.message : 'Unknown engine error.')
     } finally {
@@ -630,10 +630,10 @@ export function SqlPlaygroundTool() {
       setDraft((d) => ({ ...d, schema: dumpDdl(next) }))
       setOutcomes([])
       setQueryFail(null)
-      setNotice(`Opened ${file.name} — ${infos.length} table${infos.length === 1 ? '' : 's'}. The previous database was replaced.`)
+      setNotice(`Opened ${file.name}: ${infos.length} table${infos.length === 1 ? '' : 's'}. The previous database was replaced.`)
     } catch (e) {
       setFileError(
-        `Could not open ${file.name} — ${e instanceof Error ? e.message : 'unknown error'}. ` +
+        `Could not open ${file.name}: ${e instanceof Error ? e.message : 'unknown error'}. ` +
           'This tool reads .sqlite, .db and .sqlite3 database files.',
       )
     }
@@ -676,7 +676,7 @@ export function SqlPlaygroundTool() {
       {/* ------------------------------------- data in / out: actions first */}
       <div className="rounded-xl border bg-card p-4 sm:p-6">
         <p className="max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
-          A real SQLite database — sql.js compiled to WebAssembly — running in this tab. Write schemas, run queries,
+          A real SQLite database (sql.js compiled to WebAssembly) running in this tab. Write schemas, run queries,
           load a database file, download one back out.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -694,7 +694,7 @@ export function SqlPlaygroundTool() {
               Loading engine (~1 MB, once)…
             </span>
           )}
-          {ready && <span className="text-xs text-muted-foreground">Engine ready — everything runs in this tab.</span>}
+          {ready && <span className="text-xs text-muted-foreground">Engine ready. Everything runs in this tab.</span>}
         </div>
         <div aria-live="polite" className="mt-3 space-y-1">
           {engineError && (
@@ -716,14 +716,14 @@ export function SqlPlaygroundTool() {
             multiple={false}
             onFiles={(files) => void openFiles(files)}
             title="Load a .sqlite file"
-            hint="Drop a database file here or choose one — it opens in this tab and replaces the current database."
+            hint="Drop a database file here or choose one; it opens in this tab and replaces the current database."
           />
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
           This database lives in this tab only; closing the tab clears it. Download the file to keep it. Your schema
           and query text do autosave to this browser, so the editors survive a reload.
         </p>
-        <PrivacyStrip detail="SQLite runs on WebAssembly inside this browser — your queries and data never leave the device, and the database itself is memory-only: download the file to keep it. The schema and query editor text autosaves to this browser's localStorage (key sow-sql-playground-v1): it survives a reload, stays on this device, and Clear all wipes it; Load sample restores the demo. Nothing is uploaded." />
+        <PrivacyStrip detail="SQLite runs on WebAssembly inside this browser; your queries and data never leave the device, and the database itself is memory-only: download the file to keep it. The schema and query editor text autosaves to this browser's localStorage (key sow-sql-playground-v1): it survives a reload, stays on this device, and Clear all wipes it; Load sample restores the demo. Nothing is uploaded." />
       </div>
 
       {/* --------------------------------------------- schema editor card */}
@@ -731,7 +731,7 @@ export function SqlPlaygroundTool() {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h2 className="text-sm font-semibold">Schema editor</h2>
           <span className="min-w-0 text-xs text-muted-foreground">
-            CREATE TABLE statements, semicolon-separated. Applied as one transaction — a failure rolls the whole batch back.
+            CREATE TABLE statements, semicolon-separated. Applied as one transaction. A failure rolls the whole batch back.
           </span>
           <div className="ml-auto flex items-center gap-2">
             <Button
@@ -756,7 +756,7 @@ export function SqlPlaygroundTool() {
           </div>
         </div>
         <Label htmlFor="sql-schema" className="sr-only">
-          Schema editor — CREATE TABLE statements
+          Schema editor: CREATE TABLE statements
         </Label>
         <Textarea
           id="sql-schema"
@@ -764,7 +764,7 @@ export function SqlPlaygroundTool() {
           onChange={(e) => setSchemaText(e.target.value)}
           rows={9}
           spellCheck={false}
-          placeholder="-- CREATE TABLE statements go here, semicolon-separated — or press Load sample."
+          placeholder="-- CREATE TABLE statements go here, semicolon-separated, or press Load sample."
           className="mt-2 font-mono text-xs leading-relaxed"
         />
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -793,7 +793,7 @@ export function SqlPlaygroundTool() {
           <div className="rounded-xl border bg-card p-4 sm:p-6">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h2 className="text-sm font-semibold">Query editor</h2>
-              <span className="text-xs text-muted-foreground">Multiple statements allowed — Ctrl/Cmd + Enter runs them all.</span>
+              <span className="text-xs text-muted-foreground">Multiple statements allowed. Ctrl/Cmd + Enter runs them all.</span>
             </div>
             <Label htmlFor="sql-query" className="sr-only">
               SQL query editor
@@ -805,7 +805,7 @@ export function SqlPlaygroundTool() {
               onKeyDown={onQueryKeyDown}
               rows={8}
               spellCheck={false}
-              placeholder="-- SELECT statements run here with Ctrl/Cmd + Enter — or press Load sample."
+              placeholder="-- SELECT statements run here with Ctrl/Cmd + Enter, or press Load sample."
               className="mt-2 font-mono text-xs leading-relaxed"
             />
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -835,7 +835,7 @@ export function SqlPlaygroundTool() {
               <p className="text-sm font-medium text-destructive">
                 SQLite error
                 {queryFail.statement > 0
-                  ? ` — statement ${queryFail.statement}${queryFail.line > 0 ? `, line ${queryFail.line}` : ''}`
+                  ? `: statement ${queryFail.statement}${queryFail.line > 0 ? `, line ${queryFail.line}` : ''}`
                   : ''}
               </p>
               <p className="mt-1 font-mono text-xs leading-relaxed text-destructive">{queryFail.message}</p>
@@ -898,8 +898,8 @@ export function SqlPlaygroundTool() {
                 </div>
                 {o.values.length > RENDER_CAP && (
                   <p className="border-t px-4 py-2 text-xs text-muted-foreground">
-                    Showing the first {RENDER_CAP.toLocaleString('en-US')} of {o.values.length.toLocaleString('en-US')} rows —
-                    download the CSV for the full result.
+                    Showing the first {RENDER_CAP.toLocaleString('en-US')} of {o.values.length.toLocaleString('en-US')} rows.
+                    Download the CSV for the full result.
                   </p>
                 )}
               </div>
@@ -908,7 +908,7 @@ export function SqlPlaygroundTool() {
                 key={o.stmt}
                 className="rounded-xl border bg-card px-4 py-2.5 text-sm"
               >
-                Statement {o.stmt} —{' '}
+                Statement {o.stmt}:{' '}
                 <span className="font-medium">
                   {o.affected.toLocaleString('en-US')} row{o.affected === 1 ? '' : 's'} affected
                 </span>{' '}
@@ -916,7 +916,7 @@ export function SqlPlaygroundTool() {
               </p>
             ) : (
               <p key={o.stmt} className="rounded-xl border bg-card px-4 py-2.5 text-sm">
-                Statement {o.stmt} — <span className="font-medium">applied</span>{' '}
+                Statement {o.stmt}: <span className="font-medium">applied</span>{' '}
                 <span className="text-xs text-muted-foreground">· line {o.line}</span>
               </p>
             ),
@@ -924,7 +924,7 @@ export function SqlPlaygroundTool() {
 
           {outcomes.length === 0 && !queryFail && (
             <p className="text-xs text-muted-foreground">
-              No results yet — apply the schema, then run a query to see rows here. Load the sample dataset above, or
+              No results yet. Apply the schema, then run a query to see rows here. Load the sample dataset above, or
               click a table in the Tables panel to start.
             </p>
           )}
@@ -942,7 +942,7 @@ export function SqlPlaygroundTool() {
           </div>
           {tables.length === 0 ? (
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-              No tables yet. Load the sample dataset or apply a schema — then every table appears here with its
+              No tables yet. Load the sample dataset or apply a schema. Then every table appears here with its
               columns and row count.
             </p>
           ) : (

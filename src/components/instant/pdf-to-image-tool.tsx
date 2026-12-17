@@ -60,21 +60,21 @@ function parsePageSpec(spec: string, numPages: number): PageParse {
     const a = Number(range[1])
     const b = Number(range[2])
     if (a > b) {
-      return { pages: [], error: `The range “${raw}” runs backwards — the first page number must come first.` }
+      return { pages: [], error: `The range “${raw}” runs backwards; the first page number must come first.` }
     }
     if (a < 1 || b > numPages) {
-      return { pages: [], error: `This document has ${numPages.toLocaleString()} page${numPages === 1 ? '' : 's'} — the range “${raw}” goes outside 1–${numPages.toLocaleString()}.` }
+      return { pages: [], error: `This document has ${numPages.toLocaleString()} page${numPages === 1 ? '' : 's'}; the range “${raw}” goes outside 1–${numPages.toLocaleString()}.` }
     }
     return { pages: Array.from({ length: b - a + 1 }, (_, i) => a + i), error: null }
   }
   if (/^\d+$/.test(raw)) {
     const n = Number(raw)
     if (n < 1 || n > numPages) {
-      return { pages: [], error: `This document has ${numPages.toLocaleString()} page${numPages === 1 ? '' : 's'} — page ${raw} is outside 1–${numPages.toLocaleString()}.` }
+      return { pages: [], error: `This document has ${numPages.toLocaleString()} page${numPages === 1 ? '' : 's'}; page ${raw} is outside 1–${numPages.toLocaleString()}.` }
     }
     return { pages: [n], error: null }
   }
-  return { pages: [], error: 'Enter one page (“3”) or a range (“2-4”) — leave the field empty for every page.' }
+  return { pages: [], error: 'Enter one page (“3”) or a range (“2-4”); leave the field empty for every page.' }
 }
 
 interface BaseDims {
@@ -204,7 +204,7 @@ export function PdfToImageTool() {
         return
       }
       if (parsed.pages.length > PAGE_CAP) {
-        setError(`That range covers ${parsed.pages.length.toLocaleString()} pages — one run renders at most ${PAGE_CAP}. Split it into two passes.`)
+        setError(`That range covers ${parsed.pages.length.toLocaleString()} pages; one run renders at most ${PAGE_CAP}. Split it into two passes.`)
         setPageCount(doc.numPages)
         setProgress(null)
         return
@@ -270,7 +270,7 @@ export function PdfToImageTool() {
         page.cleanup()
       }
       if (!spec.trim() && doc.numPages > PAGE_CAP) {
-        setError(`Rendered the first ${PAGE_CAP} of ${doc.numPages} pages — this browser tab's memory is the honest limit. Split the file and run the rest.`)
+        setError(`Rendered the first ${PAGE_CAP} of ${doc.numPages} pages; this browser tab's memory is the honest limit. Split the file and run the rest.`)
       }
       // The doc stays cached for the next settings change; it is destroyed
       // when the file changes, is cleared, or the tab unmounts.
@@ -374,7 +374,7 @@ export function PdfToImageTool() {
             accept="application/pdf,.pdf"
             multiple={false}
             title="Drop a PDF to turn its pages into images"
-            hint="Parsed and rendered by pdf.js inside this tab — nothing uploads"
+            hint="Parsed and rendered by pdf.js inside this tab; nothing uploads"
           />
         )}
 
@@ -386,7 +386,7 @@ export function PdfToImageTool() {
                 {pageCount > 0 && (
                   <span className="text-xs text-muted-foreground">
                     {pageCount} page{pageCount === 1 ? '' : 's'}
-                    {progress && ` · rendered ${progress.done}/${progress.total}`}
+                    {progress && `, rendered ${progress.done}/${progress.total}`}
                   </span>
                 )}
                 {pages.length > 0 && <span className="text-xs text-muted-foreground">· {formatBytes(totalSize)} total</span>}
@@ -464,10 +464,10 @@ export function PdfToImageTool() {
                     each format trades, stated before the render runs. */}
                 <p data-testid="pdftoimg-format-note" className="max-w-64 text-xs leading-relaxed text-muted-foreground">
                   {format === 'png'
-                    ? 'PNG keeps every pixel exactly and supports transparency — best for screenshots, graphics and re-editing.'
+                    ? 'PNG keeps every pixel exactly and supports transparency; best for screenshots, graphics and re-editing.'
                     : format === 'jpg'
-                      ? 'JPG trades a little fidelity for much smaller files — best for photos and sharing.'
-                      : 'WebP trades a little fidelity for small files — usually smaller than JPG at the same quality.'}
+                      ? 'JPG trades a little fidelity for much smaller files; best for photos and sharing.'
+                      : 'WebP trades a little fidelity for small files, usually smaller than JPG at the same quality.'}
                 </p>
               </div>
               {(format === 'jpg' || format === 'webp') && (
@@ -493,16 +493,16 @@ export function PdfToImageTool() {
             {baseDims && (
               <p data-testid="pdftoimg-dims" className="text-xs text-muted-foreground">
                 Estimated output ≈ {Math.round(baseDims.w * scale).toLocaleString()} × {Math.round(baseDims.h * scale).toLocaleString()} px per page at {scale}×
-                — an estimate from the first selected page; page sizes can differ inside a PDF, and each image card
-                below shows its real size.
+                (an estimate from the first selected page; page sizes can differ inside a PDF, and each image card
+                below shows its real size).
               </p>
             )}
 
             {progress && progress.done < progress.total && (
               <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-primary transition-all"
-                  style={{ width: `${Math.round((progress.done / progress.total) * 100)}%` }}
+                  className="h-full w-full origin-left rounded-full bg-primary transition-transform motion-reduce:transition-none"
+                  style={{ transform: `scaleX(${Math.min(1, Math.max(0.02, progress.done / Math.max(progress.total, 1)))})` }}
                 />
               </div>
             )}
@@ -520,7 +520,7 @@ export function PdfToImageTool() {
                     className="mt-4"
                     beforeUrl={pdfPageUrl}
                     afterUrl={pages[0].url}
-                    alt={`Page ${pages[0].page} — the PDF page as a viewer shows it, against the exported ${format.toUpperCase()} image`}
+                    alt={`Page ${pages[0].page}: the PDF page as a viewer shows it, against the exported ${format.toUpperCase()} image`}
                     beforeLabel="PDF page (viewer render)"
                     afterLabel={`${format.toUpperCase()} export`}
                     beforeMeta="rendered at 1× from the PDF"

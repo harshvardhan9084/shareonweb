@@ -406,7 +406,7 @@ export function PostView({ slug }: { slug: string }) {
                   )}
                   className="mt-1 block font-serif font-bold leading-snug underline-offset-[3px] decoration-foreground/30 hover:underline"
                 >
-                  {older.title} →
+                  {older.title}
                 </a>
               </div>
             )}

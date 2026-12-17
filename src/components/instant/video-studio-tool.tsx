@@ -263,7 +263,7 @@ export function VideoStudioTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed'
-        setEngineError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setEngineError(`${msg}. Reload the page and try again. The engine loads once, then comes from cache.`)
         throw e
       }
     }
@@ -279,7 +279,7 @@ export function VideoStudioTool() {
   ) {
     if (file.size > MAX_INPUT_BYTES) {
       fail(
-        `That video is ${formatBytes(file.size)} — this page caps at 300 MB per video, because the job holds the file in memory three times over: the File, the bytes copied out of it, and ffmpeg's own copy inside the wasm heap. Desktop ffmpeg handles anything bigger.`,
+        `That video is ${formatBytes(file.size)}. This page caps at 300 MB per video, because the job holds the file in memory three times over: the File, the bytes copied out of it, and ffmpeg's own copy inside the wasm heap. Desktop ffmpeg handles anything bigger.`,
       )
       return
     }
@@ -299,7 +299,7 @@ export function VideoStudioTool() {
       const code = await ff.exec(args(input, output))
       progressSink = null
       if (code !== 0) {
-        throw new Error(logTail.slice(-4).join(' · ') || `ffmpeg exited with code ${code}`)
+        throw new Error(logTail.slice(-4).join(', ') || `ffmpeg exited with code ${code}`)
       }
       const out = await ff.readFile(output)
       const bytes = typeof out === 'string' ? new TextEncoder().encode(out) : out
@@ -361,9 +361,9 @@ export function VideoStudioTool() {
   }
 
   const engineLine: Record<EngineStatus, string> = {
-    idle: 'Engine not loaded yet — it fetches once (~32 MB), then comes from this device.',
+    idle: 'Engine not loaded yet; it fetches once (~32 MB), then comes from this device.',
     loading: 'Loading the ffmpeg engine…',
-    ready: 'Engine ready — processing happens entirely in this tab.',
+    ready: 'Engine ready. Processing happens entirely in this tab.',
     working: 'Working…',
     error: 'Engine failed to load.',
   }
@@ -426,11 +426,11 @@ export function VideoStudioTool() {
               multiple={false}
               title="Drop a video to compress"
               hint="MP4, MOV, WebM, MKV, AVI · capped at 300 MB, re-encoded on this device"
-              promise="I'll load the engine once, then cut and re-encode on this device — nothing uploads."
+              promise="I'll load the engine once, then cut and re-encode on this device, nothing uploads."
             />
             {cFile && (
               <p className="mt-2 text-sm text-muted-foreground" data-testid="video-info">
-                {cFile.name} — {formatBytes(cFile.size)}
+                {cFile.name}: {formatBytes(cFile.size)}
               </p>
             )}
           </div>
@@ -456,7 +456,7 @@ export function VideoStudioTool() {
             </div>
             {quality === 'custom' && (
               <div>
-                <Label htmlFor="video-crf">CRF {customCrf} — lower is better quality, bigger file (18–34)</Label>
+                <Label htmlFor="video-crf">CRF {customCrf}: lower is better quality, bigger file (18–34)</Label>
                 <input
                   id="video-crf"
                   type="range"
@@ -558,11 +558,11 @@ export function VideoStudioTool() {
               multiple={false}
               title="Drop a video to trim"
               hint="MP4, MOV, WebM, MKV, AVI · capped at 300 MB, trimmed on this device"
-              promise="I'll load the engine once, then cut and re-encode on this device — nothing uploads."
+              promise="I'll load the engine once, then cut and re-encode on this device, nothing uploads."
             />
             {tFile && (
               <p className="mt-2 text-sm text-muted-foreground" data-testid="video-trim-info">
-                {tFile.name} — {formatBytes(tFile.size)} — {duration > 0 ? `${duration.toFixed(1)}s` : 'reading duration…'}
+                {tFile.name}: {formatBytes(tFile.size)}, {duration > 0 ? `${duration.toFixed(1)}s` : 'reading duration…'}
               </p>
             )}
           </div>
@@ -616,7 +616,7 @@ export function VideoStudioTool() {
                     <figcaption className="mt-1 text-xs text-muted-foreground">Last frame kept ({ts(Math.max(0, clampTime(end, duration) - 0.05))})</figcaption>
                   </figure>
                   <p className="max-w-64 text-xs text-muted-foreground">
-                    Rendered from the file itself — the cut's boundaries are visible here, before the encode runs.
+                    Rendered from the file itself. The cut's boundaries are visible here, before the encode runs.
                   </p>
                 </div>
               )}
@@ -653,7 +653,7 @@ export function VideoStudioTool() {
             </Button>
             {tFile && (
               <p className="text-xs text-muted-foreground">
-                Fast cut is instant because nothing is re-encoded, but the cut lands on the nearest keyframe — usually within a second or two of your pick.
+                Fast cut is instant because nothing is re-encoded, but the cut lands on the nearest keyframe, usually within a second or two of your pick.
               </p>
             )}
           </div>
@@ -665,7 +665,7 @@ export function VideoStudioTool() {
           )}
           {tResult && (
             <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-positive/40 bg-positive/10 px-3 py-2" data-testid="video-trim-result">
-              <span className="text-sm text-positive">Trimmed clip ready — {formatBytes(tResult.size)}</span>
+              <span className="text-sm text-positive">Trimmed clip ready: {formatBytes(tResult.size)}</span>
               <Button size="sm" onClick={() => downloadBlob(tResult.blob, 'trimmed.mp4')} data-testid="video-trim-download" className="min-h-[44px]">
                 <Download className="mr-1 h-4 w-4" aria-hidden="true" /> Download
               </Button>
@@ -677,9 +677,9 @@ export function VideoStudioTool() {
       {(mode === 'compress' ? busy : busy) && (
         <div role="status" data-testid="video-progress">
           <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-            <div className="h-full bg-primary transition-[width] duration-200" style={{ width: `${Math.round(progress * 100)}%` }} />
+            <div className="h-full w-full origin-left bg-primary transition-transform duration-200 motion-reduce:transition-none" style={{ transform: `scaleX(${Math.min(Math.max(progress, 0), 1)})` }} />
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">{Math.round(progress * 100)}% — single-threaded on your CPU, so long clips take real time.</p>
+          <p className="mt-1 text-xs text-muted-foreground">{Math.round(progress * 100)}%. Single-threaded on your CPU, so long clips take real time.</p>
         </div>
       )}
 
@@ -691,7 +691,7 @@ export function VideoStudioTool() {
       {mode === 'compress' && result && (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-positive/40 bg-positive/10 px-3 py-2" data-testid="video-compress-result">
           <span className="text-sm text-positive">
-            Compressed — {formatBytes(result.size)}{cFile ? ` (from ${formatBytes(cFile.size)})` : ''}. {result.note}
+            Compressed: {formatBytes(result.size)}{cFile ? ` (from ${formatBytes(cFile.size)})` : ''}. {result.note}
           </span>
           <Button size="sm" onClick={() => downloadBlob(result.blob, 'compressed.mp4')} data-testid="video-download" className="min-h-[44px]">
             <Download className="mr-1 h-4 w-4" aria-hidden="true" /> Download
@@ -699,7 +699,7 @@ export function VideoStudioTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="Decoding, re-encoding and cutting all run on your CPU inside this tab via ffmpeg.wasm — your video never uploads. Your studio settings stay in this browser (sow-videostudio-settings-v1); the video files never do. First use fetches the engine from this site (~32 MB), then it is cached." />
+      <PrivacyStrip detail="Decoding, re-encoding and cutting all run on your CPU inside this tab via ffmpeg.wasm; your video never uploads. Your studio settings stay in this browser (sow-videostudio-settings-v1); the video files never do. First use fetches the engine from this site (~32 MB), then it is cached." />
     </div>
   )
 }

@@ -11,7 +11,6 @@ import { BrandMark } from '@/components/platform/app-icon'
 import { SITE_TAGLINE } from '@/lib/site'
 
 export function ContentShell({
-  eyebrow,
   title,
   description,
   children,
@@ -38,10 +37,7 @@ export function ContentShell({
         wide ? 'max-w-5xl' : 'max-w-3xl',
       )}
     >
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-        {eyebrow}
-      </p>
-      <h1 className="mt-2 font-display text-[clamp(1.9rem,4vw,2.6rem)] font-semibold leading-tight tracking-[-0.02em]">
+      <h1 className="font-display text-[clamp(1.9rem,4vw,2.6rem)] font-semibold leading-tight tracking-[-0.02em]">
         {title}
       </h1>
       {/* The persistent tagline (R12): the same invitation on every page type,

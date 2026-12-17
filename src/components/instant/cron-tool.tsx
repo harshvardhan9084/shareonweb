@@ -157,7 +157,7 @@ function atomName(kind: FieldKind, atom: string): number {
   const meta = FIELD_META[kind]
   if (!/^[A-Za-z]{3}$/.test(atom)) {
     throw new ParseFail(
-      `${meta.name} field: '${atom}' is not a supported name — use three-letter names (${kind === 'month' ? 'JAN, FEB, MAR…' : 'SUN, MON, TUE…'})`,
+      `${meta.name} field: '${atom}' is not a supported name; use three-letter names (${kind === 'month' ? 'JAN, FEB, MAR…' : 'SUN, MON, TUE…'})`,
     )
   }
   const table = kind === 'month' ? MONTHS : DOWS
@@ -179,36 +179,36 @@ function diagnose(part: string, kind: FieldKind): ParseFail {
   if (part.includes('#')) {
     return new ParseFail(
       kind === 'dow'
-        ? `${name} field: '${part}' — the "#" nth-weekday syntax (like FRI#2) is Quartz-only and is not supported here`
-        : `${name} field: '${part}' — "#" is not valid in the ${name} field`,
+        ? `${name} field: '${part}'; the "#" nth-weekday syntax (like FRI#2) is Quartz-only and is not supported here`
+        : `${name} field: '${part}'; "#" is not valid in the ${name} field`,
     )
   }
   // "L" / "W" adjacent to a boundary or digit — Quartz-only. Real names
   // (JUL, WED) parse successfully, so a failure shaped like this is
   // genuinely the Quartz syntax, not a mistyped name.
   if (part.toUpperCase() === 'LW') {
-    return new ParseFail(`${name} field: '${part}' — "L" and "W" are Quartz-only syntax and are not supported here`)
+    return new ParseFail(`${name} field: '${part}'; "L" and "W" are Quartz-only syntax and are not supported here`)
   }
   if (/(?:^|\d)L(?![A-Za-z])/i.test(part)) {
     return new ParseFail(
       kind === 'dom' || kind === 'dow'
-        ? `${name} field: '${part}' — the "L" last-day syntax is Quartz-only and is not supported here`
-        : `${name} field: '${part}' — "L" is not valid in the ${name} field`,
+        ? `${name} field: '${part}'; the "L" last-day syntax is Quartz-only and is not supported here`
+        : `${name} field: '${part}'; "L" is not valid in the ${name} field`,
     )
   }
   if (/(?:^|\d)W(?![A-Za-z])/i.test(part)) {
     return new ParseFail(
       kind === 'dom'
-        ? `${name} field: '${part}' — the "W" nearest-weekday syntax is Quartz-only and is not supported here`
-        : `${name} field: '${part}' — "W" is not valid in the ${name} field`,
+        ? `${name} field: '${part}'; the "W" nearest-weekday syntax is Quartz-only and is not supported here`
+        : `${name} field: '${part}'; "W" is not valid in the ${name} field`,
     )
   }
   if (part.includes('?')) {
-    return new ParseFail(`${name} field: '${part}' — '?' is only valid as the whole field, where it reads the same as *`)
+    return new ParseFail(`${name} field: '${part}'; '?' is only valid as the whole field, where it reads the same as *`)
   }
   if (/^[A-Za-z]+$/.test(part)) {
     return new ParseFail(
-      `${name} field: '${part}' — names are only valid in the month and day-of-week fields (${FIELD_META[kind].spanText} here)`,
+      `${name} field: '${part}'; names are only valid in the month and day-of-week fields (${FIELD_META[kind].spanText} here)`,
     )
   }
   return new ParseFail(`${name} field: '${part}' is not a valid value (${FIELD_META[kind].spanText})`)
@@ -246,7 +246,7 @@ function parseField(raw: string, kind: FieldKind): FieldResult {
       if (raw === '?') {
         if (kind !== 'dom' && kind !== 'dow') {
           throw new ParseFail(
-            `${meta.name} field: '?' is Quartz-only syntax and only valid in day-of-month or day-of-week — it reads the same as *`,
+            `${meta.name} field: '?' is Quartz-only syntax, only valid in day-of-month or day-of-week, where it reads the same as *`,
           )
         }
         result.quartzQ = true
@@ -263,22 +263,22 @@ function parseField(raw: string, kind: FieldKind): FieldResult {
     const terms: Term[] = []
     for (const part of raw.split(',')) {
       if (!part) {
-        throw new ParseFail(`${meta.name} field: '${raw}' — there is an empty item in the list`)
+        throw new ParseFail(`${meta.name} field: '${raw}'; there is an empty item in the list`)
       }
       // Quartz-only L / W syntax in the day fields is refused precisely,
       // before generic parsing can mistake it for a name.
       if (kind === 'dom' || kind === 'dow') {
         if (part.toUpperCase() === 'LW') {
-          throw new ParseFail(`${meta.name} field: '${part}' — "L" and "W" are Quartz-only syntax and are not supported here`)
+          throw new ParseFail(`${meta.name} field: '${part}'; "L" and "W" are Quartz-only syntax and are not supported here`)
         }
         if (/(?:^|\d)L(?![A-Za-z])/i.test(part)) {
-          throw new ParseFail(`${meta.name} field: '${part}' — the "L" last-day syntax is Quartz-only and is not supported here`)
+          throw new ParseFail(`${meta.name} field: '${part}'; the "L" last-day syntax is Quartz-only and is not supported here`)
         }
         if (/(?:^|\d)W(?![A-Za-z])/i.test(part)) {
           throw new ParseFail(
             kind === 'dom'
-              ? `${meta.name} field: '${part}' — the "W" nearest-weekday syntax is Quartz-only and is not supported here`
-              : `${meta.name} field: '${part}' — "W" is not valid in the ${meta.name} field`,
+              ? `${meta.name} field: '${part}'; the "W" nearest-weekday syntax is Quartz-only and is not supported here`
+              : `${meta.name} field: '${part}'; "W" is not valid in the ${meta.name} field`,
           )
         }
       }
@@ -291,14 +291,14 @@ function parseField(raw: string, kind: FieldKind): FieldResult {
       if (stepRaw !== undefined) {
         step = Number(stepRaw)
         if (!step) {
-          throw new ParseFail(`${meta.name} field: '${part}' — the step must be a positive number (use /1, /2, /5…)`)
+          throw new ParseFail(`${meta.name} field: '${part}'; the step must be a positive number (use /1, /2, /5…)`)
         }
       }
 
       let lo: number
       let hi: number
       if (aRaw === '*') {
-        if (bRaw) throw new ParseFail(`${meta.name} field: '${part}' — '*' cannot be part of a range`)
+        if (bRaw) throw new ParseFail(`${meta.name} field: '${part}'; '*' cannot be part of a range`)
         lo = spanLo(kind)
         hi = spanHi(kind)
       } else if (kind === 'month' || kind === 'dow') {
@@ -310,12 +310,12 @@ function parseField(raw: string, kind: FieldKind): FieldResult {
         }
       } else {
         if (!isNumeric(aRaw)) {
-          throw new ParseFail(`${meta.name} field: '${aRaw}' — names are only valid in the month and day-of-week fields`)
+          throw new ParseFail(`${meta.name} field: '${aRaw}'; names are only valid in the month and day-of-week fields`)
         }
         lo = atomNumber(kind, aRaw)
         if (bRaw !== undefined) {
           if (!isNumeric(bRaw)) {
-            throw new ParseFail(`${meta.name} field: '${bRaw}' — names are only valid in the month and day-of-week fields`)
+            throw new ParseFail(`${meta.name} field: '${bRaw}'; names are only valid in the month and day-of-week fields`)
           }
           hi = atomNumber(kind, bRaw)
         } else {
@@ -324,7 +324,7 @@ function parseField(raw: string, kind: FieldKind): FieldResult {
       }
       if (lo > hi) {
         throw new ParseFail(
-          `${meta.name} field: '${part}' runs backwards — ranges must go from low to high; cron does not wrap them`,
+          `${meta.name} field: '${part}' runs backwards: ranges must go from low to high; cron does not wrap them`,
         )
       }
       terms.push({ lo, hi, step })
@@ -358,7 +358,7 @@ export function parseCron(input: string, mode: Mode): CronParse {
       sixField: false,
       fields: [],
       globalErrors: [
-        '@reboot cannot be scheduled here — it means "fire when the machine boots", which has no wall-clock time to compute. The other shortcuts expand on this page: @hourly is 0 * * * *, @daily is 0 0 * * *, @weekly is 0 0 * * 0, @monthly is 0 0 1 * * and @yearly is 0 0 1 1 *.',
+        '@reboot cannot be scheduled here: it means "fire when the machine boots", which has no wall-clock time to compute. The other shortcuts expand on this page: @hourly is 0 * * * *, @daily is 0 0 * * *, @weekly is 0 0 * * 0, @monthly is 0 0 1 * * and @yearly is 0 0 1 1 *.',
       ],
       notes: [],
     }
@@ -377,7 +377,7 @@ export function parseCron(input: string, mode: Mode): CronParse {
       sixField: false,
       fields: [],
       globalErrors: [
-        '7 fields found — a year column is not supported here (it is Quartz-only). Remove the year field and keep 5 fields, or 6 with seconds first.',
+        '7 fields found; a year column is not supported here (it is Quartz-only). Remove the year field and keep 5 fields, or 6 with seconds first.',
       ],
       notes,
     }
@@ -389,7 +389,7 @@ export function parseCron(input: string, mode: Mode): CronParse {
       sixField: false,
       fields: [],
       globalErrors: [
-        `Expected 5 fields (minute hour day-of-month month day-of-week) or 6 with seconds first — found ${tokens.length}.`,
+        `Expected 5 fields (minute hour day-of-month month day-of-week) or 6 with seconds first, but found ${tokens.length}.`,
       ],
       notes,
     }
@@ -427,7 +427,7 @@ export function parseCron(input: string, mode: Mode): CronParse {
   } else {
     sixField = tokens.length === 6
     if (sixField) {
-      notes.push('6 fields detected — read seconds-first: second minute hour day-of-month month day-of-week (the Quartz / lockfile convention).')
+      notes.push('6 fields detected; read seconds-first: second minute hour day-of-month month day-of-week (the Quartz / lockfile convention).')
     }
   }
 
@@ -871,7 +871,7 @@ export function CronTool() {
           id="cron-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="*/5 * * * *   — or 0 9 * * MON-FRI, 0 0 13 * FRI, */30 * * * * ?"
+          placeholder="*/5 * * * *   (or 0 9 * * MON-FRI, 0 0 13 * FRI, */30 * * * * ?)"
           className="mt-2 h-11 font-mono text-sm"
           spellCheck={false}
           autoComplete="off"
@@ -953,7 +953,7 @@ export function CronTool() {
           <Clock className="mx-auto size-6 text-muted-foreground" aria-hidden="true" />
           <p className="mx-auto mt-2 max-w-[46ch] text-sm leading-relaxed text-muted-foreground">
             Type a cron expression or tap a preset. The plain-English reading, the field-by-field
-            breakdown and the next fire times appear at once — computed entirely on this device.
+            breakdown and the next fire times appear at once, computed entirely on this device.
           </p>
         </div>
       )}
@@ -974,7 +974,7 @@ export function CronTool() {
                 {description}
               </p>
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                This sentence is the tool&rsquo;s reading of the pattern — the next-runs grid below is
+                This sentence is the tool&rsquo;s reading of the pattern; the next-runs grid below is
                 the ground truth, computed from the exact expanded value sets.
               </p>
             </div>
@@ -987,7 +987,7 @@ export function CronTool() {
                 The classic cron gotcha applies here
               </p>
               <p className="mt-1 text-xs leading-relaxed text-amber-800/90 dark:text-amber-200/90">
-                Day-of-month and day-of-week are both restricted, so a day fires when EITHER matches —
+                Day-of-month and day-of-week are both restricted, so a day fires when EITHER matches,
                 not both. 0 0 13 * FRI fires on the 13th of every month and on every Friday; cron
                 cannot say &ldquo;both at once&rdquo; in one line. If one day field were *, the other
                 would act as the only restriction.
@@ -1032,7 +1032,7 @@ export function CronTool() {
                   {f.quartzQ && (
                     <p className="mt-2 flex items-start gap-1 text-xs text-amber-700 dark:text-amber-300">
                       <TriangleAlert className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
-                      ? reads as * — Quartz-only syntax; Vixie cron would reject it.
+                      ? reads as *: Quartz-only syntax; Vixie cron would reject it.
                     </p>
                   )}
                   {f.hasSeven && (
@@ -1069,12 +1069,12 @@ export function CronTool() {
             </div>
             {clock.tz ? (
               <p className="mt-1 text-xs text-muted-foreground">
-                Local time — {clock.tz} · device clock ·{' '}
+                Local time in {clock.tz} (device clock):{' '}
                 <span className="font-mono">{new Date(clock.now).toLocaleTimeString(undefined, { hour12 })}</span>
               </p>
             ) : (
               <p className="mt-1 text-xs text-muted-foreground">
-                Local time · device clock ·{' '}
+                Local time (device clock):{' '}
                 <span className="font-mono">{new Date(clock.now).toLocaleTimeString(undefined, { hour12 })}</span>
               </p>
             )}
@@ -1114,24 +1114,24 @@ export function CronTool() {
           {/* ------------------------------------------------ load estimate */}
           {loads && (
             <section className="mt-6" aria-label="Simulated load">
-              <h3 className="text-sm font-semibold">How often it fires — simulation</h3>
+              <h3 className="text-sm font-semibold">How often it fires (simulation)</h3>
               <div className="mt-2 grid gap-2 sm:grid-cols-3">
                 <div className="rounded-lg border bg-card p-3">
-                  <p className="text-xs text-muted-foreground">Per day — {loads.dayLabel}</p>
+                  <p className="text-xs text-muted-foreground">Per day: {loads.dayLabel}</p>
                   <p className="mt-1 font-mono text-lg font-semibold">
                     {loads.capped ? '≥' : ''}
                     {loads.dayCount.toLocaleString()}
                   </p>
                 </div>
                 <div className="rounded-lg border bg-card p-3">
-                  <p className="text-xs text-muted-foreground">Per week — {loads.weekLabel}</p>
+                  <p className="text-xs text-muted-foreground">Per week: {loads.weekLabel}</p>
                   <p className="mt-1 font-mono text-lg font-semibold">
                     {loads.capped ? '≥' : ''}
                     {loads.weekCount.toLocaleString()}
                   </p>
                 </div>
                 <div className="rounded-lg border bg-card p-3">
-                  <p className="text-xs text-muted-foreground">Per month — {loads.monthLabel}</p>
+                  <p className="text-xs text-muted-foreground">Per month: {loads.monthLabel}</p>
                   <p className="mt-1 font-mono text-lg font-semibold">
                     {loads.capped ? '≥' : ''}
                     {loads.monthCount.toLocaleString()}
@@ -1148,7 +1148,7 @@ export function CronTool() {
         </>
       )}
 
-      <PrivacyStrip detail="Parsing, the plain-English reading and every next-run calculation happen in this browser tab with a hand-written parser — no cron library, no session, no network request carries the expression anywhere. Your dialect, run-count and clock choices persist in this browser (sow-cron-settings-v1); the expression itself never does." />
+      <PrivacyStrip detail="Parsing, the plain-English reading and every next-run calculation happen in this browser tab with a hand-written parser: no cron library, no session, no network request carries the expression anywhere. Your dialect, run-count and clock choices persist in this browser (sow-cron-settings-v1); the expression itself never does." />
     </div>
   )
 }

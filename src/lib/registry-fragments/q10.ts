@@ -45,7 +45,7 @@ export const Q10_APPS: AppDef[] = [
       'Switch on the two\u2019s complement view when the question is how a negative value is stored',
     ],
     deviceNote:
-      'Runs entirely on this device \u2014 it is arithmetic on the value you type. Nothing is stored, nothing is sent, and there is no localStorage key.',
+      'Runs entirely on this device, and it is arithmetic on the value you type. Nothing is stored, nothing is sent, and there is no localStorage key.',
   },
   {
     id: 'html-to-markdown',
@@ -54,7 +54,7 @@ export const Q10_APPS: AppDef[] = [
     status: 'live',
     kind: 'instant',
     tagline:
-      'The reverse direction of the Markdown exporter: paste or drop HTML, get Markdown live \u2014 headings, lists, tables, fenced code and links \u2014 parsed by the browser\u2019s own DOM parser.',
+      'The reverse direction of the Markdown exporter: paste or drop HTML, get Markdown live (headings, lists, tables, fenced code and links), parsed by the browser\u2019s own DOM parser.',
     description:
       'Markdown Studio here exports Markdown to clean HTML; this is the direction everything else was missing. Paste markup or drop an .html file and the Markdown comes back live: headings keep their level, bold, italic and strikethrough survive with your choice of asterisk or underscore emphasis, links carry their hrefs, task-list checkboxes become [x] and [ ], nested lists indent correctly, blockquotes nest with > prefixes, code blocks become fences with the language picked out of class="language-x", and tables become GFM pipe rows with the pipes escaped. The parsing runs on the browser\u2019s own DOMParser, so the markup is walked as nodes, never injected: script, style, svg and their friends are dropped outright, and the everyday container tags unwrap to their content instead of mangling the text. The honest edges are on the card: an exotic inline tag unwraps to its text, a table outside the first 4 KB still converts but a table inside 40 nested divs comes out flattened, and forms render as whatever readable text they hold. Bullets can be dashes, stars or pluses, images can be kept or dropped, and the output copies, downloads as .md, and counts itself. Nothing is stored and nothing is sent.',
     icon: 'file-code',
@@ -91,7 +91,7 @@ export const Q10_APPS: AppDef[] = [
     tagline:
       'What is this file, really? Drop it and the magic bytes answer: 40-plus signatures, ZIP-container sub-identification, an all-text heuristic, and a verdict on whether the extension agrees.',
     description:
-      'Every extension checker fails the same three ways: the file has no extension, the extension is wrong, or the extension is a ZIP container wearing a costume. This tool reads the bytes instead of the name: a window from the head and a window from the tail go through the signature table \u2014 JPEG, PNG, GIF, WebP, BMP, ICO, TIFF, PDF, the whole ZIP family (with DOCX, XLSX, PPTX, EPUB, JAR, APK and ODF named by the parts found inside), GZIP, 7z, RAR, TAR, MP3 with and without an ID3 tag, FLAC, OGG, WAV, AVI, MP4 by its ftyp brand, WebM and MKV by their EBML DocType, WASM, SQLite, ELF, Windows PE (with the real e_lfanew check), Java class, four font formats and PSD \u2014 and anything with no signature at all falls through to the all-text heuristic, which distinguishes JSON, XML, HTML and plain text and says exactly how far the check went. The verdict line compares what the bytes say against what the filename claims: agreement, mismatch, or the no-extension case this tool exists for. The first 64 bytes are shown as a hex dump with an ASCII gutter, the whole report copies for a ticket, and the sample button loads an extension-less PNG so the page demonstrates itself. Only the two 64 KB windows are read; the file itself never fully loads.',
+      'Every extension checker fails the same three ways: the file has no extension, the extension is wrong, or the extension is a ZIP container wearing a costume. This tool reads the bytes instead of the name: a window from the head and a window from the tail go through the signature table: JPEG, PNG, GIF, WebP, BMP, ICO, TIFF, PDF, the whole ZIP family (with DOCX, XLSX, PPTX, EPUB, JAR, APK and ODF named by the parts found inside), GZIP, 7z, RAR, TAR, MP3 with and without an ID3 tag, FLAC, OGG, WAV, AVI, MP4 by its ftyp brand, WebM and MKV by their EBML DocType, WASM, SQLite, ELF, Windows PE (with the real e_lfanew check), Java class, four font formats and PSD. Anything with no signature at all falls through to the all-text heuristic, which distinguishes JSON, XML, HTML and plain text and says exactly how far the check went. The verdict line compares what the bytes say against what the filename claims: agreement, mismatch, or the no-extension case this tool exists for. The first 64 bytes are shown as a hex dump with an ASCII gutter, the whole report copies for a ticket, and the sample button loads an extension-less PNG so the page demonstrates itself. Only the two 64 KB windows are read; the file itself never fully loads.',
     icon: 'file-search',
     intents: [
       'what file type is this',

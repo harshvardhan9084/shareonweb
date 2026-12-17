@@ -41,7 +41,7 @@ function parseJson(text: string): { ok: true; value: Json } | { ok: false; error
       const upto = text.slice(0, Number(pos[1]))
       const line = upto.split('\n').length
       const col = Number(pos[1]) - (upto.lastIndexOf('\n') + 1) + 1
-      return { ok: false, error: `${msg.replace(/ in JSON at position \d+/, '')} — line ${line}, column ${col}` }
+      return { ok: false, error: `${msg.replace(/ in JSON at position \d+/, '')} (line ${line}, column ${col})` }
     }
     return { ok: false, error: msg }
   }
@@ -354,12 +354,12 @@ export function JsonToTsTool() {
           </pre>
         ) : (
           <p className="mt-3 rounded-lg border border-dashed bg-background p-3.5 text-sm text-muted-foreground">
-            Fix the JSON above — types are generated the moment it parses.
+            Fix the JSON above; types are generated the moment it parses.
           </p>
         )}
         {output && (
           <p className="mt-2 text-xs text-muted-foreground">
-            One interface per distinct object shape (identical shapes are re-used, not duplicated); fields that are missing — or null — from some array items come out optional, everywhere in the tree.
+            One interface per distinct object shape (identical shapes are re-used, not duplicated); fields that are missing or null from some array items come out optional, everywhere in the tree.
           </p>
         )}
       </div>

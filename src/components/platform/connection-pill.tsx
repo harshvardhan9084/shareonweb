@@ -49,7 +49,7 @@ export function ConnectionPill() {
         <WifiOff className="size-4 shrink-0 text-primary" aria-hidden="true" />
         <p className="min-w-0 flex-1 truncate leading-snug text-muted-foreground">
           <span className="font-medium text-foreground">You are offline.</span> On-device
-          tools keep working — live rooms and the AI answers need a connection.
+          tools keep working. Live rooms and the AI answers need a connection.
         </p>
         <button
           type="button"

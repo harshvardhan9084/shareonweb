@@ -861,14 +861,14 @@ export function RecorderTool() {
             </div>
             <p className="mt-1.5 text-xs text-muted-foreground">
               {meterNote ??
-                `Input level ${Math.round(meter.level * 100)}% (RMS) — green below 70% · amber to 90% · red near clipping. The grey block marks the held peak.`}
+                `Input level ${Math.round(meter.level * 100)}% (RMS): green below 70%, amber to 90%, red near clipping. The grey block marks the held peak.`}
             </p>
           </div>
         )}
 
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
           Pause keeps one take: on resume, most browsers continue the same file, so you get a single
-          merged clip — the paused stretch simply is not in it. Trim leftovers afterwards in the audio tool.
+          merged clip. The paused stretch simply is not in it. Trim leftovers afterwards in the audio tool.
         </p>
 
         {/* 3-2-1 over the preview area — assertive so each second is announced;
@@ -887,7 +887,7 @@ export function RecorderTool() {
               {countdown}
             </span>
             <span aria-hidden="true" className="text-xs text-white/60">
-              Capture starts when the count ends — the browser's prompt appears then
+              Capture starts when the count ends; the browser's prompt appears then
             </span>
             <span className="sr-only">Recording starts in {countdown}</span>
           </div>
@@ -918,7 +918,7 @@ export function RecorderTool() {
         {phase === 'done' && result && (
           <div className="mt-4 rounded-lg border bg-muted/40 p-3">
             <p className="text-sm font-medium">
-              Take ready — {fmtClock(result.seconds)} · {formatBytes(result.blob.size)} ·{' '}
+              Take ready: {fmtClock(result.seconds)}, {formatBytes(result.blob.size)},{' '}
               {result.withVideo ? 'WebM video+audio' : 'WebM audio'}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -959,7 +959,7 @@ export function RecorderTool() {
 
         {phase === 'idle' && !error && (
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-            The browser will ask which screen, window or tab to capture — or for camera and microphone
+            The browser will ask which screen, window or tab to capture, or for camera and microphone
             access in camera and voice modes. That prompt is the browser's own, and nothing records until
             you confirm it.
           </p>

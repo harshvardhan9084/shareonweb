@@ -552,12 +552,12 @@ function parseTiff(t: Bytes): TiffResult {
   ): { exifPtr: number; gpsPtr: number; thumbOff: number; thumbLen: number } {
     const out = { exifPtr: -1, gpsPtr: -1, thumbOff: -1, thumbLen: -1 }
     if (dirOff <= 0 || dirOff + 2 > t.length) {
-      res.warnings.push(`The EXIF ${space} directory offset is out of range — walked what was readable.`)
+      res.warnings.push(`The EXIF ${space} directory offset is out of range. Walked what was readable.`)
       return out
     }
     const n = dv.getUint16(dirOff, little)
     if (n > 1024) {
-      res.warnings.push(`The EXIF ${space} directory claims ${n} entries — refused as implausible.`)
+      res.warnings.push(`The EXIF ${space} directory claims ${n} entries. Refused as implausible.`)
       return out
     }
     for (let i = 0; i < n; i++) {
@@ -672,11 +672,11 @@ function analyzeJpeg(b: Bytes): Analysis {
   const walk = walkJpeg(b)
   if (!walk.ok) {
     throw new Error(
-      `This file starts like a JPEG but its segment structure could not be walked: ${walk.reason}. The viewer needs a well-formed file — try re-exporting it as a plain JPEG first.`,
+      `This file starts like a JPEG but its segment structure could not be walked: ${walk.reason}. The viewer needs a well-formed file. Try re-exporting it as a plain JPEG first.`,
     )
   }
   const warnings: string[] = []
-  if (!walk.eoiFound) warnings.push('No EOI marker found — the file appears to be truncated, but everything before the cut was parsed.')
+  if (!walk.eoiFound) warnings.push('No EOI marker found; the file appears to be truncated, but everything before the cut was parsed.')
 
   let tiff: TiffResult | null = null
   const containers: Container[] = []
@@ -694,14 +694,14 @@ function analyzeJpeg(b: Bytes): Analysis {
       if (!tiff) {
         tiff = parseTiff(payload.subarray(6))
         warnings.push(...tiff.warnings)
-        note = 'decoded into the table below — cut in the scrub'
+        note = 'decoded into the table below, cut in the scrub'
       } else {
-        note = 'a second EXIF block — cut in the scrub'
+        note = 'a second EXIF block, cut in the scrub'
       }
     } else if (label === 'APP1 (XMP)' || label === 'APP1 (XMP extension)') {
-      note = 'Adobe XMP metadata — cut in the scrub, counted as one record (not decoded in detail)'
+      note = 'Adobe XMP metadata, cut in the scrub and counted as one record (not decoded in detail)'
     } else if (label.endsWith('(ICC profile)')) {
-      note = 'color profile — cut in the scrub; sRGB photos shift nothing, wide-gamut photos can shift slightly'
+      note = 'color profile, cut in the scrub; sRGB photos shift nothing, wide-gamut photos can shift slightly'
     } else if (label === 'COM (comment)') {
       const text = asciiText(payload, 0, 60)
       note = text ? `“${text}”` : undefined
@@ -771,7 +771,7 @@ function walkPng(b: Bytes): PChunk[] {
     if (len > 0x7fffffff) throw new Error(`PNG chunk length is implausible (${len} B) at byte ${pos}.`)
     const dataEnd = pos + 8 + len
     if (dataEnd + 4 > b.length) {
-      throw new Error(`The PNG is truncated inside a "${b.slice(pos + 4, pos + 8)}" chunk — parsed what was readable.`)
+      throw new Error(`The PNG is truncated inside a "${b.slice(pos + 4, pos + 8)}" chunk. Parsed what was readable.`)
     }
     const type = String.fromCharCode(b[pos + 4], b[pos + 5], b[pos + 6], b[pos + 7])
     const crcStored = dv.getUint32(dataEnd)
@@ -795,11 +795,11 @@ async function analyzePng(b: Bytes): Promise<Analysis> {
   const chunks = walkPng(b)
   if (!chunks.length) throw new Error('No PNG chunks found after the signature.')
   if (chunks[chunks.length - 1].type !== 'IEND') {
-    warnings.push('No IEND chunk — the file is truncated, but every chunk before the cut was parsed.')
+    warnings.push('No IEND chunk; the file is truncated, but every chunk before the cut was parsed.')
   }
 
   const ihdr = chunks.find((c) => c.type === 'IHDR')
-  if (!ihdr) throw new Error('This file carries the PNG signature but no IHDR chunk — it is not a valid PNG.')
+  if (!ihdr) throw new Error('This file carries the PNG signature but no IHDR chunk, so it is not a valid PNG.')
   if (ihdr.dataEnd - ihdr.dataStart < 13) {
     throw new Error('The IHDR chunk is shorter than the 13 bytes the PNG spec requires.')
   }
@@ -821,20 +821,20 @@ async function analyzePng(b: Bytes): Promise<Analysis> {
     const size = c.dataEnd - c.dataStart
     const d = b.subarray(c.dataStart, c.dataEnd)
     let note: string | undefined = critical
-      ? 'critical — kept in the scrub'
-      : 'ancillary — dropped in the scrub'
+      ? 'critical, kept in the scrub'
+      : 'ancillary, dropped in the scrub'
     if (!c.crcOk) {
       warnings.push(
-        `Chunk ${c.type}: CRC mismatch — the stored checksum does not match the data. The file may be corrupt or edited.`,
+        `Chunk ${c.type}: CRC mismatch: the stored checksum does not match the data. The file may be corrupt or edited.`,
       )
-      note = `CRC mismatch — the stored checksum does not match the data. ${note}`
+      note = `CRC mismatch: the stored checksum does not match the data. ${note}`
     }
 
     if (c.type === 'pHYs' && size >= 9) {
       const ppuX = dv.getUint32(c.dataStart)
       const unit = b[c.dataStart + 8]
       if (unit === 1) dpi = Math.round(ppuX * 0.0254)
-      note = 'pixel density (rendering info, not private) — dropped in the scrub'
+      note = 'pixel density (rendering info, not private), dropped in the scrub'
     } else if (c.type === 'tEXt') {
       const nul = d.indexOf(0)
       if (nul > 0) {
@@ -842,7 +842,7 @@ async function analyzePng(b: Bytes): Promise<Analysis> {
         const value = latin1.decode(d.subarray(nul + 1)) || '(empty)'
         tags.push({ label: `${key} (tEXt)`, value })
         records++
-        note = 'text chunk — decoded below; this is where Software/Comment keys hide'
+        note = 'text chunk, decoded below; this is where Software/Comment keys hide'
       }
     } else if (c.type === 'zTXt') {
       const nul = d.indexOf(0)
@@ -852,11 +852,11 @@ async function analyzePng(b: Bytes): Promise<Analysis> {
           const value = (await inflateText(d.subarray(nul + 2))) || '(empty)'
           tags.push({ label: `${key} (zTXt, deflated)`, value })
           records++
-          note = 'deflated text chunk — decoded below'
+          note = 'deflated text chunk, decoded below'
         } catch {
-          warnings.push(`zTXt chunk "${key}" could not be inflated — it is still dropped by the scrub.`)
+          warnings.push(`zTXt chunk "${key}" could not be inflated, so it is still dropped by the scrub.`)
           records++
-          note = 'deflated text chunk — unreadable here, still dropped in the scrub'
+          note = 'deflated text chunk, unreadable here, still dropped in the scrub'
         }
       }
     } else if (c.type === 'iTXt') {
@@ -877,11 +877,11 @@ async function analyzePng(b: Bytes): Promise<Analysis> {
               : latin1.decode(d.subarray(rest)) || '(empty)'
           tags.push({ label: `${key} (iTXt${compFlag === 1 ? ', deflated' : ''})`, value })
           records++
-          note = 'international text chunk — decoded below'
+          note = 'international text chunk, decoded below'
         } catch {
-          warnings.push(`iTXt chunk "${key}" could not be inflated — it is still dropped by the scrub.`)
+          warnings.push(`iTXt chunk "${key}" could not be inflated, so it is still dropped by the scrub.`)
           records++
-          note = 'international text chunk — unreadable here, still dropped in the scrub'
+          note = 'international text chunk, unreadable here, still dropped in the scrub'
         }
       }
     } else if (c.type === 'tIME' && size >= 7) {
@@ -889,17 +889,17 @@ async function analyzePng(b: Bytes): Promise<Analysis> {
       const when = `${year}-${String(d[c.dataStart + 2]).padStart(2, '0')}-${String(d[c.dataStart + 3]).padStart(2, '0')} ${String(d[c.dataStart + 4]).padStart(2, '0')}:${String(d[c.dataStart + 5]).padStart(2, '0')}:${String(d[c.dataStart + 6]).padStart(2, '0')}`
       tags.push({ label: 'Last modified (tIME)', value: when })
       records++
-      note = 'modification timestamp — decoded below'
+      note = 'modification timestamp, decoded below'
     } else if (c.type === 'eXIf') {
       tiff = parseTiff(d)
       warnings.push(...tiff.warnings)
       records += tiff.entryCount
-      note = 'EXIF block — decoded into the table below'
+      note = 'EXIF block, decoded into the table below'
     } else if (c.type === 'iCCP') {
       const nul = d.indexOf(0)
       const key = nul > 0 ? latin1.decode(d.subarray(0, nul)) : 'profile'
       records++
-      note = `color profile (${key}) — dropped in the scrub; sRGB images shift nothing, wide-gamut images can shift slightly`
+      note = `color profile (${key}): dropped in the scrub; sRGB images shift nothing, wide-gamut images can shift slightly`
     }
 
     containers.push({ name: c.type, size, note, counted: !critical, crcOk: c.crcOk })
@@ -1017,7 +1017,7 @@ function scrubPng(b: Bytes, keepIcc: boolean): PngScrub {
   const hasIdat = chunks.some((c) => c.type === 'IDAT')
   const hasIend = chunks.some((c) => c.type === 'IEND')
   if (!hasIhdr || !hasIdat || !hasIend) {
-    return { ok: false, reason: 'the file is missing IHDR, IDAT or IEND — a valid PNG cannot be rebuilt' }
+    return { ok: false, reason: 'the file is missing IHDR, IDAT or IEND, so a valid PNG cannot be rebuilt' }
   }
   const kept = chunks.filter((c) => PNG_KEEP.has(c.type) || (keepIcc && c.type === 'iCCP'))
   const unknownCritical = chunks.filter((c) => !PNG_KEEP.has(c.type) && c.type[0] === c.type[0].toUpperCase())
@@ -1082,7 +1082,7 @@ function GpsCard({ gps }: { gps: GpsInfo }) {
       <p className="mt-1 text-xs text-amber-800 dark:text-amber-300/80">
         Signed decimals: {gps.latHemi === 'S' ? '-' : ''}
         {gps.latDec.toFixed(6)}, {gps.lonHemi === 'W' ? '-' : ''}
-        {gps.lonDec.toFixed(6)} · DMS: {gps.latDms}, {gps.lonDms} · plain coordinates only — no map, no lookup
+        {gps.lonDec.toFixed(6)}. DMS: {gps.latDms}, {gps.lonDms}. Plain coordinates only; no map, no lookup
       </p>
       {gps.altitude && <p className="mt-1 text-xs text-amber-800 dark:text-amber-300/80">Altitude: {gps.altitude}</p>}
       {gps.when && <p className="mt-1 text-xs text-amber-800 dark:text-amber-300/80">Fix time: {gps.when}</p>}
@@ -1146,7 +1146,7 @@ export function MetaScrubTool() {
       // now-superseded drop left up — its finally no longer owns the busy flag.
       setBusy(false)
       setError(
-        `That photo is ${formatBytes(file.size)} — this page caps at 100 MB per photo, because the scrub holds the file in memory twice. Use a desktop tool for anything bigger.`,
+        `That photo is ${formatBytes(file.size)}. This page caps at 100 MB per photo, because the scrub holds the file in memory twice. Use a desktop tool for anything bigger.`,
       )
       return
     }
@@ -1162,7 +1162,7 @@ export function MetaScrubTool() {
         setFileInfo(null)
         fileRef.current = null
         setError(
-          'The magic bytes say this is neither JPEG nor PNG (the format is checked, not the file name). HEIC/HEIF — the iPhone default — and WebP cannot be parsed here; export the photo as JPEG first and come back.',
+          'The magic bytes say this is neither JPEG nor PNG (the format is checked, not the file name). HEIC/HEIF (the iPhone default) and WebP cannot be parsed here; export the photo as JPEG first and come back.',
         )
         return
       }
@@ -1218,8 +1218,8 @@ export function MetaScrubTool() {
           out = r.out
           dropped = r.dropped
           methodNote = keepIcc
-            ? 'Lossless segment strip — the pixels are byte-identical to the original; metadata segments were cut out and the ICC color profile was kept as requested.'
-            : 'Lossless segment strip — the pixels are byte-identical to the original; only metadata segments were cut out.'
+            ? 'Lossless segment strip: the pixels are byte-identical to the original; metadata segments were cut out and the ICC color profile was kept as requested.'
+            : 'Lossless segment strip: the pixels are byte-identical to the original; only metadata segments were cut out.'
           fallbackReason = undefined
           mime = 'image/jpeg'
           ext = 'jpg'
@@ -1227,7 +1227,7 @@ export function MetaScrubTool() {
         } else {
           out = await reencodeJpeg(file)
           dropped = analysis.containers
-          methodNote = 'Re-encoded fallback — pixels touched, metadata gone.'
+          methodNote = 'Re-encoded fallback: pixels touched, metadata gone.'
           fallbackReason = `The segment walk failed (${r.reason}), so the photo was redrawn on a canvas at quality 0.92 instead of being cut segment by segment.`
           mime = 'image/jpeg'
           ext = 'jpg'
@@ -1238,8 +1238,8 @@ export function MetaScrubTool() {
         out = r.out
         dropped = r.dropped
         methodNote = keepIcc
-          ? 'Critical-chunk rebuild — the PNG was rebuilt from IHDR/PLTE/IDAT/IEND plus the iCCP profile you chose to keep; pixel data untouched, other ancillary chunks gone.'
-          : 'Critical-chunk rebuild — the PNG was rebuilt from IHDR/PLTE/IDAT/IEND only; pixel data untouched, ancillary chunks gone.'
+          ? 'Critical-chunk rebuild: the PNG was rebuilt from IHDR/PLTE/IDAT/IEND plus the iCCP profile you chose to keep; pixel data untouched, other ancillary chunks gone.'
+          : 'Critical-chunk rebuild: the PNG was rebuilt from IHDR/PLTE/IDAT/IEND only; pixel data untouched, ancillary chunks gone.'
         fallbackReason = undefined
         mime = 'image/png'
         ext = 'png'
@@ -1281,7 +1281,7 @@ export function MetaScrubTool() {
         accept="image/jpeg,image/png,.jpg,.jpeg,.png"
         multiple={false}
         title={analysis ? 'Drop another photo' : 'Drop a photo to inspect its metadata'}
-        hint="JPEG or PNG, checked by magic bytes. Parsed on this device — nothing is uploaded."
+        hint="JPEG or PNG, checked by magic bytes. Parsed on this device; nothing is uploaded."
       />
 
       {busy && (
@@ -1328,12 +1328,12 @@ export function MetaScrubTool() {
                 ) : (
                   <>
                     <ScanSearch className="size-4 text-primary" aria-hidden="true" />
-                    Found: {analysis.records} metadata records — no GPS coordinates
+                    Found: {analysis.records} metadata records, no GPS coordinates
                   </>
                 )}
               </p>
               {analysis.parts.length > 0 && (
-                <p className="mt-1.5 text-xs text-muted-foreground">{analysis.parts.join(' · ')}</p>
+                <p className="mt-1.5 text-xs text-muted-foreground">{analysis.parts.join(', ')}</p>
               )}
             </div>
           ) : (
@@ -1343,7 +1343,7 @@ export function MetaScrubTool() {
                 No metadata found
               </p>
               <p className="mt-1.5 text-xs text-muted-foreground">
-                No readable EXIF, text chunks or metadata containers in this file — there is nothing to scrub.
+                No readable EXIF, text chunks or metadata containers in this file. There is nothing to scrub.
               </p>
             </div>
           )}
@@ -1381,8 +1381,8 @@ export function MetaScrubTool() {
 
           {analysis.png && (
             <p className="rounded-xl border bg-card px-4 py-3 text-sm text-muted-foreground">
-              IHDR: {analysis.png.width}×{analysis.png.height} px · {analysis.png.bitDepth}-bit · {analysis.png.colorType}
-              {analysis.png.dpi ? ` · ${analysis.png.dpi} DPI (pHYs)` : ''}
+              IHDR: {analysis.png.width}×{analysis.png.height} px, {analysis.png.bitDepth}-bit, {analysis.png.colorType}
+              {analysis.png.dpi ? `, ${analysis.png.dpi} DPI (pHYs)` : ''}
             </p>
           )}
 
@@ -1394,7 +1394,7 @@ export function MetaScrubTool() {
                 </h3>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {analysis.format === 'JPEG'
-                    ? 'Every APPn/COM container, with what it holds — all of them are cut in the scrub.'
+                    ? 'Every APPn/COM container, with what it holds, and all of them are cut in the scrub.'
                     : 'Every chunk with its size and checksum verdict; ancillary chunks are dropped in the scrub.'}
                 </p>
               </div>
@@ -1442,11 +1442,11 @@ export function MetaScrubTool() {
               <p className="mt-1 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
                 {analysis.format === 'JPEG'
                   ? keepIcc
-                    ? 'The JPEG is rebuilt from its structural segments only — quantization tables, frame, Huffman tables, scan data and EOI — plus the APP2 color-profile segments you chose to keep. Every other APPn (EXIF, XMP…) and every comment is cut, and the pixels stay byte-identical because nothing is re-encoded.'
-                    : 'The JPEG is rebuilt from its structural segments only — quantization tables, frame, Huffman tables, scan data and EOI. Every APPn (EXIF, ICC, XMP…) and every comment is cut, and the pixels stay byte-identical because nothing is re-encoded.'
+                    ? 'The JPEG is rebuilt from its structural segments only (quantization tables, frame, Huffman tables, scan data and EOI) plus the APP2 color-profile segments you chose to keep. Every other APPn (EXIF, XMP…) and every comment is cut, and the pixels stay byte-identical because nothing is re-encoded.'
+                    : 'The JPEG is rebuilt from its structural segments only: quantization tables, frame, Huffman tables, scan data and EOI. Every APPn (EXIF, ICC, XMP…) and every comment is cut, and the pixels stay byte-identical because nothing is re-encoded.'
                   : keepIcc
-                    ? 'The PNG is rebuilt from its critical chunks — IHDR, PLTE if present, IDATs and IEND, checksums recomputed — plus the iCCP color profile you chose to keep. Every other ancillary chunk (text, EXIF, timestamps) is dropped, and pixel data is untouched.'
-                    : 'The PNG is rebuilt from its critical chunks only — IHDR, PLTE if present, IDATs and IEND, checksums recomputed. Every ancillary chunk (text, EXIF, timestamps, color profile) is dropped, and pixel data is untouched.'}
+                    ? 'The PNG is rebuilt from its critical chunks (IHDR, PLTE if present, IDATs and IEND, checksums recomputed) plus the iCCP color profile you chose to keep. Every other ancillary chunk (text, EXIF, timestamps) is dropped, and pixel data is untouched.'
+                    : 'The PNG is rebuilt from its critical chunks only: IHDR, PLTE if present, IDATs and IEND, checksums recomputed. Every ancillary chunk (text, EXIF, timestamps, color profile) is dropped, and pixel data is untouched.'}
               </p>
               <Button onClick={() => void doScrub()} disabled={scrubBusy} className="mt-3 h-11 px-5">
                 {scrubBusy ? (
@@ -1482,8 +1482,8 @@ export function MetaScrubTool() {
                     </figure>
                     <p aria-live="polite" className="text-xs text-muted-foreground sm:col-span-2">
                       {scrub.fallbackReason
-                        ? 'Preview proof: the cleaned file renders here exactly as it will save — this one was re-encoded, so its pixels were redrawn rather than kept byte-identical.'
-                        : 'Pixels are byte-identical — the same image with its metadata removed.'}
+                        ? 'Preview proof: the cleaned file renders here exactly as it will save; this one was re-encoded, so its pixels were redrawn rather than kept byte-identical.'
+                        : 'Pixels are byte-identical: the same image with its metadata removed.'}
                     </p>
                   </div>
                   <p className="flex items-start gap-2 text-sm font-medium text-primary" role="status">
@@ -1546,7 +1546,7 @@ export function MetaScrubTool() {
                     {scrub.verifyRecords === 0 ? (
                       <>
                         <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                        Proof pass: the cleaned file was re-parsed in memory — 0 metadata records, no GPS. This is the
+                        Proof pass: the cleaned file was re-parsed in memory; 0 metadata records, no GPS. This is the
                         result, not a promise.
                       </>
                     ) : scrub.keptProfileRecords > 0 &&
@@ -1555,14 +1555,14 @@ export function MetaScrubTool() {
                       <>
                         <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                         Proof pass: the cleaned file re-parsed to {scrub.verifyRecords} record
-                        {scrub.verifyRecords === 1 ? '' : 's'} — exactly the color profile you chose to keep; no EXIF,
+                        {scrub.verifyRecords === 1 ? '' : 's'}, exactly the color profile you chose to keep; no EXIF,
                         no GPS, no text metadata. This is the result, not a promise.
                       </>
                     ) : (
                       <>
                         <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                         Proof pass: the cleaned file re-parsed to {scrub.verifyRecords} records
-                        {scrub.verifyGps ? ', including GPS' : ''} — reported honestly instead of claimed clean.
+                        {scrub.verifyGps ? ', including GPS' : ''}; reported honestly instead of claimed clean.
                       </>
                     )}
                   </p>
@@ -1578,7 +1578,7 @@ export function MetaScrubTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="Photos are parsed and rebuilt on this device — nothing is uploaded, there is no upload code. Only your scrub options (keep color profile, keep file name) persist in this browser as sow-metascrub-settings-v1; the photo itself is never stored." />
+      <PrivacyStrip detail="Photos are parsed and rebuilt on this device; nothing is uploaded, and there is no upload code. Only your scrub options (keep color profile, keep file name) persist in this browser as sow-metascrub-settings-v1; the photo itself is never stored." />
     </div>
   )
 }

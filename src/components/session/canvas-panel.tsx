@@ -1153,7 +1153,7 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
             </button>
           ))}
           <span className="text-[11px] text-muted-foreground">
-            Templates lay a faint guide layer under your strokes — local to this device, the live sync is untouched.
+            Templates lay a faint guide layer under your strokes. They stay local to this device; the live sync is untouched.
           </span>
         </div>
       )}
@@ -1313,7 +1313,7 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
               <div className="space-y-4">
                 {SHORTCUT_GROUPS.map((group) => (
                   <div key={group.title}>
-                    <p className="pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    <p className="pb-1.5 text-[11px] font-semibold text-muted-foreground">
                       {group.title}
                     </p>
                     <ul className="divide-y overflow-hidden rounded-lg border">
@@ -1420,9 +1420,9 @@ export function CanvasPanel({ client, initialStrokes, connected }: CanvasPanelPr
           <div
             role="status"
             aria-live="polite"
-            className="absolute inset-x-0 top-0 z-10 border-b border-warning/40 bg-warning/15 px-3 py-1.5 text-center text-xs font-medium text-amber-300"
+            className="absolute inset-x-0 top-0 z-10 border-b border-warning/40 bg-warning/15 px-3 py-1.5 text-center text-xs font-medium text-warning"
           >
-            The board is offline — strokes won't reach others. Undo still works.
+            The board is offline, so strokes won't reach others. Undo still works.
           </div>
         )}
       </div>

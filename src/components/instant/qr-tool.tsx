@@ -33,8 +33,8 @@ const KINDS: Array<[Kind, string]> = [
 const ECC_NOTE: Record<Ecc, string> = {
   L: '7% damage tolerable',
   M: '15% damage tolerable',
-  Q: '25% — minimum for logos',
-  H: '30% — best for logos',
+  Q: '25%: minimum for logos',
+  H: '30%: best for logos',
 }
 
 // Foreground presets — black first (the scanner-safest default), then the
@@ -224,7 +224,7 @@ export function QrTool() {
       case 'wifi':
         value = ssid.trim() ? wifiPayload(ssid, wifiPassword, encryption, hiddenWifi) : ''
         if (encryption !== 'nopass' && ssid.trim() && !wifiPassword) {
-          error = 'This network has a password — add it, or switch security to "Open".'
+          error = 'This network has a password; add it, or switch security to "Open".'
         }
         break
       case 'vcard':
@@ -234,7 +234,7 @@ export function QrTool() {
         const pa = upiPa.trim()
         if (pa) {
           if (!pa.includes('@')) {
-            error = 'A UPI ID looks like name@bank — the @ is required.'
+            error = 'A UPI ID looks like name@bank; the @ is required.'
           } else if (upiAm.trim() !== '' && !(Number(upiAm) > 0)) {
             error = 'Amount must be a positive number, or blank for "enter amount on payment".'
           } else {
@@ -247,7 +247,7 @@ export function QrTool() {
         const addr = emailAddr.trim()
         if (addr) {
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)) {
-            error = 'Enter an email address like name@example.com — the code opens a pre-addressed message to it.'
+            error = 'Enter an email address like name@example.com; the code opens a pre-addressed message to it.'
           } else {
             const subject = emailSubject.trim()
             value = `mailto:${addr}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`
@@ -259,7 +259,7 @@ export function QrTool() {
         const num = phoneNum.replace(/\s+/g, '')
         if (num) {
           if (!/^\+?\d+$/.test(num)) {
-            error = 'Enter digits with an optional leading + — spaces are stripped, nothing else is allowed.'
+            error = 'Enter digits with an optional leading +. Spaces are stripped, nothing else is allowed.'
           } else {
             value = `tel:${num}`
           }
@@ -318,7 +318,7 @@ export function QrTool() {
         }
         setDrawError(null)
       })
-      .catch(() => setDrawError('That content is too long for one QR code — shorten it.'))
+      .catch(() => setDrawError('That content is too long for one QR code. Shorten it.'))
   }, [payload, ecc, margin, fg, bgLight, logoImg, logoPct, transparent])
 
   // Memoized on the code options so the present-mode effect below can depend
@@ -354,12 +354,12 @@ export function QrTool() {
       .then((c) => {
         c.toBlob((blob) => {
           if (blob) downloadBlob(blob, `qr-${kind}.png`)
-          else toast.error('Could not encode the image — try again.')
+          else toast.error('Could not encode the image; try again.')
         }, 'image/png')
       })
       // Same failure the live preview surfaces — while drawError is set the
       // download buttons sit disabled and the error panel explains why.
-      .catch(() => setDrawError('That content is too long for one QR code — shorten it.'))
+      .catch(() => setDrawError('That content is too long for one QR code. Shorten it.'))
   }
 
   // Vector export straight from the QR matrix: one <rect> per dark module
@@ -391,14 +391,14 @@ export function QrTool() {
         `</svg>`
       downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `qr-${kind}.svg`)
     } catch {
-      setDrawError('That content is too long for one QR code — shorten it.')
+      setDrawError('That content is too long for one QR code. Shorten it.')
     }
   }
 
   async function runBatch() {
     const lines = batch.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 200)
     if (lines.length === 0) {
-      setBatchStatus('Nothing to generate — one payload per line.')
+      setBatchStatus('Nothing to generate: one payload per line.')
       return
     }
     setBatchStatus(`Rendering ${lines.length} codes…`)
@@ -414,9 +414,9 @@ export function QrTool() {
       }
       const blob = await zip.generateAsync({ type: 'blob' })
       downloadBlob(blob, `qr-batch-${lines.length}.zip`)
-      setBatchStatus(`Done — ${lines.length} PNG files zipped, nothing left this device.`)
+      setBatchStatus(`Done: ${lines.length} PNG files zipped, nothing left this device.`)
     } catch {
-      setBatchStatus('Batch failed — a line may be too long for one QR code.')
+      setBatchStatus('Batch failed. A line may be too long for one QR code.')
     } finally {
       setBatchBusy(false)
     }
@@ -453,10 +453,10 @@ export function QrTool() {
   const canPresent = hasContent && drawError === null
   const presentCss = presentSide(Math.min(presentSize.w, presentSize.h))
   const presentHint = !hasContent
-    ? 'Nothing to present yet — fill in the QR content first.'
+    ? 'Nothing to present yet. Fill in the QR content first.'
     : drawError !== null
       ? drawError
-      : 'Show this code as large as the screen allows — built for scanning from across a room. Esc exits.'
+      : 'Show this code as large as the screen allows, built for scanning from across a room. Esc exits.'
 
   function enterPresent() {
     if (!canPresent) return
@@ -566,7 +566,7 @@ export function QrTool() {
       })
       .catch(() => {
         if (cancelled) return
-        setDrawError('That content is too long for one QR code — shorten it.')
+        setDrawError('That content is too long for one QR code. Shorten it.')
         setPresenting(false)
       })
     return () => {
@@ -613,13 +613,13 @@ export function QrTool() {
             <div>
               <Label htmlFor="qr-link">URL</Label>
               <Input id="qr-link" data-testid="qr-link" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://example.com" className="mt-2" />
-              <p className="mt-1.5 text-xs text-muted-foreground">A scheme is added for you — "example.com" becomes "https://example.com". Phone cameras will visit this address.</p>
+              <p className="mt-1.5 text-xs text-muted-foreground">A scheme is added for you: "example.com" becomes "https://example.com". Phone cameras will visit this address.</p>
             </div>
           )}
           {kind === 'text' && (
             <div>
               <Label htmlFor="qr-text">Text</Label>
-              <Textarea id="qr-text" data-testid="qr-text" value={text} onChange={(e) => setText(e.target.value)} placeholder="Any text — a note, a code, an address…" className="mt-2 min-h-28" />
+              <Textarea id="qr-text" data-testid="qr-text" value={text} onChange={(e) => setText(e.target.value)} placeholder="Any text: a note, a code, an address…" className="mt-2 min-h-28" />
             </div>
           )}
           {kind === 'wifi' && (
@@ -720,7 +720,7 @@ export function QrTool() {
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
-                Standard <code>upi://pay</code> intent — works in GPay, PhonePe, Paytm and bank apps on Android and iOS. Verify the ID twice: payments go where the code says.
+                Standard <code>upi://pay</code> intent, works in GPay, PhonePe, Paytm and bank apps on Android and iOS. Verify the ID twice: payments go where the code says.
               </p>
             </>
           )}
@@ -737,7 +737,7 @@ export function QrTool() {
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
-                A <code>mailto:</code> code opens a new message addressed to you, with the subject filled in — nothing is sent until the scanner writes it.
+                A <code>mailto:</code> code opens a new message addressed to you, with the subject filled in. Nothing is sent until the scanner writes it.
               </p>
             </>
           )}
@@ -748,7 +748,7 @@ export function QrTool() {
                 <Input id="qr-phone-num" data-testid="qr-phone-num" value={phoneNum} onChange={(e) => setPhoneNum(e.target.value)} inputMode="tel" autoComplete="off" placeholder="+91 98765 43210" className="mt-2" />
               </div>
               <p className="text-xs text-muted-foreground">
-                A <code>tel:</code> code starts a call — spaces are stripped, and a leading + with the country code makes it work abroad.
+                A <code>tel:</code> code starts a call; spaces are stripped, and a leading + with the country code makes it work abroad.
               </p>
             </>
           )}
@@ -798,7 +798,7 @@ export function QrTool() {
             </div>
             {lowContrast && (
               <p role="alert" data-testid="qr-contrast-warning" className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning-foreground">
-                Contrast {contrast.toFixed(1)}:1 is too low to scan reliably — aim for 3:1 or better by darkening the foreground or lightening the background. Light colors can break scanning — test before printing.
+                Contrast {contrast.toFixed(1)}:1 is too low to scan reliably. Aim for 3:1 or better by darkening the foreground or lightening the background. Light colors can break scanning; test before printing.
               </p>
             )}
             <div className="flex flex-wrap items-end gap-4">
@@ -835,7 +835,7 @@ export function QrTool() {
             {logoNeedsEcc && (
               <div className="flex flex-wrap items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning-foreground" data-testid="qr-logo-warning">
                 <TriangleAlert className="h-4 w-4" aria-hidden="true" />
-                A logo covers part of the code — pick error correction Q or H so it still scans.
+                A logo covers part of the code; pick error correction Q or H so it still scans.
                 <Button size="sm" variant="outline" className="min-h-[36px]" onClick={() => set({ ecc: 'H' })}>Use H</Button>
               </div>
             )}
@@ -875,7 +875,7 @@ export function QrTool() {
           {/* batch */}
           {(kind === 'link' || kind === 'text') && (
             <div className="space-y-2 border-t pt-4">
-              <Label htmlFor="qr-batch">Batch — one {kind === 'link' ? 'URL' : 'text'} per line (up to 200)</Label>
+              <Label htmlFor="qr-batch">Batch: one {kind === 'link' ? 'URL' : 'text'} per line (up to 200)</Label>
               <Textarea
                 id="qr-batch"
                 value={batch}
@@ -883,7 +883,7 @@ export function QrTool() {
                 rows={4}
                 data-testid="qr-batch-input"
                 className="max-h-40 overflow-y-auto font-mono text-base md:text-sm"
-                placeholder={kind === 'link' ? 'https://shop.example.com/order/1024\nhttps://shop.example.com/order/1025' : 'Table 4 — reserve by Friday\nLocker 12 — code changes monthly'}
+                placeholder={kind === 'link' ? 'https://shop.example.com/order/1024\nhttps://shop.example.com/order/1025' : 'Table 4, reserve by Friday\nLocker 12, code changes monthly'}
                 aria-label="Batch payloads, one per line"
               />
               <div className="flex items-center gap-3">
@@ -937,13 +937,13 @@ export function QrTool() {
         </div>
         {logoImg && (
           <p className="max-w-sm text-center text-xs text-muted-foreground">
-            SVG export draws the plain code from the matrix — the center logo stays PNG-only.
+            SVG export draws the plain code from the matrix. The center logo stays PNG-only.
           </p>
         )}
         {payload && (
           <div className="w-full max-w-sm rounded-lg border bg-muted p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Encoded payload</span>
+              <span className="text-xs font-semibold text-muted-foreground">Encoded payload</span>
               <Button size="sm" variant="ghost" className="min-h-[36px] px-2" onClick={copyPayload} data-testid="qr-copy-payload" aria-label="Copy encoded payload">
                 {copied ? <Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
                 {copied ? 'Copied' : 'Copy'}
@@ -963,15 +963,15 @@ export function QrTool() {
           </p>
         )}
         {!hasContent && !formError && !drawError && (
-          <p className="text-sm text-muted-foreground">Fill in the details — the code renders as you type, and the raw payload is always shown so you can verify before printing.</p>
+          <p className="text-sm text-muted-foreground">Fill in the details. The code renders as you type, and the raw payload is always shown so you can verify before printing.</p>
         )}
         <p className="max-w-sm text-center text-xs text-muted-foreground">
-          Print tip: keep the quiet zone, at least 2×2 cm printed size, and matte surfaces — glossy laminate eats contrast.
+          Print tip: keep the quiet zone, at least 2×2 cm printed size, and matte surfaces; glossy laminate eats contrast.
         </p>
       </div>
 
       <div className="lg:col-span-2">
-        <PrivacyStrip detail="Codes are drawn on this device with a local renderer — payloads, logos and batch exports never touch a server. Your style settings stay in this browser (sow-qr-settings-v1); the content you encode — links, Wi-Fi passwords, contact details — never does." />
+        <PrivacyStrip detail="Codes are drawn on this device with a local renderer. Payloads, logos and batch exports never touch a server. Your style settings stay in this browser (sow-qr-settings-v1); the content you encode (links, Wi-Fi passwords, contact details) never does." />
       </div>
 
       {/* Present mode — one giant code on plain white, nothing else on screen.

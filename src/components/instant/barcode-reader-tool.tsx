@@ -161,7 +161,7 @@ function loadImage(url: string): Promise<HTMLImageElement> {
     const img = new Image()
     img.onload = () => {
       if (img.naturalWidth < 1 || img.naturalHeight < 1) {
-        reject(new Error('The image reports zero pixels — it may be corrupt.'))
+        reject(new Error('The image reports zero pixels; it may be corrupt.'))
       } else {
         resolve(img)
       }
@@ -232,7 +232,7 @@ async function decodeImage(file: File, preferNative: boolean, upscaleRetry: bool
         codes: [],
         notes: [
           ...notes,
-          `No code found — tried at ${base.width} x ${base.height} px${upscaleRetry ? ' and again at 2x' : ''}. QR always decodes here; other symbologies need the native BarcodeDetector.`,
+          `No code found. Tried at ${base.width} x ${base.height} px${upscaleRetry ? ' and again at 2x' : ''}. QR always decodes here; other symbologies need the native BarcodeDetector.`,
         ],
         error: 'No code found in this image.',
       }
@@ -256,9 +256,9 @@ async function decodeImage(file: File, preferNative: boolean, upscaleRetry: bool
  *  it names the guess, it never follows the content. */
 function describePayload(text: string): string {
   const t = text.trim()
-  if (/^https?:\/\//i.test(t)) return 'Looks like a URL — shown as text, never opened automatically.'
-  if (/^www\./i.test(t)) return 'Looks like a web address — shown as text, never opened automatically.'
-  if (/^WIFI:/i.test(t)) return 'Looks like a Wi-Fi join payload — the network name and password are inside this text.'
+  if (/^https?:\/\//i.test(t)) return 'Looks like a URL; shown as text, never opened automatically.'
+  if (/^www\./i.test(t)) return 'Looks like a web address; shown as text, never opened automatically.'
+  if (/^WIFI:/i.test(t)) return 'Looks like a Wi-Fi join payload. The network name and password are inside this text.'
   if (/^BEGIN:VCARD/i.test(t)) return 'Looks like a vCard contact card.'
   if (/^mailto:/i.test(t)) return 'Looks like an email address (mailto:).'
   if (/^tel:/i.test(t)) return 'Looks like a phone number (tel:).'
@@ -308,10 +308,10 @@ export function BarcodeReaderTool() {
     setEntries((prev) => {
       const room = MAX_FILES - prev.length
       if (room <= 0) {
-        toast.error(`Up to ${MAX_FILES} images per run — nothing added.`)
+        toast.error(`Up to ${MAX_FILES} images per run; nothing added.`)
         return prev
       }
-      if (files.length > room) toast.error(`Up to ${MAX_FILES} images per run — ${files.length - room} file(s) not added.`)
+      if (files.length > room) toast.error(`Up to ${MAX_FILES} images per run; ${files.length - room} file(s) not added.`)
       const next = files.slice(0, room).map((file) => {
         const isImage = file.type.startsWith('image/') || IMAGE_EXT_RE.test(file.name)
         return {
@@ -347,7 +347,7 @@ export function BarcodeReaderTool() {
                 status: 'error' as const,
                 codes: [],
                 notes: [],
-                error: 'Not an image this page can decode — drop png, jpg, webp or bmp files.',
+                error: 'Not an image this page can decode. Drop png, jpg, webp or bmp files.',
               }
             : await decodeImage(entry.file, settings.preferNative, settings.upscaleRetry)
         if (cancelled || runIdRef.current !== token) return
@@ -389,7 +389,7 @@ export function BarcodeReaderTool() {
       setCopiedId(id)
       window.setTimeout(() => setCopiedId(null), 1600)
     } catch {
-      toast.error('Copy failed — select the text and copy it manually.')
+      toast.error('Copy failed. Select the text and copy it manually.')
     }
   }
 
@@ -406,7 +406,7 @@ export function BarcodeReaderTool() {
       if (!blob) throw new Error('canvas export failed')
       addFiles([new File([blob], 'sample-qr.png', { type: 'image/png' })])
     } catch {
-      toast.error('Could not draw the sample in this tab — try again.')
+      toast.error('Could not draw the sample in this tab. Try again.')
     } finally {
       setSampleBusy(false)
     }
@@ -444,9 +444,9 @@ export function BarcodeReaderTool() {
         files.push(new File([blob], `pasted-image.${ext}`, { type }))
       }
       if (files.length) addFiles(files)
-      else toast.error('The clipboard holds no image — copy one first.')
+      else toast.error('The clipboard holds no image. Copy one first.')
     } catch {
-      toast.error('Clipboard blocked — press Ctrl+V instead.')
+      toast.error('Clipboard blocked. Press Ctrl+V instead.')
     }
   }
 
@@ -488,14 +488,14 @@ export function BarcodeReaderTool() {
           <p className="text-sm">
             <span className="font-semibold">QR codes decode in every browser here.</span>{' '}
             <span className="text-muted-foreground">
-              This browser does not ship BarcodeDetector, so the other symbologies cannot be decoded on this page — no
-              pretending. Every QR still decodes with the bundled jsQR engine.
+              This browser does not ship BarcodeDetector, so the other symbologies cannot be decoded on this page (no
+              pretending). Every QR still decodes with the bundled jsQR engine.
             </span>
           </p>
         )}
         {nativeAvailable && !settings.preferNative && (
           <p className="mt-1.5 text-sm text-muted-foreground">
-            The native detector is present but switched off — only the built-in QR engine runs.
+            The native detector is present but switched off; only the built-in QR engine runs.
           </p>
         )}
       </div>
@@ -523,7 +523,7 @@ export function BarcodeReaderTool() {
           <ClipboardPaste className="size-3.5" aria-hidden="true" /> Paste images
         </Button>
         {!clipboardReadSupported && (
-          <span className="sr-only">Clipboard image reading is not supported here — press Ctrl+V to paste.</span>
+          <span className="sr-only">Clipboard image reading is not supported here. Press Ctrl+V to paste.</span>
         )}
         <span className="text-xs text-muted-foreground">Ctrl+V pastes a copied image too.</span>
         <div className="ml-auto flex gap-2">
@@ -576,7 +576,7 @@ export function BarcodeReaderTool() {
       <div data-testid="barcode-reader-results">
         {entries.length === 0 ? (
           <p className="rounded-xl border border-dashed bg-muted/30 p-6 text-center text-sm text-muted-foreground">
-            Decoded codes appear here — one row per image, every finding labeled with its symbology and engine.
+            Decoded codes appear here: one row per image, every finding labeled with its symbology and engine.
           </p>
         ) : (
           <div className="space-y-3">
@@ -671,14 +671,14 @@ export function BarcodeReaderTool() {
               ))}
             </ul>
             <p className="text-xs text-muted-foreground">
-              Links and phone numbers are shown as text only — nothing is opened, dialed or joined automatically. Copy
+              Links and phone numbers are shown as text only; nothing is opened, dialed or joined automatically. Copy
               out what you trust.
             </p>
           </div>
         )}
       </div>
 
-      <PrivacyStrip detail="Images are decoded in this tab — the Canvas API draws them, the bundled jsQR engine and your browser's own BarcodeDetector (when present) read the pixels, and nothing is uploaded anywhere. The engine toggles persist in this browser (sow-barcode-reader-settings-v1); the images and the decoded text never touch storage." />
+      <PrivacyStrip detail="Images are decoded in this tab: the Canvas API draws them, the bundled jsQR engine and your browser's own BarcodeDetector (when present) read the pixels, and nothing is uploaded anywhere. The engine toggles persist in this browser (sow-barcode-reader-settings-v1); the images and the decoded text never touch storage." />
     </div>
   )
 }

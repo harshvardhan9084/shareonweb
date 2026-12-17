@@ -533,7 +533,7 @@ export function ChartMakerTool() {
                   opacity={it.has ? 0.9 : 0.35}
                   rx={2}
                 >
-                  <title>{`${b.label} — ${seriesMeta[it.si].name}: ${it.has ? fmt(it.v) : 'no data'}`}</title>
+                  <title>{`${b.label}, ${seriesMeta[it.si].name}: ${it.has ? fmt(it.v) : 'no data'}`}</title>
                 </rect>
               ))}
               <text x={b.x0 + ((IW / geom.bars.length) * 0.72) / 2} y={H - M.bottom + 18} textAnchor="middle" fontSize={12} fill={ink.tick}>
@@ -545,7 +545,7 @@ export function ChartMakerTool() {
         {geom.tag === 'scatter' &&
           geom.dots.map((d, i) => (
             <circle key={`dot-${i}`} cx={d.x} cy={d.y} r={5} fill={d.color} opacity={0.85}>
-              <title>{`${d.label} — ${geom.xName}: ${d.xv !== null ? fmt(d.xv) : '—'}, ${geom.yName}: ${d.yv !== null ? fmt(d.yv) : '—'}`}</title>
+              <title>{`${d.label}, ${geom.xName}: ${d.xv !== null ? fmt(d.xv) : '—'}, ${geom.yName}: ${d.yv !== null ? fmt(d.yv) : '—'}`}</title>
             </circle>
           ))}
         {geom.tag === 'scatter' &&
@@ -568,7 +568,7 @@ export function ChartMakerTool() {
                 <path d={d} fill="none" stroke={seriesMeta[ln.si].color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
                 {pts.map((p, i) => (
                   <circle key={`${ln.si}-${i}`} cx={p.x} cy={p.y} r={3.5} fill="#ffffff" stroke={seriesMeta[ln.si].color} strokeWidth={2}>
-                    <title>{`${p.label} — ${seriesMeta[ln.si].name}: ${p.v !== null ? fmt(p.v) : '—'}`}</title>
+                    <title>{`${p.label}, ${seriesMeta[ln.si].name}: ${p.v !== null ? fmt(p.v) : '—'}`}</title>
                   </circle>
                 ))}
               </g>
@@ -634,7 +634,7 @@ export function ChartMakerTool() {
       <div className="rounded-xl border border-border bg-card p-4">
         <p className="text-sm font-semibold text-foreground">Start from a template</p>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          Each loads a small realistic dataset and its chart type — edit the table below to make it yours. The original
+          Each loads a small realistic dataset and its chart type; edit the table below to make it yours. The original
           sample stays reachable with “Reset sample”.
         </p>
         <div className="mt-2.5 flex flex-wrap gap-2">
@@ -647,7 +647,7 @@ export function ChartMakerTool() {
               className="min-h-[44px] border-border"
               onClick={() => setDraft(applyTemplate(t))}
               data-testid={`tpl-${t.id}`}
-              aria-label={`Load the ${t.label} template — ${t.hint}`}
+              aria-label={`Load the ${t.label} template: ${t.hint}`}
               title={t.hint}
             >
               {t.id === 'bar' ? (
@@ -775,10 +775,7 @@ export function ChartMakerTool() {
           {stats.map((st) => (
             <div key={st.name} className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted-foreground">
               <span className="font-semibold text-foreground">{st.name}</span>
-              <span className="mx-1">·</span>n {st.n}
-              <span className="mx-1">·</span>Σ {fmt(st.sum)}
-              <span className="mx-1">·</span>avg {fmt(st.avg)}
-              <span className="mx-1">·</span>range {fmt(st.min)}–{fmt(st.max)}
+              <span className="ml-1">n {st.n}, Σ {fmt(st.sum)}, avg {fmt(st.avg)}, range {fmt(st.min)}–{fmt(st.max)}</span>
             </div>
           ))}
         </div>
@@ -788,7 +785,7 @@ export function ChartMakerTool() {
       <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <Table className="h-4 w-4" aria-hidden="true" /> Data — first column is the category label, other columns are numeric series
+            <Table className="h-4 w-4" aria-hidden="true" /> Data: first column is the category label, other columns are numeric series
           </h2>
           <TwoStepClear
             question="Erase the whole chart?"
@@ -859,7 +856,7 @@ export function ChartMakerTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="Parsing, drawing and the PNG/SVG export are all local canvas and Blob work in this tab — nothing uploads. The data table, chart type, axis options and series visibility do autosave to this browser's localStorage (key sow-chart-maker-v1), so an accidental reload brings the chart back; Reset sample restores the demo and wipes the stored draft." />
+      <PrivacyStrip detail="Parsing, drawing and the PNG/SVG export are all local canvas and Blob work in this tab; nothing uploads. The data table, chart type, axis options and series visibility do autosave to this browser's localStorage (key sow-chart-maker-v1), so an accidental reload brings the chart back; Reset sample restores the demo and wipes the stored draft." />
     </div>
   )
 }

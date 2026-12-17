@@ -40,7 +40,7 @@ const START_HTML = `<!DOCTYPE html>
 <html>
   <body>
     <h1>Hello, playground</h1>
-    <p>Edit any pane — the preview re-renders as you pause.</p>
+    <p>Edit any pane. The preview re-renders as you pause.</p>
     <button id="btn">Click me</button>
   </body>
 </html>`
@@ -77,7 +77,7 @@ const SINGLE_START = `<!DOCTYPE html>
   <body>
     <main>
       <h1>Hello, single file</h1>
-      <p>This whole page — markup, style and script — lives in one editor.</p>
+      <p>This whole page (markup, style and script) lives in one editor.</p>
       <button id="btn">Click me</button>
     </main>
     <script>
@@ -126,14 +126,14 @@ const CDN_LIBS: CdnLib[] = [
   {
     id: 'jquery',
     label: 'jQuery 3.7',
-    hint: '$, jQuery — the classic DOM helper',
+    hint: '$, jQuery: the classic DOM helper',
     match: 'code.jquery.com/jquery-3.7.1.min.js',
     tag: '<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>',
   },
   {
     id: 'lodash',
     label: 'Lodash 4.17',
-    hint: '_ — collections, objects, functions',
+    hint: '_: collections, objects, functions',
     match: 'lodash@4.17.21/lodash.min.js',
     tag: '<script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>',
   },
@@ -462,7 +462,7 @@ export function PlaygroundTool() {
       window.setTimeout(() => setCopiedShare(false), 1600)
     }
     const failed = () => {
-      window.alert('Could not reach the clipboard — copy the address from the browser bar instead; the shared code is the #p= part of the link.')
+      window.alert('Could not reach the clipboard. Copy the address from the browser bar instead; the shared code is the #p= part of the link.')
     }
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(url).then(done).catch(() => {
@@ -472,7 +472,7 @@ export function PlaygroundTool() {
       failed()
     }
     if (hash.length > SHARE_MAX_CHARS) {
-      window.alert(`Link copied — but at ${hash.length.toLocaleString()} characters it is longer than most browsers keep in a URL. Download the .html instead for very large work.`)
+      window.alert(`Link copied, but at ${hash.length.toLocaleString()} characters it is longer than most browsers keep in a URL. Download the .html instead for very large work.`)
     }
   }
 
@@ -615,7 +615,7 @@ export function PlaygroundTool() {
                   <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 )}
                 <span className="flex flex-col">
-                  <span>{lib.label}{cdnAdded[i] ? ' — already in the pane' : ''}</span>
+                  <span>{lib.label}{cdnAdded[i] ? ', already in the pane' : ''}</span>
                   <span className="text-[11px] font-normal text-muted-foreground">{lib.hint}</span>
                 </span>
               </DropdownMenuItem>
@@ -630,7 +630,7 @@ export function PlaygroundTool() {
           <Button size="sm" variant="outline" onClick={onShareClick}>
             <Link2 className="h-4 w-4 mr-1" /> {copiedShare ? 'Link copied' : 'Share link'}
           </Button>
-          <span className="mt-1 text-xs text-muted-foreground">The link carries your code in the URL — nothing is uploaded.</span>
+          <span className="mt-1 text-xs text-muted-foreground">The link carries your code in the URL. Nothing is uploaded.</span>
         </span>
         <Button size="sm" variant="ghost" onClick={clearAll}>
           <Eraser className="h-4 w-4 mr-1" /> Clear all
@@ -707,7 +707,7 @@ export function PlaygroundTool() {
         )}
       </div>
       <p className="text-[11px] text-muted-foreground">
-        Tip: drop an .html file anywhere on the editors to import it — in three-pane mode its styles and inline scripts are split into their panes.
+        Tip: drop an .html file anywhere on the editors to import it; in three-pane mode its styles and inline scripts are split into their panes.
       </p>
 
       <div className="space-y-1">
@@ -768,7 +768,7 @@ export function PlaygroundTool() {
         </CardContent>
       </Card>
 
-      <PrivacyStrip detail="Your code autosaves to this browser's localStorage (key sow-playground-v1) so a reload does not lose it — the Clear all and Load sample buttons manage it. A share link encodes the panes into the URL's hash, so the code travels inside the link itself and never touches a server. The preview runs in a sandboxed iframe with allow-scripts only — no same-origin access either way — so the page you build cannot reach ShareOnWeb, and ShareOnWeb cannot reach it. Formatting loads js-beautify once from the app bundle itself." />
+      <PrivacyStrip detail="Your code autosaves to this browser's localStorage (key sow-playground-v1) so a reload does not lose it; the Clear all and Load sample buttons manage it. A share link encodes the panes into the URL's hash, so the code travels inside the link itself and never touches a server. The preview runs in a sandboxed iframe with allow-scripts only (no same-origin access either way), so the page you build cannot reach ShareOnWeb, and ShareOnWeb cannot reach it. Formatting loads js-beautify once from the app bundle itself." />
     </div>
   )
 }

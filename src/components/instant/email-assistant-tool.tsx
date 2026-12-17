@@ -136,7 +136,7 @@ export function EmailAssistantTool() {
         {mode === 'improve' && (
           <div>
             <label htmlFor="email-draft" className="text-sm font-medium">
-              Paste your draft — it will be cleaned up, not rewritten into something else
+              Paste your draft; it will be cleaned up, not rewritten into something else
             </label>
             <Textarea
               id="email-draft"
@@ -221,12 +221,12 @@ export function EmailAssistantTool() {
             variant="outline"
             size="sm"
             onClick={clearAll}
-            aria-label="Clear all — reset the mode, fields and the saved draft"
+            aria-label="Clear all (resets the mode, fields and the saved draft)"
           >
             <Eraser className="size-3.5" aria-hidden="true" /> Clear all
           </Button>
         </div>
-        {overCap && <p className="text-xs text-destructive">Over the {MAX_CHARS.toLocaleString()}-character cap — trim it down a little.</p>}
+        {overCap && <p className="text-xs text-destructive">Over the {MAX_CHARS.toLocaleString()}-character cap; trim it down a little.</p>}
         <AiErrorLine error={error} />
       </div>
 
@@ -262,7 +262,7 @@ export function EmailAssistantTool() {
       )}
 
       <AiNotice />
-      <PrivacyStrip detail="Your input and the last result autosave to this browser's localStorage (key sow-email-assistant-v1) so a reload does not lose them — Clear all wipes both. The text you provide travels to the AI provider for each run — the answers make one stop at ShareOnWeb's server on the way, and nothing is stored there." />
+      <PrivacyStrip detail="Your input and the last result autosave to this browser's localStorage (key sow-email-assistant-v1) so a reload does not lose them; Clear all wipes both. The text you provide travels to the AI provider for each run; the answers make one stop at ShareOnWeb's server on the way, and nothing is stored there." />
     </div>
   )
 }

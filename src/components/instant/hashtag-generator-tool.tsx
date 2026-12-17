@@ -207,7 +207,7 @@ export function HashtagGeneratorTool() {
     <div className="space-y-4">
       <p className="flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
         <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-        Suggestions come from your own words, ranked by frequency — no trending data; that would need a network call
+        Suggestions come from your own words, ranked by frequency; no trending data, because that would need a network call
         this page does not make.
       </p>
 
@@ -269,7 +269,7 @@ export function HashtagGeneratorTool() {
           data-testid="hashtag-generator-input"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Paste the post, caption or article — candidate tags appear live, ranked by how often your own words repeat."
+          placeholder="Paste the post, caption or article; candidate tags appear live, ranked by how often your own words repeat."
           aria-label="Text to mine for hashtags"
           className="min-h-40 text-sm"
         />
@@ -298,7 +298,7 @@ export function HashtagGeneratorTool() {
           <div className="max-h-96 space-y-1.5 overflow-y-auto p-3" data-testid="hashtag-generator-suggestions" role="status" aria-live="polite">
             {suggestions.length === 0 ? (
               <p className="px-1 py-3 text-sm text-muted-foreground">
-                Type or paste text — suggestions from your own words appear here as you type.
+                Type or paste text; suggestions from your own words appear here as you type.
               </p>
             ) : (
               suggestions.map((s, i) => (
@@ -359,13 +359,13 @@ export function HashtagGeneratorTool() {
             </p>
             <p className={cn('mt-1 text-xs', overBudget ? 'font-medium text-destructive' : 'text-muted-foreground')}>
               {overBudget
-                ? `over the X budget by ${used - X_BUDGET} characters — drop a tag`
+                ? `over the X budget by ${used - X_BUDGET} characters; drop a tag`
                 : `X leaves ${X_BUDGET - used} characters for the post body`}
             </p>
           </div>
         ) : (
           <p className="rounded-xl border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-            Click tags on the left to build your set — the copyable block with the X budget check lands here. The
+            Click tags on the left to build your set; the copyable block with the X budget check lands here. The
             budget is {X_BUDGET} characters including # and spaces.
           </p>
         )}
@@ -377,7 +377,7 @@ export function HashtagGeneratorTool() {
         least twice; a two-word phrase an equally frequent three-word phrase already covers folds into the longer one.
       </p>
 
-      <PrivacyStrip detail="Extraction runs entirely in this tab — the text never leaves this page and is never saved to this browser, not even as a draft. Only the two panel choices persist here (sow-hashtag-generator-settings-v1)." />
+      <PrivacyStrip detail="Extraction runs entirely in this tab; the text never leaves this page and is never saved to this browser, not even as a draft. Only the two panel choices persist here (sow-hashtag-generator-settings-v1)." />
     </div>
   )
 }

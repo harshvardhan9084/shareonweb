@@ -1163,13 +1163,13 @@ export function EmojiTool() {
               </span>
             ))}
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">This row lives in this tab only — closing the page clears it.</p>
+          <p className="mt-2 text-xs text-muted-foreground">This row lives in this tab only; closing the page clears it.</p>
         </div>
       )}
 
       {filtered.length === 0 ? (
         <p className="rounded-xl border border-dashed bg-card p-4 text-sm text-muted-foreground" role="status">
-          Nothing in the built-in set matches “{query}”. The set covers the everyday emojis by their common names — it is not the full Unicode catalog.
+          Nothing in the built-in set matches “{query}”. The set covers the everyday emojis by their common names; it is not the full Unicode catalog.
         </p>
       ) : (
         filtered.map((c) => (
@@ -1182,8 +1182,8 @@ export function EmojiTool() {
                 <button
                   key={`${e.ch}-${e.name}`}
                   type="button"
-                  title={`${e.name} — click to copy`}
-                  aria-label={`${e.name} — click to copy`}
+                  title={`${e.name} (click to copy)`}
+                  aria-label={`${e.name} (click to copy)`}
                   onClick={() => void copy(e)}
                   className="group flex flex-col items-center rounded-lg p-1.5 transition-colors hover:bg-muted"
                 >
@@ -1207,7 +1207,7 @@ export function EmojiTool() {
         ))
       )}
 
-      <PrivacyStrip detail="The emoji table is embedded on this page — search runs against it locally, clicks copy to your clipboard, and the recents row is tab memory only. Nothing is searched online or stored. Your category and grid-size choices persist in this browser (sow-emoji-settings-v1); your search text never does." />
+      <PrivacyStrip detail="The emoji table is embedded on this page: search runs against it locally, clicks copy to your clipboard, and the recents row is tab memory only. Nothing is searched online or stored. Your category and grid-size choices persist in this browser (sow-emoji-settings-v1); your search text never does." />
     </div>
   )
 }

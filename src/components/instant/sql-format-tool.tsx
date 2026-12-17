@@ -180,7 +180,7 @@ export function SqlFormatTool() {
           <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">{input.length.toLocaleString('en-US')} chars</p>
           {input.length > 2_000_000 && (
             <p role="alert" data-testid="sql-format-too-large" className="mt-2 text-sm text-destructive">
-              This input is over the 2 MB cap ({input.length.toLocaleString('en-US')} chars) — re-tokenizing that much SQL in one tab
+              This input is over the 2 MB cap ({input.length.toLocaleString('en-US')} chars). Re-tokenizing that much SQL in one tab
               would stall the page. Split the script and format it in pieces.
             </p>
           )}
@@ -223,7 +223,7 @@ export function SqlFormatTool() {
         </div>
       ) : (
         <p className="rounded-xl border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-          Paste a query — the formatted result appears about a quarter-second after you stop typing, computed in this tab.
+          Paste a query. The formatted result appears about a quarter-second after you stop typing, computed in this tab.
         </p>
       )}
     </div>

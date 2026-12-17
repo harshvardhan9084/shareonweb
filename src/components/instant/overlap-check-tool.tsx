@@ -153,7 +153,7 @@ export function OverlapCheckTool() {
   function buildReport(): string {
     if (!analysis) return ''
     const lines: string[] = []
-    lines.push('Overlap report — a heuristic self-check, not a plagiarism verdict')
+    lines.push('Overlap report: a heuristic self-check, not a plagiarism verdict')
     lines.push(`Shingle size n=${n} · minimum phrase ${minLen} word(s)`)
     lines.push(`Words: A ${analysis.wA} · B ${analysis.wB}`)
     lines.push(`Unique ${n}-word shingles: A ${analysis.uniqueA} · B ${analysis.uniqueB} · shared ${analysis.shared}`)
@@ -161,7 +161,7 @@ export function OverlapCheckTool() {
     lines.push('')
     lines.push('Top shared phrases (by words covered)')
     analysis.top.forEach((p, i) => {
-      lines.push(`${i + 1}. "${p.phrase}" — A ×${p.countA} · B ×${p.countB} · ${p.totalWords} words`)
+      lines.push(`${i + 1}. "${p.phrase}": A ×${p.countA} · B ×${p.countB} · ${p.totalWords} words`)
     })
     lines.push('')
     lines.push('Word-shingle overlap computed in one browser tab, from the two texts as pasted.')
@@ -193,7 +193,7 @@ export function OverlapCheckTool() {
     <div className="space-y-4">
       <p className="flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
         <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-        A self-check for reuse, accidental duplication and consistent sourcing — a heuristic, never a plagiarism
+        A self-check for reuse, accidental duplication and consistent sourcing: a heuristic, never a plagiarism
         verdict.
       </p>
 
@@ -290,7 +290,7 @@ export function OverlapCheckTool() {
 
       {overCap && (
         <p role="alert" data-testid="overlap-check-over" className="text-sm text-destructive">
-          One side is over the {INPUT_CAP.toLocaleString('en-US')}-character cap — trim the inputs; this tab computes as
+          One side is over the {INPUT_CAP.toLocaleString('en-US')}-character cap. Trim the inputs; this tab computes as
           you type, it does not stream.
         </p>
       )}
@@ -345,14 +345,14 @@ export function OverlapCheckTool() {
                   {!hasBoth ? (
                     <TableRow>
                       <TableCell colSpan={4} className="py-6 text-center text-sm text-muted-foreground">
-                        Paste text into both sides — the metrics and this table appear live as you type. Try the sample
+                        Paste text into both sides; the metrics and this table appear live as you type. Try the sample
                         to see a deliberate repeated sentence light the panel up.
                       </TableCell>
                     </TableRow>
                   ) : analysis.top.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={4} className="py-6 text-center text-sm text-muted-foreground">
-                        No shared phrases at this shingle size — try n = 1 or 2, or lower the minimum phrase length.
+                        No shared phrases at this shingle size. Try n = 1 or 2, or lower the minimum phrase length.
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -370,14 +370,14 @@ export function OverlapCheckTool() {
             </div>
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Words covered = the phrase&rsquo;s word count × its total occurrences across both texts — that is the sort
+            Words covered = the phrase&rsquo;s word count × its total occurrences across both texts, which is the sort
             order. Shared phrases extend while every n-word window stays shared, so a repeated sentence shows up whole
             instead of as overlapping fragments.
           </p>
         </>
       )}
 
-      <PrivacyStrip detail="Overlap analysis runs entirely in this tab as you type — the text never leaves this page. Both comparison sources stay in tab memory only: nothing is saved to this browser, not even as a draft. Only the two panel choices persist here (sow-overlap-check-settings-v1)." />
+      <PrivacyStrip detail="Overlap analysis runs entirely in this tab as you type; the text never leaves this page. Both comparison sources stay in tab memory only: nothing is saved to this browser, not even as a draft. Only the two panel choices persist here (sow-overlap-check-settings-v1)." />
     </div>
   )
 }

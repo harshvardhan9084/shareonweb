@@ -212,7 +212,7 @@ function drawSampleScene(w: number, h: number, variant: number): HTMLCanvasEleme
   ctx.fill()
   ctx.fillStyle = 'rgba(255, 255, 255, 0.92)'
   ctx.font = '600 16px ui-sans-serif, system-ui, sans-serif'
-  ctx.fillText(`Sample ${variant + 1} — drawn in this tab (${w}\u00d7${h})`, 16, 30)
+  ctx.fillText(`Sample ${variant + 1}, drawn in this tab (${w}\u00d7${h})`, 16, 30)
   return canvas
 }
 
@@ -335,7 +335,7 @@ export function BatchResizeTool() {
       const incoming = files.filter(isImage)
       const skippedImages = files.length - incoming.length
       if (!incoming.length) {
-        setError('None of those files is an image this tool reads — drop PNG, JPEG, WebP, GIF or BMP.')
+        setError('None of those files is an image this tool reads. Drop PNG, JPEG, WebP, GIF or BMP.')
         return
       }
       const added: QueueItem[] = []
@@ -359,7 +359,7 @@ export function BatchResizeTool() {
       if (skippedImages > 0) notes.push(`${skippedImages} dropped file${skippedImages === 1 ? ' was' : 's were'} not images and ${skippedImages === 1 ? 'was' : 'were'} ignored.`)
       if (skippedByCap > 0)
         notes.push(
-          `${skippedByCap} file${skippedByCap === 1 ? ' was' : 's were'} skipped — the caps are ${MAX_FILES} files and 50 MB total per run, because every file is held and re-encoded in this tab.`,
+          `${skippedByCap} file${skippedByCap === 1 ? ' was' : 's were'} skipped. The caps are ${MAX_FILES} files and 50 MB total per run, because every file is held and re-encoded in this tab.`,
         )
       if (notes.length) setError(notes.join(' '))
     },
@@ -405,7 +405,7 @@ export function BatchResizeTool() {
     const decoded = await decodeAny(item.file)
     try {
       if (decoded.width * decoded.height > MAX_PIXELS) {
-        throw new Error(`is ${Math.round((decoded.width * decoded.height) / 1_000_000)} MP — over this tool's 100 MP per-row cap`)
+        throw new Error(`is ${Math.round((decoded.width * decoded.height) / 1_000_000)} MP, over this tool's 100 MP per-row cap`)
       }
       const mime = resolveMime(item.file, settings.format)
       let tw: number
@@ -570,7 +570,7 @@ export function BatchResizeTool() {
       const blob = await zip.generateAsync({ type: 'blob' })
       downloadBlob(blob, zipNameFor(summary))
     } catch {
-      toast.error('Could not build the ZIP — try saving rows individually instead.')
+      toast.error('Could not build the ZIP. Try saving rows individually instead.')
     } finally {
       setZipping(false)
     }
@@ -590,13 +590,13 @@ export function BatchResizeTool() {
             accept="image/*"
             multiple
             title="Drop images to resize as a batch"
-            hint={`PNG, JPEG, WebP, GIF or BMP — up to ${MAX_FILES} files and 50 MB per run, all processed on this device.`}
+            hint={`PNG, JPEG, WebP, GIF or BMP; up to ${MAX_FILES} files and 50 MB per run, all processed on this device.`}
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Button variant="secondary" className="min-h-11" onClick={makeSamples} data-testid="batch-resize-sample">
               <Plus className="size-4" aria-hidden="true" /> Add 3 sample images
             </Button>
-            <p className="text-xs text-muted-foreground">Drawn here in the tab — nothing is fetched.</p>
+            <p className="text-xs text-muted-foreground">Drawn here in the tab; nothing is fetched.</p>
           </div>
         </div>
       ) : (
@@ -649,8 +649,8 @@ export function BatchResizeTool() {
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
                 {settings.mode === 'fit'
-                  ? 'Each file is scaled to fit inside the box — the aspect ratio is kept and the output can be smaller than W×H.'
-                  : 'Every output is exactly W×H. Smaller sources are enlarged to reach it — that is what exact means here.'}
+                  ? 'Each file is scaled to fit inside the box; the aspect ratio is kept and the output can be smaller than W×H.'
+                  : 'Every output is exactly W×H. Smaller sources are enlarged to reach it, which is what exact means here.'}
               </p>
             </div>
             <div>
@@ -717,9 +717,9 @@ export function BatchResizeTool() {
                     className="mt-2 h-10 w-full rounded-lg border bg-background px-2 text-base md:text-sm"
                     data-testid="batch-resize-fit"
                   >
-                    <option value="contain-pad">Contain + pad — whole image visible, box filled with background</option>
-                    <option value="cover-crop">Cover + crop — box filled, image edges cropped away, center kept</option>
-                    <option value="stretch">Stretch — box filled edge to edge, aspect ratio deliberately broken</option>
+                    <option value="contain-pad">Contain + pad: whole image visible, box filled with background</option>
+                    <option value="cover-crop">Cover + crop: box filled, image edges cropped away, center kept</option>
+                    <option value="stretch">Stretch: box filled edge to edge, aspect ratio deliberately broken</option>
                   </select>
                 </div>
                 {settings.fit === 'contain-pad' && (
@@ -817,7 +817,7 @@ export function BatchResizeTool() {
                       {it.status === 'done' && it.outWidth
                         ? ` → ${it.outWidth}×${it.outHeight} · ${formatBytes(it.outBytes ?? 0)} (${deltaLabel(it.file.size, it.outBytes ?? 0)})`
                         : ''}
-                      {it.status === 'failed' && it.error ? ` — ${it.error}` : ''}
+                      {it.status === 'failed' && it.error ? ` (${it.error})` : ''}
                     </p>
                   </div>
                   <span
@@ -868,7 +868,7 @@ export function BatchResizeTool() {
             )}
             {running && (
               <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Working through the queue — cancel stops
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Working through the queue. Cancel stops
                 before the next file.
               </p>
             )}
@@ -889,7 +889,7 @@ export function BatchResizeTool() {
             <div className="rounded-xl border bg-card p-4" role="status" data-testid="batch-resize-summary">
               <p className="text-sm font-medium">
                 {summary.cancelled
-                  ? `Cancelled — ${summary.done} of ${summary.total} finished before the stop`
+                  ? `Cancelled. ${summary.done} of ${summary.total} finished before the stop`
                   : summary.failed === 0
                     ? `All ${summary.done} files resized`
                     : `${summary.done} of ${summary.total} resized, ${summary.failed} failed`}
@@ -920,7 +920,7 @@ export function BatchResizeTool() {
               )}
               {summary.failed > 0 && (
                 <p className="mt-2 text-xs text-destructive">
-                  Failed rows carry their own reason in the table above — the run continued past them.
+                  Failed rows carry their own reason in the table above; the run continued past them.
                 </p>
               )}
               {proofItem && proof && (
@@ -941,7 +941,7 @@ export function BatchResizeTool() {
                     className="mt-3"
                   />
                   <p className="mt-2 text-xs text-muted-foreground">
-                    This pair shows only the first file that finished — {proofItem.file.name}. Every other file&apos;s result
+                    This pair shows only the first file that finished, {proofItem.file.name}. Every other file&apos;s result
                     is the table above, one row each.
                   </p>
                 </div>
@@ -955,7 +955,7 @@ export function BatchResizeTool() {
             multiple
             compact
             title="Add more images to the queue"
-            hint={`They join as queued rows — caps stay ${MAX_FILES} files and 50 MB total.`}
+            hint={`They join as queued rows; caps stay ${MAX_FILES} files and 50 MB total.`}
           />
         </div>
       )}
@@ -966,7 +966,7 @@ export function BatchResizeTool() {
         </p>
       )}
 
-      <PrivacyStrip detail="Files are read, resized and re-encoded in this tab — nothing is uploaded. Only the mode, size, fit, format, quality and upscale toggle persist in this browser (sow-batch-resize-settings-v1); your images never do." />
+      <PrivacyStrip detail="Files are read, resized and re-encoded in this tab; nothing is uploaded. Only the mode, size, fit, format, quality and upscale toggle persist in this browser (sow-batch-resize-settings-v1); your images never do." />
     </div>
   )
 }

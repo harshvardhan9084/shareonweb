@@ -312,7 +312,7 @@ export function NotePanel({ client, initialDoc, participants, selfId, connected 
               <div className="space-y-4">
                 {SHORTCUT_GROUPS.map((group) => (
                   <div key={group.title}>
-                    <p className="pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    <p className="pb-1.5 text-[11px] font-semibold text-muted-foreground">
                       {group.title}
                     </p>
                     <ul className="divide-y overflow-hidden rounded-lg border">

@@ -146,7 +146,7 @@ function parseTimestamp(raw: string, unit: UnitChoice): Parsed {
   const t = raw.trim()
   if (t === '') return { ok: false, why: 'empty line' }
   if (!/^[+-]?\d+$/.test(t)) {
-    return { ok: false, why: 'not a plain integer — a timestamp is an optional minus and digits only' }
+    return { ok: false, why: 'not a plain integer; a timestamp is an optional minus and digits only' }
   }
   const n = Number(t)
   if (!Number.isFinite(n)) {
@@ -235,7 +235,7 @@ export function EpochTool() {
   let reverseError: string | null = null
   const revMatch = REV_RE.exec(reverseInput.trim())
   if (reverseInput.trim() !== '' && !revMatch) {
-    reverseError = 'use the datetime-local shape — yyyy-mm-ddThh:mm (or pick it with the picker)'
+    reverseError = 'use the datetime-local shape: yyyy-mm-ddThh:mm (or pick it with the picker)'
   } else if (revMatch) {
     const y = Number(revMatch[1])
     const mo = Number(revMatch[2])
@@ -341,7 +341,7 @@ export function EpochTool() {
           <p id="epoch-input-hint" className="mt-1 text-xs text-muted-foreground" aria-live="polite">
             {parsedTs && parsedTs.ok
               ? `reading as ${parsedTs.assumed === 'ms' ? 'milliseconds' : 'seconds'} (${tsInput.trim().replace(/^[+-]/, '').length} digits${settings.unit === 'auto' ? ', auto-detected' : `, forced by the ${settings.unit === 'ms' ? 'milliseconds' : 'seconds'} chip`})`
-              : 'digits only — the assumption is stated above the results'}
+              : 'digits only; the assumption is stated above the results'}
           </p>
         </div>
 
@@ -365,7 +365,7 @@ export function EpochTool() {
               <dt className="font-medium text-muted-foreground sm:text-right sm:pr-2">ISO week</dt>
               <dd>
                 week {isoWeek(tsDate).week} of ISO year {isoWeek(tsDate).year}
-                {isoWeek(tsDate).year !== tsDate.getFullYear() && ' — the week-year differs from the calendar year'}
+                {isoWeek(tsDate).year !== tsDate.getFullYear() && ' (the week-year differs from the calendar year)'}
               </dd>
               <dt className="font-medium text-muted-foreground sm:text-right sm:pr-2">Distance from now</dt>
               <dd>{relTime(tsDate.getTime() - (now ?? 0), now)}</dd>
@@ -377,7 +377,7 @@ export function EpochTool() {
             </dl>
           ) : (
             <p className="text-sm text-muted-foreground">
-              {parsedTs && !parsedTs.ok ? parsedTs.why : 'Type a timestamp above — every readout fills in live.'}
+              {parsedTs && !parsedTs.ok ? parsedTs.why : 'Type a timestamp above; every readout fills in live.'}
             </p>
           )}
         </div>
@@ -427,7 +427,7 @@ export function EpochTool() {
             className="mt-1.5 font-mono"
           />
           <p className="mt-1 text-xs text-muted-foreground">
-            the same wall-clock fields read differently per zone — this panel reads them in{' '}
+            the same wall-clock fields read differently per zone; this panel reads them in{' '}
             {settings.zone === 'local' ? `the device zone (${tzName})` : 'UTC'}
           </p>
         </div>
@@ -443,7 +443,7 @@ export function EpochTool() {
             </dl>
           ) : (
             <p className="text-sm text-muted-foreground">
-              {reverseError ?? 'Pick a date — the seconds and milliseconds fill in live.'}
+              {reverseError ?? 'Pick a date; the seconds and milliseconds fill in live.'}
             </p>
           )}
         </div>
@@ -452,7 +452,7 @@ export function EpochTool() {
       {/* Panel C — batch */}
       <div className="rounded-xl border bg-card p-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <h2 className="text-sm font-semibold">Batch — one timestamp per line</h2>
+          <h2 className="text-sm font-semibold">Batch: one timestamp per line</h2>
           <div className="ml-auto flex items-center gap-2">
             <PasteButton target="the batch panel" onPaste={setBatch} />
             <Button
@@ -485,7 +485,7 @@ export function EpochTool() {
           {rows.length} line{rows.length === 1 ? '' : 's'} read
           {invalidCount > 0 ? `, ${invalidCount} flagged invalid` : ''}
           {skippedEmpty > 0 ? `, ${skippedEmpty} empty line${skippedEmpty === 1 ? '' : 's'} skipped` : ''}
-          {truncated ? ` — showing the first ${BATCH_LIMIT} of ${rawLines.length} lines` : ''}
+          {truncated ? `, showing the first ${BATCH_LIMIT} of ${rawLines.length} lines` : ''}
         </p>
         {rows.length > 0 && (
           <div className="mt-2 max-h-96 overflow-y-auto rounded-lg border" data-testid="epoch-batch-table">
@@ -514,7 +514,7 @@ export function EpochTool() {
                       </>
                     ) : (
                       <TableCell colSpan={4} className="whitespace-normal text-xs">
-                        <span className="font-mono">{r.raw}</span> — invalid: {r.why}
+                        <span className="font-mono">{r.raw}</span> (invalid: {r.why})
                       </TableCell>
                     )}
                   </TableRow>
@@ -524,14 +524,14 @@ export function EpochTool() {
           </div>
         )}
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground" data-testid="epoch-honesty">
-          Range honesty: signed 32-bit time_t overflows at 2,147,483,647 seconds = 2038-01-19T03:14:07Z — the sample
+          Range honesty: signed 32-bit time_t overflows at 2,147,483,647 seconds = 2038-01-19T03:14:07Z; the sample
           includes that value and its first overflowed second. This tool uses the full double-precision Date range
           (±8.64 × 10¹⁵ ms, roughly ±275,760 years), so pre-1970 negatives and far-future values work. Weekday, local
           strings and the relative column follow your device&apos;s clock and zone.
         </p>
       </div>
 
-      <PrivacyStrip detail="Every conversion runs in this tab — nothing is sent anywhere. The batch list autosaves to this browser only (a localStorage draft, sow-epoch-draft-v1) and the unit and zone chips in sow-epoch-settings-v1; Clear wipes the draft." />
+      <PrivacyStrip detail="Every conversion runs in this tab; nothing is sent anywhere. The batch list autosaves to this browser only (a localStorage draft, sow-epoch-draft-v1) and the unit and zone chips in sow-epoch-settings-v1; Clear wipes the draft." />
     </div>
   )
 }

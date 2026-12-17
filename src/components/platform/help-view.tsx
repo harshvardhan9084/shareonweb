@@ -10,7 +10,7 @@ const TROUBLESHOOTING = [
   {
     title: 'I cannot join a session',
     steps: [
-      'Double-check the 6-character code — it starts with a number and looks like 7K2-T29. Codes use letters and numbers but never I, L, O, 0 or 1.',
+      'Double-check the 6-character code. It starts with a number and looks like 7K2-T29. Codes use letters and numbers but never I, L, O, 0 or 1.',
       'If you followed a link, open it again in a fresh tab.',
       'Both devices need internet access; corporate networks sometimes block live connections.',
     ],
@@ -67,23 +67,23 @@ const TROUBLESHOOTING = [
     title: 'The OS share sheet did not offer ShareOnWeb',
     steps: [
       'Sharing into the app needs the installed app: install ShareOnWeb first, then the Android share sheet (or the Windows / macOS share menu) offers it for files and text.',
-      'On iPhone and iPad, iOS Safari does not support web share targets — ShareOnWeb will not appear in the iOS share sheet, even installed. Sharing into the app works on installed Chromium browsers (Chrome on Android, Chrome/Edge on desktop).',
+      'On iPhone and iPad, iOS Safari does not support web share targets. ShareOnWeb will not appear in the iOS share sheet, even installed. Sharing into the app works on installed Chromium browsers (Chrome on Android, Chrome/Edge on desktop).',
       'Shared files wait in a short-lived cache slot until the Share tab claims them; nothing in that slot is uploaded anywhere.',
     ],
   },
   {
     title: '“Open with ShareOnWeb” is missing in my file manager',
     steps: [
-      'Opening a file straight into the matching tool is Chromium-only: Chrome and Edge support file handling; Firefox and iOS Safari do not — there, add the file from inside the app.',
+      'Opening a file straight into the matching tool is Chromium-only: Chrome and Edge support file handling; Firefox and iOS Safari do not. There, add the file from inside the app.',
       'The file lands in the tool the registry says owns that extension (photos to the Image Toolkit, PDFs to PDF Toolkit, markdown to the Markdown editor, CSV to the CSV tool).',
-      'If nothing happened, make sure the app is installed — the file handler is part of the installed app, not the plain tab.',
+      'If nothing happened, make sure the app is installed. The file handler is part of the installed app, not the plain tab.',
     ],
   },
   {
     title: 'A relay banner says the relay is degraded',
     steps: [
-      'The relay itself reported what is degraded — the banner names it: snapshots cannot be saved, memory pressure, or throttled traffic.',
-      'Sessions in progress continue; new joins may fail until the banner clears. Nothing about your files or notes changes hands — the relay never stores them on disk.',
+      'The relay itself reported what is degraded. The banner names it: snapshots cannot be saved, memory pressure, or throttled traffic.',
+      'Sessions in progress continue; new joins may fail until the banner clears. Nothing about your files or notes changes hands. The relay never stores them on disk.',
       'If a room you rely on shows the banner for long, end the session and start fresh once it clears.',
     ],
   },
@@ -91,7 +91,7 @@ const TROUBLESHOOTING = [
     title: 'I cannot get into a classroom (waiting room)',
     steps: [
       'The host turned the waiting room on: new joiners wait for an approval before they see anything in the room.',
-      'Wait on the honest waiting screen — you join automatically the moment the host admits you, with the full room state.',
+      'Wait on the honest waiting screen: you join automatically the moment the host admits you, with the full room state.',
       'If the host closes the waiting room while you wait, you are told plainly instead of being dropped silently.',
     ],
   },
@@ -129,11 +129,11 @@ const FAQ = [
   },
   {
     q: 'Where do my files and text go?',
-    a: 'Through the live session, from one of your devices to the others. The relay holds the room state only for the session’s life — at most 24 hours — and then deletes it; nothing is kept after that. Temporary by construction, not by policy.',
+    a: 'Through the live session, from one of your devices to the others. The relay holds the room state only for the session’s life (at most 24 hours) and then deletes it; nothing is kept after that. Temporary by construction, not by policy.',
   },
   {
     q: 'Is it encrypted?',
-    a: 'Traffic runs over HTTPS/WSS, so it is encrypted in transit, and calls and screen sharing are encrypted a second time by the WebRTC layer itself, browser to browser. ShareOnWeb never stores your content after a session ends. The one gap we state plainly: file (and text) transfers pass through the relay over HTTPS/WSS — encrypted in transit, not end-to-end yet.',
+    a: 'Traffic runs over HTTPS/WSS, so it is encrypted in transit, and calls and screen sharing are encrypted a second time by the WebRTC layer itself, browser to browser. ShareOnWeb never stores your content after a session ends. The one gap we state plainly: file (and text) transfers pass through the relay over HTTPS/WSS, encrypted in transit, not end-to-end yet.',
   },
   {
     q: 'Why did the connection drop?',
@@ -153,7 +153,7 @@ const FAQ = [
   },
   {
     q: 'Can I get around with just the keyboard?',
-    a: 'Yes — most navigation works with standard buttons: / focuses the search on Discover, t scrolls to the catalog on Discover, m opens the menu, g then h/s/c switches between Discover, My Sessions and Help Center, and ? opens the full shortcuts sheet. Single keys never fire while you are typing in a field.',
+    a: 'Yes. Most navigation works with standard buttons: / focuses the search on Discover, t scrolls to the catalog on Discover, m opens the menu, g then h/s/c switches between Discover, My Sessions and Help Center, and ? opens the full shortcuts sheet. Single keys never fire while you are typing in a field.',
   },
   {
     q: 'Can I install ShareOnWeb like an app?',
@@ -161,7 +161,7 @@ const FAQ = [
   },
   {
     q: 'Does ShareOnWeb work offline?',
-    a: 'The app itself does: once you have visited, the landing pages open instantly and still open without a connection, so an installed app never shows a blank screen. Sessions do not — they run live between browsers, so joining and sharing need a network. If you open a session link while offline you get an honest offline page instead of a broken room.',
+    a: 'The app itself does: once you have visited, the landing pages open instantly and still open without a connection, so an installed app never shows a blank screen. Sessions do not. They run live between browsers, so joining and sharing need a network. If you open a session link while offline you get an honest offline page instead of a broken room.',
   },
   {
     q: 'How does Share (Folder mode) rebuild my folder?',
@@ -177,11 +177,11 @@ const FAQ = [
   },
   {
     q: 'Can I hand a session’s work to the next person?',
-    a: 'Yes. In a canvas, shared-notes or code session, “export room state” in the session options writes one .sowroom.json file to your device — strokes, notes or code as they stand. Anyone can open that file in the same tool (the “open a handoff file” button on the tool’s start screen) and the state replays through the normal protocol. The file is yours; the relay never stores it.',
+    a: 'Yes. In a canvas, shared-notes or code session, “export room state” in the session options writes one .sowroom.json file to your device: strokes, notes or code as they stand. Anyone can open that file in the same tool (the “open a handoff file” button on the tool’s start screen) and the state replays through the normal protocol. The file is yours; the relay never stores it.',
   },
   {
     q: 'How do I start something on my phone and finish it on my laptop?',
-    a: 'Every tool page has a “Continue on your phone” action. Its QR carries the tool address only — scan it and the same tool opens on the other device, nothing else crossing the relay. If the tool is holding a file, the same panel can open a Drop room and send the file along; the QR then becomes the join link, and the receiving device gets the file with an “open in” handoff. The relay only ever holds what an explicit send puts in it.',
+    a: 'Every tool page has a “Continue on your phone” action. Its QR carries the tool address only. Scan it and the same tool opens on the other device, nothing else crossing the relay. If the tool is holding a file, the same panel can open a Drop room and send the file along; the QR then becomes the join link, and the receiving device gets the file with an “open in” handoff. The relay only ever holds what an explicit send puts in it.',
   },
   {
     q: 'Who is the “presenter” or “teacher” in a room?',
@@ -245,7 +245,7 @@ export function HelpView() {
       <h2 className="mt-10 text-lg font-semibold tracking-tight">Embed any tool on your site</h2>
       <div className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
         <p>
-          Any embeddable tool — the on-device ones — runs inside an iframe on someone
+          Any embeddable tool (the on-device ones) runs inside an iframe on someone
           else&apos;s page exactly as it runs here: on the visitor&apos;s device, with nothing
           uploaded. Paste this snippet into any page or CMS, swapping zip for the slug of the
           tool you want:
@@ -258,7 +258,7 @@ export function HelpView() {
           <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
             GET /api/oembed?url=&lt;tool link&gt;
           </code>{' '}
-          returns standard oEmbed JSON — paste a ShareOnWeb tool link into editors and chat apps
+          returns standard oEmbed JSON. Paste a ShareOnWeb tool link into editors and chat apps
           that speak oEmbed. Every embeddable tool page carries a Copy embed button that copies
           the exact snippet.
         </p>

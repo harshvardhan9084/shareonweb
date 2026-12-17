@@ -176,7 +176,7 @@ function transform(text: string, s: AccentSettings): TransformResult {
 // smart quotes and dashes, an ellipsis, two double-space spots, and a Cyrillic
 // word that must pass through untouched (the non-Latin counter reads 7).
 const SAMPLE =
-  'Crème brûlée at Café Belém — the sign outside said “aberto”, and underneath, in careful Cyrillic, “спасибо”. Hélène ordered the classic; Joaquín took the naïve route and asked for soup. The waiter, completely unfazed, wrote “spicy?”  on his pad… twice.  Five minutes later the crème arrived, caramelised to a shell that shattered exactly as promised. “Next time… we split one,” Hélène said — a whole one is heavier than it looks. Délicieux. We’ll come back next Sábado for the pão de mel.'
+  'Crème brûlée at Café Belém. The sign outside said “aberto”, and underneath, in careful Cyrillic, “спасибо”. Hélène ordered the classic; Joaquín took the naïve route and asked for soup. The waiter, completely unfazed, wrote “spicy?”  on his pad… twice.  Five minutes later the crème arrived, caramelised to a shell that shattered exactly as promised. “Next time… we split one,” Hélène said. A whole one is heavier than it looks. Délicieux. We’ll come back next Sábado for the pão de mel.'
 
 interface AccentDraft {
   text: string
@@ -269,14 +269,14 @@ export function AccentRemoverTool() {
         </div>
         <p className="mt-2.5 font-mono text-xs text-muted-foreground" data-testid="accent-remover-map">
           {MAPPING_LINE}
-          <span className="font-sans"> — each mapping follows its own switch; ß, æ and ø are letters, not accents, and stay.</span>
+          <span className="font-sans">. Each mapping follows its own switch; ß, æ and ø are letters, not accents, and stay.</span>
         </p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div>
           <div className="mb-1.5 flex items-center gap-1">
-            <Label htmlFor="accent-remover-input">Before — paste your text</Label>
+            <Label htmlFor="accent-remover-input">Before: paste your text</Label>
             <PasteButton target="the accent remover" onPaste={setText} />
           </div>
           <Textarea
@@ -291,7 +291,7 @@ export function AccentRemoverTool() {
         </div>
         <div>
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-            <Label htmlFor="accent-remover-output">After — cleaned</Label>
+            <Label htmlFor="accent-remover-output">After: cleaned</Label>
             <span className="text-xs tabular-nums text-muted-foreground" data-testid="accent-remover-count" role="status" aria-live="polite">
               {result.changed} character{result.changed === 1 ? '' : 's'} changed
             </span>
@@ -339,17 +339,17 @@ export function AccentRemoverTool() {
         )}
         {settings.stripDiacritics && result.nonLatin > 0 && (
           <p className="text-xs text-muted-foreground" data-testid="accent-remover-non-latin">
-            {result.nonLatin} non-Latin character{result.nonLatin === 1 ? '' : 's'} passed through untouched — their
+            {result.nonLatin} non-Latin character{result.nonLatin === 1 ? '' : 's'} passed through untouched. Their
             accents belong to other scripts, so they are left alone.
           </p>
         )}
         <p className="text-xs leading-relaxed text-muted-foreground">
           Latin-script accents strip fully; distinct letters (ß, æ, ø, đ) are not accents and stay. Whitespace
-          collapsing counts toward the changed total but is not listed — those are runs, not single characters.
+          collapsing counts toward the changed total but is not listed; those are runs, not single characters.
         </p>
       </div>
 
-      <PrivacyStrip detail="Every pass runs in this tab as you type — the text never leaves this page. Your text autosaves to this browser only (a localStorage draft, sow-accent-remover-draft-v1) and the four switch choices in sow-accent-remover-settings-v1; Clear wipes the draft." />
+      <PrivacyStrip detail="Every pass runs in this tab as you type; the text never leaves this page. Your text autosaves to this browser only (a localStorage draft, sow-accent-remover-draft-v1) and the four switch choices in sow-accent-remover-settings-v1; Clear wipes the draft." />
     </div>
   )
 }

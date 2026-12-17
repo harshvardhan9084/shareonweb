@@ -158,7 +158,7 @@ interface SigCheck {
 const SIG_CHECKS: SigCheck[] = [
   {
     name: 'PNG image',
-    what: 'Portable Network Graphics — a lossless image format. Expect image dimensions in an IHDR chunk at offset 16.',
+    what: 'Portable Network Graphics: a lossless image format. Expect image dimensions in an IHDR chunk at offset 16.',
     test: (b) =>
       asciiAt(b, 0, '\u0089PNG\r\n\u001a\n')
         ? 'strong match: bytes 0-7 are the PNG signature exactly'
@@ -166,7 +166,7 @@ const SIG_CHECKS: SigCheck[] = [
   },
   {
     name: 'JPEG image',
-    what: 'JPEG (JFIF/EXIF) — a lossy photo format starting with the SOI marker. Structure only becomes readable from the markers that follow.',
+    what: 'JPEG (JFIF/EXIF): a lossy photo format starting with the SOI marker. Structure only becomes readable from the markers that follow.',
     test: (b) =>
       b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff
         ? 'good match: FF D8 FF (SOI + first marker byte) at bytes 0-2'
@@ -174,12 +174,12 @@ const SIG_CHECKS: SigCheck[] = [
   },
   {
     name: 'GIF image (87a)',
-    what: 'Graphics Interchange Format, the 1987 variant — palette-based animation or still image.',
+    what: 'Graphics Interchange Format, the 1987 variant: palette-based animation or still image.',
     test: (b) => (asciiAt(b, 0, 'GIF87a') ? 'strong match: bytes 0-5 spell GIF87a' : null),
   },
   {
     name: 'GIF image (89a)',
-    what: 'Graphics Interchange Format, the 1989 variant — the one animation tooling writes today.',
+    what: 'Graphics Interchange Format, the 1989 variant: the one animation tooling writes today.',
     test: (b) => (asciiAt(b, 0, 'GIF89a') ? 'strong match: bytes 0-5 spell GIF89a' : null),
   },
   {
@@ -189,7 +189,7 @@ const SIG_CHECKS: SigCheck[] = [
   },
   {
     name: 'ZIP archive',
-    what: 'ZIP container (local file header) — also the carrier format for .docx, .xlsx, .epub and .apk.',
+    what: 'ZIP container (local file header): also the carrier format for .docx, .xlsx, .epub and .apk.',
     test: (b) =>
       b.length >= 4 && b[0] === 0x50 && b[1] === 0x4b && b[2] === 0x03 && b[3] === 0x04
         ? 'strong match: bytes 0-3 are PK 03 04 (local file header)'
@@ -197,7 +197,7 @@ const SIG_CHECKS: SigCheck[] = [
   },
   {
     name: 'ZIP archive (empty)',
-    what: 'An empty ZIP — just the End Of Central Directory record, with no file entries.',
+    what: 'An empty ZIP: just the End Of Central Directory record, with no file entries.',
     test: (b) =>
       b.length >= 4 && b[0] === 0x50 && b[1] === 0x4b && b[2] === 0x05 && b[3] === 0x06
         ? 'strong match: bytes 0-3 are PK 05 06 (empty-archive EOCD)'
@@ -205,7 +205,7 @@ const SIG_CHECKS: SigCheck[] = [
   },
   {
     name: 'GZIP stream',
-    what: 'GNU zip — a single compressed stream, common for .tar.gz bundles and log rotation.',
+    what: 'GNU zip: a single compressed stream, common for .tar.gz bundles and log rotation.',
     test: (b) =>
       b.length >= 2 && b[0] === 0x1f && b[1] === 0x8b
         ? 'good match: 1F 8B (two-byte magic) at bytes 0-1'
@@ -213,7 +213,7 @@ const SIG_CHECKS: SigCheck[] = [
   },
   {
     name: '7-Zip archive',
-    what: '7z archive — header-encoded container from 7-Zip.',
+    what: '7z archive: header-encoded container from 7-Zip.',
     test: (b) =>
       asciiAt(b, 0, '7z\u00bc\u00af\u0027\u001c')
         ? 'strong match: bytes 0-5 are the 7z signature (37 7A BC AF 27 1C)'
@@ -221,7 +221,7 @@ const SIG_CHECKS: SigCheck[] = [
   },
   {
     name: 'WAV audio',
-    what: 'RIFF container holding a WAVE form — uncompressed PCM or compressed audio.',
+    what: 'RIFF container holding a WAVE form: uncompressed PCM or compressed audio.',
     test: (b) =>
       asciiAt(b, 0, 'RIFF') && asciiAt(b, 8, 'WAVE')
         ? 'strong match: "RIFF" at 0 and "WAVE" at offset 8'
@@ -229,7 +229,7 @@ const SIG_CHECKS: SigCheck[] = [
   },
   {
     name: 'WebP image',
-    what: 'RIFF container holding a WEBP form — Google\u2019s modern image format.',
+    what: 'RIFF container holding a WEBP form: Google\u2019s modern image format.',
     test: (b) =>
       asciiAt(b, 0, 'RIFF') && asciiAt(b, 8, 'WEBP')
         ? 'strong match: "RIFF" at 0 and "WEBP" at offset 8'
@@ -237,7 +237,7 @@ const SIG_CHECKS: SigCheck[] = [
   },
   {
     name: 'MP4 video',
-    what: 'ISO Base Media container — .mp4/.mov/.m4a family. The brand box (ftyp) sits at offset 4.',
+    what: 'ISO Base Media container: .mp4/.mov/.m4a family. The brand box (ftyp) sits at offset 4.',
     test: (b) => {
       if (!asciiAt(b, 4, 'ftyp')) return null
       const brand = b.length >= 12 ? latin1.decode(b.subarray(8, 12)).replace(/[^\x20-\x7e]/g, ' ') : '????'
@@ -246,17 +246,17 @@ const SIG_CHECKS: SigCheck[] = [
   },
   {
     name: 'OGG media',
-    what: 'Ogg container — usually Vorbis or Opus audio inside.',
+    what: 'Ogg container: usually Vorbis or Opus audio inside.',
     test: (b) => (asciiAt(b, 0, 'OggS') ? 'strong match: bytes 0-3 spell OggS' : null),
   },
   {
     name: 'FLAC audio',
-    what: 'Free Lossless Audio Codec — the "fLaC" stream marker, usually wrapped in its native container.',
+    what: 'Free Lossless Audio Codec: the "fLaC" stream marker, usually wrapped in its native container.',
     test: (b) => (asciiAt(b, 0, 'fLaC') ? 'strong match: bytes 0-3 spell fLaC' : null),
   },
   {
     name: 'ELF binary',
-    what: 'Executable and Linkable Format — Linux/Unix executables, shared objects and object files.',
+    what: 'Executable and Linkable Format: Linux/Unix executables, shared objects and object files.',
     test: (b) =>
       b.length >= 4 && b[0] === 0x7f && b[1] === 0x45 && b[2] === 0x4c && b[3] === 0x46
         ? 'strong match: 7F 45 4C 46 (DEL + "ELF") at bytes 0-3'
@@ -264,15 +264,15 @@ const SIG_CHECKS: SigCheck[] = [
   },
   {
     name: 'Windows executable (PE)',
-    what: 'DOS/PE header — Windows .exe and .dll files begin with "MZ". The real PE header sits at the offset stored at 0x3C.',
+    what: 'DOS/PE header: Windows .exe and .dll files begin with "MZ". The real PE header sits at the offset stored at 0x3C.',
     test: (b) =>
       b.length >= 2 && b[0] === 0x4d && b[1] === 0x5a
-        ? 'good match: "MZ" (4D 5A) at bytes 0-1 — PE signature needs the 0x3C pointer to confirm'
+        ? 'good match: "MZ" (4D 5A) at bytes 0-1; PE signature needs the 0x3C pointer to confirm'
         : null,
   },
   {
     name: 'Mach-O binary (32-bit BE)',
-    what: 'Mach object file — older PowerPC macOS/iOS binaries (big-endian 32-bit).',
+    what: 'Mach object file: older PowerPC macOS/iOS binaries (big-endian 32-bit).',
     test: (b) =>
       b.length >= 4 && b[0] === 0xfe && b[1] === 0xed && b[2] === 0xfa && b[3] === 0xce
         ? 'strong match: FE ED FA CE at bytes 0-3'
@@ -280,7 +280,7 @@ const SIG_CHECKS: SigCheck[] = [
   },
   {
     name: 'Mach-O binary (32-bit LE)',
-    what: 'Mach object file — 32-bit little-endian (ARM/x86) macOS or iOS binaries.',
+    what: 'Mach object file: 32-bit little-endian (ARM/x86) macOS or iOS binaries.',
     test: (b) =>
       b.length >= 4 && b[0] === 0xce && b[1] === 0xfa && b[2] === 0xed && b[3] === 0xfe
         ? 'strong match: CE FA ED FE at bytes 0-3'
@@ -288,7 +288,7 @@ const SIG_CHECKS: SigCheck[] = [
   },
   {
     name: 'Mach-O binary (64-bit BE)',
-    what: 'Mach object file — 64-bit big-endian variant.',
+    what: 'Mach object file: 64-bit big-endian variant.',
     test: (b) =>
       b.length >= 4 && b[0] === 0xfe && b[1] === 0xed && b[2] === 0xfa && b[3] === 0xcf
         ? 'strong match: FE ED FA CF at bytes 0-3'
@@ -296,7 +296,7 @@ const SIG_CHECKS: SigCheck[] = [
   },
   {
     name: 'Mach-O binary (64-bit LE)',
-    what: 'Mach object file — the 64-bit little-endian variant modern macOS and iOS ship.',
+    what: 'Mach object file: the 64-bit little-endian variant modern macOS and iOS ship.',
     test: (b) =>
       b.length >= 4 && b[0] === 0xcf && b[1] === 0xfa && b[2] === 0xed && b[3] === 0xfe
         ? 'strong match: CF FA ED FE at bytes 0-3'
@@ -304,7 +304,7 @@ const SIG_CHECKS: SigCheck[] = [
   },
   {
     name: 'SQLite database',
-    what: 'SQLite 3 database file — a single self-contained relational database.',
+    what: 'SQLite 3 database file: a single self-contained relational database.',
     test: (b) =>
       asciiAt(b, 0, 'SQLite format 3\u0000')
         ? 'strong match: bytes 0-15 are "SQLite format 3" plus the NUL terminator'
@@ -312,17 +312,17 @@ const SIG_CHECKS: SigCheck[] = [
   },
   {
     name: 'WOFF font',
-    what: 'Web Open Font Format 1 — a compressed font wrapper for the web.',
+    what: 'Web Open Font Format 1: a compressed font wrapper for the web.',
     test: (b) => (asciiAt(b, 0, 'wOFF') ? 'strong match: bytes 0-3 spell wOFF' : null),
   },
   {
     name: 'WOFF2 font',
-    what: 'Web Open Font Format 2 — the newer, better-compressed font wrapper.',
+    what: 'Web Open Font Format 2: the newer, better-compressed font wrapper.',
     test: (b) => (asciiAt(b, 0, 'wOF2') ? 'strong match: bytes 0-3 spell wOF2' : null),
   },
   {
     name: 'ICO icon',
-    what: 'Windows icon/cursor container — can hold several image sizes at once.',
+    what: 'Windows icon/cursor container: can hold several image sizes at once.',
     test: (b) =>
       b.length >= 4 && b[0] === 0x00 && b[1] === 0x00 && b[2] === 0x01 && b[3] === 0x00
         ? 'good match: 00 00 01 00 reserved+type fields at bytes 0-3'
@@ -400,7 +400,7 @@ function walkPng(b: Bytes): { chunks: PngChunkRow[]; stopped: string | null } {
     chunks.push({ index: chunks.length, type, length, offset: pos, crcOk, note })
     pos = dataEnd + 4
     if (chunks.length >= WALKER_CHUNK_CAP) {
-      stopped = `List capped at the first ${WALKER_CHUNK_CAP} chunks — the file carries more.`
+      stopped = `List capped at the first ${WALKER_CHUNK_CAP} chunks; the file carries more.`
       break
     }
     if (type === 'IEND') break
@@ -432,7 +432,7 @@ function walkJpeg(b: Bytes): { markers: JpegMarkerRow[]; stopped: string | null 
   const markers: JpegMarkerRow[] = []
   let stopped: string | null = null
   if (b.length < 2 || b[0] !== 0xff || b[1] !== 0xd8) {
-    return { markers, stopped: 'No SOI marker at bytes 0-1 — not a JPEG the walker can walk.' }
+    return { markers, stopped: 'No SOI marker at bytes 0-1; not a JPEG the walker can walk.' }
   }
   markers.push({ offset: 0, marker: 'SOI', length: null, note: 'start of image' })
   let pos = 2
@@ -499,7 +499,7 @@ function walkJpeg(b: Bytes): { markers: JpegMarkerRow[]; stopped: string | null 
     }
     markers.push({ offset: pos, marker: markerName(marker), length: segLen, note })
     if (marker === 0xda) {
-      stopped = `Walk stopped at offset ${pos + 2 + segLen}: SOS reached — entropy-coded pixels begin, headers are over.`
+      stopped = `Walk stopped at offset ${pos + 2 + segLen}: SOS reached; entropy-coded pixels begin, headers are over.`
       break
     }
     pos = pos + 2 + segLen
@@ -573,11 +573,11 @@ function analyze(b: Bytes): Analysis {
       jpegStopped = walk.stopped
     } else {
       notes.push(
-        `${sig.name} is recognized, but this page walks structure only for PNG and JPEG — for this format the signature panel stands alone, with no structure claims.`,
+        `${sig.name} is recognized, but this page walks structure only for PNG and JPEG; for this format the signature panel stands alone, with no structure claims.`,
       )
     }
   } else {
-    notes.push('No known magic-byte signature matched — the dump and the byte stats below still work for any file.')
+    notes.push('No known magic-byte signature matched; the dump and the byte stats below still work for any file.')
   }
   return { sig, pngChunks, pngStopped, jpegMarkers, jpegStopped, notes }
 }
@@ -762,7 +762,7 @@ export function HexViewTool() {
       setAnalysis(null)
       setStats(null)
       setError(
-        `"${f.name}" is ${formatBytes(f.size)} — this viewer caps files at 50 MB, because the whole file is held in a typed array in this tab\u2019s memory.`,
+        `"${f.name}" is ${formatBytes(f.size)}; this viewer caps files at 50 MB, because the whole file is held in a typed array in this tab\u2019s memory.`,
       )
       return
     }
@@ -781,7 +781,7 @@ export function HexViewTool() {
         })
         .catch(() => {
           setReading(false)
-          setError(`"${f.name}" could not be read in this tab — the browser refused the file read.`)
+          setError(`"${f.name}" could not be read in this tab; the browser refused the file read.`)
         })
     }, 0)
   }, [])
@@ -853,8 +853,8 @@ export function HexViewTool() {
       if (!needle) {
         setSearchError(
           query.trim()
-            ? 'Hex pattern needs pairs of hex digits (0-9, A-F), optionally separated by spaces — e.g. "89 50 4E 47".'
-            : 'Type a hex pattern first — e.g. "89 50 4E 47".',
+            ? 'Hex pattern needs pairs of hex digits (0-9, A-F), optionally separated by spaces; e.g. "89 50 4E 47".'
+            : 'Type a hex pattern first, e.g. "89 50 4E 47".',
         )
         return
       }
@@ -899,8 +899,8 @@ export function HexViewTool() {
     if (v == null) {
       setError(
         settings.jumpMode === 'hex'
-          ? 'That is not a hex offset — use digits 0-9 and A-F, or 0x-prefixed, or switch the input to decimal.'
-          : 'That is not a decimal offset — digits 0-9 only, or 0x-prefixed hex.',
+          ? 'That is not a hex offset; use digits 0-9 and A-F, or 0x-prefixed, or switch the input to decimal.'
+          : 'That is not a decimal offset; digits 0-9 only, or 0x-prefixed hex.',
       )
       return
     }
@@ -978,14 +978,14 @@ export function HexViewTool() {
             }}
             multiple={false}
             title="Drop any file to read its bytes"
-            hint="One file up to 50 MB — parsed entirely on this device. Larger files are refused by name."
+            hint="One file up to 50 MB, parsed entirely on this device. Larger files are refused by name."
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Button variant="secondary" className="min-h-11" onClick={loadSample} data-testid="hex-view-sample">
               Try a sample PNG (built in this tab)
             </Button>
             <p className="text-xs text-muted-foreground">
-              The sample is a tiny valid PNG assembled byte-by-byte here — no fetch, no upload.
+              The sample is a tiny valid PNG assembled byte-by-byte here: no fetch, no upload.
             </p>
           </div>
           {error && (
@@ -993,7 +993,7 @@ export function HexViewTool() {
               {error}
             </p>
           )}
-          <PrivacyStrip detail="Everything on this page happens in this tab: the file is read once into a typed array and parsed there. Nothing is uploaded, and the file content is never stored — only your search-mode and offset-mode choices persist (sow-hex-view-settings-v1)." />
+          <PrivacyStrip detail="Everything on this page happens in this tab: the file is read once into a typed array and parsed there. Nothing is uploaded, and the file content is never stored; only your search-mode and offset-mode choices persist (sow-hex-view-settings-v1)." />
         </div>
       ) : (
         <div className="space-y-4">
@@ -1078,7 +1078,7 @@ export function HexViewTool() {
             <div
               ref={scrollRef}
               onScroll={onScroll}
-              className="mt-3 max-h-96 overflow-y-auto rounded-lg border bg-background [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border"
+              className="mt-3 max-h-96 overflow-y-auto bg-background [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border"
               role="region"
               aria-label="Hex dump rows, 16 bytes per row"
               tabIndex={0}
@@ -1192,7 +1192,7 @@ export function HexViewTool() {
                       ? `No ${settings.searchMode === 'hex' ? 'byte pattern' : 'text'} match found from offset 0x${hex8(searchFrom)} onward.`
                       : `${matches.at.length} match${matches.at.length === 1 ? '' : 'es'} listed`}
                     {matches.truncated
-                      ? ` — stopped at the ${SEARCH_MATCH_CAP}-match list cap. Searching continues to the end of the file only up to this cap.`
+                      ? `; stopped at the ${SEARCH_MATCH_CAP}-match list cap. Searching continues to the end of the file only up to this cap.`
                       : ''}
                     {matches.at.length > 0 ? ` \u00b7 needle is ${matches.needleLen} byte${matches.needleLen === 1 ? '' : 's'}.` : ''}
                   </p>
@@ -1221,7 +1221,7 @@ export function HexViewTool() {
           <section className="rounded-xl border bg-card p-4" data-testid="hex-view-signature" aria-label="File signature">
             <p className="text-sm font-medium">Signature</p>
             {analysis?.sig ? (
-              <div className="mt-2 divide-y rounded-lg border">
+              <div className="mt-2 divide-y">
                 <div className="flex items-start justify-between gap-3 px-3 py-2 text-sm">
                   <span className="shrink-0 text-muted-foreground">Detected format</span>
                   <span className="text-right font-medium">{analysis.sig.name}</span>
@@ -1237,7 +1237,7 @@ export function HexViewTool() {
               </div>
             ) : (
               <p className="mt-2 text-sm text-muted-foreground">
-                No known magic-byte signature matched. That does not mean the file is broken — it means bytes 0 onward
+                No known magic-byte signature matched. That does not mean the file is broken; it means bytes 0 onward
                 did not match any of the {SIG_CHECKS.length} signatures this page knows.
               </p>
             )}
@@ -1251,10 +1251,10 @@ export function HexViewTool() {
 
             {analysis?.pngChunks && analysis.pngChunks.length > 0 && (
               <div className="mt-4">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-xs font-medium text-muted-foreground">
                   PNG chunk walk (first {WALKER_CHUNK_CAP})
                 </p>
-                <div className="mt-2 max-h-72 overflow-y-auto rounded-lg border [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
+                <div className="mt-2 max-h-72 overflow-y-auto [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
                   <table className="w-full text-left text-xs">
                     <thead className="sticky top-0 bg-muted/80 backdrop-blur">
                       <tr>
@@ -1288,8 +1288,8 @@ export function HexViewTool() {
 
             {analysis?.jpegMarkers && analysis.jpegMarkers.length > 0 && (
               <div className="mt-4">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">JPEG marker walk</p>
-                <div className="mt-2 max-h-72 overflow-y-auto rounded-lg border [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
+                <p className="text-xs font-medium text-muted-foreground">JPEG marker walk</p>
+                <div className="mt-2 max-h-72 overflow-y-auto [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
                   <table className="w-full text-left text-xs">
                     <thead className="sticky top-0 bg-muted/80 backdrop-blur">
                       <tr>
@@ -1350,10 +1350,10 @@ export function HexViewTool() {
                 {stats.blocks.length > 0 && (
                   <div className="mt-3">
                     <p className="text-xs text-muted-foreground">
-                      Entropy per 64 KB block — H = −Σ p·log₂ p over the byte frequencies in
+                      Entropy per 64 KB block: H = −Σ p·log₂ p over the byte frequencies in
                       each block. Pale tint: low entropy (repetitive or padded data); deeper tint: closer to the
                       8 bits/byte maximum (compressed or encrypted data). The strip is a shape, the numbers are the
-                      evidence — hover a block for its value.
+                      evidence; hover a block for its value.
                     </p>
                     <div className="mt-2 flex h-8 items-stretch gap-px overflow-hidden rounded-lg border" role="img" aria-label={`Entropy strip: ${stats.blocks.length} blocks of 64 KB, entropy from ${stats.blocks[0].toFixed(2)} to ${Math.max(...stats.blocks).toFixed(2)} bits per byte`}>
                       {stats.blocks.map((e, i) => (
@@ -1377,7 +1377,7 @@ export function HexViewTool() {
             )}
           </section>
 
-          <PrivacyStrip detail="The dump, the signature walk, the search and the stats all run against a typed array in this tab — no network code exists on this page. Only your search-mode and offset-mode choices persist (sow-hex-view-settings-v1); the file content never does." />
+          <PrivacyStrip detail="The dump, the signature walk, the search and the stats all run against a typed array in this tab; no network code exists on this page. Only your search-mode and offset-mode choices persist (sow-hex-view-settings-v1); the file content never does." />
         </div>
       )}
     </div>

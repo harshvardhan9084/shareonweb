@@ -201,7 +201,7 @@ export function ProfitLossTool() {
 
   const rows = (key: 'revenue' | 'cogs' | 'opex', label: string) => (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-xs font-semibold text-muted-foreground">{label}</p>
       <ul className="mt-2 space-y-2">
         {state[key].map((l) => (
           <li key={l.id} className="flex items-center gap-2">
@@ -271,7 +271,7 @@ export function ProfitLossTool() {
                 id="pl-period"
                 value={state.period}
                 onChange={(e) => setPeriod(e.target.value.slice(0, 40))}
-                placeholder="e.g. March 2025 · Q3 · FY 2024-25"
+                placeholder="e.g. March 2025, Q3, FY 2024-25"
                 className="mt-1.5"
                 aria-label="Period label"
               />
@@ -290,14 +290,14 @@ export function ProfitLossTool() {
           </div>
 
           <div className="rounded-xl border bg-card p-4">{rows('revenue', 'Revenue')}</div>
-          <div className="rounded-xl border bg-card p-4">{rows('cogs', 'Cost of goods sold — the costs tied to what you sell')}</div>
-          <div className="rounded-xl border bg-card p-4">{rows('opex', 'Operating costs — rent, salaries, everything else')}</div>
+          <div className="rounded-xl border bg-card p-4">{rows('cogs', 'Cost of goods sold: the costs tied to what you sell')}</div>
+          <div className="rounded-xl border bg-card p-4">{rows('opex', 'Operating costs: rent, salaries, everything else')}</div>
         </div>
 
         {/* --------------------------------------------------- the sheet */}
         <div className="lg:sticky lg:top-4 lg:self-start">
           <div id="pl-sheet" className="rounded-xl border bg-white p-6 text-[#111827] shadow-sm" style={{ colorScheme: 'light' }}>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">Profit & Loss statement</p>
+            <p className="text-[11px] font-semibold text-[#6b7280]">Profit & Loss statement</p>
             <p className="text-lg font-bold">{state.period || '—'}</p>
 
             <div className="mt-4 space-y-1.5 text-[13px]">
@@ -311,7 +311,7 @@ export function ProfitLossTool() {
             </div>
 
             <div className={cn('mt-4 rounded-lg p-3', profitable ? 'bg-[#0f766e]/10' : 'bg-[#b91c1c]/10')}>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">Net profit</p>
+              <p className="text-[11px] font-semibold text-[#6b7280]">Net profit</p>
               <p className={cn('text-2xl font-bold tabular-nums', profitable ? 'text-[#0f766e]' : 'text-[#b91c1c]')}>
                 {profitable ? '' : '−'}{money(Math.abs(netProfit))}
               </p>
@@ -321,10 +321,10 @@ export function ProfitLossTool() {
             <p className="mt-3 text-[11px] leading-relaxed text-[#6b7280]">
               {profitable
                 ? 'Every rupee of revenue keeps about ' + Math.round(pct(netProfit, totalRevenue)) + ' paise after all costs.'
-                : 'Costs exceed revenue for this period — check the biggest lines first.'}
+                : 'Costs exceed revenue for this period. Check the biggest lines first.'}
             </p>
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">Print gives a clean statement — the dialog also offers “Save as PDF”.</p>
+          <p className="mt-3 text-xs text-muted-foreground">Print gives a clean statement. The dialog also offers “Save as PDF”.</p>
         </div>
       </div>
 

@@ -83,7 +83,7 @@ export function ContinueDevice({ appId }: { appId: string }) {
       setPhase({
         step: 'error',
         message:
-          'the file is over 50 MB — the relay room cap for a transfer. Send it from the Share tab instead.',
+          'The file is over 50 MB, the relay room cap for a transfer. Send it from the Share tab instead.',
       })
       return
     }
@@ -118,7 +118,7 @@ export function ContinueDevice({ appId }: { appId: string }) {
               message:
                 err instanceof Error
                   ? err.message
-                  : 'the transfer didn\u2019t finish — try again.',
+                  : 'The transfer didn\u2019t finish. Try again.',
             })
           })
       }
@@ -130,7 +130,7 @@ export function ContinueDevice({ appId }: { appId: string }) {
         message:
           err instanceof Error
             ? err.message
-            : 'could not open the handoff room — try again.',
+            : 'Could not open the handoff room. Try again.',
       })
     }
   }
@@ -159,7 +159,7 @@ export function ContinueDevice({ appId }: { appId: string }) {
           size="sm"
           className="h-11 md:h-9 gap-1.5 bg-transparent"
           title="Continue on your phone"
-          aria-label="Continue on your phone — show a QR"
+          aria-label="Continue on your phone: show a QR"
           data-testid="continue-device-open"
         >
           <Smartphone className="size-4" aria-hidden="true" />
@@ -173,8 +173,8 @@ export function ContinueDevice({ appId }: { appId: string }) {
             role="img"
             aria-label={
               sessionUrl
-                ? 'QR code — scan to open the session and pick up the file'
-                : 'QR code — scan to open this tool on the other device'
+                ? 'QR code: scan to open the session and pick up the file'
+                : 'QR code: scan to open this tool on the other device'
             }
           >
             <QrCode value={sessionUrl ?? toolUrl} size={160} />
@@ -182,14 +182,14 @@ export function ContinueDevice({ appId }: { appId: string }) {
         </div>
         {sessionUrl ? (
           <p className="text-xs text-muted-foreground" role="status">
-            Scan this on the other device to open the session — the file is
+            Scan this on the other device to open the session. The file is
             waiting in its Drop tab, with an &quot;open in {appId}&quot; handoff on
             the row.
           </p>
         ) : (
           <p className="text-xs text-muted-foreground">
             Scan to open {appId} on your phone or tablet. The QR carries the
-            tool address only — nothing about this device crosses the relay.
+            tool address only. Nothing about this device crosses the relay.
           </p>
         )}
         {hasFile && !sessionUrl && (
@@ -197,18 +197,18 @@ export function ContinueDevice({ appId }: { appId: string }) {
             <div className="text-xs font-medium">
               Also send the file
               {fileName ? (
-                <span className="font-normal text-muted-foreground"> — {fileName}</span>
+                <span className="font-normal text-muted-foreground">: {fileName}</span>
               ) : null}
             </div>
             <p className="text-xs text-muted-foreground">
-              The file rides the relay in room memory only — 50 MB cap, nothing
+              The file rides the relay in room memory only: 50 MB cap, nothing
               written to disk, the room expires after 24 h.
             </p>
             {phase.step === 'sending' ? (
               <div className="flex items-center gap-2 text-xs" role="status">
                 <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
                 <span>
-                  sending {phase.sent}/{phase.total} chunks — keep this tab open
+                  sending {phase.sent}/{phase.total} chunks, keep this tab open
                 </span>
               </div>
             ) : phase.step === 'error' ? (

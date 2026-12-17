@@ -32,9 +32,9 @@ interface OgData {
 type Platform = 'google' | 'x' | 'facebook' | 'linkedin'
 
 const PLATFORMS: Array<{ key: Platform; label: string; note: string }> = [
-  { key: 'google', label: 'Google', note: 'text snippet — narrow title + description, no image card' },
-  { key: 'x', label: 'X (Twitter)', note: 'summary_large_image — image at 2 : 1' },
-  { key: 'facebook', label: 'Facebook', note: 'link card — image at 1.91 : 1' },
+  { key: 'google', label: 'Google', note: 'text snippet: narrow title + description, no image card' },
+  { key: 'x', label: 'X (Twitter)', note: 'summary_large_image, image at 2 : 1' },
+  { key: 'facebook', label: 'Facebook', note: 'link card, image at 1.91 : 1' },
   { key: 'linkedin', label: 'LinkedIn', note: '1.91 : 1, tighter center crop and shorter text' },
 ]
 
@@ -138,7 +138,7 @@ export function OgPreviewTool() {
   const run = async () => {
     const target = normalizeUrl(urlInput)
     if (!target) {
-      setError('Enter a valid URL — for example example.com or https://example.com/page.')
+      setError('Enter a valid URL, for example example.com or https://example.com/page.')
       return
     }
     setLoading(true)
@@ -172,9 +172,9 @@ export function OgPreviewTool() {
       setData(null)
       setPageUrl('')
       if (e instanceof DOMException && e.name === 'AbortError') {
-        setError('Timed out after 20 seconds — the site may be slow or unreachable.')
+        setError('Timed out after 20 seconds; the site may be slow or unreachable.')
       } else if (e instanceof TypeError) {
-        setError('Could not reach the preview service — check the connection and try again.')
+        setError('Could not reach the preview service; check the connection and try again.')
       } else {
         setError(e instanceof Error ? e.message : 'Something went wrong while fetching the preview.')
       }
@@ -207,7 +207,7 @@ export function OgPreviewTool() {
         tag: 'twitter:card',
         value: twitterCard,
         status: 'assumed',
-        note: 'Not read by this checker — the X preview below assumes this from og:image.',
+        note: 'Not read by this checker; the X preview below assumes this from og:image.',
       },
       {
         tag: 'twitter:title',
@@ -270,7 +270,7 @@ export function OgPreviewTool() {
         <div aria-live="polite" className="mt-3 space-y-1">
           {loading && (
             <p role="status" className="text-xs text-muted-foreground">
-              Reading public meta tags — this takes a moment…
+              Reading public meta tags; this takes a moment…
             </p>
           )}
           {error && (
@@ -284,7 +284,7 @@ export function OgPreviewTool() {
             </p>
           )}
         </div>
-        <PrivacyStrip detail="The URL is fetched once by ShareOnWeb's server only to read its public meta tags — nothing is stored, and the page itself is never proxied to you. Your card platform choice persists in this browser (sow-ogpreview-settings-v1); the URL never does." />
+        <PrivacyStrip detail="The URL is fetched once by ShareOnWeb's server only to read its public meta tags; nothing is stored, and the page itself is never proxied to you. Your card platform choice persists in this browser (sow-ogpreview-settings-v1); the URL never does." />
       </div>
 
       {/* ------------------------------------------------------- previews */}
@@ -300,7 +300,7 @@ export function OgPreviewTool() {
         <div className="rounded-xl border border-dashed bg-card/50 p-8 text-center">
           <p className="text-sm font-medium">No preview yet</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Fix the error above and fetch again — nothing was cached, so every fetch is fresh.
+            Fix the error above and fetch again. Nothing was cached, so every fetch is fresh.
           </p>
         </div>
       )}
@@ -318,7 +318,7 @@ export function OgPreviewTool() {
                     key={p.key}
                     type="button"
                     aria-pressed={platform === p.key}
-                    aria-label={`${p.label} card preview — ${p.note}`}
+                    aria-label={`${p.label} card preview: ${p.note}`}
                     title={p.note}
                     onClick={() => setPlatformSetting({ platform: p.key })}
                     data-testid={`og-platform-${p.key}`}
@@ -366,7 +366,7 @@ export function OgPreviewTool() {
                         <ImageIcon className="size-7 text-muted-foreground" aria-hidden="true" />
                         <p className="text-xs font-medium text-muted-foreground">{data.siteName ?? domain}</p>
                         <p className="max-w-[40ch] text-[11px] text-muted-foreground">
-                          {imgFailed ? 'The og:image did not load in this preview.' : 'No og:image — X falls back to a small summary card.'}
+                          {imgFailed ? 'The og:image did not load in this preview.' : 'No og:image. X falls back to a small summary card.'}
                         </p>
                       </div>
                     )}
@@ -395,12 +395,12 @@ export function OgPreviewTool() {
                         <ImageIcon className="size-7 text-muted-foreground" aria-hidden="true" />
                         <p className="text-xs font-medium text-muted-foreground">{data.siteName ?? domain}</p>
                         <p className="max-w-[40ch] text-[11px] text-muted-foreground">
-                          {imgFailed ? 'The og:image did not load in this preview.' : 'No og:image — a plain block renders instead of a card.'}
+                          {imgFailed ? 'The og:image did not load in this preview.' : 'No og:image. A plain block renders instead of a card.'}
                         </p>
                       </div>
                     )}
                     <div className="bg-muted/40 p-3">
-                      <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                      <p className="text-xs font-medium text-muted-foreground">
                         {data.siteName || domain || <NotSet label="site_name not set" />}
                       </p>
                       <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug">{data.title ?? <NotSet />}</p>
@@ -417,7 +417,7 @@ export function OgPreviewTool() {
               )}
 
               <p className="mt-3 text-xs text-muted-foreground">
-                Approximate proportions — Google trims the title around 60 characters, X renders summary_large_image at
+                Approximate proportions. Google trims the title around 60 characters, X renders summary_large_image at
                 2 : 1, Facebook and LinkedIn both crop og:image to 1.91 : 1 (LinkedIn with a tighter center crop and
                 shorter text). Each network renders its own final card; verify with the platform's own inspector before
                 shipping.
@@ -428,7 +428,7 @@ export function OgPreviewTool() {
           {/* a) Facebook / WhatsApp / LinkedIn style large card */}
           <section aria-label="Facebook, WhatsApp and LinkedIn style card" className="overflow-hidden rounded-xl border bg-card">
             <header className="flex items-center gap-3 border-b px-4 py-2.5">
-              <h2 className="text-sm font-semibold">Facebook · WhatsApp · LinkedIn</h2>
+              <h2 className="text-sm font-semibold">Facebook, WhatsApp and LinkedIn</h2>
               <span className="text-xs text-muted-foreground">og:image shown at 1.91 : 1</span>
             </header>
             {imgSrc && !imgFailed ? (
@@ -445,13 +445,13 @@ export function OgPreviewTool() {
                 <p className="text-sm font-medium text-muted-foreground">{data.siteName ?? domain}</p>
                 <p className="max-w-[42ch] text-xs text-muted-foreground">
                   {imgFailed
-                    ? 'The og:image URL did not load in this preview — it may be blocked or broken.'
-                    : 'No og:image — networks render a plain block like this instead of a card.'}
+                    ? 'The og:image URL did not load in this preview; it may be blocked or broken.'
+                    : 'No og:image. Networks render a plain block like this instead of a card.'}
                 </p>
               </div>
             )}
             <div className="p-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 {data.siteName || domain || <NotSet label="site_name not set" />}
               </p>
               <p className="mt-1.5 line-clamp-2 text-sm font-semibold leading-snug">
@@ -463,7 +463,7 @@ export function OgPreviewTool() {
             </div>
             {data.image && data.image.startsWith('http://') && (
               <p className="border-t bg-warning/10 px-4 py-2 text-xs text-warning-foreground">
-                The og:image is served over http — browsers on https pages may block it.
+                The og:image is served over http; browsers on https pages may block it.
               </p>
             )}
           </section>
@@ -507,7 +507,7 @@ export function OgPreviewTool() {
                 <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px]">
                   {data.image ? 'summary_large_image' : 'summary'}
                 </code>{' '}
-                — assumed from {data.image ? 'the presence of og:image' : 'the absence of og:image'}.
+                (assumed from {data.image ? 'the presence of og:image' : 'the absence of og:image'}).
               </p>
             </div>
           </section>
@@ -595,8 +595,8 @@ export function OgPreviewTool() {
                           {r.status === 'missing' && r.critical && (
                             <p className="mt-1 text-xs text-warning-foreground">
                               {r.tag === 'og:title'
-                                ? 'Fix first — without it networks guess from the page title or show a bare link.'
-                                : 'Fix first — without it most networks show a plain link instead of a card.'}
+                                ? 'Fix first; without it networks guess from the page title or show a bare link.'
+                                : 'Fix first; without it most networks show a plain link instead of a card.'}
                             </p>
                           )}
                           {r.note && <p className="mt-1 text-xs text-muted-foreground">{r.note}</p>}
@@ -608,7 +608,7 @@ export function OgPreviewTool() {
               </table>
             </div>
             <p className="border-t px-4 py-2.5 text-xs leading-relaxed text-muted-foreground">
-              Rows marked assumed or fallback describe what the previews above use, not what the page declares — the
+              Rows marked assumed or fallback describe what the previews above use, not what the page declares; the
               fetcher reports the og: tags.
             </p>
           </section>

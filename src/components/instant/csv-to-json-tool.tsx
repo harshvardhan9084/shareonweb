@@ -199,13 +199,13 @@ function parseCsv(raw: string, delim: string): string[][] {
         continue
       }
       throw new Error(
-        `Line ${line}, column ${col}: text follows the closing quote — after "…" only the delimiter or a row break may appear.`,
+        `Line ${line}, column ${col}: text follows the closing quote; after "…" only the delimiter or a row break may appear.`,
       )
     }
     if (c === '"') {
       if (field !== '') {
         throw new Error(
-          `Line ${line}, column ${col}: a quote appears inside an unquoted field — RFC 4180 wants a quoted field ("…") with "" for embedded quotes.`,
+          `Line ${line}, column ${col}: a quote appears inside an unquoted field; RFC 4180 wants a quoted field ("…") with "" for embedded quotes.`,
         )
       }
       inQuotes = true
@@ -238,7 +238,7 @@ function parseCsv(raw: string, delim: string): string[][] {
   }
   if (inQuotes) {
     throw new Error(
-      `Unclosed quote: the field starting at line ${fieldStartLine}, column ${fieldStartCol} never ends — every " needs a closing partner (" doubles as a literal quote).`,
+      `Unclosed quote: the field starting at line ${fieldStartLine}, column ${fieldStartCol} never ends; every " needs a closing partner (" doubles as a literal quote).`,
     )
   }
   pushRow()
@@ -436,7 +436,7 @@ export function CsvToJsonTool() {
 
         {over && (
           <p role="alert" data-testid={`${TOOL_ID}-over`} className="mt-2 text-sm text-destructive">
-            This input is {input.length.toLocaleString('en-US')} chars — over the 2 MB cap. Paste less than 2 MB — this tab
+            This input is {input.length.toLocaleString('en-US')} chars, over the 2 MB cap. Paste less than 2 MB; this tab
             parses, it does not stream.
           </p>
         )}
@@ -446,12 +446,12 @@ export function CsvToJsonTool() {
           </p>
         )}
 
-        <PrivacyStrip detail="The strict RFC 4180 parser runs in this tab — nothing is uploaded, there is no upload code on this page. Only your panel choices (delimiter, header, types, output format) persist in this browser as sow-csvtojson-settings-v1; the pasted CSV itself is never stored." />
+        <PrivacyStrip detail="The strict RFC 4180 parser runs in this tab; nothing is uploaded, there is no upload code on this page. Only your panel choices (delimiter, header, types, output format) persist in this browser as sow-csvtojson-settings-v1; the pasted CSV itself is never stored." />
       </div>
 
       {result.state === 'empty' && (
         <p className="rounded-xl border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-          Paste CSV above — the JSON appears live as you type, computed in this tab. The sample button fills an example with
+          Paste CSV above; the JSON appears live as you type, computed in this tab. The sample button fills an example with
           quoted fields, an embedded newline and doubled quotes.
         </p>
       )}

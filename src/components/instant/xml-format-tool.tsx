@@ -236,7 +236,7 @@ export function XmlFormatTool() {
       : mode === 'minify'
         ? 'One line; empty nodes collapse to self-closing tags'
         : mode === 'xml2json'
-          ? `Attributes as @_name keys, comments as #comment — JSON with ${indent} spaces`
+          ? `Attributes as @_name keys, comments as #comment. JSON with ${indent} spaces`
           : '@_ keys become attributes, #text becomes node text'
 
   return (
@@ -305,7 +305,7 @@ export function XmlFormatTool() {
 
         {over && (
           <p role="alert" data-testid={`${TOOL_ID}-over`} className="mt-2 text-sm text-destructive">
-            This input is {input.length.toLocaleString('en-US')} chars — over the 2 MB cap. Paste less than 2 MB — this tab
+            This input is {input.length.toLocaleString('en-US')} chars, over the 2 MB cap. Paste less than 2 MB; this tab
             parses, it does not stream.
           </p>
         )}
@@ -320,7 +320,7 @@ export function XmlFormatTool() {
 
       {result.state === 'empty' && (
         <p className="rounded-xl border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-          Paste {isJsonInput ? 'JSON' : 'XML'} above — the output appears live as you type, computed in this tab. The sample
+          Paste {isJsonInput ? 'JSON' : 'XML'} above. The output appears live as you type, computed in this tab. The sample
           button fills an example document.
         </p>
       )}
@@ -343,7 +343,7 @@ export function XmlFormatTool() {
 
           {result.wrapped && (
             <p data-testid={`${TOOL_ID}-wrapped`} className="text-sm text-amber-700 dark:text-amber-400">
-              Wrapped in a &lt;root&gt; element — XML allows exactly one root, and the JSON had none (an array, a bare value
+              Wrapped in a &lt;root&gt; element. XML allows exactly one root, and the JSON had none (an array, a bare value
               or several top-level keys).
             </p>
           )}

@@ -207,7 +207,7 @@ const DEFAULTS: CompressPdfSettings = {
 }
 
 const partialPagesMsg = (r: RasterResult) =>
-  `Only the first ${PAGE_CAP} of ${r.pageCount} pages were compressed — tab memory is the honest limit. Split the file for the rest.`
+  `Only the first ${PAGE_CAP} of ${r.pageCount} pages were compressed; tab memory is the honest limit. Split the file for the rest.`
 
 interface CompressionResult {
   url: string
@@ -517,13 +517,13 @@ export function PdfCompressTool() {
       // A target the original already meets needs no run and no result —
       // compressing further would only add weight.
       if (file.size <= targetBytes) {
-        setNotice(`The original is already ${formatBytes(file.size)} — under the ${label} target, so there is nothing to compress.`)
+        setNotice(`The original is already ${formatBytes(file.size)}, under the ${label} target, so there is nothing to compress.`)
         return
       }
       // Attempt 1 — the floor of the knob bounds: smallest scale button,
       // lowest quality slider value.
       let attempts = 1
-      setSearchStatus(`Target-size search — attempt ${attempts} of up to ${TARGET_SEARCH_ATTEMPTS}: the strongest setting (0.75× scale, 30% quality)`)
+      setSearchStatus(`Target-size search, attempt ${attempts} of up to ${TARGET_SEARCH_ATTEMPTS}: the strongest setting (0.75× scale, 30% quality)`)
       const floor = await rasterize(file, 0.75, 0.3, id, onPage, grayscale)
       if (runId.current !== id) return
       if (floor.blob.size > targetBytes) {
@@ -533,14 +533,14 @@ export function PdfCompressTool() {
           file,
           floor,
           id,
-          `Target ${label}: this file bottoms out at ${formatBytes(floor.blob.size)} with the strongest setting (0.75× scale, 30% JPEG quality) — ${label} is not reachable without wrecking the pages further.`,
+          `Target ${label}: this file bottoms out at ${formatBytes(floor.blob.size)} with the strongest setting (0.75× scale, 30% JPEG quality); ${label} is not reachable without wrecking the pages further.`,
         )
         return
       }
       // Attempt 2 — the ceiling: the sharpest knobs. If that fits, the best
       // possible quality is under the target and the search can stop early.
       attempts = 2
-      setSearchStatus(`Target-size search — attempt ${attempts} of up to ${TARGET_SEARCH_ATTEMPTS}: the sharpest setting (2× scale, 95% quality)`)
+      setSearchStatus(`Target-size search, attempt ${attempts} of up to ${TARGET_SEARCH_ATTEMPTS}: the sharpest setting (2× scale, 95% quality)`)
       const top = await rasterize(file, 2, 0.95, id, onPage, grayscale)
       if (runId.current !== id) return
       if (top.blob.size <= targetBytes) {
@@ -550,7 +550,7 @@ export function PdfCompressTool() {
           file,
           top,
           id,
-          `Target ${label}: achieved ${formatBytes(top.blob.size)} at the sharpest setting (2× scale, 95% JPEG quality) — the highest quality already fits, so the search stopped after ${attempts} renders.`,
+          `Target ${label}: achieved ${formatBytes(top.blob.size)} at the sharpest setting (2× scale, 95% JPEG quality); the highest quality already fits, so the search stopped after ${attempts} renders.`,
         )
         return
       }
@@ -564,7 +564,7 @@ export function PdfCompressTool() {
         const t = (lo + hi) / 2
         const knobs = targetKnobs(t)
         attempts += 1
-        setSearchStatus(`Target-size search — attempt ${attempts} of up to ${TARGET_SEARCH_ATTEMPTS}: scale ${knobs.scale}×, quality ${Math.round(knobs.quality * 100)}%`)
+        setSearchStatus(`Target-size search, attempt ${attempts} of up to ${TARGET_SEARCH_ATTEMPTS}: scale ${knobs.scale}×, quality ${Math.round(knobs.quality * 100)}%`)
         const r = await rasterize(file, knobs.scale, knobs.quality, id, onPage, grayscale)
         if (runId.current !== id) return
         if (r.blob.size <= targetBytes) {
@@ -582,7 +582,7 @@ export function PdfCompressTool() {
         file,
         best.r,
         id,
-        `Target ${label}: achieved ${formatBytes(best.r.blob.size)} at ${best.scale}× scale and ${Math.round(best.quality * 100)}% JPEG quality — the best under-target match in ${attempts} renders.`,
+        `Target ${label}: achieved ${formatBytes(best.r.blob.size)} at ${best.scale}× scale and ${Math.round(best.quality * 100)}% JPEG quality, the best under-target match in ${attempts} renders.`,
       )
     } catch (e) {
       if (runId.current === id) {
@@ -687,7 +687,7 @@ export function PdfCompressTool() {
     }
     if (file.size > PDF_CAP_BYTES) {
       setError(
-        `That PDF is ${formatBytes(file.size)} — this page caps at 100 MB per PDF, because the original and the rebuilt copy are both held in this tab's memory. Use a desktop tool for anything bigger.`,
+        `That PDF is ${formatBytes(file.size)}, this page caps at 100 MB per PDF, because the original and the rebuilt copy are both held in this tab's memory. Use a desktop tool for anything bigger.`,
       )
       return
     }
@@ -768,7 +768,7 @@ export function PdfCompressTool() {
           data-testid="pdf-discard-notice"
         >
           <p className="text-sm text-muted-foreground">
-            The file you loaded earlier was discarded when you left this page — drop it again to continue.
+            The file you loaded earlier was discarded when you left this page; drop it again to continue.
           </p>
           <button
             type="button"
@@ -785,8 +785,8 @@ export function PdfCompressTool() {
         accept=".pdf,application/pdf"
         multiple={false}
         title="Drop a PDF to compress"
-        hint="PDF files — rasterized and rebuilt inside this tab, nothing uploads."
-        promise="I'll read the page count and render page 1 as a preview first — nothing compresses until you press the button."
+        hint="PDF files: rasterized and rebuilt inside this tab, nothing uploads."
+        promise="I'll read the page count and render page 1 as a preview first, nothing compresses until you press the button."
         chooseLabel="Choose files"
       />
 
@@ -804,7 +804,7 @@ export function PdfCompressTool() {
           Try a sample PDF
         </Button>
         <p className="text-xs text-muted-foreground">
-          New to it? The sample PDF is generated in this tab — nothing is fetched.
+          New to it? The sample PDF is generated in this tab, nothing is fetched.
         </p>
       </div>
 
@@ -874,11 +874,7 @@ export function PdfCompressTool() {
               >
                 {meta ? (
                   <>
-                    <span>{meta.pages} page{meta.pages === 1 ? '' : 's'}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{formatBytes(meta.bytes)}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>nothing compressed yet.</span>
+                    <span>{meta.pages} page{meta.pages === 1 ? '' : 's'}, {formatBytes(meta.bytes)}, nothing compressed yet.</span>
                   </>
                 ) : (
                   'Reading the PDF…'
@@ -937,16 +933,16 @@ export function PdfCompressTool() {
                   />
                   <p id="cp-target-hint" className="mt-1 text-xs text-muted-foreground">
                     {hasTarget
-                      ? 'On — each run searches up to 8 renders for the best file at or under the target. The presets and knobs pause; press “Compress to target” to run.'
+                      ? 'On: each run searches up to 8 renders for the best file at or under the target. The presets and knobs pause; press “Compress to target” to run.'
                       : targetKB !== null
                         ? 'Enter a size above zero, or empty the field to use the presets and knobs as before.'
-                        : 'Optional — set a size like 500 (KB) and the run searches for the best file at or under it instead of using the knobs directly.'}
+                        : 'Optional: set a size like 500 (KB) and the run searches for the best file at or under it instead of using the knobs directly.'}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                   <div className="flex-1 min-w-48">
                     <Label htmlFor="cp-scale" className="text-xs text-muted-foreground">
-                      Render scale — {scale}× ({scale === 0.75 ? 'smallest' : scale === 1 ? 'screen' : scale === 1.5 ? 'sharp' : 'retina'})
+                      Render scale: {scale}× ({scale === 0.75 ? 'smallest' : scale === 1 ? 'screen' : scale === 1.5 ? 'sharp' : 'retina'})
                     </Label>
                     <div className="mt-2 flex gap-3" role="group" aria-label="Render scale">
                       {[0.75, 1, 1.5, 2].map((s) => (
@@ -967,7 +963,7 @@ export function PdfCompressTool() {
                   </div>
                   <div className="flex-1 min-w-48">
                     <Label htmlFor="cp-quality" className="text-xs text-muted-foreground">
-                      JPEG quality — {Math.round(quality * 100)}%
+                      JPEG quality: {Math.round(quality * 100)}%
                     </Label>
                     <input
                       id="cp-quality"
@@ -994,9 +990,9 @@ export function PdfCompressTool() {
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {hasTarget
-                    ? 'With a target size set, each run searches the scale and quality knobs — at most 8 whole renders — for the best file at or under the target; the presets and knobs apply again when the field is emptied. Page dimensions stay at the original print size either way.'
-                    : `Nothing runs until you press “Compress now”. Changing the presets or knobs just arms the settings for the next run on ${fileName} — lower scale and quality mean a smaller file; page dimensions stay at the original print size either way.`}
-                  {' '}Grayscale renders every page in black-and-white before encoding — usually smaller for scans.
+                    ? 'With a target size set, each run searches the scale and quality knobs (at most 8 whole renders) for the best file at or under the target; the presets and knobs apply again when the field is emptied. Page dimensions stay at the original print size either way.'
+                    : `Nothing runs until you press “Compress now”. Changing the presets or knobs just arms the settings for the next run on ${fileName}. Lower scale and quality mean a smaller file; page dimensions stay at the original print size either way.`}
+                  {' '}Grayscale renders every page in black-and-white before encoding, usually smaller for scans.
                 </p>
               </div>
             </CollapsibleContent>
@@ -1013,7 +1009,7 @@ export function PdfCompressTool() {
                 Compressing… rendered {progress.done}/{progress.total}
               </p>
               <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                <div className="h-full bg-primary transition-all" style={{ width: `${(progress.done / Math.max(progress.total, 1)) * 100}%` }} />
+                <div className="h-full w-full origin-left rounded-full bg-primary transition-transform motion-reduce:transition-none" style={{ transform: `scaleX(${Math.min(1, progress.done / Math.max(progress.total, 1))})` }} />
               </div>
             </>
           )}
@@ -1056,8 +1052,8 @@ export function PdfCompressTool() {
           {/* The honesty line, demoted but kept: the byte math the focal
               number summarizes, plus the pages and print size. */}
           <p className="mt-2 text-xs tabular-nums text-muted-foreground">
-            {formatBytes(result.beforeBytes)} → {formatBytes(result.afterBytes)} ·{' '}
-            {result.pages} page{result.pages === 1 ? '' : 's'} · {result.widthPt}×{result.heightPt} pt print size
+            {formatBytes(result.beforeBytes)} → {formatBytes(result.afterBytes)},{' '}
+            {result.pages} page{result.pages === 1 ? '' : 's'}, {result.widthPt}×{result.heightPt} pt print size
           </p>
           {result.note && (
             <p data-testid="pdf-target-note" className="mt-3 text-sm font-medium">{result.note}</p>
@@ -1076,9 +1072,9 @@ export function PdfCompressTool() {
           )}
           <p className="mt-3 text-xs text-muted-foreground">
             {delta < 0
-              ? `Smaller by ${Math.abs(pct)}% — the JPEG re-encode won. Page size stays ${result.widthPt}×${result.heightPt} pt (the original print dimensions).`
+              ? `Smaller by ${Math.abs(pct)}%: the JPEG re-encode won. Page size stays ${result.widthPt}×${result.heightPt} pt (the original print dimensions).`
               : `This file came out ${pct}% LARGER: it is vector-heavy (text, line art), and rasterization can only lose that compression. Use the original; no pretending.`}
-            {' '}The pages are now images — text is no longer selectable or searchable.
+            {' '}The pages are now images; text is no longer selectable or searchable.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <Button

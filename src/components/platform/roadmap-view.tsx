@@ -32,7 +32,7 @@ export function RoadmapView() {
       related={SITE_RELATED["roadmap"]}
       eyebrow="Roadmap"
       title="What is next, and what just shipped"
-      description="This page reads straight from the registry and the changelog — the same data the catalog and the release notes use. If it is not listed here, it is not planned on paper either."
+      description="This page reads straight from the registry and the changelog, the same data the catalog and the release notes use. If it is not listed here, it is not planned on paper either."
     >
       <div className="space-y-4">
         <ProseH2>Planned</ProseH2>
@@ -46,7 +46,7 @@ export function RoadmapView() {
                 <p className="text-sm font-medium">Nothing is currently marked planned.</p>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                   The registry counts exactly what is live, and a tool enters the
-                  catalog only when it passes the whole shipping checklist — there
+                  catalog only when it passes the whole shipping checklist. There
                   is no staging drawer, no beta tab, no hidden list. The next thing
                   to ship is whatever clears that bar first.
                 </p>
@@ -57,7 +57,7 @@ export function RoadmapView() {
           <div className="space-y-6">
             {plannedByCategory.map((group) => (
               <div key={group.category.id} className="space-y-2.5">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+                <p className="text-xs font-semibold text-primary">
                   {group.category.label}
                 </p>
                 <ul className="space-y-2">
@@ -128,7 +128,7 @@ export function RoadmapView() {
       <div className="space-y-4">
         <ProseH2>Steer what ships next</ProseH2>
         <ProseP>
-          The catalog grows around real intentions — phrases people actually type
+          The catalog grows around real intentions: phrases people actually type
           when stuck. The strongest way to get something on this page is to
           describe the job you want done.
         </ProseP>
@@ -145,8 +145,8 @@ export function RoadmapView() {
 
       <ProseMeta>
         {planned.length === 0
-          ? 'Registry snapshot: every tool is live today. Changelog entries are dated from the git history — nothing on this page is invented.'
-          : `${planned.length} tool${planned.length === 1 ? '' : 's'} currently marked planned. Changelog entries are dated from the git history — nothing on this page is invented.`}
+          ? 'Registry snapshot: every tool is live today. Changelog entries are dated from the git history. Nothing on this page is invented.'
+          : `${planned.length} tool${planned.length === 1 ? '' : 's'} currently marked planned. Changelog entries are dated from the git history. Nothing on this page is invented.`}
       </ProseMeta>
     </ContentShell>
   )

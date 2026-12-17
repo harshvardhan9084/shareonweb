@@ -103,7 +103,7 @@ export function VideoSpeedTool() {
     if (!file || busy) return
     if (file.size > MAX_INPUT_BYTES) {
       setResult(null)
-      setError(`That video is ${formatBytes(file.size)} — ${MAX_INPUT_LINE}`)
+      setError(`That video is ${formatBytes(file.size)}; ${MAX_INPUT_LINE}`)
       return
     }
     setError('')
@@ -117,7 +117,7 @@ export function VideoSpeedTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}. Reload the page and try again. The engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -146,7 +146,7 @@ export function VideoSpeedTool() {
       setResult({
         blob: res.blob,
         filename: `${speed}x-${file.name.replace(/\.[^.]+$/, '') || 'video'}.mp4`,
-        note: `${speed.toFixed(2)}x — re-encoded (x264 CRF 20). ${muteAudio ? 'Audio removed.' : 'Audio pitch rises or falls with the speed — a plain resample, no pitch preservation.'}`,
+        note: `${speed.toFixed(2)}x. Re-encoded (x264 CRF 20). ${muteAudio ? 'Audio removed.' : 'Audio pitch rises or falls with the speed (a plain resample, no pitch preservation).'}`,
       })
     } catch (e) {
       if (consumeCancelled()) {
@@ -207,7 +207,7 @@ export function VideoSpeedTool() {
             </div>
           </div>
           <div>
-            <Label htmlFor="video-speed-slider">Custom speed — {speed.toFixed(2)}x (0.25–4, step 0.05)</Label>
+            <Label htmlFor="video-speed-slider">Custom speed: {speed.toFixed(2)}x (0.25–4, step 0.05)</Label>
             <input
               id="video-speed-slider"
               type="range"
@@ -239,7 +239,7 @@ export function VideoSpeedTool() {
             Mute the audio instead of resampling it
           </label>
           <p className="mt-1.5 text-xs text-muted-foreground">
-            Audio pitch rises or falls with the speed — this is a plain resample, no pitch preservation. Muting sidesteps that entirely.
+            Audio pitch rises or falls with the speed; this is a plain resample, no pitch preservation. Muting sidesteps that entirely.
           </p>
         </div>
 
@@ -254,7 +254,7 @@ export function VideoSpeedTool() {
           )}
           {file && !busy && (
             <p className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Gauge className="h-3.5 w-3.5" aria-hidden="true" /> Full re-encode at CRF 20 — the clip is rebuilt frame by frame.
+              <Gauge className="h-3.5 w-3.5" aria-hidden="true" /> Full re-encode at CRF 20: the clip is rebuilt frame by frame.
             </p>
           )}
         </div>

@@ -180,7 +180,7 @@ function CopyButton({ text, label, disabled }: { text: string; label: string; di
         void navigator.clipboard?.writeText(text).then(() => {
           setCopied(true)
           setTimeout(() => setCopied(false), 1600)
-        }).catch(() => toast.error('Copy failed — select the text and copy manually.'))
+        }).catch(() => toast.error('Copy failed. Select the text and copy manually.'))
       }}
     >
       {copied ? <Check className="size-3.5 text-primary" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
@@ -416,7 +416,7 @@ export function ApiTesterTool() {
     setResp(null)
     const target = buildFinalUrl(url, params)
     if (!target) {
-      setError(url.trim() ? 'That URL does not parse — check the scheme and host.' : 'Add a URL first — the request needs somewhere to go.')
+      setError(url.trim() ? 'That URL does not parse. Check the scheme and host.' : 'Add a URL first; the request needs somewhere to go.')
       return
     }
     if (bodyMode === 'application/json' && body.trim() && !bodyless) {
@@ -483,13 +483,13 @@ export function ApiTesterTool() {
       if (controller.signal.aborted) {
         setError(
           abortReasonRef.current === 'timeout'
-            ? `Timed out after 30 s — the server did not answer in time.`
+            ? `Timed out after 30 s. The server did not answer in time.`
             : 'Request cancelled.',
         )
       } else {
         const message = err instanceof Error ? err.message : String(err)
         setError(
-          `The request failed before a response arrived: ${message}. If it says "Failed to fetch", the most common cause is CORS — the note below explains it.`,
+          `The request failed before a response arrived: ${message}. If it says "Failed to fetch", the most common cause is CORS; the note below explains it.`,
         )
       }
     } finally {
@@ -608,7 +608,7 @@ export function ApiTesterTool() {
           />
         </div>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          Browsers set some headers themselves — Host, Origin, Cookie, User-Agent, Accept-Encoding and
+          Browsers set some headers themselves: Host, Origin, Cookie, User-Agent, Accept-Encoding and
           friends cannot be forced from a page, so entries with those names are ignored.
         </p>
       </div>
@@ -657,10 +657,10 @@ export function ApiTesterTool() {
         )}
         {bodyless ? (
           <p className="mt-2 text-xs text-muted-foreground">
-            {method} requests carry no body — the editor is parked and nothing is sent.
+            {method} requests carry no body; the editor is parked and nothing is sent.
           </p>
         ) : bodyMode === 'none' ? (
-          <p className="mt-2 text-xs text-muted-foreground">No content type set — the request goes out without a body.</p>
+          <p className="mt-2 text-xs text-muted-foreground">No content type set, so the request goes out without a body.</p>
         ) : jsonCheck && bodyTouched ? (
           <p role="alert" className="mt-2 text-xs text-destructive">{jsonCheck}</p>
         ) : bodyMode === 'application/json' && body.trim() && bodyTouched ? (
@@ -681,7 +681,7 @@ export function ApiTesterTool() {
             <p>
               Browsers enforce CORS: a page may only read responses from APIs that explicitly allow it.
               A <span className="font-mono text-foreground">Failed to fetch</span> usually means the API
-              did not send CORS headers — not that it is down. The request may even have gone through on
+              did not send CORS headers, not that it is down. The request may even have gone through on
               the server side; the browser just refuses to hand the response to this page.
             </p>
             <p>
@@ -717,7 +717,7 @@ export function ApiTesterTool() {
           {resp.headers.length > 0 && (
             <div className="mt-3">
               <p className="text-xs text-muted-foreground">
-                Response headers ({resp.headers.length}) — the browser hides a few, like Set-Cookie, from JavaScript
+                Response headers ({resp.headers.length}): the browser hides a few, like Set-Cookie, from JavaScript
               </p>
               <div className="mt-1.5 max-h-40 overflow-y-auto rounded-lg border">
                 <table className="w-full table-fixed text-xs">
@@ -747,12 +747,12 @@ export function ApiTesterTool() {
               <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed">{resp.bodyText}</pre>
             ) : (
               <p className="font-mono text-xs text-muted-foreground">
-                {resp.method === 'HEAD' ? 'HEAD responses have no body — the headers above are the whole answer.' : '(empty body)'}
+                {resp.method === 'HEAD' ? 'HEAD responses have no body; the headers above are the whole answer.' : '(empty body)'}
               </p>
             )}
           </div>
           {view === 'pretty' && !parsedBody && resp.bodyText && (
-            <p className="mt-1.5 text-xs text-muted-foreground">This body is not JSON — shown raw.</p>
+            <p className="mt-1.5 text-xs text-muted-foreground">This body is not JSON; it is shown raw.</p>
           )}
         </section>
       )}
@@ -775,7 +775,7 @@ export function ApiTesterTool() {
           <CollapsibleContent>
             <div className="border-t px-3 py-2.5">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-muted-foreground">Click a row to refill the form — method, URL, params, headers and body come back.</p>
+                <p className="text-xs text-muted-foreground">Click a row to refill the form: method, URL, params, headers and body come back.</p>
                 {confirmingClear ? (
                   <span className="flex items-center gap-2 text-xs">
                     Erase all {history.length} saved request{history.length === 1 ? '' : 's'}?
@@ -853,7 +853,7 @@ export function ApiTesterTool() {
                 ))}
               </ul>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                History stays in this browser — the last {HISTORY_CAP} requests are kept in localStorage (key{' '}
+                History stays in this browser; the last {HISTORY_CAP} requests are kept in localStorage (key{' '}
                 <span className="font-mono">{HISTORY_KEY}</span>) and never uploaded anywhere.
               </p>
             </div>
@@ -861,7 +861,7 @@ export function ApiTesterTool() {
         </Collapsible>
       )}
 
-      <PrivacyStrip detail="Requests go straight from your browser to the API — ShareOnWeb never sees them, never proxies them. What stays on this device: the composed request autosaves as a draft (key sow-api-tester-v1) so a reload keeps the form, and the last 10 requests stay in the history key named below. Nothing else is stored or transmitted." />
+      <PrivacyStrip detail="Requests go straight from your browser to the API; ShareOnWeb never sees them, never proxies them. What stays on this device: the composed request autosaves as a draft (key sow-api-tester-v1) so a reload keeps the form, and the last 10 requests stay in the history key named below. Nothing else is stored or transmitted." />
     </div>
   )
 }

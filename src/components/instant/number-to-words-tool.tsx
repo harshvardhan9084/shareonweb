@@ -107,10 +107,10 @@ interface CurrencyStyle {
 
 const CURRENCIES: CurrencyStyle[] = [
   { id: 'none', label: 'Plain number', major: '', minor: '', cheque: '' },
-  { id: 'usd', label: 'USD — dollars', major: 'dollars', minor: 'cents', cheque: 'Dollars' },
-  { id: 'eur', label: 'EUR — euros', major: 'euros', minor: 'cents', cheque: 'Euros' },
-  { id: 'gbp', label: 'GBP — pounds', major: 'pounds', minor: 'pence', cheque: 'Pounds' },
-  { id: 'inr', label: 'INR — rupees', major: 'rupees', minor: 'paise', cheque: 'Rupees' },
+  { id: 'usd', label: 'USD: dollars', major: 'dollars', minor: 'cents', cheque: 'Dollars' },
+  { id: 'eur', label: 'EUR: euros', major: 'euros', minor: 'cents', cheque: 'Euros' },
+  { id: 'gbp', label: 'GBP: pounds', major: 'pounds', minor: 'pence', cheque: 'Pounds' },
+  { id: 'inr', label: 'INR: rupees', major: 'rupees', minor: 'paise', cheque: 'Rupees' },
 ]
 
 const MAX_INT = Number.MAX_SAFE_INTEGER // 9,007,199,254,740,991
@@ -127,14 +127,14 @@ export function NumberToWordsTool() {
     const raw = input.trim().replace(/,/g, '').replace(/^\$/, '').replace(/[₹€£]/, '')
     if (raw === '') return null
     if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(raw)) {
-      return { error: 'Enter a plain number — digits, an optional decimal point, an optional leading sign. Commas and currency symbols are stripped automatically.' }
+      return { error: 'Enter a plain number: digits, an optional decimal point, an optional leading sign. Commas and currency symbols are stripped automatically.' }
     }
     const negative = raw.startsWith('-')
     const digits = raw.replace(/^[+-]/, '')
     const [intPart, decPart = ''] = digits.split('.')
     const intVal = Number(intPart === '' ? '0' : intPart)
     if (!Number.isFinite(intVal) || intVal > MAX_INT) {
-      return { error: 'This number is beyond what the words can carry — the limit is 9,007,199,254,740,991 (the JavaScript safe-integer maximum, about nine quadrillion).' }
+      return { error: 'This number is beyond what the words can carry. The limit is 9,007,199,254,740,991 (the JavaScript safe-integer maximum, about nine quadrillion).' }
     }
     // Decimals: keep up to two places (cheques carry two). ".5" reads as
     // 50 cents; ".05" as 5; a third decimal is truncated, never rounded —
@@ -243,7 +243,7 @@ export function NumberToWordsTool() {
 
       {result === null ? (
         <p className="rounded-xl border border-dashed bg-card p-4 text-sm text-muted-foreground">
-          Type a number above — the words appear here as you type, with the cheque line ready to copy.
+          Type a number above and the words appear here as you type, with the cheque line ready to copy.
         </p>
       ) : 'error' in result ? (
         <p className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive" role="alert">
@@ -262,7 +262,7 @@ export function NumberToWordsTool() {
           </div>
           <div className="mt-4 border-t pt-3">
             <p className="text-xs font-semibold text-muted-foreground">
-              Plain words ({system === 'indian' ? 'Indian system — thousand, lakh, crore, arab, kharab' : 'international short scale — thousand, million, billion'})
+              Plain words ({system === 'indian' ? 'Indian system: thousand, lakh, crore, arab, kharab' : 'international short scale: thousand, million, billion'})
             </p>
             <p className="mt-1 break-words text-sm leading-relaxed">
               {(result.negative ? 'minus ' : '') + result.words}
@@ -271,13 +271,13 @@ export function NumberToWordsTool() {
           </div>
           {result.truncated && (
             <p className="mt-3 text-xs text-muted-foreground" role="status">
-              Note: your amount has more than two decimal places. Cheques carry two, so the extra digits were cut off — not rounded — so the written amount matches the figures exactly.
+              Note: your amount has more than two decimal places. Cheques carry two, so the extra digits were cut off (not rounded), so the written amount matches the figures exactly.
             </p>
           )}
         </div>
       )}
 
-      <PrivacyStrip detail="The conversion runs on this device: the number you type never leaves this tab, and the words are built by the mapping rules on this page — no dictionary service, no submission. Your system, currency and case choices persist in this browser (sow-n2w-settings-v1); the amounts themselves never do." />
+      <PrivacyStrip detail="The conversion runs on this device: the number you type never leaves this tab, and the words are built by the mapping rules on this page; no dictionary service, no submission. Your system, currency and case choices persist in this browser (sow-n2w-settings-v1); the amounts themselves never do." />
     </div>
   )
 }

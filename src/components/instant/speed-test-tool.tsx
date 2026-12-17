@@ -201,10 +201,10 @@ function capacityFor(need: number, have: number | null): Capacity {
 
 function bloatGrade(deltaMs: number | null): { label: string; tone: 'good' | 'ok' | 'bad' } | null {
   if (deltaMs == null || !Number.isFinite(deltaMs)) return null
-  if (deltaMs < 30) return { label: 'A — calls stay smooth under load', tone: 'good' }
-  if (deltaMs < 60) return { label: 'B — minor lag while uploading', tone: 'ok' }
-  if (deltaMs < 150) return { label: 'C — calls may stutter during big transfers', tone: 'bad' }
-  return { label: 'F — heavy buffering under load (bufferbloat)', tone: 'bad' }
+  if (deltaMs < 30) return { label: 'A: calls stay smooth under load', tone: 'good' }
+  if (deltaMs < 60) return { label: 'B: minor lag while uploading', tone: 'ok' }
+  if (deltaMs < 150) return { label: 'C: calls may stutter during big transfers', tone: 'bad' }
+  return { label: 'F: heavy buffering under load (bufferbloat)', tone: 'bad' }
 }
 
 function fmtStamp(at: number): string {
@@ -642,7 +642,7 @@ export function SpeedTestTool() {
         <div className="mt-5 flex min-h-[88px] flex-col justify-center rounded-lg border bg-muted/30 px-5 py-4">
           {phase === 'idle' && (
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Press start. The test runs three phases — ping, download, upload — and takes about
+              Press start. The test runs three phases (ping, download, upload) and takes about
               fifteen seconds. It transfers real data (capped at roughly 48 MB down and 12 MB up)
               so the numbers are real too.
             </p>
@@ -670,7 +670,7 @@ export function SpeedTestTool() {
           {phase === 'done' && !error && (
             <p className="text-sm text-muted-foreground">
               {result?.stoppedEarly
-                ? 'Measurement stopped early — partial results below.'
+                ? 'Measurement stopped early; partial results below.'
                 : 'Measurement complete. Results and what your line can carry are below.'}
             </p>
           )}
@@ -690,8 +690,8 @@ export function SpeedTestTool() {
             aria-label="Measurement progress"
           >
             <div
-              className="h-full rounded-full bg-primary transition-[width] duration-200 motion-reduce:transition-none"
-              style={{ width: `${Math.round(progress * 100)}%` }}
+              className="h-full w-full origin-left rounded-full bg-primary transition-transform duration-200 motion-reduce:transition-none"
+              style={{ transform: `scaleX(${Math.min(Math.max(progress, 0), 1)})` }}
             />
           </div>
         )}
@@ -716,7 +716,7 @@ export function SpeedTestTool() {
             </Button>
           )}
           <p className="text-xs text-muted-foreground">
-            Measured against Cloudflare&apos;s public speed endpoints from this browser — no app,
+            Measured against Cloudflare&apos;s public speed endpoints from this browser: no app,
             no account, nothing stored.
           </p>
         </div>
@@ -887,12 +887,12 @@ export function SpeedTestTool() {
             ))}
           </ul>
           <p className="mt-2 text-xs text-muted-foreground">
-            Kept on this device only (localStorage, last 5) — clearing the site data clears it too; the Clear button wipes it now.
+            Kept on this device only (localStorage, last 5); clearing the site data clears it too; the Clear button wipes it now.
           </p>
         </div>
       )}
 
-      <PrivacyStrip detail="The measurement talks directly to Cloudflare's public speed endpoints from this tab — ShareOnWeb's servers are never in the path. Your units choice and your last five results are remembered in this browser's localStorage: the history stays in this browser and nothing is uploaded, and the Clear button (or wiping site data) removes it. Nothing about your connection is stored anywhere else." />
+      <PrivacyStrip detail="The measurement talks directly to Cloudflare's public speed endpoints from this tab; ShareOnWeb's servers are never in the path. Your units choice and your last five results are remembered in this browser's localStorage: the history stays in this browser and nothing is uploaded, and the Clear button (or wiping site data) removes it. Nothing about your connection is stored anywhere else." />
     </section>
   )
 }

@@ -745,7 +745,7 @@ export function BatchHashTool() {
             size: f.size,
             status: 'failed',
             progress: 0,
-            error: `Refused — ${fmtSize(f.size)} is over the 2 GB per-file cap. Browser file handling gets unreliable past that size; use sha256sum or certutil for files this big.`,
+            error: `Refused: ${fmtSize(f.size)} is over the 2 GB per-file cap. Browser file handling gets unreliable past that size; use sha256sum or certutil for files this big.`,
           }
         }
         return { id: idRef.current++, file: f, name: f.name, path, size: f.size, status: 'pending', progress: 0 }
@@ -753,7 +753,7 @@ export function BatchHashTool() {
       setItemsSafe((prev) => [...prev, ...added])
       if (refused > 0) {
         setNotice(
-          `${refused} file${refused === 1 ? ' was' : 's were'} over the 2 GB per-file cap and refused honestly — see the failed rows for the reasons.`,
+          `${refused} file${refused === 1 ? ' was' : 's were'} over the 2 GB per-file cap and refused honestly; see the failed rows for the reasons.`,
         )
       }
     },
@@ -771,7 +771,7 @@ export function BatchHashTool() {
     if (runningRef.current) return
     const selected = ALGO_ORDER.filter((a) => algosRef.current[a])
     if (selected.length === 0) {
-      setRunNote({ tone: 'warn', text: 'Tick at least one digest first — there is nothing to compute.' })
+      setRunNote({ tone: 'warn', text: 'Tick at least one digest first; there is nothing to compute.' })
       return
     }
     runningRef.current = true
@@ -848,7 +848,7 @@ export function BatchHashTool() {
           setItemsSafe((prev) =>
             prev.map((it) =>
               it.id === item.id
-                ? { ...it, status: 'failed', progress: 0, error: 'The file could not be read — it may have moved, or the browser refused the read.' }
+                ? { ...it, status: 'failed', progress: 0, error: 'The file could not be read; it may have moved, or the browser refused the read.' }
                 : it,
             ),
           )
@@ -865,12 +865,12 @@ export function BatchHashTool() {
       const remaining = itemsRef.current.filter((i) => i.status === 'pending').length
       setRunNote({
         tone: 'info',
-        text: `Queue stopped — ${done} file${done === 1 ? '' : 's'} hashed so far, ${remaining} still pending. Finished results are kept; resume when ready.`,
+        text: `Queue stopped: ${done} file${done === 1 ? '' : 's'} hashed so far, ${remaining} still pending. Finished results are kept; resume when ready.`,
       })
     } else if (failedTotal > 0) {
       setRunNote({
         tone: 'warn',
-        text: `Queue finished — ${done} hashed, ${failedTotal} not hashed (over the per-file cap or read errors — see the rows).`,
+        text: `Queue finished: ${done} hashed, ${failedTotal} not hashed (over the per-file cap or read errors; see the rows).`,
       })
     } else {
       setRunNote({
@@ -994,7 +994,7 @@ export function BatchHashTool() {
         return {
           ...entry,
           verdict: 'notfound',
-          detail: `File found, but ${ALGO_LABEL[entry.algo]} was not computed — press Clear, tick it and hash again.`,
+          detail: `File found, but ${ALGO_LABEL[entry.algo]} was not computed. Press Clear, tick it and hash again.`,
         }
       }
       mismatch++
@@ -1017,7 +1017,7 @@ export function BatchHashTool() {
         onFiles={addFiles}
         directory
         multiple
-        title="Drop the files — or pick a whole folder"
+        title="Drop the files, or pick a whole folder"
         hint="Drag files in, or use the folder button to pick a directory tree. Every byte is hashed on this device."
       />
 
@@ -1054,7 +1054,7 @@ export function BatchHashTool() {
       </div>
       {digestLocked && (
         <p className="mt-1.5 text-xs text-muted-foreground">
-          {running ? 'Digests lock while the queue runs.' : 'Results exist — press Clear to change the digest set.'}
+          {running ? 'Digests lock while the queue runs.' : 'Results exist; press Clear to change the digest set.'}
         </p>
       )}
 
@@ -1062,7 +1062,7 @@ export function BatchHashTool() {
       {selfTest && (
         <div className="mt-3 rounded-xl border bg-card p-4">
           <p className="text-sm font-semibold">
-            Self-test — the string &ldquo;abc&rdquo; and chunk boundaries
+            Self-test: the string &ldquo;abc&rdquo; and chunk boundaries
           </p>
           <ul className="mt-2 divide-y">
             {selfTest.map((row) => (
@@ -1079,7 +1079,7 @@ export function BatchHashTool() {
           </ul>
           {!selfTest.every((r) => r.pass) && (
             <p role="alert" className="mt-2 text-xs text-destructive">
-              At least one check failed — the affected digest cannot be trusted in this browser. Hash with a native
+              At least one check failed; the affected digest cannot be trusted in this browser. Hash with a native
               tool instead of trusting this page.
             </p>
           )}
@@ -1093,10 +1093,10 @@ export function BatchHashTool() {
             type="button"
             onClick={() => void startQueue()}
             disabled={running || pendingCount === 0}
-            title={pendingCount === 0 ? 'Nothing pending — every file is done or refused' : undefined}
+            title={pendingCount === 0 ? 'Nothing pending; every file is done or refused' : undefined}
           >
             <Play className="size-4" aria-hidden="true" />
-            {anyDone && pendingCount > 0 ? `Resume — ${pendingCount} file${pendingCount === 1 ? '' : 's'} left` : `Hash ${pendingCount} file${pendingCount === 1 ? '' : 's'}`}
+            {anyDone && pendingCount > 0 ? `Resume: ${pendingCount} file${pendingCount === 1 ? '' : 's'} left` : `Hash ${pendingCount} file${pendingCount === 1 ? '' : 's'}`}
           </Button>
           {running && (
             <Button type="button" variant="outline" onClick={cancelQueue}>
@@ -1125,7 +1125,7 @@ export function BatchHashTool() {
         >
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>
-            This queue holds {fmtSize(queueBytes)} — past the 8 GB soft cap. Hashing still runs, but smaller devices
+            This queue holds {fmtSize(queueBytes)}; past the 8 GB soft cap. Hashing still runs, but smaller devices
             may slow down or run out of memory; consider batching into smaller groups.
           </span>
         </p>
@@ -1163,8 +1163,8 @@ export function BatchHashTool() {
         <div className="mt-4">
           <Progress value={pct} aria-label={`Hashing progress: ${pct}% of bytes processed`} />
           <p className="mt-1.5 text-xs text-muted-foreground">
-            {doneCount} of {items.length} files · {fmtSize(progress.hashed)} of {fmtSize(progress.total)} hashed
-            {running ? ` · elapsed ${fmtDuration(runElapsedMs)}` : progress.hashed >= progress.total ? '' : ' · stopped early'}
+            {doneCount} of {items.length} files, {fmtSize(progress.hashed)} of {fmtSize(progress.total)} hashed
+            {running ? `, elapsed ${fmtDuration(runElapsedMs)}` : progress.hashed >= progress.total ? '' : '; stopped early'}
           </p>
         </div>
       )}
@@ -1321,7 +1321,7 @@ export function BatchHashTool() {
             The checksum exports use the standard two-space format (&ldquo;HASH&nbsp;&nbsp;filename&rdquo;), which
             sha256sum -c, sha1sum -c and md5sum -c read directly. Filenames are written as-is, never quoted: names
             containing plain spaces parse correctly, but GNU tools backslash-escape names containing backslashes or
-            newlines and these exports do not — that is the one known gap. The ./ prefix and the escaping note apply
+            newlines and these exports do not; that is the one known gap. The ./ prefix and the escaping note apply
             only to the checksum exports; CSV and JSON always carry both name and folder path. When a folder was
             picked, entries use its relative paths, so save the list at the folder&rsquo;s root for verification to
             resolve.
@@ -1333,8 +1333,8 @@ export function BatchHashTool() {
       <section className="mt-8" aria-label="Verify a checksum list">
         <h2 className="text-sm font-semibold">Verify a checksum list</h2>
         <p className="mt-1 max-w-[68ch] text-xs leading-relaxed text-muted-foreground">
-          Paste the contents of a .sha256, .sha1, .md5 or .txt list — &ldquo;HASH&nbsp;&nbsp;name&rdquo;,
-          &ldquo;HASH *name&rdquo; or &ldquo;name=HASH&rdquo; — and every entry is matched against your results by
+          Paste the contents of a .sha256, .sha1, .md5 or .txt list (&ldquo;HASH&nbsp;&nbsp;name&rdquo;,
+          &ldquo;HASH *name&rdquo; or &ldquo;name=HASH&rdquo;), and every entry is matched against your results by
           path or filename and marked OK, MISMATCH or NOT FOUND: sha256sum -c, but visual and local.
         </p>
         <Label htmlFor="verify-list" className="sr-only">
@@ -1351,14 +1351,14 @@ export function BatchHashTool() {
           <div className="mt-3">
             <p className="text-sm font-medium">
               <span className="text-primary">{verify.ok} OK</span>
-              <span className="mx-1.5 text-muted-foreground">·</span>
+              <span className="mx-1.5 text-muted-foreground">,</span>
               <span className="text-destructive">{verify.mismatch} mismatched</span>
-              <span className="mx-1.5 text-muted-foreground">·</span>
+              <span className="mx-1.5 text-muted-foreground">,</span>
               <span className="text-amber-700 dark:text-amber-400">{verify.notFound} not found</span>
             </p>
             {verify.rows.length === 0 && (
               <p className="mt-1.5 text-xs text-muted-foreground">
-                No parseable checksum entries were found in that text{verify.malformed > 0 ? ` — ${verify.malformed} line${verify.malformed === 1 ? '' : 's'} could not be read` : ''}.
+                No parseable checksum entries were found in that text{verify.malformed > 0 ? `; ${verify.malformed} line${verify.malformed === 1 ? '' : 's'} could not be read` : ''}.
               </p>
             )}
             {verify.malformed > 0 && verify.rows.length > 0 && (
@@ -1368,7 +1368,7 @@ export function BatchHashTool() {
             )}
             {verify.skipped512 > 0 && (
               <p className="mt-1 text-xs text-muted-foreground">
-                {verify.skipped512} SHA-512-length hash{verify.skipped512 === 1 ? ' was' : 'es were'} skipped — this
+                {verify.skipped512} SHA-512-length hash{verify.skipped512 === 1 ? ' was' : 'es were'} skipped; this
                 tool computes MD5, SHA-1 and SHA-256.
               </p>
             )}
@@ -1380,7 +1380,7 @@ export function BatchHashTool() {
             )}
             {doneCount === 0 && verify.rows.length > 0 && (
               <p className="mt-1 text-xs text-muted-foreground">
-                Nothing is hashed yet — verdicts will populate as the queue finishes.
+                Nothing is hashed yet; verdicts will populate as the queue finishes.
               </p>
             )}
             {verify.rows.length > 0 && (
@@ -1432,7 +1432,7 @@ export function BatchHashTool() {
         )}
       </section>
 
-      <PrivacyStrip detail="Every checksum is computed on this device — the files are never uploaded, never stored, and there is no upload code on this page at all. Only your options (digest set, GNU ./ prefix, preferred export format) persist in this browser as sow-hashbatch-settings-v1." />
+      <PrivacyStrip detail="Every checksum is computed on this device; the files are never uploaded, never stored, and there is no upload code on this page at all. Only your options (digest set, GNU ./ prefix, preferred export format) persist in this browser as sow-hashbatch-settings-v1." />
     </div>
   )
 }

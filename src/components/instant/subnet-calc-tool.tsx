@@ -298,12 +298,12 @@ export function SubnetCalcTool() {
           <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="subnet-report">
             {rows.map((row) => (
               <div key={row.label} className="rounded-lg border bg-muted/30 px-3 py-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{row.label}</p>
+                <p className="text-xs font-semibold text-muted-foreground">{row.label}</p>
                 <p className="mt-0.5 break-all font-mono text-xs text-foreground/90">{row.value}</p>
               </div>
             ))}
             <div className="rounded-lg border bg-muted/30 px-3 py-2 sm:col-span-2 xl:col-span-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Binary</p>
+              <p className="text-xs font-semibold text-muted-foreground">Binary</p>
               <p className="mt-1 font-mono text-[11px] leading-5 text-foreground/85">
                 address&nbsp;&nbsp;{toBinary(parsed.ip)}
                 <br />

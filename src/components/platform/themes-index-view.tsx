@@ -23,7 +23,7 @@ export function ThemesIndexView() {
     {
       href: '/feature-request',
       label: 'Request a tool',
-      note: `Missing a theme or a tool inside one? Describe the job — the catalog grows around what you need, and every request gets read by me personally.`,
+      note: `Missing a theme or a tool inside one? Describe the job. The catalog grows around what you need, and every request gets read by me personally.`,
     },
     {
       href: '/how-to-use',
@@ -33,21 +33,18 @@ export function ThemesIndexView() {
     {
       href: '/sitemap',
       label: 'Every page on the site',
-      note: 'The complete map — themes, tools, reads and the trust pages — if you would rather walk the full index.',
+      note: 'The complete map: themes, tools, reads and the trust pages, if you would rather walk the full index.',
     },
   ]
 
   return (
     <article className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-        The catalog at altitude
-      </p>
       {/* Visual hierarchy (owner law #1): the counts serve the title, they
           do not compete with it — the heading is the largest thing on the
           page and the numbers sit under it as a quiet tabular caption; each
           theme card carries its own numbers anyway. */}
       <h1 className="mt-2 font-display text-[clamp(1.9rem,4vw,2.6rem)] font-semibold leading-tight tracking-[-0.02em]">
-        All themes — sorted by the job
+        All themes, sorted by the job
       </h1>
       <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium tabular-nums text-muted-foreground">
         <span>{CATEGORIES.length} themes</span>
@@ -56,7 +53,7 @@ export function ThemesIndexView() {
       </p>
       <p className="mt-4 text-sm font-medium text-muted-foreground">{SITE_TAGLINE}</p>
       <p className="mt-4 max-w-[70ch] text-pretty leading-relaxed text-muted-foreground">
-        Every tool on {SITE_NAME} belongs to one working theme — not a marketing bucket, a
+        Every tool on {SITE_NAME} belongs to one working theme. Not a marketing bucket, a
         real job: moving files, meeting someone, making something, checking a number. Each
         theme opens its own page with the tools, the neighbors and the reads. Start with the
         job you have; the theme finds the tool.
@@ -126,13 +123,13 @@ export function ThemesIndexView() {
           None of these is the job you have?
         </h2>
         <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted-foreground">
-          Then the next theme might start with you. Describe what you are trying to get done
-          — I read every request myself, and the tool that answers it lands here, in its own
+          Then the next theme might start with you. Describe what you are trying to get done.
+          I read every request myself, and the tool that answers it lands here, in its own
           theme, free.
         </p>
         <button
           onClick={() => navigate({ name: 'feature-request' })}
-          className="mt-4 inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring sm:h-10"
+          className="mt-4 inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring sm:h-10"
         >
           Request a tool or feature
           <ArrowRight className="size-4" aria-hidden="true" />

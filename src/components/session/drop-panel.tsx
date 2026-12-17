@@ -321,7 +321,7 @@ export function DropPanel({ files, onSendFiles, onRemove, onRetry, onRetryAll, c
           Drop files here, or <span className="text-primary underline underline-offset-2">browse</span>
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Up to 50 MB per file · 80 MB total per session · they go straight to the other devices in
+          Up to 50 MB per file and 80 MB total per session. They go straight to the other devices in
           this session
         </p>
         <input
@@ -349,7 +349,7 @@ export function DropPanel({ files, onSendFiles, onRemove, onRetry, onRetryAll, c
           <ClipboardPaste className="size-4" aria-hidden="true" /> Paste
         </Button>
         <p className="max-w-sm text-xs text-muted-foreground">
-          Paste files copied to your clipboard — screenshots included.
+          Paste files copied to your clipboard, screenshots included.
         </p>
       </div>
 
@@ -395,7 +395,7 @@ export function DropPanel({ files, onSendFiles, onRemove, onRetry, onRetryAll, c
             {formatBytes(totalBytes)} · in {doneElapsed}
           </span>
           <span className="font-normal text-positive/80">
-            Save anything you need — files vanish when the session ends.
+            Save anything you need; files vanish when the session ends.
           </span>
         </div>
       )}

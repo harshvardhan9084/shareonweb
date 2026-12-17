@@ -59,7 +59,7 @@ function mimeLabel(t: string): string {
   return t || 'unknown'
 }
 
-const CHECKER = 'repeating-conic-gradient(#e7e5e4 0% 25%, #fafaf9 0% 50%) 0 0 / 16px 16px'
+const CHECKER = 'repeating-conic-gradient(var(--muted) 0% 25%, var(--background) 0% 50%) 0 0 / 16px 16px'
 
 const CHIP_ON =
   'inline-flex min-h-11 items-center rounded-full border border-primary bg-primary px-4 text-sm font-medium text-primary-foreground'
@@ -139,10 +139,10 @@ const MODE_LABELS: Record<BlendMode, string> = {
 
 /** One honest line per mode, said where the choice is made. */
 const MODE_NOTES: Record<BlendMode, string> = {
-  multiply: 'Multiplies the channels — white areas vanish, colors darken toward ink.',
-  screen: 'The inverse of multiply — black areas vanish, colors lighten toward the lightest layer.',
-  overlay: 'Darkens or lightens around the base midtones — shadows deepen, highlights lift.',
-  difference: 'Keeps the absolute channel difference — identical aligned areas turn black.',
+  multiply: 'Multiplies the channels: white areas vanish, colors darken toward ink.',
+  screen: 'The inverse of multiply: black areas vanish, colors lighten toward the lightest layer.',
+  overlay: 'Darkens or lightens around the base midtones; shadows deepen, highlights lift.',
+  difference: 'Keeps the absolute channel difference; identical aligned areas turn black.',
   lighten: 'Keeps the lighter of the two channels at every pixel.',
   darken: 'Keeps the darker of the two channels at every pixel.',
 }
@@ -193,10 +193,10 @@ export function ImageBlendTool() {
       setError(null)
       const list = files.filter(isImage)
       if (!list.length) {
-        setError('None of those files is an image this tool can read — drop a PNG, JPEG, WebP, GIF or BMP.')
+        setError('None of those files is an image this tool can read; drop a PNG, JPEG, WebP, GIF or BMP.')
         return
       }
-      if (files.length > 1) setError('Each slot takes one image — only the first file was used.')
+      if (files.length > 1) setError('Each slot takes one image; only the first file was used.')
       const f = list[0]
       let loaded: LoadedImage
       try {
@@ -204,7 +204,7 @@ export function ImageBlendTool() {
       } catch (e) {
         if (e instanceof Error && e.message.startsWith('too-large:')) {
           setError(
-            `${f.name} is ${e.message.slice(10)} MP — the cap here is 100 MP, because decoding and canvas work happen in this tab's memory.`,
+            `${f.name} is ${e.message.slice(10)} MP; the cap here is 100 MP, because decoding and canvas work happen in this tab's memory.`,
           )
         } else {
           setError('This browser could not decode that image.')
@@ -222,10 +222,10 @@ export function ImageBlendTool() {
       setError(null)
       const list = files.filter(isImage)
       if (!list.length) {
-        setError('None of those files is an image this tool can read — drop a PNG, JPEG, WebP, GIF or BMP.')
+        setError('None of those files is an image this tool can read; drop a PNG, JPEG, WebP, GIF or BMP.')
         return
       }
-      if (files.length > 1) setError('Each slot takes one image — only the first file was used.')
+      if (files.length > 1) setError('Each slot takes one image; only the first file was used.')
       const f = list[0]
       let loaded: LoadedImage
       try {
@@ -235,7 +235,7 @@ export function ImageBlendTool() {
       } catch (e) {
         if (e instanceof Error && e.message.startsWith('too-large:')) {
           setError(
-            `${f.name} is ${e.message.slice(10)} MP — the cap here is 100 MP, because decoding and canvas work happen in this tab's memory.`,
+            `${f.name} is ${e.message.slice(10)} MP; the cap here is 100 MP, because decoding and canvas work happen in this tab's memory.`,
           )
         } else {
           setError('This browser could not decode that image.')
@@ -445,7 +445,7 @@ export function ImageBlendTool() {
       if (old) URL.revokeObjectURL(old)
     } catch {
       if (myRun !== proofRunRef.current) return
-      setProofError('Live render could not complete with these settings — the images may be too large for this device.')
+      setProofError('Live render could not complete with these settings; the images may be too large for this device.')
     } finally {
       if (myRun === proofRunRef.current) setProofBusy(false)
     }
@@ -467,7 +467,7 @@ export function ImageBlendTool() {
           setCopiedUri(true)
           window.setTimeout(() => setCopiedUri(false), 1600)
         } else {
-          toast.error('Copy failed — the data URI may be too large for the clipboard. Save the file instead.')
+          toast.error('Copy failed; the data URI may be too large for the clipboard. Save the file instead.')
         }
       })
     }
@@ -500,11 +500,11 @@ export function ImageBlendTool() {
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{slot.file.name}</p>
             <p className="text-xs text-muted-foreground">
-              {slot.bitmap.width}×{slot.bitmap.height} · {formatBytes(slot.file.size)} · {mimeLabel(slot.file.type)}
+              {slot.bitmap.width}×{slot.bitmap.height}, {formatBytes(slot.file.size)}, {mimeLabel(slot.file.type)}
             </p>
             {slot.downscaled && (
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Downscaled from the source to fit the work cap — output uses this size.
+                Downscaled from the source to fit the work cap; output uses this size.
               </p>
             )}
             <Button
@@ -528,7 +528,7 @@ export function ImageBlendTool() {
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <p className="mb-2 flex items-center gap-2 text-sm font-medium">
-            <ImageIcon className="size-4 text-primary" aria-hidden="true" /> Base image (A) — sets the result size
+            <ImageIcon className="size-4 text-primary" aria-hidden="true" /> Base image (A), sets the result size
           </p>
           {slotA ? (
             slotCard('a')
@@ -539,7 +539,7 @@ export function ImageBlendTool() {
                 accept="image/*"
                 multiple={false}
                 title="Drop the base image"
-                hint="The blend happens in this image's frame — over 12 MP it is downscaled first."
+                hint="The blend happens in this image's frame; over 12 MP it is downscaled first."
               />
               <div className="mt-2">
                 <Button variant="secondary" className="min-h-11" onClick={() => makeSample('a')} data-testid="image-blend-sample-a">
@@ -551,7 +551,7 @@ export function ImageBlendTool() {
         </div>
         <div>
           <p className="mb-2 flex items-center gap-2 text-sm font-medium">
-            <Layers className="size-4 text-primary" aria-hidden="true" /> Layer image (B) — cover-cropped to A
+            <Layers className="size-4 text-primary" aria-hidden="true" /> Layer image (B), cover-cropped to A
           </p>
           {slotB ? (
             slotCard('b')
@@ -562,7 +562,7 @@ export function ImageBlendTool() {
                 accept="image/*"
                 multiple={false}
                 title="Drop the layer image"
-                hint="Scaled and center-cropped to cover the base frame — over 100 MP it is refused."
+                hint="Scaled and center-cropped to cover the base frame; over 100 MP it is refused."
               />
               <div className="mt-2">
                 <Button variant="secondary" className="min-h-11" onClick={() => makeSample('b')} data-testid="image-blend-sample-b">
@@ -631,7 +631,7 @@ export function ImageBlendTool() {
                 ))}
               </div>
               {settings.format === 'image/png' ? (
-                <p className="mt-2 text-xs text-muted-foreground">PNG is lossless — no quality slider applies.</p>
+                <p className="mt-2 text-xs text-muted-foreground">PNG is lossless; no quality slider applies.</p>
               ) : (
                 <div className="mt-2">
                   <Label htmlFor="image-blend-quality">Quality: {settings.quality}%</Label>
@@ -652,7 +652,7 @@ export function ImageBlendTool() {
 
           <p aria-live="polite" data-testid="image-blend-proof-status" className="mt-3 text-xs text-muted-foreground">
             {!slotB
-              ? 'Drop a layer image to blend — the result renders once both slots are filled.'
+              ? 'Drop a layer image to blend; the result renders once both slots are filled.'
               : proofBusy
                 ? 'Rendering the blend with your current settings…'
                 : proofMeta
@@ -677,10 +677,10 @@ export function ImageBlendTool() {
         <div className="mt-4 rounded-xl border bg-card p-4" role="status" data-testid="image-blend-result">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-sm font-medium">Result — ready to save</p>
+              <p className="text-sm font-medium">Result: ready to save</p>
               <p aria-live="polite" data-testid="image-blend-result-meta" className="mt-0.5 text-xs text-muted-foreground">
-                {proofMeta.width}×{proofMeta.height} · {formatBytes1Local(proofMeta.bytes)} ·{' '}
-                {MIME_EXT[settings.format].toUpperCase()} · {proofMeta.name}
+                {proofMeta.width}×{proofMeta.height}, {formatBytes1Local(proofMeta.bytes)},{' '}
+                {MIME_EXT[settings.format].toUpperCase()}, {proofMeta.name}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -697,22 +697,22 @@ export function ImageBlendTool() {
               </Button>
             </div>
           </div>
-          <div className="mt-3 overflow-hidden rounded-lg border" style={{ background: CHECKER }}>
+          <div className="mt-3 overflow-hidden" style={{ background: CHECKER }}>
             <img
               src={proofUrl}
-              alt={`Blended result — ${proofMeta.width}×${proofMeta.height} pixels`}
+              alt={`Blended result (${proofMeta.width}×${proofMeta.height} pixels)`}
               className="block max-h-96 w-full object-contain"
             />
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            The download is the exact file this card renders — same pixels, same bytes. The layer was
+            The download is the exact file this card renders: same pixels, same bytes. The layer was
             cover-cropped into the base frame, so the result is always the base&rsquo;s size
             {aW > 0 ? ` (${aW}×${aH})` : ''}.
           </p>
         </div>
       )}
 
-      <PrivacyStrip detail="Blending runs entirely in this browser's Canvas engine — the images never upload and everything runs on this device. Your settings stay in this browser (sow-imageblend-settings-v1); your images never do." />
+      <PrivacyStrip detail="Blending runs entirely in this browser's Canvas engine; the images never upload and everything runs on this device. Your settings stay in this browser (sow-imageblend-settings-v1); your images never do." />
     </div>
   )
 }

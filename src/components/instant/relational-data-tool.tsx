@@ -546,7 +546,7 @@ export function RelationalDataTool() {
                 Try a seed
               </Button>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">The same seed always yields the same rows — the hash decides everything.</p>
+            <p className="mt-1 text-xs text-muted-foreground">The same seed always yields the same rows. The hash decides everything.</p>
           </div>
           <div>
             <div className="flex items-center justify-between">
@@ -586,7 +586,7 @@ export function RelationalDataTool() {
 
         {overBudget ? (
           <p role="alert" data-testid="relational-data-guard" className="mt-4 text-sm text-destructive">
-            that sheet would be 20k+ rows — dial the counts down (root {rootCount} × children {children} would be{' '}
+            that sheet would be 20k+ rows. Dial the counts down (root {rootCount} × children {children} would be{' '}
             {expectedTotal.toLocaleString('en-US')} rows).
           </p>
         ) : (
@@ -595,14 +595,14 @@ export function RelationalDataTool() {
           </p>
         )}
 
-        <PrivacyStrip detail="Rows come from a seeded PRNG (FNV-1a + mulberry32) running in this tab — nothing is fetched or uploaded. Only the dataset choice, the two sliders and the export mode persist in this browser as sow-relationaldata-settings-v1; the tool never stores the data itself, everything runs in this tab." />
+        <PrivacyStrip detail="Rows come from a seeded PRNG (FNV-1a + mulberry32) running in this tab; nothing is fetched or uploaded. Only the dataset choice, the two sliders and the export mode persist in this browser as sow-relationaldata-settings-v1; the tool never stores the data itself, everything runs in this tab." />
       </div>
 
       {generated && stats && (
         <>
           <p data-testid="relational-data-stats" role="status" aria-live="polite" className="text-sm text-muted-foreground">
-            {stats.map((s) => `${s.name} ${s.rows.toLocaleString('en-US')}`).join(' · ')}
-            {' '}— generated in {mounted ? `${generated.ms.toFixed(1)} ms` : '…'}
+            {stats.map((s) => `${s.name} ${s.rows.toLocaleString('en-US')}`).join('; ')}
+            {' '}, generated in {mounted ? `${generated.ms.toFixed(1)} ms` : '…'}
           </p>
 
           {exportMode !== 'csv' && outputText && (

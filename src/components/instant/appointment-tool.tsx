@@ -257,7 +257,7 @@ function inviteText(b: Booking, tz: string): string {
     `Confirming our ${b.title.toLowerCase()} on ${prettyDate(b.date)}, ${b.start}–${end}${zoneBit}.`,
     b.place ? `Where: ${b.place}` : '',
     '',
-    'A calendar invite is attached — accept it and your calendar will do the reminding.',
+    'A calendar invite is attached. Accept it and your calendar will do the reminding.',
   ].filter(Boolean).join('\n')
 }
 
@@ -426,7 +426,7 @@ export function AppointmentTool() {
           setCopied(b.id)
           window.setTimeout(() => setCopied(null), 1500)
         },
-        () => toast.error('Copy failed — select and copy manually'),
+        () => toast.error('Copy failed. Select and copy manually'),
       )
     },
     [tz],
@@ -461,7 +461,7 @@ export function AppointmentTool() {
             </span>
           ))}
           {state.services.length === 0 && (
-            <p className="text-xs text-muted-foreground">No services yet — add one below.</p>
+            <p className="text-xs text-muted-foreground">No services yet. Add one below.</p>
           )}
         </div>
         <div className="mt-3 flex flex-wrap items-end gap-2">
@@ -511,7 +511,7 @@ export function AppointmentTool() {
                 {tzOptions.map((z) => (
                   <option key={z} value={z}>
                     {z}
-                    {z === deviceTz ? ' — your device' : ''}
+                    {z === deviceTz ? ' (your device)' : ''}
                   </option>
                 ))}
               </select>
@@ -539,19 +539,19 @@ export function AppointmentTool() {
         <p className="mt-3 text-xs text-muted-foreground">
           {service
             ? date
-              ? `Free ${service.name.toLowerCase()} slots on ${prettyDate(date)} — pick one, then press Book.`
-              : `Free ${service.name.toLowerCase()} slots below — pick one, then press Book.`
+              ? `Free ${service.name.toLowerCase()} slots on ${prettyDate(date)}. Pick one, then press Book.`
+              : `Free ${service.name.toLowerCase()} slots below. Pick one, then press Book.`
             : 'Add a service first.'}
           {tz && (
             <span className="mt-1 block">
-              Working hours are read in <strong>{tz}</strong>{tzAbbr ? ` (${tzAbbr})` : ''} — the numbers on the
+              Working hours are read in <strong>{tz}</strong>{tzAbbr ? ` (${tzAbbr})` : ''}, and the numbers on the
               slots are {tz} wall times, not your device's. Switching to Auto reads them in your device's zone
               and reinterprets every existing booking the same way.
             </span>
           )}
           {service && buffer > 0 && (
             <span id="ap-buffer-hint" className="mt-1 block">
-              A {buffer}-minute buffer is kept free between bookings — back-to-back slots are spaced
+              A {buffer}-minute buffer is kept free between bookings; back-to-back slots are spaced
               {' '}{service.minutes + buffer} minutes apart, and each event's padded range blocks the slots around it.
             </span>
           )}
@@ -585,7 +585,7 @@ export function AppointmentTool() {
         )}
         {service && slots.length === 0 && (
           <p className="mt-3 text-xs text-muted-foreground">
-            No slots fit in those hours — check the open/close times and the service length.
+            No slots fit in those hours. Check the open/close times and the service length.
           </p>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -610,7 +610,7 @@ export function AppointmentTool() {
         </div>
         <div className="mt-3 space-y-2">
           {upcoming.length === 0 && (
-            <p className="text-xs text-muted-foreground">No bookings yet. Pick a slot above — the client gets the invite, your calendar gets the event.</p>
+            <p className="text-xs text-muted-foreground">No bookings yet. Pick a slot above; the client gets the invite, your calendar gets the event.</p>
           )}
           {upcoming.map((b) => (
             <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-background px-3 py-2">
@@ -656,14 +656,14 @@ export function AppointmentTool() {
 
       <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
         What the Timezone select actually changes: slot and agenda labels gain the zone's short name;
-        the .ics exports convert each event from {tz || 'the device zone'} wall time to UTC — computed with
-        that zone's offset on the event's own date, so daylight saving is handled per booking — while Auto
+        the .ics exports convert each event from {tz || 'the device zone'} wall time to UTC, computed with
+        that zone's offset on the event's own date, so daylight saving is handled per booking. Auto
         keeps the old floating-time .ics (the importing device's zone decides); Google Calendar links add
         &amp;ctz={tz || '(none in Auto)'} so Google reads the times in that zone; invite text names the zone.
         Bookings store plain wall times, so changing the zone reinterprets every existing booking in it.
       </p>
 
-      <PrivacyStrip detail="Services, working hours and bookings live in this browser's localStorage on this device. The calendar links and .ics files are generated locally — no booking server, no client data sent anywhere." />
+      <PrivacyStrip detail="Services, working hours and bookings live in this browser's localStorage on this device. The calendar links and .ics files are generated locally: no booking server, no client data sent anywhere." />
     </div>
   )
 }

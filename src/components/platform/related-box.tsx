@@ -58,7 +58,7 @@ export function RelatedBox({
               <span className="flex items-center gap-2 text-sm font-medium leading-snug">
                 {l.label}
                 {l.badge && (
-                  <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground">
+                  <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-xs font-normal text-muted-foreground">
                     {l.badge}
                   </span>
                 )}

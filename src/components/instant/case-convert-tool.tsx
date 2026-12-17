@@ -156,7 +156,7 @@ function buildRows(text: string, tokens: string[], trim: boolean): CaseRow[] {
       value:
         tokens.length === 0
           ? '0 words'
-          : `${tokens.length} word${tokens.length === 1 ? '' : 's'} — ${tokens.join(' · ')}`,
+          : `${tokens.length} word${tokens.length === 1 ? '' : 's'}: ${tokens.join(', ')}`,
     },
   ]
 }
@@ -232,7 +232,7 @@ export function CaseConvertTool() {
 
       <div>
         <div className="mb-1.5 flex items-center gap-1">
-          <Label htmlFor="case-convert-input">Input — names, labels, headings, anything</Label>
+          <Label htmlFor="case-convert-input">Input: names, labels, headings, anything</Label>
           <PasteButton target="the case converter" onPaste={setText} />
         </div>
         <Textarea
@@ -240,14 +240,14 @@ export function CaseConvertTool() {
           data-testid="case-convert-input"
           value={draft.text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Paste a name or sentence — the grid below rebuilds live as you type."
+          placeholder="Paste a name or sentence; the grid below rebuilds live as you type."
           aria-label="Text to convert between cases"
           className="min-h-28 text-sm"
         />
       </div>
 
       <div className="space-y-1.5">
-        <p className="text-xs font-medium text-muted-foreground">Token split — the ground truth every row below is built from:</p>
+        <p className="text-xs font-medium text-muted-foreground">Token split (the ground truth every row below is built from):</p>
         <div className="flex flex-wrap items-center gap-1.5" data-testid="case-convert-chips" role="status" aria-live="polite">
           {tokens.length === 0 ? (
             <span className="text-xs text-muted-foreground">the tokens appear here as you type</span>
@@ -272,11 +272,11 @@ export function CaseConvertTool() {
         (route66mapper → route_66_mapper); lower→upper is a hump; the last capital of an acronym run starts a new word
         when two or more lowercase letters follow (XMLHttp → xml_http), while a single trailing lowercase stays with the
         run (URLs stays urls); a bare &quot;i&quot; before two or more capitals rides with them (parseiOS →
-        parse_iOS). With no dictionary, a glued acronym like HELLOworld reads HELL|Oworld — the chips make every split
+        parse_iOS). With no dictionary, a glued acronym like HELLOworld reads HELL|Oworld; the chips make every split
         visible so you can check it. Digit handling: runs like 66 never split.
       </p>
 
-      <PrivacyStrip detail="Every case is computed in this tab as you type — the text never leaves this page. Your text autosaves to this browser only (a localStorage draft, sow-case-convert-draft-v1) and the two tokenizer toggles in sow-case-convert-settings-v1; Clear wipes the draft." />
+      <PrivacyStrip detail="Every case is computed in this tab as you type, and the text never leaves this page. Your text autosaves to this browser only (a localStorage draft, sow-case-convert-draft-v1) and the two tokenizer toggles in sow-case-convert-settings-v1; Clear wipes the draft." />
     </div>
   )
 }

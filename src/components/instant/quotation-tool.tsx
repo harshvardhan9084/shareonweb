@@ -460,7 +460,7 @@ export function QuotationTool() {
               <div className="flex justify-between border-t pt-1.5 font-semibold"><dt>Grand total</dt><dd>{money(math.total, symbol)}</dd></div>
             </dl>
             <p className="mt-2 text-xs text-muted-foreground">
-              Discount first, then tax on the discounted base — the order every accountant expects.
+              Discount first, then tax on the discounted base, the order every accountant expects.
             </p>
           </div>
 
@@ -478,7 +478,7 @@ export function QuotationTool() {
               {savedOpen && (
                 <div className="mt-3 space-y-2">
                   {saved.length === 0 && (
-                    <p className="text-xs text-muted-foreground">Nothing saved yet — press “Save quote” to keep one.</p>
+                    <p className="text-xs text-muted-foreground">Nothing saved yet. Press “Save quote” to keep one.</p>
                   )}
                   {saved.map((q) => (
                     <div key={q.id} className="flex items-center justify-between gap-2 rounded-lg border bg-background px-3 py-2">
@@ -521,11 +521,11 @@ export function QuotationTool() {
               </div>
               <div className="mt-5 grid gap-4 text-xs sm:grid-cols-2">
                 <div>
-                  <p className="font-semibold uppercase tracking-wide text-muted-foreground">From</p>
+                  <p className="font-semibold text-muted-foreground">From</p>
                   <p className="mt-1 whitespace-pre-line leading-relaxed text-foreground/90">{seller || '—'}</p>
                 </div>
                 <div>
-                  <p className="font-semibold uppercase tracking-wide text-muted-foreground">Quote for</p>
+                  <p className="font-semibold text-muted-foreground">Quote for</p>
                   <p className="mt-1 whitespace-pre-line leading-relaxed text-foreground/90">{buyer || '—'}</p>
                 </div>
               </div>
@@ -580,7 +580,7 @@ export function QuotationTool() {
                 {/* amountToWords returns null past the table's reach — an
                     honest notice beats silently wrong words on a document */}
                 {totalWords === null
-                  ? `Amount in words: words unavailable above ${indian ? '₹9,99,99,99,99,999' : '9,007,199,254,740,991'} — the grand total above is authoritative.`
+                  ? `Amount in words: words unavailable above ${indian ? '₹9,99,99,99,99,999' : '9,007,199,254,740,991'}. The grand total above is authoritative.`
                   : `Amount in words: ${totalWords}`}
               </p>
               {(notes || terms) && (
@@ -607,7 +607,7 @@ export function QuotationTool() {
                     math.discountValue > 0 ? `Discount: -${money(math.discountValue, symbol)}` : '',
                     math.tax > 0 ? `${taxLabel || 'Tax'} (${taxRate}%): ${money(math.tax, symbol)}` : '',
                     `GRAND TOTAL: ${money(math.total, symbol)}`,
-                    `In words: ${totalWords ?? 'unavailable — total exceeds the words table; the figure above is authoritative'}`,
+                    `In words: ${totalWords ?? 'unavailable. Total exceeds the words table; the figure above is authoritative'}`,
                     '', notes, terms,
                   ].filter(Boolean).join('\n')
                   downloadBlob(new Blob([text], { type: 'text/plain' }), `quotation-${(number || 'draft').replace(/\s+/g, '-')}${clientName ? `-${clientName.toLowerCase().replace(/\s+/g, '-')}` : ''}.txt`)
@@ -621,7 +621,7 @@ export function QuotationTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="The quote is composed, calculated and printed entirely in this tab; the saved-quotes list lives in this browser's localStorage. Nothing is uploaded anywhere — the client never sees a server." />
+      <PrivacyStrip detail="The quote is composed, calculated and printed entirely in this tab; the saved-quotes list lives in this browser's localStorage. Nothing is uploaded anywhere. The client never sees a server." />
     </div>
   )
 }

@@ -20,7 +20,6 @@ import { rankApps } from '@/lib/search-engine'
 import { POSTS } from '@/lib/blog'
 import { looksLikeSessionCode, formatCode } from '@/lib/code'
 import { fetchSession } from '@/lib/api'
-import { SITE_NAME } from '@/lib/site'
 import { cn, humanError } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
@@ -130,7 +129,7 @@ function ToolHitCard({ app, query }: { app: AppDef; query: string }) {
               isSession
                 ? 'Live session between devices'
                 : isServerAssisted
-                  ? 'One step runs on the server — the tool page says what is sent'
+                  ? 'One step runs on the server. The tool page says what is sent'
                   : 'Runs on this device'
             }
           >
@@ -254,9 +253,6 @@ export function SearchView({ query }: { query: string }) {
 
   return (
     <article className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-        Search · {SITE_NAME}
-      </p>
       <h1 className="mt-2 font-display text-[clamp(1.9rem,4vw,2.6rem)] font-semibold leading-tight tracking-[-0.02em]">
         {trimmed ? (
           <>
@@ -272,7 +268,7 @@ export function SearchView({ query }: { query: string }) {
       <p aria-live="polite" className="sr-only">
         {trimmed
           ? weakMatch
-            ? `No close match for the query — showing ${total} nearest results instead`
+            ? `No close match for the query, showing ${total} nearest results instead`
             : `${total} result${total === 1 ? '' : 's'}: ${liveTools.length} tool${liveTools.length === 1 ? '' : 's'}, ${themes.length} ${themes.length === 1 ? 'category' : 'categories'}, ${posts.length} read${posts.length === 1 ? '' : 's'}`
           : ''}
       </p>
@@ -314,7 +310,7 @@ export function SearchView({ query }: { query: string }) {
       {!trimmed && (
         <div className="mt-5 max-w-xl">
           <p className="text-sm text-muted-foreground">
-            Results show up here as I match my catalog — try one of these:
+            Results show up here as I match my catalog. Try one of these:
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {SEED_QUERIES.map((seed) => (
@@ -342,7 +338,7 @@ export function SearchView({ query }: { query: string }) {
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold">
-              That looks like a session code — <span className="font-mono">{codeHit}</span>
+              That looks like a session code: <span className="font-mono">{codeHit}</span>
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
               Codes start with a number. If someone shared this with you, join straight in.
@@ -371,7 +367,7 @@ export function SearchView({ query }: { query: string }) {
           </p>
           <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
             The catalog grows around real intentions, and this one just landed
-            on my desk — if I build a tool for it, it shows up here. Until
+            on my desk. If I build a tool for it, it shows up here. Until
             then, everything already on the shelf is a tap away.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
@@ -398,7 +394,7 @@ export function SearchView({ query }: { query: string }) {
             Nothing matches “{trimmed}” closely.
           </p>
           <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
-            What follows is the nearest of my catalog, not a real match — I would
+            What follows is the nearest of my catalog, not a real match. I would
             rather show that gap honestly than dress up the hit count. Try a job
             the tools actually serve:
           </p>
@@ -541,7 +537,7 @@ export function SearchView({ query }: { query: string }) {
 
       {trimmed && total > 0 && (
         <p className="mt-8 text-xs text-muted-foreground">
-          Not what you needed? Any result can be requested, too —{' '}
+          Not what you needed? Any result can be requested, too:{' '}
           <a
             {...spaAnchorProps('/feature-request', () => navigate({ name: 'feature-request' }))}
             className="font-medium text-foreground underline decoration-primary/50 underline-offset-4 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-ring"

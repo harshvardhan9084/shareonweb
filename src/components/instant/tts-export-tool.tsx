@@ -365,7 +365,7 @@ export function TtsExportTool() {
         </div>
         {tooManyChunks && (
           <p role="alert" className="mt-2 text-sm text-destructive">
-            This text would need more than {TTS_MAX_CHUNKS} speech chunks — trim it or split it
+            This text would need more than {TTS_MAX_CHUNKS} speech chunks. Trim it or split it
             into two runs.
           </p>
         )}
@@ -381,7 +381,7 @@ export function TtsExportTool() {
             <SelectContent>
               {VOICES.map((v) => (
                 <SelectItem key={v.id} value={v.id}>
-                  {v.id} — {v.word}
+                  {v.id}: {v.word}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -410,19 +410,19 @@ export function TtsExportTool() {
         </div>
         <p className="pb-2 text-xs text-muted-foreground">
           Voice and speed are remembered in this browser; the text itself never is. Quality varies
-          by language — these voices are the gateway&apos;s speech packs.
+          by language. These voices are the gateway&apos;s speech packs.
         </p>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <TtsRunButton onClick={() => void run()} running={running} disabled={!ready} />
         <span className="text-xs text-muted-foreground">
-          One run takes the whole text — up to {TTS_TEXT_CAP.toLocaleString()} characters.
+          One run takes the whole text, up to {TTS_TEXT_CAP.toLocaleString()} characters.
         </span>
       </div>
       {running && (
         <p role="status" data-testid="tts-export-progress" className="mt-2 text-xs text-muted-foreground">
-          Each paragraph takes a few seconds — the counter on the button is real elapsed time;
+          Each paragraph takes a few seconds. The counter on the button is real elapsed time;
           there is no percent to fake. The file assembles here when the last chunk lands.
         </p>
       )}
@@ -433,11 +433,11 @@ export function TtsExportTool() {
           <AudioResult
             blob={result.blob}
             filename={`tts-${voice}.wav`}
-            note={`Generated audio, ${result.chunks} chunk${result.chunks === 1 ? '' : 's'} — decoded and assembled into one WAV in this tab, ${formatDuration(result.duration)} of speech.`}
+            note={`Generated audio, ${result.chunks} chunk${result.chunks === 1 ? '' : 's'}: decoded and assembled into one WAV in this tab, ${formatDuration(result.duration)} of speech.`}
             testId="tts-export-result"
           />
           <p className="mt-2 text-xs text-muted-foreground" data-testid="tts-export-via">
-            Via {meta?.model ?? voice} — the AI gateway
+            Via {meta?.model ?? voice}, the AI gateway
           </p>
         </div>
       )}

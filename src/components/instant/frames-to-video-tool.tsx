@@ -157,7 +157,7 @@ export function FramesToVideoTool() {
       setFrames([])
       setFrameSize(null)
       setDroppedCount(0)
-      setError(`Pick at least ${MIN_FRAMES} images — a video needs a sequence.`)
+      setError(`Pick at least ${MIN_FRAMES} images; a video needs a sequence.`)
       return
     }
     const kept = list.slice(0, MAX_FRAMES)
@@ -176,7 +176,7 @@ export function FramesToVideoTool() {
           maxH = Math.max(maxH, h)
           decoded.push({ src, file })
         } catch {
-          setError(`${file.name} could not be decoded in this tab — it was skipped.`)
+          setError(`${file.name} could not be decoded in this tab; it was skipped.`)
         }
       }
       if (decoded.length < MIN_FRAMES) {
@@ -195,7 +195,7 @@ export function FramesToVideoTool() {
         const canvas = letterbox(src, W, H)
         releaseSource(src)
         if (!canvas) {
-          setError(`${file.name} could not be composited — the canvas was unavailable.`)
+          setError(`${file.name} could not be composited; the canvas was unavailable.`)
           continue
         }
         built.push({
@@ -207,7 +207,7 @@ export function FramesToVideoTool() {
       setFrames(built)
       setFrameSize({ w: W, h: H })
     } catch {
-      setError('The images could not be normalized in this tab — try fewer or smaller files.')
+      setError('The images could not be normalized in this tab; try fewer or smaller files.')
     } finally {
       setNormalizing(false)
     }
@@ -218,7 +218,7 @@ export function FramesToVideoTool() {
     const totalBytes = frames.reduce((acc, f) => acc + f.bytes.length, 0)
     if (totalBytes > MAX_INPUT_BYTES) {
       setResult(null)
-      setError(`The frame set totals ${formatBytes(totalBytes)} — ${MAX_INPUT_LINE}`)
+      setError(`The frame set totals ${formatBytes(totalBytes)}: ${MAX_INPUT_LINE}`)
       return
     }
     setError('')
@@ -232,7 +232,7 @@ export function FramesToVideoTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}. Reload the page and try again; the engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -255,12 +255,12 @@ export function FramesToVideoTool() {
       setResult({
         blob: res.blob,
         filename: `${frames.length}-frames-video.mp4`,
-        note: `${frames.length} letterboxed frames at ${duration}s each — ${(duration * frames.length).toFixed(1)}s video. Re-encoded (x264 CRF 20) for player compatibility.`,
+        note: `${frames.length} letterboxed frames at ${duration}s each: ${(duration * frames.length).toFixed(1)}s video. Re-encoded (x264 CRF 20) for player compatibility.`,
       })
     } catch (e) {
       if (consumeCancelled()) {
         setEngineStatus('idle')
-        setError('Canceled — the engine reloads on the next run.')
+        setError('Canceled; the engine reloads on the next run.')
       } else {
         setError(e instanceof Error ? e.message : 'processing failed')
       }
@@ -284,7 +284,7 @@ export function FramesToVideoTool() {
           accept="image/*"
           multiple
           title="Drop 2–50 images to build a video"
-          hint="PNG, JPEG, WebP or GIF frames — normalized and encoded on this device"
+          hint="PNG, JPEG, WebP or GIF frames, normalized and encoded on this device"
         />
 
         {normalizing && (
@@ -297,10 +297,10 @@ export function FramesToVideoTool() {
           <div role="status" className="flex flex-col gap-2" data-testid="frames-to-video-sheet">
             <p className="text-xs text-muted-foreground" data-testid="frames-to-video-framecount">
               {frames.length} frames on one {frameSize.w}×{frameSize.h} canvas
-              {droppedCount > 0 ? ` (${droppedCount} dropped past the 50-frame cap)` : ''} — images are letterboxed to one frame
+              {droppedCount > 0 ? ` (${droppedCount} dropped past the 50-frame cap)` : ''}. Images are letterboxed to one frame
               size; the sheet you see is the frame you get.
             </p>
-            <div className="flex gap-2 overflow-x-auto rounded-lg border bg-muted/30 p-2">
+            <div className="flex gap-2 overflow-x-auto bg-muted/30 p-2">
               {frames.slice(0, PROOF_COUNT).map((f, i) => (
                 // data-URL thumbnails rendered inline — not served images
                 <img
@@ -362,7 +362,7 @@ export function FramesToVideoTool() {
           )}
           {frames.length > 0 && !busy && (
             <p className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Images className="h-3.5 w-3.5" aria-hidden="true" /> Full re-encode at CRF 20 — one PNG per frame goes into the engine.
+              <Images className="h-3.5 w-3.5" aria-hidden="true" /> Full re-encode at CRF 20: one PNG per frame goes into the engine.
             </p>
           )}
         </div>
@@ -381,7 +381,7 @@ export function FramesToVideoTool() {
         />
       )}
 
-      <PrivacyStrip detail="Decoding, letterboxing and the encode run on your CPU in this tab via ffmpeg.wasm — the images never upload, only the per-frame duration is stored (sow-framestovideo-settings-v1, never the files), and the engine (~32 MB) is fetched once from this site, then cached." />
+      <PrivacyStrip detail="Decoding, letterboxing and the encode run on your CPU in this tab via ffmpeg.wasm; the images never upload, only the per-frame duration is stored (sow-framestovideo-settings-v1, never the files), and the engine (~32 MB) is fetched once from this site, then cached." />
     </div>
   )
 }

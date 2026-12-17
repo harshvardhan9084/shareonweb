@@ -47,7 +47,7 @@ const DRAFT_KEY = 'sow-calendar-link-v1'
 
 /** Prefilled sample event so the tool shows real links on first visit. */
 const SAMPLE_EVENT: CalendarDraft = {
-  title: 'Design review — mobile app v2',
+  title: 'Design review, mobile app v2',
   start: '2027-03-09T10:00',
   end: '2027-03-09T11:00',
   location: 'Room 4, or meet.example.com/design-review',
@@ -237,30 +237,30 @@ export function CalendarLinkTool() {
       if (end.trim() !== '' && !e) return { ok: false, reason: 'The end date is not a complete date yet.' }
       if (!e) {
         e = s
-        notes.push('No end date given — a single-day event is assumed.')
+        notes.push('No end date given, so a single-day event is assumed.')
       } else if (e.getTime() < s.getTime()) {
         const first = s
         s = e
         e = first
-        notes.push('The end date was before the start — the two were swapped so the event has positive length.')
+        notes.push('The end date was before the start; the two were swapped so the event has positive length.')
       }
       // All-day ends are EXCLUSIVE: the day after the last event day.
       return { ok: true, notes, start: s, end: e, endPlusOne: new Date(e.getTime() + MS_PER_DAY) }
     }
     let s = parseLocalDateTime(start)
-    if (!s) return { ok: false, reason: 'The start time is incomplete — pick both date and time.' }
+    if (!s) return { ok: false, reason: 'The start time is incomplete; pick both date and time.' }
     let e = end.trim() === '' ? null : parseLocalDateTime(end)
-    if (end.trim() !== '' && !e) return { ok: false, reason: 'The end time is incomplete — pick both date and time.' }
+    if (end.trim() !== '' && !e) return { ok: false, reason: 'The end time is incomplete; pick both date and time.' }
     if (!e) {
       e = new Date(s.getTime() + MS_PER_HOUR)
-      notes.push('No end time given — a one-hour event is assumed.')
+      notes.push('No end time given, so a one-hour event is assumed.')
     } else if (e.getTime() < s.getTime()) {
       const first = s
       s = e
       e = first
-      notes.push('The end time was earlier than the start — the two were swapped so the event has positive length.')
+      notes.push('The end time was earlier than the start; the two were swapped so the event has positive length.')
     } else if (e.getTime() === s.getTime()) {
-      notes.push('Start and end are identical — this generates a zero-length event.')
+      notes.push('Start and end are identical, so this generates a zero-length event.')
     }
     return { ok: true, notes, start: s, end: e, endPlusOne: new Date(e.getTime() + MS_PER_DAY) }
   }, [title, start, end, allDay])
@@ -459,7 +459,7 @@ export function CalendarLinkTool() {
             <div className="rounded-xl border border-dashed bg-muted/30 p-8 text-center">
               <p className="text-sm font-medium">Give the event a title and a start time</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Links and the .ics file appear here the moment both are set — Load sample brings back the demo event.
+                Links and the .ics file appear here the moment both are set. Load sample brings back the demo event.
               </p>
             </div>
           )}
@@ -532,7 +532,7 @@ export function CalendarLinkTool() {
         </p>
       </div>
 
-      <PrivacyStrip detail="The event details stay in this tab: links are assembled in page memory, the .ics is generated on click, and nothing is sent anywhere. What does persist is a draft in this browser's localStorage (key sow-calendar-link-v1) — it survives a reload, stays on this device, and Clear all wipes it; Load sample restores the demo event." />
+      <PrivacyStrip detail="The event details stay in this tab: links are assembled in page memory, the .ics is generated on click, and nothing is sent anywhere. What does persist is a draft in this browser's localStorage (key sow-calendar-link-v1); it survives a reload, stays on this device, and Clear all wipes it; Load sample restores the demo event." />
     </div>
   )
 }

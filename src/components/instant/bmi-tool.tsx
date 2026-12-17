@@ -38,11 +38,11 @@ const DEFAULTS = {
 }
 
 const ACTIVITY = [
-  { label: 'Sedentary — desk job, little exercise', mult: 1.2 },
-  { label: 'Light — 1–3 workouts a week', mult: 1.375 },
-  { label: 'Moderate — 3–5 workouts a week', mult: 1.55 },
-  { label: 'Active — 6–7 workouts a week', mult: 1.725 },
-  { label: 'Very active — hard daily training', mult: 1.9 },
+  { label: 'Sedentary: desk job, little exercise', mult: 1.2 },
+  { label: 'Light: 1–3 workouts a week', mult: 1.375 },
+  { label: 'Moderate: 3–5 workouts a week', mult: 1.55 },
+  { label: 'Active: 6–7 workouts a week', mult: 1.725 },
+  { label: 'Very active: hard daily training', mult: 1.9 },
 ]
 
 interface Band { max: number; name: string }
@@ -103,7 +103,7 @@ export function BmiTool() {
     const heightM = units === 'metric' ? Number(cm) / 100 : (Number(ft) * 12 + Number(inch)) * 0.0254
     const weightKg = units === 'metric' ? Number(kg) : Number(lb) * 0.45359237
     if (!(ageN >= 2 && ageN <= 120) || !(heightM > 0.5 && heightM < 2.6) || !(weightKg > 10 && weightKg < 500)) {
-      return { ok: false as const, msg: 'Enter a real height, weight and age — the formulas only make sense inside human ranges.' }
+      return { ok: false as const, msg: 'Enter a real height, weight and age. The formulas only make sense inside human ranges.' }
     }
     const bmi = weightKg / (heightM * heightM)
     const healthyLo = 18.5 * heightM * heightM
@@ -143,12 +143,12 @@ export function BmiTool() {
         // + hip < neck for female) — a NaN defeats both range tests, so it
         // must be rejected as implausible explicitly or it would render.
         if (navy !== null && (!Number.isFinite(navy) || navy < 2 || navy > 70)) {
-          navyErr = 'Those measurements give an implausible result — check the numbers.'
+          navyErr = 'Those measurements give an implausible result. Check the numbers.'
           navy = null
         }
       }
     } else if (neck.trim() || waist.trim()) {
-      navyErr = 'Measurements look too small to be real — check them.'
+      navyErr = 'Measurements look too small to be real. Check them.'
     }
     // Deurenberg estimate from BMI
     const deurenberg = 1.2 * bmi + 0.23 * ageN - 10.8 * (sex === 'male' ? 1 : 0) - 5.4
@@ -215,7 +215,7 @@ export function BmiTool() {
         )}
 
         <div className="mt-4 border-t pt-4">
-          <p className="text-sm font-medium">Body-fat measurements (optional) — {units === 'imperial' ? 'in' : 'cm'}</p>
+          <p className="text-sm font-medium">Body-fat measurements (optional): {units === 'imperial' ? 'in' : 'cm'}</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             <NumField id="bmi-neck" label="Neck circumference" unit={units === 'imperial' ? 'in' : 'cm'} value={neck} onChange={(v) => set({ neck: v })} />
             <NumField id="bmi-waist" label="Waist circumference" unit={units === 'imperial' ? 'in' : 'cm'} value={waist} onChange={(v) => set({ waist: v })} />
@@ -237,7 +237,7 @@ export function BmiTool() {
           </select>
         </div>
 
-        <PrivacyStrip detail="Every formula runs in this tab from the numbers you typed — nothing is sent anywhere. The unit system, sex, age, measurements and activity level are saved only in this browser (sow-bmi-settings-v1); Clear all resets them." />
+        <PrivacyStrip detail="Every formula runs in this tab from the numbers you typed; nothing is sent anywhere. The unit system, sex, age, measurements and activity level are saved only in this browser (sow-bmi-settings-v1); Clear all resets them." />
       </div>
 
       {!r.ok ? (
@@ -268,11 +268,11 @@ export function BmiTool() {
 
           {/* Calories */}
           <div className="rounded-xl border bg-card p-4 sm:p-5">
-            <h2 className="text-sm font-semibold">Calories — BMR and daily targets</h2>
+            <h2 className="text-sm font-semibold">Calories: BMR and daily targets</h2>
             <p className="mt-1 text-xs text-muted-foreground">BMR: Mifflin-St Jeor (10·kg + 6.25·cm − 5·age {sex === 'male' ? '+ 5' : '− 161'}); TDEE = BMR × activity</p>
             <div className="mt-3 grid gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
               <Stat label="BMR (at rest)" value={`${Math.round(r.bmr)} kcal`} />
-              <Stat primary label={`TDEE (${ACTIVITY[activity].label.split(' — ')[0]})`} value={`${Math.round(r.tdee)} kcal`} sub={`activity ×${ACTIVITY[activity].mult}`} />
+              <Stat primary label={`TDEE (${ACTIVITY[activity].label.split(':')[0]})`} value={`${Math.round(r.tdee)} kcal`} sub={`activity ×${ACTIVITY[activity].mult}`} />
               <Stat label="Mild loss (−0.25 kg/wk)" value={`${Math.round(r.tdee - 250)} kcal`} sub="TDEE − 250" />
               <Stat label="Loss (−0.5 kg/wk)" value={`${Math.round(r.tdee - 500)} kcal`} sub="TDEE − 500" />
               <Stat label="Gain (+0.5 kg/wk)" value={`${Math.round(r.tdee + 500)} kcal`} sub="TDEE + 500" />
@@ -281,7 +281,7 @@ export function BmiTool() {
 
           {/* Ideal weight */}
           <div className="rounded-xl border bg-card p-4 sm:p-5">
-            <h2 className="text-sm font-semibold">Ideal weight — four published formulas</h2>
+            <h2 className="text-sm font-semibold">Ideal weight: four published formulas</h2>
             <p className="mt-1 text-xs text-muted-foreground">They disagree with each other; that disagreement is worth seeing, not hiding.</p>
             <div className="mt-3 grid gap-2.5 sm:grid-cols-4">
               {Object.entries(r.ideal).map(([name, kgVal]) => (
@@ -292,7 +292,7 @@ export function BmiTool() {
 
           {/* Body fat */}
           <div className="rounded-xl border bg-card p-4 sm:p-5">
-            <h2 className="text-sm font-semibold">Body fat — two estimates</h2>
+            <h2 className="text-sm font-semibold">Body fat: two estimates</h2>
             <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
               {r.navy !== null ? (
                 <Stat label="US Navy circumference method" value={`${r.navy.toFixed(1)} %`} sub={sex === 'male' ? 'from neck, waist and height' : 'from neck, waist, hips and height'} />
@@ -302,7 +302,7 @@ export function BmiTool() {
                   <p className="mt-1 text-sm text-destructive">{r.navyErr || 'Enter neck and waist measurements above to compute it.'}</p>
                 </div>
               )}
-              <Stat label="Deurenberg BMI-based estimate" value={`${r.deurenberg.toFixed(1)} %`} sub="from BMI, age and sex — a rougher population estimate" />
+              <Stat label="Deurenberg BMI-based estimate" value={`${r.deurenberg.toFixed(1)} %`} sub="from BMI, age and sex (a rougher population estimate)" />
             </div>
           </div>
 

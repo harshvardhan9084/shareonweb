@@ -94,7 +94,7 @@ export function VideoToAudioTool() {
     if (!file || busy) return
     if (file.size > MAX_INPUT_BYTES) {
       setResult(null)
-      setError(`That video is ${formatBytes(file.size)} — ${MAX_INPUT_LINE}`)
+      setError(`That video is ${formatBytes(file.size)}; ${MAX_INPUT_LINE}`)
       return
     }
     setError('')
@@ -108,7 +108,7 @@ export function VideoToAudioTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}. Reload the page and try again. The engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -133,16 +133,16 @@ export function VideoToAudioTool() {
           ? `MP3 ${mp3Bitrate} kbps`
           : format === 'm4a'
             ? `M4A AAC ${m4aBitrate} kbps`
-            : 'WAV PCM 16-bit (uncompressed — expect a large file)'
+            : 'WAV PCM 16-bit (uncompressed; expect a large file)'
       setResult({
         blob: res.blob,
         filename: `${baseName(file)}.${format}`,
-        note: `${bitrateNote}. The audio is the video's own track — no source-video quality is involved; duration unchanged.`,
+        note: `${bitrateNote}. The audio is the video's own track. No source-video quality is involved; duration unchanged.`,
       })
     } catch (e) {
       if (consumeCancelled()) {
         setEngineStatus('idle')
-        setError('Canceled — the engine reloads on the next run.')
+        setError('Canceled; the engine reloads on the next run.')
       } else {
         setError(e instanceof Error ? e.message : 'processing failed')
       }
@@ -164,7 +164,7 @@ export function VideoToAudioTool() {
           accept="video/*"
           multiple={false}
           title="Drop a video to pull its audio"
-          hint="MP4, WebM, MOV or MKV — the sound track stays on this device"
+          hint="MP4, WebM, MOV or MKV; the sound track stays on this device"
         />
 
         <VideoProbe file={file} testId="video-to-audio-probe" />
@@ -245,7 +245,7 @@ export function VideoToAudioTool() {
           )}
           {file && !busy && (
             <p className="text-xs text-muted-foreground">
-              {FORMAT_LABEL[format]} {format === 'wav' ? 'keeps every sample uncompressed' : `re-encodes the track at ${format === 'mp3' ? mp3Bitrate : m4aBitrate} kbps`} — the picture is discarded, not converted.
+              {FORMAT_LABEL[format]} {format === 'wav' ? 'keeps every sample uncompressed' : `re-encodes the track at ${format === 'mp3' ? mp3Bitrate : m4aBitrate} kbps`}; the picture is discarded, not converted.
             </p>
           )}
         </div>
@@ -264,7 +264,7 @@ export function VideoToAudioTool() {
         />
       )}
 
-      <PrivacyStrip detail="Extracting runs on your CPU in this tab via ffmpeg.wasm — the video never uploads, only the format and bitrate choices are stored (sow-videotoaudio-settings-v1, never the files), and the engine (~32 MB) is fetched once from this site, then cached." />
+      <PrivacyStrip detail="Extracting runs on your CPU in this tab via ffmpeg.wasm; the video never uploads, only the format and bitrate choices are stored (sow-videotoaudio-settings-v1, never the files), and the engine (~32 MB) is fetched once from this site, then cached." />
     </div>
   )
 }

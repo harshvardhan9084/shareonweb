@@ -17,9 +17,9 @@ export const SCAN_APPS: AppDef[] = [
     category: 'documents',
     status: 'live',
     kind: 'instant',
-    tagline: 'Capture pages with the camera or a photo, straighten the corners and build a PDF — all in this tab.',
+    tagline: 'Capture pages with the camera or a photo, straighten the corners and build a PDF, all in this tab.',
     description:
-      'Point the camera at a page (or drop a photo you already took) and this scanner proposes the page corners with a lightweight on-device detector — and says honestly when it is not confident, leaving the corners for you to drag. The quad is straightened with a real 4-point homography, contrast comes from a percentile auto-levels stretch you can dial, and scanned pages collect into a reorderable multi-page list that pdf-lib turns into a PDF at each page\u2019s own size. The camera feed, every page and the PDF never leave this tab.',
+      'Point the camera at a page (or drop a photo you already took) and this scanner proposes the page corners with a lightweight on-device detector, and says honestly when it is not confident, leaving the corners for you to drag. The quad is straightened with a real 4-point homography, contrast comes from a percentile auto-levels stretch you can dial, and scanned pages collect into a reorderable multi-page list that pdf-lib turns into a PDF at each page\u2019s own size. The camera feed, every page and the PDF never leave this tab.',
     icon: 'file-scan',
     intents: [
       'scan documents with camera online',
@@ -31,13 +31,13 @@ export const SCAN_APPS: AppDef[] = [
       'perspective correct document photo',
     ],
     features: [
-      'Live camera capture or photo drop — the camera releases the moment a frame is grabbed',
+      'Live camera capture or photo drop; the camera releases the moment a frame is grabbed',
       'Honest corner detection: a 160px Sobel scan with a confidence score, misses disclosed, never faked',
       'Draggable corner overlay before every page is used',
       '4-point perspective warp plus a 0–100 auto-levels contrast slider (100 = full stretch)',
       'Multi-page list with reorder and delete, then one page per scan in the PDF',
       'The output line states the page count and file size before you download',
-      'Runs on this device — the PDF is assembled in your browser, nothing uploads',
+      'Runs on this device: the PDF is assembled in your browser, nothing uploads',
     ],
     howItWorks: [
       'Start the camera or drop a photo, and capture the page',
@@ -45,7 +45,7 @@ export const SCAN_APPS: AppDef[] = [
       'Build the multi-page PDF the page list showed you and download it',
     ],
     deviceNote:
-      'Camera access needs the browser\u2019s permission; a refusal is reported with the photo-file fallback offered inline. Low-contrast shots on busy backgrounds may defeat the detector — the corners stay editable either way.',
+      'Camera access needs the browser\u2019s permission; a refusal is reported with the photo-file fallback offered inline. Low-contrast shots on busy backgrounds may defeat the detector, and the corners stay editable either way.',
   },
   {
     id: 'business-card',
@@ -53,9 +53,9 @@ export const SCAN_APPS: AppDef[] = [
     category: 'documents',
     status: 'live',
     kind: 'instant',
-    tagline: 'Photograph a card, read it on this device and hand the parse to an editable form — vCard 3.0 out.',
+    tagline: 'Photograph a card, read it on this device and hand the parse to an editable form: vCard 3.0 out.',
     description:
-      'Capture or pick a card, crop it with a draggable rectangle, and the card\u2019s text is read with the same tesseract.js loader OCR Studio uses — the language model (~10–15 MB, once, then cached) is disclosed before the first run. Honest regex heuristics pick out email, phone, website, a name guess and an organization guess, with everything else landing in an address/notes bucket. Every field lands editable in a form that builds the same RFC 2426-escaped vCard 3.0 the vcard tool writes. Card layouts vary — the tool says so and asks you to check every field.',
+      'Capture or pick a card, crop it with a draggable rectangle, and the card\u2019s text is read with the same tesseract.js loader OCR Studio uses; the language model (~10–15 MB, once, then cached) is disclosed before the first run. Honest regex heuristics pick out email, phone, website, a name guess and an organization guess, with everything else landing in an address/notes bucket. Every field lands editable in a form that builds the same RFC 2426-escaped vCard 3.0 the vcard tool writes. Card layouts vary. The tool says so and asks you to check every field.',
     icon: 'contact',
     intents: [
       'business card scanner online',
@@ -68,12 +68,12 @@ export const SCAN_APPS: AppDef[] = [
     ],
     features: [
       'Camera capture or photo drop, then a draggable crop rectangle with X/Y/W/H fields',
-      'OCR runs on this device — the language model download (~10–15 MB, once) is disclosed before it happens',
+      'OCR runs on this device: the language model download (~10–15 MB, once) is disclosed before it happens',
       'Seven OCR languages; the choice is remembered for next time',
-      'Parsed fields land editable — name, org, email, phone, website, address, note',
+      'Parsed fields land editable: name, org, email, phone, website, address, note',
       'vCard 3.0 download (.vcf) and copy-text, escaped like the vcard tool',
       'Raw OCR text stays visible so you can check the parse against the source',
-      'Runs on this device — the card never uploads',
+      'Runs on this device; the card never uploads',
     ],
     howItWorks: [
       'Capture the card or drop a photo, then crop to the card',
@@ -81,7 +81,7 @@ export const SCAN_APPS: AppDef[] = [
       'Check every parsed field and download the .vcf or copy the text',
     ],
     deviceNote:
-      'Parsing is regex heuristics, not understanding — layouts, mixed lines and stylized fonts all produce wrong guesses, which is why every field is editable and every guess is shown next to the raw text.',
+      'Parsing is regex heuristics, not understanding: layouts, mixed lines and stylized fonts all produce wrong guesses, which is why every field is editable and every guess is shown next to the raw text.',
   },
   {
     id: 'whiteboard-capture',
@@ -89,9 +89,9 @@ export const SCAN_APPS: AppDef[] = [
     category: 'documents',
     status: 'live',
     kind: 'instant',
-    tagline: 'Turn a gray board photo into a clean white one — a flat-field white balance and an optional ink boost.',
+    tagline: 'Turn a gray board photo into a clean white one: a flat-field white balance and an optional ink boost.',
     description:
-      'Photograph the board (or drop a photo) and the cleaner runs one honest pipeline: a flat-field white balance — the board\u2019s own brightness map becomes the white point, so shading and glare cannot hold the board gray — then a light auto-levels pass pins the ink black, and an optional ink-boost curve (off by default) lifts faint markers. A before/after proof shows the exact image the PNG download saves. The photo and the cleaned version never leave this tab.',
+      'Photograph the board (or drop a photo) and the cleaner runs one honest pipeline: a flat-field white balance (the board\u2019s own brightness map becomes the white point, so shading and glare cannot hold the board gray), then a light auto-levels pass pins the ink black, and an optional ink-boost curve (off by default) lifts faint markers. A before/after proof shows the exact image the PNG download saves. The photo and the cleaned version never leave this tab.',
     icon: 'presentation',
     intents: [
       'whiteboard photo cleaner',
@@ -105,10 +105,10 @@ export const SCAN_APPS: AppDef[] = [
     features: [
       'Camera capture or photo drop, cleaned on this device',
       'Flat-field white balance: the board\u2019s own brightness map sets the white point, so gray boards go white across shading',
-      'Optional ink-boost contrast curve, off by default — for faint markers',
+      'Optional ink-boost contrast curve, off by default, for faint markers',
       'Before/after proof with dimensions and file size before download',
       'PNG export through the same encoder the proof showed',
-      'Runs on this device with the Canvas API — no uploads',
+      'Runs on this device with the Canvas API; no uploads',
     ],
     howItWorks: [
       'Capture the board or drop a photo of it',
@@ -116,7 +116,7 @@ export const SCAN_APPS: AppDef[] = [
       'Download the cleaned PNG the proof rendered',
     ],
     deviceNote:
-      'Glare and shadows stay in the photo if the stretch cannot lift them — frame the board squarely and avoid reflections for the cleanest result.',
+      'Glare and shadows stay in the photo if the stretch cannot lift them: frame the board squarely and avoid reflections for the cleanest result.',
   },
 ]
 

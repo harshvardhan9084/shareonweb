@@ -181,7 +181,7 @@ export function VideoRotateTool() {
     if (!file || busy) return
     if (file.size > MAX_INPUT_BYTES) {
       setResult(null)
-      setError(`That video is ${formatBytes(file.size)} — ${MAX_INPUT_LINE}`)
+      setError(`That video is ${formatBytes(file.size)}; ${MAX_INPUT_LINE}`)
       return
     }
     setError('')
@@ -195,7 +195,7 @@ export function VideoRotateTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}. Reload the page and try again. The engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -219,7 +219,7 @@ export function VideoRotateTool() {
       setResult({
         blob: res.blob,
         filename: `${op}-${file.name.replace(/\.[^.]+$/, '') || 'video'}.mp4`,
-        note: `${opLabel(op)} — re-encoded (x264 CRF 20), audio stream-copied. ${op === 'cw' || op === 'ccw' ? 'Output dimensions are transposed (width and height swap).' : 'Output dimensions unchanged.'}`,
+        note: `${opLabel(op)}. Re-encoded (x264 CRF 20), audio stream-copied. ${op === 'cw' || op === 'ccw' ? 'Output dimensions are transposed (width and height swap).' : 'Output dimensions unchanged.'}`,
       })
     } catch (e) {
       if (consumeCancelled()) {
@@ -267,7 +267,7 @@ export function VideoRotateTool() {
                 className="max-h-80 w-auto self-center rounded-lg border bg-black"
               />
               <figcaption className="text-xs text-muted-foreground">
-                Proof frame at {formatTimestamp(scrubT)} — rendered from your file before the encode runs, through the same transform as the export.
+                Proof frame at {formatTimestamp(scrubT)}: rendered from your file before the encode runs, through the same transform as the export.
               </figcaption>
             </figure>
           )}
@@ -295,7 +295,7 @@ export function VideoRotateTool() {
           </div>
           {meta && meta.width > 0 && (
             <p className="mt-1.5 text-xs text-muted-foreground" data-testid="video-rotate-dims">
-              Source {meta.width}×{meta.height} — output{' '}
+              Source {meta.width}×{meta.height}, output{' '}
               {transposed ? `${meta.height}×${meta.width} (transposed)` : `${meta.width}×${meta.height}`}.
             </p>
           )}
@@ -312,7 +312,7 @@ export function VideoRotateTool() {
           )}
           {file && !busy && (
             <p className="text-xs text-muted-foreground">
-              Rotation rewrites the frame geometry, so a re-encode is unavoidable — CRF 20 keeps it visually intact; the audio track is stream-copied untouched.
+              Rotation rewrites the frame geometry, so a re-encode is unavoidable. CRF 20 keeps it visually intact; the audio track is stream-copied untouched.
             </p>
           )}
         </div>

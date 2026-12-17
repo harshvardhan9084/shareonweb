@@ -188,7 +188,7 @@ export function HashTool() {
     if (!file) return
     if (file.size > FILE_CAP) {
       setError(
-        `That file is ${formatBytes(file.size)} — this page caps at 2 GB, the same ceiling as Batch Checksums. Hashing streams in 8 MB chunks, but past 2 GB that is not practical in a browser tab. Use the command line (sha256sum, certutil) for anything bigger.`,
+        `That file is ${formatBytes(file.size)}; this page caps at 2 GB, the same ceiling as Batch Checksums. Hashing streams in 8 MB chunks, but past 2 GB that is not practical in a browser tab. Use the command line (sha256sum, certutil) for anything bigger.`,
       )
       setFileInfo(null)
       return
@@ -198,7 +198,7 @@ export function HashTool() {
     try {
       setDigests(await computeFileDigests(file))
     } catch {
-      setError('Could not read that file — very large files can exceed this device\u2019s memory. Try a smaller one.')
+      setError('Could not read that file; very large files can exceed this device\u2019s memory. Try a smaller one.')
       setFileInfo(null)
     } finally {
       setBusy(false)
@@ -218,7 +218,7 @@ export function HashTool() {
     void navigator.clipboard?.writeText(value).then(() => {
       setCopied(key)
       setTimeout(() => setCopied(null), 1600)
-    }).catch(() => toast.error('Copy failed — select the text and copy manually.'))
+    }).catch(() => toast.error('Copy failed; select the text and copy manually.'))
   }
 
   const expectedNorm = expected.trim().toLowerCase()
@@ -253,7 +253,7 @@ export function HashTool() {
         <DropZone
           onFiles={(f) => void handleFile(f)}
           title="Drop the file to hash"
-          hint="Any file type — ISO, ZIP, APK, whatever the publisher published a checksum for."
+          hint="Any file type: ISO, ZIP, APK, whatever the publisher published a checksum for."
           multiple={false}
         />
       ) : (
@@ -263,7 +263,7 @@ export function HashTool() {
             id="hash-text"
             value={text}
             onChange={(e) => handleText(e.target.value)}
-            placeholder="Paste anything — hashes update as you type"
+            placeholder="Paste anything; hashes update as you type"
             className="mt-2 min-h-28 max-h-64 overflow-y-auto font-mono text-base md:text-sm"
           />
         </div>
@@ -326,11 +326,11 @@ export function HashTool() {
           </div>
 
           {ALGO_META.some((a) => selected.has(a.id)) ? (
-            <ul className="mt-3 divide-y rounded-xl border bg-card">
+            <ul className="mt-3 divide-y">
               {ALGO_META.filter((a) => selected.has(a.id)).map((algo) => (
                 <li key={algo.id} className="flex items-center justify-between gap-3 px-4 py-3" data-testid={`hash-row-${algo.id}`}>
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <p className="text-xs font-semibold text-muted-foreground">
                       {algo.label}
                       <span className="ml-2 font-normal normal-case tracking-normal">{algo.bytes}-byte digest</span>
                     </p>
@@ -344,14 +344,14 @@ export function HashTool() {
               ))}
             </ul>
           ) : (
-            <p className="mt-3 rounded-lg border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
-              No algorithm is selected — tick at least one chip above to compare digests.
+            <p className="mt-3 bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+              No algorithm is selected; tick at least one chip above to compare digests.
             </p>
           )}
 
           {digests.sha512 === null && (
             <p className="mt-2 text-xs text-muted-foreground">
-              SHA-512 needs the whole file in memory at once, so this page computes it only for files up to 64 MB — the other three hash in 8 MB chunks at any size up to the cap.
+              SHA-512 needs the whole file in memory at once, so this page computes it only for files up to 64 MB; the other three hash in 8 MB chunks at any size up to the cap.
             </p>
           )}
 
@@ -374,9 +374,9 @@ export function HashTool() {
                 }
               >
                 {verification === 'match' ? (
-                  <><Check className="size-4" aria-hidden="true" /> Match — the file is exactly what was published.</>
+                  <><Check className="size-4" aria-hidden="true" /> Match: the file is exactly what was published.</>
                 ) : (
-                  <><X className="size-4" aria-hidden="true" /> No match with any of the four hashes. The file differs — do not trust it blindly.</>
+                  <><X className="size-4" aria-hidden="true" /> No match with any of the four hashes. The file differs, so do not trust it blindly.</>
                 )}
               </p>
             )}
@@ -389,7 +389,7 @@ export function HashTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="Only your algorithm choice stays in this browser (sow-hash-settings-v1); what you hash is never stored. Hashing runs on this device — Web Crypto for SHA, a local implementation for MD5 — and the file is never uploaded." />
+      <PrivacyStrip detail="Only your algorithm choice stays in this browser (sow-hash-settings-v1); what you hash is never stored. Hashing runs on this device (Web Crypto for SHA, a local implementation for MD5) and the file is never uploaded." />
     </div>
   )
 }

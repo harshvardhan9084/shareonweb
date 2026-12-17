@@ -116,7 +116,7 @@ function buildStampPlan(pageCount: number, start: number, skipFirst: boolean, ca
 function describeExportError(e: unknown): string {
   const msg = e instanceof Error ? e.message : String(e)
   if (/encrypt/i.test(msg)) {
-    return 'This PDF is encrypted — stamping needs an unlocked file. Remove the password with your desktop PDF app first, then try again.'
+    return 'This PDF is encrypted; stamping needs an unlocked file. Remove the password with your desktop PDF app first, then try again.'
   }
   return `Could not stamp this PDF: ${msg}`
 }
@@ -213,7 +213,7 @@ export function PdfPageNumbersTool() {
       return
     }
     if (pdf.size > PDF_CAP_BYTES) {
-      setPreviewError(`That PDF is ${formatBytes(pdf.size)} — this page caps at 100 MB per PDF, because pdf.js parses the whole document into this tab. Split the file with a desktop tool first.`)
+      setPreviewError(`That PDF is ${formatBytes(pdf.size)}; this page caps at 100 MB per PDF, because pdf.js parses the whole document into this tab. Split the file with a desktop tool first.`)
       return
     }
     setStampError('')
@@ -286,7 +286,7 @@ export function PdfPageNumbersTool() {
       }
       const out = await doc.save()
       const base = f.name.replace(/\.pdf$/i, '') || 'pdf'
-      setStampNote(`Stamped ${plan.labels.length} page${plan.labels.length === 1 ? '' : 's'} onto a fresh copy — downloading ${base}-numbered.pdf.`)
+      setStampNote(`Stamped ${plan.labels.length} page${plan.labels.length === 1 ? '' : 's'} onto a fresh copy; downloading ${base}-numbered.pdf.`)
       downloadBlob(pdfToBlob(out), `${base}-numbered.pdf`)
     } catch (e) {
       setStampError(describeExportError(e))
@@ -312,7 +312,7 @@ export function PdfPageNumbersTool() {
               accept="application/pdf,.pdf"
               multiple={false}
               title="Drop a PDF to stamp page numbers onto it"
-              hint="The preview renders your own first page here; pdf-lib writes the numbers — nothing uploads"
+              hint="The preview renders your own first page here; pdf-lib writes the numbers, so nothing uploads"
               promise="I'll render page 1 into a preview the moment it lands and overlay the stamp exactly where pdf-lib will write it."
               chooseLabel="Choose a PDF"
             />
@@ -373,8 +373,8 @@ export function PdfPageNumbersTool() {
                   'No page gets a stamp with these choices.'
                 ) : (
                   <>
-                    Numbering math: {plan?.labels.length} stamp{plan?.labels.length === 1 ? '' : 's'} — “{firstLabel}” lands on page {firstPage}, the last (“{lastLabel}”) on page {lastPage}, over {plan?.total} counted page{plan?.total === 1 ? '' : 's'}.{' '}
-                    {skipFirst && 'The skipped cover gets NO stamp but still counts toward “of N” totals — with Skip first page on, page 2 of a 10-page file reads “Page 1 of 10”. '}
+                    Numbering math: {plan?.labels.length} stamp{plan?.labels.length === 1 ? '' : 's'}. “{firstLabel}” lands on page {firstPage}, the last (“{lastLabel}”) on page {lastPage}, over {plan?.total} counted page{plan?.total === 1 ? '' : 's'}.{' '}
+                    {skipFirst && 'The skipped cover gets NO stamp but still counts toward “of N” totals: with Skip first page on, page 2 of a 10-page file reads “Page 1 of 10”. '}
                     {cap !== null && `The cap keeps everything after page ${cap} unstamped.`}
                   </>
                 )}
@@ -523,7 +523,7 @@ export function PdfPageNumbersTool() {
           </>
         )}
 
-        <PrivacyStrip detail="pdf.js renders the preview and pdf-lib writes the numbers entirely in this tab — there is no upload code on the page. The control panel remembers your choices in this browser only (sow-pdf-page-numbers-settings-v1); the PDF itself is never stored." />
+        <PrivacyStrip detail="pdf.js renders the preview and pdf-lib writes the numbers entirely in this tab; there is no upload code on the page. The control panel remembers your choices in this browser only (sow-pdf-page-numbers-settings-v1); the PDF itself is never stored." />
       </div>
     </div>
   )

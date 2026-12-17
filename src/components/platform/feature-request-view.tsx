@@ -41,7 +41,7 @@ import {
 const AREAS = [
   'A brand-new tool',
   'Share & sessions (files, text, screens, calls)',
-  'An existing tool — it needs something',
+  'An existing tool that needs something',
   'The keyboard / accessibility',
   'Search & discovery',
   'Something else',
@@ -56,7 +56,7 @@ const PROMISES = [
   {
     icon: HeartHandshake,
     title: 'You get the credit',
-    body: 'Tools that start as requests say so — in the changelog and on the tool page, with your name or handle if you want it there.',
+    body: 'Tools that start as requests say so in the changelog and on the tool page, with your name or handle if you want it there.',
   },
   {
     icon: Clock,
@@ -69,7 +69,7 @@ const related: RelatedEntry[] = [
   {
     href: '/roadmap',
     label: 'The roadmap',
-    note: 'What is planned and what just shipped — your request joins this list the moment it is understood.',
+    note: 'What is planned and what just shipped. Your request joins this list the moment it is understood.',
   },
   {
     href: '/changelog',
@@ -108,7 +108,7 @@ export function FeatureRequestView() {
         window.sessionStorage.removeItem(REPORT_HANDOFF_KEY)
         const parsed = JSON.parse(raw) as { id?: string; name?: string; href?: string }
         if (!parsed?.name) return
-        const existing = 'An existing tool — it needs something'
+        const existing = 'An existing tool that needs something'
         if (AREAS.includes(existing)) setArea(existing)
         setTitle(`Problem in ${parsed.name}`)
         setDetails(
@@ -126,7 +126,7 @@ export function FeatureRequestView() {
     params.set('title', title.trim() ? `[${area}] ${title.trim()}` : `[${area}] Tool request`)
     const body = [
       '## The job I am trying to get done',
-      details.trim() || '(describe it in a line or two — the job matters more than the solution)',
+      details.trim() || '(describe it in a line or two; the job matters more than the solution)',
       '',
       '## What should exist',
       title.trim() || '(one line: the tool or change you are asking for)',
@@ -134,12 +134,12 @@ export function FeatureRequestView() {
       '## Where I need it',
       `- Area: ${area}`,
       `- Device: ${where === 'any' ? 'phone and desktop, whatever works' : where}`,
-      contact.trim() ? `- Reach me at: ${contact.trim()}` : '- Reach me at: (not given — issue replies only)',
+      contact.trim() ? `- Reach me at: ${contact.trim()}` : '- Reach me at: (not given; issue replies only)',
       `- Credit: ${credit ? 'yes, credit me in the changelog' : 'prefer no credit'}`,
       '',
       '## Context',
       `- Filed from: ${SITE_URL}/feature-request`,
-      `- Site: ShareOnWeb — ${LIVE_TOOL_COUNT} free browser tools (instant + live sessions), no accounts`,
+      `- Site: ShareOnWeb, ${LIVE_TOOL_COUNT} free browser tools (instant + live sessions), no accounts`,
     ].join('\n')
     params.set('body', body)
     return `${GITHUB_REPO_URL}/issues/new?${params.toString()}`
@@ -152,7 +152,7 @@ export function FeatureRequestView() {
       setTimeout(() => setCopied(false), 2400)
       toast.success('The ready-to-file request URL is on your clipboard.')
     } catch {
-      toast.error('The clipboard refused — select and copy from the preview instead.')
+      toast.error('The clipboard refused. Select and copy from the preview instead.')
     }
   }
 
@@ -163,7 +163,7 @@ export function FeatureRequestView() {
       wide
       eyebrow="Request a tool or feature"
       title="You ask. I build it."
-      description={`ShareOnWeb is not limited to the ${LIVE_TOOL_COUNT} tools it has today — and it is not limited to the tools I happen to want. I am Harsh Vardhan, I built this site to serve you, and the catalog grows around what you need. Describe the job; the tool follows.`}
+      description={`ShareOnWeb is not limited to the ${LIVE_TOOL_COUNT} tools it has today, and it is not limited to the tools I happen to want. I am Harsh Vardhan, I built this site to serve you, and the catalog grows around what you need. Describe the job; the tool follows.`}
     >
       {/* The three promises — why an ask here is worth 30 seconds. */}
       <div className="grid gap-3 sm:grid-cols-3">
@@ -188,7 +188,7 @@ export function FeatureRequestView() {
             The 30-second ask
           </h2>
           <span className="text-xs text-muted-foreground">
-            one field required — every other field is optional, and none is hidden
+            one field required; every other field is optional, and none is hidden
           </span>
         </div>
 
@@ -196,7 +196,7 @@ export function FeatureRequestView() {
           <div>
             <Label htmlFor="fr-title" className="text-sm">
               What should exist?{' '}
-              <span className="font-medium text-primary">(required — one line)</span>
+              <span className="font-medium text-primary">(required, one line)</span>
             </Label>
             <Input
               id="fr-title"
@@ -210,7 +210,7 @@ export function FeatureRequestView() {
           <div>
             <Label htmlFor="fr-details" className="text-sm">
               The job behind it{' '}
-              <span className="text-muted-foreground">(optional — but this is what I really read)</span>
+              <span className="text-muted-foreground">(optional, but this is what I really read)</span>
             </Label>
             <Textarea
               id="fr-details"
@@ -265,7 +265,7 @@ export function FeatureRequestView() {
                 id="fr-contact"
                 value={contact}
                 onChange={(e) => setContact(e.target.value)}
-                placeholder="Telegram handle, email, or leave it empty — issue replies reach you too"
+                placeholder="Telegram handle, email, or leave it empty. Issue replies reach you too"
                 className="mt-1.5 bg-card"
                 autoComplete="email"
                 maxLength={120}
@@ -280,7 +280,7 @@ export function FeatureRequestView() {
               />
               <span className="text-muted-foreground">
                 Credit me when this ships{' '}
-                <span className="text-muted-foreground/80">(optional — untick to stay unnamed)</span>
+                <span className="text-muted-foreground/80">(optional; untick to stay unnamed)</span>
                 <span className="mt-0.5 block text-xs">
                   I&apos;ll put your name or handle in the changelog entry and on the tool page.
                 </span>
@@ -296,9 +296,9 @@ export function FeatureRequestView() {
             A pre-filled request opens on{' '}
             <span className="font-mono">
               {GITHUB_REPO_URL.replace('https://github.com/', 'github.com/')}
-            </span>{' '}
-            — your words, the area, the device, and this page as context. Review it there and
-            press GitHub&apos;s own submit. No account with me, no email list — just GitHub,
+            </span>
+            : your words, the area, the device, and this page as context. Review it there and
+            press GitHub&apos;s own submit. No account with me, no email list, just GitHub,
             which is free.
           </p>
           <div className="mt-4 flex flex-wrap gap-2.5">
@@ -320,7 +320,7 @@ export function FeatureRequestView() {
           <ProseMeta>
             {ready
               ? undefined
-              : 'Tip: one sentence is enough — I can ask follow-ups on the issue itself.'}
+              : 'Tip: one sentence is enough. I can ask follow-ups on the issue itself.'}
           </ProseMeta>
         </div>
       </div>
@@ -330,20 +330,20 @@ export function FeatureRequestView() {
         <ProseH2>Every tool here started exactly like this</ProseH2>
         <ProseP>
           Nobody asked for &quot;a website with a hundred tools&quot;. Someone needed to get
-          photos and clips from a phone to a laptop without hunting for a USB cable —
-          that became the Share tool. Someone needed to check a PDF before printing it
-          at a shop — that became the viewer. The catalog is not my product list; it is
+          photos and clips from a phone to a laptop without hunting for a USB cable.
+          That became the Share tool. Someone needed to check a PDF before printing it
+          at a shop. That became the viewer. The catalog is not my product list; it is
           a pile of answered requests, mine and other people&apos;s.
         </ProseP>
         <ProseP>
-          So this is the most valuable thing you can give this site — more than a star, more
+          So this is the most valuable thing you can give this site, more than a star, more
           than a share: a described job. Even if you are not sure it makes sense as a tool,
           even if you think someone must have built it already. Try me. The bar is simple: it
           must do the whole job in the browser and keep your data on your device. If your
           request clears it, it gets built, it gets dated, and you get the credit.
         </ProseP>
         <ProseP>
-          And if you would rather just talk it through first — the contact page and Telegram
+          And if you would rather just talk it through first: the contact page and Telegram
           both reach me directly. I read everything myself; there is no team, no queue robot,
           no &quot;we&apos;ll consider it&quot; black hole.
         </ProseP>

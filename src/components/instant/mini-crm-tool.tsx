@@ -310,17 +310,17 @@ export function MiniCrmTool() {
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border bg-card p-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Open pipeline</p>
+          <p className="text-xs font-medium text-muted-foreground">Open pipeline</p>
           <p className="mt-1 font-display text-2xl font-semibold">{money(stats.openValue)}</p>
           <p className="text-xs text-muted-foreground">{stats.openCount} active deal{stats.openCount === 1 ? '' : 's'}</p>
         </div>
         <div className="rounded-xl border bg-card p-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Won</p>
+          <p className="text-xs font-medium text-muted-foreground">Won</p>
           <p className="mt-1 font-display text-2xl font-semibold text-primary">{money(stats.wonValue)}</p>
           <p className="text-xs text-muted-foreground">{stats.wonCount} won deal{stats.wonCount === 1 ? '' : 's'}</p>
         </div>
         <div className="rounded-xl border bg-card p-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Actions</p>
+          <p className="text-xs font-medium text-muted-foreground">Actions</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <Button size="sm" className="h-9 gap-1.5" onClick={() => openForm()}>
               <Plus className="size-4" aria-hidden="true" /> Add deal
@@ -432,7 +432,7 @@ export function MiniCrmTool() {
 
       {/* ------------------------------------------------- the board */}
       <p className="mt-4 text-xs text-muted-foreground">
-        Drag a card onto another stage to move it (desktop mouse or trackpad) — or use the stage dropdown
+        Drag a card onto another stage to move it (desktop mouse or trackpad), or use the stage dropdown
         on each card, which is the keyboard- and touch-friendly path. Both do the same thing; totals and
         the CSV update with either.
       </p>
@@ -462,7 +462,7 @@ export function MiniCrmTool() {
                 isOver && 'border-primary bg-primary/5',
               )}
             >
-              <p className="px-1 pt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground" title={s.hint}>
+              <p className="px-1 pt-1 text-xs font-semibold text-muted-foreground" title={s.hint}>
                 {s.label} · {col.length}
               </p>
               <div
@@ -533,16 +533,16 @@ export function MiniCrmTool() {
       {deals.length === 0 && !formOpen && (
         <div className="mt-4 rounded-xl border border-dashed bg-card p-8 text-center">
           <p className="text-sm font-medium">The pipeline is empty.</p>
-          <p className="mt-1 text-xs text-muted-foreground">Add your first deal — a name is all it takes to start.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Add your first deal: a name is all it takes to start.</p>
         </div>
       )}
 
       <p className={cn('mt-4 text-xs leading-relaxed text-muted-foreground')}>
-        Deals live in this browser&apos;s storage on this device — clearing site data clears them, so export
+        Deals live in this browser&apos;s storage on this device; clearing site data clears them, so export
         the CSV now and then if the list matters. Loading a fresh browser shows the three sample deals;
         delete or overwrite them freely.
       </p>
-      <PrivacyStrip detail="Every deal, note and value stays in this browser's localStorage on this device. Nothing is uploaded, synced or backed up anywhere — the CSV export is the backup." />
+      <PrivacyStrip detail="Every deal, note and value stays in this browser's localStorage on this device. Nothing is uploaded, synced or backed up anywhere; the CSV export is the backup." />
     </div>
   )
 }

@@ -434,7 +434,7 @@ export function TimerTool() {
       {/* ------------------------------------------------------------ clock */}
       <div className={cn('rounded-xl border bg-card p-6 text-center transition-colors sm:p-10', alarmActive && 'animate-pulse border-destructive')}>
         {phaseLabel && (
-          <p className={cn('text-sm font-semibold uppercase tracking-wider', tbPhase === 'work' || phase === 'work' ? 'text-primary' : 'text-muted-foreground')}>
+          <p className={cn('text-sm font-semibold', tbPhase === 'work' || phase === 'work' ? 'text-primary' : 'text-muted-foreground')}>
             {phaseLabel}{mode === 'tabata' && tbPhase !== 'prep' && tbPhase !== 'done' ? ` — round ${tbRound} of ${tbRounds}` : ''}
             {mode === 'pomodoro' ? ` — ${completed} completed` : ''}
           </p>

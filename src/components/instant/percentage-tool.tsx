@@ -105,7 +105,7 @@ export function PercentageTool() {
       }
       case 'share': {
         if (!valid.a || !valid.b) return []
-        if (nb === 0) return [{ label: 'Answer', value: 'undefined', formula: 'Y is 0 — a share of zero cannot be computed' }]
+        if (nb === 0) return [{ label: 'Answer', value: 'undefined', formula: 'Y is 0: a share of zero cannot be computed' }]
         const r = (na / nb) * 100
         return [
           { label: `${na.toLocaleString('en-US')} is this percent of ${nb.toLocaleString('en-US')}`, value: pct(r), formula: `(X ÷ Y) × 100 = (${na} ÷ ${nb}) × 100`, primary: true },
@@ -114,7 +114,7 @@ export function PercentageTool() {
       }
       case 'change': {
         if (!valid.a || !valid.b) return []
-        if (na === 0) return [{ label: 'Answer', value: 'undefined', formula: 'A change from 0 has no meaningful percent — the base is zero' }]
+        if (na === 0) return [{ label: 'Answer', value: 'undefined', formula: 'A change from 0 has no meaningful percent; the base is zero' }]
         const r = ((nb - na) / Math.abs(na)) * 100
         const dir = r > 0 ? 'increase' : r < 0 ? 'decrease' : 'no change'
         return [
@@ -131,7 +131,7 @@ export function PercentageTool() {
         // as the "You pay" answer.
         if (nb > 100) {
           return [
-            { label: 'Answer', value: 'undefined', formula: `A discount over 100% doesn't produce a price — ${nb}% off ${money(na)} computes to ${money(na - save)}` },
+            { label: 'Answer', value: 'undefined', formula: `A discount over 100% doesn't produce a price. ${nb}% off ${money(na)} computes to ${money(na - save)}` },
             { label: 'You would save (context)', value: money(save), formula: `Price × %off ÷ 100 = ${na} × ${nb} ÷ 100` },
           ]
         }
@@ -161,7 +161,7 @@ export function PercentageTool() {
           // the divisor turns negative, which is not a price either. Say so
           // instead of rendering a fake number.
           if (nb <= -100) {
-            return [{ label: 'Answer', value: 'undefined', formula: `A rate of ${nb}% makes the divisor (1 + rate ÷ 100) zero or negative — extraction needs a rate above −100%` }]
+            return [{ label: 'Answer', value: 'undefined', formula: `A rate of ${nb}% makes the divisor (1 + rate ÷ 100) zero or negative. Extraction needs a rate above −100%` }]
           }
           const net = na / (1 + nb / 100)
           const tax = na - net
@@ -180,16 +180,16 @@ export function PercentageTool() {
   }, [mode, a, b, tipRound, taxExtract, na, nb, nSplit])
 
   const labelA: Record<Mode, string> = {
-    of: 'X — the percent',
-    share: 'X — the part',
+    of: 'X: the percent',
+    share: 'X: the part',
     change: 'Old value',
     discount: 'Price',
     tip: 'Bill amount',
     tax: taxExtract ? 'Gross price (tax included)' : 'Net price (before tax)',
   }
   const labelB: Record<Mode, string> = {
-    of: 'Y — the whole',
-    share: 'Y — the whole',
+    of: 'Y: the whole',
+    share: 'Y: the whole',
     change: 'New value',
     discount: '% off',
     tip: 'Tip percent',
@@ -259,7 +259,7 @@ export function PercentageTool() {
 
       {/* results — live region so as-you-type answers are announced */}
       <div className="rounded-xl border bg-card p-4 sm:p-5" aria-live="polite">
-        <h2 className="text-sm font-semibold">Results — tap any card to copy its value</h2>
+        <h2 className="text-sm font-semibold">Results: tap any card to copy its value</h2>
         {rows.length === 0 ? (
           <p className="mt-3 text-sm text-muted-foreground">Fill both fields to see results.</p>
         ) : (

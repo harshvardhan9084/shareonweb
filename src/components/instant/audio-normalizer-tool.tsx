@@ -50,17 +50,17 @@ const TARGETS = [
   {
     value: -16,
     label: '\u221216 LUFS',
-    hint: 'Podcast — the loudness most podcast apps ask for.',
+    hint: 'Podcast: the loudness most podcast apps ask for.',
   },
   {
     value: -14,
     label: '\u221214 LUFS',
-    hint: 'Streaming — what Spotify and YouTube aim for on music and video.',
+    hint: 'Streaming: what Spotify and YouTube aim for on music and video.',
   },
   {
     value: -23,
     label: '\u221223 LUFS',
-    hint: 'Broadcast — the EBU R128 standard for TV in much of Europe.',
+    hint: 'Broadcast: the EBU R128 standard for TV in much of Europe.',
   },
 ] as const
 
@@ -123,9 +123,9 @@ interface RunResult {
 
 function EngineLine({ status, busy }: { status: EngineStatus; busy: boolean }) {
   const line: Record<EngineStatus, string> = {
-    idle: 'Engine not loaded yet — it fetches once (~32 MB), then comes from this device.',
+    idle: 'Engine not loaded yet. It fetches once (~32 MB), then comes from this device.',
     loading: 'Loading the ffmpeg engine…',
-    ready: 'Engine ready — processing happens entirely in this tab.',
+    ready: 'Engine ready. Processing happens entirely in this tab.',
     working: 'Working…',
     error: 'Engine failed to load.',
   }
@@ -146,12 +146,12 @@ function ProgressLine({ progress, label }: { progress: number; label: string }) 
     <div role="status" data-testid="audio-normalizer-progress">
       <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
         <div
-          className="h-full bg-primary transition-[width] duration-200"
-          style={{ width: `${Math.round(progress * 100)}%` }}
+          className="h-full w-full origin-left bg-primary transition-transform duration-200 motion-reduce:transition-none"
+          style={{ transform: `scaleX(${Math.min(Math.max(progress, 0), 1)})` }}
         />
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        {Math.round(progress * 100)}% — single-threaded on your CPU, so long files take real time.
+        {Math.round(progress * 100)}%; single-threaded on your CPU, so long files take real time.
       </p>
       <span className="sr-only">{label}</span>
     </div>
@@ -248,7 +248,7 @@ export function AudioNormalizerTool() {
     if (file.size > MAX_INPUT_BYTES) {
       setResult(null)
       setProof(null)
-      setError(`That audio is ${formatBytes(file.size)} — ${MAX_INPUT_LINE}`)
+      setError(`That audio is ${formatBytes(file.size)}: ${MAX_INPUT_LINE}`)
       return
     }
     const runId = ++runIdRef.current
@@ -265,7 +265,7 @@ export function AudioNormalizerTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}}. Reload the page and try again; the engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -306,12 +306,12 @@ export function AudioNormalizerTool() {
       setResult({
         blob: res.blob,
         filename: `${baseName(file)}-normalized.${format}`,
-        note: `${FORMAT_LABEL[format]} — loudnorm targeted ${target} LUFS with a \u22121.5 dBTP ceiling (LRA 11). Listen before you download.`,
+        note: `${FORMAT_LABEL[format]}: loudnorm targeted ${target} LUFS with a \u22121.5 dBTP ceiling (LRA 11). Listen before you download.`,
       })
     } catch (e) {
       if (consumeCancelled()) {
         setEngineStatus('idle')
-        setNotice('Canceled — the engine reloads on the next run.')
+        setNotice('Canceled. The engine reloads on the next run.')
       } else {
         setError(e instanceof Error ? e.message : 'processing failed')
       }
@@ -335,7 +335,7 @@ export function AudioNormalizerTool() {
           accept={ACCEPT}
           multiple={false}
           title="Drop an audio file to level out"
-          hint="MP3, M4A, WAV, AAC, OGG, FLAC or WebM — the file stays on this device"
+          hint="MP3, M4A, WAV, AAC, OGG, FLAC or WebM. The file stays on this device"
         />
 
         {/* The proof surface: the real decoded input, before anything runs */}
@@ -402,7 +402,7 @@ export function AudioNormalizerTool() {
           )}
           {file && !busy && (
             <p className="text-xs text-muted-foreground">
-              {FORMAT_LABEL[format]} — the same bytes, re-leveled to {target} LUFS on your own CPU.
+              {FORMAT_LABEL[format]}: the same bytes, re-leveled to {target} LUFS on your own CPU.
             </p>
           )}
         </div>
@@ -460,7 +460,7 @@ export function AudioNormalizerTool() {
           </table>
           <p className="mt-2 text-xs text-muted-foreground">
             RMS and peak are decibels relative to full scale (dBFS), measured from the decoded bytes of your
-            actual file and export — not LUFS readings. loudnorm aims at the LUFS target; these numbers show
+            actual file and export, not LUFS readings. loudnorm aims at the LUFS target; these numbers show
             the real direction and size of the change.
             {!proof.after && busy ? ' Measuring the export…' : ''}
             {proof.after === null && !busy ? ' The export could not be decoded for measurement here.' : ''}
@@ -477,7 +477,7 @@ export function AudioNormalizerTool() {
         />
       )}
 
-      <PrivacyStrip detail="Normalizing and encoding run on your CPU in this tab via ffmpeg.wasm — the audio never uploads. Only the loudness target and format are stored (sow-audio-normalizer-settings-v1, never the files), and the engine (~32 MB) is fetched once from this site, then cached." />
+      <PrivacyStrip detail="Normalizing and encoding run on your CPU in this tab via ffmpeg.wasm. The audio never uploads. Only the loudness target and format are stored (sow-audio-normalizer-settings-v1, never the files), and the engine (~32 MB) is fetched once from this site, then cached." />
     </div>
   )
 }

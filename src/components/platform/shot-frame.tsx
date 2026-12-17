@@ -163,7 +163,7 @@ export function ShotQR() {
           7K2-T29
         </p>
         <p className="text-[10px] leading-snug text-muted-foreground">
-          The code rides along on every QR — camera join takes a second.
+          The code rides along on every QR. Camera join takes a second.
         </p>
       </div>
     </div>
@@ -196,7 +196,7 @@ export function ShotSpeed() {
         ))}
       </div>
       <p className="text-[10px] text-muted-foreground">
-        Measured from this tab — nothing stored, no server in the path.
+        Measured from this tab: nothing stored, no server in the path.
       </p>
     </div>
   )

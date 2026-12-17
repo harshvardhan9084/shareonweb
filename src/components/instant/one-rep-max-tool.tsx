@@ -131,7 +131,7 @@ export function OneRepMaxTool() {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-live="polite">
         <div className="rounded-xl border border-primary/40 bg-primary/5 p-4 sm:col-span-2">
-          <p className="text-xs font-medium text-muted-foreground">Consensus 1RM (Epley · Brzycki · Lander averaged)</p>
+          <p className="text-xs font-medium text-muted-foreground">Consensus 1RM (Epley, Brzycki and Lander averaged)</p>
           <p data-testid="orm-consensus" className="mt-1 font-display text-3xl font-semibold tracking-[-0.02em]">
             {valid ? `${fmt(consensus)} ${unit}` : '—'}
           </p>

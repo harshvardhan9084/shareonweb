@@ -27,7 +27,7 @@ const PALETTE: {
   {
     name: 'Signal Green',
     value: '#00866d · oklch(0.553 0.106 173.5)',
-    role: 'The one green — primary actions, links, focus, status, the mark’s connectors, the wordmark, the browser theme color',
+    role: 'The one green: primary actions, links, focus, status, the mark’s connectors, the wordmark, the browser theme color',
     background: '#00866d',
     ink: 'light',
   },
@@ -48,14 +48,14 @@ const PALETTE: {
   {
     name: 'Paper Light',
     value: 'oklch(0.977 0.008 173)',
-    role: 'Tinted neutral surfaces — never pure white',
+    role: 'Tinted neutral surfaces, never pure white',
     background: 'oklch(0.977 0.008 173)',
     ink: 'dark',
   },
   {
     name: 'Paper Dark',
     value: 'oklch(0.16 0.012 173)',
-    role: 'Tinted neutral surfaces — never pure black',
+    role: 'Tinted neutral surfaces, never pure black',
     background: 'oklch(0.16 0.012 173)',
     ink: 'light',
   },
@@ -95,9 +95,9 @@ const FILES = [
 ]
 
 const TYPE: { face: string; role: string; className: string }[] = [
-  { face: 'Bricolage Grotesque', role: 'Display — headings and the wordmark', className: 'font-display text-xl font-semibold tracking-[-0.01em]' },
-  { face: 'Hanken Grotesk', role: 'Body — everything you read', className: 'text-xl' },
-  { face: 'Geist Mono', role: 'Codes — session codes, figures, keys', className: 'font-mono text-xl' },
+  { face: 'Bricolage Grotesque', role: 'Display: headings and the wordmark', className: 'font-display text-xl font-semibold tracking-[-0.01em]' },
+  { face: 'Hanken Grotesk', role: 'Body: everything you read', className: 'text-xl' },
+  { face: 'Geist Mono', role: 'Codes: session codes, figures, keys', className: 'font-mono text-xl' },
 ]
 
 export function PressView() {
@@ -116,7 +116,7 @@ export function PressView() {
           The permanent palette, locked in the design tokens and deduplicated:
           one green, one cyan, one cyan-family tint, one tinted paper family,
           one amber, one red. Six color families, seven swatches, no
-          look-alikes — every color the product renders resolves into exactly
+          look-alikes: every color the product renders resolves into exactly
           one of them. Dark mode brightens within the same hues for contrast;
           the values below are the light-mode source.
         </ProseP>
@@ -139,7 +139,7 @@ export function PressView() {
           ))}
         </div>
         <ProseMeta>
-          Source of truth: <span className="font-mono">src/app/tokens.css</span> — the
+          Source of truth: <span className="font-mono">src/app/tokens.css</span>. The
           swatches above quote it, they do not redefine it. UI chrome reads the same
           file through theme utilities.
         </ProseMeta>
@@ -149,7 +149,7 @@ export function PressView() {
         <ProseH2>The mark</ProseH2>
         <ProseP>
           Six share nodes and a central hub, joined by double lines, form the
-          S+W network; a globe sits at the very center — the nodes in Pool
+          S+W network; a globe sits at the very center: the nodes in Pool
           Cyan, the hub and lines in Signal Green. It is drawn inline in the
           app, so the favicon, the installed-app icon and the in-app mark are
           the same drawing.
@@ -157,13 +157,12 @@ export function PressView() {
         {/* Inline backgrounds here are the palette itself (Mist Tint tile) being
             displayed; every other surface uses tokens. */}
         <div
-          className="flex flex-wrap items-end gap-6 rounded-xl border p-6"
-          style={{ background: '#f2f9fb' }}
+          className="flex flex-wrap items-end gap-6 rounded-xl border bg-[var(--brand-tint)] p-6"
         >
           {SIZES.map((s) => (
             <div key={s.px} className="flex flex-col items-center gap-2">
               <BrandMark className={s.className} />
-              <span className="font-mono text-[11px]" style={{ color: 'oklch(0.215 0.017 173)' }}>
+              <span className="text-xs" style={{ color: 'oklch(0.215 0.017 173)' }}>
                 {s.px}px
               </span>
             </div>
@@ -172,7 +171,7 @@ export function PressView() {
             <span className="flex size-16 items-center justify-center">
               <BrandMark variant="mono" className="size-16" />
             </span>
-            <span className="font-mono text-[11px]" style={{ color: 'oklch(0.215 0.017 173)' }}>
+            <span className="text-xs" style={{ color: 'oklch(0.215 0.017 173)' }}>
               mono
             </span>
           </div>
@@ -216,7 +215,7 @@ export function PressView() {
             'Never split it: “Share On Web” and “ShareOnWeb.com”-style stylings are wrong; the product has no other spelling.',
             'In sentences it keeps its capitals: “ShareOnWeb runs the tools on your device.”',
             'URLs and the repository stay lowercase, as domains are: shareonweb.vercel.app.',
-            'First mention can be expanded once — “ShareOnWeb, a collection of browser tools” — after that the name stands alone.',
+            'First mention can be expanded once (“ShareOnWeb, a collection of browser tools”); after that the name stands alone.',
           ]}
         />
       </div>
@@ -241,8 +240,8 @@ export function PressView() {
       <div className="space-y-4">
         <ProseH2>About the builder</ProseH2>
         <ProseP>
-          ShareOnWeb is built and run by Harsh Vardhan, an independent developer in India —
-          the GitHub profile and the public repo carry every commit. His other product is
+          ShareOnWeb is built and run by Harsh Vardhan, an independent developer in India.
+          The GitHub profile and the public repo carry every commit. His other product is
           <a
             href="https://repeatrank.com"
             target="_blank"
@@ -259,7 +258,7 @@ export function PressView() {
       <div className="space-y-4">
         <ProseH2>Press contact</ProseH2>
         <ProseP>
-          Questions before you publish — or a correction to send? The builder
+          Questions before you publish, or a correction to send? The builder
           answers everything personally; there is no press desk in front of that
           inbox.
         </ProseP>

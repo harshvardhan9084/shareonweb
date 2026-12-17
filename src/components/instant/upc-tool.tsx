@@ -194,13 +194,13 @@ export function UpcTool() {
     if (!digits) return null
     if (invalidChars.length > 0) {
       const list = invalidChars.map(({ ch, pos }) => `position ${pos}: '${ch}'`).join(', ')
-      return `${list} — UPC-A takes digits only.`
+      return `${list}. UPC-A takes digits only.`
     }
     if (digits.length !== 11 && digits.length !== 12) {
       return 'UPC-A is 11 digits plus the computed check digit — 12 with it.'
     }
     if (checkInfo?.state === 'mismatch') {
-      return `Incorrect check digit — position 12 should be ${checkInfo.expected}, not the ${digits[11]} you typed.`
+      return `Incorrect check digit. Position 12 should be ${checkInfo.expected}, not the ${digits[11]} you typed.`
     }
     return null
   }, [digits, invalidChars, checkInfo])
@@ -214,7 +214,7 @@ export function UpcTool() {
     const full = checkInfo?.state === 'compute' || checkInfo?.state === 'verified' ? checkInfo.full : null
     if (!full) return null
     const first = full[0]
-    return NUMBER_SYSTEM[first] ? `Number system ${first} — ${NUMBER_SYSTEM[first]}.` : null
+    return NUMBER_SYSTEM[first] ? `Number system ${first}: ${NUMBER_SYSTEM[first]}.` : null
   }, [checkInfo])
 
   // One options builder shared by the preview and both exports, memoized on
@@ -311,7 +311,7 @@ export function UpcTool() {
       {/* content */}
       <div className="rounded-xl border bg-card p-4 sm:p-5">
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-          <Label htmlFor="upc-digits">Digits to encode — 11 (check computed) or 12 (verified)</Label>
+          <Label htmlFor="upc-digits">Digits to encode: 11 (check computed) or 12 (verified)</Label>
           <div className="flex items-center gap-2">
             <Button
               type="button"
@@ -352,7 +352,7 @@ export function UpcTool() {
         )}
         {checkInfo?.state === 'compute' && (
           <p data-testid="upc-check" className="mt-3 text-sm text-muted-foreground">
-            Check digit: <span className="font-mono font-semibold text-foreground">{checkInfo.check}</span> — the symbol
+            Check digit: <span className="font-mono font-semibold text-foreground">{checkInfo.check}</span>. The symbol
             prints <span className="font-mono text-foreground">{checkInfo.full}</span> as the full 12-digit code
           </p>
         )}
@@ -363,7 +363,7 @@ export function UpcTool() {
           >
             <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>
-              Check digit verified — <span className="font-mono">{checkInfo.full}</span> is a complete 12-digit UPC-A.
+              Check digit verified. <span className="font-mono">{checkInfo.full}</span> is a complete 12-digit UPC-A.
             </span>
           </p>
         )}
@@ -374,7 +374,7 @@ export function UpcTool() {
       <div className="rounded-xl border bg-card p-4 sm:p-5">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <Label htmlFor="upc-scale">Bar scale — {scale} px</Label>
+            <Label htmlFor="upc-scale">Bar scale: {scale} px</Label>
             <Slider
               id="upc-scale"
               min={2}
@@ -387,7 +387,7 @@ export function UpcTool() {
             />
           </div>
           <div>
-            <Label htmlFor="upc-height">Bar height — {height} modules</Label>
+            <Label htmlFor="upc-height">Bar height: {height} modules</Label>
             <Slider
               id="upc-height"
               min={6}
@@ -408,7 +408,7 @@ export function UpcTool() {
               <SelectContent>
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                   <SelectItem key={n} value={String(n)}>
-                    {n}x — {n} px per module
+                    {n}x: {n} px per module
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -465,7 +465,7 @@ export function UpcTool() {
         {lowContrast && (
           <p className="mt-3 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
             <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            Contrast {contrast.toFixed(2)}:1 — below 3:1 scanners may fail to tell the bars apart. Dark bars on a light
+            Contrast {contrast.toFixed(2)}:1. Below 3:1 scanners may fail to tell the bars apart. Dark bars on a light
             background is the safe pair.
           </p>
         )}
@@ -505,7 +505,7 @@ export function UpcTool() {
       </div>
 
       <p className="text-sm leading-relaxed text-muted-foreground">
-        UPC-A is the North American retail checkout standard — 12 digits, with the longer guard bars at each end and the
+        UPC-A is the North American retail checkout standard: 12 digits, with the longer guard bars at each end and the
         center drawn exactly where the standard puts them; scanners read the code through them. EAN-13&apos;s part of the
         world is Barcode Studio&apos;s job; this tool stays with the 12-digit GTIN-12.
       </p>

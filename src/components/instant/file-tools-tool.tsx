@@ -289,7 +289,7 @@ function DropAnywhere({
         const files = Array.from(e.dataTransfer.files)
         if (files.length) onFiles(files)
         else if (e.dataTransfer.types.includes('text/plain')) {
-          toast.info('That was text, not a file — drop files instead of text')
+          toast.info('That was text, not a file. Drop files instead of text')
         }
       }}
     >
@@ -508,7 +508,7 @@ function RenamePreview({
         >
           {conflict.size} name{conflict.size === 1 ? '' : 's'} would be claimed by two
           files at once (highlighted in rose). Adjust the rules so every file keeps a
-          unique name — a ZIP cannot hold two identical names either.
+          unique name. A ZIP cannot hold two identical names either.
         </p>
       )}
       <div tabIndex={0} aria-label="Rename preview table, scrollable" className="fw-scroll max-h-96 overflow-auto rounded-xl border">
@@ -585,7 +585,7 @@ function SplitTab({ active, settings, set }: {
     if (!f) return
     if (f.size > TWO_GB) {
       setError(
-        `“${f.name}” is ${fmtSize(f.size)} — over the 2 GB cap. Splitting runs in this browser tab, and files that big can exhaust a device's memory. Use a desktop tool for anything past the cap.`,
+        `“${f.name}” is ${fmtSize(f.size)} , over the 2 GB cap. Splitting runs in this browser tab, and files that big can exhaust a device's memory. Use a desktop tool for anything past the cap.`,
       )
       return
     }
@@ -597,7 +597,7 @@ function SplitTab({ active, settings, set }: {
         const hex = await sha256Blob(f, (frac) => setHashFrac(frac))
         setHash(hex)
       } catch {
-        setError('Could not hash that file — the browser refused the read. Try a smaller one.')
+        setError('Could not hash that file; the browser refused the read. Try a smaller one.')
         setFile(null)
       } finally {
         setHashing(false)
@@ -624,19 +624,19 @@ function SplitTab({ active, settings, set }: {
 
   const planError = useMemo<string | null>(() => {
     if (!file) return null
-    if (file.size === 0) return 'That file is empty — there is nothing to split.'
+    if (file.size === 0) return 'That file is empty. There is nothing to split.'
     if (by === 'size') {
       if (partSizeNominal < 1) return 'Enter a part size, like 100.'
       const parts = Math.ceil(file.size / partSizeNominal)
       if (parts > MAX_PARTS) {
-        return `That would create ${parts.toLocaleString()} parts — this tool caps at ${MAX_PARTS}. Raise the part size.`
+        return `That would create ${parts.toLocaleString()} parts; this tool caps at ${MAX_PARTS}. Raise the part size.`
       }
       return null
     }
     const n = Number(countValue)
     if (!Number.isInteger(n) || n < 2) return 'Enter a whole number of parts, 2 or more.'
-    if (n > file.size) return `More parts (${n.toLocaleString()}) than bytes in the file (${file.size.toLocaleString()}) — not possible.`
-    if (n > MAX_PARTS) return `That would create ${n.toLocaleString()} parts — this tool caps at ${MAX_PARTS}.`
+    if (n > file.size) return `More parts (${n.toLocaleString()}) than bytes in the file (${file.size.toLocaleString()}); not possible.`
+    if (n > MAX_PARTS) return `That would create ${n.toLocaleString()} parts; this tool caps at ${MAX_PARTS}.`
     return null
   }, [file, by, partSizeNominal, countValue])
 
@@ -694,7 +694,7 @@ function SplitTab({ active, settings, set }: {
             onFiles={pickFile}
             multiple={false}
             title="Drop the file to split"
-            hint="One file. Parts are cut as Blob slices — the bytes are read straight from disk into each download."
+            hint="One file. Parts are cut as Blob slices; the bytes are read straight from disk into each download."
           />
           {error && <ErrorNote>{error}</ErrorNote>}
         </>
@@ -706,7 +706,7 @@ function SplitTab({ active, settings, set }: {
                 <p className="truncate text-sm font-medium">{file.name}</p>
                 <p className="text-xs text-muted-foreground">
                   {fmtSize(file.size)} · {plan ? `${plan.length.toLocaleString()} part${plan.length === 1 ? '' : 's'} planned` : '—'}
-                  {plan && plan.length > 1 && ' · the last part carries the remainder'}
+                  {plan && plan.length > 1 && ', the last part carries the remainder'}
                 </p>
                 {hash && <HashLine hash={hash} />}
               </div>
@@ -717,7 +717,7 @@ function SplitTab({ active, settings, set }: {
             {hashing && (
               <ProgressLine
                 value={hashFrac}
-                status={`Hashing ${file.name} with SHA-256 for the manifest — ${Math.round(hashFrac * 100)}%`}
+                status={`Hashing ${file.name} with SHA-256 for the manifest, ${Math.round(hashFrac * 100)}%`}
               />
             )}
           </div>
@@ -782,7 +782,7 @@ function SplitTab({ active, settings, set }: {
             {planError && <ErrorNote>{planError}</ErrorNote>}
             {plan && plan.length === 1 && (
               <WarnNote>
-                The whole file fits in one part with this size — the single “part” is the
+                The whole file fits in one part with this size: the single “part” is the
                 file itself. Pick a smaller part size to actually split it.
               </WarnNote>
             )}
@@ -839,7 +839,7 @@ function SplitTab({ active, settings, set }: {
           </div>
           {plan && plan.length > 1 && file.size > 512 * 1024 ** 2 && (
             <p className="mt-2 text-xs text-muted-foreground">
-              Packing this ZIP loads every part into the tab's memory — for a file this
+              Packing this ZIP loads every part into the tab's memory; for a file this
               size, the per-part downloads above are the gentler route.
             </p>
           )}
@@ -891,10 +891,10 @@ function MergeTab({ active }: { active: boolean }) {
             if (v.ok) {
               const prev = manifestRef.current
               if (prev && prev.sha256 !== v.manifest.sha256) {
-                nextNotes.push('A second manifest was picked — the first one stays in charge.')
+                nextNotes.push('A second manifest was picked; the first one stays in charge.')
               } else {
                 if (v.manifest.tool !== MANIFEST_TOOL) {
-                  nextNotes.push(`“${f.name}” was not written by File Workshop — its fields are verified the same way anyway.`)
+                  nextNotes.push(`“${f.name}” was not written by File Workshop; its fields are verified the same way anyway.`)
                 }
                 manifestRef.current = v.manifest
                 setManifest(v.manifest)
@@ -903,7 +903,7 @@ function MergeTab({ active }: { active: boolean }) {
               nextNotes.push(`“${f.name}” ignored: ${v.reason}.`)
             }
           } catch {
-            nextNotes.push(`“${f.name}” could not be read as JSON — ignored.`)
+            nextNotes.push(`“${f.name}” could not be read as JSON; ignored.`)
           }
           continue
         }
@@ -952,26 +952,26 @@ function MergeTab({ active }: { active: boolean }) {
           )
         }
         if (parts.length > manifest.parts) {
-          warnings.push(`${parts.length - manifest.parts} extra file(s) beyond the manifest's ${manifest.parts} parts — they will be ignored by the hash check if they don't belong.`)
+          warnings.push(`${parts.length - manifest.parts} extra file(s) beyond the manifest's ${manifest.parts} parts; they will be ignored by the hash check if they don't belong.`)
         }
         return { list, locked, warnings }
       }
       warnings.push(
-        `The picked names do not match the manifest's pattern “${manifest.originalName}.part001 …” — order fell back to natural sort, and the SHA-256 check will settle it.`,
+        `The picked names do not match the manifest's pattern “${manifest.originalName}.part001 …”: order fell back to natural sort, and the SHA-256 check will settle it.`,
       )
     }
     const nums = sorted.map((f) => trailingNumber(f.name))
     const numbered = nums.filter((n): n is number => n !== null)
     if (numbered.length < sorted.length) {
-      warnings.push('Some names carry no number — their position is a best guess from alphabetical order.')
+      warnings.push('Some names carry no number; their position is a best guess from alphabetical order.')
     }
     if (new Set(numbered).size !== numbered.length) {
-      warnings.push('Two files claim the same part number — check the order below.')
+      warnings.push('Two files claim the same part number. Check the order below.')
     }
     if (numbered.length === sorted.length && sorted.length > 0) {
       const min = Math.min(...numbered)
       const max = Math.max(...numbered)
-      if (min !== 1) warnings.push(`The sequence starts at ${min} — earlier part(s) look missing.`)
+      if (min !== 1) warnings.push(`The sequence starts at ${min}; earlier part(s) look missing.`)
       const missing: number[] = []
       for (let n = min; n <= max; n++) if (!numbered.includes(n)) missing.push(n)
       if (missing.length) {
@@ -992,9 +992,9 @@ function MergeTab({ active }: { active: boolean }) {
     !busy && ordered.list.length >= 2 && !manifestCountMismatch && !overCap
 
   const disableReason = manifestCountMismatch
-    ? `The manifest expects ${manifest!.parts} parts — ${ordered.list.length} picked so far.`
+    ? `The manifest expects ${manifest!.parts} parts, ${ordered.list.length} picked so far.`
     : overCap
-      ? `The parts add up to ${fmtSize(totalSize)} — over the 2 GB cap for this tab.`
+      ? `The parts add up to ${fmtSize(totalSize)} , over the 2 GB cap for this tab.`
       : ordered.list.length < 2
         ? 'Pick at least two parts to rejoin.'
         : null
@@ -1018,7 +1018,7 @@ function MergeTab({ active }: { active: boolean }) {
       // Q1 proof: the verdict lands on screen first; the download is its own
       // click below, so the result is visible before anything is saved.
     } catch {
-      setError('Could not read the parts — the browser refused a read. Try fewer or smaller parts.')
+      setError('Could not read the parts; the browser refused a read. Try fewer or smaller parts.')
     } finally {
       setBusy(false)
     }
@@ -1029,7 +1029,7 @@ function MergeTab({ active }: { active: boolean }) {
       <DropZone
         onFiles={addFiles}
         title="Drop the manifest and every part"
-        hint="The .manifest.json locks the order and enables verification; parts alone are sorted by their trailing number. Picks accumulate — add more any time."
+        hint="The .manifest.json locks the order and enables verification; parts alone are sorted by their trailing number. Picks accumulate; add more any time."
       />
       {error && <ErrorNote>{error}</ErrorNote>}
       {notes.map((n, i) => (
@@ -1043,18 +1043,18 @@ function MergeTab({ active }: { active: boolean }) {
               {manifest ? (
                 <>
                   <p className="truncate text-sm font-medium">
-                    Manifest: {manifest.originalName} · {fmtSize(manifest.originalSize)} · {manifest.parts} parts
+                    Manifest: {manifest.originalName}, {fmtSize(manifest.originalSize)}, {manifest.parts} parts
                   </p>
                   <HashLine hash={manifest.sha256} />
                 </>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  No manifest — the restored name comes from the part names and integrity
+                  No manifest: the restored name comes from the part names and integrity
                   cannot be verified.
                 </p>
               )}
               <p className="mt-1 text-xs text-muted-foreground">
-                {parts.length} part{parts.length === 1 ? '' : 's'} picked · {fmtSize(totalSize)} total ·{' '}
+                {parts.length} part{parts.length === 1 ? '' : 's'} picked, {fmtSize(totalSize)} total,{' '}
                 {ordered.locked ? 'order locked by manifest' : 'order from file names'}
               </p>
             </div>
@@ -1107,7 +1107,7 @@ function MergeTab({ active }: { active: boolean }) {
           {busy && (
             <ProgressLine
               value={frac}
-              status={`Streaming SHA-256 over the restored bytes — ${Math.round(frac * 100)}%`}
+              status={`Streaming SHA-256 over the restored bytes, ${Math.round(frac * 100)}%`}
             />
           )}
 
@@ -1133,14 +1133,14 @@ function MergeTab({ active }: { active: boolean }) {
                     <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   )}
                   {result.hashOk
-                    ? 'SHA-256 matches the manifest — restored byte for byte.'
-                    : 'SHA-256 does NOT match the manifest. A part is corrupt, truncated or out of order — do not trust this restore.'}
+                    ? 'SHA-256 matches the manifest, restored byte for byte.'
+                    : 'SHA-256 does NOT match the manifest. A part is corrupt, truncated or out of order; do not trust this restore.'}
                 </p>
               )}
               {result.hashOk === null && result.sizeOk === null && (
                 <p className="flex items-start gap-2 text-sm text-amber-800 dark:text-amber-300">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  No manifest — joined in name order as “{result.restoredName}”
+                  No manifest; joined in name order as “{result.restoredName}”
                   ({fmtSize(result.restoredSize)}). Integrity could not be verified.
                 </p>
               )}
@@ -1236,7 +1236,7 @@ function RenameTab({ active, settings, set }: {
       <DropZone
         onFiles={addFiles}
         title="Drop the files to rename"
-        hint="Picks accumulate. Rules apply to the file name; extensions are kept as-is — the Extension tab handles those."
+        hint="Picks accumulate. Rules apply to the file name; extensions are kept as-is; the Extension tab handles those."
       />
       {files.length > 0 && (
         <>
@@ -1330,7 +1330,7 @@ function RenameTab({ active, settings, set }: {
             )}
           </div>
           <CopiesNote>
-            Applying means downloading copies with the new names{conflicts.length > 0 && ' — fix the rose collisions first, the ZIP button stays off while two files want the same name'}. A
+            Applying means downloading copies with the new names{conflicts.length > 0 && ', fix the rose collisions first; the ZIP button stays off while two files want the same name'}. A
             browser page cannot rename files on disk in place, so the originals stay untouched.
           </CopiesNote>
         </>
@@ -1439,7 +1439,7 @@ function ExtensionTab({ active, settings, set }: {
                 </Label>
               </div>
             </div>
-            {!newExt && <ErrorNote>Type an extension to apply, like webp — dots at the front are fine.</ErrorNote>}
+            {!newExt && <ErrorNote>Type an extension to apply, like webp (dots at the front are fine).</ErrorNote>}
           </div>
 
           <p className="mt-3 text-xs text-muted-foreground" aria-live="polite">
@@ -1463,7 +1463,7 @@ function ExtensionTab({ active, settings, set }: {
             )}
           </div>
           <CopiesNote>
-            A browser cannot modify files on disk in place — applying downloads renamed
+            A browser cannot modify files on disk in place; applying downloads renamed
             copies, and the originals keep their current names and bytes.
           </CopiesNote>
         </>
@@ -1493,7 +1493,7 @@ function keeperListText(groups: DupGroup[], checked: Set<string>): string {
     0,
   )
   const lines: string[] = [
-    'ShareOnWeb File Workshop — duplicate keeper list',
+    'ShareOnWeb File Workshop: duplicate keeper list',
     `Generated ${new Date().toISOString()}`,
     `${groups.length} duplicate group${groups.length === 1 ? '' : 's'} · ${fmtSize(wasted)} in extra copies`,
     '',
@@ -1504,7 +1504,7 @@ function keeperListText(groups: DupGroup[], checked: Set<string>): string {
   groups.forEach((g, i) => {
     const each = g.files[0].size
     lines.push(
-      `Group ${i + 1} — ${g.files.length} copies of ${fmtSize(each)} each${g.partial ? ' · partial-hash verdict (file over 256 MB)' : ''}`,
+      `Group ${i + 1}: ${g.files.length} copies of ${fmtSize(each)} each${g.partial ? ' · partial-hash verdict (file over 256 MB)' : ''}`,
     )
     for (const f of g.files) {
       const isKeeper = f === g.keeper
@@ -1554,7 +1554,7 @@ function DuplicatesTab({ active }: { active: boolean }) {
     setError(null)
     try {
       // 1 — group by exact size; different sizes can never be identical.
-      setStatus('Step 1 of 2 — grouping by exact size…')
+      setStatus('Step 1 of 2: grouping by exact size…')
       const bySize = new Map<number, File[]>()
       for (const f of list) {
         const arr = bySize.get(f.size)
@@ -1571,7 +1571,7 @@ function DuplicatesTab({ active }: { active: boolean }) {
         const keyed = new Map<string, File[]>()
         for (const f of arr) {
           if (!alive()) return
-          setStatus(`Step 1 of 2 — fingerprinting ${done + 1} of ${totalPartial}: ${f.name}`)
+          setStatus(`Step 1 of 2, fingerprinting ${done + 1} of ${totalPartial}: ${f.name}`)
           const h = await partialHashBlob(f)
           keyed.set(h, [...(keyed.get(h) ?? []), f])
           done += 1
@@ -1595,7 +1595,7 @@ function DuplicatesTab({ active }: { active: boolean }) {
         const fulls = new Map<string, File[]>()
         for (const f of cand) {
           if (!alive()) return
-          setStatus(`Step 2 of 2 — hashing ${fullDone + 1} of ${totalFull}: ${f.name}`)
+          setStatus(`Step 2 of 2, hashing ${fullDone + 1} of ${totalFull}: ${f.name}`)
           const h = await sha256Blob(f)
           fulls.set(h, [...(fulls.get(h) ?? []), f])
           fullDone += 1
@@ -1617,7 +1617,7 @@ function DuplicatesTab({ active }: { active: boolean }) {
       setChecked(new Set(result.flatMap((g) => g.files.filter((f) => f !== g.keeper).map(fileKey))))
       setStatus('')
     } catch {
-      if (alive()) setError('Could not read one of the files while hashing — try the batch again without it.')
+      if (alive()) setError('Could not read one of the files while hashing; try the batch again without it.')
     } finally {
       if (alive()) {
         setScanning(false)
@@ -1687,7 +1687,7 @@ function DuplicatesTab({ active }: { active: boolean }) {
       {error && <ErrorNote>{error}</ErrorNote>}
       {files.length === 1 && !scanning && (
         <WarnNote>
-          One file picked — a single file has nothing to compare against. Pick at least two.
+          One file picked: a single file has nothing to compare against. Pick at least two.
         </WarnNote>
       )}
       {files.length > 0 && (
@@ -1704,8 +1704,8 @@ function DuplicatesTab({ active }: { active: boolean }) {
         <div className="mt-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-medium" aria-live="polite">
-              {groups.length} duplicate group{groups.length === 1 ? '' : 's'} · {dupCount} extra
-              cop{dupCount === 1 ? 'y' : 'ies'} · {fmtSize(wastedTotal)} wasted
+              {groups.length} duplicate group{groups.length === 1 ? '' : 's'}, {dupCount} extra
+              cop{dupCount === 1 ? 'y' : 'ies'}, {fmtSize(wastedTotal)} wasted
             </p>
             <Button size="sm" variant="outline" onClick={downloadList}>
               <FileDown className="size-4" aria-hidden="true" /> Download keeper list (.txt)
@@ -1713,8 +1713,8 @@ function DuplicatesTab({ active }: { active: boolean }) {
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
             {checked.size} of {dupCount} extra copies marked · {fmtSize(checkedBytes)} would be freed
-            {ruledOut > 0 && ` · ${ruledOut} same-size lookalike${ruledOut === 1 ? '' : 's'} ruled out by full hash`}
-            {partialGroups > 0 && ` · ${partialGroups} group${partialGroups === 1 ? '' : 's'} judged on the fingerprint only (file over ${fmtSize(FULL_HASH_LIMIT)})`}
+            {ruledOut > 0 && `, ${ruledOut} same-size lookalike${ruledOut === 1 ? '' : 's'} ruled out by full hash`}
+            {partialGroups > 0 && `, ${partialGroups} group${partialGroups === 1 ? '' : 's'} judged on the fingerprint only (file over ${fmtSize(FULL_HASH_LIMIT)})`}
           </p>
 
           <div className="mt-4 space-y-4">
@@ -1726,7 +1726,7 @@ function DuplicatesTab({ active }: { active: boolean }) {
                   </p>
                   {g.partial && (
                     <span className="rounded-full border border-amber-600/40 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300">
-                      likely duplicate — partial hash
+                      likely duplicate, partial hash
                     </span>
                   )}
                 </div>
@@ -1753,7 +1753,7 @@ function DuplicatesTab({ active }: { active: boolean }) {
                           </p>
                         </div>
                         {keeper && (
-                          <span className="shrink-0 text-xs font-medium text-primary">Keeper — oldest copy</span>
+                          <span className="shrink-0 text-xs font-medium text-primary">Keeper (oldest copy)</span>
                         )}
                       </li>
                     )
@@ -1764,7 +1764,7 @@ function DuplicatesTab({ active }: { active: boolean }) {
           </div>
 
           <CopiesNote>
-            The browser cannot delete files on disk — no page can. The keeper list is the
+            The browser cannot delete files on disk; no page can. The keeper list is the
             hand-off: it names the keeper and every copy (with your marks), so the cleanup
             is a manual checklist instead of a guess.
           </CopiesNote>
@@ -1773,7 +1773,7 @@ function DuplicatesTab({ active }: { active: boolean }) {
 
       {!scanning && files.length > 1 && groups.length === 0 && (
         <p className="mt-3 text-sm text-muted-foreground">
-          No duplicates found — every file is unique by size or content hash.
+          No duplicates found: every file is unique by size or content hash.
         </p>
       )}
     </DropAnywhere>
@@ -1861,7 +1861,7 @@ export function FileToolsTool() {
         </TabsContent>
       </Tabs>
 
-      <PrivacyStrip detail="Everything on this page runs on this device: files are read with the browser's File API, split, hashed, renamed and compared inside this tab, and handed back as downloads. There is no upload code at all — the network tab will show nothing but the page itself. Only your operation settings (split sizes, rename rules, letter case, extension ops) persist in this browser as sow-filetools-settings-v1; the picked files are never stored." />
+      <PrivacyStrip detail="Everything on this page runs on this device: files are read with the browser's File API, split, hashed, renamed and compared inside this tab, and handed back as downloads. There is no upload code at all; the network tab will show nothing but the page itself. Only your operation settings (split sizes, rename rules, letter case, extension ops) persist in this browser as sow-filetools-settings-v1; the picked files are never stored." />
 
       <style jsx>{`
         .fw-scroll {

@@ -78,12 +78,12 @@ function parseGroups(raw: string, base: Base): { bytes: number[]; error: string 
   const flush = (): string | null => {
     if (token === '') return null
     if (base === 'hex' && /^0[xX]$/.test(token)) {
-      return 'A group is just "0x" — put hexadecimal digits after the prefix.'
+      return 'A group is just "0x". Put hexadecimal digits after the prefix.'
     }
     const digits = base === 'hex' && /^0[xX]/.test(token) ? token.slice(2) : token
     const value = Number.parseInt(digits, RADIX[base])
     if (Number.isNaN(value)) return `Group "${token}" is not a valid ${label} number.`
-    if (value > 255) return `Group "${token}" is ${value} — larger than one byte (max 255).`
+    if (value > 255) return `Group "${token}" is ${value}, which is larger than one byte (max 255).`
     bytes.push(value)
     token = ''
     return null
@@ -104,8 +104,8 @@ function parseGroups(raw: string, base: Base): { bytes: number[]; error: string 
       token += ch
       continue
     }
-    const hint = base === 'bin' ? ' — binary allows only 0 and 1' : ''
-    return { bytes: [], error: `Position ${i + 1} is '${ch}' — not a valid ${label} digit${hint}.` }
+    const hint = base === 'bin' ? '; binary allows only 0 and 1' : ''
+    return { bytes: [], error: `Position ${i + 1} is '${ch}; not a valid ${label} digit${hint}.` }
   }
   const err = flush()
   if (err) return { bytes: [], error: err }
@@ -224,7 +224,7 @@ export function BinaryTool() {
       const chars = Array.from(v)
       const badIdx = chars.findIndex((c) => (c.codePointAt(0) ?? 0) > 127)
       if (badIdx !== -1) {
-        setError(`Position ${badIdx + 1} is '${chars[badIdx]}' — not ASCII; switch to UTF-8`)
+        setError(`Position ${badIdx + 1} is '${chars[badIdx]}. Not ASCII; switch to UTF-8`)
         setBytes(null)
         return
       }
@@ -255,7 +255,7 @@ export function BinaryTool() {
     if (useEnc === 'ascii') {
       const badIdx = bs.findIndex((b) => b > 127)
       if (badIdx !== -1) {
-        setError(`Byte ${badIdx + 1} is ${bs[badIdx]} (0x${bs[badIdx].toString(16)}) — not ASCII; switch to UTF-8`)
+        setError(`Byte ${badIdx + 1} is ${bs[badIdx]} (0x${bs[badIdx].toString(16)}. Not ASCII; switch to UTF-8`)
         setBytes(null)
         return
       }
@@ -264,7 +264,7 @@ export function BinaryTool() {
       const badAt = utf8BadByte(bs)
       if (badAt !== null) {
         const b = bs[badAt - 1]
-        setError(`Byte ${badAt} (0x${b.toString(16).padStart(2, '0')}) does not fit a valid UTF-8 sequence — the text pane keeps the last value that decoded`)
+        setError(`Byte ${badAt} (0x${b.toString(16).padStart(2, '0')} does not fit a valid UTF-8 sequence; the text pane keeps the last value that decoded`)
         setBytes(null)
         return
       }
@@ -273,7 +273,7 @@ export function BinaryTool() {
     try {
       decoded = new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(bs))
     } catch {
-      setError('Those bytes are not valid UTF-8 — the text pane keeps the last value that decoded.')
+      setError('Those bytes are not valid UTF-8; the text pane keeps the last value that decoded.')
       setBytes(null)
       return
     }
@@ -382,7 +382,7 @@ export function BinaryTool() {
             className="mt-2 min-h-44 max-h-80 overflow-y-auto font-mono text-base md:text-sm"
           />
           <p className="mt-1.5 text-xs text-muted-foreground">
-            Each character becomes one byte group — 2 to 4 groups for accented letters and emoji in UTF-8.
+            Each character becomes one byte group: 2 to 4 groups for accented letters and emoji in UTF-8.
           </p>
         </div>
         <div>
@@ -400,12 +400,12 @@ export function BinaryTool() {
           />
           <p className="mt-1.5 text-xs text-muted-foreground">
             {base === 'hex'
-              ? 'Separators: spaces, commas, line breaks — a 0x prefix on each group is fine too.'
-              : 'Separators: spaces, commas, line breaks — grouping is flexible.'}
+              ? 'Separators: spaces, commas, line breaks; a 0x prefix on each group is fine too.'
+              : 'Separators: spaces, commas, line breaks; grouping is flexible.'}
             {base === 'bin' &&
               (grouping === 'none'
-                ? ' Grouping is off — bytes shown back-to-back, display only. To re-parse, keep the groups separated; a single run longer than one byte is rejected.'
-                : ' Grouped here every ' + (grouping === '4' ? '4' : '8') + ' bits, from the right — display only, the bytes are unchanged and the pane still accepts any separators.')}
+                ? ' Grouping is off: bytes shown back-to-back, display only. To re-parse, keep the groups separated; a single run longer than one byte is rejected.'
+                : ' Grouped here every ' + (grouping === '4' ? '4' : '8') + ' bits, from the right (display only); the bytes are unchanged and the pane still accepts any separators.')}
           </p>
         </div>
       </div>
@@ -416,7 +416,7 @@ export function BinaryTool() {
         </p>
       )}
 
-      <PrivacyStrip detail="The conversion runs in this tab with the browser's own TextEncoder and TextDecoder — nothing you type or paste leaves the page. Both panes autosave on this device (a localStorage draft) so a reload keeps them; Clear all wipes the draft and restores the sample." />
+      <PrivacyStrip detail="The conversion runs in this tab with the browser's own TextEncoder and TextDecoder; nothing you type or paste leaves the page. Both panes autosave on this device (a localStorage draft) so a reload keeps them; Clear all wipes the draft and restores the sample." />
     </div>
   )
 }

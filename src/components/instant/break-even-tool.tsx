@@ -277,7 +277,7 @@ function buildModel(
 
   const rows: TableRow[] = [
     row('50% of break-even', Math.max(0, Math.round(beUnits * 0.5))),
-    row('100% — break-even', beUnits),
+    row('100% (break-even)', beUnits),
     row('150% of break-even', Math.max(0, Math.round(beUnits * 1.5))),
   ]
 
@@ -350,7 +350,7 @@ export function BreakEvenTool() {
       <div className="rounded-xl border bg-card p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <h2 className="text-sm font-semibold">Inputs</h2>
-          <p className="text-xs text-muted-foreground">fixed costs ÷ contribution — everything computes live</p>
+          <p className="text-xs text-muted-foreground">fixed costs ÷ contribution; everything computes live</p>
           <div className="ml-auto flex items-center gap-2">
             <Button type="button" variant="ghost" size="sm" className="min-h-[44px]" data-testid="be-sample" onClick={setSample}>
               Try a sample
@@ -374,13 +374,13 @@ export function BreakEvenTool() {
               step="any"
               value={fixed}
               onChange={(e) => setFixed(e.target.value)}
-              placeholder="Rent, salaries, EMIs — everything that does not care how many you sell"
+              placeholder="Rent, salaries, EMIs: everything that does not care how many you sell"
               aria-label="Fixed costs per month"
               autoComplete="off"
               spellCheck={false}
               className="min-h-[44px] w-full font-mono tabular-nums"
             />
-            <p className="text-xs text-muted-foreground">The floor — charged whether you sell 0 units or 10,000.</p>
+            <p className="text-xs text-muted-foreground">The floor: charged whether you sell 0 units or 10,000.</p>
           </div>
 
           <div className="space-y-1.5">
@@ -418,11 +418,11 @@ export function BreakEvenTool() {
               spellCheck={false}
               className="min-h-[44px] w-full font-mono tabular-nums"
             />
-            <p className="text-xs text-muted-foreground">What one unit costs to make and deliver — it scales with every sale.</p>
+            <p className="text-xs text-muted-foreground">What one unit costs to make and deliver; it scales with every sale.</p>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="be-expected">Expected units sold per month — optional</Label>
+            <Label htmlFor="be-expected">Expected units sold per month (optional)</Label>
             <Input
               id="be-expected"
               data-testid="be-expected"
@@ -456,7 +456,7 @@ export function BreakEvenTool() {
                 </option>
               ))}
             </select>
-            <p className="text-xs text-muted-foreground">A display symbol only — no conversion, no rates.</p>
+            <p className="text-xs text-muted-foreground">A display symbol only; no conversion, no rates.</p>
           </div>
         </div>
       </div>
@@ -465,7 +465,7 @@ export function BreakEvenTool() {
       <div className="rounded-xl border bg-card p-4 sm:p-5" data-testid="be-results" role="status" aria-live="polite">
         {model.kind === 'idle' ? (
           <p className="text-sm text-muted-foreground">
-            Enter a fixed cost, a price and a variable cost above zero — the break-even fills in as you type.
+            Enter a fixed cost, a price and a variable cost above zero; the break-even fills in as you type.
           </p>
         ) : model.kind === 'noBe' ? (
           <div
@@ -474,8 +474,8 @@ export function BreakEvenTool() {
             className="rounded-lg border border-destructive/40 bg-destructive/5 p-3.5 text-sm leading-relaxed text-destructive"
           >
             {model.equal
-              ? 'No break-even exists: price and variable cost are equal — the line never crosses, it only follows.'
-              : `No break-even exists: every unit costs more than it sells for. Each extra unit deepens the loss by ${model.gapText}. Raise the price, cut the variable cost, or sell nothing is not a strategy — reprice.`}
+              ? 'No break-even exists: price and variable cost are equal; the line never crosses, it only follows.'
+              : `No break-even exists: every unit costs more than it sells for. Each extra unit deepens the loss by ${model.gapText}}. Raise the price, cut the variable cost, or sell nothing is not a strategy. Reprice.`}
           </div>
         ) : (
           <>
@@ -490,7 +490,7 @@ export function BreakEvenTool() {
                 <dt className="text-muted-foreground">
                   Break-even point{' '}
                   <span className="text-xs">
-                    ({model.rounded ? `rounded up from ${fmtNum(model.exactBe)}` : 'exact — the division lands whole'})
+                    ({model.rounded ? `rounded up from ${fmtNum(model.exactBe)}` : 'exact (the division lands whole)'})
                   </span>
                 </dt>
                 <dd className="font-mono text-base font-semibold tabular-nums">
@@ -522,7 +522,7 @@ export function BreakEvenTool() {
                     <span className="block text-xs font-normal leading-relaxed text-muted-foreground sm:text-right">
                       {model.expected.mos !== null
                         ? `Sales can fall ${fmtPct(model.expected.mos)}% before profit becomes loss.`
-                        : `Expected sales are below the break-even point — the plan loses ${model.expected.lossText} a month as written.`}
+                        : `Expected sales are below the break-even point. The plan loses ${model.expected.lossText} a month as written.`}
                     </span>
                   </dd>
                 </div>
@@ -533,7 +533,7 @@ export function BreakEvenTool() {
                 data-testid="be-rounding"
                 className="mt-3 rounded-lg border bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground"
               >
-                The exact point is {fmtNum(model.exactBe)} units — you cannot sell two-thirds of a unit, so the honest
+                The exact point is {fmtNum(model.exactBe)} units; you cannot sell two-thirds of a unit, so the honest
                 answer is the next whole unit.
               </p>
             )}
@@ -546,7 +546,7 @@ export function BreakEvenTool() {
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h2 className="text-sm font-semibold">The crossover</h2>
           <p className="text-xs text-muted-foreground">
-            revenue (units × price) against total cost (fixed + units × variable) — money up the side, units along the
+            revenue (units × price) against total cost (fixed + units × variable): money up the side, units along the
             bottom
           </p>
         </div>
@@ -638,7 +638,7 @@ export function BreakEvenTool() {
             </svg>
             <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="h-0.5 w-4 rounded-full bg-[#059669]" /> Revenue
+                <span aria-hidden="true" className="h-0.5 w-4 rounded-full bg-primary" /> Revenue
               </span>
               <span className="flex items-center gap-1.5">
                 <span aria-hidden="true" className="h-0.5 w-4 rounded-full bg-foreground" /> Total cost
@@ -656,7 +656,7 @@ export function BreakEvenTool() {
       {model.kind === 'ok' && (
         <div className="space-y-1.5">
           <p className="text-xs font-medium text-muted-foreground">
-            Around the break-even point — half, at, and half again above it, plus your plan if you gave one:
+            Around the break-even point. Half, at, and half again above it, plus your plan if you gave one:
           </p>
           <div className="overflow-hidden rounded-xl border bg-card" data-testid="be-table">
             <Table>
@@ -686,7 +686,7 @@ export function BreakEvenTool() {
                 ))}
               </TableBody>
               <TableCaption className="px-4 pb-3 text-left text-xs leading-relaxed sm:px-5">
-                At 100% you exactly cover the fixed costs — below it the fixed costs are a loss, above it every unit
+                At 100% you exactly cover the fixed costs. Below it the fixed costs are a loss; above it every unit
                 adds {money2(symbol, model.contribution)}.
               </TableCaption>
             </Table>
@@ -696,11 +696,11 @@ export function BreakEvenTool() {
 
       {/* ------------------------------------------- assumptions + privacy */}
       <p className="text-xs leading-relaxed text-muted-foreground" data-testid="be-assumptions">
-        The model assumes linear pricing, one product and no capacity limits — a first map, not a forecast. Real
+        The model assumes linear pricing, one product and no capacity limits; a first map, not a forecast. Real
         pricing breaks in tiers, variable costs step at volume discounts, and this page does not pretend otherwise.
       </p>
 
-      <PrivacyStrip detail="Runs entirely on this device — the math is division and multiplication computed in this tab as you type. Nothing is stored or sent: there is no localStorage key, and reload resets the fields." />
+      <PrivacyStrip detail="Runs entirely on this device; the math is division and multiplication computed in this tab as you type. Nothing is stored or sent: there is no localStorage key, and reload resets the fields." />
     </div>
   )
 }

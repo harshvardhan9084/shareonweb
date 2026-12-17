@@ -62,10 +62,10 @@ const CURVE_LABEL: Record<Curve, string> = {
 // Plain-language descriptions of the drawn shapes — honest about which way
 // each curve moves, matching the overlay the visitor actually sees.
 const CURVE_HINT: Record<Curve, string> = {
-  tri: 'Linear — an even, straight ramp.',
-  log: 'Logarithmic — rises quickly, then eases off.',
-  exp: 'Exponential — starts slow, then catches up.',
-  qsin: 'Quarter-sine — a smooth quarter wave, gentlest at the ends.',
+  tri: 'Linear: an even, straight ramp.',
+  log: 'Logarithmic: rises quickly, then eases off.',
+  exp: 'Exponential: starts slow, then catches up.',
+  qsin: 'Quarter-sine: a smooth quarter wave, gentlest at the ends.',
 }
 
 const FORMAT_LABEL: Record<FadeFormat, string> = {
@@ -112,9 +112,9 @@ interface RunResult {
 
 function EngineLine({ status, busy }: { status: EngineStatus; busy: boolean }) {
   const line: Record<EngineStatus, string> = {
-    idle: 'Engine not loaded yet — it fetches once (~32 MB), then comes from this device.',
+    idle: 'Engine not loaded yet. It fetches once (~32 MB), then comes from this device.',
     loading: 'Loading the ffmpeg engine…',
-    ready: 'Engine ready — processing happens entirely in this tab.',
+    ready: 'Engine ready. Processing happens entirely in this tab.',
     working: 'Working…',
     error: 'Engine failed to load.',
   }
@@ -135,12 +135,12 @@ function ProgressLine({ progress, label }: { progress: number; label: string }) 
     <div role="status" data-testid="audio-fade-progress">
       <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
         <div
-          className="h-full bg-primary transition-[width] duration-200"
-          style={{ width: `${Math.round(progress * 100)}%` }}
+          className="h-full w-full origin-left bg-primary transition-transform duration-200 motion-reduce:transition-none"
+          style={{ transform: `scaleX(${Math.min(Math.max(progress, 0), 1)})` }}
         />
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        {Math.round(progress * 100)}% — single-threaded on your CPU, so long files take real time.
+        {Math.round(progress * 100)}%; single-threaded on your CPU, so long files take real time.
       </p>
       <span className="sr-only">{label}</span>
     </div>
@@ -287,7 +287,7 @@ export function AudioFadeTool() {
     }
     if (file.size > MAX_INPUT_BYTES) {
       setResult(null)
-      setError(`That audio is ${formatBytes(file.size)} — ${MAX_INPUT_LINE}`)
+      setError(`That audio is ${formatBytes(file.size)}: ${MAX_INPUT_LINE}`)
       return
     }
     const runId = ++runIdRef.current
@@ -303,7 +303,7 @@ export function AudioFadeTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}}. Reload the page and try again; the engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -337,12 +337,12 @@ export function AudioFadeTool() {
       setResult({
         blob: res.blob,
         filename: `${baseName(file)}-faded.${format}`,
-        note: `${FORMAT_LABEL[format]} — fade-in ${di.toFixed(1)} s, fade-out ${dOut.toFixed(1)} s, ${CURVE_LABEL[curve].toLowerCase()} curve${clamped ? ' (trimmed to fit the clip)' : ''}. Listen before you download.`,
+        note: `${FORMAT_LABEL[format]}: fade-in ${di.toFixed(1)} s, fade-out ${dOut.toFixed(1)} s, ${CURVE_LABEL[curve].toLowerCase()} curve${clamped ? ' (trimmed to fit the clip)' : ''}. Listen before you download.`,
       })
     } catch (e) {
       if (consumeCancelled()) {
         setEngineStatus('idle')
-        setNotice('Canceled — the engine reloads on the next run.')
+        setNotice('Canceled. The engine reloads on the next run.')
       } else {
         setError(e instanceof Error ? e.message : 'processing failed')
       }
@@ -364,13 +364,13 @@ export function AudioFadeTool() {
           accept={ACCEPT}
           multiple={false}
           title="Drop an audio file to fade"
-          hint="MP3, M4A, WAV, AAC, OGG, FLAC or WebM — the file stays on this device"
+          hint="MP3, M4A, WAV, AAC, OGG, FLAC or WebM. The file stays on this device"
         />
 
         {/* The proof: the real waveform with the fade envelope drawn over it */}
         <AudioPreview file={file} overlay={drawEnvelope} testId="audio-fade-preview" />
         <p className="text-xs text-muted-foreground" data-testid="audio-fade-envelope-note">
-          The shaded envelope is drawn over the real waveform on the real timeline — that shape is what the
+          The shaded envelope is drawn over the real waveform on the real timeline; that shape is what the
           encoder applies.
         </p>
 
@@ -492,7 +492,7 @@ export function AudioFadeTool() {
         />
       )}
 
-      <PrivacyStrip detail="Decoding and the fade encode run on your CPU in this tab via ffmpeg.wasm — the audio never uploads. Only the fade lengths, curve and format are stored (sow-audio-fade-settings-v1, never the files), and the engine (~32 MB) is fetched once from this site, then cached." />
+      <PrivacyStrip detail="Decoding and the fade encode run on your CPU in this tab via ffmpeg.wasm. The audio never uploads. Only the fade lengths, curve and format are stored (sow-audio-fade-settings-v1, never the files), and the engine (~32 MB) is fetched once from this site, then cached." />
     </div>
   )
 }

@@ -79,7 +79,7 @@ export function VideoReverseTool() {
     if (!file || busy) return
     if (file.size > MAX_INPUT_BYTES) {
       setResult(null)
-      setError(`That video is ${formatBytes(file.size)} — ${MAX_INPUT_LINE}`)
+      setError(`That video is ${formatBytes(file.size)}; ${MAX_INPUT_LINE}`)
       return
     }
     setError('')
@@ -93,7 +93,7 @@ export function VideoReverseTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}. Reload the page and try again. The engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -161,7 +161,7 @@ export function VideoReverseTool() {
             data-testid="video-reverse-duration-warning"
             className="rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-sm text-amber-700 dark:text-amber-400"
           >
-            Reversing buffers every frame in memory — a {formatTimestamp(metaDuration)} clip is slow
+            Reversing buffers every frame in memory. A {formatTimestamp(metaDuration)} clip is slow
             and can exhaust this tab. Short clips are safer; longer ones are still allowed.
           </p>
         )}
@@ -192,7 +192,7 @@ export function VideoReverseTool() {
           )}
           {file && !busy && (
             <p className="text-xs text-muted-foreground">
-              Full re-encode at CRF 20 — every frame is decoded, buffered and written back in reverse.
+              Full re-encode at CRF 20: every frame is decoded, buffered and written back in reverse.
             </p>
           )}
         </div>

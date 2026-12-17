@@ -309,7 +309,7 @@ export function UpscalerTool() {
       const targetH = Math.round(source.height * scale)
       if (targetW * targetH > 80_000_000) {
         throw new Error(
-          `That target (${targetW}×${targetH}) is beyond what this device's memory can render safely — try a smaller width.`,
+          `That target (${targetW}×${targetH}) is beyond what this device's memory can render safely. Try a smaller width.`,
         )
       }
       // Expensive step: the stepped resample, cached by geometry + algorithm
@@ -560,7 +560,7 @@ export function UpscalerTool() {
             )}
             <label className="text-xs font-medium text-muted-foreground sm:col-span-2">
               Sharpening: <span className="font-mono text-foreground">{strength.toFixed(2)}</span>{' '}
-              (unsharp mask — high values halo)
+              (unsharp mask; high values halo)
               <input
                 type="range"
                 className="mt-1 w-full accent-[oklch(0.55_0.14_190)] disabled:opacity-50"
@@ -573,7 +573,7 @@ export function UpscalerTool() {
               />
               {algorithm === 'pixel' && (
                 <span className="mt-1 block font-normal">
-                  Pixel art mode skips sharpening — hard edges stay hard.
+                  Pixel art mode skips sharpening. Hard edges stay hard.
                 </span>
               )}
               {algorithm === 'crisp' && (
@@ -632,7 +632,7 @@ export function UpscalerTool() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <figure className="rounded-lg border bg-muted/30 p-2">
                 <figcaption className="text-xs font-medium text-muted-foreground">
-                  Before — {source.width}×{source.height} · {formatBytes(source.size)}
+                  Before: {source.width}×{source.height} · {formatBytes(source.size)}
                 </figcaption>
                 {beforeUrl && (
                    
@@ -642,8 +642,8 @@ export function UpscalerTool() {
               <figure className="rounded-lg border bg-muted/30 p-2">
                 <figcaption className="text-xs font-medium text-muted-foreground">
                   {result
-                    ? `After — ${result.width}×${result.height} · ${formatBytes(result.blob.size)}`
-                    : 'After — first render in progress'}
+                    ? `After: ${result.width}×${result.height} · ${formatBytes(result.blob.size)}`
+                    : 'After: first render in progress'}
                   {busy && (
                     <span
                       aria-live="polite"
@@ -672,7 +672,7 @@ export function UpscalerTool() {
           accept="image/png,image/jpeg,image/webp"
           multiple={false}
           title="Drop an image to enlarge"
-          hint="PNG, JPEG or WebP — stepped resampling with three algorithms, on this device"
+          hint="PNG, JPEG or WebP; stepped resampling with three algorithms, on this device"
         />
       )}
 
@@ -682,7 +682,7 @@ export function UpscalerTool() {
         </p>
       )}
 
-      <PrivacyStrip detail="Resampled and sharpened on canvases in this tab — no pixel of the image is uploaded anywhere, and the source file is never modified. Your algorithm, enlarge, sharpening and format settings stay in this browser (sow-upscale-settings-v1); your image never does." />
+      <PrivacyStrip detail="Resampled and sharpened on canvases in this tab; no pixel of the image is uploaded anywhere, and the source file is never modified. Your algorithm, enlarge, sharpening and format settings stay in this browser (sow-upscale-settings-v1); your image never does." />
     </div>
   )
 }

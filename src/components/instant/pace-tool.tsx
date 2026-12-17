@@ -137,7 +137,7 @@ export function PaceTool() {
     }
     if (rem > 1e-6) {
       raceSplitRows.push({
-        label: `Finish · ${raceKmLabel} km — last ${rem.toFixed(2)} km`,
+        label: `Finish · ${raceKmLabel} km, last ${rem.toFixed(2)} km`,
         at: raceSecs,
       })
     }
@@ -255,10 +255,10 @@ export function PaceTool() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/40 px-4 py-3">
             <div>
               <p className="text-sm font-medium">
-                Race splits — {race.label} at {fmtPace(secPerKm)}/km, finish {fmtClock(raceSecs)}
+                Race splits: {race.label} at {fmtPace(secPerKm)}/km, finish {fmtClock(raceSecs)}
               </p>
               <p className="text-xs text-muted-foreground">
-                Every kilometre at your entered pace, evenly held. A straight-line projection — distance × pace; no
+                Every kilometre at your entered pace, evenly held. A straight-line projection: distance × pace; no
                 fade, no hills, no water stops.
               </p>
             </div>
@@ -306,7 +306,7 @@ export function PaceTool() {
           </div>
           {unit === 'mi' && (
             <p className="border-t bg-muted/30 px-4 py-2 text-xs text-muted-foreground">
-              Splits are every kilometre regardless of the entry unit — your {fmtPace(secPerMi)}/mile pace sits in the
+              Splits are every kilometre regardless of the entry unit; your {fmtPace(secPerMi)}/mile pace sits in the
               Pace card above.
             </p>
           )}
@@ -340,7 +340,7 @@ export function PaceTool() {
       </div>
 
       <p className="rounded-lg border bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-        Predictions use Riegel’s formula T₂ = T₁ × (D₂/D₁)^1.06, fitted from real performances — it assumes
+        Predictions use Riegel’s formula T₂ = T₁ × (D₂/D₁)^1.06, fitted from real performances. It assumes
         your training scales with the target distance. A 25-minute 5K projects about 3:59 for a marathon, but
         only for a runner who has actually put in the long runs; no formula turns a 5K into a marathon
         training block. Splits assume an even pace; real races pacing negative or positive split differently.

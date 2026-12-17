@@ -88,7 +88,7 @@ export function BlogView() {
                     {post.title}
                   </a>
                 </h3>
-                <p className="mt-2 font-serif text-[15.5px] leading-[1.65] text-muted-foreground line-clamp-2">
+                <p className="mt-2 max-w-[65ch] text-pretty font-serif text-[15.5px] leading-[1.65] text-muted-foreground line-clamp-2">
                   {post.description}
                 </p>
               </article>

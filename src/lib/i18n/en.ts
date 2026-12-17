@@ -11,11 +11,11 @@ export const en: Dict = {
   chrome: {
     header: {
       categories: 'Categories',
-      categoriesAria: 'Browse tool categories — opens on hover',
+      categoriesAria: 'Browse tool categories, opens on hover',
       sessions: 'My Sessions',
-      sessionsAria: 'My Sessions — your recent sessions, opens on hover',
+      sessionsAria: 'My Sessions: your recent sessions, opens on hover',
       help: 'Help Center',
-      helpAria: 'Help Center — help and answers, opens on hover',
+      helpAria: 'Help Center: help and answers, opens on hover',
       quickActions: 'Quick actions',
       quickActionsAria: 'Open quick actions (Command palette)',
       installApp: 'Install app',
@@ -37,17 +37,17 @@ export const en: Dict = {
       allThemes: (n) => `All ${n} categories`,
       allThemesDesc: 'every category on one page, sorted by the job',
       categoriesPanelNote: (tools, themes) =>
-        `${tools} tools, in ${themes} categories — each category has its own page`,
+        `${tools} tools, in ${themes} categories: each category has its own page`,
       toolWord: (n) => (n === 1 ? 'tool' : 'tools'),
-      sessionsPanelNote: 'Latest on this device — sessions live 24 h',
+      sessionsPanelNote: 'Latest on this device: sessions live 24 h',
       sessionsEmpty:
-        'No sessions yet. Start one from any live tool — files, screens and calls move between devices with a six-character code.',
+        'No sessions yet. Start one from any live tool: files, screens and calls move between devices with a six-character code.',
       rejoining: 'rejoining…',
       moreSessions: 'More sessions',
       moreRemaining: (n) => `${n} more`,
       remainingAll: 'all',
       helpPanelNote: 'Help, by kind',
-      helpGuide: 'How to use — the guide',
+      helpGuide: 'How to use: the guide',
       helpBlog: 'Blog & explainers',
       helpRequest: 'Request a tool or feature',
       helpContact: 'Contact me',
@@ -56,7 +56,7 @@ export const en: Dict = {
       helpSecurity: 'Security & privacy',
       installToast: 'ShareOnWeb was installed. Find it on your home screen.',
       rejoinErrorToast:
-        'Could not rejoin — that session may have expired. Sessions live 24 h.',
+        'Could not rejoin. That session may have expired. Sessions live 24 h.',
       menuGithubRepo: 'This project on GitHub',
       menuGithubProfile: 'My GitHub profile',
     },
@@ -66,18 +66,18 @@ export const en: Dict = {
       haveCode: 'Have a code? Join a session',
       installAsApp: 'Install as an app',
       exploreTitle: 'Explore',
-      navExploreAria: 'Footer — explore',
+      navExploreAria: 'Footer, explore',
       discoverTools: 'Discover tools',
       mySessions: 'My Sessions',
       helpCenter: 'Help Center',
       pagesTitle: 'Pages',
-      navPagesAria: 'Footer — pages',
+      navPagesAria: 'Footer, pages',
       shortcuts: 'Keyboard shortcuts',
       sectionsTitle: 'Sections',
       navSectionsAria: 'Categories',
       allThemes: (n) => `All ${n} categories`,
       copyright: (year) =>
-        `© ${year} Harsh Vardhan. ShareOnWeb works device to device — nothing shared outlives its session.`,
+        `© ${year} Harsh Vardhan. ShareOnWeb works device to device. Nothing shared outlives its session.`,
       source: 'Source',
       sourceAria: 'ShareOnWeb on GitHub',
       profile: 'Profile',
@@ -105,7 +105,7 @@ export const en: Dict = {
       languageToggleLabel: 'हिंदी',
       languageToggleAria: 'Switch the interface language to Hindi',
       disclosure:
-        'Hindi is machine-drafted and pending human review — the English text is authoritative.',
+        'Hindi is machine-drafted and pending human review. The English text is authoritative.',
     },
   },
   home: {
@@ -115,7 +115,7 @@ export const en: Dict = {
     // description (SITE_DESCRIPTION) carries the hardcoded 300+ claim.
     heroTitle: 'Free tools to work in browser',
     subline:
-      'I built {count} free tools that run in your browser — PDF, image, video and audio tools, file sharing, calculators and developer utilities. No sign-up required.',
+      'I built {count} free tools that run in your browser: PDF, image, video and audio tools, file sharing, calculators and developer utilities. No sign-up required.',
     searchPlaceholder: 'Search the tools',
     searchAria: 'Find a tool by describing what you want to do',
     searchButton: 'Search',
@@ -124,7 +124,7 @@ export const en: Dict = {
     orScanQr: 'or scan a QR',
     checkingCode: 'Checking the code…',
     joinErrorFormat:
-      'Enter the 6-character code your host shared — it starts with a number, like 7K2-T29.',
+      'Enter the 6-character code your host shared. It starts with a number, like 7K2-T29.',
     joinErrorFallback: 'Could not join, please try again.',
     headingPinned: 'Pinned tools',
     pinnedNote: 'the tools you starred',
@@ -174,13 +174,13 @@ export const en: Dict = {
     introP2After: '.',
     termsLink: 'terms of use',
     s2p1:
-      'For the instant tools, almost everything happens in your browser, so your files and text never leave your device. The handful of server-assisted exceptions — the nine AI gateway tools and the link previewer — send one request to a provider or to the ShareOnWeb server and store nothing; each says so on its own page before you run anything.',
+      'For the instant tools, almost everything happens in your browser, so your files and text never leave your device. The handful of server-assisted exceptions, the nine AI gateway tools and the link previewer, send one request to a provider or to the ShareOnWeb server and store nothing; each says so on its own page before you run anything.',
     s2p2:
       'For live sessions, a relay server holds session state (the code, the participants, the shared content of the session) for the life of the session, at most 24 hours, and then deletes it.',
     s2p3:
       'Your browser keeps a handful of preferences and drafts on your own device until you clear them. There are no accounts, no analytics, no ads, no trackers, and no cookies set by the app. If you read only this section, you have the policy; the rest is evidence.',
     noteWhileReviewing:
-      'Sections below remain in English while the Hindi translation is reviewed — the English text is authoritative.',
+      'Sections below remain in English while the Hindi translation is reviewed. The English text is authoritative.',
     sections: {
       p1: 'Introduction and scope',
       p2: 'The short version',

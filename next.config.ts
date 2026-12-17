@@ -22,6 +22,13 @@ const nextConfig: NextConfig = {
      their own caching. */
   experimental: {
     turbopackFileSystemCacheForDev: false,
+    /* Dev-only ceiling: the sandbox now shares the pod with a ~1.3 GB
+       co-tenant gateway, so the engine's default target OOM-kills the cold
+       compile of / (six kills on 2026-12-17, each at ~2.2-2.3 GB anon-rss
+       against a ~2.35 GB wall). experimental.turbopackMemoryLimit caps the
+       engine itself and forces GC-aggressive behaviour; production builds on
+       Vercel keep their own budget. */
+    turbopackMemoryLimit: 1200,
   },
   reactStrictMode: true,
   poweredByHeader: false,

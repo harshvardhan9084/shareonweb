@@ -245,7 +245,7 @@ export function MorseTool() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1">
             <Label htmlFor="morse-input" className="text-sm font-semibold">
-              Text or Morse — the direction is detected from what you type
+              Text or Morse, with the direction detected from what you type
             </Label>
             <PasteButton target="the morse input" onPaste={setInput} />
           </div>
@@ -259,7 +259,7 @@ export function MorseTool() {
           onChange={(e) => setInput(e.target.value)}
           rows={3}
           spellCheck={false}
-          placeholder={'Type here — e.g. "sos" or ".-- ... / --- ..."'}
+          placeholder={'Type here, e.g. "sos" or ".-- ... / --- ..."'}
           className="mt-2 w-full rounded-md border bg-background px-3.5 py-2.5 font-mono text-sm leading-relaxed"
         />
 
@@ -279,8 +279,8 @@ export function MorseTool() {
         {warnings.length > 0 && (
           <p className="mt-2 text-xs text-muted-foreground" role="status">
             {detected === 'morse'
-              ? `Not in the ITU table: ${warnings.join(', ')} — those symbols were skipped rather than guessed.`
-              : `No Morse exists for: ${warnings.join(', ')} — those characters were skipped rather than dropped silently.`}
+              ? `Not in the ITU table: ${warnings.join(', ')}; those symbols were skipped rather than guessed.`
+              : `No Morse exists for: ${warnings.join(', ')}; those characters were skipped rather than dropped silently.`}
           </p>
         )}
 
@@ -340,7 +340,7 @@ export function MorseTool() {
         </div>
 
         <p className="mt-1 text-xs text-muted-foreground">
-          Timing: dot = 1 unit, dash = 3, gap inside a letter = 1, between letters = 3, between words = 7 — the unit comes from {wpm} WPM by the PARIS convention ({(1.2 / Math.min(35, Math.max(5, wpm))).toFixed(0)} ms).
+          Timing: dot = 1 unit, dash = 3, gap inside a letter = 1, between letters = 3, between words = 7. The unit comes from {wpm} WPM by the PARIS convention ({(1.2 / Math.min(35, Math.max(5, wpm))).toFixed(0)} ms).
         </p>
       </div>
 

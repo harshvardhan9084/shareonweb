@@ -147,7 +147,7 @@ function utf8Fault(bytes: number[]): { index: number; message: string } | null {
       const hexC = c === undefined ? 'end of input' : `0x${c.toString(16).toUpperCase().padStart(2, '0')}`
       return {
         index: c === undefined ? i : i + 1,
-        message: `the ${len}-byte sequence starting at byte ${i} (0x${hexB}) is missing a valid continuation byte — found ${hexC}`,
+        message: `the ${len}-byte sequence starting at byte ${i} (0x${hexB}) is missing a valid continuation byte; found ${hexC}`,
       }
     }
     i += len
@@ -167,7 +167,7 @@ function decodePercent(s: string): DecodeResult {
         return {
           ok: false,
           index: i,
-          message: `truncated escape — the "%" at position ${i} needs two hex digits after it, but the input ends there`,
+          message: `truncated escape: the "%" at position ${i} needs two hex digits after it, but the input ends there`,
           context: around(s, i),
         }
       }
@@ -176,7 +176,7 @@ function decodePercent(s: string): DecodeResult {
         return {
           ok: false,
           index: i,
-          message: `"%${h1}${h2}" at position ${i} — "${bad}" is not a hex digit (0-9, a-f, A-F)`,
+          message: `"%${h1}${h2}" at position ${i}. "${bad}" is not a hex digit (0-9, a-f, A-F)`,
           context: around(s, i),
         }
       }
@@ -204,7 +204,7 @@ function decodePercent(s: string): DecodeResult {
     return {
       ok: false,
       index: fault.index,
-      message: `${fault.message} — the decoded bytes are not valid UTF-8`,
+      message: `${fault.message}. The decoded bytes are not valid UTF-8`,
       context: `bytes ${Math.max(0, fault.index - 3)}…: ${window}`,
     }
   }
@@ -336,7 +336,7 @@ export function UrlEncodeTool() {
               size="icon"
               variant="ghost"
               className="min-h-[44px] min-w-[44px] text-muted-foreground"
-              aria-label={`Swap direction — currently ${settings.direction === 'encode' ? 'encoding' : 'decoding'}`}
+              aria-label={`Swap direction: currently ${settings.direction === 'encode' ? 'encoding' : 'decoding'}`}
               title="Swap direction"
               onClick={swapDirection}
             >
@@ -380,14 +380,14 @@ export function UrlEncodeTool() {
               </Button>
             ))
           ) : (
-            <p className="text-xs text-muted-foreground">Decoding is mode-independent — %XX bytes mean the same in all three modes.</p>
+            <p className="text-xs text-muted-foreground">Decoding is mode-independent. %XX bytes mean the same in all three modes.</p>
           )}
         </div>
 
         <div className="mt-3 grid gap-4 lg:grid-cols-2">
           <div>
             <div className="mb-1.5 flex items-center gap-1">
-              <Label htmlFor="url-encode-input">Input — text or percent-escaped string</Label>
+              <Label htmlFor="url-encode-input">Input: text or percent-escaped string</Label>
               <PasteButton target="the URL encoder" onPaste={setText} />
             </div>
             <Textarea
@@ -441,7 +441,7 @@ export function UrlEncodeTool() {
 
         {peek && (
           <div className="mt-3 rounded-lg border bg-background px-3 py-2.5" data-testid="url-encode-autodecode">
-            <p className="text-xs font-medium text-muted-foreground">Auto-decode — your input already carries %XX escapes:</p>
+            <p className="text-xs font-medium text-muted-foreground">Auto-decode: your input already carries %XX escapes:</p>
             {peek.ok ? (
               <p className="mt-1 break-all font-mono text-sm">{peek.text === draft.text ? '(no change — nothing to decode)' : peek.text}</p>
             ) : (
@@ -457,7 +457,7 @@ export function UrlEncodeTool() {
       <div className="rounded-xl border bg-card p-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <h2 className="text-sm font-semibold">Parse a URL</h2>
-          <span className="text-xs text-muted-foreground">built on the browser&apos;s URL and URLSearchParams — + reads as a space in query values</span>
+          <span className="text-xs text-muted-foreground">built on the browser&apos;s URL and URLSearchParams; + reads as a space in query values</span>
           <div className="ml-auto flex items-center gap-2">
             <PasteButton target="the URL parser" onPaste={setParseUrl} />
             {draft.parseUrl && (
@@ -480,7 +480,7 @@ export function UrlEncodeTool() {
         {parseError && (
           <div className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5" role="alert" data-testid="url-encode-parse-error">
             <p className="text-sm font-medium text-destructive">Parse failed ({parseError.name})</p>
-            <p className="mt-1 text-sm text-muted-foreground">{parseError.message} — the URL parser needs a scheme (https:// or similar) and a host.</p>
+            <p className="mt-1 text-sm text-muted-foreground">{parseError.message}. The URL parser needs a scheme (https:// or similar) and a host.</p>
           </div>
         )}
 
@@ -507,7 +507,7 @@ export function UrlEncodeTool() {
             ) : (
               <div>
                 <p className="mb-1.5 text-xs font-medium text-muted-foreground">
-                  Query parameters — keys and values percent-decoded ({params.length}):
+                  Query parameters, keys and values percent-decoded ({params.length}):
                 </p>
                 <div className="max-h-64 overflow-y-auto rounded-lg border" data-testid="url-encode-parse">
                   <Table>

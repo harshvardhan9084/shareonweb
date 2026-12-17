@@ -53,23 +53,23 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------------ image
   image: {
     lede: [
-      'Image Toolkit is one workbench for the eight things images always need: compress to a target size or quality, convert between PNG, JPEG and WebP, resize by pixels or percentage, crop with a draggable box or exact pixel fields, rotate by quarter turns or fine degrees, mirror, pixelate a whole image or a selection, and turn it black & white — in batches.',
+      'Image Toolkit is one workbench for the eight things images always need: compress to a target size or quality, convert between PNG, JPEG and WebP, resize by pixels or percentage, crop with a draggable box or exact pixel fields, rotate by quarter turns or fine degrees, mirror, pixelate a whole image or a selection, and turn it black & white, in batches.',
       'Every pixel is processed on this device with the browser\u2019s own encoder. Your photos are never uploaded to anyone: there is no upload step, so there is no upload risk, just the work, done in seconds, where the files already are.',
     ],
     sections: [
       {
         heading: 'How the workbench works',
         paragraphs: [
-          'Drop one image or fifty. Pick the job: compress with a quality slider, or aim at an exact target size and let a binary search walk the quality down until the file fits; convert between PNG, JPEG and WebP; resize by pixel dimensions or a percentage with the aspect ratio locked, or take a fit-within preset — Instagram square, Story/Reel, HD, Full HD, 4K, avatar — that lands the image inside the frame without ever distorting; crop with the draggable box; rotate; flip; pixelate; turn it black & white. Enlarging past the original size is allowed, with an honest warning that the extra pixels are interpolation, not recovered detail.',
+          'Drop one image or fifty. Pick the job: compress with a quality slider, or aim at an exact target size and let a binary search walk the quality down until the file fits; convert between PNG, JPEG and WebP; resize by pixel dimensions or a percentage with the aspect ratio locked, or take a fit-within preset (Instagram square, Story/Reel, HD, Full HD, 4K, avatar) that lands the image inside the frame without ever distorting; crop with the draggable box; rotate; flip; pixelate; turn it black & white. Enlarging past the original size is allowed, with an honest warning that the extra pixels are interpolation, not recovered detail.',
           'A before-and-after preview shows the real numbers, not promises: the size before, the size after, the saving. In the results, a draggable divider slides the original and the result over each other, so the quality call is made with your own eyes. Results download one by one or all at once.',
           'Because the encoder is the browser\u2019s, output quality matches what your own device would produce, and the whole batch finishes in the time an upload to a converter site would still be spending in its queue.',
         ],
       },
       {
-        heading: 'Crop, rotate and flip — the framing jobs',
+        heading: 'Crop, rotate and flip: the framing jobs',
         paragraphs: [
-          'Crop is drawn on the image, not typed blind: a draggable box sits on the live preview with corner and edge handles, ten ratio presets — 1:1, 4:3, 16:9, 3:2, 5:4, Golden, A4, Story, Original and a free box — with orientation swap, a rule-of-thirds grid, and Shift to break the ratio mid-drag (in Free mode, Shift locks to the image\u2019s own proportions instead). Arrow keys move the box — Shift+Arrow moves it 10 px at a time, Alt+Arrow resizes it from the bottom-right corner — and the box stays in two-way sync with the left/top/width/height fields, so exact pixels and dragging edit the same rectangle. The box set on the first image is applied to every file in the batch, clamped to each image\u2019s own bounds so one setting always yields a valid rectangle per file. The clamping is stated, not silent: a box wider than the image crops to the image, it does not error the batch.',
-          'Rotate has quarter turns — 90°, 180°, 270° — which move pixels without resampling them: no blur, no interpolation softening, exactly the pixels you dropped in, rearranged, with 90° and 270° swapping the width and height. A fine-angle dial from −180° to +180° straightens crooked shots; those angles resample, so the page says so instead of pretending they do not, and an Enlarge-background switch pads the canvas so the corners survive.',
+          'Crop is drawn on the image, not typed blind: a draggable box sits on the live preview with corner and edge handles, ten ratio presets (1:1, 4:3, 16:9, 3:2, 5:4, Golden, A4, Story, Original and a free box) with orientation swap, a rule-of-thirds grid, and Shift to break the ratio mid-drag (in Free mode, Shift locks to the image\u2019s own proportions instead). Arrow keys move the box (Shift+Arrow moves it 10 px at a time, Alt+Arrow resizes it from the bottom-right corner), and the box stays in two-way sync with the left/top/width/height fields, so exact pixels and dragging edit the same rectangle. The box set on the first image is applied to every file in the batch, clamped to each image\u2019s own bounds so one setting always yields a valid rectangle per file. The clamping is stated, not silent: a box wider than the image crops to the image, it does not error the batch.',
+          'Rotate has quarter turns (90°, 180°, 270°), which move pixels without resampling them: no blur, no interpolation softening, exactly the pixels you dropped in, rearranged, with 90° and 270° swapping the width and height. A fine-angle dial from −180° to +180° straightens crooked shots; those angles resample, so the page says so instead of pretending they do not, and an Enlarge-background switch pads the canvas so the corners survive.',
           'Flip mirrors horizontally, vertically or both (both at once is a 180° rotation, and the page says so rather than pretending they differ). Together with crop, the framing jobs cover the pre-processing every screenshot, scan and marketplace photo needs before it is useful.',
         ],
       },
@@ -98,8 +98,8 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
         heading: 'Details worth knowing',
         paragraphs: [
           'PNG keeps transparency, JPEG squeezes photos hardest, WebP usually beats both for the web. Conversion between them is exact where the format allows, and where a format cannot express something (transparency in JPEG, for example) the tool fills it honestly rather than pretending.',
-          'Target-size compression is a binary search: the tool re-encodes, halves the quality range, and settles on the largest quality that lands at or under the size you asked for. The result card shows dimensions and sizes, not the settled quality — the file itself is the proof. Compress exports WebP, because it is usually the smallest re-encode the browser can produce.',
-          'Files above 100 megapixels are refused with a message that says exactly that, and the work itself happens at up to 25 megapixels. Each result carries a metadata strip — dims · size · format — and a generated sample image means every mode can be tried before a real photo is dropped in.',
+          'Target-size compression is a binary search: the tool re-encodes, halves the quality range, and settles on the largest quality that lands at or under the size you asked for. The result card shows dimensions and sizes, not the settled quality: the file itself is the proof. Compress exports WebP, because it is usually the smallest re-encode the browser can produce.',
+          'Files above 100 megapixels are refused with a message that says exactly that, and the work itself happens at up to 25 megapixels. Each result carries a metadata strip (dims · size · format), and a generated sample image means every mode can be tried before a real photo is dropped in.',
         ],
       },
     ],
@@ -330,14 +330,14 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // --------------------------------------------------------------------- qr
   qr: {
     lede: [
-      'QR Studio takes codes from gimmick to production. Seven payload types — links, plain text, Wi-Fi join codes, vCard 3.0 contact cards, UPI payment intents, pre-addressed email and phone-dial codes — plus the design controls that decide whether a code actually scans in the real world: error correction, quiet zone, contrast checking and an optional center logo with honest guidance.',
+      'QR Studio takes codes from gimmick to production. Seven payload types (links, plain text, Wi-Fi join codes, vCard 3.0 contact cards, UPI payment intents, pre-addressed email and phone-dial codes), plus the design controls that decide whether a code actually scans in the real world: error correction, quiet zone, contrast checking and an optional center logo with honest guidance.',
       'Every code is drawn on this device, and the raw encoded payload is always visible before you print. That combination is the difference between a code that works at the cash counter and one that fails in front of a customer: you can verify exactly what is encoded, at exactly the size it will print.',
     ],
     sections: [
       {
         heading: 'Payloads that follow the specs',
         paragraphs: [
-          'Wi-Fi mode builds the standard network string with proper escaping of semicolons, commas, colons and quotes — the characters that quietly break naive Wi-Fi codes on picky phone cameras. vCard 3.0 packs name, organization, title, phone, email, website, address and a note so the scan lands in contacts as a person, not a paragraph of mangled text.',
+          'Wi-Fi mode builds the standard network string with proper escaping of semicolons, commas, colons and quotes, the characters that quietly break naive Wi-Fi codes on picky phone cameras. vCard 3.0 packs name, organization, title, phone, email, website, address and a note so the scan lands in contacts as a person, not a paragraph of mangled text.',
           'UPI mode emits the standard upi://pay intent that GPay, PhonePe, Paytm and bank apps on both Android and iOS understand: payee VPA, display name, an optional fixed amount in INR, and a note that lands in the payment record. Shops print one code with the amount blank for counter payments, or fixed-amount codes for specific products.',
           'Link mode adds the https:// scheme if you leave it out, because bare domains scan into some camera apps as plain text instead of opening a browser.',
         ],
@@ -345,22 +345,22 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'The design controls that matter',
         paragraphs: [
-          'Error correction is a real choice: L survives 7% damage, M 15%, Q 25% and H 30%. A center logo covers modules, so the studio warns you when a logo is paired with L or M — the code may simply not scan — and offers the switch to H in one click.',
-          'Contrast is checked continuously against the WCAG luminance formula: below 3:1 you get a warning before the code goes to the printer, not after a customer shrugs at their phone. The quiet zone — the white border scanners rely on — is adjustable from 0 to 4 modules, with 2 as the safe default.',
+          'Error correction is a real choice: L survives 7% damage, M 15%, Q 25% and H 30%. A center logo covers modules, so the studio warns you when a logo is paired with L or M (the code may simply not scan) and offers the switch to H in one click.',
+          'Contrast is checked continuously against the WCAG luminance formula: below 3:1 you get a warning before the code goes to the printer, not after a customer shrugs at their phone. The quiet zone (the white border scanners rely on) is adjustable from 0 to 4 modules, with 2 as the safe default.',
           'Transparent-background codes are supported for overlays on packaging and screens; the contrast check then assumes paper white, which is what a transparent PNG will print onto in practice.',
         ],
       },
       {
         heading: 'Batch export for real deployments',
         paragraphs: [
-          'Table tent numbers, locker labels, order links, table menus: usually you need a hundred codes, not one. Batch mode takes one payload per line — links or text — renders each at your chosen size and settings, and hands you a ZIP of sequentially named PNGs. It runs at local renderer speed, capped at 200 codes per run, and nothing about the batch touches a server.',
+          'Table tent numbers, locker labels, order links, table menus: usually you need a hundred codes, not one. Batch mode takes one payload per line (links or text), renders each at your chosen size and settings, and hands you a ZIP of sequentially named PNGs. It runs at local renderer speed, capped at 200 codes per run, and nothing about the batch touches a server.',
         ],
       },
       {
         heading: 'Verify before you print',
         paragraphs: [
-          'The raw payload string is shown under the preview at all times, with a copy button. For payment and Wi-Fi codes this matters: you can confirm the VPA, the amount and the note exactly as a phone will read them. The Scan tab (camera or image upload) decodes real-world codes too, so you can round-trip a printed sheet before ordering a thousand stickers. Present mode fills the screen with the code at projector scale on plain white, quiet zone intact, and Esc is the exit. For print shops, SVG export downloads a vector drawn from the raw matrix itself — a center logo remains PNG-only, because the logo is layered over the matrix rather than encoded in it.',
-          'Static codes like these are permanent by construction. The "editable" QR codes on marketing sites encode a redirect the vendor controls — when the subscription lapses, the poster goes dark. A code built here answers to nobody.',
+          'The raw payload string is shown under the preview at all times, with a copy button. For payment and Wi-Fi codes this matters: you can confirm the VPA, the amount and the note exactly as a phone will read them. The Scan tab (camera or image upload) decodes real-world codes too, so you can round-trip a printed sheet before ordering a thousand stickers. Present mode fills the screen with the code at projector scale on plain white, quiet zone intact, and Esc is the exit. For print shops, SVG export downloads a vector drawn from the raw matrix itself: a center logo remains PNG-only, because the logo is layered over the matrix rather than encoded in it.',
+          'Static codes like these are permanent by construction. The "editable" QR codes on marketing sites encode a redirect the vendor controls. When the subscription lapses, the poster goes dark. A code built here answers to nobody.',
         ],
       },
     ],
@@ -1216,36 +1216,36 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ---------------------------------------------------------- convert-units
   'convert-units': {
     lede: [
-      'Unit Converter is three converters sharing one page. The unit side carries 73 units across ten categories — length, mass, temperature, volume, data, speed, area, time, pressure, energy — and converts through a table of exact published factors rather than rounded chart values. The number side switches an integer between bases 2 and 36 with bit length, byte length and two\u2019s-complement views, and the Roman side reads numerals under the strict classical grammar, rejecting forgeries with the precise rule they break.',
-      'Everything is computed in this tab: no session, no account, no upload code at all. Type in either field and the other side answers as you type. An \u201cexactly\u201d note appears only when the ratio between two units genuinely terminates — silence is honest where a wrong \u201cexactly\u201d is not.',
+      'Unit Converter is three converters sharing one page. The unit side carries 73 units across ten categories (length, mass, temperature, volume, data, speed, area, time, pressure, energy), and converts through a table of exact published factors rather than rounded chart values. The number side switches an integer between bases 2 and 36 with bit length, byte length and two\u2019s-complement views, and the Roman side reads numerals under the strict classical grammar, rejecting forgeries with the precise rule they break.',
+      'Everything is computed in this tab: no session, no account, no upload code at all. Type in either field and the other side answers as you type. An \u201cexactly\u201d note appears only when the ratio between two units genuinely terminates: silence is honest where a wrong \u201cexactly\u201d is not.',
     ],
     sections: [
       {
         heading: 'Why a factor table beats a screenshot',
         paragraphs: [
-          'A screenshot of a conversion chart gives one pair at a time, pre-rounded; a search box answers like a fortune cookie, confident and unsourced. A factor table converts every pair in a category with one multiplication: the value times the from-unit\u2019s factor, divided by the to-unit\u2019s. Because the factors are definitions rather than measurements — the international inch is exactly 0.0254 m, the avoirdupois pound exactly 0.45359237 kg, the US gallon exactly 231 cubic inches — the result inherits their exactness, and the page can prove a relation like 1 in = 2.54 cm instead of merely asserting it.',
-          'Precision is a control, not a promise: 4 to 12 significant digits, 7 by default, with exponential notation beyond 1e15 where plain decimals would sprawl. Temperature is deliberately not in the factor table at all — degrees are affine, not proportional, so °F = °C × 9/5 + 32 is special-cased with its own formulas. The classic converter bug of multiplying Celsius by 1.8 and calling it Fahrenheit cannot happen here.',
+          'A screenshot of a conversion chart gives one pair at a time, pre-rounded; a search box answers like a fortune cookie, confident and unsourced. A factor table converts every pair in a category with one multiplication: the value times the from-unit\u2019s factor, divided by the to-unit\u2019s. Because the factors are definitions rather than measurements (the international inch is exactly 0.0254 m, the avoirdupois pound exactly 0.45359237 kg, the US gallon exactly 231 cubic inches), the result inherits their exactness, and the page can prove a relation like 1 in = 2.54 cm instead of merely asserting it.',
+          'Precision is a control, not a promise: 4 to 12 significant digits, 7 by default, with exponential notation beyond 1e15 where plain decimals would sprawl. Temperature is deliberately not in the factor table at all: degrees are affine, not proportional, so °F = °C × 9/5 + 32 is special-cased with its own formulas. The classic converter bug of multiplying Celsius by 1.8 and calling it Fahrenheit cannot happen here.',
         ],
       },
       {
         heading: 'The kilobyte mess, with both families labeled',
         paragraphs: [
-          'Data units are the one place where two honest systems collide. Decimal units step by 10³ — KB, MB, GB, TB — and that is what drive makers quote. Binary units step by 2¹⁰ — KiB, MiB, GiB, TiB — and that is what memory is actually built from and what Windows reports, mislabeled, as \u201cMB\u201d. Neither family is wrong; they disagree by about 2.4% at gigabyte scale and 7% at terabyte scale, which is why a \u201c1 TB\u201d drive shows up as 931 GiB.',
-          'The table keeps both families side by side with their labels intact, so a spec sheet and an OS readout can be compared without a detour through a forum thread — and the exact line states the gap precisely: 1 KB = 0.9765625 KiB.',
+          'Data units are the one place where two honest systems collide. Decimal units step by 10³ (KB, MB, GB, TB), and that is what drive makers quote. Binary units step by 2¹⁰ (KiB, MiB, GiB, TiB), and that is what memory is actually built from and what Windows reports, mislabeled, as \u201cMB\u201d. Neither family is wrong; they disagree by about 2.4% at gigabyte scale and 7% at terabyte scale, which is why a \u201c1 TB\u201d drive shows up as 931 GiB.',
+          'The table keeps both families side by side with their labels intact, so a spec sheet and an OS readout can be compared without a detour through a forum thread, and the exact line states the gap precisely: 1 KB = 0.9765625 KiB.',
         ],
       },
       {
         heading: 'Bases, and what two\u2019s complement means',
         paragraphs: [
-          'The rows for bases 2, 8, 10 and 16 are live: edit any one and the others follow, plus a fifth row that speaks any base from 2 to 36. The guard is stated rather than hidden — values beyond 2^53 − 1 (9,007,199,254,740,991) are refused, because plain double-precision numbers stop being exact there, and fractional input is declined with a note that fractional bases are not supported either. Invalid digits are named, not coerced.',
-          'Below the rows the page shows what a computer sees: bit length, byte length, and the two\u2019s-complement view in signed 8/16/32/64-bit widths — how negative integers are actually stored, where −1 becomes FF, FFFF, FFFFFFFF. A value that does not fit a width says how many signed bits it needs instead of wrapping silently; the 64-bit view itself is built with string arithmetic so it stays exact for every value the guard allows.',
+          'The rows for bases 2, 8, 10 and 16 are live: edit any one and the others follow, plus a fifth row that speaks any base from 2 to 36. The guard is stated rather than hidden: values beyond 2^53 − 1 (9,007,199,254,740,991) are refused, because plain double-precision numbers stop being exact there, and fractional input is declined with a note that fractional bases are not supported either. Invalid digits are named, not coerced.',
+          'Below the rows the page shows what a computer sees: bit length, byte length, and the two\u2019s-complement view in signed 8/16/32/64-bit widths: how negative integers are actually stored, where −1 becomes FF, FFFF, FFFFFFFF. A value that does not fit a width says how many signed bits it needs instead of wrapping silently; the 64-bit view itself is built with string arithmetic so it stays exact for every value the guard allows.',
         ],
       },
       {
         heading: 'Roman grammar, privacy, and the honest limits',
         paragraphs: [
-          'Roman numerals are a grammar, not an alphabet, and the parser enforces it: thousands, then hundreds (CM, CD, D, C), then tens (XC, XL, L, X), then ones (IX, IV, V, I), each place once. IIII, VX and IC are rejected with the precise rule they break, never coerced into a number. The range stops at 3999 — MMMCMXCIX — because classical notation has no symbol above M, and plain text cannot carry the vinculum bar that meant ×1000.',
-          'Privacy needs one line: there is no upload code on this page, so nothing can be sent anywhere. The limits are stated too — double-precision arithmetic is trustworthy to roughly 15 significant digits, bases stop at 2^53 − 1, Roman numerals stop at 3999 — and the page says so out loud instead of letting you discover each one the hard way.',
+          'Roman numerals are a grammar, not an alphabet, and the parser enforces it: thousands, then hundreds (CM, CD, D, C), then tens (XC, XL, L, X), then ones (IX, IV, V, I), each place once. IIII, VX and IC are rejected with the precise rule they break, never coerced into a number. The range stops at 3999 (MMMCMXCIX) because classical notation has no symbol above M, and plain text cannot carry the vinculum bar that meant ×1000.',
+          'Privacy needs one line: there is no upload code on this page, so nothing can be sent anywhere. The limits are stated too (double-precision arithmetic is trustworthy to roughly 15 significant digits, bases stop at 2^53 − 1, Roman numerals stop at 3999), and the page says so out loud instead of letting you discover each one the hard way.',
         ],
       },
     ],
@@ -1262,7 +1262,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
         heading: 'How the generator builds a sentence',
         paragraphs: [
           'Each sentence draws 6–24 words from the corpus, sprinkles a conjunction every so often so the rhythm does not read as a list, and inserts a mid-sentence comma in roughly three out of five sentences. Paragraphs are 3–7 such sentences. The classic “Lorem ipsum dolor sit amet, consectetur adipiscing elit” opening is a toggle, applied to the front of the first paragraph exactly the way print shops have done it for centuries.',
-          'The Latin corpus is the standard Lorem Ipsum vocabulary — the real words the traditional filler is built from — and the plain-English corpus is a hand-written bank of neutral interface vocabulary: sections, headers, controls, samples. Neither is scraped from anywhere, and neither can contain anything you would have to fact-check, which is the entire point of filler text.',
+          'The Latin corpus is the standard Lorem Ipsum vocabulary (the real words the traditional filler is built from), and the plain-English corpus is a hand-written bank of neutral interface vocabulary: sections, headers, controls, samples. Neither is scraped from anywhere, and neither can contain anything you would have to fact-check, which is the entire point of filler text.',
         ],
       },
       {
@@ -1275,13 +1275,13 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'What happens to your settings',
         paragraphs: [
-          'Nothing — there is nothing to store. The text is computed from your settings and seed on every render, in this tab, with no upload code on the page. The word, character and paragraph counters are computed from the same output, and the HTML mode strips tags before counting so the numbers reflect the visible text.',
+          'Nothing. There is nothing to store. The text is computed from your settings and seed on every render, in this tab, with no upload code on the page. The word, character and paragraph counters are computed from the same output, and the HTML mode strips tags before counting so the numbers reflect the visible text.',
         ],
       },
       {
         heading: 'Details worth knowing',
         paragraphs: [
-          'The HTML mode emits one <p> element per paragraph, one per line — paste it straight into markup or a CMS block. The bullet-list shape emits one short sentence per item, which suits feature lists and menu stubs better than paragraph filler does.',
+          'The HTML mode emits one <p> element per paragraph, one per line. Paste it straight into markup or a CMS block. The bullet-list shape emits one short sentence per item, which suits feature lists and menu stubs better than paragraph filler does.',
           'Counts cap honestly: 50 paragraphs, 100 sentences or list items, 2,000 words per run. That is more than any single screen needs; the seed means you can always regenerate the same text again tomorrow instead of hoarding it.',
         ],
       },
@@ -1298,27 +1298,27 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'Why reserved ranges beat “just make something up”',
         paragraphs: [
-          'A made-up phone number can ring. A made-up e-mail can belong to someone. Test data that leaks into a demo, a screenshot or a staging database is the classic way a developer accidentally doxxes a stranger — and the reason proper test suites demand obviously-fake values. Reserved space solves this at the protocol level: example.* can never receive mail, 555-01XX can never complete a call, documentation IPs can never route. A value drawn from those ranges is fake not by promise but by impossibility.',
-          'The trade-off is honesty about realism: an example.com address will not exercise an e-mail validation rule the way a real provider domain does, and that is exactly what you want in a test dataset — the field works, and nobody can be harmed by it.',
+          'A made-up phone number can ring. A made-up e-mail can belong to someone. Test data that leaks into a demo, a screenshot or a staging database is the classic way a developer accidentally doxxes a stranger, and the reason proper test suites demand obviously-fake values. Reserved space solves this at the protocol level: example.* can never receive mail, 555-01XX can never complete a call, documentation IPs can never route. A value drawn from those ranges is fake not by promise but by impossibility.',
+          'The trade-off is honesty about realism: an example.com address will not exercise an e-mail validation rule the way a real provider domain does, and that is exactly what you want in a test dataset: the field works, and nobody can be harmed by it.',
         ],
       },
       {
         heading: 'The seed makes bugs reproducible',
         paragraphs: [
-          'The generator is deterministic: locale, field set, count and seed hash into the same stream of picks every time. A bug report that says “row 14 of seed ktv29x breaks the form” can be replayed exactly — same name, same address, same birthday — instead of chasing a shape of data you can no longer produce. Roll the dice only when you want a new shape of data, not when you want the same one back.',
+          'The generator is deterministic: locale, field set, count and seed hash into the same stream of picks every time. A bug report that says “row 14 of seed ktv29x breaks the form” can be replayed exactly (same name, same address, same birthday) instead of chasing a shape of data you can no longer produce. Roll the dice only when you want a new shape of data, not when you want the same one back.',
         ],
       },
       {
         heading: 'Six locales, twelve fields',
         paragraphs: [
-          'Name banks cover English, German, French, Spanish, Indian and Japanese (romaji) — first and last names, street names, city lists and locale-shaped postcodes, from five-digit ZIPs to Indian PIN codes that never start with 0 or 9 and Japanese NNN-NNNN codes. Company names take a locale-appropriate legal suffix: LLC, GmbH, SAS, S.L., Pvt Ltd or K.K.',
-          'Every field is a switch, and the table and exports show exactly the toggled set — so a spreadsheet that needs only names and e-mails exports two columns, not twelve. The table preview renders the first 25 rows; the CSV and JSON downloads always carry the full run.',
+          'Name banks cover English, German, French, Spanish, Indian and Japanese (romaji), with first and last names, street names, city lists and locale-shaped postcodes, from five-digit ZIPs to Indian PIN codes that never start with 0 or 9 and Japanese NNN-NNNN codes. Company names take a locale-appropriate legal suffix: LLC, GmbH, SAS, S.L., Pvt Ltd or K.K.',
+          'Every field is a switch, and the table and exports show exactly the toggled set, so a spreadsheet that needs only names and e-mails exports two columns, not twelve. The table preview renders the first 25 rows; the CSV and JSON downloads always carry the full run.',
         ],
       },
       {
         heading: 'What happens to the data',
         paragraphs: [
-          'It is computed in this tab from the seed and settings, rendered into the table, and downloaded straight to your disk when you export. There is no upload code on the page; the browser’s network tab will show nothing but the page itself. Close the tab and it is gone — the seed can rebuild it identically whenever you need it again.',
+          'It is computed in this tab from the seed and settings, rendered into the table, and downloaded straight to your disk when you export. There is no upload code on the page; the browser’s network tab will show nothing but the page itself. Close the tab and it is gone: the seed can rebuild it identically whenever you need it again.',
         ],
       },
     ],
@@ -1327,34 +1327,34 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // -------------------------------------------------------------- css-tools
   'css-tools': {
     lede: [
-      'CSS Style Studio is three generators under one roof — gradient, box-shadow and border-radius — each with a live preview and a formatted CSS block underneath. The rule that makes it useful: the preview element is styled by the exact same state that produces the copied CSS, so what you see is byte-for-byte what you paste into your stylesheet.',
-      'Everything runs in this tab. There is no account, no gallery of other people’s “styles” to browse, and no upload — just the controls, the preview, and the CSS that matches them.',
+      'CSS Style Studio is three generators under one roof (gradient, box-shadow and border-radius), each with a live preview and a formatted CSS block underneath. The rule that makes it useful: the preview element is styled by the exact same state that produces the copied CSS, so what you see is byte-for-byte what you paste into your stylesheet.',
+      'Everything runs in this tab. There is no account, no gallery of other people’s “styles” to browse, and no upload, just the controls, the preview, and the CSS that matches them.',
     ],
     sections: [
       {
         heading: 'Gradients, with as many stops as the design needs',
         paragraphs: [
-          'Linear, radial and conic fills with up to eight color stops, each with its own position slider and the browser’s native color picker. The angle dial drives linear gradients; radial and conic gradients get a center point you can move anywhere on the surface, and conic adds a start angle for sweeps that do not begin at twelve o’clock. Five presets — Sunrise, Forest, Dusk, Ripple and a full color wheel — give you a starting point instead of a blank canvas.',
+          'Linear, radial and conic fills with up to eight color stops, each with its own position slider and the browser’s native color picker. The angle dial drives linear gradients; radial and conic gradients get a center point you can move anywhere on the surface, and conic adds a start angle for sweeps that do not begin at twelve o’clock. Five presets (Sunrise, Forest, Dusk, Ripple and a full color wheel) give you a starting point instead of a blank canvas.',
           'The emitted CSS uses the modern one-line background-image syntax browsers have shipped for years, with stops in sorted order and the percentages explicit, so the output reads the same way a hand-written declaration would.',
         ],
       },
       {
         heading: 'Shadows as layers, not a single blur',
         paragraphs: [
-          'Real interface shadows are composites: a tight contact shadow plus a wide ambient one, or a zero-blur ring layered over depth. The generator lets you stack up to six layers, each with offset X and Y, blur, spread, a hex color with alpha and the inset flag. The layer list writes the CSS list in the same order — first layer on top, exactly as the cascade paints it — and presets like “Ring + shadow” show the composition technique in one click.',
+          'Real interface shadows are composites: a tight contact shadow plus a wide ambient one, or a zero-blur ring layered over depth. The generator lets you stack up to six layers, each with offset X and Y, blur, spread, a hex color with alpha and the inset flag. The layer list writes the CSS list in the same order (first layer on top, exactly as the cascade paints it), and presets like “Ring + shadow” show the composition technique in one click.',
         ],
       },
       {
         heading: 'Radius corners, linked or separate',
         paragraphs: [
           'Four corner sliders cover the classic card work, and the link-all toggle turns any adjustment into a uniform radius. Shapes like Leaf (two opposite corners round, two tight) and Blob (four different values) demonstrate what asymmetric corners do to a box. When the corners differ, the copied CSS carries the TL TR BR BL comment so the next person to read the stylesheet knows the order.',
-          'One deliberate difference: the preview clamps corners to 100 px so extreme values stay visible on the screen, while the copied CSS keeps the true numbers — the comment under the preview says so rather than letting the clamp surprise you.',
+          'One deliberate difference: the preview clamps corners to 100 px so extreme values stay visible on the screen, while the copied CSS keeps the true numbers: the comment under the preview says so rather than letting the clamp surprise you.',
         ],
       },
       {
         heading: 'Privacy and limits',
         paragraphs: [
-          'There is nothing to upload: the controls, the preview and the output are one React state, computed in this tab. The studio aims at the design-the-component moment — for a full design system you outgrow any single page, but for “what does this shadow actually look like?” it is faster than editing a stylesheet and refreshing.',
+          'There is nothing to upload: the controls, the preview and the output are one React state, computed in this tab. The studio aims at the design-the-component moment. For a full design system you outgrow any single page, but for “what does this shadow actually look like?” it is faster than editing a stylesheet and refreshing.',
         ],
       },
     ],
@@ -1363,33 +1363,33 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // -------------------------------------------------------------- meta-tags
   'meta-tags': {
     lede: [
-      'Meta Tag Studio builds the head snippet that decides how a link looks everywhere it is shared — the search-result title and description, the Open Graph card Facebook, LinkedIn and Slack draw, and the X card — with live previews of all three rendering from the same fields that produce the copied HTML.',
+      'Meta Tag Studio builds the head snippet that decides how a link looks everywhere it is shared (the search-result title and description, the Open Graph card Facebook, LinkedIn and Slack draw, and the X card), with live previews of all three rendering from the same fields that produce the copied HTML.',
       'The output is escaped and ordered: quotes and angle brackets in a title cannot break the tag structure, because every attribute value passes through HTML escaping before it lands in the snippet. Paste it into your page’s head and the platform crawlers read exactly what the previews showed.',
     ],
     sections: [
       {
         heading: 'The three previews, and why they clamp differently',
         paragraphs: [
-          'The search preview clamps its title near 60 characters and its description near 160 — the approximate cut a results page applies before truncating with an ellipsis. The X and Open-Graph cards have their own geometry: image-led, domain on top, two description lines. Watching all three at once is the fastest way to write copy that fits every surface instead of perfecting one and breaking the others.',
-          'Length guidance runs as you type: titles measure against the 50–60 character sweet spot, descriptions against 120–158, with the exact distance named — “12 over the limit”, “8 below the sweet spot”, “in the sweet spot” — instead of a vague red bar.',
+          'The search preview clamps its title near 60 characters and its description near 160, the approximate cut a results page applies before truncating with an ellipsis. The X and Open-Graph cards have their own geometry: image-led, domain on top, two description lines. Watching all three at once is the fastest way to write copy that fits every surface instead of perfecting one and breaking the others.',
+          'Length guidance runs as you type: titles measure against the 50–60 character sweet spot, descriptions against 120–158, with the exact distance named (“12 over the limit”, “8 below the sweet spot”, “in the sweet spot”) instead of a vague red bar.',
         ],
       },
       {
         heading: 'What the snippet actually contains',
         paragraphs: [
-          'Title and description, the canonical link, robots policy, theme color, then the Open Graph set — og:title, og:description, og:url, og:image when set, og:type, og:site_name, og:locale — then the X card tags. Empty fields emit nothing rather than empty tags: a crawler never sees an og:image pointing at nothing. og:type and the card flavor are dropdowns with the values platforms actually parse, and the locale list covers the seven locales the page can label.',
+          'Title and description, the canonical link, robots policy, theme color, then the Open Graph set (og:title, og:description, og:url, og:image when set, og:type, og:site_name, og:locale), then the X card tags. Empty fields emit nothing rather than empty tags: a crawler never sees an og:image pointing at nothing. og:type and the card flavor are dropdowns with the values platforms actually parse, and the locale list covers the seven locales the page can label.',
         ],
       },
       {
         heading: 'Escaping, and why “5\\" speakers” cannot break the page',
         paragraphs: [
-          'Attribute values sit inside double quotes, so an unescaped quote in a title would terminate the attribute early and corrupt the tag — the classic way a hand-edited head silently breaks a share preview. Escaping turns & into &amp;, \" into &quot;, and angle brackets into entities; browsers read the entities back as the original characters, so the text displays correctly everywhere it is shown.',
+          'Attribute values sit inside double quotes, so an unescaped quote in a title would terminate the attribute early and corrupt the tag, the classic way a hand-edited head silently breaks a share preview. Escaping turns & into &amp;, \" into &quot;, and angle brackets into entities; browsers read the entities back as the original characters, so the text displays correctly everywhere it is shown.',
         ],
       },
       {
         heading: 'Privacy and honest limits',
         paragraphs: [
-          'Nothing is fetched and nothing is submitted: the previews are drawn from your own fields inside this tab, no validator service is called, and the browser’s network tab shows nothing but the page. The honest limit is that a preview approximates the platform’s live rendering — font, country and A/B tests shift real cards slightly — but the structural truth (what is set, what clamps, what falls back) is exactly what the snippet will do.',
+          'Nothing is fetched and nothing is submitted: the previews are drawn from your own fields inside this tab, no validator service is called, and the browser’s network tab shows nothing but the page. The honest limit is that a preview approximates the platform’s live rendering (font, country and A/B tests shift real cards slightly), but the structural truth (what is set, what clamps, what falls back) is exactly what the snippet will do.',
         ],
       },
     ],
@@ -1398,34 +1398,34 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ---------------------------------------------------------------- barcode
   barcode: {
     lede: [
-      'Barcode Studio renders scannable Code 128 and EAN-13 barcodes in this tab, as crisp vector SVG or a print-safe 3× PNG. Code 128 for any ASCII text — package codes, SKUs, serials, asset tags. EAN-13 for retail products, with real checksum discipline: 12 digits get the mod-10 check digit computed and appended, 13 are verified, and a mismatch names the expected digit instead of handing you a barcode scanners will reject.',
-      'The encoding runs on JsBarcode, the engine libraries and POS systems have relied on for a decade, into vector SVG you can size after download without blur. There is no lookup service, no account and no watermark — the only network traffic is the page itself.',
+      'Barcode Studio renders scannable Code 128 and EAN-13 barcodes in this tab, as crisp vector SVG or a print-safe 3× PNG. Code 128 for any ASCII text: package codes, SKUs, serials, asset tags. EAN-13 for retail products, with real checksum discipline: 12 digits get the mod-10 check digit computed and appended, 13 are verified, and a mismatch names the expected digit instead of handing you a barcode scanners will reject.',
+      'The encoding runs on JsBarcode, the engine libraries and POS systems have relied on for a decade, into vector SVG you can size after download without blur. There is no lookup service, no account and no watermark: the only network traffic is the page itself.',
     ],
     sections: [
       {
         heading: 'The two formats, and when each is right',
         paragraphs: [
-          'Code 128 is the logistics workhorse: variable length, full ASCII 0–127, self-checking, and compact for short strings. It is the right choice for inventory labels, serial numbers, membership cards and internal codes — anything where you control both ends of the scan.',
-          'EAN-13 is the worldwide retail standard: exactly 13 digits, printed on consumer packaging, scanned at every till. Its structure is strict — a leading system digit, manufacturer and product codes, and a final check digit computed from the rest — which is why the page verifies it rather than drawing whatever was typed: a wrong check digit means a real scanner rejects the code at the point of sale.',
+          'Code 128 is the logistics workhorse: variable length, full ASCII 0–127, self-checking, and compact for short strings. It is the right choice for inventory labels, serial numbers, membership cards and internal codes: anything where you control both ends of the scan.',
+          'EAN-13 is the worldwide retail standard: exactly 13 digits, printed on consumer packaging, scanned at every till. Its structure is strict (a leading system digit, manufacturer and product codes, and a final check digit computed from the rest), which is why the page verifies it rather than drawing whatever was typed: a wrong check digit means a real scanner rejects the code at the point of sale.',
         ],
       },
       {
         heading: 'Check digits, computed and explained',
         paragraphs: [
-          'The EAN-13 check digit is a mod-10 weighting: odd positions count once, even positions count three times, and the check digit makes the total a multiple of ten. Type 12 digits and the page computes the thirteenth and shows it; type 13 and it verifies, naming the exact expected value on failure. Non-digit input reports its character position — the page refuses to encode garbage silently, because a barcode’s only job is to scan correctly the first time.',
+          'The EAN-13 check digit is a mod-10 weighting: odd positions count once, even positions count three times, and the check digit makes the total a multiple of ten. Type 12 digits and the page computes the thirteenth and shows it; type 13 and it verifies, naming the exact expected value on failure. Non-digit input reports its character position: the page refuses to encode garbage silently, because a barcode’s only job is to scan correctly the first time.',
         ],
       },
       {
         heading: 'Sizing for the destination',
         paragraphs: [
-          'Bar width (1–4×) sets the module size; height sets the bar length; the human-readable value underneath is optional but every retail barcode must carry it. For print, download the SVG — vector stays sharp at any size, and thermal label software accepts it directly. For slides and documents, the PNG export renders at three times the preview size over a white underlay, which keeps contrast at the level scanners expect.',
+          'Bar width (1–4×) sets the module size; height sets the bar length; the human-readable value underneath is optional but every retail barcode must carry it. For print, download the SVG. Vector stays sharp at any size, and thermal label software accepts it directly. For slides and documents, the PNG export renders at three times the preview size over a white underlay, which keeps contrast at the level scanners expect.',
           'One honest limit: Code 128 is ASCII-only, so emoji, curly quotes and accented letters are reported with their exact position instead of being mangled into bars that will not scan. Replace them and the code renders.',
         ],
       },
       {
         heading: 'Privacy and scope',
         paragraphs: [
-          'The barcode is drawn from your text in this tab — no account, no lookup service, nothing sent anywhere, which you can confirm in the network tab. What this page is not: a label-design tool or a batch generator for a warehouse. It is the make-one-good-barcode moment, done properly — correct encoders, honest validation, print-clean output.',
+          'The barcode is drawn from your text in this tab, with no account, no lookup service, nothing sent anywhere, which you can confirm in the network tab. What this page is not: a label-design tool or a batch generator for a warehouse. It is the make-one-good-barcode moment, done properly: correct encoders, honest validation, print-clean output.',
         ],
       },
     ],
@@ -1434,35 +1434,35 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // -------------------------------------------------------------- calculator
   calculator: {
     lede: [
-      'Calculator Studio evaluates real expressions — 12 × (3 + 4) ÷ 5, sin(30) + log(1000), 7! ÷ 2 — with a hand-written parser instead of a JavaScript eval, which is the difference between a calculator and a security rumor. Basic mode is the everyday pad; Scientific mode adds trigonometry with a DEG/RAD switch, logarithms, powers, roots, factorials and the π and e constants.',
-      'Everything answers as you type, commits to a scrollable tape you can reuse, and runs entirely in this tab: no eval(), no server round-trip, and a specific error message when something is wrong — division by zero, an unbalanced parenthesis, an unknown word — rather than a silent NaN.',
+      'Calculator Studio evaluates real expressions (12 × (3 + 4) ÷ 5, sin(30) + log(1000), 7! ÷ 2) with a hand-written parser instead of a JavaScript eval, which is the difference between a calculator and a security rumor. Basic mode is the everyday pad; Scientific mode adds trigonometry with a DEG/RAD switch, logarithms, powers, roots, factorials and the π and e constants.',
+      'Everything answers as you type, commits to a scrollable tape you can reuse, and runs entirely in this tab: no eval(), no server round-trip, and a specific error message when something is wrong (division by zero, an unbalanced parenthesis, an unknown word) rather than a silent NaN.',
     ],
     sections: [
       {
         heading: 'Why a real parser matters',
         paragraphs: [
-          'The usual web calculator wraps JavaScript’s eval() around your input, which is exactly as safe as it sounds and fails with "NaN" for anything malformed. This page tokenizes the expression, applies the shunting-yard algorithm to compile it to reverse-polish notation — the same pipeline 1970s HP calculators ran — and evaluates the RPN on an explicit stack. Operator precedence, right-associative powers, unary minus after an operator or opening parenthesis, and postfix factorial and percent all come out of that algorithm rather than from string hacks.',
+          'The usual web calculator wraps JavaScript’s eval() around your input, which is exactly as safe as it sounds and fails with "NaN" for anything malformed. This page tokenizes the expression, applies the shunting-yard algorithm to compile it to reverse-polish notation (the same pipeline 1970s HP calculators ran), and evaluates the RPN on an explicit stack. Operator precedence, right-associative powers, unary minus after an operator or opening parenthesis, and postfix factorial and percent all come out of that algorithm rather than from string hacks.',
           'The practical payoff is honesty. An unbalanced parenthesis is caught and named; two numbers without an operator between them are called out; "2(3+4)" asks for the × the math teacher would ask for; a negative factorial or a square root of a negative number explains the domain problem instead of printing NaN.',
         ],
       },
       {
         heading: 'The scientific pad',
         paragraphs: [
-          'Trigonometry runs through a DEG/RAD switch, and the default is DEG because that is what most people reaching for a calculator mean. The inverse functions return values in the selected unit as well, so asin(0.5) reads 30 in degree mode. ln and log are natural and base-10 respectively — the convention calculators have used forever — and exp, sqrt, abs, x^y, n!, π and e round out the set.',
+          'Trigonometry runs through a DEG/RAD switch, and the default is DEG because that is what most people reaching for a calculator mean. The inverse functions return values in the selected unit as well, so asin(0.5) reads 30 in degree mode. ln and log are natural and base-10 respectively (the convention calculators have used forever), and exp, sqrt, abs, x^y, n!, π and e round out the set.',
           'The keys are laid out for typing flow: functions insert their opening parenthesis, so sin( becomes sin(...) and you fill in the argument; the expression input stays a real text field, so keyboard warriors can type everything, with Enter committing and Escape clearing.',
         ],
       },
       {
         heading: 'Memory, ANS and the tape',
         paragraphs: [
-          'The memory row works like the hardware calculator in a desk drawer: MS stores the current result, MR recalls it into the expression, M+ and M− add or subtract the current result to and from the stored value, and MC clears it. ANS inserts the last committed answer — the chain "compute a, then multiply by b, then subtract c" never needs retyping.',
-          'Every committed calculation lands on the tape, newest first, with the expression and the result. Tap any row to reuse its result as the start of the next expression. The tape lives in page memory — close the tab and it is gone, which is the honest version of "no history is stored".',
+          'The memory row works like the hardware calculator in a desk drawer: MS stores the current result, MR recalls it into the expression, M+ and M− add or subtract the current result to and from the stored value, and MC clears it. ANS inserts the last committed answer: the chain "compute a, then multiply by b, then subtract c" never needs retyping.',
+          'Every committed calculation lands on the tape, newest first, with the expression and the result. Tap any row to reuse its result as the start of the next expression. The tape lives in page memory. Close the tab and it is gone, which is the honest version of "no history is stored".',
         ],
       },
       {
         heading: 'What it will not do',
         paragraphs: [
-          'No graphing, no symbolic algebra, no equation solving — those are different tools wearing a calculator costume. No arbitrary precision beyond JavaScript’s 64-bit floats, stated rather than hidden: results carry 12 significant digits and switch to exponential notation past 10^15. And no implicit multiplication — 2π must be typed 2 × π — because the parser would rather ask than guess.',
+          'No graphing, no symbolic algebra, no equation solving: those are different tools wearing a calculator costume. No arbitrary precision beyond JavaScript’s 64-bit floats, stated rather than hidden: results carry 12 significant digits and switch to exponential notation past 10^15. And no implicit multiplication (2π must be typed 2 × π) because the parser would rather ask than guess.',
         ],
       },
     ],
@@ -1471,34 +1471,34 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // -------------------------------------------------------------- percentage
   percentage: {
     lede: [
-      'Six percentage calculators that people search for by name — what is X% of Y, X is what percent of Y, percent change, discount, tip with splitting, sales tax and VAT — on one page because they share one idea. Every result shows the formula that produced it, so the answer can be checked on sight instead of trusted blindly.',
+      'Six percentage calculators that people search for by name (what is X% of Y, X is what percent of Y, percent change, discount, tip with splitting, sales tax and VAT) on one page because they share one idea. Every result shows the formula that produced it, so the answer can be checked on sight instead of trusted blindly.',
       'The math runs in this tab as you type. Nothing is submitted, stored or logged; the only thing the page remembers is the tab it lives in.',
     ],
     sections: [
       {
         heading: 'The three core questions',
         paragraphs: [
-          '"What is X% of Y" multiplies (X ÷ 100) × Y and also shows Y minus and plus that amount, which covers the discount-surcharge pair most shopping questions actually want. "X is what percent of Y" divides and scales to 100, declining to answer when Y is 0 — a share of zero has no meaning, and a page that invents one is lying. "Percent change" uses (New − Old) ÷ |Old| × 100, with the absolute value deliberately in the denominator so a fall from −40 to −20 reads as the 50% increase it is; the direction is spelled out ("increase" or "decrease") and a change from exactly zero is reported as undefined.',
+          '"What is X% of Y" multiplies (X ÷ 100) × Y and also shows Y minus and plus that amount, which covers the discount-surcharge pair most shopping questions actually want. "X is what percent of Y" divides and scales to 100, declining to answer when Y is 0: a share of zero has no meaning, and a page that invents one is lying. "Percent change" uses (New − Old) ÷ |Old| × 100, with the absolute value deliberately in the denominator so a fall from −40 to −20 reads as the 50% increase it is; the direction is spelled out ("increase" or "decrease") and a change from exactly zero is reported as undefined.',
           'Those three are the grammar of every other percentage question. Once you see the formula printed under each card, the page stops being an oracle and becomes a shortcut.',
         ],
       },
       {
-        heading: 'Discount, tip and tax — the shopping trio',
+        heading: 'Discount, tip and tax: the shopping trio',
         paragraphs: [
-          'Discount mode takes the price and the percent off and shows both what you pay and what you save — the saved amount is the number people argue about at the till. Tip mode adds a people count: tip, total, and each person’s share, with a round-up switch that rounds the tip to the next whole unit before splitting, the restaurant-friendly order of operations. Tax mode works in both directions: add a rate to a net price, or flip "extract from gross" and pull the tax back out of a price that already includes it — the backwards calculation VAT invoices and reimbursement forms actually need.',
+          'Discount mode takes the price and the percent off and shows both what you pay and what you save: the saved amount is the number people argue about at the till. Tip mode adds a people count: tip, total, and each person’s share, with a round-up switch that rounds the tip to the next whole unit before splitting, the restaurant-friendly order of operations. Tax mode works in both directions: add a rate to a net price, or flip "extract from gross" and pull the tax back out of a price that already includes it, the backwards calculation VAT invoices and reimbursement forms actually need.',
           'Every mode recomputes live and every card copies with one tap, because these numbers usually travel: into a chat, an expense row, a note to who owes what.',
         ],
       },
       {
         heading: 'Why the formulas are shown',
         paragraphs: [
-          'Percentage answers are the most confidently wrong numbers in daily life — a "20% off plus an extra 10%" is not 30% off, and successive percentage changes do not add. Showing the formula is the cheapest way to teach the difference: you can see that the discount card computes a single percent off, not a compounding chain, and reach for the modes in sequence when the question really is sequential.',
+          'Percentage answers are the most confidently wrong numbers in daily life: a "20% off plus an extra 10%" is not 30% off, and successive percentage changes do not add. Showing the formula is the cheapest way to teach the difference: you can see that the discount card computes a single percent off, not a compounding chain, and reach for the modes in sequence when the question really is sequential.',
         ],
       },
       {
         heading: 'Scope and privacy',
         paragraphs: [
-          'No currency conversion, no compounding interest, no inflation math — the loan studio handles rates over time, and mixing the two would blur both. This page is the arithmetic you do at the counter and in the spreadsheet row: instant, formula-labeled, and computed nowhere but your own device.',
+          'No currency conversion, no compounding interest, no inflation math: the loan studio handles rates over time, and mixing the two would blur both. This page is the arithmetic you do at the counter and in the spreadsheet row: instant, formula-labeled, and computed nowhere but your own device.',
         ],
       },
     ],
@@ -1507,34 +1507,34 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ---------------------------------------------------------- date-calculator
   'date-calculator': {
     lede: [
-      'Date Math Studio answers the four date questions everyone asks: how old is someone exactly, how long between two dates, what date is N days/months/years away, and how many working days is that. The arithmetic is calendar-exact — months borrow from the real length of the month before, Jan 31 plus one month lands on Feb 28 or 29 rather than a phantom March 3rd, and business days are counted one day at a time instead of approximated with a 5/7 ratio.',
+      'Date Math Studio answers the four date questions everyone asks: how old is someone exactly, how long between two dates, what date is N days/months/years away, and how many working days is that. The arithmetic is calendar-exact: months borrow from the real length of the month before, Jan 31 plus one month lands on Feb 28 or 29 rather than a phantom March 3rd, and business days are counted one day at a time instead of approximated with a 5/7 ratio.',
       'Dates are built as local-time Y/M/D triples from the picker, never parsed from strings, which is what keeps the UTC off-by-one bugs out. Impossible dates like February 30 are rejected with a message rather than silently rolling over to March.',
     ],
     sections: [
       {
         heading: 'Age, counted the way birthdays feel',
         paragraphs: [
-          'Age mode gives years, months and days — with the month borrow taken from the actual previous month’s length, so someone born on Jan 31 is 0 months and change older on Feb 28, not "-2 days". The totals run in both directions: months, weeks-plus-days, days, and hours-and-minutes from the actual timestamps for the "I have been alive for two billion seconds" moment. The next-birthday countdown lands on Feb 28 for Feb 29 birthdays in non-leap years, and says so.',
+          'Age mode gives years, months and days, with the month borrow taken from the actual previous month’s length, so someone born on Jan 31 is 0 months and change older on Feb 28, not "-2 days". The totals run in both directions: months, weeks-plus-days, days, and hours-and-minutes from the actual timestamps for the "I have been alive for two billion seconds" moment. The next-birthday countdown lands on Feb 28 for Feb 29 birthdays in non-leap years, and says so.',
         ],
       },
       {
         heading: 'Differences, and the end-day question',
         paragraphs: [
           'Difference mode measures the span between two dates and settles the booking question with an explicit toggle: exclude the end day (default) counts Jan 1 → Jan 2 as one day, the hotel-night convention; include it and the same span is two days, the way a Monday-to-Friday job is five days. The weekday of each endpoint is shown, because "how long until Friday" and "how long until the 14th" are the same question wearing different clothes.',
-          'If the second date is earlier than the first, the page swaps and says it swapped — a negative age is a typo, not a result.',
+          'If the second date is earlier than the first, the page swaps and says it swapped: a negative age is a typo, not a result.',
         ],
       },
       {
         heading: 'Adding, subtracting and the month-end clamp',
         paragraphs: [
-          'Add/Subtract shifts a date by any mix of years, months, weeks and days. Months use the clamp convention every serious calendar library uses: the day-of-month is capped at the real end of the target month, so Jan 31 + 1 month is Feb 28/29 — the date people mean when they say "a month from now". A note under the result names the clamp when it fires.',
-          'Business days walk the calendar one day at a time, skipping weekends, in either direction — an exact count for "ten working days from Friday", not a rounded guess. Public holidays are deliberately not assumed: they differ by country, company and year, and a calculator that guesses them produces confident wrong numbers. Count to the holiday and add the days it costs.',
+          'Add/Subtract shifts a date by any mix of years, months, weeks and days. Months use the clamp convention every serious calendar library uses: the day-of-month is capped at the real end of the target month, so Jan 31 + 1 month is Feb 28/29, the date people mean when they say "a month from now". A note under the result names the clamp when it fires.',
+          'Business days walk the calendar one day at a time, skipping weekends, in either direction, an exact count for "ten working days from Friday", not a rounded guess. Public holidays are deliberately not assumed: they differ by country, company and year, and a calculator that guesses them produces confident wrong numbers. Count to the holiday and add the days it costs.',
         ],
       },
       {
         heading: 'Countdown and privacy',
         paragraphs: [
-          'Countdown ticks live toward a future date — days, hours, minutes, seconds — updating every second while the tab is open. Everything is computed on this device in its local calendar: no server call, no storage, no timezone surprises, because the date never leaves the tab it was typed into.',
+          'Countdown ticks live toward a future date (days, hours, minutes, seconds), updating every second while the tab is open. Everything is computed on this device in its local calendar: no server call, no storage, no timezone surprises, because the date never leaves the tab it was typed into.',
         ],
       },
     ],
@@ -1544,38 +1544,38 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   bmi: {
     lede: [
       'Body Metrics Studio computes the four numbers behind "bmi calculator" and "how many calories should I eat" searches: BMI with the WHO classification band and the healthy weight range for your height, BMR and TDEE with calorie targets, ideal weight by four published formulas, and body fat by the US Navy circumference method with the Deurenberg estimate as a cross-check.',
-      'What makes this page different is not the math — the formulas are public — but the labeling: every result names its formula, the four ideal weights are shown side by side including their disagreement, and a standing note says plainly that these are population estimates, not a diagnosis.',
+      'What makes this page different is not the math (the formulas are public) but the labeling: every result names its formula, the four ideal weights are shown side by side including their disagreement, and a standing note says plainly that these are population estimates, not a diagnosis.',
     ],
     sections: [
       {
         heading: 'BMI, with the honest band around it',
         paragraphs: [
-          'BMI is weight ÷ height², in metric or imperial, classified against the WHO bands from severe thinness to obese class III. The more useful number is usually next to it: the weight range that would put your height in the 18.5–24.9 band, and the distance from wherever you are to the edge of it. BMI’s limits are famous — it cannot see muscle from fat — and the page says so rather than pretending otherwise; it is a screen, not a verdict.',
+          'BMI is weight ÷ height², in metric or imperial, classified against the WHO bands from severe thinness to obese class III. The more useful number is usually next to it: the weight range that would put your height in the 18.5–24.9 band, and the distance from wherever you are to the edge of it. BMI’s limits are famous (it cannot see muscle from fat), and the page says so rather than pretending otherwise; it is a screen, not a verdict.',
         ],
       },
       {
         heading: 'Calories: BMR, TDEE and the targets',
         paragraphs: [
-          'BMR comes from Mifflin-St Jeor — the equation clinical guidelines generally rate best for the general population — from weight, height, age and sex. TDEE multiplies it by one of five activity levels from sedentary (×1.2) to very active (×1.9), and the honest description of each level matters more than the multiplier: "desk job, little exercise" versus "hard daily training" decides the answer more than the formula does.',
-          'The targets are the arithmetic of energy balance: TDEE − 500 for roughly half a kilo a week of loss, − 250 for the gentle version, + 500 for gain. They are stated as what they are — approximations of a process that varies person to person — not prescriptions.',
+          'BMR comes from Mifflin-St Jeor (the equation clinical guidelines generally rate best for the general population) from weight, height, age and sex. TDEE multiplies it by one of five activity levels from sedentary (×1.2) to very active (×1.9), and the honest description of each level matters more than the multiplier: "desk job, little exercise" versus "hard daily training" decides the answer more than the formula does.',
+          'The targets are the arithmetic of energy balance: TDEE − 500 for roughly half a kilo a week of loss, − 250 for the gentle version, + 500 for gain. They are stated as what they are (approximations of a process that varies person to person), not prescriptions.',
         ],
       },
       {
         heading: 'Four ideal weights, on purpose',
         paragraphs: [
-          'Robinson, Miller, Devine and Hamwi are four published formulas built from the same height and sex inputs, and they disagree by several kilograms at many heights. Showing all four side by side — plus each in pounds — is a small honesty with a big effect: it makes visible that "ideal weight" is a range of conventions, not a fact, and the BMI-derived healthy range is usually the most defensible reference to keep.',
+          'Robinson, Miller, Devine and Hamwi are four published formulas built from the same height and sex inputs, and they disagree by several kilograms at many heights. Showing all four side by side (plus each in pounds) is a small honesty with a big effect: it makes visible that "ideal weight" is a range of conventions, not a fact, and the BMI-derived healthy range is usually the most defensible reference to keep.',
         ],
       },
       {
         heading: 'Body fat and the measurement craft',
         paragraphs: [
-          'The Navy method uses neck and waist circumferences (plus hips for the female formula) against height — typically within a few percent of a DEXA scan when the tape is used well. The page guards its inputs: implausible measurements produce a "check the numbers" message instead of a confident nonsense percentage. The Deurenberg estimate runs off BMI, age and sex and is labeled the rougher cross-check it is. Neither replaces a clinician; both travel well to a check-in conversation.',
+          'The Navy method uses neck and waist circumferences (plus hips for the female formula) against height, typically within a few percent of a DEXA scan when the tape is used well. The page guards its inputs: implausible measurements produce a "check the numbers" message instead of a confident nonsense percentage. The Deurenberg estimate runs off BMI, age and sex and is labeled the rougher cross-check it is. Neither replaces a clinician; both travel well to a check-in conversation.',
         ],
       },
       {
         heading: 'Privacy',
         paragraphs: [
-          'Every number is computed in this tab from what you typed. There is no account, no upload, no storage — your measurements never exist outside the device you typed them on, which is how body data should always be handled.',
+          'Every number is computed in this tab from what you typed. There is no account, no upload, no storage: your measurements never exist outside the device you typed them on, which is how body data should always be handled.',
         ],
       },
     ],
@@ -1585,32 +1585,32 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   loan: {
     lede: [
       'Loan & Interest Studio answers the three money questions behind every "loan calculator" search: what does a loan cost per month (with the full amortization schedule to prove it), what does compounding build over time, and what monthly saving reaches a goal. The payment comes from the standard annuity formula, the schedule is simulated month by month, and every table exports as CSV.',
-      'Nothing is submitted anywhere. There are no lender quotes, no lead forms, no data collection — the page is a calculator, not a funnel, and it says what its math cannot know instead of pretending.',
+      'Nothing is submitted anywhere. There are no lender quotes, no lead forms, no data collection: the page is a calculator, not a funnel, and it says what its math cannot know instead of pretending.',
     ],
     sections: [
       {
         heading: 'The loan: EMI and the schedule behind it',
         paragraphs: [
-          'The monthly payment is P·r·(1+r)ⁿ ÷ ((1+r)ⁿ − 1) — the annuity formula every amortizing loan uses — with r the monthly rate and n the months. Headline cards show the payment, total interest and total repaid before you have committed to anything, and the schedule table shows where every payment goes: interest is charged on the remaining balance first, the rest cuts principal, and the balance column walks to zero.',
-          'The extra-payment field is the one that pays for itself: add an amount per month and the loan is simulated again — the result names the interest saved and the months cut, computed from the real shortened schedule rather than a rule of thumb. At a 0% rate the page switches to simple division rather than pretending the formula applies.',
+          'The monthly payment is P·r·(1+r)ⁿ ÷ ((1+r)ⁿ − 1), the annuity formula every amortizing loan uses, with r the monthly rate and n the months. Headline cards show the payment, total interest and total repaid before you have committed to anything, and the schedule table shows where every payment goes: interest is charged on the remaining balance first, the rest cuts principal, and the balance column walks to zero.',
+          'The extra-payment field is the one that pays for itself: add an amount per month and the loan is simulated again: the result names the interest saved and the months cut, computed from the real shortened schedule rather than a rule of thumb. At a 0% rate the page switches to simple division rather than pretending the formula applies.',
         ],
       },
       {
         heading: 'Compound interest, simulated honestly',
         paragraphs: [
-          'Compound mode starts from a principal, adds a monthly contribution at each month end, and applies the annual rate at your chosen frequency — annual, monthly or daily — with a year-by-year table of balance, contributed and interest-so-far. The contribution timing is stated: money lands at month end, which is when salaries do. Daily compounding applies a sliver of the rate 365 times a year and earns slightly more than monthly, which earns slightly more than annual — the table makes the difference visible instead of rounding it away.',
+          'Compound mode starts from a principal, adds a monthly contribution at each month end, and applies the annual rate at your chosen frequency (annual, monthly or daily), with a year-by-year table of balance, contributed and interest-so-far. The contribution timing is stated: money lands at month end, which is when salaries do. Daily compounding applies a sliver of the rate 365 times a year and earns slightly more than monthly, which earns slightly more than annual, and the table makes the difference visible instead of rounding it away.',
         ],
       },
       {
         heading: 'The savings goal, worked backwards',
         paragraphs: [
-          'Goal mode solves the annuity formula in reverse: target, horizon and expected return become the required monthly contribution. If your starting amount alone reaches the target at that rate, the page says no contribution is needed — the honest answer to "am I already there?" — and at a 0% rate it divides the shortfall by the months.',
+          'Goal mode solves the annuity formula in reverse: target, horizon and expected return become the required monthly contribution. If your starting amount alone reaches the target at that rate, the page says no contribution is needed (the honest answer to "am I already there?") and at a 0% rate it divides the shortfall by the months.',
         ],
       },
       {
         heading: 'What the math cannot know',
         paragraphs: [
-          'Fees, insurance, rate resets, taxes and prepayment penalties exist in real offers and not in this calculator — the closing note says so on every mode. Treat the numbers as the exact behavior of what you typed, and treat a lender’s offer document as the only binding truth. That is the correct amount of trust for a calculator: full, for arithmetic; zero, for predictions.',
+          'Fees, insurance, rate resets, taxes and prepayment penalties exist in real offers and not in this calculator, and the closing note says so on every mode. Treat the numbers as the exact behavior of what you typed, and treat a lender’s offer document as the only binding truth. That is the correct amount of trust for a calculator: full, for arithmetic; zero, for predictions.',
         ],
       },
     ],
@@ -1619,14 +1619,14 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // -------------------------------------------------------------------- timer
   timer: {
     lede: [
-      'Timer Studio puts the four timers people actually open a browser for on one page: a stopwatch with split laps, a countdown with a repeating local alarm, a pomodoro that cycles its own phases, and a tabata trainer that runs prepare/work/rest rounds. All four are timestamp-driven — the clock is recomputed from performance.now() on every tick, never accumulated — so a throttled background tab can delay the picture but cannot make the alarm late.',
+      'Timer Studio puts the four timers people actually open a browser for on one page: a stopwatch with split laps, a countdown with a repeating local alarm, a pomodoro that cycles its own phases, and a tabata trainer that runs prepare/work/rest rounds. All four are timestamp-driven (the clock is recomputed from performance.now() on every tick, never accumulated), so a throttled background tab can delay the picture but cannot make the alarm late.',
       'The alarm is synthesized with WebAudio on this device (no audio file, works offline), a screen wake-lock is requested while running so phones stay awake, and the tab title mirrors the clock so a glance at the tab bar is enough.',
     ],
     sections: [
       {
         heading: 'Why timestamp clocks matter',
         paragraphs: [
-          'The naive web timer counts setInterval fires, and browsers throttle background tabs to once per second or far worse — which is how a "10-minute" web timer quietly becomes eleven. Here, starting a timer records a timestamp; every frame recomputes elapsed time from the current timestamp; pausing banks the elapsed total. The interval only updates the picture. Switch tabs, lock the screen, come back — the next frame re-syncs to the truth, and the alarm fires at the computed instant, not at the throttled one.',
+          'The naive web timer counts setInterval fires, and browsers throttle background tabs to once per second or far worse, which is how a "10-minute" web timer quietly becomes eleven. Here, starting a timer records a timestamp; every frame recomputes elapsed time from the current timestamp; pausing banks the elapsed total. The interval only updates the picture. Switch tabs, lock the screen, come back. The next frame re-syncs to the truth, and the alarm fires at the computed instant, not at the throttled one.',
         ],
       },
       {
@@ -1638,14 +1638,14 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'Countdown, pomodoro, tabata',
         paragraphs: [
-          'The countdown takes any h:m:s, one-tap presets for the common ones, and an alarm that repeats for twenty seconds until dismissed — with an optional auto-restart for kitchen rounds and call timers. Pomodoro runs configurable work, short-break and long-break lengths; after each work phase it advances automatically, and after every N completed rounds (four by tradition) it takes the long break, with a completed-round counter and a chime at each transition.',
-          'Tabata builds a prepare phase, then work/rest cycles for a configurable number of rounds, announcing each phase change with a distinct beep pattern — the protocol’s 20/10 default is one tap away and every number is editable.',
+          'The countdown takes any h:m:s, one-tap presets for the common ones, and an alarm that repeats for twenty seconds until dismissed, with an optional auto-restart for kitchen rounds and call timers. Pomodoro runs configurable work, short-break and long-break lengths; after each work phase it advances automatically, and after every N completed rounds (four by tradition) it takes the long break, with a completed-round counter and a chime at each transition.',
+          'Tabata builds a prepare phase, then work/rest cycles for a configurable number of rounds, announcing each phase change with a distinct beep pattern. The protocol’s 20/10 default is one tap away and every number is editable.',
         ],
       },
       {
         heading: 'Sound, wake-lock and privacy',
         paragraphs: [
-          'The alarm is an oscillator, not a downloaded sound: instant, offline, and free of notification permissions. Browsers may hold audio until your first interaction — press anything once if the very first alarm is silent. The wake-lock keeps the screen on where the platform allows it; where it refuses, the timer still runs and the tab title carries the clock. Nothing about your timers leaves the device — there is no account to sync them to, by design.',
+          'The alarm is an oscillator, not a downloaded sound: instant, offline, and free of notification permissions. Browsers may hold audio until your first interaction. Press anything once if the very first alarm is silent. The wake-lock keeps the screen on where the platform allows it; where it refuses, the timer still runs and the tab title carries the clock. Nothing about your timers leaves the device: there is no account to sync them to, by design.',
         ],
       },
     ],
@@ -1654,33 +1654,33 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------------- picker
   picker: {
     lede: [
-      'Random Picker Studio is every "pick for me" tool on one page: a wheel of names that spins and decelerates like a real prize wheel, crypto-random number draws with a raffle mode, coin flips, dice of any shape, Fisher–Yates list shuffling, and team splits dealt the fair way. Every draw — wheel, number, coin, die, shuffle, team assignment — comes from crypto.getRandomValues with rejection sampling, which makes the distribution exactly uniform, not just "good enough".',
+      'Random Picker Studio is every "pick for me" tool on one page: a wheel of names that spins and decelerates like a real prize wheel, crypto-random number draws with a raffle mode, coin flips, dice of any shape, Fisher–Yates list shuffling, and team splits dealt the fair way. Every draw (wheel, number, coin, die, shuffle, team assignment) comes from crypto.getRandomValues with rejection sampling, which makes the distribution exactly uniform, not just "good enough".',
       'Math.random is never used, nothing is drawn on a server, and nothing about your list is remembered after the tab closes.',
     ],
     sections: [
       {
         heading: 'The wheel reads the geometry, not a script',
         paragraphs: [
-          'The spin gets a random number of full turns plus a random angle and decelerates with an ease-out curve — the physics-shaped slowdown a real wheel has. The winner is the segment actually sitting under the pointer when it stops, read from the wheel’s rotation at rest. That ordering matters: a wheel that pre-picks and animates toward its pick can be biased by the animation. This one cannot be, because the animation has no destination until the physics stops.',
-          'The remove-winner switch re-balances the wheel after each prize for successive draws — first prize, second prize, third — and the entries textarea stays the single source of truth.',
+          'The spin gets a random number of full turns plus a random angle and decelerates with an ease-out curve, the physics-shaped slowdown a real wheel has. The winner is the segment actually sitting under the pointer when it stops, read from the wheel’s rotation at rest. That ordering matters: a wheel that pre-picks and animates toward its pick can be biased by the animation. This one cannot be, because the animation has no destination until the physics stops.',
+          'The remove-winner switch re-balances the wheel after each prize for successive draws (first prize, second prize, third), and the entries textarea stays the single source of truth.',
         ],
       },
       {
         heading: 'Numbers, coins and dice',
         paragraphs: [
-          'Number mode draws between any bounds — negatives included — with a no-repeats raffle mode that removes each drawn number from the pool, an exact behavior for giveaway draws, and a sort switch for readable output. Asking for more unique numbers than the range contains gets a refusal instead of an infinite loop. Coin flips and dice rolls animate briefly and land on the same cryptographic source; dice run any count of d4 through d20 or a custom side count, with individual results and the total.',
+          'Number mode draws between any bounds (negatives included) with a no-repeats raffle mode that removes each drawn number from the pool, an exact behavior for giveaway draws, and a sort switch for readable output. Asking for more unique numbers than the range contains gets a refusal instead of an infinite loop. Coin flips and dice rolls animate briefly and land on the same cryptographic source; dice run any count of d4 through d20 or a custom side count, with individual results and the total.',
         ],
       },
       {
         heading: 'Shuffles and teams',
         paragraphs: [
-          'Shuffle runs Fisher–Yates — the algorithm whose every permutation is equally likely — over your pasted list, with an optional pick-K to extract a random subset in one step. Team splitter shuffles first, then deals round-robin into N teams, which guarantees balance to within one person per team: the playground-captain method with actual fairness under it. Team names are numbered, and re-splitting re-deals from scratch.',
+          'Shuffle runs Fisher–Yates (the algorithm whose every permutation is equally likely) over your pasted list, with an optional pick-K to extract a random subset in one step. Team splitter shuffles first, then deals round-robin into N teams, which guarantees balance to within one person per team: the playground-captain method with actual fairness under it. Team names are numbered, and re-splitting re-deals from scratch.',
         ],
       },
       {
         heading: 'Where the randomness comes from',
         paragraphs: [
-          'crypto.getRandomValues is the browser’s cryptographic randomness source — the same one TLS uses. Rejection sampling discards the tiny bias that naive modulo introduces, so every entry, number and face is exactly equally likely. The history pane lists the session’s draws so a classroom can re-read who won what, and it vanishes with the tab. Nothing is uploaded because there is nothing to upload: the randomness is local, and that is the whole point.',
+          'crypto.getRandomValues is the browser’s cryptographic randomness source, the same one TLS uses. Rejection sampling discards the tiny bias that naive modulo introduces, so every entry, number and face is exactly equally likely. The history pane lists the session’s draws so a classroom can re-read who won what, and it vanishes with the tab. Nothing is uploaded because there is nothing to upload: the randomness is local, and that is the whole point.',
         ],
       },
     ],
@@ -1689,33 +1689,33 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // -------------------------------------------------------------------- regex
   regex: {
     lede: [
-      'Regex Studio tests JavaScript regular expressions live — highlighted matches in place, a table of every match with capture and named groups, a replace preview using real String.replace semantics, a pattern library for the jobs that come up weekly, and a cheatsheet that stays honest. The engine under the page is the browser’s own RegExp, so what matches here is what will match in your code.',
-      'Two safety nets matter as much as the features: invalid patterns are caught and explained rather than crashing the page, and zero-length matches are stepped past explicitly — so the classic /a*/g infinite-loop trap cannot hang the tab. Nothing you paste is sent anywhere.',
+      'Regex Studio tests JavaScript regular expressions live: highlighted matches in place, a table of every match with capture and named groups, a replace preview using real String.replace semantics, a pattern library for the jobs that come up weekly, and a cheatsheet that stays honest. The engine under the page is the browser’s own RegExp, so what matches here is what will match in your code.',
+      'Two safety nets matter as much as the features: invalid patterns are caught and explained rather than crashing the page, and zero-length matches are stepped past explicitly, so the classic /a*/g infinite-loop trap cannot hang the tab. Nothing you paste is sent anywhere.',
     ],
     sections: [
       {
         heading: 'Testing against the real engine',
         paragraphs: [
-          'The pattern, the flags (g, i, m, s, u, y as toggles) and the test string compile to a live RegExp on every keystroke. Matches highlight inside the original text so context survives, and the match table lists position, line number, the matched text, and every capture group — numbered as $1, $2… and named as $<name> — with ∅ marking groups that did not participate in a particular match, the detail alternations make common.',
-          'The replace tab previews String.replace with your replacement string, including backreferences, before the pattern ships to code. The library seeds eight patterns — e-mail, URL, ISO date, hex color, IPv4, duplicate words, time, HTML tag pairs — chosen because each demonstrates a class of syntax, not because lists of patterns impress anyone.',
+          'The pattern, the flags (g, i, m, s, u, y as toggles) and the test string compile to a live RegExp on every keystroke. Matches highlight inside the original text so context survives, and the match table lists position, line number, the matched text, and every capture group (numbered as $1, $2… and named as $<name>), with ∅ marking groups that did not participate in a particular match, the detail alternations make common.',
+          'The replace tab previews String.replace with your replacement string, including backreferences, before the pattern ships to code. The library seeds eight patterns (e-mail, URL, ISO date, hex color, IPv4, duplicate words, time, HTML tag pairs), chosen because each demonstrates a class of syntax, not because lists of patterns impress anyone.',
         ],
       },
       {
         heading: 'The zero-length trap, disarmed',
         paragraphs: [
-          'A pattern that can match the empty string — /a*/g, /\d*/g — matches forever at one position if the engine is not advanced, which is both a browser-tab freezer here and a production outage when the same loop runs in code. The page advances lastIndex past every zero-length match, the standard guard, and caps collection at 20,000 matches with a clear message. It is the same discipline the replacement code should carry, demonstrated where you can see it.',
+          'A pattern that can match the empty string (/a*/g, /\d*/g) matches forever at one position if the engine is not advanced, which is both a browser-tab freezer here and a production outage when the same loop runs in code. The page advances lastIndex past every zero-length match, the standard guard, and caps collection at 20,000 matches with a clear message. It is the same discipline the replacement code should carry, demonstrated where you can see it.',
         ],
       },
       {
         heading: 'Flags that mean something',
         paragraphs: [
-          'g collects every match instead of the first; i folds case; m makes ^ and $ per line; s lets dot cross newlines; u enables unicode escapes and code-point matching; y anchors matching at lastIndex — each one a toggle with its meaning spelled out in the tooltip. Reading a pattern someone else wrote: paste it, tick the flags they claimed, paste their sample. The disagreement between what they said and what the engine does is visible immediately.',
+          'g collects every match instead of the first; i folds case; m makes ^ and $ per line; s lets dot cross newlines; u enables unicode escapes and code-point matching; y anchors matching at lastIndex, each one a toggle with its meaning spelled out in the tooltip. Reading a pattern someone else wrote: paste it, tick the flags they claimed, paste their sample. The disagreement between what they said and what the engine does is visible immediately.',
         ],
       },
       {
         heading: 'Privacy where it matters most',
         paragraphs: [
-          'The strings people test regexes against are logs, tokens, API responses, customer rows — exactly the data that should not be pasted into a random web form. This page has no form: matching runs on the device, the network tab shows nothing but the page itself, and no history survives the tab. That is not a feature bolted on; it is the only sane architecture for a regex tool.',
+          'The strings people test regexes against are logs, tokens, API responses, customer rows, exactly the data that should not be pasted into a random web form. This page has no form: matching runs on the device, the network tab shows nothing but the page itself, and no history survives the tab. That is not a feature bolted on; it is the only sane architecture for a regex tool.',
         ],
       },
     ],
@@ -1724,34 +1724,34 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ---------------------------------------------------------------------- csv
   csv: {
     lede: [
-      'CSV & JSON Studio converts CSV to JSON and JSON to CSV with a real RFC 4180 parser — quoted fields, escaped quotes, embedded commas and newlines, CRLF endings, your choice of delimiter (comma, semicolon, tab, pipe) — or let Auto-detect pick the delimiter and show you which one it found — instead of split(","), which is the difference between parsing a spreadsheet format and mangling one.',
+      'CSV & JSON Studio converts CSV to JSON and JSON to CSV with a real RFC 4180 parser: quoted fields, escaped quotes, embedded commas and newlines, CRLF endings, your choice of delimiter (comma, semicolon, tab, pipe), or let Auto-detect pick the delimiter and show you which one it found, instead of split(","), which is the difference between parsing a spreadsheet format and mangling one.',
       'The parsed grid previews before you commit, type inference turns "42" into 42 when you want it, unclosed quotes are warned about by line number, and both directions download as .json or .csv. Everything runs in this tab; spreadsheets never leave the device.',
     ],
     sections: [
       {
         heading: 'Why a real parser, not split()',
         paragraphs: [
-          'Real CSV is a state machine, not a string split. Quoted fields may contain commas ("Asha, senior"), embedded newlines (a note field that wraps), and escaped quotes ("""" inside quotes); CRLF is the official terminator and bare CR shows up in the wild. A split-based "parser" corrupts every one of those silently — the worst kind of bug, because the damage appears downstream in the JSON nobody re-checked.',
-          'This parser tracks quoted state character by character, warns when a quote opens and never closes — naming the line it started on — and treats a mid-field quote as literal text with a warning rather than a silent error. European Excel exports (semicolon), TSVs (tab) and pipe-delimited dumps all parse through the delimiter switch with no pre-conversion.',
+          'Real CSV is a state machine, not a string split. Quoted fields may contain commas ("Asha, senior"), embedded newlines (a note field that wraps), and escaped quotes ("""" inside quotes); CRLF is the official terminator and bare CR shows up in the wild. A split-based "parser" corrupts every one of those silently, the worst kind of bug, because the damage appears downstream in the JSON nobody re-checked.',
+          'This parser tracks quoted state character by character, warns when a quote opens and never closes (naming the line it started on), and treats a mid-field quote as literal text with a warning rather than a silent error. European Excel exports (semicolon), TSVs (tab) and pipe-delimited dumps all parse through the delimiter switch with no pre-conversion.',
         ],
       },
       {
         heading: 'CSV → JSON: keys, types and honesty',
         paragraphs: [
-          'The first row becomes the object keys when the header switch is on, and column_1, column_2… when it is off. Type inference (on by default) converts number-shaped cells to numbers and true/false/null to their types — what most APIs expect. Switch it off when leading zeros are data: postal codes, phone numbers and part numbers are strings that happen to look like numbers, and "0123" as 123 is a corruption.',
-          'The grid preview shows exactly what was parsed — including rows with missing cells rendered honestly as empty — so the conversion can be checked before the download button does anything.',
+          'The first row becomes the object keys when the header switch is on, and column_1, column_2… when it is off. Type inference (on by default) converts number-shaped cells to numbers and true/false/null to their types, which is what most APIs expect. Switch it off when leading zeros are data: postal codes, phone numbers and part numbers are strings that happen to look like numbers, and "0123" as 123 is a corruption.',
+          'The grid preview shows exactly what was parsed (including rows with missing cells rendered honestly as empty), so the conversion can be checked before the download button does anything.',
         ],
       },
       {
         heading: 'JSON → CSV: the union of keys',
         paragraphs: [
-          'The columns are the union of every key across all rows, so objects with different shapes still make a rectangular table — a missing field leaves its cell empty rather than dropping data to force the grid. Nested objects and arrays are serialized as JSON strings in their cell: lossless, re-parseable, and stated plainly instead of flattened with invented column names. A single top-level object is treated as a one-row table, because that is usually what it means.',
+          'The columns are the union of every key across all rows, so objects with different shapes still make a rectangular table: a missing field leaves its cell empty rather than dropping data to force the grid. Nested objects and arrays are serialized as JSON strings in their cell: lossless, re-parseable, and stated plainly instead of flattened with invented column names. A single top-level object is treated as a one-row table, because that is usually what it means.',
         ],
       },
       {
         heading: 'Outputs and privacy',
         paragraphs: [
-          'JSON output is pretty-printed and copyable; CSV output re-quotes any field that contains the delimiter, a quote or a newline, so the file round-trips through Excel without damage. Both download with correct names and MIME types. The whole conversion happens in this tab — paste a customer export, a log dump or a payment file, and nothing leaves the device. For the files that legally cannot be uploaded, this is the tool that legally can be used.',
+          'JSON output is pretty-printed and copyable; CSV output re-quotes any field that contains the delimiter, a quote or a newline, so the file round-trips through Excel without damage. Both download with correct names and MIME types. The whole conversion happens in this tab: paste a customer export, a log dump or a payment file, and nothing leaves the device. For the files that legally cannot be uploaded, this is the tool that legally can be used.',
         ],
       },
     ],
@@ -1760,32 +1760,32 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // -------------------------------------------------------------------- color
   color: {
     lede: [
-      'Color Studio does the color chores design and accessibility work actually need: convert any format into every other (hex, rgb, hsl, bare components, alpha included), sample colors from an image or the screen itself, test two colors against WCAG 2.1 with exact ratios and verdicts, and build palettes with real HSL math — tint and shade ramps plus complementary, analogous and triadic harmonies.',
+      'Color Studio does the color chores design and accessibility work actually need: convert any format into every other (hex, rgb, hsl, bare components, alpha included), sample colors from an image or the screen itself, test two colors against WCAG 2.1 with exact ratios and verdicts, and build palettes with real HSL math: tint and shade ramps plus complementary, analogous and triadic harmonies.',
       'Everything is arithmetic in this tab. Images you sample are drawn to a local canvas and never uploaded; the EyeDropper API is used where the browser ships it and honestly absent where it does not.',
     ],
     sections: [
       {
         heading: 'Conversion that accepts what people actually paste',
         paragraphs: [
-          'Real-world color input arrives as #f7a from a designer, rgba(255 122 69 / 0.8) from a stylesheet, hsl(18, 100%, 64%) from a tutorial. The parser takes hex in 3, 4, 6 and 8 digits, rgb()/rgba() and hsl()/hsla() in both comma and space syntax with % or raw components, and answers in every format at once — each with a copy button and a live swatch, because the person converting hex to hsl usually needs the value, not a lesson.',
+          'Real-world color input arrives as #f7a from a designer, rgba(255 122 69 / 0.8) from a stylesheet, hsl(18, 100%, 64%) from a tutorial. The parser takes hex in 3, 4, 6 and 8 digits, rgb()/rgba() and hsl()/hsla() in both comma and space syntax with % or raw components, and answers in every format at once, each with a copy button and a live swatch, because the person converting hex to hsl usually needs the value, not a lesson.',
         ],
       },
       {
         heading: 'Sampling: image and screen',
         paragraphs: [
-          'Drop an image and it draws onto a local canvas; hovering reads the pixel under the cursor with getImageData and clicking commits the color. The image never leaves the tab — no upload endpoint exists. Where the browser ships the EyeDropper API (Chrome, Edge), one more button samples anywhere on screen; where it does not (Firefox, Safari), the button is not shown rather than replaced with a fake. Hover-then-click keeps inspection non-destructive: nothing changes until you commit.',
+          'Drop an image and it draws onto a local canvas; hovering reads the pixel under the cursor with getImageData and clicking commits the color. The image never leaves the tab: no upload endpoint exists. Where the browser ships the EyeDropper API (Chrome, Edge), one more button samples anywhere on screen; where it does not (Firefox, Safari), the button is not shown rather than replaced with a fake. Hover-then-click keeps inspection non-destructive: nothing changes until you commit.',
         ],
       },
       {
         heading: 'Contrast, computed per the spec',
         paragraphs: [
-          'The ratio comes from the WCAG 2.1 relative-luminance formula — linearized sRGB channels, the standard coefficients — not from a quick perceptual guess. The verdicts map to the actual guidelines: 4.5:1 for AA normal text, 3:1 for AA large text (roughly 18.66px bold or 24px), 7:1 and 4.5:1 for AAA. A live preview renders sample text in the foreground color on the background color, so the verdict can be eyeballed alongside the number.',
+          'The ratio comes from the WCAG 2.1 relative-luminance formula (linearized sRGB channels, the standard coefficients), not from a quick perceptual guess. The verdicts map to the actual guidelines: 4.5:1 for AA normal text, 3:1 for AA large text (roughly 18.66px bold or 24px), 7:1 and 4.5:1 for AAA. A live preview renders sample text in the foreground color on the background color, so the verdict can be eyeballed alongside the number.',
         ],
       },
       {
         heading: 'Palettes from HSL, not vibes',
         paragraphs: [
-          'The ramp walks the lightness axis through nine steps at your exact hue and saturation — the way design systems build 50–900 scales. Harmonies rotate the hue: 180° complementary, ±30° analogous, ±120° triadic — the classic color-wheel relationships, computed rather than hand-waved. Any swatch clicks into the working color, which feeds the contrast tab immediately: pick a palette, check it is readable, copy the hex. That loop is the whole job.',
+          'The ramp walks the lightness axis through nine steps at your exact hue and saturation, the way design systems build 50–900 scales. Harmonies rotate the hue: 180° complementary, ±30° analogous, ±120° triadic (the classic color-wheel relationships, computed rather than hand-waved). Any swatch clicks into the working color, which feeds the contrast tab immediately: pick a palette, check it is readable, copy the hex. That loop is the whole job.',
         ],
       },
     ],
@@ -1794,34 +1794,34 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ---------------------------------------------------------------- signature
   signature: {
     lede: [
-      'Signature Studio makes the mark you drop into documents: draw it with mouse, finger or stylus on a canvas that behaves like paper, or type it in one of five handwriting-style faces — then download a transparent PNG trimmed to the ink, at the width your document wants.',
-      'The whole thing happens in this tab. The strokes never leave your device, the export is assembled on a local canvas, and the download is handed straight to your browser — there is no server in this loop to trust or to breach.',
+      'Signature Studio makes the mark you drop into documents: draw it with mouse, finger or stylus on a canvas that behaves like paper, or type it in one of five handwriting-style faces, then download a transparent PNG trimmed to the ink, at the width your document wants.',
+      'The whole thing happens in this tab. The strokes never leave your device, the export is assembled on a local canvas, and the download is handed straight to your browser: there is no server in this loop to trust or to breach.',
     ],
     sections: [
       {
         heading: 'Drawing that behaves like a pen',
         paragraphs: [
-          'The pad listens to Pointer Events, so the same stroke code covers trackpad, touchscreen and real stylus. Where the hardware reports pressure, the stroke widens and thins with it — the difference between writing and dragging a marker. A dashed baseline helps you sign level and never exports: the file contains only your ink, on transparency.',
-          'Undo removes your last stroke (signatures are negotiation with yourself — the third attempt is usually the keeper), Clear starts over, and the pen color and width cover the ink-pen to felt-tip range. The checkerboard behind the canvas is the standard transparency indicator, not part of the image.',
+          'The pad listens to Pointer Events, so the same stroke code covers trackpad, touchscreen and real stylus. Where the hardware reports pressure, the stroke widens and thins with it: the difference between writing and dragging a marker. A dashed baseline helps you sign level and never exports: the file contains only your ink, on transparency.',
+          'Undo removes your last stroke (signatures are negotiation with yourself; the third attempt is usually the keeper), Clear starts over, and the pen color and width cover the ink-pen to felt-tip range. The checkerboard behind the canvas is the standard transparency indicator, not part of the image.',
         ],
       },
       {
         heading: 'Typing, for people who prefer to type',
         paragraphs: [
-          'Type mode renders your name through canvas in five faces — casual pen, formal script, elegant italic, rounded hand, clean print — with size and slant controls. It exists because plenty of people sign faster than they scrawl, and a typed signature is still a signature on the documents that accept one.',
+          'Type mode renders your name through canvas in five faces (casual pen, formal script, elegant italic, rounded hand, clean print) with size and slant controls. It exists because plenty of people sign faster than they scrawl, and a typed signature is still a signature on the documents that accept one.',
           'Because the render goes through the same canvas pipeline, what the preview shows is byte-identical to what the PNG contains: no font-substitution surprises when the file lands on another machine.',
         ],
       },
       {
         heading: 'The export: trimmed, transparent, sized',
         paragraphs: [
-          'The download scans the image for the actual bounds of the ink, crops to it with a thin margin of breathing room, and resamples to your chosen width — 400 for inline email, 600 for documents, 800 for forms that print. Transparency is an alpha channel, so the signature sits on any background without a white box, and the page says so in the preview rather than leaving you to discover it in Word.',
+          'The download scans the image for the actual bounds of the ink, crops to it with a thin margin of breathing room, and resamples to your chosen width: 400 for inline email, 600 for documents, 800 for forms that print. Transparency is an alpha channel, so the signature sits on any background without a white box, and the page says so in the preview rather than leaving you to discover it in Word.',
         ],
       },
       {
         heading: 'What this page is not',
         paragraphs: [
-          'It is not an e-signature platform: no certificate, no audit trail, no signing ceremony. What it produces is the mark itself — the thing you then place into a contract you control, or hand to a flow that does the legal wrapping. For regulated signing, the qualified services exist for a reason; this page is the pen, not the notary.',
+          'It is not an e-signature platform: no certificate, no audit trail, no signing ceremony. What it produces is the mark itself: the thing you then place into a contract you control, or hand to a flow that does the legal wrapping. For regulated signing, the qualified services exist for a reason; this page is the pen, not the notary.',
         ],
       },
     ],
@@ -1830,33 +1830,33 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ----------------------------------------------------------------- invoice
   invoice: {
     lede: [
-      'Invoice Studio builds the invoice a working freelancer actually sends: seller and client blocks, an invoice number and dates, line items with quantity and rate, a discount that can be a percent or a flat amount, tax applied in the correct order, shipping, notes and payment terms — with a live sheet that prints exactly as previewed.',
+      'Invoice Studio builds the invoice a working freelancer actually sends: seller and client blocks, an invoice number and dates, line items with quantity and rate, a discount that can be a percent or a flat amount, tax applied in the correct order, shipping, notes and payment terms, with a live sheet that prints exactly as previewed.',
       'The math is shown, not hidden: subtotal, discount, taxable base, tax, shipping and total, each on its own line. The invoice is composed in this tab and printed by this tab; the browser\u2019s own print dialog is also where “Save as PDF” lives, so the PDF path needs no upload either.',
     ],
     sections: [
       {
         heading: 'The math order that matters',
         paragraphs: [
-          'Discount first, tax second, shipping on top. A discount reduces the taxable amount in most jurisdictions, which is why the page computes tax on the post-discount base instead of the subtotal — the wrong order is the classic invoice bug that shows up as a few missing cents per line and an argument with an accountant per quarter.',
+          'Discount first, tax second, shipping on top. A discount reduces the taxable amount in most jurisdictions, which is why the page computes tax on the post-discount base instead of the subtotal: the wrong order is the classic invoice bug that shows up as a few missing cents per line and an argument with an accountant per quarter.',
           'The breakdown panel spells out every step with the numbers in it, so a client who asks “what did the 21% apply to?” can be answered by pointing at the sheet. Flat discounts switch cleanly from percent mode for the “$50 off this one” cases.',
         ],
       },
       {
         heading: 'Printing that prints the invoice, only',
         paragraphs: [
-          'A print stylesheet isolates the invoice sheet: headers, footers, the editor column and everything else on the page are hidden the moment the browser prints, and the sheet takes the full page width. What you previewed is what comes out — on paper or, with “Save as PDF”, as a file you attach to the email you were about to write.',
+          'A print stylesheet isolates the invoice sheet: headers, footers, the editor column and everything else on the page are hidden the moment the browser prints, and the sheet takes the full page width. What you previewed is what comes out: on paper or, with “Save as PDF”, as a file you attach to the email you were about to write.',
         ],
       },
       {
         heading: 'Fields that earn their place',
         paragraphs: [
-          'Invoice number, issue date and due date live in the header the way clients expect to find them. Notes carry the human line — thank you, late-fee terms, a joke — and the payment terms block states the when and the how so the “when will I get paid?” conversation happens before the work, not after. Currency runs across the whole sheet, with a custom slot for anything the list missed.',
+          'Invoice number, issue date and due date live in the header the way clients expect to find them. Notes carry the human line (thank you, late-fee terms, a joke), and the payment terms block states the when and the how so the “when will I get paid?” conversation happens before the work, not after. Currency runs across the whole sheet, with a custom slot for anything the list missed.',
         ],
       },
       {
         heading: 'Nothing stored, nothing to leak',
         paragraphs: [
-          'There is no account and no database behind this page: the invoice exists in the fields of the open tab and nowhere else. That is a feature with teeth — a client\u2019s name and a day rate are exactly the data a breach turns into a pricing leak. Save the PDF as your record; edit the fields again any time.',
+          'There is no account and no database behind this page: the invoice exists in the fields of the open tab and nowhere else. That is a feature with teeth: a client\u2019s name and a day rate are exactly the data a breach turns into a pricing leak. Save the PDF as your record; edit the fields again any time.',
         ],
       },
     ],
@@ -1865,33 +1865,33 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ---------------------------------------------------------------- timezone
   timezone: {
     lede: [
-      'Time Zone Studio does the four jobs behind every “what time is it in…” search: convert one moment across any set of zones with the day shift named in words, compare two to four cities side by side at one shared instant — each row naming its UTC offset and its difference from the first row — keep a live world clock for the cities you actually care about, and lay out a meeting-planner strip that shows — hour by hour, in color — who is at work, who is awake and who is asleep.',
+      'Time Zone Studio does the four jobs behind every “what time is it in…” search: convert one moment across any set of zones with the day shift named in words, compare two to four cities side by side at one shared instant (each row naming its UTC offset and its difference from the first row), keep a live world clock for the cities you actually care about, and lay out a meeting-planner strip that shows who is at work, who is awake and who is asleep, hour by hour and in color.',
       'Every zone comes from your browser\u2019s own Intl database, the same IANA tables your operating system updates. Conversions are computed on this device from those tables; there is no server round-trip and no hardcoded, quietly outdated timezone list baked into the page.',
     ],
     sections: [
       {
         heading: 'Convert: the day shift is the answer',
         paragraphs: [
-          'A 23:00 call in New York is tomorrow in Tokyo, and a converter that only says “9:00 AM” invites the wrong-day calendar invite. Each row names the offset, the difference from your source zone, and — when the date flips — a badge that says “next day” or “previous day” with the actual calendar date. Same-date rows say so plainly, because the absence of a badge should mean something too.',
+          'A 23:00 call in New York is tomorrow in Tokyo, and a converter that only says “9:00 AM” invites the wrong-day calendar invite. Each row names the offset, the difference from your source zone, and (when the date flips) a badge that says “next day” or “previous day” with the actual calendar date. Same-date rows say so plainly, because the absence of a badge should mean something too.',
         ],
       },
       {
         heading: 'World clock: the cities you keep',
         paragraphs: [
-          'Add the zones you collaborate with and the cards tick every second — time, weekday and date, offset from UTC and the difference from your own zone spelled out. It is the dashboard for the week where three people are three workdays apart, and it keeps running in the tab while you write the schedule.',
+          'Add the zones you collaborate with and the cards tick every second: time, weekday and date, offset from UTC and the difference from your own zone spelled out. It is the dashboard for the week where three people are three workdays apart, and it keeps running in the tab while you write the schedule.',
         ],
       },
       {
         heading: 'Meeting planner: colors, then a verdict',
         paragraphs: [
-          'The strip lays out all 24 hours in your source zone\u2019s time, one row per zone, coloring each hour green (inside working hours), amber (awake, off the clock) or grey (asleep) against working hours you set. The current hour is marked. Below it, the verdict line names every window where all zones are green at once — or, honestly, says that none exists and someone will be taking the 7 AM or the 10 PM call.',
-          'Three zones maximum, deliberately: past that the strip stops being readable and the honest answer is “rotate the pain” — which the strip shows rather than hides.',
+          'The strip lays out all 24 hours in your source zone\u2019s time, one row per zone, coloring each hour green (inside working hours), amber (awake, off the clock) or grey (asleep) against working hours you set. The current hour is marked. Below it, the verdict line names every window where all zones are green at once, or, honestly, says that none exists and someone will be taking the 7 AM or the 10 PM call.',
+          'Three zones maximum, deliberately: past that the strip stops being readable and the honest answer is “rotate the pain”, which the strip shows rather than hides.',
         ],
       },
       {
         heading: 'Why Intl instead of a timezone table',
         paragraphs: [
-          'Timezone data changes: countries move DST rules, zone names get corrected, offsets shift by 30 minutes. The browser\u2019s Intl database carries the same updates your OS installs, so the page is never more current-ness-deprived than the machine it runs on — and never needs a network call to be right.',
+          'Timezone data changes: countries move DST rules, zone names get corrected, offsets shift by 30 minutes. The browser\u2019s Intl database carries the same updates your OS installs, so the page is never more current-ness-deprived than the machine it runs on, and never needs a network call to be right.',
         ],
       },
     ],
@@ -1900,27 +1900,27 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------- pdf-to-image
   'pdf-to-image': {
     lede: [
-      'PDF to Image Studio is the reverse of images-to-PDF: each page of a PDF is rasterized to a real image — PNG or JPG, at 1×, 2× or 3× scale — with a thumbnail grid to check the run before you download one page or the whole set as a ZIP.',
+      'PDF to Image Studio is the reverse of images-to-PDF: each page of a PDF is rasterized to a real image (PNG or JPG, at 1×, 2× or 3× scale) with a thumbnail grid to check the run before you download one page or the whole set as a ZIP.',
       'The rendering is done by pdf.js, the same engine Firefox uses to display PDFs, running in this tab. The file is read into local memory, drawn onto local canvases and written out as downloads; no request ever carries a page, which you can verify in the network tab.',
     ],
     sections: [
       {
         heading: 'Scale: what 1×, 2× and 3× mean',
         paragraphs: [
-          'A PDF page is defined in points, and 1× renders it at screen resolution — roughly 72 dpi, fine for slides and embedding. 2× doubles every dimension (about 144 dpi, the sweet spot for print and archiving), and 3× gives the sharpest text edges at the cost of nine times the pixels. The choice is per-run, not per-page: switch it and the whole grid re-renders.',
-          'PNG keeps text crisp with lossless encoding; JPG with a quality slider shrinks scanned or photo-heavy pages dramatically. Both encode from the identical render — the difference is purely the container.',
+          'A PDF page is defined in points, and 1× renders it at screen resolution: roughly 72 dpi, fine for slides and embedding. 2× doubles every dimension (about 144 dpi, the sweet spot for print and archiving), and 3× gives the sharpest text edges at the cost of nine times the pixels. The choice is per-run, not per-page: switch it and the whole grid re-renders.',
+          'PNG keeps text crisp with lossless encoding; JPG with a quality slider shrinks scanned or photo-heavy pages dramatically. Both encode from the identical render; the difference is purely the container.',
         ],
       },
       {
         heading: 'Sequential rendering and the honest cap',
         paragraphs: [
-          'Pages render one after another with a live progress count, so a hundred-page document fills its grid without freezing the tab. Memory is the real limit — a 3× render of a dense page is a large canvas — and when a run hits it, the page says so plainly: the first 100 pages are done, split the file for the rest. What it never does is fail silently or pretend a partial run is complete.',
+          'Pages render one after another with a live progress count, so a hundred-page document fills its grid without freezing the tab. Memory is the real limit, because a 3× render of a dense page is a large canvas. When a run hits it, the page says so plainly: the first 100 pages are done, split the file for the rest. What it never does is fail silently or pretend a partial run is complete.',
         ],
       },
       {
         heading: 'Where this beats screenshots',
         paragraphs: [
-          'A screenshot captures your zoom level, your scrollbars and your DPI; this renders the page at exact, chosen dimensions from the PDF\u2019s own vector data. Text comes out clean at every scale, dimensions are consistent across a run, and the filenames — document-page-01.png, page-02 — sort in order the moment the ZIP opens.',
+          'A screenshot captures your zoom level, your scrollbars and your DPI; this renders the page at exact, chosen dimensions from the PDF\u2019s own vector data. Text comes out clean at every scale, dimensions are consistent across a run, and the filenames (document-page-01.png, page-02) sort in order the moment the ZIP opens.',
         ],
       },
     ],
@@ -1929,33 +1929,33 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------- device-test
   'device-test': {
     lede: [
-      'Camera & Mic Test is the pre-call check: start your camera and see its real resolution and frame rate — including a measured FPS that reflects what actually arrived, not what the track promised — start your mic and watch a level meter move with your voice, and copy a device-info card for the support ticket.',
+      'Camera & Mic Test is the pre-call check: start your camera and see its real resolution and frame rate (including a measured FPS that reflects what actually arrived, not what the track promised), start your mic and watch a level meter move with your voice, and copy a device-info card for the support ticket.',
       'The privacy model is structural: this page contains no recording code at all. No MediaRecorder, no capture graph, nothing that could write a file. Streams exist only while a panel is open and stop the moment you press Stop or close the tab.',
     ],
     sections: [
       {
         heading: 'Camera: settings versus reality',
         paragraphs: [
-          'The track settings report what the camera negotiated — 1280×720 at 30 fps is the usual promise. The measured counter then counts actual painted frames for two seconds and reports what showed up, which is the number that matters: browsers deliver less than the promise under load, in dim light, or when another app holds the device.',
-          'Every camera on the machine is enumerated once permission exists, and switching between them — front to back on a phone, webcam to capture card on a desk — happens in the page without losing the readouts.',
+          'The track settings report what the camera negotiated: 1280×720 at 30 fps is the usual promise. The measured counter then counts actual painted frames for two seconds and reports what showed up, which is the number that matters: browsers deliver less than the promise under load, in dim light, or when another app holds the device.',
+          'Every camera on the machine is enumerated once permission exists, and switching between them (front to back on a phone, webcam to capture card on a desk) happens in the page without losing the readouts.',
         ],
       },
       {
         heading: 'Microphone: a meter that moves',
         paragraphs: [
-          'The mic feeds a WebAudio analyser: an RMS bar tracks your speaking level in real time, a peak-hold marker shows the loudest you got, and the sample rate readout confirms the stream is actually flowing. Speak at presentation distance and watch the bar — if it barely moves, the app that matters later will hear exactly as little.',
+          'The mic feeds a WebAudio analyser: an RMS bar tracks your speaking level in real time, a peak-hold marker shows the loudest you got, and the sample rate readout confirms the stream is actually flowing. Speak at presentation distance and watch the bar: if it barely moves, the app that matters later will hear exactly as little.',
         ],
       },
       {
         heading: 'Device info: the ticket, pre-written',
         paragraphs: [
-          'Screen and window size, pixel ratio, CPU cores, the memory hint, touch points, languages, timezone, the full user agent and a secure-context flag — laid out, with a copy-all button. The secure-context line is the one that saves the most time: camera and microphone APIs refuse to run on plain http, and the card says so instead of the symptoms confusing everyone.',
+          'Screen and window size, pixel ratio, CPU cores, the memory hint, touch points, languages, timezone, the full user agent and a secure-context flag, laid out with a copy-all button. The secure-context line is the one that saves the most time: camera and microphone APIs refuse to run on plain http, and the card says so instead of the symptoms confusing everyone.',
         ],
       },
       {
         heading: 'Permissions, stated before they are asked',
         paragraphs: [
-          'Nothing opens a hardware light uninvited: the camera and mic start only when you press their Start buttons, and the browser\u2019s permission prompt explains itself. A denial is handled with instructions — where the address-bar control lives and what to flip — not with a silent black rectangle.',
+          'Nothing opens a hardware light uninvited: the camera and mic start only when you press their Start buttons, and the browser\u2019s permission prompt explains itself. A denial is handled with instructions (where the address-bar control lives and what to flip), not with a silent black rectangle.',
         ],
       },
     ],
@@ -1965,31 +1965,31 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   beautify: {
     lede: [
       'Code Formatter Studio pastes four languages into shape with the real engines: js-beautify for HTML, CSS and JavaScript, sql-formatter for SQL with five dialects and keyword casing, a JSON side-check that pins parse errors to the exact line and column, and compact modes that are honest about exactly what they preserve.',
-      'Everything runs in this tab. The engines load once from the app bundle itself, and your code — client stylesheets, proprietary queries, someone\u2019s leaked config — never crosses the network to be formatted.',
+      'Everything runs in this tab. The engines load once from the app bundle itself, and your code (client stylesheets, proprietary queries, someone\u2019s leaked config) never crosses the network to be formatted.',
     ],
     sections: [
       {
         heading: 'Engines, not regex pretending',
         paragraphs: [
-          'Formatting is parsing, and the page uses parsers. js-beautify is the library behind browser devtools and JSFiddle; sql-formatter understands dialects — because MySQL and T-SQL are not the same language and reflowing one with the other\u2019s rules produces confident garbage. Indent size, wrap width and quote style are options that reach the engines, not labels next to a single hardcoded output.',
+          'Formatting is parsing, and the page uses parsers. js-beautify is the library behind browser devtools and JSFiddle; sql-formatter understands dialects, because MySQL and T-SQL are not the same language and reflowing one with the other\u2019s rules produces confident garbage. Indent size, wrap width and quote style are options that reach the engines, not labels next to a single hardcoded output.',
         ],
       },
       {
         heading: 'Compaction with stated limits',
         paragraphs: [
-          'The compact modes do real work and name their edges. CSS compact strips comments and newlines but guards the argument lists of calc(), min(), max() and clamp() — those functions require spaces around + and −, and stripping them turns valid CSS invalid. HTML compact drops comments and inter-tag whitespace while leaving pre, textarea, script and style contents byte-exact, because collapsing a <pre> or a script changes what the browser shows or executes. SQL compact preserves string literals while stripping comments and runs of whitespace.',
+          'The compact modes do real work and name their edges. CSS compact strips comments and newlines but guards the argument lists of calc(), min(), max() and clamp(): those functions require spaces around + and −, and stripping them turns valid CSS invalid. HTML compact drops comments and inter-tag whitespace while leaving pre, textarea, script and style contents byte-exact, because collapsing a <pre> or a script changes what the browser shows or executes. SQL compact preserves string literals while stripping comments and runs of whitespace.',
         ],
       },
       {
         heading: 'The JS minifier that deliberately does not exist',
         paragraphs: [
-          'JavaScript ships a beautifier only. Whitespace-stripping minifiers break automatic-semicolon-insertion: remove one newline and two statements merge, silently changing what the program does — the bug ships to production before anyone notices. Real minification parses first and re-emits, which is bundler work with source maps. A paste-and-pray box that pretends otherwise is a footgun, so this page refuses it in writing instead.',
+          'JavaScript ships a beautifier only. Whitespace-stripping minifiers break automatic-semicolon-insertion: remove one newline and two statements merge, silently changing what the program does. The bug ships to production before anyone notices. Real minification parses first and re-emits, which is bundler work with source maps. A paste-and-pray box that pretends otherwise is a footgun, so this page refuses it in writing instead.',
         ],
       },
       {
         heading: 'The JSON side-check',
         paragraphs: [
-          'Paste JSON and get it pretty-printed or compacted — or, when it is broken, the exact line and column of the failure instead of a truncated browser error. One misplaced comma in a 4,000-line API response is a two-second fix when the position is printed and an afternoon when it is not.',
+          'Paste JSON and get it pretty-printed or compacted, or, when it is broken, the exact line and column of the failure instead of a truncated browser error. One misplaced comma in a 4,000-line API response is a two-second fix when the position is printed and an afternoon when it is not.',
         ],
       },
     ],
@@ -1998,8 +1998,8 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ----------------------------------------------------------------- favicon
   favicon: {
     lede: [
-      'Favicon Studio takes one image and produces the whole set a modern site references: 16, 32, 48, 64, 96, 128, 180 (apple-touch), 192 and 512 px PNGs, plus a genuine multi-size .ico built byte-by-byte to the ICO container spec, plus the copy-paste <link> tags — previewed at true pixel size on light and dark, packed as one ZIP.',
-      'The resampling is high-quality and stepped — an intermediate hop keeps a 2,000 px photo from falling to 16 px in one aliasing-prone drop — and every pixel is produced on this device. Nothing about your logo uploads.',
+      'Favicon Studio takes one image and produces the whole set a modern site references: 16, 32, 48, 64, 96, 128, 180 (apple-touch), 192 and 512 px PNGs, plus a genuine multi-size .ico built byte-by-byte to the ICO container spec, plus the copy-paste <link> tags, previewed at true pixel size on light and dark, packed as one ZIP.',
+      'The resampling is high-quality and stepped (an intermediate hop keeps a 2,000 px photo from falling to 16 px in one aliasing-prone drop), and every pixel is produced on this device. Nothing about your logo uploads.',
     ],
     sections: [
       {
@@ -2011,13 +2011,13 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'A real .ico, not a renamed PNG',
         paragraphs: [
-          'The .ico is assembled per the spec: an ICONDIR header, one 16-byte directory entry per embedded image with size, color planes, bit depth, data length and offset, then the image payloads. Modern ICO entries carry PNG-encoded images, which is what this page embeds — the result works in the places that still demand an .ico, without a fake file that breaks one of them.',
+          'The .ico is assembled per the spec: an ICONDIR header, one 16-byte directory entry per embedded image with size, color planes, bit depth, data length and offset, then the image payloads. Modern ICO entries carry PNG-encoded images, which is what this page embeds: the result works in the places that still demand an .ico, without a fake file that breaks one of them.',
         ],
       },
       {
         heading: 'Fit: cover, contain, and the 16-pixel test',
         paragraphs: [
-          'Cover center-crops the source square and fills the tile edge to edge; contain letterboxes the whole mark with a background color or transparency, and an optional rounded-corner mask gives the tile look. The previews render every size at true pixel size on both light and dark chips — because a logo that dies at 16 px should die in your preview, not in a stranger\u2019s browser tab.',
+          'Cover center-crops the source square and fills the tile edge to edge; contain letterboxes the whole mark with a background color or transparency, and an optional rounded-corner mask gives the tile look. The previews render every size at true pixel size on both light and dark chips, because a logo that dies at 16 px should die in your preview, not in a stranger\u2019s browser tab.',
         ],
       },
     ],
@@ -2026,14 +2026,14 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // --------------------------------------------------------------- watermark
   watermark: {
     lede: [
-      'Watermark Studio stamps text or your logo across a batch of photos — nine positions with margins, opacity, rotation, or a diagonal tile grid — previews the first image live, then applies the same treatment to every file and hands you the set individually or as one ZIP.',
-      'The work happens on canvases in this tab: images decode to bitmaps, the watermark composites on top, and the result re-encodes straight to your downloads. The originals and the watermarked copies never leave the device — which, for the agencies whose entire business is in those originals, is the requirement, not a bonus.',
+      'Watermark Studio stamps text or your logo across a batch of photos (nine positions with margins, opacity, rotation, or a diagonal tile grid), previews the first image live, then applies the same treatment to every file and hands you the set individually or as one ZIP.',
+      'The work happens on canvases in this tab: images decode to bitmaps, the watermark composites on top, and the result re-encodes straight to your downloads. The originals and the watermarked copies never leave the device, which, for the agencies whose entire business is in those originals, is the requirement, not a bonus.',
     ],
     sections: [
       {
         heading: 'Text or logo, same grammar',
         paragraphs: [
-          'Text scales as a percentage of the image\u2019s smaller side, so one setting reads correctly on a 1,200 px phone shot and a 6,000 px deliverable alike. A logo watermark uses your own PNG with its transparency intact — no white box — sized the same percentage way. Both support the nine-position grid, opacity down to a whisper, rotation in degrees, and tiling.',
+          'Text scales as a percentage of the image\u2019s smaller side, so one setting reads correctly on a 1,200 px phone shot and a 6,000 px deliverable alike. A logo watermark uses your own PNG with its transparency intact (no white box), sized the same percentage way. Both support the nine-position grid, opacity down to a whisper, rotation in degrees, and tiling.',
         ],
       },
       {
@@ -2045,7 +2045,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'Format-faithful export',
         paragraphs: [
-          'JPEG in, JPEG out, at a quality you set; PNG (and WebP) in, PNG out with alpha preserved. Files are named original.watermarked.ext so the batch sorts next to its sources. The preview canvas renders image one at full settings — check it at small size for legibility — and the apply pass runs the identical stamping across the batch.',
+          'JPEG in, JPEG out, at a quality you set; PNG (and WebP) in, PNG out with alpha preserved. Files are named original.watermarked.ext so the batch sorts next to its sources. The preview canvas renders image one at full settings (check it at small size for legibility) and the apply pass runs the identical stamping across the batch.',
         ],
       },
     ],
@@ -2054,20 +2054,20 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------- typing-test
   'typing-test': {
     lede: [
-      'Typing Test Studio measures speed the way the numbers are defined: WPM is correct characters ÷ 5 ÷ minutes, CPM is raw characters ÷ minutes, and accuracy counts uncorrected errors against you — with durations from 15 seconds to 3 minutes and a clock that starts on your first keystroke, not on page load.',
-      'The word stream comes from a built-in list of common English words, shuffled locally each run. Nothing is fetched, nothing is stored, and there is no leaderboard — typing speed is between you and your keyboard.',
+      'Typing Test Studio measures speed the way the numbers are defined: WPM is correct characters ÷ 5 ÷ minutes, CPM is raw characters ÷ minutes, and accuracy counts uncorrected errors against you, with durations from 15 seconds to 3 minutes and a clock that starts on your first keystroke, not on page load.',
+      'The word stream comes from a built-in list of common English words, shuffled locally each run. Nothing is fetched, nothing is stored, and there is no leaderboard: typing speed is between you and your keyboard.',
     ],
     sections: [
       {
         heading: 'What the meter counts while you type',
         paragraphs: [
-          'The active word colors character by character: what matches goes solid, what does not goes red — and stays red until you fix it, because an uncorrected error is a real error by the standard definition. Space advances the word, the tally updates per keystroke, and the WPM/CPM/accuracy meters recompute live so you can watch pace collapse when you get sloppy and recover when you breathe.',
+          'The active word colors character by character: what matches goes solid, what does not goes red and stays red until you fix it, because an uncorrected error is a real error by the standard definition. Space advances the word, the tally updates per keystroke, and the WPM/CPM/accuracy meters recompute live so you can watch pace collapse when you get sloppy and recover when you breathe.',
         ],
       },
       {
         heading: 'The finish, and what the result means',
         paragraphs: [
-          'The test ends itself at zero — nobody grades their own stopping point. The result card shows WPM, CPM, accuracy, consistency (derived from the variance of your per-second pace, so bursts versus rhythm is visible) and the correct/raw character tally, with the formula written underneath. A session best is kept in the tab only; close it and it is gone.',
+          'The test ends itself at zero: nobody grades their own stopping point. The result card shows WPM, CPM, accuracy, consistency (derived from the variance of your per-second pace, so bursts versus rhythm is visible) and the correct/raw character tally, with the formula written underneath. A session best is kept in the tab only; close it and it is gone.',
         ],
       },
       {
@@ -2083,31 +2083,31 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   markdown: {
     lede: [
       'Markdown Studio is the workbench for READMEs, blog drafts and documentation: the editor sits beside a live preview rendered by a built-in engine, a table generator builds the pipe syntax nobody remembers, and exports produce raw HTML, a standalone styled HTML document, or the .md source itself.',
-      'Raw HTML is escaped by default — a pasted <script> renders as the text it is — with an explicit switch for when you genuinely want tags live. Every render happens on this device; the document exists in this tab and nowhere else.',
+      'Raw HTML is escaped by default (a pasted <script> renders as the text it is), with an explicit switch for when you genuinely want tags live. Every render happens on this device; the document exists in this tab and nowhere else.',
     ],
     sections: [
       {
         heading: 'The subset that covers the writing',
         paragraphs: [
-          'Headings through h6, bold, italic, strikethrough, inline and fenced code with a language label, links and images, blockquotes, horizontal rules, ordered and unordered lists with real nesting, and GFM tables with per-column alignment. The engine renders exactly this — the syntax people actually type in READMEs and issues — instead of failing quietly on the parts a lighter parser skipped.',
+          'Headings through h6, bold, italic, strikethrough, inline and fenced code with a language label, links and images, blockquotes, horizontal rules, ordered and unordered lists with real nesting, and GFM tables with per-column alignment. The engine renders exactly this (the syntax people actually type in READMEs and issues) instead of failing quietly on the parts a lighter parser skipped.',
         ],
       },
       {
         heading: 'Escaped by default, and why that is the feature',
         paragraphs: [
-          'A Markdown tool is where pasted text lands: issue bodies, chat logs, drafts written by strangers or by models. Rendering that text as live HTML executes whatever it embedded. With the switch off, every tag is escaped and shown as text — the safe default for other people\u2019s words. Turn it on for documents you wrote, and a URL guard still refuses javascript: links either way.',
+          'A Markdown tool is where pasted text lands: issue bodies, chat logs, drafts written by strangers or by models. Rendering that text as live HTML executes whatever it embedded. With the switch off, every tag is escaped and shown as text: the safe default for other people\u2019s words. Turn it on for documents you wrote, and a URL guard still refuses javascript: links either way.',
         ],
       },
       {
         heading: 'Tables without the pipe-counting',
         paragraphs: [
-          'The generator takes rows and columns and emits an aligned GFM table with placeholder cells, inserted into the editor or copied out — the syntax is generated once instead of miscounted four times. Edit the delimiter row\u2019s colons for center or right alignment and the preview follows immediately.',
+          'The generator takes rows and columns and emits an aligned GFM table with placeholder cells, inserted into the editor or copied out; the syntax is generated once instead of miscounted four times. Edit the delimiter row\u2019s colons for center or right alignment and the preview follows immediately.',
         ],
       },
       {
         heading: 'Exports that match the preview',
         paragraphs: [
-          'The HTML export produces the rendered fragment for embedding into an existing page or CMS. The standalone export wraps the same content in a complete document with embedded styles — typography, code, tables, quotes — so it opens in any browser as a finished file. The .md export is your source, byte for byte. What all three render is what the preview showed: there is no second renderer to disagree with.',
+          'The HTML export produces the rendered fragment for embedding into an existing page or CMS. The standalone export wraps the same content in a complete document with embedded styles (typography, code, tables, quotes), so it opens in any browser as a finished file. The .md export is your source, byte for byte. What all three render is what the preview showed: there is no second renderer to disagree with.',
         ],
       },
     ],
@@ -2116,28 +2116,28 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------------- stats
   stats: {
     lede: [
-      'Statistics Calculator reads a pasted list the way a stats course does: mean, median and mode for the center, range, quartiles, IQR, variance and standard deviation for the spread, and the 1.5×IQR fences that name outliers — with sample (n−1) and population (n) flavors on a switch, because the divisor is not a footnote, it is the question.',
-      'Parsing is deliberately tolerant: commas, spaces, tabs and newlines all work, and stray non-numeric tokens are skipped and counted on the page rather than dropped in silence — you can paste straight out of a spreadsheet or a messy note and see exactly what the tool made of it.',
+      'Statistics Calculator reads a pasted list the way a stats course does: mean, median and mode for the center, range, quartiles, IQR, variance and standard deviation for the spread, and the 1.5×IQR fences that name outliers, with sample (n−1) and population (n) flavors on a switch, because the divisor is not a footnote, it is the question.',
+      'Parsing is deliberately tolerant: commas, spaces, tabs and newlines all work, and stray non-numeric tokens are skipped and counted on the page rather than dropped in silence. You can paste straight out of a spreadsheet or a messy note and see exactly what the tool made of it.',
     ],
     sections: [
       {
         heading: 'The quartiles are the interpolated ones',
         paragraphs: [
-          'Medians and quartiles are computed by linear interpolation — the same method as Excel\'s PERCENTILE.INC and numpy\'s default — so a list of ten numbers gives Q1 as the 25th point between the second and third values, not someone\'s textbook-only convention. There are several legitimate definitions of quartiles and they disagree by small amounts; this page picks the one your spreadsheet already agrees with and says so, which matters most when you are checking homework against software.',
-          'The mode is equally honest: when every value occurs exactly once it prints "none" — the correct answer — instead of the "0" many tools emit. Multi-modal distributions list every value tied for the top frequency.',
+          'Medians and quartiles are computed by linear interpolation (the same method as Excel\'s PERCENTILE.INC and numpy\'s default), so a list of ten numbers gives Q1 as the 25th point between the second and third values, not someone\'s textbook-only convention. There are several legitimate definitions of quartiles and they disagree by small amounts; this page picks the one your spreadsheet already agrees with and says so, which matters most when you are checking homework against software.',
+          'The mode is equally honest: when every value occurs exactly once it prints "none" (the correct answer) instead of the "0" many tools emit. Multi-modal distributions list every value tied for the top frequency.',
         ],
       },
       {
-        heading: 'Sample or population — the switch that changes the number',
+        heading: 'Sample or population: the switch that changes the number',
         paragraphs: [
-          'Variance and standard deviation divide the squared deviations by n−1 for a sample and by n for a population. The switch applies everywhere at once and the label on each card changes with it (s²/σ², s/σ), so the number you copy is the number your assignment wants. Below two values, a sample variance genuinely cannot be computed — the card shows that rather than a made-up placeholder.',
+          'Variance and standard deviation divide the squared deviations by n−1 for a sample and by n for a population. The switch applies everywhere at once and the label on each card changes with it (s²/σ², s/σ), so the number you copy is the number your assignment wants. Below two values, a sample variance genuinely cannot be computed: the card shows that rather than a made-up placeholder.',
         ],
       },
       {
         heading: 'Outliers and the picture of the distribution',
         paragraphs: [
           'Outliers are flagged by the 1.5×IQR rule with both fences printed, so a value\'s outlier status is checkable, not asserted. The histogram draws ten equal bins across the observed range from the same data, which is the fastest way to see skew, a lone far point, or two clusters that the mean was quietly averaging away.',
-          'The sorted list sits below everything for the by-eye check — statistics tools earn trust when the inputs and the math are both visible.',
+          'The sorted list sits below everything for the by-eye check: statistics tools earn trust when the inputs and the math are both visible.',
         ],
       },
     ],
@@ -2146,21 +2146,21 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ---------------------------------------------------------- number-to-words
   'number-to-words': {
     lede: [
-      'Number to Words converts figures into the words a bank cheque or contract needs: 1234567.89 becomes "one million two hundred thirty-four thousand five hundred sixty-seven dollars and eighty-nine cents only" — or the lakh/crore version a rupee cheque expects. Five framings (plain, USD, EUR, GBP, INR), two numbering systems, one trailing "only".',
-      'The conversion rules are printed on the page: decimals beyond two places are cut — never rounded — because a cheque amount must not silently change value, negatives are spoken as "minus", and numbers beyond the JavaScript safe-integer maximum are refused with an explanation instead of hallucinated.',
+      'Number to Words converts figures into the words a bank cheque or contract needs: 1234567.89 becomes "one million two hundred thirty-four thousand five hundred sixty-seven dollars and eighty-nine cents only", or the lakh/crore version a rupee cheque expects. Five framings (plain, USD, EUR, GBP, INR), two numbering systems, one trailing "only".',
+      'The conversion rules are printed on the page: decimals beyond two places are cut (never rounded), because a cheque amount must not silently change value, negatives are spoken as "minus", and numbers beyond the JavaScript safe-integer maximum are refused with an explanation instead of hallucinated.',
     ],
     sections: [
       {
         heading: 'Two systems, because money is not written the same everywhere',
         paragraphs: [
-          'The international short scale groups by thousands (thousand, million, billion, trillion); the Indian system groups two-after-three (thousand, lakh, crore, arab). The same figure 12,34,567 reads as "twelve lakh thirty-four thousand five hundred sixty-seven" in one and "one million two hundred thirty-four thousand…" in the other — a real difference on a cheque, not a styling choice.',
+          'The international short scale groups by thousands (thousand, million, billion, trillion); the Indian system groups two-after-three (thousand, lakh, crore, arab). The same figure 12,34,567 reads as "twelve lakh thirty-four thousand five hundred sixty-seven" in one and "one million two hundred thirty-four thousand…" in the other: a real difference on a cheque, not a styling choice.',
           'Currency framing changes the decimals\' names (cents, pence, paise) and adds the closing "only" the cheque format expects. The plain-number framing keeps the words bare for contracts that spell amounts without naming a currency.',
         ],
       },
       {
         heading: 'The rounding policy is "none", and why',
         paragraphs: [
-          'A cheque written for 100.005 is 100 rupees and 0 paise in words only if the extra digits are dropped with a note; rounding them up would make the written amount disagree with the figures in the amount box — the exact mismatch banks reject. This tool truncates past two decimals and says so on the page, which is the only behavior that keeps the two representations equal.',
+          'A cheque written for 100.005 is 100 rupees and 0 paise in words only if the extra digits are dropped with a note; rounding them up would make the written amount disagree with the figures in the amount box, the exact mismatch banks reject. This tool truncates past two decimals and says so on the page, which is the only behavior that keeps the two representations equal.',
           'The upper bound is honest for the same reason: JavaScript numbers stop being exact past 9,007,199,254,740,991, and a words-converter that silently mangles its inputs there is worse than useless. The limit is stated when you hit it.',
         ],
       },
@@ -2170,7 +2170,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------------- morse
   morse: {
     lede: [
-      'Morse Code Translator runs both directions in one box — type text and get ITU-standard Morse, type dots and dashes and get text — and sounds the message on a WebAudio oscillator with the timing done the standard way: dot 1 unit, dash 3, gaps of 1 / 3 / 7 units, the unit set by your WPM through the PARIS convention.',
+      'Morse Code Translator runs both directions in one box (type text and get ITU-standard Morse, type dots and dashes and get text) and sounds the message on a WebAudio oscillator with the timing done the standard way: dot 1 unit, dash 3, gaps of 1 / 3 / 7 units, the unit set by your WPM through the PARIS convention.',
       'The direction is detected from what you typed (predominantly dots, dashes and slashes reads as Morse), so there is no mode toggle to forget. Unencodable characters are named on the page instead of vanishing, which is the difference between a translation you can trust and one you cannot.',
     ],
     sections: [
@@ -2178,14 +2178,14 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
         heading: 'The audio clock is the whole point',
         paragraphs: [
           'Playback is scheduled entirely on the WebAudio clock: every element\'s start and end is computed once and handed to the browser, so a throttled tab cannot bend the rhythm the way timer-based players do. The envelope uses 5 ms ramps so each dot and dash is click-free at both ends, and the tone runs 300–1200 Hz so the pitch sits where your ear wants it.',
-          'Speed follows the PARIS convention — the word PARIS is 50 units, so unit length = 1.2 ÷ WPM seconds — across 5 to 35 WPM. That is the standard every practice recording and every exam uses, and the page prints the computed unit length so you can check it.',
+          'Speed follows the PARIS convention (the word PARIS is 50 units, so unit length = 1.2 ÷ WPM seconds) across 5 to 35 WPM. That is the standard every practice recording and every exam uses, and the page prints the computed unit length so you can check it.',
         ],
       },
       {
         heading: 'What the table covers, and what it refuses',
         paragraphs: [
-          'The mapping is the full ITU set: A–Z, 0–9, and the punctuation block every guide lists (., ,, ?, /, =, +, @ and friends). A character outside the table — an emoji, a letter with a diacritic — is skipped and named, because guessing a code that does not exist is worse than admitting the gap.',
-          'A flashing element readout follows the audio beat for silent practice — watch the dot/dash rhythm when a speaker would disturb the room, or slow to 5 WPM and learn the shapes by eye before your ear is trained.',
+          'The mapping is the full ITU set: A–Z, 0–9, and the punctuation block every guide lists (., ,, ?, /, =, +, @ and friends). A character outside the table (an emoji, a letter with a diacritic) is skipped and named, because guessing a code that does not exist is worse than admitting the gap.',
+          'A flashing element readout follows the audio beat for silent practice: watch the dot/dash rhythm when a speaker would disturb the room, or slow to 5 WPM and learn the shapes by eye before your ear is trained.',
         ],
       },
     ],
@@ -2194,21 +2194,21 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------ font-changer
   'font-changer': {
     lede: [
-      'Font Changer applies the thirteen Unicode "styled alphabets" bios and usernames use — bold, italic, script, fraktur, small caps, circled, fullwidth, upside-down and friends — to whatever you type, one copyable line per style, updated as you type.',
-      'These are not fonts. They are Unicode code points — Mathematical Alphanumeric Symbols and friends — which is why they paste into Instagram or Discord anywhere plain text is accepted, and also why the tool says honestly which characters each style cannot render instead of quietly mangling your text.',
+      'Font Changer applies the thirteen Unicode "styled alphabets" bios and usernames use (bold, italic, script, fraktur, small caps, circled, fullwidth, upside-down and friends) to whatever you type, one copyable line per style, updated as you type.',
+      'These are not fonts. They are Unicode code points (Mathematical Alphanumeric Symbols and friends), which is why they paste into Instagram or Discord anywhere plain text is accepted, and also why the tool says honestly which characters each style cannot render instead of quietly mangling your text.',
     ],
     sections: [
       {
         heading: 'The honest limits are the feature',
         paragraphs: [
-          'Each style maps only what its Unicode block actually provides. Digits exist for the bold, serif bold, double-struck, monospace and circled blocks; the italic, script and fraktur blocks carry letters only. Script and fraktur have reserved holes (ℬ ℰ ℋ ℭ ℜ ℨ are honorific letters), filled the standard way the mathematics references do. Small caps has no true capital X — the table uses the closest glyph and lists what is unmapped on the card.',
-          'Every card carries its "no mapping for" note when a character falls through, so what you paste is exactly what was rendered — no silent substitutions to discover later.',
+          'Each style maps only what its Unicode block actually provides. Digits exist for the bold, serif bold, double-struck, monospace and circled blocks; the italic, script and fraktur blocks carry letters only. Script and fraktur have reserved holes (ℬ ℰ ℋ ℭ ℜ ℨ are honorific letters), filled the standard way the mathematics references do. Small caps has no true capital X: the table uses the closest glyph and lists what is unmapped on the card.',
+          'Every card carries its "no mapping for" note when a character falls through, so what you paste is exactly what was rendered, no silent substitutions to discover later.',
         ],
       },
       {
         heading: 'The screen-reader caveat, stated plainly',
         paragraphs: [
-          'A screen reader announced 𝐛𝐨𝐥𝐝 reads it as "mathematical bold small b, mathematical bold small o…" — the trick that styles a bio also makes it a slog for assistive tech. That is not a reason to avoid the styles in a display name; it is a reason not to write a paragraph in them. The page says this where the styles are chosen, because a tool that hides the trade-off is styling itself.',
+          'A screen reader announced 𝐛𝐨𝐥𝐝 reads it as "mathematical bold small b, mathematical bold small o…"; the trick that styles a bio also makes it a slog for assistive tech. That is not a reason to avoid the styles in a display name; it is a reason not to write a paragraph in them. The page says this where the styles are chosen, because a tool that hides the trade-off is styling itself.',
         ],
       },
     ],
@@ -2217,20 +2217,20 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------------ emoji
   emoji: {
     lede: [
-      'Emoji Finder is a searchable grid over a built-in dataset: every emoji carries its common name and the keywords people actually type — "heart", "fire", "dog", "pizza", "sad" — organized into nine categories, click to copy, recently-copied row for the ones you keep reusing.',
-      'The set ships with the page: search is a local filter, the grid renders offline, and nothing you search for is sent or recorded. The honest scope is stated on the page too — this is the everyday set with real search terms, not the full Unicode 16 catalog, because the useful question is "which one is the sad face", not "list all 3,700".',
+      'Emoji Finder is a searchable grid over a built-in dataset: every emoji carries its common name and the keywords people actually type ("heart", "fire", "dog", "pizza", "sad"), organized into nine categories, click to copy, recently-copied row for the ones you keep reusing.',
+      'The set ships with the page: search is a local filter, the grid renders offline, and nothing you search for is sent or recorded. The honest scope is stated on the page too: this is the everyday set with real search terms, not the full Unicode 16 catalog, because the useful question is "which one is the sad face", not "list all 3,700".',
     ],
     sections: [
       {
         heading: 'Why keywords, not just names',
         paragraphs: [
-          'The official name of 😭 is "loudly crying face", but you type "sob" or "sad". The dataset therefore carries the search terms people actually use per entry — emotions ("happy", "angry", "tired"), objects ("pizza", "rocket"), states ("fire", "star") — so one query finds the row you meant. Keyword hints under each tile make the vocabulary visible, so the next search can use it too.',
+          'The official name of 😭 is "loudly crying face", but you type "sob" or "sad". The dataset therefore carries the search terms people actually use per entry: emotions ("happy", "angry", "tired"), objects ("pizza", "rocket"), states ("fire", "star"), so one query finds the row you meant. Keyword hints under each tile make the vocabulary visible, so the next search can use it too.',
         ],
       },
       {
         heading: 'Click to copy, and the tab-local memory',
         paragraphs: [
-          'A click copies the character to your clipboard with a visible "copied" state and pins it to a Recently-copied row (the last twelve). That row lives in this tab\'s memory only — close the page and it is gone, which is exactly right for a tool whose clipboard is its output and whose memory is nobody\'s business.',
+          'A click copies the character to your clipboard with a visible "copied" state and pins it to a Recently-copied row (the last twelve). That row lives in this tab\'s memory only: close the page and it is gone, which is exactly right for a tool whose clipboard is its output and whose memory is nobody\'s business.',
         ],
       },
     ],
@@ -2239,21 +2239,21 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // -------------------------------------------------------------- json-to-ts
   'json-to-ts': {
     lede: [
-      'JSON to TypeScript types the document the way you would by hand: one export-ed interface per distinct object shape, nested objects lifted out, array items singularized (orders → Order), and fields that are missing or null in some array members marked optional everywhere in the tree — because "the API omits this sometimes" is exactly what `?` encodes.',
-      'Identical shapes are deduplicated structurally — two objects with the same keys and types share one interface. Switch interfaces/type aliases, add readonly, rename the root; parse errors carry line and column; and the generation is deterministic and local, so the JSON never leaves the tab.',
+      'JSON to TypeScript types the document the way you would by hand: one export-ed interface per distinct object shape, nested objects lifted out, array items singularized (orders → Order), and fields that are missing or null in some array members marked optional everywhere in the tree, because "the API omits this sometimes" is exactly what `?` encodes.',
+      'Identical shapes are deduplicated structurally: two objects with the same keys and types share one interface. Switch interfaces/type aliases, add readonly, rename the root; parse errors carry line and column; and the generation is deterministic and local, so the JSON never leaves the tab.',
     ],
     sections: [
       {
         heading: 'Optionals where they mean something',
         paragraphs: [
-          'The common API shape — a list where most items carry a field and some omit it (or carry null) — is precisely the case naive generators get wrong: they emit the first item\'s shape and invent a type for the rest, or merge everything into `any`. Here the array members are inspected together: a key absent from some members (or null in all) comes out optional on the single merged item interface, with the field\'s real type taken from a member that carries it.',
-          'Genuinely mixed arrays produce honest unions — `(string | number)[]` — and empty arrays become `unknown[]` rather than a guessed type, because an empty list carries no evidence and pretending otherwise writes a wrong type into your codebase.',
+          'The common API shape, a list where most items carry a field and some omit it or carry null, is precisely the case naive generators get wrong: they emit the first item\'s shape and invent a type for the rest, or merge everything into `any`. Here the array members are inspected together: a key absent from some members (or null in all) comes out optional on the single merged item interface, with the field\'s real type taken from a member that carries it.',
+          'Genuinely mixed arrays produce honest unions, `(string | number)[]`, and empty arrays become `unknown[]` rather than a guessed type, because an empty list carries no evidence and pretending otherwise writes a wrong type into your codebase.',
         ],
       },
       {
         heading: 'Names a human would pick',
         paragraphs: [
-          'Property keys stay as they are (quoted only when illegal), type names are Pascal-cased and made legal (reserved words get a suffix), and array items inherit a singularized hint — `orders` yields `Order`, `items` yields `Item` — so the generated module reads like something a colleague wrote, not like a machine dump.',
+          'Property keys stay as they are (quoted only when illegal), type names are Pascal-cased and made legal (reserved words get a suffix), and array items inherit a singularized hint (`orders` yields `Order`, `items` yields `Item`), so the generated module reads like something a colleague wrote, not like a machine dump.',
         ],
       },
     ],
@@ -2263,14 +2263,14 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   'compress-pdf': {
     lede: [
       'PDF Compressor takes the rasterization route and says so up front: each page is rendered by pdf.js at your chosen scale, encoded as JPEG at your chosen quality, and rebuilt into a fresh PDF at the original page size with pdf-lib. Scan-heavy and photo-heavy files shrink, often a lot.',
-      'The honesty runs both directions: a vector-heavy file (text, line art) can come out LARGER, and the result card reports the real delta and recommends keeping the original when the math lost — because a compressor that always claims victory is not a tool, it is marketing.',
+      'The honesty runs both directions: a vector-heavy file (text, line art) can come out LARGER, and the result card reports the real delta and recommends keeping the original when the math lost, because a compressor that always claims victory is not a tool, it is marketing.',
     ],
     sections: [
       {
         heading: 'The two knobs that move the size',
         paragraphs: [
-          'Render scale (0.75× to 2×) sets the pixel density of the rasterized page; JPEG quality (30–95%) sets how aggressively each one is compressed. For a scanned document, 1× at 60% typically lands well below the original; for a text-heavy export, no setting beats the original\'s vector compression, and the before/after panel will say so with the numbers. If naming numbers feels like too much, quality presets — Screen, Ebook, Printer — set a sensible combination in one click. Two caps are stated where you meet them: a PDF over 100 pages is refused with a recommendation to split it first, and a single PDF over 100 MB is refused with the reason.',
-          'Page dimensions are preserved regardless: the new page carries the scale-1 point size, so print layout never changes — only the pixel density inside it does.',
+          'Render scale (0.75× to 2×) sets the pixel density of the rasterized page; JPEG quality (30–95%) sets how aggressively each one is compressed. For a scanned document, 1× at 60% typically lands well below the original; for a text-heavy export, no setting beats the original\'s vector compression, and the before/after panel will say so with the numbers. If naming numbers feels like too much, quality presets (Screen, Ebook, Printer) set a sensible combination in one click. Two caps are stated where you meet them: a PDF over 100 pages is refused with a recommendation to split it first, and a single PDF over 100 MB is refused with the reason.',
+          'Page dimensions are preserved regardless: the new page carries the scale-1 point size, so print layout never changes; only the pixel density inside it does.',
         ],
       },
       {
@@ -2286,7 +2286,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   'time-card': {
     lede: [
       'Time Card Calculator does the punched-card math for a week: two in/out pairs per day (for the lunch split), a break in minutes, worked time per day and the week in both h:mm and decimal hours, overtime after your threshold at your multiplier, and gross pay at your rate with the formula printed underneath.',
-      'Overnight shifts are handled the way the schedule means them: an out earlier than its in counts across midnight, never as negative time. And the pay line is gross before taxes — the page says that instead of guessing your deductions.',
+      'Overnight shifts are handled the way the schedule means them: an out earlier than its in counts across midnight, never as negative time. And the pay line is gross before taxes: the page says that instead of guessing your deductions.',
     ],
     sections: [
       {
@@ -2298,7 +2298,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'Overtime is a setting, not an assumption',
         paragraphs: [
-          'The threshold defaults to 40 hours and the multiplier to 1.5× because those are the common conventions — but they are editable, because plenty of schedules (and several jurisdictions) differ. Pay computes as regular hours × rate + overtime hours × rate × multiplier, with the exact numbers printed in the formula line so a paycheck can be checked digit by digit.',
+          'The threshold defaults to 40 hours and the multiplier to 1.5× because those are the common conventions, but they are editable, because plenty of schedules (and several jurisdictions) differ. Pay computes as regular hours × rate + overtime hours × rate × multiplier, with the exact numbers printed in the formula line so a paycheck can be checked digit by digit.',
         ],
       },
     ],
@@ -2307,20 +2307,20 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------------ grade
   grade: {
     lede: [
-      'Grade Calculator answers the three questions the term actually asks: what is my weighted grade so far, what do I need on the final, and what is my GPA — each with its formula printed under the result and the honest caveats printed with it.',
+      'Grade Calculator answers the three questions the term actually asks: what is my weighted grade so far, what do I need on the final, and what is my GPA, each with its formula printed under the result and the honest caveats printed with it.',
       'The honesty rules are deliberate: a weighted grade is computed over the graded portion and labeled standing-not-prediction; the final solver says "not reachable on this final alone" when the required score exceeds 100% instead of printing a fantasy number; GPA uses the standard unweighted 4.0 mapping and names the school-varies caveat.',
     ],
     sections: [
       {
         heading: 'The final-exam algebra, in the open',
         paragraphs: [
-          'The solver rearranges the course-weighting equation — target = current × (1 − w) + final score × w — and prints x = (target − current × (1 − w)) ÷ w with your numbers substituted, so the answer is checkable rather than oracular. The verdict line translates the number: comfortably reachable, demanding, or mathematically out of reach on this exam.',
+          'The solver rearranges the course-weighting equation (target = current × (1 − w) + final score × w) and prints x = (target − current × (1 − w)) ÷ w with your numbers substituted, so the answer is checkable rather than oracular. The verdict line translates the number: comfortably reachable, demanding, or mathematically out of reach on this exam.',
         ],
       },
       {
         heading: 'Weights that do not sum to 100, and percents in the GPA box',
         paragraphs: [
-          'Real terms are graded in stages: the tool computes the weighted average over the graded weights and states the covered share, which is the number you actually know. The GPA tab accepts letters (A=4.0 through F=0 with the standard ± steps) or percents converted on the 90/80/70/60 band, weighted by credit hours — with the caveat that some schools use weighted scales or A+ above 4.0, which is a mapping choice, not a math error.',
+          'Real terms are graded in stages: the tool computes the weighted average over the graded weights and states the covered share, which is the number you actually know. The GPA tab accepts letters (A=4.0 through F=0 with the standard ± steps) or percents converted on the 90/80/70/60 band, weighted by credit hours, with the caveat that some schools use weighted scales or A+ above 4.0, which is a mapping choice, not a math error.',
         ],
       },
     ],
@@ -2329,21 +2329,21 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------------- todo
   todo: {
     lede: [
-      'Local Checklist is a to-do list with the storage story on its sleeve: items persist in this browser\'s localStorage, reload after reload, and exist nowhere else — no account, no sync, no server. Enter to add, click to tick, double-click to edit, drag to reorder, copy out as Markdown when the list needs to travel.',
-      'The verbs are where your hands already are: Enter adds, the checkbox ticks, the pencil (or a double-click) edits inline, arrows and drag reorder — with button fallbacks that work on touch screens and for keyboard users alike.',
+      'Local Checklist is a to-do list with the storage story on its sleeve: items persist in this browser\'s localStorage, reload after reload, and exist nowhere else. No account, no sync, no server. Enter to add, click to tick, double-click to edit, drag to reorder, copy out as Markdown when the list needs to travel.',
+      'The verbs are where your hands already are: Enter adds, the checkbox ticks, the pencil (or a double-click) edits inline, arrows and drag reorder, with button fallbacks that work on touch screens and for keyboard users alike.',
     ],
     sections: [
       {
         heading: 'What persistence means here, precisely',
         paragraphs: [
-          'The list is saved to localStorage on every change and loaded on the next visit to the same browser. Clearing the browser\'s site data — or pressing Delete everything — removes it permanently; there is no cloud copy and no undo beyond that. That is not a limitation hidden in a FAQ; it is the page\'s privacy model stated on the page.',
+          'The list is saved to localStorage on every change and loaded on the next visit to the same browser. Clearing the browser\'s site data (or pressing Delete everything) removes it permanently; there is no cloud copy and no undo beyond that. That is not a limitation hidden in a FAQ; it is the page\'s privacy model stated on the page.',
           'The storage read is defensive: a corrupted or foreign JSON blob is discarded and the page starts empty rather than crashing on its own history. A checklist that dies because of one bad reload is not a checklist.',
         ],
       },
       {
         heading: 'The export that matters',
         paragraphs: [
-          'Copy as Markdown emits a GitHub-flavored task list — `- [x] done item` — ready to paste into an issue, a pull request description, or any note app that renders checklists. The one export a developer to-do list actually needs is one click away, and the copy includes the done-state, because the point of the export is to carry the list, not just the words.',
+          'Copy as Markdown emits a GitHub-flavored task list (`- [x] done item`) ready to paste into an issue, a pull request description, or any note app that renders checklists. The one export a developer to-do list actually needs is one click away, and the copy includes the done-state, because the point of the export is to carry the list, not just the words.',
         ],
       },
     ],
@@ -2359,8 +2359,8 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'How the canvas works',
         paragraphs: [
-          'Drop in a picture (PNG, JPEG or WebP, plus GIF, AVIF and BMP — any image/* the browser decodes) or load the built-in sample to try the controls. The canvas fits the photo between 400 and 800 px wide, aspect preserved, with portrait heights capped at 1600 px so captions stay legible on any input; captions render live as you type, and the download is exactly the canvas you previewed.',
-          'Long captions wrap: if a line would overflow the image, it splits at the space that balances the two halves best, with up to two lines per caption. A single word too wide to fit is drawn as-is rather than mangled — the honest failure for a word you clearly want at that size.',
+          'Drop in a picture (PNG, JPEG or WebP, plus GIF, AVIF and BMP; any image/* the browser decodes) or load the built-in sample to try the controls. The canvas fits the photo between 400 and 800 px wide, aspect preserved, with portrait heights capped at 1600 px so captions stay legible on any input; captions render live as you type, and the download is exactly the canvas you previewed.',
+          'Long captions wrap: if a line would overflow the image, it splits at the space that balances the two halves best, with up to two lines per caption. A single word too wide to fit is drawn as-is rather than mangled: the honest failure for a word you clearly want at that size.',
           'The font-size slider changes the type, not the image, so a small caption on a big photo and a big caption on a small photo both stay readable.',
         ],
       },
@@ -2372,7 +2372,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
         list: [
           'A caption a friend asked for, on a photo that never leaves your machine',
           'An inside-joke image for a group chat, made between meetings',
-          'A labeled screenshot — top text for the setup, bottom for the punchline',
+          'A labeled screenshot: top text for the setup, bottom for the punchline',
           'Quick annotated pictures for a team channel, no design tool opened',
         ],
       },
@@ -2380,7 +2380,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
         heading: 'What happens to your image',
         paragraphs: [
           'The picture is decoded, drawn and re-encoded inside this tab by the browser\u2019s own canvas engine. No request carries your pixels; there is no server in the loop, so nothing can log, retain or use the image. Close the tab and the memory goes back.',
-          'The built-in sample image is drawn by the page itself — a generated scene clearly watermarked as a sample — so the tool can be tried without dropping in a real photo first.',
+          'The built-in sample image is drawn by the page itself (a generated scene clearly watermarked as a sample), so the tool can be tried without dropping in a real photo first.',
         ],
       },
     ],
@@ -2390,27 +2390,27 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   'svg-convert': {
     lede: [
       'SVG to PNG/JPG rasterizes vector markup into a bitmap at exactly the size you need: the native size, 0.5×, 2×, 4×, or a custom box with the aspect ratio locked, onto a transparent, white, black or custom background.',
-      'Paste the markup or drop an .svg file — the render updates live as you edit, and the download is the canvas you previewed, nothing more.',
+      'Paste the markup or drop an .svg file: the render updates live as you edit, and the download is the canvas you previewed, nothing more.',
     ],
     sections: [
       {
         heading: 'Why rasterize an SVG at all',
         paragraphs: [
-          'SVG is the right format for icons and logos, but the world runs on bitmaps: marketplaces want PNGs, forms want JPGs, avatars want square 512-pixel files, and some tool from 2013 accepts nothing else. Converting is the bridge — done at the exact target size, where upscaling a small PNG would have blurred, rendering the vector fresh at 4× stays crisp.',
+          'SVG is the right format for icons and logos, but the world runs on bitmaps: marketplaces want PNGs, forms want JPGs, avatars want square 512-pixel files, and some tool from 2013 accepts nothing else. Converting is the bridge: done at the exact target size, where upscaling a small PNG would have blurred, rendering the vector fresh at 4× stays crisp.',
           'That is the whole advantage of rasterizing from the vector source: every scale is a fresh render, not a resample of an old bitmap. An icon rendered at 16 and at 512 come from the same crisp curves.',
         ],
       },
       {
         heading: 'The security bit, handled',
         paragraphs: [
-          'SVG is XML, and XML can carry more than shapes: script elements, event-handler attributes, external references. Before anything renders, the markup is parsed and stripped of script nodes, on* attributes and hrefs that point anywhere but inside the document — and when that stripping changed anything, the page shows a badge saying so.',
+          'SVG is XML, and XML can carry more than shapes: script elements, event-handler attributes, external references. Before anything renders, the markup is parsed and stripped of script nodes, on* attributes and hrefs that point anywhere but inside the document, and when that stripping changed anything, the page shows a badge saying so.',
           'This is defense in depth on top of what browsers already do (an SVG drawn into a canvas via an img element never executes scripts), but defense in depth is the only kind worth having when the input is markup you found somewhere.',
         ],
       },
       {
         heading: 'Formats and backgrounds',
         paragraphs: [
-          'PNG keeps transparency; JPG does not, so a transparent background chosen with a JPG target is honestly forced to white, with a note saying so rather than a black surprise. The JPG quality slider runs from 30 to 95, and the readout always names the exact output dimensions — what you set is what downloads.',
+          'PNG keeps transparency; JPG does not, so a transparent background chosen with a JPG target is honestly forced to white, with a note saying so rather than a black surprise. The JPG quality slider runs from 30 to 95, and the readout always names the exact output dimensions: what you set is what downloads.',
         ],
         list: [
           'Icons rendered fresh at 512×512 for an app store listing',
@@ -2422,7 +2422,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'What happens to your file',
         paragraphs: [
-          'Parsing, sanitizing, rendering and encoding all happen in this tab. The markup and the output bitmap never leave the device — there is no upload step to trust, because there is no upload.',
+          'Parsing, sanitizing, rendering and encoding all happen in this tab. The markup and the output bitmap never leave the device: there is no upload step to trust, because there is no upload.',
         ],
       },
     ],
@@ -2431,16 +2431,16 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ----------------------------------------------------------------- cipher
   cipher: {
     lede: [
-      'Cipher Studio puts the four classical letter ciphers — ROT13, Caesar, Atbash and Vigenère — in one box, with the one feature that makes Caesar actually useful: a brute-force view that shows all 25 shifts at once, so an unknown shift is read, not guessed.',
-      'Case and punctuation survive every transform. Letters transform, everything else passes through, and the output reads like the input — which is exactly what makes a decoded message readable instead of a chore.',
+      'Cipher Studio puts the four classical letter ciphers (ROT13, Caesar, Atbash and Vigenère) in one box, with the one feature that makes Caesar actually useful: a brute-force view that shows all 25 shifts at once, so an unknown shift is read, not guessed.',
+      'Case and punctuation survive every transform. Letters transform, everything else passes through, and the output reads like the input, which is exactly what makes a decoded message readable instead of a chore.',
     ],
     sections: [
       {
         heading: 'The four ciphers, precisely',
         paragraphs: [
-          'ROT13 shifts letters by thirteen — the forum-spoiler classic, self-inverse, so the same button encodes and decodes. Caesar takes any shift 1–25 with an encode/decode toggle. Atbash mirrors the alphabet, A to Z and Z to A, also self-inverse. Vigenère uses a repeating key with the full tabula recta — the A=0 convention — encoding and decoding with key positions that survive punctuation, the way the cipher is actually specified.',
-          'The brute-force panel is the part most Caesar pages skip: all 25 shifts of your input, listed as rows, with the row matching your current shift highlighted. If you paste a message of unknown shift, you do not need to know the shift — you read down the rows until English appears.',
-          'These ciphers are math on letters, not security. They are for spoilers, puzzles, games and teaching — the page does not pretend otherwise, and that honesty is the point.',
+          'ROT13 shifts letters by thirteen: the forum-spoiler classic, self-inverse, so the same button encodes and decodes. Caesar takes any shift 1–25 with an encode/decode toggle. Atbash mirrors the alphabet, A to Z and Z to A, also self-inverse. Vigenère uses a repeating key with the full tabula recta (the A=0 convention), encoding and decoding with key positions that survive punctuation, the way the cipher is actually specified.',
+          'The brute-force panel is the part most Caesar pages skip: all 25 shifts of your input, listed as rows, with the row matching your current shift highlighted. If you paste a message of unknown shift, you do not need to know the shift: you read down the rows until English appears.',
+          'These ciphers are math on letters, not security. They are for spoilers, puzzles, games and teaching; the page does not pretend otherwise, and that honesty is the point.',
         ],
       },
       {
@@ -2458,7 +2458,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'What happens to your text',
         paragraphs: [
-          'The transforms are arithmetic on character codes, done in this tab as you type. Nothing is sent anywhere — there is not even an interesting reason to send it. The output copies in one click.',
+          'The transforms are arithmetic on character codes, done in this tab as you type. Nothing is sent anywhere: there is not even an interesting reason to send it. The output copies in one click.',
         ],
       },
     ],
@@ -2467,28 +2467,28 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // --------------------------------------------------------------- due-date
   'due-date': {
     lede: [
-      'Due Date Estimator does the arithmetic a clinic does: from the first day of the last period it adds 280 days — Naegele\u2019s rule — adjusted for your actual cycle length; from a known conception date it adds 266 days. Then it fills in the rest of the picture: weeks pregnant today, trimester, days remaining, and the standard milestones as real dates.',
+      'Due Date Estimator does the arithmetic a clinic does: from the first day of the last period it adds 280 days (Naegele\u2019s rule), adjusted for your actual cycle length; from a known conception date it adds 266 days. Then it fills in the rest of the picture: weeks pregnant today, trimester, days remaining, and the standard milestones as real dates.',
       'The framing is the feature: this is an estimate, not a prediction, and not medical advice. The page says so where you can see it, because a due date is a midpoint of a range, not a deadline.',
     ],
     sections: [
       {
         heading: 'How the estimate is computed',
         paragraphs: [
-          'The last-period mode adds 280 days to the LMP date and shifts by your cycle length minus 28 — a 32-day cycle moves the estimate four days later, and the page says by how much. The conception mode adds 266 days, and keeps gestational age consistent by anchoring to a notional LMP two weeks earlier, so the weeks-and-days figure matches the obstetric convention instead of contradicting it.',
-          'Pure date arithmetic drives everything — no month-length hand-waving — so a date picked today and the same date picked next month produce the same estimate, and the milestones land where the math says they do: end of the first trimester at week 12, halfway at 20, viability at 24, early term at 37, due at 40.',
+          'The last-period mode adds 280 days to the LMP date and shifts by your cycle length minus 28: a 32-day cycle moves the estimate four days later, and the page says by how much. The conception mode adds 266 days, and keeps gestational age consistent by anchoring to a notional LMP two weeks earlier, so the weeks-and-days figure matches the obstetric convention instead of contradicting it.',
+          'Pure date arithmetic drives everything (no month-length hand-waving), so a date picked today and the same date picked next month produce the same estimate, and the milestones land where the math says they do: end of the first trimester at week 12, halfway at 20, viability at 24, early term at 37, due at 40.',
         ],
       },
       {
         heading: 'What the progress view tells you',
         paragraphs: [
-          'The card computes gestational age today — weeks and days — the current trimester, days remaining, and a progress bar across the 280 days. Edge states are handled honestly: a future LMP is flagged rather than producing negative weeks, the due date itself gets its own state, and past-42-weeks is called what it is instead of looping the counter.',
+          'The card computes gestational age today (weeks and days), the current trimester, days remaining, and a progress bar across the 280 days. Edge states are handled honestly: a future LMP is flagged rather than producing negative weeks, the due date itself gets its own state, and past-42-weeks is called what it is instead of looping the counter.',
           'The honest context line matters: roughly 80% of births happen between week 37 and week 42. A due date is the center of a five-week window, and treating it as a deadline is how unnecessary anxiety gets manufactured.',
         ],
       },
       {
         heading: 'What this page is not',
         paragraphs: [
-          'It is not a medical device and not medical advice. Ultrasound dating in the first trimester is more accurate than LMP arithmetic; individual cycles vary; and decisions belong to you and your clinician. Use the estimate to frame a conversation, not to replace one — that sentence is on the tool page on purpose.',
+          'It is not a medical device and not medical advice. Ultrasound dating in the first trimester is more accurate than LMP arithmetic; individual cycles vary; and decisions belong to you and your clinician. Use the estimate to frame a conversation, not to replace one; that sentence is on the tool page on purpose.',
           'Nothing about a pregnancy date is sensitive enough to deserve an upload, and nothing about it is uploaded here: the dates are picked, the arithmetic runs in this tab, and the page remembers nothing when it closes.',
         ],
       },
@@ -2498,23 +2498,23 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ---------------------------------------------------------- word-frequency
   'word-frequency': {
     lede: [
-      'Word Frequency & Readability shows a piece of writing the way a search engine and a reading teacher see it: which words dominate, how concentrated they are, and how hard the text is to read — with the numbers computed from your actual words, not vibes.',
-      'The keyword table sorts live by count with a stopword switch; the totals row frames it with words, unique words, sentences, average sentence length and reading time; and two real formulas — Flesch reading ease and Flesch-Kincaid grade level — turn syllable counts into scores.',
+      'Word Frequency & Readability shows a piece of writing the way a search engine and a reading teacher see it: which words dominate, how concentrated they are, and how hard the text is to read, with the numbers computed from your actual words, not vibes.',
+      'The keyword table sorts live by count with a stopword switch; the totals row frames it with words, unique words, sentences, average sentence length and reading time; and two real formulas (Flesch reading ease and Flesch-Kincaid grade level) turn syllable counts into scores.',
     ],
     sections: [
       {
         heading: 'Keyword density, honestly',
         paragraphs: [
-          'Density is count divided by total words — no mysticism. The table shows the top 20 words with their count and their share of the text, and the common-words switch filters the the-and-of layer to expose the content words that carry meaning. It defaults to off: you see everything first, then narrow.',
-          'Tokenization is Unicode-aware and contraction-respecting — "don\u2019t" is one word, not "don" and a stray "t" — which keeps the counts honest for real prose instead of clean test sentences.',
+          'Density is count divided by total words. No mysticism. The table shows the top 20 words with their count and their share of the text, and the common-words switch filters the the-and-of layer to expose the content words that carry meaning. It defaults to off: you see everything first, then narrow.',
+          'Tokenization is Unicode-aware and contraction-respecting ("don\u2019t" is one word, not "don" and a stray "t"), which keeps the counts honest for real prose instead of clean test sentences.',
         ],
       },
       {
         heading: 'Readability, the real formulas',
         paragraphs: [
-          'Flesch reading ease combines two ratios — words per sentence and syllables per word — into the 0–100-ish score teachers and plain-language laws actually cite: 206.835 minus 1.015 times words-per-sentence minus 84.6 times syllables-per-word. The label bins are the standard ones, from Very easy down to Very difficult, and a score that escapes the range is shown raw with an honest note.',
-          'Flesch-Kincaid grade level uses the same ingredients in school terms: 0.39 times words-per-sentence plus 11.8 times syllables-per-word minus 15.59, read as "a grade-N student can follow this". Together the two scores tell you whether your writing matches its audience — and which lever (shorter sentences, shorter words) moves it.',
-          'The syllable heuristic is a real one: vowel groups per word, a silent trailing e removed, a minimum of one. English pronunciation will beat any heuristic eventually — the page would rather do the honest 95% than fake 100%.',
+          'Flesch reading ease combines two ratios (words per sentence and syllables per word) into the 0–100-ish score teachers and plain-language laws actually cite: 206.835 minus 1.015 times words-per-sentence minus 84.6 times syllables-per-word. The label bins are the standard ones, from Very easy down to Very difficult, and a score that escapes the range is shown raw with an honest note.',
+          'Flesch-Kincaid grade level uses the same ingredients in school terms: 0.39 times words-per-sentence plus 11.8 times syllables-per-word minus 15.59, read as "a grade-N student can follow this". Together the two scores tell you whether your writing matches its audience, and which lever (shorter sentences, shorter words) moves it.',
+          'The syllable heuristic is a real one: vowel groups per word, a silent trailing e removed, a minimum of one. English pronunciation will beat any heuristic eventually; the page would rather do the honest 95% than fake 100%.',
         ],
       },
       {
@@ -2523,7 +2523,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
           'Anyone whose writing has a reader with expectations: a blog post aimed at actual humans, a privacy policy that legally must be plain-language, an essay being edited down, an SEO pass checking that a page does not repeat one phrase into absurdity, or a teacher showing students what their own writing scores.',
         ],
         list: [
-          'Check a blog draft before publishing — sentence length is the usual offender',
+          'Check a blog draft before publishing: sentence length is the usual offender',
           'Audit keyword density after a round of SEO edits',
           'Bring a policy or manual down to plain-language reading ease',
           'Show a class how word choice moves a readability score',
@@ -2532,7 +2532,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'What happens to your text',
         paragraphs: [
-          'The analysis is counting and arithmetic, run in this tab on every keystroke. Drafts, unpublished posts and confidential prose stay exactly where they were pasted — there is no upload step to trust, because there is no upload.',
+          'The analysis is counting and arithmetic, run in this tab on every keystroke. Drafts, unpublished posts and confidential prose stay exactly where they were pasted: there is no upload step to trust, because there is no upload.',
         ],
       },
     ],
@@ -2542,21 +2542,21 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   vcard: {
     lede: [
       'vCard & QR turns a typed contact into the two artifacts phones actually accept: a real vCard 3.0 file downloaded as .vcf that any address book imports with a double-click, and a QR code of the same card that another phone scans to save the contact without anyone typing on a glass keyboard.',
-      'The preview shows the exact vCard text as you type, fields emit only when filled, values escape per the spec, and UTF-8 names survive intact — the details that separate a card that works from one that imports as garbage.',
+      'The preview shows the exact vCard text as you type, fields emit only when filled, values escape per the spec, and UTF-8 names survive intact: the details that separate a card that works from one that imports as garbage.',
     ],
     sections: [
       {
         heading: 'Why vCard still matters',
         paragraphs: [
-          'Every contact exchange eventually meets the same wall: reading twenty fields aloud across a table, emailing yourself a half-typed card, or a photo of a business card nobody will ever transcribe. The vCard format solves it — it is the one interchange format every phone, mail client and address book has spoken for decades.',
-          'The QR is the modern delivery: the card itself, encoded as an image the other phone scans with its camera app. No app install, no network at the moment of exchange, no account on either side — just a picture that means a contact.',
+          'Every contact exchange eventually meets the same wall: reading twenty fields aloud across a table, emailing yourself a half-typed card, or a photo of a business card nobody will ever transcribe. The vCard format solves it: it is the one interchange format every phone, mail client and address book has spoken for decades.',
+          'The QR is the modern delivery: the card itself, encoded as an image the other phone scans with its camera app. No app install, no network at the moment of exchange, no account on either side. Just a picture that means a contact.',
         ],
       },
       {
         heading: 'The details done right',
         paragraphs: [
-          'Only filled fields are emitted — a card with a name and a phone does not carry empty TITLE and URL lines that some clients render as garbage. Commas, semicolons and backslashes in values escape per RFC so a company named "A, B & C" does not break the parser. The name field splits into the structured N and formatted FN correctly, which is where naive generators produce contacts that sort wrong forever.',
-          'The QR regenerates with a short debounce as you edit, sized for phone cameras, with the honest tip on the page: a card this dense scans reliably at about 3 cm printed — smaller and camera shake starts winning.',
+          'Only filled fields are emitted: a card with a name and a phone does not carry empty TITLE and URL lines that some clients render as garbage. Commas, semicolons and backslashes in values escape per RFC so a company named "A, B & C" does not break the parser. The name field splits into the structured N and formatted FN correctly, which is where naive generators produce contacts that sort wrong forever.',
+          'The QR regenerates with a short debounce as you edit, sized for phone cameras, with the honest tip on the page: a card this dense scans reliably at about 3 cm printed; smaller and camera shake starts winning.',
         ],
       },
       {
@@ -2577,15 +2577,15 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ----------------------------------------------------------- calendar-link
   'calendar-link': {
     lede: [
-      'Calendar Links & .ics takes one event and produces the three deep links everyone actually clicks — Google Calendar, Outlook.com and Yahoo — plus an RFC 5545 .ics file with real escaping and line folding that works in Apple Calendar, Thunderbird and everything else that speaks the standard.',
-      'The failure this page exists to prevent is subtle: most hand-rolled calendar links work for the author\u2019s provider and time zone and quietly break for everyone else — off by an hour, or an all-day event that spans two days.',
+      'Calendar Links & .ics takes one event and produces the three deep links everyone actually clicks (Google Calendar, Outlook.com and Yahoo) plus an RFC 5545 .ics file with real escaping and line folding that works in Apple Calendar, Thunderbird and everything else that speaks the standard.',
+      'The failure this page exists to prevent is subtle: most hand-rolled calendar links work for the author\u2019s provider and time zone and quietly break for everyone else (off by an hour, or an all-day event that spans two days).',
     ],
     sections: [
       {
         heading: 'What each format gets right here',
         paragraphs: [
-          'Google receives the TEMPLATE action with UTC timestamps; Outlook.com receives ISO start and end instants; Yahoo receives its own st/et parameter format. All-day events switch semantics per provider: Google takes plain dates with an exclusive end day, Outlook takes allday=true with date strings, Yahoo takes date bounds — three different conventions, each implemented the way that provider actually documents, not guessed.',
-          'The .ics preview is the real file, not a mock: PRODID and VERSION, a deterministic UID built from the event (so re-downloading a corrected event replaces the old one instead of duplicating it), DTSTART and DTEND, and the text fields escaped per RFC 5545 — commas, semicolons and newlines — with 75-octet line folding implemented for real, because a long description that unfolds wrong in Apple Calendar is the classic silent failure.',
+          'Google receives the TEMPLATE action with UTC timestamps; Outlook.com receives ISO start and end instants; Yahoo receives its own st/et parameter format. All-day events switch semantics per provider: Google takes plain dates with an exclusive end day, Outlook takes allday=true with date strings, Yahoo takes date bounds; those are three different conventions, each implemented the way that provider actually documents, not guessed.',
+          'The .ics preview is the real file, not a mock: PRODID and VERSION, a deterministic UID built from the event (so re-downloading a corrected event replaces the old one instead of duplicating it), DTSTART and DTEND, and the text fields escaped per RFC 5545 (commas, semicolons and newlines), with 75-octet line folding implemented for real, because a long description that unfolds wrong in Apple Calendar is the classic silent failure.',
         ],
       },
       {
@@ -2603,7 +2603,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'What happens to your event',
         paragraphs: [
-          'The links are built and the file is generated in this tab — the event details go into a URL you copy or a file you download, and into nothing else. No analytics page sees the title of your meeting, because no request is made with it.',
+          'The links are built and the file is generated in this tab: the event details go into a URL you copy or a file you download, and into nothing else. No analytics page sees the title of your meeting, because no request is made with it.',
         ],
       },
     ],
@@ -2612,22 +2612,22 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ----------------------------------------------------------------- px-rem
   'px-rem': {
     lede: [
-      'px ⇄ rem Converter shows all four CSS units at once — px, rem, em and % — against a configurable root size and a separate em context, because rem depends on the root and em depends on the element\u2019s context and pretending otherwise is how layouts drift.',
+      'px ⇄ rem Converter shows all four CSS units at once (px, rem, em and %) against a configurable root size and a separate em context, because rem depends on the root and em depends on the element\u2019s context and pretending otherwise is how layouts drift.',
       'The clamp() builder rounds it out: minimum, ideal and maximum become a copyable fluid-type declaration, with the honest warning about what the browser does (or rather does not do) when the bounds are inverted.',
     ],
     sections: [
       {
         heading: 'Why one number is not enough',
         paragraphs: [
-          '16px is 1rem only when the root is 16px — and accessibility tooling changes the root, which is the entire point of rem. em compounds on context, which makes it powerful for spacing and treacherous for sizes. A converter that silently assumes root 16 tells the truth for a project you are not working on.',
-          'So the root size is an input (default 16, one click away), the em context is a second input, and every answer recomputes live: type 24 and read 1.5 rem, 1.5 em at context 16, and 150% — the four numbers a real stylesheet needs, not just the one the converter prefers.',
-          'The quick-reference grid — 4, 8, 12, 16, 24, 32, 48, 64, 96 pixels — re-derives with the root, because the grid exists to be glanced at while styling, not calculated once.',
+          '16px is 1rem only when the root is 16px, and accessibility tooling changes the root, which is the entire point of rem. em compounds on context, which makes it powerful for spacing and treacherous for sizes. A converter that silently assumes root 16 tells the truth for a project you are not working on.',
+          'So the root size is an input (default 16, one click away), the em context is a second input, and every answer recomputes live: type 24 and read 1.5 rem, 1.5 em at context 16, and 150%, the four numbers a real stylesheet needs, not just the one the converter prefers.',
+          'The quick-reference grid (4, 8, 12, 16, 24, 32, 48, 64, 96 pixels) re-derives with the root, because the grid exists to be glanced at while styling, not calculated once.',
         ],
       },
       {
         heading: 'The clamp() builder',
         paragraphs: [
-          'Fluid type is clamp(min, ideal, max): the declaration every design system now ships. The builder takes the three bounds in any unit, emits the CSS string, and copies it in one click. When the bounds are inverted — min above max — the page warns plainly that the browser will not interpolate, instead of emitting a declaration that silently freezes.',
+          'Fluid type is clamp(min, ideal, max): the declaration every design system now ships. The builder takes the three bounds in any unit, emits the CSS string, and copies it in one click. When the bounds are inverted (min above max), the page warns plainly that the browser will not interpolate, instead of emitting a declaration that silently freezes.',
         ],
         list: [
           'Convert a designer\u2019s pixel spec into rem for a component library',
@@ -2639,7 +2639,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'What happens to your numbers',
         paragraphs: [
-          'The conversion is division, in this tab, per keystroke. There is nothing to upload, nothing to remember, and no account — a calculator that respects the CSS spec and your attention.',
+          'The conversion is division, in this tab, per keystroke. There is nothing to upload, nothing to remember, and no account: a calculator that respects the CSS spec and your attention.',
         ],
       },
     ],
@@ -2649,13 +2649,13 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   binary: {
     lede: [
       'Binary & Hex Text Converter is a two-pane translator that goes both ways live: type text and read its bytes, or paste bytes and read the text. Binary, hexadecimal, octal and decimal bases; UTF-8 with honest multi-byte counts, or strict ASCII that names the first out-of-range character and its position.',
-      'There is no mode toggle to get wrong: whichever pane you type in is the input, and the other pane updates. That is the whole interface — the way a converter should have always worked.',
+      'There is no mode toggle to get wrong: whichever pane you type in is the input, and the other pane updates. That is the whole interface: the way a converter should have always worked.',
     ],
     sections: [
       {
         heading: 'The encoding story, told straight',
         paragraphs: [
-          'UTF-8 mode encodes the full Unicode range — an emoji is four bytes and the byte count says so; a CJK character is three. ASCII mode is strict on purpose: a character above 127 is rejected with the exact character and its 1-based position, because the useful answer to "why did this fail" is "position 3 is é, switch to UTF-8", not a dead pane.',
+          'UTF-8 mode encodes the full Unicode range: an emoji is four bytes and the byte count says so; a CJK character is three. ASCII mode is strict on purpose: a character above 127 is rejected with the exact character and its 1-based position, because the useful answer to "why did this fail" is "position 3 is é, switch to UTF-8", not a dead pane.',
           'The reverse direction is where most converters quietly lie: not every byte sequence is valid UTF-8, and decoding garbage into mojibake helps nobody. This one validates the sequence and reports the first bad byte instead of printing replacement characters and calling it a day.',
           'Grouping is forgiving because real-world bytes arrive messy: spaces, newlines, commas and 0x prefixes all parse. Hex accepts mixed case; binary rejects anything that is not 0 or 1, naming where.',
         ],
@@ -2675,7 +2675,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'What happens to your bytes',
         paragraphs: [
-          'The conversion is TextEncoder and TextDecoder — the browser\u2019s own, spec-exact — running in this tab on every keystroke. Secrets pasted as hex stay in the tab; nothing is transmitted, stored or logged.',
+          'The conversion is TextEncoder and TextDecoder (the browser\u2019s own, spec-exact), running in this tab on every keystroke. Secrets pasted as hex stay in the tab; nothing is transmitted, stored or logged.',
         ],
       },
     ],
@@ -2684,28 +2684,28 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------ sound-tools
   'sound-tools': {
     lede: [
-      'Sound Tools puts four audio utilities on one page: a decibel meter, a tone generator, a guitar tuner and a metronome. They share one design rule — every audio resource is created when you press start and closed the moment you stop, so nothing keeps listening, playing or running after you leave a mode.',
-      'The microphone modes analyse the stream in memory, in real time, and never record: there is no buffer kept, no file written, no upload path in the code at all. You can verify it in the browser\u2019s network tab — the page has nothing to send audio to.',
+      'Sound Tools puts four audio utilities on one page: a decibel meter, a tone generator, a guitar tuner and a metronome. They share one design rule: every audio resource is created when you press start and closed the moment you stop, so nothing keeps listening, playing or running after you leave a mode.',
+      'The microphone modes analyse the stream in memory, in real time, and never record: there is no buffer kept, no file written, no upload path in the code at all. You can verify it in the browser\u2019s network tab: the page has nothing to send audio to.',
     ],
     sections: [
       {
         heading: 'The dB meter, calibrated honestly',
         paragraphs: [
-          'A microphone measures pressure; a meter wants a calibrated reference. The raw number here is dBFS — decibels relative to digital full scale — which is real and repeatable for your device. The displayed figure adds a calibration offset (default 100) so conversational speech lands near 60 dBA on typical built-in microphones. Hold a real SPL meter next to the mic once, slide the offset until they agree, and the estimate becomes genuinely useful for that room.',
-          'The meter tracks peak, running average and min/max since start, with a bar scaled from 30 to 130 dBA. What it refuses to do is pretend a laptop mic is a Class-2 instrument — the page keeps the “estimate” label because the honest number you can calibrate beats a precise one you cannot.',
+          'A microphone measures pressure; a meter wants a calibrated reference. The raw number here is dBFS (decibels relative to digital full scale), which is real and repeatable for your device. The displayed figure adds a calibration offset (default 100) so conversational speech lands near 60 dBA on typical built-in microphones. Hold a real SPL meter next to the mic once, slide the offset until they agree, and the estimate becomes genuinely useful for that room.',
+          'The meter tracks peak, running average and min/max since start, with a bar scaled from 30 to 130 dBA. What it refuses to do is pretend a laptop mic is a Class-2 instrument: the page keeps the “estimate” label because the honest number you can calibrate beats a precise one you cannot.',
         ],
       },
       {
         heading: 'Tone generator and guitar tuner',
         paragraphs: [
-          'The tone generator sweeps 20 Hz to 20 kHz on a log scale — one decade per third of the slider, the way hearing tests present frequency — in sine, square, sawtooth or triangle, with the nearest note name shown. Gain changes ramp on the audio clock, so there are no clicks when you start, stop or slide.',
-          'The tuner detects pitch by trimmed autocorrelation: gate on signal level, trim the quiet head and tail, correlate the waveform against itself, and parabolic-interpolate the strongest peak. That yields a frequency, which maps onto the chromatic scale with a cents needle from −50 flat to +50 sharp, and the standard-tuning reference (E2 82.41 Hz up to E4 329.63 Hz) highlights the string you are closest to. It needs a clean single pitch — pluck one open string and let it ring.',
+          'The tone generator sweeps 20 Hz to 20 kHz on a log scale (one decade per third of the slider, the way hearing tests present frequency), in sine, square, sawtooth or triangle, with the nearest note name shown. Gain changes ramp on the audio clock, so there are no clicks when you start, stop or slide.',
+          'The tuner detects pitch by trimmed autocorrelation: gate on signal level, trim the quiet head and tail, correlate the waveform against itself, and parabolic-interpolate the strongest peak. That yields a frequency, which maps onto the chromatic scale with a cents needle from −50 flat to +50 sharp, and the standard-tuning reference (E2 82.41 Hz up to E4 329.63 Hz) highlights the string you are closest to. It needs a clean single pitch: pluck one open string and let it ring.',
         ],
       },
       {
         heading: 'Why the metronome does not drift',
         paragraphs: [
-          'Naive metronomes schedule clicks with setTimeout, and the beat wanders the moment the browser throttles timers. This one runs a 25 ms look-ahead loop that queues every click on the AudioContext clock ahead of time — the same discipline the morse player uses — so the tempo stays true even when the tab is busy. Accenting the first beat, 2/3/4/6/8 beats per bar and tap tempo (average of your last four taps) are all there.',
+          'Naive metronomes schedule clicks with setTimeout, and the beat wanders the moment the browser throttles timers. This one runs a 25 ms look-ahead loop that queues every click on the AudioContext clock ahead of time (the same discipline the morse player uses), so the tempo stays true even when the tab is busy. Accenting the first beat, 2/3/4/6/8 beats per bar and tap tempo (average of your last four taps) are all there.',
         ],
       },
     ],
@@ -2714,21 +2714,21 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // -------------------------------------------------------------------- tts
   tts: {
     lede: [
-      'Text to Speech Reader speaks any text through your browser\u2019s own voices — the ones your operating system and browser already ship, with local voices preferred and network ones labelled. Voice, rate, pitch and volume are yours to set, and pause, resume and stop actually control the audio clock.',
-      'The design problem worth explaining is length: browsers silently truncate or stall a single long utterance, so pasting a whole article into one speak() call fails in a way you cannot see. This tool splits text into sentence-bounded chunks, queues them in order, highlights the one being spoken, and shows real progress — chunk 3 of 9 — so playback is stable and inspectable.',
+      'Text to Speech Reader speaks any text through your browser\u2019s own voices: the ones your operating system and browser already ship, with local voices preferred and network ones labelled. Voice, rate, pitch and volume are yours to set, and pause, resume and stop actually control the audio clock.',
+      'The design problem worth explaining is length: browsers silently truncate or stall a single long utterance, so pasting a whole article into one speak() call fails in a way you cannot see. This tool splits text into sentence-bounded chunks, queues them in order, highlights the one being spoken, and shows real progress (chunk 3 of 9), so playback is stable and inspectable.',
     ],
     sections: [
       {
         heading: 'How the chunking works',
         paragraphs: [
-          'Text splits on sentence boundaries (periods, question marks, exclamation points, line breaks) and accumulates sentences up to about 220 characters per chunk; a pathological single sentence longer than the cap is hard-split. Each chunk becomes its own utterance, and the queue advances on each utterance\u2019s own end event — which is why pause and stop land cleanly between sentences instead of mid-word.',
+          'Text splits on sentence boundaries (periods, question marks, exclamation points, line breaks) and accumulates sentences up to about 220 characters per chunk; a pathological single sentence longer than the cap is hard-split. Each chunk becomes its own utterance, and the queue advances on each utterance\u2019s own end event, which is why pause and stop land cleanly between sentences instead of mid-word.',
           'The chunk list is visible before you press play, so you can see exactly what will be spoken and in what order. The highlighted line follows playback live.',
         ],
       },
       {
         heading: 'Who reads with this',
         paragraphs: [
-          'Proofreaders — the ear catches repeated words, missing commas and sentences that never end, which the eye slides past. Students listening to notes while commuting. Writers hearing how their prose actually sounds. Anyone whose eyes are tired at the end of a long document.',
+          'Proofreaders: the ear catches repeated words, missing commas and sentences that never end, which the eye slides past. Students listening to notes while commuting. Writers hearing how their prose actually sounds. Anyone whose eyes are tired at the end of a long document.',
         ],
         list: [
           'Proofread an essay or email by listening at 0.8×',
@@ -2740,7 +2740,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'Honest about the limits',
         paragraphs: [
-          'Voice quality is whatever your OS provides — the tool prefers a local English voice and labels network voices, which can be slower and stop working offline. If the browser has no Web Speech API, or no voices are installed, the page says exactly that instead of showing a play button that does nothing. And nothing is sent anywhere: the engine runs on your device, the text never leaves the tab.',
+          'Voice quality is whatever your OS provides: the tool prefers a local English voice and labels network voices, which can be slower and stop working offline. If the browser has no Web Speech API, or no voices are installed, the page says exactly that instead of showing a play button that does nothing. And nothing is sent anywhere: the engine runs on your device, the text never leaves the tab.',
         ],
       },
     ],
@@ -2749,21 +2749,21 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // -------------------------------------------------------------- fuel-cost
   'fuel-cost': {
     lede: [
-      'Trip Fuel Cost Calculator answers the question every road trip starts with: what will the fuel actually cost, and what does each person owe? Distance, efficiency and price, each in the units you already think in — km or miles, L/100km or km/L or MPG (US/UK), price per liter or per gallon — with an even passenger split and a round-trip toggle.',
+      'Trip Fuel Cost Calculator answers the question every road trip starts with: what will the fuel actually cost, and what does each person owe? Distance, efficiency and price, each in the units you already think in: km or miles, L/100km or km/L or MPG (US/UK), price per liter or per gallon, with an even passenger split and a round-trip toggle.',
       'The reason it accepts all those units without getting one wrong is a single design decision: everything normalizes internally to liters per kilometer and currency per liter. Your input is converted once, at the boundary, and the arithmetic after that is plain multiplication you can check by hand.',
     ],
     sections: [
       {
         heading: 'The unit trap this tool avoids',
         paragraphs: [
-          'MPG is where most calculators lie. A US gallon is 3.79 liters and a UK (imperial) gallon is 4.55 — the same “35 MPG” is two different cars. Worse, MPG and L/100km are reciprocally related, so “twice the MPG” is not “half the consumption”: going from 25 to 50 MPG saves more fuel per km than going from 50 to 100. The equivalence line shows your figure in all three systems side by side, with the gallon caveat printed.',
-          'Mile distances work the same way — the trip length is converted once and the vehicle\u2019s efficiency belongs to the vehicle, not the trip.',
+          'MPG is where most calculators lie. A US gallon is 3.79 liters and a UK (imperial) gallon is 4.55; the same “35 MPG” is two different cars. Worse, MPG and L/100km are reciprocally related, so “twice the MPG” is not “half the consumption”: going from 25 to 50 MPG saves more fuel per km than going from 50 to 100. The equivalence line shows your figure in all three systems side by side, with the gallon caveat printed.',
+          'Mile distances work the same way: the trip length is converted once and the vehicle\u2019s efficiency belongs to the vehicle, not the trip.',
         ],
       },
       {
         heading: 'What the outputs mean',
         paragraphs: [
-          'Fuel needed is liters (the internal currency), shown to two decimals. Total cost multiplies through your chosen price. The per-km (or per-mile) figure is the one to compare vehicles, routes or driving styles with. The per-passenger split assumes everyone rides the same distance — fair for a road trip, and stated so you can decide.',
+          'Fuel needed is liters (the internal currency), shown to two decimals. Total cost multiplies through your chosen price. The per-km (or per-mile) figure is the one to compare vehicles, routes or driving styles with. The per-passenger split assumes everyone rides the same distance (fair for a road trip, and stated so you can decide).',
         ],
         list: [
           'Split a trip\u2019s petrol evenly before you leave',
@@ -2775,7 +2775,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'Where the number meets reality',
         paragraphs: [
-          'Real consumption climbs with highway speed, headwinds, roof boxes, cold starts, short trips and air conditioning — planning figures from the brochure assume ideal conditions. Treat the result as the center of a range and budget 10–15% above it for loaded cars at 120 km/h.',
+          'Real consumption climbs with highway speed, headwinds, roof boxes, cold starts, short trips and air conditioning; planning figures from the brochure assume ideal conditions. Treat the result as the center of a range and budget 10–15% above it for loaded cars at 120 km/h.',
         ],
       },
     ],
@@ -2784,21 +2784,21 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ----------------------------------------------------------------- salary
   salary: {
     lede: [
-      'Salary Converter turns one number in one pay frequency into the whole table — hourly, daily, weekly, two-weekly, monthly and annual — and prints the exact pipeline it used, so every figure is checkable instead of magical.',
+      'Salary Converter turns one number in one pay frequency into the whole table (hourly, daily, weekly, two-weekly, monthly and annual) and prints the exact pipeline it used, so every figure is checkable instead of magical.',
       'Two details it refuses to skip. Unpaid break minutes shrink the paid shift before anything is annualized (a 60-minute lunch in an 8-hour shift is 7 paid hours, and “annual salary” built on 8 would overstate it by more than 12%). And overtime enters at its multiplier on top of the base, not folded invisibly into the rate.',
     ],
     sections: [
       {
         heading: 'The pipeline, in order',
         paragraphs: [
-          'Paid shift = shift hours minus unpaid break. Paid week = paid shift times days per week. Base annual = your amount annualized through its own frequency (hourly uses paid hours times weeks per year; monthly times twelve; and so on). Overtime annual = hourly rate times multiplier times OT hours times weeks. Every row in the table derives from that one annual figure — no rounding drift between rows, because there is one source of truth.',
+          'Paid shift = shift hours minus unpaid break. Paid week = paid shift times days per week. Base annual = your amount annualized through its own frequency (hourly uses paid hours times weeks per year; monthly times twelve; and so on). Overtime annual = hourly rate times multiplier times OT hours times weeks. Every row in the table derives from that one annual figure: no rounding drift between rows, because there is one source of truth.',
           'The weeks-per-year input is not decoration: teachers on 40-week contracts, seasonal workers and contractors with unpaid time off all break the default 52, and a converter that hardcodes 52 quietly lies to them.',
         ],
       },
       {
         heading: 'Why there is no “take-home” estimate',
         paragraphs: [
-          'Net pay depends on income tax brackets, social contributions, local surcharges, benefit deductions, retirement contributions and filing status — dozens of parameters that change every year and every jurisdiction. A converter that guesses them prints a confident-looking number that is wrong in ways you cannot audit. This tool states the honest boundary: everything here is gross and pre-tax, and the page says so on the table itself.',
+          'Net pay depends on income tax brackets, social contributions, local surcharges, benefit deductions, retirement contributions and filing status: dozens of parameters that change every year and every jurisdiction. A converter that guesses them prints a confident-looking number that is wrong in ways you cannot audit. This tool states the honest boundary: everything here is gross and pre-tax, and the page says so on the table itself.',
         ],
       },
       {
@@ -2819,21 +2819,21 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------------ sleep
   sleep: {
     lede: [
-      'Sleep Cycle Calculator plans bedtimes and alarms around the 90-minute sleep cycle — the standard heuristic that waking at the end of a cycle feels easier than waking from deep sleep mid-cycle. Tell it when your alarm rings and read the bedtimes that complete 3 to 6 cycles before it, or say “going to bed now” and read the alarm times that land between cycles.',
-      'The model is simple and stated openly: add your fall-asleep latency (default 15 minutes), add or subtract whole 90-minute cycles, and rank the results — six cycles marked as the most-rested target, three as the shortest suggestion.',
+      'Sleep Cycle Calculator plans bedtimes and alarms around the 90-minute sleep cycle: the standard heuristic that waking at the end of a cycle feels easier than waking from deep sleep mid-cycle. Tell it when your alarm rings and read the bedtimes that complete 3 to 6 cycles before it, or say “going to bed now” and read the alarm times that land between cycles.',
+      'The model is simple and stated openly: add your fall-asleep latency (default 15 minutes), add or subtract whole 90-minute cycles, and rank the results (six cycles marked as the most-rested target, three as the shortest suggestion).',
     ],
     sections: [
       {
         heading: 'The two directions',
         paragraphs: [
-          'Wake-at mode anchors on your alarm: bedtimes are alarm minus (cycles × 90 min) minus latency, wrapping past midnight cleanly — a 07:00 alarm suggests 21:45 for six cycles, 23:15 for five, 00:45 for four, 02:15 for three. Sleep-now mode anchors on lights-out: alarm times are lights-out plus latency plus whole cycles, for the nights you simply want to know when to set the alarm.',
+          'Wake-at mode anchors on your alarm: bedtimes are alarm minus (cycles × 90 min) minus latency, wrapping past midnight cleanly. A 07:00 alarm suggests 21:45 for six cycles, 23:15 for five, 00:45 for four, 02:15 for three. Sleep-now mode anchors on lights-out: alarm times are lights-out plus latency plus whole cycles, for the nights you simply want to know when to set the alarm.',
           'The latency input matters more than people expect: if you typically take 30 minutes to fall asleep, a “six cycles” bedtime calculated without it is really five and a bit cycles in practice.',
         ],
       },
       {
         heading: 'The honesty section',
         paragraphs: [
-          'Ninety minutes is a population average — individual cycles run roughly 80 to 110 minutes and vary night to night, and the stages inside a cycle shift across the night. The times here are a planning aid built on the standard heuristic, useful for deciding between a 23:00 and a 23:45 bedtime, not a medical instrument. Persistent sleep problems — trouble falling asleep, waking unrefreshed on a full schedule, snoring with gaps — belong with a doctor.',
+          'Ninety minutes is a population average: individual cycles run roughly 80 to 110 minutes and vary night to night, and the stages inside a cycle shift across the night. The times here are a planning aid built on the standard heuristic, useful for deciding between a 23:00 and a 23:45 bedtime, not a medical instrument. Persistent sleep problems (trouble falling asleep, waking unrefreshed on a full schedule, snoring with gaps) belong with a doctor.',
         ],
         list: [
           'Pick a bedtime that completes whole cycles before a fixed alarm',
@@ -2848,20 +2848,20 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------------- pace
   pace: {
     lede: [
-      'Running Pace Calculator turns one run — a distance and a time — into pace per km and per mile, speed in both units, an even-pace splits table, and race-time predictions from 5K to marathon by Riegel\u2019s formula.',
-      'The predictions use T₂ = T₁ × (D₂/D₁)^1.06, Peter Riegel\u2019s 1977 fit across real performances. It is the standard because it works across distances for trained runners — and it deserves the caveat it gets here: it assumes your training scales with the target distance. A 25-minute 5K projects about 3:59 for a marathon, but only for someone who has actually run the long runs.',
+      'Running Pace Calculator turns one run (a distance and a time) into pace per km and per mile, speed in both units, an even-pace splits table, and race-time predictions from 5K to marathon by Riegel\u2019s formula.',
+      'The predictions use T₂ = T₁ × (D₂/D₁)^1.06, Peter Riegel\u2019s 1977 fit across real performances. It is the standard because it works across distances for trained runners, and it deserves the caveat it gets here: it assumes your training scales with the target distance. A 25-minute 5K projects about 3:59 for a marathon, but only for someone who has actually run the long runs.',
     ],
     sections: [
       {
         heading: 'Pace, speed and splits',
         paragraphs: [
-          'Pace is time per unit distance (minutes and seconds per km, and per mile for the treadmill-bound); speed is its reciprocal in km/h and mph. The splits table walks the run at even pace, showing elapsed time at every full kilometer or mile plus the final partial — the reference line to check a real race against. Negative-splitting a race changes the finish time, not this table\u2019s usefulness as a pacing baseline.',
+          'Pace is time per unit distance (minutes and seconds per km, and per mile for the treadmill-bound); speed is its reciprocal in km/h and mph. The splits table walks the run at even pace, showing elapsed time at every full kilometer or mile plus the final partial: the reference line to check a real race against. Negative-splitting a race changes the finish time, not this table\u2019s usefulness as a pacing baseline.',
         ],
       },
       {
         heading: 'Using the prediction table honestly',
         paragraphs: [
-          'The table predicts 5K, 10K, half marathon and marathon from your input run, each with its projected per-km pace. Long predictions are the least reliable: the exponent was fitted on trained racers, so a 5K alone under-predicts a marathon for a runner without long-run volume. The right use is directional — “is my goal marathon pace realistic given my half?” — not a promise.',
+          'The table predicts 5K, 10K, half marathon and marathon from your input run, each with its projected per-km pace. Long predictions are the least reliable: the exponent was fitted on trained racers, so a 5K alone under-predicts a marathon for a runner without long-run volume. The right use is directional (“is my goal marathon pace realistic given my half?”), not a promise.',
         ],
         list: [
           'Find the pace to hold for a goal race time',
@@ -2876,21 +2876,21 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------ one-rep-max
   'one-rep-max': {
     lede: [
-      'One Rep Max Calculator estimates the most you could lift once, from a set you can already do: enter the weight and reps and read four published formulas side by side — Epley, Brzycki, Lander and Lombardi — plus a consensus that averages the three the evidence favors.',
-      'Showing the formulas together is the point. They agree tightly at one to six reps and drift apart as reps climb — by twelve reps the spread can exceed ten percent of the answer. A calculator that shows only one formula hides that disagreement; this one puts it on the page and anchors programming to the consensus.',
+      'One Rep Max Calculator estimates the most you could lift once, from a set you can already do: enter the weight and reps and read four published formulas side by side (Epley, Brzycki, Lander and Lombardi), plus a consensus that averages the three the evidence favors.',
+      'Showing the formulas together is the point. They agree tightly at one to six reps and drift apart as reps climb; by twelve reps the spread can exceed ten percent of the answer. A calculator that shows only one formula hides that disagreement; this one puts it on the page and anchors programming to the consensus.',
     ],
     sections: [
       {
         heading: 'The formulas, and why they differ',
         paragraphs: [
-          'Epley (w × (1 + r/30)) is the 1985 classic, linear in reps. Brzycki (w × 36 / (37 − r)) decays faster at high reps and tracks fatigue accumulation better there. Lander is close to Brzycki; Lombardi\u2019s power law (w × r^0.10) is the outlier that runs hot on short sets. All were fitted on real lifters doing real reps-to-failure — none is truth, and the truth varies by lift and by person (fatigue resistance differs between a squat and a bench).',
+          'Epley (w × (1 + r/30)) is the 1985 classic, linear in reps. Brzycki (w × 36 / (37 − r)) decays faster at high reps and tracks fatigue accumulation better there. Lander is close to Brzycki; Lombardi\u2019s power law (w × r^0.10) is the outlier that runs hot on short sets. All were fitted on real lifters doing real reps-to-failure; none is truth, and the truth varies by lift and by person (fatigue resistance differs between a squat and a bench).',
           'The consensus averages Epley, Brzycki and Lander, which cluster around the middle of the pack, and the training table uses it.',
         ],
       },
       {
         heading: 'Programming from the percentage table',
         paragraphs: [
-          'The table maps percentages of the consensus to loads and the reps they typically allow: 95% for heavy doubles, 90% for strength fours, 85% for strength-hypertrophy sixes, 80% for the classic eights, 75% for tens, 70% for twelves, 60% for endurance and technique work. Percent-of-1RM programming exists precisely so loads scale automatically as the max moves — re-test, and the whole table shifts with it.',
+          'The table maps percentages of the consensus to loads and the reps they typically allow: 95% for heavy doubles, 90% for strength fours, 85% for strength-hypertrophy sixes, 80% for the classic eights, 75% for tens, 70% for twelves, 60% for endurance and technique work. Percent-of-1RM programming exists precisely so loads scale automatically as the max moves: re-test, and the whole table shifts with it.',
         ],
         list: [
           'Set training loads without ever testing a true 1RM',
@@ -2902,7 +2902,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'The safety line',
         paragraphs: [
-          'An estimate is not a measured max. Testing a true 1RM is a skill — warm-up ramping, bar speed judgment, a spotter or safety pins — and fatigue, sleep and readiness move it day to day. For programming, the estimate from a hard set of 3–5 reps is as good as a max test and considerably safer; the page prints that, because it is the part that actually prevents injuries.',
+          'An estimate is not a measured max. Testing a true 1RM is a skill (warm-up ramping, bar speed judgment, a spotter or safety pins), and fatigue, sleep and readiness move it day to day. For programming, the estimate from a hard set of 3–5 reps is as good as a max test and considerably safer; the page prints that, because it is the part that actually prevents injuries.',
         ],
       },
     ],
@@ -2911,20 +2911,20 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // --------------------------------------------------------------- fraction
   fraction: {
     lede: [
-      'Fraction Calculator does the four operations on two fractions and shows every step it took: the LCD rewrite for addition and subtraction, the cross products for multiplication, keep-change-flip for division, and the GCD that reduced the result. The answer arrives four ways — unreduced, reduced, as a mixed number, and as a decimal — because homework, recipes and shop drawings all ask in different languages.',
+      'Fraction Calculator does the four operations on two fractions and shows every step it took: the LCD rewrite for addition and subtraction, the cross products for multiplication, keep-change-flip for division, and the GCD that reduced the result. The answer arrives four ways (unreduced, reduced, as a mixed number, and as a decimal), because homework, recipes and shop drawings all ask in different languages.',
       'A converter sits alongside: fraction to decimal by real long division with repeat detection (1/7 prints 0.(142857), the digits in parentheses looping forever), and decimal to fraction that is exact up to eight places and honestly labelled approximate beyond.',
     ],
     sections: [
       {
         heading: 'Why the steps are the product',
         paragraphs: [
-          'An answer without steps teaches nothing and checks nothing. The printed steps show the least common multiple that aligns denominators, the multipliers each fraction needed, the exact integer arithmetic over that LCD, and the Euclidean GCD that reduced the result — which is precisely the sequence a student is being graded on reproducing. For the cook scaling a recipe, the mixed number (1 7/12 cups) is the usable form; the reduced improper fraction (19/12) is the canonical one.',
+          'An answer without steps teaches nothing and checks nothing. The printed steps show the least common multiple that aligns denominators, the multipliers each fraction needed, the exact integer arithmetic over that LCD, and the Euclidean GCD that reduced the result, which is precisely the sequence a student is being graded on reproducing. For the cook scaling a recipe, the mixed number (1 7/12 cups) is the usable form; the reduced improper fraction (19/12) is the canonical one.',
         ],
       },
       {
         heading: 'Terminating, repeating, and the honest approximation',
         paragraphs: [
-          'A fraction of integers always produces a decimal that terminates or repeats — that is what a rational number is. The long-division engine detects the repeat by watching remainders: the first remainder seen twice marks the start of the cycle, so 1/7 yields 0.(142857) exactly rather than a truncated prefix pretending to be the whole answer. Decimal to fraction runs the reverse: place value makes it exact through eight decimal places, and longer decimals get the closest small-denominator fraction with the error stated, because a fifteen-digit decimal usually is not exactly any short fraction.',
+          'A fraction of integers always produces a decimal that terminates or repeats: that is what a rational number is. The long-division engine detects the repeat by watching remainders: the first remainder seen twice marks the start of the cycle, so 1/7 yields 0.(142857) exactly rather than a truncated prefix pretending to be the whole answer. Decimal to fraction runs the reverse: place value makes it exact through eight decimal places, and longer decimals get the closest small-denominator fraction with the error stated, because a fifteen-digit decimal usually is not exactly any short fraction.',
         ],
         list: [
           'Check homework with the full worked steps visible',
@@ -2936,7 +2936,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'Exact arithmetic',
         paragraphs: [
-          'Everything runs on integer arithmetic with inputs clamped below 2^53, so products of numerators and denominators never round — the answer is exact, not a float that happens to print cleanly. Division by the zero fraction is named and refused, not silently answered with Infinity.',
+          'Everything runs on integer arithmetic with inputs clamped below 2^53, so products of numerators and denominators never round: the answer is exact, not a float that happens to print cleanly. Division by the zero fraction is named and refused, not silently answered with Infinity.',
         ],
       },
     ],
@@ -2945,20 +2945,20 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // -------------------------------------------------------------- quadratic
   quadratic: {
     lede: [
-      'Quadratic Equation Solver answers ax² + bx + c = 0 completely: the discriminant, both roots (real, repeated, or complex conjugates stated as such), the vertex with its axis of symmetry, the opening direction, and the factored form when the roots print cleanly — with the worked steps substituting your actual numbers into D = b² − 4ac and the quadratic formula.',
-      'It also draws the parabola. An SVG plot samples the function, auto-scales around the vertex so the interesting region fills the frame, and marks the roots where they cross the axis — so the algebra and the shape can be checked against each other in one glance, which is how the concepts actually stick.',
+      'Quadratic Equation Solver answers ax² + bx + c = 0 completely: the discriminant, both roots (real, repeated, or complex conjugates stated as such), the vertex with its axis of symmetry, the opening direction, and the factored form when the roots print cleanly, with the worked steps substituting your actual numbers into D = b² − 4ac and the quadratic formula.',
+      'It also draws the parabola. An SVG plot samples the function, auto-scales around the vertex so the interesting region fills the frame, and marks the roots where they cross the axis, so the algebra and the shape can be checked against each other in one glance, which is how the concepts actually stick.',
     ],
     sections: [
       {
         heading: 'What the discriminant decides',
         paragraphs: [
-          'D = b² − 4ac sorts every quadratic into three families before any root is computed: D > 0 gives two distinct real roots where the parabola crosses the axis twice; D = 0 gives one repeated root — the vertex touching the axis; D < 0 gives complex conjugates a ± bi, which is the mathematically correct answer and the page\u2019s wording, never “no solution”. The nature line appears next to the discriminant itself, so the sign and its consequence are read together.',
+          'D = b² − 4ac sorts every quadratic into three families before any root is computed: D > 0 gives two distinct real roots where the parabola crosses the axis twice; D = 0 gives one repeated root (the vertex touching the axis); D < 0 gives complex conjugates a ± bi, which is the mathematically correct answer and the page\u2019s wording, never “no solution”. The nature line appears next to the discriminant itself, so the sign and its consequence are read together.',
         ],
       },
       {
         heading: 'Vertex, factoring, and when factoring is refused',
         paragraphs: [
-          'The vertex sits at x = −b/2a with y = c − b²/4a, printed with the axis of symmetry and whether it is a minimum (a > 0) or maximum (a < 0). The factored form prints when both roots are clean at three decimals — (x − 1)(x − 2) for the default 1, −3, 2 — and the tool says why it refuses when it must: irrational roots (D not a perfect square) and complex roots are named as such rather than forced into a fake factorization. The y-intercept (0, c) is on the same card.',
+          'The vertex sits at x = −b/2a with y = c − b²/4a, printed with the axis of symmetry and whether it is a minimum (a > 0) or maximum (a < 0). The factored form prints when both roots are clean at three decimals: (x − 1)(x − 2) for the default 1, −3, 2. When it must refuse, the tool says why: irrational roots (D not a perfect square) and complex roots are named as such rather than forced into a fake factorization. The y-intercept (0, c) is on the same card.',
         ],
         list: [
           'Check algebra homework against steps, not just answers',
@@ -2970,7 +2970,7 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'The plot is the same math',
         paragraphs: [
-          'The SVG samples 200 points of your actual coefficients and rescales both axes around the vertex — it is not a stock picture. Roots are drawn only when they are real, the vertex dot is the same (−b/2a, c − b²/4a) the card prints, and when the roots move because you typed new coefficients, the drawing moves with them. Everything is computed and drawn in this tab per keystroke.',
+          'The SVG samples 200 points of your actual coefficients and rescales both axes around the vertex: it is not a stock picture. Roots are drawn only when they are real, the vertex dot is the same (−b/2a, c − b²/4a) the card prints, and when the roots move because you typed new coefficients, the drawing moves with them. Everything is computed and drawn in this tab per keystroke.',
         ],
       },
     ],
@@ -2979,30 +2979,30 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ----------------------------------------------------------- spreadsheet
   spreadsheet: {
     lede: [
-      'Spreadsheet Studio is a working spreadsheet in a browser tab: open an .xlsx, .xls or .csv file — or start on the demo sheet — and edit cells with a formula bar, run real formulas, sort, pivot, find-and-replace, then export back to xlsx or csv.',
+      'Spreadsheet Studio is a working spreadsheet in a browser tab: open an .xlsx, .xls or .csv file (or start on the demo sheet) and edit cells with a formula bar, run real formulas, sort, pivot, find-and-replace, then export back to xlsx or csv.',
       'The difference from every "online Excel viewer" is architectural: those sites receive your file on a server that parses it, renders it and remembers it. Here the file is read into the tab, parsed by SheetJS on your CPU, recalculated on every edit, and written back out as a download. There is no upload code on this page at all.',
     ],
     sections: [
       {
         heading: 'The formula engine, honestly labeled',
         paragraphs: [
-          'This is a lite engine, not Excel: it evaluates cell references (A1), ranges (A1:B5), arithmetic with correct precedence and parentheses, and the functions SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, ROUND and ABS. That covers budgets, invoices, grade sheets, inventory tallies and most personal-finance math — which is exactly the honest scope the page states.',
-          'When something is wrong, the cell says so in Excel grammar: #REF! for a reference outside the sheet, #DIV/0! for division by zero, #VALUE! for text where a number was required, #CIRC! for a formula that references itself. Errors are information, not noise — they tell you which assumption broke.',
+          'This is a lite engine, not Excel: it evaluates cell references (A1), ranges (A1:B5), arithmetic with correct precedence and parentheses, and the functions SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, ROUND and ABS. That covers budgets, invoices, grade sheets, inventory tallies and most personal-finance math, which is exactly the honest scope the page states.',
+          'When something is wrong, the cell says so in Excel grammar: #REF! for a reference outside the sheet, #DIV/0! for division by zero, #VALUE! for text where a number was required, #CIRC! for a formula that references itself. Errors are information, not noise: they tell you which assumption broke.',
           'Recalculation runs over the whole sheet on every commit. A 2000-row sheet recomputes in milliseconds, which is why there is no "recalculate" button to forget.',
         ],
       },
       {
         heading: 'The workflow tools around the grid',
         paragraphs: [
-          'Sorting is numeric-aware (text sorts lexicographically, numbers by value) and one click per column letter — with the honest caveat printed on the page that formulas move with their rows but references are not rewritten, so re-sorting a sheet of cross-referencing formulas will not re-point them.',
-          'The pivot panel answers the question most spreadsheets are opened for: group rows by one column, aggregate another by sum, average, count, min or max. No drag-and-drop field choreography — two selects and the summary table appears.',
+          'Sorting is numeric-aware (text sorts lexicographically, numbers by value) and one click per column letter, with the honest caveat printed on the page that formulas move with their rows but references are not rewritten, so re-sorting a sheet of cross-referencing formulas will not re-point them.',
+          'The pivot panel answers the question most spreadsheets are opened for: group rows by one column, aggregate another by sum, average, count, min or max. No drag-and-drop field choreography: two selects and the summary table appears.',
           'Find and replace handles plain text or regular expressions with capture groups, reports how many cells changed, and matches raw stored content (a formula cell matches its formula, not its result).',
         ],
       },
       {
         heading: 'Files in, files out',
         paragraphs: [
-          'Multi-sheet workbooks open as tabs with dimensions shown. Export writes a real .xlsx (which desktop Excel opens without complaint) or a .csv of the active sheet. The round-trip is the point: receive a workbook in email, fix three cells, send it back — on a borrowed laptop, a phone, or a work machine where installing software is not an option.',
+          'Multi-sheet workbooks open as tabs with dimensions shown. Export writes a real .xlsx (which desktop Excel opens without complaint) or a .csv of the active sheet. The round-trip is the point: receive a workbook in email, fix three cells, send it back, whether on a borrowed laptop, a phone, or a work machine where installing software is not an option.',
         ],
       },
     ],
@@ -3011,28 +3011,28 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ----------------------------------------------------------- chart-maker
   'chart-maker': {
     lede: [
-      'Chart Maker turns a pasted table into a finished chart: grouped bars, lines, filled areas, pie, donut or scatter, with editable titles, axes, legend and grid — exported as PNG or SVG with no watermark and no account.',
-      'The chart is not a library component dropped in and themed; it is drawn by a hand-written SVG engine on this page — the same approach used by the parabola plotter and the pace projector. That means every bar, point and slice carries the real number behind it as its tooltip, and the export contains exactly what you see.',
+      'Chart Maker turns a pasted table into a finished chart: grouped bars, lines, filled areas, pie, donut or scatter, with editable titles, axes, legend and grid, exported as PNG or SVG with no watermark and no account.',
+      'The chart is not a library component dropped in and themed; it is drawn by a hand-written SVG engine on this page (the same approach used by the parabola plotter and the pace projector). That means every bar, point and slice carries the real number behind it as its tooltip, and the export contains exactly what you see.',
     ],
     sections: [
       {
         heading: 'Data in, any shape',
         paragraphs: [
-          'Paste from any spreadsheet: commas, tabs or semicolons are detected, the first column becomes the category axis, and every further column becomes a series you can show or hide independently. Percent signs and thousands separators are cleaned from numbers automatically, so pasted accounting formats just work. A "Start from a template" row offers pre-filled charts — pick one and it loads with data, chart type and styling, ready to edit.',
-          'The stats strip under the chart gives each series its n, sum, average and range — the sanity check that catches the one mistyped cell before it becomes the wrong slide in a board meeting.',
+          'Paste from any spreadsheet: commas, tabs or semicolons are detected, the first column becomes the category axis, and every further column becomes a series you can show or hide independently. Percent signs and thousands separators are cleaned from numbers automatically, so pasted accounting formats just work. A "Start from a template" row offers pre-filled charts: pick one and it loads with data, chart type and styling, ready to edit.',
+          'The stats strip under the chart gives each series its n, sum, average and range: the sanity check that catches the one mistyped cell before it becomes the wrong slide in a board meeting.',
         ],
       },
       {
         heading: 'Picking the right chart',
         paragraphs: [
-          'Bars compare categories against each other. Lines show a trend across ordered labels. Areas emphasize volume over time. Pie and donut show one series as parts of a whole — the donut prints its total in the middle, and slices under 4.5% hide their labels rather than overlap them. Scatter plots get real numeric axes on both dimensions with the first fully-numeric column as X.',
-          'Axis bounds are automatic by default, computed with a nice-ticks algorithm that lands on readable steps; when an exact scale matters — a percent axis pinned at 0–100, or matching two charts for comparison — type the bounds in and they are respected exactly.',
+          'Bars compare categories against each other. Lines show a trend across ordered labels. Areas emphasize volume over time. Pie and donut show one series as parts of a whole: the donut prints its total in the middle, and slices under 4.5% hide their labels rather than overlap them. Scatter plots get real numeric axes on both dimensions with the first fully-numeric column as X.',
+          'Axis bounds are automatic by default, computed with a nice-ticks algorithm that lands on readable steps; when an exact scale matters (a percent axis pinned at 0–100, or matching two charts for comparison), type the bounds in and they are respected exactly.',
         ],
       },
       {
         heading: 'Export that holds up',
         paragraphs: [
-          'PNG exports render at 2× for retina screens and slide decks; SVG exports are resolution-independent for print, posters and editing in any vector tool. Both come from the same drawing, so what you previewed is what ships. Everything renders in this tab — the data you paste never leaves the device.',
+          'PNG exports render at 2× for retina screens and slide decks; SVG exports are resolution-independent for print, posters and editing in any vector tool. Both come from the same drawing, so what you previewed is what ships. Everything renders in this tab: the data you paste never leaves the device.',
         ],
       },
     ],
@@ -3041,29 +3041,29 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ---------------------------------------------------------------- resume
   resume: {
     lede: [
-      'Resume Builder is a full editor with a live A4 preview: header and contacts, summary, experience with reorderable bullets, education, skills and projects — themed, autosaved to your browser, and exported through your own browser\u2019s print pipeline to a pixel-perfect PDF.',
+      'Resume Builder is a full editor with a live A4 preview: header and contacts, summary, experience with reorderable bullets, education, skills and projects, all themed, autosaved to your browser, and exported through your own browser\u2019s print pipeline to a pixel-perfect PDF.',
       'The privacy model is the product: nothing uploads, ever. Resumes are the most sensitive documents people casually paste into websites, and every "free resume builder" that harvests them knows it. Here the draft lives in localStorage, the PDF is made by the browser you are reading this in, and there is no account to delete because there was never an account.',
     ],
     sections: [
       {
         heading: 'Why the preview is real A4',
         paragraphs: [
-          'The preview is a genuine 210×297 mm document scaled to fit the screen — not an approximation of a page. Margins, heading rules, date alignment and bullet indents are laid out in print units, so the PDF your browser prints is what you proofread, not a surprise reflow.',
-          'Reordering is built for the two edits resumes actually need: promote a bullet up, demote one down, move a job above another. Every entry type — experience, education, projects, contact rows — has add, remove and reorder controls.',
+          'The preview is a genuine 210×297 mm document scaled to fit the screen, not an approximation of a page. Margins, heading rules, date alignment and bullet indents are laid out in print units, so the PDF your browser prints is what you proofread, not a surprise reflow.',
+          'Reordering is built for the two edits resumes actually need: promote a bullet up, demote one down, move a job above another. Every entry type (experience, education, projects, contact rows) has add, remove and reorder controls.',
         ],
       },
       {
         heading: 'ATS-friendly by construction',
         paragraphs: [
-          'Applicant tracking systems parse text, and they are clumsy. This builder ships three layout templates — Classic single column, Sidebar two-column, Compact dense — and, right beside the two-column and compact options, says plainly that two-column layouts can scramble strict ATS parsers and that Classic is the safe pick for automated screening. Standard section headings, no tables for structure, no images of text, and real selectable characters remain the baseline — the exact checklist recruiters repeat. A soft counter nudges the summary under 600 characters because wall-of-text summaries read badly in both contexts: human and parser.',
-          'Three themes (serif classic, modern sans, compact) with four accent colors change presentation without touching structure — the parse-safe skeleton stays constant underneath.',
+          'Applicant tracking systems parse text, and they are clumsy. This builder ships three layout templates (Classic single column, Sidebar two-column, Compact dense) and, right beside the two-column and compact options, says plainly that two-column layouts can scramble strict ATS parsers and that Classic is the safe pick for automated screening. Standard section headings, no tables for structure, no images of text, and real selectable characters remain the baseline: the exact checklist recruiters repeat. A soft counter nudges the summary under 600 characters because wall-of-text summaries read badly in both contexts: human and parser.',
+          'Three themes (serif classic, modern sans, compact) with four accent colors change presentation without touching structure: the parse-safe skeleton stays constant underneath.',
         ],
       },
       {
         heading: 'Export and drafts',
         paragraphs: [
           'Print uses a dedicated print stylesheet: the page hides everything except the sheet, removes the screen scaling, and prints at 100% on A4 with entries kept from breaking across pages. The "Download HTML" export writes a self-contained file with those rules baked in, for archiving or printing elsewhere.',
-          'Autosave writes the draft to localStorage about half a second after you stop typing, with a status line that says what actually happened: Saving…, Saved locally at HH:MM, Draft restored. The reset button restores the sample and clears the stored draft — the data was only ever in this browser.',
+          'Autosave writes the draft to localStorage about half a second after you stop typing, with a status line that says what actually happened: Saving…, Saved locally at HH:MM, Draft restored. The reset button restores the sample and clears the stored draft: the data was only ever in this browser.',
         ],
       },
     ],
@@ -3072,8 +3072,8 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ----------------------------------------------------------- video-studio
   'video-studio': {
     lede: [
-      'Video Studio runs real ffmpeg on your own CPU, inside the tab: compress a video to a target quality, or trim it to an exact range — without uploading, without a queue, without a watermark, and without the file-size ceilings that free upload-based compressors enforce to protect their bandwidth bill.',
-      'The engine is ffmpeg.wasm, self-hosted from this site: about 32 MB fetched once, cached by the browser after that. From the second visit the page needs no network at all — which is also why it is the honest answer for sensitive footage that should not travel to somebody else\u2019s transcoder.',
+      'Video Studio runs real ffmpeg on your own CPU, inside the tab: compress a video to a target quality, or trim it to an exact range, without uploading, without a queue, without a watermark, and without the file-size ceilings that free upload-based compressors enforce to protect their bandwidth bill.',
+      'The engine is ffmpeg.wasm, self-hosted from this site: about 32 MB fetched once, cached by the browser after that. From the second visit the page needs no network at all, which is also why it is the honest answer for sensitive footage that should not travel to somebody else\u2019s transcoder.',
     ],
     sections: [
       {
@@ -3086,14 +3086,14 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
       {
         heading: 'Trimming: fast versus precise',
         paragraphs: [
-          'The trim preview plays your file locally; buttons stamp the playhead into start or end, or you type exact seconds. The fast cut re-muxes without re-encoding — instant, even on gigabyte files — but must snap to the nearest keyframe, so the boundary can land a second or two from your pick. The precise cut re-encodes the kept section at CRF 20 and lands exactly where you pointed. Both are honest about the trade-off; you choose per job.',
+          'The trim preview plays your file locally; buttons stamp the playhead into start or end, or you type exact seconds. The fast cut re-muxes without re-encoding (instant, even on gigabyte files) but must snap to the nearest keyframe, so the boundary can land a second or two from your pick. The precise cut re-encodes the kept section at CRF 20 and lands exactly where you pointed. Both are honest about the trade-off; you choose per job.',
         ],
       },
       {
         heading: 'What runs where, and how long',
         paragraphs: [
-          'All decoding and encoding happens on this device\u2019s CPU via the single-threaded wasm build — no SharedArrayBuffer requirements, no special headers, no cross-origin isolation games. The cost of that portability is speed: expect real time on long clips, which is exactly what the live progress bar shows rather than hiding behind a fake spinner.',
-          'Output is standard MP4 with H.264 video and AAC audio, faststart-flagged so it begins playing before it finishes downloading — playable by every phone, browser and messaging app. Files never leave the tab; the only network request the page ever makes is fetching the engine itself, from this same site, once.',
+          'All decoding and encoding happens on this device\u2019s CPU via the single-threaded wasm build: no SharedArrayBuffer requirements, no special headers, no cross-origin isolation games. The cost of that portability is speed: expect real time on long clips, which is exactly what the live progress bar shows rather than hiding behind a fake spinner.',
+          'Output is standard MP4 with H.264 video and AAC audio, faststart-flagged so it begins playing before it finishes downloading, playable by every phone, browser and messaging app. Files never leave the tab; the only network request the page ever makes is fetching the engine itself, from this same site, once.',
         ],
       },
     ],
@@ -3102,33 +3102,33 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------ bg-remove
   'bg-remove': {
     lede: [
-      'Background Remover gives you two honest engines on one page: an AI cutout that segments people, products and pets with a real ISNet model running in this browser, and a solid-color key that is pure canvas math for flat backgrounds. Both export a transparent PNG, and neither one uploads your image anywhere. And once the cutout exists, the page composites it back onto transparent, white, black, a custom color — or a blurred version of the original, with a strength dial — live, without re-running anything.',
-      'The privacy model is structural, not a promise: there is no upload code on this page at all. The AI engine fetches its model binary once (tens of MB from the vendor CDN, then browser-cached) — after that, every cutout is computed on your CPU, which is also why it works on a plane, on a locked-down work laptop, and on photos you would rather not hand to a stranger\u2019s processing queue.',
+      'Background Remover gives you two honest engines on one page: an AI cutout that segments people, products and pets with a real ISNet model running in this browser, and a solid-color key that is pure canvas math for flat backgrounds. Both export a transparent PNG, and neither one uploads your image anywhere. And once the cutout exists, the page composites it back onto transparent, white, black, a custom color (or a blurred version of the original, with a strength dial), live, without re-running anything.',
+      'The privacy model is structural, not a promise: there is no upload code on this page at all. The AI engine fetches its model binary once (tens of MB from the vendor CDN, then browser-cached); after that, every cutout is computed on your CPU, which is also why it works on a plane, on a locked-down work laptop, and on photos you would rather not hand to a stranger\u2019s processing queue.',
     ],
     sections: [
       {
         heading: 'Two engines, honestly labeled',
         paragraphs: [
           'AI mode suits busy scenes: hair, fur, glassware, cluttered desks. It runs ISNet (fp16) locally through WebAssembly and shows live progress for both the one-time model fetch and the segmentation itself, so nothing ever looks like a frozen spinner. If the model fails to download, the page says so and points you at the mode that needs no network.',
-          'Solid-key mode suits flat backgrounds: green screens, white studio product shots, screenshots with a uniform margin. It samples the image corners to guess the key color, then applies a tolerance you control through a soft two-threshold alpha ramp — the boundary blends instead of shredding, which is the difference between a cutout and confetti.',
+          'Solid-key mode suits flat backgrounds: green screens, white studio product shots, screenshots with a uniform margin. It samples the image corners to guess the key color, then applies a tolerance you control through a soft two-threshold alpha ramp: the boundary blends instead of shredding, which is the difference between a cutout and confetti.',
         ],
       },
       {
         heading: 'Seeing the result before you trust it',
         paragraphs: [
-          'A drag slider compares the original against the cutout over a checkerboard, so transparency is visible rather than guessed. If edges eat into the subject, lower the tolerance and re-apply; if background speckles survive, raise it. The loop is instant in key mode because there is no model and no network — just pixels and math.',
+          'A drag slider compares the original against the cutout over a checkerboard, so transparency is visible rather than guessed. If edges eat into the subject, lower the tolerance and re-apply; if background speckles survive, raise it. The loop is instant in key mode because there is no model and no network: just pixels and math.',
         ],
       },
       {
         heading: 'What happens to your files',
         paragraphs: [
-          'The image decodes to a bitmap in this tab, the mask is computed here, and the result re-encodes straight to a PNG download. PNG is non-negotiable because it is the format that carries alpha; JPEG would flatten your cutout onto black. The result card prints the before/after sizes honestly — a transparent PNG of a cutout can be larger than the compressed JPEG you started with, and pretending otherwise would be a lie. And when a composite keeps a background, the filename says which: -on-white for white, the hex code for a custom color.',
+          'The image decodes to a bitmap in this tab, the mask is computed here, and the result re-encodes straight to a PNG download. PNG is non-negotiable because it is the format that carries alpha; JPEG would flatten your cutout onto black. The result card prints the before/after sizes honestly: a transparent PNG of a cutout can be larger than the compressed JPEG you started with, and pretending otherwise would be a lie. And when a composite keeps a background, the filename says which: -on-white for white, the hex code for a custom color.',
         ],
         list: [
-          'Profile photos and team pages — AI cutout, then drop the PNG onto any background',
-          'Marketplace listings — key out a white studio background without a photo editor',
-          'Screenshots and diagrams — paste with Ctrl+V, key the uniform margin, done',
-          'Sensitive imagery — nothing is ever uploaded, so there is nothing to delete later',
+          'Profile photos and team pages: AI cutout, then drop the PNG onto any background',
+          'Marketplace listings: key out a white studio background without a photo editor',
+          'Screenshots and diagrams: paste with Ctrl+V, key the uniform margin, done',
+          'Sensitive imagery: nothing is ever uploaded, so there is nothing to delete later',
         ],
       },
     ],
@@ -3137,49 +3137,49 @@ export const INSTANT_ARTICLES: Record<string, AppArticle> = {
   // ------------------------------------------------------------- speed-test
   'speed-test': {
     lede: [
-      'Speed Test measures what your connection actually does, in this tab, in about fifteen seconds: download, upload, ping, jitter, and the one number the big apps hide — how much your latency degrades while the line is busy. It then turns those numbers into answers, with a capacity table that says plainly whether 4K streaming, cloud gaming, HD group calls and cloud backups fit on the line you just measured.',
-      'There is no app to install and no account behind a paywall, and nothing is stored on a server — past runs stay in your own browser\u2019s local history, which you can clear like any site data. The probes go from this browser straight to Cloudflare\u2019s public speed endpoints, and the run is capped at roughly 48 MB down and 12 MB up, with the exact volumes printed in the result. A test that secretly drained a data plan would betray the same person it measures.',
+      'Speed Test measures what your connection actually does, in this tab, in about fifteen seconds: download, upload, ping, jitter, and the one number the big apps hide (how much your latency degrades while the line is busy). It then turns those numbers into answers, with a capacity table that says plainly whether 4K streaming, cloud gaming, HD group calls and cloud backups fit on the line you just measured.',
+      'There is no app to install and no account behind a paywall, and nothing is stored on a server: past runs stay in your own browser\u2019s local history, which you can clear like any site data. The probes go from this browser straight to Cloudflare\u2019s public speed endpoints, and the run is capped at roughly 48 MB down and 12 MB up, with the exact volumes printed in the result. A test that secretly drained a data plan would betray the same person it measures.',
     ],
     sections: [
       {
         heading: 'What the numbers actually mean',
         paragraphs: [
-          'Download and upload are throughput: how many bits per second the line can carry, measured with parallel streams because a single request never saturates a modern connection. Ping is round-trip reaction time — the difference between a call that feels live and one where people talk over each other. Jitter is the wobble in that reaction time; a line can have great throughput and still be useless for voice if the timing jitters.',
+          'Download and upload are throughput: how many bits per second the line can carry, measured with parallel streams because a single request never saturates a modern connection. Ping is round-trip reaction time: the difference between a call that feels live and one where people talk over each other. Jitter is the wobble in that reaction time; a line can have great throughput and still be useless for voice if the timing jitters.',
           'Bufferbloat is the sneaky one: latency measured again while the download is running. On a bloated line, a background backup or a family member\u2019s video dump adds hundreds of milliseconds to every packet, and suddenly the call freezes every time someone uploads photos. The test grades it A through F so there is a word for the problem, not just a number.',
         ],
       },
       {
         heading: 'How to run a test that means something',
         paragraphs: [
-          'Run it the way you actually use the connection. Wi-Fi adds its own variability — walls, distance, a microwave mid-cycle — so if the router is the suspect, test near it and test far from it and compare. Pause big background transfers first, or the test will measure your backup instead of your line. Run it twice; if the numbers disagree wildly, the third run tells you which one was the fluke.',
+          'Run it the way you actually use the connection. Wi-Fi adds its own variability (walls, distance, a microwave mid-cycle), so if the router is the suspect, test near it and test far from it and compare. Pause big background transfers first, or the test will measure your backup instead of your line. Run it twice; if the numbers disagree wildly, the third run tells you which one was the fluke.',
           'The stop button is not a failure state: stop mid-run and the page keeps the partial results, honestly labeled. That matters on metered connections, where the point is to spend the least data that still yields a number.',
         ],
       },
       {
         heading: 'What your speed can carry',
         paragraphs: [
-          'Raw megabits answer nothing by themselves; the capacity table translates them. Each row — a 4K stream, a cloud gaming session, an HD group call, a photo backup running while you work — carries a requirement plus 25% headroom, because a connection that exactly matches its workload drops the moment anything else starts. Passes are green, marginal rows are the ones that work alone and fail together, and fails are the reason the video call is the thing that breaks first.',
-          'The two time estimates at the bottom — a 10 GB download, a 500 MB upload — answer the question people actually ask: not \u201chow fast is my line\u201d but \u201chow long will this take\u201d. Both are computed from the measurement just taken, never from assumptions about your plan.',
+          'Raw megabits answer nothing by themselves; the capacity table translates them. Each row (a 4K stream, a cloud gaming session, an HD group call, a photo backup running while you work) carries a requirement plus 25% headroom, because a connection that exactly matches its workload drops the moment anything else starts. Passes are green, marginal rows are the ones that work alone and fail together, and fails are the reason the video call is the thing that breaks first.',
+          'The two time estimates at the bottom (a 10 GB download, a 500 MB upload) answer the question people actually ask: not \u201chow fast is my line\u201d but \u201chow long will this take\u201d. Both are computed from the measurement just taken, never from assumptions about your plan.',
         ],
       },
       {
         heading: 'Why a browser test and not an app',
         paragraphs: [
-          'The app-store speed tests are fine tools wrapped in ads, upsells and analytics. This page has none of that: no install, no account, no result database. The same physics runs underneath — parallel streams, timed probes — pointed at Cloudflare\u2019s public measurement endpoints, which exist precisely so web pages can measure honestly without a proprietary server.',
+          'The app-store speed tests are fine tools wrapped in ads, upsells and analytics. This page has none of that: no install, no account, no result database. The same physics runs underneath (parallel streams, timed probes), pointed at Cloudflare\u2019s public measurement endpoints, which exist precisely so web pages can measure honestly without a proprietary server.',
         ],
         list: [
-          'Router shopping — test before and after the swap, same spot, same time of day',
-          'Call quality disputes — the bufferbloat grade names what the complaint feels like',
-          'Work-from-home checks — HD call rows are the pass line, not raw megabits',
-          'Mobile data budgets — the transfer cap and printed volumes keep the test cheap',
-          'Landlord or ISP arguments — numbers from a neutral endpoint, not an ad-funded one',
+          'Router shopping: test before and after the swap, same spot, same time of day',
+          'Call quality disputes: the bufferbloat grade names what the complaint feels like',
+          'Work-from-home checks: HD call rows are the pass line, not raw megabits',
+          'Mobile data budgets: the transfer cap and printed volumes keep the test cheap',
+          'Landlord or ISP arguments: numbers from a neutral endpoint, not an ad-funded one',
         ],
       },
       {
         heading: 'What happens during the test, precisely',
         paragraphs: [
-          'Phase one sends eight zero-byte requests; the first pays the TCP and TLS setup and is discarded rather than counted, the median of the rest is your ping, and the mean difference between consecutive samples is your jitter. Phase two opens up to four parallel download streams and counts bytes live until seven seconds pass or 48 MB moves. While those streams run, a small probe every 1.2 seconds times the loaded latency — that is the bufferbloat measurement. Phase three posts random incompressible payloads in parallel until five seconds pass or 12 MB goes out; the payload is deliberately marked as plain text so no preflight handshake contaminates the timing.',
-          'Every phase prints what it moved. If an endpoint is unreachable — a VPN, a firewall, an aggressive ad blocker — the page says so instead of showing a fake number, because a speed test that always says 100 Mbps is worse than no speed test at all.',
+          'Phase one sends eight zero-byte requests; the first pays the TCP and TLS setup and is discarded rather than counted, the median of the rest is your ping, and the mean difference between consecutive samples is your jitter. Phase two opens up to four parallel download streams and counts bytes live until seven seconds pass or 48 MB moves. While those streams run, a small probe every 1.2 seconds times the loaded latency: that is the bufferbloat measurement. Phase three posts random incompressible payloads in parallel until five seconds pass or 12 MB goes out; the payload is deliberately marked as plain text so no preflight handshake contaminates the timing.',
+          'Every phase prints what it moved. If an endpoint is unreachable (a VPN, a firewall, an aggressive ad blocker), the page says so instead of showing a fake number, because a speed test that always says 100 Mbps is worse than no speed test at all.',
         ],
       },
     ],

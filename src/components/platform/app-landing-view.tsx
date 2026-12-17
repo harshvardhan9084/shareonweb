@@ -169,7 +169,7 @@ export function AppLandingView({ appId }: { appId: string }) {
   async function joinSession(raw?: string) {
     const normalized = normalizeCode(raw ?? joinCode)
     if (normalized.length < 4) {
-      setJoinError('Enter the 6-character code your host shared — it starts with a number, like 7K2-T29.')
+      setJoinError('Enter the 6-character code your host shared. It starts with a number, like 7K2-T29.')
       return
     }
     setJoining(true)
@@ -273,7 +273,7 @@ export function AppLandingView({ appId }: { appId: string }) {
               <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
                 <BrandMark className="size-3" aria-hidden="true" />
                 <span>
-                  Part of ShareOnWeb — {SITE_TAGLINE} Built by Harsh Vardhan.
+                  Part of ShareOnWeb. {SITE_TAGLINE} Built by Harsh Vardhan.
                 </span>
               </p>
 
@@ -419,7 +419,7 @@ export function AppLandingView({ appId }: { appId: string }) {
                         {formatCode(r.code)}
                       </span>
                       {rec?.app.variants?.length && (
-                        <span className="rounded-full border px-2 py-0.5 text-[11px] text-muted-foreground">
+                        <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
                           {rec.variant.name}
                         </span>
                       )}
@@ -466,7 +466,7 @@ export function AppLandingView({ appId }: { appId: string }) {
               return <p className="text-pretty leading-relaxed text-foreground/90">{app.description}</p>
             }
             return (
-              <article aria-label={`About ${app.name}`} className="max-w-[68ch]">
+              <article aria-label={`About ${app.name}`} className="max-w-[62ch]">
                 {article.lede.map((p, i) => (
                   <p
                     key={i}
@@ -537,7 +537,7 @@ export function AppLandingView({ appId }: { appId: string }) {
                 {faqs.map((f) => (
                   <li key={f.q} className="border-t border-border py-4">
                     <h3 className="text-sm font-semibold">{f.q}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+                    <p className="mt-1.5 max-w-[62ch] text-pretty text-sm leading-relaxed text-muted-foreground">{f.a}</p>
                   </li>
                 ))}
               </ul>
@@ -562,7 +562,7 @@ export function AppLandingView({ appId }: { appId: string }) {
           )}
         </div>
 
-        <aside className="space-y-6 lg:pt-1">
+        <aside className="space-y-6 lg:sticky lg:top-20 lg:self-start lg:pt-1">
           {live && shown.howItWorks && (
             <div>
               <h2 className="text-sm font-semibold text-muted-foreground">
@@ -596,7 +596,7 @@ export function AppLandingView({ appId }: { appId: string }) {
           explain the job. Every note stands alone (zero-context rule). */}
       <div className="mt-12 border-t pt-2">
         <RelatedBox
-          title={`Similar tools — more in ${category.label}`}
+          title={`Similar tools, more in ${category.label}`}
           links={similarTools}
           columns={3}
         />

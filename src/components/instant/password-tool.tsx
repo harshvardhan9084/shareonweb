@@ -254,7 +254,7 @@ export function PasswordTool() {
     void navigator.clipboard?.writeText(value).then(() => {
       setCopied(index)
       setTimeout(() => setCopied(null), 1600)
-    }).catch(() => toast.error('Copy failed — select the text and copy manually.'))
+    }).catch(() => toast.error('Copy failed; select the text and copy manually.'))
   }
 
   function copySuggested() {
@@ -262,7 +262,7 @@ export function PasswordTool() {
     void navigator.clipboard?.writeText(suggested).then(() => {
       setCopiedHandoff(true)
       setTimeout(() => setCopiedHandoff(false), 1600)
-    }).catch(() => toast.error('Copy failed — select the text and copy manually.'))
+    }).catch(() => toast.error('Copy failed; select the text and copy manually.'))
   }
 
   function useSuggested() {
@@ -342,10 +342,10 @@ export function PasswordTool() {
         <div className="mt-3 rounded-xl border bg-card p-4">
           <div className="flex items-center justify-between text-sm">
             <span className="font-medium">Strength</span>
-            <span className="text-muted-foreground">{bits} bits of entropy — {strength.label}</span>
+            <span className="text-muted-foreground">{bits} bits of entropy: {strength.label}</span>
           </div>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
-            <div className={`h-full rounded-full transition-all ${strength.className}`} style={{ width: `${strength.width}%` }} />
+            <div className={`h-full w-full origin-left rounded-full transition-transform motion-reduce:transition-none ${strength.className}`} style={{ transform: `scaleX(${Math.min(1, strength.width / 100)})` }} />
           </div>
         </div>
       )}
@@ -421,7 +421,7 @@ export function PasswordTool() {
         )}
       </div>
 
-      <PrivacyStrip detail="Every password comes from crypto.getRandomValues in this browser — generated locally, never transmitted, never stored." />
+      <PrivacyStrip detail="Every password comes from crypto.getRandomValues in this browser. Generated locally, never transmitted, never stored." />
     </div>
   )
 }

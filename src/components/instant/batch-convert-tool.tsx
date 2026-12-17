@@ -192,7 +192,7 @@ function drawSampleScene(w: number, h: number, variant: number): HTMLCanvasEleme
     ctx.fill()
     ctx.fillStyle = 'rgba(255, 255, 255, 0.92)'
     ctx.font = '600 16px ui-sans-serif, system-ui, sans-serif'
-    ctx.fillText(`Sample ${variant + 1} — drawn in this tab (${w}\u00d7${h})`, 16, 30)
+    ctx.fillText(`Sample ${variant + 1}, drawn in this tab (${w}\u00d7${h})`, 16, 30)
   } else {
     // variant 2: transparent checker + shapes, encoded as PNG
     ctx.fillStyle = '#e7e5e4'
@@ -213,7 +213,7 @@ function drawSampleScene(w: number, h: number, variant: number): HTMLCanvasEleme
     ctx.fill()
     ctx.fillStyle = 'rgba(30, 30, 30, 0.85)'
     ctx.font = '600 16px ui-sans-serif, system-ui, sans-serif'
-    ctx.fillText('Sample 3 — transparent PNG, drawn in this tab', 16, 30)
+    ctx.fillText('Sample 3, transparent PNG, drawn in this tab', 16, 30)
   }
   return canvas
 }
@@ -333,7 +333,7 @@ export function BatchConvertTool() {
       const incoming = files.filter(isConvertible)
       const skippedImages = files.length - incoming.length
       if (!incoming.length) {
-        setError(`None of those files is an image this tool reads — drop ${ACCEPTS.join(', ')}.`)
+        setError(`None of those files is an image this tool reads. Drop ${ACCEPTS.join(', ')}.`)
         return
       }
       const added: QueueItem[] = []
@@ -360,7 +360,7 @@ export function BatchConvertTool() {
         )
       if (skippedByCap > 0)
         notes.push(
-          `${skippedByCap} file${skippedByCap === 1 ? ' was' : 's were'} skipped — the caps are ${MAX_FILES} files and 50 MB total per run, because every file is held and re-encoded in this tab.`,
+          `${skippedByCap} file${skippedByCap === 1 ? ' was' : 's were'} skipped. The caps are ${MAX_FILES} files and 50 MB total per run, because every file is held and re-encoded in this tab.`,
         )
       if (notes.length) setError(notes.join(' '))
     },
@@ -401,7 +401,7 @@ export function BatchConvertTool() {
     const decoded = await decodeAny(item.file)
     try {
       if (decoded.width * decoded.height > MAX_PIXELS) {
-        throw new Error(`is ${Math.round((decoded.width * decoded.height) / 1_000_000)} MP — over this tool's 100 MP per-row cap`)
+        throw new Error(`is ${Math.round((decoded.width * decoded.height) / 1_000_000)} MP, over this tool's 100 MP per-row cap`)
       }
       const mime = settings.format
       const canvas = new OffscreenCanvas(decoded.width, decoded.height)
@@ -518,7 +518,7 @@ export function BatchConvertTool() {
       const blob = await zip.generateAsync({ type: 'blob' })
       downloadBlob(blob, zipNameFor(summary))
     } catch {
-      toast.error('Could not build the ZIP — try saving rows individually instead.')
+      toast.error('Could not build the ZIP. Try saving rows individually instead.')
     } finally {
       setZipping(false)
     }
@@ -538,13 +538,13 @@ export function BatchConvertTool() {
             accept="image/*"
             multiple
             title="Drop images to convert as a batch"
-            hint={`${ACCEPTS.join(', ')} — up to ${MAX_FILES} files and 50 MB per run, all re-encoded on this device.`}
+            hint={`${ACCEPTS.join(', ')}; up to ${MAX_FILES} files and 50 MB per run, all re-encoded on this device.`}
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Button variant="secondary" className="min-h-11" onClick={makeSamples} data-testid="batch-convert-sample">
               <Plus className="size-4" aria-hidden="true" /> Add 3 sample images
             </Button>
-            <p className="text-xs text-muted-foreground">Drawn here in the tab — nothing is fetched.</p>
+            <p className="text-xs text-muted-foreground">Drawn here in the tab; nothing is fetched.</p>
           </div>
         </div>
       ) : (
@@ -591,7 +591,7 @@ export function BatchConvertTool() {
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
                 {settings.format === 'image/png'
-                  ? 'PNG is lossless and keeps transparency — expect JPEG sources to come out larger.'
+                  ? 'PNG is lossless and keeps transparency; expect JPEG sources to come out larger.'
                   : settings.format === 'image/webp'
                     ? 'WebP keeps transparency and usually shrinks JPEG sources at the same quality.'
                     : 'JPEG has no transparency: transparent areas flatten to the background below.'}
@@ -640,7 +640,7 @@ export function BatchConvertTool() {
                   )}
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  White is the honest default — the choice is remembered for the next batch.
+                  White is the honest default. The choice is remembered for the next batch.
                 </p>
               </div>
             )}
@@ -679,7 +679,7 @@ export function BatchConvertTool() {
                       {it.status === 'done'
                         ? ` → ${formatBytes(it.outBytes ?? 0)} ${MIME_EXT[it.outMime ?? 'image/png'].toUpperCase()} (${deltaLabel(it.file.size, it.outBytes ?? 0)})`
                         : ''}
-                      {it.status === 'failed' && it.error ? ` — ${it.error}` : ''}
+                      {it.status === 'failed' && it.error ? ` (${it.error})` : ''}
                     </p>
                   </div>
                   <span
@@ -730,7 +730,7 @@ export function BatchConvertTool() {
             )}
             {running && (
               <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Working through the queue — cancel stops
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Working through the queue. Cancel stops
                 before the next file.
               </p>
             )}
@@ -746,7 +746,7 @@ export function BatchConvertTool() {
             <div className="rounded-xl border bg-card p-4" role="status" data-testid="batch-convert-summary">
               <p className="text-sm font-medium">
                 {summary.cancelled
-                  ? `Cancelled — ${summary.done} of ${summary.total} finished before the stop`
+                  ? `Cancelled. ${summary.done} of ${summary.total} finished before the stop`
                   : summary.failed === 0
                     ? `All ${summary.done} files converted to ${MIME_EXT[summary.format].toUpperCase()}`
                     : `${summary.done} of ${summary.total} converted, ${summary.failed} failed`}
@@ -756,7 +756,7 @@ export function BatchConvertTool() {
                 {deltaLabel(summary.inBytes, summary.outBytes)}){summary.leftQueued > 0 ? ` · ${summary.leftQueued} left queued` : ''}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                The delta depends on the pair: WebP usually shrinks a JPEG, and PNG from a JPEG usually grows — the table
+                The delta depends on the pair: WebP usually shrinks a JPEG, and PNG from a JPEG usually grows; the table
                 says which happened per file.
               </p>
               {doneItems.length > 0 && (
@@ -781,7 +781,7 @@ export function BatchConvertTool() {
               )}
               {summary.failed > 0 && (
                 <p className="mt-2 text-xs text-destructive">
-                  Failed rows carry their own reason in the table above — the run continued past them.
+                  Failed rows carry their own reason in the table above; the run continued past them.
                 </p>
               )}
               {proofItem && proof && (
@@ -802,7 +802,7 @@ export function BatchConvertTool() {
                     className="mt-3"
                   />
                   <p className="mt-2 text-xs text-muted-foreground">
-                    This pair shows only the first file that finished — {proofItem.file.name}. Every other file&apos;s result
+                    This pair shows only the first file that finished, {proofItem.file.name}. Every other file&apos;s result
                     is the table above, one row each.
                   </p>
                 </div>
@@ -816,7 +816,7 @@ export function BatchConvertTool() {
             multiple
             compact
             title="Add more images to the queue"
-            hint={`They join as queued rows — caps stay ${MAX_FILES} files and 50 MB total.`}
+            hint={`They join as queued rows; caps stay ${MAX_FILES} files and 50 MB total.`}
           />
         </div>
       )}
@@ -827,7 +827,7 @@ export function BatchConvertTool() {
         </p>
       )}
 
-      <PrivacyStrip detail="Files are read, decoded and re-encoded in this tab — nothing is uploaded. Only the format, quality and JPEG background choice persist in this browser (sow-batch-convert-settings-v1); your images never do." />
+      <PrivacyStrip detail="Files are read, decoded and re-encoded in this tab; nothing is uploaded. Only the format, quality and JPEG background choice persist in this browser (sow-batch-convert-settings-v1); your images never do." />
     </div>
   )
 }

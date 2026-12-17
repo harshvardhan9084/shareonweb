@@ -165,8 +165,8 @@ export function TranslatorTool() {
             }}
             className="mt-1.5 h-10 w-full rounded-md border bg-background px-3 text-sm"
           >
-            <option value="natural">Natural — reads natively</option>
-            <option value="faithful">Faithful — mirrors the original</option>
+            <option value="natural">Natural: reads natively</option>
+            <option value="faithful">Faithful: mirrors the original</option>
           </select>
         </div>
       </div>

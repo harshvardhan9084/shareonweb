@@ -310,7 +310,7 @@ export function PaymentReminderTool() {
           <Plus className="size-4" aria-hidden="true" /> Add invoice
         </Button>
         <p className="text-xs text-muted-foreground">
-          {invoices.length} invoice{invoices.length === 1 ? '' : 's'} · sorted by due date · the list stays in this browser
+          {invoices.length} invoice{invoices.length === 1 ? '' : 's'}, sorted by due date. The list stays in this browser
         </p>
       </div>
 

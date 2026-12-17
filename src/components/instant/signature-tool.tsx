@@ -466,7 +466,7 @@ export function SignatureTool() {
               />
             </div>
             <figcaption className="min-w-0 text-xs leading-relaxed text-muted-foreground">
-              Export preview — {exportWidth}px wide, trimmed to the ink. The download applies exactly this transform.
+              Export preview: {exportWidth}px wide, trimmed to the ink. The download applies exactly this transform.
             </figcaption>
           </figure>
         ) : (
@@ -482,7 +482,7 @@ export function SignatureTool() {
           The PNG carries a transparent background, so it sits on any document color without a white
           box. It is trimmed to the ink bounds with a little padding, scaled to your chosen width with
           high-quality resampling, and named for the mode you used. The dashed baseline on the drawing
-          pad is a screen aid only — it never reaches the file.
+          pad is a screen aid only; it never reaches the file.
         </p>
       </div>
     </div>

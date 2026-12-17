@@ -42,8 +42,8 @@ const DEFAULT_PROPOSAL: Proposal = {
     'A short paragraph on what the client needs and why you are the right fit: the situation, the goal, and the shape of the work.',
   scope: 'Discovery call and requirement notes\nDesign of the home page and two inner templates\nDevelopment on your hosting\nTwo rounds of revisions per page\nHandover walkthrough + documentation',
   outOfScope: 'Content writing\nPaid ads setup\nOngoing maintenance after handover (can be quoted separately)',
-  timeline: 'Week 1 — discovery, sitemap, design directions\nWeeks 2-3 — design refinement and approval\nWeeks 4-5 — development and content fit\nWeek 6 — testing, corrections, handover',
-  investment: '₹1,50,000 — fixed, covering everything listed in the scope',
+  timeline: 'Week 1: discovery, sitemap, design directions\nWeeks 2-3: design refinement and approval\nWeeks 4-5: development and content fit\nWeek 6: testing, corrections, handover',
+  investment: '₹1,50,000 (fixed, covering everything listed in the scope)',
   paymentTerms: '40% to begin, 30% at design approval, 30% at handover. Bank details on the invoice.',
   validityDays: '15',
   terms: 'Two revision rounds per page are included; further changes are quoted per hour.\nAll source files transfer to the client on final payment.\nEither party may pause the project by written notice; completed work is billed.',
@@ -118,7 +118,7 @@ const PRINT_CSS = `
 
 function Lines({ text, bullet = true }: { text: string; bullet?: boolean }) {
   const lines = text.split('\n').map((l) => l.trim()).filter(Boolean)
-  if (lines.length === 0) return <p className="text-xs italic text-muted-foreground">— not filled in —</p>
+  if (lines.length === 0) return <p className="text-xs italic text-muted-foreground">Not filled in</p>
   return (
     <ul className="space-y-1">
       {lines.map((l, i) => (
@@ -206,7 +206,7 @@ export function ProposalBuilderTool() {
         {/* ------------------------------------------------------ the form */}
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm font-semibold">Fill the fields — the sheet on the right is the proposal</p>
+            <p className="text-sm font-semibold">Fill the fields. The sheet on the right is the proposal</p>
             <span className="ml-auto">
               <TwoStepClear
                 question="Reset the proposal to the template? Your edits are erased."
@@ -218,7 +218,7 @@ export function ProposalBuilderTool() {
           </div>
 
           <div className="rounded-xl border bg-card p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Parties</p>
+            <p className="text-xs font-semibold text-muted-foreground">Parties</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {field('yourName', 'Your name')}
               {field('clientName', 'Client name')}
@@ -228,20 +228,20 @@ export function ProposalBuilderTool() {
           </div>
 
           <div className="rounded-xl border bg-card p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">The work</p>
+            <p className="text-xs font-semibold text-muted-foreground">The work</p>
             <div className="mt-3 space-y-3">
               {field('project', 'Project title')}
-              {field('overview', 'Overview — the situation, the goal, the shape of the work', true, 4)}
-              {field('scope', 'Scope — one deliverable per line', true, 6)}
-              {field('outOfScope', 'Out of scope — what this price does not include', true, 3)}
+              {field('overview', 'Overview: the situation, the goal, the shape of the work', true, 4)}
+              {field('scope', 'Scope: one deliverable per line', true, 6)}
+              {field('outOfScope', 'Out of scope: what this price does not include', true, 3)}
             </div>
           </div>
 
           <div className="rounded-xl border bg-card p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Money & time</p>
+            <p className="text-xs font-semibold text-muted-foreground">Money & time</p>
             <div className="mt-3 space-y-3">
-              {field('timeline', 'Timeline — one milestone per line', true, 5, 'Week 1 — discovery…')}
-              {field('investment', 'Investment — the price and what it covers')}
+              {field('timeline', 'Timeline: one milestone per line', true, 5, 'Week 1: discovery…')}
+              {field('investment', 'Investment: the price and what it covers')}
               {field('paymentTerms', 'Payment terms')}
               <div className="grid grid-cols-2 gap-3">
                 {field('validityDays', 'Quote valid for (days)')}
@@ -254,8 +254,8 @@ export function ProposalBuilderTool() {
           </div>
 
           <div className="rounded-xl border bg-card p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Terms</p>
-            <div className="mt-3">{field('terms', 'Terms — one clause per line', true, 4)}</div>
+            <p className="text-xs font-semibold text-muted-foreground">Terms</p>
+            <div className="mt-3">{field('terms', 'Terms: one clause per line', true, 4)}</div>
           </div>
         </div>
 
@@ -268,7 +268,7 @@ export function ProposalBuilderTool() {
                 <div className="mt-1 whitespace-pre-line text-[12px] leading-relaxed text-[#4b5563]">{proposal.yourDetails}</div>
               </div>
               <div className="text-right text-[12px] text-[#4b5563]">
-                <p className="text-[11px] font-semibold uppercase tracking-wide">Proposal</p>
+                <p className="text-[11px] font-semibold">Proposal</p>
                 <p className="mt-0.5">{issued ? new Date(issued + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : ''}</p>
                 {validUntil && <p className="mt-0.5">Valid until {validUntil}</p>}
               </div>
@@ -276,12 +276,12 @@ export function ProposalBuilderTool() {
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-[#6b7280]">Prepared for</p>
+                <p className="text-[10px] font-semibold text-[#6b7280]">Prepared for</p>
                 <p className="mt-0.5 text-sm font-semibold">{proposal.clientName || '—'}</p>
                 <div className="mt-0.5 whitespace-pre-line text-[12px] leading-relaxed text-[#4b5563]">{proposal.clientDetails}</div>
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-[#6b7280]">Project</p>
+                <p className="text-[10px] font-semibold text-[#6b7280]">Project</p>
                 <p className="mt-0.5 text-sm font-semibold">{proposal.project || '—'}</p>
               </div>
             </div>
@@ -317,11 +317,11 @@ export function ProposalBuilderTool() {
             <div className="mt-6 grid gap-6 border-t pt-4 sm:grid-cols-2">
               <div>
                 <div className="h-10 border-b border-[#111827]" />
-                <p className="mt-1 text-[11px] text-[#4b5563]">{proposal.yourName || 'Your name'} — date & signature</p>
+                <p className="mt-1 text-[11px] text-[#4b5563]">{proposal.yourName || 'Your name'}, date & signature</p>
               </div>
               <div>
                 <div className="h-10 border-b border-[#111827]" />
-                <p className="mt-1 text-[11px] text-[#4b5563]">{proposal.clientName || 'Client name'} — acceptance, date & signature</p>
+                <p className="mt-1 text-[11px] text-[#4b5563]">{proposal.clientName || 'Client name'}, acceptance, date & signature</p>
               </div>
             </div>
           </div>
@@ -335,7 +335,7 @@ export function ProposalBuilderTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="The proposal is composed and printed entirely in this tab; the draft lives in this browser's localStorage. Nothing is uploaded anywhere — the client never sees a server." />
+      <PrivacyStrip detail="The proposal is composed and printed entirely in this tab; the draft lives in this browser's localStorage. Nothing is uploaded anywhere. The client never sees a server." />
     </div>
   )
 }

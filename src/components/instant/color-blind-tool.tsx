@@ -80,25 +80,25 @@ const PANEL_DEFS: PanelDef[] = [
   {
     key: 'protanopia',
     label: 'Protanopia',
-    blurb: 'Red-cone response lost — reds darken toward brown and red/green pairs collapse.',
+    blurb: 'Red-cone response lost: reds darken toward brown and red/green pairs collapse.',
     matrix: PROTANOPIA,
   },
   {
     key: 'deuteranopia',
     label: 'Deuteranopia',
-    blurb: 'Green-cone response lost — the most common condition; red and green merge.',
+    blurb: 'Green-cone response lost, the most common condition; red and green merge.',
     matrix: DEUTERANOPIA,
   },
   {
     key: 'tritanopia',
     label: 'Tritanopia',
-    blurb: 'Blue-cone response lost — the rarest of the three; blues and yellows converge.',
+    blurb: 'Blue-cone response lost, the rarest of the three; blues and yellows converge.',
     matrix: TRITANOPIA,
   },
   {
     key: 'grayscale',
     label: 'Grayscale',
-    blurb: 'All chroma dropped — plain luminance, the full-loss worst case.',
+    blurb: 'All chroma dropped: plain luminance, the full-loss worst case.',
   },
 ]
 
@@ -405,7 +405,7 @@ export function ColorBlindTool() {
     } catch {
       if (runRef.current !== myRun) return
       setProgress(null)
-      setError('The simulation could not run on this device — the Canvas or the PNG encoder is unavailable.')
+      setError('The simulation could not run on this device; the Canvas or the PNG encoder is unavailable.')
     }
   }
 
@@ -413,11 +413,11 @@ export function ColorBlindTool() {
     setError(null)
     const list = files.filter(isAcceptedImage)
     if (!list.length) {
-      setError('None of those files is an image this tool reads — drop a JPG, PNG or WebP.')
+      setError('None of those files is an image this tool reads; drop a JPG, PNG or WebP.')
       return
     }
     if (files.length > 1) {
-      setError('This tool works on one image at a time — only the first image was used.')
+      setError('This tool works on one image at a time; only the first image was used.')
     }
     const f = list[0]
     intake(f)
@@ -431,7 +431,7 @@ export function ColorBlindTool() {
     buildSampleImage()
       .then((f) => intake(f))
       .then((source) => loadSource(source))
-      .catch(() => setError('Could not draw the sample on this device — the canvas is unavailable.'))
+      .catch(() => setError('Could not draw the sample on this device; the canvas is unavailable.'))
       .finally(() => setSampleBusy(false))
   }
 
@@ -463,8 +463,8 @@ export function ColorBlindTool() {
               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
               multiple={false}
               title="Drop an image to run through the conditions"
-              hint="JPG, PNG or WebP — simulated on this device. Anything longer than 2000 px on the long edge is downscaled to a working copy first."
-              promise="I read the pixels here and rewrite them on a canvas for each panel — no upload step exists on this page."
+              hint="JPG, PNG or WebP, simulated on this device. Anything longer than 2000 px on the long edge is downscaled to a working copy first."
+              promise="I read the pixels here and rewrite them on a canvas for each panel; no upload step exists on this page."
             />
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -479,7 +479,7 @@ export function ColorBlindTool() {
               {sampleBusy ? 'Drawing…' : 'Try the drawn sample'}
             </Button>
             <p className="text-xs text-muted-foreground">
-              Drawn here in the tab — reds, greens, blues, skin tones and chart bars. Nothing is fetched.
+              Drawn here in the tab, with reds, greens, blues, skin tones and chart bars. Nothing is fetched.
             </p>
           </div>
         </div>
@@ -496,31 +496,31 @@ export function ColorBlindTool() {
           </div>
           <p className="mt-1 text-xs tabular-nums text-muted-foreground">
             Working canvas {src.width}×{src.height} px
-            {src.capped ? ` — downscaled to the ${LONG_EDGE_CAP} px long-edge cap` : ''}
-            {' '}· the untouched original sits beside every panel below.
+            {src.capped ? `, downscaled to the ${LONG_EDGE_CAP} px long-edge cap` : ''}
+            {' '}The untouched original sits beside every panel below.
           </p>
 
           {progress && (
             <div className="mt-4 space-y-1.5" role="status" aria-live="polite" data-testid="colorblind-progress">
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-primary transition-all"
-                  style={{ width: `${Math.round((progress.done / progress.total) * 100)}%` }}
+                  className="h-full w-full origin-left rounded-full bg-primary transition-transform motion-reduce:transition-none"
+                  style={{ transform: `scaleX(${Math.min(1, progress.done / Math.max(progress.total, 1))})` }}
                 />
               </div>
               <p className="text-xs text-muted-foreground">
-                Computing panels — {progress.current} in progress ({progress.done} of {progress.total} ready)
+                Computing panels: {progress.current} in progress ({progress.done} of {progress.total} ready)
               </p>
             </div>
           )}
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <figure data-testid="colorblind-panel-original" className="overflow-hidden rounded-xl border bg-card">
+            <figure data-testid="colorblind-panel-original" className="overflow-hidden">
               <div className="bg-muted/30 p-2">
                 {originalUrl ? (
                   <img
                     src={originalUrl}
-                    alt={`Original image — ${src.name}`}
+                    alt={`Original image: ${src.name}`}
                     className="mx-auto max-h-72 w-auto max-w-full rounded-lg"
                   />
                 ) : (
@@ -537,7 +537,7 @@ export function ColorBlindTool() {
                   </span>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Untouched{src.capped ? ' working copy (downscaled to the cap)' : ''} — the reference every
+                  Untouched{src.capped ? ' working copy (downscaled to the cap)' : ''}, the reference every
                   panel is read against.
                 </p>
               </figcaption>
@@ -549,7 +549,7 @@ export function ColorBlindTool() {
                 <figure
                   key={def.key}
                   data-testid={`colorblind-panel-${def.key}`}
-                  className="overflow-hidden rounded-xl border bg-card"
+                  className="overflow-hidden"
                 >
                   <div className="bg-muted/30 p-2">
                     {panel ? (
@@ -611,15 +611,15 @@ export function ColorBlindTool() {
       )}
 
       <p className="text-xs leading-relaxed text-muted-foreground">
-        The panels come from published cone-condition matrices (Machado, Oliveira and Fernandes, 2009 —
+        The panels come from published cone-condition matrices (Machado, Oliveira and Fernandes, 2009,
         severity 1.0), applied in linear RGB with an sRGB decode and encode around them; grayscale is
-        plain luminance. Simulations approximate perception — treat them as directional, not clinical.
+        plain luminance. Simulations approximate perception, so treat them as directional, not clinical.
         {src?.capped
-          ? ` This image is longer than the ${LONG_EDGE_CAP} px long-edge cap, so the working copy — every panel and every download — was downscaled to ${src.width}×${src.height} px.`
+          ? ` This image is longer than the ${LONG_EDGE_CAP} px long-edge cap, so the working copy (every panel and every download) was downscaled to ${src.width}×${src.height} px.`
           : ` The working canvas caps at ${LONG_EDGE_CAP} px on the long edge; larger images are downscaled honestly rather than clipped silently.`}
       </p>
 
-      <PrivacyStrip detail="Pixels are read and rewritten on the Canvas inside this tab — there is no upload code on the page, and the image is never stored. No localStorage key, no draft; reload clears everything." />
+      <PrivacyStrip detail="Pixels are read and rewritten on the Canvas inside this tab; there is no upload code on the page, and the image is never stored. No localStorage key, no draft; reload clears everything." />
     </div>
   )
 }

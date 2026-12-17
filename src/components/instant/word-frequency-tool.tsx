@@ -250,7 +250,7 @@ export function WordFrequencyTool() {
 
       {analysis.hasText && !analysis.hasPunctuation && (
         <p className="text-xs text-amber-700 dark:text-amber-500" role="note">
-          No ending punctuation found — the whole text is counted as one sentence.
+          No ending punctuation found: the whole text is counted as one sentence.
         </p>
       )}
 
@@ -353,7 +353,7 @@ export function WordFrequencyTool() {
                 <TableRow>
                   <TableCell colSpan={3} className="py-6 text-center text-sm text-muted-foreground">
                     {analysis.hasText
-                      ? 'No words long enough to list — single letters are skipped.'
+                      ? 'No words long enough to list; single letters are skipped.'
                       : 'Type or paste text to see the table.'}
                   </TableCell>
                 </TableRow>
@@ -391,12 +391,12 @@ export function WordFrequencyTool() {
             </p>
             {flesch !== null && flesch > 100 && (
               <p className="mt-2 text-xs font-medium text-emerald-700 dark:text-emerald-500">
-                Above the standard 0–100 scale — the label reads Very easy; the raw score is kept as computed.
+                Above the standard 0–100 scale. The label reads Very easy; the raw score is kept as computed.
               </p>
             )}
             {flesch !== null && flesch < 0 && (
               <p className="mt-2 text-xs font-medium text-rose-600 dark:text-rose-400">
-                Below the 0–100 scale — the label reads Very difficult; the raw score is kept as computed.
+                Below the 0–100 scale. The label reads Very difficult; the raw score is kept as computed.
               </p>
             )}
           </div>
@@ -407,20 +407,20 @@ export function WordFrequencyTool() {
               {analysis.kincaid === null ? '—' : analysis.kincaid.toFixed(1)}
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              0.39 × (words/sentence) + 11.8 × (syllables/word) − 15.59 — roughly the US school grade that can read
+              0.39 × (words/sentence) + 11.8 × (syllables/word) − 15.59. Roughly the US school grade that can read
               the text.
               {analysis.kincaid !== null && analysis.kincaid < 0 && ' Negative values mean below grade 1.'}
             </p>
           </div>
 
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Syllables come from a vowel-group heuristic (silent-e rule, minimum one), not a dictionary — treat the
+            Syllables come from a vowel-group heuristic (silent-e rule, minimum one), not a dictionary; treat the
             scores as approximations, especially on short texts.
           </p>
         </div>
       </div>
 
-      <PrivacyStrip detail="The analysis runs in this tab as you type — the text is never stored between visits and never sent anywhere. Your filter choices persist in this browser (sow-wordfreq-settings-v1); the text itself never does." />
+      <PrivacyStrip detail="The analysis runs in this tab as you type; the text is never stored between visits and never sent anywhere. Your filter choices persist in this browser (sow-wordfreq-settings-v1); the text itself never does." />
     </div>
   )
 }

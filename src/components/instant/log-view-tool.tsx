@@ -367,7 +367,7 @@ export function LogViewTool() {
     setSampleText(null)
     if (f.size > MAX_BYTES) {
       setError(
-        `"${f.name}" is ${formatBytes(f.size)} — the cap here is 50 MB, because the whole text is decoded and held in this tab's memory.`,
+        `"${f.name}" is ${formatBytes(f.size)}, and the cap here is 50 MB, because the whole text is decoded and held in this tab's memory.`,
       )
       return
     }
@@ -392,7 +392,7 @@ export function LogViewTool() {
         })
         .catch(() => {
           setReading(false)
-          setError(`"${f.name}" could not be read in this tab — the browser refused the file read.`)
+          setError(`"${f.name}" could not be read in this tab; the browser refused the file read.`)
         })
     }, 0)
   }, [])
@@ -523,7 +523,7 @@ export function LogViewTool() {
             accept=".log,.txt,.jsonl,.csv,text/plain"
             multiple={false}
             title="Drop a log file to explore it"
-            hint="One .log, .txt, .jsonl or .csv up to 50 MB — level detection, timestamps and filters run entirely on this device."
+            hint="One .log, .txt, .jsonl or .csv up to 50 MB; level detection, timestamps and filters run entirely on this device."
             />
           <div className="mt-4 rounded-xl border bg-card p-4">
             <div className="flex items-center justify-between gap-2">
@@ -538,7 +538,7 @@ export function LogViewTool() {
               className="mt-2 min-h-32 font-mono text-xs"
             />
             <p className="mt-1 text-xs text-muted-foreground">
-              Parsing starts as soon as text is here — no run click.
+              Parsing starts as soon as text is here; no run click.
             </p>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -554,7 +554,7 @@ export function LogViewTool() {
               {error}
             </p>
           )}
-          <PrivacyStrip detail="The log is decoded, parsed and filtered entirely in this tab — there is no network code on this page. Your pasted draft and filter choices persist (sow-log-view-text-v1, sow-log-view-settings-v1); dropped file contents never do." />
+          <PrivacyStrip detail="The log is decoded, parsed and filtered entirely in this tab; there is no network code on this page. Your pasted draft and filter choices persist (sow-log-view-text-v1, sow-log-view-settings-v1); dropped file contents never do." />
         </div>
       ) : (
         <div className="space-y-4">
@@ -563,7 +563,7 @@ export function LogViewTool() {
               <FileSearch className="size-4 shrink-0 text-primary" aria-hidden="true" />
               <span className="truncate">
                 {source?.name ?? 'Pasted text'}
-                {sampleText && <span className="text-xs font-normal text-muted-foreground"> (generated sample — not persisted)</span>}
+                {sampleText && <span className="text-xs font-normal text-muted-foreground"> (generated sample, not persisted)</span>}
               </span>
             </p>
             <div className="flex items-center gap-2">
@@ -646,7 +646,7 @@ export function LogViewTool() {
                   </div>
                 </div>
                 <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-                  <li>Syslog timestamps carry no year — the current year is assumed when parsing them.</li>
+                  <li>Syslog timestamps carry no year; the current year is assumed when parsing them.</li>
                   {parsed.truncated && (
                     <li>
                       Filtering covers the first {MAX_FILTER_LINES.toLocaleString()} lines; this file has{' '}
@@ -752,7 +752,7 @@ export function LogViewTool() {
                 </div>
                 {regexError && (
                   <p role="alert" className="mt-2 text-xs text-destructive">
-                    Invalid regex: {regexError} — fix the pattern, or switch to Plain mode.
+                    Invalid regex: {regexError}. Fix the pattern, or switch to Plain mode.
                   </p>
                 )}
                 <p className="mt-2 text-xs text-muted-foreground">
@@ -767,7 +767,7 @@ export function LogViewTool() {
                   <p className="text-sm font-medium">
                     {filtered ? `${filtered.length.toLocaleString()} matching entr${filtered.length === 1 ? 'y' : 'ies'}` : 'Entries'}
                     {shown && filtered && filtered.length > shown.length
-                      ? ` — showing first ${shown.length.toLocaleString()}`
+                      ? `, showing first ${shown.length.toLocaleString()}`
                       : ''}
                   </p>
                   <div className="flex gap-2">
@@ -809,7 +809,7 @@ export function LogViewTool() {
                 {shown && filtered && filtered.length > shown.length && (
                   <div className="mt-2 flex items-center justify-between gap-2">
                     <p className="text-xs text-muted-foreground">
-                      Rendered {shown.length.toLocaleString()} of {filtered.length.toLocaleString()} matches — the row
+                      Rendered {shown.length.toLocaleString()} of {filtered.length.toLocaleString()} matches; the row
                       list grows in chunks of {ROW_CHUNK.toLocaleString()} to keep this tab responsive.
                     </p>
                     <Button size="sm" variant="outline" onClick={() => setRowCount((r) => r + ROW_CHUNK)}>
@@ -821,7 +821,7 @@ export function LogViewTool() {
             </>
           )}
 
-          <PrivacyStrip detail="Decoding, parsing, filtering and the exports all happen in this tab — nothing uploads. Your pasted draft (sow-log-view-text-v1) and filter choices (sow-log-view-settings-v1) persist; dropped file contents never do." />
+          <PrivacyStrip detail="Decoding, parsing, filtering and the exports all happen in this tab; nothing uploads. Your pasted draft (sow-log-view-text-v1) and filter choices (sow-log-view-settings-v1) persist; dropped file contents never do." />
         </div>
       )}
     </div>

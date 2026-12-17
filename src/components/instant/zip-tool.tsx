@@ -115,7 +115,7 @@ function DropAnywhere({
         const files = Array.from(e.dataTransfer.files)
         if (files.length) onFiles(files)
         else if (e.dataTransfer.types.includes('text/plain')) {
-          toast.info('That was text, not a file — drop files instead of text')
+          toast.info('That was text, not a file. Drop files instead of text')
         }
       }}
     >
@@ -230,7 +230,7 @@ export function ZipTool() {
       )
       setZipResult({ blob, size: blob.size, inputCount: items.length, inputBytes: totalSize })
     } catch {
-      setError('Packing failed — most likely the combined size exceeded this device\u2019s memory. Try smaller batches.')
+      setError('Packing failed; most likely the combined size exceeded this device\u2019s memory. Try smaller batches.')
     } finally {
       setBusy(false)
     }
@@ -261,7 +261,7 @@ export function ZipTool() {
           // so the actual bytes are counted as they are decompressed.
           out = null
           setError(
-            'This archive expands past 1 GB — this page extracts at most 1 GB per archive, because every extracted file is held in this tab\u2019s memory at once. Save the big entries one by one, or use a desktop tool.',
+            'This archive expands past 1 GB. This page extracts at most 1 GB per archive, because every extracted file is held in this tab\u2019s memory at once. Save the big entries one by one, or use a desktop tool.',
           )
           return
         }
@@ -270,7 +270,7 @@ export function ZipTool() {
       setUnpacked(out)
     } catch {
       out = null
-      setError('Extraction failed — the archive may be encrypted or corrupted.')
+      setError('Extraction failed; the archive may be encrypted or corrupted.')
     } finally {
       setBusy(false)
     }
@@ -306,7 +306,7 @@ export function ZipTool() {
         <DropZone
           onFiles={handleFiles}
           title="Drop files, a folder, or a .zip archive"
-          hint="Files and folders are packed into a ZIP — a .zip opens for extraction. Nothing is uploaded."
+          hint="Files and folders are packed into a ZIP, and a .zip opens for extraction. Nothing is uploaded."
           multiple
           directory
         />
@@ -320,7 +320,7 @@ export function ZipTool() {
             <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Reading the archive…
           </p>
         )}
-        <PrivacyStrip detail="Archives are built and read entirely on this device with JavaScript — your files never touch a server and are never stored. Only the packing options (compression level, folder structure) persist in this browser as sow-zip-settings-v1." />
+        <PrivacyStrip detail="Archives are built and read entirely on this device with JavaScript, so your files never touch a server and are never stored. Only the packing options (compression level, folder structure) persist in this browser as sow-zip-settings-v1." />
       </DropAnywhere>
     )
   }
@@ -386,7 +386,7 @@ export function ZipTool() {
         {unpacked && (
           <div role="status" className="mt-4 rounded-xl border bg-card p-4">
             <p className="text-sm font-medium">
-              Extracted {unpacked.length} file{unpacked.length === 1 ? '' : 's'} — your browser is downloading them one by one
+              Extracted {unpacked.length} file{unpacked.length === 1 ? '' : 's'}. Your browser is downloading them one by one
               {unpacked.length > 1 ? ' (it may ask to allow multiple downloads)' : ''}.
             </p>
             <DownloadAllButton
@@ -396,7 +396,7 @@ export function ZipTool() {
           </div>
         )}
 
-        <PrivacyStrip detail="The archive is opened in this tab with JavaScript — it is never uploaded anywhere." />
+        <PrivacyStrip detail="The archive is opened in this tab with JavaScript; it is never uploaded anywhere." />
       </DropAnywhere>
     )
   }
@@ -463,7 +463,7 @@ export function ZipTool() {
         </div>
         {!keepStructure && (
           <p className="text-xs text-muted-foreground">
-            Flattened copies keep their bare file name — identical names get -2, -3, … appended so nothing overwrites.
+            Flattened copies keep their bare file name. Identical names get -2, -3, … appended so nothing overwrites.
           </p>
         )}
       </div>
@@ -480,7 +480,7 @@ export function ZipTool() {
         multiple
         directory
         title="Add more files or folders"
-        hint={keepStructure ? 'They join the archive with their structure intact.' : 'They join the archive flattened — identical names get -2, -3, ….'}
+        hint={keepStructure ? 'They join the archive with their structure intact.' : 'They join the archive flattened; identical names get -2, -3, ….'}
       />
 
       {items.length > 0 && (
@@ -509,16 +509,16 @@ export function ZipTool() {
       {zipResult && (
         <div role="status" aria-live="polite" className="mt-4 rounded-xl border bg-card p-4">
           <p className="text-sm font-medium">
-            {archiveName.endsWith('.zip') ? archiveName : `${archiveName || 'archive'}.zip`} built —{' '}
+            {archiveName.endsWith('.zip') ? archiveName : `${archiveName || 'archive'}.zip`} built:{' '}
             {formatBytes(zipResult.size)} from {formatBytes(totalSize)} of input
             {level === 1 ? ' at level 1' : level === 9 ? ' at level 9' : ''}.
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            That is the real archive, already built in this tab — the download hands over exactly these bytes.
+            That is the real archive, already built in this tab. The download hands over exactly these bytes.
           </p>
           {zipStale && (
             <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
-              The file list changed since this build — press Rebuild ZIP above to refresh the archive before saving.
+              The file list changed since this build. Press Rebuild ZIP above to refresh the archive before saving.
             </p>
           )}
           <div className="mt-3">
@@ -529,7 +529,7 @@ export function ZipTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="The archive is built entirely on this device with JavaScript — your files never touch a server and are never stored. Only the packing options (compression level, folder structure) persist in this browser as sow-zip-settings-v1." />
+      <PrivacyStrip detail="The archive is built entirely on this device with JavaScript, so your files never touch a server and are never stored. Only the packing options (compression level, folder structure) persist in this browser as sow-zip-settings-v1." />
     </DropAnywhere>
   )
 }

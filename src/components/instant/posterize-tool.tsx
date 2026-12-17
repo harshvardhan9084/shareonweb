@@ -166,7 +166,7 @@ function buildSampleImage(): Promise<File> {
   })
   ctx.fillStyle = 'rgba(255, 255, 255, 0.92)'
   ctx.font = '600 22px ui-sans-serif, system-ui, sans-serif'
-  ctx.fillText('Sample image — drawn in this tab', 28, 56)
+  ctx.fillText('Sample image, drawn in this tab', 28, 56)
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (blob) resolve(new File([blob], 'sample-image.png', { type: 'image/png' }))
@@ -215,10 +215,10 @@ export function PosterizeTool() {
       setError(null)
       const list = files.filter(isImage)
       if (!list.length) {
-        setError('None of those files is an image this tool can read — drop a PNG, JPEG, WebP, GIF or BMP.')
+        setError('None of those files is an image this tool can read. Drop a PNG, JPEG, WebP, GIF or BMP.')
         return
       }
-      if (files.length > 1) setError('This tool works on one image at a time — only the first image was used.')
+      if (files.length > 1) setError('This tool works on one image at a time; only the first image was used.')
       const f = list[0]
       let loaded: LoadedImage
       try {
@@ -226,7 +226,7 @@ export function PosterizeTool() {
       } catch (e) {
         if (e instanceof Error && e.message.startsWith('too-large:')) {
           setError(
-            `${f.name} is ${e.message.slice(10)} MP — the cap here is 100 MP, because decoding and canvas work happen in this tab's memory.`,
+            `${f.name} is ${e.message.slice(10)} MP. The cap here is 100 MP, because decoding and canvas work happen in this tab's memory.`,
           )
         } else {
           setError('This browser could not decode that image.')
@@ -390,7 +390,7 @@ export function PosterizeTool() {
       if (old) URL.revokeObjectURL(old)
     } catch {
       if (myRun !== proofRunRef.current) return
-      setProofError('Live preview could not render these settings — the image may be too large for this device.')
+      setProofError('Live preview could not render these settings; the image may be too large for this device.')
     } finally {
       if (myRun === proofRunRef.current) setProofBusy(false)
     }
@@ -412,7 +412,7 @@ export function PosterizeTool() {
           setCopiedUri(true)
           window.setTimeout(() => setCopiedUri(false), 1600)
         } else {
-          toast.error('Copy failed — the data URI may be too large for the clipboard. Save the file instead.')
+          toast.error('Copy failed; the data URI may be too large for the clipboard. Save the file instead.')
         }
       })
     }
@@ -432,13 +432,13 @@ export function PosterizeTool() {
             accept="image/*"
             multiple={false}
             title="Drop one image to posterize"
-            hint="PNG, JPEG, WebP, GIF or BMP — processed on this device. Images over 100 MP are refused; anything over 25 MP is downscaled before work to protect this tab's memory."
+            hint="PNG, JPEG, WebP, GIF or BMP. Processed on this device. Images over 100 MP are refused; anything over 25 MP is downscaled before work to protect this tab's memory."
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Button variant="secondary" className="min-h-11" onClick={makeSample} data-testid="posterize-sample">
               Try a sample image
             </Button>
-            <p className="text-xs text-muted-foreground">Generated here in the tab — nothing is fetched.</p>
+            <p className="text-xs text-muted-foreground">Generated here in the tab; nothing is fetched.</p>
           </div>
         </div>
       ) : (
@@ -499,7 +499,7 @@ export function PosterizeTool() {
                 ))}
               </div>
               {settings.format === 'image/png' ? (
-                <p className="mt-2 text-xs text-muted-foreground">PNG is lossless — no quality slider applies.</p>
+                <p className="mt-2 text-xs text-muted-foreground">PNG is lossless; no quality slider applies.</p>
               ) : (
                 <div className="mt-2">
                   <Label htmlFor="posterize-quality">Quality: {settings.quality}%</Label>
@@ -548,7 +548,7 @@ export function PosterizeTool() {
                 style={{ background: CHECKER }}
               >
                 <p className="px-4 text-center text-xs text-muted-foreground">
-                  The posterized result appears here as soon as the first render lands — every tweak re-renders it.
+                  The posterized result appears here as soon as the first render lands; every tweak re-renders it.
                 </p>
               </div>
             )}
@@ -571,7 +571,7 @@ export function PosterizeTool() {
         <div className="mt-4 rounded-xl border bg-card p-4" role="status" data-testid="posterize-result">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-sm font-medium">Result — ready to save</p>
+              <p className="text-sm font-medium">Result: ready to save</p>
               <p aria-live="polite" data-testid="posterize-result-meta" className="mt-0.5 text-xs text-muted-foreground">
                 {proofMeta.width}×{proofMeta.height} · {formatBytes1(proofMeta.bytes)} ·{' '}
                 {MIME_EXT[settings.format].toUpperCase()} · {proofMeta.name}
@@ -592,12 +592,12 @@ export function PosterizeTool() {
             </div>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            The download is the exact file the live proof rendered — same pixels, same bytes.
+            The download is the exact file the live proof rendered: same pixels, same bytes.
           </p>
         </div>
       )}
 
-      <PrivacyStrip detail="Posterizing runs entirely in this browser's Canvas engine — the image never uploads and everything runs on this device. Your settings stay in this browser (sow-posterize-settings-v1); your images never do." />
+      <PrivacyStrip detail="Posterizing runs entirely in this browser's Canvas engine; the image never uploads and everything runs on this device. Your settings stay in this browser (sow-posterize-settings-v1); your images never do." />
     </div>
   )
 }

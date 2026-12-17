@@ -118,12 +118,12 @@ function analyze(raw: string): Analysis {
   // 2. exact / reversed dictionary hits (checked against the de-leeted form too)
   const dictHit = COMMON.includes(lower) || COMMON.includes(deleet)
   if (dictHit) {
-    findings.push({ label: 'It is on the common-password list', detail: `“${lower}” appears in the top passwords from every real leak — cracked first, instantly.`, cost: Math.max(bits - 4, 0) })
+    findings.push({ label: 'It is on the common-password list', detail: `“${lower}” appears in the top passwords from every real leak: cracked first, instantly.`, cost: Math.max(bits - 4, 0) })
     bits = Math.min(bits, 4)
   }
   const reversed = [...lower].reverse().join('')
   if (!dictHit && (COMMON.includes(reversed) || COMMON.includes(deLeet(reversed)))) {
-    findings.push({ label: 'Reversed common password', detail: `Spelled backwards it is still “${reversed}” — crackers try reversals the same second.`, cost: Math.max(bits * 0.5, 6) })
+    findings.push({ label: 'Reversed common password', detail: `Spelled backwards it is still “${reversed}”. Crackers try reversals the same second.`, cost: Math.max(bits * 0.5, 6) })
     bits = Math.min(bits, 10)
   }
 
@@ -158,7 +158,7 @@ function analyze(raw: string): Analysis {
 
   // 6. only one character class beyond letters, or short
   if (length < 12 && !dictHit) {
-    findings.push({ label: length < 8 ? 'Too short' : 'Short', detail: length < 8 ? `Only ${length} characters — under 8, even random strings fall to brute force.` : `${length} characters. Length is the cheapest strength: every character multiplies the work.`, cost: Math.max(12 - length, 2) * 1.5 })
+    findings.push({ label: length < 8 ? 'Too short' : 'Short', detail: length < 8 ? `Only ${length} characters. Under 8, even random strings fall to brute force.` : `${length} characters. Length is the cheapest strength: every character multiplies the work.`, cost: Math.max(12 - length, 2) * 1.5 })
   }
   const classes = [/[a-z]/, /[A-Z]/, /\d/, /[^a-zA-Z0-9]/].filter((r) => r.test(pw)).length
   if (classes === 1 && !dictHit) {
@@ -279,10 +279,10 @@ export function PasswordStrengthTool() {
           {pw.length > 0 && (
             <div className="h-2 rounded-full bg-muted overflow-hidden" role="img" aria-label={`Strength: ${meta.label}`}>
               <div
-                className={`h-full transition-all duration-300 ${
+                className={`h-full w-full origin-left rounded-full transition-transform motion-reduce:transition-none ${
                   a.score === 0 ? 'bg-red-500' : a.score === 1 ? 'bg-orange-600' : a.score === 2 ? 'bg-amber-600' : a.score === 3 ? 'bg-emerald-600' : 'bg-green-600'
                 }`}
-                style={{ width: `${Math.min(100, (a.score / 4) * 100 + (a.score > 0 ? 4 : 2))}%` }}
+                style={{ transform: `scaleX(${Math.min(1, (a.score / 4) * 100 + (a.score > 0 ? 4 : 2)) / 100})` }}
               />
             </div>
           )}
@@ -299,18 +299,18 @@ export function PasswordStrengthTool() {
               <div className="grid sm:grid-cols-2 gap-3 text-sm">
                 <div className="rounded-lg border p-3">
                   <p className="font-medium">Throttled web login</p>
-                  <p className="text-muted-foreground text-xs mb-1">100 guesses/second — a site that slows you down</p>
+                  <p className="text-muted-foreground text-xs mb-1">100 guesses/second: a site that slows you down</p>
                   <p className="font-mono">{crackTime(a.guesses, 100)}</p>
                 </div>
                 <div className="rounded-lg border p-3">
                   <p className="font-medium">Offline rig</p>
-                  <p className="text-muted-foreground text-xs mb-1">100 billion/second — a stolen hash and serious GPUs</p>
+                  <p className="text-muted-foreground text-xs mb-1">100 billion/second, a stolen hash and serious GPUs</p>
                   <p className="font-mono">{crackTime(a.guesses, 1e11)}</p>
                 </div>
               </div>
               {a.bitsCapped && (
                 <p className="text-xs text-muted-foreground">
-                  Entropy past 128 bits is capped for this table — at either speed this is effectively uncrackable, and the numbers below are a floor.
+                  Entropy past 128 bits is capped for this table. At either speed this is effectively uncrackable, and the numbers below are a floor.
                 </p>
               )}
             </CardContent>
@@ -343,7 +343,7 @@ export function PasswordStrengthTool() {
           {a.findings.length === 0 && (
             <Card>
               <CardContent className="p-4 text-sm text-muted-foreground">
-                No pattern penalties — dictionary misses, no walks, no repeats or sequences, no year, decent length and
+                No pattern penalties: dictionary misses, no walks, no repeats or sequences, no year, decent length and
                 mix. The remaining strength is just length × pool, which is exactly how it should be.
               </CardContent>
             </Card>
@@ -367,18 +367,18 @@ export function PasswordStrengthTool() {
                 </button>
               </div>
               <ul className="mt-1 list-disc space-y-1 pl-9 text-sm leading-relaxed text-muted-foreground">
-                <li>Reuse is the most common real-world failure: one breached site plus one reused password compromises every account sharing it — attackers replay leaked pairs automatically.</li>
+                <li>Reuse is the most common real-world failure: one breached site plus one reused password compromises every account sharing it. Attackers replay leaked pairs automatically.</li>
                 <li>Give every account its own password. A passphrase of four or five unrelated words is long, strong and memorable.</li>
-                <li>A password manager does the remembering — you only need one strong master passphrase.</li>
+                <li>A password manager does the remembering; you only need one strong master passphrase.</li>
                 <li>Turn on two-factor authentication wherever it is offered; it limits what a leaked password alone can do.</li>
-                <li>This tool checks strength only and never queries breach databases — everything stays on this device — so it cannot tell you whether a password has already appeared in a leak.</li>
+                <li>This tool checks strength only and never queries breach databases (everything stays on this device), so it cannot tell you whether a password has already appeared in a leak.</li>
               </ul>
             </div>
           )}
         </>
       )}
 
-      <PrivacyStrip detail="Every number on this page is computed in this tab as you type — the password never leaves the device, nothing is stored between visits, and the network log stays empty." />
+      <PrivacyStrip detail="Every number on this page is computed in this tab as you type; the password never leaves the device, nothing is stored between visits, and the network log stays empty." />
     </div>
   )
 }

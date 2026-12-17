@@ -111,7 +111,7 @@ export function VideoSubtitlesTool() {
     setError('')
     if (!next) return
     if (!next.name.toLowerCase().endsWith('.srt')) {
-      setError(`That file is ${next.name} — subtitles must be a plain-text .srt file.`)
+      setError(`That file is ${next.name}. Subtitles must be a plain-text .srt file.`)
       return
     }
     void next
@@ -134,12 +134,12 @@ export function VideoSubtitlesTool() {
     if (!file || !srt || busy) return
     if (file.size > MAX_INPUT_BYTES) {
       setResult(null)
-      setError(`That video is ${formatBytes(file.size)} — ${MAX_INPUT_LINE}`)
+      setError(`That video is ${formatBytes(file.size)}; ${MAX_INPUT_LINE}`)
       return
     }
     const ext = inputName(file).startsWith('input.') ? inputName(file).slice(6) : 'mp4'
     if (mode === 'attach' && ext !== 'mp4') {
-      setError(`Attach needs an MP4 source — this file is .${ext}. Use Burn in for other containers.`)
+      setError(`Attach needs an MP4 source. This file is .${ext}. Use Burn in for other containers.`)
       return
     }
     setError('')
@@ -153,7 +153,7 @@ export function VideoSubtitlesTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}. Reload the page and try again. The engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -195,8 +195,8 @@ export function VideoSubtitlesTool() {
         filename: `${file.name.replace(/\.[^.]+$/, '') || 'video'}-${mode === 'attach' ? 'subtitled' : 'subtitled-burned'}.mp4`,
         note:
           mode === 'attach'
-            ? `Soft track attached as mov_text (${safeLang}), video and audio stream-copied untouched — the track stays selectable in players that support soft subs.`
-            : `Text rendered into every frame, re-encoded (x264 CRF 20); audio copied untouched. The subtitles are part of the picture now — no track to toggle.`,
+            ? `Soft track attached as mov_text (${safeLang}), video and audio stream-copied untouched. The track stays selectable in players that support soft subs.`
+            : `Text rendered into every frame, re-encoded (x264 CRF 20); audio copied untouched. The subtitles are part of the picture now. No track to toggle.`,
       })
     } catch (e) {
       if (consumeCancelled()) {
@@ -255,7 +255,7 @@ export function VideoSubtitlesTool() {
             />
             {srt && (
               <p className="mt-1.5 text-xs text-muted-foreground">
-                {srt.name} — {formatBytes(srt.size)}
+                {srt.name}: {formatBytes(srt.size)}
               </p>
             )}
           </div>
@@ -274,7 +274,7 @@ export function VideoSubtitlesTool() {
               data-testid="video-subtitles-lang"
             />
             <p className="mt-1.5 text-xs text-muted-foreground">
-              3-letter ISO 639-2 code — eng, spa, deu… falls back to eng if invalid.
+              3-letter ISO 639-2 code: eng, spa, deu… (falls back to eng if invalid).
             </p>
           </div>
         </div>
@@ -282,7 +282,7 @@ export function VideoSubtitlesTool() {
         {cues.length > 0 && (
           <div role="status" className="rounded-lg border bg-muted/30 px-3 py-2" data-testid="video-subtitles-cues">
             <p className="text-xs font-medium text-muted-foreground">
-              First {cues.length} cue{cues.length === 1 ? '' : 's'} — what will ride along or burn in:
+              First {cues.length} cue{cues.length === 1 ? '' : 's'}. What will ride along or burn in:
             </p>
             <ul className="mt-1 list-inside list-disc text-sm">
               {cues.map((cue, i) => (
@@ -319,7 +319,7 @@ export function VideoSubtitlesTool() {
           </p>
           {attachBlocked && (
             <p role="status" data-testid="video-subtitles-attach-block" className="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
-              Attach writes an MP4 with the streams copied — a .{ext} source is not MP4-compatible. Use Burn in for this file.
+              Attach writes an MP4 with the streams copied. A .{ext} source is not MP4-compatible. Use Burn in for this file.
             </p>
           )}
         </div>

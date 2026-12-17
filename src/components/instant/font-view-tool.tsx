@@ -81,7 +81,7 @@ function sniffFont(b: Uint8Array<ArrayBuffer>): Sniff {
       kind: 'collection',
       label: 'TrueType collection (a font bundle)',
       expectedExt: 'ttc',
-      note: 'A collection holds several fonts. Some browsers load only its first face through the FontFace API — treat any preview as the first face, not the whole bundle.',
+      note: 'A collection holds several fonts. Some browsers load only its first face through the FontFace API; treat any preview as the first face, not the whole bundle.',
     }
   }
   return { kind: 'unknown', label: 'No known font magic', expectedExt: '?' }
@@ -102,7 +102,7 @@ function rangeChars(from: number, to: number): string[] {
 }
 
 const COVERAGE_SETS: CoverageSet[] = [
-  { id: 'latin-basic', label: 'Basic Latin — letters', chars: [...rangeChars(0x41, 0x5a), ...rangeChars(0x61, 0x7a)] },
+  { id: 'latin-basic', label: 'Basic Latin (letters)', chars: [...rangeChars(0x41, 0x5a), ...rangeChars(0x61, 0x7a)] },
   { id: 'latin-1', label: 'Latin-1 Supplement', chars: rangeChars(0xa1, 0xff) },
   { id: 'latin-ext-a', label: 'Latin Extended-A', chars: rangeChars(0x100, 0x17f) },
   {
@@ -114,7 +114,7 @@ const COVERAGE_SETS: CoverageSet[] = [
   { id: 'devanagari', label: 'Devanagari (base letters)', chars: rangeChars(0x905, 0x939) },
   {
     id: 'cjk',
-    label: 'CJK sample — 20 common characters',
+    label: 'CJK sample (20 common characters)',
     chars: [...'\u65e5\u4e00\u4eba\u56fd\u4e2d\u5927\u6642\u672c\u5e02\u6771\u897f\u5e74\u6708\u706b\u6c34\u6728\u91d1\u571f\u7a7a\u767d'],
   },
   { id: 'digits', label: 'Digits', chars: [...'0123456789'] },
@@ -234,13 +234,13 @@ export function FontViewTool() {
       const ext = (file.name.match(/\.([a-z0-9]+)$/i)?.[1] ?? '').toLowerCase()
       if (!/^(ttf|otf|woff|woff2|ttc)$/.test(ext) && !file.type.startsWith('font/')) {
         setError(
-          `"${file.name}" does not look like a font — this page reads .ttf, .otf, .woff and .woff2 files (a .ttc collection is named honestly if its bytes say so).`,
+          `"${file.name}" does not look like a font; this page reads .ttf, .otf, .woff and .woff2 files (a .ttc collection is named honestly if its bytes say so).`,
         )
         return
       }
       if (file.size > MAX_BYTES) {
         setError(
-          `"${file.name}" is ${formatBytes(file.size)} — the cap here is 50 MB, because the whole file is held in this tab\u2019s memory.`,
+          `"${file.name}" is ${formatBytes(file.size)}; the cap here is 50 MB, because the whole file is held in this tab\u2019s memory.`,
         )
         return
       }
@@ -253,7 +253,7 @@ export function FontViewTool() {
             const sniff = sniffFont(bytes)
             const mismatch =
               sniff.expectedExt !== '?' && ext && sniff.expectedExt !== ext
-                ? `Extension .${ext} says one thing, magic bytes say ${sniff.label} — the bytes win.`
+                ? `Extension .${ext} says one thing, magic bytes say ${sniff.label}; the bytes win.`
                 : null
             releaseFont()
             const url = URL.createObjectURL(file)
@@ -281,7 +281,7 @@ export function FontViewTool() {
             setLoading(false)
             const message = e instanceof DOMException ? e.message : e instanceof Error ? e.message : 'unknown error'
             setError(
-              `The font did not load: ${message}. That message comes from the browser itself — common causes are corrupt tables, an unsupported outline flavor, or a .ttc collection this browser refuses to open this way.`,
+              `The font did not load: ${message}. That message comes from the browser itself; common causes are corrupt tables, an unsupported outline flavor, or a .ttc collection this browser refuses to open this way.`,
             )
           })
       }, 0)
@@ -304,10 +304,10 @@ export function FontViewTool() {
 
   const weightNote =
     loaded != null && settings.weight !== 400
-      ? `Weight ${settings.weight} — for a static font this look is SYNTHESIZED by the browser (it fakes the axis by smearing or thinning the one outline set it has). Only a variable font applies a true weight axis.`
+      ? `Weight ${settings.weight}: for a static font this look is SYNTHESIZED by the browser (it fakes the axis by smearing or thinning the one outline set it has). Only a variable font applies a true weight axis.`
       : null
   const italicNote = loaded != null && settings.italic
-    ? 'Italic — same honesty: unless this file carries real italic outlines, the browser slants the upright ones and calls it italic.'
+    ? 'Italic; same honesty: unless this file carries real italic outlines, the browser slants the upright ones and calls it italic.'
     : null
 
   return (
@@ -322,17 +322,17 @@ export function FontViewTool() {
             accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"
             multiple={false}
             title="Drop a font file to preview it"
-            hint="One .ttf, .otf, .woff or .woff2 up to 50 MB — rendered with the browser's own FontFace API, entirely on this device."
+            hint="One .ttf, .otf, .woff or .woff2 up to 50 MB, rendered with the browser's own FontFace API, entirely on this device."
           />
           <div className="mt-4 rounded-xl border bg-card p-4">
             <p className="text-sm font-medium">Why there is no sample button here</p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Every other tool on this site builds its sample in the tab. A font cannot be meaningfully synthesized —
-              real outlines are specialized work — so this page ships with a strong empty state instead of a fake font.
+              Every other tool on this site builds its sample in the tab. A font cannot be meaningfully synthesized:
+              real outlines are specialized work, so this page ships with a strong empty state instead of a fake font.
               Drop any font file, including one downloaded from a foundry or extracted from your own system folder.
             </p>
-            <p className="mt-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              The format sniff table — what the magic bytes will say
+            <p className="mt-3 text-xs font-medium text-muted-foreground">
+              The format sniff table: what the magic bytes will say
             </p>
             <div className="mt-2 overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -366,7 +366,7 @@ export function FontViewTool() {
                   </tr>
                   <tr>
                     <td className="py-1.5 pr-3">ttcf</td>
-                    <td className="py-1.5 pr-3 font-sans">TrueType collection — named honestly, preview shows its first face only</td>
+                    <td className="py-1.5 pr-3 font-sans">TrueType collection: named honestly, preview shows its first face only</td>
                     <td className="py-1.5">.ttc</td>
                   </tr>
                 </tbody>
@@ -378,7 +378,7 @@ export function FontViewTool() {
               {error}
             </p>
           )}
-          <PrivacyStrip detail="The font is loaded into this tab with the browser's FontFace API and rendered here — there is no upload code on this page. Your preview text, weight and color choices persist (sow-font-view-settings-v1); the font file never does." />
+          <PrivacyStrip detail="The font is loaded into this tab with the browser's FontFace API and rendered here; there is no upload code on this page. Your preview text, weight and color choices persist (sow-font-view-settings-v1); the font file never does." />
         </div>
       ) : (
         <div className="space-y-4">
@@ -406,7 +406,7 @@ export function FontViewTool() {
           {loaded && (
             <div className="rounded-xl border bg-card p-4 text-sm">
               <p className="text-sm font-medium">Font descriptor</p>
-              <div className="mt-2 divide-y rounded-lg border">
+              <div className="mt-2 divide-y">
                 <div className="flex items-start justify-between gap-3 px-3 py-2">
                   <span className="shrink-0 text-muted-foreground">Format sniff (magic bytes)</span>
                   <span className="text-right text-xs">{loaded.sniff.label}</span>
@@ -422,7 +422,7 @@ export function FontViewTool() {
                 <div className="flex items-start justify-between gap-3 px-3 py-2">
                   <span className="shrink-0 text-muted-foreground">Load verdict</span>
                   <span className="text-right text-xs">
-                    Loaded — added to document.fonts as &quot;{FAMILY}&quot;
+                    Loaded, added to document.fonts as &quot;{FAMILY}&quot;
                   </span>
                 </div>
                 {loaded.mismatch && (
@@ -543,7 +543,7 @@ export function FontViewTool() {
                   </div>
                 </div>
                 <p id="font-view-weight-note" className="mt-2 text-xs text-muted-foreground">
-                  {weightNote ?? italicNote ?? 'Weight and italic honesty: a static font has one outline set — the browser synthesizes everything else and this page says so rather than pretending otherwise.'}
+                  {weightNote ?? italicNote ?? 'Weight and italic honesty: a static font has one outline set; the browser synthesizes everything else and this page says so rather than pretending otherwise.'}
                 </p>
                 {weightNote && italicNote && <p className="mt-1 text-xs text-muted-foreground">{italicNote}</p>}
               </div>
@@ -589,7 +589,7 @@ export function FontViewTool() {
                   Method, stated honestly: each code point is measured with canvas measureText, first with this font at
                   the front of the font list, then without it, against both monospace and serif references. A glyph
                   counts as present when either comparison shows a width difference. Measure-based probing can misreport
-                  some complex scripts (Devanagari conjuncts, contextual shaping) — treat the counts as an estimate,
+                  some complex scripts (Devanagari conjuncts, contextual shaping); treat the counts as an estimate,
                   not a font table dump.
                 </p>
                 {probing ? (
@@ -597,7 +597,7 @@ export function FontViewTool() {
                     <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Probing {COVERAGE_SETS.reduce((a, s) => a + s.chars.length, 0)} code points…
                   </p>
                 ) : coverage ? (
-                  <div className="mt-3 max-h-96 overflow-y-auto rounded-lg border [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
+                  <div className="mt-3 max-h-96 overflow-y-auto [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
                     <ul className="divide-y">
                       {coverage.map((r) => {
                         const ratio = r.total > 0 ? r.present / r.total : 0
@@ -614,7 +614,7 @@ export function FontViewTool() {
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="font-medium">{r.label}</span>
                               <span className="font-mono text-xs">
-                                {r.present} of {r.total} present · {r.total - r.present} missing · {verdict}
+                                {r.present} of {r.total} present, {r.total - r.present} missing ({verdict})
                               </span>
                             </div>
                             <div
@@ -651,7 +651,7 @@ export function FontViewTool() {
             </p>
           )}
 
-          <PrivacyStrip detail="Your font is rendered in this tab by the browser's own font engine — no account, no upload, no network code. Preview text, weight and colors stay in this browser (sow-font-view-settings-v1); the font file never persists." />
+          <PrivacyStrip detail="Your font is rendered in this tab by the browser's own font engine: no account, no upload, no network code. Preview text, weight and colors stay in this browser (sow-font-view-settings-v1); the font file never persists." />
         </div>
       )}
     </div>

@@ -19,16 +19,16 @@ import { useDraft } from '@/hooks/use-draft'
 import { cn } from '@/lib/utils'
 
 const FLAGS = [
-  { id: 'g', label: 'g — global (all matches)' },
-  { id: 'i', label: 'i — ignore case' },
-  { id: 'm', label: 'm — multiline (^ $ per line)' },
-  { id: 's', label: 's — dot matches newlines' },
-  { id: 'u', label: 'u — unicode mode' },
-  { id: 'y', label: 'y — sticky (match at lastIndex only)' },
+  { id: 'g', label: 'g: global (all matches)' },
+  { id: 'i', label: 'i: ignore case' },
+  { id: 'm', label: 'm: multiline (^ $ per line)' },
+  { id: 's', label: 's: dot matches newlines' },
+  { id: 'u', label: 'u: unicode mode' },
+  { id: 'y', label: 'y: sticky (match at lastIndex only)' },
 ] as const
 
 const PATTERNS: Array<{ name: string; pattern: string; sample: string; flags: string }> = [
-  { name: 'E-mail (practical)', pattern: '[\\w.+-]+@[\\w-]+\\.[\\w.]{2,}', sample: 'Contact ada@example.com or team+news@company.co.uk — not "bob@".', flags: 'g' },
+  { name: 'E-mail (practical)', pattern: '[\\w.+-]+@[\\w-]+\\.[\\w.]{2,}', sample: 'Contact ada@example.com or team+news@company.co.uk, not "bob@".', flags: 'g' },
   { name: 'URL', pattern: 'https?://[^\\s<>"\']+', sample: 'Docs at https://example.com/docs and http://sub.example.org/x?q=1.', flags: 'g' },
   { name: 'ISO date (YYYY-MM-DD)', pattern: '\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])', sample: 'Launch 2026-03-14, fallback 2026-03-30, typo 2026-13-99.', flags: 'g' },
   { name: 'Hex color', pattern: '#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\\b', sample: 'Palette: #f7a #FF7A45 #FF7A45FF and the invalid #12345.', flags: 'g' },
@@ -166,9 +166,9 @@ export interface RegexToken {
 }
 
 const ESCAPE_INFO: Record<string, { kind: TokenKind; caption: string; detail: string }> = {
-  d: { kind: 'class', caption: 'digit — 0-9', detail: 'Matches one digit, the same as [0-9].' },
-  D: { kind: 'class', caption: 'non-digit', detail: 'Matches one character that is NOT a digit — the inverse of \\d.' },
-  w: { kind: 'class', caption: 'word character', detail: 'Matches a letter, digit or underscore — great for identifiers, wrong for names with spaces.' },
+  d: { kind: 'class', caption: 'digit: 0-9', detail: 'Matches one digit, the same as [0-9].' },
+  D: { kind: 'class', caption: 'non-digit', detail: 'Matches one character that is NOT a digit, the inverse of \\d.' },
+  w: { kind: 'class', caption: 'word character', detail: 'Matches a letter, digit or underscore; great for identifiers, wrong for names with spaces.' },
   W: { kind: 'class', caption: 'non-word character', detail: 'Matches anything that is not a letter, digit or underscore.' },
   s: { kind: 'class', caption: 'whitespace', detail: 'Matches one space, tab, newline or similar invisible character.' },
   S: { kind: 'class', caption: 'non-whitespace', detail: 'Matches one visible character.' },
@@ -176,11 +176,11 @@ const ESCAPE_INFO: Record<string, { kind: TokenKind; caption: string; detail: st
   B: { kind: 'anchor', caption: 'not a word boundary', detail: 'Matches a position that is NOT at the edge of a word.' },
   n: { kind: 'escape', caption: 'newline', detail: 'Matches the line-break character.' },
   t: { kind: 'escape', caption: 'tab', detail: 'Matches the tab character.' },
-  r: { kind: 'escape', caption: 'carriage return', detail: 'Matches the carriage return — the first half of a Windows \\r\\n line break.' },
+  r: { kind: 'escape', caption: 'carriage return', detail: 'Matches the carriage return, the first half of a Windows \\r\\n line break.' },
   f: { kind: 'escape', caption: 'form feed', detail: 'Matches the form-feed control character.' },
   v: { kind: 'escape', caption: 'vertical tab', detail: 'Matches the vertical-tab control character.' },
   0: { kind: 'escape', caption: 'null character', detail: 'Matches the NUL character.' },
-  '\\': { kind: 'escape', caption: 'escaped backslash — matches \\ itself', detail: 'Two backslashes in a row match one literal backslash.' },
+  '\\': { kind: 'escape', caption: 'escaped backslash: matches \\ itself', detail: 'Two backslashes in a row match one literal backslash.' },
 }
 
 export function tokenizePattern(pattern: string): RegexToken[] {
@@ -195,8 +195,8 @@ export function tokenizePattern(pattern: string): RegexToken[] {
     tokens.push({
       text: lit,
       kind: 'literal',
-      caption: lit.length === 1 ? 'literal — matches itself' : `literal — matches ${JSON.stringify(lit)} exactly`,
-      detail: `Matches the text ${JSON.stringify(lit)} character for character — nothing in this run is special.`,
+      caption: lit.length === 1 ? 'literal: matches itself' : `literal: matches ${JSON.stringify(lit)} exactly`,
+      detail: `Matches the text ${JSON.stringify(lit)} character for character. Nothing in this run is special.`,
     })
     lit = ''
   }
@@ -208,7 +208,7 @@ export function tokenizePattern(pattern: string): RegexToken[] {
       flushLiteral()
       const next = pattern[i + 1]
       if (next === undefined) {
-        tokens.push({ text: '\\', kind: 'escape', caption: 'trailing backslash — pattern is incomplete', detail: 'A backslash at the very end escapes nothing; the RegExp engine will reject this pattern.' })
+        tokens.push({ text: '\\', kind: 'escape', caption: 'trailing backslash: pattern is incomplete', detail: 'A backslash at the very end escapes nothing; the RegExp engine will reject this pattern.' })
         i += 1
         continue
       }
@@ -216,8 +216,8 @@ export function tokenizePattern(pattern: string): RegexToken[] {
         tokens.push({
           text: pattern.slice(i, i + 2),
           kind: 'backref',
-          caption: `backreference — group ${next}'s text again`,
-          detail: `Matches the exact text capturing group ${next} matched earlier — not the pattern inside it.`,
+          caption: `backreference: group ${next}'s text again`,
+          detail: `Matches the exact text capturing group ${next} matched earlier, not the pattern inside it.`,
         })
         i += 2
         continue
@@ -252,7 +252,7 @@ export function tokenizePattern(pattern: string): RegexToken[] {
       tokens.push({
         text: pattern.slice(i, i + 2),
         kind: 'escape',
-        caption: `escape — matches "${next}" literally`,
+        caption: `escape: matches "${next}" literally`,
         detail: `The backslash removes any special meaning; this matches the character ${JSON.stringify(next)} itself.`,
       })
       i += 2
@@ -261,7 +261,7 @@ export function tokenizePattern(pattern: string): RegexToken[] {
 
     if (ch === '.') {
       flushLiteral()
-      tokens.push({ text: '.', kind: 'dot', caption: 'dot — any character except newline', detail: 'Matches one character of almost any kind; with the s flag it matches line breaks too.' })
+      tokens.push({ text: '.', kind: 'dot', caption: 'dot: any character except newline', detail: 'Matches one character of almost any kind; with the s flag it matches line breaks too.' })
       i += 1
       continue
     }
@@ -271,7 +271,7 @@ export function tokenizePattern(pattern: string): RegexToken[] {
       tokens.push({
         text: ch,
         kind: 'anchor',
-        caption: ch === '^' ? 'anchor — start of string' : 'anchor — end of string',
+        caption: ch === '^' ? 'anchor: start of string' : 'anchor: end of string',
         detail: ch === '^'
           ? 'The match must begin exactly here. With the m flag, also at the start of every line.'
           : 'The match must end exactly here. With the m flag, also at the end of every line.',
@@ -308,7 +308,7 @@ export function tokenizePattern(pattern: string): RegexToken[] {
       tokens.push({
         text,
         kind: 'class',
-        caption: negated ? 'negated class — one character NOT in the set' : 'character class — one character from the set',
+        caption: negated ? 'negated class: one character NOT in the set' : 'character class: one character from the set',
         detail: `Matches one character ${negated ? 'outside' : 'inside'} ${JSON.stringify(shown)}.${closed ? '' : ' The class never closes, so the RegExp engine will reject this pattern.'} Ranges like a-z and shorthands like \\d work inside.`,
       })
       i = end
@@ -327,10 +327,10 @@ export function tokenizePattern(pattern: string): RegexToken[] {
         }
         const mode = lazy ? 'lazy' : 'greedy'
         const caption = m[2] === undefined
-          ? `quantifier — exactly ${m[1]}`
+          ? `quantifier: exactly ${m[1]}`
           : m[3] === undefined
-            ? `quantifier — ${m[1]} or more (${mode})`
-            : `quantifier — ${m[1]} to ${m[3]} (${mode})`
+            ? `quantifier: ${m[1]} or more (${mode})`
+            : `quantifier: ${m[1]} to ${m[3]} (${mode})`
         tokens.push({ text, kind: 'quantifier', caption, detail: lazy ? 'Repeats the previous item, taking as FEW as possible so the rest of the pattern can still match.' : 'Repeats the previous item, taking as many as the rest of the pattern allows.' })
         i += text.length
         continue
@@ -353,7 +353,7 @@ export function tokenizePattern(pattern: string): RegexToken[] {
       tokens.push({
         text,
         kind: 'quantifier',
-        caption: `quantifier — ${words} (${lazy ? 'lazy' : 'greedy'})`,
+        caption: `quantifier: ${words} (${lazy ? 'lazy' : 'greedy'})`,
         detail: lazy
           ? `Repeats the previous item ${words} times, taking as FEW as possible so the rest of the pattern can still match.`
           : `Repeats the previous item ${words} times, taking as many as the rest of the pattern allows.`,
@@ -369,30 +369,30 @@ export function tokenizePattern(pattern: string): RegexToken[] {
       let detail = ''
       if (pattern.startsWith('(?:', i)) {
         text = '(?:'
-        caption = 'non-capturing group — groups, saves nothing'
+        caption = 'non-capturing group: groups, saves nothing'
         detail = 'Keeps parts together for quantifiers and alternation without spending a $N capture slot.'
       } else if (pattern.startsWith('(?=', i)) {
         text = '(?='
-        caption = 'lookahead — must match ahead, consumes nothing'
+        caption = 'lookahead: must match ahead, consumes nothing'
         detail = 'The pattern inside must match right after this point, but it is not counted as part of the match.'
       } else if (pattern.startsWith('(?!', i)) {
         text = '(?!'
-        caption = 'negative lookahead — must NOT match ahead'
+        caption = 'negative lookahead: must NOT match ahead'
         detail = 'The match only succeeds if the pattern inside does NOT appear right after this point.'
       } else if (pattern.startsWith('(?<=', i)) {
         text = '(?<='
-        caption = 'lookbehind — must match behind, consumes nothing'
+        caption = 'lookbehind: must match behind, consumes nothing'
         detail = 'The pattern inside must appear immediately before this point, without being included in the match.'
       } else if (pattern.startsWith('(?<!', i)) {
         text = '(?<!'
-        caption = 'negative lookbehind — must NOT match behind'
+        caption = 'negative lookbehind: must NOT match behind'
         detail = 'The match only succeeds if the pattern inside does NOT appear immediately before this point.'
       } else if (pattern.startsWith('(?<', i) && pattern[i + 3] !== '=' && pattern[i + 3] !== '!') {
         const close = pattern.indexOf('>', i + 3)
         if (close !== -1) {
           text = pattern.slice(i, close + 1)
           groups += 1
-          caption = `named group — saves as $<${text.slice(3, -1)}>`
+          caption = `named group: saves as $<${text.slice(3, -1)}>`
           detail = `Capturing group ${groups} with a name: reuse it as $<${text.slice(3, -1)}> in the replacement or \\k<…> in the pattern.`
         }
         // unterminated (?< — falls through to a plain capturing group; the
@@ -400,7 +400,7 @@ export function tokenizePattern(pattern: string): RegexToken[] {
       }
       if (!caption) {
         groups += 1
-        caption = `capturing group — saves as $${groups}`
+        caption = `capturing group: saves as $${groups}`
         detail = `Everything matched inside the parentheses is remembered and can be reused as $${groups} in the replacement or \\${groups} in the pattern.`
       }
       tokens.push({ text, kind: 'group', caption, detail })
@@ -413,9 +413,9 @@ export function tokenizePattern(pattern: string): RegexToken[] {
       flushLiteral()
       if (depth > 0) {
         depth -= 1
-        tokens.push({ text: ')', kind: 'group', caption: 'group close — ends the group above', detail: 'Closes the most recent open group; a quantifier after it applies to the whole group.' })
+        tokens.push({ text: ')', kind: 'group', caption: 'group close: ends the group above', detail: 'Closes the most recent open group; a quantifier after it applies to the whole group.' })
       } else {
-        tokens.push({ text: ')', kind: 'group', caption: "stray ')' — no group is open", detail: 'There is no matching ( before this, so the RegExp engine will reject the pattern.' })
+        tokens.push({ text: ')', kind: 'group', caption: "stray ')': no group is open", detail: 'There is no matching ( before this, so the RegExp engine will reject the pattern.' })
       }
       i += 1
       continue
@@ -423,7 +423,7 @@ export function tokenizePattern(pattern: string): RegexToken[] {
 
     if (ch === '|') {
       flushLiteral()
-      tokens.push({ text: '|', kind: 'alternation', caption: 'alternation — either side can match', detail: 'Tries the left branch first; if it fails, backtracks and tries the right branch.' })
+      tokens.push({ text: '|', kind: 'alternation', caption: 'alternation: either side can match', detail: 'Tries the left branch first; if it fails, backtracks and tries the right branch.' })
       i += 1
       continue
     }
@@ -510,11 +510,11 @@ function collectMatches(re: RegExp, input: string, startedAt: number, budgetMs: 
       if (Date.now() - startedAt > budgetMs) {
         return {
           rows: rows,
-          error: 'Stopped after 1.5s — the pattern is too slow for this input. Refine the pattern or use a shorter test string.',
+          error: 'Stopped after 1.5s: the pattern is too slow for this input. Refine the pattern or use a shorter test string.',
           timedOut: true,
         }
       }
-      if (++guard > 20000) return { rows: rows, error: 'Stopped after 20,000 matches — refine the pattern.', timedOut: false }
+      if (++guard > 20000) return { rows: rows, error: 'Stopped after 20,000 matches; refine the pattern.', timedOut: false }
     }
     return { rows: rows, error: '', timedOut: false }
   } catch (e) {
@@ -526,7 +526,7 @@ function collectMatches(re: RegExp, input: string, startedAt: number, budgetMs: 
 /** Time budget for one matching run — both the worker's between-iteration
  *  check and the main-thread watchdog use it. */
 const MATCH_BUDGET_MS = 1500
-const TIMEOUT_MSG = 'Stopped after 1.5s — the pattern is too slow for this input. Refine the pattern or use a shorter test string.'
+const TIMEOUT_MSG = 'Stopped after 1.5s: the pattern is too slow for this input. Refine the pattern or use a shorter test string.'
 
 // Regex matching runs OUTSIDE the render path in a throwaway Web Worker so
 // catastrophic backtracking — (a+)+$ against "aaaa…b" — can be stopped by a
@@ -666,7 +666,7 @@ export function RegexTool() {
           const d = ev.data as { rows?: MatchRow[]; error?: string; replaced?: string }
           finish(d.rows ?? [], d.error ?? '', d.replaced ?? '')
         }
-        worker.onerror = () => finish([], 'Matching failed in this browser — the pattern may be too heavy for it.', '')
+        worker.onerror = () => finish([], 'Matching failed in this browser; the pattern may be too heavy for it.', '')
         // Watchdog: one exec() stuck in catastrophic backtracking never
         // reaches the worker's own budget check, so the thread is terminated.
         // The tab stays responsive and the autosaved draft cannot wedge it.
@@ -676,7 +676,7 @@ export function RegexTool() {
         }, MATCH_BUDGET_MS + 400)
         worker.postMessage({ source: compiled.re.source, flags: compiled.re.flags, replacement: replace, input })
       } catch {
-        finish([], 'Matching failed in this browser — the pattern may be too heavy for it.', '')
+        finish([], 'Matching failed in this browser; the pattern may be too heavy for it.', '')
       }
     }, 0)
     return () => {
@@ -719,7 +719,7 @@ export function RegexTool() {
       window.setTimeout(() => setCopiedShare(false), 1600)
     }
     const failed = () => {
-      window.alert('Could not reach the clipboard — copy the address from the browser bar instead; the shared pattern is the #r= part of the link.')
+      window.alert('Could not reach the clipboard. Copy the address from the browser bar instead; the shared pattern is the #r= part of the link.')
     }
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(url).then(done).catch(() => {
@@ -772,7 +772,7 @@ export function RegexTool() {
           </div>
         </div>
         {!compiled.ok && compiled.error && (
-          <p className="mt-2 text-sm text-destructive" role="alert">Invalid pattern — {compiled.error}</p>
+          <p className="mt-2 text-sm text-destructive" role="alert">Invalid pattern: {compiled.error}</p>
         )}
 
         {/* token breakdown — the lexer above walks the raw pattern and captions each chip */}
@@ -807,7 +807,7 @@ export function RegexTool() {
             {selected && (
               <p className="mt-2 border-t pt-2 text-xs leading-relaxed" aria-live="polite">
                 <code className="break-all font-mono font-semibold text-foreground">{selected.text}</code>
-                <span className="font-medium text-foreground"> — {selected.caption}.</span>{' '}
+                <span className="font-medium text-foreground">: {selected.caption}.</span>{' '}
                 <span className="text-muted-foreground">{selected.detail}</span>
               </p>
             )}
@@ -828,7 +828,7 @@ export function RegexTool() {
           <Textarea id="rx-input" value={input} onChange={(e) => patchDraft({ input: e.target.value })} rows={5} className="mt-1.5 font-mono text-sm" spellCheck={false} />
         </div>
 
-        <PrivacyStrip detail="Matching runs on the browser's own RegExp engine in this tab. Whatever you paste — logs, tokens, customer rows — stays on this device; the pattern and the test string autosave here too (a localStorage draft), so a reload keeps them, and Clear all wipes the draft." />
+        <PrivacyStrip detail="Matching runs on the browser's own RegExp engine in this tab. Whatever you paste (logs, tokens, customer rows) stays on this device; the pattern and the test string autosave here too (a localStorage draft), so a reload keeps them, and Clear all wipes the draft." />
       </div>
 
       {compiled.ok && (
@@ -897,7 +897,7 @@ export function RegexTool() {
           {/* replace preview */}
           <div className="rounded-xl border bg-card p-4 sm:p-5" data-testid="regex-subst">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold">Replace preview — String.replace semantics</h2>
+              <h2 className="text-sm font-semibold">Replace preview: String.replace semantics</h2>
               <Button
                 type="button"
                 variant="outline"
@@ -918,7 +918,7 @@ export function RegexTool() {
               </Button>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              The share link encodes the pattern, flags, test string and this replacement into the URL (#r=…) — nothing is uploaded.
+              The share link encodes the pattern, flags, test string and this replacement into the URL (#r=…). Nothing is uploaded.
             </p>
             <div className="mt-3 grid gap-3 lg:grid-cols-[280px_1fr]">
               <div>
@@ -938,7 +938,7 @@ export function RegexTool() {
 
       {/* library */}
       <div className="rounded-xl border bg-card p-4 sm:p-5">
-        <h2 className="text-sm font-semibold">Pattern library — click to load</h2>
+        <h2 className="text-sm font-semibold">Pattern library: click to load</h2>
         <div className="mt-3 flex flex-wrap gap-2">
           {PATTERNS.map((p) => (
             <button

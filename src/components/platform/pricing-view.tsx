@@ -21,7 +21,7 @@ export function PricingView() {
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(SITE_URL)
-      toast.success('Link copied — that is the whole growth plan.')
+      toast.success('Link copied. That is the whole growth plan.')
     } catch {
       toast.error('The clipboard refused. The address is ' + SITE_URL)
     }
@@ -50,11 +50,11 @@ export function PricingView() {
         <ProseH2>What free means here</ProseH2>
         <ProseUL
           items={[
-            'No plans and no tiers — there is nothing to upgrade to, because there is nothing locked.',
-            'No trials and no timers — a tool does not get worse after seven days, because there is no seven days.',
-            'No feature paywalls — every mode of every tool is open, including the ones other sites put behind "pro".',
-            'No ads — the site does not carry ad scripts, ad slots, or "sponsored" anything.',
-            'No sold data — there is no analytics pipeline and no account database, so there is nothing to sell.',
+            'No plans and no tiers: there is nothing to upgrade to, because there is nothing locked.',
+            'No trials and no timers: a tool does not get worse after seven days, because there is no seven days.',
+            'No feature paywalls: every mode of every tool is open, including the ones other sites put behind "pro".',
+            'No ads: the site does not carry ad scripts, ad slots, or "sponsored" anything.',
+            'No sold data: there is no analytics pipeline and no account database, so there is nothing to sell.',
           ]}
         />
       </div>
@@ -63,7 +63,7 @@ export function PricingView() {
         <ProseH2>Why it can be free</ProseH2>
         <ProseP>
           Because the architecture removes the costs that usually demand payment.
-          Instant tools run on your device, in your browser — a thousand people
+          Instant tools run on your device, in your browser. A thousand people
           using the image toolkit costs the same as ten. What runs on a server is
           small on purpose: the relay that lets two browsers find each other
           (rooms expire after at most 24 hours) and a quota-capped AI allowance
@@ -78,7 +78,7 @@ export function PricingView() {
         <ProseUL
           items={[
             <>
-              The full source is public —{' '}
+              The full source is public:{' '}
               <a
                 href={GITHUB_REPO_URL}
                 target="_blank"
@@ -91,7 +91,7 @@ export function PricingView() {
               open before it reaches the interface.
             </>,
             'No venture funding: there are no investors who need a monetization story, so there is no story to invent.',
-            'The privacy page lists what actually moves, and the changelog records what actually ships — claims stay checkable against both.',
+            'The privacy page lists what actually moves, and the changelog records what actually ships. Claims stay checkable against both.',
           ]}
         />
         <ProseP>
@@ -126,14 +126,13 @@ export function PricingView() {
             className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             rate it
-          </a>{' '}
-          — the rating stays on your device.
+          </a>. The rating stays on your device.
         </ProseP>
       </div>
 
       <ProseMeta>
         One price, one page. If this ever changes, the change lands in the
-        changelog first — not in a modal you have to dismiss.
+        changelog first, not in a modal you have to dismiss.
       </ProseMeta>
     </ContentShell>
   )

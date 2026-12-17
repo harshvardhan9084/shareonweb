@@ -302,11 +302,11 @@ export function GifTool() {
         await new Promise<void>((resolve, reject) => {
           video.onloadedmetadata = () => resolve()
           video.onerror = () => reject(new Error('This browser could not decode the video. WebM always works; MP4/H.264 depends on the system.'))
-          setTimeout(() => reject(new Error('The video took too long to open — try a smaller file.')), 15000)
+          setTimeout(() => reject(new Error('The video took too long to open; try a smaller file.')), 15000)
         })
         const dur = video.duration
         if (!Number.isFinite(dur) || dur <= 0) {
-          throw new Error('The video reported no duration — it may be a live stream or damaged file.')
+          throw new Error('The video reported no duration; it may be a live stream or damaged file.')
         }
         setMode('video')
         setDuration(dur)
@@ -394,7 +394,7 @@ export function GifTool() {
       }
       encoder.finish()
       const blob = new Blob([encoder.bytes() as unknown as BlobPart], { type: 'image/gif' })
-      if (blob.size < 64) throw new Error('Encoding produced nothing — try a shorter range.')
+      if (blob.size < 64) throw new Error('Encoding produced nothing; try a shorter range.')
       if (runId.current !== id) return // the tab reset mid-encode — do not repopulate results
       const srcBase = vidNameRef.current.replace(/\.[^.]+$/, '').trim() || 'shareonweb-clip'
       setResult({
@@ -546,7 +546,7 @@ export function GifTool() {
           onFiles={onFiles}
           accept="video/*,image/gif"
           multiple={false}
-          title="Drop a video to make a GIF — or a GIF to shrink it"
+          title="Drop a video to make a GIF, or a GIF to shrink it"
           hint="The page routes by what you dropped · sampled, scaled and encoded locally"
         />
       )}
@@ -555,7 +555,7 @@ export function GifTool() {
         <div className="rounded-xl border bg-card p-4">
           <div className="flex items-center gap-2 text-sm font-medium">
             <Film className="size-4 text-primary" aria-hidden="true" />
-            Video loaded — {duration.toFixed(1)} s available
+            Video loaded: {duration.toFixed(1)} s available
             <Button variant="ghost" size="sm" className="ml-auto" onClick={startOver}>
               Start over
             </Button>
@@ -609,7 +609,7 @@ export function GifTool() {
             </label>
           </div>
           <div className="mt-3">
-            <span className="text-xs font-medium text-muted-foreground">Quality preset — sets width and frame rate together</span>
+            <span className="text-xs font-medium text-muted-foreground">Quality preset (sets width and frame rate together)</span>
             <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Quality preset" data-testid="gif-qpreset">
               {VIDEO_QPRESETS.map((p) => {
                 const active = width === p.width && fps === p.fps
@@ -632,27 +632,27 @@ export function GifTool() {
             </div>
             <p className="mt-2 text-xs text-muted-foreground" data-testid="gif-sizeest">
               {videoPred && lastVideo
-                ? `Estimated size for the current settings: about ${formatBytes(videoPred.bytes)} (${videoPred.frames} frames at ${videoPred.w}×${videoPred.h}) — extrapolated from your last encode of ${lastVideo.frames} frames at ${lastVideo.w}×${lastVideo.h}. Content and dithering shift the real number; treat it as a rough guide.`
-                : 'Encode once to see the size estimate — the prediction extrapolates from a real encode, so it needs one first.'}
+                ? `Estimated size for the current settings: about ${formatBytes(videoPred.bytes)} (${videoPred.frames} frames at ${videoPred.w}×${videoPred.h}), extrapolated from your last encode of ${lastVideo.frames} frames at ${lastVideo.w}×${lastVideo.h}. Content and dithering shift the real number; treat it as a rough guide.`
+                : 'Encode once to see the size estimate; the prediction extrapolates from a real encode, so it needs one first.'}
             </p>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
             {speed === 1
               ? 'Speed 1× plays the sampled frames at the source pace.'
-              : `Speed ${speed}× ${speed > 1 ? 'shortens' : 'lengthens'} playback — the same frames play ${speed}× as fast, so the GIF runs about ${(Math.max(0.1, Math.min(clipLen, duration - start)) / speed).toFixed(1)} s.`}
+              : `Speed ${speed}× ${speed > 1 ? 'shortens' : 'lengthens'} playback: the same frames play ${speed}× as fast, so the GIF runs about ${(Math.max(0.1, Math.min(clipLen, duration - start)) / speed).toFixed(1)} s.`}
             {fps * speed > 50
               ? ' At this frame rate × speed the per-frame delay falls under the GIF format\'s ~20 ms floor, so browsers may play it slower than the math says.'
               : ''}
           </p>
           <label className="mt-3 flex items-center gap-2 text-sm">
-            <input type="checkbox" className="accent-[oklch(0.55_0.14_190)]" checked={dither}
+            <input type="checkbox" className="accent-[var(--primary)]" checked={dither}
               onChange={(e) => set({ dither: e.target.checked })} />
-            Bayer dithering (smooth gradients — off for flat art)
+            Bayer dithering (smooth gradients; off for flat art)
           </label>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Button onClick={makeGifFromVideo} disabled={!!busy}>
               {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Scissors className="size-4" aria-hidden="true" />}
-              {busy ?? `Make GIF — ${Math.round(clipLen * fps)} frames`}
+              {busy ?? `Make GIF (${Math.round(clipLen * fps)} frames)`}
             </Button>
             {result && (
               <Button variant="outline" onClick={() => downloadBlob(result.blob, result.name)}>
@@ -690,7 +690,7 @@ export function GifTool() {
             </label>
           </div>
           <div className="mt-3">
-            <span className="text-xs font-medium text-muted-foreground">Quality preset — sets scale and frame skip together</span>
+            <span className="text-xs font-medium text-muted-foreground">Quality preset (sets scale and frame skip together)</span>
             <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Quality preset" data-testid="gif-qpreset">
               {SHRINK_QPRESETS.map((p) => {
                 const active = scale === p.scale && frameSkip === p.frameSkip
@@ -713,8 +713,8 @@ export function GifTool() {
             </div>
             <p className="mt-2 text-xs text-muted-foreground" data-testid="gif-sizeest">
               {shrinkPred && lastShrink
-                ? `Estimated size for the current settings: about ${formatBytes(shrinkPred.bytes)} (${shrinkPred.frames} frames kept at ${shrinkPred.w}×${shrinkPred.h}) — extrapolated from your last encode of ${lastShrink.frames} frames at ${lastShrink.w}×${lastShrink.h}. Treat it as a rough guide.`
-                : 'Encode once to see the size estimate — the prediction extrapolates from a real encode, so it needs one first.'}
+                ? `Estimated size for the current settings: about ${formatBytes(shrinkPred.bytes)} (${shrinkPred.frames} frames kept at ${shrinkPred.w}×${shrinkPred.h}), extrapolated from your last encode of ${lastShrink.frames} frames at ${lastShrink.w}×${lastShrink.h}. Treat it as a rough guide.`
+                : 'Encode once to see the size estimate; the prediction extrapolates from a real encode, so it needs one first.'}
             </p>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -743,13 +743,13 @@ export function GifTool() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <span className="font-medium">{result.name}</span>
             <span className="text-muted-foreground">
-              {result.width}×{result.height} · {result.frames} frames · {formatBytes(result.outSize)}
+              {result.width}×{result.height}, {result.frames} frames, {formatBytes(result.outSize)}
             </span>
             {result.srcSize > 0 && (
               <span className={result.outSize < result.srcSize ? 'font-medium text-primary' : 'text-muted-foreground'}>
                 {result.outSize < result.srcSize
                   ? `${Math.round((1 - result.outSize / result.srcSize) * 100)}% smaller`
-                  : `${Math.round((result.outSize / result.srcSize - 1) * 100)}% larger — try a lower scale or more frame skip`}
+                  : `${Math.round((result.outSize / result.srcSize - 1) * 100)}% larger; try a lower scale or more frame skip`}
               </span>
             )}
           </div>
@@ -757,13 +757,13 @@ export function GifTool() {
             <div className="mt-3 flex flex-wrap items-start gap-4">
               {proofFrame && (
                 <figure className="max-w-[45%]">
-                  <img src={proofFrame} alt="First sampled frame of the source video" className="max-h-64 max-w-full rounded-lg border bg-[repeating-conic-gradient(#e5e5e5_0%_25%,white_0%_50%)] bg-[length:16px_16px]" data-testid="gif-proof-source" />
-                  <figcaption className="mt-1 text-xs text-muted-foreground">Source video — first sampled frame</figcaption>
+                  <img src={proofFrame} alt="First sampled frame of the source video" className="max-h-64 max-w-full rounded-lg border bg-[repeating-conic-gradient(var(--muted)_0%_25%,var(--background)_0%_50%)] bg-[length:16px_16px]" data-testid="gif-proof-source" />
+                  <figcaption className="mt-1 text-xs text-muted-foreground">Source video, first sampled frame</figcaption>
                 </figure>
               )}
               <figure className="max-w-[45%]">
-                <img src={previewUrl} alt="Rendered GIF preview" className="max-h-64 max-w-full rounded-lg border bg-[repeating-conic-gradient(#e5e5e5_0%_25%,white_0%_50%)] bg-[length:16px_16px]" />
-                <figcaption className="mt-1 text-xs text-muted-foreground">The GIF result — {result.frames} frames</figcaption>
+                <img src={previewUrl} alt="Rendered GIF preview" className="max-h-64 max-w-full rounded-lg border bg-[repeating-conic-gradient(var(--muted)_0%_25%,var(--background)_0%_50%)] bg-[length:16px_16px]" />
+                <figcaption className="mt-1 text-xs text-muted-foreground">The GIF result, {result.frames} frames</figcaption>
               </figure>
             </div>
           )}
@@ -776,7 +776,7 @@ export function GifTool() {
         </p>
       )}
 
-      <PrivacyStrip detail="Frames are captured by this browser's video engine and encoded with gifenc in this tab — the video or GIF never leaves this device, and nothing is uploaded to any server. Your encoding settings stay in this browser (sow-gif-settings-v1); the files never do." />
+      <PrivacyStrip detail="Frames are captured by this browser's video engine and encoded with gifenc in this tab; the video or GIF never leaves this device, and nothing is uploaded to any server. Your encoding settings stay in this browser (sow-gif-settings-v1); the files never do." />
     </div>
   )
 }

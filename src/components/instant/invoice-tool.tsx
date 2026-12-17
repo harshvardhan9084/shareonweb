@@ -395,7 +395,7 @@ export function InvoiceTool() {
               <div className="flex justify-between border-t pt-1.5 font-semibold"><dt>Total</dt><dd>{money(math.total, symbol, currencyGap)}</dd></div>
             </dl>
             <p className="mt-2 text-xs text-muted-foreground">
-              Tax applies to the post-discount base — discount first, then tax, then shipping on top. The
+              Tax applies to the post-discount base: discount first, then tax, then shipping on top. The
               tax label above (GST, VAT, Sales Tax or anything you type) is what prints on the sheet.
             </p>
           </div>
@@ -417,11 +417,11 @@ export function InvoiceTool() {
               </div>
               <div className="mt-5 grid gap-4 text-xs sm:grid-cols-2">
                 <div>
-                  <p className="font-semibold uppercase tracking-wide text-muted-foreground">From</p>
+                  <p className="font-semibold text-muted-foreground">From</p>
                   <p className="mt-1 whitespace-pre-line leading-relaxed text-foreground/90">{seller || '—'}</p>
                 </div>
                 <div>
-                  <p className="font-semibold uppercase tracking-wide text-muted-foreground">Bill to</p>
+                  <p className="font-semibold text-muted-foreground">Bill to</p>
                   <p className="mt-1 whitespace-pre-line leading-relaxed text-foreground/90">{buyer || '—'}</p>
                 </div>
               </div>
@@ -492,7 +492,7 @@ export function InvoiceTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="Composed and printed entirely in this tab — the Print button calls your own browser, which is also where “Save as PDF” lives, and no field ever leaves the device. What does persist is a draft in this browser's localStorage (key sow-invoice-v1), written about half a second after you stop typing, so an accidental reload never costs you the invoice; Clear all wipes that stored draft and brings back the sample." />
+      <PrivacyStrip detail="Composed and printed entirely in this tab: the Print button calls your own browser, which is also where “Save as PDF” lives, and no field ever leaves the device. What does persist is a draft in this browser's localStorage (key sow-invoice-v1), written about half a second after you stop typing, so an accidental reload never costs you the invoice; Clear all wipes that stored draft and brings back the sample." />
     </div>
   )
 }

@@ -384,8 +384,11 @@ export function HtmlToMarkdownTool() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Label htmlFor="htm-out">Markdown out</Label>
           <p className="text-[13px] tabular-nums text-muted-foreground">
-            {output.text.length.toLocaleString('en-US')} chars · {words.toLocaleString('en-US')} words ·{' '}
-            {lines.toLocaleString('en-US')} lines
+            <span className="inline-flex flex-wrap gap-x-4">
+              <span>{output.text.length.toLocaleString('en-US')} chars</span>
+              <span>{words.toLocaleString('en-US')} words</span>
+              <span>{lines.toLocaleString('en-US')} lines</span>
+            </span>
           </p>
         </div>
         <textarea

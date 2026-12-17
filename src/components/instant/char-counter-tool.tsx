@@ -92,7 +92,7 @@ function smsPreview(s: SmsStats): string {
   if (s.extended > 0) {
     parts.push(`includes ${s.extended} extended-table character${s.extended === 1 ? '' : 's'} (each counts as two)`)
   }
-  return parts.join(' · ')
+  return parts.join(', ')
 }
 
 // ---------------------------------------------------------------------------
@@ -155,7 +155,7 @@ const DEFAULTS: CharCounterSettings = {
 // and others run over, with an em dash and a curly apostrophe that push the
 // SMS row to UCS-2 where the segmentation is visible immediately.
 const SAMPLE =
-  'Notes export, take two: everything you keep now leaves the app the way it arrived — comments, timestamps and all. Search is faster because the index rebuilds while you type, and the reading view finally respects your margins. If a file fails to export, the panel retries once, then tells you exactly which request failed. That’s the whole release. Small, honest, done — go update.'
+  'Notes export, take two: everything you keep now leaves the app the way it arrived, comments, timestamps and all. Search is faster because the index rebuilds while you type, and the reading view finally respects your margins. If a file fails to export, the panel retries once, then tells you exactly which request failed. That’s the whole release. Small, honest, done. Go update.'
 
 interface CharCounterDraft {
   text: string
@@ -194,13 +194,13 @@ function LimitRow({ idKey, name, used, limit, splits = false }: LimitRowProps) {
       </div>
       <div className="mt-2 h-1.5 rounded-full bg-muted" aria-hidden="true">
         <div
-          className={cn('h-full rounded-full transition-[width]', over && !splits ? 'bg-destructive' : 'bg-primary')}
-          style={{ width: `${width}%` }}
+          className={cn('h-full w-full origin-left rounded-full transition-transform motion-reduce:transition-none', over && !splits ? 'bg-destructive' : 'bg-primary')}
+          style={{ transform: `scaleX(${Math.min(Math.max(width, 0), 100) / 100})` }}
         />
       </div>
       {over && !splits && (
         <p className="mt-1.5 text-xs font-medium text-destructive">
-          over — trim {(used - limit).toLocaleString('en-US')} character{used - limit === 1 ? '' : 's'} to fit
+          over; trim {(used - limit).toLocaleString('en-US')} character{used - limit === 1 ? '' : 's'} to fit
         </p>
       )}
     </div>
@@ -253,7 +253,7 @@ export function CharCounterTool() {
         data-testid="char-counter-input"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Paste or type the post, title or message — every row below updates live as you type."
+        placeholder="Paste or type the post, title or message; every row below updates live as you type."
         aria-label="Text to count"
         className="min-h-36 text-sm"
       />
@@ -264,7 +264,7 @@ export function CharCounterTool() {
       <div role="status" aria-live="polite" data-testid="char-counter-rows" className="space-y-2.5">
         {visibleRows.length === 0 ? (
           <p className="rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">
-            All rows are hidden — tick at least one platform under &ldquo;Rows shown&rdquo; below.
+            All rows are hidden; tick at least one platform under &ldquo;Rows shown&rdquo; below.
           </p>
         ) : (
           visibleRows.map((r) =>
@@ -317,7 +317,7 @@ export function CharCounterTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="Every count runs in this tab as you type — the text never leaves this page. Your text autosaves to this browser only (a localStorage draft, sow-char-counter-draft-v1) and your row choices in sow-char-counter-settings-v1; Clear wipes the draft." />
+      <PrivacyStrip detail="Every count runs in this tab as you type; the text never leaves this page. Your text autosaves to this browser only (a localStorage draft, sow-char-counter-draft-v1) and your row choices in sow-char-counter-settings-v1; Clear wipes the draft." />
     </div>
   )
 }
@@ -325,4 +325,4 @@ export function CharCounterTool() {
 // Kept as a string constant: it contains braces that must not meet the JSX
 // text parser, and the honesty belongs verbatim on the page.
 const FOOTNOTE =
-  'Limits are as publicly documented — platforms change them, and these are plain character counts (code points), not the weighted schemes some composers apply to links, mentions or non-Latin scripts; the composer has the final word. SMS follows GSM 03.38: GSM-7 packs 160 characters into a single segment (153 once concatenated); one character outside GSM-7 — an emoji, a curly quote, an em dash — switches the message to UCS-2 at 70 per segment (67 concatenated); extended-table characters (^ { } [ ] ~ | \\ and €) each cost two units.'
+  'Limits are as publicly documented: platforms change them, and these are plain character counts (code points), not the weighted schemes some composers apply to links, mentions or non-Latin scripts; the composer has the final word. SMS follows GSM 03.38: GSM-7 packs 160 characters into a single segment (153 once concatenated); one character outside GSM-7 (an emoji, a curly quote, an em dash) switches the message to UCS-2 at 70 per segment (67 concatenated); extended-table characters (^ { } [ ] ~ | \\ and €) each cost two units.'

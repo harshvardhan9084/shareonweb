@@ -101,8 +101,8 @@ export function VideoJoinTool() {
     const accepted = videos.slice(0, Math.max(0, room))
     if (videos.length === 0 && incoming.length > 0) setNotice('No video files in that drop.')
     else if (room <= 0) setNotice('Six clips max — nothing added.')
-    else if (skipped > 0 && videos.length > room) setNotice(`Six clips max — kept the first ${accepted.length} of ${videos.length}; ${skipped} non-video file${skipped === 1 ? '' : 's'} skipped.`)
-    else if (videos.length > room) setNotice(`Six clips max — kept the first ${accepted.length} of ${videos.length}.`)
+    else if (skipped > 0 && videos.length > room) setNotice(`Six clips max. Kept the first ${accepted.length} of ${videos.length}; ${skipped} non-video file${skipped === 1 ? '' : 's'} skipped.`)
+    else if (videos.length > room) setNotice(`Six clips max. Kept the first ${accepted.length} of ${videos.length}.`)
     else if (skipped > 0) setNotice(`${skipped} non-video file${skipped === 1 ? '' : 's'} skipped.`)
     else setNotice('')
     if (accepted.length === 0) return
@@ -151,7 +151,7 @@ export function VideoJoinTool() {
     const total = clips.reduce((sum, c) => sum + c.file.size, 0)
     if (total > MAX_INPUT_BYTES) {
       setResult(null)
-      setError(`Those ${clips.length} clips total ${formatBytes(total)} — ${MAX_INPUT_LINE}`)
+      setError(`Those ${clips.length} clips total ${formatBytes(total)}; ${MAX_INPUT_LINE}`)
       return
     }
     setError('')
@@ -165,7 +165,7 @@ export function VideoJoinTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}. Reload the page and try again. The engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -221,7 +221,7 @@ export function VideoJoinTool() {
           '-movflags', '+faststart',
           output,
         ]
-        note = `Every clip scaled and letterboxed (black bars where needed) into the first clip's ${w}×${h} frame — the honest, always-works path.`
+        note = `Every clip scaled and letterboxed (black bars where needed) into the first clip's ${w}×${h} frame. The honest, always-works path.`
       }
       const res = await runFfmpeg({
         files,
@@ -241,7 +241,7 @@ export function VideoJoinTool() {
         setError('Canceled — the engine reloads on the next run.')
       } else if (strategy === 'copy') {
         const msg = e instanceof Error ? e.message : 'processing failed'
-        setError(`${msg} — stream copy needs every clip to share the same codec, resolution and frame rate. Switch the strategy to Re-encode to letterbox mismatches into one size.`)
+        setError(`${msg}. Stream copy needs every clip to share the same codec, resolution and frame rate. Switch the strategy to Re-encode to letterbox mismatches into one size.`)
       } else {
         setError(e instanceof Error ? e.message : 'processing failed')
       }
@@ -293,7 +293,7 @@ export function VideoJoinTool() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{clip.file.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    Clip {i + 1} — {formatBytes(clip.file.size)}
+                    Clip {i + 1}: {formatBytes(clip.file.size)}
                   </p>
                 </div>
                 <Button
@@ -314,7 +314,7 @@ export function VideoJoinTool() {
 
         {clips.length > 0 && (
           <p className="text-xs text-muted-foreground" data-testid="video-join-total">
-            {clips.length} clip{clips.length === 1 ? '' : 's'} — {formatBytes(totalBytes)} total
+            {clips.length} clip{clips.length === 1 ? '' : 's'}, {formatBytes(totalBytes)} total
             {clips.length < 2 ? ' — add at least one more clip.' : ''}
           </p>
         )}

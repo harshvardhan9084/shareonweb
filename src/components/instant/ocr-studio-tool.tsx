@@ -210,7 +210,7 @@ export function OcrStudioTool() {
     // English, and the status line under the chips says so for as long as
     // that run's results are the ones on screen.
     const eff = effectiveLangs(langs)
-    setLangNote(langs.length === 0 ? 'No language picked — using English' : null)
+    setLangNote(langs.length === 0 ? 'No language picked, using English' : null)
     const id = ++runId.current
     setPhase('running')
     setQueued(queue.length)
@@ -269,7 +269,7 @@ export function OcrStudioTool() {
             const pages: OcrPage[] = []
             for (let n = 1; n <= last; n++) {
               if (runId.current !== id) break
-              setCurrent(`${file.name} — page ${n} of ${last} · ${position}`)
+              setCurrent(`${file.name}: page ${n} of ${last}, ${position}`)
               const page = await doc.getPage(n)
               const viewport = page.getViewport({ scale: 2 })
               const canvas = document.createElement('canvas')
@@ -295,11 +295,11 @@ export function OcrStudioTool() {
               pages,
               note:
                 doc.numPages > PDF_PAGE_CAP
-                  ? `Scanned the first ${PDF_PAGE_CAP} of ${doc.numPages} pages — split the PDF and run the rest.`
+                  ? `Scanned the first ${PDF_PAGE_CAP} of ${doc.numPages} pages. Split the PDF and run the rest.`
                   : undefined,
             })
           } else {
-            setCurrent(`${file.name} · ${position}`)
+            setCurrent(`${file.name}, ${position}`)
             const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
             // Longest edge capped so a 50 MP photo cannot eat the tab's memory;
             // the downscaled canvas still reads like paper to tesseract.
@@ -331,8 +331,8 @@ export function OcrStudioTool() {
             kind: isPdf(file) ? 'pdf' : 'image',
             pages: [],
             error: isPdf(file)
-              ? 'This PDF could not be read — it may be encrypted, corrupted, or larger than this tab can hold.'
-              : 'This image could not be decoded in this browser. PNG, JPG and WebP always work; TIFF and some BMP files do not — convert it first and try again.',
+              ? 'This PDF could not be read; it may be encrypted, corrupted, or larger than this tab can hold.'
+              : 'This image could not be decoded in this browser. PNG, JPG and WebP always work; TIFF and some BMP files do not, so convert it first and try again.',
           })
         }
       }
@@ -346,7 +346,7 @@ export function OcrStudioTool() {
       }
     } catch {
       if (runId.current === id) {
-        setError('Could not load the OCR engine — the first run downloads it from a CDN, so a dropped connection stops it here. Nothing was uploaded; try again once the connection is back.')
+        setError('Could not load the OCR engine; the first run downloads it from a CDN, so a dropped connection stops it here. Nothing was uploaded; try again once the connection is back.')
         setPhase('idle')
         setCurrent(null)
         setStatus(null)
@@ -363,12 +363,12 @@ export function OcrStudioTool() {
     (files: File[]) => {
       const usable = files.filter(accepted)
       if (usable.length === 0) {
-        setError('None of those files are readable here — this tool takes PNG, JPG, WebP, BMP and TIFF images, and PDFs.')
+        setError('None of those files are readable here. This tool takes PNG, JPG, WebP, BMP and TIFF images, and PDFs.')
         return
       }
       setSkippedNote(
         usable.length < files.length
-          ? `${files.length - usable.length} of ${files.length} files skipped — not an image or PDF this browser can read.`
+          ? `${files.length - usable.length} of ${files.length} files skipped: not an image or PDF this browser can read.`
           : null,
       )
       // The preview uses the first real image (PDFs render only during the scan).
@@ -469,7 +469,7 @@ export function OcrStudioTool() {
         setCopiedAll(false)
       }, 2000)
     } catch {
-      setError('The browser blocked clipboard access — select the text below and copy it manually.')
+      setError('The browser blocked clipboard access; select the text below and copy it manually.')
     }
   }
 
@@ -520,7 +520,7 @@ export function OcrStudioTool() {
         </div>
 
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          Each language downloads its trained model once (~10–15 MB) and is cached by the OCR library afterwards —
+          Each language downloads its trained model once (~10–15 MB) and is cached by the OCR library afterwards;
           recognition runs on this device.
         </p>
 
@@ -538,7 +538,7 @@ export function OcrStudioTool() {
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <span className="text-sm font-medium">Preprocess</span>
             <span className="text-xs text-muted-foreground">
-              Off by default — helps faint or low-contrast scans, can hurt clean ones.
+              Off by default. Helps faint or low-contrast scans, can hurt clean ones.
             </span>
           </div>
           <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2.5">
@@ -578,19 +578,19 @@ export function OcrStudioTool() {
                 className="max-h-32 w-auto max-w-[220px] rounded-md border bg-white"
               />
               <figcaption className="text-xs leading-relaxed text-muted-foreground">
-                Preview of “{previewFile?.name}” with the current filters. Toggles do not re-scan by themselves —
+                Preview of “{previewFile?.name}” with the current filters. Toggles do not re-scan by themselves;
                 press Re-run with current settings to apply them to the queued files.
               </figcaption>
             </figure>
           )}
           {anyPre && !previewUrl && !previewFile && (
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              Drop an image to see the preprocessing preview here — PDF pages get the same filters during the scan.
+              Drop an image to see the preprocessing preview here; PDF pages get the same filters during the scan.
             </p>
           )}
           {anyPre && !previewUrl && previewFile && (
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              The preview for “{previewFile?.name}” could not be drawn in this browser — the filters still apply
+              The preview for “{previewFile?.name}” could not be drawn in this browser; the filters still apply
               to the next scan.
             </p>
           )}
@@ -602,7 +602,7 @@ export function OcrStudioTool() {
             aria-live="polite"
             data-testid="ocr-settings-changed"
           >
-            Settings changed — press Re-run with current settings to apply them to the queued files.
+            Settings changed. Press Re-run with current settings to apply them to the queued files.
           </p>
         )}
 
@@ -612,7 +612,7 @@ export function OcrStudioTool() {
               onFiles={onFiles}
               accept={ACCEPT}
               title="Drop images or scanned PDFs to read their text"
-              hint="PNG, JPG, WebP, BMP, TIFF and PDF — several at once, scanned one by one. A new drop starts a fresh run."
+              hint="PNG, JPG, WebP, BMP, TIFF and PDF, several at once, scanned one by one. A new drop starts a fresh run."
             />
           ) : (
             <div className="rounded-xl border bg-background p-4" role="status">
@@ -623,7 +623,7 @@ export function OcrStudioTool() {
                     <p className="truncate text-sm font-medium">{current ?? 'Preparing the OCR engine…'}</p>
                     <p className="text-xs text-muted-foreground">
                       {progress !== null
-                        ? `Reading text — ${Math.round(progress * 100)}% (reported by the engine)`
+                        ? `Reading text: ${Math.round(progress * 100)}% (reported by the engine)`
                         : (status ?? 'Working…')}
                     </p>
                   </div>
@@ -635,8 +635,8 @@ export function OcrStudioTool() {
               <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                 {progress !== null ? (
                   <div
-                    className="h-full rounded-full bg-primary transition-all"
-                    style={{ width: `${Math.max(2, Math.round(progress * 100))}%` }}
+                    className="h-full w-full origin-left rounded-full bg-primary transition-transform motion-reduce:transition-none"
+                    style={{ transform: `scaleX(${Math.min(1, Math.max(0.02, progress ?? 0))})` }}
                   />
                 ) : (
                   <div className="h-full w-1/3 animate-pulse rounded-full bg-primary/50" />
@@ -671,7 +671,7 @@ export function OcrStudioTool() {
               <RotateCcw className="size-4" aria-hidden="true" /> Re-run with current settings
             </Button>
             <p className="text-xs text-muted-foreground">
-              {lastFiles.length} file{lastFiles.length === 1 ? '' : 's'} from your last drop are queued — press this
+              {lastFiles.length} file{lastFiles.length === 1 ? '' : 's'} from your last drop are queued. Press this
               instead of dropping again; with no language picked it reads in English.
             </p>
           </div>
@@ -682,9 +682,9 @@ export function OcrStudioTool() {
         <p className="mt-3 text-sm text-muted-foreground">
           Run cancelled
           {scanned > 0
-            ? ' — files scanned before the stop are below.'
+            ? ' Files scanned before the stop are below.'
             : results.length
-              ? ' before anything was scanned — the results below are from the previous run.'
+              ? ' before anything was scanned; the results below are from the previous run.'
               : ' before anything was scanned.'}
         </p>
       )}
@@ -702,7 +702,7 @@ export function OcrStudioTool() {
                       : `${results.length} file${results.length === 1 ? '' : 's'} scanned`}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {totalWords.toLocaleString()} words · {totalChars.toLocaleString()} characters · {formatBytes(totalBytes)} read
+                    {totalWords.toLocaleString()} words, {totalChars.toLocaleString()} characters, {formatBytes(totalBytes)} read
                   </p>
                 </div>
               </div>
@@ -750,8 +750,8 @@ export function OcrStudioTool() {
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">{r.name}</p>
                         <p className="text-xs text-muted-foreground">
-                          {r.kind === 'pdf' ? `PDF · ${r.pages.length} page${r.pages.length === 1 ? '' : 's'}` : 'Image'} ·{' '}
-                          {formatBytes(r.size)} · {words.toLocaleString()} words · {chars.toLocaleString()} characters
+                          {r.kind === 'pdf' ? `PDF, ${r.pages.length} page${r.pages.length === 1 ? '' : 's'}` : 'Image'},{' '}
+                          {formatBytes(r.size)}, {words.toLocaleString()} words, {chars.toLocaleString()} characters
                         </p>
                       </div>
                     </div>
@@ -782,8 +782,8 @@ export function OcrStudioTool() {
                   {r.pages.map((p) => (
                     <div key={p.page} className={r.kind === 'pdf' ? 'border-b last:border-b-0' : ''}>
                       {r.kind === 'pdf' && (
-                        <p className="px-4 pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                          page {p.page}
+                        <p className="px-4 pt-3 text-xs font-semibold text-muted-foreground">
+                          Page {p.page}
                         </p>
                       )}
                       {p.text ? (
@@ -796,13 +796,13 @@ export function OcrStudioTool() {
                         </pre>
                       ) : (
                         <p className="px-4 py-3 text-sm italic text-muted-foreground">
-                          No text found — the page may be blank, or the scan too faint, skewed, or low-contrast for the
+                          No text found. The page may be blank, or the scan too faint, skewed, or low-contrast for the
                           selected languages.
                         </p>
                       )}
                       {p.text && p.confidence !== null && p.confidence < 60 && (
                         <p className="px-4 pb-3 text-xs text-muted-foreground">
-                          Recognition confidence was low ({p.confidence}%) — sharper, straighter, higher-contrast scans
+                          Recognition confidence was low ({p.confidence}%). Sharper, straighter, higher-contrast scans
                           read much better.
                         </p>
                       )}
@@ -815,7 +815,7 @@ export function OcrStudioTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="OCR runs entirely in this browser — the engine file downloads once from a CDN, your images and scans never leave your device. Your languages and preprocessing toggles stay in this browser (sow-ocr-settings-v1); your documents and their text never do." />
+      <PrivacyStrip detail="OCR runs entirely in this browser; the engine file downloads once from a CDN, and your images and scans never leave your device. Your languages and preprocessing toggles stay in this browser (sow-ocr-settings-v1); your documents and their text never do." />
     </div>
   )
 }

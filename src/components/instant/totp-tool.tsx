@@ -85,7 +85,7 @@ interface Base32Err {
 function base32Decode(raw: string): Base32Ok | Base32Err {
   // Tolerate the ways secrets travel: whitespace, dashes, lowercase, padding.
   const clean = raw.toUpperCase().replace(/[\s-]/g, '').replace(/=+$/, '')
-  if (clean.length === 0) return { ok: false, error: 'empty — no base32 characters found' }
+  if (clean.length === 0) return { ok: false, error: 'empty: no base32 characters found' }
   const out: number[] = []
   let bits = 0
   let value = 0
@@ -196,11 +196,11 @@ function parseEntry(raw: string, defaults: TotpSettings): ParseResult {
     return {
       ok: false,
       error:
-        'this is an HOTP URI (counter-based). This page does RFC 6238 time-based codes only — the two schemes share truncation but not the counter.',
+        'this is an HOTP URI (counter-based). This page does RFC 6238 time-based codes only; the two schemes share truncation but not the counter.',
     }
   }
   if (type.toLowerCase() !== 'totp') {
-    return { ok: false, error: `unknown otpauth type “${type}” — expected totp` }
+    return { ok: false, error: `unknown otpauth type “${type}” (expected totp)` }
   }
 
   let issuer = ''
@@ -245,7 +245,7 @@ function parseEntry(raw: string, defaults: TotpSettings): ParseResult {
   if (digitsParam) {
     const d = Number(digitsParam)
     if (d !== 6 && d !== 8) {
-      return { ok: false, error: `digits=${digitsParam} — this page generates 6- or 8-digit codes only` }
+      return { ok: false, error: `digits=${digitsParam}. This page generates 6- or 8-digit codes only` }
     }
     digits = d
     fromUri = true
@@ -408,17 +408,17 @@ export function TotpTool() {
     const good = parsed.filter((r): r is Extract<ParseResult, { ok: true }> => r.ok)
     const bad = parsed.filter((r): r is Extract<ParseResult, { ok: false }> => !r.ok)
     if (good.length === 0) {
-      setParseError(bad.map((r) => r.error).join(' · '))
+      setParseError(bad.map((r) => r.error).join(', '))
       return
     }
     if (accounts.length + good.length > ACCOUNT_CAP) {
-      setParseError(`That would exceed ${ACCOUNT_CAP} accounts — remove one first.`)
+      setParseError(`That would exceed ${ACCOUNT_CAP} accounts. Remove one first.`)
       return
     }
     setAccounts((prev) => [...prev, ...good.map((r) => r.account)])
     setSelectedId(good[good.length - 1].account.id)
     setInput('')
-    if (bad.length > 0) setParseError(bad.map((r) => r.error).join(' · '))
+    if (bad.length > 0) setParseError(bad.map((r) => r.error).join(', '))
   }
 
   function removeAccount(id: string) {
@@ -449,7 +449,7 @@ export function TotpTool() {
       return
     }
     if (accounts.length + 1 > ACCOUNT_CAP) {
-      setParseError(`That would exceed ${ACCOUNT_CAP} accounts — remove one first.`)
+      setParseError(`That would exceed ${ACCOUNT_CAP} accounts. Remove one first.`)
       return
     }
     setAccounts((prev) => [...prev, parsed.account])
@@ -487,7 +487,7 @@ export function TotpTool() {
           color: { dark: '#000000', light: '#ffffff' },
         }),
       )
-      .catch(() => setQrError('Could not draw the QR — the URI may be too long.'))
+      .catch(() => setQrError('Could not draw the QR; the URI may be too long.'))
   }, [selected])
 
   const selCode = selected ? codes[selected.id] : undefined
@@ -507,13 +507,13 @@ export function TotpTool() {
           data-testid="totp-secret"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={'otpauth://totp/Issuer:you@example.com?secret=GEZDGNBVGY3TQOJQ…\n—or just the secret: GEZDGNBVGY3TQOJQ'}
+          placeholder={'otpauth://totp/Issuer:you@example.com?secret=GEZDGNBVGY3TQOJQ…\nOr just the secret: GEZDGNBVGY3TQOJQ'}
           className="mt-2 min-h-20 max-h-40 overflow-y-auto font-mono text-sm"
           spellCheck={false}
           autoComplete="off"
         />
         <p className="mt-1.5 text-xs text-muted-foreground">
-          Multiple lines add multiple accounts at once. Spaces, dashes and lowercase are fine —
+          Multiple lines add multiple accounts at once. Spaces, dashes and lowercase are fine;
           they are stripped before decoding.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -534,7 +534,7 @@ export function TotpTool() {
 
       {accounts.length === 0 && (
         <div className="rounded-xl border border-dashed bg-muted/30 p-6 text-center text-sm text-muted-foreground">
-          No accounts in this session yet. Everything is computed here — an authenticator app on
+          No accounts in this session yet. Everything is computed here. An authenticator app on
           another device shows the same numbers for the same secret.
         </div>
       )}
@@ -549,7 +549,7 @@ export function TotpTool() {
                 {accountName(selected)}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                {selected.algorithm} · {selected.digits} digits · every {selected.period} s
+                {selected.algorithm}, {selected.digits} digits, every {selected.period} s
                 {selected.fromUri ? ' (from the URI)' : ''}
               </p>
             </div>
@@ -561,7 +561,7 @@ export function TotpTool() {
 
           <p
             data-testid="totp-code"
-            className="mt-4 font-mono text-5xl font-bold tracking-wider tabular-nums sm:text-6xl"
+            className="mt-4 font-mono text-5xl font-bold tabular-nums sm:text-6xl"
             aria-label={`Current code ${selCode.code}`}
           >
             {formatCode(selCode.code)}
@@ -576,8 +576,8 @@ export function TotpTool() {
             </div>
             <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-muted">
               <div
-                className="h-full rounded-full bg-primary transition-[width] duration-200 ease-linear"
-                style={{ width: `${(selSecondsLeft / selected.period) * 100}%` }}
+                className="h-full w-full origin-left rounded-full bg-primary transition-transform duration-200 ease-linear motion-reduce:transition-none"
+                style={{ transform: `scaleX(${selSecondsLeft / selected.period})` }}
               />
             </div>
           </div>
@@ -630,7 +630,7 @@ export function TotpTool() {
               ))}
             </div>
             <p className="text-xs text-muted-foreground">
-              Changing these recomputes with the same secret — a server expects its own values, so
+              Changing these recomputes with the same secret. A server expects its own values, so
               match the enrollment QR if one exists.
             </p>
           </div>
@@ -642,7 +642,7 @@ export function TotpTool() {
         <div className="rounded-xl border bg-card">
           <div className="flex items-center justify-between border-b px-4 py-3">
             <p className="text-sm font-semibold">Accounts in this session</p>
-            <p className="text-xs text-muted-foreground">{accounts.length} loaded — click one to feature it</p>
+            <p className="text-xs text-muted-foreground">{accounts.length} loaded. Click one to feature it</p>
           </div>
           <ul data-testid="totp-accounts" className="max-h-96 divide-y overflow-y-auto">
             {accounts.map((acc, i) => {
@@ -662,7 +662,7 @@ export function TotpTool() {
                         {accountName(acc)}
                       </p>
                       <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                        {entry ? formatCode(entry.code) : 'computing…'} · {acc.algorithm} · {acc.period}s
+                        {entry ? formatCode(entry.code) : 'computing…'}, {acc.algorithm}, {acc.period}s
                       </p>
                       <div className="mt-1.5 h-1 w-full max-w-48 overflow-hidden rounded-full bg-muted" aria-hidden="true">
                         <div
@@ -703,14 +703,14 @@ export function TotpTool() {
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Scanning this adds the account to any authenticator app. Showing your secret as a
-                QR — anyone who sees it, or photographs it, can generate your codes. Show it only
+                QR: anyone who sees it, or photographs it, can generate your codes. Show it only
                 to the device you are enrolling.
               </p>
               <p className="mt-2 break-all rounded-lg border bg-muted/40 p-2 font-mono text-xs" aria-label="The enrollment URI in plain text">
                 {otpauthUri(selected)}
               </p>
               <p className="mt-2 text-xs text-muted-foreground">
-                Secret: <span className="font-mono">{base32Grouped(selected.secretB32)}</span> —
+                Secret: <span className="font-mono">{base32Grouped(selected.secretB32)}</span>,
                 the plain bytes, in case your app wants the raw string.
               </p>
               {qrError && (
@@ -728,11 +728,11 @@ export function TotpTool() {
       <p className="text-xs leading-relaxed text-muted-foreground">
         <Timer className="mr-1 inline size-3.5 align-[-2px]" aria-hidden="true" />
         These codes assume this device&rsquo;s clock is right. If a server rejects them while the
-        math is faithful, the usual culprit is clock drift — authenticator apps correct for it; a
+        math is faithful, the usual culprit is clock drift. Authenticator apps correct for it; a
         web page cannot.
       </p>
 
-      <PrivacyStrip detail="Every code is computed in this tab with the browser's WebCrypto engine — the secrets live in component state only, and nothing here is saved: a reload wipes every account. Only your digits and period defaults persist (sow-totp-settings-v1)." />
+      <PrivacyStrip detail="Every code is computed in this tab with the browser's WebCrypto engine; the secrets live in component state only, and nothing here is saved: a reload wipes every account. Only your digits and period defaults persist (sow-totp-settings-v1)." />
     </div>
   )
 }

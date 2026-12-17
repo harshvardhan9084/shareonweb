@@ -89,7 +89,7 @@ function ToolHeader({ app }: { app: AppDef }) {
         <div className="flex flex-wrap items-center gap-3">
           <span className="hidden items-center gap-1.5 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground lg:flex">
             <BrandMark className="size-3.5" variant="mono" aria-hidden="true" />
-            Instant — no session, no code
+            Instant: no session, no code
           </span>
           {/* Q2 embeds line: a one-click Copy embed beside Pin/Share, only on
               the tools /embed/<id> actually serves (the rule above). Same
@@ -110,7 +110,7 @@ function ToolHeader({ app }: { app: AppDef }) {
                 // copyWithFeedback toasts the house failure line itself when
                 // the clipboard refuses, so success is the only extra toast.
                 if (await copyWithFeedback(snippet)) {
-                  toast.success('Embed code copied — paste it into any page or CMS.')
+                  toast.success('Embed code copied. Paste it into any page or CMS.')
                 }
               }}
             >
@@ -127,7 +127,7 @@ function ToolHeader({ app }: { app: AppDef }) {
           full context for whoever (human or AI) lands here. */}
       <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
         <BrandMark className="size-3" aria-hidden="true" />
-        <span>Part of ShareOnWeb — {SITE_TAGLINE} Built by Harsh Vardhan.</span>
+        <span>Part of ShareOnWeb. {SITE_TAGLINE} Built by Harsh Vardhan.</span>
       </p>
     </header>
   )
@@ -306,20 +306,20 @@ export function InstantSurface({ appId }: { appId: string }) {
               </p>
             ) : app.serverAssisted ? (
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                The tool itself runs in this browser tab — file reading included. The one honest
+                The tool itself runs in this browser tab, file reading included. The one honest
                 exception is the AI answer: your text is sent to the AI provider once, used to build
                 the reply, and never stored. No logs, no database.
               </p>
             ) : app.ai ? (
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {app.name} runs entirely in this browser tab — your files are processed on
+                {app.name} runs entirely in this browser tab; your files are processed on
                 your device and never upload. The one thing that travels is the model
                 itself, fetched once from the vendor CDN so the work can happen here.
               </p>
             ) : (
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 {app.name} runs entirely in this browser tab. Your files are processed on your
-                device and never touch a server — there is no upload step to trust, because there
+                device and never touch a server: there is no upload step to trust, because there
                 is no upload.
               </p>
             )}
@@ -349,7 +349,7 @@ export function InstantSurface({ appId }: { appId: string }) {
         </h2>
         <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
           Paste this anywhere an iframe works. Your visitors use the tool right
-          there — still on their own device, still account-free — with a small
+          there (still on their own device, still account-free) with a small
           badge linking back here.
         </p>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -374,7 +374,7 @@ export function InstantSurface({ appId }: { appId: string }) {
               } else {
                 snippetRef.current?.focus()
                 snippetRef.current?.select()
-                toast.error('Copy failed — the snippet is selected; press Ctrl/Cmd+C to copy it.')
+                toast.error('Copy failed. The snippet is selected; press Ctrl/Cmd+C to copy it.')
               }
             }}
           >
@@ -392,7 +392,7 @@ export function InstantSurface({ appId }: { appId: string }) {
           same-theme siblings and the reads, identical to the session tools. */}
       <div className="mt-12 border-t pt-2">
         <RelatedBox
-          title={`Similar tools — more in ${getCategory(app.category).label}`}
+          title={`Similar tools: more in ${getCategory(app.category).label}`}
           links={similarTools}
           columns={3}
         />

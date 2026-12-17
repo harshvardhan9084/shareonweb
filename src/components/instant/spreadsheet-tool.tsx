@@ -105,7 +105,7 @@ function makeDemoSheets(): Sheet[] {
   const notes: string[][] = [
     ['Welcome to Spreadsheet Studio'],
     ['This demo is live: the Amount column is =Qty*Price formulas.'],
-    ['Open your own .xlsx, .xls or .csv above — it never leaves this tab.'],
+    ['Open your own .xlsx, .xls or .csv above; it never leaves this tab.'],
     ['Click a column letter to sort; try the pivot and find-and-replace below.'],
   ]
   return [
@@ -813,7 +813,7 @@ export function SpreadsheetTool() {
     const n = Math.max(comp.usedCols, 1)
     return Array.from({ length: n }, (_, c) => {
       const v0 = comp.vals[0]?.[c]
-      const hint = typeof v0 === 'string' && v0 !== '' ? ` — ${v0.slice(0, 18)}` : ''
+      const hint = typeof v0 === 'string' && v0 !== '' ? `: ${v0.slice(0, 18)}` : ''
       return { value: String(c), label: `${colLabel(c)}${hint}` }
     })
   }, [comp])
@@ -976,7 +976,7 @@ export function SpreadsheetTool() {
     setUseRegex(false)
     setReplaceNote(null)
     setFileErr(null)
-    showFlash('Demo budget restored — every formula recalculated in this tab.')
+    showFlash('Demo budget restored; every formula recalculated in this tab.')
   }
 
   const openFiles = async (files: File[]) => {
@@ -1005,14 +1005,14 @@ export function SpreadsheetTool() {
       setReplaceNote(null)
       const first = computeSheetValues(next[0].cells)
       const trimNote = next.some((s) => s.trimmed)
-        ? ' — trimmed to the first 26 columns × 2000 rows'
+        ? ', trimmed to the first 26 columns × 2000 rows'
         : ''
       showFlash(
         `Opened ${file.name}: ${next.length} sheet(s), first sheet ${first.usedRows} rows × ${first.usedCols} cols${trimNote}`,
       )
     } catch (e) {
       setFileErr(
-        `Could not read ${file.name} — ${e instanceof Error ? e.message : 'unknown format'}. This tool opens .xlsx, .xls and .csv files.`,
+        `Could not read ${file.name}: ${e instanceof Error ? e.message : 'unknown format'}. This tool opens .xlsx, .xls and .csv files.`,
       )
     }
   }
@@ -1033,9 +1033,9 @@ export function SpreadsheetTool() {
         new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
         'spreadsheet-studio.xlsx',
       )
-      showFlash('Exported spreadsheet-studio.xlsx — formulas carry over as formulas.')
+      showFlash('Exported spreadsheet-studio.xlsx; formulas carry over as formulas.')
     } catch (e) {
-      setFileErr(`Export failed — ${e instanceof Error ? e.message : 'unknown error'}`)
+      setFileErr(`Export failed: ${e instanceof Error ? e.message : 'unknown error'}`)
     } finally {
       setExporting(false)
     }
@@ -1053,7 +1053,7 @@ export function SpreadsheetTool() {
     const text = lines.join('\r\n') + '\r\n'
     // BOM first, so Excel opens the CSV as UTF-8 and non-ASCII cells read cleanly
     downloadBlob(new Blob(['\uFEFF' + text], { type: 'text/csv;charset=utf-8' }), `${cleanSheetName(sheet.name, activeIdx)}.csv`)
-    showFlash(`Exported ${sheet.name} as CSV — formulas were written as their computed values.`)
+    showFlash(`Exported ${sheet.name} as CSV. Formulas were written as their computed values.`)
   }
 
   const replaceAll = () => {
@@ -1109,7 +1109,7 @@ export function SpreadsheetTool() {
         data-testid="spreadsheet-dropzone"
         role="button"
         tabIndex={0}
-        aria-label="Drop a spreadsheet file or choose one — files open in this tab and never upload"
+        aria-label="Drop a spreadsheet file or choose one; files open in this tab and never upload"
         onClick={() => fileInputRef.current?.click()}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -1149,9 +1149,9 @@ export function SpreadsheetTool() {
         )}
       >
         <Upload className="size-5 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
-        <p className="text-sm font-medium">Drop a spreadsheet, or pick one — it opens in this tab and never uploads</p>
+        <p className="text-sm font-medium">Drop a spreadsheet, or pick one. It opens in this tab and never uploads</p>
         <p className="max-w-[62ch] text-xs leading-relaxed text-muted-foreground">
-          .xlsx · .xls · .csv, parsed here with SheetJS. Every sheet becomes a tab; files are trimmed to 26 columns ×
+          .xlsx, .xls and .csv, parsed here with SheetJS. Every sheet becomes a tab; files are trimmed to 26 columns ×
           2000 rows. Formulas come in as text and are recalculated locally.
         </p>
         <Button
@@ -1205,8 +1205,8 @@ export function SpreadsheetTool() {
           ))}
         </div>
         <p className="text-xs text-muted-foreground">
-          {sheet.name} · {comp.usedRows} rows × {comp.usedCols} cols
-          {sheet.trimmed ? ' — trimmed to fit' : ''} · engine{' '}
+          {sheet.name}: {comp.usedRows} rows × {comp.usedCols} cols
+          {sheet.trimmed ? ', trimmed to fit' : ''}. Engine{' '}
           {enginesReady ? 'ready, everything runs in this tab' : 'warming…'}
         </p>
       </div>
@@ -1222,9 +1222,9 @@ export function SpreadsheetTool() {
         </span>
         <Input
           data-testid="spreadsheet-formula-bar"
-          aria-label="Formula bar — raw stored content of the selected cell"
+          aria-label="Formula bar: raw stored content of the selected cell"
           value={edit ? (draft ?? '') : rawOfSel}
-          placeholder="Type a value or =SUM(A1:A5) — Enter commits, Escape cancels"
+          placeholder="Type a value or =SUM(A1:A5). Enter commits, Escape cancels"
           spellCheck={false}
           onChange={(e) => {
             const v = e.target.value
@@ -1324,10 +1324,10 @@ export function SpreadsheetTool() {
       {/* ------------------------------------------------------------ grid */}
       <div className="rounded-xl border bg-card p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold">Grid — {sheet.name}</h2>
+          <h2 className="text-sm font-semibold">Grid: {sheet.name}</h2>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <p className="text-xs text-muted-foreground">
-              click selects · double-click or Enter edits · arrows move · Delete clears
+              Click selects, double-click or Enter edits, arrows move, Delete clears
             </p>
             <div className="flex items-center gap-2">
               <Label htmlFor="ss-decimals" className="text-xs text-muted-foreground">Decimals</Label>
@@ -1349,7 +1349,7 @@ export function SpreadsheetTool() {
         <div
           ref={gridRef}
           data-testid="spreadsheet-grid"
-          aria-label={`Sheet ${sheet.name} — ${rowCount} rows by ${displayCols} columns, ${Math.min(visibleRows, rowCount)} rendered`}
+          aria-label={`Sheet ${sheet.name}: ${rowCount} rows by ${displayCols} columns, ${Math.min(visibleRows, rowCount)} rendered`}
           tabIndex={0}
           onKeyDown={gridKeyDown}
           className="ss-scroll max-h-[26rem] overflow-auto rounded-lg border focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-600"
@@ -1379,12 +1379,12 @@ export function SpreadsheetTool() {
                         type="button"
                         data-testid="spreadsheet-sort-trigger"
                         onClick={() => sortColumn(c)}
-                        title={`Sort by column ${colLabel(c)} — ascending first, descending on second click. Sort moves values; formula refs are not rewritten.`}
+                        title={`Sort by column ${colLabel(c)}: ascending first, descending on second click. Sort moves values; formula refs are not rewritten.`}
                         aria-label={`Sort column ${colLabel(c)}, currently ${
                           sortState === 'asc' ? 'ascending' : sortState === 'desc' ? 'descending' : 'unsorted'
                         }. Sort moves values; formula refs are not rewritten.`}
                         className={cn(
-                          'flex h-10 w-full min-w-28 items-center justify-between gap-1 px-2.5 text-xs font-semibold tracking-wide transition-colors hover:bg-muted-foreground/10',
+                          'flex h-10 w-full min-w-28 items-center justify-between gap-1 px-2.5 text-xs font-semibold transition-colors hover:bg-muted-foreground/10',
                           sortState ? 'text-emerald-700 dark:text-emerald-300' : 'text-foreground/80',
                         )}
                       >
@@ -1473,7 +1473,7 @@ export function SpreadsheetTool() {
         {visibleRows < rowCount && (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-muted-foreground">
-              Showing {Math.min(visibleRows, rowCount)} of {rowCount} rows — rendered in chunks so a 2000-row sheet
+              Showing {Math.min(visibleRows, rowCount)} of {rowCount} rows; rendered in chunks so a 2000-row sheet
               stays smooth.
             </p>
             <Button
@@ -1489,7 +1489,7 @@ export function SpreadsheetTool() {
         )}
         <div className="mt-3 space-y-1 text-xs leading-relaxed text-muted-foreground">
           <p>
-            Lite formula engine — supports SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, ROUND, ABS, cell refs like A1,
+            Lite formula engine: supports SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, ROUND, ABS, cell refs like A1,
             ranges like A1:B5 inside functions, unary minus, parentheses and arithmetic with + - * / ^. Not a full
             Excel engine: no IF, no text or date functions, no cross-sheet references.
           </p>
@@ -1498,7 +1498,7 @@ export function SpreadsheetTool() {
             (self-reference), #ERR! (unparseable), #VALUE! (text in arithmetic), #DIV/0! (division by zero).
           </p>
           <p>
-            The Decimals choice only changes what the grid, column stats and pivot display — grouping keys and the
+            The Decimals choice only changes what the grid, column stats and pivot display; grouping keys and the
             CSV export always carry full precision. It persists in this browser (sow-spreadsheet-settings-v1); the
             sheet content itself is session-only and is never written to storage.
           </p>
@@ -1578,7 +1578,7 @@ export function SpreadsheetTool() {
                     <thead>
                       <tr className="bg-muted/60">
                         <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-muted-foreground">
-                          {colLabel(pvGroupE)} — group
+                          {colLabel(pvGroupE)} (group)
                         </th>
                         <th scope="col" className="px-3 py-2 text-right text-xs font-semibold text-muted-foreground">
                           {AGG_LABEL[pvAgg]} of {colLabel(pvValueE)}
@@ -1598,7 +1598,7 @@ export function SpreadsheetTool() {
                   </table>
                 </div>
               ) : (
-                <p className="text-xs text-muted-foreground">Nothing to group yet — the used range is empty.</p>
+                <p className="text-xs text-muted-foreground">Nothing to group yet. The used range is empty.</p>
               )}
               {pivot.length > 200 && (
                 <p className="text-xs text-muted-foreground">
@@ -1686,11 +1686,11 @@ export function SpreadsheetTool() {
                 )}
               >
                 {findState.error
-                  ? `Invalid pattern — ${findState.error}`
+                  ? `Invalid pattern: ${findState.error}`
                   : (replaceNote ??
                     (findText
                       ? `${findState.cellCount} cell(s) match · ${findState.hits} occurrence(s) in the active sheet`
-                      : 'Type to search the active sheet. Matching runs against stored text — a formula cell matches its formula, not its result.'))}
+                      : 'Type to search the active sheet. Matching runs against stored text: a formula cell matches its formula, not its result.'))}
               </p>
             </CollapsibleContent>
           </div>
@@ -1699,7 +1699,7 @@ export function SpreadsheetTool() {
 
       {/* ----------------------------------------------------------- footer */}
       <div className="border-t pt-2">
-        <PrivacyStrip detail="Everything runs in this tab — parsing, formulas and export included. Nothing uploads. The sheet content is session-only; the only thing persisted is the Decimals display preference (sow-spreadsheet-settings-v1)." />
+        <PrivacyStrip detail="Everything runs in this tab: parsing, formulas and export included. Nothing uploads. The sheet content is session-only; the only thing persisted is the Decimals display preference (sow-spreadsheet-settings-v1)." />
       </div>
     </div>
   )

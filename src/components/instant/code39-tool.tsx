@@ -160,9 +160,9 @@ export function Code39Tool() {
 
   const validationError = useMemo(() => {
     if (!text || invalidChars.length === 0) return null
-    if (lowercaseOnly) return 'Code 39 reads capitals — lowercase letters are not in the 43-character alphabet.'
+    if (lowercaseOnly) return 'Code 39 reads capitals; lowercase letters are not in the 43-character alphabet.'
     const list = invalidChars.map(({ ch, pos }) => `position ${pos}: '${ch}'`).join(', ')
-    return `${list} — ${CODE39_RULE}`
+    return `${list}: ${CODE39_RULE}`
   }, [text, invalidChars, lowercaseOnly])
 
   // The engine panel only shows for inputs that passed pre-validation.
@@ -229,9 +229,9 @@ export function Code39Tool() {
       bwipjs.toCanvas(c, buildOpts(exportPx))
       const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/png'))
       if (blob) downloadBlob(blob, `code39-${exportPx}x.png`)
-      else toast.error('Could not encode the PNG — try again.')
+      else toast.error('Could not encode the PNG; try again.')
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'The export failed — see the error panel.')
+      toast.error(err instanceof Error ? err.message : 'The export failed. See the error panel.')
     } finally {
       setExportBusy(false)
     }
@@ -246,7 +246,7 @@ export function Code39Tool() {
       const svg = bwipjs.toSVG(buildOpts(exportPx))
       downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `code39-${exportPx}x.svg`)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'The export failed — see the error panel.')
+      toast.error(err instanceof Error ? err.message : 'The export failed. See the error panel.')
     } finally {
       setExportBusy(false)
     }
@@ -255,7 +255,7 @@ export function Code39Tool() {
   const appliedOpts = useMemo(() => {
     const parts = [`bcid code39`, `scale ${scale}`, `padding ${scale * QUIET_ZONE_MODULES}`, `height ${height}`]
     if (showText) parts.push(`includetext`)
-    return parts.join(' · ')
+    return parts.join(', ')
   }, [scale, height, showText])
 
   return (
@@ -297,7 +297,7 @@ export function Code39Tool() {
       <div className="rounded-xl border bg-card p-4 sm:p-5">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <Label htmlFor="code39-scale">Bar scale — {scale} px</Label>
+            <Label htmlFor="code39-scale">Bar scale: {scale} px</Label>
             <Slider
               id="code39-scale"
               min={2}
@@ -310,7 +310,7 @@ export function Code39Tool() {
             />
           </div>
           <div>
-            <Label htmlFor="code39-height">Bar height — {height} modules</Label>
+            <Label htmlFor="code39-height">Bar height: {height} modules</Label>
             <Slider
               id="code39-height"
               min={6}
@@ -331,7 +331,7 @@ export function Code39Tool() {
               <SelectContent>
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                   <SelectItem key={n} value={String(n)}>
-                    {n}x — {n} px per module
+                    {n}x ({n} px per module)
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -388,7 +388,7 @@ export function Code39Tool() {
         {lowContrast && (
           <p className="mt-3 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
             <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            Contrast {contrast.toFixed(2)}:1 — below 3:1 scanners may fail to tell the bars apart. Dark bars on a light
+            Contrast {contrast.toFixed(2)}:1; below 3:1 scanners may fail to tell the bars apart. Dark bars on a light
             background is the safe pair.
           </p>
         )}
@@ -448,13 +448,13 @@ export function Code39Tool() {
       </div>
 
       <p className="text-sm leading-relaxed text-muted-foreground">
-        Code 39 is the 43-character workhorse of asset tags, library cards, visitor badges and inventory slips — anywhere
+        Code 39 is the 43-character workhorse of asset tags, library cards, visitor badges and inventory slips: anywhere
         a plain 1D scanner has to read a short label off a shelf or a chassis. Full-ASCII mode (which escapes lowercase
         letters and control characters into symbol pairs) is deliberately not offered here: it only decodes on readers
         configured for escape pairs, and a code that scans only sometimes is worse than no code.
       </p>
 
-      <PrivacyStrip detail="The bars are drawn in this tab by the bundled bwip-js engine — no account, no lookup service, nothing sent anywhere; the SVG export is true vector. Your style choices persist in this browser (sow-code39-settings-v1); the label you type is not stored and never leaves the tab." />
+      <PrivacyStrip detail="The bars are drawn in this tab by the bundled bwip-js engine: no account, no lookup service, nothing sent anywhere; the SVG export is true vector. Your style choices persist in this browser (sow-code39-settings-v1); the label you type is not stored and never leaves the tab." />
     </div>
   )
 }

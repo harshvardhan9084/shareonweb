@@ -600,13 +600,13 @@ export function DiscoverView() {
                 )}
                 {focused && query.trim() && results.length === 0 && (
                   <div role="status" className="absolute inset-x-0 top-full z-30 mt-2 rounded-xl border bg-popover p-4 text-left text-sm text-muted-foreground shadow-sm">
-                    Nothing matches “{query}” yet — I add tools around what people
+                    Nothing matches “{query}” yet. I add tools around what people
                     actually search for. Try “send photos”, “draw together” or “poll”.
                   </div>
                 )}
               </div>
               <p className="mt-3 text-sm text-muted-foreground">
-                Try “send photos”, “compress images” or “poll the room” — or browse the shelf below.
+                Try “send photos”, “compress images” or “poll the room”, or browse the shelf below.
               </p>
 
               {/* R17 search-SEO mesh: every chip is a real /search/<q> page —
@@ -690,7 +690,7 @@ export function DiscoverView() {
                 )}
                 <button
                   onClick={() => openJoin('', true)}
-                  className="inline-flex h-12 items-center self-center rounded-full border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none lg:h-10 lg:w-full lg:justify-center"
+                  className="inline-flex h-12 items-center self-center rounded-full px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none lg:h-10 lg:w-full lg:justify-center"
                 >
                   {t.home.orScanQr}
                 </button>
@@ -845,7 +845,7 @@ export function DiscoverView() {
                 silently) and gains a right-edge fade marking the cut-off
                 card; the cards match the catalog grid's 273px column. */}
             <div className="relative mt-3.5 after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-14 after:bg-gradient-to-l after:from-background after:to-transparent after:content-['']">
-              <ul className="flex gap-2.5 overflow-x-auto pb-1.5 [&>li]:w-[273px] [&>li]:shrink-0">
+              <ul className="flex gap-2.5 overflow-x-auto pb-1.5 pr-0.5 [&>li]:w-[273px] [&>li]:shrink-0">
                 {MOOD_ROW_APPS.map((app) => (
                   <ToolCard key={app.id} app={app} openApp={openApp} />
                 ))}
@@ -917,7 +917,7 @@ export function DiscoverView() {
             {HOME_FAQS.map((f) => (
               <li key={f.q} className="border-t border-border py-5 last:border-b">
                 <h3 className="text-[15px] font-semibold leading-snug sm:text-base">{f.q}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+                <p className="mt-2 max-w-[62ch] text-pretty text-sm leading-relaxed text-muted-foreground">{f.a}</p>
               </li>
             ))}
           </ul>

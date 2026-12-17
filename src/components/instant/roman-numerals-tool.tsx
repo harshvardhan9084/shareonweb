@@ -173,9 +173,9 @@ function diagnoseRoman(t: string): string {
     const vb = LETTER_VALUES[b] ?? 0
     if (va < vb && !SUBTRACTIVE.includes(a + b)) {
       if (a in MAY_SUBTRACT_FROM) {
-        return `“${a}${b}” is not a subtractive pair — ${a} may only subtract from ${MAY_SUBTRACT_FROM[a]}.`
+        return `“${a}${b}” is not a subtractive pair. ${a} may only subtract from ${MAY_SUBTRACT_FROM[a]}.`
       }
-      return `“${a}${b}” is not a subtractive pair — ${a} never subtracts.`
+      return `“${a}${b}” is not a subtractive pair. ${a} never subtracts.`
     }
   }
   // 2. V, L and D repeated.
@@ -183,7 +183,7 @@ function diagnoseRoman(t: string): string {
   for (const ch of t) counts.set(ch, (counts.get(ch) ?? 0) + 1)
   for (const ch of ['V', 'L', 'D']) {
     if ((counts.get(ch) ?? 0) > 1) {
-      return `“${ch}” appears ${(counts.get(ch) ?? 0)} times — V, L and D never repeat; each stands alone.`
+      return `“${ch}” appears ${(counts.get(ch) ?? 0)} times. V, L and D never repeat; each stands alone.`
     }
   }
   // 3. A run of four or more identical letters.
@@ -196,7 +196,7 @@ function diagnoseRoman(t: string): string {
       runLen = 1
     }
     if (runLen > 3) {
-      return `“${runCh.repeat(runLen)}” — ${runCh} repeats ${runLen} times in a row; I, X, C and M run at most three times.`
+      return `“${runCh.repeat(runLen)}”: ${runCh} repeats ${runLen} times in a row; I, X, C and M run at most three times.`
     }
   }
   // 4. A letter that subtracts repeated: the run ending just before a larger
@@ -209,7 +209,7 @@ function diagnoseRoman(t: string): string {
       while (start > 0 && t[start - 1] === a) start -= 1
       const run = t.slice(start, i + 1)
       if (run.length > 1) {
-        return `“${run}” before “${b}” — the letter that subtracts cannot repeat; a single I, X or C does the subtracting.`
+        return `“${run}” before “${b}”. The letter that subtracts cannot repeat; a single I, X or C does the subtracting.`
       }
     }
   }
@@ -217,11 +217,11 @@ function diagnoseRoman(t: string): string {
   for (const pair of SUBTRACTIVE) {
     const hits = t.split(pair).length - 1
     if (hits > 1) {
-      return `“${pair}” appears ${hits} times — a subtractive pair is used at most once.`
+      return `“${pair}” appears ${hits} times. A subtractive pair is used at most once.`
     }
   }
   // 6. Everything else is an ordering problem.
-  return `“${t}” does not follow the classical order — each place appears once, in descending shapes: M; CM, CD, D, C; XC, XL, L, X; IX, IV, V, I.`
+  return `“${t}” does not follow the classical order. Each place appears once, in descending shapes: M; CM, CD, D, C; XC, XL, L, X; IX, IV, V, I.`
 }
 
 // ------------------------------------------------------------ conversion ---
@@ -258,7 +258,7 @@ function convertNumber(raw: string, forced: boolean): ConvResult {
   }
   if (!/^[0-9]+$/.test(t)) {
     if (forced && /^[IVXLCDM]+$/i.test(t)) {
-      return { kind: 'error', why: `“${t}” is already a Roman numeral — switch the direction to Roman → Number.` }
+      return { kind: 'error', why: `“${t}” is already a Roman numeral. Switch the direction to Roman → Number.` }
     }
     return {
       kind: 'error',
@@ -296,11 +296,11 @@ function convertRoman(raw: string, forced: boolean): ConvResult {
   const bad = t.match(/[^IVXLCDM]/)
   if (bad) {
     if (forced && /^[0-9]+$/.test(t)) {
-      return { kind: 'error', why: `“${t}” is already a number — switch the direction to Number → Roman.` }
+      return { kind: 'error', why: `“${t}” is already a number. Switch the direction to Number → Roman.` }
     }
     return {
       kind: 'error',
-      why: `“${bad[0]}” is not a Roman numeral character — the alphabet is I, V, X, L, C, D, M.`,
+      why: `“${bad[0]}” is not a Roman numeral character. The alphabet is I, V, X, L, C, D, M.`,
     }
   }
   if (!ROMAN_GRAMMAR.test(t)) {
@@ -330,7 +330,7 @@ function convertLine(raw: string, mode: ModeSetting, forced: boolean): ConvResul
   if (kind === 'mixed') {
     return {
       kind: 'idle',
-      why: `“${raw.trim()}” mixes the two alphabets — this takes all digits (number → Roman) or Roman letters only (Roman → number).`,
+      why: `“${raw.trim()}” mixes the two alphabets. This takes all digits (number → Roman) or Roman letters only (Roman → number).`,
     }
   }
   return { kind: 'idle', why: 'Type a number or a Roman numeral — the conversion appears here as you type.' }
@@ -434,7 +434,7 @@ export function RomanNumeralsTool() {
             aria-label="Batch mode — convert a list, one value per line"
           />
           <Label htmlFor="roman-batch-toggle" className="text-sm font-normal">
-            Batch mode — one value per line
+            Batch mode: one value per line
           </Label>
         </span>
         <div className="ml-auto flex items-center gap-2">
@@ -453,7 +453,7 @@ export function RomanNumeralsTool() {
         <div className="space-y-4">
           <div>
             <div className="mb-1.5 flex items-center gap-1">
-              <Label htmlFor="roman-batch-textarea">Batch list — one number or numeral per line</Label>
+              <Label htmlFor="roman-batch-textarea">Batch list: one number or numeral per line</Label>
               <PasteButton target="the batch list" onPaste={setList} />
             </div>
             <Textarea
@@ -471,7 +471,7 @@ export function RomanNumeralsTool() {
             <p className="text-xs font-medium text-muted-foreground" role="status" aria-live="polite">
               {batchRows.length === 0
                 ? 'the table fills in as you type — blank lines are skipped, and every line auto-detects its direction'
-                : `${batchRows.length} line${batchRows.length === 1 ? '' : 's'} — ${okCount} converted${errCount > 0 ? `, ${errCount} refused with the reason named` : ''}`}
+                : `${batchRows.length} line${batchRows.length === 1 ? '' : 's'}: ${okCount} converted${errCount > 0 ? `, ${errCount} refused with the reason named` : ''}`}
             </p>
             <div className="max-h-96 overflow-y-auto rounded-xl border bg-card pr-1" data-testid="roman-batch-table">
               <Table>
@@ -501,7 +501,7 @@ export function RomanNumeralsTool() {
           <div className="space-y-4">
             <div>
               <div className="mb-1.5 flex items-center gap-1">
-                <Label htmlFor="roman-input">Input — a number or a numeral, either direction</Label>
+                <Label htmlFor="roman-input">Input: a number or a numeral, either direction</Label>
                 <PasteButton target="the roman converter" onPaste={setSingle} />
               </div>
               <Input
@@ -509,7 +509,7 @@ export function RomanNumeralsTool() {
                 data-testid="roman-input"
                 value={text}
                 onChange={(e) => setSingle(e.target.value)}
-                placeholder="Try 1994 or MCMXCIV — the direction auto-detects."
+                placeholder="Try 1994 or MCMXCIV. The direction auto-detects."
                 autoComplete="off"
                 spellCheck={false}
                 aria-label="Number or Roman numeral to convert"
@@ -525,15 +525,15 @@ export function RomanNumeralsTool() {
       )}
 
       <p className="text-xs leading-relaxed text-muted-foreground" data-testid="roman-footnote">
-        Both directions stop at 3999 (MMMCMXCIX) — there is no zero, and larger values need the vinculum (a bar over
+        Both directions stop at 3999 (MMMCMXCIX). There is no zero, and larger values need the vinculum (a bar over
         the numeral) that plain text cannot carry, so they are refused instead of faked. Parsing is strict, never
         lenient: V, L and D never repeat; I, X, C and M run at most three times; a smaller letter may precede a larger
         one only as one of the six subtractive pairs (IV IX XL XC CD CM), and the letter that subtracts stands alone
-        and is used once — anything else names the exact rule it broke. Batch mode auto-detects the direction of each
+        and is used once, so anything else names the exact rule it broke. Batch mode auto-detects the direction of each
         line independently, and blank lines are skipped.
       </p>
 
-      <PrivacyStrip detail="Every conversion is computed in this tab as you type — nothing stored or sent anywhere. Conversions are transient: reload clears the page, and there is no localStorage key." />
+      <PrivacyStrip detail="Every conversion is computed in this tab as you type. Nothing stored or sent anywhere. Conversions are transient: reload clears the page, and there is no localStorage key." />
     </div>
   )
 }
@@ -661,7 +661,7 @@ function RulesPanel() {
           </span>
         ))}
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">Six subtractive pairs — the only legal small-before-large:</p>
+      <p className="mt-3 text-xs text-muted-foreground">Six subtractive pairs (the only legal small-before-large):</p>
       <div className="mt-1.5 flex flex-wrap gap-1.5">
         {RULES_PAIRS.map((p) => (
           <span key={p.pair} className="inline-flex items-baseline gap-1 rounded bg-muted px-1.5 py-0.5 font-mono text-[11px]">
@@ -672,7 +672,7 @@ function RulesPanel() {
       </div>
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
         V, L and D never repeat. I, X, C and M run at most three times. The letter that subtracts stands alone and is
-        used once — so IIII, VV, VX and IIX all fail, each with the rule it broke named.
+        used once, so IIII, VV, VX and IIX all fail, each with the rule it broke named.
       </p>
     </aside>
   )

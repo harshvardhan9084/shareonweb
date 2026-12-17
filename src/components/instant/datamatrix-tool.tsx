@@ -229,9 +229,9 @@ export function DataMatrixTool() {
       bwipjs.toCanvas(c, buildOpts(exportPx))
       const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/png'))
       if (blob) downloadBlob(blob, `datamatrix-${exportPx}x.png`)
-      else toast.error('Could not encode the PNG — try again.')
+      else toast.error('Could not encode the PNG; try again.')
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'The export failed — see the error panel.')
+      toast.error(err instanceof Error ? err.message : 'The export failed. See the error panel.')
     } finally {
       setExportBusy(false)
     }
@@ -246,7 +246,7 @@ export function DataMatrixTool() {
       const svg = bwipjs.toSVG(buildOpts(exportPx))
       downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `datamatrix-${exportPx}x.svg`)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'The export failed — see the error panel.')
+      toast.error(err instanceof Error ? err.message : 'The export failed. See the error panel.')
     } finally {
       setExportBusy(false)
     }
@@ -256,7 +256,7 @@ export function DataMatrixTool() {
     const parts = [`bcid datamatrix`, `scale ${scale}`, `padding ${scale * QUIET_ZONE_MODULES}`]
     if (rectangular) parts.push(`format rectangle`)
     if (parsefnc) parts.push(`parsefnc`)
-    return parts.join(' · ')
+    return parts.join(', ')
   }, [scale, rectangular, parsefnc])
 
   return (
@@ -308,7 +308,7 @@ export function DataMatrixTool() {
       <div className="rounded-xl border bg-card p-4 sm:p-5">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <Label htmlFor="datamatrix-scale">Module scale — {scale} px</Label>
+            <Label htmlFor="datamatrix-scale">Module scale: {scale} px</Label>
             <Slider
               id="datamatrix-scale"
               min={2}
@@ -357,7 +357,7 @@ export function DataMatrixTool() {
               <SelectContent>
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                   <SelectItem key={n} value={String(n)}>
-                    {n}x — {n} px per module
+                    {n}x ({n} px per module)
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -399,7 +399,7 @@ export function DataMatrixTool() {
         {lowContrast && (
           <p className="mt-3 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
             <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            Contrast {contrast.toFixed(2)}:1 — below 3:1 scanners may fail to tell the modules apart. Dark modules on a
+            Contrast {contrast.toFixed(2)}:1; below 3:1 scanners may fail to tell the modules apart. Dark modules on a
             light background is the safe pair.
           </p>
         )}
@@ -438,7 +438,7 @@ export function DataMatrixTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="The symbol is drawn in this tab by the bundled bwip-js engine — no account, no lookup service, nothing sent anywhere; the SVG export is true vector. Your style choices persist in this browser (sow-datamatrix-settings-v1) and the content autosaves as a draft (sow-datamatrix-draft-v1) — keep real Wi-Fi passwords and serials out if this browser is shared." />
+      <PrivacyStrip detail="The symbol is drawn in this tab by the bundled bwip-js engine: no account, no lookup service, nothing sent anywhere; the SVG export is true vector. Your style choices persist in this browser (sow-datamatrix-settings-v1) and the content autosaves as a draft (sow-datamatrix-draft-v1), so keep real Wi-Fi passwords and serials out if this browser is shared." />
     </div>
   )
 }

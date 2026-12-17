@@ -90,7 +90,7 @@ export function VideoLoopTool() {
     if (!file || busy) return
     if (file.size > MAX_INPUT_BYTES) {
       setResult(null)
-      setError(`That video is ${formatBytes(file.size)} — ${MAX_INPUT_LINE}`)
+      setError(`That video is ${formatBytes(file.size)}; ${MAX_INPUT_LINE}`)
       return
     }
     setError('')
@@ -104,7 +104,7 @@ export function VideoLoopTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}. Reload the page and try again. The engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -135,7 +135,7 @@ export function VideoLoopTool() {
         blob: res.blob,
         filename: isRepeat ? `${base}-looped-${times}x.${ext}` : `${base}-boomerang.mp4`,
         note: isRepeat
-          ? `The whole file repeats ${times} times end to end, stream-copied untouched — same quality as the source, ${metaDuration > 0 ? `${formatTimestamp(metaDuration * times)} total` : 'instant'}.`
+          ? `The whole file repeats ${times} times end to end, stream-copied untouched. Same quality as the source, ${metaDuration > 0 ? `${formatTimestamp(metaDuration * times)} total` : 'instant'}.`
           : 'Boomerang exports video only — the reversed audio sounds odd in most cases, so the track is dropped. Re-encoded (x264 CRF 20), twice the clip length.',
       })
     } catch (e) {
@@ -151,7 +151,7 @@ export function VideoLoopTool() {
   }
 
   const modeOptions: ReadonlyArray<{ id: LoopMode; label: string; hint: string }> = [
-    { id: 'repeat', label: 'Repeat', hint: `The whole file plays ${times} times in a row — stream copy, instant.` },
+    { id: 'repeat', label: 'Repeat', hint: `The whole file plays ${times} times in a row. Stream copy, instant.` },
     { id: 'boomerang', label: 'Boomerang', hint: 'Forward once, then the same clip backwards — a full re-encode, video only.' },
   ]
 
@@ -242,7 +242,7 @@ export function VideoLoopTool() {
           )}
           {file && !busy && mode === 'repeat' && (
             <p className="text-xs text-muted-foreground">
-              Stream copy — the file repeats untouched, no re-encode, works on any codec.
+              Stream copy: the file repeats untouched, no re-encode, works on any codec.
             </p>
           )}
         </div>

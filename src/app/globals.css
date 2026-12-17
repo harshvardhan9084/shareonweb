@@ -74,6 +74,7 @@
        privacy TOC, /#cat-<id> deep links, #the-tools — must land clear of
        the 56px sticky header (h-14 + its border). */
     scroll-padding-top: 4rem;
+    overflow-x: clip;
   }
   body {
     @apply text-foreground;
@@ -242,7 +243,7 @@ html.lang-hi .font-display {
   padding: 0.5rem 0.875rem;
   font-size: 0.875rem;
   font-weight: 500;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+  box-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 12%, transparent);
   transition: none;
 }
 

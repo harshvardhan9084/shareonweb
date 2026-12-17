@@ -75,12 +75,12 @@ function parseNum(text: string): ParseResult {
   if (!NUM_RE.test(t)) {
     return {
       ok: false,
-      why: 'Not a number — digits with an optional decimal point or exponent, like 12, .5 or 1e6.',
+      why: 'Not a number: digits with an optional decimal point or exponent, like 12, .5 or 1e6.',
     }
   }
   const v = Number(t)
   if (!Number.isFinite(v)) {
-    return { ok: false, why: 'That value overflows a 64-bit float — the largest is about 1.8e308.' }
+    return { ok: false, why: 'That value overflows a 64-bit float; the largest is about 1.8e308.' }
   }
   return { ok: true, v }
 }
@@ -220,9 +220,9 @@ const CATEGORIES: CatDef[] = [
     temp: true,
     units: [
       { sym: '°C', name: 'Celsius', factor: 1, note: 'reference scale' },
-      { sym: '°F', name: 'Fahrenheit', factor: 1, note: '°F = °C × 9/5 + 32 — affine, not a factor' },
-      { sym: 'K', name: 'kelvin', factor: 1, note: 'K = °C + 273.15 — affine, not a factor' },
-      { sym: '°R', name: 'Rankine', factor: 1, note: '°R = °F + 459.67 — affine, not a factor' },
+      { sym: '°F', name: 'Fahrenheit', factor: 1, note: '°F = °C × 9/5 + 32 (affine, not a factor)' },
+      { sym: 'K', name: 'kelvin', factor: 1, note: 'K = °C + 273.15 (affine, not a factor)' },
+      { sym: '°R', name: 'Rankine', factor: 1, note: '°R = °F + 459.67 (affine, not a factor)' },
     ],
   },
   {
@@ -296,7 +296,7 @@ const CATEGORIES: CatDef[] = [
       { sym: 'h', name: 'hour', factor: 3600, note: 'exactly 3600 s' },
       { sym: 'day', name: 'day', factor: 86400, note: 'exactly 24 h' },
       { sym: 'week', name: 'week', factor: 604800, note: 'exactly 7 days' },
-      { sym: 'year', name: 'year', factor: 31536000, note: '365 days — no leap days' },
+      { sym: 'year', name: 'year', factor: 31536000, note: '365 days, no leap days' },
     ],
   },
   {
@@ -309,7 +309,7 @@ const CATEGORIES: CatDef[] = [
       { sym: 'bar', factor: 100000, name: 'bar', note: 'exactly 10⁵ Pa' },
       { sym: 'atm', name: 'standard atmosphere', factor: 101325, note: 'exactly 101325 Pa by definition' },
       { sym: 'mmHg', name: 'millimeter of mercury', factor: 133.322387415, note: 'conventional value at 0 °C: exactly 133.322387415 Pa' },
-      { sym: 'psi', name: 'pound per square inch', factor: 6894.757293168, note: 'lbf/in² — 1 psi ≈ 6894.757293168 Pa' },
+      { sym: 'psi', name: 'pound per square inch', factor: 6894.757293168, note: 'lbf/in²; 1 psi ≈ 6894.757293168 Pa' },
     ],
   },
   {
@@ -430,7 +430,7 @@ function parseInBase(text: string, base: number): ParseResult {
   if (/[.,e]/.test(t)) {
     return {
       ok: false,
-      why: 'Base conversion needs an integer — fractional values (and fractional bases) are not supported here.',
+      why: 'Base conversion needs an integer; fractional values (and fractional bases) are not supported here.',
     }
   }
   let neg = false
@@ -446,7 +446,7 @@ function parseInBase(text: string, base: number): ParseResult {
     if (d === -1 || d >= base) {
       return {
         ok: false,
-        why: `“${ch}” is not a base-${base} digit — valid digits are ${digitRange(base)}.`,
+        why: `“${ch}” is not a base-${base} digit; valid digits are ${digitRange(base)}.`,
       }
     }
   }
@@ -456,7 +456,7 @@ function parseInBase(text: string, base: number): ParseResult {
     if (acc > (MAX_SAFE - d) / base) {
       return {
         ok: false,
-        why: `Larger than 2^53 − 1 (9,007,199,254,740,991) — plain doubles cannot hold it exactly, so this page stops there.`,
+        why: `Larger than 2^53 − 1 (9,007,199,254,740,991): plain doubles cannot hold it exactly, so this page stops there.`,
       }
     }
     acc = acc * base + d
@@ -594,12 +594,12 @@ function diagnoseRoman(t: string): string {
     const limit = tok in singleLimit ? singleLimit[tok] : 1
     if ((counts.get(tok) ?? 0) > limit) {
       if (tok in singleLimit && singleLimit[tok] === 1) {
-        return `“${tok}” is never repeated — V, L and D each stand alone.`
+        return `“${tok}” is never repeated; V, L and D each stand alone.`
       }
       if (tok.length === 2) {
-        return `A subtractive pair is used at most once — “${tok}” appears ${counts.get(tok)} times.`
+        return `A subtractive pair is used at most once: “${tok}” appears ${counts.get(tok)} times.`
       }
-      return `“${tok}” repeats more than three times — the classical grammar allows at most three.`
+      return `“${tok}” repeats more than three times; the classical grammar allows at most three.`
     }
   }
   for (let i = 0; i < t.length - 1; i++) {
@@ -608,7 +608,7 @@ function diagnoseRoman(t: string): string {
     const va = ROMAN_VALUES[a] ?? 0
     const vb = ROMAN_VALUES[b] ?? 0
     if (va < vb && SUBTRACTIVE.indexOf(a + b) === -1) {
-      return `“${a}${b}” is not a legal subtraction — only I before V or X, X before L or C, and C before D or M may subtract.`
+      return `“${a}${b}” is not a legal subtraction: only I before V or X, X before L or C, and C before D or M may subtract.`
     }
   }
   const groupOf: Record<string, number> = {
@@ -630,11 +630,11 @@ function diagnoseRoman(t: string): string {
   for (const tok of tokens) {
     const g = tok in groupOf ? groupOf[tok] : 3
     if (g < current) {
-      return `“${tok}” appears out of place — the classical order is thousands (M), hundreds (CM, CD, D, C), tens (XC, XL, L, X), then ones (IX, IV, V, I), each place appearing once.`
+      return `“${tok}” appears out of place. The classical order is thousands (M), hundreds (CM, CD, D, C), tens (XC, XL, L, X), then ones (IX, IV, V, I), each place appearing once.`
     }
     if (g > current) current = g
   }
-  return `“${t}” does not match the classical grammar — each place (thousands, hundreds, tens, ones) appears once, in order, with only its own shapes: M; CM, CD, D, C; XC, XL, L, X; IX, IV, V, I.`
+  return `“${t}” does not match the classical grammar. Each place (thousands, hundreds, tens, ones) appears once, in order, with only its own shapes: M; CM, CD, D, C; XC, XL, L, X; IX, IV, V, I.`
 }
 
 function parseRoman(text: string): ParseResult {
@@ -644,7 +644,7 @@ function parseRoman(text: string): ParseResult {
     const bad = t.match(/[^IVXLCDM]/)
     return {
       ok: false,
-      why: `“${bad ? bad[0] : t}” is not a Roman numeral character — the alphabet is I, V, X, L, C, D, M.`,
+      why: `“${bad ? bad[0] : t}” is not a Roman numeral character; the alphabet is I, V, X, L, C, D, M.`,
     }
   }
   if (!ROMAN_GRAMMAR.test(t)) return { ok: false, why: diagnoseRoman(t) }
@@ -658,22 +658,22 @@ function romanNumCheck(text: string): ParseResult {
   const t = text.trim()
   if (t === '') return { ok: false, why: '' }
   if (!/^[+-]?\d+$/.test(t)) {
-    return { ok: false, why: 'Roman numerals count whole units — enter an integer like 1987.' }
+    return { ok: false, why: 'Roman numerals count whole units; enter an integer like 1987.' }
   }
   const v = Number(t)
   if (!Number.isSafeInteger(v)) {
     return {
       ok: false,
-      why: 'Beyond 2^53 − 1 — far past the largest numeral this page can build (3999).',
+      why: 'Beyond 2^53 − 1, far past the largest numeral this page can build (3999).',
     }
   }
   if (v < 1) {
-    return { ok: false, why: 'Roman numerals start at 1 — there is no zero and no negative.' }
+    return { ok: false, why: 'Roman numerals start at 1; there is no zero and no negative.' }
   }
   if (v > 3999) {
     return {
       ok: false,
-      why: 'Roman numerals stop at 3999 (MMMCMXCIX). Larger values need a bar over the numeral — the vinculum — which plain text cannot carry.',
+      why: 'Roman numerals stop at 3999 (MMMCMXCIX). Larger values need a bar over the numeral (the vinculum), which plain text cannot carry.',
     }
   }
   return { ok: true, v }
@@ -697,7 +697,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
             setTimeout(() => setCopied(false), 1600)
           })
           .catch(() => {
-            toast.error('Copy failed — select and copy manually')
+            toast.error('Copy failed; select and copy manually')
           })
       }}
     >
@@ -777,7 +777,7 @@ function UnitsMode({ settings, set }: { settings: ConvertUnitsSettings; set: (pa
     <div>
       {/* pinned popular categories, then the complete list — same chips, same handler */}
       <div data-testid="units-popular-row" className="space-y-1.5">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Popular</p>
+        <p className="text-xs font-semibold text-muted-foreground">Popular</p>
         <div role="group" aria-label="Popular unit categories" className="flex flex-wrap gap-2">
           {POPULAR_CATEGORY_IDS.map((id) => {
             const c = CATEGORIES.find((cat) => cat.id === id)
@@ -804,7 +804,7 @@ function UnitsMode({ settings, set }: { settings: ConvertUnitsSettings; set: (pa
             </SelectTrigger>
             <SelectContent>
               {cat.units.map((u) => (
-                <SelectItem key={u.sym} value={u.sym} title={`${u.name} — 1 ${u.sym} = ${formatNumber(u.factor, 12)} ${cat.canonical} · ${u.note}`}>
+                <SelectItem key={u.sym} value={u.sym} title={`${u.name}: 1 ${u.sym} = ${formatNumber(u.factor, 12)} ${cat.canonical} · ${u.note}`}>
                   {u.sym} · {u.name}
                 </SelectItem>
               ))}
@@ -864,7 +864,7 @@ function UnitsMode({ settings, set }: { settings: ConvertUnitsSettings; set: (pa
             </SelectTrigger>
             <SelectContent>
               {cat.units.map((u) => (
-                <SelectItem key={u.sym} value={u.sym} title={`${u.name} — 1 ${u.sym} = ${formatNumber(u.factor, 12)} ${cat.canonical} · ${u.note}`}>
+                <SelectItem key={u.sym} value={u.sym} title={`${u.name}: 1 ${u.sym} = ${formatNumber(u.factor, 12)} ${cat.canonical} · ${u.note}`}>
                   {u.sym} · {u.name}
                 </SelectItem>
               ))}
@@ -929,42 +929,42 @@ function UnitsMode({ settings, set }: { settings: ConvertUnitsSettings; set: (pa
         {exact && (
           <p className="text-xs text-muted-foreground">
             1 {exactFrom.sym} ={' '}
-            <span className="font-mono text-foreground">{exact}</span> {exactTo.sym} — exact within
+            <span className="font-mono text-foreground">{exact}</span> {exactTo.sym}, exact within
             these factor tables
           </p>
         )}
         {overflow && (
           <p role="alert" className="text-xs text-amber-700 dark:text-amber-400">
-            The result overflows a 64-bit float — shrink the input to get a real number back.
+            The result overflows a 64-bit float; shrink the input to get a real number back.
           </p>
         )}
       </div>
 
       {/* facts line: the factor each current unit uses */}
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-        {fromU.name} ({fromU.sym}) — 1 {fromU.sym} = {formatNumber(fromU.factor, 12)}{' '}
-        {cat.canonical} · {fromU.note}
+        {fromU.name} ({fromU.sym}): 1 {fromU.sym} = {formatNumber(fromU.factor, 12)}{' '}
+        {cat.canonical} ({fromU.note})
         <br />
-        {toU.name} ({toU.sym}) — 1 {toU.sym} = {formatNumber(toU.factor, 12)} {cat.canonical} ·{' '}
-        {toU.note}
+        {toU.name} ({toU.sym}): 1 {toU.sym} = {formatNumber(toU.factor, 12)} {cat.canonical} ({' '}
+        {toU.note})
         {cat.temp && (
           <>
             <br />
-            Degrees are affine, not proportional: °F = °C × 9/5 + 32 · K = °C + 273.15 · °R = °F +
+            Degrees are affine, not proportional: °F = °C × 9/5 + 32, K = °C + 273.15, °R = °F +
             459.67
           </>
         )}
       </p>
 
       {catId === 'data' && (
-        <p className="mt-3 rounded-lg border border-amber-600/30 bg-amber-500/10 px-3 py-2 text-xs leading-relaxed text-amber-800 dark:text-amber-300">
-          KB, MB, GB are the decimal family (10³ steps) — what drive makers quote. KiB, MiB, GiB are
-          the binary family (2¹⁰ steps) — what memory counts and what Windows reports, mislabeled,
+        <p className="mt-3 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning-foreground">
+          KB, MB, GB are the decimal family (10³ steps); what drive makers quote. KiB, MiB, GiB are
+          the binary family (2¹⁰ steps); what memory counts and what Windows reports, mislabeled,
           as “MB”. The exact line above shows the honest gap: 1 KB = 0.9765625 KiB.
         </p>
       )}
 
-      <PrivacyStrip detail="Every unit conversion is computed in this tab — no session, no account, no upload; nothing is sent anywhere. Your category, units, values and precision choice are saved only in this browser (sow-convertunits-settings-v1), so the page opens where you left it; Clear all resets them." />
+      <PrivacyStrip detail="Every unit conversion is computed in this tab; no session, no account, no upload; nothing is sent anywhere. Your category, units, values and precision choice are saved only in this browser (sow-convertunits-settings-v1), so the page opens where you left it; Clear all resets them." />
     </div>
   )
 }
@@ -1074,7 +1074,7 @@ function BasesMode({ settings, set }: { settings: ConvertUnitsSettings; set: (pa
             />
           </div>
           <p className="ml-0 mt-1.5 text-xs text-muted-foreground sm:ml-31">
-            Type here or in the decimal row — both directions convert live. Valid digits in base{' '}
+            Type here or in the decimal row; both directions convert live. Valid digits in base{' '}
             {arbBase}: {digitRange(arbBase)}.
           </p>
           {error?.base === arbBase && (
@@ -1101,14 +1101,14 @@ function BasesMode({ settings, set }: { settings: ConvertUnitsSettings; set: (pa
           </span>
         </p>
         <p className="mt-1.5 text-xs text-muted-foreground">
-          {bits} {bits === 1 ? 'bit' : 'bits'} · {bytes} {bytes === 1 ? 'byte' : 'bytes'} ·
-          exactness guard: |value| ≤ 2^53 − 1 = 9,007,199,254,740,991
+          {bits} {bits === 1 ? 'bit' : 'bits'}, {bytes} {bytes === 1 ? 'byte' : 'bytes'}; exactness guard:
+          |value| ≤ 2^53 − 1 = 9,007,199,254,740,991
         </p>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[8, 16, 32, 64].map((w) => {
             const hex = twosComplementHex(value, w)
             return (
-              <div key={w} className="rounded-lg border bg-background px-3 py-2">
+              <div key={w} className="bg-background px-3 py-2">
                 <p className="text-[11px] text-muted-foreground">{w}-bit signed</p>
                 {hex ? (
                   <p className="mt-0.5 font-mono text-sm font-semibold">{hex}</p>
@@ -1128,7 +1128,7 @@ function BasesMode({ settings, set }: { settings: ConvertUnitsSettings; set: (pa
         </p>
       </div>
 
-      <PrivacyStrip detail="Every base conversion is computed in this tab — no session, no upload; nothing leaves the device. The digits in each row and your base choices are saved only in this browser (sow-convertunits-settings-v1); Clear all resets them." />
+      <PrivacyStrip detail="Every base conversion is computed in this tab; no session, no upload; nothing leaves the device. The digits in each row and your base choices are saved only in this browser (sow-convertunits-settings-v1); Clear all resets them." />
     </div>
   )
 }
@@ -1174,7 +1174,7 @@ function RomanMode({ settings, set }: { settings: ConvertUnitsSettings; set: (pa
         <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1" aria-live="polite">
           {numRes.ok ? (
             <>
-              <p className="font-mono text-2xl font-semibold tracking-wide">{romanOut}</p>
+              <p className="font-mono text-2xl font-semibold">{romanOut}</p>
               <p className="text-sm text-muted-foreground">
                 {numRes.v} ={' '}
                 <span className="font-mono">{runs?.map((r) => r.tok).join(' + ')}</span>
@@ -1185,7 +1185,7 @@ function RomanMode({ settings, set }: { settings: ConvertUnitsSettings; set: (pa
           )}
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          Subtractive notation: CM, CD, XC, XL, IX, IV — built from M(1000), D, C, L, X, V, I.
+          Subtractive notation: CM, CD, XC, XL, IX, IV, built from M(1000), D, C, L, X, V, I.
         </p>
       </div>
 
@@ -1202,7 +1202,7 @@ function RomanMode({ settings, set }: { settings: ConvertUnitsSettings; set: (pa
             spellCheck={false}
             aria-invalid={parsed.ok || parsed.why === '' ? false : true}
             onChange={(e) => set({ romanText: e.target.value })}
-            className="h-11 flex-1 font-mono text-base uppercase"
+            className="h-11 flex-1 font-mono text-base"
           />
           <CopyButton text={parsed.ok ? String(parsed.v) : ''} label="Copy number" />
         </div>
@@ -1219,7 +1219,7 @@ function RomanMode({ settings, set }: { settings: ConvertUnitsSettings; set: (pa
           )}
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          Strict classical grammar — lowercase and spaces are accepted, but anything the grammar
+          Strict classical grammar: lowercase and spaces are accepted, but anything the grammar
           forbids (IIII, VX, IC…) is rejected with the exact rule it breaks, never guessed at.
         </p>
       </div>
@@ -1230,7 +1230,7 @@ function RomanMode({ settings, set }: { settings: ConvertUnitsSettings; set: (pa
         </Button>
       </div>
 
-      <PrivacyStrip detail="Every numeral check is computed in this tab — no session, no upload; nothing is sent anywhere. The two inputs are saved only in this browser (sow-convertunits-settings-v1); Clear all resets them." />
+      <PrivacyStrip detail="Every numeral check is computed in this tab; no session, no upload; nothing is sent anywhere. The two inputs are saved only in this browser (sow-convertunits-settings-v1); Clear all resets them." />
     </div>
   )
 }

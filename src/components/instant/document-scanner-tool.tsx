@@ -227,9 +227,9 @@ export function DocumentScannerTool() {
       setCamState('error')
       setCamError(
         name === 'NotAllowedError'
-          ? 'Camera permission was refused. Allow it in the browser\u2019s address-bar menu and press Start again — or use a photo below instead.'
+          ? 'Camera permission was refused. Allow it in the browser\u2019s address-bar menu and press Start again, or use a photo below instead.'
           : name === 'NotFoundError'
-            ? 'No camera was found on this device. You can still scan a page from a photo — use the Photo file option below.'
+            ? 'No camera was found on this device. You can still scan a page from a photo; use the Photo file option below.'
             : `The camera could not start (${name || 'unknown error'}). Close other apps using it and try again, or use a photo instead.`,
       )
     }
@@ -245,17 +245,17 @@ export function DocumentScannerTool() {
         if (!aliveRef.current) return
         const rawUrl = URL.createObjectURL(blob)
         let quad = DEFAULT_QUAD
-        let note = 'Auto-detect is off in Settings — corners start at a safe inset. Drag them onto the page.'
+        let note = 'Auto-detect is off in Settings; corners start at a safe inset. Drag them onto the page.'
         if (settings.autoDetect) {
           const det = detectQuadPct(canvas)
           const pct = Math.round(det.confidence * 100)
           if (det.quad && det.confidence >= DETECT_CONFIDENT) {
             quad = det.quad
-            note = `Edges detected (${pct}% confidence) — still check each corner before using the page.`
+            note = `Edges detected (${pct}% confidence); still check each corner before using the page.`
           } else if (det.quad) {
-            note = `Edges not detected confidently (${pct}%) — corners start at a safe inset. Drag them onto the page.`
+            note = `Edges not detected confidently (${pct}%); corners start at a safe inset. Drag them onto the page.`
           } else {
-            note = 'No page edges found in the frame — corners start at a safe inset. Drag them onto the page.'
+            note = 'No page edges found in the frame; corners start at a safe inset. Drag them onto the page.'
           }
         }
         setPending((prev) => {
@@ -291,10 +291,10 @@ export function DocumentScannerTool() {
     (files: File[]) => {
       const file = files.find(isImageFile)
       if (!file) {
-        setError('That file is not an image this tool can read — drop a PNG, JPEG or WebP photo of the page.')
+        setError('That file is not an image this tool can read; drop a PNG, JPEG or WebP photo of the page.')
         return
       }
-      if (files.length > 1) setError('This tool scans one page at a time — only the first image was used.')
+      if (files.length > 1) setError('This tool scans one page at a time; only the first image was used.')
       stopCamera()
       ;(async () => {
         let bitmap: ImageBitmap
@@ -370,7 +370,7 @@ export function DocumentScannerTool() {
         return { url, blob, w: warped.width, h: warped.height }
       })
     } catch {
-      if (previewRunRef.current === run) setError('This page could not be warped in this browser — drag the corners and try again.')
+      if (previewRunRef.current === run) setError('This page could not be warped in this browser; drag the corners and try again.')
     } finally {
       if (previewRunRef.current === run) setPreviewBusy(false)
     }
@@ -390,8 +390,8 @@ export function DocumentScannerTool() {
       const pct = Math.round(det.confidence * 100)
       const note =
         det.quad && det.confidence >= DETECT_CONFIDENT
-          ? `Edges detected (${pct}% confidence) — still check each corner before using the page.`
-          : `Edges not detected confidently (${pct}%) — drag the corners onto the page.`
+          ? `Edges detected (${pct}% confidence); still check each corner before using the page.`
+          : `Edges not detected confidently (${pct}%); drag the corners onto the page.`
       return { ...prev, quad: det.quad ?? DEFAULT_QUAD, detectNote: note }
     })
   }, [])
@@ -511,7 +511,7 @@ export function DocumentScannerTool() {
         return { url, blob, count: pages.length }
       })
     } catch {
-      setPdfError('The PDF could not be assembled in this browser — try again.')
+      setPdfError('The PDF could not be assembled in this browser; try again.')
     } finally {
       setBuilding(false)
     }
@@ -606,7 +606,7 @@ export function DocumentScannerTool() {
                     <CameraOff className="size-4" aria-hidden="true" /> Stop camera
                   </Button>
                 )}
-                <p className="text-xs text-muted-foreground">Capturing releases the camera immediately — start it again for the next page.</p>
+                <p className="text-xs text-muted-foreground">Capturing releases the camera immediately; start it again for the next page.</p>
               </div>
             </div>
           ) : (
@@ -616,7 +616,7 @@ export function DocumentScannerTool() {
                 accept="image/*"
                 multiple
                 title="Drop a photo of the page"
-                hint="A photo you already took works the same as a capture — decoded, warped and packed on this device."
+                hint="A photo you already took works the same as a capture: decoded, warped and packed on this device."
               />
             </div>
           )}
@@ -628,7 +628,7 @@ export function DocumentScannerTool() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="flex items-center gap-2 text-sm font-medium">
               <ImageIcon className="size-4 text-primary" aria-hidden="true" />
-              Capture — drag the corners onto the page
+              Capture, then drag the corners onto the page
             </p>
             <div className="flex items-center gap-2">
               <Button type="button" variant="outline" size="sm" onClick={redetect} data-testid="document-scanner-detect">
@@ -660,13 +660,13 @@ export function DocumentScannerTool() {
               draggable={false}
             />
             <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <polygon points={quadPath} fill="rgba(59, 130, 246, 0.14)" stroke="rgba(59, 130, 246, 0.95)" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />
+              <polygon points={quadPath} fill="color-mix(in oklch, var(--primary) 14%, transparent)" stroke="color-mix(in oklch, var(--primary) 95%, transparent)" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />
             </svg>
             {CORNER_KEYS.map((key, i) => (
               <button
                 key={key}
                 type="button"
-                aria-label={`${['Top-left', 'Top-right', 'Bottom-right', 'Bottom-left'][i]} page corner — drag, or use arrow keys to nudge`}
+                aria-label={`${['Top-left', 'Top-right', 'Bottom-right', 'Bottom-left'][i]} page corner (drag, or use arrow keys to nudge)`}
                 data-testid={`document-scanner-corner-${key}`}
                 onPointerDown={(e) => {
                   dragIdxRef.current = i
@@ -730,7 +730,7 @@ export function DocumentScannerTool() {
                 afterMeta={`${preview.w}×${preview.h} px · ${formatBytes(preview.blob.size)}`}
               />
             ) : (
-              <div className="rounded-lg border border-dashed bg-muted/30 px-4 py-8 text-center" role="status" aria-live="polite">
+              <div className="bg-muted/30 px-4 py-8 text-center" role="status" aria-live="polite">
                 <p className="text-sm text-muted-foreground">{previewBusy ? 'Straightening and enhancing…' : 'Preparing the warp…'}</p>
               </div>
             )}
@@ -748,7 +748,7 @@ export function DocumentScannerTool() {
         <div className="rounded-xl border bg-card p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-medium">
-              {pages.length} page{pages.length === 1 ? '' : 's'} scanned — order becomes the PDF order
+              {pages.length} page{pages.length === 1 ? '' : 's'} scanned; order becomes the PDF order
             </p>
             <TwoStepClear
               question="Remove every scanned page?"
@@ -815,7 +815,7 @@ export function DocumentScannerTool() {
             {pdf && (
               <>
                 <p role="status" aria-live="polite" className="text-sm text-muted-foreground" data-testid="document-scanner-pdf">
-                  {pdf.count} page{pdf.count === 1 ? '' : 's'} · {formatBytes(pdf.blob.size)} — one page per scan at its own pixel size.
+                  {pdf.count} page{pdf.count === 1 ? '' : 's'} · {formatBytes(pdf.blob.size)}, one page per scan at its own pixel size.
                 </p>
                 <Button type="button" variant="outline" className="min-h-[44px]" onClick={downloadPdf} data-testid="document-scanner-download">
                   <FileDown className="size-4" aria-hidden="true" /> Download PDF
@@ -837,7 +837,7 @@ export function DocumentScannerTool() {
         </p>
       )}
 
-      <PrivacyStrip detail="The camera feed and every page stay in this tab; the PDF is assembled in your browser — nothing uploads. Detection, warp and contrast are plain canvas math. Control settings (contrast, auto-detect) persist in this browser under sow-document-scanner-settings-v1; pages and PDFs do not." />
+      <PrivacyStrip detail="The camera feed and every page stay in this tab; the PDF is assembled in your browser and nothing uploads. Detection, warp and contrast are plain canvas math. Control settings (contrast, auto-detect) persist in this browser under sow-document-scanner-settings-v1; pages and PDFs do not." />
     </div>
   )
 }

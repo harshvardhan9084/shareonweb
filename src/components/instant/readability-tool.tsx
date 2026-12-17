@@ -299,7 +299,7 @@ export function ReadabilityTool() {
       }`,
     )
     lines.push('')
-    lines.push('Syllables come from a vowel-group heuristic — treat the scores as approximations, not phonetics.')
+    lines.push('Syllables come from a vowel-group heuristic; treat the scores as approximations, not phonetics.')
     return lines.join('\n')
   }
 
@@ -350,14 +350,14 @@ export function ReadabilityTool() {
         data-testid="readability-input"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Paste or type the text you want scored — every number below updates live as you type."
+        placeholder="Paste or type the text you want scored. Every number below updates live as you type."
         aria-label="Text to analyse"
         className="min-h-40 text-sm"
       />
 
       {analysis.hasText && !analysis.hasPunctuation && (
         <p role="note" className="text-xs text-amber-700 dark:text-amber-500">
-          No ending punctuation found — the whole text is counted as one sentence.
+          No ending punctuation found: the whole text is counted as one sentence.
         </p>
       )}
 
@@ -426,8 +426,8 @@ export function ReadabilityTool() {
               </div>
             </div>
             <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-              Every syllable count on this page is a syllable heuristic — vowel groups per word, minus a trailing
-              silent e (unless the word ends in &ldquo;le&rdquo;), minimum one — close enough for trend, not for
+              Every syllable count on this page is a syllable heuristic: vowel groups per word, minus a trailing
+              silent e (unless the word ends in &ldquo;le&rdquo;), minimum one; close enough for trend, not for
               phonetics.
             </p>
           </div>
@@ -437,7 +437,7 @@ export function ReadabilityTool() {
       <div role="status" aria-live="polite" data-testid="readability-scores" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {scoreCards.length === 0 ? (
           <p className="rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground sm:col-span-2 lg:col-span-3">
-            Add a sentence or two — the six scores appear here, computed live in this tab.
+            Add a sentence or two. The six scores appear here, computed live in this tab.
           </p>
         ) : (
           scoreCards.map((c) => (
@@ -455,7 +455,7 @@ export function ReadabilityTool() {
         )}
       </div>
       <p className="text-xs leading-relaxed text-muted-foreground">
-        All six scores run on the same syllable heuristic, not a dictionary — treat them as approximations, especially
+        All six scores run on the same syllable heuristic, not a dictionary; treat them as approximations, especially
         on short texts.
       </p>
 
@@ -466,7 +466,7 @@ export function ReadabilityTool() {
         </h2>
         {!analysis.hasText ? (
           <p className="mt-2 text-sm text-muted-foreground">
-            Type or paste text — the longest sentences, the -ly adverbs and a rough passive count show up here as you
+            Type or paste text. The longest sentences, the -ly adverbs and a rough passive count show up here as you
             type.
           </p>
         ) : (
@@ -490,10 +490,10 @@ export function ReadabilityTool() {
               <span className="font-medium tabular-nums">{analysis.lyCount}</span> word(s) ending in{' '}
               <span className="font-mono text-xs">-ly</span>
               {analysis.lyExamples.length > 0 && (
-                <span className="text-muted-foreground"> — {analysis.lyExamples.join(', ')}</span>
+                <span className="text-muted-foreground">: {analysis.lyExamples.join(', ')}</span>
               )}
               <span className="block text-xs text-muted-foreground">
-                Words ending in -ly minus a short blocklist of non-adverbs (only, family, apply, …) — a heuristic.
+                Words ending in -ly minus a short blocklist of non-adverbs (only, family, apply, …); a heuristic.
               </span>
             </p>
             <p>
@@ -501,7 +501,7 @@ export function ReadabilityTool() {
               {analysis.passiveExamples.length > 0 && (
                 <span className="text-muted-foreground">
                   {' '}
-                  — {analysis.passiveExamples.map((p) => `"${p}"`).join(', ')}
+                 : {analysis.passiveExamples.map((p) => `"${p}"`).join(', ')}
                 </span>
               )}
               <span className="block text-xs text-muted-foreground">

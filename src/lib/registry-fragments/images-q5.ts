@@ -14,9 +14,9 @@ export const IMAGE_Q5_APPS: AppDef[] = [
     category: 'images',
     status: 'live',
     kind: 'instant',
-    tagline: 'Bring a whole pile of photos to one size in one local pass — fit, pad, crop or stretch, with honest byte deltas.',
+    tagline: 'Bring a whole pile of photos to one size in one local pass: fit, pad, crop or stretch, with honest byte deltas.',
     description:
-      'Batch Resize takes up to 200 images and rescales every one to the size you set, in a single run, entirely in this tab. Fit-within never enlarges unless you switch upscaling on; exact sizes come as contain-pad (white or transparent), a centered cover-crop, or a plain stretch — each option says what it does to the aspect ratio. A live table shows every file with its real bytes before and after, the first result gets an original-versus-resized proof, and a cancel stops the run between files. Pixels are rescaled by the browser Canvas on this device; nothing is uploaded.',
+      'Batch Resize takes up to 200 images and rescales every one to the size you set, in a single run, entirely in this tab. Fit-within never enlarges unless you switch upscaling on; exact sizes come as contain-pad (white or transparent), a centered cover-crop, or a plain stretch, and each option says what it does to the aspect ratio. A live table shows every file with its real bytes before and after, the first result gets an original-versus-resized proof, and a cancel stops the run between files. Pixels are rescaled by the browser Canvas on this device; nothing is uploaded.',
     icon: 'image',
     intents: [
       'batch resize images',
@@ -52,9 +52,9 @@ export const IMAGE_Q5_APPS: AppDef[] = [
     category: 'images',
     status: 'live',
     kind: 'instant',
-    tagline: 'Convert a pile of images to PNG, JPEG or WebP in one local pass — per-file byte deltas included.',
+    tagline: 'Convert a pile of images to PNG, JPEG or WebP in one local pass, with per-file byte deltas included.',
     description:
-      'Batch Convert decodes every dropped image, draws it to a canvas and re-encodes it in your target format — PNG, JPEG or WebP — one row per file with honest before-and-after bytes. JPEG has no transparency, so transparent areas flatten to white by default, with black or a custom color one toggle away. The delta depends on the pair: WebP usually shrinks a JPEG and PNG from a JPEG usually grows, and the table says which happened. A file that fails to decode fails its own row with its reason and the run continues. Everything runs on this device; nothing is uploaded.',
+      'Batch Convert decodes every dropped image, draws it to a canvas and re-encodes it in your target format (PNG, JPEG or WebP), one row per file with honest before-and-after bytes. JPEG has no transparency, so transparent areas flatten to white by default, with black or a custom color one toggle away. The delta depends on the pair: WebP usually shrinks a JPEG and PNG from a JPEG usually grows, and the table says which happened. A file that fails to decode fails its own row with its reason and the run continues. Everything runs on this device; nothing is uploaded.',
     icon: 'image',
     intents: [
       'batch convert images',
@@ -89,9 +89,9 @@ export const IMAGE_Q5_APPS: AppDef[] = [
     category: 'images',
     status: 'live',
     kind: 'instant',
-    tagline: 'Read the metadata inside a photo — camera, exposure, GPS — then export a clean copy.',
+    tagline: 'Read the metadata inside a photo (camera, exposure, GPS), then export a clean copy.',
     description:
-      'EXIF Studio opens one photo and lays out what travels inside it. A hand-written EXIF reader decodes the JPEG APP1 block byte by byte — camera make and model, software, orientation, artist, copyright, shutter speed, f-number, ISO, focal length, white balance, flash and dates — and turns the GPS block into plain decimal coordinates, marked with a warning tint because GPS records where the photo was taken. PNGs show their text chunks instead, and formats this page cannot read say so honestly. One button re-encodes a clean copy that drops every metadata block; the original can always be saved untouched. Parsed entirely in this tab; nothing is uploaded.',
+      'EXIF Studio opens one photo and lays out what travels inside it. A hand-written EXIF reader decodes the JPEG APP1 block byte by byte (camera make and model, software, orientation, artist, copyright, shutter speed, f-number, ISO, focal length, white balance, flash and dates) and turns the GPS block into plain decimal coordinates, marked with a warning tint because GPS records where the photo was taken. PNGs show their text chunks instead, and formats this page cannot read say so honestly. One button re-encodes a clean copy that drops every metadata block; the original can always be saved untouched. Parsed entirely in this tab; nothing is uploaded.',
     icon: 'file-scan',
     intents: [
       'view exif data online',
@@ -104,16 +104,16 @@ export const IMAGE_Q5_APPS: AppDef[] = [
       'exif reader in browser',
     ],
     features: [
-      'Hand-written JPEG EXIF reader — no library, the bytes are parsed in this tab',
+      'Hand-written JPEG EXIF reader; no library, the bytes are parsed in this tab',
       'IFD0 fields: make, model, software, orientation, artist, copyright, file date',
       'Exposure sub-IFD: shutter speed, f-number, ISO, focal length, white balance, flash decoded to words',
       'GPS decoded to decimal coordinates, shown with an explicit privacy warning',
       'PNG text chunks (tEXt, zTXt, iTXt) read and shown; formats without EXIF say so',
-      'A clean copy is one canvas re-encode away — it drops every metadata block',
+      'A clean copy is one canvas re-encode away, and it drops every metadata block',
       'Original-versus-clean proof; the two should look identical',
     ],
     howItWorks: [
-      'Drop one photo — the metadata table fills in immediately, no run click',
+      'Drop one photo, and the metadata table fills in immediately, no run click',
       'Read the rows, mind the GPS warning, decide what should not travel',
       'Download the clean re-encode, or keep the original untouched',
     ],

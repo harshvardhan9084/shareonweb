@@ -72,7 +72,7 @@ interface MicState {
 //   • mic running     → Space stops the mic
 //   • both running    → Space stops both (the hardware lights go out)
 const SPACE_HINT =
-  'Keyboard: Space starts the camera test when nothing is running, and stops whichever tests are running — one or both.'
+  'Keyboard: Space starts the camera test when nothing is running, and stops whichever tests are running (one or both).'
 
 export function DeviceTestTool() {
   const [cam, setCam] = useState<CamState>({ running: false, error: '', settings: null, capabilities: null, measuredFps: null, devices: [], activeId: '' })
@@ -297,7 +297,7 @@ export function DeviceTestTool() {
       ['Platform', navigator.userAgent],
       ['Online', navigator.onLine ? 'yes' : 'no'],
       ['Cookies', navigator.cookieEnabled ? 'enabled' : 'disabled'],
-      ['Secure context', window.isSecureContext ? 'yes (https or localhost)' : 'no — some APIs (camera, mic) will refuse'],
+      ['Secure context', window.isSecureContext ? 'yes (https or localhost)' : 'no; some APIs (camera, mic) will refuse'],
     ])
   }, [])
 
@@ -336,14 +336,14 @@ export function DeviceTestTool() {
             )}
           </div>
 
-          <div className="mt-3 overflow-hidden rounded-lg border bg-muted/30">
+          <div className="mt-3 overflow-hidden bg-muted/30">
             {cam.running ? (
               <video ref={videoRef} autoPlay playsInline muted className="aspect-video w-full object-cover" />
             ) : (
               <div className="flex aspect-video w-full flex-col items-center justify-center gap-1.5 text-center">
                 <Camera className="size-6 text-muted-foreground" aria-hidden="true" />
                 <p className="text-sm text-muted-foreground">
-                  {cam.error ? cam.error : 'Press Start camera test — the browser will ask for permission. Nothing is recorded.'}
+                  {cam.error ? cam.error : 'Press Start camera test; the browser will ask for permission. Nothing is recorded.'}
                 </p>
               </div>
             )}
@@ -352,24 +352,24 @@ export function DeviceTestTool() {
           {cam.running && (
             <>
               <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-                <div className="rounded-lg border bg-background px-3 py-2">
+                <div className="bg-background px-3 py-2">
                   <dt className="text-xs text-muted-foreground">Track resolution</dt>
                   <dd className="mt-0.5 font-mono">{cam.settings?.width ?? '?'} × {cam.settings?.height ?? '?'}</dd>
                 </div>
-                <div className="rounded-lg border bg-background px-3 py-2">
+                <div className="bg-background px-3 py-2">
                   <dt className="text-xs text-muted-foreground">Track frame rate</dt>
                   <dd className="mt-0.5 font-mono">{cam.settings?.frameRate ? `${Math.round(cam.settings.frameRate)} fps` : '?'}</dd>
                 </div>
-                <div className="rounded-lg border bg-background px-3 py-2">
+                <div className="bg-background px-3 py-2">
                   <dt className="text-xs text-muted-foreground">Measured FPS (2 s)</dt>
                   <dd className="mt-0.5 font-mono">{cam.measuredFps === null ? 'measuring…' : `${cam.measuredFps} fps`}</dd>
                 </div>
-                <div className="rounded-lg border bg-background px-3 py-2">
+                <div className="bg-background px-3 py-2">
                   <dt className="text-xs text-muted-foreground">Aspect</dt>
                   <dd className="mt-0.5 font-mono">{cam.settings?.aspectRatio ? (Math.round(cam.settings.aspectRatio * 100) / 100).toFixed(2) : '?'}</dd>
                 </div>
               </dl>
-              <div data-testid="cam-capabilities" className="mt-3 rounded-lg border bg-background px-3 py-2.5">
+              <div data-testid="cam-capabilities" className="mt-3 bg-background px-3 py-2.5">
                 <p className="text-xs font-medium text-muted-foreground">Supported modes</p>
                 {cam.capabilities ? (
                   <>
@@ -408,7 +408,7 @@ export function DeviceTestTool() {
                   </>
                 ) : (
                   <p className="mt-1.5 text-xs text-muted-foreground">
-                    This browser does not expose the camera&apos;s capability list — showing live settings instead.
+                    This browser does not expose the camera&apos;s capability list; showing live settings instead.
                   </p>
                 )}
               </div>
@@ -453,10 +453,10 @@ export function DeviceTestTool() {
             )}
           </div>
 
-          <div className="mt-3 rounded-lg border bg-background p-4">
+          <div className="mt-3 bg-background p-4">
             {mic.running ? (
               <>
-                <p className="text-sm text-muted-foreground">Speak normally — the segments track your voice level.</p>
+                <p className="text-sm text-muted-foreground">Speak normally; the segments track your voice level.</p>
                 <div
                   data-testid="mic-segments"
                   role="meter"
@@ -477,7 +477,7 @@ export function DeviceTestTool() {
                   ))}
                 </div>
                 <p className="mt-1.5 text-xs text-muted-foreground">
-                  Green below 70% · amber to 90% · red above — the grey block marks the held peak.
+                  Green below 70%, amber to 90%, red above; the grey block marks the held peak.
                 </p>
                 <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
                   <div>
@@ -496,7 +496,7 @@ export function DeviceTestTool() {
               </>
             ) : (
               <p className="text-sm text-muted-foreground">
-                {mic.error ? mic.error : 'Press Start microphone test — the browser will ask for permission. Nothing is recorded.'}
+                {mic.error ? mic.error : 'Press Start microphone test; the browser will ask for permission. Nothing is recorded.'}
               </p>
             )}
           </div>
@@ -526,7 +526,7 @@ export function DeviceTestTool() {
             </div>
           ))}
         </dl>
-        <PrivacyStrip detail="This page contains no recording code — there is no MediaRecorder anywhere — and it never sends a byte: camera and mic streams exist only inside this tab and stop the moment you press Stop or close the page." />
+        <PrivacyStrip detail="This page contains no recording code (there is no MediaRecorder anywhere) and it never sends a byte: camera and mic streams exist only inside this tab and stop the moment you press Stop or close the page." />
       </div>
     </div>
   )

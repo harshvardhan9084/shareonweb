@@ -362,19 +362,19 @@ export function ReceiptTool() {
                 </div>
               </div>
               <div className="mt-5">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Received from</p>
+                <p className="text-xs font-semibold text-muted-foreground">Received from</p>
                 <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-foreground/90">{receivedFrom || '—'}</p>
               </div>
               <div className="mt-5 border-y py-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Amount received</p>
+                <p className="text-xs font-semibold text-muted-foreground">Amount received</p>
                 <p className="mt-1 font-mono text-3xl font-semibold tracking-tight">{amountShown}</p>
               </div>
               <div className="mt-5">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Being a payment toward</p>
+                <p className="text-xs font-semibold text-muted-foreground">Being a payment toward</p>
                 <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-foreground/90">{purpose || '—'}</p>
               </div>
               <div className="mt-3 flex items-baseline gap-2 text-sm">
-                <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Paid by</span>
+                <span className="text-xs font-semibold text-muted-foreground">Paid by</span>
                 <span className="font-medium">{methodShown}</span>
               </div>
               {notes && (

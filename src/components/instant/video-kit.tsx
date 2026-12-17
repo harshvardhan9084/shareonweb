@@ -149,7 +149,7 @@ export function SampleClipButton({ onSample, testId }: { onSample: (f: File) => 
         void buildSampleClip()
           .then(onSample)
           .catch(() => {
-            toast.error('This browser cannot record a sample clip — drop a video file instead.')
+            toast.error('This browser cannot record a sample clip; drop a video file instead.')
           })
           .finally(() => setBusy(false))
       }}
@@ -265,8 +265,8 @@ export function VideoProbe({
         </span>
       </div>
       <p role="status" className="text-xs text-muted-foreground" data-testid={`${testId}-meta`}>
-        {file.name} — {formatBytes(file.size)}
-        {meta && meta.width > 0 ? ` — ${meta.width}×${meta.height}${meta.duration > 0 ? `, ${meta.duration.toFixed(1)}s` : ''}` : ' — reading video…'}
+        {file.name}: {formatBytes(file.size)}
+        {meta && meta.width > 0 ? `, ${meta.width}×${meta.height}${meta.duration > 0 ? `, ${meta.duration.toFixed(1)}s` : ''}` : ', reading video…'}
       </p>
     </div>
   )
@@ -277,9 +277,9 @@ export function VideoProbe({
 /** The honest engine status line, shared verbatim across the family. */
 export function EngineStatusLine({ status, busy }: { status: EngineStatus; busy: boolean }) {
   const line: Record<EngineStatus, string> = {
-    idle: 'Engine not loaded yet — it fetches once (~32 MB), then comes from this device.',
+    idle: 'Engine not loaded yet. It fetches once (~32 MB), then comes from this device.',
     loading: 'Loading the ffmpeg engine…',
-    ready: 'Engine ready — processing happens entirely in this tab.',
+    ready: 'Engine ready. Processing happens entirely in this tab.',
     working: 'Working…',
     error: 'Engine failed to load.',
   }
@@ -300,10 +300,10 @@ export function FfmpegProgress({ progress, label = 'Processing' }: { progress: n
   return (
     <div role="status" data-testid="video-progress">
       <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-        <div className="h-full bg-primary transition-[width] duration-200" style={{ width: `${Math.round(progress * 100)}%` }} />
+        <div className="h-full w-full origin-left bg-primary transition-transform duration-200 motion-reduce:transition-none" style={{ transform: `scaleX(${Math.min(Math.max(progress, 0), 1)})` }} />
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        {Math.round(progress * 100)}% — single-threaded on your CPU, so long clips take real time.
+        {Math.round(progress * 100)}%. Single-threaded on your CPU, so long clips take real time.
       </p>
       <span className="sr-only">{label}</span>
     </div>
@@ -369,7 +369,7 @@ export function VideoResult({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-sm font-medium" data-testid={`${testId}-meta`}>
           <Clapperboard className="h-4 w-4" aria-hidden="true" />
-          Result ready — {formatBytes(blob.size)}
+          Result ready: {formatBytes(blob.size)}
           {delta}
         </span>
         <Button size="sm" className="min-h-[44px]" onClick={() => downloadBlob(blob, filename)} data-testid={`${testId}-download`}>

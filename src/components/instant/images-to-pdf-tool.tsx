@@ -160,7 +160,7 @@ export function ImagesToPdfTool() {
         h: 1,
         marginX: 0,
         marginY: 0,
-        label: 'Fit to image — each page takes its image’s own size',
+        label: 'Fit to image (each page takes its image’s own size)',
       }
     }
     const [short, long] = pageSize === 'a4' ? A4 : LETTER
@@ -185,7 +185,7 @@ export function ImagesToPdfTool() {
     setResultSize(null)
     const imgs = files.filter(isImage)
     if (imgs.length === 0) {
-      setError('Drop image files — JPEG, PNG, WebP, GIF, BMP or AVIF.')
+      setError('Drop image files: JPEG, PNG, WebP, GIF, BMP or AVIF.')
       return
     }
     const accepted = imgs.filter((f) => f.size <= IMAGE_CAP_BYTES)
@@ -195,15 +195,15 @@ export function ImagesToPdfTool() {
     if (skipped > 0) notes.push(`${skipped} non-image file${skipped === 1 ? ' was' : 's were'} skipped.`)
     if (oversized > 0) {
       notes.push(
-        `${oversized} image${oversized === 1 ? ' was' : 's were'} skipped — this page caps at 15 MB per image, because each one is decoded to a full bitmap in this tab. Downscale it first.`,
+        `${oversized} image${oversized === 1 ? ' was' : 's were'} skipped; this page caps at 15 MB per image, because each one is decoded to a full bitmap in this tab. Downscale it first.`,
       )
     }
     const room = Math.max(0, IMAGE_COUNT_CAP - items.length)
     if (accepted.length > room) {
       notes.push(
         room === 0
-          ? 'The list already holds 30 images — the cap is 30 per PDF. Build this PDF first, then start a new one.'
-          : `Only the next ${room} image${room === 1 ? ' was' : 's were'} added — the list caps at 30 images per PDF. Build this PDF first, then start a new one.`,
+          ? 'The list already holds 30 images; the cap is 30 per PDF. Build this PDF first, then start a new one.'
+          : `Only the next ${room} image${room === 1 ? ' was' : 's were'} added; the list caps at 30 images per PDF. Build this PDF first, then start a new one.`,
       )
     }
     if (notes.length > 0) setError(notes.join(' '))
@@ -331,7 +331,7 @@ export function ImagesToPdfTool() {
         listKey: items.map((i) => i.id).join('|'),
       })
     } catch {
-      setError('Building the PDF failed — one of the images may be too large for this device\u2019s memory. Try fewer images at once.')
+      setError('Building the PDF failed; one of the images may be too large for this device\u2019s memory. Try fewer images at once.')
     } finally {
       setBuilding(false)
       setProgress('')
@@ -344,7 +344,7 @@ export function ImagesToPdfTool() {
         <DropZone
           onFiles={addFiles}
           accept="image/*"
-          title="Drop images — they become one PDF, in order"
+          title="Drop images; they become one PDF, in order"
           hint="JPEG, PNG, WebP, GIF, BMP, AVIF. Reorder before building; nothing is uploaded."
         />
       ) : (
@@ -378,7 +378,7 @@ export function ImagesToPdfTool() {
 
           {resultSize !== null && (
             <p role="status" aria-live="polite" className="mt-3 rounded-lg border bg-card px-3 py-2 text-sm text-muted-foreground" data-testid="images-pdf-result">
-              PDF built ({formatBytes(resultSize)}) — the preview below shows the real file; download it from there.
+              PDF built ({formatBytes(resultSize)}). The preview below shows the real file; download it from there.
             </p>
           )}
 
@@ -394,8 +394,8 @@ export function ImagesToPdfTool() {
                   className="mb-3 inline-block rounded-full border border-amber-500/50 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-700 dark:text-amber-400"
                 >
                   {settingsStale && !listStale
-                    ? 'Built with earlier settings — rebuild to apply these'
-                    : 'Built from an earlier image list or with earlier settings — rebuild to apply these'}
+                    ? 'Built with earlier settings; rebuild to apply these'
+                    : 'Built from an earlier image list or with earlier settings; rebuild to apply these'}
                 </p>
               )}
               <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -403,12 +403,12 @@ export function ImagesToPdfTool() {
                   <FileDown className="size-4" aria-hidden="true" /> Download {lastPdf.name}
                 </Button>
                 <span className="text-xs text-muted-foreground">
-                  {lastPdf.name} · {formatBytes(lastPdf.blob.size)} — the same file the preview renders.
+                  {lastPdf.name} · {formatBytes(lastPdf.blob.size)}, the same file the preview renders.
                 </span>
               </div>
               <iframe src={lastPdf.url} title="Built PDF preview" className="h-96 w-full rounded-lg border" />
               <p className="mt-2 text-xs text-muted-foreground">
-                Rendered by this browser’s own PDF viewer — the Download button above saves exactly this file. Changed a setting or the list? Build again without re-adding the images.
+                Rendered by this browser’s own PDF viewer; the Download button above saves exactly this file. Changed a setting or the list? Build again without re-adding the images.
               </p>
             </section>
           )}
@@ -520,7 +520,7 @@ export function ImagesToPdfTool() {
                 <p className="mt-1">{pageBox.label}</p>
                 <p className="mt-1 max-w-[46ch]">
                   Dashed box: the page. Inner outline: the margin. The image is centered, object-contain inside the
-                  margins — the build places it exactly like this.
+                  margins, and the build places it exactly like this.
                 </p>
               </div>
             </div>

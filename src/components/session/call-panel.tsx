@@ -1877,7 +1877,7 @@ export function CallPanel({ client, config, selfId, participants, chat, connecte
                       data-testid="audio-only-toggle"
                     />
                     <span className="whitespace-nowrap text-xs font-medium text-stage-foreground">
-                      Audio only <span className="text-stage-muted">— sends sound only, saves data</span>
+                      Audio only <span className="text-stage-muted">(sends sound only, saves data)</span>
                     </span>
                   </label>
                 )}

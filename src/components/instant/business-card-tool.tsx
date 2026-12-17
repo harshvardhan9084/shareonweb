@@ -209,7 +209,7 @@ export function BusinessCardTool() {
       setCamState('error')
       setCamError(
         name === 'NotAllowedError'
-          ? 'Camera permission was refused. Allow it in the browser\u2019s address-bar menu and press Start again — or pick a photo instead.'
+          ? 'Camera permission was refused. Allow it in the browser\u2019s address-bar menu and press Start again, or pick a photo instead.'
           : name === 'NotFoundError'
             ? 'No camera was found on this device. Pick a photo of the card instead.'
             : `The camera could not start (${name || 'unknown error'}). Close other apps using it and try again, or pick a photo instead.`,
@@ -266,10 +266,10 @@ export function BusinessCardTool() {
     (files: File[]) => {
       const file = files.find(isImageFile)
       if (!file) {
-        setError('That file is not an image this tool can read — drop a PNG, JPEG or WebP photo of the card.')
+        setError('That file is not an image this tool can read; drop a PNG, JPEG or WebP photo of the card.')
         return
       }
-      if (files.length > 1) setError('This tool reads one card at a time — only the first image was used.')
+      if (files.length > 1) setError('This tool reads one card at a time; only the first image was used.')
       stopCamera()
       ;(async () => {
         let bitmap: ImageBitmap
@@ -560,7 +560,7 @@ export function BusinessCardTool() {
                 accept="image/*"
                 multiple
                 title="Drop a photo of the card"
-                hint="Decoded, cropped and read on this device — the photo never uploads."
+                hint="Decoded, cropped and read on this device; the photo never uploads."
               />
             </div>
           )}
@@ -569,7 +569,7 @@ export function BusinessCardTool() {
 
       {stage === 'crop' && source && rect && (
         <div className="rounded-xl border bg-card p-4" data-testid="business-card-crop">
-          <p className="text-sm font-medium">Crop the card — drag the rectangle, or type the fields</p>
+          <p className="text-sm font-medium">Crop the card: drag the rectangle, or type the fields</p>
           <p className="mt-1 text-xs text-muted-foreground">Everything outside the rectangle is discarded before the read.</p>
           <div
             ref={overlayRef}
@@ -607,12 +607,12 @@ export function BusinessCardTool() {
                 top: `${(rect.y / source.h) * 100}%`,
                 width: `${(rect.w / source.w) * 100}%`,
                 height: `${(rect.h / source.h) * 100}%`,
-                boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.45)',
+                boxShadow: '0 0 0 9999px color-mix(in oklch, var(--foreground) 45%, transparent)',
               }}
             />
             <button
               type="button"
-              aria-label="Resize the crop rectangle — drag, or use arrow keys to resize"
+              aria-label="Resize the crop rectangle (drag, or use arrow keys to resize)"
               onPointerDown={(e) => beginDrag(e, 'resize')}
               onPointerMove={cropPointerMove}
               onPointerUp={cropPointerEnd}
@@ -716,7 +716,7 @@ export function BusinessCardTool() {
                 </p>
               )}
               {ocrPhase === 'done' && ocrConfidence !== null && (
-                <p className="mt-2 text-xs text-muted-foreground">Engine confidence: {ocrConfidence}% — low numbers mean check every field twice.</p>
+                <p className="mt-2 text-xs text-muted-foreground">Engine confidence: {ocrConfidence}%; low numbers mean check every field twice.</p>
               )}
               {ocrError && (
                 <p role="alert" className="mt-2 text-sm text-destructive">
@@ -726,7 +726,7 @@ export function BusinessCardTool() {
             </div>
 
             {ocrPhase === 'done' && (
-              <details className="rounded-lg border bg-card">
+              <details className="space-y-2">
                 <summary className="cursor-pointer px-3 py-2 text-sm font-medium">Raw OCR text</summary>
                 <pre tabIndex={0} aria-label="Raw OCR text, scrollable" className="max-h-48 overflow-auto whitespace-pre-wrap break-words border-t px-3 py-2 font-mono text-xs leading-relaxed">
                   {rawText || '(the engine returned no text)'}
@@ -736,10 +736,10 @@ export function BusinessCardTool() {
           </div>
 
           <div className="space-y-4">
-            <div className="rounded-xl border bg-card p-4" data-testid="business-card-fields">
-              <p className="text-sm font-medium">Parsed card — every field is editable</p>
+            <div className="p-4" data-testid="business-card-fields">
+              <p className="text-sm font-medium">Parsed card: every field is editable</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Parsing runs on this device; card layouts vary — check every field.
+                Parsing runs on this device; card layouts vary, so check every field.
               </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {FIELD_LABELS.map((f) => (
@@ -801,7 +801,7 @@ export function BusinessCardTool() {
               >
                 <Download className="size-4" aria-hidden="true" /> Download .vcf
               </Button>
-              <p className="mt-1.5 text-xs text-muted-foreground">Saved as {fileName} — commas, semicolons and newlines are escaped per RFC 2426.</p>
+              <p className="mt-1.5 text-xs text-muted-foreground">Saved as {fileName}; commas, semicolons and newlines are escaped per RFC 2426.</p>
             </div>
           </div>
         </div>

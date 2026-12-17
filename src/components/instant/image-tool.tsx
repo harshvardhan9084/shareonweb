@@ -63,8 +63,8 @@ const MIME_EXT: Record<Target, string> = {
 /** One-line honest blurb per convert target — what each format trades, said
  *  where the choice is made (the cloudconvert format-caption pattern). */
 const CONVERT_NOTES: Record<Target, string> = {
-  'image/png': 'PNG keeps transparency and exact pixels — bigger files.',
-  'image/jpeg': 'JPEG suits photos — smallest at a quality cost.',
+  'image/png': 'PNG keeps transparency and exact pixels; bigger files.',
+  'image/jpeg': 'JPEG suits photos, smallest at a quality cost.',
   'image/webp': 'WebP usually beats both in size, broadly supported in modern browsers.',
 }
 
@@ -246,7 +246,6 @@ const CHECKER: React.CSSProperties = {
     'repeating-conic-gradient(color-mix(in oklch, var(--foreground) 6%, transparent) 0% 25%, transparent 0% 50%)',
   backgroundSize: '16px 16px',
 }
-const PANE_OUTLINE = 'border-foreground/20 dark:border-foreground/30'
 
 // Pixel ceilings, consistent with the sibling tools (bg-remove works at a
 // 1600 px edge, the upscaler refuses past 80 MP): anything above 100 MP is
@@ -839,7 +838,7 @@ export function ImageTool() {
     // clear itself is honest when there was something to clear.
     const hadOutputs = outUrlsRef.current.length > 0
     clearOutputs()
-    if (hadOutputs) setBatchNotice('New batch loaded — previous results were cleared.')
+    if (hadOutputs) setBatchNotice('New batch loaded; previous results were cleared.')
     // Settings persist across batches on purpose (the no-re-entry rule): the
     // quality, target format, resize fields and every other control chosen
     // for the previous batch stay armed for this one. The one exception is
@@ -868,7 +867,7 @@ export function ImageTool() {
       const mp = (bitmap.width * bitmap.height) / 1_000_000
       if (bitmap.width * bitmap.height > MAX_PIXELS) {
         bitmap.close()
-        refused.push(`${file.name} is ${Math.round(mp)} MP — the cap is ${MAX_MP} MP`)
+        refused.push(`${file.name} is ${Math.round(mp)} MP; the cap is ${MAX_MP} MP`)
         continue
       }
       accepted.push({ file, bitmap })
@@ -894,7 +893,7 @@ export function ImageTool() {
     }
     const notes: string[] = []
     if (refused.length > 0) {
-      notes.push(`Refused: ${refused.join('; ')} — decoding and canvas work happen in this tab’s memory.`)
+      notes.push(`Refused: ${refused.join('; ')}. Decoding and canvas work happen in this tab’s memory.`)
     }
     if (undecodable === 1) {
       notes.push('One of the images could not be decoded by this browser.')
@@ -906,10 +905,10 @@ export function ImageTool() {
     if (skipped.length > 0) {
       setSkippedNote(
         skipped.length === 1
-          ? `Skipped ${skipped[0]} — not an image.`
+          ? `Skipped ${skipped[0]}; not an image.`
           : skipped.length <= 3
-            ? `Skipped ${skipped.join(', ')} — not images.`
-            : `Skipped ${skipped.slice(0, 3).join(', ')} and ${skipped.length - 3} more — not images.`,
+            ? `Skipped ${skipped.join(', ')}; not images.`
+            : `Skipped ${skipped.slice(0, 3).join(', ')} and ${skipped.length - 3} more; not images.`,
       )
     }
   }, [clearOutputs, setSettings])
@@ -1243,7 +1242,7 @@ export function ImageTool() {
       setError(
         e instanceof Error && e.message === 'crop-size'
           ? 'The rectangle needs a width and a height of at least 1 pixel each.'
-          : 'Processing failed — the images may be too large for this device\u2019s memory.',
+          : 'Processing failed; the images may be too large for this device\u2019s memory.',
       )
     } finally {
       setBusy(false)
@@ -1262,7 +1261,7 @@ export function ImageTool() {
           setCopiedUri(idx)
           window.setTimeout(() => setCopiedUri((cur) => (cur === idx ? null : cur)), 1600)
         } else {
-          toast.error('Copy failed — the data URI may be too large for the clipboard. Save the file instead.')
+          toast.error('Copy failed; the data URI may be too large for the clipboard. Save the file instead.')
         }
       })
     }
@@ -1506,7 +1505,7 @@ export function ImageTool() {
               data-testid="img-discard-notice"
             >
               <p className="text-sm text-muted-foreground">
-                The file you loaded earlier was discarded when you left this page — drop it again to continue.
+                The file you loaded earlier was discarded when you left this page; drop it again to continue.
               </p>
               <button
                 type="button"
@@ -1521,8 +1520,8 @@ export function ImageTool() {
             onFiles={(f) => void handleFiles(f)}
             accept="image/*"
             title="Drop one or many images"
-            hint="PNG, JPEG, WebP, GIF, BMP — processed locally, in batches. Images over 100 MP are refused; anything over 25 MP is downscaled before work to protect the tab’s memory."
-            promise="I'll decode them in this tab and keep a live preview of the first one updating as you tune the settings — nothing runs until you press Process now."
+            hint="PNG, JPEG, WebP, GIF, BMP: processed locally, in batches. Images over 100 MP are refused; anything over 25 MP is downscaled before work to protect the tab’s memory."
+            promise="I'll decode them in this tab and keep a live preview of the first one updating as you tune the settings; nothing runs until you press Process now."
             choosePrimary
           />
           {/* Intentional hierarchy (tool-page audit): the dropzone's "Choose
@@ -1532,7 +1531,7 @@ export function ImageTool() {
             <Button variant="ghost" className="h-10 rounded-full px-4 text-muted-foreground" onClick={() => void makeSample()}>
               Try a sample photo
             </Button>
-            <p className="text-xs text-muted-foreground">New to it? Try a sample photo — generated here, nothing fetched.</p>
+            <p className="text-xs text-muted-foreground">New to it? Try a sample photo (generated here, nothing fetched).</p>
           </div>
         </div>
       ) : (
@@ -1562,8 +1561,8 @@ export function ImageTool() {
 
           <p className="mt-3 text-xs tabular-nums text-muted-foreground">
             {images.length === 1
-              ? `${srcW}×${srcH} · ${formatBytes(images[0].file.size)} · ${mimeLabel(images[0].file.type)}`
-              : `${images.length} images · total ${formatBytes(originalSize)} — first: ${srcW}×${srcH} · ${mimeLabel(images[0].file.type)}`}
+              ? `${srcW}×${srcH}, ${formatBytes(images[0].file.size)}, ${mimeLabel(images[0].file.type)}`
+              : `${images.length} images, total ${formatBytes(originalSize)}; first: ${srcW}×${srcH}, ${mimeLabel(images[0].file.type)}`}
           </p>
 
           {/* mode switch */}
@@ -1616,7 +1615,7 @@ export function ImageTool() {
                           className="mt-2 min-w-28"
                         />
                         <p className="mt-2 text-xs text-muted-foreground">
-                          On: each run searches the quality knob for the best file at or under the target, per image (WebP and JPEG only — PNG has no quality knob).
+                          On: each run searches the quality knob for the best file at or under the target, per image (WebP and JPEG only; PNG has no quality knob).
                         </p>
                       </div>
                     </div>
@@ -1656,10 +1655,10 @@ export function ImageTool() {
                   <div className="sm:col-span-2">
                     <p className="text-xs text-muted-foreground">
                       Drag the box or its handles to set the crop rectangle. Hold Shift while dragging to free
-                      the ratio — or, in Free mode, to lock it to the image&rsquo;s own proportions. Arrow keys
+                      the ratio, or, in Free mode, to lock it to the image&rsquo;s own proportions. Arrow keys
                       move the box, Shift+Arrow moves faster, Alt+Arrow resizes from the bottom-right corner.
                       {images.length > 1
-                        ? ' The box edits the rectangle for the first image — every file gets the same absolute rectangle, clamped to its own bounds at run time.'
+                        ? ' The box edits the rectangle for the first image; every file gets the same absolute rectangle, clamped to its own bounds at run time.'
                         : ''}
                     </p>
                     <div
@@ -1686,15 +1685,15 @@ export function ImageTool() {
                           ref={cropBoxRef}
                           role="group"
                           tabIndex={0}
-                          aria-label="Crop selection — arrow keys move, Shift+Arrow moves faster, Alt+Arrow resizes from the bottom-right corner"
+                          aria-label="Crop selection (arrow keys move, Shift+Arrow moves faster, Alt+Arrow resizes from the bottom-right corner)"
                           className="absolute cursor-move touch-none outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           style={{
                             left: `${(dispX / srcW) * 100}%`,
                             top: `${(dispY / srcH) * 100}%`,
                             width: `${(dispW / srcW) * 100}%`,
                             height: `${(dispH / srcH) * 100}%`,
-                            boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.45)',
-                            border: '1.5px solid rgba(255, 255, 255, 0.95)',
+                            boxShadow: '0 0 0 9999px color-mix(in oklch, var(--stage) 45%, transparent)',
+                            border: '1.5px solid color-mix(in oklch, var(--stage-foreground) 95%, transparent)',
                           }}
                           onPointerDown={beginCropDrag}
                           onPointerMove={moveCropDrag}
@@ -1839,7 +1838,7 @@ export function ImageTool() {
                   <Label htmlFor="img-flip-v">Mirror vertically</Label>
                 </div>
                 <p className="w-full text-xs text-muted-foreground">
-                  Both on at once is the same as a 180° rotation, which is fine — pick whichever
+                  Both on at once is the same as a 180° rotation, which is fine; pick whichever
                   reads better for the job at hand.
                 </p>
               </div>
@@ -1871,7 +1870,7 @@ export function ImageTool() {
                     aria-live="polite"
                     className="rounded-lg border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 sm:col-span-2 dark:text-amber-400"
                   >
-                    This enlarges the image — new pixels are interpolated, detail may soften.
+                    This enlarges the image; new pixels are interpolated, detail may soften.
                   </p>
                 )}
                 {resizeMode === 'pct' ? (
@@ -1891,7 +1890,7 @@ export function ImageTool() {
                       className="mt-2"
                     />
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Percentage of the current size — 5 to 400; 100% keeps the size.
+                      Percentage of the current size, 5 to 400; 100% keeps the size.
                     </p>
                   </div>
                 ) : (
@@ -1906,7 +1905,7 @@ export function ImageTool() {
                               <PopoverTrigger asChild>
                                 <button
                                   type="button"
-                                  aria-label={`${p.label} preset — ${p.w} by ${p.h} pixels`}
+                                  aria-label={`${p.label} preset (${p.w} by ${p.h} pixels)`}
                                   title={`${p.label}: ${p.w} × ${p.h}`}
                                   className={active ? CHIP_ON : CHIP_OFF}
                                 >
@@ -1915,7 +1914,7 @@ export function ImageTool() {
                               </PopoverTrigger>
                               <PopoverContent className="w-64 p-3" align="start">
                                 <p className="text-sm font-medium">
-                                  {p.label} — {p.w} × {p.h} px
+                                  {p.label}, {p.w} × {p.h} px
                                 </p>
                                 <div className="mt-3 grid gap-2">
                                   <Button size="sm" variant="outline" className="min-h-11" onClick={() => applyPresetFit(p)}>
@@ -1946,7 +1945,7 @@ export function ImageTool() {
                         disabled={fitWithin}
                         aria-pressed={lockAspect}
                         aria-label="Lock aspect ratio"
-                        title={fitWithin ? 'Fit within always keeps the ratio — the lock is off' : undefined}
+                        title={fitWithin ? 'Fit within always keeps the ratio; the lock is off' : undefined}
                         className={lockAspect && !fitWithin ? LOCK_ON : `${LOCK_OFF}${fitWithin ? ' cursor-not-allowed opacity-50' : ''}`}
                       >
                         {lockAspect && !fitWithin ? <Link2 className="size-4" aria-hidden="true" /> : <Link2Off className="size-4" aria-hidden="true" />}
@@ -1955,7 +1954,7 @@ export function ImageTool() {
                     </div>
                     {fitWithin && (
                       <p className="text-xs text-muted-foreground sm:col-span-2">
-                        Scales the image so it fits inside the width and height without distortion — the
+                        Scales the image so it fits inside the width and height without distortion; the
                         smaller scale factor wins, so nothing is stretched or cropped. The aspect lock is
                         off while fit is active.
                       </p>
@@ -1990,7 +1989,7 @@ export function ImageTool() {
                   />
                 </div>
                 <p className="text-xs text-muted-foreground sm:col-span-2">
-                  Every block of pixels collapses to one colour — blocks of 2 to 100 px. Output keeps the
+                  Every block of pixels collapses to one colour (blocks of 2 to 100 px). Output keeps the
                   source size and format.
                 </p>
                 {/* Advanced options: region-only pixelation and its rectangle
@@ -2007,7 +2006,7 @@ export function ImageTool() {
                         <Label htmlFor="img-pixel-region" className="leading-snug">Pixelate selection only</Label>
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        Only the rectangle below is pixelated — the same fields as Crop, clamped to each
+                        Only the rectangle below is pixelated; the same fields as Crop, clamped to each
                         image&rsquo;s own bounds at run time.
                       </p>
                       {pixelRegion && (
@@ -2071,7 +2070,7 @@ export function ImageTool() {
             {mode === 'adjust' && (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
-                  <Label>Color and enhance — one pass over the pixels</Label>
+                  <Label>Color and enhance (one pass over the pixels)</Label>
                   <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={resetAdjust}>
                     Reset sliders
                   </Button>
@@ -2099,7 +2098,7 @@ export function ImageTool() {
                 <p className="text-xs text-muted-foreground sm:col-span-2">
                   Brightness, contrast and saturation are per-pixel rewrites around each color&rsquo;s own luma;
                   warmth shifts the red and blue channels in opposite directions (negative cools); sharpen is a
-                  3&times;3 unsharp mask over edges — high values halo. All five keep transparency intact, and
+                  3&times;3 unsharp mask over edges; high values halo. All five keep transparency intact, and
                   the live preview applies them in the same order the download will.
                 </p>
               </>
@@ -2107,7 +2106,7 @@ export function ImageTool() {
           </div>
 
           {/* live proof — the first image re-encoded with the current settings */}
-          <div className="mt-5 rounded-xl border bg-muted/30 p-4" data-testid="img-proof">
+          <div className="mt-5 bg-muted/30 p-4" data-testid="img-proof">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-medium">Live preview</p>
               {/* Current-vs-Original rows (resizepixel pattern): the batch's
@@ -2120,21 +2119,21 @@ export function ImageTool() {
                 className="text-right text-xs tabular-nums leading-relaxed text-muted-foreground"
               >
                 <p>
-                  Original {srcW}×{srcH} · {formatBytes1(images[0].file.size)}
-                  {images.length > 1 ? ` · first of ${images.length}` : ''}
+                  Original {srcW}×{srcH}, {formatBytes1(images[0].file.size)}
+                  {images.length > 1 ? `, first of ${images.length}` : ''}
                 </p>
                 <p>
                   {proofBusy ? (
                     <span className="inline-flex items-center gap-1.5">
                       <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                      Result · updating…
+                      Updating the result…
                     </span>
                   ) : proofInfo ? (
                     <span>
-                      Result {proofInfo.width}×{proofInfo.height} · {formatBytes1(proofInfo.bytes)}
+                      Result: {proofInfo.width}×{proofInfo.height}, {formatBytes1(proofInfo.bytes)}
                     </span>
                   ) : (
-                    <span>Result · rendering…</span>
+                    <span>Rendering the result…</span>
                   )}
                 </p>
               </div>
@@ -2142,13 +2141,13 @@ export function ImageTool() {
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <div>
                 <div
-                  className={`flex min-h-32 items-center justify-center overflow-hidden rounded-lg border p-2 ${PANE_OUTLINE}`}
+                  className={`flex min-h-32 items-center justify-center overflow-hidden p-2`}
                   style={CHECKER}
                 >
                   {previewUrl ? (
                     <img
                       src={previewUrl}
-                      alt={`Original first image — ${srcW}×${srcH} pixels`}
+                      alt={`Original first image (${srcW}×${srcH} pixels)`}
                       className="block max-h-56 w-full object-contain"
                     />
                   ) : (
@@ -2156,18 +2155,18 @@ export function ImageTool() {
                   )}
                 </div>
                 <p className="mt-3 text-[13px] tabular-nums text-muted-foreground">
-                  Original · {srcW}×{srcH} · {formatBytes1(images[0].file.size)}
+                  Original, {srcW}×{srcH}, {formatBytes1(images[0].file.size)}
                 </p>
               </div>
               <div>
                 <div
-                  className={`flex min-h-32 items-center justify-center overflow-hidden rounded-lg border p-2 ${PANE_OUTLINE}`}
+                  className={`flex min-h-32 items-center justify-center overflow-hidden p-2`}
                   style={CHECKER}
                 >
                   {proofUrl ? (
                     <img
                       src={proofUrl}
-                      alt={proofInfo ? `Live result — ${proofInfo.width}×${proofInfo.height} pixels` : 'Live result'}
+                      alt={proofInfo ? `Live result (${proofInfo.width}×${proofInfo.height} pixels)` : 'Live result'}
                       className="block max-h-56 w-full object-contain"
                     />
                   ) : (
@@ -2179,8 +2178,8 @@ export function ImageTool() {
                 <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px] tabular-nums text-muted-foreground">
                   <span>
                     {proofInfo
-                      ? `Result · ${proofInfo.width}×${proofInfo.height} · ${formatBytes1(proofInfo.bytes)}`
-                      : 'Result · rendering…'}
+                      ? `Result: ${proofInfo.width}×${proofInfo.height}, ${formatBytes1(proofInfo.bytes)}`
+                      : 'Rendering the result…'}
                   </span>
                   {proofInfo && proofDelta !== null && proofDelta !== 0 && (
                     <span
@@ -2365,7 +2364,7 @@ export function ImageTool() {
                   </select>
                 )}
               </div>
-              <div className={`relative mt-2 overflow-hidden rounded-lg border ${PANE_OUTLINE}`} data-testid="img-compare">
+              <div className="relative mt-2 overflow-hidden" data-testid="img-compare">
                 <img src={cmp.srcUrl} alt={`Original of ${cmp.name}`} className="block w-full" />
                 <img
                   src={cmp.url}
@@ -2381,7 +2380,7 @@ export function ImageTool() {
                 max={100}
                 value={comparePos}
                 onChange={(e) => setComparePos(Number(e.target.value))}
-                aria-label="Compare position — left of the divider shows the original, right shows the processed result"
+                aria-label="Compare position (left of the divider shows the original, right shows the processed result)"
                 className="mt-2 w-full cursor-pointer accent-[var(--primary)]"
                 data-testid="img-compare-slider"
               />
@@ -2403,7 +2402,7 @@ export function ImageTool() {
         <div className="mt-4 rounded-xl border bg-card p-4" data-testid="img-next-steps">
           <p className="text-sm font-medium">Next steps for these images</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Keep the file you just saved handy — each of these opens with it from your device.
+            Keep the file you just saved handy; each of these opens with it from your device.
           </p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {HANDOFFS.map((h) => (
@@ -2421,7 +2420,7 @@ export function ImageTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="Every pixel is processed by this browser's own Canvas engine — compression, conversion, resizing, adjustment, cropping, rotation, mirroring, pixelation and black & white conversion alike. Your settings stay in this browser (sow-image-settings-v1); your images never do." />
+      <PrivacyStrip detail="Every pixel is processed by this browser's own Canvas engine: compression, conversion, resizing, adjustment, cropping, rotation, mirroring, pixelation and black & white conversion alike. Your settings stay in this browser (sow-image-settings-v1); your images never do." />
     </div>
   )
 }

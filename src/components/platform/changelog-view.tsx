@@ -17,7 +17,7 @@ export function ChangelogView() {
       related={SITE_RELATED["changelog"]}
       eyebrow="Changelog"
       title="Everything that shipped, in order"
-      description="One entry per batch, dated from the repository history. The catalog went from launch past the 100-tool mark to today — this is the record of how."
+      description="One entry per batch, dated from the repository history. The catalog went from launch past the 100-tool mark to today. This is the record of how."
     >
       <ol className="relative space-y-8 border-l pl-6">
         {CHANGELOG.map((entry) => (
@@ -51,8 +51,7 @@ export function ChangelogView() {
           className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
         >
           Suggest a feature
-        </button>{' '}
-        — the catalog grows around real intentions.
+        </button>. The catalog grows around real intentions.
       </ProseMeta>
     </ContentShell>
   )

@@ -255,21 +255,21 @@ export function AspectRatioTool() {
           {fit ? (
             <>
               <div className="rounded-lg border bg-muted/30 p-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Contain (fit whole)</h3>
+                <h3 className="text-xs font-semibold text-muted-foreground">Contain (fit whole)</h3>
                 <p className="mt-1.5 text-sm">
                   <span className="font-mono font-semibold">{fmt(fit.contain.w)} × {fmt(fit.contain.h)}</span>
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Letterbox: {box.w - Math.round(fit.contain.w)} px left and right, or {box.h - Math.round(fit.contain.h)} px top and bottom — whichever pair is not zero.
+                  Letterbox: {box.w - Math.round(fit.contain.w)} px left and right, or {box.h - Math.round(fit.contain.h)} px top and bottom (whichever pair is not zero).
                 </p>
               </div>
               <div className="rounded-lg border bg-muted/30 p-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Cover (fill, crop the rest)</h3>
+                <h3 className="text-xs font-semibold text-muted-foreground">Cover (fill, crop the rest)</h3>
                 <p className="mt-1.5 text-sm">
                   <span className="font-mono font-semibold">{fmt(fit.cover.w)} × {fmt(fit.cover.h)}</span>
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  A centered crop trims {Math.round(fit.cover.w - box.w)} px horizontally, or {Math.round(fit.cover.h - box.h)} px vertically — whichever pair is not zero.
+                  A centered crop trims {Math.round(fit.cover.w - box.w)} px horizontally, or {Math.round(fit.cover.h - box.h)} px vertically (whichever pair is not zero).
                 </p>
               </div>
             </>
@@ -282,7 +282,7 @@ export function AspectRatioTool() {
         </p>
       </div>
 
-      <PrivacyStrip detail="Arithmetic on numbers you type, rendered in this tab — that is all it does. No file is opened, nothing is stored, nothing is sent." />
+      <PrivacyStrip detail="Arithmetic on numbers you type, rendered in this tab; that is all it does. No file is opened, nothing is stored, nothing is sent." />
     </div>
   )
 }

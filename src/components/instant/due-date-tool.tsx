@@ -36,8 +36,8 @@ const WEEK_MILESTONES: Array<{ week: number; label: string }> = [
   { week: 8, label: 'Brain and limbs forming' },
   { week: 12, label: 'End of the first trimester' },
   { week: 16, label: 'Sex may be visible on a scan' },
-  { week: 20, label: 'Halfway — the anatomy scan window' },
-  { week: 24, label: 'Viability — outcomes vary greatly at this stage' },
+  { week: 20, label: 'Halfway (the anatomy scan window)' },
+  { week: 24, label: 'Viability (outcomes vary greatly at this stage)' },
   { week: 28, label: 'Third trimester begins' },
   { week: 32, label: 'Lungs developing' },
   { week: 36, label: 'Early term approaches' },
@@ -169,7 +169,7 @@ export function DueDateTool() {
         due: addDays(lmpDate, GESTATION_DAYS + shift),
         basis:
           shift === 0
-            ? `Counted ${GESTATION_DAYS} days from the first day of the last period — Naegele's rule on a 28-day cycle.`
+            ? `Counted ${GESTATION_DAYS} days from the first day of the last period, by Naegele's rule on a 28-day cycle.`
             : `Counted ${GESTATION_DAYS} days from the first day of the last period, ${shift > 0 ? '+' : '−'}${Math.abs(shift)} day${plural(shift)} for your ${cycleEffective}-day cycle.`,
         cycleShift: shift,
       }
@@ -182,7 +182,7 @@ export function DueDateTool() {
       anchor: addDays(concDate, -14),
       anchorNote: 'from a notional last period, 14 days before conception',
       due: addDays(concDate, CONCEPTION_DAYS),
-      basis: `Counted ${CONCEPTION_DAYS} days from the conception date — the standard 280, minus the roughly two weeks before conception.`,
+      basis: `Counted ${CONCEPTION_DAYS} days from the conception date; the standard 280, minus the roughly two weeks before conception.`,
       cycleShift: 0,
     }
   }, [mode, lmp, conc, cycleEffective])
@@ -280,7 +280,7 @@ export function DueDateTool() {
             </p>
             {cycleClamped && (
               <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-500">
-                Cycles outside {CYCLE_MIN}–{CYCLE_MAX} days are unusual — the estimate clamps to the nearest end of
+                Cycles outside {CYCLE_MIN}–{CYCLE_MAX} days are unusual; the estimate clamps to the nearest end of
                 the range rather than pretending precision.
               </p>
             )}
@@ -298,7 +298,7 @@ export function DueDateTool() {
               />
             </div>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              Counts {CONCEPTION_DAYS} days from conception. Gestational age is still reported the usual way — from a
+              Counts {CONCEPTION_DAYS} days from conception. Gestational age is still reported the usual way, from a
               notional last period about 14 days earlier.
             </p>
           </TabsContent>
@@ -321,7 +321,7 @@ export function DueDateTool() {
           <CalendarDays className="mx-auto size-6 text-muted-foreground" aria-hidden="true" />
           <p className="mt-2 text-sm font-medium">Pick a date to see the estimate</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Everything below computes the moment you choose a date — nothing is sent anywhere.
+            Everything below computes the moment you choose a date; nothing is sent anywhere.
           </p>
         </div>
       )}
@@ -356,7 +356,7 @@ export function DueDateTool() {
               {gestational?.phase === 'before' && (
                 <p className="mt-2 text-xs font-medium text-amber-700 dark:text-amber-500">
                   The date you picked is {Math.abs(gestational.elapsed)} day{plural(gestational.elapsed)} in the
-                  future — these numbers start once the pregnancy is under way.
+                  future: these numbers start once the pregnancy is under way.
                 </p>
               )}
               {gestational?.phase === 'late' && (
@@ -436,20 +436,20 @@ export function DueDateTool() {
               })}
             </ul>
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-              About 80% of births happen between week 37 and week 42 — the due date is a midpoint, not a deadline.
-              Every pregnancy differs — these week labels are the textbook outline, and your clinician's dates win.
+              About 80% of births happen between week 37 and week 42; the due date is a midpoint, not a deadline.
+              Every pregnancy differs; these week labels are the textbook outline, and your clinician's dates win.
             </p>
           </div>
 
           <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-sm leading-relaxed text-amber-700 dark:text-amber-400">
             <CalendarDays className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            An estimate, not medical advice — cycles vary and ultrasound dating is more accurate; confirm with your
+            An estimate, not medical advice: cycles vary and ultrasound dating is more accurate; confirm with your
             clinician.
           </p>
         </div>
       )}
 
-      <PrivacyStrip detail="The estimate is plain date arithmetic done in this tab — nothing is sent anywhere. The method, dates and cycle length are saved only in this browser (sow-duedate-settings-v1) so the next visit opens the same panel; Clear all resets it." />
+      <PrivacyStrip detail="The estimate is plain date arithmetic done in this tab; nothing is sent anywhere. The method, dates and cycle length are saved only in this browser (sow-duedate-settings-v1) so the next visit opens the same panel; Clear all resets it." />
     </div>
   )
 }

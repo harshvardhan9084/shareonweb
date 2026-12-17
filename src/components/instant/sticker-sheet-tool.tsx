@@ -243,7 +243,7 @@ function buildSampleImage(): Promise<File> {
   })
   ctx.fillStyle = 'rgba(255, 255, 255, 0.92)'
   ctx.font = '600 22px ui-sans-serif, system-ui, sans-serif'
-  ctx.fillText('Sample image — drawn in this tab', 28, 56)
+  ctx.fillText('Sample image: drawn in this tab', 28, 56)
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (blob) resolve(new File([blob], 'sample-image.png', { type: 'image/png' }))
@@ -323,12 +323,12 @@ export function StickerSheetTool() {
       setError(null)
       const list = files.filter(isImage)
       if (!list.length) {
-        setError('None of those files is an image this tool can read — drop PNG, JPEG, WebP, GIF or BMP files.')
+        setError('None of those files is an image this tool can read. Drop PNG, JPEG, WebP, GIF or BMP files.')
         return
       }
       const room = MAX_SHEET_IMAGES - sheet.length
       if (room <= 0) {
-        setError(`The sheet holds up to ${MAX_SHEET_IMAGES} images — remove one to add another.`)
+        setError(`The sheet holds up to ${MAX_SHEET_IMAGES} images. Remove one to add another.`)
         return
       }
       const take = list.slice(0, room)
@@ -345,8 +345,8 @@ export function StickerSheetTool() {
         }
       }
       const notes: string[] = []
-      if (overflow > 0) notes.push(`${overflow} file${overflow === 1 ? '' : 's'} skipped — the sheet holds up to ${MAX_SHEET_IMAGES} images.`)
-      if (oversized > 0) notes.push(`${oversized} image${oversized === 1 ? '' : 's'} over 100 MP refused — decoding happens in this tab's memory.`)
+      if (overflow > 0) notes.push(`${overflow} file${overflow === 1 ? '' : 's'} skipped. The sheet holds up to ${MAX_SHEET_IMAGES} images.`)
+      if (oversized > 0) notes.push(`${oversized} image${oversized === 1 ? '' : 's'} over 100 MP refused. Decoding happens in this tab's memory.`)
       if (undecodable > 0) notes.push(`${undecodable} image${undecodable === 1 ? '' : 's'} could not be decoded by this browser.`)
       if (accepted.length > 0) setSheet([...sheet, ...accepted])
       if (notes.length > 0) setError(notes.join(' '))
@@ -458,9 +458,9 @@ export function StickerSheetTool() {
         title={
           sheet.length === 0
             ? 'Drop images for the sheet (1 to 20)'
-            : `Add more images — ${sheet.length} of ${MAX_SHEET_IMAGES} used`
+            : `Add more images: ${sheet.length} of ${MAX_SHEET_IMAGES} used`
         }
-        hint="PNG, JPEG, WebP, GIF or BMP — processed on this device. Images over 100 MP are refused; anything over 12 MP is downscaled before use."
+        hint="PNG, JPEG, WebP, GIF or BMP; processed on this device. Images over 100 MP are refused; anything over 12 MP is downscaled before use."
       />
       {sheet.length === 0 ? (
         <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -468,7 +468,7 @@ export function StickerSheetTool() {
             Try a sample image
           </Button>
           <p className="text-xs text-muted-foreground">
-            Every click adds one more copy of the sample — handy for filling a grid.
+            Every click adds one more copy of the sample. Handy for filling a grid.
           </p>
         </div>
       ) : (
@@ -509,7 +509,7 @@ export function StickerSheetTool() {
             {downscaledCount > 0 && (
               <p className="mt-2 text-xs text-muted-foreground">
                 {downscaledCount === 1 ? 'One image was' : `${downscaledCount} images were`} downscaled from the
-                source to fit the work cap — cells never use more pixels than that anyway.
+                source to fit the work cap; cells never use more pixels than that anyway.
               </p>
             )}
           </div>
@@ -643,7 +643,7 @@ export function StickerSheetTool() {
                     Index labels under each cell
                   </Label>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Small numbers (1, 2, 3…) in a strip under every cell — useful for cutting prints in order.
+                    Small numbers (1, 2, 3…) in a strip under every cell, useful for cutting prints in order.
                   </p>
                 </div>
               </div>
@@ -654,7 +654,7 @@ export function StickerSheetTool() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-medium">Live sheet preview</p>
               <p aria-live="polite" data-testid="sticker-sheet-dims" className="text-xs text-muted-foreground">
-                {sheetW}×{sheetH} px · {sheet.length} cell{sheet.length === 1 ? '' : 's'} · {cols} column{cols === 1 ? '' : 's'}
+                {sheetW}×{sheetH} px, {sheet.length} cell{sheet.length === 1 ? '' : 's'}, {cols} column{cols === 1 ? '' : 's'}
               </p>
             </div>
             <div
@@ -669,12 +669,12 @@ export function StickerSheetTool() {
                 ref={canvasRef}
                 className="block h-full w-full rounded-lg border"
                 style={{ background: CHECKER }}
-                aria-label="Sticker sheet preview — each cell is one of your images cropped to fill the cell"
+                aria-label="Sticker sheet preview: each cell is one of your images cropped to fill the cell"
                 data-testid="sticker-sheet-canvas"
               />
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
-              A print-ready sheet — every cell is one of your images, cropped to fill its cell. The export
+              A print-ready sheet: every cell is one of your images, cropped to fill its cell. The export
               matches this preview pixel for pixel.
             </p>
           </div>
@@ -682,9 +682,9 @@ export function StickerSheetTool() {
           <div className="mt-4 rounded-xl border bg-card p-4" role="status" data-testid="sticker-sheet-result">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-sm font-medium">Sheet — ready to save</p>
+                <p className="text-sm font-medium">Sheet: ready to save</p>
                 <p aria-live="polite" data-testid="sticker-sheet-result-meta" className="mt-0.5 text-xs text-muted-foreground">
-                  {sheetW}×{sheetH} px · PNG · cells {cellSafe} px · gap {gapSafe} px · margin {marginSafe} px
+                  {sheetW}×{sheetH} px, PNG, cells {cellSafe} px, gap {gapSafe} px, margin {marginSafe} px
                 </p>
               </div>
               <Button
@@ -711,7 +711,7 @@ export function StickerSheetTool() {
         </p>
       )}
 
-      <PrivacyStrip detail="The sheet is composed entirely in this browser's Canvas engine — your images never upload and everything runs on this device. Your layout settings stay in this browser (sow-stickersheet-settings-v1); your images never do." />
+      <PrivacyStrip detail="The sheet is composed entirely in this browser's Canvas engine: your images never upload and everything runs on this device. Your layout settings stay in this browser (sow-stickersheet-settings-v1); your images never do." />
     </div>
   )
 }

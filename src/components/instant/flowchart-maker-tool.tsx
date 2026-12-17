@@ -267,7 +267,7 @@ export function FlowchartMakerTool() {
     const id = `n${Date.now().toString(36)}-${placeCount.current++}`
     const node: FNode = {
       id,
-      label: TYPE_LABEL[newType] + ' — rename me',
+      label: TYPE_LABEL[newType] + ' (rename me)',
       type: newType,
       x: 80 + ((placeCount.current * 60) % 240),
       y: baseY + 90,
@@ -526,7 +526,7 @@ export function FlowchartMakerTool() {
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
         canvas.toBlob((blob) => {
           if (blob) downloadBlob(blob, 'flowchart.png')
-          else toast.error('Could not encode the image — try again.')
+          else toast.error('Could not encode the image; try again.')
         }, 'image/png')
       }
       URL.revokeObjectURL(url)
@@ -621,7 +621,7 @@ export function FlowchartMakerTool() {
       {connectMode && (
         <p className="mt-3 text-xs font-medium text-primary" role="status">
           {linkFrom
-            ? 'Now click the target shape — the arrow lands there. Press the same shape again to cancel.'
+            ? 'Now click the target shape; the arrow lands there. Press the same shape again to cancel.'
             : 'Click the source shape first, then the target.'}
         </p>
       )}
@@ -816,12 +816,12 @@ export function FlowchartMakerTool() {
       </div>
 
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-        {state.nodes.length} shapes · {state.edges.length} arrows · click an arrow to label or delete it · the diagram
-        auto-saves in this browser. Nodes also move with the arrow keys. Export SVG for docs, PNG for slides — both
+        {state.nodes.length} shapes and {state.edges.length} arrows. Click an arrow to label or delete it; the diagram
+        auto-saves in this browser. Nodes also move with the arrow keys. Export SVG for docs, PNG for slides, both
         generated right here.
       </p>
 
-      <PrivacyStrip detail="The diagram lives in this browser's localStorage and exports are generated on this device — labels, positions and arrows never touch a server." />
+      <PrivacyStrip detail="The diagram lives in this browser's localStorage and exports are generated on this device; labels, positions and arrows never touch a server." />
     </div>
   )
 }

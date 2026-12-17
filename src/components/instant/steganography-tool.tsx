@@ -163,7 +163,7 @@ export function SteganographyTool() {
     if (!isPng) {
       const kind = /\.(jpe?g)$/i.test(file.name) || file.type === 'image/jpeg' ? 'a JPEG' : `“${file.name}”`
       setImageError(
-        `${kind[0].toUpperCase()}${kind.slice(1)} is not a PNG, and PNG is all this page takes — JPEG is lossy: it throws away the least significant bits on every re-encode, so a payload hidden in them does not survive. Hide into (or reveal from) the exact PNG bytes instead.`,
+        `${kind[0].toUpperCase()}${kind.slice(1)} is not a PNG, and PNG is all this page takes. JPEG is lossy: it throws away the least significant bits on every re-encode, so a payload hidden in them does not survive. Hide into (or reveal from) the exact PNG bytes instead.`,
       )
       return
     }
@@ -176,7 +176,7 @@ export function SteganographyTool() {
     }
     if (bitmap.width * bitmap.height > PIXEL_CAP) {
       bitmap.close()
-      setImageError(`That image is ${(bitmap.width * bitmap.height / 1e6).toFixed(1)} MP — the ceiling is 100 MP, because the pixel array is held and walked in this tab's memory.`)
+      setImageError(`That image is ${(bitmap.width * bitmap.height / 1e6).toFixed(1)} MP. The ceiling is 100 MP, because the pixel array is held and walked in this tab's memory.`)
       return
     }
     revokeUrls()
@@ -210,7 +210,7 @@ export function SteganographyTool() {
     const neededBits = 8 * (bytes.length + HEADER_BYTES)
     if (neededBits > availableBits) {
       const shortfall = neededBits - availableBits
-      setEncodeError(`Does not fit — short by exactly ${shortfall.toLocaleString()} bits (${Math.ceil(shortfall / 8)} bytes). Shorten the message or use a larger image.`)
+      setEncodeError(`Does not fit: short by exactly ${shortfall.toLocaleString()} bits (${Math.ceil(shortfall / 8)} bytes). Shorten the message or use a larger image.`)
       return
     }
     setBusy(true)
@@ -306,14 +306,14 @@ export function SteganographyTool() {
       const lenBytes = [readByte(32), readByte(40), readByte(48), readByte(56)]
       const len = lenBytes[0] | (lenBytes[1] << 8) | (lenBytes[2] << 16) | (lenBytes[3] << 24)
       if (len < 0 || 8 * (len + HEADER_BYTES) > availableBits) {
-        setRevealError(`The header says the message is ${len.toLocaleString()} bytes, but this image can hold at most ${Math.floor((availableBits / 8) - HEADER_BYTES).toLocaleString()} — a re-encode or resize scrambled the header, or this PNG was never the carrier.`)
+        setRevealError(`The header says the message is ${len.toLocaleString()} bytes, but this image can hold at most ${Math.floor((availableBits / 8) - HEADER_BYTES).toLocaleString()}. A re-encode or resize scrambled the header, or this PNG was never the carrier.`)
         return
       }
       const out = new Uint8Array(len)
       for (let i = 0; i < len; i++) out[i] = readByte(HEADER_BYTES * 8 + i * 8)
       const check = utf8Validate(out)
       if (!check.ok) {
-        setRevealError(`The restored bytes fail UTF-8 decoding at byte ${check.at} (value 0x${check.value.toString(16).padStart(2, '0')}) — the payload is damaged. The magic and length survived, so the damage starts inside the message itself.`)
+        setRevealError(`The restored bytes fail UTF-8 decoding at byte ${check.at} (value 0x${check.value.toString(16).padStart(2, '0')}). The payload is damaged. The magic and length survived, so the damage starts inside the message itself.`)
         return
       }
       setRevealResult({ text: new TextDecoder('utf-8').decode(out), bytes: len })
@@ -418,7 +418,7 @@ export function SteganographyTool() {
       {/* capacity — readout BEFORE encoding, exact numbers, verdict spelled out */}
       {mode === 'hide' && imageInfo && capacity && (
         <div data-testid="steg-capacity" className="rounded-xl border bg-card p-4" role="status">
-          <p className="text-sm font-semibold">Capacity check — before anything is written</p>
+          <p className="text-sm font-semibold">Capacity check, before anything is written</p>
           <div className="mt-2 grid gap-1 text-sm text-muted-foreground sm:grid-cols-2">
             <p>
               Available: {imageInfo.width}×{imageInfo.height}×3 ={' '}
@@ -434,12 +434,12 @@ export function SteganographyTool() {
           ) : capacity.fits ? (
             <p className="mt-2 flex items-center gap-2 text-sm font-medium text-primary">
               <Check className="size-4" aria-hidden="true" />
-              Fits — the payload would use {Math.max(1, Math.round((capacity.neededBits / capacity.availableBits) * 100))}% of the pixel room.
+              Fits. The payload would use {Math.max(1, Math.round((capacity.neededBits / capacity.availableBits) * 100))}% of the pixel room.
             </p>
           ) : (
             <p className="mt-2 flex items-center gap-2 text-sm font-medium text-destructive">
               <X className="size-4" aria-hidden="true" />
-              Does not fit — short by exactly {(capacity.neededBits - capacity.availableBits).toLocaleString()} bits ({Math.ceil((capacity.neededBits - capacity.availableBits) / 8)} bytes). Nothing is written.
+              Does not fit: short by exactly {(capacity.neededBits - capacity.availableBits).toLocaleString()} bits ({Math.ceil((capacity.neededBits - capacity.availableBits) / 8)} bytes). Nothing is written.
             </p>
           )}
         </div>
@@ -467,7 +467,7 @@ export function SteganographyTool() {
               </Button>
             </div>
             {!imageInfo && (
-              <p className="mt-2 text-xs text-muted-foreground">Load a PNG first — the button enables once the pixels are in memory.</p>
+              <p className="mt-2 text-xs text-muted-foreground">Load a PNG first. The button enables once the pixels are in memory.</p>
             )}
             {encodeError && (
               <p role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
@@ -479,7 +479,7 @@ export function SteganographyTool() {
           {encodeResult && (
             <div data-testid="steg-result" className="rounded-xl border bg-card p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-semibold">Proof — the two should look identical</p>
+                <p className="text-sm font-semibold">Proof: the two should look identical</p>
                 <Button type="button" size="sm" variant="outline" onClick={() => downloadBlob(encodeResult.blob, 'hidden-message.png')}>
                   <Download className="size-4" aria-hidden="true" /> Download the stego PNG
                 </Button>
@@ -497,7 +497,7 @@ export function SteganographyTool() {
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                 {encodeResult.hiddenBytes.toLocaleString()} bytes are riding in the least significant bits. The two
                 byte sizes differ because the PNG stream is rebuilt; the visible pixels differ by at most 1/256
-                per channel — the eye cannot see it, but the bytes can be read back exactly.
+                per channel. The eye cannot see it, but the bytes can be read back exactly.
               </p>
             </div>
           )}
@@ -511,7 +511,7 @@ export function SteganographyTool() {
             </Button>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Reading happens automatically when an image loads in this mode — the button re-runs it.
+            Reading happens automatically when an image loads in this mode; the button re-runs it.
           </p>
           {revealError && (
             <p role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
@@ -521,7 +521,7 @@ export function SteganographyTool() {
           {revealResult && (
             <div className="mt-3 rounded-lg border border-primary/40 bg-primary/5 p-3">
               <p className="flex items-center gap-2 text-sm font-medium text-primary">
-                <Check className="size-4" aria-hidden="true" /> Found — {revealResult.bytes.toLocaleString()} bytes decoded as strict UTF-8:
+                <Check className="size-4" aria-hidden="true" /> Found: {revealResult.bytes.toLocaleString()} bytes decoded as strict UTF-8:
               </p>
               <code data-testid="steg-reveal" className="mt-2 block break-all font-mono text-sm" aria-label="The revealed message">
                 {revealResult.text}
@@ -530,7 +530,7 @@ export function SteganographyTool() {
           )}
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
             Fragility, honestly: any re-encode, resize, screenshot or format change destroys the
-            payload — only the exact PNG this tool (or a compatible LSB writer) produced will reveal.
+            payload; only the exact PNG this tool (or a compatible LSB writer) produced will reveal.
             If an &ldquo;obviously same-looking&rdquo; image refuses, that is why.
           </p>
         </div>
@@ -541,7 +541,7 @@ export function SteganographyTool() {
         The layout, so others can decode: the header is the four ASCII bytes S G W 1, then the
         message byte-length as a 4-byte little-endian integer, then the message bytes. Bits go in
         most-significant first, one per color channel in R, G, B order (alpha untouched), pixels
-        walked in scanline order from the top-left. Channel order and direction are fixed —
+        walked in scanline order from the top-left. Channel order and direction are fixed;
         a reader on any platform can follow them.
       </p>
 

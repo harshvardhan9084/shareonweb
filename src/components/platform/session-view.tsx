@@ -891,7 +891,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
     } catch (err) {
       // The relay can refuse the removal (reconnecting, quota); surface its
       // message instead of silently doing nothing.
-      toast.error(humanError(err, 'Could not remove the file — the room may be reconnecting'))
+      toast.error(humanError(err, 'Could not remove the file. The room may be reconnecting'))
     }
   }, [])
 
@@ -1062,7 +1062,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
       new Blob([JSON.stringify(artifact)], { type: 'application/json' }),
       handoffFilename(handoffApp, session.code),
     )
-    toast.success('Exported. Your file — nothing stored on the relay.')
+    toast.success('Exported. Your file; nothing stored on the relay.')
   }, [handoffApp, texts, initialStrokes, initialDoc, initialEvents, session.code])
 
   const onHandoffFile = useCallback(
@@ -1073,12 +1073,12 @@ export function SessionView({ session }: { session: SessionInfo }) {
         const { artifact, trimmed } = await parseHandoff(file)
         if (handoffApp && artifact.app !== handoffApp) {
           setHandoffError(
-            `This file was exported from a ${artifact.app} session — it cannot be opened in a ${handoffApp} session.`,
+            `This file was exported from a ${artifact.app} session. It cannot be opened in a ${handoffApp} session.`,
           )
           return
         }
         if ((trimmed.strokes ?? 0) > 0) {
-          toast.info(`The file held more than 1500 strokes — only the most recent 1500 will be replayed.`)
+          toast.info(`The file held more than 1500 strokes. Only the most recent 1500 will be replayed.`)
         }
         setHandoffImport({ artifact, trimmedStrokes: trimmed.strokes ?? 0 })
       } catch (err) {
@@ -1182,13 +1182,13 @@ export function SessionView({ session }: { session: SessionInfo }) {
             break
           }
           if (ok) toast.success('Imported the document.')
-          else toast.error(lastError || 'Could not import the document — try again once the room settles.')
+          else toast.error(lastError || 'Could not import the document. Try again once the room settles.')
         } else if (artifact.app === 'code-editor' && artifact.state.code) {
           const { content } = artifact.state.code
           const lang = artifact.state.code.lang
           if (content.length > HANDOFF_CODE_EVENT_MAX_CHARS) {
             toast.error(
-              'The relay caps a single code document at 48 KB, and this file holds more — trim it and export again.',
+              'The relay caps a single code document at 48 KB, and this file holds more. Trim it and export again.',
             )
             return
           }
@@ -1431,7 +1431,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
                   : 'You are offline; we rejoin the session when the internet is back'
                 : connState === 'connecting'
                   ? 'Reaching the session…'
-                  : 'The relay closed this connection — dial again below to rejoin'
+                  : 'The relay closed this connection. Dial again below to rejoin'
           }
         >
           {conn.icon} {conn.label}
@@ -1475,7 +1475,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
               <AlertDialogDescription>
                 All devices are removed immediately and everything inside (text, files, boards,
                 chats) is discarded. This cannot be undone. Anyone in this room can end it for
-                everyone — there is no host lock.
+                everyone; there is no host lock.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -1766,14 +1766,14 @@ export function SessionView({ session }: { session: SessionInfo }) {
                           'relative flex size-7 items-center justify-center rounded-full border-2 border-background text-[10px] font-semibold',
                           p.id === selfId ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground',
                         )}
-                        title={`${p.name} (${p.device})${p.idle ? ' — tab asleep' : ''}`}
+                        title={`${p.name} (${p.device})${p.idle ? ', tab asleep' : ''}`}
                       >
                         {initials(p.name)}
                         {p.idle && (
                           <span
                             className="absolute -bottom-0.5 -right-0.5 flex size-3 items-center justify-center rounded-full border-2 border-background bg-background"
                             role="img"
-                            aria-label="away — tab asleep"
+                            aria-label="away, tab asleep"
                           >
                             <Circle
                               className="size-1.5 fill-muted-foreground text-muted-foreground"
@@ -1888,12 +1888,12 @@ export function SessionView({ session }: { session: SessionInfo }) {
                   ? 'Can’t reach the session relay'
                   : 'You lost your internet connection'
                 : connState === 'closed'
-                  ? 'Disconnected — dial again'
+                  ? 'Disconnected. Dial again'
                   : 'Connection hiccup, getting you back in…'}
             </p>
             <p className="mt-0.5 text-xs leading-relaxed opacity-80">
               {connState === 'closed' ? (
-                'The relay closed this connection and it does not come back on its own — nothing retries in the background. Dial again to rejoin: same code, same session, no reload.'
+                'The relay closed this connection and it does not come back on its own. Nothing retries in the background. Dial again to rejoin: same code, same session, no reload.'
               ) : connState === 'offline' && netOnline ? (
                 relayMisconfigured() ? (
                   <>Your connection is fine, but this deployment has no relay URL configured, so
@@ -1901,7 +1901,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
                   <code className="font-mono">NEXT_PUBLIC_RELAY_URL</code>) on the app host and
                   redeploy, then rejoin this session.</>
                 ) : (
-                  <>Your connection is fine — the relay is out of reach. If it was idle it is
+                  <>Your connection is fine. The relay is out of reach. If it was idle it is
                   waking up right now; we keep retrying and rejoin this session automatically,
                   usually within a minute.</>
                 )
@@ -1915,7 +1915,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 {connState !== 'closed' && (
                   <p className="w-full text-xs font-medium opacity-90">
-                    Been trying for {Math.floor(downSeconds / 60)} min {downSeconds % 60} s — the relay
+                    Been trying for {Math.floor(downSeconds / 60)} min {downSeconds % 60} s. The relay
                     may be asleep or down. Nothing was lost on this device.
                   </p>
                 )}
@@ -2006,7 +2006,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
                 {joinFailed.reason === 'not_found'
                   ? 'Double-check the code with the other device, or start a fresh session.'
                   : joinFailed.reason === 'expired'
-                    ? 'Sessions live for 24 hours — starting a new one takes one click.'
+                    ? 'Sessions live for 24 hours. Starting a new one takes one click.'
                     : joinFailed.reason === 'closed'
                       ? 'A participant ended this room; everything in it was discarded.'
                       : joinFailed.reason === 'timeout'
@@ -2041,7 +2041,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 Open a handoff file exported from another{' '}
                 {handoffApp === 'canvas' ? 'board' : handoffApp === 'shared-docs' ? 'document' : 'code'} session.
-                It is replayed into this room from this device — the relay never sees the file itself.
+                It is replayed into this room from this device. The relay never sees the file itself.
               </p>
               <input
                 ref={handoffInputRef}
@@ -2067,7 +2067,7 @@ export function SessionView({ session }: { session: SessionInfo }) {
                 </Button>
                 {handoffImport && (
                   <span role="status" className="text-xs text-muted-foreground">
-                    Loaded — it will be replayed once the room opens.
+                    Loaded. It will be replayed once the room opens.
                   </span>
                 )}
               </div>

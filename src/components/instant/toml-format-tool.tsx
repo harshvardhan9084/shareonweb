@@ -170,7 +170,7 @@ export function TomlFormatTool() {
       try {
         parsed = JSON.parse(stripBom(input))
       } catch (e) {
-        return { state: 'error', message: `Invalid JSON — ${e instanceof Error ? e.message : String(e)}` }
+        return { state: 'error', message: `Invalid JSON: ${e instanceof Error ? e.message : String(e)}` }
       }
       if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
         return {
@@ -272,7 +272,7 @@ export function TomlFormatTool() {
 
         {over && (
           <p role="alert" data-testid={`${TOOL_ID}-over`} className="mt-2 text-sm text-destructive">
-            This input is {input.length.toLocaleString('en-US')} chars — over the 2 MB cap. Paste less than 2 MB — this tab
+            This input is {input.length.toLocaleString('en-US')} chars, over the 2 MB cap. Paste less than 2 MB; this tab
             parses, it does not stream.
           </p>
         )}
@@ -287,7 +287,7 @@ export function TomlFormatTool() {
 
       {result.state === 'empty' && (
         <p className="rounded-xl border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-          Paste {isJsonInput ? 'JSON' : 'TOML'} above — the converted document appears live as you type, computed in this
+          Paste {isJsonInput ? 'JSON' : 'TOML'} above. The converted document appears live as you type, computed in this
           tab. The sample button fills an example.
         </p>
       )}
@@ -316,7 +316,7 @@ export function TomlFormatTool() {
 
           {result.dropped > 0 && (
             <p data-testid={`${TOOL_ID}-nulls`} className="text-sm text-amber-700 dark:text-amber-400">
-              TOML has no null — the null values above were dropped before conversion. A null dropped from an array also
+              TOML has no null. The null values above were dropped before conversion. A null dropped from an array also
               shifts every element after it.
             </p>
           )}

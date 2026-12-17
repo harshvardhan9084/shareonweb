@@ -92,7 +92,7 @@ function gtinSteps(payload: string): { steps: CheckStep[]; sum: number; expected
 function gtinFamily(len: number, digits: string): string | null {
   if (len === 8) return 'EAN-8 / GTIN-8'
   if (len === 12) return 'UPC-A / GTIN-12'
-  if (len === 13) return /^97[89]/.test(digits) ? 'EAN-13 / GTIN-13 — ISBN-13 (bookland)' : 'EAN-13 / GTIN-13'
+  if (len === 13) return /^97[89]/.test(digits) ? 'EAN-13 / GTIN-13 (ISBN-13, bookland)' : 'EAN-13 / GTIN-13'
   if (len === 14) return 'GTIN-14 / ITF-14 (logistic)'
   return null
 }
@@ -153,13 +153,13 @@ interface CheckOutcome {
 
 function analyzeGtin(raw: string): CheckOutcome {
   const cleaned = raw.replace(/[\s-]/g, '')
-  if (!cleaned) return { kind: 'empty', cleaned, message: 'Type a GTIN — 8, 12, 13 or 14 digits.' }
+  if (!cleaned) return { kind: 'empty', cleaned, message: 'Type a GTIN: 8, 12, 13 or 14 digits.' }
   const badAt = [...cleaned].findIndex((c) => !/\d/.test(c))
   if (badAt >= 0) {
     return {
       kind: 'chars',
       cleaned,
-      message: `"${cleaned[badAt]}" at position ${badAt + 1} is not a digit (after removing spaces and dashes) — GTINs use digits only.`,
+      message: `"${cleaned[badAt]}" at position ${badAt + 1} is not a digit (after removing spaces and dashes); GTINs use digits only.`,
     }
   }
   const family = gtinFamily(cleaned.length, cleaned)
@@ -167,7 +167,7 @@ function analyzeGtin(raw: string): CheckOutcome {
     return {
       kind: 'length',
       cleaned,
-      message: `GTINs run 8, 12, 13 or 14 digits — this one has ${cleaned.length}.`,
+      message: `GTINs run 8, 12, 13 or 14 digits; this one has ${cleaned.length}.`,
     }
   }
   const { expected } = gtinSteps(cleaned.slice(0, -1))
@@ -191,7 +191,7 @@ function analyzeGtin(raw: string): CheckOutcome {
     expected,
     typed,
     prefix,
-    message: `Valid check digit — the ${family} passes the GS1 mod-10 rule.`,
+    message: `Valid check digit: the ${family} passes the GS1 mod-10 rule.`,
   }
 }
 
@@ -320,7 +320,7 @@ function embeddedCheck(value: string, kind: 'GTIN' | 'SSCC'): string | null {
   const expected = gtinCheckDigit(value.slice(0, -1))
   const typed = Number(value[value.length - 1])
   if (typed !== expected) {
-    return `the ${kind} inside this field fails its check digit — position ${value.length} must be ${expected}, is ${typed}`
+    return `the ${kind} inside this field fails its check digit: position ${value.length} must be ${expected}, is ${typed}`
   }
   return null
 }
@@ -351,7 +351,7 @@ function validateValue(def: AiDef, key: string, value: string): { display: strin
     const warning = embeddedCheck(value, kind)
     if (def.gtin) {
       const prefix = gtinPrefix(value)
-      return { display: `${value}${prefix ? ` — prefix ${prefix.prefix} (${prefix.label})` : ''}`, warning: warning ?? undefined }
+      return { display: `${value}${prefix ? ` (prefix ${prefix.prefix}, ${prefix.label})` : ''}`, warning: warning ?? undefined }
     }
     return { display: value, warning: warning ?? undefined }
   }
@@ -392,7 +392,7 @@ function buildField(def: AiDef, key: string, value: string, heuristicSplit?: boo
  *  heuristic, exactly as specced. */
 function decodeGs1(raw: string): Gs1Outcome {
   const s = raw.trim()
-  if (!s) return { ok: false, fields: [], error: 'Type an element string — for example 0109506001357538|10ABC123|17261231.', heuristicSplits: 0 }
+  if (!s) return { ok: false, fields: [], error: 'Type an element string, for example 0109506001357538|10ABC123|17261231.', heuristicSplits: 0 }
   if (s.includes('(')) return decodeParenthesized(s)
 
   const fields: Gs1Field[] = []
@@ -426,7 +426,7 @@ function decodeGs1(raw: string): Gs1Outcome {
         return {
           ok: false,
           fields,
-          error: `AI (${key}) ${def.name.toLowerCase()} needs ${def.fixed} characters — only ${value.length} remain.`,
+          error: `AI (${key}) ${def.name.toLowerCase()} needs ${def.fixed} characters; only ${value.length} remain.`,
           heuristicSplits,
         }
       }
@@ -451,7 +451,7 @@ function decodeGs1(raw: string): Gs1Outcome {
         return {
           ok: false,
           fields,
-          error: `AI (${key}) value runs ${value.length} characters — the maximum is ${def.max}. Type | between fields to be exact.`,
+          error: `AI (${key}) value runs ${value.length} characters; the maximum is ${def.max}. Type | between fields to be exact.`,
           heuristicSplits,
         }
       }
@@ -464,7 +464,7 @@ function decodeGs1(raw: string): Gs1Outcome {
     }
   }
   if (fields.length === 0) {
-    return { ok: false, fields, error: 'No application identifier found — start with a 2-4 digit AI such as 01.', heuristicSplits }
+    return { ok: false, fields, error: 'No application identifier found; start with a 2-4 digit AI such as 01.', heuristicSplits }
   }
   return { ok: true, fields, heuristicSplits }
 }
@@ -474,7 +474,7 @@ function decodeParenthesized(s: string): Gs1Outcome {
   let i = 0
   while (i < s.length) {
     if (s[i] !== '(') {
-      return { ok: false, fields, error: `Position ${i + 1}: expected "(AI)" — the parenthesized form starts every field with an opening bracket.`, heuristicSplits: 0 }
+      return { ok: false, fields, error: `Position ${i + 1}: expected "(AI)"; the parenthesized form starts every field with an opening bracket.`, heuristicSplits: 0 }
     }
     const close = s.indexOf(')', i)
     if (close === -1) {
@@ -494,7 +494,7 @@ function decodeParenthesized(s: string): Gs1Outcome {
       return {
         ok: false,
         fields,
-        error: `(${key}) ${def.name.toLowerCase()} takes exactly ${def.fixed} characters — this one has ${value.length}.`,
+        error: `(${key}) ${def.name.toLowerCase()} takes exactly ${def.fixed} characters; this one has ${value.length}.`,
         heuristicSplits: 0,
       }
     }
@@ -502,7 +502,7 @@ function decodeParenthesized(s: string): Gs1Outcome {
       return {
         ok: false,
         fields,
-        error: `(${key}) value runs ${value.length} characters — the maximum is ${def.max}.`,
+        error: `(${key}) value runs ${value.length} characters; the maximum is ${def.max}.`,
         heuristicSplits: 0,
       }
     }
@@ -539,12 +539,12 @@ function analyzeBulk(text: string): { rows: BulkRow[]; overflow: number } {
       }
       const family = gtinFamily(cleaned.length, cleaned)
       if (!family) {
-        return { line: idx + 1, digits: cleaned, verdict: 'error' as const, detail: `${cleaned.length} digits — not 8, 12, 13 or 14` }
+        return { line: idx + 1, digits: cleaned, verdict: 'error' as const, detail: `${cleaned.length} digits, not 8, 12, 13 or 14` }
       }
       const expected = gtinCheckDigit(cleaned.slice(0, -1))
       const typed = Number(cleaned[cleaned.length - 1])
       if (typed !== expected) {
-        return { line: idx + 1, digits: cleaned, verdict: 'invalid' as const, detail: `${family} — position ${cleaned.length} must be ${expected}` }
+        return { line: idx + 1, digits: cleaned, verdict: 'invalid' as const, detail: `${family}: position ${cleaned.length} must be ${expected}` }
       }
       return { line: idx + 1, digits: cleaned, verdict: 'valid' as const, detail: family, prefix: gtinPrefix(cleaned) ?? undefined }
     }),
@@ -672,7 +672,7 @@ export function GtinCheckTool() {
         <div className="space-y-4">
           <div className="rounded-xl border bg-card p-4 sm:p-5">
             <div className="mb-1.5 flex items-center gap-1">
-              <Label htmlFor="gtin-check-input">GTIN — 8, 12, 13 or 14 digits</Label>
+              <Label htmlFor="gtin-check-input">GTIN: 8, 12, 13 or 14 digits</Label>
               <PasteButton target="the GTIN input" onPaste={(t) => setDraft((d) => ({ ...d, check: t }))} />
             </div>
             <Input
@@ -681,7 +681,7 @@ export function GtinCheckTool() {
               value={draft.check}
               onChange={(e) => setDraft((d) => ({ ...d, check: e.target.value }))}
               placeholder="5901234123457"
-              className="font-mono text-lg tracking-wider"
+              className="font-mono text-lg"
               aria-label="GTIN digits to check"
               inputMode="numeric"
             />
@@ -718,7 +718,7 @@ export function GtinCheckTool() {
                 <p className="mt-2 text-sm">{check.message}</p>
                 {check.prefix && settings.showPrefix && (
                   <p className="mt-1.5 text-xs text-muted-foreground">
-                    Prefix {check.prefix.prefix} — {check.prefix.label} (published GS1 prefix ranges, abridged).
+                    Prefix {check.prefix.prefix}, {check.prefix.label} (published GS1 prefix ranges, abridged).
                   </p>
                 )}
               </>
@@ -731,7 +731,7 @@ export function GtinCheckTool() {
               <p className="mt-1 text-xs text-muted-foreground">
                 Digits are weighted from the right with alternating 3 and 1; the check digit is (10 − sum mod 10) mod 10.
               </p>
-              <div className="mt-3 max-h-96 overflow-y-auto rounded-lg border [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
+              <div className="mt-3 max-h-96 overflow-y-auto [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -769,9 +769,9 @@ export function GtinCheckTool() {
               <h3 className="text-sm font-semibold">Published GS1 prefix ranges, abridged</h3>
               <p className="mt-1 text-xs text-muted-foreground">
                 The first three digits of the 13-digit part name the GS1 member organization that issued the number. A
-                prefix says where the number was registered — never where the item was made.
+                prefix says where the number was registered, never where the item was made.
               </p>
-              <div className="mt-3 max-h-72 overflow-y-auto rounded-lg border [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
+              <div className="mt-3 max-h-72 overflow-y-auto [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -827,7 +827,7 @@ export function GtinCheckTool() {
           <div className="rounded-xl border bg-card p-4 sm:p-5" data-testid="gtin-check-gs1-result" role="status" aria-live="polite">
             {!draft.gs1.trim() ? (
               <p className="text-sm text-muted-foreground">
-                The decoded fields appear here — each application identifier named in words, dates decoded, decimal
+                The decoded fields appear here: each application identifier named in words, dates decoded, decimal
                 points inserted.
               </p>
             ) : !gs1.ok ? (
@@ -837,9 +837,9 @@ export function GtinCheckTool() {
               </p>
             ) : (
               <div className="space-y-3">
-                <ul className="space-y-2.5">
+                <ul className="divide-y">
                   {gs1.fields.map((f, i) => (
-                    <li key={i} className="rounded-lg border bg-background p-3">
+                    <li key={i} className="py-3 first:pt-0 last:pb-0">
                       <div className="flex flex-wrap items-baseline gap-2">
                         <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold">({f.ai})</span>
                         <span className="text-sm font-medium">{f.name}</span>
@@ -852,7 +852,7 @@ export function GtinCheckTool() {
                       )}
                       {f.heuristicSplit && (
                         <p className="mt-1.5 text-xs text-muted-foreground">
-                          This value ended where the AI-lookahead heuristic found the next application identifier — no
+                          This value ended where the AI-lookahead heuristic found the next application identifier, so no
                           separator was typed. If the value itself contains digits that look like an AI, type | after
                           it to be exact.
                         </p>
@@ -863,7 +863,7 @@ export function GtinCheckTool() {
                 {gs1.heuristicSplits > 0 && (
                   <p className="text-xs text-muted-foreground">
                     {gs1.heuristicSplits} field{gs1.heuristicSplits === 1 ? '' : 's'} were split by the AI-lookahead
-                    heuristic (no separator present) — see the notes on each field.
+                    heuristic (no separator present); see the notes on each field.
                   </p>
                 )}
               </div>
@@ -877,7 +877,7 @@ export function GtinCheckTool() {
         <div className="space-y-4">
           <div className="rounded-xl border bg-card p-4 sm:p-5">
             <div className="mb-1.5 flex items-center gap-1">
-              <Label htmlFor="gtin-check-bulk-input">One GTIN per line — up to {BULK_CAP}</Label>
+              <Label htmlFor="gtin-check-bulk-input">One GTIN per line, up to {BULK_CAP}</Label>
               <PasteButton target="the bulk list" onPaste={(t) => setDraft((d) => ({ ...d, bulk: t }))} />
             </div>
             <Textarea
@@ -891,13 +891,13 @@ export function GtinCheckTool() {
             />
             <p className="mt-2 text-xs text-muted-foreground">
               {bulk.rows.length} line{bulk.rows.length === 1 ? '' : 's'} checked
-              {bulk.overflow > 0 ? ` — ${bulk.overflow} more past the ${BULK_CAP}-line cap were not checked` : ''}.
+              {bulk.overflow > 0 ? `, ${bulk.overflow} more past the ${BULK_CAP}-line cap were not checked` : ''}.
             </p>
           </div>
 
           {bulk.rows.length > 0 && (
             <div className="rounded-xl border bg-card p-4 sm:p-5" data-testid="gtin-check-bulk-table">
-              <div className="max-h-96 overflow-y-auto rounded-lg border [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
+              <div className="max-h-96 overflow-y-auto [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -934,7 +934,7 @@ export function GtinCheckTool() {
                           )}
                         </TableCell>
                         <TableCell className="text-xs text-muted-foreground">
-                          {r.prefix ? `${r.prefix.prefix} — ${r.prefix.label}` : r.detail}
+                          {r.prefix ? `${r.prefix.prefix}, ${r.prefix.label}` : r.detail}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -942,7 +942,7 @@ export function GtinCheckTool() {
                 </Table>
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
-                Invalid rows show the digit the position needed — the detail column carries the reason; valid rows carry
+                Invalid rows show the digit the position needed; the detail column carries the reason, and valid rows carry
                 the prefix country.
               </p>
             </div>
@@ -950,7 +950,7 @@ export function GtinCheckTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="Every check runs in this tab — the mod-10 arithmetic and the GS1 string parser are hand-written JavaScript on this page, and nothing is sent to a lookup service. The mode and the two toggles persist in sow-gtin-check-settings-v1; the typed GTINs and strings autosave to this browser only (sow-gtin-check-draft-v1)." />
+      <PrivacyStrip detail="Every check runs in this tab: the mod-10 arithmetic and the GS1 string parser are hand-written JavaScript on this page, and nothing is sent to a lookup service. The mode and the two toggles persist in sow-gtin-check-settings-v1; the typed GTINs and strings autosave to this browser only (sow-gtin-check-draft-v1)." />
     </div>
   )
 }

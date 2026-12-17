@@ -61,7 +61,7 @@ function isGif(bytes: Uint8Array): boolean {
 
 /** Honest phrasing for the loop count the file carries right now. */
 function loopText(count: number | null): string {
-  if (count === null) return 'no loop block — most players play it once'
+  if (count === null) return 'no loop block; most players play it once'
   if (count === 0) return 'repeats forever'
   return count === 1 ? 'repeats 1 time' : `repeats ${count} times`
 }
@@ -169,7 +169,7 @@ export function GifLoopTool() {
     try {
       const raw = new Uint8Array(await next.arrayBuffer())
       if (!isGif(raw)) {
-        setError('That file is not a GIF — its first six bytes are not the GIF89a or GIF87a signature. Nothing was changed.')
+        setError('That file is not a GIF; its first six bytes are not the GIF89a or GIF87a signature. Nothing was changed.')
         return
       }
       const found = scanGif(raw)
@@ -180,7 +180,7 @@ export function GifLoopTool() {
       setBytes(raw)
       setInfo(found)
     } catch {
-      setError('Could not read that file in this tab — try again.')
+      setError('Could not read that file in this tab; try again.')
     }
   }
 
@@ -198,7 +198,7 @@ export function GifLoopTool() {
         inserted: patched.inserted,
       })
     } catch {
-      setError('The loop count could not be patched in this tab — the GIF may be malformed.')
+      setError('The loop count could not be patched in this tab; the GIF may be malformed.')
     }
   }
 
@@ -208,7 +208,7 @@ export function GifLoopTool() {
     <div className="flex flex-col gap-4" data-testid="gif-loop-tool">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          <Frame className="h-4 w-4" aria-hidden="true" /> No encode — the loop count is patched in the file&apos;s bytes.
+          <Frame className="h-4 w-4" aria-hidden="true" /> No encode: the loop count is patched in the file&apos;s bytes.
         </span>
       </div>
 
@@ -218,13 +218,13 @@ export function GifLoopTool() {
           accept=".gif,image/gif"
           multiple={false}
           title="Drop a GIF to change its loop count"
-          hint="Lossless byte patch — frames are never touched, nothing uploads"
+          hint="Lossless byte patch: frames are never touched, nothing uploads"
         />
 
         {gifFile && info && bytes && (
-          <div role="status" className="flex flex-col gap-1.5 rounded-lg border bg-muted/30 px-3 py-2 text-sm" data-testid="gif-loop-file">
+          <div role="status" className="flex flex-col gap-1.5 bg-muted/30 px-3 py-2 text-sm" data-testid="gif-loop-file">
             <p data-testid="gif-loop-dims">
-              {gifFile.name} — {formatBytes(gifFile.size)} — {info.width}×{info.height} (read from the logical screen descriptor)
+              {gifFile.name}, {formatBytes(gifFile.size)}, {info.width}×{info.height} (read from the logical screen descriptor)
             </p>
             <p className="text-xs text-muted-foreground" data-testid="gif-loop-current">
               Current loop: {loopText(info.loopCount)}
@@ -292,7 +292,7 @@ export function GifLoopTool() {
             <Zap className="mr-1 h-4 w-4" aria-hidden="true" /> Patch the loop count
           </Button>
           {!gifFile && (
-            <p className="text-xs text-muted-foreground">Instant — no engine to load, the bytes are patched the moment you click.</p>
+            <p className="text-xs text-muted-foreground">Instant: no engine to load, the bytes are patched the moment you click.</p>
           )}
         </div>
       </div>
@@ -307,7 +307,7 @@ export function GifLoopTool() {
         <div role="status" className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm" data-testid="gif-loop-result">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm font-medium" data-testid="gif-loop-result-meta">
-              Loop count rewritten — {formatBytes(result.blob.size)}
+              Loop count rewritten ({formatBytes(result.blob.size)})
               {result.inserted ? ' (+19 bytes for the new loop block)' : ' (same size)'}
             </span>
             <Button size="sm" className="min-h-[44px]" onClick={() => downloadBlob(result.blob, result.filename)} data-testid="gif-loop-download">
@@ -324,12 +324,12 @@ export function GifLoopTool() {
             />
           )}
           <p className="text-xs text-muted-foreground">
-            Lossless — every byte except the loop count is untouched. {mode === 'forever' ? 'Forever is loop count 0, as the spec means it.' : 'No encode happened, so the frames are identical.'}
+            Lossless: every byte except the loop count is untouched. {mode === 'forever' ? 'Forever is loop count 0, as the spec means it.' : 'No encode happened, so the frames are identical.'}
           </p>
         </div>
       )}
 
-      <PrivacyStrip detail="The loop count is patched directly in the GIF's bytes inside this tab — nothing uploads and no engine loads. Only the forever/fixed choice and count are stored (sow-gifloop-settings-v1, never the file)." />
+      <PrivacyStrip detail="The loop count is patched directly in the GIF's bytes inside this tab; nothing uploads and no engine loads. Only the forever/fixed choice and count are stored (sow-gifloop-settings-v1, never the file)." />
     </div>
   )
 }

@@ -244,7 +244,7 @@ interface Verdict {
 function expiryVerdict(digits: string, now: Date | null): Verdict {
   if (!now) return { tone: 'neutral', text: '—' } // clock probe has not fired yet
   if (digits.length === 0) return { tone: 'neutral', text: '—' }
-  if (digits.length < 4) return { tone: 'neutral', text: 'Incomplete — type MM/YY' }
+  if (digits.length < 4) return { tone: 'neutral', text: 'Incomplete: type MM/YY' }
   const mm = Number(digits.slice(0, 2))
   const yy = Number(digits.slice(2))
   if (mm < 1 || mm > 12) return { tone: 'bad', text: 'Month must be 01–12' }
@@ -252,7 +252,7 @@ function expiryVerdict(digits: string, now: Date | null): Verdict {
   const thisYear = now.getFullYear()
   const thisMonth = now.getMonth() + 1
   if (year < thisYear || (year === thisYear && mm < thisMonth)) {
-    return { tone: 'bad', text: 'Expired — that month has passed' }
+    return { tone: 'bad', text: 'Expired: that month has passed' }
   }
   // Two-digit year window: cards are issued at most 20 years out. The offset
   // wraps past the century edge the same way the math does (98 + 20 → 18).
@@ -266,13 +266,13 @@ function expiryVerdict(digits: string, now: Date | null): Verdict {
 function cvcVerdict(cvc: string, brand: string | null): Verdict {
   const need = brand === 'American Express' ? 4 : 3
   if (cvc.length === 0) {
-    return { tone: 'neutral', text: brand === 'American Express' ? '— Amex prints 4 digits' : '— three digits on most cards' }
+    return { tone: 'neutral', text: brand === 'American Express' ? 'Amex prints 4 digits' : 'Three digits on most cards' }
   }
-  if (cvc.length < need) return { tone: 'neutral', text: `Incomplete — needs ${need} digits` }
+  if (cvc.length < need) return { tone: 'neutral', text: `Incomplete: needs ${need} digits` }
   if (cvc.length > need) {
-    return { tone: 'bad', text: `Too long — ${brand ?? 'most'} cards carry ${need} digits` }
+    return { tone: 'bad', text: `Too long: ${brand ?? 'most'} cards carry ${need} digits` }
   }
-  return { tone: 'good', text: `${need} digits — right for ${brand ?? 'the common layout'}` }
+  return { tone: 'good', text: `${need} digits, right for ${brand ?? 'the common layout'}` }
 }
 
 function VerdictBadge({ tone, children }: { tone: Tone; children: ReactNode }) {
@@ -384,14 +384,14 @@ export function CardValidatorTool() {
 
   const issuerLine = (() => {
     if (digits.length === 0) {
-      return 'Issuer appears as the first digits land — matched against public prefix ranges only.'
+      return 'Issuer appears as the first digits land, matched against public prefix ranges only.'
     }
     if (guess.brands.length === 0) {
-      if (guess.pending.length > 0) return `Keep typing — the prefix could still become ${guess.pending.join(' or ')}.`
+      if (guess.pending.length > 0) return `Keep typing; the prefix could still become ${guess.pending.join(' or ')}.`
       return 'Not in the local issuer table.'
     }
     const prefix = guess.lo === guess.hi ? String(guess.lo) : `${guess.lo}–${guess.hi}`
-    const shared = guess.brands.length > 1 ? ' — the prefix sits in both public lists' : ` — matches the public ${prefix} range`
+    const shared = guess.brands.length > 1 ? ', and the prefix sits in both public lists' : `, and it matches the public ${prefix} range`
     const refine = guess.pending.length > 0 ? ` A longer prefix could still read ${guess.pending.join(' or ')}.` : ''
     return `${guess.brands.join(' or ')}${shared}.${refine}`
   })()
@@ -453,22 +453,22 @@ export function CardValidatorTool() {
                 ) : (
                   <div className="flex flex-wrap items-center gap-2">
                     {digits.length < MIN_LUHN_DIGITS ? (
-                      <VerdictBadge tone="neutral">Too short to judge — finish the number first</VerdictBadge>
+                      <VerdictBadge tone="neutral">Too short to judge; finish the number first</VerdictBadge>
                     ) : (
                       <VerdictBadge tone={luhnValid ? 'good' : 'bad'}>
-                        {luhnValid ? 'Valid — passes the Luhn check' : 'Invalid — fails the Luhn check'}
+                        {luhnValid ? 'Valid, passes the Luhn check' : 'Invalid, it fails the Luhn check'}
                       </VerdictBadge>
                     )}
                     <Badge variant="outline">{digits.length} digits</Badge>
                     {digits.length < 12 && (
-                      <Badge variant="outline">Fragment — real numbers run 12–19 digits</Badge>
+                      <Badge variant="outline">Fragment: real numbers run 12–19 digits</Badge>
                     )}
                     {lengthMismatch && brand && (
                       <Badge
                         variant="outline"
                         className="border-amber-500/40 bg-amber-500/5 text-amber-700 dark:text-amber-400"
                       >
-                        Unusual length for {brand} — usually {BRAND_LENGTHS[brand].label} digits
+                        Unusual length for {brand}; {BRAND_LENGTHS[brand].label} digits is usual
                       </Badge>
                     )}
                   </div>
@@ -509,7 +509,7 @@ export function CardValidatorTool() {
                       <tfoot>
                         <tr className="border-t bg-muted/40">
                           <th scope="row" colSpan={3} className="px-3 py-1.5 text-right font-medium">
-                            Sum — {sum % 10 === 0 ? 'divisible by 10' : `remainder ${sum % 10}`}
+                            Sum: {sum % 10 === 0 ? 'divisible by 10' : `remainder ${sum % 10}`}
                           </th>
                           <td className="px-3 py-1.5 text-right font-semibold">{sum}</td>
                         </tr>
@@ -561,7 +561,7 @@ export function CardValidatorTool() {
             <CardContent className="p-4 space-y-3">
               <h3 className="flex items-center gap-2 text-sm font-semibold">
                 <Landmark className="size-4 text-primary" aria-hidden="true" />
-                Who issues what — the local prefix table
+                Who issues what: the local prefix table
               </h3>
               <table className="w-full text-sm">
                 <thead>
@@ -581,7 +581,7 @@ export function CardValidatorTool() {
               </table>
               <p className="text-xs leading-relaxed text-muted-foreground">
                 These are the ranges the card brands publish for the first digits. Which bank issued the card
-                lives in a BIN database behind a server — out of reach for a page that never phones home.
+                lives in a BIN database behind a server, out of reach for a page that never phones home.
               </p>
             </CardContent>
           </Card>
@@ -601,7 +601,7 @@ export function CardValidatorTool() {
               </div>
               <div>
                 <p id="cv-presets-label" className="text-sm font-medium">
-                  Pick a brand — the rest is filled randomly and a check digit is computed so the number passes Luhn
+                  Pick a brand and the rest is filled randomly; a check digit is computed so the number passes Luhn
                 </p>
                 <div role="group" aria-labelledby="cv-presets-label" className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {PRESETS.map((preset) => (
@@ -625,7 +625,7 @@ export function CardValidatorTool() {
                 {generated ? (
                   <div className="rounded-lg border p-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="break-all font-mono text-lg tracking-wider">{generated.number}</p>
+                      <p className="break-all font-mono text-lg tabular-nums">{generated.number}</p>
                       <Button type="button" variant="outline" className="h-11 gap-1.5 px-4" onClick={copyGenerated}>
                         {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
                         Copy
@@ -635,13 +635,13 @@ export function CardValidatorTool() {
                       <Badge variant="outline">{generated.brand}</Badge>
                       <Badge variant="outline">{generatedDigits.length} digits</Badge>
                       <VerdictBadge tone={generatedValid ? 'good' : 'bad'}>
-                        {generatedValid ? 'Passes the Luhn check' : 'Check digit mismatch — regenerate'}
+                        {generatedValid ? 'Passes the Luhn check' : 'Check digit mismatch, regenerate'}
                       </VerdictBadge>
                     </div>
                   </div>
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    Pick a brand above — the finished number appears here, check digit included.
+                    Pick a brand above; the finished number appears here, check digit included.
                   </p>
                 )}
               </div>
@@ -658,14 +658,14 @@ export function CardValidatorTool() {
         <ul className="mt-2 list-disc space-y-1 pl-9 text-sm leading-relaxed text-muted-foreground">
           <li>Luhn says the number is well-formed, not that an account exists.</li>
           <li>
-            Issuer comes from public prefix ranges only — a BIN bank database needs a server and this tool
+            Issuer comes from public prefix ranges only; a BIN bank database needs a server and this tool
             stays on-device.
           </li>
           <li>Never type a real card into a page you do not trust.</li>
         </ul>
       </div>
 
-      <PrivacyStrip detail="The number you type never leaves this tab — the Luhn sum, the prefix match and the expiry check all run in the page. No network calls, nothing stored between visits, and the network log stays empty." />
+      <PrivacyStrip detail="The number you type never leaves this tab: the Luhn sum, the prefix match and the expiry check all run in the page. No network calls, nothing stored between visits, and the network log stays empty." />
     </div>
   )
 }

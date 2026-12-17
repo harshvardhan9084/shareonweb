@@ -540,7 +540,7 @@ export function MindMapTool() {
           <Button size="sm" variant="outline" className="h-9 gap-1.5" onClick={addChild}>
             <Plus className="size-4" aria-hidden="true" /> Child
           </Button>
-          <span className="text-xs text-muted-foreground">Drag nodes to rearrange — the layout keeps the rest.</span>
+          <span className="text-xs text-muted-foreground">Drag nodes to rearrange. The layout keeps the rest.</span>
         </div>
       )}
 
@@ -625,7 +625,7 @@ export function MindMapTool() {
           tech should announce the update (aria-live="polite" implied). */}
       <p role="status" className="mt-3 text-xs leading-relaxed text-muted-foreground">
         {nodes.length} nodes · the map auto-saves to this browser on every change. Export the SVG for
-        crisp docs, the PNG for slides — both generated right here.
+        crisp docs, the PNG for slides, both generated right here.
       </p>
 
       <PrivacyStrip detail="The map lives in this browser's localStorage and exports are generated on this device — outline, labels and drags never touch a server." />

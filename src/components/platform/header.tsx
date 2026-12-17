@@ -537,7 +537,7 @@ export function Header() {
               </SheetHeader>
 
               <nav aria-label="Menu — main" className="px-3">
-                <p className="px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="px-2.5 pb-1 pt-2 text-xs font-medium text-muted-foreground">
                   {t.chrome.header.menuBrowse}
                 </p>
                 <ul className="space-y-0.5">
@@ -590,7 +590,7 @@ export function Header() {
                   </li>
                 </ul>
 
-                <p className="px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="px-2.5 pb-1 pt-2 text-xs font-medium text-muted-foreground">
                   {t.chrome.header.menuThemes}
                 </p>
                 <ul className="grid grid-cols-2 gap-x-2 space-y-0.5">
@@ -624,7 +624,7 @@ export function Header() {
                   ))}
                 </ul>
 
-                <p className="px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="px-2.5 pb-1 pt-2 text-xs font-medium text-muted-foreground">
                   {t.chrome.header.menuProduct}
                 </p>
                 <ul className="space-y-0.5">
@@ -644,7 +644,7 @@ export function Header() {
                   ))}
                 </ul>
 
-                <p className="px-2.5 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="px-2.5 pb-1 pt-4 text-xs font-medium text-muted-foreground">
                   {t.chrome.header.menuTrust}
                 </p>
                 <ul className="space-y-0.5">
@@ -664,7 +664,7 @@ export function Header() {
                   ))}
                 </ul>
 
-                <p className="px-2.5 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="px-2.5 pb-1 pt-4 text-xs font-medium text-muted-foreground">
                   {t.chrome.header.menuActions}
                 </p>
                 <ul className="space-y-0.5 pb-2">
@@ -709,7 +709,7 @@ export function Header() {
                   </li>
                 </ul>
 
-                <p className="px-2.5 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="px-2.5 pb-1 pt-4 text-xs font-medium text-muted-foreground">
                   {t.chrome.header.menuLegal}
                 </p>
                 <ul className="space-y-0.5 pb-2">
@@ -731,7 +731,7 @@ export function Header() {
               </nav>
 
               <div className="mt-auto border-t px-3 py-3">
-                <p className="px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="px-2.5 pb-1.5 text-xs font-medium text-muted-foreground">
                   {t.chrome.header.menuOpenSource}
                 </p>
                 <ul className="space-y-0.5">

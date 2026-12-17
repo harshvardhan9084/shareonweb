@@ -360,7 +360,7 @@ export function WhiteboardCaptureTool() {
           <div className="mt-4">
             <div className="flex items-baseline justify-between gap-3">
               <Label htmlFor="wb-ink">Ink boost</Label>
-              <span className="text-xs text-muted-foreground">{settings.inkBoost} / 100 — off by default</span>
+              <span className="text-xs text-muted-foreground">{settings.inkBoost} / 100, off by default</span>
             </div>
             <Slider
               id="wb-ink"
@@ -373,7 +373,7 @@ export function WhiteboardCaptureTool() {
               onValueChange={(v) => setSettings({ inkBoost: v[0] ?? 0 })}
             />
             <p className="mt-1.5 text-xs text-muted-foreground">
-              A contrast curve for faint markers: 0 keeps the plain white balance; higher values push light grays toward white and darken the ink. Raise it only if faint ink matters — it can flatten subtle shading.
+              A contrast curve for faint markers: 0 keeps the plain white balance; higher values push light grays toward white and darken the ink. Raise it only if faint ink matters. It can flatten subtle shading.
             </p>
           </div>
 
@@ -407,7 +407,7 @@ export function WhiteboardCaptureTool() {
             )}
             {normalized && (
               <p className="text-sm text-muted-foreground" role="status" aria-live="polite" data-testid="whiteboard-capture-normalize">
-                Flat-field white balance applied — the board's own brightness map is the white point; ink boost {settings.inkBoost} / 100.
+                Flat-field white balance applied. The board's own brightness map is the white point; ink boost {settings.inkBoost} / 100.
               </p>
             )}
           </div>

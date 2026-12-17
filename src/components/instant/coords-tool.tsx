@@ -85,7 +85,7 @@ type NumParse = { ok: true; v: number } | { ok: false; why: string }
 function parseNum(text: string): NumParse {
   const t = text.trim()
   if (t === '') return { ok: false, why: '' }
-  if (!NUM_RE.test(t)) return { ok: false, why: 'not a number — digits with an optional decimal point and sign' }
+  if (!NUM_RE.test(t)) return { ok: false, why: 'not a number: digits with an optional decimal point and sign' }
   const v = Number(t)
   if (!Number.isFinite(v)) return { ok: false, why: 'that value overflows a 64-bit float' }
   return { ok: true, v }
@@ -184,10 +184,10 @@ export function CoordsTool() {
   const latOk = lat.ok && Math.abs(lat.v) <= 90
   const lonOk = lon.ok && Math.abs(lon.v) <= 180
   const latError = settings.latText.trim() !== ''
-    ? lat.ok ? (Math.abs(lat.v) <= 90 ? '' : 'latitude must be within ±90° — this value passes the pole') : lat.why
+    ? lat.ok ? (Math.abs(lat.v) <= 90 ? '' : 'latitude must be within ±90°; this value passes the pole') : lat.why
     : ''
   const lonError = settings.lonText.trim() !== ''
-    ? lon.ok ? (Math.abs(lon.v) <= 180 ? '' : 'longitude must be within ±180° — this value wraps past the antimeridian') : lon.why
+    ? lon.ok ? (Math.abs(lon.v) <= 180 ? '' : 'longitude must be within ±180°; this value wraps past the antimeridian') : lon.why
     : ''
   const decimalValid = latOk && lonOk && settings.latText.trim() !== '' && settings.lonText.trim() !== ''
 
@@ -200,11 +200,11 @@ export function CoordsTool() {
     if (!deg.ok) return { ok: false, why: `degrees: ${deg.why || 'type a value'}` }
     if (!min.ok) return { ok: false, why: `minutes: ${min.why || 'type a value'}` }
     if (!sec.ok) return { ok: false, why: `seconds: ${sec.why || 'type a value'}` }
-    if (deg.v < 0) return { ok: false, why: 'degrees are the magnitude — the hemisphere chip carries the sign' }
+    if (deg.v < 0) return { ok: false, why: 'degrees are the magnitude; the hemisphere chip carries the sign' }
     if (min.v < 0 || min.v >= 60) return { ok: false, why: 'minutes must be between 0 and 60' }
     if (sec.v < 0 || sec.v >= 60) return { ok: false, why: 'seconds must be between 0 and 60' }
     const dec = (positive ? 1 : -1) * (deg.v + min.v / 60 + sec.v / 3600)
-    if (isLat && Math.abs(dec) > 90) return { ok: false, why: 'that is past the pole — latitude must be within ±90°' }
+    if (isLat && Math.abs(dec) > 90) return { ok: false, why: 'that is past the pole; latitude must be within ±90°' }
     if (!isLat && Math.abs(dec) > 180) return { ok: false, why: 'longitude must be within ±180°' }
     return { ok: true, v: dec }
   }
@@ -244,7 +244,7 @@ export function CoordsTool() {
     }
     const m = BATCH_RE.exec(raw)
     if (!m) {
-      rows.push({ line: i + 1, ok: false, why: 'expected two numbers — "lat, lon" separated by a comma, semicolon or space' })
+      rows.push({ line: i + 1, ok: false, why: 'expected two numbers, "lat, lon" separated by a comma, semicolon or space' })
       continue
     }
     const la = Number(m[1])
@@ -354,7 +354,7 @@ export function CoordsTool() {
                   <dd className="font-mono">{fmtDm(lon.v, false, settings.hemiLetters, settings.places)}</dd>
                 </dl>
               ) : (
-                <p className="text-sm text-muted-foreground">Type a latitude and longitude — DMS, DM and the links fill in live.</p>
+                <p className="text-sm text-muted-foreground">Type a latitude and longitude; DMS, DM and the links fill in live.</p>
               )}
             </div>
             <p className="text-xs text-muted-foreground">
@@ -433,7 +433,7 @@ export function CoordsTool() {
                 </dl>
               ) : (
                 <p className="text-sm text-muted-foreground" role="status">
-                  {(!latFromDms.ok && latFromDms.why) || (!lonFromDms.ok && lonFromDms.why) || 'Type degrees, minutes and seconds — the decimal readout fills in live.'}
+                  {(!latFromDms.ok && latFromDms.why) || (!lonFromDms.ok && lonFromDms.why) || 'Type degrees, minutes and seconds; the decimal readout fills in live.'}
                 </p>
               )}
             </div>
@@ -453,7 +453,7 @@ export function CoordsTool() {
                   { id: 'osm', label: 'OpenStreetMap', url: osmUrl },
                 ] as Array<{ id: string; label: string; url: string }>
               ).map((l) => (
-                <div key={l.id} className="flex flex-wrap items-center gap-2 rounded-lg border bg-background px-3 py-2">
+                <div key={l.id} className="flex flex-wrap items-center gap-2 bg-background px-3 py-2">
                   <p className="text-sm font-medium">{l.label}</p>
                   <code className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground" title={l.url}>
                     {l.url}
@@ -490,7 +490,7 @@ export function CoordsTool() {
       {/* Panel C — batch */}
       <div className="rounded-xl border bg-card p-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <h2 className="text-sm font-semibold">Batch — &quot;lat, lon&quot; per line</h2>
+          <h2 className="text-sm font-semibold">Batch: &quot;lat, lon&quot; per line</h2>
           <div className="ml-auto flex items-center gap-2">
             <PasteButton target="the batch panel" onPaste={setBatch} />
             <Button
@@ -523,10 +523,10 @@ export function CoordsTool() {
           {rows.length} pair{rows.length === 1 ? '' : 's'} read
           {invalidRows > 0 ? `, ${invalidRows} flagged invalid` : ''}
           {skippedEmpty > 0 ? `, ${skippedEmpty} empty line${skippedEmpty === 1 ? '' : 's'} skipped` : ''}
-          {truncated ? ` — showing the first ${BATCH_LIMIT} of ${rawLines.length} lines` : ''}
+          {truncated ? `, showing the first ${BATCH_LIMIT} of ${rawLines.length} lines` : ''}
         </p>
         {rows.length > 0 && (
-          <div className="mt-2 max-h-96 overflow-y-auto rounded-lg border" data-testid="coords-batch-table">
+          <div className="mt-2 max-h-96 overflow-y-auto" data-testid="coords-batch-table">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -553,7 +553,7 @@ export function CoordsTool() {
                       </>
                     ) : (
                       <TableCell colSpan={4} className="whitespace-normal text-xs">
-                        <span className="font-mono">{(limited[r.line - 1] ?? '').trim()}</span> — invalid: {r.why}
+                        <span className="font-mono">{(limited[r.line - 1] ?? '').trim()}</span> (invalid: {r.why})
                       </TableCell>
                     )}
                   </TableRow>
@@ -563,14 +563,14 @@ export function CoordsTool() {
           </div>
         )}
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground" data-testid="coords-honesty">
-          Pairing note: coordinates read from a photo&apos;s GPS block — EXIF Studio prints them as plain decimals —
+          Pairing note: coordinates read from a photo&apos;s GPS block; EXIF Studio prints them as plain decimals;
           paste straight into the decimal fields or this batch. Hemisphere letters follow the sign convention (zero and
           positive are N/E); DMS here is degree/minute/second with five-decimal seconds, DM is degrees plus decimal
           minutes.
         </p>
       </div>
 
-      <PrivacyStrip detail="Every conversion runs in this tab — the map links are strings this page builds, not requests it makes. The batch list autosaves to this browser only (a localStorage draft, sow-coords-draft-v1) and the display choices and typed fields in sow-coords-settings-v1; Clear wipes the draft." />
+      <PrivacyStrip detail="Every conversion runs in this tab; the map links are strings this page builds, not requests it makes. The batch list autosaves to this browser only (a localStorage draft, sow-coords-draft-v1) and the display choices and typed fields in sow-coords-settings-v1; Clear wipes the draft." />
     </div>
   )
 }

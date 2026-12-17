@@ -326,7 +326,7 @@ export function PickerTool() {
     const n = Math.max(1, Math.min(100, Math.floor(Number(coinFlips) || 1)))
     const flips = Array.from({ length: n }, () => (randInt(2) === 0 ? 'Heads' : 'Tails'))
     const heads = flips.filter((f) => f === 'Heads').length
-    log(n === 1 ? flips[0] : `${flips.join(', ')} — ${heads} heads / ${n - heads} tails`)
+    log(n === 1 ? flips[0] : `${flips.join(', ')}: ${heads} heads / ${n - heads} tails`)
     setShake(true)
     setTimeout(() => setShake(false), 500)
   }
@@ -402,7 +402,7 @@ export function PickerTool() {
         {mode === 'wheel' && (
           <div className="mt-4 grid gap-5 lg:grid-cols-[1fr_320px]">
             <div className="space-y-1.5">
-              <Label htmlFor="wheel-names">Entries — one per line</Label>
+              <Label htmlFor="wheel-names">Entries: one per line</Label>
               <Textarea id="wheel-names" value={names} onChange={(e) => updateNames(e.target.value)} rows={7} className="font-mono text-sm" />
               <label className="flex items-center gap-2.5 pt-1 text-sm">
                 <Switch checked={removeWinner} onCheckedChange={setRemoveWinner} aria-label="Remove winner after each spin" />
@@ -480,7 +480,7 @@ export function PickerTool() {
         {(mode === 'shuffle' || mode === 'teams') && (
           <div className="mt-4 grid gap-5 lg:grid-cols-[1fr_320px]">
             <div className="space-y-1.5">
-              <Label htmlFor="list-names">Your list — one per line</Label>
+              <Label htmlFor="list-names">Your list: one per line</Label>
               <Textarea id="list-names" value={names} onChange={(e) => setNames(e.target.value)} rows={7} className="font-mono text-sm" />
               {mode === 'shuffle' && (
                 <div className="max-w-xs space-y-1.5 pt-1">
@@ -505,12 +505,12 @@ export function PickerTool() {
           </div>
         )}
 
-        <PrivacyStrip detail="Every draw comes from crypto.getRandomValues — the browser's cryptographic randomness, unbiased by rejection sampling. Nothing is drawn on a server and nothing about your list is stored. Your mode and draw settings persist in this browser (sow-picker-settings-v1); your lists and results never do." />
+        <PrivacyStrip detail="Every draw comes from crypto.getRandomValues, the browser's cryptographic randomness, unbiased by rejection sampling. Nothing is drawn on a server and nothing about your list is stored. Your mode and draw settings persist in this browser (sow-picker-settings-v1); your lists and results never do." />
       </div>
 
       <div className="rounded-xl border bg-card">
         <div className="flex items-center justify-between border-b px-4 py-2.5">
-          <h2 className="text-sm font-semibold">Results — this session</h2>
+          <h2 className="text-sm font-semibold">Results: this session</h2>
           {history.length > 0 && (
             <TwoStepClear
               question="Erase the whole draw history?"

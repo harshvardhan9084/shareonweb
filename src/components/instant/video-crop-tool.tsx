@@ -235,7 +235,7 @@ export function VideoCropTool() {
     if (!file || busy || !meta) return
     if (file.size > MAX_INPUT_BYTES) {
       setResult(null)
-      setError(`That video is ${formatBytes(file.size)} — ${MAX_INPUT_LINE}`)
+      setError(`That video is ${formatBytes(file.size)}; ${MAX_INPUT_LINE}`)
       return
     }
     const outOfBounds =
@@ -248,7 +248,7 @@ export function VideoCropTool() {
       rect.x + rect.w > meta.width ||
       rect.y + rect.h > meta.height
     if (outOfBounds) {
-      setError(`The crop rect is out of bounds for the source (${meta.width}×${meta.height}) — pick a ratio preset or fix W/H/X/Y.`)
+      setError(`The crop rect is out of bounds for the source (${meta.width}×${meta.height}). Pick a ratio preset or fix W/H/X/Y.`)
       return
     }
     setError('')
@@ -262,7 +262,7 @@ export function VideoCropTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}. Reload the page and try again. The engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -286,7 +286,7 @@ export function VideoCropTool() {
       setResult({
         blob: res.blob,
         filename: `cropped-${rect.w}x${rect.h}-${file.name.replace(/\.[^.]+$/, '') || 'video'}.mp4`,
-        note: `Kept region ${rect.w}×${rect.h}px at (${rect.x}, ${rect.y}) — re-encoded (x264 CRF 20), audio stream-copied. Everything outside the rect is cut away.`,
+        note: `Kept region ${rect.w}×${rect.h}px at (${rect.x}, ${rect.y}). Re-encoded (x264 CRF 20), audio stream-copied. Everything outside the rect is cut away.`,
       })
     } catch (e) {
       if (consumeCancelled()) {
@@ -335,14 +335,14 @@ export function VideoCropTool() {
                 className="max-h-80 w-auto self-center rounded-lg border bg-black"
               />
               <figcaption className="text-xs text-muted-foreground">
-                Proof frame at {formatTimestamp(scrubT)} — rendered from your file before the encode runs. Dimmed areas are cut away; the bright rect is kept.
+                Proof frame at {formatTimestamp(scrubT)}: rendered from your file before the encode runs. Dimmed areas are cut away; the bright rect is kept.
               </figcaption>
             </figure>
           )}
         </div>
 
         <div>
-          <Label>Ratio preset — recomputes a centered crop</Label>
+          <Label>Ratio preset: recomputes a centered crop</Label>
           <div className="mt-2 flex flex-wrap gap-1.5 rounded-full border bg-muted/40 p-1 w-fit" role="group" aria-label="Crop ratio presets">
             {RATIOS.map((r) => (
               <button
@@ -428,12 +428,12 @@ export function VideoCropTool() {
 
         {meta && meta.width > 0 && (
           <p className="text-xs text-muted-foreground" data-testid="video-crop-rect">
-            Keeping {rect.w}×{rect.h}px at ({rect.x}, {rect.y}) of a {meta.width}×{meta.height} source — sizes are forced even because encoders need even dimensions.
+            Keeping {rect.w}×{rect.h}px at ({rect.x}, {rect.y}) of a {meta.width}×{meta.height} source. Sizes are forced even because encoders need even dimensions.
           </p>
         )}
         {file && !meta && (
           <p className="text-xs text-muted-foreground" role="status">
-            Waiting for the probe to read the video&apos;s dimensions — if it never does, this browser cannot decode the file.
+            Waiting for the probe to read the video&apos;s dimensions. If it never does, this browser cannot decode the file.
           </p>
         )}
 

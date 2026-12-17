@@ -185,12 +185,12 @@ function parseMidi(b: Bytes): MidiData {
     notes: [], tempos: [], timeSigs: [], tracks: [], durationTicks: 0, orphanTotal: 0, errors,
   }
   if (b.length < 14 || readStr(0, 4) !== 'MThd') {
-    errors.push('The file does not start with an MThd header chunk — this is not a Standard MIDI File the parser can read. Bytes 0-3 must spell MThd.')
+    errors.push('The file does not start with an MThd header chunk, so this is not a Standard MIDI File the parser can read. Bytes 0-3 must spell MThd.')
     return empty
   }
   const headerLen = u32(4)
   if (headerLen < 6) {
-    errors.push(`The MThd chunk declares a length of ${headerLen} bytes — at least 6 are required (format, track count, division). Parsing stopped at offset ${8 + headerLen}.`)
+    errors.push(`The MThd chunk declares a length of ${headerLen} bytes; at least 6 are required (format, track count, division). Parsing stopped at offset ${8 + headerLen}.`)
     return empty
   }
   const format = u16(8)
@@ -216,19 +216,19 @@ function parseMidi(b: Bytes): MidiData {
     const dataEnd = dataStart + len
     if (dataEnd > b.length) {
       errors.push(
-        `Chunk "${id}" at offset ${pos} declares ${len.toLocaleString()} bytes but only ${(b.length - dataStart).toLocaleString()} remain — the file is truncated. Parsing stopped there.`,
+        `Chunk "${id}" at offset ${pos} declares ${len.toLocaleString()} bytes but only ${(b.length - dataStart).toLocaleString()} remain. The file is truncated. Parsing stopped there.`,
       )
       break
     }
     if (id === 'MTrk') {
       tracks.push(parseTrack(b, dataStart, dataEnd, tracks.length, notes, tempos, timeSigs, errors))
     } else {
-      errors.push(`Unknown chunk "${id}" at offset ${pos} (${len.toLocaleString()} bytes) — skipped; only MTrk chunks carry music data.`)
+      errors.push(`Unknown chunk "${id}" at offset ${pos} (${len.toLocaleString()} bytes); skipped, only MTrk chunks carry music data.`)
     }
     pos = dataEnd
   }
   if (pos + 8 > b.length && pos < b.length) {
-    errors.push(`A chunk header was expected at offset ${pos} but fewer than 8 bytes remain — the file ends mid-chunk.`)
+    errors.push(`A chunk header was expected at offset ${pos} but fewer than 8 bytes remain; the file ends mid-chunk.`)
   }
 
   let durationTicks = 0
@@ -300,18 +300,18 @@ function parseTrack(
   while (pos < end) {
     const delta = readVlq()
     if (delta == null) {
-      errors.push(`Track ${trackIndex}: a delta-time ran past the chunk end at offset ${pos} — the track is truncated and was parsed up to here.`)
+      errors.push(`Track ${trackIndex}: a delta-time ran past the chunk end at offset ${pos}; the track is truncated and was parsed up to here.`)
       break
     }
     tick += delta
     if (pos >= end) {
-      errors.push(`Track ${trackIndex}: the chunk ends right after a delta-time at offset ${pos} — an event was expected there.`)
+      errors.push(`Track ${trackIndex}: the chunk ends right after a delta-time at offset ${pos}, where an event was expected.`)
       break
     }
     let status = b[pos]
     if (status < 0x80) {
       if (runningStatus === 0) {
-        errors.push(`Track ${trackIndex} at offset ${pos}: a data byte appears with no running status to inherit — cannot continue this track.`)
+        errors.push(`Track ${trackIndex} at offset ${pos}: a data byte appears with no running status to inherit, so this track cannot continue.`)
         break
       }
       status = runningStatus
@@ -327,7 +327,7 @@ function parseTrack(
       pos += 1
       const len = readVlq()
       if (len == null || pos + len > end) {
-        errors.push(`Track ${trackIndex} at offset ${pos}: meta event 0x${metaType.toString(16).padStart(2, '0')} declares a length that runs past the chunk end — track aborted.`)
+        errors.push(`Track ${trackIndex} at offset ${pos}: meta event 0x${metaType.toString(16).padStart(2, '0')} declares a length that runs past the chunk end; track aborted.`)
         break
       }
       const data = b.subarray(pos, pos + len)
@@ -347,20 +347,20 @@ function parseTrack(
     } else if (status === 0xf0 || status === 0xf7) {
       const len = readVlq()
       if (len == null || pos + len > end) {
-        errors.push(`Track ${trackIndex} at offset ${pos}: system-exclusive length runs past the chunk end — track aborted.`)
+        errors.push(`Track ${trackIndex} at offset ${pos}: system-exclusive length runs past the chunk end; track aborted.`)
         break
       }
       pos += len // sysex content is skipped, honestly
     } else if (status >= 0xf1 && status <= 0xfe) {
       errors.push(
-        `Track ${trackIndex} at offset ${pos - 1}: system message 0x${status.toString(16).padStart(2, '0')} is not valid inside a Standard MIDI File track — skipped.`,
+        `Track ${trackIndex} at offset ${pos - 1}: system message 0x${status.toString(16).padStart(2, '0')} is not valid inside a Standard MIDI File track, so it was skipped.`,
       )
     } else {
       const hi = status & 0xf0
       const ch = status & 0x0f
       const dataBytes = hi === 0xc0 || hi === 0xd0 ? 1 : 2
       if (pos + dataBytes > end) {
-        errors.push(`Track ${trackIndex} at offset ${pos}: a channel message is truncated (needs ${dataBytes} data bytes, the chunk ends first) — track aborted.`)
+        errors.push(`Track ${trackIndex} at offset ${pos}: a channel message is truncated (needs ${dataBytes} data bytes, the chunk ends first, so the track was aborted.`)
         break
       }
       const d1 = b[pos] & 0x7f
@@ -401,7 +401,7 @@ function parseTrack(
   }
   if (orphanNotes > 0) {
     errors.push(
-      `Track ${trackIndex}: ${orphanNotes} Note-On event${orphanNotes === 1 ? '' : 's'} never received a matching Note-Off — shown with zero duration.`,
+      `Track ${trackIndex}: ${orphanNotes} Note-On event${orphanNotes === 1 ? '' : 's'} never received a matching Note-Off, so they are shown with zero duration.`,
     )
   }
   return {
@@ -581,7 +581,7 @@ export function MidiViewTool() {
       setFile(null)
       setData(null)
       setError(
-        `"${f.name}" is ${formatBytes(f.size)} — the cap here is 10 MB, because the whole file is walked byte-by-byte in this tab's memory.`,
+        `"${f.name}" is ${formatBytes(f.size)}. The cap here is 10 MB, because the whole file is walked byte-by-byte in this tab's memory.`,
       )
       return
     }
@@ -595,7 +595,7 @@ export function MidiViewTool() {
         })
         .catch(() => {
           setReading(false)
-          setError(`"${f.name}" could not be read in this tab — the browser refused the file read.`)
+          setError(`"${f.name}" could not be read in this tab; the browser refused the file read.`)
         })
     }, 0)
   }, [])
@@ -792,7 +792,7 @@ export function MidiViewTool() {
             accept=".mid,.midi,audio/midi"
             multiple={false}
             title="Drop a MIDI file to inspect it"
-            hint="One .mid/.midi up to 10 MB — the chunk walk, running status and tempo map are parsed entirely on this device."
+            hint="One .mid/.midi up to 10 MB; the chunk walk, running status and tempo map are parsed entirely on this device."
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Button variant="secondary" className="min-h-11" onClick={loadSample} data-testid="midi-view-sample">
@@ -807,7 +807,7 @@ export function MidiViewTool() {
               {error}
             </p>
           )}
-          <PrivacyStrip detail="The parser reads chunks, delta-times and events directly from the file's bytes in this tab — no MIDI library, no upload. Nothing persists except your zoom choice (sow-midi-view-settings-v1)." />
+          <PrivacyStrip detail="The parser reads chunks, delta-times and events directly from the file's bytes in this tab; no MIDI library, no upload. Nothing persists except your zoom choice (sow-midi-view-settings-v1)." />
         </div>
       ) : (
         <div className="space-y-4">
@@ -849,7 +849,7 @@ export function MidiViewTool() {
                   <div className="rounded-lg border px-3 py-2">
                     <p className="text-xs text-muted-foreground">Format</p>
                     <p className="text-sm">
-                      {data.format === 0 ? '0 — single track' : data.format === 1 ? '1 — multitrack' : data.format === 2 ? '2 — sequence of patterns' : `unknown (${data.format})`}
+                      {data.format === 0 ? '0: single track' : data.format === 1 ? '1: multitrack' : data.format === 2 ? '2: sequence of patterns' : `unknown (${data.format})`}
                     </p>
                   </div>
                   <div className="rounded-lg border px-3 py-2">
@@ -892,13 +892,13 @@ export function MidiViewTool() {
                 </div>
                 {data.tempos.length === 0 && (
                   <p className="mt-2 text-xs text-muted-foreground">
-                    No tempo event in the file — duration above assumes the 120 BPM default (500,000 microseconds per
+                    No tempo event in the file; the duration above assumes the 120 BPM default (500,000 microseconds per
                     quarter note), and this page says so rather than guessing silently.
                   </p>
                 )}
                 {data.tempos.length > 0 && (
                   <div className="mt-3">
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Tempo map</p>
+                    <p className="text-xs font-medium text-muted-foreground">Tempo map</p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {data.tempos.slice(0, 24).map((t, i) => (
                         <span key={i} className="rounded-full border bg-muted px-2 py-0.5 font-mono text-xs">
@@ -911,7 +911,7 @@ export function MidiViewTool() {
                 )}
                 {data.timeSigs.length > 0 && (
                   <div className="mt-3">
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Time signatures</p>
+                    <p className="text-xs font-medium text-muted-foreground">Time signatures</p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {data.timeSigs.slice(0, 16).map((t, i) => (
                         <span key={i} className="rounded-full border bg-muted px-2 py-0.5 font-mono text-xs">
@@ -1009,7 +1009,7 @@ export function MidiViewTool() {
                 </div>
                 {rollData && data.notes.length === 0 ? (
                   <p className="mt-3 text-sm text-muted-foreground">
-                    No note events were found in this file — meta-only tracks (tempo, markers) roll nothing.
+                    No note events were found in this file. Meta-only tracks (tempo, markers) roll nothing.
                   </p>
                 ) : rollData ? (
                   <div ref={wrapRef} className="mt-3 overflow-x-auto rounded-lg border [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
@@ -1025,15 +1025,15 @@ export function MidiViewTool() {
                 ) : null}
                 <div className="mt-2 min-h-8 text-xs text-muted-foreground" aria-live="polite">
                   {hover
-                    ? `Beat ${hover.beat.toFixed(2)}${hover.bpm != null ? ` · tempo ${Math.round(hover.bpm)} BPM` : ''}${hover.note ? ` · ${hover.note}${hover.channel != null ? ` (channel ${hover.channel})` : ''}${hover.velocity != null ? `, velocity ${hover.velocity}` : ''}${hover.durationBeats != null ? `, ${hover.durationBeats.toFixed(2)} beats long` : ''}` : ''}`
+                    ? `Beat ${hover.beat.toFixed(2)}${hover.bpm != null ? `, tempo ${Math.round(hover.bpm)} BPM` : ''}${hover.note ? `, ${hover.note}${hover.channel != null ? ` (channel ${hover.channel})` : ''}${hover.velocity != null ? `, velocity ${hover.velocity}` : ''}${hover.durationBeats != null ? `, ${hover.durationBeats.toFixed(2)} beats long` : ''}` : ''}`
                     : 'Hover readout appears here.'}
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {rollData?.truncated
-                    ? `Rendering capped at the first ${ROLL_NOTE_CAP.toLocaleString()} notes by start time of ${data.notes.length.toLocaleString()} — the roll says so rather than silently thinning.`
+                    ? `Rendering capped at the first ${ROLL_NOTE_CAP.toLocaleString()} notes by start time of ${data.notes.length.toLocaleString()}; the roll says so rather than silently thinning.`
                     : ''}
                   {rollData && rollData.rendered.length > 0 && (beats + 2) * pxPerBeat > ROLL_MAX_WIDTH
-                    ? ' The canvas is capped at 12,000 px wide — the rightmost part of the roll needs more zoom-out to see.'
+                    ? ' The canvas is capped at 12,000 px wide; the rightmost part of the roll needs more zoom-out to see.'
                     : ''}
                 </p>
               </section>
@@ -1080,7 +1080,7 @@ export function MidiViewTool() {
                 {data.notes.length > tableCount && (
                   <div className="mt-2 flex items-center justify-between gap-2">
                     <p className="text-xs text-muted-foreground">
-                      Showing {tableCount.toLocaleString()} of {data.notes.length.toLocaleString()} notes — the table
+                      Showing {tableCount.toLocaleString()} of {data.notes.length.toLocaleString()} notes; the table
                       grows in chunks of {TABLE_CHUNK.toLocaleString()}.
                     </p>
                     <Button size="sm" variant="outline" onClick={() => setTableCount((c) => c + TABLE_CHUNK)}>
@@ -1098,7 +1098,7 @@ export function MidiViewTool() {
             </>
           )}
 
-      <PrivacyStrip detail="The chunk walk, running-status decoding and the tempo map are computed from the file's bytes in this tab — no library, no network. Only your roll zoom persists (sow-midi-view-settings-v1); the file never does." />
+      <PrivacyStrip detail="The chunk walk, running-status decoding and the tempo map are computed from the file's bytes in this tab; no library, no network. Only your roll zoom persists (sow-midi-view-settings-v1); the file never does." />
         </div>
       )}
     </div>

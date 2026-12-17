@@ -323,8 +323,8 @@ export function SoundToolsTool() {
       setMeterOn(false)
       setMeterError(
         e instanceof Error && e.name === 'NotAllowedError'
-          ? 'Microphone permission was denied — the meter only works with mic access, and nothing is recorded even when it is granted.'
-          : 'No microphone was available, or the audio input could not be opened — check that an input device is connected and not held by another app.',
+          ? 'Microphone permission was denied; the meter only works with mic access, and nothing is recorded even when it is granted.'
+          : 'No microphone was available, or the audio input could not be opened; check that an input device is connected and not held by another app.',
       )
     }
   }
@@ -427,7 +427,7 @@ export function SoundToolsTool() {
       setTunerOn(false)
       setTunerError(
         e instanceof Error && e.name === 'NotAllowedError'
-          ? 'Microphone permission was denied — the tuner listens but never records.'
+          ? 'Microphone permission was denied; the tuner listens but never records.'
           : 'No microphone was available, or the audio input could not be opened for pitch detection.',
       )
     }
@@ -526,7 +526,7 @@ export function SoundToolsTool() {
               </Button>
             )}
             <p className="text-xs text-muted-foreground">
-              The mic stream is analysed in memory and dropped the moment you stop — nothing is recorded.
+              The mic stream is analysed in memory and dropped the moment you stop. Nothing is recorded.
             </p>
           </div>
 
@@ -552,7 +552,7 @@ export function SoundToolsTool() {
                 <p>peak {peak === -100 ? '—' : `${Math.round(peak + calibration)}`} dBA</p>
                 {stats && (
                   <p className="mt-1">
-                    min {Math.round(stats.min + calibration)} · avg {Math.round(stats.avg + calibration)} · max{' '}
+                    min {Math.round(stats.min + calibration)}, avg {Math.round(stats.avg + calibration)}, max{' '}
                     {Math.round(stats.max + calibration)}
                   </p>
                 )}
@@ -560,8 +560,8 @@ export function SoundToolsTool() {
             </div>
             <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-muted" role="meter" aria-valuenow={spl === null ? 0 : Math.round(spl)} aria-valuemin={30} aria-valuemax={130} aria-label="Estimated sound level">
               <div
-                className="h-full rounded-full bg-primary transition-[width] duration-150"
-                style={{ width: `${spl === null ? 0 : Math.max(0, Math.min(100, ((spl - 30) / 100) * 100))}%` }}
+                className="h-full w-full origin-left rounded-full bg-primary transition-transform duration-150 motion-reduce:transition-none"
+                style={{ transform: `scaleX(${spl === null ? 0 : Math.max(0, Math.min(1, (spl - 30) / 100))})` }}
               />
             </div>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -580,7 +580,7 @@ export function SoundToolsTool() {
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
                 A laptop or phone mic is not a calibrated instrument. The offset defaults to 100 dB, which
-                lands conversational speech near 60 dBA on most built-ins — hold a real SPL meter (or a
+                lands conversational speech near 60 dBA on most built-ins. Hold a real SPL meter (or a
                 trusted app) next to the mic once and slide the offset until the two agree, then the estimate
                 is genuinely useful for a given room.
               </p>
@@ -612,7 +612,7 @@ export function SoundToolsTool() {
               )}
             </div>
             <div className="mt-5 space-y-1.5">
-              <Label htmlFor="sound-freq">Frequency — 20 Hz to 20 kHz (log scale)</Label>
+              <Label htmlFor="sound-freq">Frequency: 20 Hz to 20 kHz (log scale)</Label>
               <input
                 id="sound-freq"
                 type="range"
@@ -641,10 +641,10 @@ export function SoundToolsTool() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="sine">Sine — pure, no overtones</SelectItem>
-                    <SelectItem value="square">Square — hollow, strong odd harmonics</SelectItem>
-                    <SelectItem value="sawtooth">Sawtooth — bright, all harmonics</SelectItem>
-                    <SelectItem value="triangle">Triangle — soft, some overtones</SelectItem>
+                    <SelectItem value="sine">Sine: pure, no overtones</SelectItem>
+                    <SelectItem value="square">Square: hollow, strong odd harmonics</SelectItem>
+                    <SelectItem value="sawtooth">Sawtooth: bright, all harmonics</SelectItem>
+                    <SelectItem value="triangle">Triangle: soft, some overtones</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -663,7 +663,7 @@ export function SoundToolsTool() {
               </div>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              Start low and turn the volume down before you raise the frequency — hearing loss from a loud
+              Start low and turn the volume down before you raise the frequency. Hearing loss from a loud
               high tone is instant and permanent, and tweeters distort before your ears warn you.
             </p>
           </div>
@@ -706,7 +706,7 @@ export function SoundToolsTool() {
                 <div className="absolute left-1/2 top-0 h-full w-0.5 -translate-x-1/2 bg-primary/60" aria-hidden="true" />
                 <div className="absolute inset-x-0 top-4 h-0.5 rounded bg-muted" aria-hidden="true" />
                 <div
-                  className="absolute top-1.5 h-5 w-5 -translate-x-1/2 rounded-full border-2 border-background bg-primary shadow transition-[left] duration-100"
+                  className="absolute top-1.5 h-5 w-5 -translate-x-1/2 rounded-full border-2 border-background bg-primary shadow "
                   style={{ left: `${50 + centsPct * 47}%` }}
                   aria-hidden="true"
                 />
@@ -742,8 +742,8 @@ export function SoundToolsTool() {
             </ul>
             <p className="mt-3 text-xs text-muted-foreground">
               Standard tuning, A4 = 440 Hz. The needle shows how far the detected pitch sits from the nearest
-              chromatic note; |cents| ≤ 5 counts as in tune. Pluck one open string at a time and let it ring —
-              the detector needs a clean single pitch.
+              chromatic note; |cents| ≤ 5 counts as in tune. Pluck one open string at a time and let it ring.
+              The detector needs a clean single pitch.
             </p>
           </div>
         </TabsContent>
@@ -779,7 +779,7 @@ export function SoundToolsTool() {
                   aria-label="Tempo slider"
                 />
                 <p className="text-xs font-medium text-muted-foreground">
-                  {bpm} BPM · {beatsPerBar}/4 · {metroOn ? 'running' : 'stopped'}
+                  {bpm} BPM, {beatsPerBar}/4, {metroOn ? 'running' : 'stopped'}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -840,7 +840,7 @@ export function SoundToolsTool() {
             </div>
             <p className="mt-4 text-xs text-muted-foreground">
               Clicks are scheduled on the audio clock with a 120 ms look-ahead, so the beat does not drift when
-              the tab throttles timers — the same discipline pro metronome apps use. Tap tempo averages your
+              the tab throttles timers, the same discipline pro metronome apps use. Tap tempo averages your
               last four taps.
             </p>
           </div>

@@ -164,7 +164,7 @@ function ResultCard({ record, onOpen }: { record: ScanRecord; onOpen: (code: str
       setCopied(true)
       setTimeout(() => setCopied(false), 1600)
     } catch {
-      toast.error('Copy failed — select the text and copy manually')
+      toast.error('Copy failed; select the text and copy manually')
     }
   }
 
@@ -225,7 +225,7 @@ function ResultCard({ record, onOpen }: { record: ScanRecord; onOpen: (code: str
           {parsed.kind === 'session' && parsed.sessionCode ? (
             <p className="text-sm">
               ShareOnWeb session code:{' '}
-              <span className="font-mono font-semibold">{parsed.sessionCode}</span> — tap “Join session”.
+              <span className="font-mono font-semibold">{parsed.sessionCode}</span>. Tap “Join session”.
             </p>
           ) : (
             <p className="break-all font-mono text-sm">{record.raw}</p>
@@ -431,7 +431,7 @@ export function QrScanPanel() {
                 <video ref={videoRef} playsInline muted className="aspect-[4/3] w-full object-cover" aria-label="Camera preview" />
                 {/* scan region guide */}
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="h-1/2 w-1/2 rounded-lg border-2 border-white/70 shadow-[0_0_0_100vmax_rgba(0,0,0,0.35)]" />
+                  <div className="h-1/2 w-1/2 rounded-lg border-2 border-white/70 shadow-[0_0_0_100vmax_color-mix(in_oklch,var(--foreground)_35%,transparent)]" />
                 </div>
                 {camState !== 'live' && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80 px-6 text-center">
@@ -462,7 +462,7 @@ export function QrScanPanel() {
                   </Button>
                 ) : null}
                 {camState === 'live' && (
-                  <p className="text-xs text-muted-foreground">Hold the code inside the frame — results appear on the right.</p>
+                  <p className="text-xs text-muted-foreground">Hold the code inside the frame; results appear on the right.</p>
                 )}
               </div>
             </>
@@ -487,7 +487,7 @@ export function QrScanPanel() {
             >
               <ImageIcon className="size-6 text-muted-foreground" aria-hidden="true" />
               <p className="text-sm font-medium">Drop a QR image, or click to pick one</p>
-              <p className="text-xs text-muted-foreground">A photo of a code, a screenshot — decoded right here.</p>
+              <p className="text-xs text-muted-foreground">A photo of a code, a screenshot. Decoded right here.</p>
               {imagePick.input}
             </div>
           )}
@@ -531,7 +531,7 @@ export function QrScanPanel() {
         )}
         {/* offscreen decode canvas */}
         <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
-        <PrivacyStrip detail="Frames and images are decoded inside this tab — the native BarcodeDetector when your browser has one, the bundled jsQR engine otherwise. Nothing is uploaded, and the scan history lives only in this page until you close it." />
+        <PrivacyStrip detail="Frames and images are decoded inside this tab. The native BarcodeDetector when your browser has one, the bundled jsQR engine otherwise. Nothing is uploaded, and the scan history lives only in this page until you close it." />
       </div>
     </div>
   )

@@ -588,7 +588,7 @@ function SessionUnavailable({
         That session is not available
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        The code <span className="font-mono font-medium tracking-widest">{code}</span> has
+        The code <span className="font-mono font-medium">{code}</span> has
         expired, was ended, or was mistyped. Sessions live for 24 hours, then they are gone
         for good.
       </p>

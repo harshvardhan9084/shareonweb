@@ -110,7 +110,7 @@ function wifiEscape(v: string): string {
 }
 
 const PRESETS: Array<{ id: string; label: string; build: () => string }> = [
-  { id: 'plain', label: 'Plain text', build: () => 'ShareOnWeb — Aztec demo payload' },
+  { id: 'plain', label: 'Plain text', build: () => 'ShareOnWeb: Aztec demo payload' },
   { id: 'url', label: 'URL', build: () => 'https://example.com/ticket/EXY1234' },
   {
     id: 'boarding',
@@ -244,9 +244,9 @@ export function AztecTool() {
       bwipjs.toCanvas(c, buildOpts(exportPx))
       const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/png'))
       if (blob) downloadBlob(blob, `aztec-${exportPx}x.png`)
-      else toast.error('Could not encode the PNG — try again.')
+      else toast.error('Could not encode the PNG. Try again.')
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'The export failed — see the error panel.')
+      toast.error(err instanceof Error ? err.message : 'The export failed. See the error panel.')
     } finally {
       setExportBusy(false)
     }
@@ -261,7 +261,7 @@ export function AztecTool() {
       const svg = bwipjs.toSVG(buildOpts(exportPx))
       downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `aztec-${exportPx}x.svg`)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'The export failed — see the error panel.')
+      toast.error(err instanceof Error ? err.message : 'The export failed. See the error panel.')
     } finally {
       setExportBusy(false)
     }
@@ -333,7 +333,7 @@ export function AztecTool() {
       <div className="rounded-xl border bg-card p-4 sm:p-5">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <Label htmlFor="aztec-scale">Module scale — {scale} px</Label>
+            <Label htmlFor="aztec-scale">Module scale: {scale} px</Label>
             <Slider
               id="aztec-scale"
               min={2}
@@ -346,7 +346,7 @@ export function AztecTool() {
             />
           </div>
           <div>
-            <Label htmlFor="aztec-eclevel">Error correction — {eclevel}%</Label>
+            <Label htmlFor="aztec-eclevel">Error correction: {eclevel}%</Label>
             <Slider
               id="aztec-eclevel"
               min={10}
@@ -358,7 +358,7 @@ export function AztecTool() {
               aria-label="Error correction percentage"
             />
             <p className="mt-1 text-xs text-muted-foreground">
-              bwip eclevel — share of the symbol spent on recovery. Higher survives more damage but holds less data.
+              bwip eclevel: share of the symbol spent on recovery. Higher survives more damage but holds less data.
             </p>
           </div>
           <div>
@@ -381,7 +381,7 @@ export function AztecTool() {
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
               {layerMode === 'auto'
-                ? 'bwip layers -1 — the engine searches for the smallest symbol that fits.'
+                ? 'bwip layers -1: the engine searches for the smallest symbol that fits.'
                 : layerMode === 'compact'
                   ? 'bwip format compact, layers 1-4.'
                   : 'bwip format full, layers 1-32.'}
@@ -389,7 +389,7 @@ export function AztecTool() {
           </div>
           {layerMode !== 'auto' && (
             <div>
-              <Label htmlFor="aztec-layers">Layers — {effectiveLayers}</Label>
+              <Label htmlFor="aztec-layers">Layers: {effectiveLayers}</Label>
               <Slider
                 id="aztec-layers"
                 min={1}
@@ -442,7 +442,7 @@ export function AztecTool() {
               <SelectContent>
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                   <SelectItem key={n} value={String(n)}>
-                    {n}x — {n} px per module
+                    {n}x: {n} px per module
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -457,7 +457,7 @@ export function AztecTool() {
         {lowContrast && (
           <p className="mt-3 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
             <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            Contrast {contrast.toFixed(2)}:1 — below 3:1 scanners may fail to tell the modules apart. Dark modules on a
+            Contrast {contrast.toFixed(2)}:1. Below 3:1 scanners may fail to tell the modules apart. Dark modules on a
             light background is the safe pair.
           </p>
         )}
@@ -490,7 +490,7 @@ export function AztecTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="The symbol is drawn in this tab by the bundled bwip-js engine — no account, no lookup service, nothing sent anywhere; the SVG export is true vector. Your error-correction, layer and color choices persist in this browser (sow-aztec-settings-v1) and the content autosaves as a draft (sow-aztec-draft-v1) — keep real ticket and Wi-Fi payloads out if this browser is shared." />
+      <PrivacyStrip detail="The symbol is drawn in this tab by the bundled bwip-js engine. No account, no lookup service, nothing sent anywhere; the SVG export is true vector. Your error-correction, layer and color choices persist in this browser (sow-aztec-settings-v1) and the content autosaves as a draft (sow-aztec-draft-v1); keep real ticket and Wi-Fi payloads out if this browser is shared." />
     </div>
   )
 }

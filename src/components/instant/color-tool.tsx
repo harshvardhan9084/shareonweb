@@ -73,7 +73,7 @@ function parseColor(input: string): { color: Rgba; error: string } {
     const { r, g, b } = hslToRgb(h, sat, l)
     return { color: { r, g, b, a: clamp(alpha(hsl[4]), 0, 1) }, error: '' }
   }
-  return { color: null as unknown as Rgba, error: 'Not a color I can read — try #ff7a45, rgb(255 122 69) or hsl(18 100% 64%).' }
+  return { color: null as unknown as Rgba, error: 'Not a color I can read; try #ff7a45, rgb(255 122 69) or hsl(18 100% 64%).' }
 }
 
 function hslToRgb(h: number, s: number, l: number): { r: number; g: number; b: number } {
@@ -156,7 +156,7 @@ function CopyRow({ label, value }: { label: string; value: string }) {
     >
       <span className="text-xs text-muted-foreground">{label}</span>
       <span className="min-w-0 truncate">{value}</span>
-      <span className={cn('shrink-0 text-[10px] uppercase', copied ? 'text-primary' : 'text-muted-foreground/60')}>{copied ? 'copied' : 'copy'}</span>
+      <span className={cn('shrink-0 text-xs', copied ? 'text-primary' : 'text-muted-foreground/60')}>{copied ? 'copied' : 'copy'}</span>
     </button>
   )
 }
@@ -241,7 +241,7 @@ function PaletteSwatch({ swatch, onToggleLock }: { swatch: PaletteColor; onToggl
         className="relative block h-24 w-full sm:h-28"
         style={{ backgroundColor: swatch.hex }}
         aria-label={`Copy ${swatch.hex}`}
-        title={`${swatch.hex} — click to copy`}
+        title={`${swatch.hex} (click to copy)`}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(swatch.hex)
@@ -367,7 +367,7 @@ export function ColorTool() {
     const hexStr = `#${hex2(d[0])}${hex2(d[1])}${hex2(d[2])}`
     if (commit) {
       setInput(hexStr)
-      setImageMsg(`Sampled ${hexStr} — now the working color.`)
+      setImageMsg(`Sampled ${hexStr}, now the working color.`)
     }
     return hexStr
   }, [])
@@ -391,7 +391,7 @@ export function ColorTool() {
     }
     img.onerror = () => {
       URL.revokeObjectURL(url)
-      setImageMsg('That file could not be drawn — is it a real image?')
+      setImageMsg('That file could not be drawn. Is it a real image?')
     }
     img.src = url
   }, [])
@@ -455,7 +455,7 @@ export function ColorTool() {
       <div className="rounded-xl border bg-card p-4 sm:p-5">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
           <div className="space-y-1.5">
-            <Label htmlFor="color-input">Any format — hex, rgb(), hsl(), with or without alpha</Label>
+            <Label htmlFor="color-input">Any format: hex, rgb(), hsl(), with or without alpha</Label>
             <Input
               id="color-input"
               value={input}
@@ -509,7 +509,7 @@ export function ColorTool() {
             ))}
           </div>
         )}
-        <PrivacyStrip detail="Conversions are plain arithmetic in this tab; images you sample are drawn to a local canvas and never leave the device. Only your preferred-format choice persists (sow-color-settings-v1) — your colors and the generated palette never do." />
+        <PrivacyStrip detail="Conversions are plain arithmetic in this tab; images you sample are drawn to a local canvas and never leave the device. Only your preferred-format choice persists (sow-color-settings-v1); your colors and the generated palette never do." />
       </div>
 
       {/* ---------------------------------------------------------- image */}
@@ -534,7 +534,7 @@ export function ColorTool() {
             multiple={false}
             compact
             title="Drop an image to sample colors from it"
-            hint="Click to browse or drag an image in — drawn to a local canvas, never uploaded"
+            hint="Click to browse or drag an image in; it is drawn to a local canvas, never uploaded"
           />
         </div>
         {/* The canvas stays mounted even when empty: the image loader draws
@@ -547,7 +547,7 @@ export function ColorTool() {
             const scaleX = e.currentTarget.width / rect.width
             const scaleY = e.currentTarget.height / rect.height
             const hexStr = sampleAt((e.clientX - rect.left) * scaleX, (e.clientY - rect.top) * scaleY, false)
-            if (hexStr) setImageMsg(`Hover: ${hexStr} — click to commit.`)
+            if (hexStr) setImageMsg(`Hover: ${hexStr} (click to commit).`)
           }}
           onClick={(e) => {
             const rect = e.currentTarget.getBoundingClientRect()
@@ -555,14 +555,14 @@ export function ColorTool() {
             const scaleY = e.currentTarget.height / rect.height
             sampleAt((e.clientX - rect.left) * scaleX, (e.clientY - rect.top) * scaleY, true)
           }}
-          aria-label="Image canvas — move to inspect colors, click to pick"
+          aria-label="Image canvas: move to inspect colors, click to pick"
         />
         {imageMsg && <p className="mt-2 text-xs text-muted-foreground">{imageMsg}</p>}
       </div>
 
       {/* ------------------------------------------------------- contrast */}
       <div className="rounded-xl border bg-card p-4 sm:p-5">
-        <h2 className="text-sm font-semibold">WCAG 2.1 contrast — text on background</h2>
+        <h2 className="text-sm font-semibold">WCAG 2.1 contrast (text on background)</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="bg-input">Background</Label>
@@ -575,13 +575,13 @@ export function ColorTool() {
               style={{ backgroundColor: bg ? `rgb(${bg.r} ${bg.g} ${bg.b})` : 'transparent', color: color ? `rgb(${color.r} ${color.g} ${color.b})` : undefined }}
               aria-label="Live preview of text color on background"
             >
-              Aa — sample text
+              Aa (sample text)
             </div>
           </div>
         </div>
         {ratio !== null ? (
           <div className="mt-4 grid gap-2.5 sm:grid-cols-4">
-            <div className="rounded-lg border border-primary/40 bg-primary/5 px-3.5 py-3">
+            <div className="bg-primary/5 px-3.5 py-3">
               <p className="text-xs font-medium text-primary">Contrast ratio</p>
               <p className="mt-0.5 font-mono text-xl font-semibold text-primary">{ratio.toFixed(2)} : 1</p>
             </div>
@@ -591,7 +591,7 @@ export function ColorTool() {
               { label: 'AAA normal text', pass: ratio >= 7 },
               { label: 'AAA large text', pass: ratio >= 4.5 },
             ].map((v) => (
-              <div key={v.label} className={cn('rounded-lg border px-3.5 py-3', v.pass ? 'border-primary/30 bg-primary/5' : 'bg-muted/30')}>
+              <div key={v.label} className={cn('px-3.5 py-3', v.pass ? 'bg-primary/5' : 'bg-muted/30')}>
                 <p className="text-xs font-medium text-muted-foreground">{v.label}</p>
                 <p className={cn('mt-0.5 font-semibold', v.pass ? 'text-primary' : 'text-destructive')}>{v.pass ? 'Pass' : 'Fail'}</p>
               </div>
@@ -605,7 +605,7 @@ export function ColorTool() {
       {/* -------------------------------------------------------- palette */}
       {palette && (
         <div className="rounded-xl border bg-card p-4 sm:p-5">
-          <h2 className="text-sm font-semibold">Palettes from this color — real HSL math</h2>
+          <h2 className="text-sm font-semibold">Palettes from this color (real HSL math)</h2>
           <p className="mt-1 text-xs text-muted-foreground">Tints & shades ramp (lightness steps), then harmonies by rotating the hue.</p>
           <div className="mt-3 grid grid-cols-9 overflow-hidden rounded-lg border">
             {palette.ramp.map((c, i) => (
@@ -614,7 +614,7 @@ export function ColorTool() {
                 type="button"
                 className="h-14"
                 style={{ backgroundColor: `rgb(${c.r} ${c.g} ${c.b})` }}
-                aria-label={`Ramp step ${i + 1}: rgb(${c.r}, ${c.g}, ${c.b}) — click to copy hex`}
+                aria-label={`Ramp step ${i + 1}: rgb(${c.r}, ${c.g}, ${c.b}) (click to copy hex)`}
                 onClick={() => { setInput(`#${hex2(c.r)}${hex2(c.g)}${hex2(c.b)}`) }}
                 title={`#${hex2(c.r)}${hex2(c.g)}${hex2(c.b)}`}
               />
@@ -653,7 +653,7 @@ export function ColorTool() {
           </Button>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
-          Press Space to generate — click a swatch to copy, lock it to keep it.
+          Press Space to generate; click a swatch to copy, lock it to keep it.
         </p>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
           {swatches.map((s, i) => (
@@ -662,7 +662,7 @@ export function ColorTool() {
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
           Five swatches with hues spread across the wheel and saturation and lightness held in ranges that
-          always read clearly. Locked swatches survive every regenerate — this palette lives only in the tab
+          always read clearly. Locked swatches survive every regenerate; this palette lives only in the tab
           while the page is open, nothing is stored.
         </p>
       </div>

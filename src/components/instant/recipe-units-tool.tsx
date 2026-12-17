@@ -521,7 +521,7 @@ export function RecipeUnitsTool() {
             )}
           </div>
           <div>
-            <Label htmlFor="recipe-units-result">Volume B — converts either way</Label>
+            <Label htmlFor="recipe-units-result">Volume B: converts either way</Label>
             <div className="mt-1.5 flex gap-2">
               <Input
                 id="recipe-units-result"
@@ -571,9 +571,9 @@ export function RecipeUnitsTool() {
         </div>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
           The US set derives from the exact US gallon (231 in³ = 3785.411784 ml); the UK set from the exact imperial
-          gallon (4546.09 ml). A UK fluid ounce is ~4% smaller than US, a UK pint ~20% larger — the US/UK difference is
+          gallon (4546.09 ml). A UK fluid ounce is ~4% smaller than US, a UK pint ~20% larger; the US/UK difference is
           stated, never hidden. Kitchen shorthand rounds tsp to 5 ml and tbsp to 15 ml; the exact gallon-derived values
-          are used here. The general Unit Converter carries the full SI volume table — this panel stays in cooking units.
+          are used here. The general Unit Converter carries the full SI volume table. This panel stays in cooking units.
         </p>
       </div>
 
@@ -590,7 +590,7 @@ export function RecipeUnitsTool() {
               <SelectContent>
                 {INGREDIENTS.map((x) => (
                   <SelectItem key={x.id} value={x.id}>
-                    {x.name} — {x.gPerCup} g/cup
+                    {x.name}: {x.gPerCup} g/cup
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -652,7 +652,7 @@ export function RecipeUnitsTool() {
               </dl>
             )
           ) : (
-            <p className="text-sm text-muted-foreground">Pick an ingredient and type an amount — both directions fill in live.</p>
+            <p className="text-sm text-muted-foreground">Pick an ingredient and type an amount. Both directions fill in live.</p>
           )}
         </div>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{HONESTY_NOTE}</p>
@@ -708,7 +708,7 @@ export function RecipeUnitsTool() {
           </div>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          One ingredient per line: quantity, unit (cups, tbsp, tsp, ml, l, fl oz, oz, g, kg, lb — singular or plural),
+          One ingredient per line: quantity, unit (cups, tbsp, tsp, ml, l, fl oz, oz, g, kg, lb; singular or plural),
           then the ingredient. &quot;1 1/2&quot;, &quot;0.75&quot;, &quot;½&quot; all parse.
         </p>
         <div className="mt-3 grid gap-4 lg:grid-cols-2">
@@ -756,7 +756,7 @@ export function RecipeUnitsTool() {
             <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
               {passthrough.slice(0, 8).map((l) => (
                 <li key={l.line}>
-                  line {l.line}: <span className="font-mono">{l.out}</span> — {l.why}
+                  line {l.line}: <span className="font-mono">{l.out}</span>, {l.why}
                 </li>
               ))}
               {passthrough.length > 8 && <li>… and {passthrough.length - 8} more</li>}
@@ -764,7 +764,7 @@ export function RecipeUnitsTool() {
           </div>
         )}
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          Quantities scale in their own unit — no tsp→tbsp consolidation — and re-emit as vulgar fractions where clean,
+          Quantities scale in their own unit (no tsp→tbsp consolidation) and re-emit as vulgar fractions where clean,
           decimals otherwise. Units match singular or plural (&quot;2 cups&quot;, &quot;1 cup&quot;).
         </p>
       </div>
@@ -813,11 +813,11 @@ export function RecipeUnitsTool() {
         <div className="mt-2 flex items-start gap-2 rounded-lg border bg-background px-3 py-2">
           <ArrowUpDown className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Fan-assist rule of thumb: most guides suggest setting the dial about 20 °C / 25 °F lower for a fan oven —
-            every oven differs, so treat this as a starting point, not a standard.
+            Fan-assist rule of thumb: most guides suggest setting the dial about 20 °C / 25 °F lower for a fan oven.
+            Every oven differs, so treat this as a starting point, not a standard.
           </p>
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">°F = °C × 9/5 + 32 — degrees are affine, not proportional.</p>
+        <p className="mt-2 text-xs text-muted-foreground">°F = °C × 9/5 + 32. Degrees are affine, not proportional.</p>
       </div>
 
       <PrivacyStrip detail="Every panel computes in this tab as you type — nothing is sent anywhere. The scaler's list autosaves to this browser only (a localStorage draft, sow-recipe-units-draft-v1) and the unit pair, ingredient row, factor, digits and oven fields in sow-recipe-units-settings-v1; Clear wipes the draft." />

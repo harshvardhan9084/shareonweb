@@ -56,12 +56,12 @@ const BEST_KEYS = {
 type DeathCause = 'wall' | 'tail' | 'pipe-top' | 'pipe-bottom' | 'ground' | 'ceiling'
 
 const DEATH_TIPS: Record<DeathCause, string> = {
-  wall: 'Caught the wall — straighten out earlier',
-  tail: 'Caught your own tail — steer wider',
-  'pipe-top': 'Hit the pipe — small taps stay level',
-  'pipe-bottom': 'Hit the pipe — small taps stay level',
-  ground: 'Dropped below — tap to lift',
-  ceiling: 'Flew off the top — ease off the taps',
+  wall: 'Caught the wall. Straighten out earlier',
+  tail: 'Caught your own tail. Steer wider',
+  'pipe-top': 'Hit the pipe. Small taps stay level',
+  'pipe-bottom': 'Hit the pipe. Small taps stay level',
+  ground: 'Dropped below. Tap to lift',
+  ceiling: 'Flew off the top. Ease off the taps',
 }
 
 // flappy tuning — gravity/flap per the spec, dt clamped at 32ms in the loop
@@ -1042,9 +1042,9 @@ export function MiniArcadeTool() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="slow">Slow · 160 ms</SelectItem>
-                <SelectItem value="normal">Normal · 110 ms</SelectItem>
-                <SelectItem value="fast">Fast · 75 ms</SelectItem>
+                <SelectItem value="slow">Slow (160 ms)</SelectItem>
+                <SelectItem value="normal">Normal (110 ms)</SelectItem>
+                <SelectItem value="fast">Fast (75 ms)</SelectItem>
               </SelectContent>
             </Select>
           )}
@@ -1122,7 +1122,7 @@ export function MiniArcadeTool() {
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/55 p-4">
               <Card className="w-full max-w-[250px] gap-3 rounded-xl px-5 py-5 text-center">
                 <CardTitle className="text-base">Paused</CardTitle>
-                <CardDescription>The run froze itself — the tab lost focus or you pressed P.</CardDescription>
+                <CardDescription>The run froze itself: the tab lost focus or you pressed P.</CardDescription>
                 <Button type="button" className="mx-auto min-h-11" autoFocus onClick={togglePause}>
                   <Play className="size-4" aria-hidden="true" /> Resume
                 </Button>
@@ -1133,7 +1133,7 @@ export function MiniArcadeTool() {
           {phase === 'over' && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/55 p-4">
               <Card className="w-full max-w-[250px] gap-2 rounded-xl px-5 py-5 text-center">
-                <CardTitle className="text-base">Game over — score {score} · best {best}</CardTitle>
+                <CardTitle className="text-base">Game over: score {score}, best {best}</CardTitle>
                 {deathTip && <p className="text-sm text-muted-foreground">{deathTip}</p>}
                 {newBest && <p className="text-sm font-semibold text-primary">New best!</p>}
                 <Button type="button" className="mx-auto min-h-11" autoFocus onClick={startRun}>
@@ -1146,7 +1146,7 @@ export function MiniArcadeTool() {
           {phase === 'won' && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/55 p-4">
               <Card className="w-full max-w-[250px] gap-2 rounded-xl px-5 py-5 text-center">
-                <CardTitle className="text-base">Board filled — perfect run! Score {score} · best {best}</CardTitle>
+                <CardTitle className="text-base">Board filled. Perfect run! Score {score}, best {best}</CardTitle>
                 {newBest && <p className="text-sm font-semibold text-primary">New best!</p>}
                 <Button type="button" className="mx-auto min-h-11" autoFocus onClick={startRun}>
                   <RotateCcw className="size-4" aria-hidden="true" /> Play again
@@ -1159,13 +1159,13 @@ export function MiniArcadeTool() {
         <p className="mt-2 text-xs text-muted-foreground">
           {mode === 'snake' ? (
             <>
-              Arrow keys or <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">WASD</kbd> steer · swipe
-              on the board works on touch · <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">P</kbd>{' '}
+              Arrow keys or <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">WASD</kbd> steer, swipe
+              on the board works on touch, and <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">P</kbd>{' '}
               pauses.
             </>
           ) : (
             <>
-              Tap, click or <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">Space</kbd> flaps ·{' '}
+              Tap, click or <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">Space</kbd> flaps, and{' '}
               <kbd className="rounded border bg-muted px-1 font-mono text-[10px]">P</kbd> pauses.
             </>
           )}
@@ -1228,7 +1228,7 @@ export function MiniArcadeTool() {
         )}
       </div>
 
-      <PrivacyStrip detail="Two classics, no accounts. Best scores and your last picker choices live in this browser only (sow-arcade-*-best and sow-arcade-settings-v1) — there is no leaderboard because there is no server." />
+      <PrivacyStrip detail="Two classics, no accounts. Best scores and your last picker choices live in this browser only (sow-arcade-*-best and sow-arcade-settings-v1); there is no leaderboard because there is no server." />
     </div>
   )
 }

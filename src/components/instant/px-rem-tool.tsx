@@ -135,7 +135,7 @@ export function PxRemTool() {
           </Button>
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          rem always resolves against the root font size (typically 16 px). em and % resolve against the context — the font size an element inherits from its parent. For top-level text, context = root; for nested elements, set the inherited size.
+          rem always resolves against the root font size (typically 16 px). em and % resolve against the context: the font size an element inherits from its parent. For top-level text, context = root; for nested elements, set the inherited size.
         </p>
       </section>
 
@@ -192,18 +192,18 @@ export function PxRemTool() {
           <p data-testid="pxrem-result" aria-live="polite" className="mt-2 font-mono text-xl leading-loose">
             <span className="font-semibold">{fmt(outPx, decimals)}</span>
             <span className="text-muted-foreground"> px</span>
-            <span className="text-muted-foreground/60"> · </span>
+            <span className="text-muted-foreground/60">, </span>
             <span className="font-semibold">{fmt(outRem, decimals)}</span>
             <span className="text-muted-foreground"> rem</span>
-            <span className="text-muted-foreground/60"> · </span>
+            <span className="text-muted-foreground/60">, </span>
             <span className="font-semibold">{fmt(outEm, decimals)}</span>
             <span className="text-muted-foreground"> em</span>
-            <span className="text-muted-foreground/60"> · </span>
+            <span className="text-muted-foreground/60">, </span>
             <span className="font-semibold">{fmt(outPct, decimals)}</span>
             <span className="text-muted-foreground"> %</span>
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
-            Computed against root {fmt(root)} px and context {fmt(ctx)} px — em and % follow the context, rem follows the root.
+            Computed against root {fmt(root)} px and context {fmt(ctx)} px. Em and % follow the context, rem follows the root.
           </p>
         </div>
       </section>
@@ -270,7 +270,7 @@ export function PxRemTool() {
           <p data-testid="clamp-out" aria-live="polite" className="mt-2 break-words font-mono text-lg leading-relaxed">{clampCss}</p>
           {clampInvalid && (
             <p role="status" className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
-              min ≤ ideal ≤ max is violated — the browser renders this clamp as written but will not interpolate smoothly between the bounds.
+              min ≤ ideal ≤ max is violated. The browser renders this clamp as written but will not interpolate smoothly between the bounds.
             </p>
           )}
           <p className="mt-3 text-xs text-muted-foreground">
@@ -281,7 +281,7 @@ export function PxRemTool() {
 
       {/* D — quick reference */}
       <section className="rounded-xl border bg-card p-4 sm:p-5">
-        <p className="text-sm font-semibold">Quick reference — px to rem at {fmt(root)} px root</p>
+        <p className="text-sm font-semibold">Quick reference: px to rem at {fmt(root)} px root</p>
         <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
           {QUICK_PX.map((p) => (
             <div key={p} className="rounded-lg border bg-background px-3 py-2 text-center">
@@ -292,7 +292,7 @@ export function PxRemTool() {
         </div>
       </section>
 
-      <PrivacyStrip detail="The converter and builder run entirely in this tab — plain arithmetic on your numbers, nothing sent anywhere. Your base size, direction and decimal settings persist in this browser (sow-pxrem-settings-v1); the numbers themselves never do." />
+      <PrivacyStrip detail="The converter and builder run entirely in this tab; plain arithmetic on your numbers, nothing sent anywhere. Your base size, direction and decimal settings persist in this browser (sow-pxrem-settings-v1); the numbers themselves never do." />
     </div>
   )
 }

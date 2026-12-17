@@ -386,12 +386,12 @@ export function TimeZoneTool() {
           <div className="mt-4">
             {/* the shared “now” anchor — one instant, every row below */}
             <div className="rounded-lg border bg-muted/30 p-3">
-              <p className="text-xs font-medium text-muted-foreground">Shared “now” — every row is this one instant</p>
+              <p className="text-xs font-medium text-muted-foreground">Shared “now”: every row is this one instant</p>
               <p data-testid="tz-now-line" className="mt-0.5 font-mono text-lg font-semibold tabular-nums">
                 {nowUtc.time} UTC · {nowUtc.weekday} {nowUtc.day} {nowUtc.month} {nowUtc.year}
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                All rows tick together from this same moment — the clocks differ only by each city's UTC offset, so read
+                All rows tick together from this same moment; the clocks differ only by each city's UTC offset, so read
                 down the rows and every difference is explained by the offset column. Offsets follow each city's current
                 rules; when a city changes its clocks for daylight saving, the row shifts with it.
               </p>
@@ -422,7 +422,7 @@ export function TimeZoneTool() {
               >
                 <Plus className="size-4" aria-hidden="true" /> Add
               </Button>
-              <span className="text-xs text-muted-foreground">{compareZones.length} of 4 cities — 2 to 4 compares best</span>
+              <span className="text-xs text-muted-foreground">{compareZones.length} of 4 cities. 2 to 4 compares best</span>
             </div>
 
             {compareZones.length >= 2 ? (
@@ -483,12 +483,12 @@ export function TimeZoneTool() {
               </div>
             ) : (
               <p className="mt-3 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-                Add at least two cities to compare — each row shows the same instant in that city's own clock.
+                Add at least two cities to compare. Each row shows the same instant in that city's own clock.
               </p>
             )}
 
             <p className="mt-3 rounded-lg border bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
-              Same-moment alignment: a row showing a different date is tomorrow or yesterday there — the date column
+              Same-moment alignment: a row showing a different date is tomorrow or yesterday there; the date column
               says which. Everything is computed on this device from the browser's Intl zone tables; nothing is fetched.
             </p>
           </div>
@@ -534,8 +534,8 @@ export function TimeZoneTool() {
                     <p className="text-xs text-muted-foreground">{z}</p>
                     <p className="mt-2 font-mono text-2xl font-semibold tabular-nums">{w.time}</p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {w.weekday} {w.day} {w.month} · {offsetLabel(off)}
-                      {diff !== 0 && ` · ${diff > 0 ? '+' : '−'}${Math.abs(diff) / 60 % 1 === 0 ? Math.abs(diff) / 60 : Math.abs(diff) / 60}h vs you`}
+                      {w.weekday} {w.day} {w.month}, {offsetLabel(off)}
+                      {diff !== 0 && `, ${diff > 0 ? '+' : '−'}${Math.abs(diff) / 60 % 1 === 0 ? Math.abs(diff) / 60 : Math.abs(diff) / 60}h vs you`}
                     </p>
                   </div>
                 )
@@ -627,19 +627,19 @@ export function TimeZoneTool() {
                 <p>
                   <span className="font-medium">Everyone is at work during</span>{' '}
                   <span className="font-mono">{planner.windows.join(',  ')}</span>{' '}
-                  <span className="text-muted-foreground">({city(sourceZone)} time) — schedule the call there.</span>
+                  <span className="text-muted-foreground">({city(sourceZone)} time). Schedule the call there.</span>
                 </p>
               ) : (
                 <p>
                   <span className="font-medium">No hour sits inside working hours for all zones.</span>{' '}
-                  <span className="text-muted-foreground">Widen the working hours, accept some amber, or rotate the pain — the strip shows who pays for it.</span>
+                  <span className="text-muted-foreground">Widen the working hours, accept some amber, or rotate the pain. The strip shows who pays for it.</span>
                 </p>
               )}
             </div>
           </div>
         )}
 
-        <PrivacyStrip detail="Zone data comes from the browser's own Intl database — the same IANA tables your operating system ships — and every conversion is computed on this device. Nothing is fetched from a server. Your zone picks, the anchor moment and the working-hours window are saved only in this browser (sow-timezone-settings-v1)." />
+        <PrivacyStrip detail="Zone data comes from the browser's own Intl database, the same IANA tables your operating system ships, and every conversion is computed on this device. Nothing is fetched from a server. Your zone picks, the anchor moment and the working-hours window are saved only in this browser (sow-timezone-settings-v1)." />
       </div>
     </div>
   )

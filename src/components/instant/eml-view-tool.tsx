@@ -137,7 +137,7 @@ function decodeCharset(bytes: Uint8Array<ArrayBuffer>, charset: string | null): 
     } catch {
       return {
         text: new TextDecoder('windows-1252').decode(bytes),
-        note: `Declared charset "${charset}" was not usable — decoded as Windows-1252/Latin-1 instead.`,
+        note: `Declared charset "${charset}" was not usable; decoded as Windows-1252/Latin-1 instead.`,
       }
     }
   }
@@ -146,7 +146,7 @@ function decodeCharset(bytes: Uint8Array<ArrayBuffer>, charset: string | null): 
   } catch {
     return {
       text: new TextDecoder('windows-1252').decode(bytes),
-      note: 'The UTF-8 stream had fatal errors — decoded as Windows-1252/Latin-1 instead; some bytes may read oddly.',
+      note: 'The UTF-8 stream had fatal errors; it was decoded as Windows-1252/Latin-1 instead, and some bytes may read oddly.',
     }
   }
 }
@@ -335,17 +335,17 @@ function decodeEntity(raw: string, depth: number, warnings: string[], depthStopp
   if (ct.type.startsWith('multipart/') && depth < MAX_DEPTH) {
     const boundary = ct.params['boundary']
     if (!boundary) {
-      warnings.push(`A ${ct.type} part at depth ${depth} declared no boundary — its raw body is shown as a leaf.`)
-      return makeLeaf(raw, ct, cte, disp, contentId, 'multipart part without a boundary — shown undecoded')
+      warnings.push(`A ${ct.type} part at depth ${depth} declared no boundary; its raw body is shown as a leaf.`)
+      return makeLeaf(raw, ct, cte, disp, contentId, 'multipart part without a boundary, shown undecoded')
     }
     const { parts, closed } = splitMultipart(body, boundary)
-    if (!closed) warnings.push(`The boundary "${boundary}" was never closed with a trailing -- line — the last part may be truncated.`)
+    if (!closed) warnings.push(`The boundary "${boundary}" was never closed with a trailing -- line, so the last part may be truncated.`)
     const children = parts.map((p) => decodeEntity(p, depth + 1, warnings, depthStopped))
     return { kind: 'multipart', type: ct.type, children, closed }
   }
   if (ct.type.startsWith('multipart/') && depth >= MAX_DEPTH) {
     depthStopped.v = true
-    warnings.push(`Nesting deeper than ${MAX_DEPTH} levels is not unwrapped — the part at depth ${depth} is shown as a leaf.`)
+    warnings.push(`Nesting deeper than ${MAX_DEPTH} levels is not unwrapped; the part at depth ${depth} is shown as a leaf.`)
   }
   if (ct.type === 'message/rfc822' && depth < MAX_DEPTH) {
     return { kind: 'message', headers, node: decodeEntity(body, depth + 1, warnings, depthStopped) }
@@ -367,7 +367,7 @@ function makeLeafFromEntity(
       bytes = b64ToBytes(body)
     } catch {
       bytes = latin1Bytes(body)
-      note = 'The base64 payload was malformed (length not a multiple of 4 or stray characters) — the raw bytes are shown undecoded.'
+      note = 'The base64 payload was malformed (length not a multiple of 4 or stray characters); the raw bytes are shown undecoded.'
     }
   } else if (cte === 'quoted-printable') {
     bytes = qpDecode(body)
@@ -375,7 +375,7 @@ function makeLeafFromEntity(
     bytes = latin1Bytes(body)
   } else {
     bytes = latin1Bytes(body)
-    note = `Content-Transfer-Encoding "${cte}" is not one of the encodings this page decodes — bytes shown as-is.`
+    note = `Content-Transfer-Encoding "${cte}" is not one of the encodings this page decodes; bytes shown as-is.`
   }
   const filenameRaw = disp?.params['filename'] ?? ct.params['name'] ?? null
   const filenameExt = disp?.params['filename*'] ?? ct.params['name*'] ?? null
@@ -427,7 +427,7 @@ function parseEml(text: string): ParsedMessage {
   const entity = decodeEntity(text, 0, warnings, depthStopped)
   const { headers } = splitEntity(text)
   if (headers.length === 0) {
-    warnings.push('No header block was found — this does not look like an RFC-822 message. Showing the raw body as a leaf.')
+    warnings.push('No header block was found; this does not look like an RFC-822 message. Showing the raw body as a leaf.')
   }
   return { headers, tree: entity, depthStopped: depthStopped.v, warnings }
 }
@@ -668,7 +668,7 @@ export function EmlViewTool() {
       setFile(null)
       setParsed(null)
       setError(
-        `"${f.name}" is an Outlook .msg file (an OLE compound container, not MIME) — this tool reads RFC-822 .eml messages only.`,
+        `"${f.name}" is an Outlook .msg file (an OLE compound container, not MIME); this tool reads RFC-822 .eml messages only.`,
       )
       return
     }
@@ -676,7 +676,7 @@ export function EmlViewTool() {
       setFile(null)
       setParsed(null)
       setError(
-        `"${f.name}" is an mbox mailbox — mbox files hold many messages per file and are out of scope here. One message per file: this tool reads .eml.`,
+        `"${f.name}" is an mbox mailbox; mbox files hold many messages per file and are out of scope here. One message per file: this tool reads .eml.`,
       )
       return
     }
@@ -684,7 +684,7 @@ export function EmlViewTool() {
       setFile(null)
       setParsed(null)
       setError(
-        `"${f.name}" is ${formatBytes(f.size)} — the cap here is 25 MB, because the whole message is decoded and walked in this tab's memory.`,
+        `"${f.name}" is ${formatBytes(f.size)}; the cap here is 25 MB, because the whole message is decoded and walked in this tab's memory.`,
       )
       return
     }
@@ -699,7 +699,7 @@ export function EmlViewTool() {
         })
         .catch(() => {
           setReading(false)
-          setError(`"${f.name}" could not be read in this tab — the browser refused the file read.`)
+          setError(`"${f.name}" could not be read in this tab; the browser refused the file read.`)
         })
     }, 0)
   }, [])
@@ -794,7 +794,7 @@ export function EmlViewTool() {
             accept=".eml,message/rfc822"
             multiple={false}
             title="Drop an .eml message to read it"
-            hint="One message per file, up to 25 MB — headers, bodies and attachments parsed entirely on this device. .mbox mailboxes and Outlook .msg are refused honestly."
+            hint="One message per file, up to 25 MB: headers, bodies and attachments parsed entirely on this device. .mbox mailboxes and Outlook .msg are refused honestly."
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Button variant="secondary" className="min-h-11" onClick={() => handleFile(buildSampleFile())} data-testid="eml-view-sample">
@@ -809,7 +809,7 @@ export function EmlViewTool() {
               {error}
             </p>
           )}
-          <PrivacyStrip detail="The message is decoded and walked byte-by-byte in this tab — no network code exists on this page. Attachments download from memory only; nothing is uploaded and nothing persists." />
+          <PrivacyStrip detail="The message is decoded and walked byte-by-byte in this tab; no network code exists on this page. Attachments download from memory only; nothing is uploaded and nothing persists." />
         </div>
       ) : (
         <div className="space-y-4">
@@ -857,7 +857,7 @@ export function EmlViewTool() {
                     {settings.showAllHeaders ? 'Hide' : 'Show'} full header table ({headers.length})
                   </Button>
                 </div>
-                <div className="mt-2 divide-y rounded-lg border">
+                <div className="mt-2 divide-y">
                   {(
                     [
                       ['From', from],
@@ -903,7 +903,7 @@ export function EmlViewTool() {
                   </div>
                 </div>
                 {settings.showAllHeaders && (
-                  <div className="mt-3 max-h-72 overflow-y-auto rounded-lg border [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
+                  <div className="mt-3 max-h-72 overflow-y-auto [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
                     <table className="w-full text-left text-xs">
                       <thead className="sticky top-0 bg-muted/80 backdrop-blur">
                         <tr>
@@ -970,12 +970,12 @@ export function EmlViewTool() {
                   </>
                 ) : plainLeaf ? (
                   <>
-                    <pre className="mt-2 max-h-96 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border bg-muted/30 p-3 font-mono text-xs [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
+                    <pre className="mt-2 max-h-96 overflow-y-auto whitespace-pre-wrap break-words bg-muted/30 p-3 font-mono text-xs [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
                       {plainLeaf.leaf.text ?? ''}
                     </pre>
                     {!htmlLeaf && (
                       <p className="mt-1 text-xs text-muted-foreground">
-                        This message has no text/html part — there is nothing to toggle.
+                        This message has no text/html part; there is nothing to toggle.
                       </p>
                     )}
                   </>
@@ -996,7 +996,7 @@ export function EmlViewTool() {
                 {attachments.length === 0 ? (
                   <p className="mt-2 text-sm text-muted-foreground">No attachment parts in this message.</p>
                 ) : (
-                  <div className="mt-2 max-h-96 overflow-y-auto rounded-lg border [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
+                  <div className="mt-2 max-h-96 overflow-y-auto [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
                     <ul className="divide-y">
                       {attachments.map((a) => {
                         const inline = a.leaf.disposition === 'inline' || (a.leaf.contentId != null && a.leaf.disposition !== 'attachment')
@@ -1007,11 +1007,11 @@ export function EmlViewTool() {
                                 {a.leaf.filename ?? `attachment-${a.index + 1}.${EXT_BY_TYPE[a.leaf.type] ?? 'bin'}`}
                               </p>
                               <p className="font-mono text-xs text-muted-foreground">
-                                {a.leaf.type} · {formatBytes(a.leaf.bytes.length)} · CTE {a.leaf.cte} ·{' '}
+                                {a.leaf.type}, {formatBytes(a.leaf.bytes.length)}, CTE {a.leaf.cte},{' '}
                                 {a.leaf.disposition ?? 'no disposition'}
-                                {inline ? ' · INLINE' : ''}
-                                {a.leaf.contentId ? ` · Content-ID ${a.leaf.contentId}` : ''}
-                                {a.depth > 1 ? ` · nested (depth ${a.depth})` : ''}
+                                {inline ? ', INLINE' : ''}
+                                {a.leaf.contentId ? `, Content-ID ${a.leaf.contentId}` : ''}
+                                {a.depth > 1 ? `, nested (depth ${a.depth})` : ''}
                               </p>
                               {a.leaf.note && <p className="text-xs text-destructive">{a.leaf.note}</p>}
                             </div>
@@ -1035,16 +1035,16 @@ export function EmlViewTool() {
                 <ul className="mt-2 space-y-1.5 text-xs text-muted-foreground">
                   <li>
                     {encrypted.length > 0
-                      ? `${encrypted.length} encrypted/signed part${encrypted.length === 1 ? '' : 's'} detected (${encrypted.map((e) => e.leaf.type).join(', ')}): listed but not decrypted — that requires keys this page does not have.`
-                      : 'Encrypted or signed parts (PGP, S/MIME) would be listed but never decrypted — that requires keys this page does not have.'}
+                      ? `${encrypted.length} encrypted/signed part${encrypted.length === 1 ? '' : 's'} detected (${encrypted.map((e) => e.leaf.type).join(', ')}): listed but not decrypted, because that requires keys this page does not have.`
+                      : 'Encrypted or signed parts (PGP, S/MIME) would be listed but never decrypted, because that requires keys this page does not have.'}
                   </li>
                   <li>Outlook .msg files (OLE compound containers, not MIME) are refused by name.</li>
                   <li>
                     {tnef.length > 0
-                      ? `TNEF detected (${tnef.map((e) => e.leaf.filename ?? e.leaf.type).join(', ')}): the Outlook transport envelope is listed as opaque — its wrapped attachments are not extracted.`
+                      ? `TNEF detected (${tnef.map((e) => e.leaf.filename ?? e.leaf.type).join(', ')}): the Outlook transport envelope is listed as opaque; its wrapped attachments are not extracted.`
                       : 'TNEF winmail.dat (the Outlook transport envelope) would be named and listed as opaque.'}
                   </li>
-                  <li>.mbox mailboxes hold many messages per file and are out of scope — one message per file.</li>
+                  <li>.mbox mailboxes hold many messages per file and are out of scope (one message per file).</li>
                   {parsed.warnings.map((w, i) => (
                     <li key={i} className="text-amber-700 dark:text-amber-400">
                       Parser note: {w}
@@ -1055,7 +1055,7 @@ export function EmlViewTool() {
             </>
           )}
 
-          <PrivacyStrip detail="Headers, bodies and attachments are parsed in this tab from the file's bytes — there is no upload code. Attachment downloads come straight from decoded memory. Nothing persists." />
+          <PrivacyStrip detail="Headers, bodies and attachments are parsed in this tab from the file's bytes; there is no upload code. Attachment downloads come straight from decoded memory. Nothing persists." />
         </div>
       )}
     </div>

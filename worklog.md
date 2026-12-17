@@ -2855,3 +2855,84 @@ every candidate that would duplicate a job.
   verified showing 232 and all three new tools.
 - **Verified:** lint clean, typecheck clean, zero console errors on the three tool routes; every golden path above
   exercised through the real page in a real browser.
+
+## Round 57 — the whole-app polish sweep: hallmarks enforced across the corpus, the dash ban finally total
+
+Ran the three locked skills (impeccable, hallmark sloplint, humanizer) as one
+mechanical pass over every surface, then fixed what they measured. The design
+system was already law on paper; this round closed the gap between the law and
+the corpus.
+
+- **The dash ban is now total.** Sloplint opened with 471 FAILs; 210 of them
+  were em dashes used as prose punctuation across 232 files. Every rendered
+  string in platform views, 182 instant tools, session panels, registry,
+  fragments, seo copy, articles-instant and the full 9,652-line articles-deep
+  corpus was rewritten with the punctuation its sentence actually needs (parentheses
+  for paired asides, colons before elaborations, semicolons and periods between
+  independent clauses; no colon monoculture). The ~3,900 removals keep the
+  documented exceptions: "—" as an empty-value placeholder glyph, data and
+  encoding tables, code samples the user copies (oEmbed snippets, DIGITS_ROW,
+  terminal chrome), SEO/OG title tags, and comments. Quoted UI strings inside
+  articles were re-verified against the real components so prose matches the
+  shipped chrome (agent 2-k/2-m/2-p cross-checked label punctuation).
+- **Labels are the body face again.** Every uppercase tracked label lost its
+  `uppercase` and `tracking-*` (header dropdown groups, shortcuts dialog,
+  receipt/invoice/proposal sheet labels, canvas/note panel shortcut groups,
+  timer, subnet, screen-info, og-preview, ocr-studio, csv-tools); sizes under
+  12px rose to text-xs (related-box badges, app-landing variant chips,
+  command-palette meta, themes-index counts). Four eyebrows deleted outright
+  (content-shell tagline, category "Theme ·", search "Search ·", themes-index
+  "The catalog at altitude"); three arrows unglued from link labels (about,
+  contact, blog pager). Mono stays only on code and figures.
+- **One containment layer, one motion law.** 46 real card-in-card chrome
+  strips removed (image-tool panes, hex-view wells, exif-studio figure boxes,
+  business-card OCR details; controls, sticky table strips and status banners
+  judged and kept). 21 width-driven progress bars converted to the
+  transform law: `w-full origin-left` + `scaleX()` + `transition-transform`
+  with `motion-reduce:transition-none` (audio/voice/video/pdf/compress/topt/
+  char-counter/speed-test/sound-tools; the tuner needle lost its `left`
+  transition). accordion trigger gained the motion-reduce fallback (rule 27).
+- **Tokens everywhere chrome shows.** jwt-tool's emerald/amber/stone/rose
+  verdict and segment colors mapped onto primary/warning/muted-foreground/
+  destructive; convert-units data notice, csv-view and grade-tool ambers onto
+  the warning family; session clicker/captions/canvas status chips onto
+  positive/warning; webhook method badges onto the six-swatch chart families
+  (GET primary, POST chart-2 cyan ink, PUT warning, PATCH muted, DELETE
+  destructive). press-view's inline mist literal became `var(--brand-tint)`;
+  bg-remove/image-blend/duotone/film-grain checkerboards now reference
+  `var(--muted)`/`var(--background)`; skip-link shadow uses a foreground
+  color-mix. html now carries `overflow-x: clip` beside body (hallmark floor 4).
+- **Rendered-page fixes from the URL detector** (Chromium via
+  IMPECCABLE_BROWSER, six routes): home FAQ answers capped at 62ch with
+  text-pretty (they ran ~110 rendered chars); blog excerpt paragraphs capped
+  at 65ch (12 line-length findings); tool articles tightened 68ch → 62ch and
+  tool-page FAQ answers capped; the mood-row scroller gained a 2px end inset
+  (edge-flush cards); the tool-page aside is now `lg:sticky lg:top-20
+  lg:self-start` so the short sidebar follows the long article instead of
+  leaving a void under the fold; image-tool proof states read "Updating the
+  result… / Result: 1920×1080, 1.2 MB"; jwt segment legend chips kept (one dot
+  per chip). En-dash ranges (12–19 digits, 0–255, Flesch–Kincaid), the ten
+  placeholder-glyph dashes, the prank-screen/content-simulation colours and
+  the picker's bounce easing are documented keeps, not misses.
+- **Humanizer verdict on the surviving copy:** every "not just/not only"
+  instance in the corpus is an informative contrast where both halves carry
+  facts or correct a real assumption (regex g-flag, works-across-networks,
+  steps-vs-answer); the payment-reminder "let me know" is a business-email
+  sample in the human register. i18n en/hi verified in sync (147 keys, same
+  placeholders); the hindi dash purge mirrors en.
+- **Net:** sloplint 471 FAIL → 106 (every survivor a documented keep: content
+  simulations, placeholder glyphs, functional strips, 30a emoji-as-product);
+  impeccable file detector 6 findings (2 waived viewfinder brackets, 2 bounce
+  easings, 2 side-tab false positives on the QR aiming brackets); 270 files
+  changed, +7301/−7329.
+- **Not verified in the browser, and why:** the dev sandbox OOM-kills the
+  cold compile of / — next-server died five times (turbopack, webpack,
+  NODE_OPTIONS heap caps, NEXT_CPU_COUNT=2, taskset 2-core) at ~2.2–2.3 GB
+  anon-rss. The pod's compile budget regressed: next.config.ts already
+  documents the 2026-12-10 race at a ~3.5 GB ceiling, and the co-tenant
+  gateway process now holds ~1.3 GB, walling the compile at ~2.3 GB (cgroup
+  reads: limit 4 GiB, current 1.65 GiB at idle; swapon denied, no sudo).
+  Nothing in this round adds a module or a route; every edit is string
+  content, CSS class or a sticky/measure change, and `tsc --noEmit` plus
+  `eslint .` run clean over the whole tree. The browser golden-path sweep
+  should rerun once the pod regains headroom.

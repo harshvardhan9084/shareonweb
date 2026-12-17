@@ -81,7 +81,7 @@ export function VideoFpsTool() {
     if (!file || busy || fps === 'keep') return
     if (file.size > MAX_INPUT_BYTES) {
       setResult(null)
-      setError(`That video is ${formatBytes(file.size)} — ${MAX_INPUT_LINE}`)
+      setError(`That video is ${formatBytes(file.size)}; ${MAX_INPUT_LINE}`)
       return
     }
     setError('')
@@ -95,7 +95,7 @@ export function VideoFpsTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}. Reload the page and try again. The engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -119,7 +119,7 @@ export function VideoFpsTool() {
       setResult({
         blob: res.blob,
         filename: `${fps}fps-${file.name.replace(/\.[^.]+$/, '') || 'video'}.mp4`,
-        note: `Retimed to ${fps} fps — re-encoded (x264 CRF 20), audio stream-copied. ${Number(fps) < 30 ? 'Lowering the rate shrinks the file; motion loses smoothness.' : 'Raising the rate duplicates frames — it cannot add detail that was never captured.'}`,
+        note: `Retimed to ${fps} fps. Re-encoded (x264 CRF 20), audio stream-copied. ${Number(fps) < 30 ? 'Lowering the rate shrinks the file; motion loses smoothness.' : 'Raising the rate duplicates frames; it cannot add detail that was never captured.'}`,
       })
     } catch (e) {
       if (consumeCancelled()) {
@@ -176,7 +176,7 @@ export function VideoFpsTool() {
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Lowering the rate shrinks the file; raising it duplicates frames — it cannot add detail that was never captured.
+          Lowering the rate shrinks the file; raising it duplicates frames; it cannot add detail that was never captured.
           {raising && ' 60 fps from a lower-rate source is duplication only.'}
         </p>
 
@@ -191,7 +191,7 @@ export function VideoFpsTool() {
           )}
           {fps === 'keep' && file && !busy && (
             <p className="text-xs text-muted-foreground" role="status">
-              Pick a target frame rate — Keep has nothing to change.
+              Pick a target frame rate. Keep has nothing to change.
             </p>
           )}
         </div>

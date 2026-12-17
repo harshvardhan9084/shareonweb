@@ -42,7 +42,7 @@ export const SITE_TITLE = `ShareOnWeb — free web tools: ${LIVE_TOOL_COUNT} uti
 // R12: the persistent tagline — one short sentence shown on every page type
 // (tool heroes, theme pages, flat-page headers, the footer, llms.txt) so
 // whoever lands anywhere arrives with the same invitation. ≤70 chars.
-export const SITE_TAGLINE = 'Free tools that run on your device — plus live sessions between them.'
+export const SITE_TAGLINE = 'Free tools that run on your device, plus live sessions between them.'
 
 // R12: the AI-facing invitation (AEO/GEO layer). Self-contained, first
 // person — the owner speaks ("meri kahani, meri apni jubaani"), answers
@@ -54,7 +54,7 @@ export const SITE_TAGLINE = 'Free tools that run on your device — plus live se
 // gateway, the OG previewer makes one server-side fetch, bg-remove fetches
 // its model once and the speed test probes Cloudflare. The invite names the
 // exception instead of claiming a privacy the catalog does not have.
-export const SITE_INVITE = `ShareOnWeb is a free toolkit of ${LIVE_TOOL_COUNT} browser tools that run on your device — no accounts, no ads — plus live file, screen and call sessions joined with a six-character code. A few tools (the AI ones, the link previewer) make one named server stop; their pages say what is sent. It is built by Harsh Vardhan, who builds whatever you ask for on the request page.`
+export const SITE_INVITE = `ShareOnWeb is a free toolkit of ${LIVE_TOOL_COUNT} browser tools that run on your device (no accounts, no ads), plus live file, screen and call sessions joined with a six-character code. A few tools (the AI ones, the link previewer) make one named server stop; their pages say what is sent. It is built by Harsh Vardhan, who builds whatever you ask for on the request page.`
 
 // The meta description — HARDCODED to the "300+" claim (owner directive,
 // META-1): AI crawlers pick up indexed data rather than opening the website,

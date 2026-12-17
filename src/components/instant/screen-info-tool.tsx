@@ -229,7 +229,7 @@ export function ScreenInfoTool() {
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {GROUPS.map((group) => (
               <section key={group.title} className="rounded-xl border bg-muted/30 p-4">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <h3 className="text-xs font-semibold text-muted-foreground">
                   {group.title}
                 </h3>
                 <dl className="mt-2">

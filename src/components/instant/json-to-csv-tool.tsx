@@ -158,7 +158,7 @@ export function JsonToCsvTool() {
     try {
       parsed = JSON.parse(stripBom(input))
     } catch (e) {
-      return { state: 'error', message: `Invalid JSON — ${e instanceof Error ? e.message : String(e)}` }
+      return { state: 'error', message: `Invalid JSON: ${e instanceof Error ? e.message : String(e)}` }
     }
     const singleObject = !Array.isArray(parsed) && parsed !== null && typeof parsed === 'object'
     const arr: unknown[] = Array.isArray(parsed) ? parsed : singleObject ? [parsed] : []
@@ -173,11 +173,11 @@ export function JsonToCsvTool() {
     })
     if (bad.length > 0) {
       const shown = bad.slice(0, 8).map(String).join(', ')
-      const more = bad.length > 8 ? ` — and ${(bad.length - 8).toLocaleString('en-US')} more` : ''
+      const more = bad.length > 8 ? `, and ${(bad.length - 8).toLocaleString('en-US')} more` : ''
       const label = bad.length === 1 ? `Row ${bad[0]}` : `Rows ${shown}${more}`
       return {
         state: 'error',
-        message: `${label} ${bad.length === 1 ? 'is' : 'are'} not an object — every element of the array must be an object to become a CSV row.`,
+        message: `${label} ${bad.length === 1 ? 'is' : 'are'} not an object; every element of the array must be an object to become a CSV row.`,
       }
     }
     const records = arr as Array<Record<string, unknown>>
@@ -299,7 +299,7 @@ export function JsonToCsvTool() {
 
         {over && (
           <p role="alert" data-testid={`${TOOL_ID}-over`} className="mt-2 text-sm text-destructive">
-            This input is {input.length.toLocaleString('en-US')} chars — over the 2 MB cap. Paste less than 2 MB — this tab
+            This input is {input.length.toLocaleString('en-US')} chars, over the 2 MB cap. Paste less than 2 MB; this tab
             parses, it does not stream.
           </p>
         )}
@@ -309,12 +309,12 @@ export function JsonToCsvTool() {
           </p>
         )}
 
-        <PrivacyStrip detail="Parsing and CSV serialization run entirely in this tab — nothing is uploaded. Only your panel choices (delimiter, flattening, header and quote toggles) persist in this browser as sow-jsontocsv-settings-v1; the pasted JSON itself is never stored." />
+        <PrivacyStrip detail="Parsing and CSV serialization run entirely in this tab; nothing is uploaded. Only your panel choices (delimiter, flattening, header and quote toggles) persist in this browser as sow-jsontocsv-settings-v1; the pasted JSON itself is never stored." />
       </div>
 
       {result.state === 'empty' && (
         <p className="rounded-xl border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-          Paste a JSON array of objects above — the CSV appears live as you type, computed in this tab. A single object
+          Paste a JSON array of objects above; the CSV appears live as you type, computed in this tab. A single object
           counts as a one-row table. The sample button fills an example.
         </p>
       )}
@@ -337,7 +337,7 @@ export function JsonToCsvTool() {
 
           {result.singleObject && (
             <p data-testid={`${TOOL_ID}-single`} className="text-sm text-muted-foreground">
-              One object pasted — treated as a single row.
+              One object pasted, treated as a single row.
             </p>
           )}
 
@@ -379,7 +379,7 @@ export function JsonToCsvTool() {
           <div className="rounded-xl border bg-card">
             <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2.5">
               <h2 className="text-sm font-semibold">CSV output</h2>
-              <p className="text-xs text-muted-foreground">RFC 4180 quoting — fields are quoted only when they need it</p>
+              <p className="text-xs text-muted-foreground">RFC 4180 quoting: fields are quoted only when they need it</p>
               <div className="ml-auto flex gap-2">
                 <Button
                   type="button"

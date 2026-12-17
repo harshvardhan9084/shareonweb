@@ -83,7 +83,7 @@ function rowsFor(baseMinutes: number, latency: number, direction: 'bed' | 'wake'
     const time = direction === 'bed' ? baseMinutes - span : baseMinutes + span
     const note =
       cycles === 6
-        ? 'most rested — a full night’s worth of cycles'
+        ? 'most rested (a full night’s worth of cycles)'
         : cycles === 5
           ? 'solid night'
           : cycles === 4
@@ -214,11 +214,11 @@ export function SleepTool() {
 
       <p className="rounded-lg border bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
         The 90-minute figure is a population average, not a law: individual cycles run roughly 80–110 minutes
-        and vary night to night. The times here are a planning aid built on the standard heuristic — they are
+        and vary night to night. The times here are a planning aid built on the standard heuristic; they are
         not medical advice, and persistent sleep problems belong with a doctor, not a calculator.
       </p>
 
-      <PrivacyStrip detail="Times are computed in this tab from what you type — the “use current time” button reads the clock on your device, and nothing is sent anywhere. Your planner inputs stay in this browser (sow-sleep-settings-v1); nothing else is stored." />
+      <PrivacyStrip detail="Times are computed in this tab from what you type; the “use current time” button reads the clock on your device, and nothing is sent anywhere. Your planner inputs stay in this browser (sow-sleep-settings-v1); nothing else is stored." />
     </div>
   )
 }

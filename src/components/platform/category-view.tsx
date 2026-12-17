@@ -37,7 +37,7 @@ function ToolCard({ app }: { app: AppDef }) {
               isSession
                 ? 'Live session between devices'
                 : app.serverAssisted
-                  ? 'One step runs on the server — the tool page says what is sent'
+                  ? 'One step runs on the server. The tool page says what is sent'
                   : 'Runs on this device'
             }
           >
@@ -113,11 +113,8 @@ export function CategoryView({ categoryId }: { categoryId: string }) {
       >
         ← All themes
       </a>
-      <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-        Theme · {cat.label}
-      </p>
       <h1 className="mt-2 font-display text-[clamp(1.9rem,4vw,2.6rem)] font-semibold leading-tight tracking-[-0.02em]">
-        {cat.label} — {apps.length} {apps.length === 1 ? 'tool' : 'tools'} on ShareOnWeb
+        {cat.label} theme: {apps.length} {apps.length === 1 ? 'tool' : 'tools'} on ShareOnWeb
       </h1>
       <p className="mt-2 text-sm font-medium text-muted-foreground">{SITE_TAGLINE}</p>
       <p className="mt-3 sm:mt-4 max-w-[70ch] text-pretty leading-relaxed text-muted-foreground">
@@ -127,10 +124,10 @@ export function CategoryView({ categoryId }: { categoryId: string }) {
         {cat.purpose}. {sessionCount} of them open live sessions between devices;{' '}
         {onDeviceCount} run entirely on your own device
         {serverAssistedCount > 0
-          ? `; ${serverAssistedCount} make one named server stop — their pages say what is sent`
+          ? `; ${serverAssistedCount} make one named server stop. Their pages say what is sent`
           : ''}
         . Not here? The catalog is{' '}
-        {LIVE_TOOL_COUNT} tools and growing —{' '}
+        {LIVE_TOOL_COUNT} tools and growing:{' '}
         <a
           {...spaAnchorProps('/feature-request', () => navigate({ name: 'feature-request' }))}
           className="font-medium text-foreground underline decoration-primary/50 underline-offset-4 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-ring"
@@ -155,12 +152,12 @@ export function CategoryView({ categoryId }: { categoryId: string }) {
         </h2>
         <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted-foreground">
           Tell me the job you are trying to get done. ShareOnWeb is not limited to the{' '}
-          {LIVE_TOOL_COUNT} tools it has today — describe what should exist and I will build it
+          {LIVE_TOOL_COUNT} tools it has today. Describe what should exist and I will build it
           into the right theme, free, in the open.
         </p>
         <button
           onClick={() => navigate({ name: 'feature-request' })}
-          className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring"
+          className="mt-4 inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring"
         >
           Request a tool or feature
           <ArrowRight className="size-4" aria-hidden="true" />
@@ -175,8 +172,7 @@ export function CategoryView({ categoryId }: { categoryId: string }) {
           className="font-medium text-foreground underline decoration-primary/50 underline-offset-4 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-ring"
         >
           the categories page
-        </a>{' '}
-        — or in the footer under Sections, or the header&apos;s Categories menu.
+        </a>, or in the footer under Sections, or the header&apos;s Categories menu.
       </p>
     </article>
   )

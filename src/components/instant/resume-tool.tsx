@@ -140,8 +140,8 @@ const BULLET_SOFT_MAX = 140
 const MAX_BULLETS = 8
 
 const TEMPLATES: Array<{ id: TemplateId; label: string; blurb: string }> = [
-  { id: 'classic', label: 'Classic', blurb: 'Single column — the parser-safe default' },
-  { id: 'sidebar', label: 'Sidebar', blurb: 'Two columns — contact and skills in a muted rail' },
+  { id: 'classic', label: 'Classic', blurb: 'Single column: the parser-safe default' },
+  { id: 'sidebar', label: 'Sidebar', blurb: 'Two columns: contact and skills in a muted rail' },
   { id: 'compact', label: 'Compact', blurb: 'Single column, tighter type and denser spacing' },
 ]
 
@@ -157,10 +157,10 @@ const SECTION_LABELS: Record<ResumeSectionId, string> = {
 const CANONICAL_ORDER: ResumeSectionId[] = ['summary', 'experience', 'education', 'skills', 'projects']
 
 const ATS_HINTS: Record<TemplateId, string> = {
-  classic: 'Single column, standard headings, real text — parsers can read this.',
+  classic: 'Single column, standard headings, real text; parsers can read this.',
   sidebar:
-    'Two-column layouts look great but can scramble strict ATS parsers — Classic is the safe pick for automated screening.',
-  compact: 'Still one column, just denser — real text, parser-safe, fits more per page.',
+    'Two-column layouts look great but can scramble strict ATS parsers, so Classic is the safe pick for automated screening.',
+  compact: 'Still one column, just denser: real text, parser-safe, fits more per page.',
 }
 
 function atsHint(template: TemplateId): string {
@@ -203,7 +203,7 @@ const SAMPLE_DRAFT: ResumeDraft = {
   website: 'priyasharma.dev',
   extraContacts: [{ label: 'LinkedIn', value: 'linkedin.com/in/priyasharma' }],
   summary:
-    'Product analyst with four years of experience turning messy usage and sales data into decisions that ship. Owns the full loop — event instrumentation, retention modelling, experiments and the weekly narrative leadership actually reads. Wants to sit inside a product team, not one dashboard away.',
+    'Product analyst with four years of experience turning messy usage and sales data into decisions that ship. Owns the full loop: event instrumentation, retention modelling, experiments and the weekly narrative leadership actually reads. Wants to sit inside a product team, not one dashboard away.',
   experience: [
     {
       role: 'Product Analyst',
@@ -235,7 +235,7 @@ const SAMPLE_DRAFT: ResumeDraft = {
     {
       degree: 'B.Tech, Computer Science',
       school: 'Vellore Institute of Technology',
-      years: '2016 — 2020',
+      years: '2016–2020',
       note: 'GPA 8.7/10 · electives in statistics and databases',
     },
     {
@@ -597,7 +597,7 @@ function saveStatusView(status: SaveStatus): { text: string; dot: string } {
     case 'restored':
       return { text: `Draft restored ${status.time ?? ''}`.trimEnd(), dot: 'bg-emerald-500' }
     case 'error':
-      return { text: status.message ?? 'Storage unavailable — edits kept in this tab', dot: 'bg-rose-500' }
+      return { text: status.message ?? 'Storage unavailable; edits kept in this tab', dot: 'bg-rose-500' }
     default:
       return { text: status.message ?? 'Edits save to this browser', dot: 'bg-stone-400' }
   }
@@ -768,7 +768,7 @@ function buildStandaloneHtml(d: ResumeDraft): string {
   } else {
     bodyParts.push(m.order.map((id) => sectionHtml[id]).join('\n'))
   }
-  const title = m.headline ? `${e(m.name)} — ${e(m.headline)}` : `${e(m.name)} — resume`
+  const title = m.headline ? `${e(m.name)}: ${e(m.headline)}` : `${e(m.name)} resume`
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -892,7 +892,7 @@ function EntryShell({
   return (
     <div className="rounded-lg border bg-background/60 p-3">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
+        <span className="text-xs font-semibold text-muted-foreground">{label}</span>
         <div className="flex items-center gap-1">
           <RowIconButton label={upAria} testId={upTestId} onClick={onUp} disabled={upDisabled}>
             <ArrowUp aria-hidden="true" />
@@ -1362,7 +1362,7 @@ function SummaryEditor({ value, onChange }: { value: string; onChange: (v: strin
         <CharCount value={value} softMax={SUMMARY_SOFT_MAX} />
         {value.length > SUMMARY_SOFT_MAX ? (
           <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400">
-            Over the skimmable sweet spot — cut about {value.length - SUMMARY_SOFT_MAX} characters.
+            Over the skimmable sweet spot. Cut about {value.length - SUMMARY_SOFT_MAX} characters.
           </span>
         ) : (
           <span className="text-[11px] text-muted-foreground">Recruiters read the top third first.</span>
@@ -1474,7 +1474,7 @@ function ExperienceEditor({
                       onChange={(e) =>
                         patchAt(i, { bullets: entry.bullets.map((b, k) => (k === j ? e.target.value : b)) })
                       }
-                      placeholder="Start with an action — Built…, Cut…, Led…"
+                      placeholder="Start with an action (Built…, Cut…, Led…)"
                       className="h-11"
                       aria-label={`Bullet ${j + 1} of experience entry ${i + 1}`}
                     />
@@ -1578,7 +1578,7 @@ function EducationEditor({
                   id={`edu-${i}-years`}
                   value={entry.years}
                   onChange={(e) => patchAt(i, { years: e.target.value })}
-                  placeholder="2016 — 2020"
+                  placeholder="2016–2020"
                   className="h-11"
                 />
               </Field>
@@ -1621,7 +1621,7 @@ function SkillsEditor({ value, onChange }: { value: string; onChange: (v: string
   const chips = parseSkills(value)
   return (
     <div className="space-y-3">
-      <Field label="Skills — separate with commas" htmlFor="resume-skill-input">
+      <Field label="Skills (separate with commas)" htmlFor="resume-skill-input">
         <Input
           id="resume-skill-input"
           data-testid="resume-skill-input"
@@ -1642,7 +1642,7 @@ function SkillsEditor({ value, onChange }: { value: string; onChange: (v: string
           ))}
         </ul>
       ) : (
-        <p className="text-xs text-muted-foreground">No skills yet — commas become chips on the sheet.</p>
+        <p className="text-xs text-muted-foreground">No skills yet. Commas become chips on the sheet.</p>
       )}
     </div>
   )
@@ -1800,7 +1800,7 @@ export function ResumeTool() {
         setSavedJson(json)
         setSaveStatus({
           kind: 'error',
-          message: 'Storage full or blocked — edits kept in this tab only',
+          message: 'Storage full or blocked; edits kept in this tab only',
         })
       }
     }, 600)
@@ -1843,7 +1843,7 @@ export function ResumeTool() {
     setSavedJson(JSON.stringify(fresh))
     setDraft(fresh)
     setConfirmReset(false)
-    setSaveStatus({ kind: 'idle', message: 'Sample restored — your draft was cleared' })
+    setSaveStatus({ kind: 'idle', message: 'Sample restored; your draft was cleared' })
   }
 
   const status = savePending
@@ -1966,7 +1966,7 @@ export function ResumeTool() {
 
       <p className="text-xs leading-relaxed text-muted-foreground">
         Template sets how the sheet is arranged; theme keeps changing only the type. The arrows on each
-        section change where it appears on the sheet, in print and in the HTML export — the editor keeps
+        section change where it appears on the sheet, in print and in the HTML export; the editor keeps
         its fixed grouping and nothing is deleted or rewritten. Older saved drafts come back as Classic
         with the canonical section order. In the Sidebar layout, contact and skills live in the rail and
         the remaining sections follow your chosen order in the wide column.
@@ -2090,7 +2090,7 @@ export function ResumeTool() {
                   <SheetHeader className="flex-row items-center justify-between gap-3 border-b p-4">
                     <div>
                       <SheetTitle className="text-base">Resume preview</SheetTitle>
-                      <SheetDescription className="text-xs">Full-width A4 sheet — print or export from here too.</SheetDescription>
+                      <SheetDescription className="text-xs">Full-width A4 sheet. Print or export from here too.</SheetDescription>
                     </div>
                     <div className="flex items-center gap-2">
                       <Button type="button" variant="outline" className="h-11 px-3" onClick={handlePrint}>
@@ -2119,7 +2119,7 @@ export function ResumeTool() {
       </div>
 
       <p className="text-xs leading-relaxed text-muted-foreground">
-        Print opens your browser dialog — choose “Save as PDF” for a pixel-exact A4 at 100% scale. The HTML
+        Print opens your browser dialog. Choose “Save as PDF” for a pixel-exact A4 at 100% scale. The HTML
         export is a single self-contained file with the same sheet, themes and print rules baked in.
       </p>
 

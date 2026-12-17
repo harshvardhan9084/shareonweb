@@ -85,9 +85,9 @@ interface RunResult {
 
 function EngineLine({ status, busy }: { status: EngineStatus; busy: boolean }) {
   const line: Record<EngineStatus, string> = {
-    idle: 'Engine not loaded yet — it fetches once (~32 MB), then comes from this device.',
+    idle: 'Engine not loaded yet; it fetches once (~32 MB), then comes from this device.',
     loading: 'Loading the ffmpeg engine…',
-    ready: 'Engine ready — processing happens entirely in this tab.',
+    ready: 'Engine ready. Processing happens entirely in this tab.',
     working: 'Working…',
     error: 'Engine failed to load.',
   }
@@ -108,12 +108,12 @@ function ProgressLine({ progress, label }: { progress: number; label: string }) 
     <div role="status" data-testid="ringtone-trimmer-progress">
       <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
         <div
-          className="h-full bg-primary transition-[width] duration-200"
-          style={{ width: `${Math.round(progress * 100)}%` }}
+          className="h-full w-full origin-left bg-primary transition-transform duration-200 motion-reduce:transition-none"
+          style={{ transform: `scaleX(${Math.min(Math.max(progress, 0), 1)})` }}
         />
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        {Math.round(progress * 100)}% — single-threaded on your CPU, so long files take real time.
+        {Math.round(progress * 100)}%. Single-threaded on your CPU, so long files take real time.
       </p>
       <span className="sr-only">{label}</span>
     </div>
@@ -251,12 +251,12 @@ export function RingtoneTrimmerTool() {
   async function run() {
     if (!file || busy) return
     if (!region || region.end - region.start < 0.08) {
-      setError('Drag a region on the waveform first — or tap a length preset to place one.')
+      setError('Drag a region on the waveform first; or tap a length preset to place one.')
       return
     }
     if (file.size > MAX_INPUT_BYTES) {
       setResult(null)
-      setError(`That audio is ${formatBytes(file.size)} — ${MAX_INPUT_LINE}`)
+      setError(`That audio is ${formatBytes(file.size)}; ${MAX_INPUT_LINE}`)
       return
     }
     setError('')
@@ -271,7 +271,7 @@ export function RingtoneTrimmerTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}. Reload the page and try again. The engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -311,12 +311,12 @@ export function RingtoneTrimmerTool() {
       setResult({
         blob: res.blob,
         filename: `${baseName(file)}-ringtone.${format}`,
-        note: `${FORMAT_LABEL[format]} — ${formatDuration(region.start)} to ${formatDuration(region.start + len)} of the source${fades ? `, ${fades} applied` : ''}. Listen before you download.`,
+        note: `${FORMAT_LABEL[format]}: ${formatDuration(region.start)} to ${formatDuration(region.start + len)} of the source${fades ? `, ${fades} applied` : ''}. Listen before you download.`,
       })
     } catch (e) {
       if (consumeCancelled()) {
         setEngineStatus('idle')
-        setNotice('Canceled — the engine reloads on the next run.')
+        setNotice('Canceled. The engine reloads on the next run.')
       } else {
         setError(e instanceof Error ? e.message : 'processing failed')
       }
@@ -343,7 +343,7 @@ export function RingtoneTrimmerTool() {
           accept={ACCEPT}
           multiple={false}
           title="Drop an audio file to cut a ringtone from"
-          hint="MP3, M4A, WAV, AAC, OGG, FLAC or WebM — the file stays on this device"
+          hint="MP3, M4A, WAV, AAC, OGG, FLAC or WebM. The file stays on this device"
         />
 
         {/* The proof: the real decoded waveform with the exact export region */}
@@ -368,7 +368,7 @@ export function RingtoneTrimmerTool() {
             </PillGroup>
             <p className="mt-1.5 text-xs text-muted-foreground">
               {selLen > 0
-                ? `Selection ${formatDuration(selStart)} → ${formatDuration(selEnd)} (${selLen.toFixed(1)} s) — presets re-center on it.`
+                ? `Selection ${formatDuration(selStart)} → ${formatDuration(selEnd)} (${selLen.toFixed(1)} s). Presets re-center on it.`
                 : 'Presets center on the middle of the file until you drag a region.'}
             </p>
           </div>
@@ -470,7 +470,7 @@ export function RingtoneTrimmerTool() {
           )}
           {file && !busy && (
             <p className="text-xs text-muted-foreground">
-              {FORMAT_LABEL[format]} — the cut is exactly the highlighted region on the waveform above.
+              {FORMAT_LABEL[format]}: the cut is exactly the highlighted region on the waveform above.
             </p>
           )}
         </div>
@@ -497,7 +497,7 @@ export function RingtoneTrimmerTool() {
         />
       )}
 
-      <PrivacyStrip detail="Cutting and encoding run on your CPU in this tab via ffmpeg.wasm — the audio never uploads. Only the format, length preset and fade choices are stored (sow-ringtone-trimmer-settings-v1, never the files), and the engine (~32 MB) is fetched once from this site, then cached." />
+      <PrivacyStrip detail="Cutting and encoding run on your CPU in this tab via ffmpeg.wasm; the audio never uploads. Only the format, length preset and fade choices are stored (sow-ringtone-trimmer-settings-v1, never the files), and the engine (~32 MB) is fetched once from this site, then cached." />
     </div>
   )
 }

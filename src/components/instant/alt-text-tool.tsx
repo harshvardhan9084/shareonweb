@@ -108,9 +108,9 @@ async function callAltText(payload: {
     })
   } catch (err) {
     if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
-      throw new AiCallError('The AI call took too long — try again.', 'error')
+      throw new AiCallError('The AI call took too long. Try again.', 'error')
     }
-    throw new AiCallError('Could not reach the AI service — check your connection and try again.', 'error')
+    throw new AiCallError('Could not reach the AI service. Check your connection and try again.', 'error')
   }
   let json: {
     ok?: boolean
@@ -128,7 +128,7 @@ async function callAltText(payload: {
   if (!res.ok || !json.ok || !Array.isArray(json.alts) || typeof json.description !== 'string') {
     const retryAfter = Number(res.headers.get('Retry-After') || 0) || undefined
     if (res.status === 429) {
-      throw new AiCallError(json.error || 'Rate limited — try again shortly.', 'quota', retryAfter)
+      throw new AiCallError(json.error || 'Rate limited. Try again shortly.', 'quota', retryAfter)
     }
     if (res.status === 503) {
       throw new AiCallError(json.error || 'AI is not configured yet.', 'unconfigured')
@@ -224,13 +224,13 @@ export function AltTextTool() {
     setError(null)
     setCopied(null)
     if (!picked.type.startsWith('image/')) {
-      setReadError('That file is not an image — drop a PNG, JPEG, WebP or GIF.')
+      setReadError('That file is not an image. Drop a PNG, JPEG, WebP or GIF.')
       setReading(false)
       return
     }
     if (picked.size > IMAGE_CAP_BYTES) {
       setReadError(
-        `That image is ${formatBytes(picked.size)} — over the ${formatBytes(IMAGE_CAP_BYTES)} the AI gateway accepts. Compress or resize it first.`,
+        `That image is ${formatBytes(picked.size)} which is over the ${formatBytes(IMAGE_CAP_BYTES)} the AI gateway accepts. Compress or resize it first.`,
       )
       setReading(false)
       return
@@ -312,7 +312,7 @@ export function AltTextTool() {
           accept="image/*"
           multiple={false}
           title="Drop one image"
-          hint="PNG, JPEG, WebP or GIF — previewed here; the AI sees it only when you run it below"
+          hint="PNG, JPEG, WebP or GIF. Previewed here; the AI sees it only when you run it below"
         />
       </div>
       {reading && (
@@ -335,7 +335,7 @@ export function AltTextTool() {
           >
             <img
               src={file.dataUrl}
-              alt="Preview of the image you selected — the AI has not described it yet"
+              alt="Preview of the image you selected. The AI has not described it yet"
               data-testid="alttext-preview"
               className="max-h-72 w-auto max-w-full rounded-md object-contain"
             />
@@ -373,7 +373,7 @@ export function AltTextTool() {
             Detailed
           </button>
           <span className="text-xs text-muted-foreground">
-            Default Concise — the choice is remembered in this browser; nothing else about this
+            Default Concise. The choice is remembered in this browser; nothing else about this
             tool is.
           </span>
         </div>
@@ -390,11 +390,11 @@ export function AltTextTool() {
           />
           <div className="grid gap-1">
             <Label htmlFor="alttext-consent" className="text-sm font-medium leading-snug">
-              Send this image to the AI gateway. The picture bytes leave this tab for this one run
-              — nothing is stored.
+              Send this image to the AI gateway. The picture bytes leave this tab for this one run;
+              nothing is stored.
             </Label>
             <p className="text-xs text-muted-foreground">
-              Consent is asked once per visit — it is never remembered.
+              Consent is asked once per visit and never remembered.
             </p>
           </div>
         </div>
@@ -409,7 +409,7 @@ export function AltTextTool() {
             variant="outline"
             size="sm"
             onClick={clearAll}
-            aria-label="Clear all — remove the image and the results from this tab"
+            aria-label="Clear all: remove the image and the results from this tab"
           >
             <Eraser className="size-3.5" aria-hidden="true" /> Clear all
           </Button>
@@ -427,7 +427,7 @@ export function AltTextTool() {
         >
           <h3 className="font-display text-sm font-semibold">Alt-text candidates</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            Each one is written for a screen reader to speak — paste it into the image&apos;s alt
+            Each one is written for a screen reader to speak. Paste it into the image&apos;s alt
             attribute.
           </p>
           <ul className="mt-3 space-y-2">
@@ -481,7 +481,7 @@ export function AltTextTool() {
       )}
 
       <AiNotice />
-      <PrivacyStrip detail="The image bytes go to the AI gateway for this one run — nothing is stored. Everything else on this page runs on your device; your settings (sow-alttext-settings-v1) hold only the mode. Consent is asked every visit and never remembered." />
+      <PrivacyStrip detail="The image bytes go to the AI gateway for this one run; nothing is stored. Everything else on this page runs on your device; your settings (sow-alttext-settings-v1) hold only the mode. Consent is asked every visit and never remembered." />
     </div>
   )
 }

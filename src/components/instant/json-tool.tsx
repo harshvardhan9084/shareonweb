@@ -452,7 +452,7 @@ export function JsonTool() {
     void navigator.clipboard?.writeText(output).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 1600)
-    }).catch(() => toast.error('Copy failed — select the text and copy manually.'))
+    }).catch(() => toast.error('Copy failed. Select the text and copy manually.'))
   }
 
   useRunShortcut(() => {
@@ -475,7 +475,7 @@ export function JsonTool() {
             </div>
             {stats && (
               <p className="text-xs text-muted-foreground" aria-live="polite">
-                {stats.isArray ? 'array' : 'object'} · {stats.keys} keys · depth {stats.depth} · {stats.bytes} B · valid
+                {stats.isArray ? 'array' : 'object'}, {stats.keys} keys, depth {stats.depth}, {stats.bytes} B, valid
               </p>
             )}
           </div>
@@ -483,7 +483,7 @@ export function JsonTool() {
             id="json-input"
             value={input}
             onChange={(e) => applyInput(e.target.value)}
-            placeholder='Paste JSON — e.g. {"ok":true,"items":[1,2,3]}'
+            placeholder='Paste JSON, e.g. {"ok":true,"items":[1,2,3]}'
             className="mt-2 min-h-64 max-h-80 overflow-y-auto font-mono text-base md:text-xs"
             spellCheck={false}
           />
@@ -573,7 +573,7 @@ export function JsonTool() {
               >
                 {activeFilter && activeFilter.matches === 0 ? (
                   <p className="px-2 py-6 text-center font-sans text-sm text-muted-foreground">
-                    No key or value contains “{filterQuery.trim()}” — clear the filter to see the whole tree.
+                    No key or value contains “{filterQuery.trim()}”. Clear the filter to see the whole tree.
                   </p>
                 ) : (
                   <JsonTreeNode value={treeParse.value} keyName={null} index={null} path="$" depth={0} expanded={effectiveExpanded} onToggle={toggleNode} filter={activeFilter} />
@@ -582,12 +582,12 @@ export function JsonTool() {
             </div>
           ) : treeParse.state === 'empty' ? (
             <p className="mt-2 rounded-lg border bg-muted/30 px-3 py-3 text-sm text-muted-foreground">
-              Paste JSON on the left — the tree builds itself from it.
+              Paste JSON on the left; the tree builds itself from it.
             </p>
           ) : (
             <div role="alert" className="mt-2 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
               <p className="font-semibold">
-                Tree needs valid JSON — line {treeParse.line}, column {treeParse.column}
+                Tree needs valid JSON (line {treeParse.line}, column {treeParse.column})
               </p>
               <p className="mt-0.5 text-xs opacity-90">{treeParse.message}</p>
             </div>
@@ -659,18 +659,18 @@ export function JsonTool() {
       {error && (
         <div role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
           <p className="font-semibold">
-            Invalid JSON — line {error.line}, column {error.column}
+            Invalid JSON: line {error.line}, column {error.column}
           </p>
           <p className="mt-0.5 text-xs opacity-90">{error.message}</p>
         </div>
       )}
       {!error && output && (
         <p role="status" className="mt-3 flex items-center gap-1.5 text-sm text-primary">
-          <Check className="size-4" aria-hidden="true" /> Valid JSON, transformed below — nothing left this device.
+          <Check className="size-4" aria-hidden="true" /> Valid JSON, transformed below; nothing left this device.
         </p>
       )}
 
-      <PrivacyStrip detail="Parsing and formatting use this browser's own JSON engine. Paste API responses freely — nothing is sent anywhere. Your formatting defaults persist in this browser (sow-json-settings-v1); the JSON itself never does." />
+      <PrivacyStrip detail="Parsing and formatting use this browser's own JSON engine. Paste API responses freely; nothing is sent anywhere. Your formatting defaults persist in this browser (sow-json-settings-v1); the JSON itself never does." />
     </div>
   )
 }

@@ -176,7 +176,7 @@ function unescapeHtml(text: string): UnescapeResult {
           digits === ''
             ? 'numeric reference with no digits'
             : cp >= 0xd800 && cp <= 0xdfff
-              ? 'surrogate code point — not a character on its own'
+              ? 'surrogate code point; not a character on its own'
               : 'number is outside the Unicode range (0 – U+10FFFF)'
         if (unknown.length < 8 && !unknown.some((u) => u.raw === raw)) unknown.push({ raw, why })
         out += raw
@@ -189,7 +189,7 @@ function unescapeHtml(text: string): UnescapeResult {
       const ch = NAMED_ENTITIES[body]
       if (ch === undefined) {
         passed += 1
-        const why = 'name is not in the built-in HTML5 table — passed through untouched'
+        const why = 'name is not in the built-in HTML5 table; passed through untouched'
         if (unknown.length < 8 && !unknown.some((u) => u.raw === raw)) unknown.push({ raw, why })
         out += raw
       } else {
@@ -310,8 +310,8 @@ export function HtmlEntitiesTool() {
 
       {!isEscape && (
         <p className="text-xs text-muted-foreground">
-          Unescape understands all three encodings at once — named, decimal &amp;#NNNN; and hex
-          &amp;#xHHHH; — so the mode chips only apply to escaping.
+          Unescape understands all three encodings at once (named, decimal &amp;#NNNN; and hex
+          &amp;#xHHHH;), so the mode chips only apply to escaping.
         </p>
       )}
 
@@ -326,7 +326,7 @@ export function HtmlEntitiesTool() {
             data-testid="html-entities-input"
             value={draft.text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Paste markup, unicode and quotes to escape — or entity-laden text to unescape…"
+            placeholder="Paste markup, unicode and quotes to escape, or entity-laden text to unescape…"
             aria-label="Text to escape or unescape"
             className="min-h-56 text-sm"
           />
@@ -390,19 +390,19 @@ export function HtmlEntitiesTool() {
                     {u.raw} <span aria-hidden="true">→</span> unchanged
                   </span>
                 ))}
-                — {unesc.passed} of {unesc.found} reference{unesc.found === 1 ? '' : 's'} did not decode.
+                {unesc.passed} of {unesc.found} reference{unesc.found === 1 ? '' : 's'} did not decode.
               </p>
             )}
           </>
         )}
         <p className="text-xs leading-relaxed text-muted-foreground">
           {isEscape
-            ? 'Basic covers the five markup-critical characters — the apostrophe becomes numeric \'&#39;\' in basic and all modes and \'&apos;\' in named mode. All non-ASCII additionally turns every code point above 127 into \'&#xHHHH;\'. Named uses a built-in table of 65 real HTML5 names and falls back to numeric for anything it does not know — no invented names.'
+            ? 'Basic covers the five markup-critical characters; the apostrophe becomes numeric \'&#39;\' in basic and all modes and \'&apos;\' in named mode. All non-ASCII additionally turns every code point above 127 into \'&#xHHHH;\'. Named uses a built-in table of 65 real HTML5 names and falls back to numeric for anything it does not know; no invented names.'
             : 'A reference only decodes with its semicolon; named lookup is case-sensitive (\'&AMP;\' stays); numeric values outside 0 – U+10FFFF, surrogates included, stay as typed.'}
         </p>
       </div>
 
-      <PrivacyStrip detail="Both directions run in this tab as you type — the text never leaves this page. Your text autosaves to this browser only (a localStorage draft, sow-html-entities-draft-v1) and the direction and mode choices in sow-html-entities-settings-v1; Clear wipes the draft." />
+      <PrivacyStrip detail="Both directions run in this tab as you type; the text never leaves this page. Your text autosaves to this browser only (a localStorage draft, sow-html-entities-draft-v1) and the direction and mode choices in sow-html-entities-settings-v1; Clear wipes the draft." />
     </div>
   )
 }

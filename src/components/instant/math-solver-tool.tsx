@@ -90,7 +90,7 @@ export function MathSolverTool() {
       <div className="mt-4">
         <div className="flex items-center gap-1">
           <Label htmlFor="ms-in" className="text-xs font-medium text-muted-foreground">
-            The problem — symbols or plain words both work
+            The problem (symbols or plain words both work)
           </Label>
           <PasteButton target="the math problem" onPaste={(t) => setDraft((d) => ({ ...d, problem: t }))} />
         </div>
@@ -116,7 +116,7 @@ export function MathSolverTool() {
           </button>
           <p className={`text-xs ${overCap ? 'text-destructive' : 'text-muted-foreground'}`}>
             {problem.length.toLocaleString()} / {MAX_CHARS.toLocaleString()} characters
-            {overCap ? ' — trim it down a little' : ''}
+            {overCap ? ', trim it down a little' : ''}
           </p>
         </div>
       </div>
@@ -133,13 +133,13 @@ export function MathSolverTool() {
             }}
             className="mt-1.5 h-10 rounded-md border bg-background px-3 text-sm sm:w-36"
           >
-            <option value="steps">Steps — full working</option>
-            <option value="quick">Quick — just the answer</option>
+            <option value="steps">Steps: full working</option>
+            <option value="quick">Quick: just the answer</option>
           </select>
         </div>
         <div>
           <Label htmlFor="ms-level" className="text-xs font-medium text-muted-foreground">
-            Level (optional — helps the wording)
+            Level (optional, helps the wording)
           </Label>
           <Input
             id="ms-level"
@@ -164,7 +164,7 @@ export function MathSolverTool() {
           variant="outline"
           size="sm"
           onClick={clearAll}
-          aria-label="Clear all — reset the problem, level and the saved solution"
+          aria-label="Clear all: reset the problem, level and the saved solution"
         >
           <Eraser className="size-3.5" aria-hidden="true" /> Clear all
         </Button>
@@ -191,12 +191,12 @@ export function MathSolverTool() {
 
       <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
         Photographed or scanned homework? Run it through{' '}
-        <a href="/ocr-studio" className="underline underline-offset-2">OCR Studio</a> first — it turns the image
+        <a href="/ocr-studio" className="underline underline-offset-2">OCR Studio</a> first; it turns the image
         into text right here in the browser, then paste that text above.
       </p>
 
       <AiNotice />
-      <PrivacyStrip detail="Your input and the last result autosave to this browser's localStorage (key sow-math-solver-v1) so a reload does not lose them — Clear all wipes both. Only the problem text travels to the AI provider, once per run — the answers make one stop at ShareOnWeb's server on the way, and nothing is stored there." />
+      <PrivacyStrip detail="Your input and the last result autosave to this browser's localStorage (key sow-math-solver-v1) so a reload does not lose them; Clear all wipes both. Only the problem text travels to the AI provider, once per run; the answers make one stop at ShareOnWeb's server on the way, and nothing is stored there." />
     </div>
   )
 }

@@ -359,7 +359,7 @@ export function CsvViewTool() {
               <span>× {colCount} columns</span>
               <span>delimiter: {DELIMITER_LABEL[table.delimiter]}</span>
               {issues.length > 0 && (
-                <span className="text-amber-700 dark:text-amber-300">
+                <span className="text-warning-foreground">
                   {issues.length} structural quirk{issues.length === 1 ? '' : 's'} noted below
                 </span>
               )}
@@ -395,7 +395,7 @@ export function CsvViewTool() {
             </div>
 
             {issues.slice(0, MAX_LOGIC_ERRORS_SHOWN).map((issue) => (
-              <p key={issue.line} className="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-800 dark:text-amber-200">
+              <p key={issue.line} className="mt-2 rounded-lg border border-warning/40 bg-warning/10 p-2 text-xs text-warning-foreground">
                 Line {issue.line}: {issue.message}. The rows around it still parsed.
               </p>
             ))}

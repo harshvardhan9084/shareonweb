@@ -30,7 +30,7 @@ export function getArticle(appId: string): AppArticle | undefined {
 export const HOME_ARTICLE: HomeArticle = {
   lede: [
     'This is a toolbox that works the way the web was supposed to: you open the page and the tool is already there, running, ready. Zip a folder, verify a download, format some JSON, move photos from your phone to your laptop, open a video room for six people. No account, no install, no plan to pick.',
-    'And the rule underneath all of it: your content stays yours. Instant tools compute on your device with the browser\u2019s own engines — the file is never sent anywhere. The few exceptions (the AI tools, the link previewer) send one request and say so on their own pages. Live tools move media directly between the devices in the session.',
+    'And the rule underneath all of it: your content stays yours. Instant tools compute on your device with the browser\u2019s own engines, so the file is never sent anywhere. The few exceptions (the AI tools, the link previewer) send one request and say so on their own pages. Live tools move media directly between the devices in the session.',
   ],
   sections: [
     {
@@ -43,9 +43,9 @@ export const HOME_ARTICLE: HomeArticle = {
     {
       heading: 'What actually happens in a live session',
       paragraphs: [
-        'Live tools are the ones that connect devices: Share moves files and text between your phone and your laptop, Call opens a video room, Screen shows your display to someone else. These need a relay at the start, the way two phones need a signal to find each other. For calls, screens and cameras the relay\u2019s whole job is introductions; that media flows directly between the devices. Text rooms — notes, boards, chat — pass through the relay, which keeps the room state only until the session expires.',
-        'After the introduction, the media flows device to device: your voice travels microphone to speaker and your screen reaches their screen. Your photos travel phone to laptop through the relay socket, encrypted in transit, and nothing is written to disk. There is no storage bucket holding your files, no profile holding your name, no tracker mining what you shared. What the relay holds is room state — the code, the text-room events, the expiry — and only for the life of the session; that is the entire record.',
-        'When the session ends, by your hand or by the 24-hour expiry, the room and everything in it is discarded — there is no archive to delete. The code stops working.',
+        'Live tools are the ones that connect devices: Share moves files and text between your phone and your laptop, Call opens a video room, Screen shows your display to someone else. These need a relay at the start, the way two phones need a signal to find each other. For calls, screens and cameras the relay\u2019s whole job is introductions; that media flows directly between the devices. Text rooms (notes, boards, chat) pass through the relay, which keeps the room state only until the session expires.',
+        'After the introduction, the media flows device to device: your voice travels microphone to speaker and your screen reaches their screen. Your photos travel phone to laptop through the relay socket, encrypted in transit, and nothing is written to disk. There is no storage bucket holding your files, no profile holding your name, no tracker mining what you shared. What the relay holds is room state (the code, the text-room events, the expiry) and only for the life of the session; that is the entire record.',
+        'When the session ends, by your hand or by the 24-hour expiry, the room and everything in it is discarded: there is no archive to delete. The code stops working.',
       ],
     },
     {
@@ -65,7 +65,7 @@ export const HOME_ARTICLE: HomeArticle = {
       heading: 'Why it is built this way',
       paragraphs: [
         'Because the alternative is worse in every direction. A cloud tool that holds your files needs accounts to attach files to names, storage that costs money to justify paywalls, and a database that becomes the single most valuable target in the company. The business pressure of that architecture always ends the same way: your data as collateral in someone else\u2019s monetization.',
-        'This architecture has no such pressure. There is no database of your content to sell access to, no retention to fund, no account system to breach. Privacy is not a setting you toggle here; it is a property of how the tools are built. Instant tools have no storage bill and no per-account costs, so the free line holds; the AI tools carry a real per-request cost, which a hard daily quota keeps in check — and free.',
+        'This architecture has no such pressure. There is no database of your content to sell access to, no retention to fund, no account system to breach. Privacy is not a setting you toggle here; it is a property of how the tools are built. Instant tools have no storage bill and no per-account costs, so the free line holds; the AI tools carry a real per-request cost, which a hard daily quota keeps in check, and it stays free.',
         'It is faster, too. Instant tools finish at the speed of your own CPU because the work is local: no upload queue, no server round trip, no \u201Cprocessing\u201D spinner that is really a transfer. Live tools feel direct because they are direct.',
       ],
     },

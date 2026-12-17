@@ -210,7 +210,7 @@ export function ScreenLightTool() {
     const deadline = Date.now() + timerMinutes * 60_000
     const id = window.setInterval(() => {
       if (Date.now() < deadline) return
-      toast.info(`Timer ended — the light closed itself after ${timerMinutes} minutes.`)
+      toast.info(`Timer ended. The light closed itself after ${timerMinutes} minutes.`)
       exitLight()
     }, 1000)
     return () => window.clearInterval(id)
@@ -310,8 +310,8 @@ export function ScreenLightTool() {
             className={cn('mt-1.5 text-xs', hexInvalid ? 'text-destructive' : 'text-muted-foreground')}
           >
             {hexInvalid
-              ? 'That is not a color — use #rgb or #rrggbb. The light keeps the last valid color.'
-              : 'Hex format #rgb or #rrggbb — the picker and the text stay in sync.'}
+              ? 'That is not a color; use #rgb or #rrggbb. The light keeps the last valid color.'
+              : 'Hex format #rgb or #rrggbb: the picker and the text stay in sync.'}
           </p>
         </div>
 
@@ -320,7 +320,7 @@ export function ScreenLightTool() {
             {/* Neither Slider can take an html-associable id: Radix puts it on
                 the root span, which is not labelable, so the old htmlFor
                 pairing did nothing. The thumbs carry aria-labels instead. */}
-            <Label>Brightness — {brightness}%</Label>
+            <Label>Brightness: {brightness}%</Label>
             <Slider
               data-testid="screen-light-brightness"
               aria-label="Brightness"
@@ -371,11 +371,11 @@ export function ScreenLightTool() {
               Strobe (flashing)
             </label>
             <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
-              Flashing light — skip this around photosensitive people.
+              Flashing light. Skip this around photosensitive people.
             </p>
           </div>
           <div>
-            <Label>Strobe rate — {strobeHz} flashes/s</Label>
+            <Label>Strobe rate: {strobeHz} flashes/s</Label>
             <Slider
               data-testid="screen-light-strobe-hz"
               aria-label="Strobe rate"
@@ -406,7 +406,7 @@ export function ScreenLightTool() {
               : 'Esc brings you back. The screen itself shows nothing but light. This browser does not offer full screen, so the light fills the tab instead.'}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            While the light is on, tap or click it — or press ArrowLeft / ArrowRight — to step through the
+            While the light is on, tap or click it (or press ArrowLeft / ArrowRight) to step through the
             presets, which is what you want for dead-pixel sweeps.
           </p>
         </div>
@@ -443,9 +443,9 @@ export function ScreenLightTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="Works offline, nothing is sent: the light is just this tab painting a color. Your color, brightness, timer and strobe choices are saved only in this browser (sow-screenlight-settings-v1) — the light itself never turns back on by itself after a reload." />
+      <PrivacyStrip detail="Works offline, nothing is sent: the light is just this tab painting a color. Your color, brightness, timer and strobe choices are saved only in this browser (sow-screenlight-settings-v1), and the light itself never turns back on by itself after a reload." />
       <p className="text-xs text-muted-foreground">
-        The light is this tab rendering a color — it cannot change your device's backlight brightness.
+        The light is this tab rendering a color. It cannot change your device's backlight brightness.
       </p>
     </div>
   )

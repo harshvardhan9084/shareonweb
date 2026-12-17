@@ -326,7 +326,7 @@ export function ExpenseTrackerTool() {
     // Only a plain number saves. "2,000" or any other non-numeric draft is
     // refused with an inline hint instead of silently writing budget: 0.
     if (trimmed !== '' && !/^\d+(\.\d+)?$/.test(trimmed)) {
-      setBudgetError('Enter a number — “2,000” with a comma won’t parse.')
+      setBudgetError('Enter a number. “2,000” with a comma won’t parse.')
       return
     }
     setBudgetError(null)
@@ -462,7 +462,7 @@ export function ExpenseTrackerTool() {
           value={note}
           onChange={(e) => setNote(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') add() }}
-          placeholder="Note (optional) — what was it for?"
+          placeholder="Note (optional): what was it for?"
           className="mt-3"
           maxLength={120}
           aria-label="Note (optional)"
@@ -524,7 +524,7 @@ export function ExpenseTrackerTool() {
           <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground">
               {money(total)} of {money(store.budget)}
-              {overBudget ? ` — over by ${money(total - store.budget)}` : ` — ${money(Math.max(store.budget - total, 0))} left`}
+              {overBudget ? `, over by ${money(total - store.budget)}` : `, ${money(Math.max(store.budget - total, 0))} left`}
             </span>
             <span className={cn('font-semibold', overBudget && 'text-destructive')}>
               {Math.round(budgetPct)}%
@@ -532,8 +532,8 @@ export function ExpenseTrackerTool() {
           </div>
           <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-muted">
             <div
-              className={cn('h-full rounded-full transition-all', overBudget ? 'bg-destructive' : 'bg-primary')}
-              style={{ width: `${Math.min(budgetPct, 100)}%` }}
+              className={cn('h-full w-full origin-left rounded-full transition-transform motion-reduce:transition-none', overBudget ? 'bg-destructive' : 'bg-primary')}
+              style={{ transform: `scaleX(${Math.min(1, Math.max(0, budgetPct / 100))})` }}
               role="progressbar"
               aria-valuenow={Math.round(budgetPct)}
               aria-valuemin={0}
@@ -571,7 +571,7 @@ export function ExpenseTrackerTool() {
           </div>
           {top && (
             <p className="mt-3 text-xs text-muted-foreground">
-              Top spend: {catLabel(top.cat)} — {money(top.sum)} this month.
+              Top spend: {catLabel(top.cat)}: {money(top.sum)} this month.
             </p>
           )}
         </div>
@@ -581,7 +581,7 @@ export function ExpenseTrackerTool() {
       <div className="mt-5">
         {monthExpenses.length === 0 ? (
           <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-            Nothing logged in {monthLabel(viewMonth)} yet. Add the first spend above — or browse other months with
+            Nothing logged in {monthLabel(viewMonth)} yet. Add the first spend above, or browse other months with
             the arrows.
           </p>
         ) : (
@@ -604,8 +604,8 @@ export function ExpenseTrackerTool() {
                     data-testid={`et-payer-${e.id}`}
                     value={payerValue}
                     onChange={(ev) => setPayer(e.id, ev.target.value)}
-                    aria-label={`Paid by — for ${e.note || catLabel(e.category)}, ${money(e.amount)}`}
-                    title="Paid by (settle-up) — “No payer” keeps this one out of the shared math"
+                    aria-label={`Paid by, for ${e.note || catLabel(e.category)}, ${money(e.amount)}`}
+                    title="Paid by (settle-up): “No payer” keeps this one out of the shared math"
                     className="h-9 max-w-32 shrink-0 rounded border bg-background px-1 text-xs"
                   >
                     <option value="">No payer</option>
@@ -631,7 +631,7 @@ export function ExpenseTrackerTool() {
         )}
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <p className="text-xs text-muted-foreground">
-            {store.expenses.length} expenses in the ledger · auto-saves in this browser · CSV exports everything.
+            {store.expenses.length} expenses in the ledger. Auto-saves in this browser; CSV exports everything.
           </p>
           {store.expenses.length > 0 && (
             <span className="ml-auto">
@@ -648,13 +648,13 @@ export function ExpenseTrackerTool() {
       {/* --------------------------------------- shared costs: settle-up */}
       <div className="mt-5 rounded-xl border bg-card p-4" data-testid="settle-up">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-sm font-semibold">Shared costs — settle up</p>
-          <p className="text-xs text-muted-foreground">covers every month · local only — nothing syncs</p>
+          <p className="text-sm font-semibold">Shared costs: settle up</p>
+          <p className="text-xs text-muted-foreground">covers every month · local only, nothing syncs</p>
         </div>
         <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
           Add the people who share costs, then set “Paid by” on any expense in the list above. Every
-          payer-tagged expense is assumed split equally across all members — equal split; unequal shares
-          are not supported yet — and expenses with no payer stay out of the math. Month tabs don't
+          payer-tagged expense is assumed split equally across all members (equal split; unequal shares
+          are not supported yet), and expenses with no payer stay out of the math. Month tabs don't
           change these numbers; the ledger as a whole does.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -662,7 +662,7 @@ export function ExpenseTrackerTool() {
             value={memberDraft}
             onChange={(e) => setMemberDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') addMember() }}
-            placeholder="Add a member — e.g. Roommate"
+            placeholder="Add a member, e.g. Roommate"
             className="h-10 w-56"
             maxLength={24}
             aria-label="New settle-up member name"
@@ -690,7 +690,7 @@ export function ExpenseTrackerTool() {
                 <button
                   type="button"
                   onClick={() => removeMember(m)}
-                  aria-label={`Remove member ${m} — their “Paid by” tags are cleared`}
+                  aria-label={`Remove member ${m}; their “Paid by” tags are cleared`}
                   className="-m-1.5 flex size-9 items-center justify-center rounded-full text-muted-foreground hover:text-destructive"
                 >
                   <X className="size-3" aria-hidden="true" />
@@ -704,7 +704,7 @@ export function ExpenseTrackerTool() {
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
             <div>
               <p className="text-xs font-medium text-muted-foreground">
-                Net balances — paid minus equal share (negative owes the pot)
+                Net balances: paid minus equal share (negative owes the pot)
               </p>
               <div className="mt-2 space-y-1">
                 {settle.net.map((row) => (
@@ -728,7 +728,7 @@ export function ExpenseTrackerTool() {
             </div>
             <div>
               <p className="text-xs font-medium text-muted-foreground">
-                Fastest way to zero —{' '}
+                Fastest way to zero:{' '}
                 {settle.suggestions.length === 0
                   ? 'everyone is already settled'
                   : `${settle.suggestions.length} transfer${settle.suggestions.length === 1 ? '' : 's'}`}
@@ -745,12 +745,12 @@ export function ExpenseTrackerTool() {
                 ))}
                 {settle.suggestions.length === 0 && (
                   <li className="rounded-md border px-3 py-1.5 text-sm text-muted-foreground">
-                    Nothing to transfer — net balances are zero (or only no-payer expenses exist).
+                    Nothing to transfer; net balances are zero (or only no-payer expenses exist).
                   </li>
                 )}
               </ul>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                Greedy netting: the largest debt pays the largest credit first — no member is ever asked
+                Greedy netting: the largest debt pays the largest credit first, so no member is ever asked
                 to make more than one payment here. Amounts round to 2 decimals; sub-paisa float residue
                 counts as settled.
               </p>
@@ -758,13 +758,13 @@ export function ExpenseTrackerTool() {
           </div>
         ) : (
           <p className="mt-3 rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">
-            No members yet — add at least two to see who owes whom. Until a member is tagged as a payer,
+            No members yet; add at least two to see who owes whom. Until a member is tagged as a payer,
             every expense stays personal and nothing changes.
           </p>
         )}
       </div>
 
-      <PrivacyStrip detail="The ledger lives in this browser's localStorage — no account, no sync, no server. The CSV export is how it survives a cleared browser or moves to another device." />
+      <PrivacyStrip detail="The ledger lives in this browser's localStorage; no account, no sync, no server. The CSV export is how it survives a cleared browser or moves to another device." />
     </div>
   )
 }

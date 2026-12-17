@@ -350,7 +350,7 @@ export function AnnotationOverlay() {
       </div>
       {on && (
         <p className="absolute bottom-2 left-2 z-20 max-w-[calc(100%-1rem)] rounded-md bg-black/65 px-2 py-1 text-[10px] leading-snug text-white/90 backdrop-blur-sm">
-          Annotations are local to your view — the sharer does not see them.
+          Annotations are local to your view; the sharer does not see them.
         </p>
       )}
     </div>

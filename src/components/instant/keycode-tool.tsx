@@ -77,7 +77,7 @@ function readEvent(e: KeyboardEvent): KeySnapshot {
 }
 
 const FIELD_ROWS: Array<{ key: keyof KeySnapshot; label: string; note?: string }> = [
-  { key: 'key', label: 'key', note: 'what the browser prints — layout- and modifiers-aware' },
+  { key: 'key', label: 'key', note: 'what the browser prints, layout- and modifiers-aware' },
   { key: 'code', label: 'code', note: 'the physical key on a US reference layout' },
   { key: 'keyCode', label: 'keyCode', note: 'deprecated, kept for the old snippets' },
   { key: 'location', label: 'location' },
@@ -124,14 +124,14 @@ export function KeyCodeTool() {
       <div className="rounded-xl border bg-card p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold">Press any key — the page reports what the browser saw</h2>
+            <h2 className="text-sm font-semibold">Press any key. The page reports what the browser saw</h2>
             <p
               role="status"
               aria-live="polite"
               className={cn('mt-0.5 text-xs text-muted-foreground', !last && 'animate-pulse')}
               data-testid="key-status"
             >
-              {last ? 'Listening — press another key, the panel keeps up.' : 'Waiting for the first key press. Click anywhere on the page, then type.'}
+              {last ? 'Listening; press another key, the panel keeps up.' : 'Waiting for the first key press. Click anywhere on the page, then type.'}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-3">
@@ -177,7 +177,7 @@ export function KeyCodeTool() {
                     : String(value)
               return (
                 <div key={row.key} className="rounded-lg border bg-muted/30 px-3 py-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{row.label}</p>
+                  <p className="text-[11px] font-semibold text-muted-foreground">{row.label}</p>
                   <p className="mt-0.5 break-all font-mono text-sm text-foreground/90" data-testid={`key-${row.key}`}>
                     {display}
                   </p>
@@ -186,7 +186,7 @@ export function KeyCodeTool() {
               )
             })}
             <div className="rounded-lg border bg-muted/30 px-3 py-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Modifiers held</p>
+              <p className="text-[11px] font-semibold text-muted-foreground">Modifiers held</p>
               <p className="mt-0.5 font-mono text-sm text-foreground/90" data-testid="key-mods">
                 {last
                   ? [
@@ -205,8 +205,8 @@ export function KeyCodeTool() {
 
         <div className="mt-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Log — the last {LOG_LIMIT} presses
+            <h3 className="text-xs font-semibold text-muted-foreground">
+              Log: the last {LOG_LIMIT} presses
             </h3>
             <Button
               type="button"
@@ -243,11 +243,11 @@ export function KeyCodeTool() {
         </div>
 
         <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-          Honest limits: some combinations never reach any web page — the browser keeps Ctrl+T, Ctrl+W, Cmd+W and friends for itself, so they cannot appear here, capture mode or not. The key value follows your active keyboard layout while code follows the physical US layout, so a French AZERTY pressing the key labelled A reports key=Q with code=KeyA, which is exactly what the two fields are for. keyCode is the deprecated legacy number, shown because half the internet’s old snippets ask for it; new code should read key and code. IME composition (typing Japanese or Chinese through an input method) shows composing=yes and the key field carries the intermediate value the IME reports.
+          Honest limits: some combinations never reach any web page. The browser keeps Ctrl+T, Ctrl+W, Cmd+W and friends for itself, so they cannot appear here, capture mode or not. The key value follows your active keyboard layout while code follows the physical US layout, so a French AZERTY pressing the key labelled A reports key=Q with code=KeyA, which is exactly what the two fields are for. keyCode is the deprecated legacy number, shown because half the internet’s old snippets ask for it; new code should read key and code. IME composition (typing Japanese or Chinese through an input method) shows composing=yes and the key field carries the intermediate value the IME reports.
         </p>
       </div>
 
-      <PrivacyStrip detail="Reads keyboard events inside this tab and shows them — that is all it does. The log lives in memory only: no localStorage key, nothing sent anywhere, gone when the tab closes." />
+      <PrivacyStrip detail="Reads keyboard events inside this tab and shows them; that is all it does. The log lives in memory only: no localStorage key, nothing sent anywhere, gone when the tab closes." />
     </div>
   )
 }

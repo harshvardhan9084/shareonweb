@@ -250,7 +250,7 @@ function buildSampleImage(): Promise<File> {
   ctx.fillRect(64, 470, W - 128, H - 534)
   ctx.fillStyle = 'rgba(30, 30, 30, 0.85)'
   ctx.font = '600 22px ui-sans-serif, system-ui, sans-serif'
-  ctx.fillText('Sample image — drawn in this tab', 92, 108)
+  ctx.fillText('Sample image, drawn in this tab', 92, 108)
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (blob) resolve(new File([blob], 'sample-image.png', { type: 'image/png' }))
@@ -316,10 +316,10 @@ export function AutoCropTool() {
       setError(null)
       const list = files.filter(isImage)
       if (!list.length) {
-        setError('None of those files is an image this tool can read — drop a PNG, JPEG, WebP, GIF or BMP.')
+        setError('None of those files is an image this tool can read. Drop a PNG, JPEG, WebP, GIF or BMP.')
         return
       }
-      if (files.length > 1) setError('This tool works on one image at a time — only the first image was used.')
+      if (files.length > 1) setError('This tool works on one image at a time; only the first image was used.')
       const f = list[0]
       let loaded: LoadedImage
       try {
@@ -327,7 +327,7 @@ export function AutoCropTool() {
       } catch (e) {
         if (e instanceof Error && e.message.startsWith('too-large:')) {
           setError(
-            `${f.name} is ${e.message.slice(10)} MP — the cap here is 100 MP, because decoding and canvas work happen in this tab's memory.`,
+            `${f.name} is ${e.message.slice(10)} MP. The cap here is 100 MP, because decoding and canvas work happen in this tab's memory.`,
           )
         } else {
           setError('This browser could not decode that image.')
@@ -484,7 +484,7 @@ export function AutoCropTool() {
         if (fullFrame) {
           rect = { x: 0, y: 0, w: w0, h: h0 }
           setDetectNote(
-            `No uniform border found within tolerance ${tol} (matching ${refSource}) — the rectangle stays the full frame.`,
+            `No uniform border found within tolerance ${tol} (matching ${refSource}. The rectangle stays the full frame.`,
           )
         } else {
           rect = scan
@@ -530,7 +530,7 @@ export function AutoCropTool() {
       if (old) URL.revokeObjectURL(old)
     } catch {
       if (myRun !== proofRunRef.current) return
-      setProofError('Live preview could not render these settings — the image may be too large for this device.')
+      setProofError('Live preview could not render these settings; the image may be too large for this device.')
     } finally {
       if (myRun === proofRunRef.current) setProofBusy(false)
     }
@@ -552,7 +552,7 @@ export function AutoCropTool() {
           setCopiedUri(true)
           window.setTimeout(() => setCopiedUri(false), 1600)
         } else {
-          toast.error('Copy failed — the data URI may be too large for the clipboard. Save the file instead.')
+          toast.error('Copy failed: the data URI may be too large for the clipboard. Save the file instead.')
         }
       })
     }
@@ -613,7 +613,7 @@ export function AutoCropTool() {
             accept="image/*"
             multiple={false}
             title="Drop one image to trim its border"
-            hint="PNG, JPEG, WebP, GIF or BMP — processed on this device. Images over 100 MP are refused; anything over 25 MP is downscaled before work to protect this tab's memory."
+            hint="PNG, JPEG, WebP, GIF or BMP, processed on this device. Images over 100 MP are refused; anything over 25 MP is downscaled before work to protect this tab's memory."
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Button variant="secondary" className="min-h-11" onClick={makeSample} data-testid="auto-crop-sample">
@@ -684,7 +684,7 @@ export function AutoCropTool() {
               <p aria-live="polite" data-testid="auto-crop-detect-note" className="mt-2 text-xs text-muted-foreground">
                 {settings.autoMode
                   ? (detectNote ?? 'Scanning the border…')
-                  : 'Manual rectangle — auto detection is off. Press Re-detect to scan again.'}
+                  : 'Manual rectangle: auto detection is off. Press Re-detect to scan again.'}
               </p>
             </div>
           )}
@@ -747,7 +747,7 @@ export function AutoCropTool() {
               </Button>
               <p className="text-xs text-muted-foreground">
                 {settings.autoMode
-                  ? 'Auto detection is on — the scan writes the rectangle fields. Editing a field switches to manual.'
+                  ? 'Auto detection is on; the scan writes the rectangle fields. Editing a field switches to manual.'
                   : 'Editing a field below switches to manual; nothing is rescanned until you press Re-detect.'}
               </p>
             </div>
@@ -772,7 +772,7 @@ export function AutoCropTool() {
                 ))}
               </div>
               {settings.format === 'image/png' ? (
-                <p className="mt-2 text-xs text-muted-foreground">PNG is lossless — no quality slider applies.</p>
+                <p className="mt-2 text-xs text-muted-foreground">PNG is lossless, so no quality slider applies.</p>
               ) : (
                 <div className="mt-2">
                   <Label htmlFor="auto-crop-quality">Quality: {settings.quality}%</Label>
@@ -821,7 +821,7 @@ export function AutoCropTool() {
                 style={{ background: CHECKER }}
               >
                 <p className="px-4 text-center text-xs text-muted-foreground">
-                  The cropped result appears here as soon as the first render lands — every tweak re-renders it.
+                  The cropped result appears here as soon as the first render lands; every tweak re-renders it.
                 </p>
               </div>
             )}
@@ -844,7 +844,7 @@ export function AutoCropTool() {
         <div className="mt-4 rounded-xl border bg-card p-4" role="status" data-testid="auto-crop-result">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-sm font-medium">Result — ready to save</p>
+              <p className="text-sm font-medium">Result: ready to save</p>
               <p aria-live="polite" data-testid="auto-crop-result-meta" className="mt-0.5 text-xs text-muted-foreground">
                 {proofMeta.width}×{proofMeta.height} · {formatBytes1(proofMeta.bytes)} ·{' '}
                 {MIME_EXT[settings.format].toUpperCase()} · {proofMeta.name}
@@ -865,12 +865,12 @@ export function AutoCropTool() {
             </div>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            The download is the exact file the live proof rendered — same pixels, same bytes.
+            The download is the exact file the live proof rendered; same pixels, same bytes.
           </p>
         </div>
       )}
 
-      <PrivacyStrip detail="Border detection and cropping run entirely in this browser's Canvas engine — the image never uploads and everything runs on this device. Your settings stay in this browser (sow-autocrop-settings-v1); your images never do." />
+      <PrivacyStrip detail="Border detection and cropping run entirely in this browser's Canvas engine. The image never uploads and everything runs on this device. Your settings stay in this browser (sow-autocrop-settings-v1); your images never do." />
     </div>
   )
 }

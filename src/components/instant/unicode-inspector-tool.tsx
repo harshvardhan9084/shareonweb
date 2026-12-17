@@ -60,8 +60,8 @@ function flagReason(cp: number): string | null {
   if (cp === 0x202f) return 'Narrow no-break space'
   if (cp === 0x205f) return 'Medium mathematical space'
   if (cp === 0x3000) return 'Ideographic space'
-  if (cp === 0xfffd) return 'Replacement character — a sign of broken encoding'
-  if (cp === 0xfffe || cp === 0xffff) return 'Noncharacter — guaranteed-invalid code point'
+  if (cp === 0xfffd) return 'Replacement character: a sign of broken encoding'
+  if (cp === 0xfffe || cp === 0xffff) return 'Noncharacter: guaranteed-invalid code point'
   return null
 }
 
@@ -287,7 +287,7 @@ export function UnicodeInspectorTool() {
           className="ml-auto min-h-[44px]"
           data-testid="unicode-inspector-sample"
           onClick={() => setText(SAMPLE)}
-          title="Loads a built-in sample with planted invisible characters — nothing is fetched"
+          title="Loads a built-in sample with planted invisible characters; nothing is fetched"
         >
           <Binary className="size-3.5" aria-hidden="true" /> Try a sample
         </Button>
@@ -297,7 +297,7 @@ export function UnicodeInspectorTool() {
         data-testid="unicode-inspector-input"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Paste text — every character is listed live, invisible ones are flagged."
+        placeholder="Paste text; every character is listed live, invisible ones are flagged."
         aria-label="Text to inspect character by character"
         className="min-h-32 text-sm"
       />
@@ -316,7 +316,7 @@ export function UnicodeInspectorTool() {
       </div>
       {analysis.total > TABLE_CAP && (
         <p className="mt-2 text-xs text-muted-foreground">
-          Showing the first 2,000 of {analysis.capped ? `${SCAN_CAP}+ (analysis cap — the paste is longer)` : analysis.total}{' '}
+          Showing the first 2,000 of {analysis.capped ? `${SCAN_CAP}+ (analysis cap; the paste is longer)` : analysis.total}{' '}
           characters in the table below.
         </p>
       )}
@@ -407,7 +407,7 @@ export function UnicodeInspectorTool() {
         </div>
       </div>
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-        Space-class characters render as ␣ and tinted zero-width or control characters as · — the code point column is
+        Space-class characters render as ␣ and tinted zero-width or control characters as ·; the code point column is
         the truth. Combining accents (é written as e + U+0301) are ordinary text, so they are listed as Mark and never
         tinted.
       </p>
@@ -449,7 +449,7 @@ export function UnicodeInspectorTool() {
           </Table>
         </div>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          This summary is deliberately coarse — seven buckets, not a Unicode block database. It answers &ldquo;what kind
+          This summary is deliberately coarse: seven buckets, not a Unicode block database. It answers &ldquo;what kind
           of text is this?&rdquo; (ASCII-only? CJK? emoji-heavy?) without pretending to name every block.
         </p>
       </div>

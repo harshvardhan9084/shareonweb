@@ -325,7 +325,7 @@ export function SpectrogramTool() {
         .catch(() => {
           if (loadRunRef.current === run) {
             setDecoding(false)
-            setError('This browser could not decode this file — the format may be unsupported here.')
+            setError('This browser could not decode this file; the format may be unsupported here.')
           }
         })
     }, 0)
@@ -522,7 +522,7 @@ export function SpectrogramTool() {
           accept={AUDIO_ACCEPT}
           multiple={false}
           title="Drop an audio file"
-          hint="MP3, WAV, M4A, OGG and friends — decoded in this tab"
+          hint="MP3, WAV, M4A, OGG and friends, decoded in this tab"
         />
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -558,8 +558,8 @@ export function SpectrogramTool() {
       )}
       {buffer && (
         <p role="status" data-testid="spectrogram-meta" className="mt-3 text-xs text-muted-foreground">
-          {file?.name} — {formatBytes(file?.size ?? 0)} — {formatDuration(buffer.duration)} at{' '}
-          {buffer.sampleRate.toLocaleString()} Hz — {data ? `${data.columns.toLocaleString()} FFT columns of ${data.frameSize} points, hop ${Math.max(1, Math.floor(Math.max(0, buffer.getChannelData(0).length - data.frameSize) / data.columns))} samples` : 'analyzing…'}
+          {file?.name}: {formatBytes(file?.size ?? 0)}, {formatDuration(buffer.duration)} at{' '}
+          {buffer.sampleRate.toLocaleString()} Hz, {data ? `${data.columns.toLocaleString()} FFT columns of ${data.frameSize} points, hop ${Math.max(1, Math.floor(Math.max(0, buffer.getChannelData(0).length - data.frameSize) / data.columns))} samples` : 'analyzing…'}
         </p>
       )}
 
@@ -570,8 +570,8 @@ export function SpectrogramTool() {
           role="img"
           aria-label={
             data
-              ? `Spectrogram of ${file?.name ?? 'the loaded audio'} — time left to right, 0 Hz at the bottom, ${data.nyquist.toLocaleString()} Hz at the top, color mapped from −90 to −10 dB.`
-              : 'Spectrogram canvas — waiting for audio'
+              ? `Spectrogram of ${file?.name ?? 'the loaded audio'}: time left to right, 0 Hz at the bottom, ${data.nyquist.toLocaleString()} Hz at the top, color mapped from −90 to −10 dB.`
+              : 'Spectrogram canvas, waiting for audio'
           }
           className="block w-full cursor-crosshair rounded-lg border bg-muted/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           style={{ height: CANVAS_HEIGHT }}
@@ -600,13 +600,13 @@ export function SpectrogramTool() {
         className="mt-2 font-mono text-xs text-muted-foreground"
       >
         {hover && data
-          ? `t ${formatDuration(hover.t)} · ${fmtHz(hover.hz)} · ${hover.db.toFixed(1)} dB (full scale; below ${DB_FLOOR} dB is the floor)`
+          ? `t ${formatDuration(hover.t)}, ${fmtHz(hover.hz)}, ${hover.db.toFixed(1)} dB (full scale; below ${DB_FLOOR} dB is the floor)`
           : 'Hover the spectrogram to read time, frequency and level. Click to seek.'}
       </p>
       {data && (
         <p className="mt-1 text-xs text-muted-foreground">
-          X: 0:00.0 to {formatDuration(data.duration)} · Y: 0 Hz (bottom) to{' '}
-          {data.nyquist.toLocaleString()} Hz (Nyquist, top) · color maps {DB_FLOOR} to {DB_CEIL} dB
+          X: 0:00.0 to {formatDuration(data.duration)}. Y: 0 Hz (bottom) to{' '}
+          {data.nyquist.toLocaleString()} Hz (Nyquist, top). Color maps {DB_FLOOR} to {DB_CEIL} dB
           full scale.
         </p>
       )}
@@ -629,11 +629,11 @@ export function SpectrogramTool() {
       )}
 
       <p className="mt-3 text-xs text-muted-foreground">
-        The FFT, the colormaps and the PNG all happen in this tab from your file — nothing leaves
+        The FFT, the colormaps and the PNG all happen in this tab from your file; nothing leaves
         the browser. Downloading the PNG writes the exact canvas you are looking at.
       </p>
 
-      <PrivacyStrip detail="Everything is computed in this tab from your file — nothing leaves the browser. Your frame size and colormap stay in this browser (sow-spectrogram-settings-v1); the audio itself is never stored." />
+      <PrivacyStrip detail="Everything is computed in this tab from your file; nothing leaves the browser. Your frame size and colormap stay in this browser (sow-spectrogram-settings-v1); the audio itself is never stored." />
     </div>
   )
 }

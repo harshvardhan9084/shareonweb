@@ -139,12 +139,12 @@ export function DuplicateFinderTool() {
 
     if (files.length > FILE_CAP) {
       setPhase('idle')
-      setError(`This selection holds ${files.length.toLocaleString()} files — the limit here is ${FILE_CAP.toLocaleString()}. Pick fewer files or scan smaller folders at a time.`)
+      setError(`This selection holds ${files.length.toLocaleString()} files; the limit here is ${FILE_CAP.toLocaleString()}. Pick fewer files or scan smaller folders at a time.`)
       return
     }
     if (!crypto.subtle) {
       setPhase('idle')
-      setError('Web Crypto is unavailable in this context — open the page over HTTPS or localhost and try again.')
+      setError('Web Crypto is unavailable in this context; open the page over HTTPS or localhost and try again.')
       return
     }
 
@@ -365,7 +365,7 @@ export function DuplicateFinderTool() {
             onFiles={onFiles}
             directory
             title="Drop files here, or choose a folder to scan"
-            hint="Every file is read on this device. Folder scans need the Choose a folder button — browsers cannot open folders that are dropped."
+            hint="Every file is read on this device. Folder scans need the Choose a folder button; browsers cannot open folders that are dropped."
           />
         )}
 
@@ -385,8 +385,8 @@ export function DuplicateFinderTool() {
                         : 'Grouping by size…'
                       : hashed !== null
                         ? mode === 'content'
-                          ? `${hashed.toLocaleString()} of ${selection.count.toLocaleString()} files hashed — files with a unique size were skipped without hashing.`
-                          : `Compared by ${mode === 'name' ? 'name and size' : 'size'} — no file was read or hashed.`
+                          ? `${hashed.toLocaleString()} of ${selection.count.toLocaleString()} files hashed; files with a unique size were skipped without hashing.`
+                          : `Compared by ${mode === 'name' ? 'name and size' : 'size'}; no file was read or hashed.`
                         : 'Ready.'}
                     {filteredOut > 0
                       ? ` ${filteredOut.toLocaleString()} file${filteredOut === 1 ? '' : 's'} excluded by the current options.`
@@ -408,8 +408,8 @@ export function DuplicateFinderTool() {
               <>
                 <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full rounded-full bg-primary transition-all"
-                    style={{ width: `${Math.max(2, Math.round((progress.done / progress.total) * 100))}%` }}
+                    className="h-full w-full origin-left rounded-full bg-primary transition-transform motion-reduce:transition-none"
+                    style={{ transform: `scaleX(${Math.min(1, Math.max(0.02, progress.done / Math.max(progress.total, 1)))})` }}
                   />
                 </div>
                 <p className="mt-2 truncate font-mono text-xs text-muted-foreground">
@@ -428,7 +428,7 @@ export function DuplicateFinderTool() {
         )}
 
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-          Duplicate detection runs by content, not by name — renamed copies still match. Only files whose size matches
+          Duplicate detection runs by content, not by name; renamed copies still match. Only files whose size matches
           another file are hashed.
         </p>
       </div>
@@ -446,10 +446,10 @@ export function DuplicateFinderTool() {
                   <p className="text-xs text-muted-foreground">
                     {groups.length === 0
                       ? mode !== 'content'
-                        ? 'No matches under this comparison mode — every entry was unique by name and size.'
+                        ? 'No matches under this comparison mode; every entry was unique by name and size.'
                         : hashed === 0
-                          ? 'No two files share a size, so nothing needed hashing — duplicates are impossible in this selection.'
-                          : 'No duplicates — every size-matched file hashed to a different value.'
+                          ? 'No two files share a size, so nothing needed hashing; duplicates are impossible in this selection.'
+                          : 'No duplicates: every size-matched file hashed to a different value.'
                       : `Wasted bytes count every copy beyond the first in each group.${
                           fastGroups > 0 ? ` ${fastGroups} ${fastGroups === 1 ? 'group is' : 'groups are'} fast-hash matched.` : ''
                         }`}
@@ -461,13 +461,13 @@ export function DuplicateFinderTool() {
               </Button>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-              Browsers cannot delete files for you — the review below marks copies; you delete them in your own file manager.
+              Browsers cannot delete files for you; the review below marks copies; you delete them in your own file manager.
             </p>
           </div>
 
           {stopped && (
             <p className="mt-3 text-sm text-muted-foreground">
-              Stopped early — {groups.length} {groups.length === 1 ? 'group was' : 'groups were'} confirmed before the
+              Stopped early: {groups.length} {groups.length === 1 ? 'group was' : 'groups were'} confirmed before the
               stop; the remaining files were never compared.
             </p>
           )}
@@ -478,8 +478,9 @@ export function DuplicateFinderTool() {
               <div className="rounded-xl border bg-card p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p role="status" data-testid="dup-summary" aria-live="polite" className="text-sm font-medium">
-                    {groups.length} {groups.length === 1 ? 'group' : 'groups'} · {markedCount}{' '}
-                    {markedCount === 1 ? 'file' : 'files'} marked for removal · ~{formatBytes(markedBytes)} reclaimable
+                    {groups.length} duplicate {groups.length === 1 ? 'group' : 'groups'} found.{' '}
+                    {markedCount === 1 ? 'One file' : `${markedCount.toLocaleString()} files`} marked for removal,
+                    about {formatBytes(markedBytes)} reclaimable
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
                     <Button type="button" size="sm" variant="outline" onClick={keepFirstOfEach}>
@@ -501,8 +502,8 @@ export function DuplicateFinderTool() {
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                   Review before anything else: tick the copies you would remove, keep at least one file in every
-                  group — the tool refuses to mark a whole group. Nothing is deleted automatically: a browser page
-                  cannot remove files from your disk. The removal CSV is the hand-off — work through it in your own
+                  group; the tool refuses to mark a whole group. Nothing is deleted automatically: a browser page
+                  cannot remove files from your disk. The removal CSV is the hand-off: work through it in your own
                   file manager.
                 </p>
               </div>
@@ -554,7 +555,7 @@ export function DuplicateFinderTool() {
                     {g.fast && (
                       <p className="border-t px-4 py-2 text-xs leading-relaxed text-muted-foreground">
                         These files are over 256 MB, so they were matched by a 16 MB head-and-tail fast hash plus their
-                        length — a strong hint, not a full-content guarantee.
+                        length, a strong hint, not a full-content guarantee.
                       </p>
                     )}
                   </article>
@@ -565,7 +566,7 @@ export function DuplicateFinderTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="Hashing happens in this browser — file contents never leave your device and nothing about the scan is stored. Only your scan options (comparison mode, minimum size, subfolders) persist in this browser as sow-dupfinder-settings-v1." />
+      <PrivacyStrip detail="Hashing happens in this browser; file contents never leave your device and nothing about the scan is stored. Only your scan options (comparison mode, minimum size, subfolders) persist in this browser as sow-dupfinder-settings-v1." />
     </div>
   )
 }

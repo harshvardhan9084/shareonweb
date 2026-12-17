@@ -133,7 +133,7 @@ export function YamlFormatTool() {
         try {
           parsed = JSON.parse(stripBom(input))
         } catch (e) {
-          return { state: 'error', message: `Invalid JSON — ${e instanceof Error ? e.message : String(e)}` }
+          return { state: 'error', message: `Invalid JSON: ${e instanceof Error ? e.message : String(e)}` }
         }
       } else {
         // format: parse then re-emit. The library's errors carry line/column.
@@ -177,8 +177,8 @@ export function YamlFormatTool() {
     mode === 'yaml2json'
       ? `JSON.stringify with ${indent} spaces`
       : mode === 'json2yaml'
-        ? `Emitted by the yaml library — indent ${indent}, lines wrap at ${LINE_WIDTH} columns`
-        : `Parse then re-emit — indent ${indent}, lines wrap at ${LINE_WIDTH} columns. Comments are not preserved on re-emit.`
+        ? `Emitted by the yaml library. Indent ${indent}, lines wrap at ${LINE_WIDTH} columns`
+        : `Parse then re-emit. Indent ${indent}, lines wrap at ${LINE_WIDTH} columns. Comments are not preserved on re-emit.`
 
   return (
     <div className="space-y-4">
@@ -246,7 +246,7 @@ export function YamlFormatTool() {
 
         {over && (
           <p role="alert" data-testid={`${TOOL_ID}-over`} className="mt-2 text-sm text-destructive">
-            This input is {input.length.toLocaleString('en-US')} chars — over the 2 MB cap. Paste less than 2 MB — this tab
+            This input is {input.length.toLocaleString('en-US')} chars, over the 2 MB cap. Paste less than 2 MB; this tab
             parses, it does not stream.
           </p>
         )}
@@ -261,7 +261,7 @@ export function YamlFormatTool() {
 
       {result.state === 'empty' && (
         <p className="rounded-xl border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-          Paste {isJsonInput ? 'JSON' : 'YAML'} above — the output appears live as you type, computed in this tab. The sample
+          Paste {isJsonInput ? 'JSON' : 'YAML'} above. The output appears live as you type, computed in this tab. The sample
           button fills an example document.
         </p>
       )}

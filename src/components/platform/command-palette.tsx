@@ -298,7 +298,7 @@ export function CommandPalette() {
             >
               <Compass className="text-muted-foreground" />
               <span className="text-sm">
-                All {allLiveApps.length} tools — type to search
+                All {allLiveApps.length} tools: type to search
               </span>
               <CornerDownLeft
                 className="ml-auto size-3.5 text-muted-foreground"
@@ -491,7 +491,7 @@ export function CommandPalette() {
               <Moon className="text-muted-foreground" />
             )}
             <span className="text-sm">
-              Theme: {choice} — switch to {nextTheme}
+              Theme: {choice} (switch to {nextTheme})
             </span>
           </CommandItem>
         </CommandGroup>

@@ -93,11 +93,11 @@ const LIST_LABELS: Record<CiteStyle, string> = {
 }
 
 const TYPE_NOTES: Record<SourceType, string> = {
-  website: 'A page on a site — the site name is the container.',
-  book: 'A whole book — publisher, edition, and a city for Chicago and IEEE.',
-  journal: 'An article inside a journal — volume, issue and pages.',
+  website: 'A page on a site; the site name is the container.',
+  book: 'A whole book: publisher, edition, and a city for Chicago and IEEE.',
+  journal: 'An article inside a journal (volume, issue and pages).',
   news: 'A story in a newspaper or on a news site.',
-  video: 'A YouTube video — the channel counts as the author.',
+  video: 'A YouTube video; the channel counts as the author.',
 }
 
 type SimpleFieldKey =
@@ -775,29 +775,29 @@ function validationHints(style: CiteStyle, type: SourceType, f: CiteFields): str
   const container = f.container.trim()
 
   if (!hasAuthors && !title) {
-    return ['Start with an author or a title — every style needs at least one of them.']
+    return ['Start with an author or a title; every style needs at least one of them.']
   }
-  if (!title) hints.push('No title given — the citation will be hard to match to a source.')
+  if (!title) hints.push('No title given, so the citation will be hard to match to a source.')
   if ((type === 'website' || type === 'news') && !container) {
     if (style === 'mla') {
-      hints.push('MLA needs the container — add the site or newspaper name when citing a page from it.')
+      hints.push('MLA needs the container: add the site or newspaper name when citing a page from it.')
     } else {
-      hints.push('No site or paper name — the citation will end after the title.')
+      hints.push('No site or paper name; the citation will end after the title.')
     }
   }
   if (type === 'journal' && !container) {
-    hints.push('The journal name is the container — without it the citation cannot be resolved.')
+    hints.push('The journal name is the container; without it the citation cannot be resolved.')
   }
   if (type === 'journal' && !f.volume.trim() && style !== 'mla') {
-    hints.push('No volume — most journal citations carry one.')
+    hints.push('No volume; most journal citations carry one.')
   }
   if (!f.year.trim() && style === 'apa') {
-    hints.push('No year — APA prints (n.d.) in its place.')
+    hints.push('No year, so APA prints (n.d.) in its place.')
   } else if (!f.year.trim()) {
-    hints.push('No year — the date will be left out of the citation.')
+    hints.push('No year; the date will be left out of the citation.')
   }
   if (!f.doi.trim() && !f.url.trim() && (type === 'website' || type === 'news' || type === 'video')) {
-    hints.push('No URL — add one so readers can actually reach this source.')
+    hints.push('No URL. Add one so readers can actually reach this source.')
   }
   if (type === 'journal' && !f.doi.trim() && style === 'apa') {
     hints.push('APA prefers a DOI for journal articles when one exists.')
@@ -1022,7 +1022,7 @@ export function CitationTool() {
             </div>
           ))}
           <p className="mt-1.5 text-xs text-muted-foreground">
-            Typed as given — each style inverts, abbreviates and joins them its own way.
+            Typed as given; each style inverts, abbreviates and joins them its own way.
           </p>
         </div>
 
@@ -1091,18 +1091,18 @@ export function CitationTool() {
               <CiteText parts={citation.parts} />
             </p>
             <div className="mt-3 flex items-baseline gap-2 border-t pt-3">
-              <span className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">In text</span>
+              <span className="shrink-0 text-xs font-medium text-muted-foreground">In text</span>
               <code className="min-w-0 break-words font-mono text-xs">{citation.inText || '—'}</code>
             </div>
             {style === 'ieee' && (
               <p className="mt-2 text-xs text-muted-foreground">
-                IEEE numbers sources by list position — the list below assigns the real numbers.
+                IEEE numbers sources by list position; the list below assigns the real numbers.
               </p>
             )}
           </>
         ) : (
           <p className="mt-3 text-sm text-muted-foreground">
-            Fill in an author or a title — the citation builds itself here, italics included.
+            Fill in an author or a title: the citation builds itself here, italics included.
           </p>
         )}
       </section>
@@ -1132,7 +1132,7 @@ export function CitationTool() {
         </div>
         {ordered.length === 0 ? (
           <p className="mt-3 text-sm text-muted-foreground">
-            Nothing added yet — build a citation above and press Add to list. Entries autosave in this browser and
+            Nothing added yet. Build a citation above and press Add to list. Entries autosave in this browser and
             survive a reload
             {style === 'ieee' ? ' and keep citation order.' : ' and sort themselves alphabetically.'}
           </p>
@@ -1152,7 +1152,7 @@ export function CitationTool() {
         )}
       </section>
 
-      <PrivacyStrip detail="The formatter is pure local code — nothing is sent anywhere. Your draft (source fields and the bibliography list) autosaves to this browser's localStorage (key sow-citation-v1): it survives a reload, stays on this device, and Clear all wipes it; Load sample restores the two sample entries. The .txt download is generated in this tab too." />
+      <PrivacyStrip detail="The formatter is pure local code; nothing is sent anywhere. Your draft (source fields and the bibliography list) autosaves to this browser's localStorage (key sow-citation-v1): it survives a reload, stays on this device, and Clear all wipes it; Load sample restores the two sample entries. The .txt download is generated in this tab too." />
     </div>
   )
 }

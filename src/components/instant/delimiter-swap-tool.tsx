@@ -185,13 +185,13 @@ function parseRows(raw: string, delim: string): string[][] {
         continue
       }
       throw new Error(
-        `Line ${line}, column ${col}: text follows the closing quote — after "…" only the delimiter or a row break may appear.`,
+        `Line ${line}, column ${col}: text follows the closing quote; after "…" only the delimiter or a row break may appear.`,
       )
     }
     if (c === '"') {
       if (field !== '') {
         throw new Error(
-          `Line ${line}, column ${col}: a quote appears inside an unquoted field — RFC 4180 wants a quoted field ("…") with "" for embedded quotes.`,
+          `Line ${line}, column ${col}: a quote appears inside an unquoted field. RFC 4180 wants a quoted field ("…") with "" for embedded quotes.`,
         )
       }
       inQuotes = true
@@ -224,7 +224,7 @@ function parseRows(raw: string, delim: string): string[][] {
   }
   if (inQuotes) {
     throw new Error(
-      `Unclosed quote: the field starting at line ${fieldStartLine}, column ${fieldStartCol} never ends — every " needs a closing partner (" doubles as a literal quote).`,
+      `Unclosed quote: the field starting at line ${fieldStartLine}, column ${fieldStartCol} never ends; every " needs a closing partner (" doubles as a literal quote).`,
     )
   }
   pushRow()
@@ -380,7 +380,7 @@ export function DelimiterSwapTool() {
 
         {over && (
           <p role="alert" data-testid={`${TOOL_ID}-over`} className="mt-2 text-sm text-destructive">
-            This input is {input.length.toLocaleString('en-US')} chars — over the 2 MB cap. Paste less than 2 MB — this tab
+            This input is {input.length.toLocaleString('en-US')} chars, over the 2 MB cap. Paste less than 2 MB; this tab
             parses, it does not stream.
           </p>
         )}
@@ -390,12 +390,12 @@ export function DelimiterSwapTool() {
           </p>
         )}
 
-        <PrivacyStrip detail="Detection, parsing and re-quoting run entirely in this tab — nothing is uploaded. Only your panel choices (target delimiter, header toggle) persist in this browser as sow-delimiterswap-settings-v1; the pasted text itself is never stored." />
+        <PrivacyStrip detail="Detection, parsing and re-quoting run entirely in this tab; nothing is uploaded. Only your panel choices (target delimiter, header toggle) persist in this browser as sow-delimiterswap-settings-v1; the pasted text itself is never stored." />
       </div>
 
       {result.state === 'empty' && (
         <p className="rounded-xl border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-          Paste delimited text above — the detection line and the swapped output appear live as you type, computed in this
+          Paste delimited text above; the detection line and the swapped output appear live as you type, computed in this
           tab. The sample button fills an example with quoted fields.
         </p>
       )}

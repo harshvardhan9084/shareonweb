@@ -251,7 +251,7 @@ export function VCardTool() {
               {vcard}
             </pre>
             <p className="mt-1.5 text-xs text-muted-foreground">
-              Commas, semicolons and backslashes are escaped per RFC 2426 — the QR encodes exactly this text.
+              Commas, semicolons and backslashes are escaped per RFC 2426. The QR encodes exactly this text.
             </p>
           </div>
         </div>
@@ -289,10 +289,10 @@ export function VCardTool() {
           </Button>
 
           <p className="text-center text-xs text-muted-foreground">
-            QRs this dense scan best at ≥ 3 cm printed — larger is more reliable. On screen, a phone reads it straight from this preview.
+            QRs this dense scan best at ≥ 3 cm printed. Larger is more reliable. On screen, a phone reads it straight from this preview.
           </p>
           <p className="text-center text-xs text-muted-foreground">
-            Saved as {fileName} — non-ASCII names are written as UTF-8, never mangled.
+            Saved as {fileName}. Non-ASCII names are written as UTF-8, never mangled.
           </p>
         </div>
       </div>

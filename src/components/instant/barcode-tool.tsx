@@ -159,14 +159,14 @@ export function BarcodeTool() {
     // EAN-13
     if (!/^\d+$/.test(digitsOnly)) {
       const pos = [...digitsOnly].findIndex((c) => !/\d/.test(c))
-      return { error: pos >= 0 ? `Non-digit “${digitsOnly[pos]}” at position ${pos + 1} — EAN-13 uses digits only.` : 'EAN-13 uses digits only.' }
+      return { error: pos >= 0 ? `Non-digit “${digitsOnly[pos]}” at position ${pos + 1}. EAN-13 uses digits only.` : 'EAN-13 uses digits only.' }
     }
     if (digitsOnly.length === 12) {
       const completed = digitsOnly + String(ean13Check(digitsOnly))
       return { completed }
     }
     if (digitsOnly.length !== 13) {
-      return { error: `EAN-13 takes exactly 12 digits (check digit computed) or all 13 — you have ${digitsOnly.length}.` }
+      return { error: `EAN-13 takes exactly 12 digits (check digit computed) or all 13. You have ${digitsOnly.length}.` }
     }
     const expected = ean13Check(digitsOnly.slice(0, 12))
     if (Number(digitsOnly[12]) !== expected) {
@@ -275,17 +275,17 @@ export function BarcodeTool() {
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <Label htmlFor="bc-width">Bar width — {barWidth}×</Label>
+            <Label htmlFor="bc-width">Bar width: {barWidth}×</Label>
             <Slider id="bc-width" min={1} max={4} step={1} value={[barWidth]} onValueChange={([v]) => set({ barWidth: v })} className="mt-2" />
           </div>
           <div>
-            <Label htmlFor="bc-height">Height — {height}px</Label>
+            <Label htmlFor="bc-height">Height: {height}px</Label>
             <Slider id="bc-height" min={40} max={200} step={5} value={[height]} onValueChange={([v]) => set({ height: v })} className="mt-2" />
           </div>
           <div>
-            <Label htmlFor="bc-margin">Quiet zone — {margin}px</Label>
+            <Label htmlFor="bc-margin">Quiet zone: {margin}px</Label>
             <Slider id="bc-margin" min={0} max={40} step={2} value={[margin]} onValueChange={([v]) => set({ margin: v })} className="mt-2" />
-            <p className="mt-1 text-xs text-muted-foreground">Blank border around the bars — scanners need it to find the code.</p>
+            <p className="mt-1 text-xs text-muted-foreground">Blank border around the bars; scanners need it to find the code.</p>
           </div>
           <label className="flex items-center gap-2.5 pt-5 text-sm">
             <Switch checked={showValue} onCheckedChange={(v) => set({ showValue: v })} aria-label="Show human-readable value" />
@@ -301,11 +301,11 @@ export function BarcodeTool() {
         ) : null}
         {validation.completed ? (
           <p className="mt-3 text-sm text-muted-foreground">
-            Check digit for the first 12 digits: <span className="font-mono font-semibold text-foreground">{validation.completed}</span> — encoded with it appended.
+            Check digit for the first 12 digits: <span className="font-mono font-semibold text-foreground">{validation.completed}</span>, encoded with it appended.
           </p>
         ) : null}
 
-        <PrivacyStrip detail="The barcode is drawn in this tab from your text — no account, no lookup service, nothing sent anywhere; the SVG export is vector, so it prints cleanly at any size. Your symbology and layout settings stay in this browser (sow-barcode-settings-v1); the value you encode never does." />
+        <PrivacyStrip detail="The barcode is drawn in this tab from your text: no account, no lookup service, nothing sent anywhere. The SVG export is vector, so it prints cleanly at any size. Your symbology and layout settings stay in this browser (sow-barcode-settings-v1); the value you encode never does." />
       </div>
 
       {/* output */}

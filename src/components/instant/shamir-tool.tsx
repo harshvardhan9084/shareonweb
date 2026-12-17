@@ -223,7 +223,7 @@ function splitSecret(secretText: string, n: number, k: number): SplitOk | SplitF
   const bytes = new TextEncoder().encode(secretText)
   if (bytes.length === 0) return { ok: false, error: 'Type a secret first.' }
   if (bytes.length > SECRET_CAP) {
-    return { ok: false, error: `That secret is ${bytes.length} bytes — the cap is ${SECRET_CAP} (shares carry K × L bytes each; a browser tab is the wrong place for whole files).` }
+    return { ok: false, error: `That secret is ${bytes.length} bytes. The cap is ${SECRET_CAP} (shares carry K × L bytes each; a browser tab is the wrong place for whole files).` }
   }
   const L = bytes.length
   // One random coefficient array per degree slot; a₀ is the secret itself.
@@ -283,39 +283,39 @@ function combineShares(raw: string): CombineResult {
     if (!text) continue
     const dec = base64Decode(text)
     if (!dec.ok) {
-      errors.push(`line ${lineNo}: not valid Base64 — ${dec.error}`)
+      errors.push(`line ${lineNo}: not valid Base64. ${dec.error}`)
       continue
     }
     const bytes = dec.bytes
     if (bytes.length < 3 + 1 + 4) {
-      errors.push(`line ${lineNo}: too short to be a share (${bytes.length} bytes — a share is at least 8)`)
+      errors.push(`line ${lineNo}: too short to be a share (${bytes.length} bytes; a share is at least 8)`)
       continue
     }
     const version = bytes[0]
     if (version !== 1) {
-      errors.push(`line ${lineNo}: version byte is ${version} — not produced by this tool (it writes version 1)`)
+      errors.push(`line ${lineNo}: version byte is ${version}; not produced by this tool (it writes version 1)`)
       continue
     }
     const k = bytes[1]
     const x = bytes[2]
     if (x === 0) {
-      errors.push(`line ${lineNo}: share index x = 0 — a share at 0 IS the secret, so real shares never carry it`)
+      errors.push(`line ${lineNo}: share index x = 0. A share at 0 IS the secret, so real shares never carry it`)
       continue
     }
     const payloadLen = bytes.length - 4
     const crc = ((bytes[payloadLen] << 24) | (bytes[payloadLen + 1] << 16) | (bytes[payloadLen + 2] << 8) | bytes[payloadLen + 3]) >>> 0
     const actual = crc32(bytes.subarray(0, payloadLen))
     if (crc !== actual) {
-      errors.push(`line ${lineNo}: fails its CRC32 checksum — a character changed somewhere on the way here`)
+      errors.push(`line ${lineNo}: fails its CRC32 checksum. A character changed somewhere on the way here`)
       continue
     }
     if (k < 2 || k > 12) {
-      errors.push(`line ${lineNo}: header says K = ${k} — this tool only writes 2–12`)
+      errors.push(`line ${lineNo}: header says K = ${k}; this tool only writes 2–12`)
       continue
     }
     const dup = seenX.get(x)
     if (dup !== undefined) {
-      errors.push(`line ${lineNo}: share index x = ${x} is the same share as line ${dup} — pasting it twice adds nothing`)
+      errors.push(`line ${lineNo}: share index x = ${x} is the same share as line ${dup}. Pasting it twice adds nothing`)
       continue
     }
     seenX.set(x, lineNo)
@@ -327,13 +327,13 @@ function combineShares(raw: string): CombineResult {
 
   const k = parsed[0].k
   const mixedK = parsed.find((p) => p.k !== k)
-  if (mixedK) return { ok: false, error: `The shares disagree on K — one says ${k}, another says ${mixedK.k}. These are from different splits.` }
+  if (mixedK) return { ok: false, error: `The shares disagree on K. One says ${k}, another says ${mixedK.k}. These are from different splits.` }
   const len = parsed[0].y.length
   const wrongLen = parsed.find((p) => p.y.length !== len)
   if (wrongLen) {
     return {
       ok: false,
-      error: `Share x = ${wrongLen.x} carries ${wrongLen.y.length} payload bytes while the first carries ${len} — different secret lengths mean a mixed or corrupt set.`,
+      error: `Share x = ${wrongLen.x} carries ${wrongLen.y.length} payload bytes while the first carries ${len}. Different secret lengths mean a mixed or corrupt set.`,
     }
   }
   if (parsed.length < k) {
@@ -366,7 +366,7 @@ function combineShares(raw: string): CombineResult {
   if (!check.ok) {
     return {
       ok: false,
-      error: `The restored bytes fail UTF-8 decoding at byte ${check.at} (value 0x${check.value.toString(16).padStart(2, '0')}). The shares passed their checksums and agree with each other — so they are consistent, but they do not belong to the same split, or the original secret was not UTF-8 text.`,
+      error: `The restored bytes fail UTF-8 decoding at byte ${check.at} (value 0x${check.value.toString(16).padStart(2, '0')}). The shares passed their checksums and agree with each other, so they are consistent, but they do not belong to the same split, or the original secret was not UTF-8 text.`,
     }
   }
   const text = new TextDecoder('utf-8').decode(restoredBytes)
@@ -445,7 +445,7 @@ export function ShamirTool() {
     setRestored(null)
     const result = combineShares(text ?? combineText)
     if ('needMore' in result) {
-      setCombineStatus(`Shares so far carry K = ${result.k} — ${result.have} valid share${result.have === 1 ? '' : 's'} pasted, need ${result.k}. Paste ${result.k - result.have} more.`)
+      setCombineStatus(`Shares so far carry K = ${result.k}: ${result.have} valid share${result.have === 1 ? '' : 's'} pasted, need ${result.k}. Paste ${result.k - result.have} more.`)
     } else if (result.ok) {
       setRestored(result.text)
     } else {
@@ -544,7 +544,7 @@ export function ShamirTool() {
               onValueChange={([v]) => setSettings({ threshold: v })}
               className="mt-2"
             />
-            <p className="mt-1.5 text-xs text-muted-foreground">How many of them are needed to restore — and losing more than N − K loses the secret forever.</p>
+            <p className="mt-1.5 text-xs text-muted-foreground">How many of them are needed to restore. Losing more than N − K loses the secret forever.</p>
           </div>
         </div>
       </div>
@@ -584,11 +584,11 @@ export function ShamirTool() {
             <div className="rounded-xl border bg-card">
               <div className="border-b px-4 py-3">
                 <p className="text-sm font-semibold">
-                  {sharesResult.shares.length} shares of a {sharesResult.secretBytes}-byte secret — K = {k}
+                  {sharesResult.shares.length} shares of a {sharesResult.secretBytes}-byte secret: K = {k}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Each share carries a CRC32 over its own bytes, so a corrupted copy is caught when
-                  it is pasted back — never silently. Every coefficient came from
+                  it is pasted back, never silently. Every coefficient came from
                   crypto.getRandomValues.
                 </p>
               </div>
@@ -597,7 +597,7 @@ export function ShamirTool() {
                   <li key={s.x} className="flex items-start gap-3 px-4 py-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-medium text-muted-foreground">
-                        Share {i + 1} of {sharesResult.shares.length} — index x = {s.x}
+                        Share {i + 1} of {sharesResult.shares.length}: index x = {s.x}
                       </p>
                       <code className="mt-1 block break-all font-mono text-xs" aria-label={`Share ${i + 1} string`}>
                         {s.b64}
@@ -617,7 +617,7 @@ export function ShamirTool() {
                 ))}
               </ul>
               <p className="border-t px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-                These strings are the whole protection — store them yourself, in different places.
+                These strings are the whole protection. Store them yourself, in different places.
                 Anyone holding fewer than {k} of them learns nothing about the secret (information-theoretic:
                 even infinite compute cannot squeeze it out); anyone holding {k} or more holds the secret.
               </p>
@@ -627,7 +627,7 @@ export function ShamirTool() {
       ) : (
         <div className="rounded-xl border bg-card p-4">
           <div className="flex items-center justify-between gap-2">
-            <Label htmlFor="shamir-combine">Paste the shares — one per line (order does not matter)</Label>
+            <Label htmlFor="shamir-combine">Paste the shares: one per line (order does not matter)</Label>
             <PasteButton target="the combine box" onPaste={(t) => setCombineText(t)} />
           </div>
           <Textarea
@@ -662,7 +662,7 @@ export function ShamirTool() {
           {combineError && (
             <div role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
               <p className="flex items-center gap-2 font-medium">
-                <X className="size-4 shrink-0" aria-hidden="true" /> Rejected — each problem names itself:
+                <X className="size-4 shrink-0" aria-hidden="true" /> Rejected: each problem names itself:
               </p>
               <p className="mt-1 whitespace-pre-wrap font-mono text-xs leading-relaxed">{combineError}</p>
             </div>
@@ -670,7 +670,7 @@ export function ShamirTool() {
           {restored !== null && (
             <div className="mt-3 rounded-lg border border-primary/40 bg-primary/5 p-3">
               <p className="flex items-center gap-2 text-sm font-medium text-primary">
-                <Check className="size-4" aria-hidden="true" /> Restored — the shares reconstructed the secret byte for byte.
+                <Check className="size-4" aria-hidden="true" /> Restored. The shares reconstructed the secret byte for byte.
               </p>
               <div className="mt-2 flex items-start justify-between gap-2">
                 <code data-testid="shamir-restored" className="min-w-0 flex-1 break-all font-mono text-sm" aria-label="The restored secret">
@@ -693,7 +693,7 @@ export function ShamirTool() {
       )}
 
       <p className="text-xs leading-relaxed text-muted-foreground">
-        Shares are text you must store yourself — losing K of N loses the secret forever, and
+        Shares are text you must store yourself; losing K of N loses the secret forever, and
         nothing here is saved: the split happens in this tab, the shares never leave it, and a
         reload wipes everything.
       </p>

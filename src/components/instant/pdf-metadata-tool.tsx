@@ -189,7 +189,7 @@ export function PdfMetadataTool() {
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
       if (/encrypt/i.test(msg)) {
-        setLoadError('This PDF is encrypted — this tool cannot rewrite encrypted files. Remove the password with your desktop PDF app, then drop it again.')
+        setLoadError('This PDF is encrypted. This tool cannot rewrite encrypted files. Remove the password with your desktop PDF app, then drop it again.')
       } else {
         setLoadError(`This PDF could not be opened: ${msg}`)
       }
@@ -205,7 +205,7 @@ export function PdfMetadataTool() {
       return
     }
     if (pdf.size > PDF_CAP_BYTES) {
-      setLoadError(`That PDF is ${formatBytes(pdf.size)} — this page caps at 100 MB per PDF, because pdf-lib parses the whole document into this tab. Split the file first.`)
+      setLoadError(`That PDF is ${formatBytes(pdf.size)}. This page caps at 100 MB per PDF, because pdf-lib parses the whole document into this tab. Split the file first.`)
       return
     }
     void openPdf(pdf)
@@ -243,10 +243,10 @@ export function PdfMetadataTool() {
       const createdDate = fields.created.trim() ? parseLenientDate(fields.created) : null
       const modifiedDate = fields.modified.trim() ? parseLenientDate(fields.modified) : null
       if (fields.created.trim() && createdDate === null) {
-        throw new Error('“Created” does not read as a date — type YYYY-MM-DD or a full timestamp like 2024-01-31 14:30.')
+        throw new Error('“Created” does not read as a date; type YYYY-MM-DD or a full timestamp like 2024-01-31 14:30.')
       }
       if (fields.modified.trim() && modifiedDate === null) {
-        throw new Error('“Modified” does not read as a date — type YYYY-MM-DD or a full timestamp like 2024-01-31 14:30.')
+        throw new Error('“Modified” does not read as a date; type YYYY-MM-DD or a full timestamp like 2024-01-31 14:30.')
       }
 
       const { PDFDict, PDFDocument, PDFName } = await import('pdf-lib')
@@ -293,7 +293,7 @@ export function PdfMetadataTool() {
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
       if (/encrypt/i.test(msg)) {
-        setSaveError('This PDF is encrypted — this tool cannot rewrite encrypted files.')
+        setSaveError('This PDF is encrypted. This tool cannot rewrite encrypted files.')
       } else {
         setSaveError(`Could not save: ${msg}`)
       }
@@ -401,7 +401,7 @@ export function PdfMetadataTool() {
                     className="min-h-16"
                   />
                   <p className="text-xs text-muted-foreground">
-                    Comma-separated — “invoice, 2024, draft” saves as three keywords.
+                    Comma-separated: “invoice, 2024, draft” saves as three keywords.
                   </p>
                 </div>
                 {DATE_FIELDS.map(({ key, label }) => (
@@ -469,7 +469,7 @@ export function PdfMetadataTool() {
           </>
         )}
 
-        <PrivacyStrip detail="The dictionary is read and rewritten with pdf-lib inside this tab — there is no upload code on the page. Nothing is remembered: metadata values belong to one file at a time, so this tool keeps no localStorage key and reload resets the panel." />
+        <PrivacyStrip detail="The dictionary is read and rewritten with pdf-lib inside this tab; there is no upload code on the page. Nothing is remembered: metadata values belong to one file at a time, so this tool keeps no localStorage key and reload resets the panel." />
       </div>
     </div>
   )

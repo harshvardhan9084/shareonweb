@@ -86,11 +86,11 @@ function eventOf(env: RelayAppEvent): HookEvent | null {
 }
 
 const METHOD_COLORS: Record<string, string> = {
-  GET: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
-  POST: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200',
-  PUT: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200',
-  PATCH: 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-200',
-  DELETE: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200',
+  GET: 'bg-primary/10 text-primary',
+  POST: 'bg-[var(--chart-2)]/15 text-[color-mix(in_oklch,var(--chart-2)_70%,var(--foreground))]',
+  PUT: 'bg-warning/15 text-warning-foreground',
+  PATCH: 'bg-muted text-muted-foreground',
+  DELETE: 'bg-destructive/10 text-destructive',
 }
 
 function prettyBody(ev: HookEvent): string {
@@ -463,7 +463,7 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
-            Point the sender at this URL — any method, any content type. The session stays open for 24 hours or until
+            Point the sender at this URL: any method, any content type. The session stays open for 24 hours or until
             you end it.
           </p>
         </CardContent>
@@ -486,7 +486,7 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            Answer senders with your own status and body instead of the default ok:true. The config lives in the room —
+            Answer senders with your own status and body instead of the default ok:true. The config lives in the room,
             everyone in it sees and can change it, and it survives a late join via the room history.
           </p>
           <div className="grid gap-2 sm:grid-cols-2">

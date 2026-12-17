@@ -71,7 +71,7 @@ function tokenize(src: string): Tok[] {
       idRe.lastIndex = i
       const id = idRe.exec(src)![0]
       const lower = id.toLowerCase()
-      if (!FUNCS.has(lower)) throw new Error(`Unknown name "${id}" — functions: sin, cos, tan, asin, acos, atan, ln, log, sqrt, abs, exp`)
+      if (!FUNCS.has(lower)) throw new Error(`Unknown name "${id}". Functions: sin, cos, tan, asin, acos, atan, ln, log, sqrt, abs, exp`)
       out.push({ t: 'fn', v: lower })
       i += id.length
       continue
@@ -129,7 +129,7 @@ function toRpn(toks: Tok[]): Tok[] {
     } else if (tok.t === '(') {
       // reject implicit multiplication: 2(3), (1+2)(3)
       if (prev && (prev.t === 'num' || prev.t === 'const' || prev.t === ')')) {
-        throw new Error('Insert × for implicit multiplication — "2(3+4)" must be "2 × (3+4)"')
+        throw new Error('Insert × for implicit multiplication: "2(3+4)" must be "2 × (3+4)"')
       }
       stack.push(tok)
     } else {
@@ -140,14 +140,14 @@ function toRpn(toks: Tok[]): Tok[] {
         if (top.t === '(') { found = true; break }
         out.push(top)
       }
-      if (!found) throw new Error('Unbalanced ")" — every opening parenthesis needs a closing one')
+      if (!found) throw new Error('Unbalanced ")". Every opening parenthesis needs a closing one')
       if (stack.length && stack[stack.length - 1].t === 'fn') out.push(stack.pop()!)
     }
     prev = tok
   }
   while (stack.length) {
     const top = stack.pop()!
-    if (top.t === '(') throw new Error('Unbalanced "(" — a parenthesis was opened but never closed')
+    if (top.t === '(') throw new Error('Unbalanced "(". A parenthesis was opened but never closed')
     out.push(top)
   }
   return out
@@ -445,13 +445,13 @@ export function CalculatorTool() {
             </div>
           </div>
         </div>
-        <PrivacyStrip detail="Everything is evaluated in this tab by a hand-written parser — no eval(), no server round-trip. The tape, angle mode, memory slot and current expression are saved only in this browser (sow-calculator-settings-v1) so your next visit picks up where you left off; Clear tape, MC or the privacy page wipe them." />
+        <PrivacyStrip detail="Everything is evaluated in this tab by a hand-written parser; no eval(), no server round-trip. The tape, angle mode, memory slot and current expression are saved only in this browser (sow-calculator-settings-v1) so your next visit picks up where you left off; Clear tape, MC or the privacy page wipe them." />
       </div>
 
       {/* ----------------------------------------------------------- tape */}
       <div className="rounded-xl border bg-card">
         <div className="flex items-center justify-between border-b px-4 py-2.5">
-          <h2 className="text-sm font-semibold">Tape — your calculations</h2>
+          <h2 className="text-sm font-semibold">Tape: your calculations</h2>
           {tape.length > 0 && (
             <Button type="button" variant="ghost" size="sm" onClick={() => set({ tape: [] })} aria-label="Clear tape">
               <Trash2 className="size-3.5" aria-hidden="true" /> Clear tape
@@ -535,7 +535,7 @@ export function CalculatorTool() {
         </div>
         <p className="mt-3 text-center text-xs text-muted-foreground">
           Keyboard works too: digits, operators, Enter to commit, Backspace, Escape to clear. Postfix % divides by 100; postfix ! is factorial.
-          Unary minus binds tighter than ^, spreadsheet-style: -3^4 is 81 here — write (-3)^4 for the signed power −81.
+          Unary minus binds tighter than ^, spreadsheet-style: -3^4 is 81 here, so write (-3)^4 for the signed power −81.
         </p>
       </div>
     </div>

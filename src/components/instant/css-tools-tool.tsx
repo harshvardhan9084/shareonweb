@@ -138,7 +138,7 @@ function GradientTab() {
           <div className="mt-4 space-y-4">
             {type === 'linear' ? (
               <div>
-                <Label htmlFor="grad-angle">Angle — {angle}°</Label>
+                <Label htmlFor="grad-angle">Angle: {angle}°</Label>
                 <Slider
                   id="grad-angle"
                   min={0}
@@ -152,16 +152,16 @@ function GradientTab() {
             ) : (
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="grad-x">Center X — {posX}%</Label>
+                  <Label htmlFor="grad-x">Center X: {posX}%</Label>
                   <Slider id="grad-x" min={0} max={100} value={[posX]} onValueChange={([v]) => setPosX(v)} className="mt-2" />
                 </div>
                 <div>
-                  <Label htmlFor="grad-y">Center Y — {posY}%</Label>
+                  <Label htmlFor="grad-y">Center Y: {posY}%</Label>
                   <Slider id="grad-y" min={0} max={100} value={[posY]} onValueChange={([v]) => setPosY(v)} className="mt-2" />
                 </div>
                 {type === 'conic' && (
                   <div className="col-span-2">
-                    <Label htmlFor="grad-cangle">Start angle — {angle}°</Label>
+                    <Label htmlFor="grad-cangle">Start angle: {angle}°</Label>
                     <Slider id="grad-cangle" min={0} max={360} value={[angle]} onValueChange={([v]) => setAngle(v)} className="mt-2" />
                   </div>
                 )}
@@ -248,7 +248,7 @@ function GradientTab() {
           }}
           aria-label="Gradient preview"
         />
-        <PrivacyStrip detail="The preview applies the exact style string you copy — same state, no rendering gap. Your last generator stays selected in this browser (sow-csstools-settings-v1); the colors and values live in tab memory only." />
+        <PrivacyStrip detail="The preview applies the exact style string you copy: same state, no rendering gap. Your last generator stays selected in this browser (sow-csstools-settings-v1); the colors and values live in tab memory only." />
       </div>
     </div>
   )
@@ -327,19 +327,19 @@ function ShadowTab() {
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
                   <div>
-                    <Label htmlFor={`sh-x-${i}`}>Offset X — {s.x}px</Label>
+                    <Label htmlFor={`sh-x-${i}`}>Offset X: {s.x}px</Label>
                     <Slider id={`sh-x-${i}`} min={-40} max={40} value={[s.x]} onValueChange={([v]) => update(i, { x: v })} className="mt-2" />
                   </div>
                   <div>
-                    <Label htmlFor={`sh-y-${i}`}>Offset Y — {s.y}px</Label>
+                    <Label htmlFor={`sh-y-${i}`}>Offset Y: {s.y}px</Label>
                     <Slider id={`sh-y-${i}`} min={-40} max={40} value={[s.y]} onValueChange={([v]) => update(i, { y: v })} className="mt-2" />
                   </div>
                   <div>
-                    <Label htmlFor={`sh-blur-${i}`}>Blur — {s.blur}px</Label>
+                    <Label htmlFor={`sh-blur-${i}`}>Blur: {s.blur}px</Label>
                     <Slider id={`sh-blur-${i}`} min={0} max={60} value={[s.blur]} onValueChange={([v]) => update(i, { blur: v })} className="mt-2" />
                   </div>
                   <div>
-                    <Label htmlFor={`sh-spread-${i}`}>Spread — {s.spread}px</Label>
+                    <Label htmlFor={`sh-spread-${i}`}>Spread: {s.spread}px</Label>
                     <Slider id={`sh-spread-${i}`} min={-30} max={40} value={[s.spread]} onValueChange={([v]) => update(i, { spread: v })} className="mt-2" />
                   </div>
                   <div className="col-span-2 flex items-center gap-3">
@@ -443,7 +443,7 @@ function RadiusTab() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {r.map((v, i) => (
               <div key={i}>
-                <Label htmlFor={`rad-${i}`}>{corners[i]} — {v}px</Label>
+                <Label htmlFor={`rad-${i}`}>{corners[i]}: {v}px</Label>
                 <Slider id={`rad-${i}`} min={0} max={160} step={2} value={[v]} onValueChange={([x]) => setCorner(i, x)} className="mt-2" />
               </div>
             ))}

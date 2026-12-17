@@ -380,7 +380,7 @@ export function StudyPlannerTool() {
           {daysLeft === null
             ? 'Pick an exam date to start the countdown.'
             : daysLeft < 1
-              ? 'The exam date has passed — pick a new one.'
+              ? 'The exam date has passed; pick a new one.'
               : `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`}
         </p>
       </div>
@@ -399,7 +399,7 @@ export function StudyPlannerTool() {
                   label={
                     prog.total > 0
                       ? `Subject ${t.name}: ${prog.done} of ${prog.total} sessions done`
-                      : `Subject ${t.name}: no sessions planned yet — build the plan to see progress`
+                      : `Subject ${t.name}: no sessions planned yet. Build the plan to see progress`
                   }
                 />
                 <span>{t.name}</span>
@@ -434,7 +434,7 @@ export function StudyPlannerTool() {
             <span className="font-semibold">{Math.round(progressPct)}%</span>
           </div>
           <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progressPct}%` }} role="progressbar" aria-valuenow={Math.round(progressPct)} aria-valuemin={0} aria-valuemax={100} aria-label="Plan progress" />
+            <div className="h-full w-full origin-left rounded-full bg-primary transition-transform motion-reduce:transition-none" style={{ transform: `scaleX(${Math.min(1, Math.max(0, progressPct / 100))})` }} role="progressbar" aria-valuenow={Math.round(progressPct)} aria-valuemin={0} aria-valuemax={100} aria-label="Plan progress" />
           </div>
 
           <ol className="mt-4 space-y-2">
@@ -444,10 +444,10 @@ export function StudyPlannerTool() {
                 <li key={d.date} className={cn('rounded-xl border bg-card p-3.5', d.buffer && 'border-dashed')}>
                   <p className="text-xs font-semibold text-muted-foreground">
                     {dateLabel}
-                    {d.buffer && ' — buffer day: light revision, early sleep'}
+                    {d.buffer && ' (buffer day: light revision, early sleep)'}
                   </p>
                   {d.items.length === 0 ? (
-                    !d.buffer && <p className="mt-1.5 text-sm italic text-muted-foreground">Rest day — or pull something forward.</p>
+                    !d.buffer && <p className="mt-1.5 text-sm italic text-muted-foreground">Rest day, or pull something forward.</p>
                   ) : (
                     <ul className="mt-2 space-y-1.5">
                       {d.items.map((it) => {
@@ -476,7 +476,7 @@ export function StudyPlannerTool() {
                                 )}
                               </span>
                               <span className={cn('flex-1', isDone && 'text-muted-foreground line-through')}>
-                                {it.revision && <span className="mr-1.5 rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">revise</span>}
+                                {it.revision && <span className="mr-1.5 rounded bg-muted px-1.5 py-0.5 text-xs font-semibold text-muted-foreground">revise</span>}
                                 {it.topic.name}
                               </span>
                               <span className="text-xs text-muted-foreground tabular-nums">{it.hours}h</span>
@@ -486,7 +486,7 @@ export function StudyPlannerTool() {
                       })}
                     </ul>
                   )}
-                  {di === days.length - 1 && <p className="mt-2 text-[11px] text-muted-foreground">Exam day — you have done what you could. Sleep well.</p>}
+                  {di === days.length - 1 && <p className="mt-2 text-[11px] text-muted-foreground">Exam day. You have done what you could. Sleep well.</p>}
                 </li>
               )
             })}
@@ -496,11 +496,11 @@ export function StudyPlannerTool() {
 
       {!state.generated && state.topics.length > 0 && daysLeft !== null && daysLeft >= 1 && (
         <p className="mt-5 rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-          {state.topics.length} topics ready — press “Build the plan” and every day until {state.examDate} gets its list.
+          {state.topics.length} topics ready. Press “Build the plan” and every day until {state.examDate} gets its list.
         </p>
       )}
 
-      <PrivacyStrip detail="The plan, its topics and every tick live in this browser's localStorage — no account, no server. Regenerate whenever the syllabus or the dates move." />
+      <PrivacyStrip detail="The plan, its topics and every tick live in this browser's localStorage; no account, no server. Regenerate whenever the syllabus or the dates move." />
     </div>
   )
 }

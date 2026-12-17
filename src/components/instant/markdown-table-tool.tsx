@@ -240,9 +240,9 @@ export function MarkdownTableTool() {
       let arr: unknown[]
       if (Array.isArray(value)) arr = value
       else if (value !== null && typeof value === 'object') arr = [value]
-      else return { error: 'JSON must be an array of objects (or one object) to build a table — scalars have no columns.' }
+      else return { error: 'JSON must be an array of objects (or one object) to build a table; scalars have no columns.' }
       if (arr.some((v) => v === null || typeof v !== 'object' || Array.isArray(v))) {
-        return { error: 'Every element must be an object — primitives and arrays cannot be table rows.' }
+        return { error: 'Every element must be an object; primitives and arrays cannot be table rows.' }
       }
       const keys: string[] = []
       for (const v of arr as Array<Record<string, unknown>>) {
@@ -424,7 +424,7 @@ export function MarkdownTableTool() {
 
         {over && (
           <p role="alert" className="mt-2 text-sm text-destructive">
-            This input is over the 2 MB cap ({input.length.toLocaleString('en-US')} chars) — parsing that much in one browser tab
+            This input is over the 2 MB cap ({input.length.toLocaleString('en-US')} chars); parsing that much in one browser tab
             would stall the page. Trim it first.
           </p>
         )}
@@ -433,11 +433,11 @@ export function MarkdownTableTool() {
         )}
         {input.trim() !== '' && !over && detected === 'unknown' && (
           <p role="status" className="mt-2 text-sm text-muted-foreground">
-            Could not detect the input shape — paste a markdown pipe table, comma-separated rows, or a JSON array of objects.
+            Could not detect the input shape. Paste a markdown pipe table, comma-separated rows, or a JSON array of objects.
           </p>
         )}
 
-        <PrivacyStrip detail="Parsing and generation run in this tab — nothing is uploaded, there is no upload code on this page. Only your panel choices (export format, trim, header row, alignment) persist in this browser as sow-markdowntable-settings-v1; the tool never stores the data itself, everything runs in this tab." />
+        <PrivacyStrip detail="Parsing and generation run in this tab; nothing is uploaded, there is no upload code on this page. Only your panel choices (export format, trim, header row, alignment) persist in this browser as sow-markdowntable-settings-v1; the tool never stores the data itself, everything runs in this tab." />
       </div>
 
       {table && stats && (
@@ -445,7 +445,7 @@ export function MarkdownTableTool() {
           <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2.5">
             <h2 className="text-sm font-semibold">{detected === 'md' ? 'Export' : 'Markdown table'}</h2>
             <p data-testid="markdown-table-stats" role="status" aria-live="polite" className="text-xs tabular-nums text-muted-foreground">
-              {stats.rows.toLocaleString('en-US')} data row{stats.rows === 1 ? '' : 's'} · {stats.cols} column{stats.cols === 1 ? '' : 's'} · {stats.dirLabel}
+              {stats.rows.toLocaleString('en-US')} data row{stats.rows === 1 ? '' : 's'}, {stats.cols} column{stats.cols === 1 ? '' : 's'}, {stats.dirLabel}
             </p>
             <div className="ml-auto flex gap-2">
               <Button type="button" variant="outline" size="sm" className="min-h-[44px]" data-testid="markdown-table-copy" onClick={copy} disabled={!outputText}>
@@ -511,7 +511,7 @@ export function MarkdownTableTool() {
                 </tbody>
               </table>
               {table.rows.length > 50 && (
-                <p className="px-4 py-2 text-xs text-muted-foreground">First 50 of {table.rows.length.toLocaleString('en-US')} rows shown — the exports carry all of them.</p>
+                <p className="px-4 py-2 text-xs text-muted-foreground">First 50 of {table.rows.length.toLocaleString('en-US')} rows shown; the exports carry all of them.</p>
               )}
             </div>
           )}

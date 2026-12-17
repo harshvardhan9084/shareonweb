@@ -187,13 +187,13 @@ export function PrivacyView() {
           you run anything. The full list of instant tools with a network step, so
           this section stays checkable: the nine AI gateway tools read your file or text
           locally first and send only the extracted text to the AI provider once to
-          build the answer — nothing stored, a live meter showing the free daily
+          build the answer, nothing stored, a live meter showing the free daily
           quota; the Open Graph previewer has the page’s meta tags fetched once by
           the ShareOnWeb server, because a browser cannot read another origin’s
-          page directly — the URL is logged nowhere and stored nowhere; background
+          page directly. The URL is logged nowhere and stored nowhere; background
           removal fetches its AI model once from the vendor CDN (your image still
           never uploads; the model travels to you, not the reverse); and the speed
-          test moves real bytes to measure throughput — it prints how much it
+          test moves real bytes to measure throughput: it prints how much it
           moved, stores no result on any server, and keeps its run history on this
           device (the key is listed in section 6). Every other instant tool has no
           network step at all, and the tool-page sidebar states it in the same
@@ -271,8 +271,8 @@ export function PrivacyView() {
           items={[
             'kontivo-resume-draft: your Resume Builder draft, autosaved as you type. The name is kept from an earlier version of the codebase on purpose, so saved drafts survive.',
             'kontivo-checklist-v1: your Checklist tool items, saved the same way.',
-            'The business and instant tools autosave their drafts locally as sow-<tool>-v1 — mini-crm (sow-mini-crm-v1), quotation (sow-quotes-v1), appointment scheduler (sow-appt-v1), expense tracker, inventory manager, payment reminder, proposal builder, profit & loss (sow-pl-v1), study planner, mind map, flowchart, invoice, time card, vCard, calendar link, chart maker, citation list, SQL playground, HTML CSS JS Playground (sow-playground-v1), Markdown editor (sow-markdown-v1), the text kit (sow-text-kit-v1), regex studio (sow-regex-v1), code formatter (sow-beautify-v1), Morse (sow-morse-v1), binary converter (sow-binary-v1), font changer (sow-font-changer-v1) and API tester (sow-api-tester-v1). Each draft lives in this browser only and never uploads. The Q5 text tools draft the same way: readability (sow-readability-draft-v1), accent remover (sow-accent-remover-draft-v1), char counter (sow-char-counter-draft-v1), hashtag remover (sow-hashtag-remover-draft-v1) and voice notes (sow-voice-notes-draft-v1, your dictated transcript). The Q6 batch drafts these inputs: url encode (sow-url-encode-draft-v1), HTML entities (sow-html-entities-draft-v1), epoch (sow-epoch-draft-v1), recipe converter (sow-recipe-units-draft-v1), case converter (sow-case-convert-draft-v1), coordinates (sow-coords-draft-v1), GTIN check (sow-gtin-check-draft-v1), DataMatrix (sow-datamatrix-draft-v1), Aztec (sow-aztec-draft-v1), the log viewer\u2019s pasted text (sow-log-view-text-v1) and the SVG viewer\u2019s pasted markup (sow-svg-view-markup-v1) — each in this browser only and never uploaded.',
-            'Eight of the AI tools autosave your input and the last answer the same way (sow-<tool>-v1: translator, document summarizer, email assistant, grammar studio, math solver, quiz generator, flashcards, meeting notes) so an accidental reload does not lose work — Chat with PDF keeps nothing between visits, and neither does Alt Text Generator: no image, no answer, and its consent checkbox is never remembered. The text itself still travels to the AI gateway per run; the draft never leaves the device.',
+            'The business and instant tools autosave their drafts locally as sow-<tool>-v1: mini-crm (sow-mini-crm-v1), quotation (sow-quotes-v1), appointment scheduler (sow-appt-v1), expense tracker, inventory manager, payment reminder, proposal builder, profit & loss (sow-pl-v1), study planner, mind map, flowchart, invoice, time card, vCard, calendar link, chart maker, citation list, SQL playground, HTML CSS JS Playground (sow-playground-v1), Markdown editor (sow-markdown-v1), the text kit (sow-text-kit-v1), regex studio (sow-regex-v1), code formatter (sow-beautify-v1), Morse (sow-morse-v1), binary converter (sow-binary-v1), font changer (sow-font-changer-v1) and API tester (sow-api-tester-v1). Each draft lives in this browser only and never uploads. The Q5 text tools draft the same way: readability (sow-readability-draft-v1), accent remover (sow-accent-remover-draft-v1), char counter (sow-char-counter-draft-v1), hashtag remover (sow-hashtag-remover-draft-v1) and voice notes (sow-voice-notes-draft-v1, your dictated transcript). The Q6 batch drafts these inputs: url encode (sow-url-encode-draft-v1), HTML entities (sow-html-entities-draft-v1), epoch (sow-epoch-draft-v1), recipe converter (sow-recipe-units-draft-v1), case converter (sow-case-convert-draft-v1), coordinates (sow-coords-draft-v1), GTIN check (sow-gtin-check-draft-v1), DataMatrix (sow-datamatrix-draft-v1), Aztec (sow-aztec-draft-v1), the log viewer\u2019s pasted text (sow-log-view-text-v1) and the SVG viewer\u2019s pasted markup (sow-svg-view-markup-v1), each in this browser only and never uploaded.',
+            'Eight of the AI tools autosave your input and the last answer the same way (sow-<tool>-v1: translator, document summarizer, email assistant, grammar studio, math solver, quiz generator, flashcards, meeting notes) so an accidental reload does not lose work. Chat with PDF keeps nothing between visits, and neither does Alt Text Generator: no image, no answer, and its consent checkbox is never remembered. The text itself still travels to the AI gateway per run; the draft never leaves the device.',
           ].map(keyed)}
         />
         </div>
@@ -281,7 +281,7 @@ export function PrivacyView() {
         <div className="max-w-[70ch]">
         <ProseUL
           items={[
-            'Every instant tool keeps its control panel under sow-<tool>-settings-v1 (image, watermark, meme, favicon, signature, palette, bgremove, upscale, svgconvert, color, barcode, qr, ocr, pdf, compresspdf, pdftoimage, pdftext, imagestopdf, pdfview, officeview, epubview, audio, soundtools, recorder, tts, videostudio, gif, framegrab, sleep, csv, diff, encode, hash, zip, archive, metascrub, filetools, dupfinder, hashbatch, spreadsheet, todo, json, jsontots, csstools, pxrem, jwt, uuid, cron, metatags, ogpreview, emoji, lorem, picker, n2w, fakedata, wordfreq, stats, typingtest, calculator, convertunits, datecalc, duedate, timezone, quadratic, percentage, fraction, loan, bmi, orm, pace, salary, fuelcost, grade, timer, screenlight, videotoaudio, videomute, videospeed, videorotate, videocrop, videosizeresize, videofps, videojoin, videoreverse, videoloop, videosubtitles, framestovideo, videometadata, videowatermark, gifloop, xmlformat, yamlformat, tomlformat, jsontocsv, csvtojson, delimiterswap, jsonschema, jsondiff, sqlformat, capturegroups, markdowntable, relationaldata, duotone, posterize, vignette, filmgrain, autocrop, blurregion, imageblend, stickersheet, alttext, documentscanner, businesscard, whiteboardcapture) — the choices you last made: format, quality, units, toggles, sort orders. Files, audio, video and document contents are never in these keys, and the tools whose input is itself a secret keep nothing at all (password, encrypt, cipher, password strength, card validator; hash, encode, JWT, barcode and QR keep options only, never the payload). The Q5 tools join with their ids spelled the way their keys spell them: sow-ringtone-trimmer-settings-v1, sow-audio-normalizer-settings-v1, sow-audio-fade-settings-v1, sow-voice-changer-settings-v1, sow-spectrogram-settings-v1, sow-audio-visualizer-settings-v1, sow-voice-notes-settings-v1, sow-tts-export-settings-v1, sow-readability-settings-v1, sow-overlap-check-settings-v1, sow-accent-remover-settings-v1, sow-char-counter-settings-v1, sow-hashtag-generator-settings-v1, sow-hashtag-remover-settings-v1, sow-emoji-translator-settings-v1, sow-unicode-inspector-settings-v1, sow-review-check-settings-v1, sow-batch-resize-settings-v1, sow-batch-convert-settings-v1 and sow-exif-studio-settings-v1 — again control choices only; the audio, batch and EXIF tools never place a file, a waveform or a transcript in these keys. The Q6 tools continue the list: sow-barcode-reader-settings-v1, sow-gtin-check-settings-v1, sow-datamatrix-settings-v1, sow-aztec-settings-v1, sow-url-encode-settings-v1, sow-html-entities-settings-v1, sow-epoch-settings-v1, sow-recipe-units-settings-v1, sow-case-convert-settings-v1, sow-coords-settings-v1, sow-totp-settings-v1, sow-hmac-signer-settings-v1, sow-shamir-settings-v1, sow-hex-view-settings-v1, sow-font-view-settings-v1, sow-log-view-settings-v1, sow-svg-view-settings-v1, sow-eml-view-settings-v1 and sow-midi-view-settings-v1 — control choices only, and the crypto ones (2FA generator, HMAC signer, secret split) keep just the numeric defaults like digits and share counts, never a secret, a key or a share; steganography keeps nothing at all. The Q7 batch adds exactly one key — sow-pdf-page-numbers-settings-v1, the stamp panel’s remembered choices — and its other five tools (PDF Metadata, Roman Numerals, Transfer Time, Screen Info, Color Blind Simulator) keep no key at all: the two PDF tools never place a file or a dictionary value in storage, Screen Info reads and shows and forgets, and the Roman and transfer math is transient by design. The Q8 batch adds five keys, none of them a payload: the three label-code studios (Code 39, ITF-14 Carton Code, UPC-A Studio) remember only their panel choices under sow-code39-settings-v1, sow-itf14-settings-v1 and sow-upc-settings-v1 — the label or digits being encoded are never written to storage — and the two paperwork generators autosave their document drafts under sow-receipt-v1 and sow-po-v1, the same draft pattern as the invoice; the Break-even Calculator keeps no key at all and its fields reset on reload.',
+            'Every instant tool keeps its control panel under sow-<tool>-settings-v1 (image, watermark, meme, favicon, signature, palette, bgremove, upscale, svgconvert, color, barcode, qr, ocr, pdf, compresspdf, pdftoimage, pdftext, imagestopdf, pdfview, officeview, epubview, audio, soundtools, recorder, tts, videostudio, gif, framegrab, sleep, csv, diff, encode, hash, zip, archive, metascrub, filetools, dupfinder, hashbatch, spreadsheet, todo, json, jsontots, csstools, pxrem, jwt, uuid, cron, metatags, ogpreview, emoji, lorem, picker, n2w, fakedata, wordfreq, stats, typingtest, calculator, convertunits, datecalc, duedate, timezone, quadratic, percentage, fraction, loan, bmi, orm, pace, salary, fuelcost, grade, timer, screenlight, videotoaudio, videomute, videospeed, videorotate, videocrop, videosizeresize, videofps, videojoin, videoreverse, videoloop, videosubtitles, framestovideo, videometadata, videowatermark, gifloop, xmlformat, yamlformat, tomlformat, jsontocsv, csvtojson, delimiterswap, jsonschema, jsondiff, sqlformat, capturegroups, markdowntable, relationaldata, duotone, posterize, vignette, filmgrain, autocrop, blurregion, imageblend, stickersheet, alttext, documentscanner, businesscard, whiteboardcapture), the choices you last made: format, quality, units, toggles, sort orders. Files, audio, video and document contents are never in these keys, and the tools whose input is itself a secret keep nothing at all (password, encrypt, cipher, password strength, card validator; hash, encode, JWT, barcode and QR keep options only, never the payload). The Q5 tools join with their ids spelled the way their keys spell them: sow-ringtone-trimmer-settings-v1, sow-audio-normalizer-settings-v1, sow-audio-fade-settings-v1, sow-voice-changer-settings-v1, sow-spectrogram-settings-v1, sow-audio-visualizer-settings-v1, sow-voice-notes-settings-v1, sow-tts-export-settings-v1, sow-readability-settings-v1, sow-overlap-check-settings-v1, sow-accent-remover-settings-v1, sow-char-counter-settings-v1, sow-hashtag-generator-settings-v1, sow-hashtag-remover-settings-v1, sow-emoji-translator-settings-v1, sow-unicode-inspector-settings-v1, sow-review-check-settings-v1, sow-batch-resize-settings-v1, sow-batch-convert-settings-v1 and sow-exif-studio-settings-v1, again control choices only; the audio, batch and EXIF tools never place a file, a waveform or a transcript in these keys. The Q6 tools continue the list: sow-barcode-reader-settings-v1, sow-gtin-check-settings-v1, sow-datamatrix-settings-v1, sow-aztec-settings-v1, sow-url-encode-settings-v1, sow-html-entities-settings-v1, sow-epoch-settings-v1, sow-recipe-units-settings-v1, sow-case-convert-settings-v1, sow-coords-settings-v1, sow-totp-settings-v1, sow-hmac-signer-settings-v1, sow-shamir-settings-v1, sow-hex-view-settings-v1, sow-font-view-settings-v1, sow-log-view-settings-v1, sow-svg-view-settings-v1, sow-eml-view-settings-v1 and sow-midi-view-settings-v1, control choices only, and the crypto ones (2FA generator, HMAC signer, secret split) keep just the numeric defaults like digits and share counts, never a secret, a key or a share; steganography keeps nothing at all. The Q7 batch adds exactly one key (sow-pdf-page-numbers-settings-v1, the stamp panel’s remembered choices) and its other five tools (PDF Metadata, Roman Numerals, Transfer Time, Screen Info, Color Blind Simulator) keep no key at all: the two PDF tools never place a file or a dictionary value in storage, Screen Info reads and shows and forgets, and the Roman and transfer math is transient by design. The Q8 batch adds five keys, none of them a payload: the three label-code studios (Code 39, ITF-14 Carton Code, UPC-A Studio) remember only their panel choices under sow-code39-settings-v1, sow-itf14-settings-v1 and sow-upc-settings-v1, the label or digits being encoded are never written to storage, and the two paperwork generators autosave their document drafts under sow-receipt-v1 and sow-po-v1, the same draft pattern as the invoice; the Break-even Calculator keeps no key at all and its fields reset on reload.',
           ].map(keyed)}
         />
         </div>
@@ -293,12 +293,12 @@ export function PrivacyView() {
             'theme: your light or dark choice, written by the theme library.',
             'sow.pwa.dismissedUntil: when you dismissed the install prompt, so it stops asking.',
             'sow.rating.v1: the rating you leave on the Rate page; it lives in this browser only.',
-            'sow-speed-units-v1: your Mbps / MB/s display choice for the speed test — a preference, not content.',
-            'sow-speed-history-v1: your last five completed speed-test runs — the download and upload numbers and when they ran — so the history list survives a reload. Measured numbers only, and no server copy.',
+            'sow-speed-units-v1: your Mbps / MB/s display choice for the speed test, a preference, not content.',
+            'sow-speed-history-v1: your last five completed speed-test runs (the download and upload numbers and when they ran), so the history list survives a reload. Measured numbers only, and no server copy.',
             'sow-arcade-snake-best and sow-arcade-flappy-best: your best scores in the Mini Arcade games (Snake and Flappy), kept on this device. sow-arcade-settings-v1: your picker preferences (last game and speed) used only when a game link has no deep link of its own.',
-            'sow-api-tester-history-v1: the last 10 requests you sent from the API tester — method, URL, headers, body and the status each got — so the history list survives a reload. The request itself goes straight from your browser to the API you are testing; only this history copy stays on the device.',
+            'sow-api-tester-history-v1: the last 10 requests you sent from the API tester (method, URL, headers, body and the status each got), so the history list survives a reload. The request itself goes straight from your browser to the API you are testing; only this history copy stays on the device.',
             'sow.tools.recent.v1 and sow.tools.pinned.v1: the tools you have opened and the ones you starred, capped at 12 each, shown as Recently used and Pinned tools on Discover. A list of tool names, nothing else.',
-            'sow.language.v1: your interface-language choice (English or the machine-drafted Hindi), so the site opens in it again. A single word — nothing you type on any page is in this key, and the translation status is disclosed wherever the language is shown.',
+            'sow.language.v1: your interface-language choice (English or the machine-drafted Hindi), so the site opens in it again. A single word. Nothing you type on any page is in this key, and the translation status is disclosed wherever the language is shown.',
             'sow-ai-usage-v1: the on-device tally of your AI runs that draws the free daily quota meter. It is a local count, not a server record.',
           ].map(keyed)}
         />
@@ -312,10 +312,10 @@ export function PrivacyView() {
           your browser data. Three sessionStorage keys, all temporary:
           sow.client.id holds a random per-tab identifier so items inside a
           session can be labeled “mine”, sow.report.tool.v1 carries the tool
-          name once — from a tool page’s report link into the request form —
+          name once (from a tool page’s report link into the request form)
           and is removed the moment it is read, and sow-pw-handoff passes a
-          freshly generated password once — from the strength checker to the
-          password generator — and is removed as soon as it is read. All
+          freshly generated password once (from the strength checker to the
+          password generator) and is removed as soon as it is read. All
           three vanish when the tab closes. Clearing your
           browser’s site data removes every item above in one step.`)}
         </ProseP>
@@ -324,18 +324,18 @@ export function PrivacyView() {
           (an installed app on Android or Chromium desktop) and the PWA file
           launch place files in a short-lived service-worker cache slot
           (sow-share-inbox-v1) until the Share tab or the matching tool claims
-          them — the slot is deleted the moment it is read, and nothing in it
+          them. The slot is deleted the moment it is read, and nothing in it
           ever reaches a server. “Continue on your phone” on a tool page works
           in two layers: the QR by itself carries the tool address only, so a
           plain scan crosses no server at all; if you also choose to send the
-          current file, it travels the same ephemeral room memory Drop uses —
+          current file, it travels the same ephemeral room memory Drop uses:
           the relay holds the chunks in RAM until the transfer lands or the
           room expires (24 h at the most), writes nothing to disk, and the
           tool page states the 50 MB cap in the same breath. The room-state
           export (“export room state” in a canvas, notes or code session) is
           the opposite of an upload: the session’s strokes, notes or code are
           handed to you as one .sowroom.json file on your device, and opening
-          it later replays them through the normal protocol — the relay only
+          it later replays them through the normal protocol. The relay only
           ever sees what a live session already saw.`)}
         </ProseP>
       </div>
@@ -345,7 +345,7 @@ export function PrivacyView() {
         {/* keep in sync with VERSION in public/sw.js */}
         <ProseP className="max-w-[70ch]">
           In production builds the site registers a service worker (the shell
-          cache is versioned — v26 as of this writing; the current value is
+          cache is versioned: v26 as of this writing; the current value is
           always at the top of public/sw.js) to make the product work
           offline. It precaches the
           app shell, the ten most-used instant tool pages and the immutable build assets
@@ -375,7 +375,7 @@ export function PrivacyView() {
             'Speed test: talks to Cloudflare’s public measurement endpoints at speed.cloudflare.com, because throughput cannot be measured without moving bytes. No ShareOnWeb server is involved and no result is stored.',
             'Calls and screen sharing: your browser contacts Google’s public STUN servers to discover a network path, so your IP address is visible to that service during setup. The media itself is DTLS-encrypted by the browser.',
             'Live caption translation in a session: caption text, in capped batches, is sent to the ShareOnWeb server and forwarded to an AI translation model, then returned to the session. Nothing is stored by that route.',
-            'The AI tools (summarizer, chat-with-pdf, email assistant, meeting notes, translator, grammar studio, flashcards, quiz and math): the text you provide — or the text extracted locally from your file — is sent once to the AI provider behind the gateway to build the answer. The providers under the hood are Inception Labs and Google’s Gemini API; the answer and the input are not stored, and the free quota is counted by a per-IP counter, not a profile.',
+            'The AI tools (summarizer, chat-with-pdf, email assistant, meeting notes, translator, grammar studio, flashcards, quiz and math): the text you provide, or the text extracted locally from your file, is sent once to the AI provider behind the gateway to build the answer. The providers under the hood are Inception Labs and Google’s Gemini API; the answer and the input are not stored, and the free quota is counted by a per-IP counter, not a profile.',
             'Open Graph Preview: the URL you paste is fetched once by the ShareOnWeb server (browsers cannot read cross-origin pages), so the target site sees a request from the server, not from you. Only the response’s meta tags are read; nothing is logged or stored.',
             'Hosting: the website runs on Vercel and the relay on its own hosted infrastructure. As with any hosted website, those providers may keep standard request logs. The site sends nothing to any analytics service, so such logs are the only record that a visit happened.',
             'Search consoles: the page head carries Google and Bing site-verification meta tags. They prove to those consoles that the site owner controls the domain; they are plain meta tags, not cookies and not tracking.',
@@ -413,7 +413,7 @@ export function PrivacyView() {
             'Clear your browser’s site data to remove every localStorage key listed in section 6 at once; the My Sessions page also has its own control for clearing your recent list.',
             'Close a session to end it immediately, or simply let it expire within 24 hours.',
             'Clear the display name from the session view if you no longer want it stored.',
-            'Use the tools knowing almost every instant one sends nothing, and read a tool’s own page when it discloses a network touchpoint — the AI tools and the link previewer are the ones that do.',
+            'Use the tools knowing almost every instant one sends nothing, and read a tool’s own page when it discloses a network touchpoint. The AI tools and the link previewer are the ones that do.',
           ]}
         />
         </div>
@@ -485,7 +485,7 @@ export function PrivacyView() {
         <ProseP className="max-w-[70ch]">
           The main safeguard is minimization: almost every instant tool sends
           nothing at all, and the few server-assisted ones send only what their page
-          names — the AI tools’ extracted text and the link previewer’s URL — with
+          names, the AI tools’ extracted text and the link previewer’s URL, with
           nothing stored. Live session data is limited to what section 5 lists and
           expires within 24 hours. By design there is very little to transfer.
         </ProseP>

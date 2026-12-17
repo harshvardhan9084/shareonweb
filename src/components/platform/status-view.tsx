@@ -152,19 +152,21 @@ function PerfGateRows({ report }: { report: PerfGateReport }) {
         />
         <div className="min-w-0">
           <p className="text-sm font-medium">
-            Performance gate — {counts.pass} of {counts.pass + counts.fail} gates passed
+            Performance gate: {counts.pass} of {counts.pass + counts.fail} gates passed
             {counts.skip > 0 && `, ${counts.skip} not measured`}
           </p>
           <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
             Measured {measured} on the dev server
             {report.commit ? (
               <>
-                {' '}· commit <span className="font-mono text-xs">{report.commit}</span>
+                {', commit '}
+                <span className="font-mono text-xs">{report.commit}</span>
               </>
             ) : (
-              ' · commit unknown'
+              ', commit unknown'
             )}
-            {' '}· mode <span className="font-mono text-xs">{report.mode}</span>.
+            {', mode '}
+            <span className="font-mono text-xs">{report.mode}</span>.
           </p>
         </div>
       </li>
@@ -180,7 +182,7 @@ function PerfGateRows({ report }: { report: PerfGateReport }) {
             <div className="min-w-0">
               <p className="text-sm">
                 <span className="font-medium">{r.tool}</span>
-                <span className="text-muted-foreground"> · {r.metric} — {perfValue(r)}</span>
+                <span className="text-muted-foreground"> · {r.metric}: {perfValue(r)}</span>
                 {r.threshold && (
                   <span className="text-muted-foreground"> · limit {r.threshold}</span>
                 )}
@@ -269,9 +271,9 @@ export function StatusView() {
             aria-hidden="true"
           />
           <div className="min-w-0">
-            <p className="text-sm font-medium">Relay — not configured</p>
+            <p className="text-sm font-medium">Relay: not configured</p>
             <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
-              This deployment runs the fallback registry — live sessions may not
+              This deployment runs the fallback registry. Live sessions may not
               register. The app itself still works; instant tools are unaffected.
             </p>
           </div>
@@ -287,7 +289,7 @@ export function StatusView() {
             aria-hidden="true"
           />
           <div className="min-w-0">
-            <p className="text-sm font-medium">Relay — checking…</p>
+            <p className="text-sm font-medium">Relay: checking…</p>
             <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
               Probing the relay’s own /health endpoint at{' '}
               <span className="font-mono text-xs">{host ?? 'the configured origin'}</span> (up to
@@ -305,12 +307,12 @@ export function StatusView() {
             aria-hidden="true"
           />
           <div className="min-w-0">
-            <p className="text-sm font-medium">Relay — reachable</p>
+            <p className="text-sm font-medium">Relay: reachable</p>
             <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
               Verified for real: your browser probed the relay’s own /health endpoint at{' '}
               <span className="font-mono text-xs">{host ?? 'the configured origin'}</span> and the
               relay answered. Cross-origin answers are opaque to a page, so this checks that the
-              relay is up — not every room feature. Room state lives only for the session’s life,
+              relay is up, not every room feature. Room state lives only for the session’s life,
               at most 24 hours.
             </p>
           </div>
@@ -324,12 +326,12 @@ export function StatusView() {
           aria-hidden="true"
         />
         <div className="min-w-0">
-          <p className="text-sm font-medium">Relay — unreachable</p>
+          <p className="text-sm font-medium">Relay: unreachable</p>
           <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
             The relay at <span className="font-mono text-xs">{host ?? 'the configured origin'}</span>{' '}
             did not answer a /health request from this browser within 15 seconds, so new sessions
             may not register right now. Sessions already connected keep working, and a hosted
-            relay nobody has touched recently may simply be waking up — check again in a minute.
+            relay nobody has touched recently may simply be waking up. Check again in a minute.
           </p>
         </div>
       </li>
@@ -341,7 +343,7 @@ export function StatusView() {
       related={SITE_RELATED["status"]}
       eyebrow="Status"
       title="What your browser can verify right now"
-      description="There is no uptime monitor to page — so instead of pretending, this page runs real checks from your browser: it asks the same-origin config endpoint what relay this deployment uses, then probes that relay's own /health endpoint and labels each row by what actually answered."
+      description="There is no uptime monitor to page. So instead of pretending, this page runs real checks from your browser: it asks the same-origin config endpoint what relay this deployment uses, then probes that relay's own /health endpoint and labels each row by what actually answered."
     >
       <div className="space-y-4">
         <ProseH2>Live check</ProseH2>
@@ -353,7 +355,7 @@ export function StatusView() {
                 aria-hidden="true"
               />
               <div className="min-w-0">
-                <p className="text-sm font-medium">Instant tools — run on your device</p>
+                <p className="text-sm font-medium">Instant tools run on your device</p>
                 <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
                   They compute in your browser; the handful with a network step (the AI
                   gateway tools, the link previewer, background removal’s model fetch, the
@@ -381,7 +383,7 @@ export function StatusView() {
           {check.phase === 'error' && (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <CircleAlert className="size-4 shrink-0 text-destructive" aria-hidden="true" />
-              Could not reach the config endpoint from your browser — the site may
+              Could not reach the config endpoint from your browser. The site may
               be offline, or something between you and it blocked the request.
             </p>
           )}
@@ -414,7 +416,7 @@ export function StatusView() {
                 <div className="min-w-0">
                   <p className="text-sm font-medium">No performance run recorded</p>
                   <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
-                    No performance run has been recorded yet — the gate runs per release.
+                    No performance run has been recorded yet. The gate runs per release.
                     When one does, its verdict from the repo&rsquo;s{' '}
                     <span className="font-mono text-xs">public/perf-gate.json</span> shows here.
                   </p>
@@ -427,7 +429,7 @@ export function StatusView() {
         </div>
         <ProseP>
           These rows are lab measurements, recorded when a release is cut and stored in
-          this repo at <span className="font-mono text-xs">public/perf-gate.json</span> —
+          this repo at <span className="font-mono text-xs">public/perf-gate.json</span>,
           not live numbers from your device, and not a production benchmark. This
           deployment cannot produce a production build, so the gate measures the dev
           server the project is developed on. That mode is slower than production, which
@@ -445,7 +447,7 @@ export function StatusView() {
           broken: almost all instant tools never touch a server (the tool page
           names any exception), and existing sessions that
           are already connected keep working. The milliseconds shown are the rough
-          round-trip of the config request itself — a connectivity probe, not a
+          round-trip of the config request itself, a connectivity probe, not a
           benchmark. The relay row is verified against the relay itself: the page
           probes its /health endpoint the way a join would, from your browser.
         </ProseP>
@@ -459,7 +461,7 @@ export function StatusView() {
             </>,
             <>
               <Wifi className="mr-1 inline size-3.5 shrink-0 align-[-2px]" aria-hidden="true" />
-              Session relay: two requests — the config endpoint names the relay, then the
+              Session relay: two requests. The config endpoint names the relay, then the
               page probes that relay’s own /health endpoint directly from your browser and
               labels the row by what answered (the relay sends no CORS headers on /health, so
               the probe reads reachability, not the response body).
@@ -469,7 +471,7 @@ export function StatusView() {
       </div>
 
       <ProseMeta>
-        Uptime history is not tracked yet — no percentages here because none are
+        Uptime history is not tracked yet. No percentages here because none are
         measured. Sessions already in progress are unaffected by a later
         configuration change; the{' '}
         <a

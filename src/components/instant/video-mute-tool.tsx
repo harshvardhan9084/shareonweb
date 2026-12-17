@@ -96,7 +96,7 @@ export function VideoMuteTool() {
     if (!file || busy) return
     if (file.size > MAX_INPUT_BYTES) {
       setResult(null)
-      setError(`That video is ${formatBytes(file.size)} — ${MAX_INPUT_LINE}`)
+      setError(`That video is ${formatBytes(file.size)}; ${MAX_INPUT_LINE}`)
       return
     }
     setError('')
@@ -110,7 +110,7 @@ export function VideoMuteTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}. Reload the page and try again. The engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -135,7 +135,7 @@ export function VideoMuteTool() {
       setResult({
         blob: res.blob,
         filename: `${baseName(file)}.${ext}`,
-        note: `No re-encode — seconds not minutes, quality unchanged${stripExtra ? '; subtitle and data tracks dropped too' : ''}.`,
+        note: `No re-encode: seconds not minutes, quality unchanged${stripExtra ? '; subtitle and data tracks dropped too' : ''}.`,
       })
     } catch (e) {
       if (consumeCancelled()) {
@@ -194,7 +194,7 @@ export function VideoMuteTool() {
           )}
           {file && !busy && (
             <p className="text-xs text-muted-foreground">
-              Stream copy — the picture is never re-encoded, so a remux of a large file still finishes in seconds.
+              Stream copy. The picture is never re-encoded, so a remux of a large file still finishes in seconds.
             </p>
           )}
         </div>

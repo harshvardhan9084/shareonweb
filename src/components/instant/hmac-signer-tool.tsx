@@ -160,7 +160,7 @@ function base64Decode(raw: string, alphabet: string, name: string): DecodeOk | D
 function hexDecode(raw: string): DecodeOk | DecodeFail {
   const s = raw.replace(/\s+/g, '').toLowerCase()
   if (s.length === 0) return { ok: false, error: 'hex: empty input' }
-  if (s.length % 2 !== 0) return { ok: false, error: 'hex: odd length — hex needs two characters per byte' }
+  if (s.length % 2 !== 0) return { ok: false, error: 'hex: odd length; hex needs two characters per byte' }
   const out = new Uint8Array(s.length / 2)
   for (let i = 0; i < s.length; i++) {
     const v = parseInt(s[i], 16)
@@ -208,14 +208,14 @@ function detectKeyEncoding(raw: string): KeyDetection {
     return { encoding: 'base64url', reason: 'the - _ characters only exist in the Base64url alphabet' }
   }
   if (new RegExp(`^[${B64_STD}]+$`).test(s) && s.length >= 20 && s.length % 4 === 0 && hasDigitOrMark) {
-    return { encoding: 'base64', reason: 'long enough, correct Base64 length, and shaped like it — override below if it is meant as text' }
+    return { encoding: 'base64', reason: 'long enough, correct Base64 length, and shaped like it; override below if it is meant as text' }
   }
   if (new RegExp(`^[${B64_URL}]+$`).test(s) && s.length >= 20 && s.length % 4 !== 1 && hasDigitOrMark) {
-    return { encoding: 'base64url', reason: 'long enough and shaped like Base64url — override below if it is meant as text' }
+    return { encoding: 'base64url', reason: 'long enough and shaped like Base64url; override below if it is meant as text' }
   }
   return {
     encoding: 'utf-8',
-    reason: 'no hex or Base64 shape — read as plain UTF-8 text (this is what RFC 4231 key strings like “Jefe” mean)',
+    reason: 'no hex or Base64 shape, read as plain UTF-8 text (this is what RFC 4231 key strings like “Jefe” mean)',
   }
 }
 
@@ -353,7 +353,7 @@ export function HmacSignerTool() {
     if (urlTry.ok) return urlTry
     const stdTry = base64Decode(s, B64_STD, 'Base64')
     if (stdTry.ok) return stdTry
-    return { ok: false, error: 'not recognizable as hex, Base64 or Base64url — check what your API returned' }
+    return { ok: false, error: 'not recognizable as hex, Base64 or Base64url; check what your API returned' }
   }, [expected])
 
   const comparison = useMemo<{ verdict: 'match' | 'mismatch'; note: string } | null>(() => {
@@ -367,11 +367,11 @@ export function HmacSignerTool() {
     const n = Math.max(a.length, b.length)
     for (let i = 0; i < n; i++) diff |= (a[i] ?? 0) ^ (b[i] ?? 0)
     return diff === 0
-      ? { verdict: 'match', note: `Compared ${b.length} expected bytes against a ${a.length}-byte digest — every byte agreed.` }
+      ? { verdict: 'match', note: `Compared ${b.length} expected bytes against a ${a.length}-byte digest: every byte agreed.` }
       : {
           verdict: 'mismatch',
           note: `Digest is ${a.length} bytes, expected value is ${b.length} byte${b.length === 1 ? '' : 's'}${
-            a.length !== b.length ? ' — lengths already differ' : ' — same length, different bytes'
+            a.length !== b.length ? ' (lengths already differ)' : ' (same length, different bytes)'
           }. Wrong key, wrong hash, or the message changed in transit: a trailing newline is the classic culprit (check the byte counts).`,
         }
   }, [digests, expectedBytes])
@@ -417,7 +417,7 @@ export function HmacSignerTool() {
           data-testid="hmac-message"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="The exact bytes your API signs — including any newlines"
+          placeholder="The exact bytes your API signs, including any newlines"
           className="mt-2 min-h-24 max-h-56 overflow-y-auto font-mono text-sm"
           spellCheck={false}
         />
@@ -428,8 +428,8 @@ export function HmacSignerTool() {
           </span>
           <span className="text-xs text-muted-foreground">
             {settings.treatAsSecret
-              ? 'On — the stored draft is deleted and typing stays in memory only.'
-              : 'Off — the message drafts to this browser so a reload keeps it.'}
+              ? 'On: the stored draft is deleted and typing stays in memory only.'
+              : 'Off: the message drafts to this browser so a reload keeps it.'}
           </span>
         </div>
 
@@ -456,7 +456,7 @@ export function HmacSignerTool() {
             type={keyVisible ? 'text' : 'password'}
             value={keyText}
             onChange={(e) => setKeyText(e.target.value)}
-            placeholder="Hex, Base64, Base64url or plain text — detected below"
+            placeholder="Hex, Base64, Base64url or plain text, detected below"
             className="mt-2 font-mono"
             autoComplete="off"
             spellCheck={false}
@@ -466,7 +466,7 @@ export function HmacSignerTool() {
               <>
                 <p>
                   <Lock className="mr-1 inline size-3.5 align-[-2px]" aria-hidden="true" />
-                  Assumed <span className="font-medium text-foreground">{assumedEncoding === 'utf-8' ? 'UTF-8 text' : assumedEncoding}</span> — {keyDetection.reason}.
+                  Assumed <span className="font-medium text-foreground">{assumedEncoding === 'utf-8' ? 'UTF-8 text' : assumedEncoding}</span>; {keyDetection.reason}.
                 </p>
                 {keyDecode && !keyDecode.ok && (
                   <p role="alert" className="text-destructive">
@@ -495,7 +495,7 @@ export function HmacSignerTool() {
                 </div>
               </>
             ) : (
-              <p>The key is never saved — typed once, kept in this tab&rsquo;s memory.</p>
+              <p>The key is never saved: typed once, kept in this tab&rsquo;s memory.</p>
             )}
           </div>
         </div>
@@ -559,11 +559,11 @@ export function HmacSignerTool() {
         {!keyBytes ? (
           keyDecode && !keyDecode.ok ? (
             <p role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-              Fix the key first — {keyDecode.error}
+              Fix the key first: {keyDecode.error}
             </p>
           ) : (
-            <p className="mt-3 rounded-lg border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
-              Type a key — HMAC cannot run without one (WebCrypto rejects zero-length keys, as the
+            <p className="mt-3 bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+              Type a key; HMAC cannot run without one (WebCrypto rejects zero-length keys, as the
               RFC requires a key).
             </p>
           )
@@ -573,7 +573,7 @@ export function HmacSignerTool() {
           </p>
         ) : digests ? (
           <>
-            <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border bg-muted/40 p-3">
+            <div className="mt-3 flex items-center justify-between gap-3 bg-muted/40 p-3">
               <code data-testid="hmac-digest" className="min-w-0 flex-1 break-all font-mono text-sm" aria-label={`HMAC digest in ${settings.outputEncoding}`}>
                 {digests[settings.outputEncoding]}
               </code>
@@ -633,7 +633,7 @@ export function HmacSignerTool() {
 
       {/* compare card */}
       <div className="rounded-xl border bg-card p-4">
-        <Label htmlFor="hmac-compare">Expected digest — paste from your API docs</Label>
+        <Label htmlFor="hmac-compare">Expected digest (paste from your API docs)</Label>
         <Input
           id="hmac-compare"
           data-testid="hmac-compare"
@@ -665,17 +665,17 @@ export function HmacSignerTool() {
               <X className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             )}
             <span>
-              {comparison.verdict === 'match' ? 'Match — ' : 'No match — '}
+              {comparison.verdict === 'match' ? 'Match: ' : 'No match: '}
               <span className="font-normal">{comparison.note}</span>
             </span>
           </p>
         )}
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
           About constant time: this comparison folds every byte pair into one XOR accumulator
-          before a single boolean branch — it never bails out at the first differing byte. That is
+          before a single boolean branch; it never bails out at the first differing byte. That is
           better than a naive loop, but JavaScript strings and engine internals cannot guarantee
           true constant-time comparison. Treat this as a debugging convenience, not a
-          side-channel guarantee — cryptographic timing checks belong in the language&rsquo;s
+          side-channel guarantee; cryptographic timing checks belong in the language&rsquo;s
           native verify APIs.
         </p>
       </div>
@@ -684,7 +684,7 @@ export function HmacSignerTool() {
         <Button type="button" size="sm" variant="outline" data-testid="hmac-sample" onClick={loadSample}>
           <FlaskConical className="size-4" aria-hidden="true" /> Load the RFC 4231 test vector
         </Button>
-        <span className="text-xs text-muted-foreground">Fills key “Jefe” and the matching message — the digest computes live.</span>
+        <span className="text-xs text-muted-foreground">Fills key “Jefe” and the matching message; the digest computes live.</span>
       </div>
 
       <PrivacyStrip detail="Signing runs in this tab with WebCrypto. The key is never stored under any setting; the message drafts to this browser (sow-hmac-signer-message-v1) only while “treat as secret” is off, and flipping it on deletes that draft on the spot. Your hash, encoding and override choices persist (sow-hmac-signer-settings-v1)." />

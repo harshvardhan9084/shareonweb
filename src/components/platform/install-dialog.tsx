@@ -83,7 +83,7 @@ export function InstallDialog() {
         <span className="font-medium text-foreground">Add to Home Screen</span>.
       </StepRow>
       <StepRow n={3}>
-        Tap <span className="font-medium text-foreground">Add</span> — ShareOnWeb opens from its
+        Tap <span className="font-medium text-foreground">Add</span>. ShareOnWeb opens from its
         own icon, like an app.
       </StepRow>
     </ol>
@@ -98,11 +98,11 @@ export function InstallDialog() {
         <span className="font-medium text-foreground">
           Install app
         </span>{' '}
-        — on older Chrome it is called{' '}
-        <span className="font-medium text-foreground">Add to Home screen</span>.
+        (on older Chrome it is called{' '}
+        <span className="font-medium text-foreground">Add to Home screen</span>).
       </StepRow>
       <StepRow n={3}>
-        Confirm — ShareOnWeb opens from its own icon, like an app.
+        Confirm. ShareOnWeb opens from its own icon, like an app.
       </StepRow>
     </ol>
   ) : (
@@ -113,7 +113,7 @@ export function InstallDialog() {
       </StepRow>
       <StepRow n={2}>
         Click it and choose{' '}
-        <span className="font-medium text-foreground">Install</span> — or open the browser menu
+        <span className="font-medium text-foreground">Install</span>, or open the browser menu
         and pick <span className="font-medium text-foreground">Install ShareOnWeb</span>.
       </StepRow>
     </ol>
@@ -131,7 +131,7 @@ export function InstallDialog() {
           </DialogTitle>
           <DialogDescription>
             {installed
-              ? 'You are already running the installed app — it opens from its own icon.'
+              ? 'You are already running the installed app. It opens from its own icon.'
               : 'Put ShareOnWeb on your home screen: one tap to send files, share screens and meet, straight from its own icon.'}
           </DialogDescription>
         </DialogHeader>
@@ -141,7 +141,7 @@ export function InstallDialog() {
             {canInstall && (
               <Button size="lg" className="w-full gap-2" onClick={() => void onInstall()}>
                 <Download className="size-4" aria-hidden="true" />
-                Install now — one tap
+                Install now (one tap)
               </Button>
             )}
 
@@ -149,7 +149,7 @@ export function InstallDialog() {
 
             <p className="flex items-start gap-2 rounded-lg bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
               <SquareArrowOutUpRight className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-              The installed app opens standalone — no browser bars — and every on-device tool
+              The installed app opens standalone (no browser bars) and every on-device tool
               keeps working with no connection. Nothing you do is ever uploaded.
             </p>
           </>

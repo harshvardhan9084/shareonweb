@@ -829,7 +829,7 @@ export function CaptionsPanel({
           {/* stage is always dark — bright shade, not the theme-dependent token */}
           {listening && (
             <span
-              className="inline-flex items-center gap-1.5 rounded-full bg-positive/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300"
+              className="inline-flex items-center gap-1.5 rounded-full bg-positive/15 px-2.5 py-0.5 text-[11px] font-medium text-positive"
               role="status"
             >
               <span className="relative flex size-2">
@@ -841,7 +841,7 @@ export function CaptionsPanel({
           )}
           {/* stage is always dark — bright shade, not the theme-dependent token */}
           {!supported && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-2.5 py-0.5 text-[11px] font-medium text-amber-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-2.5 py-0.5 text-[11px] font-medium text-warning">
               <MicOff className="size-3" aria-hidden="true" /> no speech engine, manual only
             </span>
           )}

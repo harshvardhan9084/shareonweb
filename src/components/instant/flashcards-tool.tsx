@@ -176,7 +176,7 @@ export function FlashcardsTool() {
     try {
       const extracted = await notesToText(file)
       if (extracted.trim().length < 80) {
-        setReadError('That file carries too little text to study from — if it is a scan, run it through OCR Studio first.')
+        setReadError('That file carries too little text to study from; if it is a scan, run it through OCR Studio first.')
       } else {
         setDraft((d) => ({ ...d, text: extracted.slice(0, MAX_CHARS) }))
       }
@@ -263,7 +263,7 @@ export function FlashcardsTool() {
           accept=".txt,.md,.docx,.pdf"
           multiple={false}
           title="Drop your notes (TXT, MD, DOCX, PDF)"
-          hint="or paste the study material below — the file is read on this device first"
+          hint="or paste the study material below; the file is read on this device first"
         />
       </div>
       {reading && (
@@ -283,13 +283,13 @@ export function FlashcardsTool() {
             id="fc-in"
             value={text}
             onChange={(e) => setDraft((d) => ({ ...d, text: e.target.value }))}
-            placeholder="Paste a chapter, lecture notes, definitions, a formula sheet — anything you need to memorize"
+            placeholder="Paste a chapter, lecture notes, definitions, a formula sheet, anything you need to memorize"
             aria-label="Study material"
             className="mt-1.5 min-h-40 max-h-64 overflow-y-auto text-sm"
           />
           <p className={`mt-1 text-xs ${overCap ? 'text-destructive' : 'text-muted-foreground'}`}>
             {text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()} characters
-            {overCap ? ' — trim it down a little' : ''}
+            {overCap ? ', trim it down a little' : ''}
           </p>
         </div>
         <div>
@@ -335,7 +335,7 @@ export function FlashcardsTool() {
               className="h-11 gap-2"
               onClick={shuffle}
               data-testid="flash-shuffle"
-              aria-label="Shuffle the display order — the deck itself stays in its generated order"
+              aria-label="Shuffle the display order; the deck itself stays in its generated order"
             >
               <Shuffle className="size-4" aria-hidden="true" /> Shuffle
             </Button>
@@ -345,7 +345,7 @@ export function FlashcardsTool() {
               onClick={() => setStudyOn((v) => !v)}
               aria-pressed={studyOn}
               data-testid="flash-study-toggle"
-              aria-label="Toggle known/again study sorting — Again re-queues a card to the end, Known retires it"
+              aria-label="Toggle known/again study sorting: Again re-queues a card to the end, Known retires it"
             >
               <ListChecks className="size-4" aria-hidden="true" /> Known/again sort
             </Button>
@@ -378,7 +378,7 @@ export function FlashcardsTool() {
         <div className="mt-4 rounded-lg border border-dashed bg-card p-4">
           <p className="text-sm font-medium">The model did not return clean cards this time.</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            This is the raw output — press the button again for another take. Nothing was lost.
+            This is the raw output; press the button again for another take. Nothing was lost.
           </p>
           <pre
             tabIndex={0}
@@ -398,7 +398,7 @@ export function FlashcardsTool() {
             <div className="flex items-center gap-2">
               {studyOn && (
                 <p className="text-xs font-medium tabular-nums text-muted-foreground" role="status" aria-live="polite">
-                  Known {known.size} · Again {againActive} · Left {leftCount}
+                  Known {known.size}, Again {againActive}, Left {leftCount}
                 </p>
               )}
               {sortTouched && (
@@ -429,7 +429,7 @@ export function FlashcardsTool() {
           <AiModelLine model={meta?.model} provider={meta?.provider} />
           {studyOn && (
             <p className="mt-1 text-xs text-muted-foreground">
-              Mark cards as you go — “Again” sends a card to the end of the deck for another pass, “Known” retires it.
+              Mark cards as you go: “Again” sends a card to the end of the deck for another pass, “Known” retires it.
               This sorting lives in this tab only: it resets on reload and the deck itself is untouched.
             </p>
           )}
@@ -438,7 +438,7 @@ export function FlashcardsTool() {
               className="mt-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-400"
               role="status"
             >
-              Round complete — every card marked known. Reset sorting to run the deck again.
+              Round complete; every card marked known. Reset sorting to run the deck again.
             </p>
           )}
 
@@ -459,7 +459,7 @@ export function FlashcardsTool() {
                       style={{ transform: show ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
                     >
                       <div className="col-start-1 row-start-1 min-h-32 p-4 [backface-visibility:hidden]">
-                        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                        <span className="text-xs font-semibold text-muted-foreground">
                           Question · card {idx + 1}
                         </span>
                         <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed">{card.q}</p>
@@ -468,7 +468,7 @@ export function FlashcardsTool() {
                         className="col-start-1 row-start-1 min-h-32 rounded-xl bg-accent/50 p-4 [backface-visibility:hidden]"
                         style={{ transform: 'rotateY(180deg)' }}
                       >
-                        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                        <span className="text-xs font-semibold text-muted-foreground">
                           Answer · card {idx + 1}
                         </span>
                         <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed">{card.a}</p>
@@ -486,7 +486,7 @@ export function FlashcardsTool() {
                         })
                       }
                       aria-pressed={show}
-                      aria-label={`Card ${idx + 1}: ${show ? 'showing the answer — activate to flip back to the question' : 'showing the question — activate to flip to the answer'}`}
+                      aria-label={`Card ${idx + 1}: ${show ? 'showing the answer (activate to flip back to the question)' : 'showing the question (activate to flip to the answer)'}`}
                       className="absolute inset-0 z-10 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     />
                   </div>
@@ -535,7 +535,7 @@ export function FlashcardsTool() {
       )}
 
       <AiNotice />
-      <PrivacyStrip detail="Only the study text travels, once, to the AI gateway to generate the cards — it is never stored on any server, and the file you drop is read entirely in this browser. What does persist is a draft in this browser's localStorage (key sow-flashcards-v1): the material, the card count and the generated deck survive a reload, stay on this device, and Clear all wipes them; Load sample restores the demo deck. Shuffle and the known/again marks are session-only display state and are never saved. Export the CSV to keep the deck in Anki or anywhere else." />
+      <PrivacyStrip detail="Only the study text travels, once, to the AI gateway to generate the cards; it is never stored on any server, and the file you drop is read entirely in this browser. What does persist is a draft in this browser's localStorage (key sow-flashcards-v1): the material, the card count and the generated deck survive a reload, stay on this device, and Clear all wipes them; Load sample restores the demo deck. Shuffle and the known/again marks are session-only display state and are never saved. Export the CSV to keep the deck in Anki or anywhere else." />
     </div>
   )
 }

@@ -141,7 +141,7 @@ export function QuizGeneratorTool() {
     try {
       const extracted = await notesToText(file)
       if (extracted.trim().length < 80) {
-        setReadError('That file carries too little text to quiz from — if it is a scan, run it through OCR Studio first.')
+        setReadError('That file carries too little text to quiz from; if it is a scan, run it through OCR Studio first.')
       } else {
         setDraft((d) => ({ ...d, text: extracted.slice(0, MAX_CHARS) }))
       }
@@ -213,10 +213,10 @@ export function QuizGeneratorTool() {
           option marked, one-line explanation */}
       {questions.length > 0 && (
         <div id="quiz-key-sheet" className="bg-white p-6 text-[#111827]" style={{ colorScheme: 'light' }}>
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">Quiz answer key</p>
+          <p className="text-[11px] font-semibold text-[#6b7280]">Quiz answer key</p>
           <p className="mt-0.5 text-lg font-bold">{questions.length} questions · correct options marked</p>
           <p className="mt-1 text-xs text-[#6b7280]">
-            Generated in ShareOnWeb from your own notes — this key is for the person marking the quiz, not the one
+            Generated in ShareOnWeb from your own notes. This key is for the person marking the quiz, not the one
             taking it. Saving as PDF is handled by your browser's print dialog.
           </p>
           <ol className="mt-4 space-y-3 text-[13px] leading-relaxed">
@@ -245,7 +245,7 @@ export function QuizGeneratorTool() {
           accept=".txt,.md,.docx,.pdf"
           multiple={false}
           title="Drop your notes (TXT, MD, DOCX, PDF)"
-          hint="or paste the study material below — the file is read on this device first"
+          hint="or paste the study material below; the file is read on this device first"
         />
       </div>
       {reading && (
@@ -268,13 +268,13 @@ export function QuizGeneratorTool() {
               const v = e.target.value
               setDraft((d) => ({ ...d, text: v }))
             }}
-            placeholder="Paste a chapter, lecture notes, definitions — the material the quiz should come from"
+            placeholder="Paste a chapter, lecture notes, definitions, the material the quiz should come from"
             aria-label="Study material"
             className="mt-1.5 min-h-40 max-h-64 overflow-y-auto text-sm"
           />
           <p className={`mt-1 text-xs ${overCap ? 'text-destructive' : 'text-muted-foreground'}`}>
             {text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()} characters
-            {overCap ? ' — trim it down a little' : ''}
+            {overCap ? ', trim it down a little' : ''}
           </p>
         </div>
         <div>
@@ -318,7 +318,7 @@ export function QuizGeneratorTool() {
           variant="outline"
           size="sm"
           onClick={clearAll}
-          aria-label="Clear all — reset the material and remove the saved quiz, picks and score"
+          aria-label="Clear all: reset the material and remove the saved quiz, picks and score"
         >
           <Eraser className="size-3.5" aria-hidden="true" /> Clear all
         </Button>
@@ -342,7 +342,7 @@ export function QuizGeneratorTool() {
             className="h-11 gap-2"
             onClick={() => window.print()}
             data-testid="quiz-print-key"
-            aria-label="Open the browser print dialog with a clean answer key — saving as PDF is handled there"
+            aria-label="Open the browser print dialog with a clean answer key; saving as PDF is handled there"
           >
             <Printer className="size-4" aria-hidden="true" /> Print answer key
           </Button>
@@ -354,7 +354,7 @@ export function QuizGeneratorTool() {
         <div className="mt-4 rounded-lg border border-dashed bg-card p-4">
           <p className="text-sm font-medium">The model did not return a clean quiz this time.</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            This is the raw output — press the button again for another take. Nothing was lost.
+            This is the raw output. Press the button again for another take. Nothing was lost.
           </p>
           <pre tabIndex={0} aria-label="Raw model output, scrollable" className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-md bg-muted/40 p-3 text-xs">
             {raw}
@@ -375,10 +375,10 @@ export function QuizGeneratorTool() {
         >
           Score: {score} / {questions.length}
           {score === questions.length
-            ? ' — clean sweep.'
+            ? ' Clean sweep.'
             : score / Math.max(questions.length, 1) >= 0.6
-              ? ' — solid. Read the explanations for the misses.'
-              : ' — read the explanations below, then re-study the weak parts.'}
+              ? ' Solid. Read the explanations for the misses.'
+              : ' Read the explanations below, then re-study the weak parts.'}
         </div>
       )}
 
@@ -428,7 +428,7 @@ export function QuizGeneratorTool() {
                 </div>
                 {submitted && (
                   <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                    {pick === null && 'Not answered — ' }
+                    {pick === null && 'Not answered. '}
                     {q.explain}
                   </p>
                 )}
@@ -440,7 +440,7 @@ export function QuizGeneratorTool() {
       {questions.length > 0 && <AiModelLine model={meta?.model} provider={meta?.provider} />}
 
       <AiNotice />
-      <PrivacyStrip detail="Your input and the last result autosave to this browser's localStorage (key sow-quiz-generator-v1) so a reload does not lose them — Clear all wipes both, quiz picks and score included. Your notes travel to the AI provider once to become questions — the answers make one stop at ShareOnWeb's server on the way, and nothing is stored there. Export the CSV to carry the quiz into any quiz app." />
+      <PrivacyStrip detail="Your input and the last result autosave to this browser's localStorage (key sow-quiz-generator-v1) so a reload does not lose them; Clear all wipes both, quiz picks and score included. Your notes travel to the AI provider once to become questions; the answers make one stop at ShareOnWeb's server on the way, and nothing is stored there. Export the CSV to carry the quiz into any quiz app." />
     </div>
   )
 }

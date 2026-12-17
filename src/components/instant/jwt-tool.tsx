@@ -85,7 +85,7 @@ function b64urlToBytes(part: string, label: string): Uint8Array {
   }
   if (part.length % 4 === 1) {
     throw new Error(
-      `The ${label} part has ${part.length} characters — no valid base64url string can have that length.`,
+      `The ${label} part has ${part.length} characters; no valid base64url string can have that length.`,
     )
   }
   let s = part.replace(/-/g, '+').replace(/_/g, '/')
@@ -107,7 +107,7 @@ function strictUtf8(bytes: Uint8Array, label: string): string {
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
   } catch {
     throw new Error(
-      `The ${label} part decodes to bytes that are not valid UTF-8 — a JWT segment must be UTF-8 text.`,
+      `The ${label} part decodes to bytes that are not valid UTF-8, and a JWT segment must be UTF-8 text.`,
     )
   }
 }
@@ -144,7 +144,7 @@ function parseJsonObject(text: string, label: string): Record<string, unknown> {
   }
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error(
-      `The ${label} part decodes to ${describeJson(parsed)} — a JWT ${label} must be a JSON object.`,
+      `The ${label} part decodes to ${describeJson(parsed)}, but a JWT ${label} must be a JSON object.`,
     )
   }
   return parsed as Record<string, unknown>
@@ -225,14 +225,14 @@ function classifyAlg(alg: string | undefined): AlgInfo {
 // ---------------------------------------------------------------- claims + time
 
 const CLAIM_DOCS: Record<string, string> = {
-  iss: 'Issuer — who created and signed this token.',
-  sub: 'Subject — who or what this token is about.',
-  aud: 'Audience — who the token is meant for. A correct app refuses tokens whose audience is not itself.',
-  exp: 'Expiration — the second this token stops being valid, as seconds since 1970.',
-  nbf: 'Not before — the token is invalid until this second.',
-  iat: 'Issued at — when this token was minted. Informational on its own.',
-  jti: 'JWT ID — a unique id for this one token, used for tracking or revocation.',
-  scope: 'Scope — space-separated permissions some issuers embed (an OAuth 2.0 habit).',
+  iss: 'Issuer: who created and signed this token.',
+  sub: 'Subject: who or what this token is about.',
+  aud: 'Audience: who the token is meant for. A correct app refuses tokens whose audience is not itself.',
+  exp: 'Expiration: the second this token stops being valid, as seconds since 1970.',
+  nbf: 'Not before: the token is invalid until this second.',
+  iat: 'Issued at: when this token was minted. Informational on its own.',
+  jti: 'JWT ID: a unique id for this one token, used for tracking or revocation.',
+  scope: 'Scope: space-separated permissions some issuers embed (an OAuth 2.0 habit).',
 }
 
 function relTime(deltaMs: number): string {
@@ -280,18 +280,18 @@ function verdictOf(parsed: Parsed, now: number): ClaimVerdict {
     return { badge: 'EXPIRED', tone: 'amber', line: `Expired ${relTime(now - exp)} (at ${localDateTime(exp)}).` }
   }
   if (nbf !== null && now < nbf) {
-    return { badge: 'NOT YET VALID', tone: 'amber', line: `Not valid yet — activates ${relTime(nbf - now)} (at ${localDateTime(nbf)}).` }
+    return { badge: 'NOT YET VALID', tone: 'amber', line: `Not valid yet; activates ${relTime(nbf - now)} (at ${localDateTime(nbf)}).` }
   }
   if (exp !== null) {
-    return { badge: 'VALID', tone: 'emerald', line: `Valid for the next ${relTime(exp - now)} — until ${localDateTime(exp)}.` }
+    return { badge: 'VALID', tone: 'emerald', line: `Valid for the next ${relTime(exp - now)}, until ${localDateTime(exp)}.` }
   }
   if (nbf !== null) {
-    return { badge: 'VALID', tone: 'emerald', line: `Active since ${relTime(now - nbf)} — and nothing in the token says when it stops.` }
+    return { badge: 'VALID', tone: 'emerald', line: `Active since ${relTime(now - nbf)}, and nothing in the token says when it stops.` }
   }
   return {
     badge: 'NO EXPIRY CLAIM',
     tone: 'neutral',
-    line: 'No exp or nbf claim — the token never declares an end to its validity.',
+    line: 'No exp or nbf claim: the token never declares an end to its validity.',
   }
 }
 
@@ -308,11 +308,11 @@ function pickJwk(
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     return {
-      error: `The key field is not JSON — expected one JWK object or a JWKS document ({ "keys": [ … ] }). ${message}`,
+      error: `The key field is not JSON; expected one JWK object or a JWKS document ({ "keys": [ … ] }). ${message}`,
     }
   }
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return { error: 'The key field must be a JSON object — one JWK, or a JWKS document with a keys array.' }
+    return { error: 'The key field must be a JSON object: one JWK, or a JWKS document with a keys array.' }
   }
   const obj = parsed as Record<string, unknown>
 
@@ -341,9 +341,9 @@ function pickJwk(
   }
 
   const kty = jwk.kty
-  if (typeof kty !== 'string') return { error: 'The JWK has no kty field — it must be "RSA" or "EC" for public keys.' }
+  if (typeof kty !== 'string') return { error: 'The JWK has no kty field; it must be "RSA" or "EC" for public keys.' }
   if (kty === 'oct') {
-    return { error: 'This is a symmetric (oct) key. Paste it in the shared-secret field instead — HS* tokens verify with the secret itself.' }
+    return { error: 'This is a symmetric (oct) key. Paste it in the shared-secret field instead. HS* tokens verify with the secret itself.' }
   }
   if (info.family === 'rs' || info.family === 'ps') {
     if (kty !== 'RSA') return { error: `${info.name} tokens are signed with an RSA key, but this JWK says kty "${kty}".` }
@@ -446,9 +446,9 @@ function CopyChip({ text, label }: { text: string; label: string }) {
 function StatusBadge({ tone, children }: { tone: 'emerald' | 'amber' | 'neutral'; children: ReactNode }) {
   const cls =
     tone === 'emerald'
-      ? 'border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+      ? 'border-primary/40 bg-primary/10 text-primary'
       : tone === 'amber'
-        ? 'border-amber-600/40 bg-amber-500/10 text-amber-700 dark:text-amber-400'
+        ? 'border-warning/40 bg-warning/10 text-warning-foreground'
         : 'border-border bg-muted text-muted-foreground'
   return (
     <span className={cn('inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold', cls)}>
@@ -537,8 +537,8 @@ export function JwtTool() {
         kind: 'unsigned',
         message:
           info.family === 'none'
-            ? 'The header declares alg "none" — this token is unsigned. There is nothing to verify, and anyone can forge or alter its contents.'
-            : 'This token has no signature segment — nothing binds its contents to any key.',
+            ? 'The header declares alg "none": this token is unsigned. There is nothing to verify, and anyone can forge or alter its contents.'
+            : 'This token has no signature segment; nothing binds its contents to any key.',
       })
       return
     }
@@ -546,7 +546,7 @@ export function JwtTool() {
       setVerify({
         kind: 'unsupported',
         message: info.name
-          ? `This tool cannot verify alg "${info.name}" locally — some schemes (EdDSA/Ed25519, for example) are not in every browser's WebCrypto yet. Decoding above stays fully valid.`
+          ? `This tool cannot verify alg "${info.name}" locally; some schemes (EdDSA/Ed25519, for example) are not in every browser's WebCrypto yet. Decoding above stays fully valid.`
           : 'The header carries no alg claim, so there is no signature scheme to check.',
       })
       return
@@ -558,8 +558,8 @@ export function JwtTool() {
       setVerify({
         kind: 'no-key',
         message: isHmac
-          ? 'No secret given — paste the shared secret the issuer signs with to check the signature.'
-          : 'No public key given — asymmetric verification needs the issuer’s public key (JWK), usually published at a jwks_uri. This tool never fetches: paste it here.',
+          ? 'No secret given. Paste the shared secret the issuer signs with to check the signature.'
+          : 'No public key given. Asymmetric verification needs the issuer’s public key (JWK), usually published at a jwks_uri. This tool never fetches: paste it here.',
       })
       return
     }
@@ -614,8 +614,8 @@ export function JwtTool() {
               kind: 'verified',
               message:
                 isHmac
-                  ? `Signature verified — ${info.name} over header.payload with the pasted secret.`
-                  : `Signature verified — ${info.name} over header.payload with the pasted public key.`,
+                  ? `Signature verified: ${info.name} over header.payload with the pasted secret.`
+                  : `Signature verified: ${info.name} over header.payload with the pasted public key.`,
               note,
             })
           } else {
@@ -675,14 +675,14 @@ export function JwtTool() {
         id="jwt-token"
         value={tokenInput}
         onChange={(e) => setTokenInput(e.target.value)}
-        placeholder="Paste a JWT — eyJhbGciOi… (header.payload.signature)"
+        placeholder="Paste a JWT, e.g. eyJhbGciOi… (header.payload.signature)"
         className="mt-2 min-h-24 max-h-40 overflow-y-auto font-mono text-xs"
         spellCheck={false}
         aria-describedby="jwt-token-hint"
       />
       <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">{tokenInput.length.toLocaleString()} chars</p>
       <p id="jwt-token-hint" className="mt-1.5 text-xs text-muted-foreground">
-        Decoding is instant and local. Verification is optional — add a key below.
+        Decoding is instant and local. Verification is optional: add a key below.
       </p>
 
       <div className="mt-3 flex flex-wrap gap-2">
@@ -707,22 +707,22 @@ export function JwtTool() {
           {settings.showSegments && (
           <div className="mt-5">
             <div className="flex h-3 w-full gap-px overflow-hidden" aria-label="Token segments by size">
-              <span className="bg-emerald-500/80 dark:bg-emerald-600" style={{ flexGrow: segLens[0], flexBasis: 0 }} />
-              <span className="bg-amber-400/80 dark:bg-amber-500" style={{ flexGrow: segLens[1], flexBasis: 0 }} />
+              <span className="bg-primary/80 dark:bg-primary" style={{ flexGrow: segLens[0], flexBasis: 0 }} />
+              <span className="bg-warning/80" style={{ flexGrow: segLens[1], flexBasis: 0 }} />
               {parsed.token.signatureB64 ? (
-                <span className="bg-stone-400/80 dark:bg-stone-500" style={{ flexGrow: segLens[2], flexBasis: 0 }} />
+                <span className="bg-muted-foreground/80" style={{ flexGrow: segLens[2], flexBasis: 0 }} />
               ) : null}
             </div>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-emerald-500" aria-hidden="true" /> header · {segLens[0]} chars
+                <span className="size-2 rounded-full bg-primary" aria-hidden="true" /> header · {segLens[0]} chars
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-amber-400" aria-hidden="true" /> payload · {segLens[1]} chars
+                <span className="size-2 rounded-full bg-warning" aria-hidden="true" /> payload · {segLens[1]} chars
               </span>
               {parsed.token.signatureB64 ? (
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="size-2 rounded-full bg-stone-400" aria-hidden="true" /> signature · {segLens[2]} chars
+                  <span className="size-2 rounded-full bg-muted-foreground" aria-hidden="true" /> signature · {segLens[2]} chars
                 </span>
               ) : (
                 <span>no signature part</span>
@@ -733,9 +733,9 @@ export function JwtTool() {
 
           {/* ------------------------------------------------- alg, honestly */}
           {algInfo?.family === 'none' && (
-            <div role="alert" className="mt-4 rounded-lg border border-rose-500/40 bg-rose-500/5 px-3 py-2.5 text-sm text-rose-700 dark:text-rose-400">
+            <div role="alert" className="mt-4 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
               <p className="flex items-center gap-1.5 font-semibold">
-                <TriangleAlert className="size-4" aria-hidden="true" /> alg “none” — unsigned token, anyone can forge this
+                <TriangleAlert className="size-4" aria-hidden="true" /> alg “none”: unsigned token, anyone can forge this
               </p>
               <p className="mt-1 text-xs opacity-90">
                 No key protects these contents: changing the payload and keeping the header is enough to mint a new
@@ -745,21 +745,21 @@ export function JwtTool() {
           )}
           {algInfo?.family === 'hmac' && (
             <p className="mt-4 text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">{algInfo.name}</span> — symmetric: the same secret signs
+              <span className="font-medium text-foreground">{algInfo.name}</span> is symmetric: the same secret signs
               and verifies, so whoever holds it can mint tokens.
             </p>
           )}
           {(algInfo?.family === 'rs' || algInfo?.family === 'ps' || algInfo?.family === 'es') && (
             <p className="mt-4 text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">{algInfo.name}</span> — asymmetric: signed with the
+              <span className="font-medium text-foreground">{algInfo.name}</span> is asymmetric: signed with the
               issuer’s private key, verifiable with the public key alone{algInfo.family === 'ps' ? ' (RSA-PSS)' : ''}.
             </p>
           )}
           {algInfo?.family === 'unknown' && (
             <p className="mt-4 text-sm text-muted-foreground">
               {algInfo.name
-                ? <>Unrecognized alg <span className="font-mono text-foreground">{algInfo.name}</span> — decoded as text, but scheme-specific checks below are limited.</>
-                : 'The header has no alg claim — unusual, and nothing below the decode can be checked.'}
+                ? <>Unrecognized alg <span className="font-mono text-foreground">{algInfo.name}</span>: decoded as text, but scheme-specific checks below are limited.</>
+                : 'The header has no alg claim (unusual), and nothing below the decode can be checked.'}
             </p>
           )}
 
@@ -823,7 +823,7 @@ export function JwtTool() {
 
             <dl className="mt-3">
               {Object.entries(parsed.token.payload).map(([key, value]) => {
-                const doc = CLAIM_DOCS[key] ?? 'Custom claim — its meaning is defined by whoever issued the token.'
+                const doc = CLAIM_DOCS[key] ?? 'Custom claim: its meaning is defined by whoever issued the token.'
                 const isTime = (key === 'exp' || key === 'nbf' || key === 'iat') && typeof value === 'number' && Number.isFinite(value)
                 return (
                   <div key={key} className="flex flex-col gap-1 border-t py-2.5 sm:flex-row sm:gap-4">
@@ -832,7 +832,7 @@ export function JwtTool() {
                       <p className="font-mono text-xs break-words text-foreground">{claimValue(value)}</p>
                       {isTime && now !== null && (
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                          {localDateTime(value * 1000)} — {key === 'iat' ? `issued ${relTime(now - value * 1000)}` : relTime(value * 1000 - now)}
+                          {localDateTime(value * 1000)}, {key === 'iat' ? `issued ${relTime(now - value * 1000)}` : relTime(value * 1000 - now)}
                         </p>
                       )}
                       {settings.showClaimDocs && (
@@ -847,7 +847,7 @@ export function JwtTool() {
 
           {/* --------------------------------------------------- verify */}
           <section className="mt-6 border-t pt-5" aria-label="Local signature verification">
-            <h2 className="font-display text-base font-semibold tracking-[-0.02em]">Verify the signature — locally</h2>
+            <h2 className="font-display text-base font-semibold tracking-[-0.02em]">Verify the signature locally</h2>
 
             {needsSecret && (
               <div className="mt-3">
@@ -864,7 +864,7 @@ export function JwtTool() {
                   spellCheck={false}
                 />
                 <p className="mt-1.5 text-xs text-muted-foreground">
-                  {algInfo?.name} checks the signature with the same secret that created it. Treat it like a password —
+                  {algInfo?.name} checks the signature with the same secret that created it. Treat it like a password;
                   prefer test tokens, even in a fully local tool.
                 </p>
               </div>
@@ -874,18 +874,18 @@ export function JwtTool() {
               <div className="mt-3">
                 <div className="flex items-center gap-2">
                   <KeyRound className="size-3.5 text-muted-foreground" aria-hidden="true" />
-                  <Label htmlFor="jwt-jwk">Public key as JWK — or a whole JWKS document</Label>
+                  <Label htmlFor="jwt-jwk">Public key as JWK, or a whole JWKS document</Label>
                 </div>
                 <Textarea
                   id="jwt-jwk"
                   value={jwkInput}
                   onChange={(e) => setJwkInput(e.target.value)}
-                  placeholder='{"kty":"RSA","n":"…","e":"AQAB"}  — or { "keys": [ … ] }'
+                  placeholder='{"kty":"RSA","n":"…","e":"AQAB"}, or { "keys": [ … ] }'
                   className="mt-2 min-h-16 font-mono text-xs"
                   spellCheck={false}
                 />
                 <p className="mt-1.5 text-xs text-muted-foreground">
-                  {algInfo?.name} verifies with the public key alone. Issuers publish it at a jwks_uri — copy the JWK
+                  {algInfo?.name} verifies with the public key alone. Issuers publish it at a jwks_uri; copy the JWK
                   from there and paste it. This tool never fetches anything; if the header has a kid, the matching key
                   is picked from a JWKS automatically.
                 </p>
@@ -902,7 +902,7 @@ export function JwtTool() {
               </div>
             )}
             {verify.kind === 'failed' && (
-              <div role="status" className="mt-4 rounded-lg border border-rose-500/40 bg-rose-500/5 px-3 py-2.5 text-sm text-rose-700 dark:text-rose-400">
+              <div role="status" className="mt-4 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
                 <p className="flex items-center gap-1.5 font-semibold">
                   <TriangleAlert className="size-4" aria-hidden="true" /> FAILED
                 </p>
@@ -936,14 +936,14 @@ export function JwtTool() {
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
               The comparison runs inside the browser’s crypto engine (crypto.subtle.verify), so the timing of the
               check is the engine’s, not this page’s. A verified signature means exactly that these bytes were
-              signed by that key — it does not mean the token is safe to trust: issuer, audience and expiry checks are
+              signed by that key. It does not mean the token is safe to trust: issuer, audience and expiry checks are
               still your app’s job.
             </p>
           </section>
         </>
       )}
 
-      <PrivacyStrip detail="Decoding and verification run entirely in this tab with hand-written base64url and the browser's WebCrypto engine. The token and any key you paste never leave the device — there is no upload code on this page, and nothing is stored. Only your display choices stay in this browser (sow-jwt-settings-v1); the token itself is never stored." />
+      <PrivacyStrip detail="Decoding and verification run entirely in this tab with hand-written base64url and the browser's WebCrypto engine. The token and any key you paste never leave the device; there is no upload code on this page, and nothing is stored. Only your display choices stay in this browser (sow-jwt-settings-v1); the token itself is never stored." />
     </div>
   )
 }

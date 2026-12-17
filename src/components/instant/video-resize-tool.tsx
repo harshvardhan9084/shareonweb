@@ -155,7 +155,7 @@ export function VideoResizeTool() {
     if (!file || busy) return
     if (file.size > MAX_INPUT_BYTES) {
       setResult(null)
-      setError(`That video is ${formatBytes(file.size)} — ${MAX_INPUT_LINE}`)
+      setError(`That video is ${formatBytes(file.size)}; ${MAX_INPUT_LINE}`)
       return
     }
     setError('')
@@ -169,7 +169,7 @@ export function VideoResizeTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}. Reload the page and try again. The engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -194,7 +194,7 @@ export function VideoResizeTool() {
       setResult({
         blob: res.blob,
         filename: `${width !== 'keep' ? `${width}w` : 'resized'}-${file.name.replace(/\.[^.]+$/, '') || 'video'}.mp4`,
-        note: `${width !== 'keep' ? `Scaled to ${width}px wide (aspect kept, height even via scale=${width}:-2)` : 'Width kept'}${fps !== 'keep' ? `, retimed to ${fps} fps` : ''} — re-encoded (x264 CRF 20), audio stream-copied.`,
+        note: `${width !== 'keep' ? `Scaled to ${width}px wide (aspect kept, height even via scale=${width}:-2)` : 'Width kept'}${fps !== 'keep' ? `, retimed to ${fps} fps` : ''}. Re-encoded (x264 CRF 20), audio stream-copied.`,
       })
     } catch (e) {
       if (consumeCancelled()) {
@@ -243,7 +243,7 @@ export function VideoResizeTool() {
                 className="max-h-80 w-auto self-center rounded-lg border bg-black"
               />
               <figcaption className="text-xs text-muted-foreground">
-                Proof frame at {formatTimestamp(scrubT)} — drawn at the export&apos;s target size, {width}×{proof.outH}px (scale={width}:-2). Rendered from your file before the encode runs.
+                Proof frame at {formatTimestamp(scrubT)}: drawn at the export&apos;s target size, {width}×{proof.outH}px (scale={width}:-2). Rendered from your file before the encode runs.
               </figcaption>
             </figure>
           )}
@@ -285,7 +285,7 @@ export function VideoResizeTool() {
             </div>
             {meta && meta.width > 0 && (
               <p className="mt-1.5 text-xs text-muted-foreground" data-testid="video-resize-dims">
-                Source is {meta.width}×{meta.height}px{typeof width === 'number' ? ` — target height lands at ${Math.max(2, Math.round((meta.height * width) / meta.width / 2) * 2)}px` : ''}.
+                Source is {meta.width}×{meta.height}px{typeof width === 'number' ? `, target height lands at ${Math.max(2, Math.round((meta.height * width) / meta.width / 2) * 2)}px` : ''}.
               </p>
             )}
           </div>
@@ -315,12 +315,12 @@ export function VideoResizeTool() {
         {enlarging && (
           <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400" role="status" data-testid="video-resize-enlarge">
             <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            Target is wider than the source ({meta?.width}px) — upscaling adds pixels, not detail. The picture cannot gain sharpness it never had.
+            Target is wider than the source ({meta?.width}px). Upscaling adds pixels, not detail. The picture cannot gain sharpness it never had.
           </p>
         )}
         {nothingToDo && file && !busy && (
           <p className="text-xs text-muted-foreground" role="status">
-            Pick a target width or a frame rate — with both on Keep there is nothing to change.
+            Pick a target width or a frame rate. With both on Keep there is nothing to change.
           </p>
         )}
 

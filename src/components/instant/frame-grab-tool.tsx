@@ -196,7 +196,7 @@ export function FrameGrabTool() {
             URL.revokeObjectURL(url)
             urlRef.current = null
           }
-          setError('This video reports no duration — it may be a live stream or damaged file.')
+          setError('This video reports no duration; it may be a live stream or damaged file.')
           setBusy(null)
           return
         }
@@ -340,7 +340,7 @@ export function FrameGrabTool() {
           accept="video/*"
           multiple={false}
           title="Drop a video to pull frames from"
-          hint="WebM and MP4 your browser can play — decoded at native resolution, locally"
+          hint="WebM and MP4 your browser can play, decoded at native resolution, locally"
         />
       </div>
 
@@ -360,7 +360,7 @@ export function FrameGrabTool() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <span className="flex items-center gap-1.5 font-medium">
               <Camera className="size-4 text-primary" aria-hidden="true" />
-              Video loaded — {dims?.w}×{dims?.h} · {duration.toFixed(1)} s
+              Video loaded: {dims?.w}×{dims?.h} · {duration.toFixed(1)} s
             </span>
             <Button
               variant="ghost"
@@ -379,7 +379,7 @@ export function FrameGrabTool() {
           <div className="mt-3">
             <input
               type="range"
-              className="w-full accent-[oklch(0.55_0.14_190)]"
+              className="w-full accent-[var(--primary)]"
               min={0}
               max={Math.max(0.1, duration)}
               step={0.05}
@@ -466,7 +466,7 @@ export function FrameGrabTool() {
                 <span className="font-mono">{Math.round(quality * 100)}%</span>
                 <input
                   type="range"
-                  className="ml-2 w-28 accent-[oklch(0.55_0.14_190)]"
+                  className="ml-2 w-28 accent-[var(--primary)]"
                   min={0.3}
                   max={1}
                   step={0.05}
@@ -510,7 +510,7 @@ export function FrameGrabTool() {
                 />
               </div>
               <p className="mt-1 text-xs text-muted-foreground" data-testid="grab-capnote">
-                The tray holds at most 120 frames — extra grabs beyond that are dropped, and the button on each tile discards that one frame. The ZIP export packs whatever the tray holds.
+                The tray holds at most 120 frames; extra grabs beyond that are dropped, and the button on each tile discards that one frame. The ZIP export packs whatever the tray holds.
               </p>
               <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
                 {frames.map((f) => (
@@ -553,7 +553,7 @@ export function FrameGrabTool() {
         </p>
       )}
 
-      <PrivacyStrip detail="Frames are decoded and drawn in this tab — the video never leaves this device and nothing is uploaded. What you grab stays in your downloads folder. Your grabber settings stay in this browser (sow-framegrab-settings-v1)." />
+      <PrivacyStrip detail="Frames are decoded and drawn in this tab; the video never leaves this device and nothing is uploaded. What you grab stays in your downloads folder. Your grabber settings stay in this browser (sow-framegrab-settings-v1)." />
     </div>
   )
 }

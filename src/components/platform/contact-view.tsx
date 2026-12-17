@@ -35,7 +35,7 @@ export function ContactView() {
     {
       href: '/feature-request',
       label: 'Suggest a feature',
-      desc: 'Describe the job you want done — the page drafts a ready-to-file issue for you.',
+      desc: 'Describe the job you want done. The page drafts a ready-to-file issue for you.',
       icon: Lightbulb,
       external: false,
       action: () => navigate({ name: 'feature-request' }),
@@ -51,7 +51,7 @@ export function ContactView() {
     {
       href: '/links',
       label: 'The links page',
-      desc: 'Everything else I maintain — my profile, my other projects, my personal site.',
+      desc: 'Everything else I maintain: my profile, my other projects, my personal site.',
       icon: Link2,
       external: false,
       action: () => navigate({ name: 'links' }),
@@ -63,11 +63,11 @@ export function ContactView() {
       related={SITE_RELATED["contact"]}
       eyebrow="Contact"
       title="Reach me directly"
-      description="ShareOnWeb has no support desk because it has no staff — I build and run it alone. The paths below all reach me personally; the issue tracker is the inbox everything else funnels into."
+      description="ShareOnWeb has no support desk because it has no staff. I build and run it alone. The paths below all reach me personally; the issue tracker is the inbox everything else funnels into."
     >
       <div className="space-y-4">
         <ProseH2>The fastest paths</ProseH2>
-        <nav aria-label="Contact — fastest paths" className="grid gap-2.5 sm:grid-cols-2">
+        <nav aria-label="Contact: fastest paths" className="grid gap-2.5 sm:grid-cols-2">
           {paths.map((item) => (
             <a
               key={item.href}
@@ -82,12 +82,6 @@ export function ContactView() {
               <span className="min-w-0">
                 <span className="flex items-center gap-1 text-sm font-medium">
                   {item.label}
-                  <span
-                    className="text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-                    aria-hidden="true"
-                  >
-                    →
-                  </span>
                 </span>
                 <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
                   {item.desc}
@@ -109,10 +103,10 @@ export function ContactView() {
         <ProseH2>What to expect</ProseH2>
         <ProseUL
           items={[
-            'I read everything personally — replies are best-effort, not a service level.',
+            'I read everything personally. Replies are best-effort, not a service level.',
             'No support hours are promised, and none should be assumed; time zones and day jobs apply.',
             'Issues are the inbox: a public issue stays searchable and helps the next person with the same problem, which is why it beats any private channel.',
-            'There is deliberately no contact form and no email address — nothing here wants your name, and nothing here can lose your message in a mailbox.',
+            'There is deliberately no contact form and no email address. Nothing here wants your name, and nothing here can lose your message in a mailbox.',
           ]}
         />
         <ProseP>
@@ -128,7 +122,7 @@ export function ContactView() {
       </div>
 
       <ProseMeta>
-        No phone number, no mailing address, no ticket numbers — just a public
+        No phone number, no mailing address, no ticket numbers. Just a public
         repository and one person who answers it. See also{' '}
         <a
           {...spaAnchorProps('/links', () => navigate({ name: 'links' }))}

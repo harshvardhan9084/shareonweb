@@ -46,7 +46,7 @@ function LinkCard({ url, label, kind, description }: (typeof OWNER_LINKS)[number
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
             {label}
-            <span className="rounded-full border bg-background px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            <span className="rounded-full border bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground">
               {kind}
             </span>
           </span>
@@ -84,13 +84,13 @@ export function LinksView() {
     <ContentShell
       related={SITE_RELATED["links"]}
       eyebrow="Links"
-      title="Hi — I'm Harsh Vardhan. I built ShareOnWeb, and this is everything I've made."
-      description="One person builds this whole site. Here is my story, my source code, my other products, and every place you can actually reach me — each link described honestly, in my own words."
+      title="Hi, I'm Harsh Vardhan. I built ShareOnWeb, and this is everything I've made."
+      description="One person builds this whole site. Here is my story, my source code, my other products, and every place you can actually reach me. Each link described honestly, in my own words."
     >
       <div className="space-y-4">
         <ProseH2>Why this page exists</ProseH2>
         <ProseP>
-          Most tools on the web are faceless — you cannot tell who made them, what else
+          Most tools on the web are faceless: you cannot tell who made them, what else
           they have built, or whether a human stands behind the service. I did not want
           ShareOnWeb to feel like that. I am one person: I design it, I code it, I read
           the bug reports, I write the changelog. When you message me, it is me
@@ -100,7 +100,7 @@ export function LinksView() {
           So this page is my hand extended across the table. Everything below goes to
           something real I have made public. If you have ever wondered who is behind the
           site you are on, whether my other work shares the same quality bar, or where a
-          problem report actually lands — this list is the answer.
+          problem report actually lands, this list is the answer.
         </ProseP>
       </div>
 
@@ -108,26 +108,26 @@ export function LinksView() {
         <ProseH2>How I got here</ProseH2>
         <ProseP>
           I started building in 2023, in 11th grade. That summer I published my first
-          website and put two games on Google Play — a 2D car racer and a 3D ball
-          simulator — because I wanted to see things I made running on other people's
+          website and put two games on Google Play (a 2D car racer and a 3D ball
+          simulator), because I wanted to see things I made running on other people's
           phones. Since then I have shipped more than fourteen projects across Android,
           web and games: a block-based notes workspace with AI chat, a family-tree app
           with real-time chat and health records, a camera app with on-device AI
           detection, a notification saver, a money tracker that never leaves the phone.
-          Not every one of them is public yet — some are private installs or still
-          shaping up — but every one taught me something the classroom could not.
+          Not every one of them is public yet (some are private installs or still
+          shaping up), but every one taught me something the classroom could not.
         </ProseP>
         <ProseP>
           In 2025 I finished Class 12, shipped six Android apps and a Telegram AI
           chatbot, and started my B.Tech in AI &amp; ML. And I made a decision that
           explains the site you are on: I stopped building only what I felt like and
           started building what people actually search for and need. That is the
-          principle behind ShareOnWeb — every tool here exists because someone, somewhere,
+          principle behind ShareOnWeb: every tool here exists because someone, somewhere,
           was googling exactly that job. "Cover all needy fields. Make products. Provide
           service. Solve problems." That is the whole strategy, written in my own notebook.
         </ProseP>
         <ProseP>
-          Everything I ship is built from scratch — raw Kotlin, HTML/CSS/JS, Python, and
+          Everything I ship is built from scratch: raw Kotlin, HTML/CSS/JS, Python, and
           now Next.js and TypeScript for ShareOnWeb. No templates, no no-code builders.
           I believe the best way to learn is to ship, and the best way to be trusted is
           to show the work.
@@ -138,7 +138,7 @@ export function LinksView() {
         <ProseH2>ShareOnWeb itself, and my GitHub</ProseH2>
         <ProseP>
           The source code of the site you are using, and the profile behind every
-          commit. Star the repo if the source helps you — it genuinely matters to a
+          commit. Star the repo if the source helps you. It genuinely matters to a
           solo builder.
         </ProseP>
         <ul className="space-y-3">
@@ -149,7 +149,7 @@ export function LinksView() {
       </div>
 
       <div className="space-y-4">
-        <ProseH2>My other web projects — free, like this one</ProseH2>
+        <ProseH2>My other web projects: free, like this one</ProseH2>
         <ProseP>
           These are live right now, and they share this site's instincts: nothing to
           sign up for, nothing taken from you. If you like ShareOnWeb, these are the
@@ -165,7 +165,7 @@ export function LinksView() {
       <div className="space-y-4">
         <ProseH2>My open-source repositories</ProseH2>
         <ProseP>
-          The code-first corners of my work — small products and datasets I maintain in
+          The code-first corners of my work: small products and datasets I maintain in
           the open, each one solving a problem I personally ran into.
         </ProseP>
         <ul className="space-y-3">
@@ -176,11 +176,11 @@ export function LinksView() {
       </div>
 
       <div className="space-y-4">
-        <ProseH2>My homepage — the full shelf</ProseH2>
+        <ProseH2>My homepage: the full shelf</ProseH2>
         <ProseP>
           My personal site is where every product I have built gets a page of its own:
-          features, demos, downloads. The Android apps I mentioned above — doNote, Family
-          Map, Camera 2, Noti-Saver, Routine Tracker, Track Money — all have their pages
+          features, demos, downloads. The Android apps I mentioned above (doNote, Family
+          Map, Camera 2, Noti-Saver, Routine Tracker, Track Money) all have their pages
           there, plus the games that started it all.
         </ProseP>
         <ul className="space-y-3">
@@ -194,7 +194,7 @@ export function LinksView() {
         <ProseH2>Talk to me</ProseH2>
         <ProseP>
           I am easy to reach and I actually reply. Tell me what you were trying to do
-          and what got in your way — the catalog grows around real intentions, and the
+          and what got in your way. The catalog grows around real intentions, and the
           fastest route from "someone needs this" to a shipped tool runs through that
           conversation.
         </ProseP>
@@ -209,7 +209,7 @@ export function LinksView() {
         <ProseH3>One honest note</ProseH3>
         <ProseP>
           Every description on this page is written from each project's own
-          documentation and checked by hand — I would rather under-promise than
+          documentation and checked by hand. I would rather under-promise than
           exaggerate, because you can verify all of it with one click anyway. Nothing
           here is sponsored, affiliate, or paid placement. It is just my work, in my own
           words.

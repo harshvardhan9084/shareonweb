@@ -123,7 +123,7 @@ function parseSvgInfo(text: string): SvgInfo {
   }
   const err = doc.querySelector('parsererror')
   if (err) {
-    return { ...empty, parseError: 'XML parse error — the markup is not well-formed XML (SVG must be). Check for unclosed tags or stray ampersands.' }
+    return { ...empty, parseError: 'XML parse error: the markup is not well-formed XML (SVG must be). Check for unclosed tags or stray ampersands.' }
   }
   const root = doc.documentElement
   const isSvgRoot = root.tagName.toLowerCase() === 'svg'
@@ -145,8 +145,8 @@ function parseSvgInfo(text: string): SvgInfo {
     const href = el.getAttribute('href') ?? el.getAttributeNS('http://www.w3.org/1999/xlink', 'href') ?? '(no href)'
     let kind: string
     if (href.startsWith('data:')) kind = 'embedded data URI'
-    else if (/^https?:\/\//i.test(href)) kind = 'external http(s) — will NOT load inside the img sandbox'
-    else kind = 'relative/other reference — will NOT load inside the img sandbox'
+    else if (/^https?:\/\//i.test(href)) kind = 'external http(s), will NOT load inside the img sandbox'
+    else kind = 'relative/other reference, will NOT load inside the img sandbox'
     images.push({ kind, href: href.length > 120 ? `${href.slice(0, 120)}…` : href })
   }
   let handlerAttrs = 0
@@ -172,7 +172,7 @@ function parseSvgInfo(text: string): SvgInfo {
     .map(([color, count]) => ({ color, count }))
   return {
     ok: true,
-    parseError: isSvgRoot ? null : 'The root element is not <svg> — rendering may still work if the browser accepts it, but the census below walks whatever root is there.',
+    parseError: isSvgRoot ? null : 'The root element is not <svg>; rendering may still work if the browser accepts it, but the census below walks whatever root is there.',
     rootTag: root.tagName,
     width: root.getAttribute('width'),
     height: root.getAttribute('height'),
@@ -249,11 +249,11 @@ export function SvgViewTool() {
       const f = files[0]
       if (!f) return
       if (!isSvgName(f.name, f.type)) {
-        setError(`"${f.name}" is not an .svg — this viewer takes SVG markup only.`)
+        setError(`"${f.name}" is not an .svg. This viewer takes SVG markup only.`)
         return
       }
       if (f.size > MAX_BYTES) {
-        setError(`"${f.name}" is ${formatBytes(f.size)} — the cap here is 5 MB of markup, parsed as text in this tab.`)
+        setError(`"${f.name}" is ${formatBytes(f.size)}. The cap here is 5 MB of markup, parsed as text in this tab.`)
         return
       }
       setError(null)
@@ -264,7 +264,7 @@ export function SvgViewTool() {
           setFileName(f.name)
           setFileBytes(f.size)
         })
-        .catch(() => setError(`"${f.name}" could not be read in this tab — the browser refused the file read.`))
+        .catch(() => setError(`"${f.name}" could not be read in this tab. The browser refused the file read.`))
     },
     [],
   )
@@ -351,7 +351,7 @@ export function SvgViewTool() {
       const scale = exportScale
       const outBlob = await rasterize(scale)
       if (!outBlob) {
-        setRenderError('The export could not rasterize — the render must be loaded and have a natural size first.')
+        setRenderError('The export could not rasterize; the render must be loaded and have a natural size first.')
         return
       }
       const stem = fileName ? fileName.replace(/\.svg$/i, '') : 'svg-preview'
@@ -373,7 +373,7 @@ export function SvgViewTool() {
   const naturalNote =
     natural && natural.w > 0 && natural.h > 0
       ? `${natural.w}\u00d7${natural.h} px (reported by the browser)`
-      : 'The browser has not reported a natural size yet — an SVG with no width/height attributes has no intrinsic pixel size until something sizes it.'
+      : 'The browser has not reported a natural size yet; an SVG with no width/height attributes has no intrinsic pixel size until something sizes it.'
 
   return (
     <div>
@@ -384,7 +384,7 @@ export function SvgViewTool() {
             accept=".svg,image/svg+xml"
             multiple={false}
             title="Drop an SVG to preview it safely"
-            hint="One .svg up to 5 MB — rendered inside an <img> sandbox, where scripts never run. Pasted markup works too."
+            hint="One .svg up to 5 MB; rendered inside an <img> sandbox, where scripts never run. Pasted markup works too."
           />
           <div className="mt-4 rounded-xl border bg-card p-4">
             <Label htmlFor="svg-view-paste">Or paste SVG markup</Label>
@@ -411,7 +411,7 @@ export function SvgViewTool() {
               {error}
             </p>
           )}
-          <PrivacyStrip detail="The SVG renders inside an <img> element — the browser's own sandbox, where scripts never run and external references do not execute. The markup is parsed on this device for the info panel and never re-injected into the page; nothing uploads." />
+          <PrivacyStrip detail="The SVG renders inside an <img> element, the browser's own sandbox, where scripts never run and external references do not execute. The markup is parsed on this device for the info panel and never re-injected into the page; nothing uploads." />
         </div>
       ) : (
         <div className="space-y-4">
@@ -528,7 +528,7 @@ export function SvgViewTool() {
                   onError={() => {
                     setNatural(null)
                     setRenderError(
-                      'The browser refused to render this markup as an image — either the XML does not parse, or the root element is not an <svg> it accepts.',
+                      'The browser refused to render this markup as an image: either the XML does not parse, or the root element is not an <svg> it accepts.',
                     )
                   }}
                 />
@@ -543,7 +543,7 @@ export function SvgViewTool() {
             )}
             <p className="mt-2 text-xs text-muted-foreground">
               Security model, in one sentence: this renders inside an &lt;img&gt;, where scripts never run and external
-              references do not execute — and the info panel below comes from a detached parse that never touches the
+              references do not execute, and the info panel below comes from a detached parse that never touches the
               live page.
             </p>
           </section>
@@ -584,7 +584,7 @@ export function SvgViewTool() {
                   </p>
                 )}
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Element census</p>
+                  <p className="text-xs font-medium text-muted-foreground">Element census</p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {info.counts.map((c) => (
                       <span key={c.tag} className="rounded-full border bg-muted px-2 py-0.5 font-mono text-xs">
@@ -595,7 +595,7 @@ export function SvgViewTool() {
                 </div>
                 {info.images.length > 0 && (
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Embedded images</p>
+                    <p className="text-xs font-medium text-muted-foreground">Embedded images</p>
                     <ul className="mt-1.5 space-y-1 text-xs">
                       {info.images.map((im, i) => (
                         <li key={i} className="font-mono">
@@ -609,13 +609,13 @@ export function SvgViewTool() {
                   <p className="rounded-lg border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
                     Script content present: {info.hasScript ? '<script> element(s) found; ' : ''}
                     {info.handlerAttrs > 0 ? `${info.handlerAttrs} on* handler attribute(s) found. ` : ''}
-                    Inside the &lt;img&gt; render none of it can execute — it stays inert, and this page names it rather
+                    Inside the &lt;img&gt; render none of it can execute; it stays inert, and this page names it rather
                     than stripping it.
                   </p>
                 )}
                 {info.colors.length > 0 && (
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    <p className="text-xs font-medium text-muted-foreground">
                       Fill/stroke color census (top {info.colors.length})
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">

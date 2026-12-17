@@ -81,13 +81,13 @@ export function ShortcutsDialog({
         </DialogHeader>
         <div className="space-y-5">
           <section aria-label="Global keys">
-            <p className="pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="pb-1.5 text-xs font-medium text-muted-foreground">
               Global
             </p>
             <ShortcutRows rows={GLOBAL_ROWS} />
           </section>
           <section aria-label="Getting around">
-            <p className="pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="pb-1.5 text-xs font-medium text-muted-foreground">
               Getting around
             </p>
             <ShortcutRows rows={NAV_ROWS} />

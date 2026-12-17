@@ -154,7 +154,7 @@ export function SampleAudioButton({ onSample, testId }: { onSample: (f: File) =>
         void buildSampleAudio()
           .then(onSample)
           .catch(() => {
-            toast.error('This browser cannot synthesize audio — drop a sound file instead.')
+            toast.error('This browser cannot synthesize audio; drop a sound file instead.')
           })
           .finally(() => setBusy(false))
       }}
@@ -443,7 +443,7 @@ export function AudioPreview({
         })
         .catch(() => {
           if (runRef.current === run)
-            setError('This browser could not decode this file — the format may be unsupported here.')
+            setError('This browser could not decode this file; the format may be unsupported here.')
         })
     }, 0)
     return () => {
@@ -507,7 +507,7 @@ export function AudioPreview({
       )}
       {buffer ? (
         <p role="status" className="text-xs text-muted-foreground" data-testid={`${testId}-meta`}>
-          {file.name} — {formatBytes(file.size)} — {formatDuration(buffer.duration)} at {buffer.sampleRate.toLocaleString()} Hz
+          {file.name} ({formatBytes(file.size)}, {formatDuration(buffer.duration)} at {buffer.sampleRate.toLocaleString()} Hz)
         </p>
       ) : error ? (
         <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive" data-testid={`${testId}-error`}>
@@ -570,7 +570,7 @@ export function AudioResult({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-sm font-medium" data-testid={`${testId}-meta`}>
           <Music className="h-4 w-4" aria-hidden="true" />
-          Result ready — {formatBytes(blob.size)}
+          Result ready: {formatBytes(blob.size)}
           {delta}
         </span>
         <Button size="sm" className="min-h-[44px]" onClick={() => downloadBlob(blob, filename)} data-testid={`${testId}-download`}>

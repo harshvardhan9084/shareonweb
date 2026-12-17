@@ -107,7 +107,7 @@ function SplitBar({ principal, interest }: { principal: number; interest: number
   const interestPct = 100 - principalPct
   return (
     <div className="rounded-xl border bg-card p-4 sm:p-5" aria-live="polite">
-      <h2 className="text-sm font-semibold">Principal vs interest — where the money goes</h2>
+      <h2 className="text-sm font-semibold">Principal vs interest: where the money goes</h2>
       <div
         role="img"
         aria-label={`Principal ${principalPct}%, Interest ${interestPct}% of total payable`}
@@ -133,7 +133,7 @@ function SplitBar({ principal, interest }: { principal: number; interest: number
         </span>
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        Total payable {money(total)} — {money(principal)} borrowed plus {money(interest)} in interest.
+        Total payable {money(total)}: {money(principal)} borrowed plus {money(interest)} in interest.
       </p>
     </div>
   )
@@ -157,7 +157,7 @@ function amortize(amount: number, annualRate: number, months: number, extra: num
     const interest = balance * r
     let principal = emi + extra - interest
     if (principal <= 0) {
-      throw new Error('The payment is smaller than the monthly interest — this loan never pays off.')
+      throw new Error('The payment is smaller than the monthly interest, so this loan never pays off.')
     }
     if (principal > balance) principal = balance
     balance -= principal
@@ -244,7 +244,7 @@ export function LoanTool() {
     if (!(Number.isFinite(target) && target > 0) || current < 0 || !(rateN >= 0 && rateN <= 100) || !(yearsN > 0 && yearsN <= 100)) {
       return { ok: false as const, msg: 'Enter a positive target, a rate between 0 and 100 and a horizon between 1 and 100 years.' }
     }
-    if (current >= target) return { ok: false as const, msg: 'The starting amount already meets or beats the target — nothing to save.' }
+    if (current >= target) return { ok: false as const, msg: 'The starting amount already meets or beats the target; nothing to save.' }
     const months = Math.round(yearsN * 12)
     const monthlyRate = rateN / 100 / 12
     // FV of current + annuity of monthly contributions solving to target:
@@ -256,7 +256,7 @@ export function LoanTool() {
     const growth = Math.pow(1 + monthlyRate, months)
     const numerator = target - current * growth
     if (numerator <= 0) {
-      return { ok: true as const, need: 0, months, note: 'Your starting amount alone grows past the target at this rate and horizon — no monthly contribution is required.' }
+      return { ok: true as const, need: 0, months, note: 'Your starting amount alone grows past the target at this rate and horizon, so no monthly contribution is required.' }
     }
     const need = (numerator * monthlyRate) / (growth - 1)
     return { ok: true as const, need, months, note: null as string | null }
@@ -338,7 +338,7 @@ export function LoanTool() {
             </>
           )}
         </div>
-        <PrivacyStrip detail="Computed in this tab with the standard annuity and compound formulas — no lender quotes, no data collection, nothing sent. Every input, the compounding frequency and the table preference are saved only in this browser (sow-loan-settings-v1); Clear all resets them." />
+        <PrivacyStrip detail="Computed in this tab with the standard annuity and compound formulas; no lender quotes, no data collection, nothing sent. Every input, the compounding frequency and the table preference are saved only in this browser (sow-loan-settings-v1); Clear all resets them." />
       </div>
 
       {/* ---------------------------------------------------------- loan */}
@@ -361,7 +361,7 @@ export function LoanTool() {
             <SplitBar principal={loan.P} interest={loan.base.totalInterest} />
             <div className="rounded-xl border bg-card">
               <div className="flex flex-wrap items-center gap-3 border-b px-4 py-2.5">
-                <h2 className="text-sm font-semibold">Amortization schedule — every month</h2>
+                <h2 className="text-sm font-semibold">Amortization schedule, every month</h2>
                 <div className="ml-auto flex gap-2">
                   <Button type="button" variant="outline" size="sm" onClick={exportSchedule}>
                     <Download className="size-3.5" aria-hidden="true" /> CSV
@@ -460,7 +460,7 @@ export function LoanTool() {
       )}
 
       <p className="rounded-xl border bg-muted/30 p-4 text-xs leading-relaxed text-muted-foreground">
-        These are exact calculations of the numbers you entered — the standard annuity (EMI) formula for the loan, and month-by-month simulation for
+        These are exact calculations of the numbers you entered: the standard annuity (EMI) formula for the loan, and month-by-month simulation for
         everything else. What they cannot know: lender fees, insurance, rate changes, taxes. A real offer always wins over a calculator.
       </p>
     </div>

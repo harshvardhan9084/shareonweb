@@ -169,7 +169,7 @@ export function Itf14Tool() {
     if (!digits) return null
     if (digits.length !== 13 && digits.length !== 14) return 'ITF-14 must be 13 or 14 digits.'
     if (checkInfo?.state === 'mismatch') {
-      return `Incorrect check digit — with ${digits.slice(0, 13)} in front, the check digit is ${checkInfo.expected}, not the ${digits[13]} you typed.`
+      return `Incorrect check digit: with ${digits.slice(0, 13)} in front, the check digit is ${checkInfo.expected}, not the ${digits[13]} you typed.`
     }
     return null
   }, [digits, checkInfo])
@@ -186,9 +186,9 @@ export function Itf14Tool() {
     const indicator = full[0]
     const lead =
       indicator === '0'
-        ? 'indicator 0 marks a regular distribution carton; higher digits mark aggregated packaging levels'
-        : `indicator ${indicator} marks an aggregated packaging level; indicator 0 is the regular distribution carton`
-    return `indicator ${indicator} · item reference ${full.slice(1, 13)} · check ${full[13]} — ${lead}.`
+        ? 'Indicator 0 marks a regular distribution carton; higher digits mark aggregated packaging levels'
+        : `Indicator ${indicator} marks an aggregated packaging level; indicator 0 is the regular distribution carton`
+    return `Indicator ${indicator}, item reference ${full.slice(1, 13)}, check ${full[13]}. ${lead}.`
   }, [checkInfo])
 
   // One options builder shared by the preview and both exports, memoized on
@@ -251,9 +251,9 @@ export function Itf14Tool() {
       bwipjs.toCanvas(c, buildOpts(exportPx))
       const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/png'))
       if (blob) downloadBlob(blob, `itf14-${exportPx}x.png`)
-      else toast.error('Could not encode the PNG — try again.')
+      else toast.error('Could not encode the PNG; try again.')
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'The export failed — see the error panel.')
+      toast.error(err instanceof Error ? err.message : 'The export failed. See the error panel.')
     } finally {
       setExportBusy(false)
     }
@@ -268,7 +268,7 @@ export function Itf14Tool() {
       const svg = bwipjs.toSVG(buildOpts(exportPx))
       downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `itf14-${exportPx}x.svg`)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'The export failed — see the error panel.')
+      toast.error(err instanceof Error ? err.message : 'The export failed. See the error panel.')
     } finally {
       setExportBusy(false)
     }
@@ -277,7 +277,7 @@ export function Itf14Tool() {
   const appliedOpts = useMemo(() => {
     const parts = [`bcid itf14`, `scale ${scale}`, `padding ${scale * QUIET_ZONE_MODULES}`, `height ${height}`]
     if (showText) parts.push(`includetext`)
-    return parts.join(' · ')
+    return parts.join(', ')
   }, [scale, height, showText])
 
   return (
@@ -285,7 +285,7 @@ export function Itf14Tool() {
       {/* content */}
       <div className="rounded-xl border bg-card p-4 sm:p-5">
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-          <Label htmlFor="itf14-digits">Digits to encode — 13 (check computed) or 14 (verified)</Label>
+          <Label htmlFor="itf14-digits">Digits to encode: 13 (check computed) or 14 (verified)</Label>
           <div className="flex items-center gap-2">
             <Button
               type="button"
@@ -330,13 +330,13 @@ export function Itf14Tool() {
             className="mt-3 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
           >
             <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            Incorrect check digit — with {digits.slice(0, 13)} in front, the check digit is {checkInfo.expected}, not the{' '}
+            Incorrect check digit: with {digits.slice(0, 13)} in front, the check digit is {checkInfo.expected}, not the{' '}
             {digits[13]} you typed.
           </p>
         )}
         {checkInfo?.state === 'compute' && (
           <p data-testid="itf14-check" className="mt-3 text-sm text-muted-foreground">
-            Check digit: <span className="font-mono font-semibold text-foreground">{checkInfo.check}</span> — the symbol
+            Check digit: <span className="font-mono font-semibold text-foreground">{checkInfo.check}</span>; the symbol
             prints <span className="font-mono text-foreground">{checkInfo.full}</span> as a 14-digit GTIN-14
           </p>
         )}
@@ -347,7 +347,7 @@ export function Itf14Tool() {
           >
             <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>
-              Check digit verified — 14-digit GTIN-14 reads <span className="font-mono">{checkInfo.full}</span>.
+              Check digit verified: 14-digit GTIN-14 reads <span className="font-mono">{checkInfo.full}</span>.
             </span>
           </p>
         )}
@@ -358,7 +358,7 @@ export function Itf14Tool() {
       <div className="rounded-xl border bg-card p-4 sm:p-5">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <Label htmlFor="itf14-scale">Bar scale — {scale} px</Label>
+            <Label htmlFor="itf14-scale">Bar scale: {scale} px</Label>
             <Slider
               id="itf14-scale"
               min={2}
@@ -371,7 +371,7 @@ export function Itf14Tool() {
             />
           </div>
           <div>
-            <Label htmlFor="itf14-height">Bar height — {height} modules</Label>
+            <Label htmlFor="itf14-height">Bar height: {height} modules</Label>
             <Slider
               id="itf14-height"
               min={6}
@@ -392,7 +392,7 @@ export function Itf14Tool() {
               <SelectContent>
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                   <SelectItem key={n} value={String(n)}>
-                    {n}x — {n} px per module
+                    {n}x ({n} px per module)
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -449,7 +449,7 @@ export function Itf14Tool() {
         {lowContrast && (
           <p className="mt-3 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
             <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            Contrast {contrast.toFixed(2)}:1 — below 3:1 scanners may fail to tell the bars apart. Dark bars on a light
+            Contrast {contrast.toFixed(2)}:1; below 3:1 scanners may fail to tell the bars apart. Dark bars on a light
             background is the safe pair.
           </p>
         )}
@@ -489,13 +489,13 @@ export function Itf14Tool() {
       </div>
 
       <p className="text-sm leading-relaxed text-muted-foreground">
-        ITF-14 is the carton/case code the warehouse scans instead of opening the box — its thick-and-thin interleaved
-        pairs survive the corrugated cardboard that defeats retail barcodes. The standard&apos;s bearer bars — the
-        horizontal guards — are always drawn: cartons get scanned at angles shelf labels never meet. Validating an
+        ITF-14 is the carton/case code the warehouse scans instead of opening the box: its thick-and-thin interleaved
+        pairs survive the corrugated cardboard that defeats retail barcodes. The standard&apos;s bearer bars (the
+        horizontal guards) are always drawn: cartons get scanned at angles shelf labels never meet. Validating an
         existing number is <a href="/gtin-check" className="underline">GTIN Check</a>&apos;s job; this tool draws new symbols.
       </p>
 
-      <PrivacyStrip detail="The bars are drawn in this tab by the bundled bwip-js engine — no account, no lookup service, nothing sent anywhere; the SVG export is true vector. Your style choices persist in this browser (sow-itf14-settings-v1); the digits you type are not stored and never leave the tab." />
+      <PrivacyStrip detail="The bars are drawn in this tab by the bundled bwip-js engine: no account, no lookup service, nothing sent anywhere; the SVG export is true vector. Your style choices persist in this browser (sow-itf14-settings-v1); the digits you type are not stored and never leave the tab." />
     </div>
   )
 }

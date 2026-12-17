@@ -263,7 +263,7 @@ function buildSampleImage(): Promise<File> {
   ctx.fillText('REDACT-ME', 372, 490)
   ctx.fillStyle = 'rgba(255, 255, 255, 0.92)'
   ctx.font = '600 22px ui-sans-serif, system-ui, sans-serif'
-  ctx.fillText('Sample image — drawn in this tab', 28, 56)
+  ctx.fillText('Sample image, drawn in this tab', 28, 56)
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (blob) resolve(new File([blob], 'sample-image.png', { type: 'image/png' }))
@@ -337,10 +337,10 @@ export function BlurRegionTool() {
       setError(null)
       const list = files.filter(isImage)
       if (!list.length) {
-        setError('None of those files is an image this tool can read — drop a PNG, JPEG, WebP, GIF or BMP.')
+        setError('None of those files is an image this tool can read. Drop a PNG, JPEG, WebP, GIF or BMP.')
         return
       }
-      if (files.length > 1) setError('This tool works on one image at a time — only the first image was used.')
+      if (files.length > 1) setError('This tool works on one image at a time; only the first image was used.')
       const f = list[0]
       let loaded: LoadedImage
       try {
@@ -348,7 +348,7 @@ export function BlurRegionTool() {
       } catch (e) {
         if (e instanceof Error && e.message.startsWith('too-large:')) {
           setError(
-            `${f.name} is ${e.message.slice(10)} MP — the cap here is 100 MP, because decoding and canvas work happen in this tab's memory.`,
+            `${f.name} is ${e.message.slice(10)} MP. The cap here is 100 MP, because decoding and canvas work happen in this tab's memory.`,
           )
         } else {
           setError('This browser could not decode that image.')
@@ -668,7 +668,7 @@ export function BlurRegionTool() {
     }
     setFilterNote(
       usedFallback
-        ? 'This browser does not support canvas filters — blur regions use a simple box blur (radius 6) instead.'
+        ? 'This browser does not support canvas filters; blur regions use a simple box blur (radius 6) instead.'
         : null,
     )
     return await encodeCanvas(canvas, w, h, loaded.file.name, '-redacted', settings.format, settings.quality)
@@ -693,7 +693,7 @@ export function BlurRegionTool() {
       if (old) URL.revokeObjectURL(old)
     } catch {
       if (myRun !== proofRunRef.current) return
-      setProofError('Live preview could not render these settings — the image may be too large for this device.')
+      setProofError('Live preview could not render these settings; the image may be too large for this device.')
     } finally {
       if (myRun === proofRunRef.current) setProofBusy(false)
     }
@@ -715,7 +715,7 @@ export function BlurRegionTool() {
           setCopiedUri(true)
           window.setTimeout(() => setCopiedUri(false), 1600)
         } else {
-          toast.error('Copy failed — the data URI may be too large for the clipboard. Save the file instead.')
+          toast.error('Copy failed: the data URI may be too large for the clipboard. Save the file instead.')
         }
       })
     }
@@ -735,7 +735,7 @@ export function BlurRegionTool() {
             accept="image/*"
             multiple={false}
             title="Drop one image to redact"
-            hint="PNG, JPEG, WebP, GIF or BMP — processed on this device. Images over 100 MP are refused; anything over 25 MP is downscaled before work to protect this tab's memory."
+            hint="PNG, JPEG, WebP, GIF or BMP, processed on this device. Images over 100 MP are refused; anything over 25 MP is downscaled before work to protect this tab's memory."
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Button variant="secondary" className="min-h-11" onClick={makeSample} data-testid="blur-region-sample">
@@ -784,7 +784,7 @@ export function BlurRegionTool() {
               </Button>
             </div>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Draw rectangles over anything the export must hide — the export applies exactly these regions.
+              Draw rectangles over anything the export must hide. The export applies exactly these regions.
               Drag on the preview or press Add a region; each row below can be edited, switched or removed.
             </p>
             <div
@@ -803,7 +803,7 @@ export function BlurRegionTool() {
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
                 onPointerCancel={onPointerCancel}
-                aria-label="Region drawing canvas — drag to draw a rectangle over content to hide, or use Add a region for keyboard entry"
+                aria-label="Region drawing canvas: drag to draw a rectangle over content to hide, or use Add a region for keyboard entry"
                 data-testid="blur-region-canvas"
               />
             </div>
@@ -822,7 +822,7 @@ export function BlurRegionTool() {
             </div>
             {regions.length === 0 ? (
               <p className="mt-1 text-xs text-muted-foreground">
-                No regions yet — drag on the preview above or press Add a region. The proof still renders
+                No regions yet. Drag on the preview above or press Add a region. The proof still renders
                 (unchanged) until a region exists.
               </p>
             ) : (
@@ -883,7 +883,7 @@ export function BlurRegionTool() {
               </ul>
             )}
             <p className="mt-1 text-xs text-muted-foreground">
-              Regions live only while this image is loaded — they are not saved with your settings.
+              Regions live only while this image is loaded; they are not saved with your settings.
             </p>
           </div>
 
@@ -938,7 +938,7 @@ export function BlurRegionTool() {
                 ))}
               </div>
               {settings.format === 'image/png' ? (
-                <p className="mt-2 text-xs text-muted-foreground">PNG is lossless — no quality slider applies.</p>
+                <p className="mt-2 text-xs text-muted-foreground">PNG is lossless, so no quality slider applies.</p>
               ) : (
                 <div className="mt-2">
                   <Label htmlFor="blur-region-quality">Quality: {settings.quality}%</Label>
@@ -993,7 +993,7 @@ export function BlurRegionTool() {
                 style={{ background: CHECKER }}
               >
                 <p className="px-4 text-center text-xs text-muted-foreground">
-                  The composite appears here as soon as the first render lands — every region change re-renders it.
+                  The composite appears here as soon as the first render lands; every region change re-renders it.
                 </p>
               </div>
             )}
@@ -1016,7 +1016,7 @@ export function BlurRegionTool() {
         <div className="mt-4 rounded-xl border bg-card p-4" role="status" data-testid="blur-region-result">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-sm font-medium">Result — ready to save</p>
+              <p className="text-sm font-medium">Result: ready to save</p>
               <p aria-live="polite" data-testid="blur-region-result-meta" className="mt-0.5 text-xs text-muted-foreground">
                 {proofMeta.width}×{proofMeta.height} · {formatBytes1(proofMeta.bytes)} ·{' '}
                 {MIME_EXT[settings.format].toUpperCase()} · {proofMeta.name}
@@ -1038,13 +1038,13 @@ export function BlurRegionTool() {
           </div>
           <p className="mt-2 flex items-start gap-2 text-xs text-muted-foreground">
             <ScanSearch className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-            The download is the exact file the live proof rendered — the export applies exactly the regions listed
+            The download is the exact file the live proof rendered. The export applies exactly the regions listed
             above, nothing more.
           </p>
         </div>
       )}
 
-      <PrivacyStrip detail="Redaction runs entirely in this browser's Canvas engine — the image never uploads and everything runs on this device. Your settings stay in this browser (sow-blurregion-settings-v1); your images and region rectangles never do." />
+      <PrivacyStrip detail="Redaction runs entirely in this browser's Canvas engine. The image never uploads; everything runs on this device. Your settings stay in this browser (sow-blurregion-settings-v1); your images and region rectangles never do." />
     </div>
   )
 }

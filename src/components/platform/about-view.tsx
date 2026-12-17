@@ -29,17 +29,17 @@ export function AboutView() {
       related={SITE_RELATED["about"]}
       eyebrow="About"
       title="I built ShareOnWeb because everyday tools stopped being everyday-simple"
-      description={`ShareOnWeb is my answer: ${liveCount} practical tools plus live sessions between devices — built by me, Harsh Vardhan, run without accounts, and priced at exactly nothing.`}
+      description={`ShareOnWeb is my answer: ${liveCount} practical tools plus live sessions between devices. Built by me, Harsh Vardhan, run without accounts, and priced at exactly nothing.`}
     >
       <div className="space-y-4">
         <ProseP className="max-w-[70ch]">
-          Hi, I'm Harsh Vardhan — and I want to tell you why this site exists, in my own
+          Hi, I'm Harsh Vardhan, and I want to tell you why this site exists, in my own
           words, because "who made this and why can I trust it" is a fair question to ask
           of any website.
         </ProseP>
         <ProseP className="max-w-[70ch]">
-          The premise is simple. Most everyday jobs — zipping a folder, compressing a
-          photo for a form, hashing a download, making a QR code — do not need a server,
+          The premise is simple. Most everyday jobs (zipping a folder, compressing a
+          photo for a form, hashing a download, making a QR code) do not need a server,
           an account, or an ad. They need a bit of code and your own device. So nearly
           every instant tool here runs entirely in your browser: nothing uploads,
           nothing is stored, nothing follows you. The few honest exceptions, named
@@ -47,7 +47,7 @@ export function AboutView() {
           tools, the link previewer, the background remover’s one-time model
           download and the speed test. When you use the image toolkit, your photos
           never leave your laptop. When you generate a password, my servers could not
-          see it even if they wanted to — no server is involved.
+          see it even if they wanted to. No server is involved.
         </ProseP>
         <ProseP className="max-w-[70ch]">
           The second half of the product is for the jobs that genuinely need two
@@ -63,26 +63,26 @@ export function AboutView() {
         <ShotFrame url="shareonweb.vercel.app" label="the catalog" className="max-w-xl">
           <ShotTools />
         </ShotFrame>
-        <ProseMeta>Stylized preview of the catalog — the real thing lives on Discover.</ProseMeta>
+        <ProseMeta>Stylized preview of the catalog. The real thing lives on Discover.</ProseMeta>
       </div>
 
       <div className="space-y-4">
         <ProseH2>My story: from two games in 11th grade to this site</ProseH2>
         <ProseP className="max-w-[70ch]">
           I started building in 2023, during 11th grade. That summer I published my
-          first website and put two games on Google Play — a 2D car racer where you
+          first website and put two games on Google Play: a 2D car racer where you
           dodge oncoming traffic, and a 3D ball simulator with levels and challenges.
           They were small, but seeing strangers play something I made changed what I
           wanted to do with my time.
         </ProseP>
         <ProseP className="max-w-[70ch]">
           Since then I have shipped more than fourteen projects across Android, web and
-          games, every one built from scratch — raw Kotlin, HTML/CSS/JS, Python. A
+          games, every one built from scratch: raw Kotlin, HTML/CSS/JS, Python. A
           block-based notes workspace with AI chat. A family-tree app with real-time
           chat and health records. A camera app with on-device AI detection modes. A
           notification saver. A money tracker that never leaves the phone. A Telegram
-          AI chatbot. Not everything is public yet — some projects are private installs
-          or still shaping up — but each one taught me something a classroom could not:
+          AI chatbot. Not everything is public yet (some projects are private installs
+          or still shaping up), but each one taught me something a classroom could not:
           how people actually hold their phones, where real interfaces break, and why
           the best feature of any tool is that it simply works.
         </ProseP>
@@ -90,7 +90,7 @@ export function AboutView() {
           In 2025 I finished Class 12, shipped six Android apps, and started my B.Tech
           in AI &amp; ML. And I made a decision that explains everything you are looking
           at: I shifted from building what I felt like, to building what people actually
-          search for and need. That is why ShareOnWeb exists — every tool here answers a
+          search for and need. That is why ShareOnWeb exists. Every tool here answers a
           search someone genuinely typed. My notebook line from back then reads: "Cover
           all needy fields. Make products. Provide service. Solve problems." This site is
           that line, turned into a product.
@@ -102,7 +102,7 @@ export function AboutView() {
         <ProseP className="max-w-[70ch]">
           One person builds and runs ShareOnWeb: me. I design it, I write the code, I
           read the bug reports, I write the changelog you can date-check against the
-          repository. The full source is public — the Next.js app, the relay service
+          repository. The full source is public: the Next.js app, the relay service
           for sessions, and the browser-driven QA scripts that verify every release
           against the real interface before it ships. I would rather you verify my
           claims than take them on faith; that is why the code is open.
@@ -145,9 +145,9 @@ export function AboutView() {
         <div className="max-w-[70ch]">
         <ProseUL
           items={[
-            'It works before it explains. Every tool here opens ready to use — the action is the first thing on the page, not a lecture about the action.',
+            'It works before it explains. Every tool here opens ready to use. The action is the first thing on the page, not a lecture about the action.',
             'It forgets you. No accounts, no sign-up, no email asked for, anywhere. Your files and your data are your business.',
-            'It does not watch you. No ads, no trackers, no analytics — my privacy page lists every byte that moves, and most bytes move nowhere at all.',
+            'It does not watch you. No ads, no trackers, no analytics. My privacy page lists every byte that moves, and most bytes move nowhere at all.',
             'It costs nothing. Free, with no feature locked behind a payment, because there is no payment.',
             'It stays honest. When a result is approximate, the tool says so. When something is a stylized preview, it is labeled as one.',
           ]}
@@ -155,7 +155,7 @@ export function AboutView() {
         </div>
         <ProseP className="max-w-[70ch]">
           In return, I ask small things: rate the site if it earns it, suggest what is
-          missing — the catalog grows around real intentions, yours included — and star
+          missing (the catalog grows around real intentions, yours included) and star
           the repository if the source helped you. Those are the signals that keep a
           solo builder going.
         </ProseP>
@@ -167,14 +167,14 @@ export function AboutView() {
           The name is the promise, and I chose it twice: sharing, on the web, between
           your own devices. ShareOnWeb is an independent project, not affiliated with
           any company. If something here breaks or feels wrong, I want to hear it
-          personally — that is what a one-person product can offer that a company
+          personally. That is what a one-person product can offer that a company
           cannot.
         </ProseP>
       </div>
 
       <div className="space-y-4">
         <ProseH2>Keep exploring</ProseH2>
-        <nav aria-label="About — next pages" className="grid gap-2.5 sm:grid-cols-2">
+        <nav aria-label="About: next pages" className="grid gap-2.5 sm:grid-cols-2">
           {[
             {
               href: '/how-to-use',
@@ -186,7 +186,7 @@ export function AboutView() {
             {
               href: '/links',
               label: 'My links',
-              desc: 'My other projects, in my own words — the full shelf',
+              desc: 'My other projects, in my own words: the full shelf',
               icon: LinkIcon,
               action: () => navigate({ name: 'links' }),
             },
@@ -208,7 +208,7 @@ export function AboutView() {
             <a
               key={item.href}
               {...spaAnchorProps(item.href, item.action)}
-              className="group flex items-start gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+              className="group flex items-start gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-accent/60 active:bg-muted focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
             >
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
                 <item.icon className="size-4.5 text-primary" aria-hidden="true" />
@@ -216,12 +216,6 @@ export function AboutView() {
               <span className="min-w-0">
                 <span className="flex items-center gap-1 text-sm font-medium">
                   {item.label}
-                  <span
-                    className="text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-                    aria-hidden="true"
-                  >
-                    →
-                  </span>
                 </span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">{item.desc}</span>
               </span>

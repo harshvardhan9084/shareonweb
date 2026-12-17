@@ -31,12 +31,12 @@ function FileLink({ href, children }: { href: string; children: string }) {
 const related: RelatedEntry[] = [
   {
     href: '/llms.txt',
-    label: 'llms.txt — the site for AI readers',
+    label: 'llms.txt: the site for AI readers',
     note: 'A plain-text map of ShareOnWeb written for language models: what the site is, every tool with its description, the honest constraints.',
   },
   {
     href: '/sitemap',
-    label: 'Sitemap — every page, one tree',
+    label: 'Sitemap: every page, one tree',
     note: `All ${LIVE_TOOL_COUNT} tool pages, ${LIVE_CATEGORY_COUNT} theme pages, every flat page and blog post, browsable as a normal page.`,
   },
   {
@@ -51,8 +51,8 @@ export function SearchVisibilityView() {
     <ContentShell
       related={SITE_RELATED["search-visibility"]}
       eyebrow="Search visibility"
-      title="AEO, GEO, AIO, SXO — what they mean here, in plain words"
-      description="You asked what these cover on ShareOnWeb. Four acronyms, one goal: whoever searches — a person typing into Google, an assistant composing an answer, a model reading the page — should find this site, understand it instantly, and land on a page that feels good to use."
+      title="AEO, GEO, AIO, SXO: what they mean here, in plain words"
+      description="You asked what these cover on ShareOnWeb. Four acronyms, one goal: whoever searches (a person typing into Google, an assistant composing an answer, a model reading the page) should find this site, understand it instantly, and land on a page that feels good to use."
     >
       <ProseP>
         I am Harsh Vardhan, and I built every layer below myself. None of it is a dark-art
@@ -62,7 +62,7 @@ export function SearchVisibilityView() {
       </ProseP>
 
       <div>
-        <ProseH2 id="aeo">AEO — Answer Engine Optimization</ProseH2>
+        <ProseH2 id="aeo">AEO: Answer Engine Optimization</ProseH2>
         <ProseP>
           AEO is for the engines that answer instead of list: Google&apos;s featured snippets,
           the &quot;People also ask&quot; boxes, and voice assistants that read one answer
@@ -72,9 +72,9 @@ export function SearchVisibilityView() {
         <ProseP>What ShareOnWeb ships for it:</ProseP>
         <ProseUL
           items={[
-            `FAQPage structured data on every one of the ${LIVE_TOOL_COUNT} tool pages and the homepage — the same questions and answers you can read on the page, marked up for answer engines and AI comprehension (Google has retired FAQ rich results for most sites, so the markup is not a SERP feature — it helps engines and models parse and quote the answers)`,
-            'speakable markup on tool, theme and content pages — the headings and prose are written so a voice assistant can read them as a complete thought',
-            'question-shaped section headings with answers that stand alone — no answer starts with "as mentioned above"',
+            `FAQPage structured data on every one of the ${LIVE_TOOL_COUNT} tool pages and the homepage: the same questions and answers you can read on the page, marked up for answer engines and AI comprehension (Google has retired FAQ rich results for most sites, so the markup is not a SERP feature; it helps engines and models parse and quote the answers)`,
+            'speakable markup on tool, theme and content pages: the headings and prose are written so a voice assistant can read them as a complete thought',
+            'question-shaped section headings with answers that stand alone. No answer starts with "as mentioned above"',
             'each tool page names the tool, the job, and the constraint (free, no account, and where the work runs) in its first paragraph',
           ]}
         />
@@ -82,9 +82,9 @@ export function SearchVisibilityView() {
       </div>
 
       <div>
-        <ProseH2 id="geo">GEO — Generative Engine Optimization</ProseH2>
+        <ProseH2 id="geo">GEO: Generative Engine Optimization</ProseH2>
         <ProseP>
-          GEO is for the systems that generate answers — ChatGPT, Gemini, Perplexity, Google&apos;s
+          GEO is for the systems that generate answers: ChatGPT, Gemini, Perplexity, Google&apos;s
           AI Overviews. They do not rank ten blue links; they synthesize, and they cite. To be
           cited, a site has to be readable by models and quotable with attribution.
         </ProseP>
@@ -93,29 +93,29 @@ export function SearchVisibilityView() {
           items={[
             <>
               <FileLink href="/llms.txt">/llms.txt</FileLink> and{' '}
-              <FileLink href="/llms-full.txt">/llms-full.txt</FileLink> — a curated, plain-text
+              <FileLink href="/llms-full.txt">/llms-full.txt</FileLink>, a curated, plain-text
               map of the whole site written for language models: what ShareOnWeb is, every tool
               with an honest description, and the real constraints
             </>,
             'a Person entity in the site-wide structured data (my name, my other projects, what I know about) so an answer can attribute the site to a real builder',
             <>
               an <FileLink href="/feed.xml">RSS feed</FileLink> and{' '}
-              <FileLink href="/atom.xml">Atom feed</FileLink> for the blog —
+              <FileLink href="/atom.xml">Atom feed</FileLink> for the blog:
               fresh content that generative engines can subscribe to
             </>,
-            'self-contained descriptions everywhere — every page, card and FAQ answer assumes the reader arrived with zero context, because a model retrieving one paragraph is exactly that reader',
+            'self-contained descriptions everywhere: every page, card and FAQ answer assumes the reader arrived with zero context, because a model retrieving one paragraph is exactly that reader',
           ]}
         />
         <ProseMeta>
-          Verify: paste any ShareOnWeb URL into a chat assistant and ask what the page says —
-          the llms.txt layer is there so the answer is right.
+          Verify: paste any ShareOnWeb URL into a chat assistant and ask what the page says.
+          The llms.txt layer is there so the answer is right.
         </ProseMeta>
       </div>
 
       <div>
-        <ProseH2 id="aio">AIO — AI Optimization</ProseH2>
+        <ProseH2 id="aio">AIO: AI Optimization</ProseH2>
         <ProseP>
-          AIO is the umbrella: making the site as a whole legible to AI systems — the crawlers
+          AIO is the umbrella: making the site as a whole legible to AI systems. The crawlers
           that feed them, the HTML they parse, the structure they infer. This is less about
           individual answers and more about the site being a well-formed thing: real semantic
           HTML, stable addresses, one clear topic per page.
@@ -125,7 +125,7 @@ export function SearchVisibilityView() {
           items={[
             <>
               a <FileLink href="/robots.txt">robots.txt</FileLink> that allows all
-              crawlers and blocks only the API paths (/api and /api/) — live rooms
+              crawlers and blocks only the API paths (/api and /api/). Live rooms
               are kept out of the index by noindex metadata rather than robots
               rules, because a live room is private and must stay so
             </>,
@@ -133,29 +133,29 @@ export function SearchVisibilityView() {
               one XML sitemap index: <FileLink href="/sitemap.xml">/sitemap.xml</FileLink>{' '}
               pointing at pages, posts and images sitemaps, regenerated from the live registry
             </>,
-            `${LIVE_CATEGORY_COUNT} theme pages (` + <FileLink href="/themes/calculators">/themes/calculators</FileLink> + ' and siblings) — one stable, topical hub per working theme, every tool listed as structured ItemList data',
-            'semantic HTML throughout — one h1 per page, real nav/header/footer/article landmarks, tables for tabular data — because models parse structure the same way screen readers do',
+            `${LIVE_CATEGORY_COUNT} theme pages (` + <FileLink href="/themes/calculators">/themes/calculators</FileLink> + ' and siblings): one stable, topical hub per working theme, every tool listed as structured ItemList data',
+            'semantic HTML throughout: one h1 per page, real nav/header/footer/article landmarks, tables for tabular data, because models parse structure the same way screen readers do',
           ]}
         />
-        <ProseMeta>Verify: open the files — they are plain text, no login, no JS needed.</ProseMeta>
+        <ProseMeta>Verify: open the files. They are plain text, no login, no JS needed.</ProseMeta>
       </div>
 
       <div>
-        <ProseH2 id="sxo">SXO — Search Experience Optimization</ProseH2>
+        <ProseH2 id="sxo">SXO: Search Experience Optimization</ProseH2>
         <ProseP>
           SXO is everything that happens after the click. A result that gets clicked and then
           bounced teaches the engine the page was wrong; a page that answers and delights
-          teaches it the opposite. So SXO is UX with search in mind — and it is the layer I
+          teaches it the opposite. So SXO is UX with search in mind, and it is the layer I
           care most about, because it is the one you feel.
         </ProseP>
         <ProseP>What ShareOnWeb ships for it:</ProseP>
         <ProseUL
           items={[
-            'titles capped at 70 characters on every page — nothing gets truncated or ignored by search engines (this page exists because Bing flagged 89 of ours, and now every title fits)',
-            `the "similar" boxes: every tool page links similar tools and similar reads, every theme page links adjacent themes — no visitor ever lands on a dead end`,
-            'zero-friction pages: no cookie wall, no signup wall, no interstitial — the tool is the page, and it works in the first second',
+            'titles capped at 70 characters on every page. Nothing gets truncated or ignored by search engines (this page exists because Bing flagged 89 of ours, and now every title fits)',
+            `the "similar" boxes: every tool page links similar tools and similar reads, every theme page links adjacent themes. No visitor ever lands on a dead end`,
+            'zero-friction pages: no cookie wall, no signup wall, no interstitial. The tool is the page, and it works in the first second',
             'keyboard navigation, full keyboard shortcuts, dark mode, reduced-motion support and an honest accessibility statement',
-            'lightning-fast instant tools — the work happens on your device, so the page does not wait on a server to be useful',
+            'lightning-fast instant tools: the work happens on your device, so the page does not wait on a server to be useful',
           ]}
         />
         <ProseMeta>Verify: open any tool page on a phone, with a keyboard, with dark mode on.</ProseMeta>
@@ -164,7 +164,7 @@ export function SearchVisibilityView() {
       <div>
         <ProseH3>Why I bothered writing this page</ProseH3>
         <ProseP>
-          Because you asked — and because the same question is what a curious person (or an AI
+          Because you asked, and because the same question is what a curious person (or an AI
           answering for one) needs answered. If you want the site to be found for something it
           does not cover yet, the same rule applies: ask, and I will build it.
         </ProseP>

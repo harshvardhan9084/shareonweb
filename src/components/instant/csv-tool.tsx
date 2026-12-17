@@ -240,7 +240,7 @@ export function CsvTool() {
       if (!file) return
       if (!/\.(csv|tsv)$/i.test(file.name)) {
         takeIncoming()
-        toast.error(`${file.name} is not a CSV or TSV file — it wasn't opened.`)
+        toast.error(`${file.name} is not a CSV or TSV file, so it wasn't opened.`)
         return
       }
       takeIncoming()
@@ -307,11 +307,11 @@ export function CsvTool() {
         return { ok: false as const, msg: 'JSON must be an array of objects (or one object) to become a table.' }
       }
       if (arr.some((v) => v === null || typeof v !== 'object' || Array.isArray(v))) {
-        return { ok: false as const, msg: 'Every element of the array must be an object — primitives and arrays cannot be rows.' }
+        return { ok: false as const, msg: 'Every element of the array must be an object; primitives and arrays cannot be rows.' }
       }
       return { ok: true as const, arr: arr as Array<Record<string, unknown>> }
     } catch (e) {
-      return { ok: false as const, msg: e instanceof Error ? `Invalid JSON — ${e.message}` : 'Invalid JSON' }
+      return { ok: false as const, msg: e instanceof Error ? `Invalid JSON: ${e.message}` : 'Invalid JSON' }
     }
   }, [dir, input])
 
@@ -352,7 +352,7 @@ export function CsvTool() {
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch {
-      toast.error('Copy failed — select the text and copy manually.')
+      toast.error('Copy failed. Select the text and copy manually.')
     }
   }
 
@@ -478,7 +478,7 @@ export function CsvTool() {
           </ul>
         )}
 
-        <PrivacyStrip detail="The parser runs in this tab — RFC 4180 quoted fields, escaped quotes, embedded newlines, your chosen delimiter and quote character. Nothing is uploaded. Only your panel choices (delimiter, quote, direction, output format, preview rows) persist in this browser as sow-csv-settings-v1 — the text you paste is never stored." />
+        <PrivacyStrip detail="The parser runs in this tab: RFC 4180 quoted fields, escaped quotes, embedded newlines, your chosen delimiter and quote character. Nothing is uploaded. Only your panel choices (delimiter, quote, direction, output format, preview rows) persist in this browser as sow-csv-settings-v1; the text you paste is never stored." />
       </div>
 
       {/* grid preview */}
@@ -490,7 +490,7 @@ export function CsvTool() {
               {dir === 'csv2json'
                 ? `${(grid?.rows.length ?? 0).toLocaleString('en-US')} rows × ${grid?.headers.length ?? 0} columns`
                 : `${csvRows.length.toLocaleString('en-US')} rows × ${csvHeaders.length} columns (union of all keys)`}
-              {previewRowsShown.length < (dir === 'csv2json' ? grid?.rows.length ?? 0 : csvRows.length) ? ` — first ${previewLimit} shown` : ''}
+              {previewRowsShown.length < (dir === 'csv2json' ? grid?.rows.length ?? 0 : csvRows.length) ? `, first ${previewLimit} shown` : ''}
             </span>
           </div>
           <div className="max-h-96 overflow-auto">

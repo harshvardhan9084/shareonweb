@@ -80,7 +80,7 @@ export function VideoMetadataTool() {
     if (!file || busy) return
     if (file.size > MAX_INPUT_BYTES) {
       setResult(null)
-      setError(`That video is ${formatBytes(file.size)} — ${MAX_INPUT_LINE}`)
+      setError(`That video is ${formatBytes(file.size)}; ${MAX_INPUT_LINE}`)
       return
     }
     setError('')
@@ -94,7 +94,7 @@ export function VideoMetadataTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}. Reload the page and try again. The engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -153,11 +153,11 @@ export function VideoMetadataTool() {
         <VideoProbe file={file} testId="video-metadata-probe" />
 
         <div className="rounded-lg border bg-muted/30 px-3 py-2 text-sm">
-          <p className="font-medium">What gets removed — and what does not</p>
+          <p className="font-medium">What gets removed, and what does not</p>
           <ul className="mt-1 list-inside list-disc text-xs text-muted-foreground">
             <li>Global tags: title, author, creation date, comments, encoder lines</li>
             <li>Chapter lists and embedded metadata menus</li>
-            <li>Not touched: the video, audio and subtitle streams themselves — they are copied bit-for-bit</li>
+            <li>Not touched: the video, audio and subtitle streams themselves; they are copied bit-for-bit</li>
           </ul>
         </div>
 
@@ -172,7 +172,7 @@ export function VideoMetadataTool() {
           )}
           {file && !busy && (
             <p className="text-xs text-muted-foreground">
-              Stream copy — seconds not minutes, quality unchanged, size near-identical.
+              Stream copy: seconds not minutes, quality unchanged, size near-identical.
             </p>
           )}
         </div>

@@ -170,7 +170,7 @@ function drawSampleScene(canvas: HTMLCanvasElement): boolean {
   ctx.fillText('SAMPLE IMAGE', 0, 0)
   ctx.fillStyle = 'rgba(255, 255, 255, 0.55)'
   ctx.font = '600 18px ui-sans-serif, system-ui, sans-serif'
-  ctx.fillText('generated on this device — not a photo', 0, 34)
+  ctx.fillText('generated on this device, not a photo', 0, 34)
   ctx.restore()
 
   return true
@@ -197,7 +197,7 @@ function drawPlaceholder(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2
   ctx.fillText('Drop an image or load the sample to start', 400, 214)
   ctx.fillStyle = '#d6d3d1'
   ctx.font = '400 15px ui-sans-serif, system-ui, sans-serif'
-  ctx.fillText('Captions draw live — nothing leaves this tab', 400, 244)
+  ctx.fillText('Captions draw live; nothing leaves this tab', 400, 244)
 }
 
 /** Split a caption into at most 2 lines: break at the space whose two halves
@@ -335,7 +335,7 @@ export function MemeTool() {
       const file = files[0]
       if (!file) return
       if (!file.type.startsWith('image/') && !/\.(png|jpe?g|gif|webp|avif|bmp)$/i.test(file.name)) {
-        setError('That file does not look like an image — drop a PNG, JPG, WebP or GIF.')
+        setError('That file does not look like an image. Drop a PNG, JPG, WebP or GIF.')
         return
       }
       const url = URL.createObjectURL(file)
@@ -401,7 +401,7 @@ export function MemeTool() {
     if (!canvas || !hasImage) return
     canvas.toBlob((blob) => {
       if (blob) downloadBlob(blob, `${['meme', slugify(top), slugify(bottom)].filter(Boolean).join('-')}.png`)
-      else toast.error('Could not encode the image — try again.')
+      else toast.error('Could not encode the image; try again.')
     }, 'image/png')
   }, [hasImage, top, bottom])
 
@@ -414,7 +414,7 @@ export function MemeTool() {
             accept="image/*"
             multiple={false}
             title="Drop an image for the meme"
-            hint="PNG, JPG, WebP or GIF — decoded and drawn in this tab"
+            hint="PNG, JPG, WebP or GIF, decoded and drawn in this tab"
           />
           <div className="flex flex-wrap items-center gap-3">
             <Button type="button" variant="outline" size="sm" onClick={loadSampleImage}>
@@ -473,7 +473,7 @@ export function MemeTool() {
               </select>
             </div>
             <div>
-              <Label htmlFor="meme-stroke">Stroke width — {stroke}px (0 removes the outline)</Label>
+              <Label htmlFor="meme-stroke">Stroke width: {stroke}px (0 removes the outline)</Label>
               <Slider
                 id="meme-stroke"
                 data-testid="meme-stroke"
@@ -489,7 +489,7 @@ export function MemeTool() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <Label htmlFor="meme-size-top">Top size — {sizeTop}% of height</Label>
+              <Label htmlFor="meme-size-top">Top size: {sizeTop}% of height</Label>
               <Slider
                 id="meme-size-top"
                 data-testid="meme-size-top"
@@ -502,7 +502,7 @@ export function MemeTool() {
               />
             </div>
             <div>
-              <Label htmlFor="meme-size-bottom">Bottom size — {sizeBottom}% of height</Label>
+              <Label htmlFor="meme-size-bottom">Bottom size: {sizeBottom}% of height</Label>
               <Slider
                 id="meme-size-bottom"
                 data-testid="meme-size-bottom"
@@ -522,7 +522,7 @@ export function MemeTool() {
           </label>
 
           <p className="text-xs text-muted-foreground">
-            Each caption row draws as its own stacked line — press Enter for a new line (line height is 1.15× the
+            Each caption row draws as its own stacked line. Press Enter for a new line (line height is 1.15× the
             font size). A row wider than the canvas wraps at the space nearest the measured midpoint; a single
             unbroken word wider than the canvas is drawn as-is rather than clipped.
           </p>
@@ -540,7 +540,7 @@ export function MemeTool() {
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-muted-foreground">
-              {hasImage ? 'Live preview — every keystroke redraws the canvas.' : 'Load an image or the sample to enable the download.'}
+              {hasImage ? 'Live preview: every keystroke redraws the canvas.' : 'Load an image or the sample to enable the download.'}
             </p>
             <Button type="button" size="sm" onClick={downloadPng} disabled={!hasImage}>
               <Download className="size-4" aria-hidden="true" /> Download PNG
@@ -549,7 +549,7 @@ export function MemeTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="Your image and captions stay in this tab: the canvas is drawn locally and the PNG is built by your own browser — nothing is uploaded, and even the sample image is generated on your device. Your caption style stays in this browser (sow-meme-settings-v1); your image never does." />
+      <PrivacyStrip detail="Your image and captions stay in this tab: the canvas is drawn locally and the PNG is built by your own browser; nothing is uploaded, and even the sample image is generated on your device. Your caption style stays in this browser (sow-meme-settings-v1); your image never does." />
     </div>
   )
 }

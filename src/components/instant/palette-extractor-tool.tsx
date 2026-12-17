@@ -257,7 +257,7 @@ export function PaletteExtractorTool() {
         try {
           setSwatches(extract(img, n))
         } catch {
-          setError('Could not read that image — it may be from a restricted source or corrupt.')
+          setError('Could not read that image; it may be from a restricted source or corrupt.')
         }
         setBusy(false)
       }, 20)
@@ -446,7 +446,7 @@ export function PaletteExtractorTool() {
       window.setTimeout(() => setCopiedExport(''), 1400)
     }
     const failed = () => {
-      window.alert('Could not reach the clipboard — select the text below and copy it by hand.')
+      window.alert('Could not reach the clipboard; select the text below and copy it by hand.')
     }
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(value).then(done).catch(() => {
@@ -465,7 +465,7 @@ export function PaletteExtractorTool() {
       window.setTimeout(() => setCopiedShare(false), 1600)
     }
     const failed = () => {
-      window.alert('Could not reach the clipboard — copy the address from the browser bar instead; the palette is the #pal= part of the link.')
+      window.alert('Could not reach the clipboard. Copy the address from the browser bar instead; the palette is the #pal= part of the link.')
     }
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(url).then(done).catch(() => {
@@ -495,7 +495,7 @@ export function PaletteExtractorTool() {
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Opened from a share link — the URL carries the hex values only, so the source image is not included. Click a swatch to copy its hex.
+              Opened from a share link. The URL carries the hex values only, so the source image is not included. Click a swatch to copy its hex.
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {sharedSwatches.map((s) => (
@@ -534,7 +534,7 @@ export function PaletteExtractorTool() {
             </p>
           </CardContent>
         </Card>
-        <PrivacyStrip detail="The palette arrived inside the link itself (#pal=…) — nothing was fetched or uploaded; the rgb and hsl values are re-derived from the hex in this tab." />
+        <PrivacyStrip detail="The palette arrived inside the link itself (#pal=…); nothing was fetched or uploaded; the rgb and hsl values are re-derived from the hex in this tab." />
       </div>
     )
   }
@@ -547,7 +547,7 @@ export function PaletteExtractorTool() {
           accept="image/*"
           multiple={false}
           title="Drop an image to extract its palette"
-          hint="PNG, JPG, WebP, GIF — or paste from the clipboard (Ctrl/Cmd+V)"
+          hint="PNG, JPG, WebP, GIF, or paste from the clipboard (Ctrl/Cmd+V)"
         />
       ) : (
         <div className="flex flex-wrap items-center gap-2">
@@ -605,7 +605,7 @@ export function PaletteExtractorTool() {
           role="status"
           data-testid="pal-empty-result"
         >
-          No distinct colors could be pulled from this image — it may be fully transparent or empty. Change the color
+          No distinct colors could be pulled from this image; it may be fully transparent or empty. Change the color
           count and re-extract, or drop a different image.
         </p>
       )}
@@ -617,7 +617,7 @@ export function PaletteExtractorTool() {
           multiple={false}
           compact
           title="Drop a different image"
-          hint="Replaces the current one — nothing uploads."
+          hint="Replaces the current one; nothing uploads."
         />
       )}
 
@@ -673,7 +673,7 @@ export function PaletteExtractorTool() {
                 {copiedShare ? <Check className="h-4 w-4 mr-1" /> : <Link2 className="h-4 w-4 mr-1" />} {copiedShare ? 'Copied' : 'Copy share link'}
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">The link carries your palette in the URL — nothing is uploaded.</p>
+            <p className="text-xs text-muted-foreground">The link carries your palette in the URL. Nothing is uploaded.</p>
           </CardContent>
         </Card>
       )}
@@ -689,7 +689,7 @@ export function PaletteExtractorTool() {
                   type="button"
                   onClick={() => loadSample(s.css, s.label)}
                   className="rounded-lg border px-3 py-2 text-sm hover:bg-accent"
-                  style={{ background: s.css, color: '#fff', textShadow: '0 1px 2px rgba(0,0,0,.6)' }}
+                  style={{ background: s.css, color: 'var(--background)', textShadow: '0 1px 2px color-mix(in oklch, var(--foreground) 60%, transparent)' }}
                 >
                   {s.label}
                 </button>
@@ -699,7 +699,7 @@ export function PaletteExtractorTool() {
         </Card>
       )}
 
-      <PrivacyStrip detail="The image is decoded and its pixels are read on a canvas inside this tab — nothing uploads, and the palette is computed from the real pixel data with a median-cut quantizer. Your count and sort choices stay in this browser (sow-palette-settings-v1); your images and palettes never do." />
+      <PrivacyStrip detail="The image is decoded and its pixels are read on a canvas inside this tab; nothing uploads, and the palette is computed from the real pixel data with a median-cut quantizer. Your count and sort choices stay in this browser (sow-palette-settings-v1); your images and palettes never do." />
     </div>
   )
 }

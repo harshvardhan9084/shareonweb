@@ -193,7 +193,7 @@ function parseTar(bytes: Uint8Array): ListedEntry[] {
     if (stored !== headerChecksum(header) && stored !== headerChecksum(header, true)) {
       if (off === 0) {
         throw new TarError(
-          'That file is not a TAR archive — its first header block (byte 0) fails the ustar checksum.',
+          'That file is not a TAR archive: its first header block (byte 0) fails the ustar checksum.',
         )
       }
       throw new TarError(
@@ -283,7 +283,7 @@ function byteCappedStream(limit: number): TransformStream<Uint8Array, Uint8Array
       total += chunk.byteLength
       if (total > limit) {
         throw new ArchiveCapError(
-          `Decompressed content crossed the ${DECOMPRESS_LIMIT_LABEL} ceiling this tab will hold — the archive may be enormous or deliberately inflated (a gzip bomb). Use a desktop tool.`,
+          `Decompressed content crossed the ${DECOMPRESS_LIMIT_LABEL} ceiling this tab will hold. The archive may be enormous or deliberately inflated (a gzip bomb). Use a desktop tool.`,
         )
       }
       controller.enqueue(chunk)
@@ -438,7 +438,7 @@ function DropAnywhere({
         const files = Array.from(e.dataTransfer.files)
         if (files.length) onFiles(files)
         else if (e.dataTransfer.types.includes('text/plain')) {
-          toast.info('That was text, not a file — drop files instead of text')
+          toast.info('That was text, not a file. Drop files instead of text')
         }
       }}
     >
@@ -554,7 +554,7 @@ export function ArchiveTool() {
         // Refuse a too-large plain tar BEFORE reading it into memory.
         if (file.size > DECOMPRESS_LIMIT) {
           throw new ArchiveCapError(
-            `“${file.name}” is ${formatSize(file.size)} — over the ${DECOMPRESS_LIMIT_LABEL} this tab holds in memory for a plain archive. Use a desktop tool for anything larger.`,
+            `“${file.name}” is ${formatSize(file.size)}, over the ${DECOMPRESS_LIMIT_LABEL} this tab holds in memory for a plain archive. Use a desktop tool for anything larger.`,
           )
         }
         bytes = new Uint8Array(await file.arrayBuffer())
@@ -580,7 +580,7 @@ export function ArchiveTool() {
       const message =
         err instanceof Error
           ? err.message
-          : 'Could not read that file — very large archives can exceed this device’s memory.'
+          : 'Could not read that file. Very large archives can exceed this device’s memory.'
       setOpenError(message)
       setOpenFile(null)
     } finally {
@@ -606,7 +606,7 @@ export function ArchiveTool() {
     if (!tarBytes || entry.kind !== 'file') return
     if (entry.size > EXTRACT_LIMIT) {
       setExtractNote(
-        `That entry is ${formatSize(entry.size)} — over the ${LIMIT_LABEL} extraction cap. Take it with a desktop tool.`,
+        `That entry is ${formatSize(entry.size)}, over the ${LIMIT_LABEL} extraction cap. Take it with a desktop tool.`,
       )
       return
     }
@@ -647,7 +647,7 @@ export function ArchiveTool() {
         }
       }
       if (added === 0) {
-        setExtractNote('Nothing to extract in that selection (files only — folders and links carry no data).')
+        setExtractNote('Nothing to extract in that selection (files only; folders and links carry no data).')
         return
       }
       const blob = await zip.generateAsync({
@@ -657,7 +657,7 @@ export function ArchiveTool() {
       })
       downloadBlob(blob, `${baseName || 'archive'}-selected.zip`)
     } catch {
-      setExtractNote('Building the ZIP failed — most likely the selection exceeded this device’s memory.')
+      setExtractNote('Building the ZIP failed; most likely the selection exceeded this device’s memory.')
     } finally {
       setZipBusy(false)
     }
@@ -767,9 +767,9 @@ export function ArchiveTool() {
       const gz = await gzipBlob(gzFile)
       const outName = `${gzFile.name}.gz`
       downloadBlob(gz, outName)
-      setGzResult(`Saved ${outName} — ${formatSize(gz.size)} (from ${formatSize(gzFile.size)}).`)
+      setGzResult(`Saved ${outName}: ${formatSize(gz.size)} (from ${formatSize(gzFile.size)}).`)
     } catch {
-      setGzError('Gzip compression failed on this device — the file may be too large for this tab’s memory.')
+      setGzError('Gzip compression failed on this device; the file may be too large for this tab’s memory.')
     } finally {
       setGzBusy(false)
     }
@@ -791,12 +791,12 @@ export function ArchiveTool() {
       const stem = /\.gz$/i.test(gzFile.name) ? gzFile.name.slice(0, -3) : `${gzFile.name}-out`
       const outName = stem || 'file'
       downloadBlob(blob, outName)
-      setGzResult(`Saved ${outName} — ${formatSize(blob.size)} (from ${formatSize(gzFile.size)} compressed).`)
+      setGzResult(`Saved ${outName}: ${formatSize(blob.size)} (from ${formatSize(gzFile.size)} compressed).`)
     } catch (err) {
       if (err instanceof ArchiveCapError) {
         setGzError(err.message)
       } else {
-        setGzError('That file does not decompress as gzip — the header said gzip, but the data is damaged or not gzip after all.')
+        setGzError('That file does not decompress as gzip. The header said gzip, but the data is damaged or not gzip after all.')
       }
     } finally {
       setGzBusy(false)
@@ -835,7 +835,7 @@ export function ArchiveTool() {
                 accept=".tar,.tar.gz,.tgz,.gz"
                 multiple={false}
                 title="Drop a .tar, .tar.gz, .tgz or .gz file"
-                hint={`Any file is accepted — the format is detected by its magic bytes. Decompressed content is held only up to ${DECOMPRESS_LIMIT_LABEL} in memory; the archive is read, never uploaded.`}
+                hint={`Any file is accepted; the format is detected by its magic bytes. Decompressed content is held only up to ${DECOMPRESS_LIMIT_LABEL} in memory; the archive is read, never uploaded.`}
               />
               {openBusy && (
                 <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
@@ -856,9 +856,9 @@ export function ArchiveTool() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{openFile?.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {entries.length} entries ·{' '}
-                      {entries.filter((e) => e.kind === 'file').length} files ·{' '}
-                      {entries.filter((e) => e.kind === 'dir').length} folders ·{' '}
+                      {entries.length} entries,{' '}
+                      {entries.filter((e) => e.kind === 'file').length} files,{' '}
+                      {entries.filter((e) => e.kind === 'dir').length} folders,{' '}
                       {formatSize(totalUncompressed)} uncompressed
                     </p>
                   </div>
@@ -892,7 +892,7 @@ export function ArchiveTool() {
 
               {selectedTotal > EXTRACT_LIMIT && (
                 <p role="alert" className="mt-3 rounded-lg border border-amber-600/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">
-                  Your selection is {formatSize(selectedTotal)} uncompressed — over the {LIMIT_LABEL} extraction cap.
+                  Your selection is {formatSize(selectedTotal)} uncompressed, over the {LIMIT_LABEL} extraction cap.
                   Take fewer entries, or use a desktop tool for the whole thing.
                 </p>
               )}
@@ -905,7 +905,7 @@ export function ArchiveTool() {
               {linkCount > 0 && (
                 <p className="mt-3 rounded-lg border border-amber-600/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
                   {linkCount} symlink/hardlink {linkCount === 1 ? 'entry is' : 'entries are'} listed with their
-                  targets but never extracted or followed — links are skipped when the ZIP is rebuilt.
+                  targets but never extracted or followed; links are skipped when the ZIP is rebuilt.
                 </p>
               )}
               {extractNote && (
@@ -972,13 +972,13 @@ export function ArchiveTool() {
               </div>
               {entries.length === 0 && (
                 <p className="mt-3 text-sm text-muted-foreground">
-                  The archive parsed cleanly but holds no entries — it may be empty.
+                  The archive parsed cleanly but holds no entries; it may be empty.
                 </p>
               )}
             </div>
           )}
 
-          <PrivacyStrip detail="Everything is parsed and rebuilt on this device — no archive is ever uploaded. Only the rebuild structure choice persists in this browser as sow-archive-settings-v1. Checksums are verified per header; corrupt or truncated archives are reported with the byte offset where they broke." />
+          <PrivacyStrip detail="Everything is parsed and rebuilt on this device. No archive is ever uploaded. Only the rebuild structure choice persists in this browser as sow-archive-settings-v1. Checksums are verified per header; corrupt or truncated archives are reported with the byte offset where they broke." />
           </DropAnywhere>
         </TabsContent>
 
@@ -1038,7 +1038,7 @@ export function ArchiveTool() {
 
               {overLimit && (
                 <p role="alert" className="mt-3 rounded-lg border border-amber-600/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">
-                  That is {formatSize(makeTotal)} of input — over the {LIMIT_LABEL} cap for building in this tab.
+                  That is {formatSize(makeTotal)} of input, over the {LIMIT_LABEL} cap for building in this tab.
                   Split the set, or use a desktop archiver for this one.
                 </p>
               )}
@@ -1057,7 +1057,7 @@ export function ArchiveTool() {
                         {formatSize(item.file.size)}
                         {item.refused && (
                           <Badge variant="outline" className="border-rose-600/30 bg-rose-500/10 text-rose-800 dark:text-rose-300">
-                            Won’t fit — left out
+                            Won’t fit (left out)
                           </Badge>
                         )}
                       </span>
@@ -1077,7 +1077,7 @@ export function ArchiveTool() {
             </div>
           )}
 
-          <PrivacyStrip detail="Everything is parsed and rebuilt on this device — no archive is ever uploaded. The TAR is assembled here and gzipped with the browser’s native engine before download." />
+          <PrivacyStrip detail="Everything is parsed and rebuilt on this device. No archive is ever uploaded. The TAR is assembled here and gzipped with the browser’s native engine before download." />
           </DropAnywhere>
         </TabsContent>
 
@@ -1093,7 +1093,7 @@ export function ArchiveTool() {
             <DropZone
               onFiles={(files) => void pickGzFile(files[0])}
               multiple={false}
-              title="Drop one file to gzip — or one .gz to decompress"
+              title="Drop one file to gzip, or one .gz to decompress"
               hint={`The format is detected from the first two bytes (0x1f 0x8b), not the file name. Decompression stops at a ${DECOMPRESS_LIMIT_LABEL} ceiling so an inflated archive cannot exhaust memory.`}
             />
           ) : (
@@ -1104,8 +1104,8 @@ export function ArchiveTool() {
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     {formatSize(gzFile.size)} ·{' '}
                     {gzIsGzip
-                      ? 'gzip data detected — it can be decompressed here.'
-                      : 'not gzip — it can be compressed here.'}
+                      ? 'gzip data detected; it can be decompressed here.'
+                      : 'not gzip; it can be compressed here.'}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -1127,7 +1127,7 @@ export function ArchiveTool() {
               </div>
 
               <p className="mt-3 text-xs text-muted-foreground">
-                The gzip format stores no filename — the output name is derived from the input name
+                The gzip format stores no filename, so the output name is derived from the input name
                 {gzIsGzip ? ' (a .gz suffix is stripped, otherwise “-out” is appended).' : ' (a .gz suffix is added).'}
               </p>
 
@@ -1149,7 +1149,7 @@ export function ArchiveTool() {
             </p>
           )}
 
-          <PrivacyStrip detail="Everything is parsed and rebuilt on this device — no archive is ever uploaded. Compression and decompression stream through the browser’s native gzip engine." />
+          <PrivacyStrip detail="Everything is parsed and rebuilt on this device. No archive is ever uploaded. Compression and decompression stream through the browser’s native gzip engine." />
           </DropAnywhere>
         </TabsContent>
       </Tabs>

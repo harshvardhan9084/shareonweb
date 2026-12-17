@@ -284,7 +284,7 @@ export function VideoWatermarkTool() {
     if (!file || busy) return
     if (file.size > MAX_INPUT_BYTES) {
       setResult(null)
-      setError(`That video is ${formatBytes(file.size)} — ${MAX_INPUT_LINE}`)
+      setError(`That video is ${formatBytes(file.size)}; ${MAX_INPUT_LINE}`)
       return
     }
     if (!probeDims || probeDims.width === 0) {
@@ -332,7 +332,7 @@ export function VideoWatermarkTool() {
       } catch (e) {
         setEngineStatus('error')
         const msg = e instanceof Error ? e.message : 'engine failed to load'
-        setError(`${msg}. Reload the page and try again — the engine loads once, then comes from cache.`)
+        setError(`${msg}. Reload the page and try again. The engine loads once, then comes from cache.`)
         return
       }
       setEngineStatus('ready')
@@ -452,7 +452,7 @@ export function VideoWatermarkTool() {
                 />
               </div>
               <div>
-                <Label htmlFor="video-watermark-size">Size — {sizePct}% of video height</Label>
+                <Label htmlFor="video-watermark-size">Size: {sizePct}% of video height</Label>
                 <input
                   id="video-watermark-size"
                   type="range"
@@ -513,13 +513,13 @@ export function VideoWatermarkTool() {
                 />
                 {logoFile && (
                   <p className="mt-1.5 text-xs text-muted-foreground" data-testid="video-watermark-logo-name">
-                    {logoFile.name} — {formatBytes(logoFile.size)}
+                    {logoFile.name}: {formatBytes(logoFile.size)}
                     {logoReady ? ' — ready' : ' — decoding…'}
                   </p>
                 )}
               </div>
               <div>
-                <Label htmlFor="video-watermark-logow">Width — {logoWidthPct}% of video width</Label>
+                <Label htmlFor="video-watermark-logow">Width: {logoWidthPct}% of video width</Label>
                 <input
                   id="video-watermark-logow"
                   type="range"
@@ -538,7 +538,7 @@ export function VideoWatermarkTool() {
 
           <div className="flex flex-col gap-3">
             <div>
-              <Label htmlFor="video-watermark-opacity">Opacity — {opacity}%</Label>
+              <Label htmlFor="video-watermark-opacity">Opacity: {opacity}%</Label>
               <input
                 id="video-watermark-opacity"
                 type="range"
@@ -553,7 +553,7 @@ export function VideoWatermarkTool() {
               />
             </div>
             <div>
-              <Label htmlFor="video-watermark-margin">Margin — {marginPct}%</Label>
+              <Label htmlFor="video-watermark-margin">Margin: {marginPct}%</Label>
               <input
                 id="video-watermark-margin"
                 type="range"
@@ -613,7 +613,7 @@ export function VideoWatermarkTool() {
               data-testid="video-watermark-proof-image"
             />
             <p className="text-xs text-muted-foreground">
-              Proof frame — what the stamp will look like, rendered from your file. Scrub the probe to proof another moment.
+              Proof frame: what the stamp will look like, rendered from your file. Scrub the probe to proof another moment.
             </p>
           </div>
         )}
@@ -634,7 +634,7 @@ export function VideoWatermarkTool() {
           )}
           {file && !busy && (
             <p className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Stamp className="h-3.5 w-3.5" aria-hidden="true" /> Re-encode at CRF 20 — the stamp becomes part of the picture; audio is copied.
+              <Stamp className="h-3.5 w-3.5" aria-hidden="true" /> Re-encode at CRF 20. The stamp becomes part of the picture; audio is copied.
             </p>
           )}
         </div>

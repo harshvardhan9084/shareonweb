@@ -295,8 +295,8 @@ export function JsonDiffTool() {
 
   const bothEmpty = aText.trim() === '' && bText.trim() === ''
   const parseError =
-    (!overA && !parsedA.ok && parsedA.msg && `Document A — ${parsedA.msg}`) ||
-    (!overB && !parsedB.ok && parsedB.msg && `Document B — ${parsedB.msg}`) ||
+    (!overA && !parsedA.ok && parsedA.msg && `Document A: ${parsedA.msg}`) ||
+    (!overB && !parsedB.ok && parsedB.msg && `Document B: ${parsedB.msg}`) ||
     ''
   const canDiff = parsedA.ok && parsedB.ok && aText.trim() !== '' && bText.trim() !== '' && !overA && !overB
   const identical = canDiff && diff !== null && diff.length === 0
@@ -374,27 +374,27 @@ export function JsonDiffTool() {
 
         {overA && (
           <p role="alert" className="mt-2 text-sm text-destructive">
-            Document A is over the 2 MB cap ({aText.length.toLocaleString('en-US')} chars) — flatten-and-compare that much in one tab
+            Document A is over the 2 MB cap ({aText.length.toLocaleString('en-US')} chars); flatten-and-compare that much in one tab
             would stall the page. Trim it first.
           </p>
         )}
         {overB && (
           <p role="alert" className="mt-2 text-sm text-destructive">
-            Document B is over the 2 MB cap ({bText.length.toLocaleString('en-US')} chars) — trim it first.
+            Document B is over the 2 MB cap ({bText.length.toLocaleString('en-US')} chars); trim it first.
           </p>
         )}
         {parseError && (
           <p role="alert" data-testid="json-diff-parse-error" className="mt-2 text-sm text-destructive">
-            Invalid JSON — {parseError}
+            Invalid JSON: {parseError}
           </p>
         )}
 
-        <PrivacyStrip detail="Both documents are flattened and compared in this tab — nothing is uploaded, there is no upload code on this page. Only the output-view choice persists in this browser as sow-jsondiff-settings-v1; it never stores the data itself, everything runs in this tab." />
+        <PrivacyStrip detail="Both documents are flattened and compared in this tab; nothing is uploaded, there is no upload code on this page. Only the output-view choice persists in this browser as sow-jsondiff-settings-v1; it never stores the data itself, everything runs in this tab." />
       </div>
 
       {bothEmpty && (
         <p className="rounded-xl border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-          Paste JSON on both sides — the diff appears as you type, computed in this tab.
+          Paste JSON on both sides; the diff appears as you type, computed in this tab.
         </p>
       )}
 
@@ -418,7 +418,7 @@ export function JsonDiffTool() {
                 <h2 className="text-sm font-semibold">{view === 'patch' ? 'JSON Patch' : 'Changed paths'}</h2>
                 {view === 'patch' && (
                   <p className="text-xs text-muted-foreground">
-                    Ops are generated path-by-path; on arrays, index shifts can change what a sequence applies to — review before applying.
+                    Ops are generated path-by-path; on arrays, index shifts can change what a sequence applies to. Review before applying.
                   </p>
                 )}
                 <div className="ml-auto flex gap-2">

@@ -162,7 +162,7 @@ export function QuadraticTool() {
   }
 
   const steps: string[] = !valid
-    ? ['a must be non-zero — with a = 0 the equation is linear, not quadratic.']
+    ? ['a must be non-zero; with a = 0 the equation is linear, not quadratic.']
     : [
         `D = b² − 4ac = (${fx(bv)})² − 4 × ${fx(av)} × ${fx(cv)} = ${fx(bv * bv)} − ${fx(4 * av * cv)} = ${fx(D)}`,
         D > 0 && !dIsZero
@@ -202,7 +202,7 @@ export function QuadraticTool() {
               {av === 1 ? '' : av === -1 ? '−' : fx(av)}x² {term(bv)} x {term(cv)} = 0
             </span>
           ) : (
-            'Enter real numbers for a, b and c — a cannot be 0.'
+            'Enter real numbers for a, b and c; a cannot be 0.'
           )}
         </p>
         <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
@@ -252,7 +252,7 @@ export function QuadraticTool() {
           <div className="rounded-xl border bg-card p-4">
             <p className="text-xs font-medium text-muted-foreground">Factored form</p>
             <p data-testid="quad-factored" className="mt-1 font-mono text-sm font-semibold leading-relaxed">
-              {canFactor ? factorStr : roots.kind === 'complex' ? 'not factorable over the reals' : 'roots are irrational — D is not a perfect square'}
+              {canFactor ? factorStr : roots.kind === 'complex' ? 'not factorable over the reals' : 'roots are irrational (D is not a perfect square)'}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">{opensUp ? 'opens upward' : 'opens downward'}, y-intercept (0, {fx(cv)})</p>
           </div>
@@ -261,21 +261,21 @@ export function QuadraticTool() {
 
       {valid && roots && (
         <div className="rounded-xl border bg-card p-4" data-testid="quad-explainer">
-          <p className="text-sm font-semibold">What the discriminant means — and the vertex form</p>
+          <p className="text-sm font-semibold">What the discriminant means, and the vertex form</p>
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
             <span className="font-mono text-foreground/80">D = {fx(D)}</span>
             {D > 0 && !dIsZero
-              ? ` — positive: √D is a real number, so the formula produces two distinct real roots and the parabola crosses the x-axis twice. √D = ${fx(sqrtD)}${sqrtDIsRound ? '' : ' — irrational, so the roots print rounded to 6 decimals'}.`
+              ? `. Positive: √D is a real number, so the formula produces two distinct real roots and the parabola crosses the x-axis twice. √D = ${fx(sqrtD)}${sqrtDIsRound ? '' : ' (irrational, so the roots print rounded to 6 decimals)'}.`
               : dIsZero
-                ? ' — zero (to floating-point precision): √D = 0, so the ± branch collapses and both copies of the formula give the same value. One repeated root, sitting exactly at the vertex on the x-axis.'
-                : ' — negative: a real √D does not exist, so the two roots are a complex conjugate pair a ± bi and the parabola never crosses the x-axis.'}
+                ? '. Zero (to floating-point precision): √D = 0, so the ± branch collapses and both copies of the formula give the same value. One repeated root, sitting exactly at the vertex on the x-axis.'
+                : '. Negative: a real √D does not exist, so the two roots are a complex conjugate pair a ± bi and the parabola never crosses the x-axis.'}
           </p>
           <p className="mt-3 text-sm font-semibold">Vertex form</p>
           <p data-testid="quad-vertex-form" className="mt-1 font-mono text-sm font-semibold leading-relaxed text-foreground/90">
             {vertexFormStr}
           </p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            y = a(x − h)² + k with h = −b/2a = {fx(vertexX)} and k = c − b²/4a = {fx(vertexY)} — the turning point is
+            y = a(x − h)² + k with h = −b/2a = {fx(vertexX)} and k = c − b²/4a = {fx(vertexY)}. The turning point is
             ({' '}{fx(vertexX)}, {fx(vertexY)}), {opensUp ? 'the minimum' : 'the maximum'} of the parabola.
           </p>
         </div>
@@ -334,7 +334,7 @@ export function QuadraticTool() {
         </div>
       )}
 
-      <PrivacyStrip detail="The solve, the steps and the plot are computed and drawn in this tab per keystroke — nothing is sent anywhere. The three coefficients are saved only in this browser (sow-quadratic-settings-v1); Clear all resets them." />
+      <PrivacyStrip detail="The solve, the steps and the plot are computed and drawn in this tab per keystroke. Nothing is sent anywhere. The three coefficients are saved only in this browser (sow-quadratic-settings-v1); Clear all resets them." />
     </div>
   )
 }

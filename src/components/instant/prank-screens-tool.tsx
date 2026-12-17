@@ -359,7 +359,7 @@ export function PrankScreensTool() {
             <h3 className="text-base font-semibold">Hacker Typer</h3>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            A black terminal that “types” urgent-looking output as fast as keys are mashed — and keeps going on its own
+            A black terminal that “types” urgent-looking output as fast as keys are mashed, and it keeps going on its own
             during pauses. Every address in the script is a reserved example IP.
           </p>
           <Button ref={typerStartRef} type="button" className="mt-4 h-11 w-full sm:w-auto" onClick={() => startPrank('typer')}>
@@ -389,17 +389,17 @@ export function PrankScreensTool() {
             <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs">F</kbd> requests full screen (one
             press is enough for the full illusion).
           </li>
-          <li>This hint is printed only on this page — memorize it before you hand the laptop over.</li>
+          <li>This hint is printed only on this page. Memorize it before you hand the laptop over.</li>
         </ul>
       </div>
 
-      <PrivacyStrip detail="Pure theater — nothing installs, nothing is sent, closing the tab ends everything." />
+      <PrivacyStrip detail="Pure theater. Nothing installs, nothing is sent, and closing the tab ends everything." />
 
       {active === 'update' && (
         <div
           ref={overlayRef}
           tabIndex={-1}
-          aria-label="Fake update screen — a harmless prank. Press Escape three times to exit."
+          aria-label="Fake update screen: a harmless prank. Press Escape three times to exit."
           className="fixed inset-0 z-50 select-none bg-[#005a9e] text-white outline-none"
         >
           <div className="flex h-full flex-col items-center justify-center px-6 text-center">
@@ -432,7 +432,7 @@ export function PrankScreensTool() {
         <div
           ref={overlayRef}
           tabIndex={-1}
-          aria-label="Fake terminal — a harmless prank. Press Escape three times to exit."
+          aria-label="Fake terminal: a harmless prank. Press Escape three times to exit."
           className="fixed inset-0 z-50 select-none bg-black text-[#00ff41] outline-none"
         >
           <style>{'@keyframes prank-cursor-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }'}</style>
@@ -441,7 +441,7 @@ export function PrankScreensTool() {
             <span className="size-3 rounded-full bg-[#ff5f57]" aria-hidden="true" />
             <span className="size-3 rounded-full bg-[#febc2e]" aria-hidden="true" />
             <span className="size-3 rounded-full bg-[#28c840]" aria-hidden="true" />
-            <span className="ml-3 truncate font-mono text-xs text-white/55">root@sow — bash — 80×24</span>
+            <span className="ml-3 truncate font-mono text-xs text-white/55">root@sow: bash, 80×24</span>
           </div>
           {/* Terminal body; overflow stays hidden while scrollTop is driven
               programmatically, so no scrollbar ever gives the trick away.

@@ -257,7 +257,7 @@ function validateNode(value: unknown, schema: JsonSchema, path: string, errs: Sc
     const wanted = Array.isArray(type) ? type : [type]
     const ok = wanted.some((t) => typeMatches(value, t))
     if (!ok) {
-      errs.push({ path, keyword: 'type', message: `expected ${wanted.join(' | ')} — found ${seenType(value)}` })
+      errs.push({ path, keyword: 'type', message: `expected ${wanted.join(' | ')}, found ${seenType(value)}` })
       return
     }
   }
@@ -549,21 +549,21 @@ export function JsonSchemaTool() {
             <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">{sample.length.toLocaleString('en-US')} chars</p>
             {overSample && (
               <p role="alert" data-testid="json-schema-too-large" className="mt-2 text-sm text-destructive">
-                This sample is over the {Math.round(MAX_INPUT / 1000)} KB cap ({sample.length.toLocaleString('en-US')} chars) —
+                This sample is over the {Math.round(MAX_INPUT / 1000)} KB cap ({sample.length.toLocaleString('en-US')} chars);
                 inferring a schema from that much in one browser tab would stall the page. Trim it down first.
               </p>
             )}
             {!overSample && !parsedSample.ok && parsedSample.msg && (
               <p role="alert" data-testid="json-schema-parse-error" className="mt-2 text-sm text-destructive">
-                Invalid JSON — {parsedSample.msg}
+                Invalid JSON: {parsedSample.msg}
               </p>
             )}
             {generated && (
               <p className="mt-2 text-xs text-muted-foreground" data-testid="json-schema-inferred-note">
                 Inferred from this one sample, review before use
                 {generated.capped.length > 0 && (
-                  <> — depth cap of {MAX_DEPTH} reached at {generated.capped.slice(0, 3).join(', ')}
-                  {generated.capped.length > 3 ? ` and ${generated.capped.length - 3} more path(s)` : ''}; the schema there is left open</>
+                  <> (depth cap of {MAX_DEPTH} reached at {generated.capped.slice(0, 3).join(', ')}
+                  {generated.capped.length > 3 ? ` and ${generated.capped.length - 3} more path(s)` : ''}; the schema there is left open)</>
                 )}
                 .
               </p>
@@ -595,11 +595,11 @@ export function JsonSchemaTool() {
               />
               {overInstance && (
                 <p role="alert" className="mt-2 text-sm text-destructive">
-                  The instance is over the {Math.round(MAX_INPUT / 1000)} KB cap ({instance.length.toLocaleString('en-US')} chars) — trim it before validating here.
+                  The instance is over the {Math.round(MAX_INPUT / 1000)} KB cap ({instance.length.toLocaleString('en-US')} chars); trim it before validating here.
                 </p>
               )}
               {!overInstance && !parsedInstance.ok && parsedInstance.msg && (
-                <p role="alert" className="mt-2 text-sm text-destructive">Invalid JSON — {parsedInstance.msg}</p>
+                <p role="alert" className="mt-2 text-sm text-destructive">Invalid JSON: {parsedInstance.msg}</p>
               )}
             </div>
             <div>
@@ -626,20 +626,20 @@ export function JsonSchemaTool() {
               />
               {overSchema && (
                 <p role="alert" className="mt-2 text-sm text-destructive">
-                  The schema is over the {Math.round(MAX_INPUT / 1000)} KB cap ({schema.length.toLocaleString('en-US')} chars) — trim it before validating here.
+                  The schema is over the {Math.round(MAX_INPUT / 1000)} KB cap ({schema.length.toLocaleString('en-US')} chars); trim it before validating here.
                 </p>
               )}
               {!overSchema && !parsedSchema.ok && parsedSchema.msg && (
-                <p role="alert" className="mt-2 text-sm text-destructive">Invalid JSON — {parsedSchema.msg}</p>
+                <p role="alert" className="mt-2 text-sm text-destructive">Invalid JSON: {parsedSchema.msg}</p>
               )}
             </div>
             <p className="text-xs text-muted-foreground lg:col-span-2">
-              Supports the common draft-07 keywords — not the full spec.
+              Supports the common draft-07 keywords, not the full spec.
             </p>
           </div>
         )}
 
-        <PrivacyStrip detail="Both the inference walk and the validator run in this tab — your JSON never leaves the browser. Only the mode choice persists in this browser as sow-jsonschema-settings-v1; it never stores the data itself, everything runs in this tab." />
+        <PrivacyStrip detail="Both the inference walk and the validator run in this tab; your JSON never leaves the browser. Only the mode choice persists in this browser as sow-jsonschema-settings-v1; it never stores the data itself, everything runs in this tab." />
       </div>
 
       {/* ------------------------------------------------------- generate out */}
@@ -674,7 +674,7 @@ export function JsonSchemaTool() {
             <h2 className="text-sm font-semibold">Validation report</h2>
             <p data-testid="json-schema-stats" role="status" aria-live="polite" className="text-xs text-muted-foreground">
               {validation.errors.length === 0
-                ? 'Valid against this schema — 0 errors.'
+                ? 'Valid against this schema: 0 errors.'
                 : `${validation.errors.length} error${validation.errors.length === 1 ? '' : 's'} found.`}
             </p>
             <div className="ml-auto flex gap-2">
@@ -689,7 +689,7 @@ export function JsonSchemaTool() {
           </div>
           {validation.schemaShape === 'bad' ? (
             <p role="alert" className="px-4 py-3 text-sm text-destructive">
-              The schema must be a JSON object — an array or scalar cannot describe anything here.
+              The schema must be a JSON object; an array or scalar cannot describe anything here.
             </p>
           ) : validation.errors.length === 0 ? (
             <p className="px-4 py-3 text-sm" data-testid="json-schema-valid">The instance satisfies every keyword this tool checks.</p>
@@ -698,7 +698,7 @@ export function JsonSchemaTool() {
               {validation.errors.map((e, i) => (
                 <li key={i} className="flex flex-wrap items-baseline gap-x-2 text-sm">
                   <code className="font-mono text-xs text-muted-foreground">{e.path}</code>
-                  <span className="rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wide">{e.keyword}</span>
+                  <span className="rounded border px-1.5 py-0.5 font-mono text-[10px]">{e.keyword}</span>
                   <span>{e.message}</span>
                 </li>
               ))}
@@ -707,7 +707,7 @@ export function JsonSchemaTool() {
           {(validation.unchecked.size > 0 || validation.formats.size > 0) && (
             <p role="status" className="border-t px-4 py-2.5 text-xs text-muted-foreground">
               Not checked here: {[...validation.unchecked, ...(validation.formats.size ? [`format (${[...validation.formats].join(', ')})`] : [])].join(', ')}.
-              {' '}Supports the common draft-07 keywords — not the full spec.
+              {' '}Supports the common draft-07 keywords, not the full spec.
             </p>
           )}
         </div>

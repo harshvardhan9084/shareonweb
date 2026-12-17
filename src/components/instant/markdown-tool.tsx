@@ -526,7 +526,11 @@ export function MarkdownTool() {
               className="mt-1.5 h-96 w-full resize-y rounded-lg border bg-background p-3.5 font-mono text-[13px] leading-relaxed"
             />
             <p className="mt-1.5 text-xs text-muted-foreground">
-              {stats.words} words · {stats.chars} characters · {stats.lines} lines
+              <span className="inline-flex flex-wrap gap-x-4">
+                <span>{stats.words} words</span>
+                <span>{stats.chars} characters</span>
+                <span>{stats.lines} lines</span>
+              </span>
             </p>
           </div>
           <div className="min-w-0">

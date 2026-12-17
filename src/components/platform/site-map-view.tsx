@@ -20,16 +20,16 @@ const PAGE_DIRECTORY: Record<
   (typeof CONTENT_PATHS)[number],
   { label: string; desc: string; view: View }
 > = {
-  '/themes': { label: 'Themes', desc: 'The catalog sorted by the job — one page per working theme', view: { name: 'themes' } },
+  '/themes': { label: 'Themes', desc: 'The catalog sorted by the job: one page per working theme', view: { name: 'themes' } },
   '/about': { label: 'About', desc: 'What the product is and who builds it', view: { name: 'about' } },
   '/how-to-use': { label: 'How to use', desc: 'First tool, first session, keyboard-first navigation', view: { name: 'how-to-use' } },
   '/help': { label: 'Help', desc: 'Codes, connections, relays and permissions, answered', view: { name: 'help' } },
   '/blog': { label: 'Blog', desc: 'How the product works and why it is built this way', view: { name: 'blog' } },
   '/changelog': { label: 'Changelog', desc: 'Everything that shipped, dated from the git history', view: { name: 'changelog' } },
   '/roadmap': { label: 'Roadmap', desc: 'What is planned and what just shipped', view: { name: 'roadmap' } },
-  '/rate': { label: 'Rate', desc: 'Give a rating — kept on your device only', view: { name: 'rate' } },
-  '/feature-request': { label: 'Request a tool', desc: 'Ask for any tool or feature — the developer builds it', view: { name: 'feature-request' } },
-  '/contact': { label: 'Contact', desc: 'Reach me directly — the issue tracker is the inbox', view: { name: 'contact' } },
+  '/rate': { label: 'Rate', desc: 'Give a rating, kept on your device only', view: { name: 'rate' } },
+  '/feature-request': { label: 'Request a tool', desc: 'Ask for any tool or feature. The developer builds it', view: { name: 'feature-request' } },
+  '/contact': { label: 'Contact', desc: 'Reach me directly: the issue tracker is the inbox', view: { name: 'contact' } },
   '/security': { label: 'Security', desc: 'The security model and the disclosure path', view: { name: 'security' } },
   '/accessibility': { label: 'Accessibility', desc: 'The accessibility statement and keyboard map', view: { name: 'accessibility' } },
   '/press': { label: 'Press kit', desc: 'Palette, mark, name and type for writing about the product', view: { name: 'press' } },
@@ -50,7 +50,7 @@ export function SiteMapView() {
     <ContentShell
       eyebrow="Sitemap"
       title="Every page on ShareOnWeb, in one list"
-      description="A directory for people: the flat pages, the full tool catalog grouped by what each section is for, and the writing. Live session rooms are not listed — they are six-character codes that expire, not pages."
+      description="A directory for people: the flat pages, the full tool catalog grouped by what each section is for, and the writing. Live session rooms are not listed. They are six-character codes that expire, not pages."
     >
       <div className="space-y-4">
         <ProseH2>Pages</ProseH2>
@@ -78,7 +78,7 @@ export function SiteMapView() {
       <div className="space-y-4">
         <ProseH2>Working themes</ProseH2>
         <ProseP>
-          Each theme has its own page — intro, every tool in it, and the adjacent themes.
+          Each theme has its own page: intro, every tool in it, and the adjacent themes.
         </ProseP>
         <ul className="grid gap-2 sm:grid-cols-2">
           {CATEGORIES.map((c) => (
@@ -98,7 +98,7 @@ export function SiteMapView() {
       <div className="space-y-4">
         <ProseH2>Tools</ProseH2>
         <ProseP>
-          Grouped the way the catalog is grouped — by the job, not the technology.
+          Grouped the way the catalog is grouped: by the job, not the technology.
         </ProseP>
         <div className="space-y-6">
           {CATEGORIES.map((category) => {
@@ -128,7 +128,7 @@ export function SiteMapView() {
                         className="flex items-baseline gap-2 rounded-lg border border-dashed bg-card px-3 py-2 text-sm"
                       >
                         <span className="text-muted-foreground">{app.name}</span>
-                        <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           planned
                         </span>
                       </li>

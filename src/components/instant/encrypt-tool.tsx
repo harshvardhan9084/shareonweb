@@ -88,7 +88,7 @@ function assessPassword(pw: string): Strength | null {
   if (/[0-9]/.test(pw)) pool += 10
   if (/[^a-zA-Z0-9]/.test(pw)) pool += 33
   const bits = pool === 0 ? 0 : Math.round(pw.length * Math.log2(pool))
-  if (common) return { bits, common: true, score: 0, label: 'Very weak — it is on the common-password list', tone: 'rose' }
+  if (common) return { bits, common: true, score: 0, label: 'Very weak: it is on the common-password list', tone: 'rose' }
   if (bits < 36) return { bits, common: false, score: 0, label: 'Weak', tone: 'rose' }
   if (bits < 60) return { bits, common: false, score: 1, label: 'Fair', tone: 'amber' }
   if (bits < 90) return { bits, common: false, score: 2, label: 'Strong', tone: 'teal' }
@@ -324,7 +324,7 @@ function StrengthMeter({ strength }: { strength: Strength }) {
       </div>
       <p className={`mt-1.5 text-xs font-medium ${TONE_CLASS[strength.tone]}`}>
         {strength.label}
-        {!strength.common && ` — about ${strength.bits} bits of entropy`}
+        {!strength.common && `, about ${strength.bits} bits of entropy`}
       </p>
     </div>
   )
@@ -336,7 +336,7 @@ function HonestNotes() {
       <p className="flex items-start gap-2">
         <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
         <span>
-          There is no password recovery. Lose the password and the data is gone — that is the price
+          There is no password recovery. Lose the password and the data is gone; that is the price
           of encryption that actually works. And strength cannot save a leaked password: if this
           phrase is reused anywhere else, assume it is already known.
         </span>
@@ -407,7 +407,7 @@ export function EncryptTool() {
     if (file.size > MAX_FILE_BYTES) {
       setPicked(null)
       setError(
-        `That file is ${formatBytes(file.size)} — this tool caps at 256 MB, because the whole file is held in this tab\u2019s memory. For bigger files use a desktop tool such as age or GPG.`,
+        `That file is ${formatBytes(file.size)}; this tool caps at 256 MB, because the whole file is held in this tab\u2019s memory. For bigger files use a desktop tool such as age or GPG.`,
       )
       return
     }
@@ -436,7 +436,7 @@ export function EncryptTool() {
     if (lastEncrypt.kind === 'text') {
       lines.push(`Ciphertext (Base64 container): ${lastEncrypt.containerB64}`)
     } else {
-      lines.push(`Ciphertext: in the downloaded ${lastEncrypt.fileName} (${formatBytes(lastEncrypt.fileSize)}) — the file itself is not part of this text block`)
+      lines.push(`Ciphertext: in the downloaded ${lastEncrypt.fileName} (${formatBytes(lastEncrypt.fileSize)}); the file itself is not part of this text block`)
     }
     void navigator.clipboard?.writeText(lines.join('\n')).then(() => {
       setCopiedDetails(true)
@@ -453,7 +453,7 @@ export function EncryptTool() {
       return
     }
     if (!password) {
-      setError('Enter a password first — an empty password is refused.')
+      setError('Enter a password first; an empty password is refused.')
       return
     }
     if (direction === 'encrypt' && password !== confirm) return
@@ -476,7 +476,7 @@ export function EncryptTool() {
       } else {
         const parsed = parseContainer(plain)
         if (parsed === null) {
-          setError('That is not a ShareOnWeb .enc container — the bytes do not start with the KENC1 magic. Files from other tools (GPG, OpenSSL, 7-Zip) cannot be opened here.')
+          setError('That is not a ShareOnWeb .enc container; the bytes do not start with the KENC1 magic. Files from other tools (GPG, OpenSSL, 7-Zip) cannot be opened here.')
           return
         }
         if ('badVersion' in parsed) {
@@ -495,7 +495,7 @@ export function EncryptTool() {
         setDone(`Decrypted ${picked.name} (${formatBytes(picked.size)}) \u2192 ${outName} (${formatBytes(plainOut.length)}), downloaded.`)
       }
     } catch {
-      setError('Something went wrong while working on that file — very large files can exceed this device\u2019s memory.')
+      setError('Something went wrong while working on that file; very large files can exceed this device\u2019s memory.')
     } finally {
       setBusy(false)
     }
@@ -511,12 +511,12 @@ export function EncryptTool() {
       return
     }
     if (!password) {
-      setError('Enter a password first — an empty password is refused.')
+      setError('Enter a password first; an empty password is refused.')
       return
     }
     if (direction === 'encrypt' && password !== confirm) return
     if (direction === 'encrypt' && !textInput) {
-      setError('There is nothing to encrypt — type or paste some text first.')
+      setError('There is nothing to encrypt; type or paste some text first.')
       return
     }
     if (direction === 'decrypt' && !textInput.trim()) {
@@ -536,16 +536,16 @@ export function EncryptTool() {
           containerB64: b64,
         })
         setOutput(b64)
-        setOutputLabel(`Encrypted container — ${b64.length} characters (${formatBytes(container.length)})`)
+        setOutputLabel(`Encrypted container: ${b64.length} characters (${formatBytes(container.length)})`)
       } else {
         const bytes = base64ToBytes(textInput)
         if (!bytes) {
-          setError('That is not valid Base64 — check the paste and try again.')
+          setError('That is not valid Base64; check the paste and try again.')
           return
         }
         const parsed = parseContainer(bytes)
         if (parsed === null) {
-          setError('That decodes to something that is not a ShareOnWeb container — the bytes do not start with the KENC1 magic.')
+          setError('That decodes to something that is not a ShareOnWeb container; the bytes do not start with the KENC1 magic.')
           return
         }
         if ('badVersion' in parsed) {
@@ -561,10 +561,10 @@ export function EncryptTool() {
         }
         const text = new TextDecoder().decode(plainOut)
         setOutput(text)
-        setOutputLabel(`Decrypted text — ${text.length} characters (${formatBytes(plainOut.length)})`)
+        setOutputLabel(`Decrypted text: ${text.length} characters (${formatBytes(plainOut.length)})`)
       }
     } catch {
-      setError('Something went wrong during encryption — the text may be too large for this tab\u2019s memory.')
+      setError('Something went wrong during encryption; the text may be too large for this tab\u2019s memory.')
     } finally {
       setBusy(false)
     }
@@ -628,7 +628,7 @@ export function EncryptTool() {
             title={direction === 'encrypt' ? 'Drop the file to encrypt' : 'Drop the .enc file to decrypt'}
             hint={
               direction === 'encrypt'
-                ? 'Any file type — documents, archives, photos. It comes back as <name>.enc.'
+                ? 'Any file type: documents, archives, photos. It comes back as <name>.enc.'
                 : 'A ShareOnWeb .enc container made here. Other tools\u2019 formats are refused honestly.'
             }
             compact
@@ -656,7 +656,7 @@ export function EncryptTool() {
 
           {direction === 'encrypt' && picked?.name.toLowerCase().endsWith('.enc') && (
             <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
-              That file is already a ShareOnWeb container — encrypting again adds a second layer, which is allowed but rarely what you want.
+              That file is already a ShareOnWeb container; encrypting again adds a second layer, which is allowed but rarely what you want.
             </p>
           )}
         </div>
@@ -676,8 +676,8 @@ export function EncryptTool() {
             }}
             placeholder={
               direction === 'encrypt'
-                ? 'Type or paste the secret — a note, a key, a recovery phrase…'
-                : 'Paste the encrypted Base64 — line breaks and spaces are fine, they are stripped.'
+                ? 'Type or paste the secret: a note, a key, a recovery phrase…'
+                : 'Paste the encrypted Base64; line breaks and spaces are fine, they are stripped.'
             }
             className="mt-1.5 min-h-28 max-h-64 overflow-y-auto font-mono text-base md:text-sm"
           />
@@ -719,7 +719,7 @@ export function EncryptTool() {
               type={visible ? 'text' : 'password'}
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              placeholder="Type it again — there is no recovery"
+              placeholder="Type it again; there is no recovery"
               autoComplete="new-password"
               spellCheck={false}
               aria-invalid={mismatch}
@@ -728,7 +728,7 @@ export function EncryptTool() {
           </div>
         ) : (
           <p className="self-end pb-1 text-xs leading-relaxed text-muted-foreground sm:pb-2.5">
-            Decryption needs exactly the password used to encrypt. A wrong one is not guessed at —
+            Decryption needs exactly the password used to encrypt. A wrong one is not guessed at;
             it is refused.
           </p>
         )}
@@ -800,7 +800,7 @@ export function EncryptTool() {
       {mode === 'text' && output !== null && (
         <div className="mt-4 rounded-xl border bg-card p-4">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-semibold text-muted-foreground">
               {direction === 'encrypt' ? 'Encrypted container (Base64)' : 'Decrypted text'}
             </p>
             {outputLabel && <p className="text-xs tabular-nums text-muted-foreground">{outputLabel}</p>}
@@ -846,8 +846,8 @@ export function EncryptTool() {
       {direction === 'encrypt' && lastEncrypt !== null && (
         <div className="mt-4 rounded-xl border bg-card p-4" data-testid="encrypt-details">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Container details — last encryption
+            <p className="text-xs font-semibold text-muted-foreground">
+              Container details (last encryption)
             </p>
             <button
               type="button"
@@ -878,7 +878,7 @@ export function EncryptTool() {
             <p className="max-w-[52ch] text-xs text-muted-foreground">
               Copies a labeled text block: algorithm, parameters, salt, IV and
               {lastEncrypt.kind === 'text' ? ' the Base64 container itself.' : ' where the ciphertext file went.'}
-              {' '}Salt and IV are public by design — they sit in the container header and decryption needs them.
+              {' '}Salt and IV are public by design; they sit in the container header and decryption needs them.
             </p>
           </div>
         </div>
@@ -891,7 +891,7 @@ export function EncryptTool() {
         </summary>
         <div className="border-t px-4 py-4">
           <p className="max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
-            Every operation writes the same byte layout — a .enc file and the Base64 text container
+            Every operation writes the same byte layout: a .enc file and the Base64 text container
             differ only in transport. Nothing is hidden; decrypting means reading these fields in
             order.
           </p>
@@ -907,7 +907,7 @@ export function EncryptTool() {
               <tbody className="divide-y">
                 <tr>
                   <td className="py-2 pr-4 font-mono text-xs">0–4</td>
-                  <td className="py-2 pr-4">Magic — the ASCII letters KENC1</td>
+                  <td className="py-2 pr-4">Magic: the ASCII letters KENC1</td>
                   <td className="py-2 tabular-nums">5</td>
                 </tr>
                 <tr>
@@ -917,24 +917,24 @@ export function EncryptTool() {
                 </tr>
                 <tr>
                   <td className="py-2 pr-4 font-mono text-xs">6–21</td>
-                  <td className="py-2 pr-4">PBKDF2 salt — random, fresh every operation</td>
+                  <td className="py-2 pr-4">PBKDF2 salt: random, fresh every operation</td>
                   <td className="py-2 tabular-nums">16</td>
                 </tr>
                 <tr>
                   <td className="py-2 pr-4 font-mono text-xs">22–33</td>
-                  <td className="py-2 pr-4">AES-GCM IV — random, fresh every operation</td>
+                  <td className="py-2 pr-4">AES-GCM IV: random, fresh every operation</td>
                   <td className="py-2 tabular-nums">12</td>
                 </tr>
                 <tr>
                   <td className="py-2 pr-4 font-mono text-xs">34+</td>
-                  <td className="py-2 pr-4">Ciphertext — AES-256-GCM of your data, no additional data</td>
+                  <td className="py-2 pr-4">Ciphertext: AES-256-GCM of your data, no additional data</td>
                   <td className="py-2 tabular-nums">N</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p className="mt-3 max-w-[62ch] text-xs leading-relaxed text-muted-foreground">
-            Honest notes: this is ShareOnWeb’s own container, not a GPG or OpenSSL format — the
+            Honest notes: this is ShareOnWeb’s own container, not a GPG or OpenSSL format; the
             primitives (AES-256-GCM, PBKDF2-SHA256) are the standard ones browsers use for TLS, but
             only a tool that reads KENC1 opens these files. And GCM’s authentication tag means
             a wrong password or a flipped byte anywhere refuses to decrypt.
@@ -942,7 +942,7 @@ export function EncryptTool() {
         </div>
       </details>
 
-      <PrivacyStrip detail="The key is derived in this tab and never leaves it — there is no upload code on this page." />
+      <PrivacyStrip detail="The key is derived in this tab and never leaves it; there is no upload code on this page." />
     </div>
   )
 }

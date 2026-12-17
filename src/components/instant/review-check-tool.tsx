@@ -258,42 +258,42 @@ function analyze(text: string): Analysis {
     {
       key: 'exclamation',
       score: ratioScore(words > 0 ? (exclam / words) * 100 : 0, 4),
-      reason: `${exclam} exclamation mark${exclam === 1 ? '' : 's'} in ${words} words (${per100(exclam, words)} per 100 words) — short reviews make this spike easily.`,
+      reason: `${exclam} exclamation mark${exclam === 1 ? '' : 's'} in ${words} words (${per100(exclam, words)} per 100 words). Short reviews make this spike easily.`,
       threshold: 'mid-point (50) at 4 per 100 words',
       sentence: bestSentence('exclam'),
     },
     {
       key: 'caps',
       score: ratioScore(words > 0 ? (caps / words) * 100 : 0, 5),
-      reason: `${caps} all-caps word${caps === 1 ? '' : 's'} (${per100(caps, words)}% of words) — shouting caps are a classic hype marker.`,
+      reason: `${caps} all-caps word${caps === 1 ? '' : 's'} (${per100(caps, words)}% of words). Shouting caps are a classic hype marker.`,
       threshold: 'mid-point at 5% of words',
       sentence: bestSentence('caps'),
     },
     {
       key: 'superlatives',
       score: ratioScore(words > 0 ? (superlative / words) * 100 : 0, 3),
-      reason: `${superlative} from the built-in list of ${SUPERLATIVES.size} superlatives (${per100(superlative, words)} per 100 words) — best, perfect, incredible and friends.`,
+      reason: `${superlative} from the built-in list of ${SUPERLATIVES.size} superlatives (${per100(superlative, words)} per 100 words): best, perfect, incredible and friends.`,
       threshold: 'mid-point at 3 per 100 words',
       sentence: bestSentence('superlative'),
     },
     {
       key: 'generic',
       score: ratioScore(words > 0 ? (generic / words) * 100 : 0, 8),
-      reason: `${generic} from the built-in list of ${GENERIC.size} generic adjectives (${per100(generic, words)} per 100 words) — great, good, nice could describe anything.`,
+      reason: `${generic} from the built-in list of ${GENERIC.size} generic adjectives (${per100(generic, words)} per 100 words). Great, good, nice could describe anything.`,
       threshold: 'mid-point at 8 per 100 words',
       sentence: bestSentence('generic'),
     },
     {
       key: 'firstPerson',
       score: ratioScore(words > 0 ? (firstPerson / words) * 100 : 0, 4),
-      reason: `${firstPerson} first-person pronoun${firstPerson === 1 ? '' : 's'} (${per100(firstPerson, words)} per 100 words) — genuinely personal reviews usually score higher here, so low is the suspicious side.`,
+      reason: `${firstPerson} first-person pronoun${firstPerson === 1 ? '' : 's'} (${per100(firstPerson, words)} per 100 words). Genuinely personal reviews usually score higher here, so low is the suspicious side.`,
       threshold: 'mid-point at 4 per 100 words — trust signal, inverted in the blend',
       sentence: bestSentence('firstPerson'),
     },
     {
       key: 'specificity',
       score: ratioScore(words > 0 ? (specificity / words) * 100 : 0, 2.5),
-      reason: `${specificity} concrete marker${specificity === 1 ? '' : 's'} (${per100(specificity, words)} per 100 words) — numbers, prices, capitalized names, time references.`,
+      reason: `${specificity} concrete marker${specificity === 1 ? '' : 's'} (${per100(specificity, words)} per 100 words): numbers, prices, capitalized names, time references.`,
       threshold: 'mid-point at 2.5 per 100 words — trust signal, inverted in the blend',
       sentence: bestSentence('specificity'),
     },
@@ -315,7 +315,7 @@ function analyze(text: string): Analysis {
     {
       key: 'length',
       score: lengthScore,
-      reason: `${words} words — typical reviews run 25–500; very short ones are hard to judge and very long ones are unusual.`,
+      reason: `${words} words. Typical reviews run 25–500; very short ones are hard to judge and very long ones are unusual.`,
       threshold: 'zero inside 25–500 words; rises toward both edges',
     },
   ]
@@ -382,7 +382,7 @@ export function ReviewCheckTool() {
       `Words: ${words}`,
       '',
       'Signals (meter 0-100; trust signals enter the blend inverted):',
-      ...signals.map((s) => `- ${SIGNAL_NAMES[s.key]}: score ${s.score} — ${s.reason} [${s.threshold}]`),
+      ...signals.map((s) => `- ${SIGNAL_NAMES[s.key]}: score ${s.score}. ${s.reason} [${s.threshold}]`),
       '',
       'Blend weights:',
       ...WEIGHTS.map((w) => `- ${SIGNAL_NAMES[w.key]}: ${w.weight}% (${w.direction === 'trust' ? 'inverted' : 'as-is'})`),
@@ -444,7 +444,7 @@ export function ReviewCheckTool() {
         className="mt-1.5 min-h-32 text-sm"
       />
       <p className="mt-1.5 text-xs text-muted-foreground">
-        One review at a time — paste a single review, not a page of them.
+        One review at a time. Paste a single review, not a page of them.
       </p>
 
       <div className="mt-4 rounded-xl border bg-card p-4" role="status" aria-live="polite">
@@ -461,8 +461,8 @@ export function ReviewCheckTool() {
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
           {words === 0
             ? 'Paste a review to score it.'
-            : `A weighted blend of the nine meters below (weights shown: ${WEIGHTS.map((w) => `${SIGNAL_NAMES[w.key]} ${w.weight}%`).join(', ')}), with the two trust signals inverted. The meter is neutral gray on purpose — red would imply a verdict this tool cannot make.`}
-          {words > 0 && words < 8 && ' Fewer than 8 words: every ratio on a text this short is noise — treat the numbers as a demo, not an assessment.'}
+            : `A weighted blend of the nine meters below (weights shown: ${WEIGHTS.map((w) => `${SIGNAL_NAMES[w.key]} ${w.weight}%`).join(', ')}), with the two trust signals inverted. The meter is neutral gray on purpose. Red would imply a verdict this tool cannot make.`}
+          {words > 0 && words < 8 && ' Fewer than 8 words: every ratio on a text this short is noise; treat the numbers as a demo, not an assessment.'}
         </p>
         <div className="mt-3 flex items-center gap-2">
           <Switch
@@ -516,14 +516,14 @@ export function ReviewCheckTool() {
             {flags.map((f, i) => (
               <li key={i} className="rounded-lg border bg-muted/30 px-3 py-2">
                 <p className="text-xs font-medium">
-                  {SIGNAL_NAMES[f.signal.key]} — {WEIGHTS.find((w) => w.key === f.signal.key)?.direction === 'trust' ? 'a reassuring signal, shown for balance' : 'what tipped the meter'}
+                  {SIGNAL_NAMES[f.signal.key]}: {WEIGHTS.find((w) => w.key === f.signal.key)?.direction === 'trust' ? 'a reassuring signal, shown for balance' : 'what tipped the meter'}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed">&ldquo;{f.quote}&rdquo;</p>
               </li>
             ))}
           </ul>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Quoted sentences are evidence for the meters, not accusations — a real review can contain every one of
+            Quoted sentences are evidence for the meters, not accusations; a real review can contain every one of
             these patterns, and a fake one can contain none.
           </p>
         </div>

@@ -12,7 +12,7 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
     category: 'images',
     status: 'live',
     kind: 'instant',
-    tagline: 'Map a photo onto two colors — a shadow tone and a highlight tone — with a strength dial.',
+    tagline: 'Map a photo onto two colors, a shadow tone and a highlight tone, with a strength dial.',
     description:
       'Duotone rewrites every pixel from its luminance: dark areas take the shadow color, bright areas take the highlight color, and a strength slider blends the effect back toward the original. Four presets (Noir, Sepia, Cyan, Forest) set both colors in one click. The whole map runs on the browser Canvas in this tab, with a live before/after proof before anything is saved.',
     icon: 'palette',
@@ -26,12 +26,12 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
       'poster two color look',
     ],
     features: [
-      'Two color pickers — one for shadows, one for highlights',
+      'Two color pickers, one for shadows and one for highlights',
       'Strength slider blends from the original grayscale to the full duotone',
       'Noir, Sepia, Cyan and Forest presets set both colors at once',
       'Live before/after proof re-renders on every change',
       'PNG, JPEG or WebP export with a quality slider',
-      'Everything runs on this device — the image never uploads',
+      'Everything runs on this device, so the image never uploads',
     ],
     howItWorks: [
       'Drop one image, or try the sample generated in the tab',
@@ -47,9 +47,9 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
     category: 'images',
     status: 'live',
     kind: 'instant',
-    tagline: 'Snap every color channel to flat levels — the screenprint look, live before you save.',
+    tagline: 'Snap every color channel to flat levels, the screenprint look, live before you save.',
     description:
-      'Posterize reduces each red, green and blue channel to a fixed number of evenly spaced values, collapsing smooth gradients into flat tonal bands. Two levels per channel is harsh black-and-white; sixteen is nearly continuous. The reduction is plain per-pixel math on the browser Canvas in this tab — a live before/after proof re-renders with every slider move, and the download matches it exactly.',
+      'Posterize reduces each red, green and blue channel to a fixed number of evenly spaced values, collapsing smooth gradients into flat tonal bands. Two levels per channel is harsh black-and-white; sixteen is nearly continuous. The reduction is plain per-pixel math on the browser Canvas in this tab; a live before/after proof re-renders with every slider move, and the download matches it exactly.',
     icon: 'layers',
     intents: [
       'posterize image',
@@ -62,10 +62,10 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
     ],
     features: [
       'Levels slider from 2 to 16 per channel',
-      'Alpha is never touched — cutouts keep their transparency',
+      'Alpha is never touched, so cutouts keep their transparency',
       'Live before/after proof re-renders on every change',
       'PNG, JPEG or WebP export with a quality slider',
-      'Runs on this device with the Canvas API — no uploads',
+      'Runs on this device with the Canvas API; no uploads',
     ],
     howItWorks: [
       'Drop one image, or try the sample generated in the tab',
@@ -81,7 +81,7 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
     category: 'images',
     status: 'live',
     kind: 'instant',
-    tagline: 'Ease the frame edges into shadow or tint — radius, softness and color under your control.',
+    tagline: 'Ease the frame edges into shadow or tint, with radius, softness and color under your control.',
     description:
       'Vignette blends the frame edges toward a chosen color with a smooth radial falloff: an inner radius where pixels stay untouched, a softness span where the falloff eases in and out, and a strength cap at the farthest corner. Black darkens the edges; any other color tints them. The falloff is computed per pixel on the browser Canvas in this tab, and a live before/after proof re-renders on every change.',
     icon: 'circle-dot',
@@ -96,11 +96,11 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
     ],
     features: [
       'Strength, inner radius and softness sliders with honest ranges',
-      'Any vignette color — black darkens, warm browns give a faded print',
-      'Smooth falloff (smoothstep) — no hard rings',
+      'Any vignette color: black darkens, warm browns give a faded print',
+      'Smooth falloff (smoothstep), with no hard rings',
       'Live before/after proof re-renders on every change',
       'PNG, JPEG or WebP export with a quality slider',
-      'Everything runs on this device — the image never uploads',
+      'Everything runs on this device, so the image never uploads',
     ],
     howItWorks: [
       'Drop one image, or try the sample generated in the tab',
@@ -116,7 +116,7 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
     category: 'images',
     status: 'live',
     kind: 'instant',
-    tagline: 'Add seeded, reproducible grain — monochrome or color noise, coarse or fine.',
+    tagline: 'Add seeded, reproducible grain: monochrome or color noise, coarse or fine.',
     description:
       'Film grain adds noise around every pixel the honest way: a seeded PRNG (mulberry32) drives the speckle pattern, so the same seed re-renders the exact same grain and a saved look stays reproducible. Monochrome grain drives all three channels with one noise value; color noise gives each channel its own. Block size 1–3 px sets how coarse the emulsion reads. The pass runs on the browser Canvas in this tab with a live proof before download.',
     icon: 'sparkles',
@@ -132,10 +132,10 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
     features: [
       'Intensity slider and 1–3 px grain block size',
       'Monochrome or per-channel color noise',
-      'Seeded noise — the same seed re-renders the same grain',
+      'Seeded noise: the same seed re-renders the same grain',
       'Live before/after proof re-renders on every change',
       'PNG, JPEG or WebP export with a quality slider',
-      'Runs on this device with the Canvas API — no uploads',
+      'Runs on this device with the Canvas API; no uploads',
     ],
     howItWorks: [
       'Drop one image, or try the sample generated in the tab',
@@ -151,9 +151,9 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
     category: 'images',
     status: 'live',
     kind: 'instant',
-    tagline: 'Detect a uniform border and trim it — with an editable rectangle and honest detection.',
+    tagline: 'Detect a uniform border and trim it, with an editable rectangle and honest detection.',
     description:
-      'Auto Crop samples the four corners, walks rows and columns inward while every pixel stays within tolerance of that reference color, and shows the detected rectangle on the preview — dimmed outside, outlined inside. The X/Y/W/H fields are always editable, and editing one honestly switches the tool to manual until Re-detect is pressed. When no border matches, it says so plainly. The scan and crop run on the browser Canvas in this tab, with a live cropped-versus-original proof.',
+      'Auto Crop samples the four corners, walks rows and columns inward while every pixel stays within tolerance of that reference color, and shows the detected rectangle on the preview, dimmed outside and outlined inside. The X/Y/W/H fields are always editable, and editing one honestly switches the tool to manual until Re-detect is pressed. When no border matches, it says so plainly. The scan and crop run on the browser Canvas in this tab, with a live cropped-versus-original proof.',
     icon: 'frame',
     intents: [
       'auto crop image',
@@ -166,11 +166,11 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
     ],
     features: [
       'Corner-sampled border detection with a 0–60 tolerance slider',
-      'Optional color match — pick the border color yourself',
+      'Optional color match: pick the border color yourself',
       'Editable X/Y/W/H fields with honest manual/auto state',
       'Detection failures are reported plainly, never faked',
       'Live cropped-vs-original proof before download',
-      'Runs on this device with the Canvas API — no uploads',
+      'Runs on this device with the Canvas API; no uploads',
     ],
     howItWorks: [
       'Drop one image, or try the sample with its flat border',
@@ -186,9 +186,9 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
     category: 'images',
     status: 'live',
     kind: 'instant',
-    tagline: 'Draw rectangles over what must hide — blur, pixelate or black out exactly those regions.',
+    tagline: 'Draw rectangles over what must hide, then blur, pixelate or black out exactly those regions.',
     description:
-      'Blur Region lets you drag rectangles on the preview and choose how each one is destroyed: blur (with a box-blur fallback on browsers without canvas filters), pixelate (collapsed to 1/12 size and re-scaled), or solid black redaction. The export composites exactly the listed regions — nothing more, nothing less — and the live proof renders those composites before any download. Drawing and compositing run on the browser Canvas in this tab; nothing uploads.',
+      'Blur Region lets you drag rectangles on the preview and choose how each one is destroyed: blur (with a box-blur fallback on browsers without canvas filters), pixelate (collapsed to 1/12 size and re-scaled), or solid black redaction. The export composites exactly the listed regions (nothing more, nothing less), and the live proof renders those composites before any download. Drawing and compositing run on the browser Canvas in this tab; nothing uploads.',
     icon: 'image-minus',
     intents: [
       'blur part of image',
@@ -205,7 +205,7 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
       'Honest fallback note when canvas filters are unsupported',
       'The export applies exactly the listed regions',
       'Live original-vs-redacted proof before download',
-      'Runs on this device with the Canvas API — no uploads',
+      'Runs on this device with the Canvas API; no uploads',
     ],
     howItWorks: [
       'Drop one image, or try the sample with a plate to redact',
@@ -223,7 +223,7 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
     kind: 'instant',
     tagline: 'Combine two images with multiply, screen, overlay, difference, lighten or darken.',
     description:
-      'Image Blend takes a base image and a layer image, scales the layer to cover the base frame, and combines them with a classic per-channel blend mode plus an opacity slider. The result always comes out at the base size, and the blend is plain per-pixel math on the browser Canvas in this tab — no filters, no servers. The live render runs through the same encode path as the download, so the result card shows exactly what gets saved.',
+      'Image Blend takes a base image and a layer image, scales the layer to cover the base frame, and combines them with a classic per-channel blend mode plus an opacity slider. The result always comes out at the base size, and the blend is plain per-pixel math on the browser Canvas in this tab, with no filters and no servers. The live render runs through the same encode path as the download, so the result card shows exactly what gets saved.',
     icon: 'shapes',
     intents: [
       'blend two images',
@@ -236,11 +236,11 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
     ],
     features: [
       'Six blend modes with one honest line explaining each',
-      'Layer opacity slider — from base untouched to full blend',
+      'Layer opacity slider, from base untouched to full blend',
       'Layer is cover-cropped into the base frame, never stretched',
       'Base capped at 12 MP so the pixel pass stays responsive',
       'Live result render through the download encode path',
-      'Runs on this device with the Canvas API — no uploads',
+      'Runs on this device with the Canvas API; no uploads',
     ],
     howItWorks: [
       'Drop a base image and a layer image (samples included)',
@@ -256,7 +256,7 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
     category: 'images',
     status: 'live',
     kind: 'instant',
-    tagline: 'Lay up to 20 images out on one print-ready grid — cell size, gap, margin and labels.',
+    tagline: 'Lay up to 20 images out on one print-ready grid, with cell size, gap, margin and labels.',
     description:
       'Sticker Sheet composes your images into one printable PNG: choose the cell size, column count, gap, margin, background and whether cells get rounded corners or small index labels. Every cell is one of your images, cover-cropped to fill the cell, so nothing is squashed. The live preview composes the exact sheet the export saves, all on the browser Canvas in this tab.',
     icon: 'smile',
@@ -272,10 +272,10 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
     features: [
       'One to twenty images per sheet, added or removed freely',
       'Cell sizes 128/256/384 px, columns 2–6, gap and margin controls',
-      'Transparent, white or custom background — PNG keeps transparency',
+      'Transparent, white or custom background: PNG keeps transparency',
       'Rounded corners and index labels as toggles',
       'Live sheet preview matches the export exactly',
-      'Runs on this device with the Canvas API — no uploads',
+      'Runs on this device with the Canvas API; no uploads',
     ],
     howItWorks: [
       'Drop one to twenty images, or add the sample a few times',
@@ -283,7 +283,7 @@ export const IMAGE_TOOLS_APPS: AppDef[] = [
       'Download the sheet PNG the preview composed',
     ],
     deviceNote:
-      'Runs entirely on this device with the Canvas API. Images over 100 MP are refused and anything over 12 MP is downscaled first — cells never use more pixels than that anyway.',
+      'Runs entirely on this device with the Canvas API. Images over 100 MP are refused and anything over 12 MP is downscaled first; cells never use more pixels than that anyway.',
   },
 ]
 

@@ -273,7 +273,7 @@ export function PurchaseOrderTool() {
               aria-label="Deliver-to address"
             />
             <p className="mt-2 text-xs text-muted-foreground">
-              The goods may land somewhere other than either address above — this block is what the driver follows.
+              The goods may land somewhere other than either address above; this block is what the driver follows.
             </p>
           </div>
 
@@ -292,7 +292,7 @@ export function PurchaseOrderTool() {
               </Button>
             </div>
             <p className="mt-1.5 text-xs text-muted-foreground">
-              Units are whatever the vendor quotes — pcs, kg, lots. The tool never converts.
+              Units are whatever the vendor quotes: pcs, kg, lots. The tool never converts.
             </p>
             <div className="mt-3 space-y-2.5">
               {items.map((it, i) => (
@@ -420,7 +420,7 @@ export function PurchaseOrderTool() {
               <div className="flex justify-between border-t pt-1.5 font-semibold"><dt>Total</dt><dd>{money(math.total, symbol, currencyGap)}</dd></div>
             </dl>
             <p className="mt-2 text-xs text-muted-foreground">
-              Line amounts are qty × rate. Tax applies to the subtotal — anything above 100% is capped at 100% — and
+              Line amounts are qty × rate. Tax applies to the subtotal (anything above 100% is capped at 100%) and
               shipping rides on top. Units are free text; the math never assumes a conversion.
             </p>
           </div>
@@ -442,18 +442,18 @@ export function PurchaseOrderTool() {
               </div>
               <div className="mt-5 grid gap-4 text-xs sm:grid-cols-2">
                 <div>
-                  <p className="font-semibold uppercase tracking-wide text-muted-foreground">From (buyer)</p>
+                  <p className="font-semibold text-muted-foreground">From (buyer)</p>
                   <p className="mt-1 whitespace-pre-line leading-relaxed text-foreground/90">{buyer || '—'}</p>
                 </div>
                 <div>
-                  <p className="font-semibold uppercase tracking-wide text-muted-foreground">To (vendor)</p>
+                  <p className="font-semibold text-muted-foreground">To (vendor)</p>
                   <p className="mt-1 whitespace-pre-line leading-relaxed text-foreground/90">{vendor || '—'}</p>
                 </div>
               </div>
               {/* Goods go where paperwork does not — the deliver-to block
                   stands alone below the correspondence addresses. */}
               <div className="mt-4 border-t pt-3 text-xs">
-                <p className="font-semibold uppercase tracking-wide text-muted-foreground">Deliver to</p>
+                <p className="font-semibold text-muted-foreground">Deliver to</p>
                 <p className="mt-1 whitespace-pre-line leading-relaxed text-foreground/90">{deliverTo || '—'}</p>
               </div>
               <div className="mt-5 overflow-x-auto">
@@ -527,7 +527,7 @@ export function PurchaseOrderTool() {
         </div>
       </div>
 
-      <PrivacyStrip detail="Composed and printed entirely in this tab — the Print button calls your own browser, which is also where “Save as PDF” lives, and no field ever leaves the device. What does persist is a draft in this browser's localStorage (key sow-po-v1), written about half a second after you stop typing, so an accidental reload never costs you the purchase order; Clear all wipes that stored draft and brings back the sample." />
+      <PrivacyStrip detail="Composed and printed entirely in this tab. The Print button calls your own browser, which is also where “Save as PDF” lives, and no field ever leaves the device. What does persist is a draft in this browser's localStorage (key sow-po-v1), written about half a second after you stop typing, so an accidental reload never costs you the purchase order; Clear all wipes that stored draft and brings back the sample." />
     </div>
   )
 }

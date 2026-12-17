@@ -324,7 +324,7 @@ export function InventoryManagerTool() {
       {/* ---------------------------------------------------- item list */}
       {filtered.length === 0 ? (
         <p className="mt-4 rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-          {items.length === 0 ? 'No items yet — add the first one above.' : 'Nothing matches that search.'}
+          {items.length === 0 ? 'No items yet; add the first one above.' : 'Nothing matches that search.'}
         </p>
       ) : (
         <ul className="mt-4 space-y-2.5">
@@ -338,9 +338,9 @@ export function InventoryManagerTool() {
                       {it.name}
                     </button>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {it.sku && <span className="font-mono">{it.sku} · </span>}
+                      {it.sku && <span className="font-mono">{it.sku}, </span>}
                       cost {money(Number(it.cost) || 0)} / {it.unit}
-                      {it.note && ` · ${it.note}`}
+                      {it.note && `, ${it.note}`}
                     </p>
                   </div>
                   <div className="text-right">
@@ -348,7 +348,7 @@ export function InventoryManagerTool() {
                       {it.qty}
                       <span className="ml-1 text-xs font-medium text-muted-foreground">{it.unit}</span>
                     </p>
-                    {low && <p className="mt-0.5 text-[11px] font-semibold text-amber-800">low — reorder at {it.reorderAt}</p>}
+                    {low && <p className="mt-0.5 text-[11px] font-semibold text-amber-800">low: reorder at {it.reorderAt}</p>}
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Button size="sm" variant="outline" className="h-9 gap-1" onClick={() => move(it.id, -1)} aria-label={`Stock out ${it.name}`}>
@@ -379,7 +379,7 @@ export function InventoryManagerTool() {
         )}
       </div>
 
-      <PrivacyStrip detail="The stock register lives in this browser's localStorage — no account, no server. The CSV export is how it survives a cleared browser or reaches your accountant." />
+      <PrivacyStrip detail="The stock register lives in this browser's localStorage: no account, no server. The CSV export is how it survives a cleared browser or reaches your accountant." />
     </div>
   )
 }

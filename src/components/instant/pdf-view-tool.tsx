@@ -83,7 +83,7 @@ export function PdfViewTool() {
   async function handleFiles(files: File[]) {
     const pdf = files.find((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name))
     if (!pdf) {
-      setError('Drop a .pdf file — this viewer opens PDF documents only.')
+      setError('Drop a .pdf file. This viewer opens PDF documents only.')
       return
     }
     setError(null)
@@ -103,7 +103,7 @@ export function PdfViewTool() {
       docRef.current = doc
       setPages(doc.numPages)
     } catch {
-      setError('Could not open that PDF — it may be encrypted (password-protected) or corrupted.')
+      setError('Could not open that PDF; it may be encrypted (password-protected) or corrupted.')
       setFile(null)
     }
   }
@@ -252,7 +252,7 @@ export function PdfViewTool() {
       setHits(found)
       if (found.length > 0) setCurrent(found[0].page)
     } catch {
-      setError('Search failed on this document — its text layer may be unusual.')
+      setError('Search failed on this document; its text layer may be unusual.')
     } finally {
       setSearching(false)
     }
@@ -275,14 +275,14 @@ export function PdfViewTool() {
           onFiles={handleFiles}
           accept=".pdf,application/pdf"
           title="Drop a PDF to read it right here"
-          hint="Page navigation, zoom, rotation and full-document search — the file never leaves this device."
+          hint="Page navigation, zoom, rotation and full-document search. The file never leaves this device."
         />
         {error && (
           <p role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
             {error}
           </p>
         )}
-        <PrivacyStrip detail="Rendering happens in this tab with pdf.js. The document is never uploaded — it cannot leave your browser." />
+        <PrivacyStrip detail="Rendering happens in this tab with pdf.js. The document is never uploaded; it cannot leave your browser." />
       </div>
     )
   }
@@ -390,7 +390,7 @@ export function PdfViewTool() {
           ) : (
             <>
               <p className="text-sm font-medium">
-                {hits.length} page{hits.length === 1 ? '' : 's'} contain “{query}” — click a page to jump.
+                {hits.length} page{hits.length === 1 ? '' : 's'} contain “{query}”; click a page to jump.
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {hits.map((h) => (
