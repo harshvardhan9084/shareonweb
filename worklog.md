@@ -2732,3 +2732,44 @@ edits: Web Scope must carry Dec 16, and the four latest posts must be the siblin
   about/GitHub; zero console errors; screenshots taken at 1280 and 390 widths and both hold the layout (excerpt
   clamping and title wrapping behave on mobile). atom.xml 26 entries with the swapped dates; post routes and the
   index all 200 on dev:3000. lint clean, typecheck clean.
+
+## Round 54 — Q9 ships: four tools found by counting the thin shelves (225 → 229)
+
+The owner's standing directive was "improve the product more," so this round improved the product the way the
+catalog's own doctrine says to: count the shelves, fill the ones that are genuinely thin, and refuse every
+candidate that would duplicate a job.
+
+- **Gap audit, not vibes:** the full registry was dumped and read by category. Candidate after candidate died on
+  contact with the derived-not-duplicated rule: a contrast checker and color converter live inside css-tools, tips
+  with splitting and sales tax live inside Percentage Studio, age and countdown live in Date Math Studio,
+  stopwatch/pomodoro live in Timer Studio, coin flips and dice live in Random Picker Studio, temperature and data
+  units live in convert-units, screen/camera/mic recording already exists. Four jobs survived as genuinely
+  missing: opening a CSV (converters existed, a viewer did not), the aspect-ratio MATH (resizers existed, the
+  calculator did not), IPv4 subnet arithmetic, and the KeyboardEvent truth table.
+- **CSV Table Viewer** (/csv-view, viewers 8 → 9): RFC 4180 state-machine parsing (quoted fields, doubled quotes,
+  embedded commas and multi-line cells), delimiter detection from the file itself with the choice named, header
+  toggle, numeric-vs-alphabetical sort per column, search across every cell, 100-row pagination, a 60 MB read cap
+  stated as a message instead of a hang, and a built-in sample so the page demonstrates itself.
+- **Aspect Ratio Calculator** (/aspect-ratio, design 8 → 9): GCD ratio simplification with the decimal beside it,
+  locked resizes solved for the missing side with exact-versus-rounded shown, the working presets and portrait
+  reverses, swap, and contain/cover math against a target box that names the letterbox and the crop. A calculator,
+  not a resizer, by design.
+- **Subnet Calculator** (/subnet-calc, developer 18 → 20): ip/prefix, dotted-mask and wildcard-mask inputs, all
+  read back in words; network, broadcast, wildcard, first and last usable hosts, the /31 and /32 cases by their
+  RFCs, class and range flags (RFC 1918, loopback, link-local, CGNAT), a dotted binary breakdown, and a splitter
+  into child prefixes capped at 256 stated rows. Verified in-browser: 192.168.1.130/26 → network .128, broadcast
+  .191, usable .129-.190, 62 hosts; /26 into /28 lists the four children with exact ranges; 0.0.255.255 reads as
+  wildcard /16.
+- **Key Code Reader** (/keycode, developer): live key, code, keyCode (labeled deprecated and kept on purpose),
+  location, modifier chords, repeat and IME flags, a copyable 20-press log, and capture mode off by default with
+  the browser-reserved combinations named honestly. Verified in-browser: "a" → KeyA/65, ArrowRight → 39, log
+  fills.
+- **Claims synced to behavior everywhere the number lives:** README headline and category table (229, viewers 9,
+  design 9, developer 20), the three-lanes section (204 on-device / 12 one-stop / 13 live), the where-your-content
+  essay's "204 instant tools", and the GitHub repo description via API PATCH. The home headline, /status,
+  sitemap-pages.xml and llms.txt all derive — verified showing 229 and all four new tools.
+- **Verified in the browser (agent-browser golden paths):** all four routes 200 on dev:3000, subnet report math
+  exact, splitter table exact, aspect solve exact (1280→720; height 500→width 889 exact 888.89), CSV sample loads
+  12×5 with the quoted comma row intact, numeric sort confirmed (12 before 18, where a string sort would lie),
+  search filters 12 → 4 rows, keycode reads real presses into the log. lint clean, typecheck clean, zero console
+  errors.

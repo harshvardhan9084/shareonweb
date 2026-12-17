@@ -221,7 +221,7 @@ export const privacyCorePosts: BlogPost[] = [
       {
         heading: 'Lane one: your device, end to end',
         paragraphs: [
-          'Count the catalog sometime: 200 instant tools, all but the AI few, and every one of them keeps the work on the machine you are sitting at. Files are opened by your browser at your disk\u2019s speed, processed by your CPU, and handed back as downloads: the [image shelf](/themes/images), [video shelf](/themes/video), [audio shelf](/themes/audio), [PDF shelf](/themes/pdf), [security shelf](/themes/security) and the rest. There is no upload code to audit because there is no upload. The strongest privacy claim a page can make is the kind you can verify by watching the network tab stay silent. The architecture that makes lane one possible is the subject of [Why every tool runs on your device](/blog/why-every-tool-runs-on-your-device); here I stay on the map itself.',
+          'Count the catalog sometime: 204 instant tools, all but the AI few, and every one of them keeps the work on the machine you are sitting at. Files are opened by your browser at your disk\u2019s speed, processed by your CPU, and handed back as downloads: the [image shelf](/themes/images), [video shelf](/themes/video), [audio shelf](/themes/audio), [PDF shelf](/themes/pdf), [security shelf](/themes/security) and the rest. There is no upload code to audit because there is no upload. The strongest privacy claim a page can make is the kind you can verify by watching the network tab stay silent. The architecture that makes lane one possible is the subject of [Why every tool runs on your device](/blog/why-every-tool-runs-on-your-device); here I stay on the map itself.',
         ],
       },
       {

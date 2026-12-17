@@ -236,6 +236,10 @@ const Code39Tool = nextDynamic(() => import('@/components/instant/code39-tool').
 const Itf14Tool = nextDynamic(() => import('@/components/instant/itf14-tool').then((m) => m.Itf14Tool))
 const UpcTool = nextDynamic(() => import('@/components/instant/upc-tool').then((m) => m.UpcTool))
 const ReceiptTool = nextDynamic(() => import('@/components/instant/receipt-tool').then((m) => m.ReceiptTool))
+const CsvViewTool = nextDynamic(() => import('@/components/instant/csv-view-tool').then((m) => m.CsvViewTool))
+const AspectRatioTool = nextDynamic(() => import('@/components/instant/aspect-ratio-tool').then((m) => m.AspectRatioTool))
+const SubnetCalcTool = nextDynamic(() => import('@/components/instant/subnet-calc-tool').then((m) => m.SubnetCalcTool))
+const KeyCodeTool = nextDynamic(() => import('@/components/instant/keycode-tool').then((m) => m.KeyCodeTool))
 const PurchaseOrderTool = nextDynamic(() => import('@/components/instant/purchase-order-tool').then((m) => m.PurchaseOrderTool))
 const BreakEvenTool = nextDynamic(() => import('@/components/instant/break-even-tool').then((m) => m.BreakEvenTool))
 
@@ -466,5 +470,10 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'receipt': ReceiptTool,
   'purchase-order': PurchaseOrderTool,
   'break-even': BreakEvenTool,
+  // Q9 — the counted thin shelves: viewers, design, developer.
+  'csv-view': CsvViewTool,
+  'aspect-ratio': AspectRatioTool,
+  'subnet-calc': SubnetCalcTool,
+  'keycode': KeyCodeTool,
 }
 

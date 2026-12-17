@@ -1,6 +1,6 @@
 # ShareOnWeb
 
-225 free tools that run in your browser. No accounts, no uploads, no ads —
+229 free tools that run in your browser. No accounts, no uploads, no ads —
 and the file you just dropped into a tool never leaves your device unless the
 page says exactly where it goes.
 
@@ -68,10 +68,10 @@ catalog's own derived numbers — the site computes them from one registry.
 | [Video](https://shareonweb.vercel.app/themes/video) (18) | A real ffmpeg engine in the tab: trim, compress, join, reverse, GIFs, frames | /video-studio, /gif, /frame-grab, /video-join |
 | [Audio](https://shareonweb.vercel.app/themes/audio) (12) | Trim, merge, normalize, record, ringtone, spectrogram, voice notes | /audio, /recorder, /ringtone-trimmer, /spectrogram |
 | [Files & Scans](https://shareonweb.vercel.app/themes/documents) (8) | Zip and unpack, split and rejoin big files, OCR, duplicates, business cards | /zip, /ocr-studio, /duplicate-file-finder, /document-scanner |
-| [View & Read](https://shareonweb.vercel.app/themes/viewers) (8) | Open Word, Excel, EPUB, .eml mail, fonts, logs, hex, MIDI scores | /office-view, /epub-view, /eml-view, /hex-view |
+| [View & Read](https://shareonweb.vercel.app/themes/viewers) (9) | Open Word, Excel, EPUB, .eml mail, fonts, logs, hex, MIDI scores, CSV tables | /office-view, /epub-view, /eml-view, /csv-view |
 | [Data & Formats](https://shareonweb.vercel.app/themes/data) (16) | JSON, CSV, XML, YAML, TOML, a real SQL playground, spreadsheets | /json, /csv, /sql-playground, /spreadsheet |
-| [Developer Tools](https://shareonweb.vercel.app/themes/developer) (18) | Regex, JWTs, API calls, webhooks, cron, encoders, fake data | /regex, /jwt, /api-tester, /cron, /webhook-inspector |
-| [Design & Diagrams](https://shareonweb.vercel.app/themes/design) (8) | Colors, palettes, favicons, charts, color-blind checks, mind maps, flowcharts | /color, /favicon, /color-blind, /flowchart-maker |
+| [Developer Tools](https://shareonweb.vercel.app/themes/developer) (20) | Regex, JWTs, API calls, webhooks, cron, subnet math, key codes, encoders | /regex, /jwt, /api-tester, /subnet-calc, /keycode |
+| [Design & Diagrams](https://shareonweb.vercel.app/themes/design) (9) | Colors, palettes, favicons, charts, color-blind checks, aspect-ratio math, mind maps, flowcharts | /color, /favicon, /color-blind, /aspect-ratio |
 | [Text & Writing](https://shareonweb.vercel.app/themes/text) (19) | Diff drafts, readability, citations, word frequency, ciphers | /diff, /readability, /citation-generator, /word-frequency |
 | [Converters](https://shareonweb.vercel.app/themes/converters) (8) | Units, epochs, coordinates, Roman numerals, transfer time, letter cases | /convert-units, /epoch, /roman-numerals, /transfer-time |
 | [Calculators](https://shareonweb.vercel.app/themes/calculators) (17) | Loans, dates, health, grades, statistics — formulas shown openly | /loan, /sleep, /stats, /date-calculator |
@@ -80,16 +80,16 @@ catalog's own derived numbers — the site computes them from one registry.
 | [Work & Business](https://shareonweb.vercel.app/themes/business) (12) | Invoices, quotes, receipts, purchase orders, expenses, break-even planning | /invoice, /quotation, /receipt, /purchase-order, /break-even |
 | [Everyday Helpers](https://shareonweb.vercel.app/themes/everyday) (12) | Timers, pickers, checklists, screen facts, typing tests, a camera check | /timer, /todo, /screen-info, /picker, /typing-test |
 
-The counts sum to 225. Every tool has its own real URL, every live session
+The counts sum to 229. Every tool has its own real URL, every live session
 gets its own path like /7K2T29, and search matches the words you would
 actually type — including "send files to my phone", which lands on Share.
 
 ## Where your data goes — the three lanes
 
-The 225 tools sort into exactly three lanes, and every tool page states
+The 229 tools sort into exactly three lanes, and every tool page states
 which lane it is in before you use it:
 
-- **200 tools never talk to a server at all.** The PDF work, the image work,
+- **204 tools never talk to a server at all.** The PDF work, the image work,
   the video encodes (a real ffmpeg engine, ~32 MB fetched once and cached),
   the encryption, the hash checks — all of it computes on your CPU inside the
   tab. Close the tab and the evidence is gone. There is no copy of your file
