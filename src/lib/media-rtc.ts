@@ -34,9 +34,9 @@ export type MediaKind = 'av' | 'audio' | 'camera'
 export type AudioProfile = 'auto' | 'voice' | 'music'
 
 export const AUDIO_PROFILES: Array<{ id: AudioProfile; label: string; blurb: string }> = [
-  { id: 'auto', label: 'Auto', blurb: 'Browser defaults — balanced for talking' },
+  { id: 'auto', label: 'Auto', blurb: 'Browser defaults, balanced for talking' },
   { id: 'voice', label: 'Voice', blurb: 'Echo + noise cancellation forced on, mono' },
-  { id: 'music', label: 'Music', blurb: 'Processing off, stereo when possible — instruments, singing' },
+  { id: 'music', label: 'Music', blurb: 'Processing off, stereo when possible: instruments, singing' },
 ]
 
 function audioConstraintsFor(profile: AudioProfile): MediaTrackConstraints {

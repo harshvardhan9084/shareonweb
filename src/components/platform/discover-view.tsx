@@ -61,7 +61,7 @@ import {
 import { cn } from '@/lib/utils'
 import { useT } from '@/lib/i18n/store'
 
-// ---------------------------------------------------------------- registry math// ---------------------------------------------------------------- registry math
+// ---------------------------------------------------------------- registry math
 // The registry never changes at runtime, so every pure derivation of it is
 // computed ONCE at module scope instead of per render — and typing in the
 // hero search re-renders this component per keystroke, which used to re-run
@@ -285,7 +285,7 @@ export function DiscoverView() {
   const leadingCats = CATEGORIES.slice(0, LEADING_CATEGORY_COUNT)
   const tailCats = CATEGORIES.slice(LEADING_CATEGORY_COUNT)
   const strayTailCat = allCatsOpen ? undefined : tailCats.find((c) => c.id === activeCat)
-  // Close the suggestion dropdown on outside click and on blur (focusout  // Close the suggestion dropdown on outside click and on blur (focusout
+  // Close the suggestion dropdown on outside click and on blur (focusout
   // bubbles, so a keyboard user tabbing out of the list closes it too — the
   // related-target check keeps focus *inside* the container from closing).
   function closeSuggestions() {
@@ -450,18 +450,18 @@ export function DiscoverView() {
                   point — the largest, boldest thing on the page — so the
                   heading and subline are demoted around it: the title a step
                   smaller, the sentence un-bumped, everything else quiet. The
-                  count's source stays LIVE_TOOL_COUNT and the subline's
-                  {count} mechanism is untouched. */}
+                  subline deliberately does not repeat the number; the focal
+                  stat below is the one place the hero states it. */}
               <h1 className="max-w-[30ch] font-display text-[clamp(1.9rem,4.2vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.02em]">
                 {t.home.heroTitle}
               </h1>
               <p className="mt-4 max-w-[60ch] text-pretty text-base leading-relaxed text-muted-foreground">
-                {t.home.subline.replace('{count}', String(LIVE_TOOL_COUNT))}
+                {t.home.subline}
               </p>
 
-              {/* THE FOCAL NUMBER. The subline introduces the count; this
-                  anchors it — tabular figures so the digits never jitter as
-                  the registry grows, baseline-aligned caption, no colors the
+              {/* THE FOCAL NUMBER. The one place the hero states the count —
+                  tabular figures so the digits never jitter as the registry
+                  grows, baseline-aligned caption, no colors the
                   design language doesn't already carry. Mobile: the number
                   is still the biggest, boldest element at 390px. */}
               <p className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">

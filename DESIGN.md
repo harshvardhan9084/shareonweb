@@ -91,11 +91,13 @@ bloom plus a translate. Focus rings never animate. Every animation keeps a
   the hero's main object with its filled button inside. A stylized product
   mockup ("screen-shot like" object) may sit beside it — always honestly
   labeled as a preview, never as a live screenshot of a fake session.
-- The catalog renders like the reference the owner named
-  (procsctools.in/tools): a tab rail of categories with counts, then a real
-  card grid — icon tile, name, tagline, open affordance. Live versus planned
-  is text, never a pill. Category deep links (/#cat-<id>) keep working: a
-  fresh load with a hash activates that category's tab.
+- The catalog is a filter rail and a grid (the owner's R29 ruling, shipped):
+  a row of category chips with counts (toggle filters, not tabs; the first
+  seven visible, the long tail behind one "+N more" chip), then a
+  name-and-tagline card grid grouped under its category headers. No icon
+  tiles in the grid; the AI mark is the one badge. Live versus planned is
+  text, never a pill. Category deep links (/#cat-<id>) keep working: a fresh
+  load with a hash activates that category's chip.
 - The hero mockup and the card grid are the two places cards are allowed to
   tile; everywhere else the surface ladder holds: whitespace, hairline,
   tinted well, card. Never a card in a card, never white cards on the tinted

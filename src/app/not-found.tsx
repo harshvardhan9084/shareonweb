@@ -67,7 +67,7 @@ export default function NotFound() {
           </h1>
           <p className="mt-3 max-w-[52ch] text-sm leading-relaxed text-muted-foreground">
             The link is mistyped, the page moved, or the session behind it expired after its
-            24 hours. Nothing here is broken — {LIVE_TOOL_COUNT} working tools are one honest
+            24 hours. Nothing here is broken. {LIVE_TOOL_COUNT} working tools are one honest
             click away. Session codes always start with a number, like 7K2-T29.
           </p>
 
@@ -133,7 +133,7 @@ export default function NotFound() {
 
           {/* popular tools — real slugs, real places to land */}
           <nav aria-label="Popular tools" className="mt-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="text-sm font-medium text-muted-foreground">
               Or jump straight to a favorite
             </p>
             <ul className="mt-3 flex flex-wrap justify-center gap-2">
@@ -151,7 +151,7 @@ export default function NotFound() {
           </nav>
 
           <p className="mt-10 text-xs text-muted-foreground">
-            {SITE_NAME} — {SITE_TAGLINE.toLowerCase().endsWith('.') ? SITE_TAGLINE : `${SITE_TAGLINE}.`} Built by Harsh Vardhan.
+            {SITE_NAME}. {SITE_TAGLINE} Built by Harsh Vardhan.
           </p>
         </div>
       </main>

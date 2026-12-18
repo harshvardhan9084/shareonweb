@@ -109,13 +109,14 @@ export const en: Dict = {
     },
   },
   home: {
-    // The owner's exact heading and subheading (R29). META-1: the visible
-    // count stays LIVE — the {count} placeholder is replaced with the live
-    // registry number at render time (discover-view.tsx); only the SEO meta
+    // The owner's exact heading and subheading (R29). META-1: every visible
+    // count stays LIVE — the hero's focal stat (focalCountLabel beside the
+    // LIVE_TOOL_COUNT numeral, discover-view.tsx) is the one place the number
+    // appears; the subline deliberately does not repeat it. Only the SEO meta
     // description (SITE_DESCRIPTION) carries the hardcoded 300+ claim.
     heroTitle: 'Free tools to work in browser',
     subline:
-      'I built {count} free tools that run in your browser: PDF, image, video and audio tools, file sharing, calculators and developer utilities. No sign-up required.',
+      'I built each one to run in your browser: PDF, image, video, audio, file sharing, calculators and developer utilities. No account needed anywhere.',
     searchPlaceholder: 'Search the tools',
     searchAria: 'Find a tool by describing what you want to do',
     searchButton: 'Search',
@@ -139,8 +140,8 @@ export const en: Dict = {
     headingFaq: 'What people ask me before their first run',
     // The focal hero stat (visual hierarchy pass): the label sits beside the
     // giant live count — the number is the largest thing on the page, this
-    // line is its quiet caption. The count mechanism itself ({count} in the
-    // subline above) is unchanged.
+    // line is its quiet caption, and it is the only place the hero states
+    // the count.
     focalCountLabel: 'free tools in my catalog',
     // Empty states (first visit): say what lands here in the first person,
     // offer exactly one next step. The strip rows are server-rendered now,
