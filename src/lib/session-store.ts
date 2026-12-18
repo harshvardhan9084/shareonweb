@@ -35,6 +35,18 @@ export interface SessionStore {
   close(code: string): Promise<boolean>
 }
 
+/**
+ * The relay is reachable-but-failing (5xx) or not answering at all (network
+ * error, cold start, hard down). Routes turn this into a 503 with the honest
+ * message instead of the generic 500 — DEPLOY.md's honest-copy promise, for
+ * the case a visitor actually meets: a free-tier relay that is asleep or
+ * crashed. The message names the machine, not the visitor's connection.
+ */
+export class RelayUnavailableError extends Error {}
+
+const RELAY_DOWN_MESSAGE =
+  'The session relay is not answering right now. It may be waking up or down; give it a minute and try again.'
+
 export const SESSION_TTL_MS = 24 * 60 * 60 * 1000
 
 function toSessionInfo(row: {
@@ -90,12 +102,24 @@ const relayStore: SessionStore = {
   kind: 'relay',
 
   async create(appId, title) {
-    const res = await relayFetch('/api/session', {
-      method: 'POST',
-      body: JSON.stringify({ appId, title }),
-    })
+    let res: Response
+    try {
+      res = await relayFetch('/api/session', {
+        method: 'POST',
+        body: JSON.stringify({ appId, title }),
+      })
+    } catch {
+      // relayFetch has a 6 s timeout; a throw here means DNS, network or
+      // timeout — the relay is not doing its job from this side.
+      throw new RelayUnavailableError(RELAY_DOWN_MESSAGE)
+    }
     const body = (await res.json().catch(() => ({}))) as { session?: SessionInfo; error?: string }
     if (!res.ok || !body.session) {
+      // 502/503/504 carry Render's HTML error page, never a JSON error —
+      // name the relay instead of the meaningless "rejected".
+      if (res.status === 502 || res.status === 503 || res.status === 504) {
+        throw new RelayUnavailableError(RELAY_DOWN_MESSAGE)
+      }
       throw new Error(body.error || 'Relay rejected the session.')
     }
     return body.session

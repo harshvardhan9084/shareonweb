@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { sessionStore } from '@/lib/session-store'
+import { sessionStore, RelayUnavailableError } from '@/lib/session-store'
 import { getCreatableAppIds } from '@/lib/registry'
 import { consumeEndpointLimit, endpointHeaders, requestIp } from '@/lib/ai-limiter'
 
@@ -33,6 +33,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ session }, { status: 201 })
   } catch (err) {
     console.error(`POST /api/sessions failed (store=${sessionStore.kind})`, err)
+    // A down/asleep relay gets its own honest 503; the visitor's toast then
+    // names the relay instead of blaming their connection or a vague "we".
+    if (err instanceof RelayUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503 })
+    }
     return NextResponse.json(
       { error: 'Something went wrong creating the session, please try again.' },
       { status: 500 },

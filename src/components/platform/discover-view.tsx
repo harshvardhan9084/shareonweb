@@ -648,7 +648,11 @@ export function DiscoverView() {
                 first-viewport. FIX-1 (audit) moved it into the hero's right
                 column from lg up — a card beside the search instead of a row
                 below it; below lg it stays the stacked row it always was. One
-                label line; the code boxes, status and QR door under it. */}
+                label line; the code boxes, status and QR door under it. The
+                QR door underlines at every width: the Dec 17 pass styled it
+                as a pill, the Dec 18 pass un-pill'd mobile but left desktop
+                as bare text (no affordance at all), so the link look is now
+                the one treatment on both. */}
             <div className="mt-6 lg:mt-0 lg:rounded-xl lg:border lg:bg-card lg:p-4">
               <p className="flex items-center gap-2 text-sm font-medium">
                 <KeyRound className="size-4 text-muted-foreground" aria-hidden="true" /> {t.home.haveCode}
@@ -690,7 +694,7 @@ export function DiscoverView() {
                 )}
                 <button
                   onClick={() => openJoin('', true)}
-                  className="inline-flex h-12 items-center self-center px-0 text-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none lg:h-10 lg:w-full lg:justify-center lg:no-underline lg:rounded-full lg:px-4 lg:hover:bg-accent"
+                  className="inline-flex h-12 items-center self-center px-0 text-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none lg:h-10 lg:w-full lg:justify-center"
                 >
                   {t.home.orScanQr}
                 </button>
