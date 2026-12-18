@@ -40,9 +40,9 @@ export function AiMeter() {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border bg-accent/60 px-3 py-1 text-xs font-medium text-muted-foreground">
       <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
-      AI · {left} of {status.limits.dailyPerIp} left today
+      AI: {left} of {status.limits.dailyPerIp} left today
       {status.mock ? ' (mock)' : ''}
-      {resetHm ? ` · resets ${resetHm} UTC` : ''}
+      {resetHm ? `, resets ${resetHm} UTC` : ''}
     </span>
   )
 }
@@ -103,7 +103,7 @@ export function AiSetupCard({ compact = false }: { compact?: boolean }) {
           <>
             The AI tools on this site run on the site owner&apos;s own AI
             provider keys, set through environment variables. None are set on
-            this deployment yet, so there is nothing to call — nothing is
+            this deployment yet, so there is nothing to call: nothing is
             half-configured, nothing pretends to work.
             <br />
           </>

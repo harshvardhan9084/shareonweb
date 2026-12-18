@@ -33,11 +33,12 @@ export const SITE_NAME = 'ShareOnWeb'
 export const LIVE_TOOL_COUNT = getLiveApps().length
 export const LIVE_CATEGORY_COUNT = CATEGORIES.length
 
-// ≤70 chars at any live count (Bing webmaster rule): with 134 tools this is
-// 58; the template stays under 70 for counts up to 4 digits. "Free", not
-// "instant": the derived count includes the 13 session tools, and calling
-// the whole number "instant" mislabels them.
-export const SITE_TITLE = `ShareOnWeb — free web tools: ${LIVE_TOOL_COUNT} utilities + live sessions`
+// ≤70 chars at any live count (Bing webmaster rule): with 232 tools this is
+// 51; the template stays under 70 for counts up to 4 digits. Colon after the
+// name, no dash (the tab title reads like a sentence, not a ledger line);
+// "browser tools" covers the instant tools and the live-session tools both,
+// so the derived count stays honest.
+export const SITE_TITLE = `ShareOnWeb: ${LIVE_TOOL_COUNT} free browser tools + live sessions`
 
 // R12: the persistent tagline — one short sentence shown on every page type
 // (tool heroes, theme pages, flat-page headers, the footer, llms.txt) so

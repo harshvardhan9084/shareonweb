@@ -690,7 +690,7 @@ export function DiscoverView() {
                 )}
                 <button
                   onClick={() => openJoin('', true)}
-                  className="inline-flex h-12 items-center self-center rounded-full px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none lg:h-10 lg:w-full lg:justify-center"
+                  className="inline-flex h-12 items-center self-center px-0 text-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none lg:h-10 lg:w-full lg:justify-center lg:no-underline lg:rounded-full lg:px-4 lg:hover:bg-accent"
                 >
                   {t.home.orScanQr}
                 </button>

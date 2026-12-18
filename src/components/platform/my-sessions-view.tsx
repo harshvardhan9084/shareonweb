@@ -176,7 +176,7 @@ export function MySessionsView() {
                   {r.title ? (
                     <span className="max-w-full truncate" title={r.title}>{r.title}</span>
                   ) : (
-                    <>{display.name}{display.variantName ? ` · ${display.variantName}` : ''}</>
+                    <>{display.name}{display.variantName ? ` (${display.variantName})` : ''}</>
                   )}
                   <span className="font-mono text-xs font-normal text-muted-foreground">
                     {formatCode(r.code)}
@@ -194,8 +194,7 @@ export function MySessionsView() {
                   {r.title ? (
                     <>
                       <AppIcon name={getApp(r.appId)?.icon ?? 'zap'} className="size-3" aria-hidden="true" />
-                      <span>{display.name}{display.variantName ? ` · ${display.variantName}` : ''}</span>
-                      <span>·</span>
+                      <span>{display.name}{display.variantName ? ` (${display.variantName})` : ''}</span>
                     </>
                   ) : null}
                   <span>Started {format(new Date(r.createdAt), "MMM d, h:mm a")}</span>

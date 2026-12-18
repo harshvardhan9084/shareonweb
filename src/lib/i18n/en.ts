@@ -114,9 +114,12 @@ export const en: Dict = {
     // LIVE_TOOL_COUNT numeral, discover-view.tsx) is the one place the number
     // appears; the subline deliberately does not repeat it. Only the SEO meta
     // description (SITE_DESCRIPTION) carries the hardcoded 300+ claim.
-    heroTitle: 'Free tools to work in browser',
+    // 2026-12 language pass: the R29 heading gained its missing article and
+    // the subline stopped echoing "your browser" right after the headline
+    // said it (the build promise now lives in the headline alone).
+    heroTitle: 'Free tools that work in your browser',
     subline:
-      'I built each one to run in your browser: PDF, image, video, audio, file sharing, calculators and developer utilities. No account needed anywhere.',
+      'I built each one myself: PDF, image, video, audio, file sharing, calculators and developer utilities. No account needed anywhere.',
     searchPlaceholder: 'Search the tools',
     searchAria: 'Find a tool by describing what you want to do',
     searchButton: 'Search',
@@ -159,7 +162,7 @@ export const en: Dict = {
     // discover-view.tsx — T-3 i18n pass, no behavior change).
     allToolsChip: 'All tools',
     plannedBadge: 'Planned',
-    suggestionKeysHint: '↑↓ navigate · ↵ open · esc close',
+    suggestionKeysHint: '↑↓ navigate, ↵ open, esc close',
   },
   privacy: {
     eyebrow: 'Privacy',

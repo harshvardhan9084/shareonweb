@@ -176,7 +176,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
             url: og,
             width: 1200,
             height: 630,
-            alt: `${app.name} — ${app.tagline}`,
+            alt: `${app.name}: ${app.tagline}`,
           },
         ],
       },
@@ -213,7 +213,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     // "runs entirely in your browser".
     const description =
       variant.tagline.length + 68 <= 158
-        ? `${variant.tagline} Free on ShareOnWeb — no account, nothing stored beyond the session.`
+        ? `${variant.tagline} Free on ShareOnWeb: no account, nothing stored beyond the session.`
         : variant.tagline
     const url = `${SITE_URL}/${app.id}`
     const og = ogImageFor(lowerSlug, app.id)
@@ -234,7 +234,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
             url: og,
             width: 1200,
             height: 630,
-            alt: `${variant.name} — ${app.name}`,
+            alt: `${variant.name} (${app.name})`,
           },
         ],
       },

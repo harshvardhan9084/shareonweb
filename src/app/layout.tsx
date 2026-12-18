@@ -108,7 +108,7 @@ export const metadata: Metadata = {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "ShareOnWeb — instant tools on your device, live sessions between them",
+        alt: "ShareOnWeb: instant tools on your device, plus live sessions between them",
       },
     ],
   },
@@ -167,7 +167,7 @@ function buildJsonLd(): string {
       sameAs: OWNER_LINKS.map((l) => l.url),
       jobTitle: "Independent developer",
       description:
-        "Independent developer building free, no-signup browser tools since 2023 — 14+ shipped projects across Android, web and games, including ShareOnWeb.",
+        "Independent developer building free, no-signup browser tools since 2023. 14+ shipped projects across Android, web and games, including ShareOnWeb.",
       knowsAbout: [
         "WebRTC",
         "Next.js",

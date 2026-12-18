@@ -27,7 +27,7 @@ export function GET() {
 
   const plannedSection =
     planned.length === 0
-      ? '## Planned\n\nNone today — every tool in the registry is live. The roadmap page states this honestly instead of inventing a queue.'
+      ? '## Planned\n\nNone today: every tool in the registry is live. The roadmap page states this honestly instead of inventing a queue.'
       : `## Planned\n\n${planned.map((a) => `- ${a.name}: ${a.tagline}`).join('\n')}`
 
   const writing = POSTS.map(
@@ -68,19 +68,19 @@ ${writing}
 
 - [Home](${SITE_URL}/): the catalog, the live tool counter, and the frequently asked questions
 - [Changelog](${SITE_URL}/changelog): everything that shipped, dated from the git history
-- [Roadmap](${SITE_URL}/roadmap): planned is not a promise — real registry data only
+- [Roadmap](${SITE_URL}/roadmap): planned is not a promise, real registry data only
 - [Contact](${SITE_URL}/contact): GitHub issues are the inbox
 - [Security](${SITE_URL}/security): the security model and the disclosure path
 - [Accessibility](${SITE_URL}/accessibility): the accessibility statement and keyboard map
 - [Press kit](${SITE_URL}/press): palette, mark, name and type
-- [Pricing](${SITE_URL}/pricing): the whole price list — everything is free
+- [Pricing](${SITE_URL}/pricing): the whole price list, everything is free
 - [Status](${SITE_URL}/status): a live relay check run from the visitor's browser
 - [Sitemap](${SITE_URL}/sitemap): the human-readable directory of every page
 - [Links](${SITE_URL}/links): the builder's story and every project he has made public
 - [Search visibility](${SITE_URL}/search-visibility): what AEO, GEO, AIO and SXO mean on this site, with the artifacts linked
-- [Categories](${SITE_URL}/themes): every category on one shelf — one page per category at /themes/<id>, with its intro, tool list and adjacent categories
+- [Categories](${SITE_URL}/themes): every category on one shelf, one page per category at /themes/<id>, with its intro, tool list and adjacent categories
 - [Slugs](${SITE_URL}/slugs.txt): every slug and sub-slug on this site, one line each, generated live from the registry
-- [Search](${SITE_URL}/?s=transfer): the search results page — matching tools, categories and reads for any query
+- [Search](${SITE_URL}/?s=transfer): the search results page, with matching tools, categories and reads for any query
 `
 
   return new Response(body, {

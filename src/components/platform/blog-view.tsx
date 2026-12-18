@@ -52,6 +52,7 @@ export function BlogView() {
           browser, small software, and the sibling projects.
         </p>
         <p className="mt-4 text-sm text-muted-foreground">
+          <span className="tabular-nums">{POSTS.length} essays, newest first, also on</span>{' '}
           <a
             href="/atom.xml"
             target="_blank"
@@ -60,8 +61,6 @@ export function BlogView() {
           >
             RSS
           </a>
-          <span aria-hidden="true"> · </span>
-          <span className="tabular-nums">{POSTS.length} essays, newest first</span>
         </p>
       </header>
 

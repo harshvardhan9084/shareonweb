@@ -342,7 +342,7 @@ export function CommandPalette() {
               />
               <span className="text-sm">{app.name}</span>
               <span className="ml-auto text-[10px] text-muted-foreground">
-                {app.status === 'live' ? 'live' : 'soon'} · {app.category}
+                {app.status === 'live' ? 'live' : 'soon'}, {app.category}
               </span>
             </CommandItem>
           ))}

@@ -26,14 +26,14 @@ const PALETTE: {
 }[] = [
   {
     name: 'Signal Green',
-    value: '#00866d · oklch(0.553 0.106 173.5)',
+    value: '#00866d, oklch(0.553 0.106 173.5)',
     role: 'The one green: primary actions, links, focus, status, the mark’s connectors, the wordmark, the browser theme color',
     background: '#00866d',
     ink: 'light',
   },
   {
     name: 'Pool Cyan',
-    value: '#079fc2 · oklch(0.651 0.118 221.1)',
+    value: '#079fc2, oklch(0.651 0.118 221.1)',
     role: 'The mark’s share nodes and cyan data accents',
     background: '#079fc2',
     ink: 'dark',

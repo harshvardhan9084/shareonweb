@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMeta({
   path: '/sitemap',
   title: `Sitemap · ${SITE_NAME}`,
   description:
-    'The human-readable directory of ShareOnWeb: every page with its purpose, the full tool catalog grouped by category, and every blog post — each entry a real link.',
+    'The human-readable directory of ShareOnWeb: every page with its purpose, the full tool catalog grouped by category, and every blog post, each entry a real link.',
   keywords: ['shareonweb sitemap', 'site directory', 'all tools', 'page index'],
 })
 

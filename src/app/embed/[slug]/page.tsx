@@ -53,7 +53,7 @@ export async function generateMetadata({
   // Noindex embeds must not inherit the layout's home canonical — canonical:null
   // (R33 pattern) suppresses the link tag for every slug that renders here.
   return {
-    title: app ? `${app.name} — embed · ${SITE_NAME}` : `Embed · ${SITE_NAME}`,
+    title: app ? `${app.name} embed · ${SITE_NAME}` : `Embed · ${SITE_NAME}`,
     robots: { index: false, follow: false },
     alternates: { canonical: null },
   }
@@ -87,19 +87,19 @@ export default async function EmbedPage({ params }: { params: Promise<{ slug: st
               target="_top"
               className="mt-5 rounded-full border px-3 py-1 font-medium text-foreground hover:bg-accent"
             >
-              Open full page ↗
+              Open full page
             </Link>
           </div>
           <p className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs text-muted-foreground">
             <span>
-              {app.name} is a {SITE_NAME} tool — free, no accounts, files stay on the device.
+              {app.name} is a {SITE_NAME} tool: free, no accounts, files stay on the device.
             </span>
             <Link
               href={`/${app.id}`}
               target="_top"
               className="rounded-full border px-3 py-1 font-medium text-foreground hover:bg-accent"
             >
-              Open full page ↗
+              Open full page
             </Link>
           </p>
         </main>
@@ -123,15 +123,15 @@ export default async function EmbedPage({ params }: { params: Promise<{ slug: st
               className="font-medium text-primary hover:underline"
             >
               {SITE_NAME}
-            </Link>{' '}
-            — free, no accounts, files stay on the device.
+            </Link>
+            . Free, no accounts, files stay on the device.
           </span>
           <Link
             href={`/${app.id}`}
             target="_top"
             className="rounded-full border px-3 py-1 font-medium text-foreground hover:bg-accent"
           >
-            Open full page ↗
+            Open full page
           </Link>
         </p>
       </main>

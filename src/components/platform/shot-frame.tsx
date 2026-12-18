@@ -178,7 +178,7 @@ export function ShotSpeed() {
       <div className="flex items-baseline gap-1.5">
         <Gauge className="size-4 self-center text-primary" aria-hidden="true" />
         <span className="font-mono text-2xl font-semibold tabular-nums">885</span>
-        <span className="text-xs text-muted-foreground">Mbps down · 499 up</span>
+        <span className="text-xs text-muted-foreground">Mbps down, 499 up</span>
         <span className="ml-auto rounded-full border bg-background/60 px-2 py-0.5 text-[10px] font-medium text-foreground">
           bufferbloat A
         </span>

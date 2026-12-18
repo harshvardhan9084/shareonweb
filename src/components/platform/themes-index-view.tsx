@@ -13,7 +13,7 @@ import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { navigateView, usePlatform } from '@/lib/store'
 import { APPS, CATEGORIES } from '@/lib/registry'
 import { SITE_NAME, SITE_TAGLINE, LIVE_TOOL_COUNT } from '@/lib/site'
-import { ArrowRight, ArrowUpRight, Clock, Users, Zap } from 'lucide-react'
+import { ArrowRight, Clock, Users, Zap } from 'lucide-react'
 
 export function ThemesIndexView() {
   const navigate = usePlatform((s) => s.navigate)
@@ -47,16 +47,15 @@ export function ThemesIndexView() {
         All themes, sorted by the job
       </h1>
       <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium tabular-nums text-muted-foreground">
-        <span>{CATEGORIES.length} themes</span>
-        <span aria-hidden="true">·</span>
+        <span>{CATEGORIES.length} themes,</span>
         <span>{LIVE_TOOL_COUNT} live tools</span>
       </p>
       <p className="mt-4 text-sm font-medium text-muted-foreground">{SITE_TAGLINE}</p>
       <p className="mt-4 max-w-[70ch] text-pretty leading-relaxed text-muted-foreground">
-        Every tool on {SITE_NAME} belongs to one working theme. Not a marketing bucket, a
-        real job: moving files, meeting someone, making something, checking a number. Each
-        theme opens its own page with the tools, the neighbors and the reads. Start with the
-        job you have; the theme finds the tool.
+        Every tool on {SITE_NAME} belongs to one working theme, and the theme is
+        the job it does: moving files, meeting someone, making something, checking
+        a number. Each theme opens its own page with the tools, the neighbors and
+        the reads. Start with the job you have; the theme finds the tool.
       </p>
 
       <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -81,7 +80,7 @@ export function ThemesIndexView() {
                     <AppIcon name={c.icon} className="size-4.5 text-primary" aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold">{c.label}</span>
-                  <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold tabular-nums text-muted-foreground">
+                  <span className="shrink-0 text-xs font-medium tabular-nums text-muted-foreground">
                     {live.length} live
                   </span>
                 </span>
@@ -96,7 +95,8 @@ export function ThemesIndexView() {
                   )}
                   {liveSessions > 0 && (
                     <span className="flex items-center gap-1">
-                      <Users className="size-3" aria-hidden="true" /> {liveSessions} live-room
+                      <Users className="size-3" aria-hidden="true" /> {liveSessions} live
+                      {liveSessions === 1 ? ' room' : ' rooms'}
                     </span>
                   )}
                   {live.length < apps.length && (
@@ -108,7 +108,7 @@ export function ThemesIndexView() {
                 </span>
                 <span className="mt-auto flex items-center gap-1 pt-3 text-xs font-medium text-primary">
                   Open {c.label}
-                  <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" aria-hidden="true" />
+                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
                 </span>
               </a>
             </li>

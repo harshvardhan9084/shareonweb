@@ -68,3 +68,4 @@ Thumbs.db
 # keep local git status clean (relay dir has real content)
 mini-services/.gitkeep
 .git-credentials
+.hallmark/

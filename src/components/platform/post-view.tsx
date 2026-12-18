@@ -313,9 +313,9 @@ export function PostView({ slug }: { slug: string }) {
         </h1>
         <p className="mt-4 text-[14px] text-muted-foreground">
           <span className="font-medium text-foreground/80">Harsh Vardhan</span>
-          <span aria-hidden="true"> · </span>
+          <span>, </span>
           <time dateTime={post.date}>{formatBlogDate(post.date)}</time>
-          <span aria-hidden="true"> · </span>
+          <span>, </span>
           <span className="tabular-nums">{words.toLocaleString('en-US')} words</span>
         </p>
       </header>

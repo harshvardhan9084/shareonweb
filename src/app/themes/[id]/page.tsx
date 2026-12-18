@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   // fifteen on-device/live themes; the AI theme overrides it with its honest
   // gateway sentence (CategoryDef.privacyLine) instead of claiming
   // "everything runs in your browser".
-  const description = `${cat.label} on ShareOnWeb: ${count} free tools — ${cat.purpose}. ${
+  const description = `${cat.label} on ShareOnWeb: ${count} free tools, ${cat.purpose}. ${
     cat.privacyLine ?? 'Everything runs in your browser or between devices live; nothing is stored.'
   }`
   return pageMeta({
@@ -94,7 +94,7 @@ export default async function ThemePage({ params }: { params: Params }) {
         '@id': `${url}#page`,
         url,
         name: themeTitle(cat.label),
-        description: `${cat.label} on ${SITE_NAME} — ${apps.length} free tools. ${SITE_TAGLINE}`,
+        description: `${cat.label} on ${SITE_NAME}: ${apps.length} free tools. ${SITE_TAGLINE}`,
         isPartOf: { '@id': `${SITE_URL}/#website` },
         inLanguage: 'en',
         speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', 'article p'] },
@@ -104,7 +104,7 @@ export default async function ThemePage({ params }: { params: Params }) {
             '@type': 'ListItem',
             position: i + 1,
             url: `${SITE_URL}/${a.id}`,
-            name: `${a.name} — ${a.tagline}`,
+            name: `${a.name}: ${a.tagline}`,
           })),
         },
       },
