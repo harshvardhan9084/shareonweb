@@ -636,9 +636,9 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
 
           {events.length === 0 && (
             <p className="text-sm text-muted-foreground py-4 text-center">
-              Nothing yet. Trigger a webhook — a Stripe test event, a GitHub delivery, or just{' '}
+              Nothing yet. Trigger a webhook: a Stripe test event, a GitHub delivery, or just{' '}
               <code className="font-mono text-xs">curl -X POST {hookUrl || '…'} -d &apos;{"{"}&quot;hi&quot;:1{"}"}&apos;</code> from a
-              terminal — and it lands here as it arrives.
+              terminal, and it lands here as it arrives.
             </p>
           )}
 
@@ -702,7 +702,7 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
                     <div>
                       <p className="text-xs font-semibold text-muted-foreground mb-1">
                         Body {ev.size > 0 && <span className="font-normal">({(ev.size / 1024).toFixed(1)} KB)</span>}
-                        {ev.truncated && <span className="font-normal text-amber-700"> — truncated, view was capped</span>}
+                        {ev.truncated && <span className="font-normal text-warning-foreground">, truncated because the view was capped</span>}
                       </p>
                       <pre className="max-h-64 overflow-auto rounded border bg-muted/30 p-2 font-mono text-xs whitespace-pre-wrap break-all">
                         {prettyBody(ev) || '(no body)'}
@@ -717,8 +717,8 @@ export function WebhookPanel({ client, code, initialEvents, connected }: Webhook
       </Card>
 
       <p className="text-xs text-muted-foreground">
-        How private is this? The relay server holds events in memory while the room exists — up to 400, bodies capped
-        at 32 KB — and writes nothing to disk. When the session ends, the inbox and the custom response go with it.
+        How private is this? The relay server holds events in memory while the room exists (up to 400, bodies capped at
+        32 KB) and writes nothing to disk. When the session ends, the inbox and the custom response go with it.
         Anyone with the code can send to the URL, so treat the inbox as a test bench, not a secret channel.
       </p>
     </div>

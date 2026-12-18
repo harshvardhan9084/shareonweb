@@ -594,7 +594,7 @@ export function TimeZoneTool() {
                 <tbody>
                   {planner.rows.map((row) => (
                     <tr key={row.zone}>
-                      <th scope="row" className="sticky left-0 z-10 whitespace-nowrap bg-card px-2.5 py-1.5 text-left font-medium">
+                      <th scope="row" className="sticky left-0 z-10 whitespace-nowrap bg-muted px-2.5 py-1.5 text-left font-medium">
                         {city(row.zone)}
                         <span className="ml-1.5 font-mono text-[10px] font-normal text-muted-foreground">{offsetLabel(row.off)}</span>
                       </th>
@@ -611,7 +611,7 @@ export function TimeZoneTool() {
                     </tr>
                   ))}
                   <tr>
-                    <th scope="row" className="sticky left-0 z-10 bg-card px-2.5 py-1 text-left text-[10px] font-normal text-muted-foreground">Hour in {city(sourceZone)}</th>
+                    <th scope="row" className="sticky left-0 z-10 bg-muted px-2.5 py-1 text-left text-[10px] font-normal text-muted-foreground">Hour in {city(sourceZone)}</th>
                     {Array.from({ length: 24 }, (_, h) => (
                       <td key={h} className="p-0 text-center text-[10px] font-mono text-muted-foreground">
                         <span className={cn('inline-block h-5 w-full leading-5', h === planner.nowHour && 'rounded-full bg-primary font-semibold text-primary-foreground')}>{h}</span>

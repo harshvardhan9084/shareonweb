@@ -715,14 +715,14 @@ export function JwtTool() {
             </div>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-primary" aria-hidden="true" /> header · {segLens[0]} chars
+                <span className="size-2 rounded-full bg-primary" aria-hidden="true" /> header ({segLens[0]} chars)
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-warning" aria-hidden="true" /> payload · {segLens[1]} chars
+                <span className="size-2 rounded-full bg-warning" aria-hidden="true" /> payload ({segLens[1]} chars)
               </span>
               {parsed.token.signatureB64 ? (
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="size-2 rounded-full bg-muted-foreground" aria-hidden="true" /> signature · {segLens[2]} chars
+                  <span className="size-2 rounded-full bg-muted-foreground" aria-hidden="true" /> signature ({segLens[2]} chars)
                 </span>
               ) : (
                 <span>no signature part</span>

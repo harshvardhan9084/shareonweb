@@ -45,6 +45,14 @@
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-positive: var(--positive);
+  --color-pool: var(--pool);
+  --color-stage-deep: var(--stage-deep);
+  --color-spoof-win-blue: var(--spoof-win-blue);
+  --color-spoof-terminal-green: var(--spoof-terminal-green);
+  --color-spoof-shell: var(--spoof-shell);
+  --color-spoof-light-red: var(--spoof-light-red);
+  --color-spoof-light-yellow: var(--spoof-light-yellow);
+  --color-spoof-light-green: var(--spoof-light-green);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
@@ -288,28 +296,6 @@ html.lang-hi .font-display {
    hide the shell chrome and fixed overlays, force light ink, and let capped
    scroll panes expand so their content reaches the paper. */
 @media print {
-  /* Dark mode prints white-on-white: force the light-ink token set on both
-     roots so paper output stays legible no matter which theme is active
-     (values mirror the palette in ./tokens.css, flattened to print hexes). */
-  :root,
-  .dark {
-    --background: #fff;
-    --foreground: #111;
-    --card: #fff;
-    --card-foreground: #111;
-    --muted: #f4f4f4;
-    --muted-foreground: #444;
-    --border: #ddd;
-    --popover: #fff;
-    --popover-foreground: #111;
-    --primary: #00866d;
-    --primary-foreground: #fff;
-    --secondary: #f4f4f4;
-    --secondary-foreground: #111;
-    --accent: #f4f4f4;
-    --accent-foreground: #111;
-    --destructive: #b91c1c;
-  }
   header,
   footer,
   nav,
@@ -323,8 +309,8 @@ html.lang-hi .font-display {
     display: none !important;
   }
   body {
-    background: #fff !important;
-    color: #111 !important;
+    background: var(--background) !important;
+    color: var(--foreground) !important;
   }
   /* capped panes (code blocks, message lists, sheets) print in full */
   [class*="max-h-"] {

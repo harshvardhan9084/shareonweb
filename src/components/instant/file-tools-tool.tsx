@@ -514,7 +514,7 @@ function RenamePreview({
       <div tabIndex={0} aria-label="Rename preview table, scrollable" className="fw-scroll max-h-96 overflow-auto rounded-xl border">
         <table className="w-full min-w-[440px] text-sm">
           <thead>
-            <tr className="bg-card text-left">
+            <tr className="bg-muted text-left">
               <th scope="col" className="px-3 py-2 text-xs font-medium text-muted-foreground">Current name</th>
               <th scope="col" className="w-8 px-1 py-2"><span className="sr-only">becomes</span></th>
               <th scope="col" className="px-3 py-2 text-xs font-medium text-muted-foreground">New name</th>
@@ -525,7 +525,7 @@ function RenamePreview({
               const bad = conflict.has(r.newName)
               const changed = r.newName !== r.oldName
               return (
-                <tr key={`${r.oldName}-${i}`} className={bad ? 'bg-destructive/5' : 'bg-card'}>
+                <tr key={`${r.oldName}-${i}`} className={bad ? 'bg-destructive/5' : ''}>
                   <td className="max-w-[24ch] truncate px-3 py-2 text-muted-foreground" title={r.oldName}>
                     {r.oldName}
                   </td>
@@ -794,7 +794,7 @@ function SplitTab({ active, settings, set }: {
               <div className="fw-scroll mt-2 max-h-96 overflow-auto rounded-xl border">
                 <table className="w-full min-w-[480px] text-sm">
                   <thead>
-                    <tr className="bg-card text-left">
+                    <tr className="bg-muted text-left">
                       <th scope="col" className="w-12 px-3 py-2 text-xs font-medium text-muted-foreground">#</th>
                       <th scope="col" className="px-3 py-2 text-xs font-medium text-muted-foreground">Name</th>
                       <th scope="col" className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Size</th>
@@ -803,7 +803,7 @@ function SplitTab({ active, settings, set }: {
                   </thead>
                   <tbody className="divide-y">
                     {plan.map((p, i) => (
-                      <tr key={p.name} className="bg-card">
+                      <tr key={p.name} className="">
                         <td className="px-3 py-2 font-mono text-xs text-muted-foreground">{i + 1}</td>
                         <td className="max-w-[36ch] truncate px-3 py-2" title={p.name}>{p.name}</td>
                         <td className="px-3 py-2 text-right tabular-nums">{fmtSize(p.size)}</td>
@@ -1071,7 +1071,7 @@ function MergeTab({ active }: { active: boolean }) {
             <div tabIndex={0} aria-label="Merge order table, scrollable" className="fw-scroll mt-3 max-h-96 overflow-auto rounded-xl border">
               <table className="w-full min-w-[440px] text-sm">
                 <thead>
-                  <tr className="bg-card text-left">
+                  <tr className="bg-muted text-left">
                     <th scope="col" className="w-12 px-3 py-2 text-xs font-medium text-muted-foreground">#</th>
                     <th scope="col" className="px-3 py-2 text-xs font-medium text-muted-foreground">Part</th>
                     <th scope="col" className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Size</th>
@@ -1079,7 +1079,7 @@ function MergeTab({ active }: { active: boolean }) {
                 </thead>
                 <tbody className="divide-y">
                   {ordered.list.map((f, i) => (
-                    <tr key={fileKey(f)} className="bg-card">
+                    <tr key={fileKey(f)} className="">
                       <td className="px-3 py-2 font-mono text-xs text-muted-foreground">{i + 1}</td>
                       <td className="max-w-[36ch] truncate px-3 py-2" title={f.name}>{f.name}</td>
                       <td className="px-3 py-2 text-right tabular-nums">{fmtSize(f.size)}</td>

@@ -12,6 +12,7 @@
 // ?game= / ?speed= deep links preselect the pickers without starting a run.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+
 import {
   Bird,
   ChevronDown,
@@ -1183,7 +1184,7 @@ export function MiniArcadeTool() {
                 steer(UP)
               }}
               onKeyDown={onDpadKey(UP)}
-              className="flex size-11 touch-none select-none items-center justify-center rounded-lg border bg-card shadow-sm active:bg-muted"
+              className="flex size-11 touch-none select-none items-center justify-center rounded-lg border bg-background shadow-sm active:bg-muted"
             >
               <ChevronUp className="size-5" aria-hidden="true" />
             </button>
@@ -1196,7 +1197,7 @@ export function MiniArcadeTool() {
                 steer(LEFT)
               }}
               onKeyDown={onDpadKey(LEFT)}
-              className="flex size-11 touch-none select-none items-center justify-center rounded-lg border bg-card shadow-sm active:bg-muted"
+              className="flex size-11 touch-none select-none items-center justify-center rounded-lg border bg-background shadow-sm active:bg-muted"
             >
               <ChevronLeft className="size-5" aria-hidden="true" />
             </button>
@@ -1208,7 +1209,7 @@ export function MiniArcadeTool() {
                 steer(DOWN)
               }}
               onKeyDown={onDpadKey(DOWN)}
-              className="flex size-11 touch-none select-none items-center justify-center rounded-lg border bg-card shadow-sm active:bg-muted"
+              className="flex size-11 touch-none select-none items-center justify-center rounded-lg border bg-background shadow-sm active:bg-muted"
             >
               <ChevronDown className="size-5" aria-hidden="true" />
             </button>
@@ -1220,7 +1221,7 @@ export function MiniArcadeTool() {
                 steer(RIGHT)
               }}
               onKeyDown={onDpadKey(RIGHT)}
-              className="flex size-11 touch-none select-none items-center justify-center rounded-lg border bg-card shadow-sm active:bg-muted"
+              className="flex size-11 touch-none select-none items-center justify-center rounded-lg border bg-background shadow-sm active:bg-muted"
             >
               <ChevronRight className="size-5" aria-hidden="true" />
             </button>

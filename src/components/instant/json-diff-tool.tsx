@@ -405,9 +405,9 @@ export function JsonDiffTool() {
               <span className="text-muted-foreground">The two documents are identical.</span>
             ) : (
               <>
-                <span className="font-medium text-emerald-700 dark:text-emerald-400">{stats.added.toLocaleString('en-US')} added</span>
-                <span className="font-medium text-rose-600 dark:text-rose-400">{stats.removed.toLocaleString('en-US')} removed</span>
-                <span className="font-medium text-amber-700 dark:text-amber-400">{stats.changed.toLocaleString('en-US')} changed</span>
+                <span className="font-medium text-primary">{stats.added.toLocaleString('en-US')} added</span>
+                <span className="font-medium text-destructive">{stats.removed.toLocaleString('en-US')} removed</span>
+                <span className="font-medium text-warning-foreground">{stats.changed.toLocaleString('en-US')} changed</span>
               </>
             )}
           </p>
@@ -438,8 +438,8 @@ export function JsonDiffTool() {
                       key={i}
                       className={cn(
                         'flex flex-wrap items-baseline gap-x-2 border-l-4 py-1 pl-3 text-sm',
-                        row.kind === 'added' && 'border-emerald-500 bg-emerald-500/5',
-                        row.kind === 'removed' && 'border-rose-500 bg-rose-500/5',
+                        row.kind === 'added' && 'border-primary/60 bg-primary/5',
+                        row.kind === 'removed' && 'border-destructive/60 bg-destructive/5',
                         row.kind === 'changed' && 'border-muted-foreground/40 bg-muted/40',
                       )}
                     >
@@ -449,8 +449,8 @@ export function JsonDiffTool() {
                         aria-hidden="true"
                         className={cn(
                           'font-mono text-xs',
-                          row.kind === 'added' && 'text-emerald-700 dark:text-emerald-400',
-                          row.kind === 'removed' && 'text-rose-700 dark:text-rose-400',
+                          row.kind === 'added' && 'text-primary',
+                          row.kind === 'removed' && 'text-destructive',
                           row.kind === 'changed' && 'text-foreground',
                         )}
                       >

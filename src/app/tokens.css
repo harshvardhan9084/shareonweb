@@ -92,6 +92,28 @@
   --warning-foreground: oklch(0.205 0.02 70);
   --positive: oklch(0.5 0.106 173.5);
 
+  /* POOL CYAN text step (DESIGN.md swatch 2 — cyan data accents). The brand
+     #079fc2 reads at display sizes only; light mode sits darker so 13px
+     formula text clears 4.5:1 on the paper ramp. Dark keeps the brightened
+     sibling (#2ab3d6 family). */
+  --pool: oklch(0.496 0.103 221.1);
+
+  /* impersonation material (prank-screens tool): the fake Windows desktop,
+     the fake terminal phosphor and the mac traffic lights must carry the
+     real operating-system colours or the prank reads false. Data, not chrome
+     — declared here so the components still carry no literals. */
+  --spoof-win-blue: #005a9e;
+  --spoof-terminal-green: #00ff41;
+  --spoof-shell: #161616;
+  --spoof-light-red: #ff5f57;
+  --spoof-light-yellow: #febc2e;
+  --spoof-light-green: #28c840;
+
+  /* light-source value (screen-light tool): the strobe off-state and the
+     Black swatch need a true display black; a light box is the product, not
+     chrome, so the paper ramp's near-black does not apply here. */
+  --stage-deep: #000000;
+
   /* charts: references into the palette (green, cyan, amber, red, ink) */
   --chart-1: oklch(0.553 0.106 173.5);
   --chart-2: oklch(0.651 0.118 221.1);
@@ -146,6 +168,8 @@
   --destructive: oklch(0.704 0.191 22.216);
   /* dark-mode warning TEXT must be bright to stay readable on dark paper */
   --warning-foreground: oklch(0.86 0.09 70);
+  /* dark pool: the brightened sibling of #2ab3d6 (DESIGN.md swatch 2) */
+  --pool: oklch(0.723 0.115 221.1);
   /* hairline lift: 13% white was near-invisible on deep paper (dropzone
      dashes ~1.9:1) — 26% keeps the tinted-neutral system, visible seams */
   --border: oklch(0.80 0.02 173 / 26%);
@@ -171,4 +195,31 @@
   --brand-node: #2ab3d6;
   --brand-edge: #1cab8d;
   --brand-wordmark: #3cc9a9;
+}
+
+/* ------------------------------------------------------------------ print
+   The print context re-declares the palette as pure paper white and ink:
+   printing tools' own artifacts (resume, invoice, quotation) must not carry
+   the tinted screen paper onto physical paper, and dark mode must not print
+   white-on-white. Same swatch hues, flattened for toner. */
+@media print {
+  :root,
+  .dark {
+    --background: #fff;
+    --foreground: #111;
+    --card: #fff;
+    --card-foreground: #111;
+    --muted: #f4f4f4;
+    --muted-foreground: #444;
+    --border: #ddd;
+    --popover: #fff;
+    --popover-foreground: #111;
+    --primary: #00866d;
+    --primary-foreground: #fff;
+    --secondary: #f4f4f4;
+    --secondary-foreground: #111;
+    --accent: #f4f4f4;
+    --accent-foreground: #111;
+    --destructive: #b91c1c;
+  }
 }

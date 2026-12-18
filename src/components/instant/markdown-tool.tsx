@@ -390,7 +390,7 @@ export function MarkdownTool() {
 
   const stats = useMemo(() => {
     const words = text.trim() ? text.trim().split(/\s+/).length : 0
-    // Code points, not UTF-16 units: "👍👍" is 2 characters, not 4.
+    // Code points, not UTF-16 units: two copies of U+1F44D are 2 characters, not 4.
     return { words, chars: [...text].length, lines: text.split('\n').length }
   }, [text])
 

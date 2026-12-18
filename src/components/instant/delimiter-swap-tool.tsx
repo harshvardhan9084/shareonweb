@@ -430,7 +430,7 @@ export function DelimiterSwapTool() {
             </div>
             <div data-testid={`${TOOL_ID}-preview`} tabIndex={0} aria-label="Delimiter-swapped preview, scrollable" className="max-h-96 overflow-y-auto">
               <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-card">
+                <thead className="sticky top-0 bg-muted">
                   <tr>
                     <th className="border-b px-3 py-2 text-left text-xs font-medium text-muted-foreground">#</th>
                     {headerRow !== null
@@ -453,7 +453,7 @@ export function DelimiterSwapTool() {
                       {Array.from({ length: width }, (_, ci) => (
                         <td key={ci} className="max-w-[280px] truncate border-b px-3 py-1.5 font-mono text-xs">
                           {r[ci] === undefined || r[ci] === '' ? (
-                            <span className="text-muted-foreground">—</span>
+                            <span className="text-muted-foreground">empty</span>
                           ) : (
                             r[ci]
                           )}

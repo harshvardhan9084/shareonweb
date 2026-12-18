@@ -16,6 +16,7 @@
 // sheet model. Nothing ever leaves this tab.
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+
 import { createPortal } from 'react-dom'
 import {
   ArrowDown,
@@ -54,7 +55,7 @@ import { cn } from '@/lib/utils'
 // ------------------------------------------------------------------- types
 
 type ThemeId = 'classic' | 'modern' | 'compact'
-type AccentId = 'emerald' | 'amber' | 'rose' | 'violet'
+type AccentId = 'green' | 'amber' | 'red' | 'cyan'
 
 /** Layout template — how the sheet ARRANGES sections (orthogonal to ThemeId,
  *  which only changes type faces/sizes). */
@@ -176,12 +177,15 @@ const THEMES: Array<{ id: ThemeId; label: string }> = [
   { id: 'compact', label: 'Compact' },
 ]
 
-/** Print-legible shades on white paper — all from the allowed palette. */
+/** Print-legible steps of the four signal families, on white paper. The
+ *  accent paints rules and underlines only, never body text, so the bright
+ *  brand steps stay legible. Old saved drafts with the retired ids fall
+ *  back to the first entry. */
 const ACCENTS: Array<{ id: AccentId; label: string; hex: string }> = [
-  { id: 'emerald', label: 'Emerald', hex: '#047857' },
+  { id: 'green', label: 'Green', hex: '#00866d' },
   { id: 'amber', label: 'Amber', hex: '#b45309' },
-  { id: 'rose', label: 'Rose', hex: '#be123c' },
-  { id: 'violet', label: 'Violet', hex: '#6d28d9' },
+  { id: 'red', label: 'Red', hex: '#be123c' },
+  { id: 'cyan', label: 'Cyan', hex: '#079fc2' },
 ]
 
 function accentHex(id: AccentId): string {
@@ -260,7 +264,7 @@ const SAMPLE_DRAFT: ResumeDraft = {
     },
   ],
   theme: 'modern',
-  accent: 'emerald',
+  accent: 'green',
   template: 'classic',
   sectionOrder: [...CANONICAL_ORDER],
 }
@@ -274,7 +278,7 @@ const SAMPLE_DRAFT: ResumeDraft = {
 const RESUME_CSS = `
 .resume-sheet, .resume-sheet * { box-sizing: border-box; }
 .resume-sheet {
-  --resume-accent: #047857;
+  --resume-accent: #00866d;
   --rs-ink: #1c1917;
   --rs-muted: #57534e;
   --rs-font-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
@@ -593,13 +597,13 @@ function clockTime(): string {
 function saveStatusView(status: SaveStatus): { text: string; dot: string } {
   switch (status.kind) {
     case 'saved':
-      return { text: `Saved locally ${status.time ?? ''}`.trimEnd(), dot: 'bg-emerald-500' }
+      return { text: `Saved locally ${status.time ?? ''}`.trimEnd(), dot: 'bg-primary' }
     case 'restored':
-      return { text: `Draft restored ${status.time ?? ''}`.trimEnd(), dot: 'bg-emerald-500' }
+      return { text: `Draft restored ${status.time ?? ''}`.trimEnd(), dot: 'bg-primary' }
     case 'error':
-      return { text: status.message ?? 'Storage unavailable; edits kept in this tab', dot: 'bg-rose-500' }
+      return { text: status.message ?? 'Storage unavailable; edits kept in this tab', dot: 'bg-destructive' }
     default:
-      return { text: status.message ?? 'Edits save to this browser', dot: 'bg-stone-400' }
+      return { text: status.message ?? 'Edits save to this browser', dot: 'bg-muted-foreground' }
   }
 }
 
@@ -815,7 +819,7 @@ function CharCount({ value, softMax }: { value: string; softMax: number }) {
     <span
       className={cn(
         'text-[11px] tabular-nums',
-        over ? 'font-medium text-amber-700 dark:text-amber-400' : 'text-muted-foreground',
+        over ? 'font-medium text-warning-foreground' : 'text-muted-foreground',
       )}
     >
       {value.length} / {softMax} chars
@@ -1361,7 +1365,7 @@ function SummaryEditor({ value, onChange }: { value: string; onChange: (v: strin
       <div className="flex flex-wrap items-center justify-between gap-2">
         <CharCount value={value} softMax={SUMMARY_SOFT_MAX} />
         {value.length > SUMMARY_SOFT_MAX ? (
-          <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400">
+          <span className="text-[11px] font-medium text-warning-foreground">
             Over the skimmable sweet spot. Cut about {value.length - SUMMARY_SOFT_MAX} characters.
           </span>
         ) : (
@@ -1847,7 +1851,7 @@ export function ResumeTool() {
   }
 
   const status = savePending
-    ? { text: 'Saving…', dot: 'bg-amber-500 animate-pulse' }
+    ? { text: 'Saving…', dot: 'bg-warning animate-pulse' }
     : saveStatusView(saveStatus)
 
   return (
@@ -1940,7 +1944,7 @@ export function ResumeTool() {
             <span
               role="group"
               aria-label="Confirm reset to sample"
-              className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-500/50 bg-amber-50 px-2.5 py-1.5 dark:bg-amber-950/30"
+              className="flex flex-wrap items-center gap-2 rounded-lg border border-warning/40 bg-warning/10 px-2.5 py-1.5"
             >
               <span className="text-xs font-medium">Discard edits, restore the sample?</span>
               <Button type="button" variant="destructive" className="h-11 px-3" onClick={doReset}>

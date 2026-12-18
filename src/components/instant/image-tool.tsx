@@ -10,6 +10,7 @@
 // needs the panel re-entered.
 
 import { clearContinueFile, setContinueFile } from '@/lib/continue-file'
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, Contrast, Copy, Download, Grid2x2, Image as ImageIcon, Link2, Link2Off, Loader2, RefreshCcw, SlidersHorizontal, Sparkles, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -1868,7 +1869,7 @@ export function ImageTool() {
                 {enlarges && (
                   <p
                     aria-live="polite"
-                    className="rounded-lg border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 sm:col-span-2 dark:text-amber-400"
+                    className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning-foreground sm:col-span-2"
                   >
                     This enlarges the image; new pixels are interpolated, detail may soften.
                   </p>

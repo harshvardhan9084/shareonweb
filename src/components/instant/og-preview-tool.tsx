@@ -325,7 +325,7 @@ export function OgPreviewTool() {
                     className={
                       platform === p.key
                         ? 'rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground'
-                        : 'rounded-full border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground'
+                        : 'rounded-full border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground'
                     }
                   >
                     {p.label}

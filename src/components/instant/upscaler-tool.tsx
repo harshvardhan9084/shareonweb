@@ -499,7 +499,7 @@ export function UpscalerTool() {
                     'inline-flex h-9 items-center rounded-lg border px-3 text-sm font-medium transition-colors',
                     algorithm === a.value
                       ? 'border-transparent bg-primary text-primary-foreground'
-                      : 'bg-card text-muted-foreground hover:bg-accent hover:text-foreground',
+                      : 'bg-background text-muted-foreground hover:bg-accent hover:text-foreground',
                   )}
                 >
                   {a.label}

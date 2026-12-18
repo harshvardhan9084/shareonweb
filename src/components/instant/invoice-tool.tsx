@@ -445,7 +445,7 @@ export function InvoiceTool() {
                       const amount = Number.isFinite(qty) && Number.isFinite(rate) ? qty * rate : 0
                       return (
                         <tr key={it.id} className="border-b last:border-0">
-                          <td className="min-w-0 break-words py-1.5 pr-2">{it.desc || <span className="text-muted-foreground">—</span>}</td>
+                          <td className="min-w-0 break-words py-1.5 pr-2">{it.desc || <span className="text-muted-foreground">none</span>}</td>
                           <td className="py-1.5 text-right font-mono">{Number.isFinite(qty) ? qty : '—'}</td>
                           <td className="py-1.5 text-right font-mono">{Number.isFinite(rate) ? money(rate, symbol, currencyGap) : '—'}</td>
                           <td className="py-1.5 text-right font-mono">{money(amount, symbol, currencyGap)}</td>

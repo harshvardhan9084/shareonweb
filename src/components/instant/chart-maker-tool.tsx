@@ -775,7 +775,7 @@ export function ChartMakerTool() {
           {stats.map((st) => (
             <div key={st.name} className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted-foreground">
               <span className="font-semibold text-foreground">{st.name}</span>
-              <span className="ml-1">n {st.n}, Σ {fmt(st.sum)}, avg {fmt(st.avg)}, range {fmt(st.min)}–{fmt(st.max)}</span>
+              <span className="ml-1">n {st.n}, Σ {fmt(st.sum)}, avg {fmt(st.avg)}, range {fmt(st.min)} to {fmt(st.max)}</span>
             </div>
           ))}
         </div>

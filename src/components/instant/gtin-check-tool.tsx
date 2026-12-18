@@ -783,7 +783,7 @@ export function GtinCheckTool() {
                     {PREFIX_RANGES.map(([lo, hi, label]) => (
                       <TableRow key={`${lo}-${hi}`}>
                         <TableCell className="font-mono tabular-nums">
-                          {String(lo).padStart(3, '0')}–{String(hi).padStart(3, '0')}
+                          {String(lo).padStart(3, '0')} to {String(hi).padStart(3, '0')}
                         </TableCell>
                         <TableCell>{label}</TableCell>
                       </TableRow>

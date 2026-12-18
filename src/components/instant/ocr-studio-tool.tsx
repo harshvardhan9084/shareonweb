@@ -509,7 +509,7 @@ export function OcrStudioTool() {
                   'inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors disabled:opacity-50',
                   active
                     ? 'border-transparent bg-primary text-primary-foreground'
-                    : 'bg-card text-muted-foreground hover:bg-accent hover:text-foreground',
+                    : 'bg-background text-muted-foreground hover:bg-accent hover:text-foreground',
                 )}
               >
                 {active && <Check className="size-3.5" aria-hidden="true" />}

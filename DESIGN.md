@@ -43,7 +43,7 @@ colour literals; charts and status tokens are references into these families.
 | Swatch | Value | Role |
 | --- | --- | --- |
 | Signal Green | `#00866d` · `oklch(0.553 0.106 173.5)` | THE green: filled controls, links, focus, positive status, mark connectors, wordmark, browser theme color |
-| Pool Cyan | `#079fc2` · `oklch(0.651 0.118 221.1)` | The mark's share nodes, cyan data accents |
+| Pool Cyan | `#079fc2` · `oklch(0.651 0.118 221.1)` | The mark's share nodes, cyan data accents. Text step `--pool` (light `oklch(0.496 0.103 221.1)`, dark `oklch(0.723 0.115 221.1)`) exists for 13px cyan text (formula cells) — the brand hex fails 4.5:1 at body sizes |
 | Mist Tint | `#f2f9fb` | Icon tiles, OG sheet background |
 | Paper & Ink | hue-173 tinted ramp, chroma 0.004–0.02 | Every surface and text step; never pure white/black/grey |
 | Caution Amber | `oklch(0.769 0.188 70.08)` | Warnings |

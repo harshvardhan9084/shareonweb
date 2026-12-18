@@ -461,7 +461,7 @@ export function CardValidatorTool() {
                     )}
                     <Badge variant="outline">{digits.length} digits</Badge>
                     {digits.length < 12 && (
-                      <Badge variant="outline">Fragment: real numbers run 12–19 digits</Badge>
+                      <Badge variant="outline">Fragment: real numbers run 12 to 19 digits</Badge>
                     )}
                     {lengthMismatch && brand && (
                       <Badge

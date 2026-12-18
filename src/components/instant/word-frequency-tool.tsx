@@ -1,7 +1,7 @@
 'use client'
 
 // Keyword density + readability analyzer — tokenizer, stoplist, Flesch
-// reading ease and Flesch–Kincaid grade level, all computed live in page
+// reading ease and Flesch-Kincaid grade level, all computed live in page
 // memory as you type. Everything below is deterministic: same text, same
 // numbers, every run.
 
@@ -402,7 +402,7 @@ export function WordFrequencyTool() {
           </div>
 
           <div className="rounded-lg border bg-background p-4">
-            <p className="text-xs text-muted-foreground">Flesch–Kincaid grade level</p>
+            <p className="text-xs text-muted-foreground">Flesch-Kincaid grade level</p>
             <p className="mt-1 font-mono text-3xl font-semibold tabular-nums">
               {analysis.kincaid === null ? '—' : analysis.kincaid.toFixed(1)}
             </p>

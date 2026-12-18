@@ -180,11 +180,11 @@ function analyze(raw: string): Analysis {
 }
 
 const SCORE_META: Record<Analysis['score'], { label: string; cls: string }> = {
-  0: { label: 'Very weak', cls: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200' },
-  1: { label: 'Weak', cls: 'bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200' },
-  2: { label: 'Fair', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200' },
-  3: { label: 'Strong', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' },
-  4: { label: 'Very strong', cls: 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200' },
+  0: { label: 'Very weak', cls: 'bg-destructive/15 text-destructive' },
+  1: { label: 'Weak', cls: 'bg-destructive/10 text-destructive' },
+  2: { label: 'Fair', cls: 'bg-warning/20 text-warning-foreground' },
+  3: { label: 'Strong', cls: 'bg-primary/15 text-primary' },
+  4: { label: 'Very strong', cls: 'bg-primary/25 text-primary' },
 }
 
 // P2 wave: session-scoped dismissal for the reuse advisory. A module variable
@@ -280,7 +280,7 @@ export function PasswordStrengthTool() {
             <div className="h-2 rounded-full bg-muted overflow-hidden" role="img" aria-label={`Strength: ${meta.label}`}>
               <div
                 className={`h-full w-full origin-left rounded-full transition-transform motion-reduce:transition-none ${
-                  a.score === 0 ? 'bg-red-500' : a.score === 1 ? 'bg-orange-600' : a.score === 2 ? 'bg-amber-600' : a.score === 3 ? 'bg-emerald-600' : 'bg-green-600'
+                  a.score === 0 ? 'bg-destructive' : a.score === 1 ? 'bg-destructive/75' : a.score === 2 ? 'bg-warning' : a.score === 3 ? 'bg-primary/75' : 'bg-primary'
                 }`}
                 style={{ transform: `scaleX(${Math.min(1, (a.score / 4) * 100 + (a.score > 0 ? 4 : 2)) / 100})` }}
               />
@@ -350,10 +350,10 @@ export function PasswordStrengthTool() {
           )}
 
           {!advisoryDismissed && (
-            <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4" data-testid="psw-advisory">
+            <div className="rounded-lg border border-warning/40 bg-warning/5 p-4" data-testid="psw-advisory">
               <div className="flex items-start justify-between gap-3">
                 <h3 className="flex items-center gap-2 text-sm font-semibold">
-                  <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                  <ShieldAlert className="h-4 w-4 shrink-0 text-warning-foreground" aria-hidden="true" />
                   Never reuse a password
                 </h3>
                 <button

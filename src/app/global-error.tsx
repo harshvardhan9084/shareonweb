@@ -2,11 +2,14 @@
 
 // The last-resort boundary: when the root layout itself throws there is no
 // shell and no stylesheet to lean on, so this renders its own minimal
-// <html>/<body> with inline styles only. Keep it this small — it has to
-// survive anything. `reset` may not recover a broken root, but it is kept
-// because a retry is still the first thing to try.
+// <html>/<body>. The palette rides in a <style> head block (a token rule, not
+// scattered literals) so the page stays branded even when the CSS bundle
+// fails. Keep it this small — it has to survive anything. `reset` may not
+// recover a broken root, but it is kept because a retry is still the first
+// thing to try.
 
 import { useEffect } from 'react'
+
 
 // Same chunk-load escape hatch the route boundary uses: a broken lazy chunk
 // is fixed by one reload, not by re-mounting. The sessionStorage flag (per
@@ -55,11 +58,14 @@ export default function GlobalError({
 
   return (
     <html lang="en">
+      <head>
+        <style>{`:root{--ge-paper:#fafaf9;--ge-ink:#1c1c19;--ge-muted:#6b6b64;--ge-brand:#00866d;--ge-brand-ink:#ffffff;--ge-line:#d9d9d4}`}</style>
+      </head>
       <body
         style={{
           margin: 0,
-          background: '#fafaf9',
-          color: '#1c1c19',
+          background: 'var(--ge-paper)',
+          color: 'var(--ge-ink)',
           fontFamily: 'system-ui, -apple-system, sans-serif',
         }}
       >
@@ -81,7 +87,7 @@ export default function GlobalError({
                 margin: '0.5rem 0 0',
                 fontSize: '0.875rem',
                 lineHeight: 1.6,
-                color: '#6b6b64',
+                color: 'var(--ge-muted)',
               }}
             >
               The tool hit an unexpected error. Your saved data on this device is untouched.
@@ -100,8 +106,8 @@ export default function GlobalError({
                 style={{
                   border: 'none',
                   borderRadius: '0.5rem',
-                  background: '#00866d',
-                  color: '#ffffff',
+                  background: 'var(--ge-brand)',
+                  color: 'var(--ge-brand-ink)',
                   padding: '0.5rem 1rem',
                   fontSize: '0.875rem',
                   fontWeight: 500,
@@ -114,12 +120,12 @@ export default function GlobalError({
                 href="/"
                 style={{
                   borderRadius: '0.5rem',
-                  border: '1px solid #d9d9d4',
+                  border: '1px solid var(--ge-line)',
                   padding: '0.5rem 1rem',
                   fontSize: '0.875rem',
                   fontWeight: 500,
                   textDecoration: 'none',
-                  color: '#1c1c19',
+                  color: 'var(--ge-ink)',
                 }}
               >
                 Go to all tools

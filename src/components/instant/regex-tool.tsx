@@ -852,7 +852,7 @@ export function RegexTool() {
             {matches.rows.length > 0 && (
               <div tabIndex={0} aria-label="Match table, scrollable" className="mt-3 max-h-80 overflow-y-auto rounded-lg border">
                 <table className="w-full text-sm">
-                  <thead className="sticky top-0 bg-card">
+                  <thead className="sticky top-0 bg-muted">
                     <tr className="border-b text-left text-xs text-muted-foreground">
                       <th scope="col" className="px-3 py-2 font-medium">#</th>
                       <th scope="col" className="px-3 py-2 font-medium">Position</th>
@@ -865,12 +865,12 @@ export function RegexTool() {
                     {matches.rows.slice(0, 200).map((m, i) => (
                       <tr key={i} className="border-b last:border-0">
                         <td className="px-3 py-1.5 text-muted-foreground">{i + 1}</td>
-                        <td className="px-3 py-1.5 tabular-nums">{m.index}–{m.end}</td>
+                        <td className="px-3 py-1.5 tabular-nums">{m.index} to {m.end}</td>
                         <td className="px-3 py-1.5 tabular-nums">{m.line}</td>
                         <td className="max-w-[200px] truncate px-3 py-1.5">{m.text}</td>
                         <td className="px-3 py-1.5 text-xs">
                           {m.groups.length === 0 && Object.keys(m.named).length === 0 ? (
-                            <span className="text-muted-foreground">—</span>
+                            <span className="text-muted-foreground">none</span>
                           ) : (
                             <>
                               {m.groups.map((g, gi) => (
@@ -928,7 +928,7 @@ export function RegexTool() {
               <div>
                 <Label>Result</Label>
                 <div tabIndex={0} className="mt-1.5 max-h-40 overflow-y-auto whitespace-pre-wrap rounded-lg border bg-muted/30 p-3 font-mono text-sm" aria-label="Replace result, scrollable">
-                  {replaced || <span className="text-muted-foreground">—</span>}
+                  {replaced || <span className="text-muted-foreground">none</span>}
                 </div>
               </div>
             </div>

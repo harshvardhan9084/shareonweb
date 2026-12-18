@@ -455,7 +455,7 @@ export function PdfPageNumbersTool() {
                   className="h-9 rounded-md border bg-background px-3 text-sm"
                 >
                   <option value="plain">1</option>
-                  <option value="dash">– 1 –</option>
+                  <option value="dash">- 1 -</option>
                   <option value="pageOf">Page 1 of N</option>
                   <option value="slash">1/N</option>
                 </select>

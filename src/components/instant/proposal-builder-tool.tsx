@@ -6,6 +6,7 @@
 // Invoice and Quotation tools). Draft auto-saves in this browser.
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+
 import { Printer, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -261,13 +262,13 @@ export function ProposalBuilderTool() {
 
         {/* ---------------------------------------------------- the sheet */}
         <div className="lg:sticky lg:top-4 lg:self-start">
-          <div id="proposal-sheet" className="rounded-xl border bg-white p-8 text-[#111827] shadow-sm" style={{ colorScheme: 'light' }}>
-            <div className="flex items-start justify-between gap-4 border-b-2 border-[#0f766e] pb-4">
+          <div id="proposal-sheet" className="rounded-xl border bg-card p-8 text-foreground shadow-sm" style={{ colorScheme: 'light' }}>
+            <div className="flex items-start justify-between gap-4 border-b-2 border-primary pb-4">
               <div>
                 <p className="text-lg font-bold">{proposal.yourName || 'Your name'}</p>
-                <div className="mt-1 whitespace-pre-line text-[12px] leading-relaxed text-[#4b5563]">{proposal.yourDetails}</div>
+                <div className="mt-1 whitespace-pre-line text-[12px] leading-relaxed text-foreground/75">{proposal.yourDetails}</div>
               </div>
-              <div className="text-right text-[12px] text-[#4b5563]">
+              <div className="text-right text-[12px] text-foreground/75">
                 <p className="text-[11px] font-semibold">Proposal</p>
                 <p className="mt-0.5">{issued ? new Date(issued + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : ''}</p>
                 {validUntil && <p className="mt-0.5">Valid until {validUntil}</p>}
@@ -276,52 +277,52 @@ export function ProposalBuilderTool() {
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <p className="text-[10px] font-semibold text-[#6b7280]">Prepared for</p>
+                <p className="text-[10px] font-semibold text-muted-foreground">Prepared for</p>
                 <p className="mt-0.5 text-sm font-semibold">{proposal.clientName || '—'}</p>
-                <div className="mt-0.5 whitespace-pre-line text-[12px] leading-relaxed text-[#4b5563]">{proposal.clientDetails}</div>
+                <div className="mt-0.5 whitespace-pre-line text-[12px] leading-relaxed text-foreground/75">{proposal.clientDetails}</div>
               </div>
               <div>
-                <p className="text-[10px] font-semibold text-[#6b7280]">Project</p>
+                <p className="text-[10px] font-semibold text-muted-foreground">Project</p>
                 <p className="mt-0.5 text-sm font-semibold">{proposal.project || '—'}</p>
               </div>
             </div>
 
             <div className="mt-5 space-y-5">
               <section>
-                <p className="text-sm font-bold text-[#0f766e]">Overview</p>
+                <p className="text-sm font-bold text-primary">Overview</p>
                 <p className="mt-1 whitespace-pre-line text-[13px] leading-relaxed">{proposal.overview}</p>
               </section>
               <section>
-                <p className="text-sm font-bold text-[#0f766e]">Scope of work</p>
+                <p className="text-sm font-bold text-primary">Scope of work</p>
                 <div className="mt-1.5"><Lines text={proposal.scope} /></div>
               </section>
               <section>
-                <p className="text-sm font-bold text-[#0f766e]">Out of scope</p>
+                <p className="text-sm font-bold text-primary">Out of scope</p>
                 <div className="mt-1.5"><Lines text={proposal.outOfScope} /></div>
               </section>
               <section>
-                <p className="text-sm font-bold text-[#0f766e]">Timeline</p>
+                <p className="text-sm font-bold text-primary">Timeline</p>
                 <div className="mt-1.5"><Lines text={proposal.timeline} /></div>
               </section>
               <section>
-                <p className="text-sm font-bold text-[#0f766e]">Investment</p>
+                <p className="text-sm font-bold text-primary">Investment</p>
                 <p className="mt-1 whitespace-pre-line text-[13px] font-semibold leading-relaxed">{proposal.investment}</p>
-                <p className="mt-1 whitespace-pre-line text-[12px] leading-relaxed text-[#4b5563]">{proposal.paymentTerms}</p>
+                <p className="mt-1 whitespace-pre-line text-[12px] leading-relaxed text-foreground/75">{proposal.paymentTerms}</p>
               </section>
               <section>
-                <p className="text-sm font-bold text-[#0f766e]">Terms</p>
+                <p className="text-sm font-bold text-primary">Terms</p>
                 <div className="mt-1.5"><Lines text={proposal.terms} /></div>
               </section>
             </div>
 
             <div className="mt-6 grid gap-6 border-t pt-4 sm:grid-cols-2">
               <div>
-                <div className="h-10 border-b border-[#111827]" />
-                <p className="mt-1 text-[11px] text-[#4b5563]">{proposal.yourName || 'Your name'}, date & signature</p>
+                <div className="h-10 border-b border-foreground" />
+                <p className="mt-1 text-[11px] text-foreground/75">{proposal.yourName || 'Your name'}, date & signature</p>
               </div>
               <div>
-                <div className="h-10 border-b border-[#111827]" />
-                <p className="mt-1 text-[11px] text-[#4b5563]">{proposal.clientName || 'Client name'}, acceptance, date & signature</p>
+                <div className="h-10 border-b border-foreground" />
+                <p className="mt-1 text-[11px] text-foreground/75">{proposal.clientName || 'Client name'}, acceptance, date & signature</p>
               </div>
             </div>
           </div>

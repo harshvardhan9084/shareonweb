@@ -6,6 +6,7 @@
 // honest, print + CSV. Lines persist in this browser (house store shape).
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+
 import { Plus, Printer, Trash2, Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -296,29 +297,29 @@ export function ProfitLossTool() {
 
         {/* --------------------------------------------------- the sheet */}
         <div className="lg:sticky lg:top-4 lg:self-start">
-          <div id="pl-sheet" className="rounded-xl border bg-white p-6 text-[#111827] shadow-sm" style={{ colorScheme: 'light' }}>
-            <p className="text-[11px] font-semibold text-[#6b7280]">Profit & Loss statement</p>
+          <div id="pl-sheet" className="rounded-xl border bg-card p-6 text-foreground shadow-sm" style={{ colorScheme: 'light' }}>
+            <p className="text-[11px] font-semibold text-muted-foreground">Profit & Loss statement</p>
             <p className="text-lg font-bold">{state.period || '—'}</p>
 
             <div className="mt-4 space-y-1.5 text-[13px]">
               <div className="flex justify-between"><span>Total revenue</span><span className="font-semibold tabular-nums">{money(totalRevenue)}</span></div>
-              <div className="flex justify-between text-[#4b5563]"><span>− Cost of goods sold</span><span className="tabular-nums">{money(totalCogs)}</span></div>
+              <div className="flex justify-between text-foreground/75"><span>− Cost of goods sold</span><span className="tabular-nums">{money(totalCogs)}</span></div>
               <div className="flex justify-between border-t pt-1.5 font-semibold"><span>Gross profit</span><span className="tabular-nums">{money(grossProfit)}</span></div>
-              <div className="text-[11px] text-[#6b7280]">gross margin · {Math.round(pct(grossProfit, totalRevenue))}%</div>
-              <div className="flex justify-between pt-1 text-[#4b5563]"><span>− Operating costs</span><span className="tabular-nums">{money(totalOpex)}</span></div>
+              <div className="text-[11px] text-muted-foreground">gross margin · {Math.round(pct(grossProfit, totalRevenue))}%</div>
+              <div className="flex justify-between pt-1 text-foreground/75"><span>− Operating costs</span><span className="tabular-nums">{money(totalOpex)}</span></div>
               <div className="flex justify-between border-t pt-1.5 font-semibold"><span>Operating profit</span><span className="tabular-nums">{money(operatingProfit)}</span></div>
-              <div className="text-[11px] text-[#6b7280]">operating margin · {Math.round(pct(operatingProfit, totalRevenue))}%</div>
+              <div className="text-[11px] text-muted-foreground">operating margin · {Math.round(pct(operatingProfit, totalRevenue))}%</div>
             </div>
 
-            <div className={cn('mt-4 rounded-lg p-3', profitable ? 'bg-[#0f766e]/10' : 'bg-[#b91c1c]/10')}>
-              <p className="text-[11px] font-semibold text-[#6b7280]">Net profit</p>
-              <p className={cn('text-2xl font-bold tabular-nums', profitable ? 'text-[#0f766e]' : 'text-[#b91c1c]')}>
+            <div className={cn('mt-4 rounded-lg p-3', profitable ? 'bg-primary/10' : 'bg-destructive/10')}>
+              <p className="text-[11px] font-semibold text-muted-foreground">Net profit</p>
+              <p className={cn('text-2xl font-bold tabular-nums', profitable ? 'text-primary' : 'text-destructive')}>
                 {profitable ? '' : '−'}{money(Math.abs(netProfit))}
               </p>
-              <p className="mt-0.5 text-[11px] text-[#6b7280]">net margin · {Math.round(pct(netProfit, totalRevenue))}%</p>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">net margin · {Math.round(pct(netProfit, totalRevenue))}%</p>
             </div>
 
-            <p className="mt-3 text-[11px] leading-relaxed text-[#6b7280]">
+            <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
               {profitable
                 ? 'Every rupee of revenue keeps about ' + Math.round(pct(netProfit, totalRevenue)) + ' paise after all costs.'
                 : 'Costs exceed revenue for this period. Check the biggest lines first.'}

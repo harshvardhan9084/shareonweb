@@ -273,7 +273,7 @@ export function FramesToVideoTool() {
     <div className="flex flex-col gap-4" data-testid="frames-to-video-tool">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          <Film className="h-4 w-4" aria-hidden="true" /> 2–50 images, one frame size, encoded here
+          <Film className="h-4 w-4" aria-hidden="true" /> 2 to 50 images, one frame size, encoded here
         </span>
         <EngineStatusLine status={engineStatus} busy={busy} />
       </div>

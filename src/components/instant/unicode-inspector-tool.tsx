@@ -439,7 +439,7 @@ export function UnicodeInspectorTool() {
               ))}
               <TableRow>
                 <TableCell className="text-sm font-medium">Everything else</TableCell>
-                <TableCell className="font-mono text-xs text-muted-foreground">—</TableCell>
+                <TableCell className="font-mono text-xs text-muted-foreground">none</TableCell>
                 <TableCell className="text-right font-mono text-sm tabular-nums">{analysis.other}</TableCell>
                 <TableCell className="text-right font-mono text-xs tabular-nums text-muted-foreground">
                   {analysis.total > 0 ? `${((analysis.other / analysis.total) * 100).toFixed(1)}%` : '—'}

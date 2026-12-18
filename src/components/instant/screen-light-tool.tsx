@@ -427,12 +427,12 @@ export function ScreenLightTool() {
               }
             }}
             className="absolute inset-0 cursor-pointer select-none outline-none"
-            style={{ backgroundColor: strobe && strobeOn ? '#000000' : color }}
+            style={{ backgroundColor: strobe && strobeOn ? 'var(--stage-deep)' : color }}
           >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
-              style={{ backgroundColor: '#000000', opacity: strobe ? 0 : (100 - brightness) / 100 }}
+              style={{ backgroundColor: 'var(--stage-deep)', opacity: strobe ? 0 : (100 - brightness) / 100 }}
             />
           </div>
           <p role="status" className="sr-only">

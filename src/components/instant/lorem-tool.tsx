@@ -385,8 +385,8 @@ export function LoremTool() {
             </div>
           </div>
           <label className="flex items-center gap-2.5 pt-5 text-sm">
-            <Switch checked={startClassic} onCheckedChange={(v) => set({ startClassic: v })} aria-label="Start with Lorem ipsum" />
-            <span>Start with “Lorem ipsum dolor…”</span>
+            <Switch checked={startClassic} onCheckedChange={(v) => set({ startClassic: v })} aria-label="Start with the classic filler opening" />
+            <span>Start with the classic filler opening</span>
           </label>
           <label className="flex items-center gap-2.5 pt-5 text-sm">
             <Switch checked={htmlMode} onCheckedChange={(v) => set({ htmlMode: v })} aria-label="Wrap paragraphs in HTML" />

@@ -653,7 +653,7 @@ export function RelationalDataTool() {
                 </div>
                 <div className="max-h-96 overflow-y-auto" tabIndex={0} aria-label={`${t.name} preview table, scrollable`}>
                   <table className="w-full text-sm">
-                    <thead className="sticky top-0 bg-card">
+                    <thead className="sticky top-0 bg-muted">
                       <tr>
                         {t.columns.map((c) => (
                           <th key={c} className="whitespace-nowrap border-b px-3 py-2 text-left text-xs font-semibold">{c}</th>

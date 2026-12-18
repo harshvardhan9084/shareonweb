@@ -895,7 +895,7 @@ export function BgRemoveTool() {
                   userPickedColorRef.current = true
                 }}
                 data-testid="bg-key-color"
-                className="h-11 w-14 cursor-pointer rounded border border-border bg-card"
+                className="h-11 w-14 cursor-pointer rounded border border-border bg-background"
               />
               <Button
                 size="sm"
@@ -1028,7 +1028,7 @@ export function BgRemoveTool() {
                   href={resultUrl}
                   download={downloadName}
                   data-testid="bg-download-transparent"
-                  className="inline-flex min-h-[44px] items-center rounded-md border border-positive/40 bg-card px-4 text-sm font-medium text-foreground hover:bg-accent"
+                  className="inline-flex min-h-[44px] items-center rounded-md border border-positive/40 bg-background px-4 text-sm font-medium text-foreground hover:bg-accent"
                 >
                   <Download className="mr-1 h-4 w-4" aria-hidden="true" /> Download transparent PNG
                 </a>
@@ -1056,7 +1056,7 @@ export function BgRemoveTool() {
                     className={`inline-flex min-h-[44px] items-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors ${
                       bgChoice === s.color
                         ? 'border-primary bg-primary/10 text-primary'
-                        : 'border-border bg-card text-foreground hover:bg-accent'
+                        : 'border-border bg-background text-foreground hover:bg-accent'
                     }`}
                   >
                     <span
@@ -1078,7 +1078,7 @@ export function BgRemoveTool() {
                     }}
                     data-testid="bg-bgswap-custom"
                     aria-label="Custom background color"
-                    className="h-11 w-12 cursor-pointer rounded border border-border bg-card"
+                    className="h-11 w-12 cursor-pointer rounded border border-border bg-background"
                   />
                   <Input
                     id="bg-bgswap-hex"

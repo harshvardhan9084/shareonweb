@@ -373,7 +373,7 @@ export function LoanTool() {
               </div>
               <div className="max-h-96 overflow-y-auto">
                 <table className="w-full text-sm">
-                  <thead className="sticky top-0 bg-card">
+                  <thead className="sticky top-0 bg-muted">
                     <tr className="border-b text-left text-xs text-muted-foreground">
                       <th className="px-4 py-2 font-medium">#</th>
                       <th className="px-4 py-2 font-medium">Payment</th>
@@ -420,7 +420,7 @@ export function LoanTool() {
               </div>
               <div className="max-h-96 overflow-y-auto">
                 <table className="w-full text-sm">
-                  <thead className="sticky top-0 bg-card">
+                  <thead className="sticky top-0 bg-muted">
                     <tr className="border-b text-left text-xs text-muted-foreground">
                       <th className="px-4 py-2 font-medium">Year</th>
                       <th className="px-4 py-2 font-medium">Balance</th>

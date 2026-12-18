@@ -1181,7 +1181,7 @@ function RomanMode({ settings, set }: { settings: ConvertUnitsSettings; set: (pa
               </p>
             </>
           ) : (
-            <p className="font-mono text-2xl font-semibold text-muted-foreground">—</p>
+            <p className="font-mono text-2xl font-semibold text-muted-foreground">none</p>
           )}
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
@@ -1215,7 +1215,7 @@ function RomanMode({ settings, set }: { settings: ConvertUnitsSettings; set: (pa
           {parsed.ok ? (
             <p className="font-mono text-2xl font-semibold tabular-nums">{parsed.v}</p>
           ) : (
-            <p className="font-mono text-2xl font-semibold text-muted-foreground">—</p>
+            <p className="font-mono text-2xl font-semibold text-muted-foreground">none</p>
           )}
         </div>
         <p className="mt-2 text-xs text-muted-foreground">

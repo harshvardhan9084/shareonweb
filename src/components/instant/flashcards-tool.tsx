@@ -435,7 +435,7 @@ export function FlashcardsTool() {
           )}
           {roundDone && (
             <p
-              className="mt-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-400"
+              className="mt-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-sm font-medium text-primary"
               role="status"
             >
               Round complete; every card marked known. Reset sorting to run the deck again.
@@ -451,7 +451,7 @@ export function FlashcardsTool() {
                 <div
                   key={idx}
                   data-testid="flash-card"
-                  className={`rounded-xl border bg-card ${isKnown ? 'border-emerald-500/40 opacity-70' : ''}`}
+                  className={`rounded-xl border bg-card ${isKnown ? 'border-primary/40 opacity-70' : ''}`}
                 >
                   <div className="relative [perspective:1200px]">
                     <div
@@ -493,7 +493,7 @@ export function FlashcardsTool() {
                   {studyOn && (
                     <div className="flex items-center gap-2 border-t px-3 py-2">
                       {isKnown ? (
-                        <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold text-primary">
                           <Check className="size-3.5" aria-hidden="true" /> Known
                         </span>
                       ) : (
@@ -502,7 +502,7 @@ export function FlashcardsTool() {
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="h-9 gap-1 border-emerald-500/40 px-2.5 text-xs text-emerald-700 hover:bg-emerald-500/10 hover:text-emerald-700 dark:text-emerald-400"
+                            className="h-9 gap-1 border-primary/40 px-2.5 text-xs text-primary hover:bg-primary/10 hover:text-primary"
                             onClick={() => markKnown(idx)}
                             data-testid="flash-known"
                             aria-label={`Mark card ${idx + 1} as known`}
@@ -513,7 +513,7 @@ export function FlashcardsTool() {
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="h-9 gap-1 border-amber-500/40 px-2.5 text-xs text-amber-700 hover:bg-amber-500/10 hover:text-amber-700 dark:text-amber-400"
+                            className="h-9 gap-1 border-warning/40 px-2.5 text-xs text-warning-foreground hover:bg-warning/10 hover:text-warning-foreground"
                             onClick={() => markAgain(idx)}
                             data-testid="flash-again"
                             aria-label={`Re-queue card ${idx + 1} to the end of the deck for another pass`}
@@ -521,7 +521,7 @@ export function FlashcardsTool() {
                             <RotateCcw className="size-3.5" aria-hidden="true" /> Again
                           </Button>
                           {isAgain && (
-                            <span className="text-xs text-amber-700 dark:text-amber-500">re-queued to the end</span>
+                            <span className="text-xs text-warning-foreground">re-queued to the end</span>
                           )}
                         </>
                       )}

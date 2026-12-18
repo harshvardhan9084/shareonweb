@@ -1121,7 +1121,7 @@ export function BatchHashTool() {
       {overSoftCap && (
         <p
           role="status"
-          className="mt-3 flex items-start gap-2 rounded-lg border border-amber-600/40 bg-amber-600/5 px-3 py-2 text-sm text-amber-700 dark:border-amber-400/40 dark:bg-amber-400/5 dark:text-amber-400"
+          className="mt-3 flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/5 px-3 py-2 text-sm text-warning-foreground"
         >
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>
@@ -1135,7 +1135,7 @@ export function BatchHashTool() {
       {notice && (
         <p
           role="status"
-          className="mt-3 flex items-start gap-2 rounded-lg border border-amber-600/40 bg-amber-600/5 px-3 py-2 text-sm text-amber-700 dark:border-amber-400/40 dark:bg-amber-400/5 dark:text-amber-400"
+          className="mt-3 flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/5 px-3 py-2 text-sm text-warning-foreground"
         >
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>{notice}</span>
@@ -1148,7 +1148,7 @@ export function BatchHashTool() {
             runNote.tone === 'ok'
               ? 'mt-3 text-sm font-medium text-primary'
               : runNote.tone === 'warn'
-                ? 'mt-3 flex items-start gap-2 text-sm font-medium text-amber-700 dark:text-amber-400'
+                ? 'mt-3 flex items-start gap-2 text-sm font-medium text-warning-foreground'
                 : 'mt-3 text-sm text-muted-foreground'
           }
         >
@@ -1354,7 +1354,7 @@ export function BatchHashTool() {
               <span className="mx-1.5 text-muted-foreground">,</span>
               <span className="text-destructive">{verify.mismatch} mismatched</span>
               <span className="mx-1.5 text-muted-foreground">,</span>
-              <span className="text-amber-700 dark:text-amber-400">{verify.notFound} not found</span>
+              <span className="text-warning-foreground">{verify.notFound} not found</span>
             </p>
             {verify.rows.length === 0 && (
               <p className="mt-1.5 text-xs text-muted-foreground">
@@ -1393,7 +1393,7 @@ export function BatchHashTool() {
                           ? 'mt-0.5 text-primary'
                           : row.verdict === 'mismatch'
                             ? 'mt-0.5 text-destructive'
-                            : 'mt-0.5 text-amber-700 dark:text-amber-400'
+                            : 'mt-0.5 text-warning-foreground'
                       }
                       aria-hidden="true"
                     >
@@ -1419,7 +1419,7 @@ export function BatchHashTool() {
                           ? 'shrink-0 rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary'
                           : row.verdict === 'mismatch'
                             ? 'shrink-0 rounded-full border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-[11px] font-semibold text-destructive'
-                            : 'shrink-0 rounded-full border border-amber-600/40 bg-amber-600/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:border-amber-400/40 dark:bg-amber-400/10 dark:text-amber-400'
+                            : 'shrink-0 rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-[11px] font-semibold text-warning-foreground'
                       }
                     >
                       {row.verdict === 'ok' ? 'OK' : row.verdict === 'mismatch' ? 'MISMATCH' : 'NOT FOUND'}

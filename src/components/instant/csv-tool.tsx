@@ -495,7 +495,7 @@ export function CsvTool() {
           </div>
           <div className="max-h-96 overflow-auto">
             <table className="w-full text-sm">
-              <thead className="sticky top-0 bg-card">
+              <thead className="sticky top-0 bg-muted">
                 <tr>
                   <th className="border-b px-3 py-2 text-left text-xs font-medium text-muted-foreground">#</th>
                   {previewHeaders.map((h, i) => (
@@ -509,7 +509,7 @@ export function CsvTool() {
                     <td className="border-b px-3 py-1.5 text-xs text-muted-foreground tabular-nums">{ri + 1}</td>
                     {previewHeaders.map((_, ci) => (
                       <td key={ci} className="max-w-[280px] truncate border-b px-3 py-1.5 font-mono text-xs">
-                        {r[ci] ?? <span className="text-muted-foreground">—</span>}
+                        {r[ci] ?? <span className="text-muted-foreground">empty</span>}
                       </td>
                     ))}
                   </tr>

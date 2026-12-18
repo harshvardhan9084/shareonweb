@@ -8,6 +8,7 @@
 // this setup page only, so the person running the gag stays in control.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+
 import { CircleAlert, Monitor, Play, Terminal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PrivacyStrip } from '@/components/instant/instant-kit'
@@ -400,7 +401,7 @@ export function PrankScreensTool() {
           ref={overlayRef}
           tabIndex={-1}
           aria-label="Fake update screen: a harmless prank. Press Escape three times to exit."
-          className="fixed inset-0 z-50 select-none bg-[#005a9e] text-white outline-none"
+          className="fixed inset-0 z-50 select-none bg-spoof-win-blue text-white outline-none"
         >
           <div className="flex h-full flex-col items-center justify-center px-6 text-center">
             <div
@@ -433,14 +434,14 @@ export function PrankScreensTool() {
           ref={overlayRef}
           tabIndex={-1}
           aria-label="Fake terminal: a harmless prank. Press Escape three times to exit."
-          className="fixed inset-0 z-50 select-none bg-black text-[#00ff41] outline-none"
+          className="fixed inset-0 z-50 select-none bg-black text-spoof-terminal-green outline-none"
         >
           <style>{'@keyframes prank-cursor-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }'}</style>
           {/* Fake window chrome */}
-          <div className="flex h-9 items-center gap-2 border-b border-white/10 bg-[#161616] px-3">
-            <span className="size-3 rounded-full bg-[#ff5f57]" aria-hidden="true" />
-            <span className="size-3 rounded-full bg-[#febc2e]" aria-hidden="true" />
-            <span className="size-3 rounded-full bg-[#28c840]" aria-hidden="true" />
+          <div className="flex h-9 items-center gap-2 border-b border-white/10 bg-spoof-shell px-3">
+            <span className="size-3 rounded-full bg-spoof-light-red" aria-hidden="true" />
+            <span className="size-3 rounded-full bg-spoof-light-yellow" aria-hidden="true" />
+            <span className="size-3 rounded-full bg-spoof-light-green" aria-hidden="true" />
             <span className="ml-3 truncate font-mono text-xs text-white/55">root@sow: bash, 80×24</span>
           </div>
           {/* Terminal body; overflow stays hidden while scrollTop is driven
@@ -455,7 +456,7 @@ export function PrankScreensTool() {
               {TYPER_BUFFER.slice(0, typedCount)}
               <span
                 aria-hidden="true"
-                className="ml-0.5 inline-block h-[1.1em] w-[0.62em] translate-y-[0.18em] bg-[#00ff41]"
+                className="ml-0.5 inline-block h-[1.1em] w-[0.62em] translate-y-[0.18em] bg-spoof-terminal-green"
                 style={{ animation: 'prank-cursor-blink 1.06s steps(1, end) infinite' }}
               />
             </p>

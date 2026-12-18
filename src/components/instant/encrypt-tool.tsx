@@ -906,7 +906,7 @@ export function EncryptTool() {
               </thead>
               <tbody className="divide-y">
                 <tr>
-                  <td className="py-2 pr-4 font-mono text-xs">0–4</td>
+                  <td className="py-2 pr-4 font-mono text-xs">0 to 4</td>
                   <td className="py-2 pr-4">Magic: the ASCII letters KENC1</td>
                   <td className="py-2 tabular-nums">5</td>
                 </tr>
@@ -916,12 +916,12 @@ export function EncryptTool() {
                   <td className="py-2 tabular-nums">1</td>
                 </tr>
                 <tr>
-                  <td className="py-2 pr-4 font-mono text-xs">6–21</td>
+                  <td className="py-2 pr-4 font-mono text-xs">6 to 21</td>
                   <td className="py-2 pr-4">PBKDF2 salt: random, fresh every operation</td>
                   <td className="py-2 tabular-nums">16</td>
                 </tr>
                 <tr>
-                  <td className="py-2 pr-4 font-mono text-xs">22–33</td>
+                  <td className="py-2 pr-4 font-mono text-xs">22 to 33</td>
                   <td className="py-2 pr-4">AES-GCM IV: random, fresh every operation</td>
                   <td className="py-2 tabular-nums">12</td>
                 </tr>

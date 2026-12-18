@@ -426,8 +426,8 @@ export function DropPanel({ files, onSendFiles, onRemove, onRetry, onRetryAll, c
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <CircleAlert className="size-3.5" aria-hidden="true" />
         Files live only in this session and are discarded when it ends or expires. Keep the tab
-        open on both devices until a transfer finishes. Transfers pause when a device sleeps —
-        the session reconnects on its own, and Retry failed sends any file that did not finish.
+        open on both devices until a transfer finishes. Transfers pause when a device sleeps.
+        The session reconnects on its own, and Retry failed sends any file that did not finish.
       </p>
     </div>
   )
@@ -614,7 +614,7 @@ function FileRow({
           )}
           {pullNeeded && !downloading && !file.error && (
             <p className="mt-1 text-[11px] text-muted-foreground">
-              Stored in this session — download it to keep a copy on this device.
+              Stored in this session; download it to keep a copy on this device.
             </p>
           )}
         </div>

@@ -627,7 +627,7 @@ export function SpeedTestTool() {
                     'inline-flex h-8 items-center rounded-full px-3 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none ' +
                     (unitsDraft === mode.key
                       ? 'bg-primary font-medium text-primary-foreground'
-                      : 'border bg-card text-foreground hover:bg-accent')
+                      : 'border bg-background text-foreground hover:bg-accent')
                   }
                 >
                   {mode.label}

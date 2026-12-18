@@ -141,7 +141,7 @@ export function TextTool() {
     const paragraphs = text.trim() ? text.split(/\n\s*\n/).filter((p) => p.trim()).length : 0
     return {
       words,
-      // Code points, not UTF-16 units: "👍👍" is 2 characters, not 4.
+      // Code points, not UTF-16 units: two copies of U+1F44D are 2 characters, not 4.
       chars: [...text].length,
       charsNoSpaces: [...text.replace(/\s/g, '')].length,
       sentences,

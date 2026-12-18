@@ -520,7 +520,7 @@ export function FilmGrainTool() {
                 className="mt-2"
               />
               <p className="mt-1 text-xs text-muted-foreground">
-                Noise is added around each pixel's original value and clamped to the 0–255 range. 100% swings
+                Noise is added around each pixel's original value and clamped to the 0 to 255 range. 100% swings
                 each value by up to half the full range.
               </p>
             </div>

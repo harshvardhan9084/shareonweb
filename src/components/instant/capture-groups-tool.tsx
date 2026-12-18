@@ -354,7 +354,7 @@ export function CaptureGroupsTool() {
           ) : (
             <div tabIndex={0} aria-label="Capture-group matches table, scrollable" className="max-h-96 overflow-y-auto" data-testid="capture-groups-table">
               <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-card">
+                <thead className="sticky top-0 bg-muted">
                   <tr>
                     <th className="border-b px-3 py-2 text-left text-xs font-medium text-muted-foreground">#</th>
                     <th className="border-b px-3 py-2 text-left text-xs font-medium text-muted-foreground">Position</th>
@@ -377,7 +377,7 @@ export function CaptureGroupsTool() {
                         const v = r.groups[g]
                         return (
                           <td key={g} className="max-w-[220px] truncate border-b px-3 py-1.5 font-mono text-xs">
-                            {v === null ? <span className="text-muted-foreground">—</span> : v === '' ? '""' : v}
+                            {v === null ? <span className="text-muted-foreground">none</span> : v === '' ? '""' : v}
                           </td>
                         )
                       })}
@@ -385,7 +385,7 @@ export function CaptureGroupsTool() {
                         const v = r.named[n]
                         return (
                           <td key={n} className="max-w-[220px] truncate border-b px-3 py-1.5 font-mono text-xs">
-                            {v === null || v === undefined ? <span className="text-muted-foreground">—</span> : v === '' ? '""' : v}
+                            {v === null || v === undefined ? <span className="text-muted-foreground">none</span> : v === '' ? '""' : v}
                           </td>
                         )
                       })}

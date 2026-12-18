@@ -9,6 +9,7 @@
 // localStorage, so a reload hands the quiz back instead of losing it.
 
 import { useCallback, useState } from 'react'
+
 import { Download, Eraser, Loader2, Printer } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -212,23 +213,23 @@ export function QuizGeneratorTool() {
       {/* print-only answer key — question number, question, the correct
           option marked, one-line explanation */}
       {questions.length > 0 && (
-        <div id="quiz-key-sheet" className="bg-white p-6 text-[#111827]" style={{ colorScheme: 'light' }}>
-          <p className="text-[11px] font-semibold text-[#6b7280]">Quiz answer key</p>
+        <div id="quiz-key-sheet" className="bg-card p-6 text-foreground" style={{ colorScheme: 'light' }}>
+          <p className="text-[11px] font-semibold text-muted-foreground">Quiz answer key</p>
           <p className="mt-0.5 text-lg font-bold">{questions.length} questions · correct options marked</p>
-          <p className="mt-1 text-xs text-[#6b7280]">
+          <p className="mt-1 text-xs text-muted-foreground">
             Generated in ShareOnWeb from your own notes. This key is for the person marking the quiz, not the one
             taking it. Saving as PDF is handled by your browser's print dialog.
           </p>
           <ol className="mt-4 space-y-3 text-[13px] leading-relaxed">
             {questions.map((q, qi) => (
-              <li key={qi} className="break-inside-avoid border-b border-[#e5e7eb] pb-3 last:border-0">
+              <li key={qi} className="break-inside-avoid border-b border-border pb-3 last:border-0">
                 <p className="font-semibold">
                   {qi + 1}. {q.q}
                 </p>
                 <p className="mt-0.5">
                   Correct: <span className="font-bold">{LETTERS[q.answer]}) {q.options[q.answer]}</span>
                 </p>
-                {q.explain && <p className="mt-0.5 text-[#374151]">Why: {q.explain}</p>}
+                {q.explain && <p className="mt-0.5 text-foreground/85">Why: {q.explain}</p>}
               </li>
             ))}
           </ol>

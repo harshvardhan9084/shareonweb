@@ -350,7 +350,7 @@ export function JsonToCsvTool() {
             </div>
             <div data-testid={`${TOOL_ID}-preview`} tabIndex={0} aria-label="First ten rows preview, scrollable" className="max-h-96 overflow-y-auto">
               <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-card">
+                <thead className="sticky top-0 bg-muted">
                   <tr>
                     <th className="border-b px-3 py-2 text-left text-xs font-medium text-muted-foreground">#</th>
                     {result.columns.map((c, i) => (
@@ -366,7 +366,7 @@ export function JsonToCsvTool() {
                       <td className="border-b px-3 py-1.5 text-xs text-muted-foreground tabular-nums">{ri + 1}</td>
                       {row.map((cell, ci) => (
                         <td key={ci} className="max-w-[280px] truncate border-b px-3 py-1.5 font-mono text-xs">
-                          {cell === '' ? <span className="text-muted-foreground">—</span> : cell}
+                          {cell === '' ? <span className="text-muted-foreground">empty</span> : cell}
                         </td>
                       ))}
                     </tr>

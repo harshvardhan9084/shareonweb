@@ -1071,21 +1071,21 @@ async function reencodeJpeg(file: File): Promise<Bytes> {
 
 function GpsCard({ gps }: { gps: GpsInfo }) {
   return (
-    <div className="rounded-xl border border-amber-500/50 bg-amber-500/5 p-4">
-      <p className="flex items-center gap-2 text-sm font-semibold text-amber-700 dark:text-amber-400">
+    <div className="rounded-xl border border-warning/40 bg-warning/5 p-4">
+      <p className="flex items-center gap-2 text-sm font-semibold text-warning-foreground">
         <MapPin className="size-4" aria-hidden="true" />
         This photo carries GPS coordinates
       </p>
       <p className="mt-2 font-mono text-lg tabular-nums text-foreground">
         {Math.abs(gps.latDec).toFixed(6)}° {gps.latHemi}, {Math.abs(gps.lonDec).toFixed(6)}° {gps.lonHemi}
       </p>
-      <p className="mt-1 text-xs text-amber-800 dark:text-amber-300/80">
+      <p className="mt-1 text-xs text-warning-foreground">
         Signed decimals: {gps.latHemi === 'S' ? '-' : ''}
         {gps.latDec.toFixed(6)}, {gps.lonHemi === 'W' ? '-' : ''}
         {gps.lonDec.toFixed(6)}. DMS: {gps.latDms}, {gps.lonDms}. Plain coordinates only; no map, no lookup
       </p>
-      {gps.altitude && <p className="mt-1 text-xs text-amber-800 dark:text-amber-300/80">Altitude: {gps.altitude}</p>}
-      {gps.when && <p className="mt-1 text-xs text-amber-800 dark:text-amber-300/80">Fix time: {gps.when}</p>}
+      {gps.altitude && <p className="mt-1 text-xs text-warning-foreground">Altitude: {gps.altitude}</p>}
+      {gps.when && <p className="mt-1 text-xs text-warning-foreground">Fix time: {gps.when}</p>}
     </div>
   )
 }
@@ -1309,14 +1309,14 @@ export function MetaScrubTool() {
             <div
               className={
                 analysis.hasGps
-                  ? 'rounded-xl border border-amber-500/50 bg-amber-500/5 p-4'
+                  ? 'rounded-xl border border-warning/40 bg-warning/5 p-4'
                   : 'rounded-xl border bg-card p-4'
               }
             >
               <p
                 className={
                   analysis.hasGps
-                    ? 'flex items-center gap-2 text-sm font-semibold text-amber-700 dark:text-amber-400'
+                    ? 'flex items-center gap-2 text-sm font-semibold text-warning-foreground'
                     : 'flex items-center gap-2 text-sm font-semibold'
                 }
               >
@@ -1415,7 +1415,7 @@ export function MetaScrubTool() {
           )}
 
           {analysis.warnings.length > 0 && (
-            <ul className="space-y-1.5 rounded-xl border border-amber-500/50 bg-amber-500/5 p-4 text-sm text-amber-700 dark:text-amber-400">
+            <ul className="space-y-1.5 rounded-xl border border-warning/40 bg-warning/5 p-4 text-sm text-warning-foreground">
               {analysis.warnings.map((w, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
@@ -1491,7 +1491,7 @@ export function MetaScrubTool() {
                     {scrub.methodNote}
                   </p>
                   {scrub.fallbackReason && (
-                    <p className="rounded-lg border border-amber-500/50 bg-amber-500/5 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
+                    <p className="rounded-lg border border-warning/40 bg-warning/5 px-3 py-2 text-xs text-warning-foreground">
                       {scrub.fallbackReason}
                     </p>
                   )}
@@ -1540,7 +1540,7 @@ export function MetaScrubTool() {
                         scrub.verifyRecords === scrub.keptProfileRecords &&
                         !scrub.verifyGps)
                         ? 'flex items-start gap-2 text-sm font-medium text-primary'
-                        : 'flex items-start gap-2 text-sm font-medium text-amber-700 dark:text-amber-400'
+                        : 'flex items-start gap-2 text-sm font-medium text-warning-foreground'
                     }
                   >
                     {scrub.verifyRecords === 0 ? (

@@ -45,8 +45,8 @@ const MAX_BYTES = 5 * 1024 * 1024
 const LADDER = [0.25, 0.5, 1, 2, 4, 8]
 
 const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="120" viewBox="0 0 280 120" role="img" aria-label="Sample badge built in this tab">
-  <rect x="8" y="8" width="264" height="104" rx="18" fill="#0f766e"/>
-  <rect x="8" y="8" width="264" height="104" rx="18" fill="none" stroke="#134e4a" stroke-width="3"/>
+  <rect x="8" y="8" width="264" height="104" rx="18" fill="#00866d"/>
+  <rect x="8" y="8" width="264" height="104" rx="18" fill="none" stroke="#045c4a" stroke-width="3"/>
   <circle cx="64" cy="60" r="26" fill="#fbbf24"/>
   <path d="M40 78 Q64 40 88 78" fill="none" stroke="#7c2d12" stroke-width="5" stroke-linecap="round"/>
   <text x="112" y="52" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#ffffff">ShareOnWeb</text>
@@ -508,7 +508,7 @@ export function SvgViewTool() {
                 settings.checker
                   ? {
                       backgroundImage:
-                        'conic-gradient(#e4e4e7 90deg, #ffffff 90deg 180deg, #e4e4e7 180deg 270deg, #ffffff 270deg)',
+                        'conic-gradient(var(--muted) 90deg, var(--card) 90deg 180deg, var(--muted) 180deg 270deg, var(--card) 270deg)',
                       backgroundSize: '16px 16px',
                     }
                   : { backgroundColor: 'var(--muted-30, transparent)' }

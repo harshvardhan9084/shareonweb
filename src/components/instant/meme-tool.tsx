@@ -535,7 +535,7 @@ export function MemeTool() {
         </div>
 
         <div className="rounded-xl border bg-card p-4">
-          <div className="overflow-x-auto rounded-lg bg-[repeating-conic-gradient(#e5e5e5_0%_25%,white_0%_50%)] bg-[length:16px_16px] p-2">
+          <div className="overflow-x-auto rounded-lg bg-[repeating-conic-gradient(var(--muted)_0%_25%,var(--card)_0%_50%)] bg-[length:16px_16px] p-2">
             <canvas ref={canvasRef} data-testid="meme-canvas" aria-label="Meme preview" className="block" />
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">

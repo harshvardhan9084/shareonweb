@@ -1086,8 +1086,8 @@ export function HexViewTool() {
               <div className="min-w-[760px] px-3 py-2 font-mono text-xs">
                 <div className="flex h-5 leading-5 text-muted-foreground" aria-hidden="true">
                   <span className="w-28 pr-3 text-right">Offset</span>
-                  <span className="w-[23ch]">Hex bytes 0–7</span>
-                  <span className="ml-3 w-[23ch]">Hex bytes 8–15</span>
+                  <span className="w-[23ch]">Hex bytes 0 to 7</span>
+                  <span className="ml-3 w-[23ch]">Hex bytes 8 to 15</span>
                   <span className="ml-3 w-40">ASCII</span>
                 </div>
                 {bytes &&
@@ -1367,7 +1367,7 @@ export function HexViewTool() {
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {stats.blocks.length} block{stats.blocks.length === 1 ? '' : 's'} · range{' '}
-                      {Math.min(...stats.blocks).toFixed(2)}–{Math.max(...stats.blocks).toFixed(2)} bits/byte
+                      {Math.min(...stats.blocks).toFixed(2)} to {Math.max(...stats.blocks).toFixed(2)} bits/byte
                     </p>
                   </div>
                 )}

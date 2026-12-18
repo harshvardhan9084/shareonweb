@@ -1144,11 +1144,11 @@ export function SpreadsheetTool() {
           'flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed px-4 py-5 text-center transition-colors',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
           dragging
-            ? 'border-emerald-600 bg-emerald-50 dark:border-emerald-400 dark:bg-emerald-950/40'
-            : 'border-border bg-muted/30 hover:border-emerald-500/60 hover:bg-muted/50',
+            ? 'border-primary/60 bg-primary/10'
+            : 'border-border bg-muted/30 hover:border-primary/60 hover:bg-muted/50',
         )}
       >
-        <Upload className="size-5 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+        <Upload className="size-5 text-primary" aria-hidden="true" />
         <p className="text-sm font-medium">Drop a spreadsheet, or pick one. It opens in this tab and never uploads</p>
         <p className="max-w-[62ch] text-xs leading-relaxed text-muted-foreground">
           .xlsx, .xls and .csv, parsed here with SheetJS. Every sheet becomes a tab; files are trimmed to 26 columns ×
@@ -1196,7 +1196,7 @@ export function SpreadsheetTool() {
               className={cn(
                 'min-h-10 rounded-full border px-3.5 text-xs font-medium transition-colors',
                 i === activeIdx
-                  ? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-400 dark:bg-emerald-400 dark:text-emerald-950'
+                  ? 'border-primary bg-primary text-primary-foreground'
                   : 'border-border bg-background text-muted-foreground hover:bg-muted',
               )}
             >
@@ -1290,7 +1290,7 @@ export function SpreadsheetTool() {
         {flash && (
           <p
             role="status"
-            className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-200"
+            className="inline-flex items-center rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary"
           >
             {flash}
           </p>
@@ -1298,7 +1298,7 @@ export function SpreadsheetTool() {
         {fileErr && (
           <p
             role="alert"
-            className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200"
+            className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
           >
             {fileErr}
           </p>
@@ -1352,7 +1352,7 @@ export function SpreadsheetTool() {
           aria-label={`Sheet ${sheet.name}: ${rowCount} rows by ${displayCols} columns, ${Math.min(visibleRows, rowCount)} rendered`}
           tabIndex={0}
           onKeyDown={gridKeyDown}
-          className="ss-scroll max-h-[26rem] overflow-auto rounded-lg border focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-600"
+          className="ss-scroll max-h-[26rem] overflow-auto rounded-lg border focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
         >
           <table role="grid" className="w-max border-collapse">
             <thead>
@@ -1385,7 +1385,7 @@ export function SpreadsheetTool() {
                         }. Sort moves values; formula refs are not rewritten.`}
                         className={cn(
                           'flex h-10 w-full min-w-28 items-center justify-between gap-1 px-2.5 text-xs font-semibold transition-colors hover:bg-muted-foreground/10',
-                          sortState ? 'text-emerald-700 dark:text-emerald-300' : 'text-foreground/80',
+                          sortState ? 'text-primary' : 'text-foreground/80',
                         )}
                       >
                         {colLabel(c)}
@@ -1428,14 +1428,14 @@ export function SpreadsheetTool() {
                         className={cn(
                           'relative h-9 min-w-28 max-w-44 cursor-cell border-b border-r border-border/40 px-2 align-middle text-[13px]',
                           isErr
-                            ? 'bg-amber-50/80 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
+                            ? 'bg-destructive/10 text-destructive'
                             : isNum
                               ? 'text-right tabular-nums text-foreground/90'
                               : isFormula
-                                ? 'text-violet-700 dark:text-violet-300'
+                                ? 'text-pool'
                                 : 'text-foreground/90',
                           isSelected &&
-                            'z-[5] bg-emerald-50/60 font-medium outline-2 -outline-offset-2 outline-emerald-600 dark:bg-emerald-950/30 dark:outline-emerald-400',
+                            'z-[5] bg-primary/10 font-medium outline-2 -outline-offset-2 outline-primary',
                         )}
                       >
                         {isEditingHere ? (
@@ -1457,7 +1457,7 @@ export function SpreadsheetTool() {
                               }
                             }}
                             onBlur={commitEdit}
-                            className="absolute inset-0 h-full w-full rounded-none border-0 bg-background px-2 py-0 text-[13px] outline-2 -outline-offset-2 outline-emerald-600 dark:outline-emerald-400"
+                            className="absolute inset-0 h-full w-full rounded-none border-0 bg-background px-2 py-0 text-[13px] outline-2 -outline-offset-2 outline-primary"
                           />
                         ) : (
                           <span className="block truncate">{typeof v === 'number' ? fmtNum(v) : displayOf(v)}</span>
@@ -1512,7 +1512,7 @@ export function SpreadsheetTool() {
           <div className="rounded-xl border bg-card p-4 sm:p-5">
             <CollapsibleTrigger asChild>
               <Button type="button" variant="ghost" size="sm" className="-ml-2 gap-1.5">
-                <Table2 className="size-4 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+                <Table2 className="size-4 text-primary" aria-hidden="true" />
                 Pivot summary
                 <ChevronDown
                   className={cn('size-4 transition-transform', pivotOpen && 'rotate-180')}
@@ -1572,7 +1572,7 @@ export function SpreadsheetTool() {
                 <div
                   tabIndex={0}
                   aria-label="Pivot summary, scrollable"
-                  className="ss-scroll max-h-56 overflow-auto rounded-lg border focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-600"
+                  className="ss-scroll max-h-56 overflow-auto rounded-lg border focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
                 >
                   <table className="w-full text-sm">
                     <thead>
@@ -1618,7 +1618,7 @@ export function SpreadsheetTool() {
           <div className="rounded-xl border bg-card p-4 sm:p-5">
             <CollapsibleTrigger asChild>
               <Button type="button" variant="ghost" size="sm" className="-ml-2 gap-1.5">
-                <Replace className="size-4 text-violet-700 dark:text-violet-300" aria-hidden="true" />
+                <Replace className="size-4 text-pool" aria-hidden="true" />
                 Find &amp; replace
                 <ChevronDown
                   className={cn('size-4 transition-transform', findOpen && 'rotate-180')}
@@ -1681,7 +1681,7 @@ export function SpreadsheetTool() {
                 className={cn(
                   'rounded-lg border px-3 py-2 text-xs leading-relaxed',
                   findState.error
-                    ? 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200'
+                    ? 'border-destructive/40 bg-destructive/10 text-destructive'
                     : 'border-border bg-muted/40 text-muted-foreground',
                 )}
               >
