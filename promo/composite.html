@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>ShareOnWeb promo composite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* =============================================================
+     ShareOnWeb — 800x1100 promo composite
+     Mirrors the real site: #00866d primary, white surface, #111 ink,
+     Geist display, Geist Mono for codes. Every number and sentence on
+     this canvas comes from the live registry or the shipped copy.
+     ============================================================= */
+  :root {
+    --ink: #111111;
+    --muted: #565656;
+    --faint: #8a8a8a;
+    --line: #e4e4e1;
+    --chip: #f4f4f2;
+    --primary: #00866d;
+    --primary-deep: #046a55;
+    --primary-ink: #036a55;
+    --canvas: #efefec;
+    --card-shadow: 0 18px 44px -18px rgba(17, 17, 17, .28), 0 4px 14px -6px rgba(17, 17, 17, .14);
+    --edge: rgba(17, 17, 17, .08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 800px; height: 1100px; overflow: hidden; }
+  body {
+    font-family: 'Geist', 'Noto Sans', 'Liberation Sans', sans-serif;
+    background: var(--canvas);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .canvas {
+    position: relative;
+    width: 800px;
+    height: 1100px;
+    background:
+      radial-gradient(1100px 480px at 18% -6%, rgba(0, 134, 109, .10), transparent 60%),
+      radial-gradient(900px 420px at 96% 108%, rgba(0, 134, 109, .07), transparent 55%),
+      var(--canvas);
+  }
+  .mono { font-family: 'Geist Mono', 'Noto Sans Mono', monospace; }
+  /* macOS overlay-scrollbar hint — sells the screenshot realism */
+  .scrollhint {
+    position: absolute; right: 47px; top: 250px;
+    width: 4.5px; height: 210px; border-radius: 999px;
+    background: rgba(17, 17, 17, .22);
+    z-index: 5;
+  }
+
+  /* ---------------- top brand band ---------------- */
+  .brandbar {
+    position: absolute; top: 0; left: 0; right: 0; height: 66px;
+    background: linear-gradient(112deg, #017a63 0%, var(--primary) 55%, #029678 100%);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 30px;
+  }
+  .brandbar .brand { display: flex; align-items: center; gap: 11px; }
+  .brandname { color: #fff; font-weight: 700; font-size: 21px; letter-spacing: -.015em; }
+  .brandtag { color: rgba(255,255,255,.78); font-size: 12.5px; font-weight: 400; letter-spacing: .01em; }
+  .domain-pill {
+    display: flex; align-items: center; gap: 7px;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.26);
+    color: #fff; font-size: 12.5px; font-weight: 600;
+    padding: 6px 13px; border-radius: 999px;
+  }
+  .mark {
+    width: 34px; height: 34px; border-radius: 9.5px;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.30);
+    display: flex; align-items: center; justify-content: center;
+    flex: none;
+  }
+  .mark.on-primary { background: var(--primary); border: none; }
+  .mark svg { width: 19px; height: 19px; }
+
+  /* ---------------- browser window ---------------- */
+  .window {
+    position: absolute; top: 92px; left: 42px; width: 716px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: var(--card-shadow), 0 0 0 1px var(--edge);
+    overflow: hidden;
+  }
+  .chrome {
+    height: 46px;
+    background: #fbfbfa;
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 14px;
+  }
+  .lights { display: flex; gap: 7px; flex: none; }
+  .light { width: 11px; height: 11px; border-radius: 50%; }
+  .light.r { background: #ff5f57; } .light.y { background: #febc2e; } .light.g { background: #28c840; }
+  .tab {
+    display: flex; align-items: center; gap: 8px;
+    background: #fff; border: 1px solid var(--line); border-bottom: none;
+    border-radius: 9px 9px 0 0;
+    height: 34px; padding: 0 12px 0 9px; margin-top: 6px;
+    font-size: 11px; color: #3d3d3d; max-width: 380px;
+  }
+  .tab .fav { width: 13px; height: 13px; border-radius: 3.5px; background: var(--primary); flex: none; }
+  .tab span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .urlbar {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 7px;
+    background: #f1f1ef; border: 1px solid var(--line);
+    height: 27px; border-radius: 999px; padding: 0 12px;
+    font-size: 11.5px; color: #2b2b2b; width: 250px; flex: none;
+  }
+  .urlbar svg { width: 11px; height: 11px; color: #6c6c6c; flex: none; }
+  .urlbar b { font-weight: 500; }
+
+  .page { padding: 18px 26px 0; }
+
+  /* site header */
+  .sitehead { display: flex; align-items: center; justify-content: space-between; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+  .sitehead .brand { display: flex; align-items: center; gap: 9px; }
+  .sitehead .name { font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; }
+  .navlinks { display: flex; align-items: center; gap: 17px; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .navlinks .on { color: var(--primary-ink); font-weight: 600; }
+  .reqbtn {
+    background: var(--primary); color: #fff; font-size: 11px; font-weight: 600;
+    padding: 7px 13px; border-radius: 9px; display: flex; align-items: center; gap: 6px;
+  }
+  .reqbtn svg { width: 12px; height: 12px; }
+
+  /* hero */
+  .hero { padding-top: 22px; }
+  h1 { font-size: 30px; line-height: 1.17; font-weight: 800; letter-spacing: -.028em; max-width: 560px; }
+  h1 em { font-style: normal; color: var(--primary-ink); }
+  .subline { margin-top: 9px; font-size: 13px; line-height: 1.5; color: var(--muted); max-width: 570px; }
+  .focalrow { display: flex; align-items: baseline; gap: 10px; margin-top: 15px; }
+  .focalcount { font-size: 47px; font-weight: 800; letter-spacing: -.035em; color: var(--primary-ink); font-variant-numeric: tabular-nums; line-height: 1; }
+  .focallabel { font-size: 13px; color: var(--muted); font-weight: 500; padding-bottom: 3px; }
+  .focaldot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: #17b26a; margin-right: 6px;
+    box-shadow: 0 0 0 3.5px rgba(23, 178, 106, .18);
+  }
+
+  /* search */
+  .searchrow { display: flex; gap: 9px; margin-top: 17px; }
+  .searchbox {
+    flex: 1; display: flex; align-items: center; gap: 10px;
+    background: #fff; border: 1px solid #d6d6d2; border-radius: 11px;
+    height: 46px; padding: 0 14px;
+    box-shadow: 0 1.5px 4px rgba(17,17,17,.05);
+  }
+  .searchbox svg { width: 16px; height: 16px; color: var(--faint); flex: none; }
+  .searchbox span { font-size: 13.5px; color: var(--faint); }
+  .go {
+    background: var(--primary); color: #fff; font-weight: 600; font-size: 13px;
+    border-radius: 11px; height: 46px; padding: 0 20px;
+    display: flex; align-items: center; gap: 7px;
+    box-shadow: 0 2px 5px rgba(0, 134, 109, .30);
+  }
+  .go svg { width: 14px; height: 14px; }
+  .popular { display: flex; align-items: center; gap: 7px; margin-top: 11px; flex-wrap: nowrap; }
+  .poplabel { font-size: 11.5px; color: var(--faint); font-weight: 600; margin-right: 1px; }
+  .pchip {
+    font-size: 11.5px; color: #3a3a3a; background: var(--chip);
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 5px 11px; white-space: nowrap; font-weight: 500;
+  }
+
+  /* join strip */
+  .join {
+    margin-top: 16px;
+    display: flex; align-items: center; gap: 14px;
+    border: 1px solid #d9ede7;
+    background: linear-gradient(90deg, rgba(0,134,109,.055), rgba(0,134,109,.02) 60%);
+    border-radius: 12px; padding: 12px 16px;
+  }
+  .jointext { flex: 1; }
+  .jointext b { display: block; font-size: 13.5px; font-weight: 700; letter-spacing: -.01em; }
+  .jointext span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .codecells { display: flex; gap: 5px; }
+  .cell {
+    width: 26px; height: 32px; border-radius: 7px;
+    border: 1px solid #c9ddd6; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600; color: var(--ink);
+  }
+  .cell.dash { width: 10px; border: none; background: none; color: #9fb8b0; }
+  .joinbtn {
+    background: var(--ink); color: #fff; font-size: 12px; font-weight: 600;
+    padding: 9px 15px; border-radius: 9px; display: flex; align-items: center; gap: 6px;
+  }
+  .joinbtn svg { width: 12px; height: 12px; }
+
+  /* categories */
+  .catwrap { margin-top: 16px; }
+  .rowhead { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 9px; }
+  .rowhead b { font-size: 13.5px; font-weight: 700; letter-spacing: -.01em; }
+  .rowhead span { font-size: 11px; color: var(--faint); }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .cchip {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 10.8px; font-weight: 500; color: #3a3a3a;
+    background: var(--chip); border: 1px solid var(--line);
+    border-radius: 999px; padding: 4.5px 9px;
+  }
+  .cchip .n { font-size: 10px; font-weight: 600; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .cchip.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .cchip.on .n { color: rgba(255,255,255,.75); }
+
+  /* tool cards */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 6px; }
+  .tcard {
+    display: flex; gap: 11px; align-items: flex-start;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: #fff; padding: 12px 13px;
+    box-shadow: 0 1px 2.5px rgba(17,17,17,.04);
+  }
+  .icon-tile {
+    width: 34px; height: 34px; border-radius: 9px; flex: none;
+    background: rgba(0, 134, 109, .09); color: var(--primary-ink);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon-tile svg { width: 16.5px; height: 16.5px; }
+  .tcard b { display: block; font-size: 12.8px; font-weight: 700; letter-spacing: -.008em; }
+  .tcard p { font-size: 10.8px; line-height: 1.42; color: var(--muted); margin-top: 3px; }
+  .tcard .tag { display: inline-block; margin-top: 6px; font-size: 9px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--primary-ink); background: rgba(0,134,109,.08); padding: 2.5px 7px; border-radius: 999px; }
+
+  /* ---------------- bottom strip ---------------- */
+  .bottombar {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 84px;
+    background: #0f1312;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 30px;
+  }
+  .bottombar .left { display: flex; flex-direction: column; gap: 5px; }
+  .bottombar .claim { color: #fff; font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; }
+  .bottombar .proof { display: flex; gap: 14px; }
+  .proof i { font-style: normal; font-size: 10.5px; color: rgba(255,255,255,.62); font-weight: 500; display: flex; align-items: center; gap: 5px; }
+  .proof i svg { width: 11px; height: 11px; color: #2ec98f; }
+  .builtby { text-align: right; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+  .builtby .who { color: #fff; font-size: 12.5px; font-weight: 600; }
+  .builtby .gh { color: rgba(255,255,255,.55); font-size: 10.5px; display: flex; align-items: center; gap: 5px; }
+  .builtby .gh svg { width: 11px; height: 11px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <!-- ============ top brand band ============ -->
+  <div class="brandbar">
+    <div class="brand">
+      <div class="mark">
+        <!-- share-node mark (S-left / W-right, globe center) -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+        </svg>
+      </div>
+      <span class="brandname">ShareOnWeb</span>
+      <span class="brandtag">— tools that run on your device, sessions that connect them</span>
+    </div>
+    <div class="domain-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      shareonweb.vercel.app
+    </div>
+  </div>
+
+  <!-- ============ browser window ============ -->
+  <div class="window">
+    <div class="chrome">
+      <div class="lights"><span class="light r"></span><span class="light y"></span><span class="light g"></span></div>
+      <div class="tab"><span class="fav"></span><span>ShareOnWeb: 232 free browser tools + live sessions</span></div>
+      <div class="urlbar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <b>shareonweb.vercel.app</b>
+      </div>
+    </div>
+
+    <div class="page">
+      <!-- site header -->
+      <div class="sitehead">
+        <div class="brand">
+          <div class="mark on-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          </div>
+          <span class="name">ShareOnWeb</span>
+        </div>
+        <div class="navlinks">
+          <span class="on">Discover</span><span>All themes</span><span>How to use</span><span>Blog</span><span>Changelog</span><span>About</span>
+        </div>
+        <div class="reqbtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
+          Request a tool
+        </div>
+      </div>
+
+      <!-- hero -->
+      <div class="hero">
+        <h1>Free tools that work <em>in your browser</em></h1>
+        <p class="subline">I built each one myself: PDF, image, video, audio, file sharing, calculators and developer utilities. No account needed anywhere.</p>
+        <div class="focalrow">
+          <span class="focalcount">232</span>
+          <span class="focallabel"><i class="focaldot"></i>free tools in my catalog — 18 categories, one tab</span>
+        </div>
+
+        <div class="searchrow">
+          <div class="searchbox">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Search the tools</span>
+          </div>
+          <div class="go">
+            Search
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg>
+          </div>
+        </div>
+        <div class="popular">
+          <span class="poplabel">Popular:</span>
+          <span class="pchip">share</span><span class="pchip">compress pdf</span><span class="pchip">qr code</span><span class="pchip">resume</span><span class="pchip">invoice</span><span class="pchip">calculator</span><span class="pchip">ocr</span>
+        </div>
+      </div>
+
+      <!-- join strip -->
+      <div class="join">
+        <div class="jointext">
+          <b>Have a session code? Join it here.</b>
+          <span>Live file, screen and call rooms — six characters and you are in</span>
+        </div>
+        <div class="codecells">
+          <span class="cell mono">7</span><span class="cell mono">K</span><span class="cell mono">2</span><span class="cell mono">T</span><span class="cell mono">2</span><span class="cell mono">9</span>
+        </div>
+        <div class="joinbtn">
+          Join
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg>
+        </div>
+      </div>
+
+      <!-- categories -->
+      <div class="catwrap">
+        <div class="rowhead"><b>Browse by category</b><span>18 in all</span></div>
+        <div class="chips">
+          <span class="cchip on">Share &amp; Meet <span class="n">12</span></span>
+          <span class="cchip">AI Tools <span class="n">11</span></span>
+          <span class="cchip">PDF <span class="n">9</span></span>
+          <span class="cchip">Images <span class="n">16</span></span>
+          <span class="cchip">Video <span class="n">18</span></span>
+          <span class="cchip">Audio <span class="n">12</span></span>
+          <span class="cchip">Files &amp; Scans <span class="n">9</span></span>
+          <span class="cchip">View &amp; Read <span class="n">9</span></span>
+          <span class="cchip">Data &amp; Formats <span class="n">16</span></span>
+          <span class="cchip">Developer Tools <span class="n">20</span></span>
+          <span class="cchip">Design &amp; Diagrams <span class="n">9</span></span>
+          <span class="cchip">Text &amp; Writing <span class="n">19</span></span>
+          <span class="cchip">+6 more</span>
+        </div>
+      </div>
+
+      <!-- tool cards -->
+      <div class="catwrap">
+        <div class="rowhead"><b>Straight from the catalog</b><span>free · no sign-up</span></div>
+        <div class="grid">
+          <div class="tcard">
+            <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div>
+            <div><b>Share</b><p>Send text, files and whole folders between your devices, with no uploads and no cables.</p><span class="tag">Share &amp; Meet</span></div>
+          </div>
+          <div class="tcard">
+            <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+            <div><b>PDF Toolkit</b><p>Merge, split, compress and sign PDFs — the whole job stays in the tab.</p><span class="tag">PDF</span></div>
+          </div>
+          <div class="tcard">
+            <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+            <div><b>Image Toolkit</b><p>Compress, convert, resize and watermark images, batch and all, locally.</p><span class="tag">Images</span></div>
+          </div>
+          <div class="tcard">
+            <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg></div>
+            <div><b>Video Studio</b><p>A real ffmpeg engine in your tab: trim, compress, convert, watermark.</p><span class="tag">Video</span></div>
+          </div>
+          <div class="tcard">
+            <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+            <div><b>JSON Formatter</b><p>Format, validate and diff JSON right where it already is — the paste never leaves the tab.</p><span class="tag">Data &amp; Formats</span></div>
+          </div>
+          <div class="tcard">
+            <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg></div>
+            <div><b>AI Document Summarizer</b><p>Ask questions of a long PDF and get the answers with the source lines.</p><span class="tag">AI Tools</span></div>
+          </div>
+          <div class="tcard">
+            <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg></div>
+            <div><b>Password Generator</b><p>Strong passphrases generated on your device, with a strength meter.</p><span class="tag">Security</span></div>
+          </div>
+          <div class="tcard">
+            <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><line x1="10" y1="12" x2="14" y2="12"/></svg></div>
+            <div><b>Zip &amp; Unzip</b><p>Pack a folder into a ZIP or unpack any archive, right here in the browser.</p><span class="tag">Files &amp; Scans</span></div>
+          </div>
+          <div class="tcard">
+            <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v2H4zM4 10h16v2H4zM4 16h16v2H4z"/></svg></div>
+            <div><b>Typing Test Studio</b><p>Measure your WPM with real passages and a live accuracy trace.</p><span class="tag">Everyday</span></div>
+          </div>
+          <div class="tcard">
+            <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></div>
+            <div><b>QR Studio</b><p>Make QR codes for links, Wi-Fi and vCards, then download them clean.</p><span class="tag">QR &amp; Barcodes</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrollhint"></div>
+
+  <!-- ============ bottom strip ============ -->
+  <div class="bottombar">
+    <div class="left">
+      <span class="claim">Free tools that run on your device, plus live sessions between them.</span>
+      <div class="proof">
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>No accounts</i>
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>No ads</i>
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Runs in your browser</i>
+      </div>
+    </div>
+    <div class="builtby">
+      <span class="who">Built by Harsh Vardhan</span>
+      <span class="gh">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.53-1.32-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.12v3.14c0 .3.21.66.8.55A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        github.com/harshvardhan9084
+      </span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
