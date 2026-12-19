@@ -28,6 +28,10 @@ import {
   Q8_SEO_TITLES,
   Q8_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/q8'
+import {
+  Q11_SEO_TITLES,
+  Q11_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q11'
 
 export interface Faq {
   q: string
@@ -249,6 +253,15 @@ const SEO_TITLES: Record<string, string> = {
 
   // Q8 — the label codes and the paperwork chain, same fragment discipline.
   ...Q8_SEO_TITLES,
+
+  // Q10 — the thin shelves, third count: the SEO layer the lean round left
+  // to fallbacks, closed here beside Q11's entries.
+  'base-converter': 'Base Converter — any base 2 to 36, exact math',
+  'html-to-markdown': 'HTML to Markdown — paste or drop, convert live',
+  'file-type': 'File Type Identifier — check a file by magic bytes',
+
+  // Q11 — the PDF watermark and the calendar reader, fragment discipline.
+  ...Q11_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -657,6 +670,17 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
 
   // Q8 — the label codes and the paperwork chain, same fragment discipline.
   ...Q8_SEO_DESCRIPTIONS,
+
+  // Q10 backfill, beside Q11: hand-written instead of the tagline fallback.
+  'base-converter':
+    'Convert numbers between any base 2 to 36 with BigInt-exact integers, fractions that admit when they repeat, and an opt-in two\u2019s complement view. On-device.',
+  'html-to-markdown':
+    'Turn pasted or dropped HTML into Markdown live: headings, lists, tables, fenced code and links, parsed by the browser\u2019s own DOM parser. Nothing uploads.',
+  'file-type':
+    'Identify a file by its magic bytes instead of its extension: 40-plus signatures, ZIP-container sub-identification, and a verdict on whether the name agrees.',
+
+  // Q11 — same fragment discipline.
+  ...Q11_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -4461,6 +4485,106 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'What if my variable cost is higher than my price?',
       a: 'Then no break-even exists, and the page says so plainly: every unit deepens the loss by the gap between them. The fix is structural (raise the price, cut the variable cost, or both), and the chart draws the revenue line below the cost line so you can see the gap.',
+    },
+  ],
+
+  // Q10 backfill: the three tools the lean round shipped without FAQs, closed
+  // here beside Q11's.
+
+  'base-converter': [
+    {
+      q: 'How exact is the conversion, really?',
+      a: 'Integer conversion runs on BigInt, so values far past the safe-integer line (like the full unsigned 64-bit range) arrive intact instead of rounding at the fifteenth digit. Fractions convert under an exact numerator-over-denominator scheme, and when a fraction has no finite form in the target base the output ends with an ellipsis and the reason, not a hidden rounding.',
+    },
+    {
+      q: 'Why did my fractional 0.1 end with “…” in binary?',
+      a: 'Because one tenth has no finite binary form: the digits repeat forever. A converter that prints a rounded run of bits and stops is teaching a wrong fact. This one converts 32 digits and states plainly that the fraction does not terminate, which is how off-by-one bugs get caught instead of born.',
+    },
+    {
+      q: 'What does two\u2019s complement mode do?',
+      a: 'It shows a negative value the way hardware stores it at 8, 16, 32 or 64 bits: minus one at 8 bits is FF. It is opt-in because it is an integer view, and a magnitude that does not fit the chosen width is told so and pointed at the wider one instead of wrapping silently.',
+    },
+    {
+      q: 'Which bases are supported in and out?',
+      a: 'Any base from 2 to 36 in, the everyday four (binary, octal, decimal, hex) out live, plus a custom target base for the assignment the everyday four do not cover. Prefixes 0x, 0b and 0o are read when the base selector agrees, and invalid digits are named exactly (“g” is not a digit in base 16).',
+    },
+  ],
+
+  'html-to-markdown': [
+    {
+      q: 'Which HTML survives the conversion?',
+      a: 'The everyday surface: headings keep their level, bold, italic and strikethrough become emphasis, links carry their hrefs, nested ordered, unordered and task lists keep their shape with checkboxes mapped to [x] and [ ], blockquotes nest, code blocks become fenced blocks with language hints from class="language-x", and tables become GFM pipe rows with the pipes escaped.',
+    },
+    {
+      q: 'What happens to script and style tags?',
+      a: 'They are dropped outright, along with svg and iframe, because Markdown has no safe representation for them and pasting them through would only carry junk. Everyday container tags unwrap to their content instead of mangling the text, and the dropped-and-unwrapped list is stated on the page.',
+    },
+    {
+      q: 'Can I drop a file instead of pasting?',
+      a: 'Yes: an .html file up to 2 MB drops onto the page and converts the same as pasted markup. The parsing runs on the browser\u2019s own DOMParser, so the markup is walked as nodes, never injected anywhere, and nothing leaves this tab.',
+    },
+    {
+      q: 'How do I get the Markdown out?',
+      a: 'Copy it or download it as converted.md, with live character, word and line counts beside the output. Bullet style (dash, star, plus), underscore emphasis and a keep-images switch cover the dialect arguments before they start.',
+    },
+  ],
+
+  'file-type': [
+    {
+      q: 'Why does this tool exist when I can just look at the extension?',
+      a: 'Because extensions lie and files lose them. A PNG renamed to .pdf, a download with no name, a ZIP wearing a .docx costume: the bytes answer what the name cannot. The verdict line compares what the signature says against what the filename claims, and names the no-extension case as the one this tool is for.',
+    },
+    {
+      q: 'Which formats does the signature table cover?',
+      a: 'Forty-plus: JPEG, PNG, GIF, WebP, BMP, ICO, TIFF, PDF, the whole ZIP family with DOCX, XLSX, PPTX, EPUB, JAR, APK and ODF named by the parts inside, GZIP, 7z, RAR, TAR, MP3, FLAC, OGG, WAV, AVI, MP4 by its ftyp brand, WebM and MKV by their EBML DocType, WASM, SQLite, ELF, Windows PE, Java class, four font formats and PSD. Signature-less text falls through to a heuristic that separates JSON, XML, HTML and plain text.',
+    },
+    {
+      q: 'How much of the file does it read?',
+      a: 'Two windows: the first and last 64 KB, read into this tab for signature matching. The whole file never loads, so a 10 GB video answers as fast as a thumbnail. The first 64 bytes are shown as a hex dump with an ASCII gutter, and the report copies for a ticket.',
+    },
+    {
+      q: 'The bytes and the filename disagree. Which do I trust?',
+      a: 'The bytes, until proven otherwise. The page says exactly that when the verdict is a mismatch, because a wrong extension is a one-property change and a wrong magic number means somebody rebuilt the file. Copy the report and ask whoever sent it which one they meant.',
+    },
+  ],
+
+  // Q11 — the PDF watermark and the calendar reader.
+
+  'pdf-watermark': [
+    {
+      q: 'Will the watermark change my original file?',
+      a: 'No. The export writes a fresh copy named -watermarked and downloads it; the file you dropped is never modified. pdf-lib draws the stamp on a copy it loaded into memory, and the input bytes stay exactly as they arrived.',
+    },
+    {
+      q: 'Why does my stamp text refuse some characters?',
+      a: 'The standard PDF fonts write Latin text only, and the refusal names the exact character that has no form in them. This is the honest limit of drawing text with pdf-lib\u2019s built-in fonts; embedding a full Unicode font would mean shipping several megabytes of font data for a stamp. The workaround is one click away: stamp a PNG of the wording instead.',
+    },
+    {
+      q: 'Can I stamp my company logo instead of text?',
+      a: 'Yes: a PNG or JPEG logo, sized as a percent of the page width, drawn with the same opacity and angle controls. The file is identified by its magic bytes rather than its extension, so a renamed image is refused by name rather than producing a broken stamp.',
+    },
+    {
+      q: 'How do I know where the stamp will land?',
+      a: 'The preview renders your own first page with pdf.js and overlays the stamp exactly where pdf-lib will write it, scaled point for point, tiled layouts included. What the preview shows is what the export draws; the same math positions both.',
+    },
+  ],
+
+  'ics-view': [
+    {
+      q: 'What is an .ics file, and why do I have one?',
+      a: 'It is the calendar format the whole industry exchanges: meeting invitations from Outlook and Google Calendar, course schedules from a university portal, exported event lists. Double-clicking one usually tries to open a calendar app; this viewer just reads it and shows you what is inside, without any calendar app getting involved.',
+    },
+    {
+      q: 'The times show in odd timezones. Why?',
+      a: 'Because the file itself names a zone per event, and the viewer respects it: a UTC value shows with (UTC), a TZID value shows in that IANA zone with real DST math, and a floating time says it names no zone rather than guessing yours. The zone each line carries is printed beside it.',
+    },
+    {
+      q: 'Does it expand recurring events into every future date?',
+      a: 'No, and that is deliberate: a rule like FREQ=WEEKLY with no end date has no last occurrence to expand to. Instead the RRULE is read into a sentence (Repeats every 2 weeks, on Monday, 10 times in total) beside the first occurrence, with EXDATE skips and RECURRENCE-ID overrides labeled. Rules are read here, not promised.',
+    },
+    {
+      q: 'What are the amber warnings at the bottom?',
+      a: 'Every line the reader could not fully parse, named with its line number: a malformed date, an unknown TZID, broken nesting, a missing colon. Nothing is dropped silently; if a part of the file is shown as written instead of interpreted, the reason is in that block.',
     },
   ],
 }

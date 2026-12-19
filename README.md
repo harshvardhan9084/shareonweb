@@ -1,6 +1,6 @@
 # ShareOnWeb
 
-232 free tools that run in your browser. No accounts, no uploads, no ads —
+234 free tools that run in your browser. No accounts, no uploads, no ads —
 and the file you just dropped into a tool never leaves your device unless the
 page says exactly where it goes.
 
@@ -63,12 +63,12 @@ catalog's own derived numbers — the site computes them from one registry.
 | ------------------- | ----------------------------------------------------------------- | --------- |
 | [Share & Meet](https://shareonweb.vercel.app/themes/live) (12) | Live rooms with a six-character code: files, calls, screens, whiteboards, polls | /share, /call, /screen, /canvas, /roundtable |
 | [AI Tools](https://shareonweb.vercel.app/themes/ai) (11) | Summarize, translate, quiz, solve, draft — Background Remover runs fully on your device | /bg-remove, /doc-summarizer, /chat-with-pdf, /ai-translator, /math-solver |
-| [PDF](https://shareonweb.vercel.app/themes/pdf) (9) | Merge, split, compress, sign, number pages, rewrite metadata, pages to images | /compress-pdf, /pdf, /pdf-page-numbers, /pdf-metadata, /signature |
+| [PDF](https://shareonweb.vercel.app/themes/pdf) (10) | Merge, split, compress, sign, number pages, rewrite metadata, pages to images, watermark | /compress-pdf, /pdf, /pdf-page-numbers, /pdf-watermark, /pdf-metadata, /signature |
 | [Images](https://shareonweb.vercel.app/themes/images) (16) | Convert, crop, resize, watermark, duotone, batch-process a whole folder | /image, /upscaler, /watermark, /blur-region, /meme |
 | [Video](https://shareonweb.vercel.app/themes/video) (18) | A real ffmpeg engine in the tab: trim, compress, join, reverse, GIFs, frames | /video-studio, /gif, /frame-grab, /video-join |
 | [Audio](https://shareonweb.vercel.app/themes/audio) (12) | Trim, merge, normalize, record, ringtone, spectrogram, voice notes | /audio, /recorder, /ringtone-trimmer, /spectrogram |
 | [Files & Scans](https://shareonweb.vercel.app/themes/documents) (9) | Zip and unpack, split and rejoin big files, OCR, duplicates, business cards, file identification | /zip, /ocr-studio, /duplicate-file-finder, /document-scanner |
-| [View & Read](https://shareonweb.vercel.app/themes/viewers) (9) | Open Word, Excel, EPUB, .eml mail, fonts, logs, hex, MIDI scores, CSV tables | /office-view, /epub-view, /eml-view, /csv-view |
+| [View & Read](https://shareonweb.vercel.app/themes/viewers) (10) | Open Word, Excel, EPUB, .eml mail, .ics calendars, fonts, logs, hex, MIDI scores, CSV tables | /office-view, /epub-view, /eml-view, /ics-view, /csv-view |
 | [Data & Formats](https://shareonweb.vercel.app/themes/data) (16) | JSON, CSV, XML, YAML, TOML, a real SQL playground, spreadsheets | /json, /csv, /sql-playground, /spreadsheet |
 | [Developer Tools](https://shareonweb.vercel.app/themes/developer) (20) | Regex, JWTs, API calls, webhooks, cron, subnet math, key codes, encoders | /regex, /jwt, /api-tester, /subnet-calc, /keycode |
 | [Design & Diagrams](https://shareonweb.vercel.app/themes/design) (9) | Colors, palettes, favicons, charts, color-blind checks, aspect-ratio math, mind maps, flowcharts | /color, /favicon, /color-blind, /aspect-ratio |
@@ -80,16 +80,16 @@ catalog's own derived numbers — the site computes them from one registry.
 | [Work & Business](https://shareonweb.vercel.app/themes/business) (12) | Invoices, quotes, receipts, purchase orders, expenses, break-even planning | /invoice, /quotation, /receipt, /purchase-order, /break-even |
 | [Everyday Helpers](https://shareonweb.vercel.app/themes/everyday) (12) | Timers, pickers, checklists, screen facts, typing tests, a camera check | /timer, /todo, /screen-info, /picker, /typing-test |
 
-The counts sum to 232. Every tool has its own real URL, every live session
+The counts sum to 234. Every tool has its own real URL, every live session
 gets its own path like /7K2T29, and search matches the words you would
 actually type — including "send files to my phone", which lands on Share.
 
 ## Where your data goes — the three lanes
 
-The 232 tools sort into exactly three lanes, and every tool page states
+The 234 tools sort into exactly three lanes, and every tool page states
 which lane it is in before you use it:
 
-- **207 tools never talk to a server at all.** The PDF work, the image work,
+- **209 tools never talk to a server at all.** The PDF work, the image work,
   the video encodes (a real ffmpeg engine, ~32 MB fetched once and cached),
   the encryption, the hash checks — all of it computes on your CPU inside the
   tab. Close the tab and the evidence is gone. There is no copy of your file

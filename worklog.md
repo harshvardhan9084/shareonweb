@@ -2936,3 +2936,97 @@ the corpus.
   content, CSS class or a sticky/measure change, and `tsc --noEmit` plus
   `eslint .` run clean over the whole tree. The browser golden-path sweep
   should rerun once the pod regains headroom.
+
+## Round 58 — Q11: the catalog walks toward 240, search learns to forgive typos, and Q10's leftovers close (232 → 234)
+
+The first product round after the QR-button ruling. Two tracks: the platform
+piece every search surface benefits from, and the catalog piece the stat band
+has been measuring toward. The session stack was left untouched on purpose —
+after the run the owner called out for making things worse, the live-room
+code got zero edits this round, and the browser check confirmed the create
+flow still issues codes the way it did before.
+
+- **The fuzzy layer, inside the engine, not beside it.** The TF-IDF engine
+  answered "reszie" with a blank page because cosine is exact by
+  construction. The fix lives in rankApps itself: a token that matches no
+  document brings its closest catalog neighbor in at the synonym weight
+  (0.5), via Damerau-Levenshtein with adjacent transpositions ("reszie" →
+  "resize" is one transposition). The honesty rules that keep it from
+  guessing: only df=0 tokens are candidates, budgets are 0 for ≤3 chars
+  ("cat" would land on any three-letter stem; the first probe proved it by
+  correcting to "at" and then "dat"), 1 edit for 4 chars, 2 for 5+;
+  correction targets must be ≥3 chars; ties resolve by document frequency
+  then alphabetically; corrections are cached per index and cleared on
+  rebuild. Probe-verified: pasword generaor → Password Generator,
+  zip archieve → Zip & Unzip, viedo cutter → Video Studio, pdf merg still
+  ranks PDF tools through the real "merg" token (merges stems to merg, df>0,
+  so it is never "corrected"), pizza/cat/xyzzyq and all healthy queries pass
+  through untouched, and the whole correction pass costs 0.3 ms per query
+  against the 15k-token vocabulary.
+- **The results page names the correction instead of deciding silently.**
+  SearchView renders the correction banner ("I read "reszie" as "resize" and
+  "imge" as "image", the closest spelling in my catalog") with a one-click
+  rerun of the corrected spelling, and code-shaped queries are exempt. The
+  weak-match banner is suppressed when a correction explains the score: two
+  contradictory banners ("results include both readings" above "nothing
+  matches closely") failed the browser check and the second one is gone.
+- **PDF Watermark** (/pdf-watermark, pdf 9 → 10): the stamp the PDF shelf
+  was missing (Watermark Studio stamps images, Video Watermark stamps video;
+  nothing stamped documents). Text in Helvetica Bold 4–300 pt, four content
+  presets plus the full picker (document content, not chrome — the comment
+  says so), opacity 5–100%, angle where 45 is the classic diagonal, one
+  stamp at nine anchors or a tiled grid with percent spacing; a PNG/JPEG
+  logo stamps through the same math at a percent of page width, identified
+  by magic bytes. The preview is the Page Numbers discipline taken further:
+  the overlay and the export read positions from the same two functions
+  (rotated bounding box, then the inverse walk to pdf-lib's baseline anchor),
+  so the preview is trustworthy even for the tiled diagonal. Refusals named:
+  WinAnsi-only fonts name the exact character and offer the PNG workaround
+  (probe confirmed the pdf-lib message shape), encrypted files per the
+  family pattern, magic-byte sniffing for logos, 100 MB family cap. Export:
+  fresh -watermarked copy, updateMetadata:false. Browser-verified end to end:
+  upload → preview overlay → stamp → download, and the downloaded file was
+  byte-checked: three content streams, each with the 0.7071 rotation matrix,
+  the #808080 fill, Helvetica-Bold 60 and the hex-encoded stamp text.
+- **ICS Calendar Viewer** (/ics-view, viewers 9 → 10): the reader the
+  invite drawer always needed (calendar-link creates .ics; nothing opened
+  one). The parser is a new pure module (src/lib/ics.ts, no DOM, probe-tested
+  in bun before the component existed): RFC 5545 unfolding, TEXT unescaping,
+  the four date shapes with their honesty labels — UTC, IANA TZID through the
+  runtime's own DST math (a July 9:30 in New York resolves to 13:30 UTC, the
+  December one to 14:30, probe-verified), floating ("no zone named"), all-day
+  — DURATION in words, RRULE read into sentences, never expanded; EXDATE
+  counts, RECURRENCE-ID flagged as the override it is, VALARM and VTODO and
+  X- properties counted. The round-trip check refuses month 13 and day 99
+  because JavaScript rolls them over silently (the probe caught the
+  20261399 case producing April of the next year before the gate existed).
+  Unknown TZIDs show as written with the line number recorded; broken
+  nesting recovers with a warning. The viewer renders the calendar's own
+  header, a filter box, rows in the 26rem scroll list, CSV export with RFC
+  4180 quoting (verified: the exported file opens with the right header and
+  ISO instants), a copy-list button and the built-in sample.
+- **Q10's leftovers closed.** The lean round shipped its three tools without
+  the SEO layer and OG cards the Q8 round made the norm: Base Converter,
+  HTML to Markdown and File Type Identifier now carry hand-tuned titles,
+  descriptions and four FAQs each (mirrored into FAQPage JSON-LD they never
+  had) plus their own OG cards. The two Q11 tools shipped with the full gate
+  from day one. gen-og.mjs grew five entries and ran idempotently (245 →
+  250 cards).
+- **Claims synced:** README headline and theme table (234, pdf 10, viewers
+  10), the three-lanes section (209 zero-upload / 12 one-stop / 13 live),
+  the privacy inventory names the round's one new key
+  (sow-pdf-watermark-settings-v1) and states that ICS Viewer keeps none.
+  llms.txt, the sitemaps, the hero subline, the title tag and the stat band
+  derive from the registry and moved on their own; title-check runs clean at
+  the new entries. The catalog is 234 of the 240 the stat band measures
+  toward. Changelog entry dated from this round.
+- **Verified:** lint clean, typecheck clean, zero console errors on the
+  checked routes; the browser golden paths above exercised on the real pages
+  (search typo → banner → rerun; watermark upload → overlay → export →
+  byte check; ICS sample → rows → filter → CSV; theme pages; session create
+  issuing a code with the honest relay-state banner while the production
+  relay was awake and reachable over HTTPS). The dev server died twice
+  during the round with no log output; the second death was traced to the
+  shell session teardown (SIGHUP into the process group), not memory —
+  setsid detaches it cleanly, which is the launch recipe the next round
+  should start from.

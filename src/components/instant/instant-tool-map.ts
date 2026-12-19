@@ -242,6 +242,8 @@ const SubnetCalcTool = nextDynamic(() => import('@/components/instant/subnet-cal
 const BaseConverterTool = nextDynamic(() => import('@/components/instant/base-converter-tool').then((m) => m.BaseConverterTool))
 const HtmlToMarkdownTool = nextDynamic(() => import('@/components/instant/html-to-markdown-tool').then((m) => m.HtmlToMarkdownTool))
 const FileTypeTool = nextDynamic(() => import('@/components/instant/file-type-tool').then((m) => m.FileTypeTool))
+const PdfWatermarkTool = nextDynamic(() => import('@/components/instant/pdf-watermark-tool').then((m) => m.PdfWatermarkTool))
+const IcsViewTool = nextDynamic(() => import('@/components/instant/ics-view-tool').then((m) => m.IcsViewTool))
 const KeyCodeTool = nextDynamic(() => import('@/components/instant/keycode-tool').then((m) => m.KeyCodeTool))
 const PurchaseOrderTool = nextDynamic(() => import('@/components/instant/purchase-order-tool').then((m) => m.PurchaseOrderTool))
 const BreakEvenTool = nextDynamic(() => import('@/components/instant/break-even-tool').then((m) => m.BreakEvenTool))
@@ -480,6 +482,8 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'base-converter': BaseConverterTool,
   'html-to-markdown': HtmlToMarkdownTool,
   'file-type': FileTypeTool,
+  'pdf-watermark': PdfWatermarkTool,
+  'ics-view': IcsViewTool,
   'keycode': KeyCodeTool,
 }
 

@@ -16,7 +16,7 @@ import { AppIcon } from '@/components/platform/app-icon'
 import { spaAnchorProps } from '@/components/platform/spa-anchor'
 import { navigateView, usePlatform } from '@/lib/store'
 import { APPS, CATEGORIES, getCategory, type AppDef } from '@/lib/registry'
-import { rankApps } from '@/lib/search-engine'
+import { rankApps, correctionsFor } from '@/lib/search-engine'
 import { POSTS } from '@/lib/blog'
 import { looksLikeSessionCode, formatCode } from '@/lib/code'
 import { fetchSession } from '@/lib/api'
@@ -211,6 +211,23 @@ export function SearchView({ query }: { query: string }) {
   const tools = useMemo(() => rankApps(trimmed, 24), [trimmed])
   const themes = useMemo(() => scoreThemes(trimmed), [trimmed])
   const posts = useMemo(() => scorePosts(trimmed), [trimmed])
+  // The engine's fuzzy assist: what the query was actually read as, so the
+  // page can name the correction instead of silently searching something the
+  // visitor never typed. A code-shaped query never gets corrected.
+  const corrections = useMemo(() => correctionsFor(trimmed), [trimmed])
+  const correctedQuery = useMemo(() => {
+    let out = trimmed
+    for (const c of corrections) {
+      out = out.replace(new RegExp(`\\b${c.from}\\b`, 'i'), c.to)
+    }
+    return out
+  }, [trimmed, corrections])
+  const correctionSentence =
+    corrections.length === 1
+      ? `I read “${corrections[0].from}” as “${corrections[0].to}”`
+      : corrections.length === 2
+        ? `I read “${corrections[0].from}” as “${corrections[0].to}” and “${corrections[1].from}” as “${corrections[1].to}”`
+        : corrections.map((c) => `“${c.from}” → “${c.to}”`).join(', ')
   const liveTools = tools.filter((t) => t.app.status === 'live')
   const plannedTools = tools.filter((t) => t.app.status !== 'live')
   const total = liveTools.length + themes.length + posts.length
@@ -219,7 +236,11 @@ export function SearchView({ query }: { query: string }) {
   // the honest-match bar — or no tool scored at all while substring scorers
   // still caught categories/reads (stopword-ish queries). Labeled, not faked.
   const topScore = tools[0]?.score ?? 0
-  const weakMatch = trimmed !== '' && total > 0 && topScore < WEAK_MATCH_TOP_SCORE
+  // When the fuzzy layer corrected a spelling, the top cosine sits lower by
+  // construction (the corrected word enters at half weight), and the banner
+  // above already manages that expectation. Two contradictory banners are
+  // worse than one.
+  const weakMatch = trimmed !== '' && total > 0 && topScore < WEAK_MATCH_TOP_SCORE && corrections.length === 0
   // The section counts stop claiming "matches" when the page itself says
   // these are nearest-neighbors, not matches.
   const countLabel = (n: number) =>
@@ -325,6 +346,32 @@ export function SearchView({ query }: { query: string }) {
             ))}
           </div>
         </div>
+      )}
+
+      {/* The spelling correction, named: the engine searched the corrected
+          word at half weight, and the page says so instead of quietly
+          deciding what the visitor meant. One direct action: rerun the whole
+          query with only corrected spelling. */}
+      {corrections.length > 0 && !codeHit && (
+        <section
+          className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3"
+          aria-label="Spelling correction"
+        >
+          <p className="min-w-0 flex-1 text-sm text-foreground">
+            {correctionSentence}, the closest spelling in my catalog. Results
+            below include both readings.
+          </p>
+          {correctedQuery !== trimmed && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9 bg-transparent"
+              onClick={() => submit(correctedQuery)}
+            >
+              Search “{correctedQuery}”
+            </Button>
+          )}
+        </section>
       )}
 
       {/* a code-shaped query gets the join door first */}

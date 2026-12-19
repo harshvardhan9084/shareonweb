@@ -140,6 +140,8 @@ interface IndexedDoc {
 interface SearchIndex {
   docs: IndexedDoc[]
   idf(token: string): number
+  /** Token to document frequency: the vocabulary the fuzzy layer draws on. */
+  df: Map<string, number>
 }
 
 let index: SearchIndex | null = null
@@ -215,8 +217,140 @@ function ensureIndex(): SearchIndex {
     }
   })
 
-  index = { docs, idf }
+  index = { docs, idf, df }
+  correctionCache.clear()
   return index
+}
+
+/** Corrections are query-time work on every keystroke of the search box; the
+ *  cache remembers each stem's verdict for the life of the index. Cleared
+ *  when the index rebuilds (it never does at runtime today, but the registry
+ *  owns that decision). */
+const correctionCache = new Map<string, string | null>()
+
+/* ------------------------------------------------------------------ */
+/* The fuzzy layer: what happens when a word is misspelled.            */
+/* ------------------------------------------------------------------ */
+
+// A TF-IDF engine is exact by construction: "reszie" shares zero tokens with
+// every document, so a typo returns a blank page. The fuzzy layer closes that
+// gap the honest way: only a token that matches NO document (df = 0) is a
+// correction candidate, it can only correct to a real vocabulary word within
+// a small Damerau-Levenshtein budget (transpositions cost 1, which is what
+// "reszie" is), and the corrected token enters the query vector at the same
+// half weight synonyms carry. Tokens that match something are never touched,
+// so a query that already works behaves exactly as before.
+
+/** Damerau-Levenshtein (restricted: adjacent transpositions) with an early
+ *  exit once the cheapest row already exceeds `max`. Small strings only: the
+ *  vocabulary holds stems a few characters long, so the full DP is cheap. */
+function editDistance(a: string, b: string, max: number): number {
+  if (a === b) return 0
+  if (Math.abs(a.length - b.length) > max) return max + 1
+  const m = a.length
+  const n = b.length
+  const prev2 = new Array<number>(n + 1).fill(0)
+  const prev = new Array<number>(n + 1)
+  const cur = new Array<number>(n + 1)
+  for (let j = 0; j <= n; j++) prev[j] = j
+  for (let i = 1; i <= m; i++) {
+    cur[0] = i
+    let rowMin = cur[0]
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        cur[j] = Math.min(cur[j], prev2[j - 2] + 1)
+      }
+      if (cur[j] < rowMin) rowMin = cur[j]
+    }
+    if (rowMin > max) return max + 1
+    for (let j = 0; j <= n; j++) {
+      prev2[j] = prev[j]
+      prev[j] = cur[j]
+    }
+  }
+  return prev[n]
+}
+
+/** Correction budget by length: words of three characters or fewer are never
+ *  corrected (too little signal: "cat" would land on any three-letter stem),
+ *  short words get 1 edit, longer words get 2. "cmpress" is 2 edits away from
+ *  compress and still lands; the guard only refuses guesses, not fixes. */
+function correctionBudget(len: number): number {
+  if (len <= 3) return 0
+  if (len <= 4) return 1
+  return 2
+}
+
+/** The closest real vocabulary token for a token that matched nothing, or
+ *  null when nothing sits within budget. Ties resolve by document frequency
+ *  (the commoner word is the likelier intent), then alphabetically, so the
+ *  answer is the same every time the question is asked. */
+function correctToken(stemmed: string): string | null {
+  if (!index) return null
+  const budget = correctionBudget(stemmed.length)
+  if (budget === 0) return null
+  if (correctionCache.has(stemmed)) return correctionCache.get(stemmed) ?? null
+  if ((index.df.get(stemmed) ?? 0) > 0) return null // matches something: leave it alone
+  let best: string | null = null
+  let bestDist = budget + 1
+  let bestDf = -1
+  for (const [token, tokenDf] of index.df) {
+    // Two-character stems make garbage corrections: "cat" would land on
+    // "at". A correction target must be a word worth typing.
+    if (token.length < 3) continue
+    // The early-exit ceiling tightens to the best distance found so far; the
+    // first pass still sees the full budget.
+    const d = editDistance(stemmed, token, Math.min(bestDist, budget))
+    if (d > budget) continue
+    const better =
+      d < bestDist ||
+      (d === bestDist && tokenDf > bestDf) ||
+      (d === bestDist && tokenDf === bestDf && best !== null && token < best)
+    if (better) {
+      best = token
+      bestDist = d
+      bestDf = tokenDf
+    }
+  }
+  const answer = bestDist <= budget ? best : null
+  correctionCache.set(stemmed, answer)
+  return answer
+}
+
+export interface QueryCorrection {
+  /** The word as the visitor typed it (lowercased). */
+  from: string
+  /** The catalog word it was read as. */
+  to: string
+}
+
+/** Split a query into candidate words the same way tokenize does (whitespace
+ *  plus punctuation), so what the UI names as "from" is what was typed. */
+function queryWords(trimmed: string): string[] {
+  return trimmed
+    .toLowerCase()
+    .split(/[^a-z0-9+]+/)
+    .filter((w) => w.length >= 2 && !STOPWORDS.has(w))
+}
+
+/** The spelling corrections a query received, in order, for the results page
+ *  to name honestly. Empty when every word matched the catalog as typed. */
+export function correctionsFor(query: string): QueryCorrection[] {
+  const trimmed = query.trim()
+  if (!trimmed) return []
+  ensureIndex()
+  const out: QueryCorrection[] = []
+  const seen = new Set<string>()
+  for (const raw of queryWords(trimmed)) {
+    const stemmed = stem(raw)
+    if (seen.has(stemmed)) continue
+    seen.add(stemmed)
+    const to = correctToken(stemmed)
+    if (to && to !== stemmed) out.push({ from: raw, to })
+  }
+  return out
 }
 
 /**
@@ -238,11 +372,18 @@ export function rankApps(query: string, limit = 12): SearchHit[] {
   for (const token of tokens) raw.set(token, (raw.get(token) ?? 0) + 1)
   for (const token of new Set(tokens)) {
     const related = SYNONYMS[token]
-    if (!related) continue
-    for (const synonym of related) {
-      const stemmed = stem(synonym)
-      raw.set(stemmed, (raw.get(stemmed) ?? 0) + 0.5)
+    if (related) {
+      for (const synonym of related) {
+        const stemmed = stem(synonym)
+        raw.set(stemmed, (raw.get(stemmed) ?? 0) + 0.5)
+      }
     }
+    // The fuzzy assist, applied to every unique token regardless of whether
+    // it has synonyms: a word that matched no document brings its closest
+    // catalog neighbor in at the synonym weight, so a misspelled word
+    // contributes what it was probably meant to be instead of nothing.
+    const corrected = correctToken(token)
+    if (corrected) raw.set(corrected, (raw.get(corrected) ?? 0) + 0.5)
   }
 
   let normSq = 0

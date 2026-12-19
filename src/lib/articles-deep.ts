@@ -9649,4 +9649,85 @@ export const DEEP_ARTICLES: Record<string, AppArticle> = {
     ],
   },
 
+  // ------------------------------------------------------------------ pdf-watermark
+  'pdf-watermark': {
+    lede: [
+      'PDF Watermark stamps the word (or the logo) a document has to carry before it travels: DRAFT across a draft, CONFIDENTIAL across a contract, the company logo across all forty pages of a deck. The image and video shelves here each carry their own watermark studio; the PDF shelf had every other job and not this one, and this closes it. The whole pass runs in the tab: drop the file, check the preview, download a fresh copy with the stamp on it.',
+      'The preview discipline is the same one Page Numbers ships: your own first page renders with pdf.js, and the stamp is drawn over it at the exact spots pdf-lib will write, scaled point for point. What you check is what you get, single stamp or tiled grid, because both the overlay and the export read their positions from the same two functions.',
+    ],
+    sections: [
+      {
+        heading: 'What it stamps, and how',
+        paragraphs: [
+          'Text stamps draw in Helvetica Bold at any size from 4 to 300 points, with a color chosen from four content presets (grey, black, white, red) or the full picker, opacity from 5% up, and an angle where 45 degrees is the classic diagonal. The layout switch chooses between one stamp anchored to any of the nine position combinations (left, center, right across top, middle, bottom) and a tiled grid that repeats the stamp across the whole page, with the spacing chosen as a percent of the stamp box. A corner logo at 15% opacity on page two and a diagonal CONFIDENTIAL on everything else are one control panel apart.',
+          'A PNG or JPEG logo stamps through the same math, sized as a percent of the page width so it scales with the page instead of arriving at a fixed pixel size. The image is identified by its magic bytes, not its extension, following the File Type Identifier discipline: a renamed file is refused with the refusal named, because a broken stamp discovered after printing is worse than a stopped one.',
+        ],
+      },
+      {
+        heading: 'The geometry, stated because it is checkable',
+        paragraphs: [
+          'A rotated stamp is positioned by its center: the tool computes the rotated bounding box of the stamp (width times cosine plus height times sine for both axes), places box centers from the anchor and margin you chose, and then walks the math backwards to the anchor pdf-lib actually needs, because pdf-lib rotates around the baseline start point, not the visual middle. That inversion is the whole trick, and it runs identically in the preview overlay (CSS, degrees mirrored) and the export (PDF points), which is why the preview can be trusted for a tiled diagonal grid and not just a centered word.',
+          'The tiled grid covers the page with overlap on purpose: columns and rows are counted so the pattern runs past each edge, which is how tiled watermarks defeat a crop. The preview caps at 120 stamps for DOM sanity and says so; the export tiles the full grid with no cap.',
+        ],
+      },
+      {
+        heading: 'Where the tool honestly stops',
+        paragraphs: [
+          'The standard PDF fonts (Helvetica Bold here) carry WinAnsi encoding: Latin text only. A stamp typed in Devanagari or CJK is refused, and the refusal names the exact character and its code point, with the workaround stated: stamp a PNG of the wording instead. Embedding a full Unicode font would mean megabytes of font data for a two-word stamp; the honest limit plus the workaround beats a silent garbled export.',
+          'Encrypted PDFs are refused the way every other PDF tool here refuses them: stamping needs an unlocked file, and the message says to remove the password with a desktop app first. The 100 MB cap matches the PDF family for the same reason: pdf.js parses the whole document into the tab.',
+        ],
+      },
+      {
+        heading: 'What happens to your document',
+        paragraphs: [
+          'The export saves a fresh copy named -watermarked and downloads it; the file you dropped is never modified, and pdf-lib loads with updateMetadata:false so the document-info dictionary (title, author, producer, dates) survives byte for byte. A watermark that silently rewrote who authored the document would be a second, invisible edit, and this one refuses to make it.',
+          'The control panel persists in this browser (sow-pdf-watermark-settings-v1) so tomorrow\u2019s batch starts where today\u2019s ended; the PDF and the logo never persist. No upload code exists on the page.',
+        ],
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------ ics-view
+  'ics-view': {
+    lede: [
+      'ICS Calendar Viewer opens the file that meeting invites, course schedules and calendar exports actually arrive as: an .ics, text with a small grammar, which every other viewer either refuses or hands to a calendar app. This one reads it line by line in the tab and shows what is inside: the calendar\u2019s name, every event with its real time in its own zone, the rules and overrides that shape a series, and every line that did not parse named in a warnings block instead of dropped.',
+      'The reader is hand-written, like the Email Viewer\u2019s MIME walk and the MIDI Inspector\u2019s SMF parser: RFC 5545 unfolding, TEXT unescaping, the four date-time shapes, DURATION in words, and RRULE read into sentences. No library, no upload, no account, and no localStorage key.',
+    ],
+    sections: [
+      {
+        heading: 'The times are the honest part',
+        paragraphs: [
+          'Calendar files name a zone per event, and this viewer respects what each one says instead of assuming yours: a value ending in Z shows with (UTC); a TZID value shows in that IANA zone computed through the browser\u2019s own Intl tables, so a July 9:30 in New York really lands at 13:30 UTC and the December one at 14:30, because daylight saving is the runtime\u2019s business and it handles it; a floating time (no Z, no TZID) says it names no zone; and an all-day VALUE=DATE says so. The zone each line carries is printed beside it, so a row never asks you to trust a conversion you cannot see.',
+          'A TZID the runtime does not know is not guessed at: the value shows exactly as written, flagged as an unknown zone, and the warning block records the line. That is the difference between a viewer and a converter pretending to be one.',
+        ],
+      },
+      {
+        heading: 'Recurrence is read, never expanded',
+        paragraphs: [
+          'An RRULE with no end date has no last occurrence, so expanding one into a list is either fake or infinite. This viewer reads the rule into a sentence beside the first occurrence: Repeats every 2 weeks, on Monday, 10 times in total, with the UNTIL boundary formatted as a date. EXDATE skips and RECURRENCE-ID overrides are labeled for what they are: the override row says it replaces one specific date in its series, which is how a moved meeting actually looks inside the file.',
+          'The parts that are not events are counted, not hidden: reminders (VALARM) attached to events, VTODO items, VJOURNAL and VFREEBUSY components, invited guests named in ATTENDEE lines, and vendor X- properties. A file that is mostly a task list says so in the header instead of showing an empty event list.',
+        ],
+      },
+      {
+        heading: 'What the warnings block is for',
+        paragraphs: [
+          'Every line the reader could not fully parse lands in the amber block with its line number and the reason: a malformed date (the round-trip check refuses a month of 13 or a day of 99, because JavaScript dates roll over silently and a rolled-over March 99th would corrupt the whole sorted list), a broken END that closes while another component is open, a missing colon, a value shown as written because its zone was unknown. Nothing is dropped silently.',
+          'The header names the file\u2019s own claims: X-WR-CALNAME, the METHOD (PUBLISH, REQUEST), and the producing application from PRODID, which is often the first clue about why a file behaves oddly. Advisory fields like X-WR-TIMEZONE are shown as written, because advisory is exactly what they are.',
+        ],
+      },
+      {
+        heading: 'Getting data out',
+        paragraphs: [
+          'Filter by any word on a row (summary, location, description, organizer), then copy the event list or export the whole set as CSV with RFC 4180 quoting, which is the shape a spreadsheet opens directly. The list caps at 5,000 events with the overflow named in the warnings, because a multi-megabyte calendar of one-line meetings should not own the tab.',
+          'The sample button loads a built-in course schedule, never a fetch, so the page demonstrates its own reader: a zoned lecture with a reminder, a UTC lab, an all-day field trip, a weekly tutorial series with an explicit skip, and one VTODO item the header counts honestly.',
+        ],
+      },
+      {
+        heading: 'What happens to your file',
+        paragraphs: [
+          'The file is read as text and parsed in this tab; nothing uploads, nothing persists, and closing the tab erases everything. The 5 MB cap is stated where it bites, and the privacy strip on the page carries the same sentence.',
+        ],
+      },
+    ],
+  },
 }

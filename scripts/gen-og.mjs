@@ -260,6 +260,35 @@ const CARDS = [
     title: 'Break-even Calculator',
     desc: 'The units where losses stop — contribution margin, the break-even point, margin of safety and the crossover chart.',
   },
+
+  // ---- the thin shelves, third count (Q10 cards, missed by the lean round) ----
+  {
+    id: 'base-converter',
+    title: 'Base Converter',
+    desc: 'Any base 2-36 in, exact BigInt integers out, fractions that admit when they repeat, and an opt-in two\u2019s complement view.',
+  },
+  {
+    id: 'html-to-markdown',
+    title: 'HTML to Markdown',
+    desc: 'Paste or drop HTML and get Markdown live: headings, lists, tables and fenced code, parsed by the browser\u2019s own DOM parser.',
+  },
+  {
+    id: 'file-type',
+    title: 'File Type Identifier',
+    desc: 'What is this file, really? Magic bytes answer: 40-plus signatures, ZIP containers sub-identified, and a verdict on the extension.',
+  },
+
+  // ---- the PDF watermark and the calendar reader (Q11) ----
+  {
+    id: 'pdf-watermark',
+    title: 'PDF Watermark',
+    desc: 'Stamp DRAFT, CONFIDENTIAL or your logo across every page: text or PNG/JPEG, one stamp or tiled, on a live preview of your own first page.',
+  },
+  {
+    id: 'ics-view',
+    title: 'ICS Calendar Viewer',
+    desc: 'Open the .ics file an invite arrives as: every event in its own zone, recurrence rules read in words, malformed lines named.',
+  },
 ]
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
