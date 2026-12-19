@@ -122,7 +122,7 @@ export const hi: Dict = {
     searchButton: 'खोजें',
     popularLabel: 'लोकप्रिय:',
     haveCode: 'सेशन कोड है? यहीं जुड़ें।',
-    orScanQr: 'या QR स्कैन करें',
+    scanQrCta: 'QR कोड स्कैन करें',
     checkingCode: 'कोड जाँचा जा रहा है…',
     joinErrorFormat:
       'होस्ट का शेयर किया छह-अक्षर का कोड डालें। वह अंक से शुरू होता है, जैसे 7K2-T29।',

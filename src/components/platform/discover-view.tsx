@@ -56,6 +56,7 @@ import {
   ChevronDown,
   Loader2,
   KeyRound,
+  QrCode,
   Sparkles,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -649,10 +650,11 @@ export function DiscoverView() {
                 column from lg up — a card beside the search instead of a row
                 below it; below lg it stays the stacked row it always was. One
                 label line; the code boxes, status and QR door under it. The
-                QR door underlines at every width: the Dec 17 pass styled it
-                as a pill, the Dec 18 pass un-pill'd mobile but left desktop
-                as bare text (no affordance at all), so the link look is now
-                the one treatment on both. */}
+                QR door is the site's own outline Button with an icon — the
+                owner ruled it a living button, not a link, after it had
+                flip-flopped link, pill and bare text. It stays outline
+                because the viewport's one filled control is the Search
+                button (DESIGN.md), and the label carries the verb. */}
             <div className="mt-6 lg:mt-0 lg:rounded-xl lg:border lg:bg-card lg:p-4">
               <p className="flex items-center gap-2 text-sm font-medium">
                 <KeyRound className="size-4 text-muted-foreground" aria-hidden="true" /> {t.home.haveCode}
@@ -692,12 +694,14 @@ export function DiscoverView() {
                     {joinError}
                   </p>
                 )}
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => openJoin('', true)}
-                  className="inline-flex h-12 items-center self-center px-0 text-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none lg:h-10 lg:w-full lg:justify-center"
+                  className="h-12 w-full gap-2 text-sm font-medium lg:h-10"
                 >
-                  {t.home.orScanQr}
-                </button>
+                  <QrCode className="size-4" aria-hidden="true" />
+                  {t.home.scanQrCta}
+                </Button>
               </div>
             </div>
           </div>

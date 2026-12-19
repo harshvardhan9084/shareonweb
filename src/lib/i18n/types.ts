@@ -138,7 +138,7 @@ export type Dict = {
     searchButton: string
     popularLabel: string
     haveCode: string
-    orScanQr: string
+    scanQrCta: string
     checkingCode: string
     joinErrorFormat: string
     joinErrorFallback: string

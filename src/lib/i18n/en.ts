@@ -125,7 +125,7 @@ export const en: Dict = {
     searchButton: 'Search',
     popularLabel: 'Popular:',
     haveCode: 'Have a session code? Join it here.',
-    orScanQr: 'or scan a QR',
+    scanQrCta: 'Scan a QR code',
     checkingCode: 'Checking the code…',
     joinErrorFormat:
       'Enter the 6-character code your host shared. It starts with a number, like 7K2-T29.',
