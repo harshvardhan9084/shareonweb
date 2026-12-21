@@ -205,7 +205,7 @@ export function Footer() {
                 the chrome can carry it — the footer's identity row is that
                 place, next to the GitHub links. */}
             <a
-              href="https://repeatrank.com"
+              href="https://repeatrank.app"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-2 transition-colors hover:text-foreground hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"

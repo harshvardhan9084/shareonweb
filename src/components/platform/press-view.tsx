@@ -243,7 +243,7 @@ export function PressView() {
           ShareOnWeb is built and run by Harsh Vardhan, an independent developer in India.
           The GitHub profile and the public repo carry every commit. His other product is
           <a
-            href="https://repeatrank.com"
+            href="https://repeatrank.app"
             target="_blank"
             rel="noopener noreferrer"
             className="ml-1 font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"

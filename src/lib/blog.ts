@@ -1,7 +1,7 @@
 // The ShareOnWeb blog: long, personal essays about how the product works and
 // why, written by the owner (Harsh) in first person. The corpus lives in
 // src/lib/blog-posts/* fragments (privacy-core, media, utilities,
-// developer-meta, workflows, owner) and this file assembles them. Claims
+// developer-meta, workflows, owner, repeat-rank) and this file assembles them. Claims
 // mirror actual behavior (the same rule that governs seo.ts).
 // Dates follow the owner's daily-calendar rule (R30): one post per day since
 // launch day 2026-11-22, no gaps. The four sibling-project essays are spread
@@ -9,12 +9,17 @@
 // (Dec 6) and LLM API Playground (Dec 10) sit on dates swapped with regular
 // posts (move-files, writing-tools, web-syntax-cheat-sheet), so the series
 // surfaces at wide, irregular intervals and never reads as a batch.
+// The four Repeat Rank follow-ups (blog-posts/repeat-rank.ts) continue the
+// same exchange pattern: Nov 26, Dec 2 and Dec 13 were swapped from
+// the-image-pile-problem, the-developer-bench and q7-the-thin-shelves, which
+// moved to the former tail (Dec 18, Dec 20 and Dec 21), and Dec 19 closes the
+// calendar through Dec 21 — every day from launch to Dec 21 carries a post.
 // Rendered at /blog/<slug> with Article JSON-LD.
 //
 // Inline links: any paragraph, list item or intro may carry Markdown-style
 // [label](/path) links. Site-relative paths (tools, /themes/<id>, /blog/<slug>,
 // /search/<q>, /privacy, …) resolve through parsePath in the SPA, and full
-// https:// links (repeatrank.com, the GitHub profile, the sibling projects)
+// https:// links (repeatrank.app, the GitHub profile, the sibling projects)
 // open in a new tab.
 
 import type { BlogPost, BlogSection } from './blog-types'
@@ -24,6 +29,7 @@ import { utilitiesPosts } from './blog-posts/utilities'
 import { developerMetaPosts } from './blog-posts/developer-meta'
 import { workflowsPosts } from './blog-posts/workflows'
 import { ownerPosts } from './blog-posts/owner'
+import { repeatRankPosts } from './blog-posts/repeat-rank'
 
 export type { BlogPost, BlogSection } from './blog-types'
 
@@ -34,6 +40,7 @@ const POST_DATA: BlogPost[] = [
   ...developerMetaPosts,
   ...workflowsPosts,
   ...ownerPosts,
+  ...repeatRankPosts,
 ]
 
 // Newest first, computed once: every consumer (blog index, ItemList JSON-LD,

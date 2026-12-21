@@ -122,7 +122,7 @@ export function AboutView() {
               link wherever the page can naturally carry it. */}
           <Button variant="outline" className="max-sm:h-11 bg-transparent underline decoration-primary/50 underline-offset-4 hover:decoration-primary" asChild>
             <a
-              href="https://repeatrank.com"
+              href="https://repeatrank.app"
               target="_blank"
               rel="noopener noreferrer"
               title="My AKTU previous-year-question ranker, with an AI teacher"

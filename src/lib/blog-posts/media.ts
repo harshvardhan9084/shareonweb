@@ -66,7 +66,7 @@ export const mediaPosts: BlogPost[] = [
     title: 'The image pile problem, solved in one local pass',
     description:
       'Forty trip photos, two hundred product shots, a folder of screenshots: the pile is the real job, and the batch tools resize, convert and watermark it in one run that never leaves your device.',
-    date: '2026-11-26',
+    date: '2026-12-18',
     readingMinutes: 6,
     intro:
       'One photo is never the job. The real job is the pile: forty photos from a trip that all need to be smaller, two hundred product shots that all need to be square, a semester of screenshots that all need to become JPEG. Uploading a pile to a website is slow twice over and multiplies the copies of your most personal files on somebody else\u2019s disk. Everything on the [images shelf](/themes/images) runs on the machine in front of you instead, and the batch pair is built for exactly this shape of work.',

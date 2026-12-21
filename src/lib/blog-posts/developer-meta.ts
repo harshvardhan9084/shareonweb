@@ -10,7 +10,7 @@ export const developerMetaPosts: BlogPost[] = [
     title: 'The developer bench: paste, inspect, move on',
     description:
       'JSON, regex, SQL, APIs, JWTs, webhooks and test data: the tools I keep open in tabs all day, and the limits of doing that work inside a browser tab.',
-    date: '2026-12-02',
+    date: '2026-12-20',
     readingMinutes: 7,
     intro:
       'Half the tools on this site exist because I needed them while building the other half. The [developer shelf](/themes/developer) and its neighbor [Data & Formats](/themes/data) are that working set, cleaned up and given pages of their own. Every job that sent me here had the same shape: something arrived in a format, and I needed to see what was inside it before I could think again. A payload came in minified. A config stopped parsing. A pattern was too hairy to eyeball. A cron line somebody else wrote needed reading. Paste the thing, inspect it, transform it, get back to work. And whatever you paste stays in your tab, which matters most when the thing you are inspecting is a token or a customer record.',

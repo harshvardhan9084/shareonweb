@@ -61,7 +61,7 @@ export const OWNER_LINKS: OwnerLink[] = [
       'A free browser playground I built for chat-completion APIs: test streaming, tool calling, structured output and latency benchmarks against any OpenAI-compatible endpoint. No sign-up, no analytics.',
   },
   {
-    url: 'https://repeatrank.com',
+    url: 'https://repeatrank.app',
     label: 'Repeat Rank',
     kind: 'project',
     description:

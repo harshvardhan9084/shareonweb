@@ -15,7 +15,7 @@ export const ownerPosts: BlogPost[] = [
     title: 'The thin shelves: six tools and one rejection',
     description:
       'A page-number stamper and a metadata editor for PDFs, a Roman-numeral converter, a transfer-time calculator, a color-blindness check for your own images, and a straight answer to what is my screen resolution.',
-    date: '2026-12-13',
+    date: '2026-12-21',
     readingMinutes: 4,
     intro:
       'A catalog earns its trust at the thin shelves, not the full ones. PDF could compress, merge and split here, but it could not stamp page numbers. The converters could not tell you what XLVIII is in numbers. Design had nothing that shows how a color-blind visitor sees your image. So six tools went onto the thin shelves, and one candidate got rejected outright.',
@@ -136,7 +136,7 @@ export const ownerPosts: BlogPost[] = [
     date: '2026-12-06',
     readingMinutes: 5,
     intro:
-      'I built ShareOnWeb because too many tools demand an upload for a job the browser can do. I built my second site, [Repeat Rank](https://repeatrank.com), because too many students study from guesswork. Every AKTU student already knows the papers repeat. The "imp questions" circulate as photocopied booklets and Telegram PDFs, seniors swear by them, and the whole thing runs on faith. Nobody ever quantified it. Repeat Rank parses every previous-year paper into a question-level database, matches the repeats across years, and turns the pattern into a ranked, receipt-backed score, for every subject, free.',
+      'I built ShareOnWeb because too many tools demand an upload for a job the browser can do. I built my second site, [Repeat Rank](https://repeatrank.app), because too many students study from guesswork. Every AKTU student already knows the papers repeat. The "imp questions" circulate as photocopied booklets and Telegram PDFs, seniors swear by them, and the whole thing runs on faith. Nobody ever quantified it. Repeat Rank parses every previous-year paper into a question-level database, matches the repeats across years, and turns the pattern into a ranked, receipt-backed score, for every subject, free.',
     sections: [
       {
         heading: 'What it actually does',
@@ -178,7 +178,7 @@ export const ownerPosts: BlogPost[] = [
       {
         heading: 'If you know a student',
         paragraphs: [
-          'Repeat Rank opens course by course, free for every student, at [repeatrank.com](https://repeatrank.com). Pick a subject and look at any ranked question\u2019s year list; the exam-week workflow that pairs it with this site is in [Built for exam week](/blog/built-for-exam-week), and my code lives on [GitHub](https://github.com/harshvardhan9084). If you know an AKTU student drowning in an unranked "imp questions" PDF, send them the link. That PDF is 19 years of repetition with the pattern still buried in it; the whole site exists to dig the pattern out.',
+          'Repeat Rank opens course by course, free for every student, at [repeatrank.app](https://repeatrank.app). Pick a subject and look at any ranked question\u2019s year list; the exam-week workflow that pairs it with this site is in [Built for exam week](/blog/built-for-exam-week), and my code lives on [GitHub](https://github.com/harshvardhan9084). If you know an AKTU student drowning in an unranked "imp questions" PDF, send them the link. That PDF is 19 years of repetition with the pattern still buried in it; the whole site exists to dig the pattern out.',
         ],
       },
     ],
