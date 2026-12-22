@@ -67,6 +67,11 @@ const CURATED: string[] = [
   'cash denomination', 'denomination calculator', 'cash counting',
   'chmod calculator', 'chmod 755', 'file permissions',
   'moon phase', 'moon phase today', 'full moon date',
+  'curl to fetch', 'curl converter', 'curl to javascript',
+  'depreciation', 'straight line depreciation', 'declining balance',
+  'box breathing', '4-7-8 breathing', 'breathing exercise',
+  'white noise', 'pink noise', 'brown noise',
+  'shoe size conversion', 'us to uk shoe size', 'shoe size chart',
 ]
 
 export function slugifyQuery(q: string): string {

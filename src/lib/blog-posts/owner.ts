@@ -392,4 +392,52 @@ export const ownerPosts: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: 'five-jobs-nobody-owned',
+    title: 'Five jobs nobody owned',
+    description:
+      'A curl command that becomes a fetch call, a depreciation schedule that refuses to cross salvage, a breath pattern paced on timestamps, noise synthesized from arithmetic, and a shoe chart printed in full.',
+    date: '2026-12-24',
+    readingMinutes: 7,
+    intro:
+      'This round of the shelf walk went back to the older method: read every shelf, name the jobs, and check each candidate against the full catalog before a line is written \u2014 the walk Q12 and Q14 ran. Five candidate ideas died in the pass because the catalog already answered them, and I would rather tell you that than pretend the shelves were empty: a macro-split calorie calculator (Body Metrics Studio already extends its TDEE into maintain, mild-loss and gain targets), an overtime-pay calculator (Salary Converter applies the multiplier and prints the pipeline), a tip calculator (Bill Split & Tip owns it, rounding argument included), a pregnancy countdown (the Due Date Estimator runs Naegele\u2019s rule with the cycle adjustment) and a workout-interval timer (Timer Studio\u2019s tabata mode is that, on clocks that do not drift). What survived were five jobs nobody owned, and the interesting part is why each one was empty \u2014 the unit converter correctly refuses shoe charts because a size is a convention, not a unit; the API tester sends requests but nothing on the bench reads the command text; the tone generator makes pure tones, not the colored noise. All five run entirely in your tab and keep no localStorage key \u2014 reload resets every panel, which for these jobs is the honest default.',
+    sections: [
+      {
+        heading: 'The command, translated',
+        paragraphs: [
+          '[Curl to Fetch](/curl-to-fetch) exists because of a sentence I kept hearing: \u201cthe docs give a curl command and I need the fetch call.\u201d The translation is a text-to-text parse \u2014 the command is never executed, because [API Tester](/api-tester) is the bench that actually sends one, and a page that quietly fired your request with your token in it would be a privacy lie with a pretty interface. The parser reads the everyday grammar: methods, repeated headers, the -d family, -F multipart, -u auth, quoted strings and backslash line continuations, so a command copied straight from documentation pastes in as-is. The part I am proudest of is what happens to the flags: the ones that need no translation are named with their reasons (-L because fetch follows redirects by default, --compressed because the decompression is automatic), and the two that cannot translate honestly are stated as differences \u2014 fetch has no insecure mode, and a timeout is AbortController\u2019s job, not this line\u2019s. Unknown flags land in a warnings list with the flag named, never dropped silently, because a converter that silently eats a flag is a converter that produces code you cannot trust.',
+        ],
+      },
+      {
+        heading: 'The schedule that will not lie',
+        paragraphs: [
+          '[Depreciation Calculator](/depreciation) builds the asset schedule the word implies: straight-line, declining balance at any rate, double-declining at 2 \u00f7 life, one row per year with the method\u2019s formula printed beside every charge so the table is checkable rather than trusted. The rule I care most about is salvage: a declining charge that would take the book value below salvage is capped, the row where the cap landed is named in place, and the flat years after it are stated \u2014 because a schedule that walks an asset into negative book value is not computing, it is lying with decimal places. Straight-line\u2019s final year absorbs the exact remainder instead of drifting by a rounding cent, and the inputs are refused with the limit named: salvage above cost, a non-integer life, a negative amount. The jurisdiction line prints on the page in the same breath as the features \u2014 this is the arithmetic of the three methods, and your accountant\u2019s method wins \u2014 because a calculator that hides its own scope behind confident numbers is worse than no calculator.',
+        ],
+      },
+      {
+        heading: 'The breath, paced properly',
+        paragraphs: [
+          '[Breathing Guide](/breathing-guide) runs the patterns people search by name \u2014 box 4-4-4-4, 4-7-8, resonant 5.5-5.5 \u2014 plus a custom panel where a phase set to zero is skipped and the resulting sequence is shown before you start, so the pattern you run is the pattern you read. A disc scales with the phase, and the timing runs the discipline every clock on this site runs: performance.now() timestamps inside a requestAnimationFrame loop. That detail is not pedantry \u2014 an interval-counter timer drifts exactly when a phone locks its screen, which is when someone is most likely to be mid-breath, so a throttled tab costs frames, not seconds. An optional soft tone marks each phase change, synthesized through WebAudio, off by default. And the health line is on the page, not in a footnote: this is a pacing aid, not medical advice, breath patterns can make some people dizzy, and stopping is the right answer to dizziness \u2014 a sentence most breathing apps would rather you did not read.',
+        ],
+      },
+      {
+        heading: 'The noise, from arithmetic',
+        paragraphs: [
+          '[Noise Generator](/noise-generator) makes masking sound the honest way: white noise from uniform random samples, pink noise through the published Paul Kellet filter, brown noise by leaky integration \u2014 computed sample by sample into a five-second buffer and looped through WebAudio when you press play. No audio files download, nothing streams, and the provenance of the sound is code you can read. The scope is stated where it belongs: this page synthesizes colored noise and nothing else \u2014 no rain, no waves, no recorded soundboards \u2014 because the moment a page starts shipping recordings it also starts shipping their provenance problem. A volume dial rides the gain node, colors swap mid-play, and the sleep timer stops at 15 to 60 minutes on a timestamp-driven countdown that prints the minutes remaining, so a locked phone still stops on time. The five-second loop seam is named instead of hidden, because pretending a loop has no seam is the kind of small dishonesty that spreads.',
+        ],
+      },
+      {
+        heading: 'The chart, printed in full',
+        paragraphs: [
+          '[Shoe Size Converter](/shoe-size) is the tool the unit converter correctly refuses to be. Sizes are a convention, not a unit \u2014 there is no exact factor \u2014 so the honest move is a lookup table printed in full, and that is what the page is: men\u2019s and women\u2019s adult charts across US, UK, EU and foot length in centimetres, the measure that travels best between brands, measured standing from heel to the longest toe. Both directions work: pick a region and size and the row lights up, or type a foot length and the nearest rows surface, with the between-sizes question answered the way fitters answer it \u2014 round up. The India note is one sentence, not a fifth chart: Indian sizing follows the UK numbering, so the UK column is the India column. And the limits are on the page because they are the truth of the job \u2014 brands vary by up to half a size, kids\u2019 charts are their own machinery, and a specific brand\u2019s own table wins over any generic one. This page gets you the right neighborhood; the brand\u2019s ruler confirms the address.',
+        ],
+      },
+      {
+        heading: 'Where they sit',
+        paragraphs: [
+          'The catalog is now 254 tools: the developer bench carries twenty-four with the command translation, the business shelf fourteen with the asset schedule, the everyday shelf fifteen with the breath clock, the audio shelf thirteen with the colored noise, and the converters shelf eleven with the size chart. Every one runs in your tab, uploads nothing, and keeps no key on your disk \u2014 the same gate every tool on [the developer bench](/themes/developer) and [the converters shelf](/themes/converters) passes. The og generator learned an --only flag for this round, so a batch renders its own five cards without re-rendering the whole catalog. If the job you came for is still missing, [tell me](/feature-request); the walks keep finding the shelves that way.',
+        ],
+      },
+    ],
+  },
 ]

@@ -44,6 +44,10 @@ import {
   Q14_SEO_TITLES,
   Q14_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/q14'
+import {
+  Q15_SEO_TITLES,
+  Q15_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q15'
 
 export interface Faq {
   q: string
@@ -283,6 +287,9 @@ const SEO_TITLES: Record<string, string> = {
 
   // Q14 — the broader-thinking five, second count, same fragment discipline.
   ...Q14_SEO_TITLES,
+
+  // Q15 — the broader-thinking five, third count, same fragment discipline.
+  ...Q15_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -711,6 +718,9 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
 
   // Q14 — same fragment discipline.
   ...Q14_SEO_DESCRIPTIONS,
+
+  // Q15 — same fragment discipline.
+  ...Q15_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -4889,6 +4899,99 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'Does it work for dates in the far past or future?',
       a: 'Yes, within the approximation\u2019s honesty: the same arithmetic runs for any date the field accepts, and the drift of the mean-synodic method accumulates slowly over decades. The Apollo 11 landing sample is one click away if you want to see a historical moment.',
+    },
+  ],
+
+  // ---- Q15 batch FAQs (the command translation, the asset schedule, the
+  // breath clock, the colored noise, the size chart) ----
+  'curl-to-fetch': [
+    {
+      q: 'Does this send the request?',
+      a: 'No — the translation is text-to-text computed in the tab, and no network code exists on the page. The request fires when your code runs the fetch call. When you want a request actually sent and inspected, API Tester is the bench for that.',
+    },
+    {
+      q: 'Which curl flags are supported?',
+      a: 'The everyday grammar: -X methods, repeated -H headers, -d and --data-raw and --data-binary bodies, -F multipart parts, -u basic auth, cookies, quoted strings and backslash line continuations. Flags that need no translation are named with their reasons, and flags the parser does not understand are listed as warnings \u2014 never dropped silently.',
+    },
+    {
+      q: 'How does the -u flag come across?',
+      a: 'It becomes an Authorization: Basic header built with btoa, printed literally in the generated code so no fake base64 appears. The same honesty applies to multipart: the file part assumes an input element on your page, and no Content-Type header is emitted because the browser sets the multipart boundary.',
+    },
+    {
+      q: 'Is the command safe to paste if it carries a token?',
+      a: 'The command never leaves the page \u2014 there is no upload code on it \u2014 and nothing persists: no localStorage key exists, so reload clears the command and the output. The paste dies with the tab.',
+    },
+  ],
+  depreciation: [
+    {
+      q: 'Which methods does it compute?',
+      a: 'Three: straight-line, the same charge every year; declining balance at any rate you set; and double-declining with the rate fixed at 2 ÷ life. The method\u2019s formula prints beside the schedule so every row is checkable rather than trusted.',
+    },
+    {
+      q: 'What happens when the book value reaches salvage?',
+      a: 'A declining charge that would take the book value below salvage is capped at salvage, the row where the cap landed is named in place, and the remaining years run flat with the fact stated. An asset\u2019s book value crossing below salvage is a schedule lying, not a schedule working.',
+    },
+    {
+      q: 'Is this tax advice?',
+      a: 'No, and the page says so in the same breath as its features: depreciation conventions differ by jurisdiction and by asset class, and your jurisdiction\u2019s schedule or your accountant\u2019s method wins over any generic rule. This is the arithmetic of the three methods, checkable, not a filing answer.',
+    },
+    {
+      q: 'Why is the final straight-line year sometimes a different amount?',
+      a: 'So the schedule lands exactly on salvage instead of drifting by a rounding cent: the first years charge the even quotient and the final year absorbs the exact remainder. The division is printed, so the difference is visible arithmetic, not an error.',
+    },
+  ],
+  'breathing-guide': [
+    {
+      q: 'Which patterns does it run?',
+      a: 'The three named ones \u2014 box 4-4-4-4, 4-7-8 and resonant 5.5-5.5 \u2014 plus a custom panel where every phase length is yours. A phase set to zero is skipped, and the resulting sequence is shown before you start, so the pattern you run is the pattern you read.',
+    },
+    {
+      q: 'What happens if the phone locks or the tab throttles?',
+      a: 'Nothing to the pattern. The timing runs on performance.now() timestamps inside a requestAnimationFrame loop, so a throttled tab loses frames, not seconds \u2014 an interval-counter timer drifts exactly when a phone locks its screen, which is when someone is most likely to be mid-breath.',
+    },
+    {
+      q: 'Is this medical advice?',
+      a: 'No, and the page says it plainly: this is a pacing aid. Breath patterns can make some people dizzy, and the right answer to dizziness is stopping, not pushing through \u2014 the page prints that instead of a warning badge.',
+    },
+    {
+      q: 'Does the tone need an audio file?',
+      a: 'No \u2014 the optional tone on each phase change is a synthesized oscillator through WebAudio, off by default. No file downloads, no network call, and the choice stays in the tab until reload resets it.',
+    },
+  ],
+  'noise-generator': [
+    {
+      q: 'Where does the sound actually come from?',
+      a: 'From arithmetic: white noise is uniform random samples, pink noise runs the published Paul Kellet filter, and brown noise integrates white with a leak. A five-second buffer is synthesized on the press and looped \u2014 no audio files, no streams, no downloads.',
+    },
+    {
+      q: 'Will the loop have a seam?',
+      a: 'A loop has a seam, and the page names it instead of pretending otherwise: five seconds is long enough that the join mostly hides in the texture, and the honest scope \u2014 synthesized colored noise only, no recorded soundboards \u2014 is printed where you can read it before you press play.',
+    },
+    {
+      q: 'How does the sleep timer stop on time?',
+      a: 'On a performance.now() timestamp, like the site\u2019s other clocks \u2014 so a locked or throttled phone still stops at 15, 30, 45 or 60 minutes. The minutes remaining print while it counts down, and stopping the tab stops the sound with it.',
+    },
+    {
+      q: 'How loud should it be?',
+      a: 'Moderate \u2014 masking works at low volume better than most people expect, and the page says so beside the dial. A masking aid is not medical advice; tinnitus and sleep questions belong with a clinician.',
+    },
+  ],
+  'shoe-size': [
+    {
+      q: 'Why is this a chart and not a formula?',
+      a: 'Because shoe sizes are a convention, not a unit \u2014 there is no exact factor, so an honest page prints the whole chart it uses instead of dressing a lookup up as arithmetic. The table is visible in full, and the convention travels in the open.',
+    },
+    {
+      q: 'Which charts does it carry?',
+      a: 'The common adult charts for men and women across US, UK, EU and foot length in centimetres. Kids\u2019 charts are their own machinery and out of scope, and the page says so rather than extending a lookup past its data.',
+    },
+    {
+      q: 'What is the Indian shoe size?',
+      a: 'India follows UK numbering, so the UK column is the India column \u2014 one sentence, not a fifth chart. The same page states the measure that travels best: foot length in centimetres, taken standing from heel to longest toe.',
+    },
+    {
+      q: 'What if my foot length falls between two rows?',
+      a: 'Both rows show, and the chart\u2019s own rule is printed: round up \u2014 the fitters\u2019 rule. Brands vary by up to half a size around any chart, so the brand\u2019s own table wins over any generic one; this page gets you the right neighborhood.',
     },
   ],
 }

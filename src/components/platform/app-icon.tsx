@@ -133,6 +133,7 @@ import {
   Waves,
   Waypoints,
   Webcam,
+  Wind,
   Zap,
   ClipboardList,
   Lightbulb,
@@ -264,6 +265,9 @@ const ICON_MAP: Record<string, LucideIcon> = {
   'scan-text': ScanText,
   'scan-search': ScanSearch,
   terminal: Terminal,
+  // Q15 — the command translation and the breath clock.
+  'arrow-right-left': ArrowRightLeft,
+  wind: Wind,
   'book-marked': BookMarked,
   'send-horizontal': SendHorizontal,
   database: Database,

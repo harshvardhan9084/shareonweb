@@ -316,6 +316,33 @@ const CARDS = [
     title: 'Moon Phase',
     desc: 'Phase, illumination and moon age for any moment, plus the next four major phases — honest arithmetic, in this tab.',
   },
+
+  // ---- the broader-thinking five, third count (Q15) ----
+  {
+    id: 'curl-to-fetch',
+    title: 'Curl to Fetch',
+    desc: 'Paste a curl command and read the fetch call it becomes — headers, body and auth translated, never sent.',
+  },
+  {
+    id: 'depreciation',
+    title: 'Depreciation Calculator',
+    desc: 'Straight-line, declining balance and double-declining, year by year — the arithmetic printed, salvage never crossed.',
+  },
+  {
+    id: 'breathing-guide',
+    title: 'Breathing Guide',
+    desc: 'Box, 4-7-8 and resonant breathing with a phase clock and cycle count — timed on timestamps, in this tab.',
+  },
+  {
+    id: 'noise-generator',
+    title: 'Noise Generator',
+    desc: 'White, pink and brown noise synthesized sample by sample and looped live — a volume dial, a sleep timer, no files.',
+  },
+  {
+    id: 'shoe-size',
+    title: 'Shoe Size Converter',
+    desc: 'US, UK, EU and foot length side by side, men and women — one chart printed openly, the round-up rule stated.',
+  },
 ]
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -360,7 +387,19 @@ const logoSvg = readFileSync(join(process.cwd(), 'public/logo.svg'))
 const logoPng = await sharp(logoSvg, { density: 72 }).resize(72, 72).png().toBuffer()
 await sharp(logoPng).toFile('/tmp/og-logo-72.png')
 
-for (const card of CARDS) {
+// An optional id filter: `node scripts/gen-og.mjs curl-to-fetch shoe-size`
+// renders only the named cards, so a batch ships its own five without
+// re-rendering the whole catalog.
+const ONLY = process.argv.slice(2)
+const cards = ONLY.length > 0 ? CARDS.filter((c) => ONLY.includes(c.id)) : CARDS
+if (ONLY.length > 0 && cards.length !== ONLY.length) {
+  const known = new Set(CARDS.map((c) => c.id))
+  const missing = ONLY.filter((id) => !known.has(id))
+  console.error('unknown card id(s):', missing.join(', '))
+  process.exit(1)
+}
+
+for (const card of cards) {
   const svg = Buffer.from(cardSvg(card))
   const out = join(process.cwd(), 'public/og', `${card.id}.png`)
   const logo = await sharp('/tmp/og-logo-72.png').png().toBuffer()

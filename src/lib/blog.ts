@@ -16,7 +16,8 @@
 // calendar through Dec 21 — every day from launch to Dec 21 carries a post.
 // Dec 22 continues the calendar with the Q12 batch essay (five-more-tools),
 // which lives at the end of the owner fragment, and Dec 23 does the same for
-// the Q13 batch (the-seed-first-five).
+// the Q13 batch (the-seed-first-five). Dec 24 continues it once more with the
+// Q15 batch essay (five-jobs-nobody-owned), also in the owner fragment.
 // Rendered at /blog/<slug> with Article JSON-LD.
 //
 // Inline links: any paragraph, list item or intro may carry Markdown-style

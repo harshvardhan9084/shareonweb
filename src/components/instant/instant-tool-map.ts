@@ -113,6 +113,11 @@ import { HeartRateZonesTool } from '@/components/instant/heart-rate-tool'
 import { CashDenominationsTool } from '@/components/instant/cash-denominations-tool'
 import { ChmodTool } from '@/components/instant/chmod-tool'
 import { MoonPhaseTool } from '@/components/instant/moon-phase-tool'
+import { CurlToFetchTool } from '@/components/instant/curl-to-fetch-tool'
+import { DepreciationTool } from '@/components/instant/depreciation-tool'
+import { BreathingGuideTool } from '@/components/instant/breathing-guide-tool'
+import { NoiseGeneratorTool } from '@/components/instant/noise-generator-tool'
+import { ShoeSizeTool } from '@/components/instant/shoe-size-tool'
 import { DuplicateFinderTool } from '@/components/instant/duplicate-finder-tool'
 import { CitationTool } from '@/components/instant/citation-tool'
 import { ApiTesterTool } from '@/components/instant/api-tester-tool'
@@ -517,5 +522,11 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'cash-denominations': CashDenominationsTool,
   'chmod-calculator': ChmodTool,
   'moon-phase': MoonPhaseTool,
+  // Q15 — the broader-thinking five, third count.
+  'curl-to-fetch': CurlToFetchTool,
+  depreciation: DepreciationTool,
+  'breathing-guide': BreathingGuideTool,
+  'noise-generator': NoiseGeneratorTool,
+  'shoe-size': ShoeSizeTool,
 }
 
