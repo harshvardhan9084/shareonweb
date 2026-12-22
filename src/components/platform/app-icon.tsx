@@ -4,6 +4,7 @@
 
 import { cn } from '@/lib/utils'
 import {
+  AppWindow,
   Archive,
   ArrowRightLeft,
   AudioLines,
@@ -90,6 +91,7 @@ import {
   Network,
   NotebookPen,
   Paintbrush,
+  PaintRoller,
   Palette,
   Percent,
   Phone,
@@ -133,6 +135,7 @@ import {
   Waves,
   Waypoints,
   Webcam,
+  Weight,
   Wind,
   Zap,
   ClipboardList,
@@ -268,6 +271,10 @@ const ICON_MAP: Record<string, LucideIcon> = {
   // Q15 — the command translation and the breath clock.
   'arrow-right-left': ArrowRightLeft,
   wind: Wind,
+  // Q16 — the agent string teardown, the courier's weight, the paint math.
+  'app-window': AppWindow,
+  weight: Weight,
+  'paint-roller': PaintRoller,
   'book-marked': BookMarked,
   'send-horizontal': SendHorizontal,
   database: Database,

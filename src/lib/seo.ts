@@ -48,6 +48,10 @@ import {
   Q15_SEO_TITLES,
   Q15_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/q15'
+import {
+  Q16_SEO_TITLES,
+  Q16_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q16'
 
 export interface Faq {
   q: string
@@ -290,6 +294,9 @@ const SEO_TITLES: Record<string, string> = {
 
   // Q15 — the broader-thinking five, third count, same fragment discipline.
   ...Q15_SEO_TITLES,
+
+  // Q16 — the broader-thinking five, fourth count, same fragment discipline.
+  ...Q16_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -721,6 +728,9 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
 
   // Q15 — same fragment discipline.
   ...Q15_SEO_DESCRIPTIONS,
+
+  // Q16 — same fragment discipline.
+  ...Q16_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -4992,6 +5002,99 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'What if my foot length falls between two rows?',
       a: 'Both rows show, and the chart\u2019s own rule is printed: round up \u2014 the fitters\u2019 rule. Brands vary by up to half a size around any chart, so the brand\u2019s own table wins over any generic one; this page gets you the right neighborhood.',
+    },
+  ],
+
+  // ---- Q16 batch FAQs (the radio spelling, the agent string teardown, the
+  // courier's weight, the paint math, the tire decode) ----
+  'nato-alphabet': [
+    {
+      q: 'Which alphabet is this \u2014 NATO or ICAO?',
+      a: 'The same one: the spelling alphabet ICAO published and NATO adopted, Alfa through Zulu. The spellings are the official ones \u2014 Alfa with one F and Juliett with two T \u2014 left uncorrected because correcting them would produce non-standard spellings.',
+    },
+    {
+      q: 'Why did my punctuation pass through unchanged?',
+      a: 'The alphabet names letters and digits only; symbols have no code words, so they pass through visibly with a count rather than disappearing silently \u2014 a speller that eats characters would lie about what got transmitted.',
+    },
+    {
+      q: 'Can it read received code words back?',
+      a: 'Yes \u2014 flip to Read mode and paste the words; each is matched case-insensitively against the code-word table (X-ray\u2019s hyphen is tolerated), and anything that is not a code word is reported, never guessed.',
+    },
+    {
+      q: 'Is my text sent anywhere?',
+      a: 'No \u2014 the spelling is two static lookup tables and a character walk computed per keystroke in this tab, with no network code. Nothing is stored; reload clears the panel.',
+    },
+  ],
+  'user-agent-reader': [
+    {
+      q: 'Which browser does my string name?',
+      a: 'The parser reads the tokens in the order browsers emit them \u2014 Edg, OPR and SamsungBrowser before Chrome, because Chromium descendants carry the Chrome token too. Press \u201cRead this browser\u2019s own string\u201d and this browser\u2019s claim fills the panel.',
+    },
+    {
+      q: 'Why does Windows NT 10.0 say \u201cWindows 10 or 11\u201d?',
+      a: 'Because the UA string genuinely cannot tell them apart \u2014 Microsoft froze the platform token at NT 10.0 for both, so an honest reader prints the ambiguity instead of guessing.',
+    },
+    {
+      q: 'Can these numbers be trusted?',
+      a: 'As claims, always; as facts, never. The string is self-reported, spoofing it is one line of code, and modern Chrome freezes minor versions by design. The caveats panel ships with every result for exactly that reason.',
+    },
+    {
+      q: 'Does the reader send the string anywhere?',
+      a: 'No \u2014 the paste is parsed as text per keystroke in this tab with no network code, and the read-your-browser button reads navigator.userAgent locally. Nothing is stored; reload clears the paste.',
+    },
+  ],
+  'chargeable-weight': [
+    {
+      q: 'Which divisor should I pick?',
+      a: 'The one your courier prints on its rate card \u2014 5000 is the widely used default and 6000 the other one you meet constantly, with 4500 and 7000 serving some express and economy services. The divisor is courier policy, not physics, so the page makes it a named choice and prints it in the formula.',
+    },
+    {
+      q: 'What does \u201cthe space governs\u201d mean?',
+      a: 'Couriers bill on the larger of the actual weight and the volumetric weight \u2014 light but bulky parcels pay for the room they take. The summary names which side won and prints both figures, so the governing number is checkable rather than trusted.',
+    },
+    {
+      q: 'Why is there a rounded and an exact figure?',
+      a: 'Couriers commonly round the chargeable weight up to the next half-kilo. The exact figure and the rounded one sit beside each other, the rounding is shown rather than hidden, and the switch applies or removes it \u2014 because a rounding that hides its remainder is just a smaller lie.',
+    },
+    {
+      q: 'Does it compute my shipping cost?',
+      a: 'No \u2014 it computes the weight the courier bills on, the number every other charge multiplies. Fuel surcharges, zone rates and minimums are your courier\u2019s own arithmetic; this page takes centimetres and kilograms and does not pretend to know them.',
+    },
+  ],
+  'paint-coverage': [
+    {
+      q: 'How much paint does a room need?',
+      a: 'The wall area (2 \u00d7 (L + W) \u00d7 H) minus the doors and windows, multiplied by the coats, divided by the coverage per litre, times the wastage margin \u2014 every step printed beside its number so the litres are checkable rather than trusted.',
+    },
+    {
+      q: 'Where do the door and window areas come from?',
+      a: 'Stated constants the page prints: a door at 2.0 \u00d7 0.9 m (1.8 m\u00b2) and a window at 1.2 \u00d7 1.2 m (1.44 m\u00b2), so the subtraction is visible rather than a guess. Your actual openings win \u2014 count what the room has.',
+    },
+    {
+      q: 'What coverage should I type?',
+      a: 'The figure on your tin if it differs from the default. 10 m\u00b2 per litre is a common emulsion default, but coverage depends on the paint, the surface, the roller and whether you are changing colour \u2014 the tin\u2019s number wins over any default this page carries.',
+    },
+    {
+      q: 'Why does it suggest more litres than the exact need?',
+      a: 'Paint is bought in tins, not millilitres. The can mix covers the need from 10, 4 and 1 litre cans, and the over-purchase is named as a number \u2014 the smallest-over purchase, stated rather than smoothed over.',
+    },
+  ],
+  'tire-size': [
+    {
+      q: 'What do the numbers on a sidewall mean?',
+      a: 'In 205/55R16, the 205 is the tread width in millimetres, the 55 is the aspect ratio (the sidewall is 55% of the width) and the 16 is the rim diameter in inches. The decode prints the sidewall height, overall diameter, circumference and revolutions per kilometre, each with its formula.',
+    },
+    {
+      q: 'Will a different tire change my speedometer?',
+      a: 'Any diameter change does, and the comparison prints it: at the speed you set, the true speed prints beside the indicated one, with the error in km/h and percent \u2014 taller tires make the speedometer under-read, shorter ones over-read.',
+    },
+    {
+      q: 'What is the \u00b13% figure?',
+      a: 'A rule of thumb drivers use for acceptable diameter differences, labeled on the page as exactly that \u2014 not law. Your vehicle\u2019s manual, the load the tire must carry and the wheel-arch clearance are checks no formula settles.',
+    },
+    {
+      q: 'Why is the load index ignored?',
+      a: 'It is a separate stamp on the sidewall \u2014 the weight the tire can carry \u2014 and scoring it is a different job from decoding geometry. The parser sets the suffix aside and says so in a note rather than pretending to score it.',
     },
   ],
 }

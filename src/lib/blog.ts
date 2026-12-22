@@ -14,10 +14,13 @@
 // the-image-pile-problem, the-developer-bench and q7-the-thin-shelves, which
 // moved to the former tail (Dec 18, Dec 20 and Dec 21), and Dec 19 closes the
 // calendar through Dec 21 — every day from launch to Dec 21 carries a post.
-// Dec 22 continues the calendar with the Q12 batch essay (five-more-tools),
-// which lives at the end of the owner fragment, and Dec 23 does the same for
-// the Q13 batch (the-seed-first-five). Dec 24 continues it once more with the
-// Q15 batch essay (five-jobs-nobody-owned), also in the owner fragment.
+// The calendar then rolls forward one day per ship: Dec 22 carries the
+// sibling-project essay for Webdrifter (webdrifter-a-drift-game-in-a-browser-
+// tab, owner fragment), and the Q12, Q13 and Q15 batch essays moved one day
+// later in the same exchange (five-more-tools Dec 23, the-seed-first-five
+// Dec 24, five-jobs-nobody-owned Dec 25 — slugs unchanged, dates swapped).
+// Dec 26 continues it with the Q16 batch essay (the-fourth-five), also in the
+// owner fragment.
 // Rendered at /blog/<slug> with Article JSON-LD.
 //
 // Inline links: any paragraph, list item or intro may carry Markdown-style

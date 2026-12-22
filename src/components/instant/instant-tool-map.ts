@@ -118,6 +118,11 @@ import { DepreciationTool } from '@/components/instant/depreciation-tool'
 import { BreathingGuideTool } from '@/components/instant/breathing-guide-tool'
 import { NoiseGeneratorTool } from '@/components/instant/noise-generator-tool'
 import { ShoeSizeTool } from '@/components/instant/shoe-size-tool'
+import { NatoAlphabetTool } from '@/components/instant/nato-alphabet-tool'
+import { UserAgentReaderTool } from '@/components/instant/user-agent-reader-tool'
+import { ChargeableWeightTool } from '@/components/instant/chargeable-weight-tool'
+import { PaintCoverageTool } from '@/components/instant/paint-coverage-tool'
+import { TireSizeTool } from '@/components/instant/tire-size-tool'
 import { DuplicateFinderTool } from '@/components/instant/duplicate-finder-tool'
 import { CitationTool } from '@/components/instant/citation-tool'
 import { ApiTesterTool } from '@/components/instant/api-tester-tool'
@@ -528,5 +533,11 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'breathing-guide': BreathingGuideTool,
   'noise-generator': NoiseGeneratorTool,
   'shoe-size': ShoeSizeTool,
+  // Q16 — the broader-thinking five, fourth count.
+  'nato-alphabet': NatoAlphabetTool,
+  'user-agent-reader': UserAgentReaderTool,
+  'chargeable-weight': ChargeableWeightTool,
+  'paint-coverage': PaintCoverageTool,
+  'tire-size': TireSizeTool,
 }
 

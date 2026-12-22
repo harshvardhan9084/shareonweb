@@ -40,6 +40,13 @@ export const OWNER_LINKS: OwnerLink[] = [
       'I made Strip for the five-minute boredom window: an endless strip of tiny browser games — you scroll, a game shows up, you play for half a minute, you scroll again. Nothing to download, nothing to sign up for.',
   },
   {
+    url: 'https://harshvardhan9084.github.io/webdrifter',
+    label: 'Webdrifter',
+    kind: 'project',
+    description:
+      'A procedural open-world drift game I built that runs entirely in a browser tab — Three.js and TypeScript, mobile-first, installable as a PWA. Pacejka tire physics on a 120 Hz fixed-step simulation, drift scoring, a tuning garage, a photo mode and a physics regression gate that runs before every commit. No download, no account: the tab is the console.',
+  },
+  {
     url: 'https://github.com/harshvardhan9084/aktu-syllabus',
     label: 'AKTU Syllabus Data API',
     kind: 'project',

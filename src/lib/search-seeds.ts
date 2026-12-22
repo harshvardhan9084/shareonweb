@@ -72,6 +72,12 @@ const CURATED: string[] = [
   'box breathing', '4-7-8 breathing', 'breathing exercise',
   'white noise', 'pink noise', 'brown noise',
   'shoe size conversion', 'us to uk shoe size', 'shoe size chart',
+  'nato phonetic alphabet', 'phonetic alphabet', 'alfa bravo charlie',
+  'user agent parser', 'user agent lookup', 'what is my user agent',
+  'chargeable weight', 'volumetric weight', 'courier weight calculator',
+  'paint calculator', 'paint coverage', 'how much paint do i need',
+  'tire size calculator', 'tyre size comparison', 'speedometer error',
+  'volumetric weight courier', 'dimensional weight',
 ]
 
 export function slugifyQuery(q: string): string {

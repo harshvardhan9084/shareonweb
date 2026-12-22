@@ -343,6 +343,33 @@ const CARDS = [
     title: 'Shoe Size Converter',
     desc: 'US, UK, EU and foot length side by side, men and women — one chart printed openly, the round-up rule stated.',
   },
+
+  // ---- Q16 — the broader-thinking five, fourth count ----
+  {
+    id: 'nato-alphabet',
+    title: 'NATO Phonetic Speller',
+    desc: 'Spell text the way radio operators do — Alfa, Bravo, Charlie — and read code words back. The official ICAO spellings, in this tab.',
+  },
+  {
+    id: 'user-agent-reader',
+    title: 'User Agent Reader',
+    desc: 'Paste a user-agent string and read what it claims — browser, engine, OS, device — with the caveats stated on the page.',
+  },
+  {
+    id: 'chargeable-weight',
+    title: 'Chargeable Weight Calculator',
+    desc: 'Volumetric beside actual, the divisor named in the formula, the half-kilo round-up shown as the convention it is.',
+  },
+  {
+    id: 'paint-coverage',
+    title: 'Paint Coverage Calculator',
+    desc: 'Walls minus openings, times coats, over coverage — litres and a can mix printed with every step of the arithmetic.',
+  },
+  {
+    id: 'tire-size',
+    title: 'Tire Size Calculator',
+    desc: 'Decode 205/55R16 into sidewall, diameter and revs per km, then read the speedometer error as a number.',
+  },
 ]
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')

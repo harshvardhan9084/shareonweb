@@ -301,7 +301,7 @@ export const ownerPosts: BlogPost[] = [
     title: 'Five more tools on the shelves',
     description:
       'A contrast checker the search box was already asking for, a bill splitter that confesses its rounding, the CGPA conversion AKTU students actually need, an SIP projection that prints its assumptions, and a URL bench.',
-    date: '2026-12-22',
+    date: '2026-12-23',
     readingMinutes: 6,
     intro:
       'Every few weeks I walk the shelves and ask one question: which real jobs does this catalog still answer only partially? This round the walk produced five tools, and the list started with an embarrassment: the search page has carried the seed \u201ccontrast checker\u201d for weeks, seeding pages about a tool I had never built. That mismatch is the kind of thing a catalog should fix in the direction of the person typing, not the inventory, so five tools went up in one batch. All five are instant, all five compute in your tab, and none of them keeps a localStorage key \u2014 reload resets every panel, which for these jobs is the honest default: the numbers belong to the moment they were asked in.',
@@ -349,7 +349,7 @@ export const ownerPosts: BlogPost[] = [
     title: 'Five tools the search box was already asking for',
     description:
       'A GST calculator the seed list had been waiting for, a subtitle clock, a transcriber with one stated trip, campaign links that refuse to double-tag, and the sun\u2019s schedule computed from the published equations.',
-    date: '2026-12-23',
+    date: '2026-12-24',
     readingMinutes: 7,
     intro:
       'This round of the shelf walk started in an unusual place: my own search seed list. It is a list of the words people actually type, and it turned out to be a mirror with a smudge \u2014 the seed \u201cgst calculator\u201d had been sitting in it for weeks, generating honest-looking search pages about a tool I had never built. That mismatch is the same embarrassment last round\u2019s contrast checker fixed, and once I saw one, I looked for the others. Five tools went up, every one of them dedup-checked against the full catalog before a line was written, and four candidate ideas were rejected in the same pass because the catalog already answered them \u2014 an age calculator (Date Math Studio does it), a metronome (Sound Tools has one), a list cleaner (Text Tools already sorts and dedupes lines) and PDF merge/split (PDF Toolkit\u2019s whole job). Derived, not duplicated, or not shipped at all. Four of the five compute entirely in your tab and keep no localStorage key; the fifth makes one stated trip, and its page names it before you take it.',
@@ -397,7 +397,7 @@ export const ownerPosts: BlogPost[] = [
     title: 'Five jobs nobody owned',
     description:
       'A curl command that becomes a fetch call, a depreciation schedule that refuses to cross salvage, a breath pattern paced on timestamps, noise synthesized from arithmetic, and a shoe chart printed in full.',
-    date: '2026-12-24',
+    date: '2026-12-25',
     readingMinutes: 7,
     intro:
       'This round of the shelf walk went back to the older method: read every shelf, name the jobs, and check each candidate against the full catalog before a line is written \u2014 the walk Q12 and Q14 ran. Five candidate ideas died in the pass because the catalog already answered them, and I would rather tell you that than pretend the shelves were empty: a macro-split calorie calculator (Body Metrics Studio already extends its TDEE into maintain, mild-loss and gain targets), an overtime-pay calculator (Salary Converter applies the multiplier and prints the pipeline), a tip calculator (Bill Split & Tip owns it, rounding argument included), a pregnancy countdown (the Due Date Estimator runs Naegele\u2019s rule with the cycle adjustment) and a workout-interval timer (Timer Studio\u2019s tabata mode is that, on clocks that do not drift). What survived were five jobs nobody owned, and the interesting part is why each one was empty \u2014 the unit converter correctly refuses shoe charts because a size is a convention, not a unit; the API tester sends requests but nothing on the bench reads the command text; the tone generator makes pure tones, not the colored noise. All five run entirely in your tab and keep no localStorage key \u2014 reload resets every panel, which for these jobs is the honest default.',
@@ -436,6 +436,90 @@ export const ownerPosts: BlogPost[] = [
         heading: 'Where they sit',
         paragraphs: [
           'The catalog is now 254 tools: the developer bench carries twenty-four with the command translation, the business shelf fourteen with the asset schedule, the everyday shelf fifteen with the breath clock, the audio shelf thirteen with the colored noise, and the converters shelf eleven with the size chart. Every one runs in your tab, uploads nothing, and keeps no key on your disk \u2014 the same gate every tool on [the developer bench](/themes/developer) and [the converters shelf](/themes/converters) passes. The og generator learned an --only flag for this round, so a batch renders its own five cards without re-rendering the whole catalog. If the job you came for is still missing, [tell me](/feature-request); the walks keep finding the shelves that way.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'webdrifter-a-drift-game-in-a-browser-tab',
+    title: 'Webdrifter: an open world that lives in a browser tab',
+    description:
+      'A procedural open-world drift game built with Three.js and TypeScript, mobile-first, installable as a PWA — Pacejka tire physics on a 120 Hz fixed step, drift scoring, a tuning garage and a photo mode.',
+    date: '2026-12-22',
+    readingMinutes: 6,
+    intro:
+      'The sibling-project essays keep a rhythm on this calendar — Strip, Repeat Rank, Web Scope, the LLM API Playground — and this one is the loudest of the family: [Webdrifter](https://harshvardhan9084.github.io/webdrifter), a procedural open-world drift game that runs in a browser tab. There is no landing page in front of it, nothing to download, nothing to sign: the address opens onto the game itself, a boot screen says TOUCH · TAP TO START, and a moment later there is a road under you that nobody drew in advance. I built it with Three.js and TypeScript as a PWA — installable, fullscreen, and honest about what it is: the game is the site.',
+    sections: [
+      {
+        heading: 'The physics is non-negotiable, and the repo says so',
+        paragraphs: [
+          'The part I care about most is the part you cannot see: the tires. Webdrifter runs a Pacejka tire model with friction-circle coupling — the same family of equations the vehicle-dynamics people use — on a 120 Hz fixed-step simulation, with per-surface grip, so the car slides differently on different ground and drifting is something the math does rather than something an animation pretends. The repo carries that conviction in its own words: “Physics is non-negotiable: run npm run phystest before any commit” — a regression gate of twelve checks over the tire and suspension model that stands between any change and the code that ships. A game that lies about its physics is still fun for an afternoon; a game that is honest about its physics is fun for months, and the gate is how it stays honest.',
+        ],
+      },
+      {
+        heading: 'Phone-first, rotated if it must be',
+        paragraphs: [
+          'The game is mobile-first, and it takes a position most browser games dodge: on a portrait device the whole game rotates 90 degrees, slowroads-style, so the landscape view is always there and nothing squashes. Controls come in both dialects — touch on a phone, and on a keyboard WASD drives, Space drifts, Enter starts — with throttle, brake, steering, handbrake, gears, camera cycling, reset and a photo mode reachable either way. The settings panel runs deep because it should: quality presets, render scale, shadows, draw distance, terrain mesh, bloom, film grain, a day cycle with a time-of-day dial, speed units in KMH or MPH, auto gearbox, drift assists, countersteer help — and a graphics dial that runs from “nearly off” to near-cinematic, calibrated for the device it meets.',
+        ],
+      },
+      {
+        heading: 'The garage, the map and the photograph',
+        paragraphs: [
+          'Between runs there is a garage: tire grip, brake bias, steer angle, speed-sensitive steering, engine power, paint, front and rear springs, diff lock and AWD — a tuning sheet with real levers, not sliders that lie. The map teleports you anywhere the procedural world generated, and a drift circuit runs a lap timer when you enter it. When the run is worth keeping, photo mode orbits and zooms with drag and pinch and saves the snap. Drift scoring sits under all of it: chain angle and speed into points, lose the drift and the HUD says DRIFT LOST the way a good referee does — immediately, and without mercy.',
+        ],
+      },
+      {
+        heading: 'Why a drift game, and why in a tab',
+        paragraphs: [
+          'Because the browser has become a console and most people have not noticed yet. No download, no account, no store gate: the world generates, the engine starts, and the tab is the machine — the same conviction that runs this site, pointed at something with wheels. Settings and best scores persist in that browser’s own local storage on the game’s own domain (webdrifter.settings.v1 and friends), kept on the device, never synced — the same privacy posture ShareOnWeb publishes for its tools. If you want ten minutes of sideways before dinner, [open Webdrifter](https://harshvardhan9084.github.io/webdrifter) in a new tab; if you want the quieter side of the family, [Strip](/blog/strip-an-endless-strip-of-tiny-games) is the half-minute-games shelf, and the tools here remain the day job.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'the-fourth-five',
+    title: 'The fourth five: jobs the shelves still lacked',
+    description:
+      'A radio speller for the ICAO alphabet, a user-agent string torn down honestly, the courier’s chargeable weight, the paint a room needs, and the tire size decoded with its speedometer error.',
+    date: '2026-12-26',
+    readingMinutes: 7,
+    intro:
+      'The fourth round of the shelf walk — the same method every time: read every shelf, name the jobs, and check each candidate against the full catalog before a line is written. Five candidate ideas died in the pass because the catalog already answered them, and I would rather tell you that than pretend the shelves were empty: a pomodoro timer (Timer Studio already runs work/short/long phase cycling on clocks that do not drift), a dice-and-coin set (Random Picker Studio owns coin flips, dice from d4 to d20 and custom, on crypto randomness), a currency converter (it needs live rates, and rates on a zero-network page go stale — the honest version of that job cannot exist here, so it stays refused rather than faked), a compound-interest projection (SIP & Compound Growth already runs lumpsum plus monthly compounding with the year-by-year table) and a days-until countdown (Date Math Studio owns date differences in both directions). What survived were five jobs nobody owned, and the interesting part is why each one was empty — Morse is Morse, not the radio alphabet; Device Test reads your own device live, but nothing on the bench reads a string you paste; the business shelf bills time and money but not volumetric mass. All five run entirely in your tab and keep no localStorage key — reload resets every panel, which for these jobs is the honest default.',
+    sections: [
+      {
+        heading: 'The spelling the radio uses',
+        paragraphs: [
+          '[NATO Phonetic Speller](/nato-alphabet) translates text into the ICAO/NATO spelling alphabet and back. The forward pass walks your text word by word — A becomes Alfa, digits become Zero through Nine, and anything unmapped passes through visibly with a count, because a speller that eats symbols is a speller you cannot trust over a bad line. The reverse pass parses pasted code words case-insensitively and punctuation-tolerantly, so a callsign you received goes back to text in one step. The spellings are the official ones and the page leaves them that way: Alfa with one F and Juliett with two T are the standard’s own spellings, not typos, and the digit table carries the radio pronunciations — Wun, Too, Tree, Fower, Fife, Ait, Nin-er — beside the plain words, because the pronunciation guide is part of the standard, not decoration.',
+        ],
+      },
+      {
+        heading: 'The string that lies politely',
+        paragraphs: [
+          '[User Agent Reader](/user-agent-reader) takes the string server logs are full of and reads it into its claims, one row per part: browser and version, engine, OS and device class. The parser walks the tokens in the order browsers emit them — Edg, OPR and SamsungBrowser before Chrome, because the Chromium descendants carry the Chrome token too — and the honest corners are stated where they land: Windows NT 10.0 prints as Windows 10 or 11, because the string genuinely cannot tell them apart. The caveats render as a panel, not a footnote: a user-agent string is a self-reported claim, spoofed in one line of code; modern Chrome freezes the minor versions, so the numbers are coarse by design; client hints are the modern replacement. It belongs on [the developer bench](/blog/the-developer-bench), next to the other paste-inspect-move-on tools.',
+        ],
+      },
+      {
+        heading: 'The weight the courier bills on',
+        paragraphs: [
+          '[Chargeable Weight Calculator](/chargeable-weight) computes the number a courier actually bills on — the larger of what a parcel weighs and what the space it occupies weighs on paper. Volumetric weight comes out as (L × W × H) ÷ divisor with the formula printed beside the result, and the divisor is a choice, not an assumption: 5000 is the widely used default, 6000 the other one you meet constantly, 4500 and 7000 serve some express and economy services, and a custom field covers whatever your carrier printed — because the divisor is courier policy, not physics, and a calculator that hides the one it used is quoting a fiction. The governing weight is shown both ways, the half-kilo round-up sits beside the exact figure with a switch that applies it, and the shipment total multiplies the pieces. What the page refuses to invent: fuel surcharges, zone rates, minimums — your courier’s own table wins.',
+        ],
+      },
+      {
+        heading: 'The litres the room needs',
+        paragraphs: [
+          '[Paint Coverage Calculator](/paint-coverage) answers the question the paint aisle actually asks. The room’s dimensions give the wall area (2 × (L + W) × H, printed), doors and windows subtract at areas the page states rather than guesses — a door at 2.0 × 0.9 metres, a window at 1.2 × 1.2 — the ceiling joins optionally, coats multiply because a second coat is a doubling of the job and not a rounding error, and the coverage per litre defaults to 10 m² with the honesty printed beside it: the figure on the tin wins over any default. A wastage margin covers the tray and the drag every real job has, and the result prints twice — litres needed, and a can mix from 10, 4 and 1 litre tins with the smallest-over purchase named as such, because paint is bought in cans, not millilitres.',
+        ],
+      },
+      {
+        heading: 'The sidewall, decoded',
+        paragraphs: [
+          '[Tire Size Calculator](/tire-size) reads the size printed on a sidewall and turns it into the geometry it encodes: 205/55R16 becomes sidewall height (width × aspect ÷ 100), overall diameter (rim × 25.4 plus two sidewalls), circumference and revolutions per kilometre, every formula shown beside its result. The comparison is the reason the page exists: stock beside candidate lands the diameter delta in millimetres and percent, and the speedometer consequence at whatever speed you enter — a taller tire makes the speedometer under-read, the true speed prints beside the indicated one, the error in km/h and percent. The ±3% guidance prints with its nature labeled: a rule of thumb, not law — the manual, the load and the wheel-arch clearance are checks no formula settles.',
+        ],
+      },
+      {
+        heading: 'Where they sit',
+        paragraphs: [
+          'The catalog is now 259 tools: the text shelf carries twenty with the radio spelling, the developer bench twenty-five with the agent string teardown, the business shelf fifteen with the courier’s weight, the everyday shelf sixteen with the paint math, and the converters shelf twelve with the tire decode. Every one runs in your tab, uploads nothing, and keeps no key on your disk — the same gate every tool on [the text shelf](/themes/text) and [the converters shelf](/themes/converters) passes. If the job you came for is still missing, [tell me](/feature-request); the walks keep finding the shelves that way.',
         ],
       },
     ],
