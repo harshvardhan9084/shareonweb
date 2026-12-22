@@ -36,6 +36,10 @@ import {
   Q12_SEO_TITLES,
   Q12_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/q12'
+import {
+  Q13_SEO_TITLES,
+  Q13_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q13'
 
 export interface Faq {
   q: string
@@ -269,6 +273,9 @@ const SEO_TITLES: Record<string, string> = {
 
   // Q12 — the broader-thinking five, same fragment discipline.
   ...Q12_SEO_TITLES,
+
+  // Q13 — the seed-first five, same fragment discipline.
+  ...Q13_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -691,6 +698,9 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
 
   // Q12 — same fragment discipline.
   ...Q12_SEO_DESCRIPTIONS,
+
+  // Q13 — same fragment discipline.
+  ...Q13_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -4687,6 +4697,98 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'Can I edit the parameters and rebuild the URL?',
       a: 'Yes, in both directions: add, edit or remove a parameter and the URL rebuilds live with correct percent-encoding. The rebuilt URL is checked the same way as a pasted one, so a broken rebuild is refused with the reason named rather than shown as valid.',
+    },
+  ],
+
+  // ------------------------------------------------------------- Q13
+  'gst-calculator': [
+    {
+      q: 'How does removing GST from a final price work?',
+      a: 'The tax is already inside the total, so subtracting a percent of the total answers the wrong question. Remove mode divides the total by the multiplier (1 + rate/100) to get the base, then reports the difference as the tax \u2014 the same division an accountant runs, printed with its multiplier so it stays checkable.',
+    },
+    {
+      q: 'Where are CGST, SGST and IGST on the page?',
+      a: 'Under the split switch: intra-state shows the tax as two equal CGST and SGST halves; inter-state shows IGST as the whole. The document tools on the business shelf carry one tax line per sheet by design \u2014 this page is where the split math lives.',
+    },
+    {
+      q: 'Does it work for VAT or other taxes?',
+      a: 'Yes. The fields are rate and price \u2014 nothing is GST-specific except the slab presets, and the amounts are plain numbers with no currency symbol. Any tax that is a flat percent of the base works, at whatever rate you type.',
+    },
+    {
+      q: 'Are the slab presets always current?',
+      a: 'They are the common GST slabs as of writing, and tax policy moves. The custom field takes any rate from 0 to 100, and the rate on your own invoice always wins \u2014 this is arithmetic at the rate you type, not filing advice.',
+    },
+  ],
+  'subtitle-shift': [
+    {
+      q: 'What is the difference between shifting and scaling?',
+      a: 'Shift moves every cue by a fixed offset \u2014 the subtitles work but start three seconds too early. Scale multiplies every timestamp by a factor \u2014 the subtitles fit a different playback speed or frame rate. The two compose: both fields apply to every cue.',
+    },
+    {
+      q: 'How do I fix subtitles for a video that was sped up or converted between frame rates?',
+      a: 'Use the factor field. A video re-encoded 25% faster takes 1.25; a 23.976 fps subtitle applied to a 25 fps video takes 25/23.976 \u2014 the fraction form is accepted, so you can type the two frame rates directly and read the exact factor you used.',
+    },
+    {
+      q: 'What happens to cues that would start before zero?',
+      a: 'They are clamped to 00:00:00 and named in the warnings block \u2014 cue numbers listed, nothing hidden. A negative shift on a file whose first cues sit near zero is exactly where this matters, and the warnings are how the result stays auditable.',
+    },
+    {
+      q: 'Does it convert SRT to VTT?',
+      a: 'Yes, in either direction, as an output choice rather than a side effect: SRT gets comma milliseconds and sequential numbers, WebVTT gets the dot form and the WEBVTT header. VTT-only cue settings (position, alignment) are kept for VTT output and named as dropped when the target is SRT, which has no settings field.',
+    },
+  ],
+  transcribe: [
+    {
+      q: 'Where does my audio go when I run this?',
+      a: 'To ShareOnWeb\u2019s AI gateway for the one run you approved, and nowhere else \u2014 no server copy, no log with the content. The consent checkbox asks before every visit\u2019s first run and is never remembered; the audio and the transcript live in the tab and clear on reload.',
+    },
+    {
+      q: 'How is this different from Voice Notes?',
+      a: 'Voice Notes listens live through the browser\u2019s own speech engine, which stops at Chromium and at a live microphone. This page takes a file that already exists \u2014 a lecture recording, an interview, a meeting export \u2014 and runs it through the gateway\u2019s speech model, which works on any modern browser and reads the room, not your mic.',
+    },
+    {
+      q: 'What formats and sizes does it take?',
+      a: 'WAV, MP3, M4A, OGG, FLAC, AAC and WebM, up to 8 MB \u2014 the ceiling is named on the page and enforced before anything is read or sent. Longer or larger files need trimming first; clean speech transcribes better than heavy noise or overlapping voices, which is a fact about the job.',
+    },
+    {
+      q: 'Does the transcript have timestamps or speaker labels?',
+      a: 'No \u2014 it is plain text as the model heard it, to read, copy or download as a .txt file. The model follows the recording\u2019s language; its accuracy is the accuracy you get, and reading the transcript once before trusting it is part of the job.',
+    },
+  ],
+  'utm-builder': [
+    {
+      q: 'Which UTM parameters does it build?',
+      a: 'The five analytics fields: utm_source and utm_medium (the two that make attribution meaningful \u2014 the page warns when either is missing), utm_campaign, and the optional utm_term and utm_content. Presets cover common sources and mediums; every field takes free text.',
+    },
+    {
+      q: 'What happens if my base URL already has utm parameters?',
+      a: 'They are flagged, counted and listed above the form, and the rebuild replaces them instead of stacking a second set \u2014 a URL with two utm_source values tracks nothing reliably, so the honest rebuild is one that cannot double-tag.',
+    },
+    {
+      q: 'How does the parse-back check work?',
+      a: 'Paste any existing campaign link into the check field and its utm_* values fill the fields above, so a link built elsewhere can be verified or edited. The teardown is the browser\u2019s own URL API \u2014 the same engine the URL Parser bench runs, scoped to the tagging.',
+    },
+    {
+      q: 'Does the built URL actually track anything?',
+      a: 'Only if the analytics platform on the other side reads the utm_* parameters \u2014 the tags ride on the URL you already publish, and nothing is registered anywhere on this page. The parameter table shows every value as encoded and decoded, so what you copy is what the platform sees.',
+    },
+  ],
+  'sun-times': [
+    {
+      q: 'How accurate are the times?',
+      a: 'The published NOAA solar equations run with one refinement pass, honest to a minute or two of the almanac values \u2014 fine for planning a day, not for surveying. The golden-hour windows use the +6\u00b0 altitude rule of thumb and are labeled as the approximation they are.',
+    },
+    {
+      q: 'Why are there two time columns?',
+      a: 'The left column reads UTC, the right reads your device\u2019s timezone. The sun does not care about zones, so for a place far from you the UTC column is the ground truth \u2014 read it and convert once. The convention is stated on the panel rather than buried.',
+    },
+    {
+      q: 'What does it show inside the polar circles?',
+      a: 'The truth, which is the part most calculators fake: on a summer Arctic day it reports that the sun does not set, in winter that it does not rise \u2014 the hour-angle equation has no solution for a horizon crossing, and printing a fabricated time would be a lie with a colon in it.',
+    },
+    {
+      q: 'Does the location button send my coordinates anywhere?',
+      a: 'No. It reads the device\u2019s GPS through a browser permission and fills the two fields, and the computation happens in this tab with no network call at all \u2014 the whole page works offline, for any date the Gregorian calendar covers.',
     },
   ],
 }

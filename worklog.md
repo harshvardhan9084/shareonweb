@@ -3069,3 +3069,47 @@ thinking pass — five built scaffold-to-complete.
 - **Verified:** typecheck clean, lint clean, browser pass on all five tool
   pages + the new post (round trip below). OG cards regenerated via
   brand/build-og.mjs for the five new ids.
+
+## Round 60 — Q13: the seed-first five, and the 240 goal passes (239 → 244)
+
+The owner directive: add new tools scaffold-to-complete, with every idea
+dedup-checked against the catalog before it ships.
+
+- **Discovery from the seeds, dedup before writing.** The pass started from
+  the curated search-seed list: 'gst calculator' had been seeding /search
+  pages for a tool that never existed (the Q12 contrast-checker mismatch,
+  again), 'transcribe'/'speech to text' were answered only partially by live
+  dictation, and the subtitle-timing, campaign-link and sun-schedule jobs
+  were absent outright. Registry checks (bun script over getLiveApps())
+  confirmed all five candidate ids free. Four ideas were REJECTED as
+  duplicates in the same pass: age calculator (Date Math Studio computes age
+  in y/m/d), metronome (Sound Tools carries one), line list-cleaner (Text
+  Tools already sorts/dedupes/trims/reverses/numbers), PDF merge/split (PDF
+  Toolkit's job). Q12's rejection of a GST tool was re-examined and
+  overturned on evidence: the quotation tool's own copy refuses the
+  CGST/SGST split by design, so a price-level calculator printing the split
+  is derived-not-duplicated, and the document tools stay documents.
+- **The five, scaffold to complete.** q13.ts fragment (5 AppDefs + SEO
+  titles + descriptions), registry.ts spread, five components (gst-calculator,
+  subtitle-shift, transcribe, utm-builder, sun-times — four with zero
+  localStorage and zero network; transcribe carries serverAssisted + ai with
+  per-visit consent), instant-tool-map (5 static entries), seo.ts (20 FAQs),
+  app-icon (sunrise key added; receipt/captions/speech/link-2 reused per
+  house convention), search-seeds (+13 curated), README counts (headline,
+  theme table: ai 12, video 19, developer 22, calculators 21, everyday 13;
+  lanes 244/218/13/13), changelog Q13 entry (2026-12-22), blog batch essay
+  the-seed-first-five (Dec 23 — the R30 calendar continues), POST_TOOL_LINKS
+  for both batch essays (Q12's was missing — closed), privacy-core lane-two
+  claim synced to thirteen-models/twelve-trips, worklog this entry.
+- **The gateway grew its second audio task.** /api/ai/transcribe: guard
+  (audio/* mime, data-URL shape, 8 MB ceiling via base64DecodedBytes, before
+  any quota), the same limiter + single concurrency slot + refusal taxonomy
+  as tts-file, z-ai SDK asr (zai.audio.asr.create, file_base64), empty-answer
+  → AiUnavailableError, AI_MOCK path exercising the full route without the
+  speech service. taskPrompt narrowed to Exclude<'tts-file' | 'transcribe'>.
+- **Claims sync:** stat band derives (244 live / 218 zero-upload); llms.txt,
+  sitemaps, feeds derive from the registry; the 240 goal line is met and
+  passed — the catalog stands at 244 of the 240 it measured toward.
+- **Verified:** typecheck clean, lint clean, browser pass on all five tool
+  pages + /search/gst-calculator + the new post (round trip below). OG cards
+  regenerated via brand/build-og.mjs for the five new ids.

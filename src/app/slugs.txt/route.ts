@@ -73,7 +73,15 @@ export function GET() {
   // ---- tools (top-level slugs) ------------------------------------
   lines.push('# TOOLS — one slug per tool, the tool page everything links to')
   for (const app of APPS) {
-    const kind = app.kind === 'instant' ? 'on-device' : 'live session'
+    // The bracket tag names the data flow, not just the kind: an instant
+    // tool that makes one stated gateway stop says so here, the same honesty
+    // the tool's own page leads with.
+    const kind =
+      app.kind === 'instant'
+        ? app.serverAssisted
+          ? 'gateway-assisted'
+          : 'on-device'
+        : 'live session'
     const state = app.status === 'live' ? '' : ' (on the way)'
     lines.push(`/${app.id} — ${app.name}: ${app.tagline} [${kind}${state}]`)
   }

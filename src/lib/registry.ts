@@ -38,6 +38,7 @@ import { Q9_APPS } from '@/lib/registry-fragments/q9'
 import { Q10_APPS } from '@/lib/registry-fragments/q10'
 import { Q11_APPS } from '@/lib/registry-fragments/q11'
 import { Q12_APPS } from '@/lib/registry-fragments/q12'
+import { Q13_APPS } from '@/lib/registry-fragments/q13'
 
 // R29: search lives in @/lib/search-engine (TF-IDF cosine). This is a real
 // import cycle — search-engine reads APPS/getCategory back from here — which
@@ -5442,6 +5443,9 @@ export const APPS: AppDef[] = [
   // ---- Q12: the broader-thinking five — contrast, the bill, the CGPA
   // conversion, the SIP projection, the URL bench ----
   ...Q12_APPS,
+  // ---- Q13: the seed-first five — the GST bench, the subtitle clock, the
+  // transcriber, the campaign links, the sun's schedule ----
+  ...Q13_APPS,
 ]
 
 // ---------------------------------------------------------------------------

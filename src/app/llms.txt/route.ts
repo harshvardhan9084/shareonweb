@@ -34,6 +34,10 @@ export function GET() {
     (p) => `- [${p.title}](${SITE_URL}/blog/${p.slug}) (${p.date}): ${p.description}`,
   ).join('\n')
 
+  // The gateway count derives from the registry — the sentence below used to
+  // hardcode "nine" and went stale twice; the honest number is computed here.
+  const gatewayCount = getLiveApps().filter((a) => a.serverAssisted).length
+
   const body = `# ShareOnWeb
 
 ${SITE_URL}
@@ -42,7 +46,7 @@ Tagline: ${SITE_TAGLINE}
 
 > ${SITE_INVITE}
 
-The technical layer under that invitation: almost every instant tool computes entirely on the visitor's device; the nine AI gateway tools and the Open Graph previewer send one request to an AI provider or the ShareOnWeb server and store nothing — each tool's page states which kind it is (background removal also runs on-device, after a one-time model download, and optional caption translation in a session routes capped text through the server to a translation model). No accounts, no ads; live sessions move content directly between the browsers in the room, and the relay keeps room state for at most 24 hours. One independent developer, Harsh Vardhan (github.com/harshvardhan9084), builds and maintains all of it in the open; the full source is public. Anything missing is one request away at ${SITE_URL}/feature-request — the catalog is not limited to what exists today. Registry state as of this file's build date.
+The technical layer under that invitation: almost every instant tool computes entirely on the visitor's device; ${gatewayCount} AI-gateway tools (the text and audio lane, text-to-speech export, alt text and the link previewer among them) send one request to an AI provider or the ShareOnWeb server and store nothing — each tool's page states which kind it is (background removal also runs on-device, after a one-time model download, and optional caption translation in a session routes capped text through the server to a translation model). No accounts, no ads; live sessions move content directly between the browsers in the room, and the relay keeps room state for at most 24 hours. One independent developer, Harsh Vardhan (github.com/harshvardhan9084), builds and maintains all of it in the open; the full source is public. Anything missing is one request away at ${SITE_URL}/feature-request — the catalog is not limited to what exists today. Registry state as of this file's build date.
 
 ## About
 

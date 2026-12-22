@@ -103,6 +103,11 @@ import { BillSplitTool } from '@/components/instant/bill-split-tool'
 import { CgpaPercentageTool } from '@/components/instant/cgpa-percentage-tool'
 import { SipGrowthTool } from '@/components/instant/sip-growth-tool'
 import { UrlParserTool } from '@/components/instant/url-parser-tool'
+import { GstCalculatorTool } from '@/components/instant/gst-calculator-tool'
+import { SubtitleShiftTool } from '@/components/instant/subtitle-shift-tool'
+import { TranscribeTool } from '@/components/instant/transcribe-tool'
+import { UtmBuilderTool } from '@/components/instant/utm-builder-tool'
+import { SunTimesTool } from '@/components/instant/sun-times-tool'
 import { DuplicateFinderTool } from '@/components/instant/duplicate-finder-tool'
 import { CitationTool } from '@/components/instant/citation-tool'
 import { ApiTesterTool } from '@/components/instant/api-tester-tool'
@@ -496,5 +501,11 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'cgpa-percentage': CgpaPercentageTool,
   'sip-growth': SipGrowthTool,
   'url-parser': UrlParserTool,
+  // Q13 — the seed-first five.
+  'gst-calculator': GstCalculatorTool,
+  'subtitle-shift': SubtitleShiftTool,
+  transcribe: TranscribeTool,
+  'utm-builder': UtmBuilderTool,
+  'sun-times': SunTimesTool,
 }
 

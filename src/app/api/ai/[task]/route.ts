@@ -1,6 +1,6 @@
 // /api/ai/[task] — the AI tools' single gateway. Tasks: summarize, chat-doc,
 // email, meeting-notes, translate, grammar, flashcards, quiz, math, alt-text,
-// tts-file.
+// tts-file, transcribe.
 // Everything
 // the owner asked of this layer lives here or in the two libs it composes
 // (ai-limiter: layered rate limiting; ai-providers: the dual-key provider
@@ -28,8 +28,10 @@ const HISTORY_CAP = 6 // chat turns kept
 // provider pool in ai-providers.ts; 'alt-text' needs an image content part
 // and rides the vision mirror below — same env pool, same guarantees (see
 // its note). ai-providers.ts does not take image parts, and the route may
-// not edit that lib, so the mirror lives here.
-type GatewayTask = AiTask | 'alt-text' | 'tts-file'
+// not edit that lib, so the mirror lives here. 'tts-file' speaks and
+// 'transcribe' listen: audio tasks that never reach the text pool either —
+// each has its own block below, same guards, same limiter, same slot.
+type GatewayTask = AiTask | 'alt-text' | 'tts-file' | 'transcribe'
 
 const IMAGE_CAP_BYTES = 8_000_000 // honest ~8 MB ceiling on the decoded image
 
@@ -47,6 +49,8 @@ const MAX_TOKENS: Record<GatewayTask, number> = {
   // tts-file never reaches runAi (it speaks, it does not write) — the entry
   // exists only so the Record type stays total over the task union.
   'tts-file': 0,
+  // transcribe likewise never reaches runAi (it listens, it does not write).
+  transcribe: 0,
 }
 
 const TASKS: GatewayTask[] = [
@@ -61,6 +65,7 @@ const TASKS: GatewayTask[] = [
   'math',
   'alt-text',
   'tts-file',
+  'transcribe',
 ]
 
 function clientIp(req: NextRequest): string {
@@ -109,6 +114,12 @@ interface Body {
   // speaking-rate clamped to the service's 0.5-2.0 range.
   voice?: string
   speed?: number
+  // transcribe only. audio: a data URL ('data:audio/wav;base64,...') or raw
+  // base64; mime: the audio's type, always audio/* (guarded below). The
+  // bytes are forwarded to the speech service inside this one request and
+  // dropped when the response returns — nothing about them is logged or
+  // stored, the same rule alt-text's image rides under.
+  audio?: string
 }
 
 const SYSTEMS: Record<GatewayTask, string> = {
@@ -135,6 +146,9 @@ const SYSTEMS: Record<GatewayTask, string> = {
   // tts-file is audio, not text: it never reaches the provider pool, so its
   // system entry stays empty by the same total-type reasoning as MAX_TOKENS.
   'tts-file': '',
+  // transcribe is audio too: it listens rather than writes, so its system
+  // entry stays empty by the same total-type reasoning.
+  transcribe: '',
 }
 
 /* ------------------------------------------------------------------ */
@@ -477,7 +491,71 @@ async function runTtsTask(
   return { chunks, voice, speed }
 }
 
-function taskPrompt(task: Exclude<GatewayTask, 'tts-file'>, b: Body): string | null {
+/* ------------------------------------------------------------------ */
+/* transcribe — the gateway's second audio task                         */
+/*                                                                      */
+/* Audio comes in (data URL or raw base64), words come out. The speech  */
+/* service takes the bytes base64-encoded and returns plain text; no    */
+/* prompt template exists for this task, so the guard is the whole      */
+/* contract: the payload must be audio/* under the 8 MB ceiling, the    */
+/* same ceiling the alt-text image rides under, checked before any      */
+/* quota is consumed. Rules identical to the rest of the gateway: the   */
+/* limiter and the one concurrency slot apply, and nothing about the    */
+/* audio is logged or stored.                                           */
+/* ------------------------------------------------------------------ */
+
+/** transcribe's input guards — before any quota is consumed, each refusal
+ *  names exactly what to fix. Same { error, status } shape as the others. */
+function transcribeGuard(b: Body): { error: string; status: number } | null {
+  const audio = typeof b.audio === 'string' ? b.audio.trim() : ''
+  const mime = typeof b.mime === 'string' ? b.mime.trim().toLowerCase() : ''
+  if (audio.length === 0) {
+    return { error: 'Drop an audio file first — there is nothing to transcribe yet.', status: 400 }
+  }
+  if (!mime.startsWith('audio/')) {
+    return { error: 'That file is not audio the gateway can transcribe.', status: 400 }
+  }
+  if (audio.startsWith('data:') && !/^data:audio\//i.test(audio)) {
+    return { error: 'That data URL is not audio the gateway can transcribe.', status: 400 }
+  }
+  if (base64DecodedBytes(audio) > IMAGE_CAP_BYTES) {
+    return {
+      error:
+        'That audio is larger than the 8 MB the AI gateway accepts — trim or compress it first, then try again.',
+      status: 413,
+    }
+  }
+  return null
+}
+
+/** AI_MOCK=1 canned answer — an honest mock line so the whole path (limiter,
+ *  guard, parsing, meters) is exercisable without the speech service. */
+function mockTranscript(): string {
+  return 'AI_MOCK=1 is set, so no real speech service heard this audio. This placeholder line exercises the limiter, the guard, the meters and the copy path end to end — set the speech service up in the deployment to go live. Nothing was stored.'
+}
+
+/** Hand the speech service the raw base64 payload: the data-URL envelope is
+ *  stripped here so the service receives exactly the bytes it expects. */
+function normalizeAudioBase64(audio: string): string {
+  const idx = audio.indexOf(',')
+  return audio.startsWith('data:') && idx !== -1 ? audio.slice(idx + 1) : audio
+}
+
+async function runTranscribeTask(b: Body): Promise<string> {
+  if (process.env.AI_MOCK === '1') return mockTranscript()
+  const { default: ZAI } = await import('z-ai-web-dev-sdk')
+  const zai = await ZAI.create()
+  const response = await zai.audio.asr.create({
+    file_base64: normalizeAudioBase64(b.audio || ''),
+  })
+  const text = (response?.text ?? '').trim()
+  if (!text) {
+    throw new AiUnavailableError('the transcription came back empty')
+  }
+  return text
+}
+
+function taskPrompt(task: Exclude<GatewayTask, 'tts-file' | 'transcribe'>, b: Body): string | null {
   switch (task) {
     case 'summarize': {
       const src = (b.text || '').trim()
@@ -696,6 +774,63 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ task: stri
       }
       return NextResponse.json(
         { ok: false, error: 'The speech service could not finish this text. Nothing was stored.' },
+        { status: 503, headers: rateHeaders(decision) },
+      )
+    } finally {
+      releaseSlot()
+    }
+  }
+
+  // transcribe listens instead of speaking: same shape as tts-file — its own
+  // guard (audio/*, 8 MB, before any quota), the same limiter, the same one
+  // concurrency slot, the same refusal taxonomy, and nothing about the audio
+  // logged or stored.
+  if (task === 'transcribe') {
+    const guard = transcribeGuard(body)
+    if (guard) {
+      return NextResponse.json({ ok: false, error: guard.error }, { status: guard.status })
+    }
+    const decision = await consumeAiLimit(clientIp(req))
+    if (!decision.allowed) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            decision.retryAfter && decision.retryAfter > 120
+              ? 'The free daily AI quota is used up. The meter resets at midnight UTC.'
+              : 'Too many requests in a short window — try again shortly.',
+        },
+        { status: 429, headers: rateHeaders(decision) },
+      )
+    }
+    const slot = await acquireSlot()
+    if (slot === 'busy') {
+      return NextResponse.json(
+        { ok: false, error: 'The AI tools are busy right now — a moment, then try again.' },
+        { status: 429, headers: { ...rateHeaders(decision), 'Retry-After': '15' } },
+      )
+    }
+    try {
+      const text = await runTranscribeTask(body)
+      return NextResponse.json(
+        { ok: true, text, meta: { provider: 'asr', model: 'asr' } },
+        { headers: rateHeaders(decision) },
+      )
+    } catch (err) {
+      if (err instanceof AiUnavailableError) {
+        return NextResponse.json(
+          { ok: false, error: err.message },
+          {
+            status: err.retryAfterSec ? 429 : 503,
+            headers: {
+              ...rateHeaders(decision),
+              ...(err.retryAfterSec ? { 'Retry-After': String(err.retryAfterSec) } : {}),
+            },
+          },
+        )
+      }
+      return NextResponse.json(
+        { ok: false, error: 'The speech service could not finish this audio. Nothing was stored.' },
         { status: 503, headers: rateHeaders(decision) },
       )
     } finally {

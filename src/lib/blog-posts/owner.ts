@@ -344,4 +344,52 @@ export const ownerPosts: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: 'the-seed-first-five',
+    title: 'Five tools the search box was already asking for',
+    description:
+      'A GST calculator the seed list had been waiting for, a subtitle clock, a transcriber with one stated trip, campaign links that refuse to double-tag, and the sun\u2019s schedule computed from the published equations.',
+    date: '2026-12-23',
+    readingMinutes: 7,
+    intro:
+      'This round of the shelf walk started in an unusual place: my own search seed list. It is a list of the words people actually type, and it turned out to be a mirror with a smudge \u2014 the seed \u201cgst calculator\u201d had been sitting in it for weeks, generating honest-looking search pages about a tool I had never built. That mismatch is the same embarrassment last round\u2019s contrast checker fixed, and once I saw one, I looked for the others. Five tools went up, every one of them dedup-checked against the full catalog before a line was written, and four candidate ideas were rejected in the same pass because the catalog already answered them \u2014 an age calculator (Date Math Studio does it), a metronome (Sound Tools has one), a list cleaner (Text Tools already sorts and dedupes lines) and PDF merge/split (PDF Toolkit\u2019s whole job). Derived, not duplicated, or not shipped at all. Four of the five compute entirely in your tab and keep no localStorage key; the fifth makes one stated trip, and its page names it before you take it.',
+    sections: [
+      {
+        heading: 'The tax question, in both directions',
+        paragraphs: [
+          '[GST Calculator](/gst-calculator) exists because the tax question splits in two and most answers only do one half. Adding tax to a base price is a multiplication; removing it from a final price is a division by the multiplier (1 + rate/100), and the back-of-the-envelope version that subtracts a percent of the total gets a different, wrong number, because the tax was never added on top of itself. Both directions compute live, at the slab presets (5, 12, 18, 28) or any custom rate, with the working multiplier printed beside the result so the arithmetic stays checkable. The split follows the toggle: intra-state shows CGST and SGST as equal halves, inter-state shows IGST whole \u2014 and that split is precisely why the slot opened. The quotation and invoice sheets carry one tax line per sheet and say so in their own words: no per-item classes, no CGST/SGST split, because representing it dishonestly would be worse than not representing it. The calculator is where the split math lives, and the tools stay documents. Everything is plain, currency-agnostic numbers, so the same panel does VAT; and the page states its own limits in the same breath as its features: slabs are policy and move, your invoice\u2019s rate always wins, and this is arithmetic at the rate you type, not filing advice.',
+        ],
+      },
+      {
+        heading: 'The timing layer',
+        paragraphs: [
+          '[Subtitle Shifter](/subtitle-shift) fixes the layer where most subtitle problems actually live: not the words, the timing. The video was re-encoded 25% faster and every cue now drifts; the file was cut for a 23.976 fps print and the player runs 25; the whole track lands three seconds early. Paste an .srt or a WebVTT file and two operations handle all of it, combinable: a shift in seconds (negative moves earlier) and a speed scale by any factor \u2014 including as a fraction, so you can type 25/23.976 exactly as the problem was stated and read back the exact factor you used. The output format is a choice rather than a side effect, so the conversion rides along in either direction. The edges are stated, not swallowed: cues pushed before zero are clamped and named, unreadable blocks land in a warnings block with their line numbers, VTT positioning settings survive VTT output and are named as dropped when the target is SRT, which has no such field. The words, line breaks and settings carry through as written \u2014 only the clock moves. It is [Add Subtitles](/video-subtitles)\u2019s sibling, not its double: that bench attaches or burns a file into a video; this one repairs the file itself, and neither re-encodes a single frame.',
+        ],
+      },
+      {
+        heading: 'The recording, and the one stated trip',
+        paragraphs: [
+          '[Audio Transcriber](/transcribe) is the honest exception of this batch, and its page leads with it. The catalog had live dictation for months \u2014 [Voice Notes](/voice-notes) listens through the browser\u2019s own speech engine, which stops at Chromium and at a live mic. What it could not do was take a file that already exists: the lecture recording, the interview, the meeting export, the voice memo. This page does that one job. Drop a WAV, MP3, M4A, OGG, FLAC, AAC or WebM file up to 8 MB and it is read and previewed entirely on the device; tick the consent line \u2014 asked fresh every visit, never remembered \u2014 and run it once: the audio bytes travel to the AI gateway for that single run, the same lane every AI tool here drives through, and nothing about them is stored, on the server or in your browser. The transcript comes back as plain text to read, copy or download, and the honesty runs both ways about what it is: no timestamps, no speaker labels, and accuracy is the accuracy you get \u2014 clean speech transcribes well, overlapping voices do not, and that is a fact about the job the page prints rather than hides. The gateway grew its second audio task alongside text-to-speech: same guards, same limiter, same single concurrency slot, nothing logged.',
+        ],
+      },
+      {
+        heading: 'The tagged link, checked like you would',
+        paragraphs: [
+          '[UTM Campaign Builder](/utm-builder) builds the link a campaign needs and then does the checking most builders skip. The base URL is validated through the browser\u2019s own URL API \u2014 a malformed one is refused with the reason named \u2014 and the five fields fill from presets or free text: sources like instagram, youtube, x and newsletter, mediums like social, email, cpc and video. The built URL percent-encodes correctly live, and the parameter table shows every value raw beside decoded, so the space in a campaign name is visible both as %20 and as the space it becomes. The checks are the point: a base URL that already carries utm_* parameters is flagged, counted and listed, and the rebuild replaces them instead of stacking a second set \u2014 because a URL with two utm_source values tracks nothing reliably. A missing source or medium is warned about, since a tagged link without them is attribution theater. And the parse-back field takes any existing campaign link and fills the fields from it \u2014 the same teardown [URL Parser](/url-parser) runs, scoped to the tagging you are about to send out.',
+        ],
+      },
+      {
+        heading: 'The sun, from the equations',
+        paragraphs: [
+          '[Sunrise & Sunset Times](/sun-times) computes the day\u2019s schedule from the published NOAA solar equations \u2014 hand-written math in the tab, no library, no lookup service, no network \u2014 which is why it works offline, for any coordinates, for any date a century out. Civil dawn and dusk at the \u22126\u00b0 horizon, sunrise and sunset at \u22120.833\u00b0 with refraction folded in, solar noon, day length, and the golden-hour windows at +6\u00b0, labeled as the approximation photographers actually use. Every event reads in UTC and in your device\u2019s timezone with the convention stated in plain words: the sun does not care about zones, so for a place far from you, read the UTC column and convert once. The location button reads the GPS chip through a browser permission and sends nothing anywhere. The edge I care most about is the polar one: inside the Arctic circle in summer, the honest answer is \u201cthe sun does not set today\u201d \u2014 the hour-angle equation has no solution, and most calculators paper over that with a fabricated time. This one prints the fact, because a schedule that lies at the solstice is worse than no schedule. Longyearbyen rides beside Delhi as a sample for exactly that reason.',
+        ],
+      },
+      {
+        heading: 'Where they sit',
+        paragraphs: [
+          'The catalog is now 244 tools, and the 240 goal the stat band has been measuring toward is met and passed: the AI shelf carries twelve with the transcriber, the video shelf nineteen with the subtitle clock, the developer bench twenty-two with the campaign links, the calculators shelf twenty-one with the GST bench, the everyday shelf thirteen with the sun\u2019s schedule. Four of the five keep nothing on your disk and touch nothing on the network; the fifth says exactly where its bytes go, once, before you take it. The same gate every tool on [the calculators shelf](/themes/calculators) and [the AI shelf](/themes/ai) passes. The seed list is clean now \u2014 every word in it points at something that exists \u2014 and if the job you type is still missing, [tell me](/feature-request); the next walk starts there too.',
+        ],
+      },
+    ],
+  },
 ]

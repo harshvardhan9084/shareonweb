@@ -114,6 +114,7 @@ import {
   SpellCheck,
   SquareKanban,
   Stamp,
+  Sunrise,
   Sigma,
   FunctionSquare,
   Fuel,
@@ -285,6 +286,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   ghost: Ghost,
   'gamepad-2': Gamepad2,
   'credit-card': CreditCard,
+  sunrise: Sunrise,
 }
 
 export function AppIcon({ name, className }: { name: string; className?: string }) {

@@ -47,6 +47,8 @@ const POST_TOOL_LINKS: Record<string, string[]> = {
   'q7-the-thin-shelves': ['pdf-page-numbers', 'pdf-metadata', 'roman-numerals', 'transfer-time', 'color-blind', 'screen-info'],
   'web-scope-instrument-panel-for-your-device': ['screen-info'],
   'llm-api-playground-test-ai-apis-in-the-browser': ['api-tester'],
+  'five-more-tools-on-the-shelves': ['contrast-checker', 'bill-split', 'cgpa-percentage', 'sip-growth', 'url-parser'],
+  'the-seed-first-five': ['gst-calculator', 'subtitle-shift', 'transcribe', 'utm-builder', 'sun-times'],
 }
 
 const INLINE_LINK_RE = /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)/g

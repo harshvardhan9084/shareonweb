@@ -57,6 +57,11 @@ const CURATED: string[] = [
   'cgpa to percentage', 'cgpa calculator', 'sgpa to percentage',
   'sip calculator', 'compound interest', 'investment growth',
   'url parser', 'query string parser', 'split url',
+  'gst', 'inclusive gst', 'cgst', 'remove gst',
+  'srt to vtt', 'shift subtitles', 'subtitle delay',
+  'transcribe audio', 'audio to text',
+  'utm builder', 'campaign url builder',
+  'sunrise time', 'golden hour',
 ]
 
 export function slugifyQuery(q: string): string {
