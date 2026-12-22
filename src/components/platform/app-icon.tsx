@@ -111,6 +111,7 @@ import {
   Smile,
   Sparkles,
   Speech,
+  Terminal,
   SpellCheck,
   SquareKanban,
   Stamp,
@@ -262,6 +263,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   // R17 catalog expansion
   'scan-text': ScanText,
   'scan-search': ScanSearch,
+  terminal: Terminal,
   'book-marked': BookMarked,
   'send-horizontal': SendHorizontal,
   database: Database,

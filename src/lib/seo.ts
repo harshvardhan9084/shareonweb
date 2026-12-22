@@ -40,6 +40,10 @@ import {
   Q13_SEO_TITLES,
   Q13_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/q13'
+import {
+  Q14_SEO_TITLES,
+  Q14_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q14'
 
 export interface Faq {
   q: string
@@ -276,6 +280,9 @@ const SEO_TITLES: Record<string, string> = {
 
   // Q13 — the seed-first five, same fragment discipline.
   ...Q13_SEO_TITLES,
+
+  // Q14 — the broader-thinking five, second count, same fragment discipline.
+  ...Q14_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -701,6 +708,9 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
 
   // Q13 — same fragment discipline.
   ...Q13_SEO_DESCRIPTIONS,
+
+  // Q14 — same fragment discipline.
+  ...Q14_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -4789,6 +4799,96 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'Does the location button send my coordinates anywhere?',
       a: 'No. It reads the device\u2019s GPS through a browser permission and fills the two fields, and the computation happens in this tab with no network call at all \u2014 the whole page works offline, for any date the Gregorian calendar covers.',
+    },
+  ],
+  teleprompter: [
+    {
+      q: 'Does the scroll stay accurate when the tab is throttled?',
+      a: 'The scroll is driven by performance.now() timestamps inside a requestAnimationFrame loop, the same discipline Timer Studio runs on. A throttled tab costs a frame, not the rate: the engine measures how much time actually passed and advances the read accordingly.',
+    },
+    {
+      q: 'What is mirror mode for?',
+      a: 'Beam-splitter teleprompter rigs bounce the screen off a piece of glass sitting in front of the camera lens, which flips the image left to right. Mirror mode flips the text the same way so it reads correctly through the glass. For the phone propped beside the camera, leave it off.',
+    },
+    {
+      q: 'Where should the recording happen?',
+      a: 'Anywhere else \u2014 this page is a reader, not a camera. The site\u2019s own Screen Recorder runs in another tab, or use your camera app. The honest scope is stated on the page: a reading surface for the take, nothing more.',
+    },
+    {
+      q: 'Does my script get saved anywhere?',
+      a: 'No. There is no localStorage key, no upload code and no network call on the page: the script lives in the tab and vanishes on reload. Paste it in each session, or keep the text in your own notes and paste again.',
+    },
+  ],
+  'heart-rate-zones': [
+    {
+      q: 'Which max-heart-rate formula should I pick?',
+      a: 'The one your training plan names. The classic 220 \u2212 age is what older plans quote; the Tanaka equation (208 \u2212 0.7 \u00d7 age) is what the research moved to because it fits measured maxima better across ages. Both numbers are shown side by side, and either drives the zones.',
+    },
+    {
+      q: 'What does the Karvonen formula change?',
+      a: 'It works from heart-rate reserve \u2014 target = resting + (max \u2212 resting) \u00d7 intensity \u2014 so your resting rate shifts every boundary. For a fitter heart the zones sit higher than flat percent-of-max bands would put them, which is the point of the method.',
+    },
+    {
+      q: 'How accurate is the max heart rate estimate?',
+      a: 'Roughly \u00b110\u201312 bpm for an individual \u2014 a population formula, not a measurement of your body. The zones are a map for the plan you already follow; field tests and supervised labs measure the real number.',
+    },
+    {
+      q: 'Is this medical advice?',
+      a: 'No. The page prints its formulas so the arithmetic is checkable, states the scatter honestly and stops there. Training decisions belong to you and, where relevant, to a professional who can actually measure you.',
+    },
+  ],
+  'cash-denominations': [
+    {
+      q: 'Is the split always the fewest possible pieces?',
+      a: 'For canonical systems like the Indian note series and US coins, greedy largest-first is provably minimal, and the page says which system it ran. For an arbitrary custom row set it is a convention \u2014 a row set like 1, 3, 4 makes greedy answer 4+1+1+1 where 3+4 is shorter \u2014 and the page labels that honestly.',
+    },
+    {
+      q: 'Can I use my own currency?',
+      a: 'Yes. The Indian series rides as the default rows because that is who asked, but every row can be edited or removed and new denominations added, including decimals like 0.50. Amounts are plain numbers with no symbol imposed, so any currency tallies on the same page.',
+    },
+    {
+      q: 'What happens if an amount cannot be represented?',
+      a: 'The remainder is named, not swallowed: the split reports what is left over after the largest-first pass, and the message says the fix \u2014 add a smaller denomination or accept the remainder. The rows you removed matter, and the page tells you what they cost you.',
+    },
+    {
+      q: 'Does it store the counts for tomorrow?',
+      a: 'No. There is no localStorage key: reload clears every count and the custom rows, and the drawer\u2019s numbers belong to the shift they were counted in. For a drawer you tally daily, that is the honest default \u2014 today\u2019s count is today\u2019s.',
+    },
+  ],
+  'chmod-calculator': [
+    {
+      q: 'What do the special bits actually do?',
+      a: 'setuid (4) runs a program as the file\u2019s owner; setgid (2) runs it as the group, or makes a directory inherit its group; sticky (1) on a directory restricts deletion to owners \u2014 the /tmp behavior. They are the leading octal digit, and the symbolic string renders them as s or S, t or T.',
+    },
+    {
+      q: 'Why does the symbolic string show a capital S?',
+      a: 'Uppercase S and T mean the special bit is set but the execute bit underneath it is missing \u2014 almost always a mistake, since a setuid file nobody can execute does nothing. Lowercase means the bit rides on a live execute permission.',
+    },
+    {
+      q: 'Why is 777 marked careful on its own button?',
+      a: '777 is world-writable: any user on the system can rewrite the file. It is on the preset list because it is genuinely typed sometimes, but the warning rides on the button so the choice is made with the consequence visible.',
+    },
+    {
+      q: 'Does this account for umask or ACLs?',
+      a: 'No, and the page says so: umask applies when new files are created, ACLs and SELinux add layers beyond the nine bits, and Windows filesystems do not carry this model at all. This page computes the classic permission bits, with the scope stated so the quiet part is not mistaken for the whole story.',
+    },
+  ],
+  'moon-phase': [
+    {
+      q: 'How accurate is the phase?',
+      a: 'The arithmetic uses the mean synodic month, which ignores the orbit\u2019s eccentricity, so phase boundaries carry roughly \u00b11 day of honest error. An answer read at a boundary is \u201cabout this phase\u201d \u2014 the page states this instead of printing a fake precision.',
+    },
+    {
+      q: 'Why does the date field read my timezone while the table shows UTC?',
+      a: 'The datetime field is the device\u2019s own clock, because that is the moment you are asking about; the arithmetic runs in UTC against the 2000-01-06 18:14 UTC anchor. The next-phases table shows both columns, so a moment far from you reads honestly.',
+    },
+    {
+      q: 'What is the moon age number?',
+      a: 'How many days into the current 29.53-day synodic lunation the moment sits, counted from a known new moon. Zero is new, about 14.77 is full, and the eight conventional phase bands divide the month evenly from that count.',
+    },
+    {
+      q: 'Does it work for dates in the far past or future?',
+      a: 'Yes, within the approximation\u2019s honesty: the same arithmetic runs for any date the field accepts, and the drift of the mean-synodic method accumulates slowly over decades. The Apollo 11 landing sample is one click away if you want to see a historical moment.',
     },
   ],
 }

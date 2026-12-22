@@ -62,6 +62,11 @@ const CURATED: string[] = [
   'transcribe audio', 'audio to text',
   'utm builder', 'campaign url builder',
   'sunrise time', 'golden hour',
+  'teleprompter', 'teleprompter online', 'script reader',
+  'heart rate zones', 'target heart rate', 'karvonen',
+  'cash denomination', 'denomination calculator', 'cash counting',
+  'chmod calculator', 'chmod 755', 'file permissions',
+  'moon phase', 'moon phase today', 'full moon date',
 ]
 
 export function slugifyQuery(q: string): string {

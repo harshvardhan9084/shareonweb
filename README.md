@@ -1,6 +1,6 @@
 # ShareOnWeb
 
-244 free tools that run in your browser. No accounts, no uploads, no ads —
+249 free tools that run in your browser. No accounts, no uploads, no ads —
 and the file you just dropped into a tool never leaves your device unless the
 page says exactly where it goes.
 
@@ -65,31 +65,31 @@ catalog's own derived numbers — the site computes them from one registry.
 | [AI Tools](https://shareonweb.vercel.app/themes/ai) (12) | Summarize, translate, quiz, solve, draft, transcribe a recording — Background Remover runs fully on your device | /bg-remove, /doc-summarizer, /chat-with-pdf, /ai-translator, /transcribe |
 | [PDF](https://shareonweb.vercel.app/themes/pdf) (10) | Merge, split, compress, sign, number pages, rewrite metadata, pages to images, watermark | /compress-pdf, /pdf, /pdf-page-numbers, /pdf-watermark, /pdf-metadata, /signature |
 | [Images](https://shareonweb.vercel.app/themes/images) (16) | Convert, crop, resize, watermark, duotone, batch-process a whole folder | /image, /upscaler, /watermark, /blur-region, /meme |
-| [Video](https://shareonweb.vercel.app/themes/video) (19) | A real ffmpeg engine in the tab: trim, compress, join, reverse, GIFs, frames, subtitle timing | /video-studio, /gif, /frame-grab, /video-join, /subtitle-shift |
+| [Video](https://shareonweb.vercel.app/themes/video) (20) | A real ffmpeg engine in the tab: trim, compress, join, reverse, GIFs, frames, subtitle timing, the script scroll | /video-studio, /gif, /frame-grab, /video-join, /subtitle-shift, /teleprompter |
 | [Audio](https://shareonweb.vercel.app/themes/audio) (12) | Trim, merge, normalize, record, ringtone, spectrogram, voice notes | /audio, /recorder, /ringtone-trimmer, /spectrogram |
 | [Files & Scans](https://shareonweb.vercel.app/themes/documents) (9) | Zip and unpack, split and rejoin big files, OCR, duplicates, business cards, file identification | /zip, /ocr-studio, /duplicate-file-finder, /document-scanner |
 | [View & Read](https://shareonweb.vercel.app/themes/viewers) (10) | Open Word, Excel, EPUB, .eml mail, .ics calendars, fonts, logs, hex, MIDI scores, CSV tables | /office-view, /epub-view, /eml-view, /ics-view, /csv-view |
 | [Data & Formats](https://shareonweb.vercel.app/themes/data) (16) | JSON, CSV, XML, YAML, TOML, a real SQL playground, spreadsheets | /json, /csv, /sql-playground, /spreadsheet |
-| [Developer Tools](https://shareonweb.vercel.app/themes/developer) (22) | Regex, JWTs, API calls, webhooks, cron, subnet math, key codes, URL teardown, campaign links | /regex, /jwt, /api-tester, /subnet-calc, /url-parser, /utm-builder |
+| [Developer Tools](https://shareonweb.vercel.app/themes/developer) (23) | Regex, JWTs, API calls, webhooks, cron, subnet math, key codes, URL teardown, campaign links, permission bits | /regex, /jwt, /api-tester, /subnet-calc, /url-parser, /utm-builder, /chmod-calculator |
 | [Design & Diagrams](https://shareonweb.vercel.app/themes/design) (10) | Colors, palettes, favicons, charts, WCAG contrast, color-blind checks, mind maps, flowcharts | /color, /favicon, /contrast-checker, /color-blind |
 | [Text & Writing](https://shareonweb.vercel.app/themes/text) (19) | Diff drafts, readability, citations, word frequency, ciphers | /diff, /readability, /citation-generator, /word-frequency |
 | [Converters](https://shareonweb.vercel.app/themes/converters) (10) | Units, epochs, coordinates, Roman numerals, transfer time, letter cases, number bases, HTML to Markdown | /convert-units, /epoch, /roman-numerals, /transfer-time |
-| [Calculators](https://shareonweb.vercel.app/themes/calculators) (21) | Loans, dates, health, grades, CGPA conversion, SIP growth, GST in both directions, bill split — formulas shown openly | /loan, /sleep, /cgpa-percentage, /sip-growth, /gst-calculator |
+| [Calculators](https://shareonweb.vercel.app/themes/calculators) (22) | Loans, dates, health zones, grades, CGPA conversion, SIP growth, GST in both directions, bill split — formulas shown openly | /loan, /sleep, /cgpa-percentage, /sip-growth, /gst-calculator, /heart-rate-zones |
 | [Security & Privacy](https://shareonweb.vercel.app/themes/security) (10) | AES encryption, passwords, 2FA codes, checksums, metadata scrubbing | /encrypt, /password, /totp, /steganography, /hash |
 | [QR & Barcodes](https://shareonweb.vercel.app/themes/codes) (11) | QR, barcodes, DataMatrix, Aztec, carton and retail codes, vCards | /qr, /barcode, /itf14, /upc, /calendar-link |
-| [Work & Business](https://shareonweb.vercel.app/themes/business) (12) | Invoices, quotes, receipts, purchase orders, expenses, break-even planning | /invoice, /quotation, /receipt, /purchase-order, /break-even |
-| [Everyday Helpers](https://shareonweb.vercel.app/themes/everyday) (13) | Timers, pickers, checklists, screen facts, typing tests, the sun's schedule, a camera check | /timer, /todo, /screen-info, /picker, /sun-times |
+| [Work & Business](https://shareonweb.vercel.app/themes/business) (13) | Invoices, quotes, receipts, purchase orders, expenses, break-even planning, the cash drawer tally | /invoice, /quotation, /receipt, /purchase-order, /break-even, /cash-denominations |
+| [Everyday Helpers](https://shareonweb.vercel.app/themes/everyday) (14) | Timers, pickers, checklists, screen facts, typing tests, the sun's schedule, the moon's phase, a camera check | /timer, /todo, /screen-info, /picker, /sun-times, /moon-phase |
 
-The counts sum to 244. Every tool has its own real URL, every live session
+The counts sum to 249. Every tool has its own real URL, every live session
 gets its own path like /7K2T29, and search matches the words you would
 actually type — including "send files to my phone", which lands on Share.
 
 ## Where your data goes — the three lanes
 
-The 244 tools sort into exactly three lanes, and every tool page states
+The 249 tools sort into exactly three lanes, and every tool page states
 which lane it is in before you use it:
 
-- **218 tools never talk to a server at all.** The PDF work, the image work,
+- **223 tools never talk to a server at all.** The PDF work, the image work,
   the video encodes (a real ffmpeg engine, ~32 MB fetched once and cached),
   the encryption, the hash checks — all of it computes on your CPU inside the
   tab. Close the tab and the evidence is gone. There is no copy of your file

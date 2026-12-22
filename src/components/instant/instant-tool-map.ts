@@ -108,6 +108,11 @@ import { SubtitleShiftTool } from '@/components/instant/subtitle-shift-tool'
 import { TranscribeTool } from '@/components/instant/transcribe-tool'
 import { UtmBuilderTool } from '@/components/instant/utm-builder-tool'
 import { SunTimesTool } from '@/components/instant/sun-times-tool'
+import { TeleprompterTool } from '@/components/instant/teleprompter-tool'
+import { HeartRateZonesTool } from '@/components/instant/heart-rate-tool'
+import { CashDenominationsTool } from '@/components/instant/cash-denominations-tool'
+import { ChmodTool } from '@/components/instant/chmod-tool'
+import { MoonPhaseTool } from '@/components/instant/moon-phase-tool'
 import { DuplicateFinderTool } from '@/components/instant/duplicate-finder-tool'
 import { CitationTool } from '@/components/instant/citation-tool'
 import { ApiTesterTool } from '@/components/instant/api-tester-tool'
@@ -507,5 +512,10 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   transcribe: TranscribeTool,
   'utm-builder': UtmBuilderTool,
   'sun-times': SunTimesTool,
+  teleprompter: TeleprompterTool,
+  'heart-rate-zones': HeartRateZonesTool,
+  'cash-denominations': CashDenominationsTool,
+  'chmod-calculator': ChmodTool,
+  'moon-phase': MoonPhaseTool,
 }
 

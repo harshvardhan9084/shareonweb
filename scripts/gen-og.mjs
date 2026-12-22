@@ -289,6 +289,33 @@ const CARDS = [
     title: 'ICS Calendar Viewer',
     desc: 'Open the .ics file an invite arrives as: every event in its own zone, recurrence rules read in words, malformed lines named.',
   },
+
+  // ---- the broader-thinking five, second count (Q14) ----
+  {
+    id: 'teleprompter',
+    title: 'Teleprompter',
+    desc: 'Scroll your script at your own words-per-minute, mirrored or fullscreen, with a countdown and live progress — in this tab.',
+  },
+  {
+    id: 'heart-rate-zones',
+    title: 'Heart Rate Zones',
+    desc: 'Five training zones from the Tanaka or classic max-HR estimate, by percent-of-max or Karvonen — every formula printed.',
+  },
+  {
+    id: 'cash-denominations',
+    title: 'Cash Denominations',
+    desc: 'Tally a drawer by counting pieces or split an amount into the fewest — editable rows fit any currency, in this tab.',
+  },
+  {
+    id: 'chmod-calculator',
+    title: 'Chmod Calculator',
+    desc: 'Checkboxes and octal that never disagree: symbolic string, 4+2+1 breakdown, special bits and the ready command.',
+  },
+  {
+    id: 'moon-phase',
+    title: 'Moon Phase',
+    desc: 'Phase, illumination and moon age for any moment, plus the next four major phases — honest arithmetic, in this tab.',
+  },
 ]
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
