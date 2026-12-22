@@ -98,6 +98,11 @@ import { VideoStudioTool } from '@/components/instant/video-studio-tool'
 import { BgRemoveTool } from '@/components/instant/bg-remove-tool'
 import { SpeedTestTool } from '@/components/instant/speed-test-tool'
 import { OcrStudioTool } from '@/components/instant/ocr-studio-tool'
+import { ContrastCheckerTool } from '@/components/instant/contrast-checker-tool'
+import { BillSplitTool } from '@/components/instant/bill-split-tool'
+import { CgpaPercentageTool } from '@/components/instant/cgpa-percentage-tool'
+import { SipGrowthTool } from '@/components/instant/sip-growth-tool'
+import { UrlParserTool } from '@/components/instant/url-parser-tool'
 import { DuplicateFinderTool } from '@/components/instant/duplicate-finder-tool'
 import { CitationTool } from '@/components/instant/citation-tool'
 import { ApiTesterTool } from '@/components/instant/api-tester-tool'
@@ -485,5 +490,11 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'pdf-watermark': PdfWatermarkTool,
   'ics-view': IcsViewTool,
   'keycode': KeyCodeTool,
+  // Q12 — the broader-thinking five.
+  'contrast-checker': ContrastCheckerTool,
+  'bill-split': BillSplitTool,
+  'cgpa-percentage': CgpaPercentageTool,
+  'sip-growth': SipGrowthTool,
+  'url-parser': UrlParserTool,
 }
 

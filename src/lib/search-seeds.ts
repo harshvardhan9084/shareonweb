@@ -53,6 +53,10 @@ const CURATED: string[] = [
   'white screen', 'screen light', 'fake update screen', 'hacker typer',
   'prank screen', 'snake game', 'flappy bird', 'luhn check',
   'credit card validator', 'test credit card numbers',
+  'contrast ratio', 'tip calculator', 'split bill', 'bill split',
+  'cgpa to percentage', 'cgpa calculator', 'sgpa to percentage',
+  'sip calculator', 'compound interest', 'investment growth',
+  'url parser', 'query string parser', 'split url',
 ]
 
 export function slugifyQuery(q: string): string {

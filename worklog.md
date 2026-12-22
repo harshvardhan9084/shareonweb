@@ -3030,3 +3030,42 @@ flow still issues codes the way it did before.
   shell session teardown (SIGHUP into the process group), not memory —
   setsid detaches it cleanly, which is the launch recipe the next round
   should start from.
+
+## Round 59 — Q12: the broader-thinking five, and the Repeat Rank migration (234 → 239)
+
+Two owner directives in one round: migrate every repeatrank.com link to
+repeatrank.app (domain live from tomorrow), and add new tools from a broader
+thinking pass — five built scaffold-to-complete.
+
+- **The migration first.** All repeatrank.com links (blog corpus ×3 posts,
+  links page, about button, footer identity row, press-kit builder bio) now
+  point at https://repeatrank.app. The blog calendar was completed through
+  Dec 21 the same day: four Repeat Rank essays written (repeat-rank.ts
+  fragment) and shuffled across the range by the standing exchange rule —
+  Nov 26, Dec 2, Dec 13 (exchanged from the-image-pile-problem,
+  the-developer-bench, q7-the-thin-shelves, which moved to Dec 18/20/21) and
+  Dec 19 closing the tail. Calendar verified: 30 posts, no gaps, no dupes.
+  repeatrank.app did NOT resolve publicly at round time (page-reader 422,
+  search zero-presence) — flagged to the owner with the DNS/GSC checklist.
+- **The broader-thinking pass.** The catalog was walked job-first: the
+  shortlist that survived was contrast checker (the curated search seed
+  existed before the tool), bill split & tip, CGPA↔percentage (the AKTU
+  audience Repeat Rank is built for), SIP & compound growth with inflation
+  in today's money, and URL parser with duplicate-param counting. Rejected
+  for now: GST splitter (invoice carries tax lines), dice roller
+  (mini-arcade adjacency), currency converter (needs a rate feed — against
+  the no-network gate).
+- **The five, scaffold to complete.** q12.ts fragment (full AppDef entries +
+  SEO titles + descriptions), seo.ts (20 FAQs), instant-tool-map (5 entries),
+  search-seeds (+11 curated seeds), README counts (headline, theme table:
+  design 10, developer 21, calculators 20; lanes 239/214), changelog Q12
+  entry (2026-12-22), blog batch essay five-more-tools (Dec 22 — the R30
+  calendar continues), worklog this entry. All five components: no
+  localStorage key, no network code, aria-live results, honest caveat prose,
+  PrivacyStrip with the exact data-flow sentence.
+- **Claims sync:** stat band derives (239 live / 214 zero-upload); llms.txt,
+  sitemaps, feeds derive from the registry; the 240 goal line stands (239 of
+  240). Contrast Checker retires the seed-before-tool mismatch.
+- **Verified:** typecheck clean, lint clean, browser pass on all five tool
+  pages + the new post (round trip below). OG cards regenerated via
+  brand/build-og.mjs for the five new ids.

@@ -37,6 +37,7 @@ import { Q8_APPS } from '@/lib/registry-fragments/q8'
 import { Q9_APPS } from '@/lib/registry-fragments/q9'
 import { Q10_APPS } from '@/lib/registry-fragments/q10'
 import { Q11_APPS } from '@/lib/registry-fragments/q11'
+import { Q12_APPS } from '@/lib/registry-fragments/q12'
 
 // R29: search lives in @/lib/search-engine (TF-IDF cosine). This is a real
 // import cycle — search-engine reads APPS/getCategory back from here — which
@@ -5438,6 +5439,9 @@ export const APPS: AppDef[] = [
   // ---- Q11: the watermark the PDF shelf was missing, the calendar reader
   // the viewers shelf was missing ----
   ...Q11_APPS,
+  // ---- Q12: the broader-thinking five — contrast, the bill, the CGPA
+  // conversion, the SIP projection, the URL bench ----
+  ...Q12_APPS,
 ]
 
 // ---------------------------------------------------------------------------

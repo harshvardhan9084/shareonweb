@@ -14,6 +14,8 @@
 // the-image-pile-problem, the-developer-bench and q7-the-thin-shelves, which
 // moved to the former tail (Dec 18, Dec 20 and Dec 21), and Dec 19 closes the
 // calendar through Dec 21 — every day from launch to Dec 21 carries a post.
+// Dec 22 continues the calendar with the Q12 batch essay (five-more-tools),
+// which lives at the end of the owner fragment.
 // Rendered at /blog/<slug> with Article JSON-LD.
 //
 // Inline links: any paragraph, list item or intro may carry Markdown-style

@@ -1,8 +1,10 @@
 // Owner-authored posts: the thin-shelves essay plus the four sibling-project
-// essays (Web Scope, LLM API Playground, Repeat Rank, Strip). Web Scope holds
-// Dec 16; the other three siblings sit on dates exchanged with regular posts
-// (Strip Nov 24, Repeat Rank Dec 6, LLM API Playground Dec 10), so the series
-// surfaces at wide, irregular intervals instead of one consecutive block.
+// essays (Web Scope, LLM API Playground, Repeat Rank, Strip), the Q12 batch
+// essay (five-more-tools, Dec 22), and the four sibling-project essays' home.
+// Web Scope holds Dec 16; the other three siblings sit on dates exchanged with
+// regular posts (Strip Nov 24, Repeat Rank Dec 6, LLM API Playground Dec 10),
+// so the series surfaces at wide, irregular intervals instead of one
+// consecutive block.
 // Every essay is written from the project's own self-description and speaks
 // as me (Harsh). Evergreen rules apply: how things work, never when they
 // changed.
@@ -290,6 +292,54 @@ export const ownerPosts: BlogPost[] = [
         heading: 'Why it lives next to this site',
         paragraphs: [
           'Strip shares ShareOnWeb\u2019s spine: the work happens on your device, nothing watches, nothing gates, and the limits are written on the page. Where this site says a file never leaves your tab, Strip says a high score never leaves your device. Same architecture, joystick attached. The PWA mechanics are the same ones [install it, keep it offline](/blog/install-it-keep-it-offline) walks through for the tools here. Open [the strip](https://harshvardhan9084.github.io/strip), scroll once, and see which cartridge catches you. My code is on [GitHub](https://github.com/harshvardhan9084) if you want to see how the console is wired.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'five-more-tools-on-the-shelves',
+    title: 'Five more tools on the shelves',
+    description:
+      'A contrast checker the search box was already asking for, a bill splitter that confesses its rounding, the CGPA conversion AKTU students actually need, an SIP projection that prints its assumptions, and a URL bench.',
+    date: '2026-12-22',
+    readingMinutes: 6,
+    intro:
+      'Every few weeks I walk the shelves and ask one question: which real jobs does this catalog still answer only partially? This round the walk produced five tools, and the list started with an embarrassment: the search page has carried the seed \u201ccontrast checker\u201d for weeks, seeding pages about a tool I had never built. That mismatch is the kind of thing a catalog should fix in the direction of the person typing, not the inventory, so five tools went up in one batch. All five are instant, all five compute in your tab, and none of them keeps a localStorage key \u2014 reload resets every panel, which for these jobs is the honest default: the numbers belong to the moment they were asked in.',
+    sections: [
+      {
+        heading: 'The pair the eye cannot judge',
+        paragraphs: [
+          '[Contrast Checker](/contrast-checker) answers the accessibility question with the math left in the open. Type a foreground and a background, and the WCAG ratio computes per keystroke from the published relative-luminance formula \u2014 both luminance values print beside the score, because 4.52:1 with its L1 and L2 shown is checkable and 4.52:1 alone is a vibe. Four verdict badges land at once (AA normal at 4.5:1, AAA at 7:1, AA large at 3:1, UI components at 3:1), and the pair is then read on real text: a sample block renders your own colors as a heading, a paragraph and a small UI chip row, so the large-text and icon verdicts get judged on elements that actually carry them. Alpha is deliberately unsupported, and the reason is printed where a quieter tool would hide it: a semi-transparent pair resolves to a different solid color depending on what sits underneath, so scoring the RGBA pair directly would grade a color nobody ships.',
+        ],
+      },
+      {
+        heading: 'The arithmetic after dinner',
+        paragraphs: [
+          '[Bill Split & Tip](/bill-split) does the calculation the table argues about. Tip presets at 0, 5, 10 and 15 percent plus a custom figure, any table of one to fifty people, and per-person shares to two decimals shown with and without the tip, because those are two different numbers and the check app blurs them. The interesting corner is the rounding switch: round every share up to whole units and the tool states its own consequence \u2014 the overpay lands on the page as a number beside the exact split, because rounding that hides its remainder is just a smaller lie. The panel is currency-agnostic on purpose: plain numbers, no symbol, no exchange-rate guess, because what the units are is your table\u2019s business, not mine.',
+        ],
+      },
+      {
+        heading: 'The number every form asks for',
+        paragraphs: [
+          '[CGPA \u2194 Percentage](/cgpa-percentage) exists because the conversion every application form asks for has no single formula \u2014 institutions publish their own, and a converter that picks one quietly is wrong for half its users. Four conventions ride the page: the AKTU circular\u2019s (CGPA \u2212 0.75) \u00d7 10, CBSE\u2019s \u00d7 9.5, the plain linear \u00d7 10, and a custom multiplier for the circular in your own drawer. Both directions convert live with the exact formula and its inverse printed beside every result, out-of-range inputs are refused with the limit named rather than clamped, and a semester list computes an equal-credit SGPA mean whose credit-weighting assumption is stated in the same breath as the number. The AKTU pairing is no accident \u2014 it is the same audience [Repeat Rank](/blog/repeat-rank-my-second-site) is built for, and the two tools now live one shelf apart: the ranker for what to study, the converter for what the result is worth on a form.',
+        ],
+      },
+      {
+        heading: 'The habit and its honest assumptions',
+        paragraphs: [
+          '[SIP & Compound Growth](/sip-growth) projects what a fixed monthly habit turns into, and it keeps its assumptions where you can see them. Monthly SIP or one-time lumpsum, an expected return, a horizon up to forty years, an optional yearly step-up that raises the amount every twelve months, monthly compounding at the stated convention (annual rate \u00f7 12), a year-by-year table under a scrolling card, and a compact SVG chart that draws invested against value so the crossover compounding makes is visible. The field I care most about is the inflation one: add a percent and the same end value reprints in today\u2019s money, because a nominal crore and a real one are different numbers. The honesty is printed rather than implied: a constant return is an assumption markets do not honor, and the projection is arithmetic, not advice.',
+        ],
+      },
+      {
+        heading: 'The string that arrives half-broken',
+        paragraphs: [
+          '[URL Parser](/url-parser) is the teardown and rebuild bench for the strings that arrive broken in ways you can only half-see. Paste any URL and every part lands in its own row through the browser\u2019s own URL API: protocol, hostname, explicit port with the default named when absent, path segments as chips, fragment, and a query table where decoded and raw values sit side by side. Duplicate query keys are counted and listed instead of silently overwritten \u2014 ?tag=a&tag=b is the honest case most parsers skip. Credentials are reported as present or absent and never echoed, because a parser that echoes a password back is a leak with a UI. Editing runs both directions: add, edit or remove a parameter and the URL rebuilds live with correct percent-encoding, then gets checked by the same parser as a pasted link, so a broken rebuild is refused with the reason named. It belongs on [the developer bench](/blog/the-developer-bench), next to the other paste-inspect-move-on tools.',
+        ],
+      },
+      {
+        heading: 'Where they sit',
+        paragraphs: [
+          'The catalog is now 239 tools: the design shelf carries ten with the contrast checker, the calculators shelf carries twenty with the bill, the CGPA conversion and the SIP projection, and the developer bench carries twenty-one with the URL teardown. Every one runs in your tab, uploads nothing, and keeps no key on your disk \u2014 the same gate every tool on [the calculators shelf](/themes/calculators) and [the design shelf](/themes/design) passes. If the job you came for is still missing, [tell me](/feature-request); the walk that found these five starts from exactly those requests.',
         ],
       },
     ],

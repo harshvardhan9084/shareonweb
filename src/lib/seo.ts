@@ -32,6 +32,10 @@ import {
   Q11_SEO_TITLES,
   Q11_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/q11'
+import {
+  Q12_SEO_TITLES,
+  Q12_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q12'
 
 export interface Faq {
   q: string
@@ -262,6 +266,9 @@ const SEO_TITLES: Record<string, string> = {
 
   // Q11 — the PDF watermark and the calendar reader, fragment discipline.
   ...Q11_SEO_TITLES,
+
+  // Q12 — the broader-thinking five, same fragment discipline.
+  ...Q12_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -681,6 +688,9 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
 
   // Q11 — same fragment discipline.
   ...Q11_SEO_DESCRIPTIONS,
+
+  // Q12 — same fragment discipline.
+  ...Q12_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -4585,6 +4595,98 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'What are the amber warnings at the bottom?',
       a: 'Every line the reader could not fully parse, named with its line number: a malformed date, an unknown TZID, broken nesting, a missing colon. Nothing is dropped silently; if a part of the file is shown as written instead of interpreted, the reason is in that block.',
+    },
+  ],
+
+  // ------------------------------------------------------------- Q12
+  'contrast-checker': [
+    {
+      q: 'Which contrast ratio do I need to pass?',
+      a: 'For normal text, WCAG AA requires 4.5:1 and AAA requires 7:1. Large text (roughly 18.66px bold or 24px regular) passes AA at 3:1, and UI components and icons also sit at 3:1. The tool prints all four verdicts for your pair at once, so you can see how far each one is.',
+    },
+    {
+      q: 'How is the contrast ratio computed?',
+      a: 'By the published WCAG formula: each color\u2019s sRGB channels are linearized, the relative luminance is built from them, and the ratio is (lighter + 0.05) / (darker + 0.05). The formula is printed beside the result, so the score can be checked by hand rather than trusted.',
+    },
+    {
+      q: 'Why does the tool refuse semi-transparent colors?',
+      a: 'Alpha is not supported on purpose: a semi-transparent pair resolves to a different solid color depending on what is underneath it, so a score computed on the RGBA pair directly would describe a color you are not actually shipping. Flatten the pair over its real background first, then check the result.',
+    },
+    {
+      q: 'Does it remember the colors I checked?',
+      a: 'No. There is no localStorage key: reload resets both colors and the sample text. The numbers belong to the moment you asked, and nothing about your palette is stored or sent anywhere.',
+    },
+  ],
+  'bill-split': [
+    {
+      q: 'Which currency does it use?',
+      a: 'Neither — and that is deliberate. The tool shows plain numbers in your currency\u2019s units, with no symbol and no exchange-rate guess, so the same panel works for a rupee bill and a dollar one. What it computes is arithmetic; what the units are is your table\u2019s business.',
+    },
+    {
+      q: 'What happens when I turn on whole-unit rounding?',
+      a: 'Every person\u2019s share rounds up to the nearest whole unit, and the tool states the consequence in plain numbers: how much extra the table pays in total compared to the exact split. The exact figures stay visible beside the rounded ones, so nothing is hidden inside the rounding.',
+    },
+    {
+      q: 'Can I use a custom tip percentage?',
+      a: 'Yes. The presets cover 0, 5, 10 and 15 percent, and a custom field takes any percentage. The tip amount, grand total and per-person share all update live as the number changes.',
+    },
+    {
+      q: 'Is the bill stored anywhere?',
+      a: 'No. There is no localStorage key, no account, and no upload code on the page: the math runs per keystroke in this tab and reload clears everything. A shared bill is transient by nature and the tool treats it that way.',
+    },
+  ],
+  'cgpa-percentage': [
+    {
+      q: 'Which conversion formula is correct for my university?',
+      a: 'The one your institution publishes — that is why the tool carries four conventions instead of one. The AKTU circular\u2019s (CGPA \u2212 0.75) \u00d7 10, CBSE\u2019s \u00d7 9.5, the plain linear \u00d7 10, and a custom multiplier for your own circular. The formula you picked is printed beside the result, and your university\u2019s circular always wins over any converter.',
+    },
+    {
+      q: 'How does the AKTU conversion work?',
+      a: 'AKTU\u2019s published conversion for its 10-point scale is percentage = (CGPA \u2212 0.75) \u00d7 10, so a CGPA of 8.5 converts to 77.5%. The inverse (CGPA = percentage \u00f7 10 + 0.75) is printed when you convert the other way, and the tool refuses values outside the scale instead of clamping them silently.',
+    },
+    {
+      q: 'What does the semester list mode actually compute?',
+      a: 'An equal-credit mean of the SGPA values you paste. The assumption is stated on the page: real CGPAs are credit-weighted, and the credits on your transcript are what make the official number. Use the mean as a quick estimate, not as the figure that goes on a form.',
+    },
+    {
+      q: 'Why is my percentage above 100 refused?',
+      a: 'Because every convention here converts a 0\u201310 CGPA onto a 0\u2013100 scale, and a value outside the range is not a conversion problem — it is an input problem. The tool names the limit instead of clamping, so a typo cannot become a quietly wrong number.',
+    },
+  ],
+  'sip-growth': [
+    {
+      q: 'What compounding convention does the SIP projection use?',
+      a: 'Monthly: each monthly contribution grows at the annual rate divided by 12, the standard SIP convention, and the convention is stated on the page. The year-by-year table shows contributed, estimated value and gain for every year of the horizon you set.',
+    },
+    {
+      q: 'What does the step-up percent do?',
+      a: 'It raises your monthly amount every 12 months by the percent you set, which is how real SIPs usually grow with income. The table reflects it, so year 8 with a 10% step-up is a visibly different row from a flat plan.',
+    },
+    {
+      q: 'Why does the tool show a value in today\u2019s money?',
+      a: 'Because a nominal end value and its purchasing power are different numbers. Add an inflation percent and the same end value is reprinted in today\u2019s money, so the projection can be judged on what it will actually buy.',
+    },
+    {
+      q: 'Is the projected value a guarantee?',
+      a: 'No, and the page says so in plain words. A constant annual return is an assumption markets do not honor — real returns arrive unevenly and can be negative for stretches. The projection is arithmetic on your inputs, not advice, and it is worth exactly as much as its assumptions.',
+    },
+  ],
+  'url-parser': [
+    {
+      q: 'What parts of the URL does it show?',
+      a: 'Every part the browser\u2019s URL API exposes, each in its own row: protocol, hostname, explicit port (with the default named when absent), the path split into segment chips, the fragment, and the full query table. Encoded and decoded forms sit side by side for comparison.',
+    },
+    {
+      q: 'What happens to duplicate query parameters?',
+      a: 'They are counted and listed, never silently overwritten. A URL like ?tag=a&tag=b shows both values under one key with the count beside it — which is the honest answer, and the one most parsers skip.',
+    },
+    {
+      q: 'Why are credentials shown only as present or absent?',
+      a: 'Because a parser has no business echoing a password back. A URL carrying user:password in it is reported as containing credentials, and the values themselves are never displayed, stored, or included in the copy output.',
+    },
+    {
+      q: 'Can I edit the parameters and rebuild the URL?',
+      a: 'Yes, in both directions: add, edit or remove a parameter and the URL rebuilds live with correct percent-encoding. The rebuilt URL is checked the same way as a pasted one, so a broken rebuild is refused with the reason named rather than shown as valid.',
     },
   ],
 }
