@@ -524,4 +524,52 @@ export const ownerPosts: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: 'the-fifth-five',
+    title: 'The fifth five: the shelves the walk found empty for a reason',
+    description:
+      'The care tag decoded, the pet’s chart printed openly, the status codes named, the brew ratio linked three ways, and the paper sizes drawn to scale — five jobs nobody owned, five candidates rejected with the owner named.',
+    date: '2026-12-27',
+    readingMinutes: 7,
+    intro:
+      'The fifth round of the shelf walk — same method, same honesty: read every shelf, name the jobs, and check each candidate against the full catalog before a line is written. Five candidate ideas died in the pass because the catalog already answered them, and each rejection deserves its owner named rather than a quiet shrug: a stopwatch-and-countdown set (Timer Studio already runs timestamp-accurate clocks, which is why every timer idea since the second round has died there), a VAT calculator (GST Calculator owns tax-in and tax-out in both directions — a different acronym is the same job), a plain human-age calculator (Date Math Studio computes age in years, months and days, and that rejection has stood since the third round), a tap-tempo BPM counter (Sound Tools’ metronome already carries tap tempo, averaged over the last four taps) and a quick km/h-to-mph box (Unit Converter owns exact published factors, and two units in a row is exactly its job). What survived were five jobs nobody owned — and the interesting part is why each shelf was empty: a pictogram standard no text tool can parse, a convention chart that is not calendar arithmetic, a reference that names what a request already reported, a ratio that is not a unit factor, and a table that every dropdown quietly assumes exists somewhere. All five run entirely in your tab and keep no localStorage key — reload resets every panel, which for these jobs is the honest default.',
+    sections: [
+      {
+        heading: 'The one label no text tool could read',
+        paragraphs: [
+          '[Laundry Symbols Decoder](/care-label) reads the one label every household owns but nothing on this catalog could parse: the pictograms printed on a garment’s care tag. Twenty-four symbols across the six families of the care standard — washing tubs from 30 to 95 with the gentle bar and the hand, bleach triangles, tumble-dry squares, the natural-dry squares, irons with their dots, and the professional-care circles — and you build a label by tapping tiles: each tap joins the strip in order, each chip taps off, and the decode prints every meaning beside the numbers the standard publishes, 40 °C tubs and 150 °C iron dots and the P, F and W solvent circles, so the readout is checkable rather than trusted. The page is honest about its own drawings: the pictograms are rendered in this tab as recognisable approximations of the ISO symbols, and the garment’s tag wins over any decoder — which is also why the decoded sentence copies as plain text, for the torn labels and the gifts that arrive unexplained.',
+        ],
+      },
+      {
+        heading: 'The chart the pet owns',
+        paragraphs: [
+          '[Pet Age Calculator](/pet-age) answers the question everyone asks and every wrong tool answers with a mystery multiplier. The dogs get the widely circulated sixteen-row convention chart, split by size class — a ten-year large dog reads 66 human years while a small dog reads 56, and giant breeds carry their own rows from twelve at year one — and the full table prints on the page so the number is checkable. The cats get their own curve, fifteen and nine and four a year. Type the age in years and months and the interpolation shows its arithmetic: the two rows it sat between and the fraction it carried, rather than a number from nowhere. The honesty rides beside the result: these charts are conventions, not biology — the seven-year rule was always an oversimplification, the years vets call senior arrive earlier for the big ones, and a vet who knows the animal wins over any table. It sits on [the calculators shelf](/themes/calculators) because Date Math Studio owns calendar arithmetic and this is not it — it is a convention table, like the shoe chart, and it says so.',
+        ],
+      },
+      {
+        heading: 'The names behind the numbers',
+        paragraphs: [
+          '[HTTP Status Code Explorer](/http-status) is the reference half of a conversation the bench already started: [API Tester](/api-tester) sends the request and reports what came back, and this page names what came back. Forty-two codes from the RFCs, each with what it says, when real traffic hands it to you and what to check first — searchable by code or by the words the error taught you, filterable by class, because the 4-versus-5 split is the fastest diagnosis there is. The famous corners are kept honestly: 401 against 403 in one plain sentence, 418 with its April Fools’ RFC named, 451 with the book its number honours, 402 with the reservation it never shipped under, and the redirect family read apart — 301 against 308, 302 against 307, and the 304 that makes caches work. It belongs on [the developer bench](/blog/the-developer-bench), next to the tools it explains.',
+        ],
+      },
+      {
+        heading: 'The ratio that names the drink',
+        paragraphs: [
+          '[Coffee Brew Ratio Calculator](/coffee-ratio) does the one conversion every brew needs and every recipe prints differently. Three linked inputs — dose in grams, water in grams, the ratio as 1:R — answer in whichever direction you edit: dose and ratio produce water with the multiplication printed, dose and the water you actually poured produce the ratio with the division printed, so a 30 g dose over 500 g of water reads back as about 1:16.7 and the page calls that the filter neighborhood. Six method presets set the conventions by name — espresso near 1:2, cold-brew concentrate around 1:6 (diluted before serving, the page says so), moka at 1:10, French press at 1:15, pour-over at 1:16, drip at 1:17 — and the household conversions ride along: cups at the machine-cup or mug convention, spoons at six grams a level tablespoon with weigh-once honesty beside it. It lives on [the converters shelf](/themes/converters) with the argument printed: Recipe Converter converts cups to grams for ingredients; the 1:16 that names a pour-over is a proportional convention, not a unit factor.',
+        ],
+      },
+      {
+        heading: 'The page behind the dropdown',
+        paragraphs: [
+          '[Paper Size Studio](/paper-sizes) is the reference page behind every page-size setting on this site: page-size dropdowns exist inside Images to PDF and the resume preview, but a dropdown is a setting, and nobody carried the sizes themselves. Twenty-nine sheets — the ISO A series A0 to A8, the B series, the envelope C sizes and DL, and the North American set from Letter to ANSI D — in millimetres and inches, with a pixels row at 72, 96, 150 or 300 DPI computed as millimetres ÷ 25.4 × DPI and printed with its arithmetic, because the pixels a canvas or print job needs are the number people actually came for. The drawing panel overlays any two sheets to scale with the area delta as a percent — A4 beside Letter ends the decades-long argument with numbers instead of folklore — and the system’s own logic prints beside the table: A0 is exactly one square metre, every step halves it, the √2 aspect survives the halving, and C4, C5, C6 and DL take an A4 with zero to three folds.',
+        ],
+      },
+      {
+        heading: 'Where they sit',
+        paragraphs: [
+          'The catalog is now 264 tools: the everyday shelf carries seventeen with the care tag, the calculators shelf twenty-three with the pet’s chart, the developer bench twenty-six with the status reference, the converters shelf thirteen with the brew ratio, and the design shelf eleven with the paper sizes. Every one runs in your tab, uploads nothing, and keeps no key on your disk — the same gate every tool on [the everyday shelf](/themes/everyday) and [the design shelf](/themes/design) passes. Five ideas died in the pass so the five that shipped would not be duplicates, and that trade never feels like a loss. If the job you came for is still missing, [tell me](/feature-request); the walks keep finding the shelves that way.',
+        ],
+      },
+    ],
+  },
 ]

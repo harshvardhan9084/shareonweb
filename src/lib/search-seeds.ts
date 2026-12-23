@@ -77,6 +77,11 @@ const CURATED: string[] = [
   'chargeable weight', 'volumetric weight', 'courier weight calculator',
   'paint calculator', 'paint coverage', 'how much paint do i need',
   'tire size calculator', 'tyre size comparison', 'speedometer error',
+  'laundry symbols', 'care label symbols', 'washing symbols meaning',
+  'dog age calculator', 'cat age in human years', 'dog years to human years',
+  'http status codes', '401 vs 403', '502 bad gateway meaning',
+  'coffee ratio calculator', 'coffee to water ratio', 'how much coffee per cup',
+  'paper size chart', 'a4 size in pixels', 'a4 vs letter',
   'volumetric weight courier', 'dimensional weight',
 ]
 

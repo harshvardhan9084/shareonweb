@@ -42,6 +42,7 @@ import { Q13_APPS } from '@/lib/registry-fragments/q13'
 import { Q14_APPS } from '@/lib/registry-fragments/q14'
 import { Q15_APPS } from '@/lib/registry-fragments/q15'
 import { Q16_APPS } from '@/lib/registry-fragments/q16'
+import { Q17_APPS } from '@/lib/registry-fragments/q17'
 
 // R29: search lives in @/lib/search-engine (TF-IDF cosine). This is a real
 // import cycle — search-engine reads APPS/getCategory back from here — which
@@ -5461,6 +5462,10 @@ export const APPS: AppDef[] = [
   // the agent string teardown, the courier's weight, the paint math, the
   // tire decode ----
   ...Q16_APPS,
+  // ---- Q17: the broader-thinking five, fifth count — the care tag, the
+  // pet's chart, the status code reference, the brew ratio, the paper shelf
+  // ----
+  ...Q17_APPS,
 ]
 
 // ---------------------------------------------------------------------------

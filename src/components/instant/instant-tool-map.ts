@@ -123,6 +123,11 @@ import { UserAgentReaderTool } from '@/components/instant/user-agent-reader-tool
 import { ChargeableWeightTool } from '@/components/instant/chargeable-weight-tool'
 import { PaintCoverageTool } from '@/components/instant/paint-coverage-tool'
 import { TireSizeTool } from '@/components/instant/tire-size-tool'
+import { CareLabelTool } from '@/components/instant/care-label-tool'
+import { PetAgeTool } from '@/components/instant/pet-age-tool'
+import { HttpStatusTool } from '@/components/instant/http-status-tool'
+import { CoffeeRatioTool } from '@/components/instant/coffee-ratio-tool'
+import { PaperSizesTool } from '@/components/instant/paper-sizes-tool'
 import { DuplicateFinderTool } from '@/components/instant/duplicate-finder-tool'
 import { CitationTool } from '@/components/instant/citation-tool'
 import { ApiTesterTool } from '@/components/instant/api-tester-tool'
@@ -539,5 +544,11 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'chargeable-weight': ChargeableWeightTool,
   'paint-coverage': PaintCoverageTool,
   'tire-size': TireSizeTool,
+  // Q17 — the broader-thinking five, fifth count.
+  'care-label': CareLabelTool,
+  'pet-age': PetAgeTool,
+  'http-status': HttpStatusTool,
+  'coffee-ratio': CoffeeRatioTool,
+  'paper-sizes': PaperSizesTool,
 }
 

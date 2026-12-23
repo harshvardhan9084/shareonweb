@@ -20,7 +20,8 @@
 // later in the same exchange (five-more-tools Dec 23, the-seed-first-five
 // Dec 24, five-jobs-nobody-owned Dec 25 — slugs unchanged, dates swapped).
 // Dec 26 continues it with the Q16 batch essay (the-fourth-five), also in the
-// owner fragment.
+// owner fragment, and Dec 27 carries the Q17 batch essay (the-fifth-five) the
+// same way — the calendar now runs launch day through Dec 27 without a gap.
 // Rendered at /blog/<slug> with Article JSON-LD.
 //
 // Inline links: any paragraph, list item or intro may carry Markdown-style

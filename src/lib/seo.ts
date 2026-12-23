@@ -52,6 +52,10 @@ import {
   Q16_SEO_TITLES,
   Q16_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/q16'
+import {
+  Q17_SEO_TITLES,
+  Q17_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q17'
 
 export interface Faq {
   q: string
@@ -297,6 +301,9 @@ const SEO_TITLES: Record<string, string> = {
 
   // Q16 — the broader-thinking five, fourth count, same fragment discipline.
   ...Q16_SEO_TITLES,
+
+  // Q17 — the broader-thinking five, fifth count, same fragment discipline.
+  ...Q17_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -731,6 +738,9 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
 
   // Q16 — same fragment discipline.
   ...Q16_SEO_DESCRIPTIONS,
+
+  // Q17 — same fragment discipline.
+  ...Q17_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -5095,6 +5105,99 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'Why is the load index ignored?',
       a: 'It is a separate stamp on the sidewall \u2014 the weight the tire can carry \u2014 and scoring it is a different job from decoding geometry. The parser sets the suffix aside and says so in a note rather than pretending to score it.',
+    },
+  ],
+
+  // ---- Q17 batch FAQs (the care tag, the pet's chart, the status reference,
+  // the brew ratio, the paper shelf) ----
+  'care-label': [
+    {
+      q: 'How do I build a label from my garment\u2019s tag?',
+      a: 'Tap the pictograms in the order the tag prints them \u2014 the tiles group by family (tub, triangle, the squares, iron, circle), each tap joins the label strip, a chip taps off again, and the decode prints every meaning beside the standard\u2019s own numbers.',
+    },
+    {
+      q: 'What do the dots mean?',
+      a: 'It depends on the family: iron dots name temperatures (one about 110 \u00b0C, two 150, three 200) and tumble-dry dots name heat levels (one low, two normal) \u2014 the same conventions the standard prints, decoded symbol by symbol on the page.',
+    },
+    {
+      q: 'What do P, F and W in the circle mean?',
+      a: 'Solvent families for the professional: P is the perchloroethylene family, F the hydrocarbons with gentle treatment, W professional wet cleaning \u2014 letters that name the solvent, not a brand, and the crossed circle refuses dry cleaning outright.',
+    },
+    {
+      q: 'Are the drawings exact?',
+      a: 'They are drawn in this tab as recognisable approximations of the ISO care symbols \u2014 close enough to match a tag at a glance, honest enough to say so on the page, and the garment\u2019s own tag wins over any decoder.',
+    },
+  ],
+  'pet-age': [
+    {
+      q: 'Which chart do the dogs use?',
+      a: 'The widely circulated sixteen-row convention chart, split by size class \u2014 small, medium, large and giant carry different rows from year six onward \u2014 and the full table prints on the page so the number is checkable rather than trusted.',
+    },
+    {
+      q: 'Why does size class matter?',
+      a: 'Because the convention says bigger dogs age faster \u2014 a ten-year large dog reads 66 human years while a small dog reads 56, and giant breeds carry their own rows (12 at one year, 79 at ten). The weight bands print beside the picker.',
+    },
+    {
+      q: 'Is it really seven years per year?',
+      a: 'No \u2014 the page retires that myth in the same breath it shows the chart: the first year counts about 15 for most dogs, the curve flattens after, and the seven-year rule was always an oversimplification.',
+    },
+    {
+      q: 'Can the chart be wrong about my pet?',
+      a: 'Yes \u2014 these are conventions, not biology; breed, weight, dental care and the individual animal all move the answer, and a vet who knows the animal wins over any table.',
+    },
+  ],
+  'http-status': [
+    {
+      q: 'Which codes are in the table?',
+      a: 'Forty-two across the five classes \u2014 the informational 100s, the 2xx successes, the redirect family, the 4xx client errors from 400 to 451, and the 5xx server failures from 500 to 511 \u2014 searchable by code or by the words the error taught you.',
+    },
+    {
+      q: 'What is the difference between 401 and 403?',
+      a: '401 means \u201cwho are you\u201d \u2014 no valid credentials; 403 means \u201cI know who you are and the answer is still no.\u201d The row says it in those words, and re-logging in will not fix a 403.',
+    },
+    {
+      q: 'Is 418 real?',
+      a: 'It is in the table with its history named: born in an April Fools\u2019 RFC (2324), adopted by the ecosystem anyway and kept in modern collections \u2014 and some services use it as a fingerprinting wall, which the row mentions.',
+    },
+    {
+      q: 'Does the explorer send anything?',
+      a: 'No \u2014 it is a static table and a text filter computed per keystroke in this tab, with no network code. The RFCs hold the semantics; your response body holds the detail.',
+    },
+  ],
+  'coffee-ratio': [
+    {
+      q: 'How do the three inputs work together?',
+      a: 'Type a dose and a ratio and the water derives (dose \u00d7 ratio, formula printed); type a dose and the water you actually poured and the ratio derives (water \u00f7 dose) \u2014 the direction the page used is printed beside the number.',
+    },
+    {
+      q: 'Which ratio should I start with?',
+      a: 'The filter neighborhood \u2014 1:15 to 1:17 \u2014 unless the method names itself: espresso near 1:2, cold-brew concentrate around 1:6, moka 1:10. The presets fill the ratio and print the convention beside it.',
+    },
+    {
+      q: 'How much is a tablespoon of coffee?',
+      a: 'About six grams, level \u2014 the convention the spoon line uses, with the honesty printed beside it: weigh once and the spoon stops mattering.',
+    },
+    {
+      q: 'Why does 1:20 read \u201clight\u201d?',
+      a: 'The classification bands print as ranges, not verdicts: concentrate territory below 1:9, the moka ground around 1:10 to 1:13, the filter neighborhood from 1:14 to 1:18 \u2014 your palate is the judge, the page just names the neighborhood.',
+    },
+  ],
+  'paper-sizes': [
+    {
+      q: 'Which sizes are in the table?',
+      a: 'The ISO A series A0 through A8, the B series B0 through B8, the envelope C sizes and DL, and the North American set \u2014 Letter, Legal, Tabloid, ANSI C and D, Executive \u2014 twenty-nine sheets in millimetres and inches.',
+    },
+    {
+      q: 'How are the pixels computed?',
+      a: 'Millimetres \u00f7 25.4 \u00d7 DPI, rounded to the whole pixel, at the DPI you pick (72, 96, 150 or 300) \u2014 the formula prints above the table, so the number a canvas or print job needs is checkable rather than trusted.',
+    },
+    {
+      q: 'Why is A4 narrower and taller than Letter?',
+      a: 'A4 is 210 \u00d7 297 mm and Letter is about 216 \u00d7 279 mm \u2014 the compare mode draws them overlaid and prints the delta: Letter lands about 3% smaller in area, six millimetres wider and eighteen shorter. The two conventions have argued about it for decades.',
+    },
+    {
+      q: 'Which envelope takes A4?',
+      a: 'C4 unfolded, C5 with one fold, C6 with two, DL with three \u2014 the envelope logic is printed with the sizes, and the C series is the geometric mean that makes the fit work.',
     },
   ],
 }

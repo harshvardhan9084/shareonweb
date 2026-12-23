@@ -370,6 +370,33 @@ const CARDS = [
     title: 'Tire Size Calculator',
     desc: 'Decode 205/55R16 into sidewall, diameter and revs per km, then read the speedometer error as a number.',
   },
+
+  // ---- Q17 — the broader-thinking five, fifth count ----
+  {
+    id: 'care-label',
+    title: 'Laundry Symbols Decoder',
+    desc: 'Tap the pictograms off the garment tag and read them in plain language — wash, bleach, dry, iron and the circle.',
+  },
+  {
+    id: 'pet-age',
+    title: 'Pet Age Calculator',
+    desc: 'Dog and cat years by the published convention charts — four size classes for dogs, the chart printed openly.',
+  },
+  {
+    id: 'http-status',
+    title: 'HTTP Status Code Explorer',
+    desc: 'Forty-two status codes in plain language — what each says, when real traffic hands it to you, what to check first.',
+  },
+  {
+    id: 'coffee-ratio',
+    title: 'Coffee Brew Ratio Calculator',
+    desc: 'Dose, water and the 1:R ratio linked three ways — six method presets named as the conventions they are.',
+  },
+  {
+    id: 'paper-sizes',
+    title: 'Paper Size Studio',
+    desc: 'A-series to Letter in millimetres, inches and pixels at your DPI, drawn to scale beside A4.',
+  },
 ]
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
