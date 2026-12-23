@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-23',
+    title: 'Q19 \u2014 the held-work five: the deck file, the print poster, the product one-pager, the award document, the wireframe board (269 \u2192 274)',
+    items: [
+      'Deck Builder (/deck-builder) joins the business shelf: six slide types edited in a list, a live 16:9 preview fed by the same renderer as the export, a fullscreen present mode on arrow keys, and one standalone HTML export whose few lines of inline navigation JavaScript are named in the file itself; print lays one slide per page for the PDF path. The distinction is stated once: Present is the live room, this is the file maker. The deck persists under kontivo-deck-v1, one browser, no account.',
+      'Poster Studio (/poster-studio) joins the design shelf: A4, A3, Letter, Tabloid and a 1080 square, each with its pixel math printed (millimetres \u00f7 25.4 \u00d7 300), headline/subhead/body/footer blocks drawn on canvas with alignment and size controls, an optional backdrop image cover-fit behind a scrim (8 MB cap, never uploaded), six accents plus a validated hex, and one render function feeding both the preview and the 300 DPI PNG. No storage on purpose, and the page says why.',
+      'Landing Page Builder (/landing-page) joins the design shelf beside Bio Page Builder, with the distinction printed: the bio page is the personal links page, this is the product one-pager. Hero, three to six feature cards, a proof quote band and a footer, previewed on phone and desktop frames from the same build functions as the export, which is one standalone HTML file with zero JavaScript and every string escaped.',
+      'Certificate Studio (/certificate-studio) joins the business shelf: title, recipient, citation, organisation, date and two signature lines on an A4 landscape canvas at 300 DPI, three border styles and six accents drawn as canvas paths, and a batch mode that renders a pasted name list (100 cap, named) one certificate at a time with per-name PNGs and a print-all sheet set. Fields persist under kontivo-certificate-v1; images never store.',
+      'Wireframe Studio (/wireframe-studio) joins the design shelf: twelve grayscale stencils placed on an 8 px grid, moved and corner-resized with pointer events, a 50-step undo, up to eight frames as tabs, and exports serialized from one geometry model to crisp SVG and 2x PNG. The Flowchart Maker distinction is printed: one models logic, this models screens.',
+    ],
+  },
+  {
     date: '2026-12-22',
     title: 'Q18 — the builder five: the bio page, the project timeline, the collage, the event dashboard, the form file (264 \u2192 269)',
     items: [

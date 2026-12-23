@@ -60,6 +60,26 @@ import {
   Q18_SEO_TITLES,
   Q18_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/q18'
+import {
+  Q19_DECK_SEO_TITLES,
+  Q19_DECK_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q19-deck'
+import {
+  Q19_POSTER_SEO_TITLES,
+  Q19_POSTER_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q19-poster'
+import {
+  Q19_LANDING_SEO_TITLES,
+  Q19_LANDING_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q19-landing'
+import {
+  Q19_CERTIFICATE_SEO_TITLES,
+  Q19_CERTIFICATE_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q19-certificate'
+import {
+  Q19_WIREFRAME_SEO_TITLES,
+  Q19_WIREFRAME_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q19-wireframe'
 
 export interface Faq {
   q: string
@@ -311,6 +331,13 @@ const SEO_TITLES: Record<string, string> = {
 
   // Q18 — the builder five, same fragment discipline.
   ...Q18_SEO_TITLES,
+
+  // Q19 — the held-work five, same fragment discipline.
+  ...Q19_DECK_SEO_TITLES,
+  ...Q19_POSTER_SEO_TITLES,
+  ...Q19_LANDING_SEO_TITLES,
+  ...Q19_CERTIFICATE_SEO_TITLES,
+  ...Q19_WIREFRAME_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -751,6 +778,13 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
 
   // Q18 — the builder five, same fragment discipline.
   ...Q18_SEO_DESCRIPTIONS,
+
+  // Q19 — the held-work five, same fragment discipline.
+  ...Q19_DECK_SEO_DESCRIPTIONS,
+  ...Q19_POSTER_SEO_DESCRIPTIONS,
+  ...Q19_LANDING_SEO_DESCRIPTIONS,
+  ...Q19_CERTIFICATE_SEO_DESCRIPTIONS,
+  ...Q19_WIREFRAME_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -5301,6 +5335,99 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'What if my form title contains code or symbols?',
       a: 'Everything you type is escaped into the export \u2014 a title containing script tags arrives as text, not executable markup. The escaping is a named part of the export, not an accident.',
+    },
+  ],
+
+  // ---- Q19 batch FAQs (the held-work five: the deck file, the print
+  // poster, the product one-pager, the award document, the wireframe board) ----
+  'deck-builder': [
+    {
+      q: 'Where does the exported deck run?',
+      a: 'Anywhere that opens a file: the export is one standalone HTML document with the styles inline, and it works opened straight from disk, dropped on a static host, or attached to an email. The only JavaScript inside is the few lines that handle the arrow keys, and the file says so itself.',
+    },
+    {
+      q: 'How do I get a PDF of the deck?',
+      a: 'The print button lays the deck out one slide per page and opens your browser\u2019s own print dialog, where “Save as PDF” does the rest. The tool does not invent a PDF engine; it hands the job to the one you already have.',
+    },
+    {
+      q: 'What is the difference between this and Present?',
+      a: 'Present is the live room: it shares what you are doing with people in a session, right now. Deck Builder is the file maker: it builds the deck, presents it to your own screen, and exports it. One shows, one builds.',
+    },
+    {
+      q: 'Where does my deck live between visits?',
+      a: 'In this browser, under one localStorage key (kontivo-deck-v1). No account, no sync, no server. Clear everything deletes the key and the deck together, and the page says where that button sits.',
+    },
+  ],
+  'poster-studio': [
+    {
+      q: 'What resolution does the PNG come out at?',
+      a: '300 DPI for the paper presets: the pixel size is millimetres divided by 25.4, times 300, and the math is printed beside every preset. The 1080 square is a feed export, not a print size, and the page labels it that way.',
+    },
+    {
+      q: 'Does the backdrop image get uploaded anywhere?',
+      a: 'No. The image is picked from your device, decoded in memory, drawn on your own canvas, and never leaves the tab. Nothing uploads and nothing stores, which is also why reloading the page clears the tray.',
+    },
+    {
+      q: 'How do I print the poster?',
+      a: 'The print button hands the rendered poster to your browser\u2019s own print dialog, where the PDF option lives. Choose the paper size you designed for and the margins your printer offers; the canvas already carries the real dimensions.',
+    },
+    {
+      q: 'Why is there no save or draft here?',
+      a: 'On purpose. Image work does not belong in localStorage, so the tool keeps no key at all: reload resets the panel, and the page says so instead of pretending to remember. Type the headline again; it takes a minute.',
+    },
+  ],
+  'landing-page': [
+    {
+      q: 'Where does the finished page live?',
+      a: 'Wherever you put it: the export is one standalone HTML file with inline styles, and you drop it on GitHub Pages, Netlify, any static host, or open it straight from disk. There is no hosting here and no account; the file is the site.',
+    },
+    {
+      q: 'Does the exported page carry JavaScript?',
+      a: 'None. Inline styles, real anchors with rel=noopener, and no external requests. Everything you typed is escaped into the export, so a headline containing script tags arrives as text and not executable markup.',
+    },
+    {
+      q: 'Can the page collect form submissions?',
+      a: 'No, and the page is built to say so honestly: this tool builds the one-pager and its CTA links out. If you need a form that ships its own honesty inside the file, Form Builder is the neighbor that owns that job.',
+    },
+    {
+      q: 'Is this different from Bio Page Builder?',
+      a: 'Yes, and the distinction is on purpose: Bio Page Builder is the personal links page, one name and twelve links. Landing Page Builder is the product one-pager: hero, features, proof, call to action.',
+    },
+  ],
+  'certificate-studio': [
+    {
+      q: 'How does the batch mode work?',
+      a: 'Paste the names one per line (up to 100, the cap is named), press Render batch, and step through the recipients with the arrows: each name renders the same document, with a per-name PNG download and a Print all that lays one certificate per landscape sheet.',
+    },
+    {
+      q: 'How do I get a PDF?',
+      a: 'Through your browser\u2019s own print dialog: the print view lays the sheets out at A4 landscape and the PDF option does the rest. There is no second PDF engine here to disagree with your printer.',
+    },
+    {
+      q: 'What is stored about the recipients?',
+      a: 'The field text only, in this browser under kontivo-certificate-v1. Images are never stored, the roster never uploads, and Clear everything deletes the fields and the roster together.',
+    },
+    {
+      q: 'Are the borders and the seal images?',
+      a: 'No. Every border style, the title flourish and the seal are drawn with canvas paths at the same 300 DPI the export uses, so nothing pixelates and nothing external loads.',
+    },
+  ],
+  'wireframe-studio': [
+    {
+      q: 'Why is everything grayscale?',
+      a: 'On purpose. Lo-fi wireframes answer questions about layout and flow; color answers questions that come later, and gray keeps the conversation honest. The one accent lives in the editor\u2019s selection outline, not on the board.',
+    },
+    {
+      q: 'What do the exports look like?',
+      a: 'SVG first: crisp vectors that scale to any size, generated from the same geometry the screen draws. PNG at 2x rides along for dropping into docs. One geometry model serializes to both, so the exports cannot drift from each other.',
+    },
+    {
+      q: 'How many screens can one board hold?',
+      a: 'Up to eight frames as tabs, each with its own shapes and label. A small flow fits on one board; the cap is named because an honest limit beats a surprise.',
+    },
+    {
+      q: 'How is this different from Flowchart Maker?',
+      a: 'Flowchart Maker models logic: decisions, loops, the shapes an algorithm wears. Wireframe Studio models screens: nav bars, buttons, image boxes, the boxes an interface wears. One is the plan of the code; the other is the plan of the UI.',
     },
   ],
 }

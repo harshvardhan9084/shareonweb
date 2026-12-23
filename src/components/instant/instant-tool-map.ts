@@ -133,6 +133,11 @@ import { ProjectPlannerTool } from '@/components/instant/project-planner-tool'
 import { CollageTool } from '@/components/instant/collage-tool'
 import { EventPlannerTool } from '@/components/instant/event-planner-tool'
 import { FormBuilderTool } from '@/components/instant/form-builder-tool'
+import { DeckBuilderTool } from '@/components/instant/deck-builder-tool'
+import { PosterStudioTool } from '@/components/instant/poster-studio-tool'
+import { LandingPageTool } from '@/components/instant/landing-page-tool'
+import { CertificateStudioTool } from '@/components/instant/certificate-studio-tool'
+import { WireframeStudioTool } from '@/components/instant/wireframe-studio-tool'
 import { DuplicateFinderTool } from '@/components/instant/duplicate-finder-tool'
 import { CitationTool } from '@/components/instant/citation-tool'
 import { ApiTesterTool } from '@/components/instant/api-tester-tool'
@@ -561,5 +566,11 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'collage': CollageTool,
   'event-planner': EventPlannerTool,
   'form-builder': FormBuilderTool,
+  // Q19 — the held-work five.
+  'deck-builder': DeckBuilderTool,
+  'poster-studio': PosterStudioTool,
+  'landing-page': LandingPageTool,
+  'certificate-studio': CertificateStudioTool,
+  'wireframe-studio': WireframeStudioTool,
 }
 

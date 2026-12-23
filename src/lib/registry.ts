@@ -44,6 +44,11 @@ import { Q15_APPS } from '@/lib/registry-fragments/q15'
 import { Q16_APPS } from '@/lib/registry-fragments/q16'
 import { Q17_APPS } from '@/lib/registry-fragments/q17'
 import { Q18_APPS } from '@/lib/registry-fragments/q18'
+import { Q19_DECK_APPS } from '@/lib/registry-fragments/q19-deck'
+import { Q19_POSTER_APPS } from '@/lib/registry-fragments/q19-poster'
+import { Q19_LANDING_APPS } from '@/lib/registry-fragments/q19-landing'
+import { Q19_CERTIFICATE_APPS } from '@/lib/registry-fragments/q19-certificate'
+import { Q19_WIREFRAME_APPS } from '@/lib/registry-fragments/q19-wireframe'
 
 // R29: search lives in @/lib/search-engine (TF-IDF cosine). This is a real
 // import cycle — search-engine reads APPS/getCategory back from here — which
@@ -5471,6 +5476,14 @@ export const APPS: AppDef[] = [
   // timeline that positions itself, the collage on a canvas, the whole event
   // on one dashboard, the form that exports as a working HTML file ----
   ...Q18_APPS,
+  // ---- Q19: the held-work five — the deck that exports as one HTML file,
+  // the poster drawn at print DPI, the product one-pager, the award document
+  // with its batch roster, and the wireframe board that serializes to SVG ----
+  ...Q19_DECK_APPS,
+  ...Q19_POSTER_APPS,
+  ...Q19_LANDING_APPS,
+  ...Q19_CERTIFICATE_APPS,
+  ...Q19_WIREFRAME_APPS,
 ]
 
 // ---------------------------------------------------------------------------

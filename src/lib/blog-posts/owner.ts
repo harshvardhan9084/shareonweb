@@ -616,4 +616,164 @@ export const ownerPosts: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: 'a-deck-that-is-just-a-file',
+    title: 'A deck that is just a file',
+    description:
+      'Presenting from a borrowed laptop with no PowerPoint taught me what a deck should be: six slide types, a fullscreen present mode, and one standalone HTML file that runs anywhere. The export even names its own few lines of JavaScript.',
+    date: '2026-12-29',
+    readingMinutes: 5,
+    intro:
+      'The best presentation I gave this year happened on a borrowed laptop. My own machine was in for repair, the seminar room computer had an ancient office suite, and the talk was in twenty minutes. What saved it was anticlimactic: an HTML file on a USB stick that opened in the browser and worked. That evening I sat down and turned the experience into the tool I wished I had owned for years, and [Deck Builder](/deck-builder) is what came out of it.',
+    sections: [
+      {
+        heading: 'Six types, because that is what talks are made of',
+        paragraphs: [
+          'Real decks are not forty unique layouts; they are the same few jobs done repeatedly. A title slide, a section break, a run of bullets, one quote worth stopping on, a two-column comparison, and occasionally a big statement with a footnote. So those are the six slide types, each edited in a plain list: reorder with arrows, duplicate, delete, and a live 16:9 preview beside the fields. The cap is forty slides and the page names it, because an honest limit beats a slide deck that eats its own tab.',
+          'The part I care about is the rule underneath all of it: one renderer feeds the preview, the present mode, the print layout and the export. What you are looking at while you edit is the same markup the file will carry. There is no second code path to drift out of agreement with the first.',
+        ],
+      },
+      {
+        heading: 'Presenting, from the same tab',
+        paragraphs: [
+          'Press present and the deck goes fullscreen with the arrow keys working, a slide counter in the corner, and Escape as the way out. Nothing leaves the window, nothing streams, and nothing needs the room’s wifi. It is the borrowed-laptop scenario rehearsed in advance: the deck runs where a browser runs.',
+        ],
+      },
+      {
+        heading: 'The file, described honestly',
+        paragraphs: [
+          'The export is one standalone HTML document: styles inline, no fonts to fetch, no requests to make. It carries a few lines of JavaScript, the ones that make the arrow keys work, and unlike most exports this one admits it: a comment at the foot of the file names the exception, because this catalog’s exports are zero-JavaScript everywhere else and a reader deserves to know where the rule bends and why. For the PDF version, the print button lays one slide per page and hands the job to your browser’s own dialog, which is where PDFs have always come from.',
+          'The distinction with [Present](/present) is stated once on the page and worth repeating here: Present is the live room, built for sharing what you are doing with people right now. Deck Builder is the file maker. One shows; one builds.',
+        ],
+      },
+      {
+        heading: 'Where it lives',
+        paragraphs: [
+          'The deck saves itself in this browser under one key as you work, with a two-step Clear everything for the day you are done. No account, no sync, nothing on a server. If the talk you are giving next needs slides, [build it here](/deck-builder) and keep the file; it will still open when the office suite of 2026 is a museum piece.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'the-poster-the-print-shop-could-use',
+    title: 'The poster the print shop could actually use',
+    description:
+      'The poster for the society event came back from the print shop pixelated, which is how Poster Studio was born: real millimetres, the DPI math printed, one canvas render feeding preview and export, and nothing stored.',
+    date: '2026-12-30',
+    readingMinutes: 5,
+    intro:
+      'A friend asked me to make the poster for their society’s event, and I made one the way most of us do: a design site template, a screenshot, a shop. The shop’s reply came back politely devastating: it would print, but “this resolution is quite low”. The 1080-pixel image I sent was being asked to become 210 millimetres wide, and nobody had done the division. [Poster Studio](/poster-studio) exists because that division deserves a tool that does it in front of you.',
+    sections: [
+      {
+        heading: 'The math, printed where you can argue with it',
+        paragraphs: [
+          'Every paper preset shows its own pixel size at 300 DPI, computed as millimetres over 25.4 times 300: A4 becomes 2480 by 3508, A3 becomes 3508 by 4961, Letter and Tabloid carry their inch math, and the 1080 square is labeled for what it actually is, a feed export and not a print size. The number the print shop asked me about is printed beside every preset instead of hidden behind an export button. Portrait and landscape flip where it makes sense, and the preview canvas is the exact dimensions the PNG will be.',
+        ],
+      },
+      {
+        heading: 'Drawn once, exported twice',
+        paragraphs: [
+          'The text blocks are the ones a poster actually has: a headline, a subhead, three body lines, and a footer strip for the date, venue or contact. Alignment, a size scale, letter-spacing, a vertical preference, six accent swatches plus a validated hex for the ground and the ink. One render function draws the whole thing, and both the on-screen preview and the export canvas call it, so what you see is the file you get by construction rather than by vigilance. The optional backdrop image comes from your device, sits cover-fit behind a scrim you can dial, and never uploads anywhere.',
+        ],
+      },
+      {
+        heading: 'Why nothing saves',
+        paragraphs: [
+          'This tool keeps no localStorage key at all, and the page says why instead of shrugging: image work does not belong in browser storage, so reload clears the tray and the headline takes a minute to retype. The PNG downloads at full DPI, the print button hands the job to your browser’s dialog, and the shop gets a file that answers the only question they were asking. If the event you are planning needs a poster that survives the print shop, [draw it here](/poster-studio), and send the PNG with confidence.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'the-one-page-a-product-needs',
+    title: 'The one page a product needs',
+    description:
+      'A friend’s side project needed a page tonight, not a website project. Landing Page Builder is the product one-pager: hero, features, proof, CTA, exported as one zero-JavaScript HTML file, with the bio page distinction printed.',
+    date: '2026-12-31',
+    readingMinutes: 5,
+    intro:
+      'A friend launched a small tool last month and asked for advice on “getting a site up”. What the project actually needed was narrower and more honest: one page. A hero that says what it is, three or four reasons to care, one line of proof, and a button. Not a website project with a contact form and a blog; a page. I had built the personal version of this already, so I built the product version, and [Landing Page Builder](/landing-page) shipped the same evening the conversation happened.',
+    sections: [
+      {
+        heading: 'Four sections, edited in place',
+        paragraphs: [
+          'The builder carries the four sections a one-pager needs: a hero with an optional eyebrow line and a call to action, three to six feature cards, a proof band holding one quote with its attribution, and a footer with a contact line and a link. The feature card count is a named range rather than a suggestion, because three cards that each say something beat eight cards that say nothing, and the page enforces the arithmetic it claims.',
+          'The theme panel comes straight from the family recipe: six accents with amber the default and blue left out on purpose, dark or light ground, three type styles, three corner styles. The preview is a browser frame fed by the same build functions as the export, with a phone width toggle, so what you approve is what a visitor gets on both ends.',
+        ],
+      },
+      {
+        heading: 'The file, and the honesty inside it',
+        paragraphs: [
+          'The export is one standalone HTML document with inline styles, zero JavaScript, no external requests, and every string you typed escaped into it: a headline containing script tags arrives as text, not executable markup, which is a named part of the export rather than an accident. Links typed without a scheme get https:// added and the change is printed; mailto is allowed for the CTA. The deployment story is the family’s: there is no hosting here. Drop the file on any static host, or open it from disk, and it is the site.',
+          'The distinction with [Bio Page Builder](/bio-page) is printed on both pages because people will ask: the bio page is one name and twelve links, the personal card. This is the product page. And if the CTA needs a form rather than a link, [Form Builder](/form-builder) is the neighbor that owns that job, exporting the same way this does.',
+        ],
+      },
+      {
+        heading: 'For the next launch',
+        paragraphs: [
+          'The draft saves in this browser under one key, with Clear everything for the day the product pivots. If you are sitting on a side project with nowhere to point people, [build the page tonight](/landing-page); it is faster than the conversation about getting a site up.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'forty-names-one-sheet-each',
+    title: 'Forty names, one sheet each',
+    description:
+      'The club’s year-end awards meant forty certificates, and the spreadsheet-to-certificate pipeline is a Sunday afternoon nobody gets back. Certificate Studio renders an A4 landscape document, single or batch, with fields stored and images never.',
+    date: '2027-01-01',
+    readingMinutes: 5,
+    intro:
+      'Every club, class and office has the day where certificates must happen. I watched it happen last year: a mail-merge document, a font that only existed on one laptop, forty prints of which seven were misaligned, and a coordinator who gave up and hand-wrote two names. Nothing about that pipeline is hard; it is just scattered. [Certificate Studio](/certificate-studio) puts the whole thing on one canvas and one roster.',
+    sections: [
+      {
+        heading: 'One document, drawn properly',
+        paragraphs: [
+          'The fields are the ones an award actually carries: a title line, the recipient, a citation, the organisation, the date, and two signature lines with names and roles. Everything renders on an A4 landscape canvas at 300 DPI, with three border styles and six accents drawn as canvas paths, including the seal, so there are no images to fetch and nothing pixelates when it prints. One render function feeds the preview and the export alike; the sheet you are looking at is the sheet you get.',
+        ],
+      },
+      {
+        heading: 'The batch is the whole point',
+        paragraphs: [
+          'Paste the names, one per line, up to a hundred with the cap named, and the tool steps through them: each name renders the same document, a per-name PNG downloads when you want files, and Print all lays one certificate per landscape sheet for the PDF path through your browser’s dialog. The part I am proudest of is the flow’s shape: the roster lives in a text box for the length of one session and never touches storage, while the fields you tuned persist in this browser under one key for next time. Names pass through; design stays.',
+        ],
+      },
+      {
+        heading: 'The neighborhood, stated once',
+        paragraphs: [
+          'This sits deliberately beside tools that could be confused with it: [Signature Studio](/signature) signs documents you already have, and the receipt and purchase order generators are money documents. This is the award document, and it is the only one of the three that takes a roster. If your year-end list is coming due, [render it here](/certificate-studio) and give the coordinator their Sunday back.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'draw-the-screens-before-the-code',
+    title: 'Draw the screens before the code',
+    description:
+      'Every app I ever regretted was regretted in code, three weeks too late to be cheap. Wireframe Studio sketches the screens first: twelve grayscale stencils, an 8 px grid, eight frames, and SVG exports that hand off cleanly.',
+    date: '2027-01-02',
+    readingMinutes: 5,
+    intro:
+      'The most expensive mistake I make as a builder is solving the wrong screen: a settings page nobody wanted, a flow with an extra tap in the middle of it, discovered three weeks after the code existed. The fix is old and unglamorous and works every time: draw the screens before you write them. Every wireframe tool I tried either wanted an account, taught me its design system, or buried the simple case under collaboration features. So I built the simple case, and [Wireframe Studio](/wireframe-studio) is it.',
+    sections: [
+      {
+        heading: 'Gray on purpose',
+        paragraphs: [
+          'The whole board is grayscale, and that is a position rather than a limitation: lo-fi wireframes answer questions about layout and flow, and color answers questions that come later. The moment a sketch has a palette, people start critiquing the palette; gray keeps the argument where it belongs. Twelve stencils cover the vocabulary a screen sketch needs: a browser frame, a nav bar, heading and paragraph lines, buttons, inputs, the image box with its X, cards, list rows, an avatar, a footer, and a spacer for when the answer is “nothing here yet”.',
+        ],
+      },
+      {
+        heading: 'The mechanics stay boring',
+        paragraphs: [
+          'Click a stencil, click the board, and the shape lands snapped to an 8 px grid. Drag moves it, a corner handle resizes it, Delete removes it, and a fifty-step undo covers every way you will change your mind, reachable from the button or Ctrl+Z. Up to eight frames run as tabs across the board, so a small flow fits on one page with labeled screens. The boring mechanics are the point: the tool should disappear during the conversation, not perform.',
+        ],
+      },
+      {
+        heading: 'The handoff',
+        paragraphs: [
+          'The export is crisp SVG from the same geometry the screen draws, with a 2x PNG riding along for documents. SVG matters here because the sketch outlives the meeting: it scales in a README, prints clean, and imports into whatever the team actually uses. The board saves in this browser under one key, and the distinction with the neighbors is printed on the page: [Flowchart Maker](/flowchart-maker) models the logic, the live [Canvas](/canvas) room is for drawing together, and this one sketches the screens before the build. If you are about to write the code, [draw it first](/wireframe-studio); three weeks is a lot to pay for a lesson a rectangle would have taught for free.',
+        ],
+      },
+    ],
+  },
 ]
