@@ -567,7 +567,55 @@ export const ownerPosts: BlogPost[] = [
       {
         heading: 'Where they sit',
         paragraphs: [
-          'The catalog is now 264 tools: the everyday shelf carries seventeen with the care tag, the calculators shelf twenty-three with the pet’s chart, the developer bench twenty-six with the status reference, the converters shelf thirteen with the brew ratio, and the design shelf eleven with the paper sizes. Every one runs in your tab, uploads nothing, and keeps no key on your disk — the same gate every tool on [the everyday shelf](/themes/everyday) and [the design shelf](/themes/design) passes. Five ideas died in the pass so the five that shipped would not be duplicates, and that trade never feels like a loss. If the job you came for is still missing, [tell me](/feature-request); the walks keep finding the shelves that way.',
+          'The catalog is now 264 tools: the everyday shelf carries seventeen with the care tag, the calculators shelf twenty-three with the pet\u2019s chart, the developer bench twenty-six with the status reference, the converters shelf thirteen with the brew ratio, and the design shelf eleven with the paper sizes. Every one runs in your tab, uploads nothing, and keeps no key on your disk — the same gate every tool on [the everyday shelf](/themes/everyday) and [the design shelf](/themes/design) passes. Five ideas died in the pass so the five that shipped would not be duplicates, and that trade never feels like a loss. If the job you came for is still missing, [tell me](/feature-request); the walks keep finding the shelves that way.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'the-builder-five',
+    title: 'The builder five: tools that hold work, not just answers',
+    description:
+      'The link-in-bio page you own as a file, a Gantt timeline that positions itself, a collage rendered on a canvas, the whole event on one dashboard, and a form that exports as a working HTML file — five builders, seven candidates rejected with the owner named.',
+    date: '2026-12-28',
+    readingMinutes: 8,
+    intro:
+      'This round started with a verdict handed to me, and it was a fair one: six rounds of \u201cbroader thinking\u201d had produced reference pages and one-formula boxes, and the thinking was still calculator-shaped. A field, a button, a number — useful, but it holds nothing. So the eighteenth round skipped the one-input boxes entirely and went looking for tools that hold WORK: things you build over more than one visit, where the tool\u2019s job is to keep what you made and hand it back as a file. The discovery pass ran the same discipline as every round — every candidate checked against the full 264-tool catalog first — and seven ideas died there, each with the owner named: a kanban board with drag columns (Local Checklist owns the tickable-item job; columns add chrome, not a job), a habit tracker with streak grids (Local Checklist\u2019s daily ticks already carry the yes/no — the streak is decoration on the same data), a hosted form service that collects responses (receiving answers needs a server, and a zero-upload catalog cannot honestly run one — so Form Builder ships the file and says where answers land instead of faking collection), a resume variant (Resume Builder owns that document), an invoice-and-quote variant (Invoice Studio and Quotation Generator own the billing documents), a budget tracker (Expense Tracker owns money rows) and a mind-map variant (Mind Map Maker owns node trees). What survived were five jobs nobody owned, all builder-class — and one honesty change with them: four of the five persist in this browser\u2019s localStorage under the same kontivo-* keys the checklist set uses, because builders make work worth keeping, unlike the reference tools where reload-reset was the honest default.',
+    sections: [
+      {
+        heading: 'The page that ends in a file',
+        paragraphs: [
+          '[Bio Page Builder](/bio-page) builds the page people mean when they say link in bio, and it ends in a file you own rather than an account you rent. Profile, avatar and up to twelve links go in — typed without a scheme, the https:// is added and the change is printed — and the export is one standalone HTML document: inline styles, no JavaScript, no external requests, the avatar carried inside the file as a data URL (which is why the pick is capped at 2 MB), every link a real anchor with rel=noopener, and a small Built with ShareOnWeb line at the foot. The preview is a phone frame fed by the same build functions as the export, so the frame cannot drift from the file, and the theme panel tunes six accent swatches (amber the default; blue left out on purpose — the page is yours), dark or light ground, three corner styles and three typefaces. The deployment story is stated where it belongs: there is no hosting here — drop the file on GitHub Pages, Netlify, any static host, and that is the whole story.',
+        ],
+      },
+      {
+        heading: 'The timeline that positions itself',
+        paragraphs: [
+          '[Project Planner](/project-planner) is the Gantt a small plan actually needs. Task rows carry a name, dates, a progress percentage and one of five colors, and the timeline positions every bar by arithmetic — left and width as percentages of the span, filled to the progress — with the header picking its own cell size and printing the choice: day cells at forty-five days or less, ISO week cells with real Monday week numbers to two hundred, month cells beyond, because a year-long plan does not want two hundred day columns. A dashed today line crosses the grid when today lands in the span, the stats panel prints tasks, done, average progress, span, overdue and the longest task, and the honest refusal sits where it matters: bars are not draggable — a drag handle that silently drops a date is worse than a click — so clicking a bar focuses its editor row and the reason is printed under the grid. CSV out with RFC 4180 quoting, JSON in and out with shape validation that refuses by name, and a sample six-task launch plan that loads relative to today so the today line always has something to cross.',
+        ],
+      },
+      {
+        heading: 'The collage drawn with canvas math',
+        paragraphs: [
+          '[Collage Studio](/collage) puts the photographs into one image the honest way: a canvas, cover-crop math and nothing else. Up to twelve images come in through the drop zone (non-images refused with the reason, everything stays in this tab), and five layouts place them, each chip captioning its own cell math — the grid\u2019s columns come from the square root of the count so four images land two by two, the filmstrips run horizontal and vertical, the feature layout gives the first photo the left half, and the centerpiece wants exactly five and says so when the count drifts. Every cell cover-crops its image — scaled to fill, centered, the overflow clipped — so nothing stretches; gap, padding, corner radius clipped into the exported pixels, background swatches plus a validated hex, an output width of 1080, 1440 or 2160, and JPG quality are real render settings, not filters. One draw function feeds both the preview and the export, so what you see is the file you get; four generated sample tiles let the whole flow run before any of your files are picked; and there is no storage — photographs do not belong in localStorage, so no key exists and reload clears the tray.',
+        ],
+      },
+      {
+        heading: 'The four lists, one page',
+        paragraphs: [
+          '[Event Planner](/event-planner) is the four lists that used to live in four chat threads, joined on one page. The countdown prints from local-midnight arithmetic — days remaining, the weekday named, today called out, and a past date answered with the days since rather than a negative pretending to be a future. The guest table carries a hundred names with groups and an RSVP status, and the tally prints counts and percentages with unanswered counted as invited — the number that actually matters while you are chasing replies. The budget takes plain numbers with no currency symbol imposed and totals planned, paid and owed; the agenda rows sort themselves into a run-of-show by their time field; the checklist ticks. Copy the plan as text builds a structured summary of all four panels for the group chat, JSON export and import move the whole plan between browsers with validation that refuses by name, and a sample birthday fills every panel so the shape is visible before you type a thing.',
+        ],
+      },
+      {
+        heading: 'The form whose honesty ships inside it',
+        paragraphs: [
+          '[Form Builder](/form-builder) builds a real form and exports it as one standalone HTML file, and its core honesty is printed in the artifact itself: there is no server here, so the exported submit never sends answers anywhere by itself — the visitor\u2019s browser saves them as a JSON file, or, when you set a reply email and pick the mailto channel, hands them to the visitor\u2019s own mail client addressed to you, and the file\u2019s small print names the channel it uses. Eight field types carry labels, required switches and option editors (a choice with fewer than two options is refused with the reason named), the preview runs the same validation the export ships — required flags under the field, a valid submit showing the answers JSON the visitor would get — and every user string is escaped into the export, so a form title containing script tags arrives as text and not executable markup. The file works opened straight from disk, drops on any static host, and the schema exports and imports as JSON with the same refuse-by-name validation.',
+        ],
+      },
+      {
+        heading: 'Where they sit',
+        paragraphs: [
+          'The catalog is now 269 tools: the design shelf carries twelve with the bio page, the business shelf seventeen with the project timeline and the form file, the images shelf seventeen with the collage, and the everyday shelf eighteen with the event dashboard. Four of the five persist under the kontivo-* keys — builders make work worth keeping, and each page names its key and its Delete-everything escape; Collage is the exception and says why. Seven ideas died in the pass so the five that shipped would not be duplicates, and the pass keeps earning its keep. If the job you came for is still missing, [tell me](/feature-request); the walks keep finding the shelves that way.',
         ],
       },
     ],

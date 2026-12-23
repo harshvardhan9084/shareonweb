@@ -144,6 +144,10 @@ import {
   ClipboardList,
   Coffee,
   Dog,
+  IdCard,
+  GanttChart,
+  Grid2x2,
+  PartyPopper,
   Lightbulb,
   Ghost,
   Gamepad2,
@@ -293,6 +297,11 @@ const ICON_MAP: Record<string, LucideIcon> = {
   bot: Bot,
   'message-square-text': MessageSquareText,
   mail: Mail,
+  // Q18 — the builder five: the bio page, the timeline, the collage, the event, the form.
+  'id-card': IdCard,
+  'gantt-chart': GanttChart,
+  'grid-2x2': Grid2x2,
+  'party-popper': PartyPopper,
   // R17 phase 2 — the day-2 AI batch and the freelancer tools
   'notebook-pen': NotebookPen,
   languages: Languages,

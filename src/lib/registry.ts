@@ -43,6 +43,7 @@ import { Q14_APPS } from '@/lib/registry-fragments/q14'
 import { Q15_APPS } from '@/lib/registry-fragments/q15'
 import { Q16_APPS } from '@/lib/registry-fragments/q16'
 import { Q17_APPS } from '@/lib/registry-fragments/q17'
+import { Q18_APPS } from '@/lib/registry-fragments/q18'
 
 // R29: search lives in @/lib/search-engine (TF-IDF cosine). This is a real
 // import cycle — search-engine reads APPS/getCategory back from here — which
@@ -5466,6 +5467,10 @@ export const APPS: AppDef[] = [
   // pet's chart, the status code reference, the brew ratio, the paper shelf
   // ----
   ...Q17_APPS,
+  // ---- Q18: the builder five — the bio page you own as a file, the project
+  // timeline that positions itself, the collage on a canvas, the whole event
+  // on one dashboard, the form that exports as a working HTML file ----
+  ...Q18_APPS,
 ]
 
 // ---------------------------------------------------------------------------

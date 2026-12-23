@@ -83,6 +83,11 @@ const CURATED: string[] = [
   'coffee ratio calculator', 'coffee to water ratio', 'how much coffee per cup',
   'paper size chart', 'a4 size in pixels', 'a4 vs letter',
   'volumetric weight courier', 'dimensional weight',
+  'link in bio page', 'bio page builder', 'linktree alternative free',
+  'gantt chart maker', 'project planner online free', 'project timeline maker',
+  'photo collage maker', 'collage maker free online', 'combine photos into one',
+  'event planner online free', 'party planning checklist', 'rsvp tracker',
+  'form builder free', 'create html form', 'make a form without server',
 ]
 
 export function slugifyQuery(q: string): string {

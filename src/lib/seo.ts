@@ -56,6 +56,10 @@ import {
   Q17_SEO_TITLES,
   Q17_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/q17'
+import {
+  Q18_SEO_TITLES,
+  Q18_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q18'
 
 export interface Faq {
   q: string
@@ -304,6 +308,9 @@ const SEO_TITLES: Record<string, string> = {
 
   // Q17 — the broader-thinking five, fifth count, same fragment discipline.
   ...Q17_SEO_TITLES,
+
+  // Q18 — the builder five, same fragment discipline.
+  ...Q18_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -741,6 +748,9 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
 
   // Q17 — same fragment discipline.
   ...Q17_SEO_DESCRIPTIONS,
+
+  // Q18 — the builder five, same fragment discipline.
+  ...Q18_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -5198,6 +5208,99 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'Which envelope takes A4?',
       a: 'C4 unfolded, C5 with one fold, C6 with two, DL with three \u2014 the envelope logic is printed with the sizes, and the C series is the geometric mean that makes the fit work.',
+    },
+  ],
+
+  // ---- Q18 batch FAQs (the builder five: the bio page, the project
+  // timeline, the collage, the event dashboard, the form file) ----
+  'bio-page': [
+    {
+      q: 'Where does the bio page actually live when I am done?',
+      a: 'Wherever you put it: the export is one standalone HTML file, and you drop it on any static host you already have \u2014 GitHub Pages, Netlify, anything that serves files. There is no hosting here and no account; the file is the site.',
+    },
+    {
+      q: 'How does the avatar get into the file?',
+      a: 'As a data URL inside the HTML itself, which is why the pick is capped at 2 MB \u2014 the image travels inside the file, so the exported page still works offline and no image ever uploads anywhere.',
+    },
+    {
+      q: 'Can people open the exported file without internet?',
+      a: 'Yes. The export is inline styles, no JavaScript and no external requests \u2014 the only things that need a connection are the links themselves, which are ordinary anchors to wherever they point.',
+    },
+    {
+      q: 'Does my page keep working if I never come back to this tool?',
+      a: 'Yes \u2014 that is the point of ending in a file. The build autosaves in this browser so you can come back and edit, but the exported page carries nothing of this site with it once it is downloaded.',
+    },
+  ],
+  'project-planner': [
+    {
+      q: 'How does the timeline pick its grid?',
+      a: 'From the span: day cells when the whole plan runs forty-five days or less, ISO week cells (Mondays, numbered) up to two hundred days, month cells beyond \u2014 and the page prints which mode it chose, so the grid is never a guess.',
+    },
+    {
+      q: 'Can I drag the bars?',
+      a: 'No, and the page says why: a drag handle that silently drops a date is worse than a click. Click a bar and its editor row focuses; you change the dates in the form, and the bar moves by arithmetic.',
+    },
+    {
+      q: 'What do the stats count as overdue?',
+      a: 'A task whose end date is past and whose progress is under 100 \u2014 counted against today\u2019s local date, printed beside tasks, done, average progress, span in days and the longest task.',
+    },
+    {
+      q: 'How do I move the plan to another computer?',
+      a: 'Download the JSON and import it there \u2014 the import validates the shape and refuses with the reason named rather than half-reading a file. CSV export is there for the spreadsheet people.',
+    },
+  ],
+  'collage': [
+    {
+      q: 'Do my photos upload anywhere?',
+      a: 'No. They are decoded and drawn on a canvas in this tab, and the export is a toBlob download straight from that canvas. There is no server in this flow at all.',
+    },
+    {
+      q: 'Why is there no save or autosave?',
+      a: 'Photographs are big blobs and localStorage is the wrong place for them, so the tray is memory only \u2014 reload clears it. The collage you rendered is the artifact; download it and it is kept.',
+    },
+    {
+      q: 'What does cover-crop mean for my photos?',
+      a: 'Each image is scaled to fill its cell completely, centered, and the overflow clipped \u2014 nothing stretches and nothing leaves gaps. The visible preview is drawn by the same function as the export.',
+    },
+    {
+      q: 'What size is the output?',
+      a: 'You pick the width \u2014 1080, 1440 or 2160 pixels \u2014 and the height follows the cells. A 16.7-megapixel ceiling keeps the canvas inside what browsers render reliably, and the page says when it binds.',
+    },
+  ],
+  'event-planner': [
+    {
+      q: 'What happens when the event date has passed?',
+      a: 'The countdown answers with the days since rather than a negative pretending to be future \u2014 and on the day itself it says so, with the weekday of the date always printed.',
+    },
+    {
+      q: 'How are unanswered guests counted?',
+      a: 'As invited \u2014 the tally prints counts and percentages for yes, no, maybe and unanswered, because the number that matters while you chase replies is everyone who has not said yes yet.',
+    },
+    {
+      q: 'What currency does the budget use?',
+      a: 'None, on purpose: the rows are plain numbers you total yourself, so the plan works in rupees, euros or doesn\u2019t-matter \u2014 no symbol is imposed on the math.',
+    },
+    {
+      q: 'How do I share the plan?',
+      a: 'Copy the plan as text \u2014 a structured plain-text summary of the countdown, the RSVP tally, the budget, the agenda and the checklist, ready for the group chat \u2014 or download the JSON and import it in another browser.',
+    },
+  ],
+  'form-builder': [
+    {
+      q: 'Where do form answers go?',
+      a: 'Nowhere through a server \u2014 there is no server in this tool and the exported form says so in its own small print. The visitor\u2019s browser saves their answers as a JSON file, or, if you set a reply email and pick the mailto channel, opens their mail app with the answers addressed to you.',
+    },
+    {
+      q: 'Why does the exported file have no backend?',
+      a: 'Because a zero-upload catalog cannot honestly run one. The export is one standalone HTML file with inline styles and no external requests; you drop it on any static host and the artifact itself names the submit channel it uses.',
+    },
+    {
+      q: 'Does the preview validate like the real form?',
+      a: 'Yes \u2014 it runs the same rules the exported file ships: required fields flagged under the field with a message, and a valid submit shows the answers JSON the visitor would get, so there is nothing to discover only after publishing.',
+    },
+    {
+      q: 'What if my form title contains code or symbols?',
+      a: 'Everything you type is escaped into the export \u2014 a title containing script tags arrives as text, not executable markup. The escaping is a named part of the export, not an accident.',
     },
   ],
 }

@@ -397,6 +397,33 @@ const CARDS = [
     title: 'Paper Size Studio',
     desc: 'A-series to Letter in millimetres, inches and pixels at your DPI, drawn to scale beside A4.',
   },
+
+  // ---- Q18 — the builder five ----
+  {
+    id: 'bio-page',
+    title: 'Bio Page Builder',
+    desc: 'Avatar, bio and your links as one standalone HTML file — previewed in a phone frame, dropped on any static host.',
+  },
+  {
+    id: 'project-planner',
+    title: 'Project Planner',
+    desc: 'Tasks with dates and progress on a self-positioning Gantt timeline — day, week or month cells by the span.',
+  },
+  {
+    id: 'collage',
+    title: 'Collage Studio',
+    desc: 'Drop a handful of photos, pick a layout and render a clean collage to PNG or JPG — cover-cropped, nothing uploads.',
+  },
+  {
+    id: 'event-planner',
+    title: 'Event Planner',
+    desc: 'Countdown, RSVPs, budget with paid and owed, a run-of-show agenda and the checklist — the whole event on one page.',
+  },
+  {
+    id: 'form-builder',
+    title: 'Form Builder',
+    desc: 'Build a form, export one HTML file — answers save as JSON or hand off to mail, and the file itself says no server.',
+  },
 ]
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')

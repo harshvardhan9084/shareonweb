@@ -128,6 +128,11 @@ import { PetAgeTool } from '@/components/instant/pet-age-tool'
 import { HttpStatusTool } from '@/components/instant/http-status-tool'
 import { CoffeeRatioTool } from '@/components/instant/coffee-ratio-tool'
 import { PaperSizesTool } from '@/components/instant/paper-sizes-tool'
+import { BioPageTool } from '@/components/instant/bio-page-tool'
+import { ProjectPlannerTool } from '@/components/instant/project-planner-tool'
+import { CollageTool } from '@/components/instant/collage-tool'
+import { EventPlannerTool } from '@/components/instant/event-planner-tool'
+import { FormBuilderTool } from '@/components/instant/form-builder-tool'
 import { DuplicateFinderTool } from '@/components/instant/duplicate-finder-tool'
 import { CitationTool } from '@/components/instant/citation-tool'
 import { ApiTesterTool } from '@/components/instant/api-tester-tool'
@@ -550,5 +555,11 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'http-status': HttpStatusTool,
   'coffee-ratio': CoffeeRatioTool,
   'paper-sizes': PaperSizesTool,
+  // Q18 — the builder five.
+  'bio-page': BioPageTool,
+  'project-planner': ProjectPlannerTool,
+  'collage': CollageTool,
+  'event-planner': EventPlannerTool,
+  'form-builder': FormBuilderTool,
 }
 
