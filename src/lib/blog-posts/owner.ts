@@ -1,10 +1,10 @@
 // Owner-authored posts: the thin-shelves essay plus the four sibling-project
-// essays (Web Scope, LLM API Playground, Repeat Rank, Strip), the Q12 batch
-// essay (five-more-tools, Dec 22), and the four sibling-project essays' home.
-// Web Scope holds Dec 16; the other three siblings sit on dates exchanged with
-// regular posts (Strip Nov 24, Repeat Rank Dec 6, LLM API Playground Dec 10),
-// so the series surfaces at wide, irregular intervals instead of one
-// consecutive block.
+// essays (Web Scope, LLM API Playground, Repeat Rank, Strip), and every batch
+// launch essay since Q12. The launch format is one tool per story per day
+// (the format the Dec 28 verdict essay promised): the Q12-Q19 essays run
+// Dec 23 through Jan 2, and Q20's five (the book pile, the screenplay
+// contract, the database sketch, the specimen sheet, the inbox format) run
+// Jan 3 through Jan 7, one story each, single-topic by rule.
 // Every essay is written from the project's own self-description and speaks
 // as me (Harsh). Evergreen rules apply: how things work, never when they
 // changed.
@@ -772,6 +772,156 @@ export const ownerPosts: BlogPost[] = [
         heading: 'The handoff',
         paragraphs: [
           'The export is crisp SVG from the same geometry the screen draws, with a 2x PNG riding along for documents. SVG matters here because the sketch outlives the meeting: it scales in a README, prints clean, and imports into whatever the team actually uses. The board saves in this browser under one key, and the distinction with the neighbors is printed on the page: [Flowchart Maker](/flowchart-maker) models the logic, the live [Canvas](/canvas) room is for drawing together, and this one sketches the screens before the build. If you are about to write the code, [draw it first](/wireframe-studio); three weeks is a lot to pay for a lesson a rectangle would have taught for free.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'the-pile-became-a-book',
+    title: 'The pile became a book',
+    description:
+      'A book is not a pile of notes; it is chapters in order, a cover, a contents page, and one file that opens anywhere. Book Builder is the small machine between those two states — no markup, no account, no pretense of publishing.',
+    date: '2027-01-03',
+    readingMinutes: 5,
+    intro:
+      'For two years my book was forty notes in a phone. Some were long, some were one line, and every few months I would open the folder, scroll for a while, close it, and feel exactly as far from a book as the day before. The pile was not the problem — the pile is how every book starts. The problem was that a pile cannot be handed to anyone. You cannot send your brother forty notes. You cannot drop a pile on a website. What you can hand over is a book: chapters in order, a cover, a contents page, one file. So I built the small machine between those two states, and [Book Builder](/book-builder) is it.',
+    sections: [
+      {
+        heading: 'A blank line is a paragraph',
+        paragraphs: [
+          'The first decision was to refuse a formatting system. Books die in markup the way plants die in overwatered soil — the writer spends the evening aligning asterisks instead of finishing the thought. So the chapter body is plain text and the whole grammar is one rule: leave a blank line and a new paragraph starts. Single line breaks stay inside the paragraph; the book\u2019s own typography does the rest, serif with a drop cap on the opening of every chapter, because the look of a page is the tool\u2019s job and not one more thing to worry about.',
+        ],
+      },
+      {
+        heading: 'The contents page writes itself',
+        paragraphs: [
+          'The cover takes four fields — title, author, tagline, and the dedication most people are too embarrassed to write and should write anyway. The contents page is not a field at all: it builds from your own chapter titles, which means reordering a chapter reorders the contents, and renaming one renames it there too. Chapters run up to sixty, reordered and duplicated and deleted in a list, each body capped at twenty thousand characters — caps named on the page, because a silent limit is how tools lie. [Read mode](/book-builder) turns the tab into the reader itself: fullscreen, arrow keys between chapters, the same pages the export writes, because one renderer feeds both and the book you preview is the book you get.',
+        ],
+      },
+      {
+        heading: 'One file, zero JavaScript',
+        paragraphs: [
+          'The export is one standalone HTML document with no script in it anywhere: the cover, the contents with real anchor links, every chapter with prev and next links that are anchors too. A book\u2019s navigation is links — that is what anchors were for, and a file that carries none of the usual machinery cannot break. It opens from disk, a USB stick, any static host, a phone. The draft persists in this browser under one key; [Markdown Studio](/markdown) owns the single document and the [EPUB Reader](/epub-view) reads other people\u2019s packages — this one builds yours. The pile is still where books start. It just does not have to be where they stop.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'the-format-was-settled-decades-ago',
+    title: 'The format was settled decades ago',
+    description:
+      'Courier at twelve points is not nostalgia; it is the contract the industry reads by. Screenplay Studio puts the format back under the writing: four block types, the trade\u2019s geometry, and a Fountain export so the draft is never locked in.',
+    date: '2027-01-04',
+    readingMinutes: 5,
+    intro:
+      'The night I first tried to format a screenplay in a word processor, I lost two hours to tab stops. Scene heading, indent the character cue, indent the dialogue a little less, try not to nudge anything when a line wraps — and every edit after the first page risked cascading the whole layout out of true. The absurd part is that none of this was a decision I got to make. The format was settled decades ago: Courier at twelve points, a page of fifty-five lines, margins the trade reads by. Producers do page-count math on that geometry. It is not style; it is contract. So [Screenplay Studio](/screenplay-studio) exists because the writing tool should hold the contract so the writer can hold the story.',
+    sections: [
+      {
+        heading: 'Four blocks carry the whole religion',
+        paragraphs: [
+          'A screenplay is a tiny language, and this tool speaks it as four block types instead of formatting rules to fight. Scene headings print uppercase with the two blank lines above and one below that separate scenes on a real page. Action runs full width at the sixty characters Courier actually gives. Dialogue is one unit — the character cue, an optional parenthetical, the words — indented the way readers expect without anyone touching a ruler. Transitions right-align themselves. You pick the block and type; the page does the geometry, the same renderer feeding the preview and the export, so the script you look at is the script that prints.',
+        ],
+      },
+      {
+        heading: 'The page estimate is arithmetic, honestly',
+        paragraphs: [
+          'The industry\u2019s page count is a currency — one page, roughly one minute — and it is read off the layout, not the word count. The tool estimates pages the same way a person does by eye: wrap every block at its real Courier width, count the blank lines between blocks, divide by fifty-five. The page says estimate, and means it; the point is a number you can sanity-check while writing, not a typesetting engine pretending to know your printer.',
+        ],
+      },
+      {
+        heading: 'The draft is never locked in',
+        paragraphs: [
+          'Two exports leave the tab. The HTML carries the print stylesheet built in, so the browser\u2019s own dialog produces the trade\u2019s layout on US Letter, zero JavaScript, the title page in front. The Fountain file is the door out: plain text with the title page as key-value header lines and the script in Fountain\u2019s own conventions, which is what Fountain-aware writing apps open — because a draft that can only live in one tool is a hostage, not a screenplay. The script saves in this browser under one key. If you have a screenplay fighting a word processor right now, [move it somewhere the format is the tool\u2019s job](/screenplay-studio), and take the evening back.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'draw-the-database-first',
+    title: 'Draw the database first',
+    description:
+      'The schema mistakes I have made were all made in code, where they cost a migration each. Schema Studio draws the tables on a board before they exist — and the drawing exports as SQL, SVG and JSON.',
+    date: '2027-01-05',
+    readingMinutes: 5,
+    intro:
+      'Every database I regret, I regretted in code. The column that should have been two columns, the foreign key that quietly lost its NOT NULL, the table nobody can delete from because a relation was never written down — all of them were visible in a ten-second sketch, weeks before they became migrations. The sketch is the cheap place to be wrong, and yet I kept skipping it, because the tools for drawing a database all wanted accounts, collaboration seats, or a subscription to remember where the boxes went. So I built the drawing board a database sketch deserves, and [Schema Studio](/schema-studio) is it.',
+    sections: [
+      {
+        heading: 'The board is the model',
+        paragraphs: [
+          'Tables land on the board with their columns underneath — name, a type, and the four toggles that matter in every CREATE TABLE: primary key, not null, auto-increment, unique — plus a default and a foreign-key picker that points at another table\u2019s column by name. You drag the boxes where they read well, and here is the whole philosophy in one sentence: there is no auto-layout, on purpose, and the page says so. A drawing that rearranges itself is lying to you about where things are; the positions persist with the schema, and the foreign-key lines redraw from the same geometry the screen draws, so the picture cannot drift from the structure it pictures.',
+        ],
+      },
+      {
+        heading: 'The drawing exports as the real thing',
+        paragraphs: [
+          'Three files leave the tab, all from the same table data the board draws. The SQL is the big one: CREATE TABLE statements in SQLite, PostgreSQL or MySQL, with the keys and constraints carried as drawn, identifiers sanitized to what SQL accepts — and the page names every name it cleaned — auto-increment mapped to each engine\u2019s own words, defaults quoted as strings when they are strings. It is a starting point to verify against your engine, and it says that too, because a schema generator that promises to know your server is selling something. The SVG diagram scales into a README or a ticket, and the JSON model backs the whole thing up or feeds another tool.',
+        ],
+      },
+      {
+        heading: 'Where it sits in the family',
+        paragraphs: [
+          'The neighbors are named on the page because the shelf was already half-built: [SQL Playground](/sql-playground) runs queries, [JSON Schema Tool](/json-schema) validates payloads, and this one designs the database before any of those touch it. The sketch saves in this browser under one key, one browser, no account. If your next table is about to be born in code, [draw it first](/schema-studio) — a migration is an expensive place to have a thought a rectangle could have had for free.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'the-sheet-between-nice-and-shipped',
+    title: 'The sheet between “nice” and shipped',
+    description:
+      'Choosing a typeface by vibes is how a font gets into a project and out of it a month later. Type Specimen Studio builds the sheet that answers the real questions: waterfall, glyphs, paragraph, pairing.',
+    date: '2027-01-06',
+    readingMinutes: 5,
+    intro:
+      'I have picked typefaces the lazy way for years: paste the font on a landing page, squint, decide. It works until it does not — the month-later discovery that the lowercase g is ugly at body sizes, or the numerals jitter in a price list, or the font everyone loved at 32 pixels turns mushy at 14. What was missing was the boring intermediate step every type foundry already knew: the specimen sheet. Not a moodboard, not vibes — a sheet that asks a face the questions it will actually be asked on the job. So I built the sheet-maker, and [Type Specimen Studio](/type-specimen) is it.',
+    sections: [
+      {
+        heading: 'What the sheet asks',
+        paragraphs: [
+          'The sheet is a real one, drawn by one canvas renderer that feeds the preview and the export, so the sheet you look at is the sheet you get. The waterfall runs from seventy-two points down to ten, because the honest question is not “does it look good” but “where does it start to fail” — and every face fails somewhere. The paragraph at reading size answers the body-copy question with your own words, not lorem ipsum. The glyph grid lays out the letters, digits and punctuation, where the odd g and the jittery numerals cannot hide. And the pairing strip sets a second face under the subject\u2019s headline, because fonts do not work alone; they work in pairs, and the pair is where most sites actually live.',
+        ],
+      },
+      {
+        heading: 'Bring your own font, on your own machine',
+        paragraphs: [
+          'The subject face can come from a curated list of system families, or from your own file: drop a .ttf, .otf, .woff or .woff2 and it loads through the browser\u2019s own FontFace API entirely on this device. The file never uploads anywhere — that is not a policy paragraph, it is the architecture; nothing here touches the network. The one honest cost is that font binaries do not belong in localStorage, so the file re-loads per session while your text, your face choices and the sheet\u2019s color persist. The page states that where you would otherwise be surprised by it.',
+        ],
+      },
+      {
+        heading: 'The export, and the promise it refuses to make',
+        paragraphs: [
+          'The sheet exports as a 2x PNG, big enough for a portfolio page or a design-review ticket, and prints through the browser\u2019s own dialog. There is no SVG export, and the page explains why instead of shrugging: an SVG of text carries the letter shapes only if the reader owns the font, so an SVG would quietly promise something it cannot deliver. A PNG ships the pixels; the pixels are the truth. The neighbors are named too: [Font Preview](/font-view) reads a font file, and this one studies a face and ships the sheet. If your next font decision is going to be made by squinting, [make the sheet instead](/type-specimen) — it takes a minute and answers questions vibes cannot.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'the-format-that-survives-the-inbox',
+    title: 'The format that survives the inbox',
+    description:
+      'A beautiful web page pasted into a mail service arrives as wreckage, because Gmail strips style blocks and Outlook freezes at modern CSS. Email Newsletter Builder builds the issue in the format mail clients actually obey: tables, inline styles, nothing clever.',
+    date: '2027-01-07',
+    readingMinutes: 5,
+    intro:
+      'The first newsletter I ever built looked beautiful in the browser and arrived at my own inbox as wreckage — the header collapsed, the button a naked link, the fonts defaulted to whatever the client felt like. Nobody had warned me about the rule that governs all of it: an email is not a web page. Gmail strips <style> blocks. Outlook freezes at grid layouts. JavaScript does not run at all, anywhere, and should not. The format that survives the inbox is the oldest, dumbest, most reliable one: tables, inline styles, six hundred pixels, nothing clever. So [Email Newsletter Builder](/newsletter-builder) builds in that format from the first keystroke, instead of letting you build something pretty and watching a mail service break it.',
+    sections: [
+      {
+        heading: 'The preview does not flatter you',
+        paragraphs: [
+          'The preview renders the email-client reality, not browser flattery: the same table markup the export writes, at the width mail clients actually give you, with every style written inline on the element. The content stack is six block types — headings, paragraphs, bullet lists, a button that is honestly an anchor with padding (because real form controls do not survive mail clients), an image with required alt text and a hosted https URL, and dividers — reordered and duplicated in a list capped at forty, with the cap named. Around the stack sit the issue\u2019s fixed parts: the hidden preheader the inbox snippet reads, the header band with its accent, the sender line, the footer and the unsubscribe link, because an issue without an unsubscribe is not an issue; it is spam with better taste.',
+        ],
+      },
+      {
+        heading: 'The links refuse, and the refusal is the point',
+        paragraphs: [
+          'Every link and image URL is validated, and anything that is not https is refused with the reason named where you type: http images break on modern clients, and javascript: links never worked in email. The refusal sounds strict until you have seen an issue ship with a dead hero image because someone typed a relative path. The same honesty runs through the exports: a copy action puts exactly the table markup a mail service wants as the HTML part on your clipboard — paste it into the service\u2019s own editor and send from there — and the downloadable file wraps the same markup in a standalone document with zero JavaScript, the part boundaries named in comments inside.',
+        ],
+      },
+      {
+        heading: 'It does not send, on purpose',
+        paragraphs: [
+          'The page states plainly that this tool does not send anything: sending needs an account with a mail service that owns the list, the bounces and the unsubscribe handling, and building the HTML is the part a browser can do honestly. That is the same line the rest of this site holds: do the work that works locally, refuse the work that would need to pretend. The neighbors are named on the page too — [Landing Page Builder](/landing-page) owns the product web page, where any CSS a browser understands is fair game, and this one owns the issue that has to survive the inbox. If your next campaign is about to be designed as a web page and pasted into hope, [build it in the format that survives](/newsletter-builder) instead.',
         ],
       },
     ],

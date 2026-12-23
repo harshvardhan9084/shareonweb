@@ -144,6 +144,7 @@ import {
   Wind,
   Zap,
   ClipboardList,
+  Clapperboard,
   Coffee,
   Dog,
   IdCard,
@@ -324,6 +325,8 @@ const ICON_MAP: Record<string, LucideIcon> = {
   'gamepad-2': Gamepad2,
   'credit-card': CreditCard,
   sunrise: Sunrise,
+  // Q20 — the long-form five: the book, the screenplay, the schema, the specimen, the newsletter.
+  clapperboard: Clapperboard,
 }
 
 export function AppIcon({ name, className }: { name: string; className?: string }) {

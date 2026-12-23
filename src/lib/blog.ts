@@ -21,7 +21,11 @@
 // Dec 24, five-jobs-nobody-owned Dec 25 — slugs unchanged, dates swapped).
 // Dec 26 continues it with the Q16 batch essay (the-fourth-five), also in the
 // owner fragment, and Dec 27 carries the Q17 batch essay (the-fifth-five) the
-// same way — the calendar now runs launch day through Dec 27 without a gap.
+// same way. From the Q19 batch the launch essays run one tool per story per
+// day — the format the Dec 28 verdict essay promised: Q19's five run Dec 29
+// through Jan 2, and Q20's five (book-builder, screenplay-studio,
+// schema-studio, type-specimen, newsletter-builder) run Jan 3 through Jan 7 —
+// the calendar runs launch day through Jan 7 without a gap.
 // Rendered at /blog/<slug> with Article JSON-LD.
 //
 // Inline links: any paragraph, list item or intro may carry Markdown-style

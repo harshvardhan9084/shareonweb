@@ -80,6 +80,26 @@ import {
   Q19_WIREFRAME_SEO_TITLES,
   Q19_WIREFRAME_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/q19-wireframe'
+import {
+  Q20_BOOK_SEO_TITLES,
+  Q20_BOOK_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q20-book'
+import {
+  Q20_SCREENPLAY_SEO_TITLES,
+  Q20_SCREENPLAY_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q20-screenplay'
+import {
+  Q20_SCHEMA_SEO_TITLES,
+  Q20_SCHEMA_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q20-schema'
+import {
+  Q20_SPECIMEN_SEO_TITLES,
+  Q20_SPECIMEN_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q20-specimen'
+import {
+  Q20_NEWSLETTER_SEO_TITLES,
+  Q20_NEWSLETTER_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q20-newsletter'
 
 export interface Faq {
   q: string
@@ -338,6 +358,13 @@ const SEO_TITLES: Record<string, string> = {
   ...Q19_LANDING_SEO_TITLES,
   ...Q19_CERTIFICATE_SEO_TITLES,
   ...Q19_WIREFRAME_SEO_TITLES,
+
+  // Q20 — the long-form five, same fragment discipline.
+  ...Q20_BOOK_SEO_TITLES,
+  ...Q20_SCREENPLAY_SEO_TITLES,
+  ...Q20_SCHEMA_SEO_TITLES,
+  ...Q20_SPECIMEN_SEO_TITLES,
+  ...Q20_NEWSLETTER_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -785,6 +812,13 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   ...Q19_LANDING_SEO_DESCRIPTIONS,
   ...Q19_CERTIFICATE_SEO_DESCRIPTIONS,
   ...Q19_WIREFRAME_SEO_DESCRIPTIONS,
+
+  // Q20 — the long-form five, same fragment discipline.
+  ...Q20_BOOK_SEO_DESCRIPTIONS,
+  ...Q20_SCREENPLAY_SEO_DESCRIPTIONS,
+  ...Q20_SCHEMA_SEO_DESCRIPTIONS,
+  ...Q20_SPECIMEN_SEO_DESCRIPTIONS,
+  ...Q20_NEWSLETTER_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -5428,6 +5462,99 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'How is this different from Flowchart Maker?',
       a: 'Flowchart Maker models logic: decisions, loops, the shapes an algorithm wears. Wireframe Studio models screens: nav bars, buttons, image boxes, the boxes an interface wears. One is the plan of the code; the other is the plan of the UI.',
+    },
+  ],
+
+  // ---- Q20 batch FAQs (the long-form five: the book file, the screenplay,
+  // the schema drawing, the specimen sheet, the email issue) ----
+  'book-builder': [
+    {
+      q: 'Where does the exported book run?',
+      a: 'Anywhere a file opens: the export is one standalone HTML document with the styles inline and zero JavaScript — the cover, a table of contents built from your own chapter titles, and chapters linked with ordinary anchors. It works from disk, a USB stick, or any static host.',
+    },
+    {
+      q: 'How do I get a PDF of the book?',
+      a: 'The print button lays out the cover, the contents and one chapter per page, then opens your browser\u2019s own dialog, where “Save as PDF” does the rest. Long chapters flow across pages the way books do.',
+    },
+    {
+      q: 'How many chapters can a book hold?',
+      a: 'Sixty, and each body stops at 20,000 characters — both caps are named on the page when they bind. A blank line in the body is the paragraph break; there is no markup syntax to learn.',
+    },
+    {
+      q: 'What is the difference between this and Markdown Studio?',
+      a: 'Markdown Studio owns the single document, and the EPUB Reader reads other people\u2019s packages. Book Builder owns the multi-chapter book as one file you build: cover metadata, an ordered chapter list, the contents page generated from your titles.',
+    },
+  ],
+  'screenplay-studio': [
+    {
+      q: 'Does the output follow the industry layout?',
+      a: 'The renderer implements the trade\u2019s geometry: Courier at twelve points, a one-and-a-half-inch left margin, character cues and dialogue indented as readers expect, and a page estimate at fifty-five lines. The export carries the print stylesheet, so the browser\u2019s own dialog produces it on US Letter.',
+    },
+    {
+      q: 'What is the Fountain export for?',
+      a: 'Fountain is the plain-text interchange that Fountain-aware writing apps open. The export carries your title page as key-value header lines and the script in Fountain\u2019s conventions — uppercase cues, parentheticals in parentheses, forced transitions — so the draft is not locked inside this tool.',
+    },
+    {
+      q: 'Is the page count exact?',
+      a: 'It is an estimate, and the page says so: the arithmetic wraps each block at the widths Courier actually gives and divides by fifty-five lines. It is the same math a producer does by eye, not a typesetting engine\u2019s promise.',
+    },
+    {
+      q: 'How is this different from Markdown Studio?',
+      a: 'Markdown Studio treats text as text. Screenplay Studio knows what a screenplay is: four block types with the industry\u2019s own layout, a title page, and exports that speak the format the trade ships.',
+    },
+  ],
+  'schema-studio': [
+    {
+      q: 'What do the three exports contain?',
+      a: 'SQL create statements in your chosen dialect (SQLite, PostgreSQL or MySQL) with keys, constraints and foreign keys carried as drawn; an SVG diagram that scales to any size; and the JSON model for backup. All three come from the same table data the board draws.',
+    },
+    {
+      q: 'Can I run the SQL directly on my database?',
+      a: 'Treat it as a starting point, not a migration tool: identifiers are sanitized to what SQL accepts (the changes are named on the page), auto-increment maps to each engine\u2019s own words, and types pass through as written. Verify against your engine before running anything.',
+    },
+    {
+      q: 'Is there auto-layout?',
+      a: 'No, on purpose and stated: you drag the tables where you want them and the positions persist with the schema. A rearrange you did not ask for is a lie about where things are — the foreign-key lines redraw as you move boxes, so the drawing never drifts from the structure.',
+    },
+    {
+      q: 'How is this different from SQL Playground or JSON Schema Tool?',
+      a: 'SQL Playground runs queries, SQL Formatter tidies text, and JSON Schema Tool validates payloads. Schema Studio designs the database before any of those touch it: tables, columns, primary and foreign keys, drawn and exportable.',
+    },
+  ],
+  'type-specimen': [
+    {
+      q: 'What happens to my font file when I upload it?',
+      a: 'It is read on your device and loaded through the browser\u2019s own FontFace API. It never uploads anywhere, and it deliberately does not persist between visits — font binaries do not belong in localStorage, so the file re-loads per session and the page says so instead of pretending to remember.',
+    },
+    {
+      q: 'What is on the sheet?',
+      a: 'A real specimen sheet: the family name set large, a waterfall from ten to seventy-two points, a paragraph at reading size, a glyph grid of letters, digits and punctuation, and a pairing strip where a second face sets the body under the subject\u2019s headline.',
+    },
+    {
+      q: 'Why is there no SVG export?',
+      a: 'On purpose, and the page says why: an SVG of text ships the letter shapes only if the reader owns the font, so an SVG export would quietly promise something it cannot deliver. The 2x PNG is drawn by the same canvas renderer as the preview, so the sheet you look at is the sheet you get.',
+    },
+    {
+      q: 'Which system fonts can I pick from?',
+      a: 'A curated list of stacks the browser can actually produce — system sans, serif and mono plus named families like Georgia and Helvetica. What renders is what your device has; the honest note about platform variance sits under the sheet.',
+    },
+  ],
+  'newsletter-builder': [
+    {
+      q: 'Why tables and inline styles?',
+      a: 'Because that is what mail clients actually render: Gmail strips <style> blocks, Outlook freezes at modern layouts, and JavaScript does not run at all. Every block the builder emits is table rows with the styles written inline on the cells, at the 600-pixel width mail clients give.',
+    },
+    {
+      q: 'How do I send the newsletter?',
+      a: 'The copy action puts exactly the table markup a mail service wants as the HTML part on your clipboard — paste it into your service\u2019s own HTML editor and send from there. The tool does not send anything itself, and the page says so: sending needs an account with a service, and building the HTML is the part a browser can do honestly.',
+    },
+    {
+      q: 'Why do my links have to be https?',
+      a: 'The builder validates every link and image URL and refuses anything that is not https, with the reason named where you type: http images break on modern clients and javascript: links never worked in email. Images must be hosted somewhere public — there is no upload here.',
+    },
+    {
+      q: 'What is the difference between this and Landing Page Builder?',
+      a: 'Landing Page Builder owns the product web page, where any CSS a browser understands is fair game. Email Newsletter Builder owns the issue that survives the inbox, where the format is tables, inline styles and nothing clever. AI Email Assistant writes the words of a reply; this one builds the campaign.',
     },
   ],
 }

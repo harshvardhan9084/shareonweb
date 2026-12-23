@@ -49,6 +49,11 @@ import { Q19_POSTER_APPS } from '@/lib/registry-fragments/q19-poster'
 import { Q19_LANDING_APPS } from '@/lib/registry-fragments/q19-landing'
 import { Q19_CERTIFICATE_APPS } from '@/lib/registry-fragments/q19-certificate'
 import { Q19_WIREFRAME_APPS } from '@/lib/registry-fragments/q19-wireframe'
+import { Q20_BOOK_APPS } from '@/lib/registry-fragments/q20-book'
+import { Q20_SCREENPLAY_APPS } from '@/lib/registry-fragments/q20-screenplay'
+import { Q20_SCHEMA_APPS } from '@/lib/registry-fragments/q20-schema'
+import { Q20_SPECIMEN_APPS } from '@/lib/registry-fragments/q20-specimen'
+import { Q20_NEWSLETTER_APPS } from '@/lib/registry-fragments/q20-newsletter'
 
 // R29: search lives in @/lib/search-engine (TF-IDF cosine). This is a real
 // import cycle — search-engine reads APPS/getCategory back from here — which
@@ -5484,6 +5489,15 @@ export const APPS: AppDef[] = [
   ...Q19_LANDING_APPS,
   ...Q19_CERTIFICATE_APPS,
   ...Q19_WIREFRAME_APPS,
+  // ---- Q20: the long-form five — the book file with its built contents,
+  // the screenplay in the trade's layout, the database drawn before it
+  // exists, the type specimen sheet, and the email issue that survives the
+  // inbox ----
+  ...Q20_BOOK_APPS,
+  ...Q20_SCREENPLAY_APPS,
+  ...Q20_SCHEMA_APPS,
+  ...Q20_SPECIMEN_APPS,
+  ...Q20_NEWSLETTER_APPS,
 ]
 
 // ---------------------------------------------------------------------------

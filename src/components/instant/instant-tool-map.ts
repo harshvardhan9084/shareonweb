@@ -138,6 +138,11 @@ import { PosterStudioTool } from '@/components/instant/poster-studio-tool'
 import { LandingPageTool } from '@/components/instant/landing-page-tool'
 import { CertificateStudioTool } from '@/components/instant/certificate-studio-tool'
 import { WireframeStudioTool } from '@/components/instant/wireframe-studio-tool'
+import { BookBuilderTool } from '@/components/instant/book-builder-tool'
+import { ScreenplayStudioTool } from '@/components/instant/screenplay-studio-tool'
+import { SchemaStudioTool } from '@/components/instant/schema-studio-tool'
+import { TypeSpecimenTool } from '@/components/instant/type-specimen-tool'
+import { NewsletterBuilderTool } from '@/components/instant/newsletter-builder-tool'
 import { DuplicateFinderTool } from '@/components/instant/duplicate-finder-tool'
 import { CitationTool } from '@/components/instant/citation-tool'
 import { ApiTesterTool } from '@/components/instant/api-tester-tool'
@@ -572,5 +577,11 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'landing-page': LandingPageTool,
   'certificate-studio': CertificateStudioTool,
   'wireframe-studio': WireframeStudioTool,
+  // Q20 — the long-form five.
+  'book-builder': BookBuilderTool,
+  'screenplay-studio': ScreenplayStudioTool,
+  'schema-studio': SchemaStudioTool,
+  'type-specimen': TypeSpecimenTool,
+  'newsletter-builder': NewsletterBuilderTool,
 }
 
