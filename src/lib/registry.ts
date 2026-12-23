@@ -59,6 +59,11 @@ import { Q21_FLOOR_PLAN_APPS } from '@/lib/registry-fragments/q21-floor-plan'
 import { Q21_STORYBOARD_APPS } from '@/lib/registry-fragments/q21-storyboard'
 import { Q21_ITINERARY_APPS } from '@/lib/registry-fragments/q21-itinerary'
 import { Q21_CATALOG_APPS } from '@/lib/registry-fragments/q21-catalog'
+import { Q22_SEATING_APPS } from '@/lib/registry-fragments/q22-seating'
+import { Q22_FAMILY_TREE_APPS } from '@/lib/registry-fragments/q22-family-tree'
+import { Q22_MEAL_APPS } from '@/lib/registry-fragments/q22-meal-plan'
+import { Q22_WORKOUT_APPS } from '@/lib/registry-fragments/q22-workout-plan'
+import { Q22_CALENDAR_APPS } from '@/lib/registry-fragments/q22-content-calendar'
 
 // R29: search lives in @/lib/search-engine (TF-IDF cosine). This is a real
 // import cycle — search-engine reads APPS/getCategory back from here — which
@@ -5513,6 +5518,15 @@ export const APPS: AppDef[] = [
   ...Q21_STORYBOARD_APPS,
   ...Q21_ITINERARY_APPS,
   ...Q21_CATALOG_APPS,
+  // ---- Q22: the life-admin five — the guests seated at tables before the
+  // day arrives, the lineage drawn before it is forgotten, the week's meals
+  // planned and the groceries aggregated, the training week built and its
+  // sets counted, and a month of posts pipelined from idea to published ----
+  ...Q22_SEATING_APPS,
+  ...Q22_FAMILY_TREE_APPS,
+  ...Q22_MEAL_APPS,
+  ...Q22_WORKOUT_APPS,
+  ...Q22_CALENDAR_APPS,
 ]
 
 // ---------------------------------------------------------------------------

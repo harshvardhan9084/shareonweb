@@ -143,6 +143,11 @@ import { ScreenplayStudioTool } from '@/components/instant/screenplay-studio-too
 import { SchemaStudioTool } from '@/components/instant/schema-studio-tool'
 import { TypeSpecimenTool } from '@/components/instant/type-specimen-tool'
 import { NewsletterBuilderTool } from '@/components/instant/newsletter-builder-tool'
+import { SeatingChartTool } from '@/components/instant/seating-chart-tool'
+import { FamilyTreeTool } from '@/components/instant/family-tree-tool'
+import { MealPlanTool } from '@/components/instant/meal-plan-tool'
+import { WorkoutPlanTool } from '@/components/instant/workout-plan-tool'
+import { ContentCalendarTool } from '@/components/instant/content-calendar-tool'
 import { ApiSpecTool } from '@/components/instant/api-spec-tool'
 import { FloorPlanTool } from '@/components/instant/floor-plan-tool'
 import { StoryboardTool } from '@/components/instant/storyboard-tool'
@@ -594,5 +599,11 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'storyboard': StoryboardTool,
   'itinerary': ItineraryTool,
   'product-catalog': ProductCatalogTool,
+  // Q22 — the life-admin five.
+  'seating-chart': SeatingChartTool,
+  'family-tree': FamilyTreeTool,
+  'meal-plan': MealPlanTool,
+  'workout-plan': WorkoutPlanTool,
+  'content-calendar': ContentCalendarTool,
 }
 

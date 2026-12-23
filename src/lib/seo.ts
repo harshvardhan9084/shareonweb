@@ -120,6 +120,26 @@ import {
   Q21_CATALOG_SEO_TITLES,
   Q21_CATALOG_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/q21-catalog'
+import {
+  Q22_SEATING_SEO_TITLES,
+  Q22_SEATING_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q22-seating'
+import {
+  Q22_FAMILY_TREE_SEO_TITLES,
+  Q22_FAMILY_TREE_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q22-family-tree'
+import {
+  Q22_MEAL_PLAN_SEO_TITLES,
+  Q22_MEAL_PLAN_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q22-meal-plan'
+import {
+  Q22_WORKOUT_SEO_TITLES,
+  Q22_WORKOUT_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q22-workout-plan'
+import {
+  Q22_CALENDAR_SEO_TITLES,
+  Q22_CALENDAR_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q22-content-calendar'
 
 export interface Faq {
   q: string
@@ -392,6 +412,13 @@ const SEO_TITLES: Record<string, string> = {
   ...Q21_STORYBOARD_SEO_TITLES,
   ...Q21_ITINERARY_SEO_TITLES,
   ...Q21_CATALOG_SEO_TITLES,
+
+  // Q22 — the life-admin five, same fragment discipline.
+  ...Q22_SEATING_SEO_TITLES,
+  ...Q22_FAMILY_TREE_SEO_TITLES,
+  ...Q22_MEAL_PLAN_SEO_TITLES,
+  ...Q22_WORKOUT_SEO_TITLES,
+  ...Q22_CALENDAR_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -853,6 +880,13 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   ...Q21_STORYBOARD_SEO_DESCRIPTIONS,
   ...Q21_ITINERARY_SEO_DESCRIPTIONS,
   ...Q21_CATALOG_SEO_DESCRIPTIONS,
+
+  // Q22 — the life-admin five, same fragment discipline.
+  ...Q22_SEATING_SEO_DESCRIPTIONS,
+  ...Q22_FAMILY_TREE_SEO_DESCRIPTIONS,
+  ...Q22_MEAL_PLAN_SEO_DESCRIPTIONS,
+  ...Q22_WORKOUT_SEO_DESCRIPTIONS,
+  ...Q22_CALENDAR_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -5682,6 +5716,99 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'How is this different from Landing Page Builder?',
       a: 'Landing Page Builder sells one product on one page; this lays out the whole line — up to thirty-six items with prices, categories and spec lines — as a catalog. Invoice, Quotation and Purchase Order remain the single-paperwork neighbors; Inventory Manager tracks stock, this shows the shelf.',
+    },
+  ],
+
+  // ---- Q22 batch FAQs (the life-admin five: the seating chart, the family
+  // tree, the meal plan, the workout week, the content month) ----
+  'seating-chart': [
+    {
+      q: 'How do I move a table on the board?',
+      a: 'Pointer drag: press a table and pull — the move snaps to a 10-pixel grid and stays inside the board. Click a table to select it, and the tray beside the board offers every unseated guest as one-click assignments; each seated card carries an unseat control, so fixing a mistake is one click, not a rebuild.',
+    },
+    {
+      q: 'What happens when a table is over capacity?',
+      a: 'Nothing is hidden and nothing is blocked: the table\u2019s row and its board card flag amber (seated 9 of 8), the banner names the offending tables, and the export carries the same numbers — because a plan that quietly lies about chairs is worse than one that shows the squeeze and lets you fix it.',
+    },
+    {
+      q: 'Can I paste my guest list in bulk?',
+      a: 'Yes — paste comma- or newline-separated names and each becomes a guest row, up to the 120-guest cap; the toast says how many landed and how many the cap refused. Groups stay free text (\u201Cbride\u2019s side\u201D, \u201Cwork\u201D) and get stable color dots, so the chart reads at a glance.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'Three ways out: the board as a true-scale SVG download, one standalone HTML file with the board plus a guest directory table and a footer that says it carries zero JavaScript, and the print path on A4 landscape — the browser\u2019s own dialog turns that into the PDF. The chart persists under kontivo-seating-v1 in this browser only.',
+    },
+  ],
+  'family-tree': [
+    {
+      q: 'Can the tree loop back on itself?',
+      a: 'No, and the refusal is named: choosing a parent who would make someone their own ancestor is refused with the reason in the toast — the layout walks the parent graph before accepting a link, so generation numbers stay meaningful. One person, one parent slot per reference; duplicated slots are refused too.',
+    },
+    {
+      q: 'How are generations decided?',
+      a: 'By arithmetic, not by hand: a person\u2019s generation is the longest distance up to a root ancestor, roots sit in Generation 1, and bands lay out oldest-first with birth-year ordering where years parse. The layout recomputes on every edit, so the drawing never disagrees with the links.',
+    },
+    {
+      q: 'What about half-siblings, adoptions, second marriages?',
+      a: 'The model is honest about being small: at most two parent references per person, biological links by convention, and everything beyond that — adoptions, godparents, the aunt who raised you — belongs in the free-text note, which renders on the card and in the person directory. The page says this rather than pretending the boxes cover every family.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'The tree as a true-to-layout SVG download, one standalone HTML file with the tree plus a person directory (name, generation, born, died, parents, note) and a zero-JavaScript footer, and the print path on A4 landscape. Missing years print as blank, never invented; the tree persists under kontivo-family-tree-v1 in this browser only.',
+    },
+  ],
+  'meal-plan': [
+    {
+      q: 'How does the grocery list add things up?',
+      a: 'Every assigned slot scales its recipe\u2019s ingredients by servings \u00f7 base servings, then lines merge by item and unit across the week with parseable quantities summed — \u201C2\u201D on Monday plus \u201C1\u00BD\u201D on Thursday reads \u201C3\u00BD\u201D. Quantities that do not parse (\u201Cto taste\u201D) are never turned into numbers: they list verbatim and the line is flagged \u201Cqty as written\u201D.',
+    },
+    {
+      q: 'Which fractions does the scaler understand?',
+      a: 'Plain decimals, \u201C1/2\u201D, mixed numbers like \u201C1 \u00BD\u201D, and the vulgar glyphs \u00BD \u00BC \u00BE \u2153 \u2154 \u215B. Scaled results re-emit cleanly — integers as integers, clean halves, thirds and quarters as glyphs — and anything outside the \u00d7\u00bc\u2013\u00d724 serving range simply cannot happen, because servings are capped.',
+    },
+    {
+      q: 'Does the plan decide what I should eat?',
+      a: 'No — the six aisles, the six sample recipes and the empty slots are scaffolding, not advice. Nothing here counts calories or nutrients; the math is multiplication for scaling and addition for the grocery list, and the page says so instead of dressing it up as nutrition.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with the plan header, the week grid, the recipe cards and the grocery list grouped by aisle, a footer that says it carries zero JavaScript, and the print path on A4 portrait. The plan persists under kontivo-meal-plan-v1 in this browser only.',
+    },
+  ],
+  'workout-plan': [
+    {
+      q: 'Does it tell me how many sets I should do?',
+      a: 'Never, and the volume card says so in its own caption: what it counts is what you built — sets per muscle group, total sets, total exercises, rest days — printed as arithmetic. Prescribing volume is your coach\u2019s job or yours; a tool that dressed a count as a recommendation would be guessing with a straight face.',
+    },
+    {
+      q: 'How do I use the exercise library?',
+      a: 'The chip tray holds thirty-six movements grouped by chest, back, legs, shoulders, arms, core and other, filterable by group; clicking a chip inserts it into the selected day with three sets, 8\u201312 reps and 90-second rest as defaults. Typing your own name is always allowed — the library is a shortcut, not a gate.',
+    },
+    {
+      q: 'Why are the days fixed at seven?',
+      a: 'Because the week is the unit programs are argued about in: seven days always exist, and a rest day is real — it renders as rest everywhere, never faked into activity. Fill the days you train, leave the rest honest, and the volume math still adds up.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with the plan header, the week overview, every day\u2019s exercise table and the volume table, a footer that says it carries zero JavaScript, and the print path with one day per page on A4 portrait. The plan persists under kontivo-workout-plan-v1 in this browser only.',
+    },
+  ],
+  'content-calendar': [
+    {
+      q: 'Does this post to Instagram or schedule anywhere?',
+      a: 'No, and the page says it plainly: \u201Cpublished\u201D is a status you set by hand, not an API call. The calendar stores what you type, filters what you see and exports what you built — the actual posting stays in whichever platform app you already use.',
+    },
+    {
+      q: 'What happens to posts beyond the chosen month length?',
+      a: 'They stay in your data and are flagged \u201Cbeyond the month\u201D — never silently dropped — so switching a 30-day month to 31 does not lose anything, and shrinking it shows you exactly which posts now sit past the edge. The board, the rows and the export all carry the same flag.',
+    },
+    {
+      q: 'How do the filters work?',
+      a: 'View-only, on purpose: the platform and status filters change what the board shows and count what is hidden, but the data underneath never moves — clear the filter and everything is where you left it. The caption distinguishes \u201Cnothing planned\u201D from \u201Chidden by filter\u201D so an empty cell never lies.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with the month header, the month grid, a platform index, every post card — caption, hashtags and only https-valid links — and the pipeline counts, a footer that says it carries zero JavaScript, and the print path on A4 landscape. The month persists under kontivo-content-calendar-v1 in this browser only.',
     },
   ],
 }

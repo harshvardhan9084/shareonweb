@@ -160,6 +160,8 @@ import {
   GalleryHorizontalEnd,
   MapPinned,
   LayoutGrid,
+  Armchair,
+  Utensils,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -339,6 +341,11 @@ const ICON_MAP: Record<string, LucideIcon> = {
   storyboard: GalleryHorizontalEnd,
   'map-pinned': MapPinned,
   'layout-grid': LayoutGrid,
+  // Q22 — the life-admin five: the seating chart, the family tree, the meal
+  // plan, the workout week, the content month. The tree, the dumbbell and the
+  // calendar-days keys already exist above; two new icons join here.
+  armchair: Armchair,
+  utensils: Utensils,
 }
 
 export function AppIcon({ name, className }: { name: string; className?: string }) {
