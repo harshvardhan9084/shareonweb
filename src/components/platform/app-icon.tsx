@@ -155,6 +155,11 @@ import {
   Ghost,
   Gamepad2,
   CreditCard,
+  Workflow,
+  PencilRuler,
+  GalleryHorizontalEnd,
+  MapPinned,
+  LayoutGrid,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -327,6 +332,13 @@ const ICON_MAP: Record<string, LucideIcon> = {
   sunrise: Sunrise,
   // Q20 — the long-form five: the book, the screenplay, the schema, the specimen, the newsletter.
   clapperboard: Clapperboard,
+  // Q21 — the plan-before-the-thing five: the API contract, the floor plan,
+  // the storyboard, the itinerary, the catalog.
+  api: Workflow,
+  'pencil-ruler': PencilRuler,
+  storyboard: GalleryHorizontalEnd,
+  'map-pinned': MapPinned,
+  'layout-grid': LayoutGrid,
 }
 
 export function AppIcon({ name, className }: { name: string; className?: string }) {

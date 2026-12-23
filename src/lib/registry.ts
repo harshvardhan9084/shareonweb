@@ -54,6 +54,11 @@ import { Q20_SCREENPLAY_APPS } from '@/lib/registry-fragments/q20-screenplay'
 import { Q20_SCHEMA_APPS } from '@/lib/registry-fragments/q20-schema'
 import { Q20_SPECIMEN_APPS } from '@/lib/registry-fragments/q20-specimen'
 import { Q20_NEWSLETTER_APPS } from '@/lib/registry-fragments/q20-newsletter'
+import { Q21_API_APPS } from '@/lib/registry-fragments/q21-api-spec'
+import { Q21_FLOOR_PLAN_APPS } from '@/lib/registry-fragments/q21-floor-plan'
+import { Q21_STORYBOARD_APPS } from '@/lib/registry-fragments/q21-storyboard'
+import { Q21_ITINERARY_APPS } from '@/lib/registry-fragments/q21-itinerary'
+import { Q21_CATALOG_APPS } from '@/lib/registry-fragments/q21-catalog'
 
 // R29: search lives in @/lib/search-engine (TF-IDF cosine). This is a real
 // import cycle — search-engine reads APPS/getCategory back from here — which
@@ -5498,6 +5503,16 @@ export const APPS: AppDef[] = [
   ...Q20_SCHEMA_APPS,
   ...Q20_SPECIMEN_APPS,
   ...Q20_NEWSLETTER_APPS,
+  // ---- Q21: the plan-before-the-thing five — the API contract designed
+  // before any request is sent, the room drawn at real scale before the
+  // furniture moves, the shots boarded before the camera rolls, the trip
+  // laid out day by day before the train leaves, and the whole product
+  // line on pages before the buyer sees it ----
+  ...Q21_API_APPS,
+  ...Q21_FLOOR_PLAN_APPS,
+  ...Q21_STORYBOARD_APPS,
+  ...Q21_ITINERARY_APPS,
+  ...Q21_CATALOG_APPS,
 ]
 
 // ---------------------------------------------------------------------------

@@ -143,6 +143,11 @@ import { ScreenplayStudioTool } from '@/components/instant/screenplay-studio-too
 import { SchemaStudioTool } from '@/components/instant/schema-studio-tool'
 import { TypeSpecimenTool } from '@/components/instant/type-specimen-tool'
 import { NewsletterBuilderTool } from '@/components/instant/newsletter-builder-tool'
+import { ApiSpecTool } from '@/components/instant/api-spec-tool'
+import { FloorPlanTool } from '@/components/instant/floor-plan-tool'
+import { StoryboardTool } from '@/components/instant/storyboard-tool'
+import { ItineraryTool } from '@/components/instant/itinerary-tool'
+import { ProductCatalogTool } from '@/components/instant/product-catalog-tool'
 import { DuplicateFinderTool } from '@/components/instant/duplicate-finder-tool'
 import { CitationTool } from '@/components/instant/citation-tool'
 import { ApiTesterTool } from '@/components/instant/api-tester-tool'
@@ -583,5 +588,11 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'schema-studio': SchemaStudioTool,
   'type-specimen': TypeSpecimenTool,
   'newsletter-builder': NewsletterBuilderTool,
+  // Q21 — the plan-before-the-thing five.
+  'api-spec': ApiSpecTool,
+  'floor-plan': FloorPlanTool,
+  'storyboard': StoryboardTool,
+  'itinerary': ItineraryTool,
+  'product-catalog': ProductCatalogTool,
 }
 

@@ -100,6 +100,26 @@ import {
   Q20_NEWSLETTER_SEO_TITLES,
   Q20_NEWSLETTER_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/q20-newsletter'
+import {
+  Q21_API_SPEC_SEO_TITLES,
+  Q21_API_SPEC_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q21-api-spec'
+import {
+  Q21_FLOOR_PLAN_SEO_TITLES,
+  Q21_FLOOR_PLAN_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q21-floor-plan'
+import {
+  Q21_STORYBOARD_SEO_TITLES,
+  Q21_STORYBOARD_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q21-storyboard'
+import {
+  Q21_ITINERARY_SEO_TITLES,
+  Q21_ITINERARY_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q21-itinerary'
+import {
+  Q21_CATALOG_SEO_TITLES,
+  Q21_CATALOG_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q21-catalog'
 
 export interface Faq {
   q: string
@@ -365,6 +385,13 @@ const SEO_TITLES: Record<string, string> = {
   ...Q20_SCHEMA_SEO_TITLES,
   ...Q20_SPECIMEN_SEO_TITLES,
   ...Q20_NEWSLETTER_SEO_TITLES,
+
+  // Q21 — the plan-before-the-thing five, same fragment discipline.
+  ...Q21_API_SPEC_SEO_TITLES,
+  ...Q21_FLOOR_PLAN_SEO_TITLES,
+  ...Q21_STORYBOARD_SEO_TITLES,
+  ...Q21_ITINERARY_SEO_TITLES,
+  ...Q21_CATALOG_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -819,6 +846,13 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   ...Q20_SCHEMA_SEO_DESCRIPTIONS,
   ...Q20_SPECIMEN_SEO_DESCRIPTIONS,
   ...Q20_NEWSLETTER_SEO_DESCRIPTIONS,
+
+  // Q21 — the plan-before-the-thing five, same fragment discipline.
+  ...Q21_API_SPEC_SEO_DESCRIPTIONS,
+  ...Q21_FLOOR_PLAN_SEO_DESCRIPTIONS,
+  ...Q21_STORYBOARD_SEO_DESCRIPTIONS,
+  ...Q21_ITINERARY_SEO_DESCRIPTIONS,
+  ...Q21_CATALOG_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -5555,6 +5589,99 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'What is the difference between this and Landing Page Builder?',
       a: 'Landing Page Builder owns the product web page, where any CSS a browser understands is fair game. Email Newsletter Builder owns the issue that survives the inbox, where the format is tables, inline styles and nothing clever. AI Email Assistant writes the words of a reply; this one builds the campaign.',
+    },
+  ],
+
+  // ---- Q21 batch FAQs (the plan-before-the-thing five: the API contract,
+  // the floor plan, the storyboard, the itinerary, the catalog) ----
+  'api-spec': [
+    {
+      q: 'Does this send any requests to my API?',
+      a: 'Never, and the page says so: designing is the job, firing is API Tester\u2019s. The spec is edited, previewed and exported entirely in this tab — the base URL and the examples are text, not traffic, and nothing here touches the network.',
+    },
+    {
+      q: 'Which OpenAPI version does the export use?',
+      a: '3.0.3, written by a hand-rolled serializer with no yaml dependency: quoted strings, block scalars for multi-line text, and status codes as the string keys the spec expects. The same object downloads as JSON if your pipeline prefers it, and rows with an invalid status are flagged and skipped, never faked into the file.',
+    },
+    {
+      q: 'Can I paste the YAML into Swagger tools?',
+      a: 'Yes — the export is standard OpenAPI 3.0.3, so the Swagger Editor, code generators and docs generators read it as their own. The docs page is a separate export: one HTML file with inline styles and zero JavaScript that opens from disk or any static host.',
+    },
+    {
+      q: 'How is this different from API Tester?',
+      a: 'API Tester sends a real request and shows what came back; this studio designs the contract before anything exists to test. One checks the delivery, the other writes the promise — and JSON Schema Tool validates payloads, Schema Studio draws the database, so each bench neighbor keeps its own job.',
+    },
+  ],
+  'floor-plan': [
+    {
+      q: 'How accurate are the dimensions?',
+      a: 'The math is honest: everything is stored and computed in centimeters, the snap is 10 cm, and the SVG export is true to scale — one unit is one centimeter — with a scale bar drawn in the corner. What your printer produces at what size is up to the paper, which is exactly why the scale bar is there: check it with a ruler.',
+    },
+    {
+      q: 'Where do the furniture dimensions come from?',
+      a: 'Real standard sizes — the numbers catalogs quote: a bed 160 \u00d7 200, a sofa 220 \u00d7 90, a bathtub 170 \u00d7 75. If your actual furniture differs, place the closest piece and the live readout still tells you exactly what you claimed, which is the honest version of planning a room.',
+    },
+    {
+      q: 'What does the overlap warning mean?',
+      a: 'When two pieces\u2019 rotated footprints intersect, both tint amber and a count shows beside the board. Rugs are exempt because rugs sit on things, and the door and window strips are exempt because they mount on walls — the exemption is stated on the page where it happens.',
+    },
+    {
+      q: 'How is this different from Wireframe Studio?',
+      a: 'Wireframe Studio draws UI screens in pixels; this draws a physical room in meters. One plans the interface, the other plans where the desk actually fits — and Schema Studio draws databases, so each drawn-plan tool keeps its own geometry.',
+    },
+  ],
+  'storyboard': [
+    {
+      q: 'Can I paint detailed frames?',
+      a: 'No, and the page is upfront about it: the sketches are line drawings — pencil, three inks, line widths, undo — not paintings. A board\u2019s job is composition and continuity before the shoot, so strokes stay simple and the frame holds at most two hundred of them, named when it binds.',
+    },
+    {
+      q: 'Why vector strokes instead of an image per panel?',
+      a: 'Vectors redraw at any size — preview, export and print all drink from the same coordinates — and they keep the storage small enough to survive one browser key. Images would bloat the save and blur when printed; a stroke redraws crisp at every size.',
+    },
+    {
+      q: 'What do the export and the print path carry?',
+      a: 'One standalone HTML contact sheet with zero JavaScript — the scene name, the panel count, the total runtime, every sketch redrawn as an inline SVG polyline — and a print path that lays the board across A4 landscape pages through your browser\u2019s own dialog, which does the PDF.',
+    },
+    {
+      q: 'How is this different from Screenplay Studio?',
+      a: 'Screenplay Studio owns the words; this owns the shots. The script says what happens, the board says what the camera sees — shot sizes, moves, durations — and the two sit next to each other on purpose, not one tool pretending to be both.',
+    },
+  ],
+  'itinerary': [
+    {
+      q: 'Can I link maps or booking pages?',
+      a: 'Any https page: the link renders only after validation, with rel set so it opens safely, and a refused URL names the reason where you type. Nothing is embedded, though — an offline trip document cannot fetch maps, so the link is a door, not a window.',
+    },
+    {
+      q: 'How does the budget math work?',
+      a: 'Every stop can carry an optional cost and a category — travel, food, stay, see, other. The math adds the numbers you typed in one currency: per-day totals, the trip total, and a by-category breakdown, shown beside the plan and carried into the export. No conversion and no tax logic; days without costs simply show none.',
+    },
+    {
+      q: 'Why is the stop time a free-text field?',
+      a: 'Because trips are not timetable-precise: \u201cmorning\u201d, \u201c09:30\u201d and \u201cafter the ferry\u201d are all honest answers, and a picker would force a precision the plan does not have. You type exactly what you mean and the document prints exactly that.',
+    },
+    {
+      q: 'How is this different from Event Planner?',
+      a: 'Event Planner holds one event\u2019s whole dashboard — one day, one venue. This lays out many days of a trip, each with its own stops and costs, and hands you a document at the end. Calendar Link turns a single event into an .ics; Project Planner sequences work, not holidays.',
+    },
+  ],
+  'product-catalog': [
+    {
+      q: 'Where do product images live?',
+      a: 'They are https links to hosts you already use — the catalog references them, nothing is uploaded here. A URL that is not https is refused where you type with the reason named, and alt text is required whenever an image is present, because a catalog without alt text is a catalog half its readers cannot see.',
+    },
+    {
+      q: 'What happens to items without an image?',
+      a: 'They get an honest empty frame — the sample catalog shows one on purpose — never a stock placeholder pretending to be your product. The frame carries the item\u2019s name and price, and the export keeps the same honesty.',
+    },
+    {
+      q: 'Can buyers filter or order from the file?',
+      a: 'No, and the export says it carries no script: the catalog is a document — a category index with anchor links and item cards — not a shop. Ordering needs your own checkout; showing the whole line on pages a buyer can flip through or print is what this does.',
+    },
+    {
+      q: 'How is this different from Landing Page Builder?',
+      a: 'Landing Page Builder sells one product on one page; this lays out the whole line — up to thirty-six items with prices, categories and spec lines — as a catalog. Invoice, Quotation and Purchase Order remain the single-paperwork neighbors; Inventory Manager tracks stock, this shows the shelf.',
     },
   ],
 }
