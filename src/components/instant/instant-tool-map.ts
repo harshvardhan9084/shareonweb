@@ -158,6 +158,11 @@ import { SubscriptionTrackerTool } from '@/components/instant/subscription-track
 import { VehicleLogTool } from '@/components/instant/vehicle-log-tool'
 import { AttendanceTool } from '@/components/instant/attendance-tool'
 import { JobApplicationsTool } from '@/components/instant/job-applications-tool'
+import { GardenBedTool } from '@/components/instant/garden-bed-tool'
+import { MedicationLogTool } from '@/components/instant/medication-log-tool'
+import { ReleaseNotesTool } from '@/components/instant/release-notes-tool'
+import { DataDictionaryTool } from '@/components/instant/data-dictionary-tool'
+import { LabelSheetTool } from '@/components/instant/label-sheet-tool'
 import { ApiSpecTool } from '@/components/instant/api-spec-tool'
 import { FloorPlanTool } from '@/components/instant/floor-plan-tool'
 import { StoryboardTool } from '@/components/instant/storyboard-tool'
@@ -625,5 +630,11 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'vehicle-log': VehicleLogTool,
   attendance: AttendanceTool,
   'job-applications': JobApplicationsTool,
+  // Q25 — the caretaker five.
+  'garden-bed': GardenBedTool,
+  'medication-log': MedicationLogTool,
+  'release-notes': ReleaseNotesTool,
+  'data-dictionary': DataDictionaryTool,
+  'label-sheet': LabelSheetTool,
 }
 

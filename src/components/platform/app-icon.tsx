@@ -103,9 +103,12 @@ import {
   Pointer,
   Presentation,
   PenTool,
+  Pill,
   Printer,
   Projector,
   QrCode,
+  Rocket,
+  Sprout,
   Radio,
   RadioTower,
   ReceiptText,
@@ -366,6 +369,14 @@ const ICON_MAP: Record<string, LucideIcon> = {
   car: Car,
   'user-check': UserCheck,
   'briefcase-business': BriefcaseBusiness,
+  // Q25 — the caretaker five: the season planned before the seed order, the
+  // medicines tended, the notes that ship with a version, the fields'
+  // meanings written down, the labels composed onto sheets.
+  sprout: Sprout,
+  pill: Pill,
+  rocket: Rocket,
+  'table-properties': TableProperties,
+  tags: Tags,
 }
 
 export function AppIcon({ name, className }: { name: string; className?: string }) {

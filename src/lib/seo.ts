@@ -180,6 +180,26 @@ import {
   Q24_JOB_APPLICATIONS_SEO_TITLES,
   Q24_JOB_APPLICATIONS_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/q24-job-applications'
+import {
+  Q25_GARDEN_BED_SEO_TITLES,
+  Q25_GARDEN_BED_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q25-garden-bed'
+import {
+  Q25_MEDICATION_LOG_SEO_TITLES,
+  Q25_MEDICATION_LOG_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q25-medication-log'
+import {
+  Q25_RELEASE_NOTES_SEO_TITLES,
+  Q25_RELEASE_NOTES_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q25-release-notes'
+import {
+  Q25_DATA_DICTIONARY_SEO_TITLES,
+  Q25_DATA_DICTIONARY_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q25-data-dictionary'
+import {
+  Q25_LABEL_SHEET_SEO_TITLES,
+  Q25_LABEL_SHEET_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q25-label-sheet'
 
 export interface Faq {
   q: string
@@ -471,6 +491,11 @@ const SEO_TITLES: Record<string, string> = {
   ...Q24_VEHICLE_LOG_SEO_TITLES,
   ...Q24_ATTENDANCE_SEO_TITLES,
   ...Q24_JOB_APPLICATIONS_SEO_TITLES,
+  ...Q25_GARDEN_BED_SEO_TITLES,
+  ...Q25_MEDICATION_LOG_SEO_TITLES,
+  ...Q25_RELEASE_NOTES_SEO_TITLES,
+  ...Q25_DATA_DICTIONARY_SEO_TITLES,
+  ...Q25_LABEL_SHEET_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -951,6 +976,11 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   ...Q24_VEHICLE_LOG_SEO_DESCRIPTIONS,
   ...Q24_ATTENDANCE_SEO_DESCRIPTIONS,
   ...Q24_JOB_APPLICATIONS_SEO_DESCRIPTIONS,
+  ...Q25_GARDEN_BED_SEO_DESCRIPTIONS,
+  ...Q25_MEDICATION_LOG_SEO_DESCRIPTIONS,
+  ...Q25_RELEASE_NOTES_SEO_DESCRIPTIONS,
+  ...Q25_DATA_DICTIONARY_SEO_DESCRIPTIONS,
+  ...Q25_LABEL_SHEET_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -6055,6 +6085,96 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'What do the exports contain?',
       a: 'One standalone HTML file with zero JavaScript: the header, the pipeline band, the flags, the watchlist, and the five status sections with every field as typed \u2014 links render as anchors only when they validate as https. Persists under kontivo-job-apps-v1 in this browser only.',
+    },
+  ],
+  'garden-bed': [
+    {
+      q: 'How is the \u201Cfits ~N by spacing\u201D number computed?',
+      a: 'Floor(area \u00F7 spacing\u00B2), printed only when the bed\u2019s width, length and the plant\u2019s spacing all parse \u2014 arithmetic, never a recommendation. A bed with no measured area prints a dash and keeps the values as written; a tool that guessed would be inventing your garden.',
+    },
+    {
+      q: 'How do the companion flags work?',
+      a: 'A fixed table of twelve well-known pairings \u2014 tomato and potato avoid, tomato and basil good \u2014 checked between plants sharing a bed. Avoid pairs flag amber with the reason; good pairs print as a small note. Pairs key off exact library names, the page says so, and nothing is ever blocked \u2014 flagged, counted, your call.',
+    },
+    {
+      q: 'What happens to a bed\u2019s plants when I delete it?',
+      a: 'They go with it, and the toast says how many \u2014 the sheet never keeps plants pointing at a bed that no longer exists. If you want the season on record first, export the HTML or the JSON before you delete.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with zero JavaScript: the header, one section per bed with the plant table, the companion notes and flags, the 12-month sow/harvest strips, and the print path on A4 landscape \u2014 beds need the width. Persists under kontivo-garden-v1 in this browser only.',
+    },
+  ],
+  'medication-log': [
+    {
+      q: 'How is \u201Cabout N days left\u201D computed?',
+      a: 'Floor(supply \u00F7 the number of time slots written) \u2014 30 tablets at twice a day prints \u201Cabout 15 days left at the times written\u201D. A supply with no slots, or no supply at all, prints a dash: nothing rounds up and nothing invents a schedule the sheet cannot see.',
+    },
+    {
+      q: 'What if my medicine doesn\u2019t have fixed times?',
+      a: 'Then it has no slots to tap and every mark cell prints a dash \u2014 the as-needed inhaler sits honestly beside the scheduled ones. Write the pattern in the instructions line instead; \u201Cas needed\u201D is a valid way to keep a medicine here.',
+    },
+    {
+      q: 'Is this medical advice?',
+      a: 'Never, and the page says so twice: this is arithmetic over what you tapped \u2014 what counts as taken is your call, a skipped slot is a deliberate skip, not a failure, and the sheet never judges. Doses, schedules and changes belong to your doctor or pharmacist; the log just remembers what happened.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with zero JavaScript: the header, the medicines table with doses, slots, instructions and the refill math, the mark window with taken and skipped, and the print path on A4 portrait. Persists under kontivo-meds-v1 in this browser only.',
+    },
+  ],
+  'release-notes': [
+    {
+      q: 'What are the five entry kinds?',
+      a: 'Added, fixed, changed, removed and known \u2014 known being known issues. Each keeps a constant dot color across the editor, the preview, the export and the printout, and the counts band per release is computed from the data on every render, never stored, so it cannot drift from the entries.',
+    },
+    {
+      q: 'Does it reorder my releases by date?',
+      a: 'Never \u2014 manual order rules everywhere: releases and entries move only by the arrows, and dates are free text printed verbatim (\u201CDec 24\u201D stays \u201CDec 24\u201D; \u201Csoon\u201D stays \u201Csoon\u201D). The export groups entries by kind inside a release but keeps your order inside each group.',
+    },
+    {
+      q: 'What does the Markdown export look like?',
+      a: '# Product name and the audience line, then ## 1.4.0 \u2014 Dec 24 per release and ### Added through ### Known issues with - bullets inside \u2014 empty categories skipped, your entry order kept. Copy it to the clipboard or download the .md; both come from the same store as the HTML export.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'Two files from one store: the standalone HTML with zero JavaScript \u2014 product header, one section per release with kind-grouped entries \u2014 and the Markdown. A JSON export moves the whole document; the print path on A4 portrait keeps one release per page. Persists under kontivo-release-notes-v1.',
+    },
+  ],
+  'data-dictionary': [
+    {
+      q: 'Does this validate my data against the fields?',
+      a: 'No, and the page names what does: the dictionary writes what each field MEANS \u2014 type, allowed values, one sentence of sense \u2014 while JSON Schema Tool validates machines against a schema. Humans read this file; the validator reads the data.',
+    },
+    {
+      q: 'Why are some fields flagged amber?',
+      a: 'Three honest counts, never blocks: a duplicate field name inside a dataset, a field whose meaning was never written (\u201Cmeaning not written\u201D prints everywhere it appears), and a type left on \u201Cother\u201D with no allowed-values note \u2014 the loose ends. A dictionary that hides its gaps would be lying about what the team knows.',
+    },
+    {
+      q: 'What does the Markdown export look like?',
+      a: '# Collection name, then ## dataset \u2014 one-line description per dataset and one | field | type | allowed | meaning | notes | table inside. Pipes you type are escaped so the table survives, and the owner line lands under the heading. Copy it or download the .md.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'Three files from one store: the standalone HTML with zero JavaScript \u2014 one section per dataset with its field table and the amber counts \u2014 the Markdown, and the JSON that moves the whole dictionary. The print path on A4 landscape keeps one dataset per page. Persists under kontivo-data-dictionary-v1.',
+    },
+  ],
+  'label-sheet': [
+    {
+      q: 'How many labels fit on one page?',
+      a: 'Three fixed grids: small 8\u00D75 (40 per A4 page), medium 5\u00D73 (15) and large 3\u00D72 (6). The preview shows page 1 with the page count; the export and the printout spill onto as many pages as needed in row order, and empty cells print as dashed cut-guide frames \u2014 honest emptiness, never a placeholder.',
+    },
+    {
+      q: 'Do the codes still work in the exported file?',
+      a: 'Yes \u2014 the export is one HTML file with zero JavaScript, and every QR and barcode is embedded as an inline SVG string generated by the installed qrcode and jsbarcode libraries. Open it from disk on a machine with no internet: the sheet draws and the codes scan.',
+    },
+    {
+      q: 'What happens when a label can\u2019t produce a code?',
+      a: 'An honest empty frame and an amber flag with the reason: \u201Cnothing to encode\u201D when the big line is empty, a non-ASCII note for Code 128, an over-length note for QR \u2014 counted in the flags box, never blocking. No placeholder graphic pretends a code exists.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'The standalone HTML with zero JavaScript \u2014 title strip, every page of the chosen grid, codes as inline SVG, the footer contact on the last page \u2014 plus a JSON export of the whole sheet. The print path on A4 portrait keeps page breaks off label cells. Persists under kontivo-label-sheet-v1.',
     },
   ],
 }

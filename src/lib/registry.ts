@@ -74,6 +74,11 @@ import { Q24_SUBSCRIPTION_TRACKER_APPS } from '@/lib/registry-fragments/q24-subs
 import { Q24_VEHICLE_LOG_APPS } from '@/lib/registry-fragments/q24-vehicle-log'
 import { Q24_ATTENDANCE_APPS } from '@/lib/registry-fragments/q24-attendance'
 import { Q24_JOB_APPLICATIONS_APPS } from '@/lib/registry-fragments/q24-job-applications'
+import { Q25_GARDEN_BED_APPS } from '@/lib/registry-fragments/q25-garden-bed'
+import { Q25_MEDICATION_LOG_APPS } from '@/lib/registry-fragments/q25-medication-log'
+import { Q25_RELEASE_NOTES_APPS } from '@/lib/registry-fragments/q25-release-notes'
+import { Q25_DATA_DICTIONARY_APPS } from '@/lib/registry-fragments/q25-data-dictionary'
+import { Q25_LABEL_SHEET_APPS } from '@/lib/registry-fragments/q25-label-sheet'
 
 // R29: search lives in @/lib/search-engine (TF-IDF cosine). This is a real
 // import cycle — search-engine reads APPS/getCategory back from here — which
@@ -5556,6 +5561,15 @@ export const APPS: AppDef[] = [
   ...Q24_VEHICLE_LOG_APPS,
   ...Q24_ATTENDANCE_APPS,
   ...Q24_JOB_APPLICATIONS_APPS,
+  // Q25 — the caretaker five: the season planned before the seed order, the
+  // medicines tended with dose times and days-left arithmetic, the notes
+  // that ship with a version, the fields' meanings written down for humans,
+  // and the captions and codes composed onto print sheets ----
+  ...Q25_GARDEN_BED_APPS,
+  ...Q25_MEDICATION_LOG_APPS,
+  ...Q25_RELEASE_NOTES_APPS,
+  ...Q25_DATA_DICTIONARY_APPS,
+  ...Q25_LABEL_SHEET_APPS,
 ]
 
 // ---------------------------------------------------------------------------
