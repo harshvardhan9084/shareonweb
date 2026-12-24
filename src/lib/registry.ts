@@ -64,6 +64,11 @@ import { Q22_FAMILY_TREE_APPS } from '@/lib/registry-fragments/q22-family-tree'
 import { Q22_MEAL_APPS } from '@/lib/registry-fragments/q22-meal-plan'
 import { Q22_WORKOUT_APPS } from '@/lib/registry-fragments/q22-workout-plan'
 import { Q22_CALENDAR_APPS } from '@/lib/registry-fragments/q22-content-calendar'
+import { Q23_STORY_BIBLE_APPS } from '@/lib/registry-fragments/q23-story-bible'
+import { Q23_ROSTER_APPS } from '@/lib/registry-fragments/q23-roster'
+import { Q23_SYLLABUS_APPS } from '@/lib/registry-fragments/q23-syllabus'
+import { Q23_HOME_INVENTORY_APPS } from '@/lib/registry-fragments/q23-home-inventory'
+import { Q23_BABY_LOG_APPS } from '@/lib/registry-fragments/q23-baby-log'
 
 // R29: search lives in @/lib/search-engine (TF-IDF cosine). This is a real
 // import cycle — search-engine reads APPS/getCategory back from here — which
@@ -5527,6 +5532,15 @@ export const APPS: AppDef[] = [
   ...Q22_MEAL_APPS,
   ...Q22_WORKOUT_APPS,
   ...Q22_CALENDAR_APPS,
+  // ---- Q23: the running-record five — the cast of a story held between
+  // writing sessions, the week's shifts assigned before they happen, the
+  // course written down before it runs, the home itemized before the
+  // insurer asks, and the baby's day logged while it happens ----
+  ...Q23_STORY_BIBLE_APPS,
+  ...Q23_ROSTER_APPS,
+  ...Q23_SYLLABUS_APPS,
+  ...Q23_HOME_INVENTORY_APPS,
+  ...Q23_BABY_LOG_APPS,
 ]
 
 // ---------------------------------------------------------------------------

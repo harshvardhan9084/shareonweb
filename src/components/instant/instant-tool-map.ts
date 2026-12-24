@@ -148,6 +148,11 @@ import { FamilyTreeTool } from '@/components/instant/family-tree-tool'
 import { MealPlanTool } from '@/components/instant/meal-plan-tool'
 import { WorkoutPlanTool } from '@/components/instant/workout-plan-tool'
 import { ContentCalendarTool } from '@/components/instant/content-calendar-tool'
+import { StoryBibleTool } from '@/components/instant/story-bible-tool'
+import { RosterBuilderTool } from '@/components/instant/roster-tool'
+import { SyllabusBuilderTool } from '@/components/instant/syllabus-tool'
+import { HomeInventoryTool } from '@/components/instant/home-inventory-tool'
+import { BabyLogTool } from '@/components/instant/baby-log-tool'
 import { ApiSpecTool } from '@/components/instant/api-spec-tool'
 import { FloorPlanTool } from '@/components/instant/floor-plan-tool'
 import { StoryboardTool } from '@/components/instant/storyboard-tool'
@@ -605,5 +610,10 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'meal-plan': MealPlanTool,
   'workout-plan': WorkoutPlanTool,
   'content-calendar': ContentCalendarTool,
+  'story-bible': StoryBibleTool,
+  roster: RosterBuilderTool,
+  syllabus: SyllabusBuilderTool,
+  'home-inventory': HomeInventoryTool,
+  'baby-log': BabyLogTool,
 }
 

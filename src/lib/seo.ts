@@ -140,6 +140,26 @@ import {
   Q22_CALENDAR_SEO_TITLES,
   Q22_CALENDAR_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/q22-content-calendar'
+import {
+  Q23_STORY_BIBLE_SEO_TITLES,
+  Q23_STORY_BIBLE_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q23-story-bible'
+import {
+  Q23_ROSTER_SEO_TITLES,
+  Q23_ROSTER_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q23-roster'
+import {
+  Q23_SYLLABUS_SEO_TITLES,
+  Q23_SYLLABUS_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q23-syllabus'
+import {
+  Q23_HOME_INVENTORY_SEO_TITLES,
+  Q23_HOME_INVENTORY_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q23-home-inventory'
+import {
+  Q23_BABY_LOG_SEO_TITLES,
+  Q23_BABY_LOG_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q23-baby-log'
 
 export interface Faq {
   q: string
@@ -419,6 +439,13 @@ const SEO_TITLES: Record<string, string> = {
   ...Q22_MEAL_PLAN_SEO_TITLES,
   ...Q22_WORKOUT_SEO_TITLES,
   ...Q22_CALENDAR_SEO_TITLES,
+
+  // Q23 — the running-record five, same fragment discipline.
+  ...Q23_STORY_BIBLE_SEO_TITLES,
+  ...Q23_ROSTER_SEO_TITLES,
+  ...Q23_SYLLABUS_SEO_TITLES,
+  ...Q23_HOME_INVENTORY_SEO_TITLES,
+  ...Q23_BABY_LOG_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -887,6 +914,13 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   ...Q22_MEAL_PLAN_SEO_DESCRIPTIONS,
   ...Q22_WORKOUT_SEO_DESCRIPTIONS,
   ...Q22_CALENDAR_SEO_DESCRIPTIONS,
+
+  // Q23 — the running-record five, same fragment discipline.
+  ...Q23_STORY_BIBLE_SEO_DESCRIPTIONS,
+  ...Q23_ROSTER_SEO_DESCRIPTIONS,
+  ...Q23_SYLLABUS_SEO_DESCRIPTIONS,
+  ...Q23_HOME_INVENTORY_SEO_DESCRIPTIONS,
+  ...Q23_BABY_LOG_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -5809,6 +5843,98 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'What do the exports contain?',
       a: 'One standalone HTML file with the month header, the month grid, a platform index, every post card — caption, hashtags and only https-valid links — and the pipeline counts, a footer that says it carries zero JavaScript, and the print path on A4 landscape. The month persists under kontivo-content-calendar-v1 in this browser only.',
+    },
+  ],
+  // ---- Q23 batch FAQs (the running-record five: the story bible, the
+  // roster, the syllabus, the home inventory, the baby log) ----
+  'story-bible': [
+    {
+      q: 'How is the cast web drawn?',
+      a: 'One stated ring: every character one node on a circle, drawn alphabetically, with one arrow per relationship pointing from \u2192 to and node fill painted in the role\u2019s dot color. No auto-layout on purpose \u2014 the drawing says it is a ring rather than pretending to see structure in your story.',
+    },
+    {
+      q: 'What happens when I delete a character?',
+      a: 'The lines that pointed at them go too, and the toast says how many \u2014 the same honesty as unseating guests. A line drawn from someone to themselves is refused outright, with the reason named; a note on their card carries that thought instead.',
+    },
+    {
+      q: 'Why are duplicate names flagged instead of blocked?',
+      a: 'Because twins, recasts and two Sols exist: the banner counts the duplicates and names them, and the export carries the same flag \u2014 rename one and the flag clears. A tool that silently merged them would be editing your cast behind your back.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with zero JavaScript: the header, the cast web as inline SVG, a dossier per character with their ties listed by direction (incoming and outgoing, never merged), the relationship table, the places and the timeline, plus the print path on A4 portrait. The bible persists under kontivo-story-bible-v1 in this browser only.',
+    },
+  ],
+  'roster': [
+    {
+      q: 'What counts as the hours for a shift?',
+      a: 'Only what parses: \u201C09:00\u201D, \u201C6 am\u201D, noon and midnight all work, an end earlier than the start counts across midnight, and \u201Cnight\u201D stays verbatim \u2014 printed \u201Cas written\u201D, excluded from the hour math, named in the conflicts list. A tool that guessed would be making up your payroll.',
+    },
+    {
+      q: 'How are double-bookings found?',
+      a: 'Arithmetic: the same person with two overlapping shifts on the same day flags amber, with both shifts named in the conflicts list \u2014 counted, never blocked. Weekly hours are also summed per person against their optional cap, and passing it is flagged the same way.',
+    },
+    {
+      q: 'What happens when I remove a person?',
+      a: 'Their shifts go open instead of disappearing \u2014 the toast says how many \u2014 because the work someone planned is not deleted by a picker. Open shifts count in the banner and print as open, so Friday\u2019s gap is visible before the week starts, not after.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with zero JavaScript: the header with the week day by day (closed days named as closed), the hours table against the caps, the conflicts list, and the print path on A4 landscape. The roster persists under kontivo-roster-v1 in this browser only.',
+    },
+  ],
+  'syllabus': [
+    {
+      q: 'What if my assessment weights don\u2019t sum to 100%?',
+      a: 'The banner says so honestly \u2014 \u201Csums to 95% \u00B7 5% open\u201D or \u201Csums to 110% \u00B7 10% over\u201D \u2014 flagged amber, counted, never silently rebalanced. A blank weight stays blank and a word stays verbatim; closing the scale is your call, and the export carries the same numbers.',
+    },
+    {
+      q: 'How many weeks does a course get?',
+      a: 'Up to sixteen, added and removed freely: a summer intensive with six and a full term with sixteen both fit. Weeks print in row order and rows swap whole \u2014 label, topic, readings and note travel together \u2014 so a week that moves prints where you moved it.',
+    },
+    {
+      q: 'What does the grading scale check?',
+      a: 'Order, nothing else: five bands editable in place \u2014 the scale is the course\u2019s own, not this tool\u2019s opinion \u2014 and cutoffs that parse must walk strictly downward. A band that climbs above the one before it is flagged with both names, never silently fixed.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with zero JavaScript: the header with the course\u2019s facts and description, the week-by-week with its readings, the assessment table with its sum line, the grading bands, and the print path on A4 portrait. The syllabus persists under kontivo-syllabus-v1 in this browser only.',
+    },
+  ],
+  'home-inventory': [
+    {
+      q: 'How are values parsed?',
+      a: 'As plain numbers: currency symbols, thousands commas and spaces are stripped, so \u201C\u00A31,250.50\u201D parses cleanly. The European \u201C1.250,50\u201D refuses politely \u2014 it counts as written rather than silently reading as 1.25 \u2014 and words stay verbatim. A blank value stays blank: counted, never priced for you.',
+    },
+    {
+      q: 'What happens to items when I delete a room?',
+      a: 'They move to \u201Cno room yet\u201D instead of vanishing, and the toast says how many \u2014 the hallway bike and the shed things belong on the list even when no room covers them, and they count in the grand total either way.',
+    },
+    {
+      q: 'What currency does the total use?',
+      a: 'Whatever you typed \u2014 the list converts nothing and says so. The grand total is arithmetic over the parsed values, printed with per-room subtotals beside it; what your things are worth is your call, the list just adds honestly.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with zero JavaScript: the header, one room section per page with item tables and subtotals, the no-room items, the grand total band, and the print path on A4 portrait. The inventory persists under kontivo-home-inventory-v1 in this browser only.',
+    },
+  ],
+  'baby-log': [
+    {
+      q: 'What if I don\u2019t know the exact time?',
+      a: 'Write what you know: \u201Cafter the bath\u201D stays verbatim, counted as written, and the gap math sits it out and says so. Parsed times \u2014 \u201C03:40\u201D, \u201C6 am\u201D, noon \u2014 feed the interval arithmetic; a tool that guessed would be inventing your night.',
+    },
+    {
+      q: 'How are the gaps computed?',
+      a: 'Between consecutive entries of the same kind whose times both parse \u2014 \u201Cfeed 09:40 \u2192 12:15 = 2 h 35 m\u201D \u2014 printed as arithmetic. A pair whose times go backward is skipped and named, never silently bent into a positive number.',
+    },
+    {
+      q: 'Does it tell me how often the baby should feed?',
+      a: 'Never, and the page says so twice: this is arithmetic over what you typed, not advice \u2014 what a feed or a nap should be is your midwife\u2019s, your doctor\u2019s, or your own call. The counts and gaps describe the day; they never prescribe the next one.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with zero JavaScript: the header, the day in order with every entry\u2019s time, kind, detail and note, the counts table, the gaps list, and the print path on A4 portrait. The log persists under kontivo-baby-log-v1 in this browser only.',
     },
   ],
 }

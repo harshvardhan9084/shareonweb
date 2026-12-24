@@ -162,6 +162,9 @@ import {
   LayoutGrid,
   Armchair,
   Utensils,
+  BookUser,
+  CalendarRange,
+  House,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -346,6 +349,12 @@ const ICON_MAP: Record<string, LucideIcon> = {
   // calendar-days keys already exist above; two new icons join here.
   armchair: Armchair,
   utensils: Utensils,
+  // Q23 — the running-record five: the story bible, the roster, the
+  // syllabus, the home inventory, the baby log. The school and baby keys
+  // already exist above; three new icons join here.
+  'book-user': BookUser,
+  'calendar-range': CalendarRange,
+  house: House,
 }
 
 export function AppIcon({ name, className }: { name: string; className?: string }) {
