@@ -69,6 +69,11 @@ import { Q23_ROSTER_APPS } from '@/lib/registry-fragments/q23-roster'
 import { Q23_SYLLABUS_APPS } from '@/lib/registry-fragments/q23-syllabus'
 import { Q23_HOME_INVENTORY_APPS } from '@/lib/registry-fragments/q23-home-inventory'
 import { Q23_BABY_LOG_APPS } from '@/lib/registry-fragments/q23-baby-log'
+import { Q24_HABIT_TRACKER_APPS } from '@/lib/registry-fragments/q24-habit-tracker'
+import { Q24_SUBSCRIPTION_TRACKER_APPS } from '@/lib/registry-fragments/q24-subscription-tracker'
+import { Q24_VEHICLE_LOG_APPS } from '@/lib/registry-fragments/q24-vehicle-log'
+import { Q24_ATTENDANCE_APPS } from '@/lib/registry-fragments/q24-attendance'
+import { Q24_JOB_APPLICATIONS_APPS } from '@/lib/registry-fragments/q24-job-applications'
 
 // R29: search lives in @/lib/search-engine (TF-IDF cosine). This is a real
 // import cycle — search-engine reads APPS/getCategory back from here — which
@@ -5541,6 +5546,16 @@ export const APPS: AppDef[] = [
   ...Q23_SYLLABUS_APPS,
   ...Q23_HOME_INVENTORY_APPS,
   ...Q23_BABY_LOG_APPS,
+  // ---- Q24: the honest-bookkeeping five — a month of habits marked in one
+  // grid with streaks that never lie, every recurring charge in one list
+  // with honest cycle math, each machine's service history kept before the
+  // manual is consulted, who showed up marked under one printed rule, and
+  // the hunt tracked through five fixed statuses ----
+  ...Q24_HABIT_TRACKER_APPS,
+  ...Q24_SUBSCRIPTION_TRACKER_APPS,
+  ...Q24_VEHICLE_LOG_APPS,
+  ...Q24_ATTENDANCE_APPS,
+  ...Q24_JOB_APPLICATIONS_APPS,
 ]
 
 // ---------------------------------------------------------------------------

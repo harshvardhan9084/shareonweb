@@ -160,6 +160,26 @@ import {
   Q23_BABY_LOG_SEO_TITLES,
   Q23_BABY_LOG_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/q23-baby-log'
+import {
+  Q24_HABIT_TRACKER_SEO_TITLES,
+  Q24_HABIT_TRACKER_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q24-habit-tracker'
+import {
+  Q24_SUBSCRIPTION_TRACKER_SEO_TITLES,
+  Q24_SUBSCRIPTION_TRACKER_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q24-subscription-tracker'
+import {
+  Q24_VEHICLE_LOG_SEO_TITLES,
+  Q24_VEHICLE_LOG_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q24-vehicle-log'
+import {
+  Q24_ATTENDANCE_SEO_TITLES,
+  Q24_ATTENDANCE_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q24-attendance'
+import {
+  Q24_JOB_APPLICATIONS_SEO_TITLES,
+  Q24_JOB_APPLICATIONS_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q24-job-applications'
 
 export interface Faq {
   q: string
@@ -446,6 +466,11 @@ const SEO_TITLES: Record<string, string> = {
   ...Q23_SYLLABUS_SEO_TITLES,
   ...Q23_HOME_INVENTORY_SEO_TITLES,
   ...Q23_BABY_LOG_SEO_TITLES,
+  ...Q24_HABIT_TRACKER_SEO_TITLES,
+  ...Q24_SUBSCRIPTION_TRACKER_SEO_TITLES,
+  ...Q24_VEHICLE_LOG_SEO_TITLES,
+  ...Q24_ATTENDANCE_SEO_TITLES,
+  ...Q24_JOB_APPLICATIONS_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -921,6 +946,11 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   ...Q23_SYLLABUS_SEO_DESCRIPTIONS,
   ...Q23_HOME_INVENTORY_SEO_DESCRIPTIONS,
   ...Q23_BABY_LOG_SEO_DESCRIPTIONS,
+  ...Q24_HABIT_TRACKER_SEO_DESCRIPTIONS,
+  ...Q24_SUBSCRIPTION_TRACKER_SEO_DESCRIPTIONS,
+  ...Q24_VEHICLE_LOG_SEO_DESCRIPTIONS,
+  ...Q24_ATTENDANCE_SEO_DESCRIPTIONS,
+  ...Q24_JOB_APPLICATIONS_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -5935,6 +5965,96 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'What do the exports contain?',
       a: 'One standalone HTML file with zero JavaScript: the header, the day in order with every entry\u2019s time, kind, detail and note, the counts table, the gaps list, and the print path on A4 portrait. The log persists under kontivo-baby-log-v1 in this browser only.',
+    },
+  ],
+  'habit-tracker': [
+    {
+      q: 'What breaks a streak?',
+      a: 'A missed day, and only a missed day. The rule is stated on the page in one sentence: a streak is consecutive done days, a missed day breaks it, and a blank day neither breaks nor extends it \u2014 a blank is a day off, not a failure, and the tally never invents a done day to keep a streak alive.',
+    },
+    {
+      q: 'What does \u201Cso far\u201D mean on the tallies?',
+      a: 'In the current month, the counts and the current streak run through today \u2014 the rest of the month has not happened yet, and the sheet does not pretend otherwise. A past month counts all of its days. Both cases are stated once on the page and honored everywhere the numbers print.',
+    },
+    {
+      q: 'What happens to a habit\u2019s marks when I delete it?',
+      a: 'They go with it, and the toast says how many marked days were erased \u2014 the grid never keeps orphan dots pointing at a habit that no longer exists. If you want the month on record first, export the HTML or the JSON before you delete.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with zero JavaScript: the header, the month grid as a table (dot for done, x for missed, \u00B7 for blank), the per-habit tallies with the streak rule printed above them, and the print path on A4 landscape. The sheet persists under kontivo-habits-v1 in this browser only.',
+    },
+  ],
+  'subscription-tracker': [
+    {
+      q: 'How is the weekly cycle converted?',
+      a: 'Weekly amounts multiply by 52 and divide by 12, and the page says why: the calendar has 52 weeks, not 48 \u2014 counting a month as four weeks is a rounding lie that hides real money. Quarterly divides by 3, yearly by 12, monthly as-is; the yearly equivalent is the monthly one times twelve.',
+    },
+    {
+      q: 'What happens to amounts that do not parse?',
+      a: 'They stay verbatim, flagged amber, counted \u2014 never summed. \u201CVaries \u2014 winter months\u201D is a fact about your billing, not a number the list may guess, so the totals count only parsed amounts and the banner names how many rows sat out.',
+    },
+    {
+      q: 'Does cancelling delete a subscription?',
+      a: 'No \u2014 cancelling is a toggle. The row stays listed, sits out of every total, and the toast says so: cancelled things are part of the year\u2019s story and often come back. Deleting is a separate, deliberate act.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with zero JavaScript: the header, the totals band with the as-written count, the active table with due-soon flags, the cancelled section, and the print path on A4 portrait. The list persists under kontivo-subscriptions-v1 in this browser only.',
+    },
+  ],
+  'vehicle-log': [
+    {
+      q: 'How are dates and odometer readings parsed?',
+      a: 'As honest text: \u201C2026-01-14\u201D and \u201CJan 14\u201D (no year means this year) feed the gap math, while \u201Csometime in the rains\u201D stays verbatim and counts as written. Odometer strips commas so \u201C142,500\u201D works; \u201Cunknown\u201D stays a word, never a guessed number.',
+    },
+    {
+      q: 'What is the \u201C9 months between services\u201D line?',
+      a: 'The gap between consecutive same-kind entries whose dates both parse \u2014 arithmetic over what you logged. A pair whose dates run backward is skipped and named, never silently bent into a positive number, and entries with unparseable dates sit out of the gaps list.',
+    },
+    {
+      q: 'Does it tell me when the next service is due?',
+      a: 'Never, and the page says so plainly: this is arithmetic over what you typed, not maintenance advice \u2014 what is due next is your manual\u2019s call. The log shows what happened and the honest gaps between services; the schedule stays yours.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with zero JavaScript: a section per vehicle \u2014 its line, the entries as typed, the totals band with spend, per-kind counts and the odometer span, and the gaps list \u2014 plus the print path with one vehicle per A4 portrait page. Persists under kontivo-vehicle-log-v1.',
+    },
+  ],
+  'attendance': [
+    {
+      q: 'How are the percentages computed?',
+      a: 'Under one rule, printed above the tallies in the panel and in the export: present and late count as attended; excused and absent do not; a day not yet taken sits out of both sides \u2014 a blank is not a miss. Percentage is attended \u00F7 taken \u00D7 100, rounded to whole, and days-taken is per person.',
+    },
+    {
+      q: 'Why is late counted as attended?',
+      a: 'Because the rule is printed, not hidden: showing up late is showing up. If your register means otherwise, the marks still say it \u2014 the late column is counted separately in every tally, so you can read the stricter number straight off the table.',
+    },
+    {
+      q: 'What happens to marks when I delete a person or a date?',
+      a: 'They go together, and the toast says how many cells were cleared \u2014 the grid never keeps marks pointing at a person or a date that no longer exists. Both deletes are named, and the whole register still moves as JSON if you want a backup first.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with zero JavaScript: the header, the grid as a table with the mark letters, the stated rule above the full tally table \u2014 present, late, excused, absent, taken, attended, percent \u2014 and the print path on A4 landscape. Persists under kontivo-attendance-v1.',
+    },
+  ],
+  'job-applications': [
+    {
+      q: 'What are the five statuses?',
+      a: 'Saved, applied, interview, offer, closed \u2014 fixed, in that order, each with its constant dot. The pipeline line (\u201Csaved 4 \u00B7 applied 18 \u00B7 interviewing 3 \u00B7 offers 1 \u00B7 closed 9\u201D) is counted from the data on every render and never stored, so it cannot drift from the board.',
+    },
+    {
+      q: 'Why does one application show a dash instead of days-since?',
+      a: 'Because its applied-on date does not parse \u2014 \u201Cearly December\u201D stays verbatim and the arithmetic refuses to guess which day it means. Parsed dates print \u201C21 days\u201D honestly; a date that parses into the future says so too. As-written is counted, never invented.',
+    },
+    {
+      q: 'What lands on the follow-up watchlist?',
+      a: 'Rows whose parsed follow-up date falls within the next seven days, today included \u2014 highlighted in your manual row order, never reordered. \u201CCall HR Friday\u201D stays verbatim and sits out, and the banner says how many did. When to follow up is your call; the watchlist only points.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with zero JavaScript: the header, the pipeline band, the flags, the watchlist, and the five status sections with every field as typed \u2014 links render as anchors only when they validate as https. Persists under kontivo-job-apps-v1 in this browser only.',
     },
   ],
 }

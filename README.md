@@ -1,6 +1,6 @@
 # ShareOnWeb
 
-294 free tools that run in your browser. No accounts, no uploads, no ads —
+299 free tools that run in your browser. No accounts, no uploads, no ads —
 and the file you just dropped into a tool never leaves your device unless the
 page says exactly where it goes.
 
@@ -77,19 +77,19 @@ catalog's own derived numbers — the site computes them from one registry.
 | [Calculators](https://shareonweb.vercel.app/themes/calculators) (23) | Loans, dates, health zones, grades, CGPA conversion, SIP growth, GST in both directions, bill split, the pet's chart — formulas shown openly | /loan, /sleep, /cgpa-percentage, /sip-growth, /gst-calculator, /heart-rate-zones, /pet-age |
 | [Security & Privacy](https://shareonweb.vercel.app/themes/security) (10) | AES encryption, passwords, 2FA codes, checksums, metadata scrubbing | /encrypt, /password, /totp, /steganography, /hash |
 | [QR & Barcodes](https://shareonweb.vercel.app/themes/codes) (11) | QR, barcodes, DataMatrix, Aztec, carton and retail codes, vCards | /qr, /barcode, /itf14, /upc, /calendar-link |
-| [Work & Business](https://shareonweb.vercel.app/themes/business) (23) | Invoices, quotes, receipts, purchase orders, expenses, break-even planning, the cash drawer tally, the asset schedule, the courier’s chargeable weight, the project timeline, the form file, the email issue that survives the inbox, the whole product line on catalog pages, the month of posts pipelined, the week’s shifts assigned before they happen | /invoice, /quotation, /receipt, /purchase-order, /break-even, /project-planner, /form-builder, /newsletter-builder, /product-catalog, /content-calendar, /roster |
-| [Everyday Helpers](https://shareonweb.vercel.app/themes/everyday) (23) | Timers, pickers, checklists, screen facts, typing tests, the sun's schedule, the moon's phase, the breath clock, the paint math, the care tag, a camera check, the whole event on one page, the trip laid out day by day, the week's meals with one grocery list, the training week built and counted, the home itemized for the insurer, the baby's day logged | /timer, /todo, /screen-info, /picker, /sun-times, /moon-phase, /breathing-guide, /paint-coverage, /care-label, /event-planner, /itinerary, /meal-plan, /workout-plan, /home-inventory, /baby-log |
+| [Work & Business](https://shareonweb.vercel.app/themes/business) (25) | Invoices, quotes, receipts, purchase orders, expenses, break-even planning, the cash drawer tally, the asset schedule, the courier’s chargeable weight, the project timeline, the form file, the email issue that survives the inbox, the whole product line on catalog pages, the month of posts pipelined, the week’s shifts assigned before they happen, who showed up under one stated rule, the hunt tracked through five statuses | /invoice, /quotation, /receipt, /purchase-order, /break-even, /project-planner, /form-builder, /newsletter-builder, /product-catalog, /content-calendar, /roster, /attendance, /job-applications |
+| [Everyday Helpers](https://shareonweb.vercel.app/themes/everyday) (26) | Timers, pickers, checklists, screen facts, typing tests, the sun's schedule, the moon's phase, the breath clock, the paint math, the care tag, a camera check, the whole event on one page, the trip laid out day by day, the week's meals with one grocery list, the training week built and counted, the home itemized for the insurer, the baby's day logged, a month of habits in dots, every recurring charge in one list, each machine's history kept | /timer, /todo, /screen-info, /picker, /sun-times, /moon-phase, /breathing-guide, /paint-coverage, /care-label, /event-planner, /itinerary, /meal-plan, /workout-plan, /home-inventory, /baby-log, /habit-tracker, /subscription-tracker, /vehicle-log |
 
-The counts sum to 294. Every tool has its own real URL, every live session
+The counts sum to 299. Every tool has its own real URL, every live session
 gets its own path like /7K2T29, and search matches the words you would
 actually type — including "send files to my phone", which lands on Share.
 
 ## Where your data goes — the three lanes
 
-The 294 tools sort into exactly three lanes, and every tool page states
+The 299 tools sort into exactly three lanes, and every tool page states
 which lane it is in before you use it:
 
-- **268 tools never talk to a server at all.** The PDF work, the image work,
+- **273 tools never talk to a server at all.** The PDF work, the image work,
   the video encodes (a real ffmpeg engine, ~32 MB fetched once and cached),
   the encryption, the hash checks — all of it computes on your CPU inside the
   tab. Close the tab and the evidence is gone. There is no copy of your file

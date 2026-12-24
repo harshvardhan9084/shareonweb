@@ -153,6 +153,11 @@ import { RosterBuilderTool } from '@/components/instant/roster-tool'
 import { SyllabusBuilderTool } from '@/components/instant/syllabus-tool'
 import { HomeInventoryTool } from '@/components/instant/home-inventory-tool'
 import { BabyLogTool } from '@/components/instant/baby-log-tool'
+import { HabitTrackerTool } from '@/components/instant/habit-tracker-tool'
+import { SubscriptionTrackerTool } from '@/components/instant/subscription-tracker-tool'
+import { VehicleLogTool } from '@/components/instant/vehicle-log-tool'
+import { AttendanceTool } from '@/components/instant/attendance-tool'
+import { JobApplicationsTool } from '@/components/instant/job-applications-tool'
 import { ApiSpecTool } from '@/components/instant/api-spec-tool'
 import { FloorPlanTool } from '@/components/instant/floor-plan-tool'
 import { StoryboardTool } from '@/components/instant/storyboard-tool'
@@ -615,5 +620,10 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   syllabus: SyllabusBuilderTool,
   'home-inventory': HomeInventoryTool,
   'baby-log': BabyLogTool,
+  'habit-tracker': HabitTrackerTool,
+  'subscription-tracker': SubscriptionTrackerTool,
+  'vehicle-log': VehicleLogTool,
+  attendance: AttendanceTool,
+  'job-applications': JobApplicationsTool,
 }
 

@@ -20,6 +20,10 @@ import {
   Webhook,
   Brush,
   Briefcase,
+  BriefcaseBusiness,
+  Car,
+  Repeat,
+  UserCheck,
   Calculator,
   CalendarCheck,
   CalendarClock,
@@ -355,6 +359,13 @@ const ICON_MAP: Record<string, LucideIcon> = {
   'book-user': BookUser,
   'calendar-range': CalendarRange,
   house: House,
+  // Q24 — the honest-bookkeeping five: the habit month, the recurring
+  // charges, the vehicle's history, the attendance grid, the hunt. The
+  // wallet key already exists above; four new icons join here.
+  repeat: Repeat,
+  car: Car,
+  'user-check': UserCheck,
+  'briefcase-business': BriefcaseBusiness,
 }
 
 export function AppIcon({ name, className }: { name: string; className?: string }) {
