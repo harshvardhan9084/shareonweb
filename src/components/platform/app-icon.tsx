@@ -42,6 +42,9 @@ import {
   Dumbbell,
   Expand,
   Eraser,
+  Flame,
+  FileOutput,
+  ReceiptIndianRupee,
   ImageMinus,
   FileCog,
   FileCode2,
@@ -329,6 +332,11 @@ const ICON_MAP: Record<string, LucideIcon> = {
   'gantt-chart': GanttChart,
   'grid-2x2': Grid2x2,
   'party-popper': PartyPopper,
+  // Q27 — the everyday five: the currency bench, the tax question, the
+  // calorie math, the photo sheet, the docx door.
+  flame: Flame,
+  'file-output': FileOutput,
+  'receipt-indian-rupee': ReceiptIndianRupee,
   // R17 phase 2 — the day-2 AI batch and the freelancer tools
   'notebook-pen': NotebookPen,
   languages: Languages,

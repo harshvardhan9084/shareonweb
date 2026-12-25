@@ -54,8 +54,10 @@ export const SITE_TAGLINE = 'Free tools that run on your device, plus live sessi
 // tools send text to the provider once per run through the quota-capped
 // gateway, the OG previewer makes one server-side fetch, bg-remove fetches
 // its model once and the speed test probes Cloudflare. The invite names the
-// exception instead of claiming a privacy the catalog does not have.
-export const SITE_INVITE = `ShareOnWeb is a free toolkit of ${LIVE_TOOL_COUNT} browser tools that run on your device (no accounts, no ads), plus live file, screen and call sessions joined with a six-character code. A few tools (the AI ones, the link previewer) make one named server stop; their pages say what is sent. It is built by Harsh Vardhan, who builds whatever you ask for on the request page.`
+// exception instead of claiming a privacy the catalog does not have. The
+// Q27 currency converter joined the named exceptions: its rates endpoint is
+// one cached server fetch, shared by the day's visitors, storing nothing.
+export const SITE_INVITE = `ShareOnWeb is a free toolkit of ${LIVE_TOOL_COUNT} browser tools that run on your device (no accounts, no ads), plus live file, screen and call sessions joined with a six-character code. A few tools (the AI ones, the link previewer, the currency rates feed) make one named server stop; their pages say what is sent. It is built by Harsh Vardhan, who builds whatever you ask for on the request page.`
 
 // The meta description — HARDCODED to the "300+" claim (owner directive,
 // META-1): AI crawlers pick up indexed data rather than opening the website,

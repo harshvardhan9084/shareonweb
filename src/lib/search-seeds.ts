@@ -88,6 +88,11 @@ const CURATED: string[] = [
   'photo collage maker', 'collage maker free online', 'combine photos into one',
   'event planner online free', 'party planning checklist', 'rsvp tracker',
   'form builder free', 'create html form', 'make a form without server',
+  'currency converter', 'usd to inr', 'inr to usd', 'exchange rate today', 'eur to usd', 'aed to inr',
+  'income tax calculator', 'new regime vs old regime', 'tax slab fy 2025-26', 'hra exemption calculator',
+  'calorie calculator', 'tdee calculator', 'bmr calculator', 'macro calculator', 'maintenance calories',
+  'passport photo maker', 'passport size photo', 'us visa photo 51x51', '35x45 photo crop',
+  'word to pdf', 'docx to pdf', 'convert word to pdf free',
 ]
 
 export function slugifyQuery(q: string): string {

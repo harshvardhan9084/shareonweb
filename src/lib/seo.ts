@@ -220,6 +220,10 @@ import {
   Q26_TEST_RUNS_SEO_TITLES,
   Q26_TEST_RUNS_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/q26-test-runs'
+import {
+  Q27_SEO_TITLES,
+  Q27_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q27'
 
 export interface Faq {
   q: string
@@ -521,6 +525,9 @@ const SEO_TITLES: Record<string, string> = {
   ...Q26_LEND_BORROW_SEO_TITLES,
   ...Q26_DEBT_PAYOFF_SEO_TITLES,
   ...Q26_TEST_RUNS_SEO_TITLES,
+
+  // Q27 — the everyday five, same fragment discipline.
+  ...Q27_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -1011,6 +1018,9 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   ...Q26_LEND_BORROW_SEO_DESCRIPTIONS,
   ...Q26_DEBT_PAYOFF_SEO_DESCRIPTIONS,
   ...Q26_TEST_RUNS_SEO_DESCRIPTIONS,
+
+  // Q27 — the everyday five, same fragment discipline.
+  ...Q27_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -6297,6 +6307,98 @@ export const APP_FAQS: Record<string, Faq[]> = {
       a: 'One standalone HTML file with zero JavaScript: the header, the grid as a table with the mark letters, the stated rule above the tallies, the per-run counts, the mixed list and the watchlist \u2014 plus a JSON export of the whole ledger. The print path on A4 landscape. Persists under kontivo-test-runs-v1 in this browser only.',
     },
   ],
+
+  // ------------------------------------------------------------- Q27
+  currency: [
+    {
+      q: 'Where do the rates come from?',
+      a: 'The endpoint fetches the day\u2019s reference rates from open.er-api.com and ShareOnWeb caches them for six hours, so the day\u2019s visitors share one upstream fetch. The date printed on the result is the truth about how fresh your rate is.',
+    },
+    {
+      q: 'Is the reference rate what my bank gives me?',
+      a: 'Usually not. Banks and card networks add their own spread on top of the mid-market reference rate, so treat the converted figure as the honest baseline and expect the real charge to be a little worse.',
+    },
+    {
+      q: 'What happens when the feed is down?',
+      a: 'The tool refuses to invent a rate. It switches to a manual mode where you type the rate yourself, and the same arithmetic runs on your number, labeled manual so the two modes never blur.',
+    },
+    {
+      q: 'Why is the cross rate computed through USD?',
+      a: 'The feed publishes every currency as units per US dollar, so a EUR to INR rate is computed as INR per USD divided by EUR per USD. The math line on the result shows that division with the real numbers in it.',
+    },
+  ],
+  'income-tax': [
+    {
+      q: 'Which financial year do these slabs follow?',
+      a: 'The published FY 2025-26 (AY 2026-27) rules for individual residents: the new regime\u2019s seven slabs from 0 to 30 percent with the 75,000 rupee standard deduction, and the old regime\u2019s age-aware slabs with the 50,000 deduction and the Chapter VI-A deductions.',
+    },
+    {
+      q: 'Which regime should I pick?',
+      a: 'Enter your deductions honestly and the tool computes both regimes on the same numbers and declares the cheaper one with the savings figure. The verdict is arithmetic on your inputs, not a recommendation.',
+    },
+    {
+      q: 'How is the 87A rebate applied?',
+      a: 'In the new regime, taxable income up to 12 lakh pays no tax through a rebate of up to 60,000, with marginal relief softening the cliff just above the line. In the old regime the rebate is up to 12,500 at taxable incomes up to 5 lakh. Both print as their own line.',
+    },
+    {
+      q: 'Does the surcharge math include marginal relief?',
+      a: 'Yes. When income crosses a surcharge threshold, the relief caps the incremental tax plus surcharge at the income above the threshold, and the tool prints the relief line whenever it is nonzero.',
+    },
+  ],
+  calorie: [
+    {
+      q: 'Which equation does the BMR use?',
+      a: 'Mifflin-St Jeor: 10 times weight in kilograms, plus 6.25 times height in centimeters, minus 5 times age, plus 5 for men or minus 161 for women. The formula line on your result substitutes your own numbers so it can be checked by hand.',
+    },
+    {
+      q: 'What is the difference between BMR and TDEE?',
+      a: 'BMR is what your body burns at complete rest. TDEE multiplies it by an activity factor from 1.2 to 1.9, each factor printed with a plain-language note about what it assumes, and that is the number maintenance calories come from.',
+    },
+    {
+      q: 'Are the calorie targets safe to follow?',
+      a: 'They are estimates from published equations, not medical advice. A target below 1200 or 1500 kcal depending on sex gets an amber warning, and real intakes deserve a doctor or a dietitian.',
+    },
+    {
+      q: 'How are the macros computed?',
+      a: 'At your target calories: carbs and protein at 4 kcal per gram, fat at 9. Pick a preset split or enter your own, and the tool normalizes a custom split that misses 100, stating the scaling it applied.',
+    },
+  ],
+  'passport-photo': [
+    {
+      q: 'Which sizes does the sheet support?',
+      a: '35 by 45 mm (India and Schengen), 51 by 51 mm (US visa), 25 by 35 mm stamp size, and a custom size from 20 to 80 mm. The crop frame locks to the exact aspect ratio of the size you pick.',
+    },
+    {
+      q: 'Will my photo print at 300 dpi?',
+      a: 'The tool checks the crop\u2019s source pixels against the millimeter size at the chosen DPI and warns with the exact numbers when the print would be soft. A crisp 35 by 45 at 300 dpi wants about 413 by 531 pixels from your crop.',
+    },
+    {
+      q: 'How do I get the PDF?',
+      a: 'Print the sheet and choose Save as PDF in your browser\u2019s print dialog, or download the sheet as a PNG. The print path uses your browser\u2019s engine, so nothing is uploaded.',
+    },
+    {
+      q: 'Are the guides official requirements?',
+      a: 'The head oval and crosshair follow the common agency guidance of a head height near 70 to 75 percent of the frame, but each authority publishes its own rules; check the checklist of the office you are applying to.',
+    },
+  ],
+  'word-to-pdf': [
+    {
+      q: 'How is the PDF produced?',
+      a: 'The .docx is read in your tab, converted to clean HTML, laid out on A4 pages and handed to your browser\u2019s print engine, where Save as PDF finishes the job. No upload happens at any point.',
+    },
+    {
+      q: 'What parts of my document survive?',
+      a: 'Headings, paragraphs, bold and italics, lists, tables, embedded images and hyperlinks. Multi-column layouts, headers and footers, text boxes, comments and tracked changes do not; the honesty card on the page lists both directions.',
+    },
+    {
+      q: 'Why does the PDF look different from Word?',
+      a: 'The conversion keeps content and structure, not Word\u2019s exact fonts and spacing. Your browser supplies the fonts, and A4 margins of 20 by 18 mm frame the pages.',
+    },
+    {
+      q: 'Can it read the old .doc format?',
+      a: 'No. The legacy binary .doc predates the format this tool reads; open the file in Word or a free office suite, save it as .docx, and the conversion works.',
+    },
+  ],
 }
 
 /** Home-page FAQs: the questions a first-time visitor asks. */
@@ -6315,7 +6417,7 @@ export const HOME_FAQS: Faq[] = [
   },
   {
     q: 'Where does my content go?',
-    a: 'Most of it, nowhere: instant tools compute on your device, and live sessions pass content directly between the devices in the room, discarded when the session ends. What stays behind stays in your browser (your recent and pinned tools, your drafts, your preferences), kept on this device only, never synced. The honest exceptions are named on their pages: the AI gateway tools send only the extracted text to the AI provider once, never stored; the link previewer has the page\u2019s meta tags fetched once by the server, stored nowhere; background removal downloads its model once so it can run on your device; and optional caption translation in a session routes capped caption text through the server to a translation model. There is no storage bucket and no profile on my side.',
+    a: 'Most of it, nowhere: instant tools compute on your device, and live sessions pass content directly between the devices in the room, discarded when the session ends. What stays behind stays in your browser (your recent and pinned tools, your drafts, your preferences), kept on this device only, never synced. The honest exceptions are named on their pages: the AI gateway tools send only the extracted text to the AI provider once, never stored; the link previewer has the page\u2019s meta tags fetched once by the server, stored nowhere; the currency converter gets the day\u2019s reference rates from our own cached endpoint, which stores nothing about your use; background removal downloads its model once so it can run on your device; and optional caption translation in a session routes capped caption text through the server to a translation model. There is no storage bucket and no profile on my side.',
   },
   {
     q: 'Does it work on phones?',

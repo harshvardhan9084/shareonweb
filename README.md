@@ -1,6 +1,6 @@
 # ShareOnWeb
 
-309 free tools that run in your browser. No accounts, no uploads, no ads —
+314 free tools that run in your browser. No accounts, no uploads, no ads —
 and the file you just dropped into a tool never leaves your device unless the
 page says exactly where it goes.
 
@@ -63,8 +63,8 @@ catalog's own derived numbers — the site computes them from one registry.
 | ------------------- | ----------------------------------------------------------------- | --------- |
 | [Share & Meet](https://shareonweb.vercel.app/themes/live) (12) | Live rooms with a six-character code: files, calls, screens, whiteboards, polls | /share, /call, /screen, /canvas, /roundtable |
 | [AI Tools](https://shareonweb.vercel.app/themes/ai) (12) | Summarize, translate, quiz, solve, draft, transcribe a recording — Background Remover runs fully on your device | /bg-remove, /doc-summarizer, /chat-with-pdf, /ai-translator, /transcribe |
-| [PDF](https://shareonweb.vercel.app/themes/pdf) (10) | Merge, split, compress, sign, number pages, rewrite metadata, pages to images, watermark | /compress-pdf, /pdf, /pdf-page-numbers, /pdf-watermark, /pdf-metadata, /signature |
-| [Images](https://shareonweb.vercel.app/themes/images) (17) | Convert, crop, resize, watermark, duotone, batch-process a whole folder, render a photo collage | /image, /upscaler, /watermark, /blur-region, /meme, /collage |
+| [PDF](https://shareonweb.vercel.app/themes/pdf) (11) | Merge, split, compress, sign, number pages, rewrite metadata, pages to images, watermark, the .docx that lands as a PDF without leaving the tab | /compress-pdf, /pdf, /pdf-page-numbers, /pdf-watermark, /pdf-metadata, /word-to-pdf, /signature |
+| [Images](https://shareonweb.vercel.app/themes/images) (18) | Convert, crop, resize, watermark, duotone, batch-process a whole folder, render a photo collage, the passport photo sheet at true millimeters | /image, /upscaler, /watermark, /blur-region, /meme, /collage, /passport-photo |
 | [Video](https://shareonweb.vercel.app/themes/video) (21) | A real ffmpeg engine in the tab: trim, compress, join, reverse, GIFs, frames, subtitle timing, the script scroll, the shots boarded before the camera rolls | /video-studio, /gif, /frame-grab, /video-join, /subtitle-shift, /teleprompter, /storyboard |
 | [Audio](https://shareonweb.vercel.app/themes/audio) (13) | Trim, merge, normalize, record, ringtone, spectrogram, voice notes, the colored noise | /audio, /recorder, /ringtone-trimmer, /spectrogram, /noise-generator |
 | [Files & Scans](https://shareonweb.vercel.app/themes/documents) (11) | Zip and unpack, split and rejoin big files, OCR, duplicates, business cards, file identification, the multi-chapter book file, the course written down before it runs | /zip, /ocr-studio, /duplicate-file-finder, /document-scanner, /book-builder, /syllabus |
@@ -73,34 +73,36 @@ catalog's own derived numbers — the site computes them from one registry.
 | [Developer Tools](https://shareonweb.vercel.app/themes/developer) (29) | Regex, JWTs, API calls, webhooks, cron, subnet math, key codes, URL teardown, campaign links, permission bits, the command translation, the agent string teardown, the status code reference, the API contract designed before any request is sent, the notes that ship with a version, the pass/fail ledger before the ship | /regex, /jwt, /api-tester, /subnet-calc, /url-parser, /utm-builder, /chmod-calculator, /curl-to-fetch, /user-agent-reader, /http-status, /api-spec, /release-notes, /test-runs |
 | [Design & Diagrams](https://shareonweb.vercel.app/themes/design) (19) | Colors, palettes, favicons, charts, WCAG contrast, color-blind checks, mind maps, flowcharts, the paper sizes, the bio page you own as a file, the type specimen sheet, the room drawn at real scale, the guests seated at tables, the lineage drawn by generation | /color, /favicon, /contrast-checker, /color-blind, /paper-sizes, /bio-page, /type-specimen, /floor-plan, /seating-chart, /family-tree |
 | [Text & Writing](https://shareonweb.vercel.app/themes/text) (22) | Diff drafts, readability, citations, word frequency, ciphers, the radio spelling, the screenplay in the trade's layout, the fiction cast held between writing sessions | /diff, /readability, /citation-generator, /word-frequency, /nato-alphabet, /screenplay-studio, /story-bible |
-| [Converters](https://shareonweb.vercel.app/themes/converters) (13) | Units, epochs, coordinates, Roman numerals, transfer time, letter cases, number bases, HTML to Markdown, the size chart, the tire decode, the brew ratio | /convert-units, /epoch, /roman-numerals, /transfer-time, /shoe-size, /tire-size, /coffee-ratio |
-| [Calculators](https://shareonweb.vercel.app/themes/calculators) (23) | Loans, dates, health zones, grades, CGPA conversion, SIP growth, GST in both directions, bill split, the pet's chart — formulas shown openly | /loan, /sleep, /cgpa-percentage, /sip-growth, /gst-calculator, /heart-rate-zones, /pet-age |
+| [Converters](https://shareonweb.vercel.app/themes/converters) (14) | Units, epochs, coordinates, Roman numerals, transfer time, letter cases, number bases, HTML to Markdown, the size chart, the tire decode, the brew ratio, the day's exchange rates | /convert-units, /currency, /epoch, /roman-numerals, /transfer-time, /shoe-size, /tire-size, /coffee-ratio |
+| [Calculators](https://shareonweb.vercel.app/themes/calculators) (25) | Loans, dates, health zones, grades, CGPA conversion, SIP growth, GST in both directions, bill split, the pet's chart, income tax in both regimes, the calorie and macro math — formulas shown openly | /loan, /sleep, /cgpa-percentage, /sip-growth, /gst-calculator, /income-tax, /calorie, /heart-rate-zones, /pet-age |
 | [Security & Privacy](https://shareonweb.vercel.app/themes/security) (10) | AES encryption, passwords, 2FA codes, checksums, metadata scrubbing | /encrypt, /password, /totp, /steganography, /hash |
 | [QR & Barcodes](https://shareonweb.vercel.app/themes/codes) (12) | QR, barcodes, DataMatrix, Aztec, carton and retail codes, vCards, captions and codes composed onto print sheets | /qr, /barcode, /itf14, /upc, /calendar-link, /label-sheet |
 | [Work & Business](https://shareonweb.vercel.app/themes/business) (27) | Invoices, quotes, receipts, purchase orders, expenses, break-even planning, the cash drawer tally, the asset schedule, the courier’s chargeable weight, the project timeline, the form file, the email issue that survives the inbox, the whole product line on catalog pages, the month of posts pipelined, the week’s shifts assigned before they happen, who showed up under one stated rule, the hunt tracked through five statuses, the term’s marks kept honestly, the landlord’s rent book | /invoice, /quotation, /receipt, /purchase-order, /break-even, /project-planner, /form-builder, /newsletter-builder, /product-catalog, /content-calendar, /roster, /attendance, /job-applications, /gradebook, /rent-ledger |
 | [Everyday Helpers](https://shareonweb.vercel.app/themes/everyday) (30) | Timers, pickers, checklists, screen facts, typing tests, the sun's schedule, the moon's phase, the breath clock, the paint math, the care tag, a camera check, the whole event on one page, the trip laid out day by day, the week's meals with one grocery list, the training week built and counted, the home itemized for the insurer, the baby's day logged, a month of habits in dots, every recurring charge in one list, each machine's history kept, the season's beds planned before the seed order, the medicines tended, whose things are out on loan, the way out of the balances floored honestly | /timer, /todo, /screen-info, /picker, /sun-times, /moon-phase, /breathing-guide, /paint-coverage, /care-label, /event-planner, /itinerary, /meal-plan, /workout-plan, /home-inventory, /baby-log, /habit-tracker, /subscription-tracker, /vehicle-log, /garden-bed, /medication-log, /lend-borrow, /debt-payoff |
 
-The counts sum to 309. Every tool has its own real URL, every live session
+The counts sum to 314. Every tool has its own real URL, every live session
 gets its own path like /7K2T29, and search matches the words you would
 actually type — including "send files to my phone", which lands on Share.
 
 ## Where your data goes — the three lanes
 
-The 309 tools sort into exactly three lanes, and every tool page states
+The 314 tools sort into exactly three lanes, and every tool page states
 which lane it is in before you use it:
 
-- **283 tools never talk to a server at all.** The PDF work, the image work,
+- **287 tools never talk to a server at all.** The PDF work, the image work,
   the video encodes (a real ffmpeg engine, ~32 MB fetched once and cached),
   the encryption, the hash checks — all of it computes on your CPU inside the
   tab. Close the tab and the evidence is gone. There is no copy of your file
   anywhere else, because there is no anywhere else.
-- **13 tools make one stated stop.** The AI lane genuinely needs a model to
+- **14 tools make one stated stop.** The AI lane genuinely needs a model to
   run somewhere — summarize a document, chat with a PDF, translate into 23
   languages — and those pages say so plainly: the text you choose travels to
   the AI gateway for the one run you approved, nothing is stored, there is no
-  daily meter. Three more honest exceptions do what browsers cannot: reading
-  another origin's link preview, exporting spoken audio as a file, and
-  transcribing a recorded audio file into text.
+  daily meter. Four more honest exceptions do what browsers cannot: reading
+  another origin's link preview, exporting spoken audio as a file,
+  transcribing a recorded audio file into text, and fetching the day's
+  currency reference rates for the converter (the fetch is cached six hours
+  and stores nothing about your use).
 - **13 tools open live connections.** Share, Call, Screen Share, the
   whiteboard — a relay server holds each room *while it runs* (the code, the
   participants, the shared content) and deletes it when the room ends. Video

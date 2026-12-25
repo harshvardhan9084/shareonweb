@@ -84,6 +84,7 @@ import { Q26_RENT_LEDGER_APPS } from '@/lib/registry-fragments/q26-rent-ledger'
 import { Q26_LEND_BORROW_APPS } from '@/lib/registry-fragments/q26-lend-borrow'
 import { Q26_DEBT_PAYOFF_APPS } from '@/lib/registry-fragments/q26-debt-payoff'
 import { Q26_TEST_RUNS_APPS } from '@/lib/registry-fragments/q26-test-runs'
+import { Q27_APPS } from '@/lib/registry-fragments/q27'
 
 // R29: search lives in @/lib/search-engine (TF-IDF cosine). This is a real
 // import cycle — search-engine reads APPS/getCategory back from here — which
@@ -5583,6 +5584,12 @@ export const APPS: AppDef[] = [
   ...Q26_LEND_BORROW_APPS,
   ...Q26_DEBT_PAYOFF_APPS,
   ...Q26_TEST_RUNS_APPS,
+  // Q27 — the everyday five: the currency bench the converters shelf waited
+  // for (the site's first non-AI rates stop, under the owner's relaxed
+  // server-work allowance), the tax question both regimes at once, the
+  // calorie math with the formulas printed, the passport photo sheet at true
+  // millimeters, and the .docx that lands as a PDF without leaving the tab ----
+  ...Q27_APPS,
 ]
 
 // ---------------------------------------------------------------------------

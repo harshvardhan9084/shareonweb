@@ -322,6 +322,12 @@ const IcsViewTool = nextDynamic(() => import('@/components/instant/ics-view-tool
 const KeyCodeTool = nextDynamic(() => import('@/components/instant/keycode-tool').then((m) => m.KeyCodeTool))
 const PurchaseOrderTool = nextDynamic(() => import('@/components/instant/purchase-order-tool').then((m) => m.PurchaseOrderTool))
 const BreakEvenTool = nextDynamic(() => import('@/components/instant/break-even-tool').then((m) => m.BreakEvenTool))
+// Q27 — the everyday five.
+const CurrencyTool = nextDynamic(() => import('@/components/instant/currency-tool').then((m) => m.CurrencyTool))
+const IncomeTaxCalculatorTool = nextDynamic(() => import('@/components/instant/income-tax-tool').then((m) => m.IncomeTaxCalculatorTool))
+const CalorieTool = nextDynamic(() => import('@/components/instant/calorie-tool').then((m) => m.CalorieTool))
+const PassportPhotoTool = nextDynamic(() => import('@/components/instant/passport-photo-tool').then((m) => m.PassportPhotoTool))
+const WordToPdfTool = nextDynamic(() => import('@/components/instant/word-to-pdf-tool').then((m) => m.WordToPdfTool))
 
 
 export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
@@ -647,5 +653,11 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'lend-borrow': LendBorrowTool,
   'debt-payoff': DebtPayoffTool,
   'test-runs': TestRunsTool,
+  // Q27 — the everyday five.
+  currency: CurrencyTool,
+  'income-tax': IncomeTaxCalculatorTool,
+  calorie: CalorieTool,
+  'passport-photo': PassportPhotoTool,
+  'word-to-pdf': WordToPdfTool,
 }
 
