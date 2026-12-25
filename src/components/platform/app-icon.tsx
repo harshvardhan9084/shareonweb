@@ -34,6 +34,7 @@ import {
   CircleDot,
   Clock,
   Code,
+  Coins,
   Database,
   Dices,
   Diff,
@@ -295,6 +296,10 @@ const ICON_MAP: Record<string, LucideIcon> = {
   dumbbell: Dumbbell,
   divide: Divide,
   'function-square': FunctionSquare,
+  // Q26 — the settle-up five: the term's marks, the rent book, whose things,
+  // the way out of the balances, the pass/fail ledger.
+  coins: Coins,
+  'list-checks': ListChecks,
   // R17 catalog expansion
   'scan-text': ScanText,
   'scan-search': ScanSearch,

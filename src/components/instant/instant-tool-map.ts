@@ -163,6 +163,11 @@ import { MedicationLogTool } from '@/components/instant/medication-log-tool'
 import { ReleaseNotesTool } from '@/components/instant/release-notes-tool'
 import { DataDictionaryTool } from '@/components/instant/data-dictionary-tool'
 import { LabelSheetTool } from '@/components/instant/label-sheet-tool'
+import { GradebookTool } from '@/components/instant/gradebook-tool'
+import { RentLedgerTool } from '@/components/instant/rent-ledger-tool'
+import { LendBorrowTool } from '@/components/instant/lend-borrow-tool'
+import { DebtPayoffTool } from '@/components/instant/debt-payoff-tool'
+import { TestRunsTool } from '@/components/instant/test-runs-tool'
 import { ApiSpecTool } from '@/components/instant/api-spec-tool'
 import { FloorPlanTool } from '@/components/instant/floor-plan-tool'
 import { StoryboardTool } from '@/components/instant/storyboard-tool'
@@ -636,5 +641,11 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   'release-notes': ReleaseNotesTool,
   'data-dictionary': DataDictionaryTool,
   'label-sheet': LabelSheetTool,
+  // Q26 — the settle-up five.
+  gradebook: GradebookTool,
+  'rent-ledger': RentLedgerTool,
+  'lend-borrow': LendBorrowTool,
+  'debt-payoff': DebtPayoffTool,
+  'test-runs': TestRunsTool,
 }
 

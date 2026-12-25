@@ -79,6 +79,11 @@ import { Q25_MEDICATION_LOG_APPS } from '@/lib/registry-fragments/q25-medication
 import { Q25_RELEASE_NOTES_APPS } from '@/lib/registry-fragments/q25-release-notes'
 import { Q25_DATA_DICTIONARY_APPS } from '@/lib/registry-fragments/q25-data-dictionary'
 import { Q25_LABEL_SHEET_APPS } from '@/lib/registry-fragments/q25-label-sheet'
+import { Q26_GRADEBOOK_APPS } from '@/lib/registry-fragments/q26-gradebook'
+import { Q26_RENT_LEDGER_APPS } from '@/lib/registry-fragments/q26-rent-ledger'
+import { Q26_LEND_BORROW_APPS } from '@/lib/registry-fragments/q26-lend-borrow'
+import { Q26_DEBT_PAYOFF_APPS } from '@/lib/registry-fragments/q26-debt-payoff'
+import { Q26_TEST_RUNS_APPS } from '@/lib/registry-fragments/q26-test-runs'
 
 // R29: search lives in @/lib/search-engine (TF-IDF cosine). This is a real
 // import cycle — search-engine reads APPS/getCategory back from here — which
@@ -5570,6 +5575,14 @@ export const APPS: AppDef[] = [
   ...Q25_RELEASE_NOTES_APPS,
   ...Q25_DATA_DICTIONARY_APPS,
   ...Q25_LABEL_SHEET_APPS,
+  // Q26 — the settle-up five: the term's marks kept honestly, the landlord's
+  // rent book, who has whose things, the way out of several balances floored
+  // without interest math, and the pass/fail ledger before the ship ----
+  ...Q26_GRADEBOOK_APPS,
+  ...Q26_RENT_LEDGER_APPS,
+  ...Q26_LEND_BORROW_APPS,
+  ...Q26_DEBT_PAYOFF_APPS,
+  ...Q26_TEST_RUNS_APPS,
 ]
 
 // ---------------------------------------------------------------------------

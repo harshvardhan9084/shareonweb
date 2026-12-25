@@ -424,6 +424,33 @@ const CARDS = [
     title: 'Form Builder',
     desc: 'Build a form, export one HTML file — answers save as JSON or hand off to mail, and the file itself says no server.',
   },
+
+  // ---- Q26 — the settle-up five ----
+  {
+    id: 'gradebook',
+    title: 'Gradebook',
+    desc: 'Students down the side, assignments across the top — weighted averages computed only over what is written; blanks never zero.',
+  },
+  {
+    id: 'rent-ledger',
+    title: 'Rent Ledger',
+    desc: 'The landlord’s rent book: months marked paid, partial or unpaid for up to twelve tenants — balances are arithmetic, the book prints on A4.',
+  },
+  {
+    id: 'lend-borrow',
+    title: 'Lend & Borrow',
+    desc: 'Who has whose things, one honest register — lent out and borrowed in, days-out counted only where dates parse, a still-out watchlist.',
+  },
+  {
+    id: 'debt-payoff',
+    title: 'Debt Payoff Planner',
+    desc: 'List every balance, set a monthly pace, and floor the way out honestly — snowball and avalanche lenses that point, never reorder.',
+  },
+  {
+    id: 'test-runs',
+    title: 'Test Run Log',
+    desc: 'Cases defined once, runs marked honestly — pass, fail, skip — one stated pass-rate rule, and a watchlist for the latest sweep.',
+  },
 ]
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')

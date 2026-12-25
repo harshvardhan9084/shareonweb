@@ -200,6 +200,26 @@ import {
   Q25_LABEL_SHEET_SEO_TITLES,
   Q25_LABEL_SHEET_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/q25-label-sheet'
+import {
+  Q26_GRADEBOOK_SEO_TITLES,
+  Q26_GRADEBOOK_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q26-gradebook'
+import {
+  Q26_RENT_LEDGER_SEO_TITLES,
+  Q26_RENT_LEDGER_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q26-rent-ledger'
+import {
+  Q26_LEND_BORROW_SEO_TITLES,
+  Q26_LEND_BORROW_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q26-lend-borrow'
+import {
+  Q26_DEBT_PAYOFF_SEO_TITLES,
+  Q26_DEBT_PAYOFF_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q26-debt-payoff'
+import {
+  Q26_TEST_RUNS_SEO_TITLES,
+  Q26_TEST_RUNS_SEO_DESCRIPTIONS,
+} from '@/lib/registry-fragments/q26-test-runs'
 
 export interface Faq {
   q: string
@@ -496,6 +516,11 @@ const SEO_TITLES: Record<string, string> = {
   ...Q25_RELEASE_NOTES_SEO_TITLES,
   ...Q25_DATA_DICTIONARY_SEO_TITLES,
   ...Q25_LABEL_SHEET_SEO_TITLES,
+  ...Q26_GRADEBOOK_SEO_TITLES,
+  ...Q26_RENT_LEDGER_SEO_TITLES,
+  ...Q26_LEND_BORROW_SEO_TITLES,
+  ...Q26_DEBT_PAYOFF_SEO_TITLES,
+  ...Q26_TEST_RUNS_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -981,6 +1006,11 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   ...Q25_RELEASE_NOTES_SEO_DESCRIPTIONS,
   ...Q25_DATA_DICTIONARY_SEO_DESCRIPTIONS,
   ...Q25_LABEL_SHEET_SEO_DESCRIPTIONS,
+  ...Q26_GRADEBOOK_SEO_DESCRIPTIONS,
+  ...Q26_RENT_LEDGER_SEO_DESCRIPTIONS,
+  ...Q26_LEND_BORROW_SEO_DESCRIPTIONS,
+  ...Q26_DEBT_PAYOFF_SEO_DESCRIPTIONS,
+  ...Q26_TEST_RUNS_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -6175,6 +6205,96 @@ export const APP_FAQS: Record<string, Faq[]> = {
     {
       q: 'What do the exports contain?',
       a: 'The standalone HTML with zero JavaScript \u2014 title strip, every page of the chosen grid, codes as inline SVG, the footer contact on the last page \u2014 plus a JSON export of the whole sheet. The print path on A4 portrait keeps page breaks off label cells. Persists under kontivo-label-sheet-v1.',
+    },
+  ],
+  gradebook: [
+    {
+      q: 'How is the average computed?',
+      a: '\u03A3(score \u00F7 max \u00D7 weight) \u00F7 \u03A3(weights) over the columns where the mark and the max both parse, with blank weights counting as 1 \u2014 the rule prints above the averages. A blank cell is not graded yet, never a zero, and a column with an unparsable max sits out of the percentage math entirely.',
+    },
+    {
+      q: 'What happens when a score is above the max?',
+      a: 'It stays exactly as written and flags amber \u2014 counted, never blocked or corrected. The sheet does not \u201Cfix\u201D a 21 in a /20 column; it prints 21 and flags it, because arithmetic over what you wrote is the only thing this page owns.',
+    },
+    {
+      q: 'What do the flags mean?',
+      a: 'Four honest counts, never blocks: duplicate student or assignment names, a score above its max, a blank or unparsable max (that column sits out of the averages), and weights half-written (blanks count as 1). The gradebook still exports and prints with every flag showing.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with zero JavaScript: the header with course and term, the grid as a table with the averages column, the class means, the totals band and the flags \u2014 plus a JSON export of the whole gradebook. The print path on A4 landscape keeps student rows whole and repeats the header row. Persists under kontivo-gradebook-v1 in this browser only.',
+    },
+  ],
+  'rent-ledger': [
+    {
+      q: 'How is the balance computed?',
+      a: 'Rent \u00D7 unpaid months, printed only when the rent parses, under the rule stated above the table: the balance counts unpaid months only; partial months print separately and settle by hand. A rent like \u201C6,500 + water, see note\u201D stays verbatim, flags amber, and prints a dash for the balance \u2014 nothing is guessed.',
+    },
+    {
+      q: 'Why free-text months instead of a date picker?',
+      a: 'Because a rent book reads \u201CJul 2026\u201D, \u201CDec\u201D, even \u201CDiwali month\u201D \u2014 and the marks matter more than the labels. The columns are whatever you write, in your order, and the arithmetic counts columns and marks, never dates it cannot see.',
+    },
+    {
+      q: 'What lands on the arrears watchlist?',
+      a: 'Every tenant with at least one unpaid month, highlighted in your manual row order \u2014 the ledger never reorders. Partial-only tenants are not arrears under the printed rule; the watchlist points, and settling is your call.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with zero JavaScript: the header, one section per tenant with its mark row and counts, the ledger band and the watchlist \u2014 plus a JSON export of the whole book. The print path on A4 landscape keeps tenant sections whole. Persists under kontivo-rent-ledger-v1 in this browser only.',
+    },
+  ],
+  'lend-borrow': [
+    {
+      q: 'How do days-out and overdue work?',
+      a: 'Days-out prints only where the out date parses (\u201CMar 3\u201D counts, \u201Cbefore the move\u201D prints a dash and stays verbatim). Overdue means a parsed promised-back before today; due soon means within the next seven days, today included. Nothing is invented for a date you did not write.',
+    },
+    {
+      q: 'Does the watchlist reorder my entries?',
+      a: 'Never \u2014 it highlights overdue and due-soon entries in your manual row order and that is all. Verbatim promised-backs (\u201Cafter exams\u201D) sit out and are counted (\u201C2 sit out \u2014 dates as written\u201D). The register\u2019s order is yours; the watchlist only points.',
+    },
+    {
+      q: 'What are the amber flags?',
+      a: 'Three honest counts, never blocks: the same item and person entered twice, dates that do not parse (kept as written), and a returned entry with no returned-on (\u201Creturned, day not written\u201D). The register exports and prints with every flag showing.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with zero JavaScript: the counts band, the flags, the watchlist, and two sections \u2014 lent out, then borrowed in \u2014 every field as typed. Plus a JSON export that moves the whole register. The print path on A4 portrait. Persists under kontivo-lend-borrow-v1 in this browser only.',
+    },
+  ],
+  'debt-payoff': [
+    {
+      q: 'How are the months computed?',
+      a: 'A floor: balance \u00F7 payment, rounded up, printed as \u201Cabout N months\u201D only when both parse and the payment is not zero \u2014 and the page says what it is not twice: no interest is simulated and no payoff date is promised. Interest is your lender\u2019s math; this is balance \u00F7 payment arithmetic over what you wrote.',
+    },
+    {
+      q: 'What is the difference between the Snowball and Avalanche lenses?',
+      a: 'Snowball orders the parsed balances smallest first; Avalanche orders the parsed APRs highest first. Each names a suggested first target \u2014 and neither reorders your ledger, because the rows are yours. Debts with as-written numbers sit out and are counted.',
+    },
+    {
+      q: 'What does the extra-each-month field do?',
+      a: 'It sets the pace above the minimums: the combined floor \u201Cat this pace, at least N months\u201D divides the parsed balances by the parsed payments plus the extra. Blank means the plan runs at the minimums \u2014 the stated rule prints beside the field, and the caveat prints in the band and the export.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with zero JavaScript: the debt table exactly as written with the month floors, both strategy lenses, and the totals band with the no-interest sentence \u2014 plus a JSON export of the whole plan. The print path on A4 portrait. Persists under kontivo-debt-payoff-v1 in this browser only.',
+    },
+  ],
+  'test-runs': [
+    {
+      q: 'How is the pass rate computed?',
+      a: 'By the rule printed above the tallies and again in the export: passes \u00F7 (passes + fails). Skip counts separately and a blank sits out of both sides \u2014 a case not yet run in that sweep is not a failure. The rate is computed from the marks on every render, never stored, so it cannot drift.',
+    },
+    {
+      q: 'What is the \u201Cmixed\u201D flag?',
+      a: 'A case holding at least one pass AND at least one fail across the runs \u2014 named arithmetic, not a judgment. It prints beside the case so the flaky history is visible where the marks are.',
+    },
+    {
+      q: 'What lands on the watchlist?',
+      a: 'The cases that failed the most recent run \u2014 the last column in your manual order \u2014 highlighted in row order, never reordered. When the last run has no marks yet, the watchlist says so in one sentence instead of inventing a list.',
+    },
+    {
+      q: 'What do the exports contain?',
+      a: 'One standalone HTML file with zero JavaScript: the header, the grid as a table with the mark letters, the stated rule above the tallies, the per-run counts, the mixed list and the watchlist \u2014 plus a JSON export of the whole ledger. The print path on A4 landscape. Persists under kontivo-test-runs-v1 in this browser only.',
     },
   ],
 }
