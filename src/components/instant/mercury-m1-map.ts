@@ -51,6 +51,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'screenshot-frame': ScreenshotFrameTool,
   'seconds-to-hms': SecondsToHmsTool,
   'secret-splitter': SecretSplitterTool,
+  'security-headers-grader': SecurityHeadersGraderTool,
   'semver-compare': SemverCompareTool,
   'sepia-filter': SepiaFilterTool,
   'shade-generator': ShadeGeneratorTool,
