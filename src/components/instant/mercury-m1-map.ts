@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'n-gram-extract': NGramExtractTool,
+  'number-extractor': NumberExtractorTool,
   'obj-viewer': ObjViewerTool,
   'opacity-scale-gen': OpacityScaleGenTool,
   'otp-checker': OtpCheckerTool,
