@@ -105,6 +105,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'ini-parser': IniParserTool,
   'insurance-list': InsuranceListTool,
   'interview-prep': InterviewPrepTool,
+  'invisible-chars-reveal': InvisibleCharsRevealTool,
   'invoice-maker': InvoiceMakerTool,
   'ip-to-binary': IpToBinaryTool,
   'isbn-check': IsbnCheckTool,
