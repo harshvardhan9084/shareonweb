@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'percentage-calc',
+    name: 'Percentage Calculator',
+    category: 'calculators',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Calculate percentage of a number, find what percent one number is of another, and apply increase or decrease.',
+    description: 'This percentage calculator handles all the everyday cases: \'what is X% of Y\', \'X is what percent of Y\', and percentage increase or decrease from one value to another. I built it to give you instant answers with no typing of formulas or hunting for the right mode. You pick a case, enter your numbers, and the result appears right away with a copy button. Everything runs entirely in your browser on this device — no data leaves your tab.',
+    icon: 'percentage',
+    intents: [
+      'percentage calculator',
+      'what is 15 percent of 200',
+      'what percent is 30 of 150',
+      'percentage increase calculator',
+      'percentage decrease calculator',
+      'find percent of a number',
+      'calculate percentage difference',
+      'increase 80 by 25 percent',
+      'decrease 120 by 10 percent',
+      'percent of number',
+      'how to calculate percentage',
+    ],
+    features: [
+      'Four modes: of, is-what-percent, increase, decrease',
+      'Live result updates as you type',
+      'Copy result to clipboard with one tap',
+      'Clear button to reset all fields',
+      'Handles decimal inputs and large numbers',
+      'Keyboard-friendly with proper labels',
+    ],
+    howItWorks: [
+      'Choose the calculation type from the tabs (of, is-what-percent, increase, decrease).',
+      'Enter the numbers in the labeled fields — the result appears instantly below.',
+      'Tap copy to save the result, or clear to start a new calculation.',
+    ],
+    deviceNote: 'This tool runs 100% on your device using plain browser math — no servers, no network, no data sent anywhere.',
+  },
+  {
     id: 'phone-extractor',
     name: 'Phone Extractor',
     category: 'data',
