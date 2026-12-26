@@ -126,6 +126,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'levenshtein-distance': LevenshteinDistanceTool,
   'line-endings-convert': LineEndingsConvertTool,
   'line-numberer': LineNumbererTool,
+  'line-sorter': LineSorterTool,
   'line-stats': LineStatsTool,
   'list-to-json': ListToJsonTool,
   'loan-compare': LoanCompareTool,
