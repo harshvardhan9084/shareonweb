@@ -40,6 +40,40 @@ export const M1_APPS: AppDef[] = [
     deviceNote: 'Runs entirely on this device using the browser\'s built-in DOMParser. No data ever leaves your tab.',
   },
   {
+    id: 'xss-escape',
+    name: 'XSS Escaper',
+    category: 'security',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Escape untrusted text for safe HTML, attribute, and JavaScript contexts.',
+    description: 'I take any text you paste and convert it into a safe form for one of three contexts: HTML body, HTML attribute, or JavaScript string. The escaping rules are the standard ones used by libraries like OWASP and lodash, but I run them right here in your browser. Nothing you type is ever sent to a server. You can copy the escaped output or download it as a text file.',
+    icon: 'zap',
+    intents: [
+      'xss escape',
+      'escape html special characters',
+      'html entity encode',
+      'escape javascript string',
+      'sanitize input for html',
+      'prevent xss injection',
+      'escape attribute value',
+      'html escape online',
+    ],
+    features: [
+      'Three contexts: HTML, attribute, and JavaScript',
+      'Standard escaping rules (OWASP-aligned)',
+      'Live escaping as you type',
+      'Copy result with one click',
+      'Download result as a .txt file',
+      'Runs 100% on this device',
+    ],
+    howItWorks: [
+      'Paste your untrusted text into the input box.',
+      'Pick the context you need to escape for.',
+      'Copy or download the escaped output.',
+    ],
+    deviceNote: 'This tool runs entirely in your browser using plain string operations. Your input never leaves this tab.',
+  },
+  {
     id: 'yaml-formatter',
     name: 'YAML Formatter',
     category: 'data',
@@ -114,12 +148,14 @@ export const M1_APPS: AppDef[] = [
 
 export const M1_SEO_TITLES: Record<string, string> = {
   'xml-to-json': 'XML to JSON — convert XML to JSON with attributes in your browser',
+  'xss-escape': 'XSS Escaper — escape text for HTML, attribute & JS contexts',
   'yaml-formatter': 'YAML Formatter — validate and fix indentation in your browser',
   'zalgo-text': 'Zalgo Text Generator — make creepy glitch text in your browser',
 }
 
 export const M1_SEO_DESCRIPTIONS: Record<string, string> = {
   'xml-to-json': 'I turn XML into clean JSON with attribute handling, live preview, copy, and download. Runs entirely in this tab — no upload, no account.',
+  'xss-escape': 'Paste untrusted text and get a safe escaped version for HTML, attribute, or JavaScript contexts. Runs entirely in your browser — no upload, no account.',
   'yaml-formatter': 'I validate your YAML, fix indentation, and let you copy or download clean output. Runs entirely in this tab — no upload, no account.',
   'zalgo-text': 'Turn plain text into Zalgo text with an intensity slider, live preview, copy and download. Runs entirely on this device — no upload.',
 }
@@ -130,6 +166,12 @@ export const M1_SEO_FAQS: Record<string, { q: string; a: string }[]> = {
     { q: 'How are XML attributes converted to JSON?', a: 'Attributes become keys prefixed with an @ symbol. For example, <book id="5"> becomes {"@id": "5"} inside the book object. This keeps attributes clearly separate from child elements.' },
     { q: 'What happens when the same element appears multiple times?', a: 'Repeated sibling elements are grouped into an array automatically. For example, multiple <item> elements inside a <list> become an array of item objects, so no data is lost during conversion.' },
     { q: 'Can I download the converted JSON?', a: 'Yes. After conversion, you\'ll see a Download .json button that creates a file from the result and saves it to your device. You can also copy the JSON to your clipboard with one click.' },
+  ],
+  'xss-escape': [
+    { q: 'Does my text get uploaded to a server?', a: 'No. The escaping is done entirely in your browser with plain string operations. Your input never leaves this tab, so it\'s safe to paste even the most sensitive code.' },
+    { q: 'What contexts can I escape for?', a: 'You can choose three contexts: HTML body, HTML attribute, and JavaScript string. Each uses the appropriate escaping rules to prevent injection attacks in that specific context.' },
+    { q: 'How is the escaping different from just removing special characters?', a: 'Instead of deleting characters, the tool replaces them with safe HTML entities or JavaScript escape sequences. For example, \'<\' becomes \'&lt;\' in HTML, and a quote becomes \'\\"\' in a JavaScript string. This preserves the original data.' },
+    { q: 'Can I download the escaped output?', a: 'Yes. After you type or paste text, you can click Download to save the escaped result as a .txt file. You can also copy it to your clipboard with one click.' },
   ],
   'yaml-formatter': [
     { q: 'Does my YAML get uploaded to a server?', a: 'No. The parser and formatter run entirely in your browser using JavaScript. Your text never leaves this tab, and there is no network request involved.' },
