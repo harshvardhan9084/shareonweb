@@ -6,6 +6,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tab-space-convert': TabSpaceConvertTool,
   'tar-viewer': TarViewerTool,
   'text-cleaner': TextCleanerTool,
+  'text-entropy': TextEntropyTool,
   'text-joiner': TextJoinerTool,
   'text-repeat': TextRepeatTool,
   'text-reverse': TextReverseTool,
