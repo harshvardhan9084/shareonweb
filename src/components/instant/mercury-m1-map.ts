@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'upi-validator': UpiValidatorTool,
+  'url-extractor': UrlExtractorTool,
   'url-query-parser': UrlQueryParserTool,
   'user-agent-parser': UserAgentParserTool,
   'uuid-batch': UuidBatchTool,
