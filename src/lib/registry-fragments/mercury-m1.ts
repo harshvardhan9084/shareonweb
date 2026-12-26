@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'pdf-page-extract',
+    name: 'Extract PDF Pages',
+    category: 'pdf',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Pull a range of pages out of a PDF into a new file.',
+    description: 'I let you pick a PDF and pull a range of pages into a brand new PDF. You choose the start and end page, and I build the new file instantly. Everything happens right here in your browser — your document never leaves this device. The new PDF preserves the selected pages exactly as they appear in the original.',
+    icon: 'file-stack',
+    intents: [
+      'extract pages from pdf',
+      'pull pages out of pdf',
+      'split pdf page range',
+      'save pdf pages as new file',
+      'extract selected pages pdf',
+      'get pages from pdf',
+      'copy pages to new pdf',
+      'extract page range',
+      'grab pages from pdf',
+      'pdf extract pages tool',
+      'pull range of pages pdf',
+    ],
+    features: [
+      'Drop any PDF file',
+      'Choose start and end page numbers',
+      'Live preview of the page count',
+      'Download the extracted PDF instantly',
+      'Clear error toasts for invalid input',
+      'Runs 100% on your device',
+    ],
+    howItWorks: [
+      'Drop your PDF onto the zone or pick it with the button',
+      'Set the first and last page you want to keep',
+      'Download your new PDF with just the pages you chose',
+    ],
+    deviceNote: 'Runs entirely on this device using PDF.js. Your file is never uploaded anywhere.',
+  },
+  {
     id: 'pdf-page-rotate',
     name: 'Rotate PDF Pages',
     category: 'pdf',
