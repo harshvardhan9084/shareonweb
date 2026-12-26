@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'console-log-cleaner',
+    name: 'Log Statement Cleaner',
+    category: 'developer',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Strip console.log, console.warn, console.error, and print debug lines from your code.',
+    description: 'I scan your code and remove console.log, console.warn, console.error, console.info, console.debug, and print() debug lines. I keep the rest of your code intact, including multi-line statements and any comments around them. You can choose to remove only console.log lines or all console and print statements. Everything runs right here in your browser tab — your code never leaves your device. Paste your code, review the cleaned result, then copy or download it.',
+    icon: 'terminal',
+    intents: [
+      'remove console.log',
+      'delete console.log lines',
+      'strip console statements',
+      'remove print debug lines',
+      'clean debug logs from code',
+      'remove console.log from javascript',
+      'delete all console.log',
+      'strip print statements from python',
+      'remove console.warn and console.error',
+      'clean up debug code',
+    ],
+    features: [
+      'Removes console.log, console.warn, console.error, console.info, and console.debug',
+      'Optionally removes print() statements',
+      'Preserves multi-line console statements',
+      'Live result updates as you type',
+      'Copy or download the cleaned code',
+      'Runs 100% on-device — nothing leaves your browser',
+    ],
+    howItWorks: [
+      'Paste or type your code into the textarea.',
+      'Choose whether to remove only console statements or also print lines.',
+      'Review the cleaned output, then copy or download it.',
+    ],
+    deviceNote: 'This tool runs entirely on your device in this browser tab. Your code is never uploaded anywhere.',
+  },
+  {
     id: 'conventional-commit',
     name: 'Commit Message Builder',
     category: 'developer',
