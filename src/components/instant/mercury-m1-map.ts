@@ -29,6 +29,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'url-extractor': UrlExtractorTool,
   'url-params-builder': UrlParamsBuilderTool,
   'url-query-parser': UrlQueryParserTool,
+  'url-sanitizer': UrlSanitizerTool,
   'user-agent-parser': UserAgentParserTool,
   'uuid-batch': UuidBatchTool,
   'var-name-switcher': VarNameSwitcherTool,
