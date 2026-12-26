@@ -5,6 +5,7 @@ import type React from 'react'
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'eisenhower-sorter': EisenhowerSorterTool,
   'env-file-editor': EnvFileEditorTool,
+  'exif-strip': ExifStripTool,
   'fade-in-out': FadeInOutTool,
   'fancy-text-generator': FancyTextGeneratorTool,
   'favicon-maker': FaviconMakerTool,
