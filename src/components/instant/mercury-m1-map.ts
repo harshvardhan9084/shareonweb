@@ -160,6 +160,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-merge-interleave': PdfMergeInterleaveTool,
   'pdf-metadata-edit': PdfMetadataEditTool,
   'pdf-metadata-view': PdfMetadataViewTool,
+  'pdf-nup': PdfNupTool,
   'pdf-outline-view': PdfOutlineViewTool,
   'pdf-page-delete': PdfPageDeleteTool,
   'pdf-page-extract': PdfPageExtractTool,
