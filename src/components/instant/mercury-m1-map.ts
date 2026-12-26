@@ -257,6 +257,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'number-extractor': NumberExtractorTool,
   'number-words': NumberWordsTool,
   'obj-viewer': ObjViewerTool,
+  'ohms-law': OhmsLawTool,
   'opacity-scale-gen': OpacityScaleGenTool,
   'open-graph-generator': OpenGraphGeneratorTool,
   'otp-checker': OtpCheckerTool,
