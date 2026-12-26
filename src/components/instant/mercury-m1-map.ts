@@ -96,6 +96,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-sharpen': ImageSharpenTool,
   'image-split-grid': ImageSplitGridTool,
   'image-tilt-shift': ImageTiltShiftTool,
+  'image-to-ico': ImageToIcoTool,
   'image-vignette': ImageVignetteTool,
   'inflation-calc': InflationCalcTool,
   'ini-parser': IniParserTool,
