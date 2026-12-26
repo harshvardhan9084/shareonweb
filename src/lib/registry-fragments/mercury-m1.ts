@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'spectrogram-view',
+    name: 'Spectrogram View',
+    category: 'audio',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Turn your mic or audio file into a live visual frequency spectrogram.',
+    description: 'I capture audio from your microphone or an uploaded file and render a real-time spectrogram right in your browser. The vertical axis is frequency and the horizontal axis is time, with brightness showing amplitude. I use the Web Audio API and Canvas to draw each frame locally, so nothing ever leaves this device. You can pause, clear, and download the current spectrogram as a PNG image.',
+    icon: 'audiolines',
+    intents: [
+      'spectrogram generator',
+      'live audio spectrogram',
+      'visualize audio frequencies',
+      'audio frequency visualization',
+      'spectrogram from microphone',
+      'audio file spectrogram',
+      'frequency spectrum viewer',
+      'sound wave visualization',
+      'audio visualizer online',
+      'spectrogram image download',
+    ],
+    features: [
+      'Live mic input or audio file upload',
+      'Real-time spectrum rendering on Canvas',
+      'Pause and resume the stream anytime',
+      'Clear the canvas and start fresh',
+      'Download the spectrogram as PNG',
+      'Frequency range display up to 20kHz',
+    ],
+    howItWorks: [
+      'Start by granting mic access or dropping an audio file — I decode it with the Web Audio API.',
+      'I analyze the audio in real time with an AnalyserNode and paint each frame onto a Canvas.',
+      'Pause or clear to inspect, then download the current view as a PNG image.',
+    ],
+    deviceNote: 'This tool runs 100% on your device using the Web Audio API and Canvas. No audio is ever uploaded or processed on a server.',
+  },
+  {
     id: 'sql-formatter',
     name: 'SQL Formatter',
     category: 'developer',
