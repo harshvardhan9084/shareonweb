@@ -21,6 +21,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'byte-size-convert': ByteSizeConvertTool,
   'caesar-cipher': CaesarCipherTool,
   'camel-case-convert': CamelCaseConvertTool,
+  'cash-runway': CashRunwayTool,
   'char-code-convert': CharCodeConvertTool,
   'charset-counter': CharsetCounterTool,
   'checklist-maker': ChecklistMakerTool,
