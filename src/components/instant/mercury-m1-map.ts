@@ -641,6 +641,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'letter-formatter': LetterFormatterTool,
   'levenshtein-distance': LevenshteinDistanceTool,
   'line-endings-convert': LineEndingsConvertTool,
+  'line-height-calc': LineHeightCalcTool,
   'line-numberer': LineNumbererTool,
   'line-sorter': LineSorterTool,
   'line-stats': LineStatsTool,
