@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'image-dither',
+    name: 'Image Dithering',
+    category: 'images',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Apply Floyd–Steinberg or Bayer dithering for a retro pixel look.',
+    description: 'I turn your image into a retro pixel-art style by reducing its colors and scattering the error across neighboring pixels. You can choose between classic Floyd–Steinberg error diffusion or a cleaner Bayer ordered pattern, and adjust the color depth and strength. The result appears instantly as a preview, and you can download it as a PNG. Everything runs in this tab, so your photo never leaves your device.',
+    icon: 'grid-2x2',
+    intents: [
+      'image dithering',
+      'floyd steinberg dither',
+      'bayer dithering',
+      'retro pixel effect',
+      'pixel art filter',
+      'dither image online',
+      'reduce colors with dither',
+      'old school graphics effect',
+      'dithered photo',
+      'pixelate with dither',
+    ],
+    features: [
+      'Two dithering algorithms: Floyd–Steinberg and Bayer',
+      'Color depth slider from 2 to 16 shades per channel',
+      'Strength slider to blend the dithered result with the original',
+      'Live preview updates as you adjust settings',
+      'Download the result as a high-quality PNG',
+      'Runs completely on-device in your browser',
+    ],
+    howItWorks: [
+      'Drop or select an image to start.',
+      'Choose an algorithm and tweak color depth and strength.',
+      'Preview the result and download it as a PNG.',
+    ],
+    deviceNote: 'This tool processes your image entirely in your browser using the Canvas API. Nothing is uploaded to any server.',
+  },
+  {
     id: 'image-sharpen',
     name: 'Image Sharpener',
     category: 'images',
