@@ -22,6 +22,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'unit-speed': UnitSpeedTool,
   'unit-temperature': UnitTemperatureTool,
   'unit-volume': UnitVolumeTool,
+  'unit-weight': UnitWeightTool,
   'unix-path-convert': UnixPathConvertTool,
   'upc-check': UpcCheckTool,
   'upi-validator': UpiValidatorTool,
