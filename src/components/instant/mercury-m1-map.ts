@@ -67,6 +67,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'filter-tracker': FilterTrackerTool,
   'find-replace': FindReplaceTool,
   'flashcards-maker': FlashcardsMakerTool,
+  'flesch-score': FleschScoreTool,
   'flip-image': FlipImageTool,
   'fps-compare': FpsCompareTool,
   'freelance-rate': FreelanceRateTool,
