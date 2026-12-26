@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'grayscale-convert': GrayscaleConvertTool,
+  'guitar-tuner': GuitarTunerTool,
   'hex-dump': HexDumpTool,
   'histogram-viewer': HistogramViewerTool,
   'home-maintenance': HomeMaintenanceTool,
