@@ -145,6 +145,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-tilt-shift': ImageTiltShiftTool,
   'image-to-ico': ImageToIcoTool,
   'image-vignette': ImageVignetteTool,
+  'image-watermark': ImageWatermarkTool,
   'inflation-calc': InflationCalcTool,
   'ini-parser': IniParserTool,
   'insurance-list': InsuranceListTool,
