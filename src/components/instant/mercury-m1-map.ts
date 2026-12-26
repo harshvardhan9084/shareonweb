@@ -35,6 +35,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'resistor-color': ResistorColorTool,
   'resize-image': ResizeImageTool,
   'resume-bullets': ResumeBulletsTool,
+  'retro-notes': RetroNotesTool,
   'ring-size-convert': RingSizeConvertTool,
   'robots-txt-generator': RobotsTxtGeneratorTool,
   'rotate-image': RotateImageTool,
