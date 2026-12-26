@@ -17,6 +17,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'upc-check': UpcCheckTool,
   'upi-validator': UpiValidatorTool,
   'url-extractor': UrlExtractorTool,
+  'url-params-builder': UrlParamsBuilderTool,
   'url-query-parser': UrlQueryParserTool,
   'user-agent-parser': UserAgentParserTool,
   'uuid-batch': UuidBatchTool,
