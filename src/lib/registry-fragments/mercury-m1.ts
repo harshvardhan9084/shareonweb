@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'camel-case-convert',
+    name: 'Camel Case Converter',
+    category: 'text',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Turn any text into camelCase, PascalCase, or dot.case for clean code naming.',
+    description: 'I convert your text or list into camelCase, PascalCase, or dot.case so you can paste consistent variable names, function names, or file names straight into your code. You can type a single phrase or paste a whole list — each line becomes its own converted token. I handle spaces, hyphens, underscores, and existing case boundaries automatically. Everything runs on this device in your browser tab, so your text never leaves your computer. Copy individual results or download the whole list as a .txt file.',
+    icon: 'case-sensitive',
+    intents: [
+      'camel case converter',
+      'convert text to camelCase',
+      'PascalCase generator',
+      'dot case converter',
+      'code naming tool',
+      'variable name converter',
+      'make camel case from text',
+      'camelCase from sentence',
+      'PascalCase from list',
+      'dot.case text converter',
+    ],
+    features: [
+      'Three case modes: camelCase, PascalCase, dot.case',
+      'Handles spaces, hyphens, underscores, and mixed case',
+      'Multi-line support: each line converts independently',
+      'Live conversion as you type',
+      'Copy any single result with one click',
+      'Download all results as a .txt file',
+      'Plays nicely with numbers and acronyms',
+    ],
+    howItWorks: [
+      'Type or paste your text — one phrase per line if you have a list.',
+      'Pick a case mode: camelCase, PascalCase, or dot.case.',
+      'Copy individual results or download the full list.',
+    ],
+    deviceNote: 'Runs entirely on this device in your browser. Your text is never sent anywhere.',
+  },
+  {
     id: 'charset-counter',
     name: 'Character Set Counter',
     category: 'data',
