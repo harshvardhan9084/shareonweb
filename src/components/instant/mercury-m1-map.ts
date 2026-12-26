@@ -55,6 +55,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'emergency-card': EmergencyCardTool,
   'encoding-fixer': EncodingFixerTool,
   'env-file-editor': EnvFileEditorTool,
+  'envelope-budget': EnvelopeBudgetTool,
   'event-run-sheet': EventRunSheetTool,
   'exif-strip': ExifStripTool,
   'exif-viewer': ExifViewerTool,
