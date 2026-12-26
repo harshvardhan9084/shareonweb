@@ -36,6 +36,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'waveform-view': WaveformViewTool,
   'webp-converter': WebpConverterTool,
   'week-number': WeekNumberTool,
+  'white-noise': WhiteNoiseTool,
   'whitespace-normalizer': WhitespaceNormalizerTool,
   'wifi-card': WifiCardTool,
   'word-counter': WordCounterTool,
