@@ -18,6 +18,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'standup-notes': StandupNotesTool,
   'stereo-test': StereoTestTool,
   'stl-viewer': StlViewerTool,
+  'string-case-code': StringCaseCodeTool,
   'string-escaper': StringEscaperTool,
   'study-timer': StudyTimerTool,
   'subnet-calculator': SubnetCalculatorTool,
