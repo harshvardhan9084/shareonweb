@@ -103,6 +103,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'srt-to-vtt': SrtToVttTool,
   'standup-notes': StandupNotesTool,
   'stereo-test': StereoTestTool,
+  'sticker-maker': StickerMakerTool,
   'stl-viewer': StlViewerTool,
   'string-case-code': StringCaseCodeTool,
   'string-escaper': StringEscaperTool,
