@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'bitrate-calc',
+    name: 'Bitrate Calculator',
+    category: 'video',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Find the right video bitrate from resolution, fps, and quality target.',
+    description: 'I calculate a recommended video bitrate based on your resolution, frame rate, and a quality target (from low to visually lossless). I also show the estimated file size for a one-minute clip so you can plan storage or upload times. Everything happens right here in your browser—your video never leaves this tab. Choose sensible presets or dial in your own numbers.',
+    icon: 'gauge',
+    intents: [
+      'video bitrate calculator',
+      'bitrate for 1080p',
+      'what bitrate for 4k video',
+      'calculate video bitrate',
+      'bitrate for streaming quality',
+      'h264 bitrate calculator',
+      'video file size from bitrate',
+      'bitrate for youtube upload',
+      '4k bitrate fps',
+      'video quality bitrate guide',
+    ],
+    features: [
+      'Resolution presets from 480p to 4K',
+      'FPS selector with common values',
+      'Quality slider from Low to Visually Lossless',
+      'Live bitrate result in Mbps and kbps',
+      'Estimated file size for 1 minute of video',
+      'Copy result to clipboard with one click',
+    ],
+    howItWorks: [
+      'Choose your resolution, frame rate, and quality target.',
+      'I combine these with a proven bitrate formula to compute the recommended value.',
+      'Copy the bitrate or use the file-size estimate to plan your encode.',
+    ],
+    deviceNote: 'This runs entirely on your device in this tab. No video is uploaded and no calculation leaves your browser.',
+  },
+  {
     id: 'brand-color-set',
     name: 'Brand Color Set',
     category: 'design',
