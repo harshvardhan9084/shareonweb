@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'letter-formatter': LetterFormatterTool,
+  'line-endings-convert': LineEndingsConvertTool,
   'line-stats': LineStatsTool,
   'list-to-json': ListToJsonTool,
   'log-to-json': LogToJsonTool,
