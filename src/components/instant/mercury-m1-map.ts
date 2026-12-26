@@ -53,6 +53,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'duration-formatter': DurationFormatterTool,
   'eisenhower-sorter': EisenhowerSorterTool,
   'emergency-card': EmergencyCardTool,
+  'emi-calc': EmiCalcTool,
   'encoding-fixer': EncodingFixerTool,
   'env-file-editor': EnvFileEditorTool,
   'envelope-budget': EnvelopeBudgetTool,
