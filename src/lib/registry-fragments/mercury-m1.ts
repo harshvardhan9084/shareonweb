@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'eisenhower-sorter',
+    name: 'Eisenhower Sorter',
+    category: 'documents',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Sort tasks into urgent/important quadrants and export your plan as text.',
+    description: 'I help you organize tasks into the four Eisenhower quadrants: do first, schedule, delegate, and eliminate. You add tasks, mark urgency and importance, and I sort them into a clear matrix. I also generate a plain-text plan you can copy or download. Everything runs entirely in this tab — your tasks never leave your device.',
+    icon: 'list-todo',
+    intents: [
+      'eisenhower matrix',
+      'urgent important matrix',
+      'task priority sorter',
+      'sort tasks by urgency',
+      'priority quadrant tool',
+      'do schedule delegate eliminate',
+      'task planning matrix',
+      'urgent important tasks',
+      'eisenhower box',
+      'prioritize tasks matrix',
+    ],
+    features: [
+      'Add tasks with optional notes',
+      'Toggle urgent and important for each task',
+      'Live matrix view with four quadrants',
+      'Plain-text plan with categorized tasks',
+      'Copy plan to clipboard',
+      'Download plan as .txt file',
+    ],
+    howItWorks: [
+      'Add your tasks and toggle their urgency and importance.',
+      'See each task appear in its quadrant instantly.',
+      'Copy or download the sorted plan.',
+    ],
+    deviceNote: 'Runs entirely on this device. Your tasks are never sent anywhere.',
+  },
+  {
     id: 'env-file-editor',
     name: 'Env File Editor',
     category: 'data',
