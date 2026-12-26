@@ -69,6 +69,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'freelance-rate': FreelanceRateTool,
   'fuel-mix': FuelMixTool,
   'geojson-view': GeojsonViewTool,
+  'gift-tracker': GiftTrackerTool,
   'gitignore-generator': GitignoreGeneratorTool,
   'glossary-builder': GlossaryBuilderTool,
   'gop-calc': GopCalcTool,
