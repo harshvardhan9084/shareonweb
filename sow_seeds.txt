@@ -1,0 +1,524 @@
+# ShareOnWeb curated tool seeds — one per line: id|name|category|spec
+# All on-device (no server). Category must be a valid AppCategory (not 'live'/'ai').
+# Uniqueness is structural: ids are deduped, and existing repo ids are filtered at runtime.
+# ---- images (Canvas / pixel tools) ----
+resize-image|Resize Image|images|Resize images to exact dimensions or percentages with lockable aspect ratio and quality control.
+crop-image|Image Cropper|images|Crop images freely or with fixed ratios (1:1, 4:3, 16:9) using a draggable region.
+rotate-image|Rotate Image|images|Rotate images by 90-degree steps or any arbitrary angle with background fill options.
+flip-image|Flip Image|images|Flip images horizontally or vertically with a live before/after view.
+image-compress|Image Compressor|images|Reduce image file size with a quality slider and a target-size mode that finds the best quality.
+image-format-convert|Image Format Converter|images|Convert between PNG, JPEG and WebP with quality and background handling for transparency.
+image-watermark|Watermark Images|images|Add text or an uploaded logo watermark at any position, size and opacity.
+image-border|Image Border|images|Add solid or gradient borders of any width and color around an image.
+image-rounded-corners|Rounded Corners|images|Give any image rounded corners with adjustable radius and transparent output.
+image-thumbnail-set|Thumbnail Set|images|Generate a full set of blog and store thumbnails (16:9, 1:1, 4:3) from one image at once.
+favicon-maker|Favicon Maker|images|Turn any image or emoji into favicon.ico and PNG favicon sets for all platforms.
+image-color-picker|Image Color Picker|images|Pick exact colors from any point of an image with zoomed magnifier view.
+palette-extract|Palette Extractor|images|Extract the dominant color palette from an image with swatches and hex codes.
+pixelate-image|Pixelate Image|images|Censor or stylize parts of an image by pixelating a selected region.
+image-vignette|Vignette Effect|images|Add soft dark or colored vignette edges with adjustable intensity.
+grayscale-convert|Grayscale Converter|images|Convert images to true grayscale with luminance presets.
+sepia-filter|Sepia Filter|images|Apply adjustable sepia toning to any image.
+brightness-contrast|Brightness & Contrast|images|Adjust brightness, contrast and gamma with a live histogram preview.
+saturation-tune|Saturation Tuner|images|Boost or mute color saturation with a slider and live proof.
+hue-rotate|Hue Rotator|images|Shift all hues of an image by degrees to fix color casts or restyle.
+image-invert|Invert Colors|images|Invert image colors fully or per channel.
+image-tilt-shift|Tilt-Shift Effect|images|Apply a miniature-model tilt-shift blur band over any photo.
+meme-maker|Meme Maker|images|Add classic top and bottom caption text to any image with font and stroke controls.
+image-caption-add|Image Captioner|images|Place a caption bar below or over an image with text wrapping.
+image-collage|Photo Collage|images|Combine multiple images into grid collages with spacing and border options.
+image-split-grid|Image Grid Splitter|images|Split one image into equal tiles for Instagram grids or print sheets.
+image-dimensions-info|Image Info|images|Show dimensions, aspect ratio, megapixels, file size and estimated print sizes.
+exif-viewer|EXIF Viewer|images|Read full EXIF metadata from photos: camera, lens, exposure, GPS coordinates.
+exif-strip|EXIF Stripper|images|Remove all metadata from images before sharing them.
+image-resize-batch|Batch Image Resize|images|Resize a whole folder of images to one size at once with a ZIP download.
+webp-converter|WebP Converter|images|Convert images to and from WebP with quality control.
+jpeg-quality-tune|JPEG Quality Tuner|images|Fine-tune JPEG compression with a live size/quality tradeoff readout.
+image-file-size-target|Target Size Image|images|Compress an image until it lands under an exact KB target for forms and portals.
+color-blind-simulate|Color Blind Simulator|images|Preview images through protanopia, deuteranopia and tritanopia eyes.
+image-sharpen|Image Sharpener|images|Sharpen blurry photos with an unsharp-mask strength dial.
+image-auto-levels|Auto Levels|images|Auto-correct tonal range with one click, plus manual black/white point sliders.
+histogram-viewer|Image Histogram|images|Plot RGB luminance histograms for any image to judge exposure.
+image-pad-square|Pad To Square|images|Pad any image into a perfect square with blurred or solid background fill.
+image-background-color|Image Background Color|images|Replace transparency or edges with a solid background color of choice.
+transparent-png-maker|Transparent PNG Maker|images|Make white or solid backgrounds transparent with a tolerance picker.
+image-color-replace|Color Replacer|images|Swap one color for another across an image with tolerance control.
+image-count-colors|Color Counter|images|Count distinct colors in an image and rank the most used ones.
+image-to-ico|ICO Converter|images|Convert images into multi-resolution .ico files for desktop apps.
+sticker-maker|Sticker Maker|images|Cut out an image with a white outline sticker border for chat apps.
+screenshot-frame|Screenshot Frame|images|Wrap screenshots in a browser or device chrome frame for blog posts.
+device-mockup-frame|Device Mockup|images|Place screenshots inside phone or laptop mockup frames.
+image-quote-card|Quote Card Maker|images|Render a quote over a gradient card image for social sharing.
+before-after-joiner|Before/After Joiner|images|Join two images side by side or with a divider for comparison posts.
+contact-sheet-maker|Contact Sheet|images|Lay a folder of images into one printable contact sheet with labels.
+mosaic-photo-grid|Mosaic Grid|images|Build a dense mosaic wall from many small photos.
+image-dither|Image Dithering|images|Apply Floyd-Steinberg or Bayer dithering for a retro pixel look.
+ascii-image|ASCII Art Maker|images|Convert photos into text art you can paste anywhere.
+pixel-art-scaler|Pixel Art Scaler|images|Scale pixel art cleanly with nearest-neighbor so edges stay crisp.
+image-crop-circle|Circle Crop|images|Crop images into perfect circles or rings with transparent corners.
+polaroid-frame|Polaroid Frame|images|Add a classic polaroid frame with a caption area.
+placeholder-image-generator|Placeholder Image Generator|images|Generate sized placeholder images with custom text for design mockups.
+gradient-image-maker|Gradient Image Maker|images|Render linear or radial gradient images as PNG for backgrounds.
+noise-texture-maker|Noise Texture Maker|images|Generate subtle noise or grain texture images for design work.
+pattern-tile-maker|Pattern Tile Maker|images|Create seamless repeating pattern tiles from shapes and colors.
+image-colorize-bw|Colorize Grayscale|images|Tint grayscale photos with adjustable color layers.
+image-soften-blur|Image Softener|images|Apply gentle gaussian blur to soften busy backgrounds.
+# ---- text ----
+word-counter|Word Counter|text|Count words, characters, sentences and paragraphs live as you type.
+reading-time|Reading Time|text|Estimate reading and speaking time for any text at adjustable speeds.
+text-case-convert|Text Case Converter|text|Switch text between sentence, Title, UPPER, lower and iNVERSE cases.
+title-case|Title Case|text|Title-case headlines with proper small-word handling for AP style.
+camel-case-convert|Camel Case Converter|text|Convert any text or list into camelCase, PascalCase or dot.case for code naming.
+text-reverse|Text Reverser|text|Reverse characters, words or line order instantly.
+text-dedupe-lines|Duplicate Line Remover|text|Remove duplicate lines with optional case-insensitive and trim-aware matching.
+line-sorter|Line Sorter|text|Sort lines alphabetically, by length, numerically or shuffled.
+line-numberer|Line Numberer|text|Add or remove line numbers with custom formats and padding.
+blank-line-remover|Blank Line Remover|text|Strip empty lines or collapse multiple blanks into one.
+find-replace|Find & Replace|text|Bulk find and replace across text with regex and case options and a change count.
+regex-tester|Regex Tester|text|Test regular expressions live with match highlighting and capture groups.
+text-wrap|Text Wrapper|text|Wrap text to a chosen column width with smart word breaking.
+text-truncate|Text Truncator|text|Cut text to exact lengths with ellipsis and word-boundary respect.
+smart-quotes-convert|Smart Quotes Converter|text|Convert straight quotes to typographic curly quotes and back.
+text-cleaner|Text Cleaner|text|Fix pasted text: broken lines, extra spaces, weird dashes and invisible junk.
+invisible-chars-reveal|Invisible Character Reveal|text|Show hidden zero-width and control characters that break lookups.
+whitespace-normalizer|Whitespace Normalizer|text|Normalize tabs, spaces and Unicode spaces into one consistent form.
+text-transliterate|Transliterator|text|Convert accented and non-Latin letters to plain ASCII equivalents.
+slugify|Slugify|text|Turn titles into clean URL slugs with stop-word trimming.
+lorem-generator|Lorem Ipsum Generator|text|Generate lorem ipsum placeholder paragraphs, words or lists.
+word-frequency|Word Frequency Counter|text|Rank the most frequent words with stop-word filtering.
+keyword-density|Keyword Density Checker|text|Measure keyword density percentages for SEO writing.
+n-gram-extract|N-gram Extractor|text|Pull the top 1-word to 4-word phrases from any text.
+text-to-bullet|Text To Bullets|text|Convert loose sentences into a clean bulleted list.
+list-alphabetizer|List Alphabetizer|text|Alphabetize any list with natural number ordering and reverse options.
+markdown-toc|Markdown TOC Builder|text|Generate a table of contents from markdown headings with anchors.
+text-entropy|Text Entropy|text|Measure Shannon entropy and character distribution of text.
+html-escape|HTML Escape|text|Escape or unescape HTML entities so code displays safely.
+url-encode|URL Encoder|text|Encode or decode URLs and query values percent-safe.
+unicode-inspector|Unicode Inspector|text|Inspect any character's code point, block, name and category.
+fancy-text-generator|Fancy Text Generator|text|Convert text into bold, italic, script and fullwidth Unicode styles for bios.
+zalgo-text|Zalgo Text Generator|text|Add controlled glitch marks above and below text for fun.
+text-width-counter|Text Width Counter|text|Count visible and byte width of strings for UI and tweets.
+tweet-splitter|Tweet Thread Splitter|text|Split long text into numbered tweet-sized thread chunks.
+palindrome-checker|Palindrome Checker|text|Check if a word or phrase is a palindrome, ignoring case and punctuation.
+anagram-checker|Anagram Checker|text|Test whether two words or phrases are anagrams of each other.
+levenshtein-distance|Text Distance|text|Measure edit distance and similarity percentage between two texts.
+comma-splitter|Comma Splitter|text|Split comma-separated text into clean lists or columns.
+column-merger|Column Merger|text|Merge two lists of lines side by side with a custom separator.
+text-joiner|Text Joiner|text|Join lines with any delimiter: comma, space, pipe or custom.
+text-repeat|Text Repeater|text|Repeat a line or block N times with numbering options.
+string-escaper|String Escaper|text|Escape strings for JS, JSON, Python or SQL literals.
+syllable-counter|Syllable Counter|text|Count syllables per word and text for poetry and readability.
+flesch-score|Readability Score|text|Score text with Flesch reading ease and grade level metrics.
+spell-checker-common|Common Typo Finder|text|Flag frequent English typos and repeated words from a built-in list.
+text-random-picker|Random Line Picker|text|Pick random lines or a winner from a list with fair crypto randomness.
+raffle-drawer|Raffle Drawer|text|Draw N random winners from a list of names, with optional removal.
+paste-unifier|Paste Unifier|text|Merge several pasted chunks into one clean normalized block.
+char-swapper|Character Swapper|text|Swap lookalike characters (O/0, l/1) to debug codes and keys.
+# ---- data ----
+json-minify|JSON Minifier|data|Strip whitespace from JSON and report the size saved.
+json-validator|JSON Validator|data|Validate JSON with precise error line and column reporting.
+json-to-yaml|JSON to YAML|data|Convert JSON documents into clean YAML and back.
+json-to-csv|JSON to CSV|data|Flatten JSON arrays of objects into CSV with header choice.
+csv-to-json|CSV to JSON|data|Parse CSV into typed JSON with header mapping and type inference.
+csv-cleaner|CSV Cleaner|data|Fix messy CSVs: stray quotes, mixed delimiters, blank rows.
+csv-column-stats|CSV Column Stats|data|Sum, min, max, average and count unique values per column.
+csv-dedupe|CSV Dedupe|data|Remove duplicate rows by whole row or chosen key columns.
+tsv-converter|TSV Converter|data|Convert between TSV and CSV/JSON preserving tabs in values.
+xml-formatter|XML Formatter|data|Pretty-print or minify XML with proper indentation.
+xml-to-json|XML to JSON|data|Convert XML documents into JSON structures with attribute handling.
+yaml-formatter|YAML Formatter|data|Validate, prettify and fix indentation in YAML files.
+toml-converter|TOML Converter|data|Convert between TOML, JSON and YAML configs.
+ini-parser|INI Parser|data|Parse INI files into JSON and regenerate clean INI.
+env-file-editor|Env File Editor|data|Sort, diff-style compare and format .env files without leaking values.
+json-path-query|JSON Path Query|data|Query JSON with dot and bracket paths and see all matches.
+json-flatten|JSON Flattener|data|Flatten nested JSON into dotted-key rows and back.
+json-merge|JSON Merger|data|Deep-merge two JSON documents with override strategy choice.
+json-diff-keys|JSON Key Diff|data|Compare two JSON objects and list added, removed and changed keys.
+json-size-reduce|JSON Slimmer|data|Drop empty fields and prune arrays to shrink JSON payloads.
+array-sampler|List Sampler|data|Pick random samples from lists with or without replacement.
+list-to-json|List to JSON|data|Turn line lists into JSON arrays or objects with templates.
+table-markdown|Markdown Table Maker|data|Convert CSV or rows into aligned markdown tables.
+markdown-to-csv|Markdown Table to CSV|data|Extract markdown tables back into CSV.
+html-table-to-csv|HTML Table to CSV|data|Paste an HTML table and get clean CSV out.
+url-query-parser|URL Parser|data|Break any URL into scheme, host, path and query map.
+url-params-builder|Query Builder|data|Build URLs with query parameters from key-value rows, encoded properly.
+hex-dump|Hex Dump|data|Show a classic hex + ASCII dump of any file or text.
+binary-converter|Binary Converter|data|Convert text or numbers to binary and back.
+charset-counter|Character Set Counter|data|Count letters, digits, symbols and scripts used in a document.
+line-stats|Line Stats|data|Line count, length distribution, longest and shortest lines at a glance.
+column-extractor|Column Extractor|data|Extract the Nth column from delimited text.
+column-reorderer|Column Reorderer|data|Reorder, rename or drop CSV columns visually.
+header-normalizer|Header Normalizer|data|Normalize CSV headers to snake_case, camelCase or Title Case.
+data-anonymizer|Data Anonymizer|data|Mask emails, phones, names and IDs in datasets locally.
+fake-data-generator|Fake Data Generator|data|Generate realistic fake names, emails, phones and addresses as JSON or CSV.
+uuid-batch|UUID Batch Generator|data|Generate many UUIDs or NanoIDs at once with format options.
+email-extractor|Email Extractor|data|Pull every email address from pasted text or files, deduplicated.
+phone-extractor|Phone Extractor|data|Find and normalize phone numbers in any text.
+url-extractor|URL Extractor|data|Extract all links from text, HTML or markdown, deduplicated.
+hashtag-extractor|Hashtag Extractor|data|Pull hashtags and mentions from social text into lists.
+ip-extractor|IP Extractor|data|Find IPv4 and IPv6 addresses in logs and documents.
+number-extractor|Number Extractor|data|Extract all numbers with optional unit capture from messy text.
+csv-to-sql|CSV to SQL|data|Generate CREATE TABLE and INSERT statements from CSV data.
+json-to-sql|JSON to SQL|data|Turn JSON records into parameterized INSERT statements.
+log-to-json|Log to JSON|data|Parse common log formats into structured JSON lines.
+nginx-log-parse|Nginx Log Parser|data|Break nginx access logs into status, path, IP and timing stats.
+# ---- converters ----
+unit-length|Length Converter|converters|Convert between metric and imperial length units with precision control.
+unit-weight|Weight Converter|converters|Convert kg, lb, oz, stone and more instantly as you type.
+unit-temperature|Temperature Converter|converters|Convert Celsius, Fahrenheit, Kelvin and Rankine both ways.
+unit-volume|Volume Converter|converters|Convert liters, gallons, cups, ml and cooking volumes.
+unit-area|Area Converter|converters|Convert square meters, feet, acres, bigha and hectares.
+unit-speed|Speed Converter|converters|Convert km/h, mph, m/s, knots with a live table.
+unit-pressure|Pressure Converter|converters|Convert bar, PSI, pascal, atmosphere and torr.
+unit-energy|Energy Converter|converters|Convert joules, calories, kWh and BTU.
+unit-power|Power Converter|converters|Convert watts, horsepower, BTU/h and kW.
+unit-angle|Angle Converter|converters|Convert degrees, radians, gradians and turns.
+unit-fuel|Fuel Economy Converter|converters|Convert km/L, MPG and L/100km both directions.
+timestamp-to-date|Timestamp Converter|converters|Convert Unix timestamps to readable dates in any timezone.
+date-to-timestamp|Date to Timestamp|converters|Turn any date and time into Unix seconds or milliseconds.
+duration-formatter|Duration Formatter|converters|Convert seconds into human durations and back (2h 05m 30s).
+seconds-to-hms|HMS Converter|converters|Convert between seconds and HH:MM:SS for editors and planners.
+byte-size-convert|Byte Size Converter|converters|Convert bytes, KB, MiB, GB with binary vs decimal bases.
+number-words|Number to Words|converters|Write numbers out in English and Indian numbering (lakh, crore).
+words-to-number|Words to Number|converters|Parse written numbers back into digits.
+roman-numerals|Roman Numerals|converters|Convert numbers to Roman numerals and back with validity checks.
+base-convert|Base Converter|converters|Convert numbers between binary, octal, decimal, hex and base36.
+ascii-table|ASCII Table|converters|Look up any character's decimal, hex, octal and binary codes.
+char-code-convert|Char Code Converter|converters|Convert text to code points and back, in every base.
+morse-code|Morse Code Converter|converters|Translate text to Morse with audio playback, and Morse back to text.
+braille-text|Braille Translator|converters|Convert text to Unicode Braille patterns and back.
+nato-alphabet|NATO Alphabet|converters|Spell any word in NATO phonetic alphabet.
+text-to-binary|Text to Binary|converters|Encode text into binary bytes and decode binary back to text.
+hex-to-rgb|HEX to RGB|converters|Convert color codes between HEX, RGB, HSL with previews.
+csv-to-jsonl|CSV to JSONL|converters|Convert CSV rows into JSON Lines for ML pipelines.
+jsonl-to-csv|JSONL to CSV|converters|Flatten JSON Lines into a CSV table.
+json-to-php-array|JSON to PHP|converters|Convert JSON into PHP array syntax.
+json-to-python|JSON to Python|converters|Convert JSON into Python dict literals.
+json-to-dart|JSON to Dart|converters|Generate Dart model classes from JSON samples.
+json-to-typescript|JSON to TypeScript|converters|Generate TypeScript interfaces from JSON samples.
+json-to-go|JSON to Go|converters|Generate Go struct definitions from JSON samples.
+json-to-env|JSON to ENV|converters|Flatten JSON into .env style KEY=value lines.
+csv-to-html-table|CSV to HTML Table|converters|Render CSV as a clean styled HTML table.
+csv-to-markdown|CSV to Markdown|converters|Convert CSV into markdown tables with alignment.
+fixed-width-to-csv|Fixed Width to CSV|converters|Parse fixed-width column files into CSV.
+srt-to-vtt|SRT to VTT|converters|Convert subtitle formats between SRT and WebVTT.
+srt-to-text|SRT to Text|converters|Strip timestamps from subtitles into clean transcripts.
+srt-shift|Subtitle Shifter|converters|Shift or scale subtitle timings to resync with a video.
+line-endings-convert|Line Endings Converter|converters|Convert CRLF, LF and CR line endings in any text or file.
+encoding-fixer|Encoding Fixer|converters|Repair mojibake text (UTF-8 read as Latin-1 and similar).
+unix-path-convert|Path Converter|converters|Convert between Unix and Windows path styles and normalize slashes.
+pace-converter|Pace Converter|converters|Convert running pace between min/km and min/mile with race times.
+bandwidth-convert|Bandwidth Converter|converters|Convert Mbps, MB/s and data transfer times.
+data-transfer-time|Download Time Calculator|converters|Estimate how long any file takes to transfer at a given speed.
+# ---- developer ----
+sql-formatter|SQL Formatter|developer|Pretty-print SQL queries with keyword casing and indentation.
+sql-minifier|SQL Minifier|developer|Compress SQL to a single line, safely keeping string literals.
+curl-to-fetch|cURL to Fetch|developer|Convert cURL commands into JavaScript fetch code.
+curl-to-python|cURL to Python|developer|Convert cURL commands into Python requests code.
+http-status-codes|HTTP Status Reference|developer|Searchable HTTP status code reference with when-to-use guidance.
+user-agent-parser|User Agent Parser|developer|Parse browser, engine, OS and device from user agent strings.
+subnet-calculator|Subnet Calculator|developer|Calculate CIDR ranges, masks, broadcast and host counts from any IP.
+ip-to-binary|IP to Binary|developer|Convert IPv4 addresses to binary, hex and decimal parts.
+gitignore-generator|Gitignore Generator|developer|Generate .gitignore files for your language and tool stack.
+robots-txt-generator|Robots.txt Generator|developer|Build valid robots.txt with rules and sitemap lines.
+meta-tags-generator|Meta Tag Generator|developer|Generate complete HTML meta tags: description, OG, Twitter cards.
+open-graph-generator|Open Graph Preview|developer|Build and preview Open Graph tag sets from page fields.
+favicon-snippet|Favicon Snippet|developer|Generate the full favicon <link> block for all devices.
+markdown-link-checker|Markdown Link Checker|developer|Find broken relative links and duplicate anchors in markdown.
+html-minifier|HTML Minifier|developer|Minify HTML by dropping comments and redundant whitespace safely.
+css-minifier|CSS Minifier|developer|Minify CSS: strip comments and collapse whitespace.
+json-escape|JSON Escape|developer|Escape strings for safe embedding inside JSON.
+sql-escape|SQL Escape|developer|Escape strings for SQL literals per dialect.
+template-literal-convert|Template Literal Converter|developer|Convert JS strings to template literals and back.
+html-to-jsx|HTML to JSX|developer|Convert HTML attributes to JSX (class to className and friends).
+conventional-commit|Commit Message Builder|developer|Build conventional commit messages with type, scope and body helpers.
+semver-compare|Semver Compare|developer|Compare semantic versions and explain the bump type.
+package-json-cleaner|package.json Cleaner|developer|Sort and dedupe dependencies in package.json.
+dotenv-template|Env Template Maker|developer|Generate .env.example from .env with values blanked.
+var-name-switcher|Variable Name Switcher|developer|Switch variable naming between camel, snake, kebab and CONST across a list.
+tab-space-convert|Tabs to Spaces|developer|Convert indentation between tabs and spaces at any width.
+bracket-checker|Bracket Balance Checker|developer|Check balanced brackets and quote pairing in code or config.
+comment-stripper|Comment Stripper|developer|Remove // and /* */ comments from JS-style code.
+console-log-cleaner|Log Statement Cleaner|developer|Find and remove console.log and print debug lines from code.
+zod-schema-gen|Zod Schema Generator|developer|Generate Zod validation schemas from JSON samples.
+tailwind-shorthand|Tailwind Class Sorter|developer|Sort and deduplicate Tailwind class lists by layer order.
+regex-generator-simple|Regex Builder|developer|Build simple regexes from plain-language choices (email, date, IP).
+string-case-code|Code Case Converter|developer|Convert identifiers between snake_case, camelCase and CONST_CASE.
+lorem-code|Code Placeholder Data|developer|Generate arrays of mock user, product or order records as JSON/TS.
+keybindings-cheatsheet|Keybinding Cheat Maker|developer|Turn your editor shortcuts into a printable markdown cheat sheet.
+# ---- security ----
+passphrase-generator|Passphrase Generator|security|Generate memorable multi-word passphrases with entropy readout.
+pin-generator|PIN Generator|security|Create cryptographically random numeric PINs of any length.
+otp-checker|TOTP Code Generator|security|Generate 2FA time-based codes from a secret, entirely on this device.
+hmac-generator|HMAC Generator|security|Compute HMAC signatures with SHA-256/384/512 from text and key.
+hash-compare|Hash Compare|security|Compare two hashes or a hash against text with timing-safe matching.
+password-strength|Password Strength Meter|security|Score password strength with crack-time estimates, fully offline.
+diceware-generator|Diceware Generator|security|Roll cryptographic diceware passphrases with word lists.
+secret-splitter|Secret Splitter|security|Split a secret into N shares needing K to reassemble (XOR based).
+xor-cipher|XOR Cipher|security|Apply XOR encryption with a repeating key, hex in and out.
+caesar-cipher|Caesar Cipher|security|Shift letters by any amount, with automatic all-shifts view.
+rot13|ROT13|security|Apply ROT13 and ROT-N letter rotation to text.
+vigenere-cipher|Vigenere Cipher|security|Encode and decode Vigenere ciphers with a keyword.
+hash-identifier|Hash Identifier|security|Identify likely hash algorithm by length, charset and format.
+pem-inspector|PEM Inspector|security|Decode certificate PEM text to see subject, validity and SANs locally.
+luhn-validator|Luhn Validator|security|Validate card, IMEI and ID numbers with the Luhn checksum.
+iban-validator|IBAN Validator|security|Validate IBAN structure and checksums by country rules.
+ifsc-validator|IFSC Validator|security|Check Indian IFSC code format and bank/prefix structure.
+upi-validator|UPI ID Validator|security|Validate UPI ID format before sharing or storing it.
+chmod-calculator|Chmod Calculator|security|Compute chmod octal and symbolic modes from permission checkboxes.
+url-sanitizer|URL Sanitizer|security|Detect javascript: and open-redirect tricks hidden in URLs.
+xss-escape|XSS Escaper|security|Escape untrusted text for safe HTML, attribute and JS contexts.
+csp-builder|CSP Builder|security|Build Content-Security-Policy header strings from directives.
+security-headers-grader|Security Headers Grader|security|Paste response headers and get a grade with missing-header guidance.
+mac-formatter|MAC Address Formatter|security|Format MAC addresses to colon, dash or Cisco dotted styles.
+random-seed|Random Seed Generator|security|Generate strong hex or base64 seeds for apps and wallets.
+# ---- pdf ----
+pdf-page-rotate|Rotate PDF Pages|pdf|Rotate all or selected pages of a PDF by 90 or 180 degrees.
+pdf-page-delete|Delete PDF Pages|pdf|Remove selected pages from a PDF with a visual page picker.
+pdf-page-extract|Extract PDF Pages|pdf|Pull a range of pages out into a new PDF.
+pdf-page-reorder|Reorder PDF Pages|pdf|Rearrange PDF pages by drag order or number list.
+pdf-nup|N-up PDF|pdf|Impose 2 or 4 PDF pages per sheet for printing handouts.
+pdf-booklet|Booklet PDF|pdf|Reorder pages into a fold-and-staple booklet imposition.
+pdf-page-numbers|Add Page Numbers|pdf|Stamp page numbers onto PDFs with position and format choices.
+pdf-watermark-text|PDF Watermark|pdf|Add a text watermark across every PDF page at any angle and opacity.
+pdf-stamp-image|PDF Image Stamp|pdf|Place a logo or signature image onto PDF pages.
+pdf-metadata-view|PDF Metadata View|pdf|Read PDF title, author, producer and creation details.
+pdf-metadata-edit|PDF Metadata Editor|pdf|Change PDF title, author and subject fields locally.
+pdf-outline-view|PDF Outline View|pdf|List bookmarks and jump targets inside a PDF.
+pdf-page-size-info|PDF Page Sizes|pdf|Report page dimensions and orientation for every page.
+pdf-a4-normalize|PDF Normalize A4|pdf|Scale odd-sized pages onto uniform A4 sheets.
+pdf-crop-margins|PDF Margin Cropper|pdf|Trim white margins from PDF pages with a preview.
+pdf-merge-interleave|PDF Interleave|pdf|Merge two PDFs alternating pages for duplex scanning workflows.
+pdf-split-every-n|PDF Split by Count|pdf|Split a PDF into chunks of N pages with a ZIP download.
+pdf-thumbnail-grid|PDF Thumbnail Sheet|pdf|Render a contact sheet of all pages as PNG.
+pdf-invert-colors|PDF Color Inverter|pdf|Invert PDF page colors for dark-mode printing.
+pdf-grayscale|PDF to Grayscale|pdf|Convert colored PDF pages to grayscale for cheaper printing.
+# ---- documents ----
+packing-list|Packing List Builder|documents|Build packing lists from trip templates with checkbox progress.
+grocery-list|Grocery List|documents|Maintain a categorized grocery list with common-item quick add.
+chore-chart|Chore Chart|documents|Assign weekly chores across people with a rotation view.
+checklist-maker|Checklist Maker|documents|Create reusable checklists with progress and reset.
+pro-con-list|Pro/Con List|documents|Weigh decisions with weighted pros and cons and a scored verdict.
+decision-matrix|Decision Matrix|documents|Score options against criteria with weights and see the ranked winner.
+eisenhower-sorter|Eisenhower Sorter|documents|Sort tasks into urgent/important quadrants and export the plan.
+reading-list|Reading List|documents|Track books to read with priority and finished marks.
+watchlist-tracker|Watchlist|documents|Track movies and shows to watch across platforms.
+gift-tracker|Gift Tracker|documents|Plan gifts per person with budget, ideas and bought marks.
+travel-checklist|Travel Checklist|documents|Country-aware trip checklists from documents to adapters.
+event-run-sheet|Run Sheet Builder|documents|Build minute-by-minute event run sheets with owners.
+interview-prep|Interview Prep Sheet|documents|Organize STAR stories, questions and company notes.
+standup-notes|Standup Notes|documents|Daily standup note scaffolding with yesterday/today/blocks.
+retro-notes|Retrospective Notes|documents|Run a keep/change/try retrospective and export the summary.
+brainstorm-grid|Brainstorm Grid|documents|Generate idea grids from prompts with SCAMPER categories.
+mind-map-text|Text Mind Map|documents|Turn nested outlines into indented mind-map text.
+outline-builder|Outline Builder|documents|Build numbered document outlines with drag-free keyboard moves.
+flashcards-maker|Flashcard Maker|documents|Create Q/A flashcard sets from pasted notes and export CSV.
+glossary-builder|Glossary Builder|documents|Build clean term/definition glossaries from rough notes.
+faq-builder|FAQ Builder|documents|Compose FAQ sections with consistent formatting.
+recipe-card|Recipe Card Maker|documents|Format recipes into clean cards with scaled servings.
+warranty-tracker|Warranty Tracker|documents|Track purchases, warranty ends and receipt notes.
+wifi-card|WiFi Card Maker|documents|Print a WiFi guest card with QR join details.
+vcard-maker|vCard Maker|documents|Create contact cards (.vcf) from form fields.
+vcard-parser|vCard Parser|documents|Read .vcf files into an editable table.
+signature-block|Email Signature Builder|documents|Compose clean email signature blocks with copy-ready HTML.
+letter-formatter|Letter Formatter|documents|Format formal letters with standard block layout.
+mnemonics-maker|Mnemonic Maker|documents|Build acronyms and memory hooks from lists you must remember.
+vocab-list|Vocabulary List|documents|Track words, meanings and example sentences for study.
+# ---- viewers ----
+file-hex-viewer|Hex File Viewer|viewers|Inspect any file's bytes in a hex editor style view.
+file-entropy-view|File Entropy View|viewers|Measure file entropy and byte distribution to spot compression/encryption.
+text-encoding-viewer|Encoding Viewer|viewers|Preview text files in different encodings to find mojibake.
+csv-viewer|CSV Viewer|viewers|Open large CSVs as a fast table with frozen headers.
+log-viewer|Log Viewer|viewers|Filter and highlight log files by level and keyword.
+markdown-preview|Markdown Preview|documents|Render markdown to styled HTML locally and copy the HTML.
+html-preview|HTML Preview|viewers|Sandbox-preview HTML files and snippets safely in an iframe.
+svg-preview|SVG Preview|viewers|View SVG files with zoom and code side by side.
+ics-viewer|ICS Calendar Viewer|viewers|Read .ics calendar files into an event table.
+vcf-viewer|VCF Viewer|viewers|List contacts from vCard files.
+geojson-view|GeoJSON Plot|viewers|Plot GeoJSON points and lines onto a canvas map projection.
+gpx-viewer|GPX Viewer|viewers|Draw GPX tracks with distance and elevation stats.
+obj-viewer|OBJ Wireframe Viewer|viewers|Preview OBJ 3D models as rotating wireframes.
+stl-viewer|STL Viewer|viewers|Inspect STL meshes with orbit and section views.
+wav-info|WAV File Info|viewers|Show sample rate, bit depth, channels and duration of WAV files.
+mp3-tags-view|MP3 Tag Viewer|viewers|Read ID3 tags and cover art from MP3 files.
+png-chunk-viewer|PNG Chunk Viewer|viewers|List PNG chunks, dimensions and color type details.
+tar-viewer|TAR Viewer|viewers|List contents of .tar archives with sizes.
+font-viewer|Font File Preview|viewers|Type-test TTF/OTF/WOFF files you drop in, fully offline.
+psd-layer-names? skip
+# ---- design ----
+color-palette-gen|Palette Generator|design|Generate harmonious palettes from one base color.
+color-harmonies|Color Harmonies|design|Get complementary, analogous and triadic partners for any color.
+contrast-checker|Contrast Checker|design|Test WCAG contrast ratios between text and background colors.
+a11y-color-pairs|A11y Color Pairs|design|Find accessible text colors for your brand background automatically.
+shade-generator|Shade Generator|design|Produce 9-step shade and tint scales (50-900) from one color.
+color-mixer|Color Mixer|design|Blend two colors at any ratio with the result in all formats.
+gradient-builder|CSS Gradient Builder|design|Compose linear and radial gradients with stops and copy CSS.
+conic-gradient-maker|Conic Gradient Maker|design|Build conic gradient pie and sweep backgrounds with CSS output.
+noise-css-gen|CSS Noise Background|design|Generate subtle noise backgrounds via SVG data URIs.
+glassmorphism-gen|Glassmorphism Generator|design|Tune blur, transparency and borders for glass cards with CSS output.
+neumorphism-gen|Neumorphism Generator|design|Create soft-UI shadow pairs with live preview.
+shadow-generator|Box Shadow Generator|design|Craft layered box shadows and copy the CSS.
+text-shadow-gen|Text Shadow Generator|design|Design text shadows with layered controls.
+border-generator|Border Style Generator|design|Compose dashed, dotted and custom borders with preview.
+radius-generator|Border Radius Generator|design|Sculpt per-corner radii with visual handles.
+spacing-scale-gen|Spacing Scale Generator|design|Generate a consistent spacing token scale (4/8 base).
+type-scale-gen|Type Scale Generator|design|Build modular font size scales from a base and ratio.
+line-height-calc|Line Height Calculator|design|Compute comfortable line heights from font size and measure.
+golden-ratio-calc|Golden Ratio Calculator|design|Apply golden ratio proportions to layouts and type.
+rem-px-convert|REM PX Converter|converters|Convert px, rem, em and pt at any root size.
+screen-size-preview|Screen Size Preview|design|Preview your layout inside common device frames.
+safe-area-preview|Safe Area Preview|design|Visualize iOS/Android safe areas over your design specs.
+divider-style-gen|Divider Style Generator|design|Create section divider shapes with SVG and CSS output.
+wave-bg-gen|Wave Background Generator|design|Generate layered wave hero backgrounds as SVG.
+blob-bg-gen|Blob Background Generator|design|Create organic blob shapes for backgrounds with CSS.
+underline-style-gen|Fancy Underline Generator|design|Design hand-drawn and highlight underline styles.
+aspect-ratio-calc|Aspect Ratio Calculator|design|Solve missing dimensions for any aspect ratio.
+opacity-scale-gen|Opacity Scale Generator|design|Emit alpha step scales of your brand color as CSS variables.
+brand-color-set|Brand Color Set|design|Build primary/hover/active/disabled sets from one brand color.
+tailwind-palette-gen|Tailwind Palette Generator|design|Turn a brand color into a full Tailwind-style 50-900 palette.
+# ---- calculators ----
+percentage-calc|Percentage Calculator|calculators|All percentage cases: of, is-what-%, increase and decrease.
+percent-change|Percent Change|calculators|Compute percentage change between two values with direction.
+tip-calculator|Tip Calculator|calculators|Split bills with tip percentages and per-person amounts.
+vat-gst-calc|GST Calculator|calculators|Add or extract GST/VAT at any slab, CGST/SGST split included.
+discount-calc|Discount Calculator|calculators|Real price after discounts, stacked offers and savings.
+markup-margin|Markup & Margin|calculators|Convert between markup and margin with cost and price fields.
+simple-interest|Simple Interest|calculators|Principal, rate and time simple interest with yearly table.
+compound-interest|Compound Interest|calculators|Growth with compounding periods, contributions and a year-by-year chart.
+emi-calc|EMI Calculator|calculators|Loan EMI, total interest and amortization schedule.
+loan-compare|Loan Compare|calculators|Compare two loan offers side by side on total cost.
+sip-calc|SIP Calculator|calculators|Monthly investment growth projection with step-up option.
+fd-calc|FD Calculator|calculators|Fixed deposit maturity with monthly/quarterly compounding.
+rd-calc|RD Calculator|calculators|Recurring deposit maturity value with schedule.
+inflation-calc|Inflation Calculator|calculators|Real value of money across years at configurable inflation.
+bmr-calc|BMR Calculator|calculators|Basal metabolic rate via Mifflin-St Jeor with activity multipliers.
+water-intake|Water Intake Calculator|calculators|Daily hydration target from weight, activity and climate.
+age-calc|Age Calculator|calculators|Exact age in years, months, days plus next birthday countdown.
+date-add|Date Add|calculators|Add or subtract days, months, years from any date.
+week-number|Week Number|calculators|ISO week numbers and weekday of any date.
+countdown-calc|Countdown Calculator|calculators|Time remaining to a deadline in every unit.
+ohms-law|Ohm's Law Calculator|calculators|Solve voltage, current, resistance and power from any two.
+resistor-color|Resistor Color Code|calculators|Read 4 and 5 band resistor values from color pickers.
+power-calc|Power Cost Calculator|calculators|Appliance energy use and monthly electricity cost.
+energy-cost|Energy Cost Estimator|calculators|Estimate bills from device wattage and usage hours.
+fuel-cost|Fuel Cost Calculator|calculators|Trip fuel cost from distance, mileage and price.
+mileage-calc|Mileage Calculator|calculators|Real vehicle mileage from fill records.
+paint-area|Paint Area Calculator|calculators|Paint quantity from room dimensions and coats.
+tile-calc|Tile Calculator|calculators|Tiles needed for a floor with wastage percentage.
+concrete-calc|Concrete Calculator|calculators|Volume and bag count for slabs and columns.
+brick-calc|Brick Calculator|calculators|Brick and mortar estimate for walls.
+fencing-cost|Fence Cost Calculator|calculators|Fencing material and cost from perimeter choices.
+dice-probability|Dice Probability|calculators|Odds for dice sums and repeated rolls.
+lottery-odds|Lottery Odds|calculators|Exact jackpot and prize-tier odds for pick games.
+pregnancy-due|Due Date Calculator|calculators|Estimated due date and current week from LMP.
+shoe-size-convert|Shoe Size Converter|calculators|Convert shoe sizes across India, UK, US and EU.
+clothes-size-convert|Clothing Size Converter|calculators|International clothing size charts with measurements.
+ring-size-convert|Ring Size Converter|calculators|Convert ring sizes across standards from circumference.
+dilution-calc|Dilution Calculator|calculators|C1V1=C2V2 solution dilutions with steps.
+mix-ratio|Mix Ratio Calculator|calculators|Fuel and paint mix ratios by volume with amounts.
+recipe-scale|Recipe Scaler|calculators|Scale recipe ingredients by servings or factor.
+caffeine-half-life|Caffeine Tracker|calculators|Current caffeine in your body from drinks and time.
+screen-dpi|PPI Calculator|calculators|Pixels per inch from resolution and diagonal.
+print-dpi|Print DPI Calculator|calculators|Max print size from image pixels at target DPI.
+tv-size-compare|TV Size Compare|calculators|Compare TV dimensions and viewing distances.
+projector-throw|Projector Distance|calculators|Throw distance and screen size from specs.
+split-bill|Bill Splitter|calculators|Split any bill by items, shares or percentages.
+fuel-mix|Fuel Mix Calculator|calculators|2-stroke oil ratios with exact amounts.
+# ---- everyday ----
+pomodoro-timer|Pomodoro Timer|everyday|A configurable focus timer with breaks and a session log.
+grocery-saver? skip
+bill-reminder|Bill Reminder List|everyday|Track due dates of recurring bills with urgency colors.
+envelope-budget|Envelope Budget|everyday|Allocate income into envelope buckets and track spending.
+allowance-ledger|Pocket Money Ledger|everyday|Track children's allowance, chores earnings and spending.
+homework-tracker|Homework Planner|everyday|Plan assignments with due dates and done marks.
+exam-countdown|Exam Countdown|everyday|Days-left boards for exam dates with subject chips.
+cleaning-schedule|Cleaning Schedule|everyday|Rotate cleaning tasks across rooms and days.
+party-planner|Party Planner|everyday|Guests, budget, food and task lists for any event.
+rsvp-tracker|RSVP Tracker|everyday|Track invitations, responses and headcount.
+menu-rotator|Menu Rotator|everyday|Rotate dinner menus across weeks to stop repetition.
+plant-watering|Plant Watering Tracker|everyday|Watering schedules per plant with overdue alerts.
+pet-log|Pet Care Log|everyday|Feeding, walks and vet visits for pets.
+home-maintenance|Home Maintenance Schedule|everyday|Seasonal home tasks with last-done tracking.
+filter-tracker|Filter Change Tracker|everyday|Track AC, water and purifier filter changes.
+emergency-card|Emergency Info Card|everyday|One printable card with blood group, contacts and allergies.
+insurance-list|Insurance Tracker|everyday|Policies, premiums and renewal dates in one list.
+moving-checklist|Moving Checklist|everyday|Week-by-week moving plan from packing to utilities.
+laundry-decoder|Laundry Symbol Decoder|everyday|Decode washing label symbols with care instructions.
+kids-screen-time|Screen Time Planner|everyday|Set and track daily screen allowances per child.
+warranty-card? skip
+sun-clock|Sun Times Reference|everyday|Sunrise/sunset math for any latitude and date, computed locally.
+sleep-cycle-calc|Sleep Cycle Calculator|calculators|Bedtimes that land on light sleep phases.
+study-timer|Study Session Timer|everyday|Subject-wise study timer with daily totals.
+chores-money? skip
+white-noise|White Noise Generator|audio|Generate white, pink and brown noise for focus or sleep.
+tone-generator|Tone Generator|audio|Play any frequency sine, square or sawtooth wave.
+binaural-generator|Binaural Beat Generator|audio|Left/right frequency beats for focus sessions with headphones.
+tuning-fork|Tuning Fork|audio|Reference tones A440 and friends for instrument tuning.
+guitar-tuner|Guitar Tuner|audio|Mic-based pitch detection with cents deviation for six strings.
+decibel-meter|Decibel Meter|audio|Live room loudness from your microphone with reference levels.
+hearing-range-test|Hearing Range Test|audio|Find your audible frequency limits with a sweep.
+stereo-test|Stereo Test|audio|Left/right channel verification tones and pans.
+metronome|Metronome|audio|Adjustable BPM click with time signature accents.
+tempo-tapper|BPM Tapper|audio|Tap any beat to measure tempo precisely.
+delay-time-calc|Delay Time Calculator|audio|Sync delay and reverb times to BPM note divisions.
+note-frequency|Note Frequency Table|audio|Frequency of every note from A0 to C8 with cents tuning.
+spectrogram-view|Spectrogram View|audio|Live spectrogram of mic or loaded audio.
+waveform-view|Waveform Viewer|audio|Render waveforms of audio files with zoom.
+dtmf-generator|DTMF Tone Generator|audio|Play dial pad tones for testing phone systems.
+morse-audio|Morse Audio Player|audio|Play text as Morse code at adjustable WPM.
+interval-trainer|Ear Interval Trainer|audio|Play two notes and test your interval recognition.
+# ---- audio (file ops beyond the existing audio tool) ----
+wav-cutter|WAV Cutter|audio|Trim WAV files precisely on a waveform, no re-encode.
+wav-joiner|WAV Joiner|audio|Merge multiple WAV files into one, normalizing formats first.
+wav-normalize|Audio Normalizer|audio|Peak or RMS normalize WAV volume to a target level.
+fade-in-out|Audio Fader|audio|Add fade-in and fade-out curves to any WAV.
+silence-trimmer|Silence Trimmer|audio|Cut leading/trailing and long internal silences from WAV.
+ringtone-maker|Ringtone Maker|audio|Clip any audio into a loopable ringtone segment.
+voice-memo-transcribe-no? skip
+# ---- video ----
+bitrate-calc|Bitrate Calculator|video|Pick video bitrate from resolution, fps and quality target.
+resolution-compare|Resolution Compare|video|Compare resolutions, pixel counts and aspect ratios visually.
+aspect-crop-calc|Video Crop Calculator|video|Compute crop dimensions between aspect ratios without distortion.
+upload-time|Upload Time Calculator|video|Estimate upload duration from file size and connection speed.
+timelapse-interval|Timelapse Planner|video|Shooting interval and frame math for any timelapse length.
+shutter-180|180 Degree Shutter|video|Shutter speed from fps for natural motion blur.
+fps-compare|FPS Compare|video|See motion difference between 24/30/60 fps side by side.
+video-metadata-view|Video File Info|video|Parse MP4/MOV containers for codec, resolution and duration.
+file-size-estimate|Record Size Estimator|video|Estimate recording file size from bitrate and duration.
+subs-stats|Subtitle Stats|video|Line counts, reading speed and CPS check for subtitle files.
+gop-calc|GOP Calculator|video|Keyframe interval math for streaming configs.
+crop-safe-zones|Safe Area Overlay|video|Title-safe and action-safe guides for any resolution.
+# ---- codes ----
+barcode-generator|Barcode Generator|codes|Render Code128 and EAN barcodes on canvas for printing.
+isbn-check|ISBN Validator|codes|Validate ISBN-10/13 with checksum steps shown.
+ean-check|EAN Validator|codes|Validate EAN-8/13 barcodes with checksum math.
+upc-check|UPC Validator|codes|Validate UPC-A codes and compute check digits.
+code39-generator|Code39 Generator|codes|Render Code39 barcodes for inventory labels.
+otp-url-builder|OTP URL Builder|codes|Compose otpauth:// URIs for 2FA enrollment QRs.
+crc32-calc|CRC32 Calculator|codes|Compute CRC32 checksums of text or files.
+checkdigit-calculator|Check Digit Calculator|codes|Compute check digits for GS1, GTIN and national IDs.
+# ---- business ----
+invoice-maker|Invoice Maker|business|Build clean invoices with line items, GST fields and PDF export.
+receipt-maker|Receipt Maker|business|Generate receipts from line items with totals and footer notes.
+quote-maker|Quote Maker|business|Create price quotations with validity and terms blocks.
+proforma-maker|Proforma Invoice|business|Draft proforma invoices for advance payments.
+po-maker|Purchase Order Maker|business|Compose POs with item tables and approval lines.
+delivery-note|Delivery Note Maker|business|Print delivery notes with item counts and signatures.
+timesheet-calc|Timesheet Calculator|business|Weekly hours from clock in/out with breaks and overtime.
+freelance-rate|Freelance Rate Calculator|business|Hourly and project rates from target income and capacity.
+project-estimate|Project Estimator|business|Estimate projects from task lists with buffers.
+meeting-agenda|Meeting Agenda Builder|business|Timeboxed agendas with owners and pre-reads.
+meeting-minutes|Minutes Formatter|business|Turn rough notes into clean minutes with action items.
+decision-log|Decision Log|business|Record decisions with context, options and outcomes.
+swot-builder|SWOT Builder|business|Build a SWOT grid and export as image or markdown.
+pricing-tier-maker|Pricing Tier Designer|business|Model good/better/best tiers with feature mapping.
+break-even-calc|Break Even Calculator|business|Units to break even from fixed cost, price and variable cost.
+cash-runway|Runway Calculator|business|Months of runway from balance and burn.
+churn-calc|Churn Calculator|business|Monthly churn, retention and LTV from subscriber data.
+ltv-calc|LTV Calculator|business|Customer lifetime value from ARPU and retention.
+cac-calc|CAC Calculator|business|Customer acquisition cost from spend and signups.
+funnel-conv|Funnel Converter|business|Step conversion rates and drop-off from funnel numbers.
+utm-builder|UTM Link Builder|business|Build tagged campaign URLs with a saved history.
+ gst-invoice-fields? skip
+cover-letter-builder|Cover Letter Builder|documents|Structure cover letters per job with reusable paragraphs.
+resume-bullets|Resume Bullet Tuner|business|Rewrite resume bullets to action-verb + metric structure.
