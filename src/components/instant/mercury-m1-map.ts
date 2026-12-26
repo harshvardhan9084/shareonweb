@@ -18,6 +18,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'before-after-joiner': BeforeAfterJoinerTool,
   'bill-reminder': BillReminderTool,
   'binary-converter': BinaryConverterTool,
+  'binaural-generator': BinauralGeneratorTool,
   'bitrate-calc': BitrateCalcTool,
   'blank-line-remover': BlankLineRemoverTool,
   'blob-bg-gen': BlobBgGenTool,
