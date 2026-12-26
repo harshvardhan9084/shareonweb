@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'image-sharpen',
+    name: 'Image Sharpener',
+    category: 'images',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Sharpen blurry photos with an unsharp-mask strength dial, all on this device.',
+    description: 'I built this tool to bring detail back to soft or slightly blurry photos using a classic unsharp-mask technique. You drop in an image, pick a strength, and I produce a crisp version right away. The whole process runs in your browser using the Canvas API, so your photos never leave this device. I kept the controls to just what matters: one dial and a download button.',
+    icon: 'image',
+    intents: [
+      'sharpen image',
+      'unsharp mask',
+      'fix blurry photo',
+      'make photo clearer',
+      'sharpen photo online',
+      'improve image focus',
+      'crisp photo effect',
+      'sharpen jpeg',
+      'enhance photo detail',
+      'unsharp mask online',
+    ],
+    features: [
+      'Unsharp-mask strength dial from 0 to 100',
+      'Live preview on the canvas',
+      'Download the sharpened image as PNG',
+      'Works with JPEG, PNG, and WebP input',
+      'Processes locally with the Canvas API',
+      'No uploads, no servers, no watermark',
+    ],
+    howItWorks: [
+      'Drop an image onto the canvas or use the file picker.',
+      'Drag the strength dial to tune how much edge detail is emphasized.',
+      'Preview the result live, then download it as a PNG.',
+    ],
+    deviceNote: 'Everything happens in this tab with the Canvas API. Your image never leaves your device.',
+  },
+  {
     id: 'image-split-grid',
     name: 'Image Grid Splitter',
     category: 'images',
