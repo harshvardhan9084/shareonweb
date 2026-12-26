@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'tweet-splitter',
+    name: 'Tweet Thread Splitter',
+    category: 'text',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Split long text into numbered tweet-sized thread chunks, ready to paste.',
+    description: 'This tool takes any long piece of text and splits it into a numbered thread of tweet-sized chunks. I set a sensible default chunk size that fits within a standard tweet, and you can adjust it to match your own preference. The numbered format makes it easy to post each part in order as a thread. Everything runs entirely on this device in your browser, so your text never leaves your machine.',
+    icon: 'message-square-text',
+    intents: [
+      'tweet thread splitter',
+      'split text into tweets',
+      'long text to twitter thread',
+      'thread generator',
+      'twitter thread maker',
+      'split into tweet sized chunks',
+      'tweet thread tool',
+      'break text into tweets',
+      'thread splitter',
+      'twitter thread splitter',
+    ],
+    features: [
+      'Live split as you type',
+      'Adjustable max characters per chunk',
+      'Numbered chunks in Tweet 1, Tweet 2 format',
+      'Copy individual chunk or whole thread',
+      'Download thread as text file',
+      'Clear input with two-step confirmation',
+    ],
+    howItWorks: [
+      'Type or paste your long text into the box.',
+      'Adjust the max characters per chunk if you want shorter or longer tweets.',
+      'Your numbered thread appears instantly — copy the whole thread or grab chunks one by one.',
+    ],
+    deviceNote: 'Runs entirely on this device. Your text is never uploaded or processed on any server.',
+  },
+  {
     id: 'underline-style-gen',
     name: 'Fancy Underline Generator',
     category: 'design',
