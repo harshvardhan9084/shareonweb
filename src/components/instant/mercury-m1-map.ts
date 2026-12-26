@@ -5,6 +5,7 @@ import type React from 'react'
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'caesar-cipher': CaesarCipherTool,
   'camel-case-convert': CamelCaseConvertTool,
+  'char-code-convert': CharCodeConvertTool,
   'charset-counter': CharsetCounterTool,
   'checklist-maker': ChecklistMakerTool,
   'churn-calc': ChurnCalcTool,
