@@ -34,6 +34,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'png-chunk-viewer': PngChunkViewerTool,
   'po-maker': PoMakerTool,
   'polaroid-frame': PolaroidFrameTool,
+  'pomodoro-timer': PomodoroTimerTool,
   'power-calc': PowerCalcTool,
   'pregnancy-due': PregnancyDueTool,
   'pricing-tier-maker': PricingTierMakerTool,
