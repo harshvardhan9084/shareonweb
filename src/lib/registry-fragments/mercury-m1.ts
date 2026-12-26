@@ -4,6 +4,40 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'text-joiner',
+    name: 'Text Joiner',
+    category: 'text',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Join lines with a comma, space, pipe, or your own custom delimiter.',
+    description: 'I turn a list of lines into a single string joined by any delimiter you choose — comma, space, pipe, or something custom. I add the delimiter between every line and strip out blank lines so you get a clean result. You can copy the joined text to your clipboard or download it as a .txt file. Everything runs entirely in this tab — your text never leaves your device.',
+    icon: 'case-sensitive',
+    intents: [
+      'join lines with comma',
+      'join text with delimiter',
+      'combine lines into one string',
+      'merge lines with separator',
+      'join list into csv',
+      'join lines with pipe',
+      'join text with space',
+      'concatenate lines with custom delimiter',
+    ],
+    features: [
+      'Comma, space, and pipe presets',
+      'Custom delimiter input',
+      'Live result as you type',
+      'Copy result to clipboard',
+      'Download result as .txt file',
+      'Skips empty lines automatically',
+    ],
+    howItWorks: [
+      'Type or paste your lines into the textarea.',
+      'Pick a delimiter preset or type your own.',
+      'Copy or download the joined result.',
+    ],
+    deviceNote: 'Runs entirely in this tab with plain browser APIs. Your text is never sent anywhere.',
+  },
+  {
     id: 'text-repeat',
     name: 'Text Repeater',
     category: 'text',
