@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'resume-bullets': ResumeBulletsTool,
+  'ring-size-convert': RingSizeConvertTool,
   'rotate-image': RotateImageTool,
   'safe-area-preview': SafeAreaPreviewTool,
   'screen-dpi': ScreenDpiTool,
