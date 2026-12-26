@@ -7,6 +7,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'crop-image': CropImageTool,
   'csp-builder': CspBuilderTool,
   'csv-dedupe': CsvDedupeTool,
+  'csv-to-jsonl': CsvToJsonlTool,
   'csv-to-sql': CsvToSqlTool,
   'data-transfer-time': DataTransferTimeTool,
   'date-to-timestamp': DateToTimestampTool,
