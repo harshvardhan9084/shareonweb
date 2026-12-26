@@ -16,6 +16,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'swot-builder': SwotBuilderTool,
   'tab-space-convert': TabSpaceConvertTool,
   'table-markdown': TableMarkdownTool,
+  'tailwind-palette-gen': TailwindPaletteGenTool,
   'tailwind-shorthand': TailwindShorthandTool,
   'tar-viewer': TarViewerTool,
   'tempo-tapper': TempoTapperTool,
