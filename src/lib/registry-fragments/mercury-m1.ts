@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'fade-in-out',
+    name: 'Audio Fader',
+    category: 'audio',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Add smooth fade-in and fade-out curves to any WAV file, right in your browser.',
+    description: 'I apply a gentle fade-in and fade-out to your WAV audio, completely on this device. You control the fade durations with simple sliders, and I show you the exact waveform so you can preview the shape before you export. Everything happens in your tab — your audio never leaves your machine. The result is a new WAV file you can download instantly.',
+    icon: 'audiolines',
+    intents: [
+      'add fade in fade out to wav',
+      'wav fader tool',
+      'audio fade in out online',
+      'fade wav file',
+      'apply fade curve to audio',
+      'wav audio fader',
+      'fade in fade out audio file',
+      'wav fade editor',
+      'audio fader tool',
+      'fade wav online',
+    ],
+    features: [
+      'Fade-in duration slider (0–5s)',
+      'Fade-out duration slider (0–5s)',
+      'Live waveform preview with fade zones',
+      'Exports a clean WAV file',
+      '100% on-device processing',
+      'No uploads or servers',
+    ],
+    howItWorks: [
+      'Drop in a WAV file — I read it locally.',
+      'Set your fade-in and fade-out durations.',
+      'Preview the waveform and download your faded audio.',
+    ],
+    deviceNote: 'This tool runs entirely in your browser. Your audio file never leaves this tab.',
+  },
+  {
     id: 'fancy-text-generator',
     name: 'Fancy Text Generator',
     category: 'text',
