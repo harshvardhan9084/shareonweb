@@ -45,7 +45,7 @@ const BANK_PREFIXES: Record<string, string> = {
   JAKA: 'Jammu & Kashmir Bank',
   JSFB: 'Jana Small Finance Bank',
   KARB: 'Karnataka Bank',
-  KK BK: 'Kotak Mahindra Bank',
+  KKBK: 'Kotak Mahindra Bank',
   KVBL: 'Karur Vysya Bank',
   LAVB: 'Laxmi Vilas Bank',
   MAHB: 'Bank of Maharashtra',
