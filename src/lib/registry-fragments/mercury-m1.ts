@@ -4,6 +4,40 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'rd-calc',
+    name: 'RD Calculator',
+    category: 'calculators',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Calculate recurring deposit maturity value with a full month-by-month schedule.',
+    description: 'I calculate the maturity value of a recurring deposit based on your monthly installment, annual interest rate, and tenure. I show a complete schedule so you can see exactly how your money grows month by month. The math uses standard RD compounding formulas with monthly compounding, and runs entirely in your browser. Nothing is sent to any server — your inputs never leave this tab.',
+    icon: 'receipt-indian-rupee',
+    intents: [
+      'recurring deposit calculator',
+      'RD maturity value calculator',
+      'monthly deposit interest calculator',
+      'RD interest rate calculator',
+      'recurring deposit schedule',
+      'RD calculator India',
+      'monthly investment maturity calculator',
+      'RD amount calculator',
+    ],
+    features: [
+      'Monthly installment input with sensible default',
+      'Annual interest rate slider (1–15%)',
+      'Tenure slider from 6 to 120 months',
+      'Live maturity value and total interest',
+      'Full month-by-month growth schedule',
+      'Copy or download the schedule as CSV',
+    ],
+    howItWorks: [
+      'Enter your monthly deposit amount, interest rate, and tenure.',
+      'I compute the maturity value using monthly compounding and display the full schedule.',
+      'Copy the summary or download the complete schedule as a CSV file.',
+    ],
+    deviceNote: 'This tool runs entirely on your device. No data is sent to any server.',
+  },
+  {
     id: 'recipe-card',
     name: 'Recipe Card Maker',
     category: 'documents',
