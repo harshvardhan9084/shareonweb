@@ -27,6 +27,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'cash-runway': CashRunwayTool,
   'char-code-convert': CharCodeConvertTool,
   'charset-counter': CharsetCounterTool,
+  'checkdigit-calculator': CheckdigitCalculatorTool,
   'checklist-maker': ChecklistMakerTool,
   'churn-calc': ChurnCalcTool,
   'cleaning-schedule': CleaningScheduleTool,
