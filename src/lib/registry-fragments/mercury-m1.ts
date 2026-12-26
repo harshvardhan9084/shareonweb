@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'screen-dpi',
+    name: 'PPI Calculator',
+    category: 'calculators',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Pixels per inch from your display\'s resolution and diagonal size, instantly.',
+    description: 'I calculate the pixel density of any screen from its resolution (width × height) and diagonal size in inches. I also show the aspect ratio and total megapixels. All math happens right here in your browser using simple geometry — no images are uploaded and nothing leaves this tab. Just enter your numbers and the result updates live.',
+    icon: 'monitor',
+    intents: [
+      'ppi calculator',
+      'pixels per inch',
+      'calculate screen density',
+      'dpi from resolution',
+      'pixel density calculator',
+      'screen ppi',
+      'display pixel density',
+      'how many ppi is my monitor',
+      'calculate dpi screen',
+      'pixel density from diagonal',
+    ],
+    features: [
+      'Live PPI result as you type',
+      'Shows aspect ratio automatically',
+      'Total megapixel count',
+      'Copy result to clipboard',
+      'Export result as a text file',
+      'All calculation stays on this device',
+    ],
+    howItWorks: [
+      'Enter your screen\'s resolution and diagonal size in inches.',
+      'I compute PPI using the Pythagorean theorem to get the diagonal pixel count, then divide by the diagonal inches.',
+      'Review the live results — PPI, aspect ratio, and megapixels — and copy or download them.',
+    ],
+    deviceNote: 'Runs entirely on this device. No data leaves your browser.',
+  },
+  {
     id: 'secret-splitter',
     name: 'Secret Splitter',
     category: 'security',
