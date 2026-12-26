@@ -50,6 +50,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'cover-letter-builder': CoverLetterBuilderTool,
   'crc32-calc': Crc32CalcTool,
   'crop-image': CropImageTool,
+  'crop-safe-zones': CropSafeZonesTool,
   'csp-builder': CspBuilderTool,
   'css-minifier': CssMinifierTool,
   'csv-cleaner': CsvCleanerTool,
