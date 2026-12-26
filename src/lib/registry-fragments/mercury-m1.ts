@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'a11y-color-pairs',
+    name: 'A11y Color Pairs',
+    category: 'design',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Find accessible text colors for your brand background automatically.',
+    description: 'I analyze your brand background color and generate a set of accessible text colors that meet WCAG 2.1 contrast guidelines. I check both normal text (AA 4.5:1) and large text (AA 3:1) thresholds, showing you which shades work for each use case. You can adjust your background color with a picker or a hex input, and I\'ll instantly show you the best dark and light text options with their contrast ratios. Everything runs on this device in your browser, so none of your colors are ever sent anywhere. I also let you copy each color with one click or download the full list as a JSON file.',
+    icon: 'zap',
+    intents: [
+      'accessible text color finder',
+      'wcag contrast text colors',
+      'brand background text color',
+      'accessible color pair generator',
+      'contrast ratio text color',
+      'aa compliant text colors',
+      'text color for background',
+      'accessible brand colors',
+      'color contrast checker text',
+      'find readable text color',
+    ],
+    features: [
+      'Background color picker with hex input',
+      'Auto-generates accessible dark text colors',
+      'Auto-generates accessible light text colors',
+      'Shows WCAG AA and AAA compliance badges',
+      'Live contrast ratio for each suggestion',
+      'One-click copy for any color',
+      'Download all suggestions as JSON',
+    ],
+    howItWorks: [
+      'Pick your brand background color using the color picker or type a hex value.',
+      'I calculate contrast ratios for dark and light text candidates against your background.',
+      'Review the accessible colors, copy any of them, or download the full list.',
+    ],
+    deviceNote: 'Runs entirely on this device. Your colors never leave your browser.',
+  },
+  {
     id: 'ascii-table',
     name: 'ASCII Table',
     category: 'converters',
