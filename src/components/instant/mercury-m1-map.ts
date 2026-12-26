@@ -29,6 +29,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'color-harmonies': ColorHarmoniesTool,
   'color-mixer': ColorMixerTool,
   'column-extractor': ColumnExtractorTool,
+  'column-merger': ColumnMergerTool,
   'column-reorderer': ColumnReordererTool,
   'comment-stripper': CommentStripperTool,
   'compound-interest': CompoundInterestTool,
