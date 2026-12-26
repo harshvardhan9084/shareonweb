@@ -1,0 +1,319 @@
+'use client'
+
+// Gitignore Generator — builds a .gitignore file by combining rules for
+// common languages and tool stacks. All rule data is embedded in this
+// component, so the whole thing runs in your browser with no network calls.
+
+import { useMemo, useState } from 'react'
+import { Copy, Download, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
+import { Label } from '@/components/ui/label'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { useToolSettings } from '@/hooks/use-tool-settings'
+
+type StackKey = 'node' | 'python' | 'macos' | 'windows' | 'linux' | 'jetbrains' | 'visualstudio' | 'vim'
+
+const STACKS: Record<StackKey, { label: string; rules: string[] }> = {
+  node: {
+    label: 'Node.js',
+    rules: [
+      'node_modules/',
+      'npm-debug.log*',
+      'yarn-debug.log*',
+      'yarn-error.log*',
+      'pnpm-debug.log*',
+      '.npm/',
+      '.yarn/',
+      '.pnp.*',
+      'coverage/',
+      '.nyc_output/',
+      '.vite/',
+      '.next/',
+      'out/',
+      'dist/',
+      'build/',
+      '*.tsbuildinfo',
+      '.env',
+      '.env.*',
+      '!.env.example',
+    ],
+  },
+  python: {
+    label: 'Python',
+    rules: [
+      '__pycache__/',
+      '*.py[cod]',
+      '*$py.class',
+      '.Python',
+      'build/',
+      'develop-eggs/',
+      'dist/',
+      'downloads/',
+      'eggs/',
+      '.eggs/',
+      'lib/',
+      'lib64/',
+      'parts/',
+      'sdist/',
+      'var/',
+      'wheels/',
+      '.venv/',
+      'venv/',
+      'env/',
+      '.env/',
+      '.tox/',
+      '.pytest_cache/',
+      '.mypy_cache/',
+      '.ruff_cache/',
+      '.coverage',
+      'htmlcov/',
+      '.ipynb_checkpoints/',
+    ],
+  },
+  macos: {
+    label: 'macOS',
+    rules: [
+      '.DS_Store',
+      '.AppleDouble',
+      '.LSOverride',
+      '._*',
+      '.DocumentRevisions-V100/',
+      '.fseventsd/',
+      '.Spotlight-V100/',
+      '.TemporaryItems/',
+      '.Trashes/',
+      '.VolumeIcon.icns',
+      '.com.apple.timemachine.donotpresent',
+    ],
+  },
+  windows: {
+    label: 'Windows',
+    rules: [
+      'Thumbs.db',
+      'ehthumbs.db',
+      'ehthumbs_vista.db',
+      'Desktop.ini',
+      '$RECYCLE.BIN/',
+      '*.lnk',
+    ],
+  },
+  linux: {
+    label: 'Linux',
+    rules: [
+      '*.o',
+      '*.a',
+      '*.so',
+      '*.ko',
+      '*.mod',
+      '*.mod.c',
+      '*.symvers',
+      '*.order',
+      '.cache/',
+      '.local/',
+      '.config/',
+      '.bash_history',
+      '.bash_logout',
+      '.bash_profile',
+      '.bashrc',
+      '.zshrc',
+      '.zhistory',
+      '.zlogout',
+      '.zprofile',
+      '.zshenv',
+      '.zsh_history',
+    ],
+  },
+  jetbrains: {
+    label: 'JetBrains',
+    rules: [
+      '.idea/',
+      '*.iml',
+      '*.ipr',
+      '*.iws',
+      '.idea_modules/',
+      'atlassian-ide-plugin.xml',
+      'com_crashlytics_export_strings.xml',
+      'crashlytics.properties',
+      'local.properties',
+      'captures/',
+      '.gradle/',
+      'build/',
+      '.kotlin/',
+    ],
+  },
+  visualstudio: {
+    label: 'Visual Studio',
+    rules: [
+      '.vs/',
+      'bin/',
+      'obj/',
+      '*.user',
+      '*.suo',
+      '*.userosscache',
+      '*.sln.docstates',
+      '*.userprefs',
+      '*.pidb',
+      '*.booproj',
+      '*.svclog',
+      '*.pdb',
+      '*.dll',
+      '*.exe',
+      '*.dll.config',
+      '*.exe.config',
+      '*.cache',
+      '*.csproj.user',
+      '*.vcxproj.user',
+      '*.vcxproj.filters',
+      '*.filters',
+      '*.publish',
+      '*.publishsettings',
+      '*.pubxml',
+      '*.pubxml.user',
+      '*.lastbuildstate',
+      '*.tlog',
+      '*.ilk',
+      '*.meta',
+      '*.obj',
+      '*.iobj',
+      '*.ipdb',
+      '*.pgc',
+      '*.pgd',
+      '*.rsp',
+      '*.sbr',
+      '*.sdf',
+      '*.opensdf',
+      '*.opendb',
+      '*.bsc',
+      '*.ncb',
+      '*.log',
+      '*.tlb',
+      '*.tli',
+      '*.tlh',
+      '*.tmp',
+      '*.temp',
+      '*.vsidx',
+      '*.vscode',
+      '.vscode/',
+      '*.code-workspace',
+      '*.local',
+    ],
+  },
+  vim: {
+    label: 'Vim',
+    rules: [
+      '*.swp',
+      '*.swo',
+      '*.swn',
+      '*~',
+      '.netrwhist',
+      '.viminfo',
+      '.nviminfo',
+      '.gvimrc',
+      '.vimrc',
+      '.exrc',
+      '.vim/',
+      '.nvim/',
+      'tags',
+      'tags-*',
+      '*.tmp',
+      '*.bak',
+    ],
+  },
+}
+
+export function GitignoreGeneratorTool() {
+  const settings = useToolSettings<Record<StackKey, boolean>>('gitignore-generator-settings-v1', {
+    node: true,
+    python: false,
+    macos: true,
+    windows: false,
+    linux: false,
+    jetbrains: false,
+    visualstudio: false,
+    vim: false,
+  })
+
+  const [selected, setSelected] = useState<Record<StackKey, boolean>>(settings)
+
+  const toggle = (key: StackKey) => {
+    setSelected((prev) => ({ ...prev, [key]: !prev[key] }))
+  }
+
+  const result = useMemo(() => {
+    const lines: string[] = ['# .gitignore generated by ShareOnWeb']
+    for (const key of Object.keys(STACKS) as StackKey[]) {
+      if (selected[key]) {
+        lines.push('', `# --- ${STACKS[key].label} ---`)
+        lines.push(...STACKS[key].rules)
+      }
+    }
+    return lines.join('\n') + '\n'
+  }, [selected])
+
+  const hasSelection = Object.values(selected).some(Boolean)
+
+  const copyResult = () => {
+    if (!hasSelection) {
+      toast.error('Select at least one stack first.')
+      return
+    }
+    copyWithFeedback(result)
+  }
+
+  const downloadResult = () => {
+    if (!hasSelection) {
+      toast.error('Select at least one stack first.')
+      return
+    }
+    downloadBlob(new Blob([result], { type: 'text/plain' }), safeFilename('.gitignore'))
+  }
+
+  const clearAll = () => {
+    const cleared = Object.keys(STACKS).reduce((acc, key) => {
+      acc[key as StackKey] = false
+      return acc
+    }, {} as Record<StackKey, boolean>)
+    setSelected(cleared)
+  }
+
+  return (
+    <div className="space-y-4">
+      <PrivacyStrip detail="Everything runs in this tab. Nothing is sent anywhere." />
+      <div className="space-y-2">
+        <Label className="text-base font-medium">Select stacks</Label>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {(Object.keys(STACKS) as StackKey[]).map((key) => (
+            <div key={key} className="flex items-center justify-between rounded-md border border-border px-3 py-2">
+              <Label htmlFor={`stack-${key}`} className="text-sm cursor-pointer">{STACKS[key].label}</Label>
+              <Switch id={`stack-${key}`} checked={selected[key]} onCheckedChange={() => toggle(key)} />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Button onClick={copyResult} className="min-h-11 flex-1" disabled={!hasSelection}>
+          <Copy className="mr-2 h-4 w-4" /> Copy
+        </Button>
+        <Button onClick={downloadResult} variant="outline" className="min-h-11 flex-1" disabled={!hasSelection}>
+          <Download className="mr-2 h-4 w-4" /> Download
+        </Button>
+        <Button onClick={clearAll} variant="ghost" className="min-h-11">
+          <Trash2 className="mr-2 h-4 w-4" /> Clear
+        </Button>
+      </div>
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <Label htmlFor="preview" className="text-base font-medium">Preview</Label>
+        </div>
+        <textarea
+          id="preview"
+          readOnly
+          value={result}
+          className="min-h-48 w-full rounded-md border border-border bg-background p-3 font-mono text-sm"
+        />
+      </div>
+    </div>
+  )
+}

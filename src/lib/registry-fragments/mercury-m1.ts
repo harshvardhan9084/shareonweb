@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'gitignore-generator',
+    name: 'Gitignore Generator',
+    category: 'developer',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Generate a .gitignore file for your language and tool stack in seconds.',
+    description: 'I help you build a .gitignore file by combining rules for the languages and tools you use. Pick from common stacks like Node, Python, and macOS, then copy or download the result. Everything runs entirely in this tab using plain browser code, so your selections and the generated file never leave your device.',
+    icon: 'file-code',
+    intents: [
+      'gitignore generator',
+      'create gitignore file',
+      'gitignore for node',
+      'gitignore for python',
+      'gitignore for macos',
+      'gitignore for windows',
+      'gitignore template',
+      'gitignore rules',
+      'generate gitignore',
+      'gitignore for visual studio',
+    ],
+    features: [
+      'Choose from 8 common stacks: Node, Python, macOS, Windows, Linux, JetBrains, Visual Studio, Vim',
+      'Live preview updates instantly as you toggle stacks',
+      'Copy the full .gitignore to your clipboard with one click',
+      'Download as a .gitignore file with a safe filename',
+      'Sensible default rules for each stack, ready to use',
+      'Works fully offline — nothing leaves your device',
+    ],
+    howItWorks: [
+      'Toggle the stacks you use in your project',
+      'Review the generated rules in the live preview',
+      'Copy or download the .gitignore file',
+    ],
+    deviceNote: 'This tool runs entirely on your device. Your selections and the generated file never leave your browser.',
+  },
+  {
     id: 'gop-calc',
     name: 'GOP Calculator',
     category: 'video',
