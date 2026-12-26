@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'resume-bullets',
+    name: 'Resume Bullet Tuner',
+    category: 'business',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Rewrite plain resume bullets into action-verb + metric structure, right in your browser.',
+    description: 'I turn your flat resume bullets into strong, action-verb-led statements with measurable impact. Paste each bullet, and I\'ll detect the leading verb, suggest a stronger synonym, and append a metric placeholder you can fill with your real numbers. I also flag weak words like \'responsible for\' and offer instant copy or download of your polished list. Everything runs entirely on this device, so your resume never leaves your browser.',
+    icon: 'clipboard-list',
+    intents: [
+      'resume bullet rewrite',
+      'action verb resume bullets',
+      'metric resume bullets',
+      'improve resume bullet points',
+      'resume bullet generator',
+      'strong resume bullet examples',
+      'resume action words',
+      'quantify resume achievements',
+      'resume bullet tuner',
+      'professional resume bullet phrasing',
+      'rewrite resume bullet points',
+    ],
+    features: [
+      'Paste multiple bullets at once, one per line',
+      'Auto-detects the leading action verb in each bullet',
+      'Suggests stronger synonyms for weak verbs like \'helped\' or \'worked\'',
+      'Flags passive phrases and \'responsible for\' openers',
+      'Appends a [metric] placeholder to each bullet for real numbers',
+      'Copy all polished bullets or download them as a .txt file',
+    ],
+    howItWorks: [
+      'Paste your raw resume bullets, one per line, into the text area.',
+      'Click \'Tune Bullets\' — I rewrite each line with a strong action verb and a metric placeholder.',
+      'Review the results, copy them all, or download as a text file.',
+    ],
+    deviceNote: 'This runs 100% on your device. No resume data is ever transmitted or stored on a server.',
+  },
+  {
     id: 'screen-dpi',
     name: 'PPI Calculator',
     category: 'calculators',
