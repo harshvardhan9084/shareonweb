@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'log-to-json',
+    name: 'Log to JSON',
+    category: 'data',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Parse common log formats (Apache, Nginx, JSON, key=value) into structured JSON lines.',
+    description: 'I turn messy log lines into clean JSON objects you can filter, sort, or load into a database. I detect several common formats automatically — Apache/Nginx combined logs, key=value pairs, and JSON lines — and normalize each line into a structured record. Everything runs right here in your browser tab; your logs never leave your device. Paste a block of logs, pick a format if you like, and I\'ll show the parsed result live. You can copy the JSON or download it as a file.',
+    icon: 'file-json',
+    intents: [
+      'parse logs to json',
+      'log to json converter',
+      'apache log to json',
+      'nginx log to json',
+      'convert log file to json',
+      'log parser online',
+      'structured logs from text',
+      'key value log to json',
+      'jsonl from logs',
+      'log lines to objects',
+    ],
+    features: [
+      'Auto-detect Apache/Nginx combined format',
+      'Auto-detect key=value and JSON lines',
+      'Live preview as you type',
+      'Copy result with one click',
+      'Download as .json file',
+      'Clear input with two-step confirm',
+    ],
+    howItWorks: [
+      'Paste or type your log lines into the textarea.',
+      'Pick a format (Auto, Apache, key=value, JSON) — or let me guess.',
+      'Review the live JSON preview, then copy or download it.',
+    ],
+    deviceNote: 'Runs 100% on this device. Your log data is never transmitted anywhere.',
+  },
+  {
     id: 'luhn-validator',
     name: 'Luhn Validator',
     category: 'security',
