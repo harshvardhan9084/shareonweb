@@ -13,6 +13,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tip-calculator': TipCalculatorTool,
   'title-case': TitleCaseTool,
   'toml-converter': TomlConverterTool,
+  'tone-generator': ToneGeneratorTool,
   'transparent-png-maker': TransparentPngMakerTool,
   'travel-checklist': TravelChecklistTool,
   'tuning-fork': TuningForkTool,
