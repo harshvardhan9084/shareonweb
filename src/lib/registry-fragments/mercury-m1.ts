@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'json-to-go',
+    name: 'JSON to Go',
+    category: 'converters',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Turn any JSON sample into ready-to-paste Go struct definitions.',
+    description: 'I read a JSON sample you paste in and generate matching Go structs with proper field types, tags, and nesting. The conversion happens instantly in your browser, so your data never leaves this device. I handle objects, arrays, strings, numbers, booleans, and nulls, and I keep nested structures faithful to the original. You can copy the generated code or download it as a .go file.',
+    icon: 'braces',
+    intents: [
+      'json to go struct',
+      'generate go struct from json',
+      'json to golang',
+      'go struct generator',
+      'json to go types',
+      'create go struct from json',
+      'json to go converter',
+      'go struct from json sample',
+      'json to go code',
+      'generate golang struct from json',
+    ],
+    features: [
+      'Live conversion as you type',
+      'Handles nested objects and arrays',
+      'Correct Go types for JSON values',
+      'JSON tags on every field',
+      'Copy or download generated code',
+      'Error toast for invalid input',
+    ],
+    howItWorks: [
+      'Paste your JSON sample into the text area.',
+      'The Go struct definitions appear instantly on the right.',
+      'Copy the code or download it as a .go file.',
+    ],
+    deviceNote: 'Runs entirely on this device. Your JSON is never sent anywhere.',
+  },
+  {
     id: 'json-validator',
     name: 'JSON Validator',
     category: 'data',
