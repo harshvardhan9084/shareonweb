@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-dither': ImageDitherTool,
+  'image-pad-square': ImagePadSquareTool,
   'image-sharpen': ImageSharpenTool,
   'image-split-grid': ImageSplitGridTool,
   'image-tilt-shift': ImageTiltShiftTool,
