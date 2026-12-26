@@ -33,6 +33,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-page-rotate': PdfPageRotateTool,
   'pdf-page-size-info': PdfPageSizeInfoTool,
   'pdf-split-every-n': PdfSplitEveryNTool,
+  'pdf-stamp-image': PdfStampImageTool,
   'pdf-thumbnail-grid': PdfThumbnailGridTool,
   'pdf-watermark-text': PdfWatermarkTextTool,
   'pem-inspector': PemInspectorTool,
