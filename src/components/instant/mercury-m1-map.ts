@@ -60,6 +60,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'fancy-text-generator': FancyTextGeneratorTool,
   'favicon-maker': FaviconMakerTool,
   'fd-calc': FdCalcTool,
+  'fencing-cost': FencingCostTool,
   'file-entropy-view': FileEntropyViewTool,
   'file-size-estimate': FileSizeEstimateTool,
   'filter-tracker': FilterTrackerTool,
