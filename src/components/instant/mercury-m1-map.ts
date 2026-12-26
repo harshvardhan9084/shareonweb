@@ -123,6 +123,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'html-to-jsx': HtmlToJsxTool,
   'http-status-codes': HttpStatusCodesTool,
   'hue-rotate': HueRotateTool,
+  'iban-validator': IbanValidatorTool,
   'ics-viewer': IcsViewerTool,
   'ifsc-validator': IfscValidatorTool,
   'image-auto-levels': ImageAutoLevelsTool,
