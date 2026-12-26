@@ -48,6 +48,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'shadow-generator': ShadowGeneratorTool,
   'shoe-size-convert': ShoeSizeConvertTool,
   'signature-block': SignatureBlockTool,
+  'silence-trimmer': SilenceTrimmerTool,
   'simple-interest': SimpleInterestTool,
   'sleep-cycle-calc': SleepCycleCalcTool,
   'slugify': SlugifyTool,
