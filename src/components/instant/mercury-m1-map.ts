@@ -155,6 +155,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'html-escape': HtmlEscapeTool,
   'html-minifier': HtmlMinifierTool,
   'html-preview': HtmlPreviewTool,
+  'html-table-to-csv': HtmlTableToCsvTool,
   'html-to-jsx': HtmlToJsxTool,
   'http-status-codes': HttpStatusCodesTool,
   'hue-rotate': HueRotateTool,
