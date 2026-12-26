@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'inflation-calc',
+    name: 'Inflation Calculator',
+    category: 'calculators',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'See what your money is really worth across any years at your chosen inflation rate.',
+    description: 'I turn a past or future amount into today\'s real value using a compound inflation rate you control. Pick a start year and an end year, enter an amount, and I\'ll show you the adjusted figure instantly. The math is simple compounding — the same formula economists use for purchasing power. Everything runs entirely in this tab, so your numbers never leave your device.',
+    icon: 'landmark',
+    intents: [
+      'inflation calculator',
+      'real value of money',
+      'purchasing power calculator',
+      'future value with inflation',
+      'inflation adjusted amount',
+      'money worth over time',
+      'inflation rate calculator',
+      'historical value of money',
+      'inflation effect on savings',
+      'inflation formula',
+    ],
+    features: [
+      'Start and end year pickers',
+      'Custom inflation rate slider',
+      'Live adjusted amount result',
+      'Copy result to clipboard',
+      'Download result as text file',
+      'Runs fully on-device',
+    ],
+    howItWorks: [
+      'Enter an amount and choose a start year and end year.',
+      'Set your expected or historical inflation rate with the slider.',
+      'See the real value instantly, then copy or download it.',
+    ],
+    deviceNote: 'This tool runs entirely on your device. No data is sent anywhere — the math happens right in your browser.',
+  },
+  {
     id: 'insurance-list',
     name: 'Insurance Tracker',
     category: 'everyday',
