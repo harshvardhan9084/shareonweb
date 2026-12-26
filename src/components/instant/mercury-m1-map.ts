@@ -14,6 +14,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'srt-to-vtt': SrtToVttTool,
   'standup-notes': StandupNotesTool,
   'stereo-test': StereoTestTool,
+  'stl-viewer': StlViewerTool,
   'string-escaper': StringEscaperTool,
   'study-timer': StudyTimerTool,
   'subnet-calculator': SubnetCalculatorTool,
