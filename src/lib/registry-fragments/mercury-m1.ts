@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'brand-color-set',
+    name: 'Brand Color Set',
+    category: 'design',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Generate a full hover/active/disabled color set from one brand color.',
+    description: 'I take a single brand color and build a complete interaction color set around it — base, hover, active, and disabled states. The hover and active shades are derived by mixing your brand color with white or black, while the disabled state is a muted gray. Everything runs on this device, so your color stays private. You can copy any shade or download the whole set as JSON.',
+    icon: 'palette',
+    intents: [
+      'brand color set generator',
+      'hover color from brand color',
+      'active state color generator',
+      'disabled button color',
+      'color shades from one color',
+      'interaction color palette',
+      'ui color states from brand',
+      'css color variables generator',
+      'tailwind color shades',
+      'design system color set',
+    ],
+    features: [
+      'Enter any hex color',
+      'Live preview of all four states',
+      'Copy individual hex values',
+      'Download full set as JSON',
+      'Sensible defaults included',
+      'Runs 100% on this device',
+    ],
+    howItWorks: [
+      'Type or paste your brand color as a hex value.',
+      'The tool computes hover, active, and disabled shades instantly.',
+      'Copy any color or download the whole set as JSON.',
+    ],
+    deviceNote: 'All color math happens in this tab using the browser\'s built-in APIs. No data leaves your device.',
+  },
+  {
     id: 'caesar-cipher',
     name: 'Caesar Cipher',
     category: 'security',
