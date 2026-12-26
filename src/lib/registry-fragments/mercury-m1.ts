@@ -4,6 +4,41 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'image-color-replace',
+    name: 'Color Replacer',
+    category: 'images',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Swap one color for another across an image with a tolerance slider for precise control.',
+    description: 'I built this tool to let you replace a specific color in an image with another color, all in your browser. You drop in an image, pick the source color to replace, choose the target color, and adjust the tolerance to control how closely colors must match. The preview updates live so you can see the effect immediately. Everything runs on this device using the Canvas API — no image data ever leaves your tab. When you are happy with the result, download the processed image as a PNG.',
+    icon: 'paint-roller',
+    intents: [
+      'replace color in image',
+      'change color in photo',
+      'swap colors in picture',
+      'color replacement tool',
+      'recapture image color',
+      'change shirt color in photo',
+      'replace background color',
+      'hue swap online',
+      'color changer for images',
+    ],
+    features: [
+      'Drop an image to start',
+      'Pick source and target colors via color pickers',
+      'Tolerance slider for precise matching',
+      'Live preview of the result',
+      'Download the processed image as PNG',
+      'Works entirely on your device',
+    ],
+    howItWorks: [
+      'Drop an image onto the canvas.',
+      'Pick the color to replace and the new color, then adjust tolerance.',
+      'Preview the result and download it as a PNG.',
+    ],
+    deviceNote: 'Runs entirely on this device using the Canvas API. Your image never leaves your browser.',
+  },
+  {
     id: 'image-crop-circle',
     name: 'Circle Crop',
     category: 'images',
