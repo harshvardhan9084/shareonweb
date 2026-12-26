@@ -24,4 +24,5 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'xor-cipher': XorCipherTool,
   'xss-escape': XssEscapeTool,
   'yaml-formatter': YamlFormatterTool,
+  'zalgo-text': ZalgoTextTool,
 }
