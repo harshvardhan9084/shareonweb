@@ -613,6 +613,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'inflation-calc': InflationCalcTool,
   'ini-parser': IniParserTool,
   'insurance-list': InsuranceListTool,
+  'interval-trainer': IntervalTrainerTool,
   'interview-prep': InterviewPrepTool,
   'invisible-chars-reveal': InvisibleCharsRevealTool,
   'invoice-maker': InvoiceMakerTool,
