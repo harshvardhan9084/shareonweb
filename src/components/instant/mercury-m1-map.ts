@@ -21,6 +21,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pattern-tile-maker': PatternTileMakerTool,
   'pdf-a4-normalize': PdfA4NormalizeTool,
   'pdf-booklet': PdfBookletTool,
+  'pdf-crop-margins': PdfCropMarginsTool,
   'pdf-grayscale': PdfGrayscaleTool,
   'pdf-invert-colors': PdfInvertColorsTool,
   'pdf-merge-interleave': PdfMergeInterleaveTool,
