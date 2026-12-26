@@ -3,6 +3,7 @@ import type React from 'react'
 // Mercury batch m1 component map — spread into instant-tool-map.ts.
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
+  'pdf-booklet': PdfBookletTool,
   'pdf-metadata-view': PdfMetadataViewTool,
   'pdf-outline-view': PdfOutlineViewTool,
   'pdf-page-extract': PdfPageExtractTool,
