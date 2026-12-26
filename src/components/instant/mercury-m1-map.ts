@@ -78,6 +78,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'header-normalizer': HeaderNormalizerTool,
   'hex-dump': HexDumpTool,
   'histogram-viewer': HistogramViewerTool,
+  'hmac-generator': HmacGeneratorTool,
   'home-maintenance': HomeMaintenanceTool,
   'html-escape': HtmlEscapeTool,
   'html-preview': HtmlPreviewTool,
