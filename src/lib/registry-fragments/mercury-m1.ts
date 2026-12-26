@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'pro-con-list',
+    name: 'Pro/Con List',
+    category: 'documents',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Weigh decisions with weighted pros and cons and a scored verdict.',
+    description: 'This tool helps you think through a decision by listing pros and cons with weights that reflect how important each point is to you. I calculate a weighted score for each side and show which one comes out ahead, along with the margin. You can edit your list any time and the verdict updates live. Everything runs in this tab on your device—your data never leaves your browser.',
+    icon: 'zap',
+    intents: [
+      'pro con list',
+      'weighted pros and cons',
+      'decision making tool',
+      'compare pros and cons',
+      'weigh options',
+      'pro con analyzer',
+      'decision matrix',
+      'pros and cons with weights',
+      'weigh pros and cons',
+      'decision balance tool',
+    ],
+    features: [
+      'Add unlimited pros and cons',
+      'Weight each point from 1 to 5',
+      'Live weighted score and verdict',
+      'See margin between sides',
+      'Clear all items with two-step confirm',
+      'Copy or download your list',
+    ],
+    howItWorks: [
+      'Type your options and add pros and cons with weights.',
+      'Adjust weights to match how important each point feels.',
+      'Read your live verdict and download the list.',
+    ],
+    deviceNote: 'This runs entirely in your browser tab. No data is sent to any server—your list stays on your device.',
+  },
+  {
     id: 'project-estimate',
     name: 'Project Estimator',
     category: 'business',
