@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'gradient-builder',
+    name: 'CSS Gradient Builder',
+    category: 'design',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Compose linear or radial gradients with color stops and copy clean CSS.',
+    description: 'This tool lets me build CSS gradients visually — pick a type, add and reorder color stops, and tweak the angle or shape. The preview updates live as I make changes, so I always see exactly what the final gradient looks like. When I am happy with it, I copy the generated CSS rule or download it as a file. Everything runs entirely in this tab; no gradient data ever leaves my device. I built it to make gradient crafting fast and visual without opening a design app.',
+    icon: 'css-tools',
+    intents: [
+      'css gradient generator',
+      'linear gradient builder',
+      'radial gradient css',
+      'gradient color stops',
+      'css background gradient maker',
+      'create gradient online',
+      'gradient css code generator',
+      'two color gradient builder',
+      'multi color gradient css',
+      'gradient preview tool',
+    ],
+    features: [
+      'Linear and radial gradient types',
+      'Add, remove, and reorder color stops',
+      'Live preview that updates as you edit',
+      'Angle control for linear gradients',
+      'Shape and position controls for radial gradients',
+      'Copy CSS or download as a file',
+      'Stops with hex colors and percentage positions',
+    ],
+    howItWorks: [
+      'Choose a gradient type and configure the direction or shape.',
+      'Add color stops, pick colors, and set positions — the preview updates instantly.',
+      'Copy the generated CSS or download it as a text file.',
+    ],
+    deviceNote: 'Runs entirely in this tab using modern browser APIs. Nothing is uploaded or processed on a server.',
+  },
+  {
     id: 'grayscale-convert',
     name: 'Grayscale Converter',
     category: 'images',
