@@ -102,6 +102,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'interview-prep': InterviewPrepTool,
   'invoice-maker': InvoiceMakerTool,
   'ip-to-binary': IpToBinaryTool,
+  'isbn-check': IsbnCheckTool,
   'jpeg-quality-tune': JpegQualityTuneTool,
   'json-escape': JsonEscapeTool,
   'json-flatten': JsonFlattenTool,
