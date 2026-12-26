@@ -7,6 +7,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'regex-generator-simple': RegexGeneratorSimpleTool,
   'resume-bullets': ResumeBulletsTool,
   'ring-size-convert': RingSizeConvertTool,
+  'robots-txt-generator': RobotsTxtGeneratorTool,
   'rotate-image': RotateImageTool,
   'safe-area-preview': SafeAreaPreviewTool,
   'screen-dpi': ScreenDpiTool,
