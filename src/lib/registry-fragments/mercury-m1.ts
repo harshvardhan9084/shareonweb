@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'json-validator',
+    name: 'JSON Validator',
+    category: 'data',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Validate JSON with precise error line and column reporting.',
+    description: 'I check your JSON for syntax errors and show you exactly where the problem is. When something is wrong, I report the line and column so you can fix it fast. When it\'s valid, I confirm that and show a quick summary. Everything happens right in this tab — your data never leaves your device.',
+    icon: 'file-json',
+    intents: [
+      'validate json',
+      'json syntax checker',
+      'json error line column',
+      'check json valid',
+      'json parser debug',
+      'find json error',
+      'json lint',
+      'validate json online',
+      'json format check',
+      'json error finder',
+    ],
+    features: [
+      'Precise line and column error reporting',
+      'Live validation as you type',
+      'Clear valid/invalid status with summary',
+      'Copy error details to clipboard',
+      'Download error report as text file',
+      'Works fully offline in your browser',
+    ],
+    howItWorks: [
+      'Paste or type your JSON into the editor.',
+      'The validator checks it instantly and reports the exact line and column of any problem.',
+      'Fix the error or download the error report for later.',
+    ],
+    deviceNote: 'This runs entirely on your device in this tab. Your JSON is never uploaded anywhere.',
+  },
+  {
     id: 'keybindings-cheatsheet',
     name: 'Keybinding Cheat Maker',
     category: 'developer',
