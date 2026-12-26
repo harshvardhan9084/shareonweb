@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'clothes-size-convert',
+    name: 'Clothing Size Converter',
+    category: 'calculators',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Convert clothing sizes across US, UK, EU, and international standards with measurements.',
+    description: 'This tool converts clothing sizes between US, UK, EU, and international standards for tops, bottoms, and dresses. I built it to be a quick reference when shopping across different countries. You pick a garment type, enter your size in one system, and I show the equivalent sizes in all others. It also displays the approximate body measurements for the selected size. Everything runs entirely in this tab on your device.',
+    icon: 'zap',
+    intents: [
+      'clothing size converter',
+      'us to eu size conversion',
+      'uk to us size chart',
+      'international clothing sizes',
+      'dress size converter',
+      'jeans size conversion',
+      'top size conversion',
+      'convert size us to uk',
+      'clothes size chart',
+      'sizing conversion tool',
+    ],
+    features: [
+      'Supports tops, bottoms, and dresses',
+      'Converts between US, UK, EU, and international',
+      'Shows body measurements for each size',
+      'Live conversion as you type',
+      'Clear and simple interface',
+      'Works offline, on-device',
+    ],
+    howItWorks: [
+      'Select the garment type and your current size system',
+      'Enter your size number',
+      'Instantly see equivalents across all systems with measurements',
+    ],
+    deviceNote: 'This runs fully on your device in this tab. Your size data never leaves your browser.',
+  },
+  {
     id: 'color-mixer',
     name: 'Color Mixer',
     category: 'design',
