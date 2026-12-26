@@ -9,6 +9,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'reading-time': ReadingTimeTool,
   'recipe-card': RecipeCardTool,
   'regex-generator-simple': RegexGeneratorSimpleTool,
+  'resize-image': ResizeImageTool,
   'resume-bullets': ResumeBulletsTool,
   'ring-size-convert': RingSizeConvertTool,
   'robots-txt-generator': RobotsTxtGeneratorTool,
