@@ -4,6 +4,41 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'title-case',
+    name: 'Title Case',
+    category: 'text',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Turn headlines into AP-style title case with proper small-word handling.',
+    description: 'I convert your headlines into AP-style title case. I capitalize the major words and leave short conjunctions, prepositions, and articles lowercase unless they start or end the title. You can paste text directly or upload a .txt file, and I\'ll show you the result instantly. Everything runs on this device — your text never leaves your browser. You can copy the result or download it as a text file.',
+    icon: 'type',
+    intents: [
+      'title case converter',
+      'ap style title case',
+      'capitalize headline',
+      'title case generator',
+      'convert to title case',
+      'headline capitalization tool',
+      'title case ap style',
+      'capitalize words in sentence',
+      'title case online offline',
+    ],
+    features: [
+      'AP-style small word handling',
+      'Always capitalize first and last word',
+      'Live result as you type',
+      'Paste or upload .txt file',
+      'Copy result with one click',
+      'Download result as .txt file',
+    ],
+    howItWorks: [
+      'Type or paste your headline into the input box, or upload a .txt file.',
+      'I apply AP-style title case rules instantly and show the result below.',
+      'Copy the converted text or download it as a file.',
+    ],
+    deviceNote: 'Runs entirely in this tab using plain JavaScript. No text is sent anywhere.',
+  },
+  {
     id: 'travel-checklist',
     name: 'Travel Checklist',
     category: 'documents',
