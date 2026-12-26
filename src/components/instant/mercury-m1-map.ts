@@ -75,6 +75,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'gift-tracker': GiftTrackerTool,
   'gitignore-generator': GitignoreGeneratorTool,
   'glossary-builder': GlossaryBuilderTool,
+  'golden-ratio-calc': GoldenRatioCalcTool,
   'gop-calc': GopCalcTool,
   'gradient-builder': GradientBuilderTool,
   'gradient-image-maker': GradientImageMakerTool,
