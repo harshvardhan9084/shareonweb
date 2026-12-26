@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'image-vignette',
+    name: 'Vignette Effect',
+    category: 'images',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Add soft dark or colored vignette edges with adjustable intensity.',
+    description: 'Vignette Effect lets me darken or tint the edges of a photo to draw focus toward the center. I can choose between a classic dark vignette or a custom color, and I can adjust how strong the effect is. The result renders live on screen, so I see exactly what I\'ll get before downloading. Everything runs entirely in this tab using the Canvas API — no image ever leaves my device.',
+    icon: 'image',
+    intents: [
+      'vignette effect',
+      'add vignette to photo',
+      'dark edges photo effect',
+      'colored vignette',
+      'soft vignette filter',
+      'photo edge shadow',
+      'vignette overlay',
+      'camera vignette effect',
+      'instagram vignette style',
+      'focus center photo',
+    ],
+    features: [
+      'Live preview as you adjust',
+      'Dark or custom color vignette',
+      'Intensity slider from subtle to strong',
+      'Soft feathered edge transition',
+      'Works with common image formats',
+      'Download result as PNG',
+    ],
+    howItWorks: [
+      'Drop an image or paste from clipboard',
+      'Pick dark or custom color and set intensity',
+      'Download the vignette version as PNG',
+    ],
+    deviceNote: 'Runs entirely on this device with the Canvas API. Nothing is uploaded or shared.',
+  },
+  {
     id: 'inflation-calc',
     name: 'Inflation Calculator',
     category: 'calculators',
