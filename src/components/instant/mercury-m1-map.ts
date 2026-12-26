@@ -20,6 +20,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-wrap': TextWrapTool,
   'tile-calc': TileCalcTool,
   'timelapse-interval': TimelapseIntervalTool,
+  'timesheet-calc': TimesheetCalcTool,
   'timestamp-to-date': TimestampToDateTool,
   'tip-calculator': TipCalculatorTool,
   'title-case': TitleCaseTool,
