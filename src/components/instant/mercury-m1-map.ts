@@ -42,6 +42,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'crc32-calc': Crc32CalcTool,
   'crop-image': CropImageTool,
   'csp-builder': CspBuilderTool,
+  'css-minifier': CssMinifierTool,
   'csv-cleaner': CsvCleanerTool,
   'csv-dedupe': CsvDedupeTool,
   'csv-to-html-table': CsvToHtmlTableTool,
