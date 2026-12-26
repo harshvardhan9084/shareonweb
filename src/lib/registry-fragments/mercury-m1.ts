@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'url-query-parser',
+    name: 'URL Parser',
+    category: 'data',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Break any URL into scheme, host, path, and query parameters instantly.',
+    description: 'URL Parser splits any URL into its parts: scheme, host, port, path, and query parameters. I parse the query string into a clean key-value map so you can see every parameter at a glance. The result updates live as you type, and you can copy the full breakdown or download it as a JSON file. Everything runs right here in this tab, with no network calls or data leaving your device.',
+    icon: 'link-2',
+    intents: [
+      'parse url',
+      'url parts',
+      'query string parser',
+      'extract query parameters',
+      'split url into components',
+      'url breakdown tool',
+      'parse query string',
+      'url analyzer',
+      'get url host and path',
+      'decode url parameters',
+    ],
+    features: [
+      'Live parsing as you type',
+      'Shows scheme, host, port, path, and query',
+      'Query parameters in a clean key-value table',
+      'Copy the full breakdown to clipboard',
+      'Download result as a JSON file',
+      'Handles missing or malformed parts gracefully',
+    ],
+    howItWorks: [
+      'Type or paste a URL into the input field.',
+      'The tool parses it instantly using the browser\'s built-in URL API and displays every component.',
+      'Copy the breakdown or download it as JSON for later use.',
+    ],
+    deviceNote: 'Runs entirely on this device using the browser\'s native URL API. No data is sent anywhere.',
+  },
+  {
     id: 'user-agent-parser',
     name: 'User Agent Parser',
     category: 'developer',
