@@ -46,6 +46,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'decision-log': DecisionLogTool,
   'delay-time-calc': DelayTimeCalcTool,
   'device-mockup-frame': DeviceMockupFrameTool,
+  'dice-probability': DiceProbabilityTool,
   'diceware-generator': DicewareGeneratorTool,
   'discount-calc': DiscountCalcTool,
   'divider-style-gen': DividerStyleGenTool,
