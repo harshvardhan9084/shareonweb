@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'ip-to-binary': IpToBinaryTool,
+  'jpeg-quality-tune': JpegQualityTuneTool,
   'json-merge': JsonMergeTool,
   'json-path-query': JsonPathQueryTool,
   'json-to-dart': JsonToDartTool,
