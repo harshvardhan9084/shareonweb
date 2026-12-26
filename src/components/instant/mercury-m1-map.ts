@@ -39,6 +39,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'contact-sheet-maker': ContactSheetMakerTool,
   'conventional-commit': ConventionalCommitTool,
   'cover-letter-builder': CoverLetterBuilderTool,
+  'crc32-calc': Crc32CalcTool,
   'crop-image': CropImageTool,
   'csp-builder': CspBuilderTool,
   'csv-cleaner': CsvCleanerTool,
