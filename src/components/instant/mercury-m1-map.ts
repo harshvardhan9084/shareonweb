@@ -192,6 +192,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'ip-to-binary': IpToBinaryTool,
   'isbn-check': IsbnCheckTool,
   'jpeg-quality-tune': JpegQualityTuneTool,
+  'json-diff-keys': JsonDiffKeysTool,
   'json-escape': JsonEscapeTool,
   'json-flatten': JsonFlattenTool,
   'json-merge': JsonMergeTool,
