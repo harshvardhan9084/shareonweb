@@ -8,6 +8,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'array-sampler': ArraySamplerTool,
   'ascii-table': AsciiTableTool,
   'aspect-ratio-calc': AspectRatioCalcTool,
+  'bandwidth-convert': BandwidthConvertTool,
   'barcode-generator': BarcodeGeneratorTool,
   'before-after-joiner': BeforeAfterJoinerTool,
   'bill-reminder': BillReminderTool,
