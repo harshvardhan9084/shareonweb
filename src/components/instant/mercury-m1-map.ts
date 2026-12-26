@@ -33,6 +33,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'unix-path-convert': UnixPathConvertTool,
   'upc-check': UpcCheckTool,
   'upi-validator': UpiValidatorTool,
+  'upload-time': UploadTimeTool,
   'url-extractor': UrlExtractorTool,
   'url-params-builder': UrlParamsBuilderTool,
   'url-query-parser': UrlQueryParserTool,
