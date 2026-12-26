@@ -6,6 +6,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'caesar-cipher': CaesarCipherTool,
   'camel-case-convert': CamelCaseConvertTool,
   'charset-counter': CharsetCounterTool,
+  'churn-calc': ChurnCalcTool,
   'clothes-size-convert': ClothesSizeConvertTool,
   'color-blind-simulate': ColorBlindSimulateTool,
   'color-mixer': ColorMixerTool,
