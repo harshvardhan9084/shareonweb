@@ -58,6 +58,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'quote-maker': QuoteMakerTool,
   'radius-generator': RadiusGeneratorTool,
   'raffle-drawer': RaffleDrawerTool,
+  'random-seed': RandomSeedTool,
   'rd-calc': RdCalcTool,
   'reading-list': ReadingListTool,
   'reading-time': ReadingTimeTool,
