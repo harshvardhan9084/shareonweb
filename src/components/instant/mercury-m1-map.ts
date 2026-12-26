@@ -26,6 +26,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tuning-fork': TuningForkTool,
   'tv-size-compare': TvSizeCompareTool,
   'tweet-splitter': TweetSplitterTool,
+  'type-scale-gen': TypeScaleGenTool,
   'underline-style-gen': UnderlineStyleGenTool,
   'unit-angle': UnitAngleTool,
   'unit-area': UnitAreaTool,
