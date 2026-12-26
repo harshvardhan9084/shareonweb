@@ -7,6 +7,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'user-agent-parser': UserAgentParserTool,
   'var-name-switcher': VarNameSwitcherTool,
   'vcard-maker': VcardMakerTool,
+  'vcard-parser': VcardParserTool,
   'vcf-viewer': VcfViewerTool,
   'warranty-tracker': WarrantyTrackerTool,
   'watchlist-tracker': WatchlistTrackerTool,
