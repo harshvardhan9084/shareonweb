@@ -37,6 +37,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-to-bullet': TextToBulletTool,
   'text-transliterate': TextTransliterateTool,
   'text-truncate': TextTruncateTool,
+  'text-width-counter': TextWidthCounterTool,
   'text-wrap': TextWrapTool,
   'tile-calc': TileCalcTool,
   'timelapse-interval': TimelapseIntervalTool,
