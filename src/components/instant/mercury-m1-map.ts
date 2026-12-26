@@ -215,6 +215,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'json-to-typescript': JsonToTypescriptTool,
   'json-to-yaml': JsonToYamlTool,
   'json-validator': JsonValidatorTool,
+  'jsonl-to-csv': JsonlToCsvTool,
   'keybindings-cheatsheet': KeybindingsCheatsheetTool,
   'keyword-density': KeywordDensityTool,
   'kids-screen-time': KidsScreenTimeTool,
