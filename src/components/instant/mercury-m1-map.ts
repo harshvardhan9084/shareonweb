@@ -72,6 +72,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'device-mockup-frame': DeviceMockupFrameTool,
   'dice-probability': DiceProbabilityTool,
   'diceware-generator': DicewareGeneratorTool,
+  'dilution-calc': DilutionCalcTool,
   'discount-calc': DiscountCalcTool,
   'divider-style-gen': DividerStyleGenTool,
   'dotenv-template': DotenvTemplateTool,
