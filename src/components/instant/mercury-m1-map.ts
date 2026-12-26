@@ -75,6 +75,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'duration-formatter': DurationFormatterTool,
   'ean-check': EanCheckTool,
   'eisenhower-sorter': EisenhowerSorterTool,
+  'email-extractor': EmailExtractorTool,
   'emergency-card': EmergencyCardTool,
   'emi-calc': EmiCalcTool,
   'encoding-fixer': EncodingFixerTool,
