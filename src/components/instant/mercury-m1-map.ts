@@ -7,6 +7,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'duration-formatter': DurationFormatterTool,
   'eisenhower-sorter': EisenhowerSorterTool,
   'emergency-card': EmergencyCardTool,
+  'encoding-fixer': EncodingFixerTool,
   'env-file-editor': EnvFileEditorTool,
   'event-run-sheet': EventRunSheetTool,
   'exif-strip': ExifStripTool,
