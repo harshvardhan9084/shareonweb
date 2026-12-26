@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'json-merge',
+    name: 'JSON Merger',
+    category: 'data',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Deep-merge two JSON documents with a merge strategy you choose.',
+    description: 'I merge two JSON documents into one, combining nested objects recursively. You can choose how to resolve conflicts: the first file wins, the second wins, or arrays get concatenated. I handle objects, arrays, primitives, and null values. Everything runs entirely on this device in your browser tab — none of your data ever leaves your machine.',
+    icon: 'zap',
+    intents: [
+      'merge json files',
+      'combine json objects',
+      'deep merge json',
+      'json merge online',
+      'merge two json documents',
+      'json object merger',
+      'combine json data',
+      'merge json arrays',
+      'json merge tool',
+      'merge config json',
+    ],
+    features: [
+      'Deep-merge nested objects recursively',
+      'Three conflict strategies: first wins, second wins, concat arrays',
+      'Live result updates as you edit',
+      'Copy result to clipboard or download as file',
+      'Clear error toasts for invalid JSON',
+      'Works entirely offline in this tab',
+    ],
+    howItWorks: [
+      'Paste or type two JSON documents into the input areas.',
+      'Choose how to resolve conflicting keys: first wins, second wins, or concatenate arrays.',
+      'See the merged result instantly, then copy or download it.',
+    ],
+    deviceNote: 'Runs entirely on this device — your JSON never leaves this tab. No servers, no uploads, no tracking.',
+  },
+  {
     id: 'json-path-query',
     name: 'JSON Path Query',
     category: 'data',
