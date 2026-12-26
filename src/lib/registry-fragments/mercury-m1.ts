@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'ascii-table',
+    name: 'ASCII Table',
+    category: 'converters',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Look up any character\'s decimal, hex, octal, and binary codes instantly.',
+    description: 'I built this tool to give you a quick, complete reference for any ASCII character. Type in a character and I\'ll show you its decimal, hexadecimal, octal, and binary representations all at once. It works entirely in your browser, so your input never leaves this device. I also included a searchable table for all 128 standard ASCII codes, so you can browse or find what you need without typing. Everything updates live as you type, and you can copy any result with one click.',
+    icon: 'table-2',
+    intents: [
+      'ascii table',
+      'character to binary',
+      'ascii code lookup',
+      'char to hex',
+      'ascii decimal code',
+      'character code converter',
+      'ascii chart',
+      'unicode to binary',
+      'key code lookup',
+      'ascii value finder',
+    ],
+    features: [
+      'Live character code lookup',
+      'Decimal, hex, octal, and binary columns',
+      'Searchable full ASCII table',
+      'One-click copy for any code',
+      'Keyboard accessible and responsive',
+      'Runs entirely on this device',
+    ],
+    howItWorks: [
+      'Type a character in the input field to see its codes update live.',
+      'Use the search box to filter the full ASCII table by code or character.',
+      'Click Copy next to any code to copy it to your clipboard.',
+    ],
+    deviceNote: 'This tool runs entirely in your browser. No input is ever sent to a server.',
+  },
+  {
     id: 'aspect-ratio-calc',
     name: 'Aspect Ratio Calculator',
     category: 'design',
