@@ -23,6 +23,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'po-maker': PoMakerTool,
   'polaroid-frame': PolaroidFrameTool,
   'power-calc': PowerCalcTool,
+  'pregnancy-due': PregnancyDueTool,
   'pricing-tier-maker': PricingTierMakerTool,
   'pro-con-list': ProConListTool,
   'proforma-maker': ProformaMakerTool,
