@@ -45,6 +45,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'churn-calc': ChurnCalcTool,
   'cleaning-schedule': CleaningScheduleTool,
   'clothes-size-convert': ClothesSizeConvertTool,
+  'code39-generator': Code39GeneratorTool,
   'color-blind-simulate': ColorBlindSimulateTool,
   'color-harmonies': ColorHarmoniesTool,
   'color-mixer': ColorMixerTool,
