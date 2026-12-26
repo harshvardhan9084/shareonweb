@@ -5,6 +5,7 @@ import type React from 'react'
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'clothes-size-convert': ClothesSizeConvertTool,
   'color-mixer': ColorMixerTool,
+  'column-extractor': ColumnExtractorTool,
   'column-reorderer': ColumnReordererTool,
   'comment-stripper': CommentStripperTool,
   'concrete-calc': ConcreteCalcTool,
