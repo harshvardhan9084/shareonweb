@@ -7,6 +7,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'srt-shift': SrtShiftTool,
   'srt-to-vtt': SrtToVttTool,
   'string-escaper': StringEscaperTool,
+  'subnet-calculator': SubnetCalculatorTool,
   'sun-clock': SunClockTool,
   'swot-builder': SwotBuilderTool,
   'tab-space-convert': TabSpaceConvertTool,
