@@ -4,6 +4,41 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'data-transfer-time',
+    name: 'Download Time Calculator',
+    category: 'converters',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Estimate how long a file takes to transfer at any speed.',
+    description: 'I calculate how long it will take to download or transfer a file based on its size and your connection speed. You can enter the file size in bytes, KB, MB, or GB, and the speed in Mbps or MB/s. The result shows the estimated time in seconds, minutes, and hours. Everything runs entirely in this tab — no data leaves your device.',
+    icon: 'timer',
+    intents: [
+      'download time calculator',
+      'file transfer time estimate',
+      'how long to download a file',
+      'download speed calculator',
+      'transfer time from file size and speed',
+      'calculate download duration',
+      'estimate file download time',
+      'MB to time calculator',
+      'download time from Mbps',
+    ],
+    features: [
+      'File size input with unit selector (B, KB, MB, GB)',
+      'Speed input with unit selector (Mbps, MB/s)',
+      'Live result in seconds, minutes, and hours',
+      'Copy the result to clipboard with one tap',
+      'Error toasts for invalid or empty inputs',
+      'Settings persist across sessions on your device',
+    ],
+    howItWorks: [
+      'Enter the file size and choose its unit.',
+      'Enter your transfer speed and choose its unit.',
+      'See the estimated time instantly, and copy it if you like.',
+    ],
+    deviceNote: 'This tool runs 100% on your device using your browser\'s built-in math. No file is uploaded anywhere.',
+  },
+  {
     id: 'decision-log',
     name: 'Decision Log',
     category: 'business',
