@@ -34,6 +34,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'charset-counter': CharsetCounterTool,
   'checkdigit-calculator': CheckdigitCalculatorTool,
   'checklist-maker': ChecklistMakerTool,
+  'chore-chart': ChoreChartTool,
   'churn-calc': ChurnCalcTool,
   'cleaning-schedule': CleaningScheduleTool,
   'clothes-size-convert': ClothesSizeConvertTool,
