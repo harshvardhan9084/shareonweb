@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'flip-image': FlipImageTool,
+  'geojson-view': GeojsonViewTool,
   'gitignore-generator': GitignoreGeneratorTool,
   'glossary-builder': GlossaryBuilderTool,
   'gop-calc': GopCalcTool,
