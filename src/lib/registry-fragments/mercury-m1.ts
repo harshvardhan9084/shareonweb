@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'grayscale-convert',
+    name: 'Grayscale Converter',
+    category: 'images',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Turn any image into true grayscale with adjustable luminance presets.',
+    description: 'I convert your images to true grayscale right here in your browser. You can choose from standard luminance formulas like ITU-R BT.601, BT.709, and average weighting, or dial in a custom mix of red, green, and blue channels. The preview updates instantly as you adjust the settings, and the result is a ready-to-download PNG. Everything runs on this device using the Canvas API, so your photos never leave your computer.',
+    icon: 'image',
+    intents: [
+      'grayscale converter',
+      'convert image to grayscale',
+      'black and white photo converter',
+      'luminance grayscale',
+      'grayscale image tool',
+      'make photo grayscale',
+      'monochrome image converter',
+      'grayscale filter online',
+      'desaturate image tool',
+      'B&W photo effect',
+    ],
+    features: [
+      'Four luminance presets: BT.601, BT.709, Average, and Custom',
+      'Live preview updates as you adjust settings',
+      'Custom sliders for red, green, and blue channel weights',
+      'Download result as PNG with original dimensions',
+      'Handles JPG, PNG, WebP, GIF, and BMP inputs',
+      'Shows original and output file sizes',
+    ],
+    howItWorks: [
+      'Drop an image onto the tool or click to browse your files.',
+      'Pick a luminance preset or fine-tune the channel weights with the sliders.',
+      'Preview the grayscale result instantly and download it as a PNG.',
+    ],
+    deviceNote: 'Runs entirely on this device using the Canvas API. Your image is never uploaded or processed on a server.',
+  },
+  {
     id: 'hex-dump',
     name: 'Hex Dump',
     category: 'data',
