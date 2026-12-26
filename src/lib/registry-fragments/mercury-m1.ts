@@ -4,6 +4,40 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'wifi-card',
+    name: 'WiFi Card Maker',
+    category: 'documents',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Create a printable WiFi guest card with a QR code for easy network access.',
+    description: 'I help you generate a professional-looking WiFi guest card with a scannable QR code. Just enter your network name, password, and security type, and I\'ll build a printable card you can share with visitors. The card is rendered live as you type, and you can download it as a PNG image. Everything runs directly on this device — your network credentials never leave your browser.',
+    icon: 'qr',
+    intents: [
+      'wifi qr code generator',
+      'printable wifi guest card',
+      'wifi password card',
+      'qr code for wifi network',
+      'wifi access card template',
+      'create wifi share card',
+      'wifi guest network card',
+      'wifi qr code for visitors',
+    ],
+    features: [
+      'Live preview of your WiFi card',
+      'QR code generated instantly from network details',
+      'Support for WPA, WEP, and open networks',
+      'Customize the card title and hint text',
+      'Download the card as a high-resolution PNG',
+      'Copy the WiFi QR code data for use elsewhere',
+    ],
+    howItWorks: [
+      'Enter your network name, password, and security type.',
+      'The card preview updates instantly with a QR code.',
+      'Download the card as a PNG to print or share.',
+    ],
+    deviceNote: 'All processing happens in your browser using the Canvas API. No network data is ever sent to a server.',
+  },
+  {
     id: 'xml-formatter',
     name: 'XML Formatter',
     category: 'data',
@@ -218,6 +252,7 @@ export const M1_APPS: AppDef[] = [
 ]
 
 export const M1_SEO_TITLES: Record<string, string> = {
+  'wifi-card': 'WiFi Card Maker — create a printable QR guest card in your browser',
   'xml-formatter': 'XML Formatter — pretty-print or minify XML in your browser',
   'xml-to-json': 'XML to JSON — convert XML to JSON with attributes in your browser',
   'xor-cipher': 'XOR Cipher — encrypt text with a repeating key in your browser',
@@ -227,6 +262,7 @@ export const M1_SEO_TITLES: Record<string, string> = {
 }
 
 export const M1_SEO_DESCRIPTIONS: Record<string, string> = {
+  'wifi-card': 'Generate a WiFi guest card with a scannable QR code. Enter network details, preview live, and download as PNG. Runs entirely in this tab.',
   'xml-formatter': 'Format XML instantly with adjustable indentation or minify it to one line. Runs entirely in this tab — no upload, no server, no account.',
   'xml-to-json': 'I turn XML into clean JSON with attribute handling, live preview, copy, and download. Runs entirely in this tab — no upload, no account.',
   'xor-cipher': 'Encrypt text to hex or decrypt hex back to plain text with XOR and a repeating key. Runs entirely in this tab — no upload, no account.',
@@ -236,6 +272,12 @@ export const M1_SEO_DESCRIPTIONS: Record<string, string> = {
 }
 
 export const M1_SEO_FAQS: Record<string, { q: string; a: string }[]> = {
+  'wifi-card': [
+    { q: 'Does my WiFi password get sent to a server?', a: 'No. Your network name and password are processed entirely in your browser using the Canvas API. Nothing is uploaded, and no data ever leaves your device.' },
+    { q: 'Can I customize the WiFi card?', a: 'Yes. You can change the card title, hint text, and choose between WPA, WEP, or open network types. The preview updates instantly as you type.' },
+    { q: 'What format is the downloaded card?', a: 'The card is downloaded as a high-resolution PNG image, ready to print or share digitally. The PNG is generated locally on your device.' },
+    { q: 'Does the QR code work with any phone?', a: 'The QR code follows the standard WIFI configuration format, which is recognized by iOS, Android, and most modern smartphones. Point your camera at the card to connect instantly.' },
+  ],
   'xml-formatter': [
     { q: 'Does my XML get uploaded anywhere?', a: 'No. Your XML is parsed and formatted entirely in this tab using the browser\'s built-in DOMParser. Nothing ever leaves your device, and no server is involved.' },
     { q: 'Can I choose the indentation width?', a: 'Yes. In pretty-print mode, you can pick 2, 4, or 8 spaces for indentation. The default is 2 spaces, and the setting is remembered for your next visit.' },
