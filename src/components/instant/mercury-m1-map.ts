@@ -156,6 +156,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'json-escape': JsonEscapeTool,
   'json-flatten': JsonFlattenTool,
   'json-merge': JsonMergeTool,
+  'json-minify': JsonMinifyTool,
   'json-path-query': JsonPathQueryTool,
   'json-size-reduce': JsonSizeReduceTool,
   'json-to-dart': JsonToDartTool,
