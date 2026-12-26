@@ -53,6 +53,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'divider-style-gen': DividerStyleGenTool,
   'dotenv-template': DotenvTemplateTool,
   'duration-formatter': DurationFormatterTool,
+  'ean-check': EanCheckTool,
   'eisenhower-sorter': EisenhowerSorterTool,
   'emergency-card': EmergencyCardTool,
   'emi-calc': EmiCalcTool,
