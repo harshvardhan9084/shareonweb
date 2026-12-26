@@ -4,6 +4,41 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'fd-calc',
+    name: 'FD Calculator',
+    category: 'calculators',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Calculate fixed deposit maturity with monthly or quarterly compounding.',
+    description: 'I help you figure out how much your fixed deposit will grow. Enter the principal, interest rate, tenure, and compounding frequency, and I\'ll show you the maturity amount and total interest earned. I use the standard compound interest formula with monthly or quarterly compounding. Everything happens right here in your browser, so your numbers never leave this device.',
+    icon: 'banknote',
+    intents: [
+      'fd calculator',
+      'fixed deposit maturity calculator',
+      'fd interest calculator',
+      'fixed deposit calculator india',
+      'monthly compounding fd',
+      'quarterly compounding fd',
+      'fd maturity amount',
+      'fd interest rate calculator',
+      'fixed deposit return calculator',
+    ],
+    features: [
+      'Principal input',
+      'Interest rate input',
+      'Tenure in years input',
+      'Monthly or quarterly compounding toggle',
+      'Instant maturity amount and interest result',
+      'Copy result to clipboard',
+    ],
+    howItWorks: [
+      'Enter your principal, rate, tenure, and compounding frequency.',
+      'I compute the maturity amount using the compound interest formula.',
+      'You can copy the result or adjust inputs to compare scenarios.',
+    ],
+    deviceNote: 'This runs entirely on your device. No data is sent to any server.',
+  },
+  {
     id: 'flashcards-maker',
     name: 'Flashcard Maker',
     category: 'documents',
