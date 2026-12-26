@@ -20,6 +20,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pixel-art-scaler': PixelArtScalerTool,
   'placeholder-image-generator': PlaceholderImageGeneratorTool,
   'png-chunk-viewer': PngChunkViewerTool,
+  'po-maker': PoMakerTool,
   'polaroid-frame': PolaroidFrameTool,
   'power-calc': PowerCalcTool,
   'pricing-tier-maker': PricingTierMakerTool,
