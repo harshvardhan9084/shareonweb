@@ -558,6 +558,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'geojson-view': GeojsonViewTool,
   'gift-tracker': GiftTrackerTool,
   'gitignore-generator': GitignoreGeneratorTool,
+  'glassmorphism-gen': GlassmorphismGenTool,
   'glossary-builder': GlossaryBuilderTool,
   'golden-ratio-calc': GoldenRatioCalcTool,
   'gop-calc': GopCalcTool,
