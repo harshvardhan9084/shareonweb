@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'semver-compare',
+    name: 'Semver Compare',
+    category: 'developer',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Compare two semantic versions and see the bump type at a glance.',
+    description: 'This tool parses two semantic version strings and tells you which one is newer, whether they are equal, and what kind of release bump separates them — major, minor, patch, or pre-release. It also validates the input so you know immediately if a version is malformed. Everything runs entirely in this tab using plain browser APIs, so your version strings never leave your device. The result is shown live as you type, and you can copy it or download it as a text file.',
+    icon: 'diff',
+    intents: [
+      'compare semantic versions',
+      'semver compare',
+      'version bump type',
+      'which version is newer',
+      'semantic version diff',
+      'major minor patch compare',
+      'compare two versions online',
+      'semver difference',
+      'version comparison tool',
+      'check version bump',
+    ],
+    features: [
+      'Live comparison as you type',
+      'Detects major, minor, patch, and pre-release bumps',
+      'Validates semver format with clear errors',
+      'Shows which version is newer or if equal',
+      'Copy result with one click',
+      'Download result as a text file',
+    ],
+    howItWorks: [
+      'Enter the first version in the left field and the second in the right field.',
+      'The tool parses both and shows the comparison result instantly, including the bump type.',
+      'Copy the summary or download it as a text file for your records.',
+    ],
+    deviceNote: 'Runs entirely on this device. Your version strings are never sent anywhere.',
+  },
+  {
     id: 'shade-generator',
     name: 'Shade Generator',
     category: 'design',
