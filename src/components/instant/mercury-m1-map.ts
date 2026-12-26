@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tab-space-convert': TabSpaceConvertTool,
+  'table-markdown': TableMarkdownTool,
   'tar-viewer': TarViewerTool,
   'text-cleaner': TextCleanerTool,
   'text-entropy': TextEntropyTool,
