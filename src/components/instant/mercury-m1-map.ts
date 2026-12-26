@@ -32,6 +32,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'recipe-card': RecipeCardTool,
   'regex-generator-simple': RegexGeneratorSimpleTool,
   'rem-px-convert': RemPxConvertTool,
+  'resistor-color': ResistorColorTool,
   'resize-image': ResizeImageTool,
   'resume-bullets': ResumeBulletsTool,
   'ring-size-convert': RingSizeConvertTool,
