@@ -7,6 +7,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'shoe-size-convert': ShoeSizeConvertTool,
   'sleep-cycle-calc': SleepCycleCalcTool,
   'slugify': SlugifyTool,
+  'smart-quotes-convert': SmartQuotesConvertTool,
   'spacing-scale-gen': SpacingScaleGenTool,
   'spectrogram-view': SpectrogramViewTool,
   'split-bill': SplitBillTool,
