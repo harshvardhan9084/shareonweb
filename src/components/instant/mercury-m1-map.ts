@@ -41,6 +41,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'power-calc': PowerCalcTool,
   'pregnancy-due': PregnancyDueTool,
   'pricing-tier-maker': PricingTierMakerTool,
+  'print-dpi': PrintDpiTool,
   'pro-con-list': ProConListTool,
   'proforma-maker': ProformaMakerTool,
   'project-estimate': ProjectEstimateTool,
