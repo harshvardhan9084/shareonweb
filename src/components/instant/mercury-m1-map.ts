@@ -7,6 +7,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'percentage-calc': PercentageCalcTool,
   'phone-extractor': PhoneExtractorTool,
   'pixel-art-scaler': PixelArtScalerTool,
+  'placeholder-image-generator': PlaceholderImageGeneratorTool,
   'png-chunk-viewer': PngChunkViewerTool,
   'power-calc': PowerCalcTool,
   'pro-con-list': ProConListTool,
