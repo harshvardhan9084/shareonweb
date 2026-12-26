@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'duration-formatter',
+    name: 'Duration Formatter',
+    category: 'converters',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Convert seconds to human-readable durations like 2h 05m 30s, and back.',
+    description: 'I turn raw seconds into clean, human-friendly durations — 7530 seconds becomes 2h 05m 30s. You can also paste a duration like 1d 4h 30m and I\'ll convert it back to seconds. I handle days, hours, minutes, and seconds, and I format compactly so you can copy results straight into docs or chat. This tool runs entirely on your device in this tab — nothing you type is ever sent anywhere.',
+    icon: 'timer',
+    intents: [
+      'seconds to hours minutes seconds',
+      'format duration seconds',
+      'convert duration to seconds',
+      'human readable time duration',
+      'seconds to hh mm ss',
+      'duration formatter',
+      'convert 2h 30m to seconds',
+      'time duration calculator',
+      'seconds to days hours minutes',
+      'format seconds as duration',
+    ],
+    features: [
+      'Seconds → human duration (e.g., 7530 → 2h 05m 30s)',
+      'Human duration → seconds (e.g., 2h 05m 30s → 7530)',
+      'Supports d, h, m, s units with flexible spacing',
+      'Live result updates as you type',
+      'One-click copy with feedback',
+      'Runs fully on this device',
+    ],
+    howItWorks: [
+      'Type seconds or a duration like 1d 2h 30m into the input.',
+      'The result updates instantly — seconds become a readable duration, or a duration becomes seconds.',
+      'Copy the result with one click, or clear and start over.',
+    ],
+    deviceNote: 'Everything happens in your browser tab using plain JavaScript. No servers, no network, no uploads.',
+  },
+  {
     id: 'eisenhower-sorter',
     name: 'Eisenhower Sorter',
     category: 'documents',
