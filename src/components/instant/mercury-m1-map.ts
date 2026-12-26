@@ -92,6 +92,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'discount-calc': DiscountCalcTool,
   'divider-style-gen': DividerStyleGenTool,
   'dotenv-template': DotenvTemplateTool,
+  'dtmf-generator': DtmfGeneratorTool,
   'duration-formatter': DurationFormatterTool,
   'ean-check': EanCheckTool,
   'eisenhower-sorter': EisenhowerSorterTool,
