@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'obj-viewer',
+    name: 'OBJ Wireframe Viewer',
+    category: 'viewers',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Load an OBJ model and view it as a rotating 3D wireframe right in your browser.',
+    description: 'I load your OBJ file and render it as a clean wireframe that rotates slowly so you can inspect the geometry from every angle. I parse the vertices and faces in this tab and draw them on a canvas using the plain Canvas API. Nothing is uploaded anywhere; your model never leaves your device. You can change the rotation speed or pause the spin, and you can download a snapshot of the current view as a PNG.',
+    icon: 'shapes',
+    intents: [
+      'obj viewer',
+      'obj wireframe',
+      '3d model preview',
+      'obj file viewer',
+      'wireframe viewer',
+      'obj 3d',
+      'view obj online',
+      'obj model preview',
+      '3d wireframe',
+      'obj format viewer',
+    ],
+    features: [
+      'Drop an OBJ file or paste its text',
+      'Rotating wireframe preview on canvas',
+      'Speed slider and pause/resume spin',
+      'Download current view as PNG',
+      'Handles vertices, faces, and lines',
+      'Runs fully on your device',
+    ],
+    howItWorks: [
+      'Drop an OBJ file or paste its contents',
+      'Adjust rotation speed or pause the spin',
+      'Download the current view as an image',
+    ],
+    deviceNote: 'All parsing and rendering happens in this tab with the Canvas API. Your OBJ data never leaves your device.',
+  },
+  {
     id: 'opacity-scale-gen',
     name: 'Opacity Scale Generator',
     category: 'design',
