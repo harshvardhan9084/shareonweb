@@ -91,6 +91,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-compress': ImageCompressTool,
   'image-crop-circle': ImageCropCircleTool,
   'image-dither': ImageDitherTool,
+  'image-format-convert': ImageFormatConvertTool,
   'image-pad-square': ImagePadSquareTool,
   'image-resize-batch': ImageResizeBatchTool,
   'image-sharpen': ImageSharpenTool,
