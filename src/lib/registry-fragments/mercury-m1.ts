@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'flashcards-maker',
+    name: 'Flashcard Maker',
+    category: 'documents',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Turn pasted notes into Q/A flashcard sets and export them as CSV.',
+    description: 'I help you build a flashcard deck from notes you paste in. You give me your study material, and I split it into question-and-answer pairs you can review. I let you add your own cards too, and I show you everything live as you build. When you\'re done, you can download the whole set as a CSV file that works with most flashcard apps. This tool runs entirely in your browser, so your notes never leave this device.',
+    icon: 'book-open',
+    intents: [
+      'make flashcards from notes',
+      'create flashcard set',
+      'Q/A flashcard generator',
+      'flashcard csv export',
+      'study cards from text',
+      'generate flashcards',
+      'flashcard maker',
+      'quiz card generator',
+      'flashcards from pasted text',
+      'study aid cards',
+    ],
+    features: [
+      'Paste notes and auto-split into Q/A pairs',
+      'Add cards manually with question and answer fields',
+      'Live preview of your whole deck as you build',
+      'Delete any card with one click',
+      'Download the full set as CSV',
+      'Works offline on this device',
+    ],
+    howItWorks: [
+      'Paste your notes into the text area, or add cards one by one.',
+      'Review and edit the generated question-answer pairs.',
+      'Download your deck as a CSV file.',
+    ],
+    deviceNote: 'Everything runs in this tab with plain browser APIs. Your notes never leave your device.',
+  },
+  {
     id: 'flip-image',
     name: 'Flip Image',
     category: 'images',
