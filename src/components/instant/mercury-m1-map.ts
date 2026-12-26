@@ -223,6 +223,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'list-to-json': ListToJsonTool,
   'loan-compare': LoanCompareTool,
   'log-to-json': LogToJsonTool,
+  'log-viewer': LogViewerTool,
   'lorem-code': LoremCodeTool,
   'lorem-generator': LoremGeneratorTool,
   'lottery-odds': LotteryOddsTool,
