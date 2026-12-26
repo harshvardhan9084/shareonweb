@@ -61,6 +61,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'rem-px-convert': RemPxConvertTool,
   'resistor-color': ResistorColorTool,
   'resize-image': ResizeImageTool,
+  'resolution-compare': ResolutionCompareTool,
   'resume-bullets': ResumeBulletsTool,
   'retro-notes': RetroNotesTool,
   'ring-size-convert': RingSizeConvertTool,
