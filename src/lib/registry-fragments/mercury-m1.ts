@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'image-crop-circle',
+    name: 'Circle Crop',
+    category: 'images',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Crop any image into a perfect circle or ring with transparent corners, right in your browser.',
+    description: 'I turn your photos into clean circular crops or rings with transparent corners. You can pick a solid background color or keep it transparent, adjust the ring thickness, and download the result as a PNG. Everything happens right on this device using the Canvas API — your image never leaves your computer. Just drop in a picture, tweak the settings, and grab your cropped circle.',
+    icon: 'image',
+    intents: [
+      'circle crop image',
+      'make image round',
+      'circular crop tool',
+      'ring crop photo',
+      'transparent circle png',
+      'crop photo into circle',
+      'round image generator',
+      'circle crop online',
+      'ring photo crop',
+      'circular image crop',
+    ],
+    features: [
+      'Live preview of the circular crop',
+      'Transparent corners or solid background',
+      'Ring mode with adjustable thickness',
+      'Download as PNG with transparency',
+      'Works with any image format',
+      '100% on-device processing',
+    ],
+    howItWorks: [
+      'Drop an image onto the canvas or click to browse',
+      'Adjust the ring thickness or choose a background color',
+      'Download the circle-cropped PNG to your device',
+    ],
+    deviceNote: 'Runs entirely on this device with the Canvas API. No image data is ever uploaded.',
+  },
+  {
     id: 'image-dither',
     name: 'Image Dithering',
     category: 'images',
