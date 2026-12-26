@@ -51,6 +51,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'warranty-tracker': WarrantyTrackerTool,
   'watchlist-tracker': WatchlistTrackerTool,
   'water-intake': WaterIntakeTool,
+  'wav-cutter': WavCutterTool,
   'wav-info': WavInfoTool,
   'wav-joiner': WavJoinerTool,
   'wav-normalize': WavNormalizeTool,
