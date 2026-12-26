@@ -164,6 +164,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'vcard-maker': VcardMakerTool,
   'vcard-parser': VcardParserTool,
   'vcf-viewer': VcfViewerTool,
+  'video-metadata-view': VideoMetadataViewTool,
   'vigenere-cipher': VigenereCipherTool,
   'vocab-list': VocabListTool,
   'warranty-tracker': WarrantyTrackerTool,
