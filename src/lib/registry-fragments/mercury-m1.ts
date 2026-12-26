@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'upi-validator',
+    name: 'UPI ID Validator',
+    category: 'security',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Check if a UPI ID is correctly formatted before sharing or storing it.',
+    description: 'I validate UPI IDs (like name@bank) against the standard format rules right here in your browser. I check the username portion, the handle after the @, and the overall length limits to give you a clear pass or fail verdict. I also show you what part of the format is off so you can fix it quickly. Everything runs on this device in this tab, nothing is sent anywhere.',
+    icon: 'id-card',
+    intents: [
+      'validate upi id',
+      'upi id format check',
+      'check upi id is valid',
+      'upi address validation',
+      'verify upi id before sending',
+      'upi id regex check',
+      'is this upi id correct',
+      'upi handle validation',
+      'check upi id format',
+      'upi id syntax checker',
+    ],
+    features: [
+      'Live validation as you type',
+      'Shows detailed reason when invalid',
+      'Supports standard UPI handles',
+      'Clear pass/fail status with color',
+      'Copy result with one click',
+      'Works offline in your browser',
+    ],
+    howItWorks: [
+      'Type or paste a UPI ID into the field.',
+      'I validate the format instantly and show the verdict plus details.',
+      'Copy the result or clear the field to check another one.',
+    ],
+    deviceNote: 'This tool runs 100% on your device. No UPI IDs ever leave this tab.',
+  },
+  {
     id: 'url-query-parser',
     name: 'URL Parser',
     category: 'data',
