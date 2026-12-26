@@ -5,6 +5,7 @@ import type React from 'react'
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'opacity-scale-gen': OpacityScaleGenTool,
   'otp-checker': OtpCheckerTool,
+  'otp-url-builder': OtpUrlBuilderTool,
   'outline-builder': OutlineBuilderTool,
   'paint-area': PaintAreaTool,
   'palette-extract': PaletteExtractTool,
