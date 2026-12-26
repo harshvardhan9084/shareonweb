@@ -220,6 +220,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'safe-area-preview': SafeAreaPreviewTool,
   'saturation-tune': SaturationTuneTool,
   'screen-dpi': ScreenDpiTool,
+  'screen-size-preview': ScreenSizePreviewTool,
   'screenshot-frame': ScreenshotFrameTool,
   'seconds-to-hms': SecondsToHmsTool,
   'secret-splitter': SecretSplitterTool,
