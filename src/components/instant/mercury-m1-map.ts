@@ -6,6 +6,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'barcode-generator': BarcodeGeneratorTool,
   'binary-converter': BinaryConverterTool,
   'bitrate-calc': BitrateCalcTool,
+  'blob-bg-gen': BlobBgGenTool,
   'border-generator': BorderGeneratorTool,
   'braille-text': BrailleTextTool,
   'brand-color-set': BrandColorSetTool,
