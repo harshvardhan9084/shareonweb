@@ -98,7 +98,7 @@ export function NeumorphismGenTool() {
               <Input
                 id="base-color"
                 type="color"
-                value={/}
+                value={base}
                 onChange={(e) => updateSetting('base', e.target.value)}
                 className="h-11 w-16 cursor-pointer p-1"
               />
