@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'n-gram-extract',
+    name: 'N-gram Extractor',
+    category: 'text',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Find the most frequent 1 to 4 word phrases in your text.',
+    description: 'This tool scans your text and pulls out the top repeated phrases, from single words up to four-word combinations. It counts how often each n-gram appears, filters out common stop words for single-word results, and ranks everything by frequency. You can adjust the n-gram size range and the minimum count threshold to fine-tune the output. Everything happens right in your browser tab — your text never leaves this device.',
+    icon: 'sigma',
+    intents: [
+      'n-gram extractor',
+      'phrase frequency counter',
+      'find repeated phrases in text',
+      'top keywords from text',
+      'word phrase analyzer',
+      'extract common phrases',
+      'n-gram counter online',
+      'most common phrases in text',
+      'text phrase frequency tool',
+      'keyword extraction from text',
+    ],
+    features: [
+      'Extracts 1 to 4 word phrases',
+      'Frequency based ranking',
+      'Adjustable n-gram size range',
+      'Minimum count threshold filter',
+      'Stop word filtering for single words',
+      'Copy results to clipboard',
+      'Download results as CSV file',
+    ],
+    howItWorks: [
+      'Paste or type your text into the input area.',
+      'Adjust the n-gram range and minimum occurrence count.',
+      'Review the ranked phrase list, then copy or download it.',
+    ],
+    deviceNote: 'This runs entirely on your device using your browser\'s built-in text processing. No text is ever transmitted over the network.',
+  },
+  {
     id: 'obj-viewer',
     name: 'OBJ Wireframe Viewer',
     category: 'viewers',
