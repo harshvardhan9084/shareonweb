@@ -12,6 +12,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'wav-info': WavInfoTool,
   'wav-joiner': WavJoinerTool,
   'wav-normalize': WavNormalizeTool,
+  'wave-bg-gen': WaveBgGenTool,
   'waveform-view': WaveformViewTool,
   'webp-converter': WebpConverterTool,
   'week-number': WeekNumberTool,
