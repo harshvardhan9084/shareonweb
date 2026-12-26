@@ -3,6 +3,7 @@ import type React from 'react'
 // Mercury batch m1 component map — spread into instant-tool-map.ts.
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
+  'dotenv-template': DotenvTemplateTool,
   'duration-formatter': DurationFormatterTool,
   'eisenhower-sorter': EisenhowerSorterTool,
   'env-file-editor': EnvFileEditorTool,

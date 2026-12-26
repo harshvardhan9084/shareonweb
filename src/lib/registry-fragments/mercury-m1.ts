@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'dotenv-template',
+    name: 'Env Template Maker',
+    category: 'developer',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Generate a .env.example from your .env with all values blanked out.',
+    description: 'I read your .env file and produce a .env.example with every value removed, keeping keys and comments intact. You can paste the contents directly or pick a file from your device. I keep the structure, spacing, and comments so your template stays readable. You can copy the result or download it as a file. Everything runs in this tab; nothing leaves your device.',
+    icon: 'key',
+    intents: [
+      'env template maker',
+      'generate env example',
+      'blank env values',
+      '.env.example generator',
+      'create env template',
+      'dotenv template',
+      'env file sanitizer',
+      'remove secrets from env',
+      'env example from env',
+      'strip values from env file',
+    ],
+    features: [
+      'Paste .env content or pick a file',
+      'Keeps keys, comments, and blank lines',
+      'Blanks out every value after the equals sign',
+      'Copy the result with one click',
+      'Download as .env.example',
+      'Runs entirely on this device',
+    ],
+    howItWorks: [
+      'Paste your .env contents or choose a file.',
+      'I strip every value, leaving keys and comments intact.',
+      'Copy the result or download it as .env.example.',
+    ],
+    deviceNote: 'This runs entirely in your browser. Your .env contents never leave this device.',
+  },
+  {
     id: 'duration-formatter',
     name: 'Duration Formatter',
     category: 'converters',
