@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'pattern-tile-maker',
+    name: 'Pattern Tile Maker',
+    category: 'images',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Create seamless repeating pattern tiles from shapes, colors, and a size you choose.',
+    description: 'I build a seamless tile from your chosen shapes, colors, and grid size, so you can use it as a repeating background or texture. You pick the shape, the tile dimensions, and the colors, and I render the tile live on a canvas right here. The pattern is designed to repeat seamlessly, meaning the edges line up perfectly when tiled. Everything runs entirely on this device in your browser tab — no image ever leaves your machine. You can download the tile as a PNG to use in your own projects.',
+    icon: 'shapes',
+    intents: [
+      'seamless pattern maker',
+      'repeating pattern generator',
+      'tile pattern creator',
+      'make pattern tile',
+      'geometric pattern tile',
+      'abstract pattern generator',
+      'pattern background maker',
+      'seamless texture generator',
+      'tileable pattern png',
+      'pattern tile download',
+    ],
+    features: [
+      'Choose from circle, square, or diamond shapes',
+      'Set tile size from 64 to 1024 pixels',
+      'Pick a background color and a shape color',
+      'Adjust shape size and rotation sliders',
+      'Live preview updates as you adjust',
+      'Download the tile as a PNG',
+    ],
+    howItWorks: [
+      'Pick a shape, colors, and tile size from the controls.',
+      'Adjust the shape size and rotation to get the look you want.',
+      'Download the finished tile as a PNG and use it anywhere.',
+    ],
+    deviceNote: 'Runs entirely in this tab using the Canvas API. No image data is sent anywhere.',
+  },
+  {
     id: 'pdf-booklet',
     name: 'Booklet PDF',
     category: 'pdf',
