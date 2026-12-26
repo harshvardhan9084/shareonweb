@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'histogram-viewer',
+    name: 'Image Histogram',
+    category: 'images',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Plot RGB luminance histograms for any image to judge exposure at a glance.',
+    description: 'I draw luminance histograms for the red, green, and blue channels of any image you drop in, plus an overall brightness curve. This helps me see if a photo is underexposed, overexposed, or has clipped highlights and shadows. The chart updates live as you load a new image, and I show you the pixel count and dynamic range so you can judge the tonal spread. Everything runs in this tab with the Canvas API — your image never leaves your device.',
+    icon: 'chart-column',
+    intents: [
+      'image histogram',
+      'histogram viewer',
+      'check photo exposure histogram',
+      'rgb histogram',
+      'luminance histogram',
+      'image tonal range',
+      'photo brightness distribution',
+      'histogram for jpg png',
+      'analyze image exposure',
+      'see clipping in photo',
+    ],
+    features: [
+      'Live RGB and luminance histograms',
+      'Shows pixel count and dynamic range',
+      'Highlights clipped shadows and highlights',
+      'Works with any image format the browser supports',
+      'Instant updates when you load a new image',
+      '100% on-device processing',
+    ],
+    howItWorks: [
+      'Drop or paste an image into the tool.',
+      'I draw the histograms instantly using the Canvas API.',
+      'Review the curves and stats to judge exposure.',
+    ],
+    deviceNote: 'Runs entirely in this tab with the Canvas API. Your image is never uploaded anywhere.',
+  },
+  {
     id: 'home-maintenance',
     name: 'Home Maintenance Schedule',
     category: 'everyday',
