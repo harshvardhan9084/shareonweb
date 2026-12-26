@@ -18,6 +18,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-outline-view': PdfOutlineViewTool,
   'pdf-page-delete': PdfPageDeleteTool,
   'pdf-page-extract': PdfPageExtractTool,
+  'pdf-page-reorder': PdfPageReorderTool,
   'pdf-page-rotate': PdfPageRotateTool,
   'pdf-page-size-info': PdfPageSizeInfoTool,
   'pdf-split-every-n': PdfSplitEveryNTool,
