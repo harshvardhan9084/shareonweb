@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'column-reorderer': ColumnReordererTool,
+  'comment-stripper': CommentStripperTool,
   'console-log-cleaner': ConsoleLogCleanerTool,
   'conventional-commit': ConventionalCommitTool,
   'cover-letter-builder': CoverLetterBuilderTool,
