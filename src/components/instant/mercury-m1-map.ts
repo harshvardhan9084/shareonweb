@@ -12,6 +12,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'aspect-ratio-calc': AspectRatioCalcTool,
   'bandwidth-convert': BandwidthConvertTool,
   'barcode-generator': BarcodeGeneratorTool,
+  'base-convert': BaseConvertTool,
   'before-after-joiner': BeforeAfterJoinerTool,
   'bill-reminder': BillReminderTool,
   'binary-converter': BinaryConverterTool,
