@@ -4,6 +4,40 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'recipe-card',
+    name: 'Recipe Card Maker',
+    category: 'documents',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Turn your recipes into clean, shareable cards with servings that scale automatically.',
+    description: 'I format your recipe into a clean, printable card with title, ingredients, and steps. You can scale servings up or down and the ingredient amounts adjust automatically. The card renders live as you type, and you can copy it as formatted text or download it as a file. Everything runs entirely on this device in your browser tab — nothing is uploaded anywhere.',
+    icon: 'utensils',
+    intents: [
+      'recipe card maker',
+      'format recipe card',
+      'scale recipe servings',
+      'printable recipe card',
+      'recipe card generator',
+      'make a recipe card',
+      'ingredient scaling tool',
+      'recipe formatting tool',
+    ],
+    features: [
+      'Live card preview as you type',
+      'Servings slider scales ingredient amounts',
+      'Copy formatted card text to clipboard',
+      'Download card as a text file',
+      'Clean typography for printing',
+      'Sensible defaults for quick results',
+    ],
+    howItWorks: [
+      'Enter your recipe title, ingredients, and steps in the fields provided.',
+      'Adjust the servings slider to scale ingredient amounts up or down.',
+      'Copy or download your finished recipe card.',
+    ],
+    deviceNote: 'This tool runs entirely on your device in your browser tab. No recipe data ever leaves your computer.',
+  },
+  {
     id: 'regex-generator-simple',
     name: 'Regex Builder',
     category: 'developer',
