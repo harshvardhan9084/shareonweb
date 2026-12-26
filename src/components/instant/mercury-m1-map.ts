@@ -42,6 +42,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'rot13': Rot13Tool,
   'rotate-image': RotateImageTool,
   'safe-area-preview': SafeAreaPreviewTool,
+  'saturation-tune': SaturationTuneTool,
   'screen-dpi': ScreenDpiTool,
   'screenshot-frame': ScreenshotFrameTool,
   'seconds-to-hms': SecondsToHmsTool,
