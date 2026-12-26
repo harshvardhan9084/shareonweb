@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'env-file-editor',
+    name: 'Env File Editor',
+    category: 'data',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Sort, format, and compare .env files without ever exposing your secrets.',
+    description: 'I help you keep your .env files tidy. You can sort keys alphabetically, align the equals signs for readability, and compare two versions to spot what changed. Every operation happens right in this tab using plain browser APIs, so your secret values never leave your device. I also mask values in the output preview so you can share diffs without leaking sensitive data.',
+    icon: 'key',
+    intents: [
+      'sort env file',
+      'format env file',
+      'compare env files',
+      'diff env files',
+      'alphabetize env keys',
+      'clean up .env',
+      'mask secrets in env',
+      'env file linter',
+      'sort environment variables',
+      'compare .env files',
+    ],
+    features: [
+      'Sort keys alphabetically',
+      'Align values for readability',
+      'Diff-style comparison of two files',
+      'Mask secret values in preview',
+      'Copy or download formatted output',
+      'Works fully offline on this device',
+    ],
+    howItWorks: [
+      'Paste your .env content into the input area.',
+      'Choose an action: sort, format, or compare against a second file.',
+      'Review the masked preview, then copy or download the result.',
+    ],
+    deviceNote: 'Everything is processed in your browser on this device. Your values are never transmitted anywhere.',
+  },
+  {
     id: 'fade-in-out',
     name: 'Audio Fader',
     category: 'audio',
