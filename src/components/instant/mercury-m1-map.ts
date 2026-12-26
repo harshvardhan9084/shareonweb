@@ -22,6 +22,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tailwind-palette-gen': TailwindPaletteGenTool,
   'tailwind-shorthand': TailwindShorthandTool,
   'tar-viewer': TarViewerTool,
+  'template-literal-convert': TemplateLiteralConvertTool,
   'tempo-tapper': TempoTapperTool,
   'text-case-convert': TextCaseConvertTool,
   'text-cleaner': TextCleanerTool,
