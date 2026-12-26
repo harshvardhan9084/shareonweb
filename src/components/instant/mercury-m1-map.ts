@@ -71,6 +71,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'shade-generator': ShadeGeneratorTool,
   'shadow-generator': ShadowGeneratorTool,
   'shoe-size-convert': ShoeSizeConvertTool,
+  'shutter-180': Shutter180Tool,
   'signature-block': SignatureBlockTool,
   'silence-trimmer': SilenceTrimmerTool,
   'simple-interest': SimpleInterestTool,
