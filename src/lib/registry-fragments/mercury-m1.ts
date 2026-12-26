@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'text-shadow-gen',
+    name: 'Text Shadow Generator',
+    category: 'design',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Layer up to three text shadows with live preview and one-click CSS export.',
+    description: 'I built this tool to help you craft layered text shadows without opening a design app. You can add up to three shadow layers, each with its own offset, blur, and color, and see the result live on a sample text. Everything runs right here in your browser, so your text and settings never leave this tab. When you are happy with the look, copy the generated CSS or download it as a small file. This is a handy companion for quick CSS experiments and website styling.',
+    icon: 'css-tools',
+    intents: [
+      'text shadow generator',
+      'css text shadow',
+      'layered text shadow',
+      'multiple text shadow css',
+      'text shadow css generator',
+      'online text shadow tool',
+      'text shadow preview',
+      'css text-shadow examples',
+      'text shadow effect maker',
+      'shadow text online',
+    ],
+    features: [
+      'Up to three independent shadow layers',
+      'Live preview on sample text you can edit',
+      'Color pickers for each shadow layer',
+      'Offset X/Y and blur sliders per layer',
+      'Copy generated CSS with one click',
+      'Download CSS as a .css file',
+      'Honest on-device processing, no uploads',
+    ],
+    howItWorks: [
+      'Type your sample text and adjust up to three shadow layers using the sliders and color pickers.',
+      'Watch the live preview update instantly as you tweak each layer.',
+      'Copy the generated CSS or download it as a file for your project.',
+    ],
+    deviceNote: 'Everything runs entirely in this tab. Your text and settings are never sent to any server.',
+  },
+  {
     id: 'text-to-bullet',
     name: 'Text To Bullets',
     category: 'text',
