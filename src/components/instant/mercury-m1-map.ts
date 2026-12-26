@@ -17,6 +17,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'underline-style-gen': UnderlineStyleGenTool,
   'unit-angle': UnitAngleTool,
   'unit-area': UnitAreaTool,
+  'unit-energy': UnitEnergyTool,
   'unit-fuel': UnitFuelTool,
   'unit-length': UnitLengthTool,
   'unit-power': UnitPowerTool,
