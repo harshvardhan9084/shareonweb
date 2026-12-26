@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'tar-viewer',
+    name: 'TAR Viewer',
+    category: 'viewers',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'List the contents of a TAR archive, with file sizes and type badges, right in this tab.',
+    description: 'TAR Viewer reads a .tar archive and shows every entry: file name, uncompressed size, and a type badge for files, directories, and symlinks. I parse the 512-byte header blocks with the browser\'s TextDecoder, so you never need to extract or install anything. The full listing updates instantly when you pick a file, and you can copy it as text or download it as .txt. Everything runs on this device — no uploads, no servers, no network calls.',
+    icon: 'archive',
+    intents: [
+      'tar viewer',
+      'list tar archive contents',
+      'tar file listing',
+      'view tar file contents',
+      'tar archive browser',
+      'tar file list online',
+      'inspect tar archive',
+      'tar contents with sizes',
+      'read tar file without extracting',
+      'tar file info',
+    ],
+    features: [
+      'Drop or pick a .tar file',
+      'Live file listing with sizes',
+      'Type badges for files, dirs, symlinks',
+      'Copy listing as plain text',
+      'Download listing as .txt file',
+      'Honest on-device processing',
+    ],
+    howItWorks: [
+      'Drop a .tar file or click to browse — I read it as an ArrayBuffer right here.',
+      'I walk the 512-byte header blocks, decode names and sizes, and build a table of every entry.',
+      'Copy the listing or download it as .txt — nothing ever leaves this tab.',
+    ],
+    deviceNote: 'Runs entirely in this browser tab using the FileReader and TextDecoder APIs. No part of your archive is transmitted anywhere.',
+  },
+  {
     id: 'text-joiner',
     name: 'Text Joiner',
     category: 'text',
