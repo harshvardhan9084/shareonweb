@@ -24,6 +24,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'border-generator': BorderGeneratorTool,
   'bracket-checker': BracketCheckerTool,
   'braille-text': BrailleTextTool,
+  'brainstorm-grid': BrainstormGridTool,
   'brand-color-set': BrandColorSetTool,
   'break-even-calc': BreakEvenCalcTool,
   'brick-calc': BrickCalcTool,
