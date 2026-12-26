@@ -6,6 +6,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'upi-validator': UpiValidatorTool,
   'url-query-parser': UrlQueryParserTool,
   'user-agent-parser': UserAgentParserTool,
+  'uuid-batch': UuidBatchTool,
   'var-name-switcher': VarNameSwitcherTool,
   'vcard-maker': VcardMakerTool,
   'vcard-parser': VcardParserTool,
