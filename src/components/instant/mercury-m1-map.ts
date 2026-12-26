@@ -128,6 +128,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'loan-compare': LoanCompareTool,
   'log-to-json': LogToJsonTool,
   'lorem-code': LoremCodeTool,
+  'lorem-generator': LoremGeneratorTool,
   'lottery-odds': LotteryOddsTool,
   'luhn-validator': LuhnValidatorTool,
   'mac-formatter': MacFormatterTool,
