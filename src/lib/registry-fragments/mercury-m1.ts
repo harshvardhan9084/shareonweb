@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'charset-counter',
+    name: 'Character Set Counter',
+    category: 'data',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Count letters, digits, symbols and scripts in your text instantly.',
+    description: 'I analyze your text and break down every character into letters, digits, symbols, punctuation, and whitespace, then I group letters by Unicode script like Latin, Cyrillic, or Chinese. I also show you the total character count and the total unique characters. This tool runs entirely on your device in this tab, so your text never leaves your browser. I update the counts live as you type, and you can copy or download the full breakdown whenever you need it.',
+    icon: 'languages',
+    intents: [
+      'character set counter',
+      'count letters and digits',
+      'unicode script counter',
+      'symbol count in text',
+      'count unique characters',
+      'character frequency breakdown',
+      'text analysis tool',
+      'count punctuation marks',
+      'script detection in text',
+      'character type counter',
+    ],
+    features: [
+      'Live counts as you type',
+      'Letters, digits, symbols, punctuation, whitespace',
+      'Unicode script grouping (Latin, Cyrillic, CJK, more)',
+      'Total and unique character counts',
+      'Copy full breakdown to clipboard',
+      'Download breakdown as a text file',
+    ],
+    howItWorks: [
+      'Paste or type your text into the input box.',
+      'I analyze every character on your device and group them by type and script.',
+      'Review the live breakdown, then copy or download the results.',
+    ],
+    deviceNote: 'This runs 100% on your device in this tab. Your text is never sent anywhere.',
+  },
+  {
     id: 'clothes-size-convert',
     name: 'Clothing Size Converter',
     category: 'calculators',

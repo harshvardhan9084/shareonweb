@@ -3,6 +3,7 @@ import type React from 'react'
 // Mercury batch m1 component map — spread into instant-tool-map.ts.
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
+  'charset-counter': CharsetCounterTool,
   'clothes-size-convert': ClothesSizeConvertTool,
   'color-blind-simulate': ColorBlindSimulateTool,
   'color-mixer': ColorMixerTool,
