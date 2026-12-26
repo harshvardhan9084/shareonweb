@@ -11,6 +11,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'number-words': NumberWordsTool,
   'obj-viewer': ObjViewerTool,
   'opacity-scale-gen': OpacityScaleGenTool,
+  'open-graph-generator': OpenGraphGeneratorTool,
   'otp-checker': OtpCheckerTool,
   'otp-url-builder': OtpUrlBuilderTool,
   'outline-builder': OutlineBuilderTool,
