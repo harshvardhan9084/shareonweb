@@ -84,6 +84,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'hmac-generator': HmacGeneratorTool,
   'home-maintenance': HomeMaintenanceTool,
   'html-escape': HtmlEscapeTool,
+  'html-minifier': HtmlMinifierTool,
   'html-preview': HtmlPreviewTool,
   'html-to-jsx': HtmlToJsxTool,
   'http-status-codes': HttpStatusCodesTool,
