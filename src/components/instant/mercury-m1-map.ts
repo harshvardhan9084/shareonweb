@@ -6,6 +6,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'a11y-color-pairs': A11yColorPairsTool,
   'allowance-ledger': AllowanceLedgerTool,
   'array-sampler': ArraySamplerTool,
+  'ascii-image': AsciiImageTool,
   'ascii-table': AsciiTableTool,
   'aspect-ratio-calc': AspectRatioCalcTool,
   'bandwidth-convert': BandwidthConvertTool,
