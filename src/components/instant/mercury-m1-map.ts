@@ -41,6 +41,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-case-convert': TextCaseConvertTool,
   'text-cleaner': TextCleanerTool,
   'text-dedupe-lines': TextDedupeLinesTool,
+  'text-encoding-viewer': TextEncodingViewerTool,
   'text-entropy': TextEntropyTool,
   'text-joiner': TextJoinerTool,
   'text-random-picker': TextRandomPickerTool,
