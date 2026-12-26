@@ -25,6 +25,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'bracket-checker': BracketCheckerTool,
   'braille-text': BrailleTextTool,
   'brand-color-set': BrandColorSetTool,
+  'break-even-calc': BreakEvenCalcTool,
   'brick-calc': BrickCalcTool,
   'byte-size-convert': ByteSizeConvertTool,
   'cac-calc': CacCalcTool,
