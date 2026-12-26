@@ -62,6 +62,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'data-transfer-time': DataTransferTimeTool,
   'date-add': DateAddTool,
   'date-to-timestamp': DateToTimestampTool,
+  'decibel-meter': DecibelMeterTool,
   'decision-log': DecisionLogTool,
   'decision-matrix': DecisionMatrixTool,
   'delay-time-calc': DelayTimeCalcTool,
