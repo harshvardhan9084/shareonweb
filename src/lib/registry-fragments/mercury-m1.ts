@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'insurance-list',
+    name: 'Insurance Tracker',
+    category: 'everyday',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Keep policies, premiums and renewal dates in one simple list.',
+    description: 'I built this tracker to help me keep every insurance policy straight — auto, home, health, life, anything — in one place. You add each policy with its premium and renewal date, and I show you what is coming up next. Everything stays in this tab, so your data never leaves your device. You can download the list as a file whenever you need a copy.',
+    icon: 'id-card',
+    intents: [
+      'insurance tracker',
+      'policy renewal dates',
+      'premium reminder',
+      'insurance list',
+      'track insurance policies',
+      'renewal calendar',
+      'insurance due dates',
+      'policy organizer',
+      'insurance premium tracker',
+      'renewal reminder',
+      'insurance log',
+    ],
+    features: [
+      'Add policies with name, type, premium and renewal date',
+      'See upcoming renewals with a clear due-in badge',
+      'Edit or delete any policy from the list',
+      'Download the full list as a JSON file',
+      'Persists in your browser between visits',
+      'Runs entirely on this device',
+    ],
+    howItWorks: [
+      'Enter a policy name, type, premium and renewal date, then tap Add.',
+      'Review the list — upcoming renewals are highlighted for you.',
+      'Download the list as a JSON file or edit entries anytime.',
+    ],
+    deviceNote: 'Everything is processed in your browser and saved only on this device. No data is sent to any server.',
+  },
+  {
     id: 'invoice-maker',
     name: 'Invoice Maker',
     category: 'business',
