@@ -7,6 +7,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'binary-converter': BinaryConverterTool,
   'bitrate-calc': BitrateCalcTool,
   'border-generator': BorderGeneratorTool,
+  'braille-text': BrailleTextTool,
   'brand-color-set': BrandColorSetTool,
   'brick-calc': BrickCalcTool,
   'byte-size-convert': ByteSizeConvertTool,
