@@ -98,6 +98,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-tilt-shift': ImageTiltShiftTool,
   'image-vignette': ImageVignetteTool,
   'inflation-calc': InflationCalcTool,
+  'ini-parser': IniParserTool,
   'insurance-list': InsuranceListTool,
   'interview-prep': InterviewPrepTool,
   'invoice-maker': InvoiceMakerTool,
