@@ -6,6 +6,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'cover-letter-builder': CoverLetterBuilderTool,
   'crop-image': CropImageTool,
   'csp-builder': CspBuilderTool,
+  'csv-cleaner': CsvCleanerTool,
   'csv-dedupe': CsvDedupeTool,
   'csv-to-jsonl': CsvToJsonlTool,
   'csv-to-sql': CsvToSqlTool,
