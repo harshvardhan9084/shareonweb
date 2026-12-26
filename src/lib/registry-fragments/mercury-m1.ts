@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'markdown-to-csv',
+    name: 'Markdown Table to CSV',
+    category: 'data',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Extract markdown tables back into CSV, right in your browser.',
+    description: 'I take your markdown table and turn it into clean CSV. I parse the header row, separators, and every data row, then output a CSV you can copy or download. It all happens in this tab, so your data never leaves your device. Paste a table, get CSV instantly.',
+    icon: 'table-2',
+    intents: [
+      'markdown table to csv',
+      'convert md table to csv',
+      'extract table from markdown',
+      'markdown to csv converter',
+      'md table to csv',
+      'parse markdown table',
+      'markdown table extractor',
+      'convert markdown table to csv',
+      'table to csv from markdown',
+      'markdown csv',
+    ],
+    features: [
+      'Paste any markdown table',
+      'Live CSV output',
+      'Copy result with one click',
+      'Download as .csv file',
+      'Handles escaped pipes in cells',
+      'Works 100% offline',
+    ],
+    howItWorks: [
+      'Paste your markdown table into the text area.',
+      'The CSV appears instantly as you type.',
+      'Copy it or download it as a .csv file.',
+    ],
+    deviceNote: 'This runs entirely on your device. No data is sent to any server.',
+  },
+  {
     id: 'mind-map-text',
     name: 'Text Mind Map',
     category: 'documents',
