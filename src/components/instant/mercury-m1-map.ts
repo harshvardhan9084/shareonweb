@@ -36,6 +36,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'unit-fuel': UnitFuelTool,
   'unit-length': UnitLengthTool,
   'unit-power': UnitPowerTool,
+  'unit-pressure': UnitPressureTool,
   'unit-speed': UnitSpeedTool,
   'unit-temperature': UnitTemperatureTool,
   'unit-volume': UnitVolumeTool,
