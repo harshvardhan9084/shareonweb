@@ -136,6 +136,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'gradient-builder': GradientBuilderTool,
   'gradient-image-maker': GradientImageMakerTool,
   'grayscale-convert': GrayscaleConvertTool,
+  'grocery-list': GroceryListTool,
   'guitar-tuner': GuitarTunerTool,
   'hash-compare': HashCompareTool,
   'hash-identifier': HashIdentifierTool,
