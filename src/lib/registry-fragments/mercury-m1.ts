@@ -4,6 +4,41 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'flip-image',
+    name: 'Flip Image',
+    category: 'images',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Flip any image horizontally or vertically with a live before/after preview.',
+    description: 'Flip Image lets me flip a picture left-to-right or top-to-bottom with one click. You see the original and the flipped result side by side, updating instantly as you switch the flip direction. The output is rendered on this device, so your photo never leaves your hands. When you are happy with the result, you can download it as a PNG. Everything runs in this tab using the browser\'s built-in image and canvas tools.',
+    icon: 'convert-units',
+    intents: [
+      'flip image horizontally',
+      'flip image vertically',
+      'mirror image online',
+      'flip photo left to right',
+      'flip picture top to bottom',
+      'mirror a jpg',
+      'flip png image',
+      'reverse image direction',
+      'flip image without uploading',
+    ],
+    features: [
+      'Horizontal flip direction',
+      'Vertical flip direction',
+      'Live before/after side-by-side preview',
+      'Instant preview as you toggle',
+      'Download flipped image as PNG',
+      'Works with common image formats',
+    ],
+    howItWorks: [
+      'Drop or pick an image file.',
+      'Choose horizontal or vertical flip.',
+      'Download the flipped result.',
+    ],
+    deviceNote: 'Runs entirely on this device with the browser\'s Canvas API. Your image is never uploaded.',
+  },
+  {
     id: 'gitignore-generator',
     name: 'Gitignore Generator',
     category: 'developer',
