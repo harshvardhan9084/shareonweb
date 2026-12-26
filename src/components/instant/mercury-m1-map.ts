@@ -33,6 +33,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'compound-interest': CompoundInterestTool,
   'concrete-calc': ConcreteCalcTool,
   'console-log-cleaner': ConsoleLogCleanerTool,
+  'contact-sheet-maker': ContactSheetMakerTool,
   'conventional-commit': ConventionalCommitTool,
   'cover-letter-builder': CoverLetterBuilderTool,
   'crop-image': CropImageTool,
