@@ -90,6 +90,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'emergency-card': EmergencyCardTool,
   'emi-calc': EmiCalcTool,
   'encoding-fixer': EncodingFixerTool,
+  'energy-cost': EnergyCostTool,
   'env-file-editor': EnvFileEditorTool,
   'envelope-budget': EnvelopeBudgetTool,
   'event-run-sheet': EventRunSheetTool,
