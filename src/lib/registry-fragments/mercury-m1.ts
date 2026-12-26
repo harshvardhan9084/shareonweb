@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'png-chunk-viewer',
+    name: 'PNG Chunk Viewer',
+    category: 'viewers',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Inspect PNG chunks, dimensions, bit depth, and color type right in your tab.',
+    description: 'I parse the binary structure of a PNG file and show you its chunks in order: the signature, IHDR, PLTE, IDAT, and everything else. I decode the IHDR to display width, height, bit depth, color type, and compression details. You can drop in a PNG or pick one from your device, and I\'ll list every chunk with its length, type, and data size. I also flag common issues like missing IHDR or malformed signatures. Everything runs on this device in your browser — no file ever leaves your computer.',
+    icon: 'file-image',
+    intents: [
+      'png chunk viewer',
+      'inspect png file structure',
+      'png metadata parser',
+      'what chunks are in a png',
+      'png ihdr color type',
+      'png bit depth checker',
+      'png signature validation',
+      'read png chunks online',
+      'png file analysis tool',
+      'png dimensions from chunks',
+      'png compression method inspector',
+    ],
+    features: [
+      'Drop or pick a PNG file to parse instantly',
+      'Shows signature status and all chunks in order',
+      'IHDR details: width, height, bit depth, color type',
+      'Color type decoded to friendly names (truecolor, palette, etc.)',
+      'Chunk length and data size in bytes for each entry',
+      'Flags missing IHDR or invalid signature with clear toast',
+    ],
+    howItWorks: [
+      'Drop a PNG file onto the zone or click to browse.',
+      'I read the bytes and walk through each chunk header and payload.',
+      'You get a table of chunks plus decoded IHDR details.',
+    ],
+    deviceNote: 'Runs entirely in this tab with the FileReader API. Your PNG is never uploaded.',
+  },
+  {
     id: 'pro-con-list',
     name: 'Pro/Con List',
     category: 'documents',
