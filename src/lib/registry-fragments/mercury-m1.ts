@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'shade-generator',
+    name: 'Shade Generator',
+    category: 'design',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Create 9-step shade and tint scales from one color, ready for your design system.',
+    description: 'Shade Generator takes a single color and produces a full 9-step scale from 50 to 900. I mix your base color with white and black to create tints and shades that feel cohesive and useful for UI work. You can copy any individual step or download the whole scale as a CSS file. Everything happens right in your browser on this device — no servers, no uploads.',
+    icon: 'palette',
+    intents: [
+      'shade generator',
+      'color shades',
+      'tint scale',
+      'color scale from one color',
+      'tailwind shade generator',
+      'color palette shades',
+      'generate shades from hex',
+      'shade tint scale generator',
+      'css color shades',
+      'color ramp generator',
+    ],
+    features: [
+      'One color input with live preview',
+      '9-step scale from 50 to 900',
+      'Copy any step\'s hex value',
+      'Download full scale as CSS variables',
+      'Sensible default color to start',
+      'Runs entirely on this device',
+    ],
+    howItWorks: [
+      'Enter a hex color or use the color picker.',
+      'The tool mixes your color with white and black to build the scale.',
+      'Copy individual steps or download the full CSS file.',
+    ],
+    deviceNote: 'This runs completely on your device. Your color never leaves this tab.',
+  },
+  {
     id: 'sleep-cycle-calc',
     name: 'Sleep Cycle Calculator',
     category: 'calculators',
