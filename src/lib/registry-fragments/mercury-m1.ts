@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'vcard-maker',
+    name: 'vCard Maker',
+    category: 'documents',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Create a .vcf contact card from your details, ready to share or download.',
+    description: 'I turn your contact information into a standard vCard (.vcf) file that works with phone address books and email clients. You fill in your name, phone, email, and other details, and I generate the file live as you type. You can copy the raw vCard text or download it as a file to share. Everything happens right here in your browser — no data leaves your device.',
+    icon: 'contact',
+    intents: [
+      'vcard maker',
+      'create vcf file',
+      'generate contact card',
+      'vcard generator',
+      'make vcard online',
+      'vcf creator',
+      'contact card generator',
+      'vcard builder',
+      'create .vcf file',
+      'vcard from form',
+    ],
+    features: [
+      'Live vCard preview as you type',
+      'Name, phone, email, organization, and title fields',
+      'Copy raw .vcf text to clipboard',
+      'Download .vcf file with a safe filename',
+      'Optional notes field for extra info',
+      'Runs entirely on your device',
+    ],
+    howItWorks: [
+      'Fill in your contact details in the form.',
+      'Watch the vCard preview update live.',
+      'Copy the text or download the .vcf file.',
+    ],
+    deviceNote: 'This runs entirely in your browser tab. None of your contact information is sent anywhere.',
+  },
+  {
     id: 'vcf-viewer',
     name: 'VCF Viewer',
     category: 'viewers',
