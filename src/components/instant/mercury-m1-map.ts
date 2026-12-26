@@ -165,6 +165,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-color-replace': ImageColorReplaceTool,
   'image-colorize-bw': ImageColorizeBwTool,
   'image-compress': ImageCompressTool,
+  'image-count-colors': ImageCountColorsTool,
   'image-crop-circle': ImageCropCircleTool,
   'image-dimensions-info': ImageDimensionsInfoTool,
   'image-dither': ImageDitherTool,
