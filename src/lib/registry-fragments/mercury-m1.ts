@@ -40,6 +40,41 @@ export const M1_APPS: AppDef[] = [
     deviceNote: 'Runs entirely on this device using the browser\'s built-in DOMParser. No data ever leaves your tab.',
   },
   {
+    id: 'xor-cipher',
+    name: 'XOR Cipher',
+    category: 'security',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Encrypt or decrypt text with XOR and a repeating key, hex in and out.',
+    description: 'XOR Cipher applies a repeating-key XOR to your text and shows the hex result, or takes hex and turns it back into readable text. I read your input with plain browser APIs and never send it anywhere — every byte is processed in this tab. I also support a toggle for decrypting hex back to text, so you can move data both ways. The live result updates as you type, and you can copy it with one click. Everything runs on this device with no upload and no account.',
+    icon: 'encrypt',
+    intents: [
+      'xor cipher online',
+      'xor encrypt text',
+      'xor decrypt hex',
+      'repeating key xor',
+      'xor hex converter',
+      'xor cipher tool',
+      'xor encrypt decrypt',
+      'xor with key',
+      'xor text to hex',
+    ],
+    features: [
+      'Encrypt text to hex with a repeating key',
+      'Decrypt hex back to plain text',
+      'Live result updates as you type',
+      'Copy output with one click',
+      'Clear both fields instantly',
+      '100% on-device processing',
+    ],
+    howItWorks: [
+      'Type your text or paste hex and set a key.',
+      'Press Encrypt or Decrypt to run the XOR.',
+      'Copy the hex or plain text result.',
+    ],
+    deviceNote: 'All XOR math happens in this tab with the TextEncoder and TextDecoder APIs — nothing leaves your device.',
+  },
+  {
     id: 'xss-escape',
     name: 'XSS Escaper',
     category: 'security',
@@ -148,6 +183,7 @@ export const M1_APPS: AppDef[] = [
 
 export const M1_SEO_TITLES: Record<string, string> = {
   'xml-to-json': 'XML to JSON — convert XML to JSON with attributes in your browser',
+  'xor-cipher': 'XOR Cipher — encrypt text with a repeating key in your browser',
   'xss-escape': 'XSS Escaper — escape text for HTML, attribute & JS contexts',
   'yaml-formatter': 'YAML Formatter — validate and fix indentation in your browser',
   'zalgo-text': 'Zalgo Text Generator — make creepy glitch text in your browser',
@@ -155,6 +191,7 @@ export const M1_SEO_TITLES: Record<string, string> = {
 
 export const M1_SEO_DESCRIPTIONS: Record<string, string> = {
   'xml-to-json': 'I turn XML into clean JSON with attribute handling, live preview, copy, and download. Runs entirely in this tab — no upload, no account.',
+  'xor-cipher': 'Encrypt text to hex or decrypt hex back to plain text with XOR and a repeating key. Runs entirely in this tab — no upload, no account.',
   'xss-escape': 'Paste untrusted text and get a safe escaped version for HTML, attribute, or JavaScript contexts. Runs entirely in your browser — no upload, no account.',
   'yaml-formatter': 'I validate your YAML, fix indentation, and let you copy or download clean output. Runs entirely in this tab — no upload, no account.',
   'zalgo-text': 'Turn plain text into Zalgo text with an intensity slider, live preview, copy and download. Runs entirely on this device — no upload.',
@@ -166,6 +203,12 @@ export const M1_SEO_FAQS: Record<string, { q: string; a: string }[]> = {
     { q: 'How are XML attributes converted to JSON?', a: 'Attributes become keys prefixed with an @ symbol. For example, <book id="5"> becomes {"@id": "5"} inside the book object. This keeps attributes clearly separate from child elements.' },
     { q: 'What happens when the same element appears multiple times?', a: 'Repeated sibling elements are grouped into an array automatically. For example, multiple <item> elements inside a <list> become an array of item objects, so no data is lost during conversion.' },
     { q: 'Can I download the converted JSON?', a: 'Yes. After conversion, you\'ll see a Download .json button that creates a file from the result and saves it to your device. You can also copy the JSON to your clipboard with one click.' },
+  ],
+  'xor-cipher': [
+    { q: 'Does my text get sent to a server?', a: 'No. The XOR operation happens locally in your browser using the TextEncoder and TextDecoder APIs. Your input never leaves this device.' },
+    { q: 'Can I decrypt hex back to plain text?', a: 'Yes. Switch the mode to Decrypt from hex, paste your hex string, enter the same key you used to encrypt, and the tool will recover the original text.' },
+    { q: 'What key should I use?', a: 'Any text works as a key — a word, a phrase, or random characters. The key repeats across the input, so longer keys generally produce stronger encryption with the same algorithm.' },
+    { q: 'Is XOR encryption secure?', a: 'XOR with a repeating key is a classic cipher, but it is not cryptographically strong on its own. Use it for lightweight obfuscation or learning, not for protecting sensitive data.' },
   ],
   'xss-escape': [
     { q: 'Does my text get uploaded to a server?', a: 'No. The escaping is done entirely in your browser with plain string operations. Your input never leaves this tab, so it\'s safe to paste even the most sensitive code.' },
