@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-to-bullet': TextToBulletTool,
+  'text-truncate': TextTruncateTool,
   'timestamp-to-date': TimestampToDateTool,
   'title-case': TitleCaseTool,
   'toml-converter': TomlConverterTool,
