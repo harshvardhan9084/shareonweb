@@ -14,6 +14,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'bitrate-calc': BitrateCalcTool,
   'blob-bg-gen': BlobBgGenTool,
   'border-generator': BorderGeneratorTool,
+  'bracket-checker': BracketCheckerTool,
   'braille-text': BrailleTextTool,
   'brand-color-set': BrandColorSetTool,
   'brick-calc': BrickCalcTool,
