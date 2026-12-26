@@ -144,6 +144,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'otp-checker': OtpCheckerTool,
   'otp-url-builder': OtpUrlBuilderTool,
   'outline-builder': OutlineBuilderTool,
+  'pace-converter': PaceConverterTool,
   'package-json-cleaner': PackageJsonCleanerTool,
   'packing-list': PackingListTool,
   'paint-area': PaintAreaTool,
