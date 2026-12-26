@@ -8,6 +8,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-transliterate': TextTransliterateTool,
   'text-truncate': TextTruncateTool,
   'text-wrap': TextWrapTool,
+  'tile-calc': TileCalcTool,
   'timelapse-interval': TimelapseIntervalTool,
   'timestamp-to-date': TimestampToDateTool,
   'tip-calculator': TipCalculatorTool,
