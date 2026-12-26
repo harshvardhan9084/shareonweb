@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'travel-checklist': TravelChecklistTool,
+  'tuning-fork': TuningForkTool,
   'tweet-splitter': TweetSplitterTool,
   'underline-style-gen': UnderlineStyleGenTool,
   'unit-area': UnitAreaTool,
