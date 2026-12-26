@@ -6,6 +6,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'sleep-cycle-calc': SleepCycleCalcTool,
   'spectrogram-view': SpectrogramViewTool,
   'sql-formatter': SqlFormatterTool,
+  'sql-minifier': SqlMinifierTool,
   'srt-shift': SrtShiftTool,
   'srt-to-vtt': SrtToVttTool,
   'stereo-test': StereoTestTool,
