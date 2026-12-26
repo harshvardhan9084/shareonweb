@@ -228,6 +228,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'luhn-validator': LuhnValidatorTool,
   'mac-formatter': MacFormatterTool,
   'markdown-link-checker': MarkdownLinkCheckerTool,
+  'markdown-preview': MarkdownPreviewTool,
   'markdown-to-csv': MarkdownToCsvTool,
   'markdown-toc': MarkdownTocTool,
   'markup-margin': MarkupMarginTool,
