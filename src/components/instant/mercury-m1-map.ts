@@ -34,6 +34,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'camel-case-convert': CamelCaseConvertTool,
   'cash-runway': CashRunwayTool,
   'char-code-convert': CharCodeConvertTool,
+  'char-swapper': CharSwapperTool,
   'charset-counter': CharsetCounterTool,
   'checkdigit-calculator': CheckdigitCalculatorTool,
   'checklist-maker': ChecklistMakerTool,
