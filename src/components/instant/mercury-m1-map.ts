@@ -111,6 +111,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'guitar-tuner': GuitarTunerTool,
   'hash-compare': HashCompareTool,
   'hash-identifier': HashIdentifierTool,
+  'hashtag-extractor': HashtagExtractorTool,
   'header-normalizer': HeaderNormalizerTool,
   'hearing-range-test': HearingRangeTestTool,
   'hex-dump': HexDumpTool,
