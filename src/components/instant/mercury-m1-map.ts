@@ -8,6 +8,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'json-to-typescript': JsonToTypescriptTool,
   'json-validator': JsonValidatorTool,
   'keybindings-cheatsheet': KeybindingsCheatsheetTool,
+  'kids-screen-time': KidsScreenTimeTool,
   'letter-formatter': LetterFormatterTool,
   'line-endings-convert': LineEndingsConvertTool,
   'line-numberer': LineNumbererTool,
