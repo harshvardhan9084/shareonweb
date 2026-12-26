@@ -5,6 +5,7 @@ import type React from 'react'
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'morse-code': MorseCodeTool,
   'n-gram-extract': NGramExtractTool,
+  'noise-texture-maker': NoiseTextureMakerTool,
   'number-extractor': NumberExtractorTool,
   'obj-viewer': ObjViewerTool,
   'opacity-scale-gen': OpacityScaleGenTool,
