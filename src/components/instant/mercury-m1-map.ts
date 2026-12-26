@@ -6,6 +6,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'title-case': TitleCaseTool,
   'travel-checklist': TravelChecklistTool,
   'tuning-fork': TuningForkTool,
+  'tv-size-compare': TvSizeCompareTool,
   'tweet-splitter': TweetSplitterTool,
   'underline-style-gen': UnderlineStyleGenTool,
   'unit-area': UnitAreaTool,
