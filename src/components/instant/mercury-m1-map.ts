@@ -104,6 +104,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'glossary-builder': GlossaryBuilderTool,
   'golden-ratio-calc': GoldenRatioCalcTool,
   'gop-calc': GopCalcTool,
+  'gpx-viewer': GpxViewerTool,
   'gradient-builder': GradientBuilderTool,
   'gradient-image-maker': GradientImageMakerTool,
   'grayscale-convert': GrayscaleConvertTool,
