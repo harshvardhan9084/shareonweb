@@ -8,6 +8,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'vcard-maker': VcardMakerTool,
   'vcf-viewer': VcfViewerTool,
   'warranty-tracker': WarrantyTrackerTool,
+  'watchlist-tracker': WatchlistTrackerTool,
   'water-intake': WaterIntakeTool,
   'wav-info': WavInfoTool,
   'wav-joiner': WavJoinerTool,
