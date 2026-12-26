@@ -6,6 +6,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'mnemonics-maker': MnemonicsMakerTool,
   'morse-code': MorseCodeTool,
   'n-gram-extract': NGramExtractTool,
+  'nginx-log-parse': NginxLogParseTool,
   'noise-texture-maker': NoiseTextureMakerTool,
   'number-extractor': NumberExtractorTool,
   'number-words': NumberWordsTool,
