@@ -30,6 +30,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'column-extractor': ColumnExtractorTool,
   'column-reorderer': ColumnReordererTool,
   'comment-stripper': CommentStripperTool,
+  'compound-interest': CompoundInterestTool,
   'concrete-calc': ConcreteCalcTool,
   'console-log-cleaner': ConsoleLogCleanerTool,
   'conventional-commit': ConventionalCommitTool,
