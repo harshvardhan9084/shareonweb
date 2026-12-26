@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'image-auto-levels',
+    name: 'Auto Levels',
+    category: 'images',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Auto-correct tonal range with one click, plus manual black/white point sliders.',
+    description: 'I analyze the luminance histogram of your image and stretch the tonal range so shadows and highlights use the full dynamic range. You can also fine-tune the black and white points manually with sliders to get exactly the look you want. The result updates live as you adjust, and you can download the corrected image as a PNG. Everything happens on this device using the Canvas API — your photo never leaves your browser.',
+    icon: 'image',
+    intents: [
+      'auto levels photo',
+      'auto contrast fix',
+      'tonal range correction',
+      'black white point adjust',
+      'levels tool image',
+      'auto correct exposure',
+      'histogram stretch image',
+      'photo contrast enhancement',
+      'levels adjustment online',
+      'fix washed out photo',
+    ],
+    features: [
+      'One-click auto levels stretch',
+      'Manual black point slider',
+      'Manual white point slider',
+      'Live preview updates as you adjust',
+      'Download corrected PNG output',
+      'Runs entirely in this tab',
+    ],
+    howItWorks: [
+      'Drop an image onto the drop zone.',
+      'Click Auto Levels or drag the black/white point sliders.',
+      'Download the corrected image as a PNG.',
+    ],
+    deviceNote: 'This tool runs entirely on your device with the Canvas API. No image data is ever uploaded.',
+  },
+  {
     id: 'image-border',
     name: 'Image Border',
     category: 'images',
