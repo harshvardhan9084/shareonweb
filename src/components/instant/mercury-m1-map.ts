@@ -105,6 +105,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'http-status-codes': HttpStatusCodesTool,
   'hue-rotate': HueRotateTool,
   'ics-viewer': IcsViewerTool,
+  'ifsc-validator': IfscValidatorTool,
   'image-auto-levels': ImageAutoLevelsTool,
   'image-border': ImageBorderTool,
   'image-caption-add': ImageCaptionAddTool,
