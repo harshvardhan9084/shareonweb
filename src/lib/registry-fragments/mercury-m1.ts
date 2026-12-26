@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'list-to-json',
+    name: 'List to JSON',
+    category: 'data',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Turn pasted line lists into JSON arrays or objects with templates.',
+    description: 'I take plain text lines and convert them into JSON arrays or objects using a simple template. You can paste any list, choose an output mode, and optionally define a template with placeholders like {value} or {index}. The result updates live as you type, and you can copy or download it instantly. Everything happens in your browser — no data ever leaves this device.',
+    icon: 'list-todo',
+    intents: [
+      'list to json',
+      'text lines to json array',
+      'convert list to json',
+      'line list to json object',
+      'paste list to json',
+      'text to json array',
+      'convert newline list to json',
+      'make json from list',
+      'list to json converter',
+      'lines to json objects',
+    ],
+    features: [
+      'Live JSON output as you type',
+      'Array mode: each line becomes a string',
+      'Object mode: template with {value} and {index}',
+      'Copy result with one click',
+      'Download result as a .json file',
+      'Handles empty lines automatically',
+    ],
+    howItWorks: [
+      'Paste or type your list, one item per line.',
+      'Choose Array or Object mode and set a template if needed.',
+      'Copy or download the generated JSON — it updates live.',
+    ],
+    deviceNote: 'This tool runs entirely in your browser tab. Nothing is uploaded, stored, or sent to any server.',
+  },
+  {
     id: 'log-to-json',
     name: 'Log to JSON',
     category: 'data',
