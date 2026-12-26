@@ -123,6 +123,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'lorem-code': LoremCodeTool,
   'lottery-odds': LotteryOddsTool,
   'luhn-validator': LuhnValidatorTool,
+  'mac-formatter': MacFormatterTool,
   'markdown-link-checker': MarkdownLinkCheckerTool,
   'markdown-to-csv': MarkdownToCsvTool,
   'markdown-toc': MarkdownTocTool,
