@@ -74,6 +74,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'csv-to-sql': CsvToSqlTool,
   'csv-viewer': CsvViewerTool,
   'curl-to-python': CurlToPythonTool,
+  'data-anonymizer': DataAnonymizerTool,
   'data-transfer-time': DataTransferTimeTool,
   'date-add': DateAddTool,
   'date-to-timestamp': DateToTimestampTool,
