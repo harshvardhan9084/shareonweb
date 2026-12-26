@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'project-estimate',
+    name: 'Project Estimator',
+    category: 'business',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Turn a task list into a time estimate with per-task buffers.',
+    description: 'I help you estimate how long a project will take by breaking it into tasks. You enter each task with an optimistic and pessimistic day range, and I calculate a weighted estimate plus a total with a buffer you control. Everything runs on this device in your browser tab. No data leaves your machine, and you can copy or download the result as a plain text file.',
+    icon: 'gantt-chart',
+    intents: [
+      'project time estimate',
+      'task duration estimator',
+      'estimate project hours',
+      'workload planning tool',
+      'buffer time calculator',
+      'task list estimator',
+      'project timeline estimate',
+      'hours estimate for project',
+      'effort estimation tool',
+      'task duration planner',
+    ],
+    features: [
+      'Add tasks with optimistic and pessimistic day ranges',
+      'Weighted estimate using the PERT formula (O + 4M + P) / 6',
+      'Buffer slider from 0% to 50% added to the total',
+      'Live total updates as you add or change tasks',
+      'Copy the estimate summary to your clipboard',
+      'Download the estimate as a text file',
+    ],
+    howItWorks: [
+      'Enter each task\'s name, optimistic days, and pessimistic days.',
+      'Adjust the buffer slider to add contingency to the total.',
+      'Copy or download the final estimate summary.',
+    ],
+    deviceNote: 'This tool runs entirely in your browser tab. Nothing is sent to any server or stored anywhere.',
+  },
+  {
     id: 'quote-maker',
     name: 'Quote Maker',
     category: 'business',
