@@ -114,6 +114,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'keybindings-cheatsheet': KeybindingsCheatsheetTool,
   'kids-screen-time': KidsScreenTimeTool,
   'letter-formatter': LetterFormatterTool,
+  'levenshtein-distance': LevenshteinDistanceTool,
   'line-endings-convert': LineEndingsConvertTool,
   'line-numberer': LineNumbererTool,
   'line-stats': LineStatsTool,
