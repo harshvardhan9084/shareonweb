@@ -54,6 +54,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'signature-block': SignatureBlockTool,
   'silence-trimmer': SilenceTrimmerTool,
   'simple-interest': SimpleInterestTool,
+  'sip-calc': SipCalcTool,
   'sleep-cycle-calc': SleepCycleCalcTool,
   'slugify': SlugifyTool,
   'smart-quotes-convert': SmartQuotesConvertTool,
