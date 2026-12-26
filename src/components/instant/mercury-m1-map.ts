@@ -6,6 +6,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-to-bullet': TextToBulletTool,
   'text-truncate': TextTruncateTool,
   'timestamp-to-date': TimestampToDateTool,
+  'tip-calculator': TipCalculatorTool,
   'title-case': TitleCaseTool,
   'toml-converter': TomlConverterTool,
   'transparent-png-maker': TransparentPngMakerTool,
