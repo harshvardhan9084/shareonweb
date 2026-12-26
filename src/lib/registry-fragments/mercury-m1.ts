@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'travel-checklist',
+    name: 'Travel Checklist',
+    category: 'documents',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Build a country-aware packing checklist from your trip dates, destination, and purpose.',
+    description: 'I turn your trip details into a practical packing checklist that adapts to your destination\'s climate and your travel style. Pick a country, dates, and what you\'re doing, and I\'ll suggest clothes, gear, and essentials tailored to that context. You can tweak any item, mark things off, and copy or download the final list. Everything runs right here in this tab, on your device, so your trip details never leave your hands.',
+    icon: 'map-pinned',
+    intents: [
+      'travel checklist',
+      'packing list',
+      'what to pack',
+      'trip packing checklist',
+      'packing for vacation',
+      'travel essentials list',
+      'packing list by country',
+      'vacation checklist',
+      'trip planner packing',
+      'what to bring on a trip',
+    ],
+    features: [
+      'Country-aware climate suggestions',
+      'Trip purpose presets (beach, business, hiking, city)',
+      'Check off items as you pack',
+      'Edit or remove any suggested item',
+      'Download your checklist as a text file',
+      'Copy checklist to clipboard instantly',
+    ],
+    howItWorks: [
+      'Enter your destination country, trip dates, and trip purpose.',
+      'I build a tailored checklist with climate-appropriate suggestions you can edit.',
+      'Mark items off, copy, or download your final list.',
+    ],
+    deviceNote: 'Runs entirely on this device. No server, no upload — your itinerary stays in this tab.',
+  },
+  {
     id: 'tweet-splitter',
     name: 'Tweet Thread Splitter',
     category: 'text',
