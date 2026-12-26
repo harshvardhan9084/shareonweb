@@ -92,6 +92,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'file-size-estimate': FileSizeEstimateTool,
   'filter-tracker': FilterTrackerTool,
   'find-replace': FindReplaceTool,
+  'fixed-width-to-csv': FixedWidthToCsvTool,
   'flashcards-maker': FlashcardsMakerTool,
   'flesch-score': FleschScoreTool,
   'flip-image': FlipImageTool,
