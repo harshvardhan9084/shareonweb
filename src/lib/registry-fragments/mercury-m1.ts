@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'regex-generator-simple',
+    name: 'Regex Builder',
+    category: 'developer',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Build simple regex patterns for email, date, and IP from plain-language choices.',
+    description: 'I help you create regex patterns for common use cases like email addresses, dates, and IP addresses. You pick the type and adjust options, and I generate the pattern live as you work. The result updates instantly, so you can copy it straight into your code. Everything runs entirely on this device — your input never leaves this tab.',
+    icon: 'regex',
+    intents: [
+      'regex builder',
+      'generate regex',
+      'email regex',
+      'date regex',
+      'ip address regex',
+      'regex generator',
+      'simple regex',
+      'create regex pattern',
+      'regex for email',
+      'regex for date',
+      'regex for ip',
+    ],
+    features: [
+      'Live regex preview as you choose options',
+      'Email, date, and IP pattern presets',
+      'Copy result to clipboard in one click',
+      'Download pattern as a text file',
+      'Plain-language option toggles',
+      'No setup or account required',
+    ],
+    howItWorks: [
+      'Pick the type of pattern you need: email, date, or IP.',
+      'Toggle options like case sensitivity or exact match.',
+      'Copy or download the generated regex.',
+    ],
+    deviceNote: 'Runs entirely on this device with plain browser APIs. Nothing is sent anywhere.',
+  },
+  {
     id: 'resume-bullets',
     name: 'Resume Bullet Tuner',
     category: 'business',
