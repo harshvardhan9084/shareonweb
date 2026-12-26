@@ -10,6 +10,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'table-markdown': TableMarkdownTool,
   'tailwind-shorthand': TailwindShorthandTool,
   'tar-viewer': TarViewerTool,
+  'tempo-tapper': TempoTapperTool,
   'text-cleaner': TextCleanerTool,
   'text-dedupe-lines': TextDedupeLinesTool,
   'text-entropy': TextEntropyTool,
