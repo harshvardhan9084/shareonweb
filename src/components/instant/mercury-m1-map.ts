@@ -3,6 +3,7 @@ import type React from 'react'
 // Mercury batch m1 component map — spread into instant-tool-map.ts.
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
+  'sleep-cycle-calc': SleepCycleCalcTool,
   'spectrogram-view': SpectrogramViewTool,
   'sql-formatter': SqlFormatterTool,
   'srt-shift': SrtShiftTool,
@@ -17,6 +18,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tailwind-shorthand': TailwindShorthandTool,
   'tar-viewer': TarViewerTool,
   'tempo-tapper': TempoTapperTool,
+  'text-case-convert': TextCaseConvertTool,
   'text-cleaner': TextCleanerTool,
   'text-dedupe-lines': TextDedupeLinesTool,
   'text-entropy': TextEntropyTool,
