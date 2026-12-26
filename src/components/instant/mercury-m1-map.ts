@@ -6,6 +6,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'color-mixer': ColorMixerTool,
   'column-reorderer': ColumnReordererTool,
   'comment-stripper': CommentStripperTool,
+  'concrete-calc': ConcreteCalcTool,
   'console-log-cleaner': ConsoleLogCleanerTool,
   'conventional-commit': ConventionalCommitTool,
   'cover-letter-builder': CoverLetterBuilderTool,
