@@ -11,6 +11,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'placeholder-image-generator': PlaceholderImageGeneratorTool,
   'png-chunk-viewer': PngChunkViewerTool,
   'power-calc': PowerCalcTool,
+  'pricing-tier-maker': PricingTierMakerTool,
   'pro-con-list': ProConListTool,
   'project-estimate': ProjectEstimateTool,
   'quote-maker': QuoteMakerTool,
