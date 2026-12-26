@@ -39,6 +39,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'retro-notes': RetroNotesTool,
   'ring-size-convert': RingSizeConvertTool,
   'robots-txt-generator': RobotsTxtGeneratorTool,
+  'rot13': Rot13Tool,
   'rotate-image': RotateImageTool,
   'safe-area-preview': SafeAreaPreviewTool,
   'screen-dpi': ScreenDpiTool,
