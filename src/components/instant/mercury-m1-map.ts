@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tar-viewer': TarViewerTool,
+  'text-cleaner': TextCleanerTool,
   'text-joiner': TextJoinerTool,
   'text-repeat': TextRepeatTool,
   'text-shadow-gen': TextShadowGenTool,
