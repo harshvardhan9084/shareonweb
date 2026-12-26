@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'luhn-validator': LuhnValidatorTool,
+  'markdown-link-checker': MarkdownLinkCheckerTool,
   'markdown-to-csv': MarkdownToCsvTool,
   'meeting-minutes': MeetingMinutesTool,
   'menu-rotator': MenuRotatorTool,
