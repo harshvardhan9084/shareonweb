@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'conventional-commit',
+    name: 'Commit Message Builder',
+    category: 'developer',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Compose conventional commit messages with type, scope, and body helpers.',
+    description: 'I help you write clean conventional commit messages right in your browser. Pick a type, add an optional scope, describe your change, and I\'ll format it following the Conventional Commits spec. You can copy the result or download it as a .txt file. Everything happens on this device — your message never leaves this tab.',
+    icon: 'zap',
+    intents: [
+      'conventional commit message generator',
+      'commit message builder',
+      'write conventional commit',
+      'commit message formatter',
+      'semantic commit message',
+      'commit type scope body',
+      'git commit message helper',
+      'conventional commits tool',
+      'make a commit message',
+      'commit message template',
+    ],
+    features: [
+      '12 commit types with descriptions',
+      'Optional scope field',
+      'Optional body textarea',
+      'Live message preview',
+      'Copy to clipboard button',
+      'Download as .txt file',
+    ],
+    howItWorks: [
+      'Choose a commit type from the dropdown.',
+      'Optionally add a scope and a longer body.',
+      'Copy or download your formatted commit message.',
+    ],
+    deviceNote: 'Runs entirely in this browser tab. No data is sent to any server.',
+  },
+  {
     id: 'cover-letter-builder',
     name: 'Cover Letter Builder',
     category: 'documents',
