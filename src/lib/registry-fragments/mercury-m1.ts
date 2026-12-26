@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'column-reorderer',
+    name: 'Column Reorderer',
+    category: 'data',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Reorder, rename, or drop CSV columns visually with live preview.',
+    description: 'This tool lets me load a CSV file and rearrange its columns with simple up/down controls, rename any header, or drop columns I don\'t need. The preview updates live as I make changes, so I can see the exact output before copying or downloading it. Everything is parsed and processed right here in my browser, so my data never leaves this device. I built it for quick cleanups before sharing spreadsheets with teammates or clients.',
+    icon: 'table-properties',
+    intents: [
+      'reorder csv columns',
+      'rename csv column header',
+      'drop csv column',
+      'move column position csv',
+      'rearrange csv fields',
+      'edit csv column order',
+      'swap csv columns',
+      'clean csv columns',
+      'organize csv columns',
+      'csv column manager',
+    ],
+    features: [
+      'Live table preview with current column order',
+      'Up/down buttons to move any column',
+      'Rename headers inline with text inputs',
+      'Remove columns with a one-click drop button',
+      'Copy result to clipboard or download as CSV',
+      'Handles quoted fields and commas inside values',
+    ],
+    howItWorks: [
+      'Drop or pick a CSV file to parse its header and rows.',
+      'Move, rename, or drop columns using the visual controls.',
+      'Copy the transformed CSV or download it as a new file.',
+    ],
+    deviceNote: 'Everything runs in this tab using the browser\'s own file parser. No data is uploaded or sent anywhere.',
+  },
+  {
     id: 'console-log-cleaner',
     name: 'Log Statement Cleaner',
     category: 'developer',
