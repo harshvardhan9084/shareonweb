@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'mnemonics-maker',
+    name: 'Mnemonic Maker',
+    category: 'documents',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Turn any list into a memorable acronym or sentence hook, right in your browser.',
+    description: 'I help you build acronyms and memory hooks from words or phrases you need to remember. Paste in a list of items, choose a style, and I\'ll generate a mnemonic that uses the first letters of each item. You can pick an acronym style, a sentence style, or a hybrid approach. Everything runs entirely in this tab on your device—no data leaves your browser. Copy the result or download it as a text file for later.',
+    icon: 'lightbulb',
+    intents: [
+      'mnemonic generator',
+      'acronym maker from list',
+      'memory hook creator',
+      'first letter acronym generator',
+      'study aid mnemonic',
+      'remember list acronym',
+      'create memory phrase',
+      'acronym from words',
+      'mnemonic sentence generator',
+      'list memorization tool',
+    ],
+    features: [
+      'Paste any list of items, one per line',
+      'Pick from acronym, sentence, or hybrid styles',
+      'Live preview updates as you type',
+      'Copy the result with one click',
+      'Download the mnemonic as a text file',
+      'Optional double-letter mode for smoother hooks',
+    ],
+    howItWorks: [
+      'Enter your list of items, one per line.',
+      'Choose a style and toggle double-letter mode if you want.',
+      'Copy or download your generated mnemonic.',
+    ],
+    deviceNote: 'This tool runs entirely on your device using your browser\'s built-in capabilities. No servers are involved, and your list never leaves this tab.',
+  },
+  {
     id: 'morse-code',
     name: 'Morse Code Converter',
     category: 'converters',
