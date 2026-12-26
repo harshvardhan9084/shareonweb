@@ -174,6 +174,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'line-numberer': LineNumbererTool,
   'line-sorter': LineSorterTool,
   'line-stats': LineStatsTool,
+  'list-alphabetizer': ListAlphabetizerTool,
   'list-to-json': ListToJsonTool,
   'loan-compare': LoanCompareTool,
   'log-to-json': LogToJsonTool,
