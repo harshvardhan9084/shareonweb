@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'pdf-page-rotate',
+    name: 'Rotate PDF Pages',
+    category: 'pdf',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Rotate all or selected pages of a PDF by 90 or 180 degrees, right here in your browser.',
+    description: 'I rotate PDF pages at your direction — every page, or just the ones you pick. Choose a 90-degree turn in either direction or a full 180-degree flip. I read the PDF, apply the rotation to the pages you selected, and hand you back a new PDF to download. Everything happens in this tab using the browser\'s PDF engine, so your document never leaves your device.',
+    icon: 'zap',
+    intents: [
+      'rotate pdf pages',
+      'rotate pdf 90 degrees',
+      'rotate pdf 180 degrees',
+      'rotate selected pages pdf',
+      'rotate pdf clockwise',
+      'rotate pdf counterclockwise',
+      'flip pdf pages',
+      'change pdf page orientation',
+      'rotate pdf file',
+      'pdf rotate tool',
+    ],
+    features: [
+      'Rotate all pages or select specific ones',
+      '90° clockwise or counterclockwise, plus 180°',
+      'Live page count and selection preview',
+      'Download the rotated PDF instantly',
+      'Original file untouched — a new PDF is created',
+      '100% on-device, no uploads',
+    ],
+    howItWorks: [
+      'Drop or pick a PDF file',
+      'Choose rotation angle and select pages (or all)',
+      'Download your rotated PDF',
+    ],
+    deviceNote: 'Runs entirely on this device. Your PDF is processed in your browser and never leaves your computer.',
+  },
+  {
     id: 'pdf-split-every-n',
     name: 'PDF Split by Count',
     category: 'pdf',
