@@ -6,6 +6,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'ascii-table': AsciiTableTool,
   'aspect-ratio-calc': AspectRatioCalcTool,
   'barcode-generator': BarcodeGeneratorTool,
+  'before-after-joiner': BeforeAfterJoinerTool,
   'binary-converter': BinaryConverterTool,
   'bitrate-calc': BitrateCalcTool,
   'blob-bg-gen': BlobBgGenTool,
