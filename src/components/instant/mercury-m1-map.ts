@@ -40,6 +40,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'safe-area-preview': SafeAreaPreviewTool,
   'screen-dpi': ScreenDpiTool,
   'screenshot-frame': ScreenshotFrameTool,
+  'seconds-to-hms': SecondsToHmsTool,
   'secret-splitter': SecretSplitterTool,
   'semver-compare': SemverCompareTool,
   'shade-generator': ShadeGeneratorTool,
