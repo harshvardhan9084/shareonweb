@@ -77,6 +77,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'hash-compare': HashCompareTool,
   'hash-identifier': HashIdentifierTool,
   'header-normalizer': HeaderNormalizerTool,
+  'hearing-range-test': HearingRangeTestTool,
   'hex-dump': HexDumpTool,
   'histogram-viewer': HistogramViewerTool,
   'hmac-generator': HmacGeneratorTool,
