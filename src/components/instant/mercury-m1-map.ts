@@ -12,6 +12,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'string-escaper': StringEscaperTool,
   'subnet-calculator': SubnetCalculatorTool,
   'sun-clock': SunClockTool,
+  'svg-preview': SvgPreviewTool,
   'swot-builder': SwotBuilderTool,
   'tab-space-convert': TabSpaceConvertTool,
   'table-markdown': TableMarkdownTool,
