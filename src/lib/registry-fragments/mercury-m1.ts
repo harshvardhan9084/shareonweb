@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'timestamp-to-date',
+    name: 'Timestamp Converter',
+    category: 'converters',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Turn any Unix timestamp into a readable date in the timezone you choose.',
+    description: 'I convert Unix timestamps (seconds or milliseconds) into human-readable dates and times. You can pick any timezone from a list, and the result updates instantly as you type. The output is fully formatted with the timezone name included, so you always know what you\'re looking at. Everything runs right here in your browser on this device. I never send your timestamps anywhere.',
+    icon: 'timer',
+    intents: [
+      'unix timestamp to date',
+      'timestamp converter',
+      'epoch to date',
+      'convert unix time',
+      'timestamp to readable date',
+      'epoch converter to date',
+      'unix milliseconds to date',
+      'timestamp to date timezone',
+      'convert epoch to datetime',
+    ],
+    features: [
+      'Accepts seconds or milliseconds automatically',
+      'Live conversion as you type',
+      'Timezone picker with common zones',
+      'Full date and time output with timezone name',
+      'Copy result with one click',
+      'Download result as a text file',
+      'Clear button to reset quickly',
+    ],
+    howItWorks: [
+      'Type or paste a Unix timestamp into the input field.',
+      'Pick the timezone you want the date shown in.',
+      'Read the converted date and time, then copy or download it.',
+    ],
+    deviceNote: 'All conversion happens locally in your browser on this device. No data is sent to any server.',
+  },
+  {
     id: 'title-case',
     name: 'Title Case',
     category: 'text',
