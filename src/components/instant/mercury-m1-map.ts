@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'screen-dpi': ScreenDpiTool,
+  'screenshot-frame': ScreenshotFrameTool,
   'secret-splitter': SecretSplitterTool,
   'semver-compare': SemverCompareTool,
   'shade-generator': ShadeGeneratorTool,
