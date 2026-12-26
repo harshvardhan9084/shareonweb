@@ -4,6 +4,41 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'phone-extractor',
+    name: 'Phone Extractor',
+    category: 'data',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Find and normalize phone numbers in any text, right in this tab.',
+    description: 'I scan your text for phone numbers in all common formats — international, domestic, with or without dashes, dots, spaces, or parentheses. I extract each match and normalize it into a clean, consistent E.164-style format (with a + prefix and country code). You can copy the list or download it as a text file. Everything happens locally in your browser; no data ever leaves this device.',
+    icon: 'phone',
+    intents: [
+      'extract phone numbers from text',
+      'find phone numbers in text',
+      'normalize phone numbers',
+      'phone number regex extractor',
+      'pull phone numbers out of text',
+      'clean up phone number list',
+      'extract contact numbers from text',
+      'phone number parser',
+    ],
+    features: [
+      'Detects phone numbers in 10+ common formats',
+      'Normalizes to E.164 format with +country code',
+      'Handles international and domestic numbers',
+      'Live results as you type',
+      'Copy results to clipboard with one click',
+      'Download results as a .txt file',
+      '100% on-device processing',
+    ],
+    howItWorks: [
+      'Paste or type any text containing phone numbers.',
+      'I scan and extract every phone number, normalizing each to E.164 format.',
+      'Copy the cleaned list or download it as a text file.',
+    ],
+    deviceNote: 'This runs entirely in your browser on this device. No text is ever sent to a server.',
+  },
+  {
     id: 'png-chunk-viewer',
     name: 'PNG Chunk Viewer',
     category: 'viewers',
