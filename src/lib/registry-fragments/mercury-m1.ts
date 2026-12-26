@@ -4,6 +4,40 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'user-agent-parser',
+    name: 'User Agent Parser',
+    category: 'developer',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Parse any user agent string into browser, engine, OS, and device details instantly.',
+    description: 'I inspect any user agent string you paste and break it down into browser, rendering engine, operating system, and device type. The parsing runs entirely in this tab using plain browser APIs, so your strings never leave your device. I handle common desktop and mobile patterns, plus helpful fallbacks when a piece of the string is missing. You get a clean, readable breakdown you can copy or download as a file.',
+    icon: 'scan-text',
+    intents: [
+      'user agent parser',
+      'parse user agent string',
+      'browser detection from user agent',
+      'identify browser and OS from ua',
+      'user agent breakdown',
+      'what browser is this user agent',
+      'user agent to device info',
+      'parse ua string online',
+    ],
+    features: [
+      'Detects browser name and version',
+      'Identifies rendering engine (Blink, Gecko, WebKit)',
+      'Extracts OS family and version',
+      'Classifies device type (desktop, mobile, tablet)',
+      'Copy full result to clipboard with one click',
+      'Download result as a .txt file',
+    ],
+    howItWorks: [
+      'Paste or type a user agent string into the input box.',
+      'I parse it on this device using pattern matching against known browser, engine, OS, and device signatures.',
+      'Review the breakdown, then copy it or download it as a text file.',
+    ],
+    deviceNote: 'Runs 100% in this browser tab. No data is sent to any server.',
+  },
+  {
     id: 'vcard-maker',
     name: 'vCard Maker',
     category: 'documents',
