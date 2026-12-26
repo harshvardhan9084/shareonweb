@@ -2,4 +2,16 @@ import type React from 'react'
 
 // Mercury batch m1 component map — spread into instant-tool-map.ts.
 
-export const M1_TOOL_MAP: Record<string, React.ComponentType> = {}
+export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
+  'wav-info': WavInfoTool,
+  'wav-normalize': WavNormalizeTool,
+  'waveform-view': WaveformViewTool,
+  'week-number': WeekNumberTool,
+  'whitespace-normalizer': WhitespaceNormalizerTool,
+  'word-counter': WordCounterTool,
+  'words-to-number': WordsToNumberTool,
+  'xml-to-json': XmlToJsonTool,
+  'xor-cipher': XorCipherTool,
+  'xss-escape': XssEscapeTool,
+  'yaml-formatter': YamlFormatterTool,
+}
