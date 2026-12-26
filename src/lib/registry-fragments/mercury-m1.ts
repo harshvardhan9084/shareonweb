@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'crop-image',
+    name: 'Image Cropper',
+    category: 'images',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Crop any image freely or with a fixed ratio, then download the result.',
+    description: 'I help you crop images right in this tab. You can drag the crop region freely or lock it to a ratio like 1:1, 4:3, or 16:9. I show a live preview as you adjust, and when you are happy, I render the cropped image for you to download. Everything happens on this device, so your photos never leave your browser.',
+    icon: 'zap',
+    intents: [
+      'crop image',
+      'crop photo',
+      'crop picture',
+      'crop to ratio',
+      'crop to 1x1',
+      'crop to 16x9',
+      'crop tool online',
+      'crop image without server',
+      'crop image locally',
+      'crop image in browser',
+    ],
+    features: [
+      'Drag to position the crop region',
+      'Free-form or fixed ratio cropping',
+      'Presets for 1:1, 4:3, and 16:9',
+      'Live preview of the cropped result',
+      'Download the cropped image as PNG',
+      'Keyboard accessible controls',
+    ],
+    howItWorks: [
+      'Drop an image or paste it from your clipboard.',
+      'Adjust the crop region by dragging, or pick a ratio preset.',
+      'Download the cropped image.',
+    ],
+    deviceNote: 'This tool runs entirely in your browser. No image data is ever uploaded anywhere.',
+  },
+  {
     id: 'csp-builder',
     name: 'CSP Builder',
     category: 'security',
