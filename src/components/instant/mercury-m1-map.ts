@@ -140,6 +140,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-crop-circle': ImageCropCircleTool,
   'image-dimensions-info': ImageDimensionsInfoTool,
   'image-dither': ImageDitherTool,
+  'image-file-size-target': ImageFileSizeTargetTool,
   'image-format-convert': ImageFormatConvertTool,
   'image-pad-square': ImagePadSquareTool,
   'image-quote-card': ImageQuoteCardTool,
