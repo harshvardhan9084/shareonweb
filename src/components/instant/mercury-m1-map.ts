@@ -62,6 +62,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'fd-calc': FdCalcTool,
   'file-entropy-view': FileEntropyViewTool,
   'file-size-estimate': FileSizeEstimateTool,
+  'filter-tracker': FilterTrackerTool,
   'find-replace': FindReplaceTool,
   'flashcards-maker': FlashcardsMakerTool,
   'flip-image': FlipImageTool,
