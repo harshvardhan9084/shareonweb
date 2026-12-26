@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'pdf-metadata-view',
+    name: 'PDF Metadata View',
+    category: 'pdf',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Read title, author, producer, and creation details from any PDF right here.',
+    description: 'I read the metadata embedded in your PDF files — title, author, producer, creation date, and more — and show it to you in a clear table. You drop in a file, I parse it with the browser\'s built-in PDF engine, and display every field I can find. Nothing leaves this device; your document never touches a server. This is a quick, private way to check what information a PDF carries before you share it.',
+    icon: 'file-search',
+    intents: [
+      'pdf metadata viewer',
+      'view pdf title author',
+      'check pdf producer',
+      'pdf creation date',
+      'inspect pdf info',
+      'read pdf document properties',
+      'pdf metadata extractor',
+      'see pdf details',
+      'pdf title author lookup',
+      'pdf metadata online',
+      'pdf file info',
+    ],
+    features: [
+      'Drop a PDF or browse to select it',
+      'Shows title, author, producer, creator',
+      'Displays creation and modification dates',
+      'Lists PDF version and page count',
+      'Copy any metadata value with one tap',
+      'Works fully offline in your browser',
+    ],
+    howItWorks: [
+      'Pick a PDF using the drop zone or file button.',
+      'I read its metadata with the browser\'s built-in parser.',
+      'See all extracted fields and copy what you need.',
+    ],
+    deviceNote: 'Runs entirely on this device in your browser tab — no file is uploaded anywhere.',
+  },
+  {
     id: 'pdf-page-extract',
     name: 'Extract PDF Pages',
     category: 'pdf',
