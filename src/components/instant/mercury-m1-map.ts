@@ -72,6 +72,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'glossary-builder': GlossaryBuilderTool,
   'gop-calc': GopCalcTool,
   'gradient-builder': GradientBuilderTool,
+  'gradient-image-maker': GradientImageMakerTool,
   'grayscale-convert': GrayscaleConvertTool,
   'guitar-tuner': GuitarTunerTool,
   'hash-compare': HashCompareTool,
