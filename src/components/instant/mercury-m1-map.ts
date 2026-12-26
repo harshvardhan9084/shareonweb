@@ -672,6 +672,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'morse-audio': MorseAudioTool,
   'morse-code': MorseCodeTool,
   'mosaic-photo-grid': MosaicPhotoGridTool,
+  'moving-checklist': MovingChecklistTool,
   'mp3-tags-view': Mp3TagsViewTool,
   'n-gram-extract': NGramExtractTool,
   'neumorphism-gen': NeumorphismGenTool,
