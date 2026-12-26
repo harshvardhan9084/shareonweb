@@ -7,6 +7,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'n-gram-extract': NGramExtractTool,
   'noise-texture-maker': NoiseTextureMakerTool,
   'number-extractor': NumberExtractorTool,
+  'number-words': NumberWordsTool,
   'obj-viewer': ObjViewerTool,
   'opacity-scale-gen': OpacityScaleGenTool,
   'otp-checker': OtpCheckerTool,
