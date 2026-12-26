@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'otp-checker',
+    name: 'TOTP Code Generator',
+    category: 'security',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Generate time-based 2FA codes from a secret key, entirely in your browser.',
+    description: 'I generate time-based one-time passwords (TOTP) for two-factor authentication directly from your secret key. I follow the standard RFC 6238 algorithm, so the codes match your authenticator app. You paste your base32 secret, I compute the current 6-digit code and refresh it every 30 seconds. Everything runs on this device — your secret never leaves this tab.',
+    icon: 'key-round',
+    intents: [
+      'totp code generator',
+      '2fa code generator',
+      'authenticator code from secret',
+      'google authenticator secret to code',
+      'totp secret to code',
+      'generate otp from base32',
+      'time-based one-time password',
+      '2fa code without phone',
+      'totp algorithm',
+      'generate auth code from key',
+    ],
+    features: [
+      'Live 6-digit TOTP code',
+      'Auto-refresh every 30 seconds',
+      'Paste base32 secret',
+      'Copy code with one click',
+      'Shows time remaining in current window',
+      'Step size selector (30/60s)',
+    ],
+    howItWorks: [
+      'Paste your base32 secret key into the input.',
+      'The tool computes the current TOTP code using the standard algorithm.',
+      'Copy the code or wait for the next 30-second window.',
+    ],
+    deviceNote: 'Runs entirely in this browser tab. Your secret is never transmitted or stored anywhere.',
+  },
+  {
     id: 'outline-builder',
     name: 'Outline Builder',
     category: 'documents',
