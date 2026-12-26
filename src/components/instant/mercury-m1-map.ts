@@ -26,6 +26,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pro-con-list': ProConListTool,
   'project-estimate': ProjectEstimateTool,
   'quote-maker': QuoteMakerTool,
+  'radius-generator': RadiusGeneratorTool,
   'raffle-drawer': RaffleDrawerTool,
   'rd-calc': RdCalcTool,
   'reading-list': ReadingListTool,
