@@ -162,6 +162,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'json-to-go': JsonToGoTool,
   'json-to-php-array': JsonToPhpArrayTool,
   'json-to-python': JsonToPythonTool,
+  'json-to-sql': JsonToSqlTool,
   'json-to-typescript': JsonToTypescriptTool,
   'json-to-yaml': JsonToYamlTool,
   'json-validator': JsonValidatorTool,
