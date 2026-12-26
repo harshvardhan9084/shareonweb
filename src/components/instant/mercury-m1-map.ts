@@ -14,6 +14,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-booklet': PdfBookletTool,
   'pdf-grayscale': PdfGrayscaleTool,
   'pdf-invert-colors': PdfInvertColorsTool,
+  'pdf-merge-interleave': PdfMergeInterleaveTool,
   'pdf-metadata-edit': PdfMetadataEditTool,
   'pdf-metadata-view': PdfMetadataViewTool,
   'pdf-outline-view': PdfOutlineViewTool,
