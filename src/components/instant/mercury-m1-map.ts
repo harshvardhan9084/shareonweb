@@ -6,6 +6,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-vignette': ImageVignetteTool,
   'inflation-calc': InflationCalcTool,
   'insurance-list': InsuranceListTool,
+  'interview-prep': InterviewPrepTool,
   'invoice-maker': InvoiceMakerTool,
   'ip-to-binary': IpToBinaryTool,
   'jpeg-quality-tune': JpegQualityTuneTool,
