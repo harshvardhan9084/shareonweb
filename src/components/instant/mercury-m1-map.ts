@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'delay-time-calc': DelayTimeCalcTool,
+  'device-mockup-frame': DeviceMockupFrameTool,
   'dotenv-template': DotenvTemplateTool,
   'duration-formatter': DurationFormatterTool,
   'eisenhower-sorter': EisenhowerSorterTool,
