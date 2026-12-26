@@ -112,6 +112,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'json-to-typescript': JsonToTypescriptTool,
   'json-validator': JsonValidatorTool,
   'keybindings-cheatsheet': KeybindingsCheatsheetTool,
+  'keyword-density': KeywordDensityTool,
   'kids-screen-time': KidsScreenTimeTool,
   'letter-formatter': LetterFormatterTool,
   'levenshtein-distance': LevenshteinDistanceTool,
