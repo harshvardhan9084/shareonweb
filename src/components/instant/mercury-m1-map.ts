@@ -96,6 +96,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-quote-card': ImageQuoteCardTool,
   'image-resize-batch': ImageResizeBatchTool,
   'image-sharpen': ImageSharpenTool,
+  'image-soften-blur': ImageSoftenBlurTool,
   'image-split-grid': ImageSplitGridTool,
   'image-tilt-shift': ImageTiltShiftTool,
   'image-to-ico': ImageToIcoTool,
