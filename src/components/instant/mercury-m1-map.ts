@@ -33,6 +33,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'rd-calc': RdCalcTool,
   'reading-list': ReadingListTool,
   'reading-time': ReadingTimeTool,
+  'receipt-maker': ReceiptMakerTool,
   'recipe-card': RecipeCardTool,
   'regex-generator-simple': RegexGeneratorSimpleTool,
   'regex-tester': RegexTesterTool,
