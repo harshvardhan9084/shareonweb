@@ -26,6 +26,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'vcard-parser': VcardParserTool,
   'vcf-viewer': VcfViewerTool,
   'vigenere-cipher': VigenereCipherTool,
+  'vocab-list': VocabListTool,
   'warranty-tracker': WarrantyTrackerTool,
   'watchlist-tracker': WatchlistTrackerTool,
   'water-intake': WaterIntakeTool,
