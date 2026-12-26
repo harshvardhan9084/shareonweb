@@ -8,6 +8,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'hex-dump': HexDumpTool,
   'histogram-viewer': HistogramViewerTool,
   'home-maintenance': HomeMaintenanceTool,
+  'html-escape': HtmlEscapeTool,
   'html-preview': HtmlPreviewTool,
   'html-to-jsx': HtmlToJsxTool,
   'hue-rotate': HueRotateTool,
