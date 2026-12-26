@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'paint-area',
+    name: 'Paint Area Calculator',
+    category: 'calculators',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Estimate paint needed for your room from dimensions and coats.',
+    description: 'I calculate how much paint you need based on your room\'s length, width, and height, plus the number of coats you plan to apply. I subtract standard openings like doors and windows to give you a realistic estimate. Everything runs entirely on this device in your browser, so your measurements never leave your tab. I give you the total wall area, the paint needed in liters, and a recommended number of cans.',
+    icon: 'paint-roller',
+    intents: [
+      'paint area calculator',
+      'how much paint do i need',
+      'paint quantity estimator',
+      'wall paint coverage calculator',
+      'paint litres for room',
+      'room paint calculator',
+      'estimate paint for walls',
+      'paint coverage per litre',
+      'how many cans of paint',
+      'paint needed for bedroom',
+    ],
+    features: [
+      'Enter room length, width, and height',
+      'Optional door and window deductions',
+      'Adjustable coats (1–4)',
+      'Live liters and cans estimate',
+      'Copy or download results',
+      'Runs entirely on this device',
+    ],
+    howItWorks: [
+      'Enter your room dimensions and subtract any doors or windows.',
+      'Choose how many coats you plan to apply.',
+      'See your total area and paint needed, then copy or download it.',
+    ],
+    deviceNote: 'This tool runs 100% in your browser. No measurements are sent anywhere—everything stays on this device.',
+  },
+  {
     id: 'pattern-tile-maker',
     name: 'Pattern Tile Maker',
     category: 'images',
