@@ -44,6 +44,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'comment-stripper': CommentStripperTool,
   'compound-interest': CompoundInterestTool,
   'concrete-calc': ConcreteCalcTool,
+  'conic-gradient-maker': ConicGradientMakerTool,
   'console-log-cleaner': ConsoleLogCleanerTool,
   'contact-sheet-maker': ContactSheetMakerTool,
   'conventional-commit': ConventionalCommitTool,
