@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'csv-dedupe',
+    name: 'CSV Dedupe',
+    category: 'data',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Remove duplicate rows from a CSV by whole row or chosen key columns.',
+    description: 'This tool removes duplicate rows from CSV data. You can choose to dedupe by the entire row or by specific key columns. It runs fully in your browser, so your data never leaves this device. Paste your CSV, pick your settings, and the result appears instantly. You can then copy it to your clipboard or download it as a new CSV file.',
+    icon: 'table-2',
+    intents: [
+      'remove duplicates from csv',
+      'csv dedupe',
+      'deduplicate csv rows',
+      'remove duplicate lines csv',
+      'csv unique rows',
+      'filter duplicate csv entries',
+      'csv remove repeated rows',
+      'dedupe by column csv',
+      'csv distinct rows',
+      'remove duplicates csv online',
+    ],
+    features: [
+      'Dedupe by whole row or chosen key columns',
+      'Live result updates as you type',
+      'Copy result to clipboard with one click',
+      'Download deduped CSV as a file',
+      'Handles quoted fields and commas correctly',
+      'Preserves original column order',
+    ],
+    howItWorks: [
+      'Paste your CSV data into the input area.',
+      'Choose whether to dedupe by the whole row or by specific columns.',
+      'Review the live result, then copy or download it.',
+    ],
+    deviceNote: 'Runs entirely on this device. Your CSV data never leaves your browser.',
+  },
+  {
     id: 'csv-to-sql',
     name: 'CSV to SQL',
     category: 'data',
