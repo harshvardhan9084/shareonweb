@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-metadata-view': PdfMetadataViewTool,
+  'pdf-outline-view': PdfOutlineViewTool,
   'pdf-page-extract': PdfPageExtractTool,
   'pdf-page-rotate': PdfPageRotateTool,
   'pdf-split-every-n': PdfSplitEveryNTool,
