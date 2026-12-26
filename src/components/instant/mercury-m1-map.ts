@@ -7,6 +7,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'underline-style-gen': UnderlineStyleGenTool,
   'unit-fuel': UnitFuelTool,
   'unit-power': UnitPowerTool,
+  'unit-speed': UnitSpeedTool,
   'unit-volume': UnitVolumeTool,
   'unix-path-convert': UnixPathConvertTool,
   'upi-validator': UpiValidatorTool,
