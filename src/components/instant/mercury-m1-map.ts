@@ -11,6 +11,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tailwind-shorthand': TailwindShorthandTool,
   'tar-viewer': TarViewerTool,
   'text-cleaner': TextCleanerTool,
+  'text-dedupe-lines': TextDedupeLinesTool,
   'text-entropy': TextEntropyTool,
   'text-joiner': TextJoinerTool,
   'text-repeat': TextRepeatTool,
