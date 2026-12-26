@@ -80,6 +80,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'env-file-editor': EnvFileEditorTool,
   'envelope-budget': EnvelopeBudgetTool,
   'event-run-sheet': EventRunSheetTool,
+  'exam-countdown': ExamCountdownTool,
   'exif-strip': ExifStripTool,
   'exif-viewer': ExifViewerTool,
   'fade-in-out': FadeInOutTool,
