@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-shadow-gen': TextShadowGenTool,
+  'text-to-binary': TextToBinaryTool,
   'text-to-bullet': TextToBulletTool,
   'text-transliterate': TextTransliterateTool,
   'text-truncate': TextTruncateTool,
