@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'pdf-split-every-n',
+    name: 'PDF Split by Count',
+    category: 'pdf',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Split a PDF into chunks of N pages and download them all as a ZIP.',
+    description: 'I split your PDF into smaller files, each containing exactly N pages, based on the page count you choose. The last chunk may be shorter if your document doesn\'t divide evenly. You can set the pages per chunk and the base filename, then preview the split plan before downloading. Everything runs entirely in this tab — your file never leaves your device.',
+    icon: 'file-stack',
+    intents: [
+      'split pdf by page count',
+      'divide pdf into chunks',
+      'pdf splitter',
+      'separate pdf pages into groups',
+      'split large pdf into smaller files',
+      'pdf into multiple files',
+      'chunk pdf by pages',
+      'batch split pdf',
+      'pdf page grouping',
+      'split pdf every n pages',
+    ],
+    features: [
+      'Set pages per chunk from 1 to 100',
+      'Live preview of how many files will be created',
+      'Custom base filename for the split parts',
+      'Download all split PDFs as a single ZIP',
+      'Works with large files using on-device memory',
+      '100% client-side — no uploads',
+    ],
+    howItWorks: [
+      'Drop or pick a PDF file.',
+      'Choose pages per chunk and a base name.',
+      'Preview the split plan, then download the ZIP.',
+    ],
+    deviceNote: 'Runs entirely on this device with PDF-lib and JSZip. Nothing is uploaded.',
+  },
+  {
     id: 'pem-inspector',
     name: 'PEM Inspector',
     category: 'security',
