@@ -4,6 +4,40 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'underline-style-gen',
+    name: 'Fancy Underline Generator',
+    category: 'design',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Design hand-drawn and highlight underline styles for your text.',
+    description: 'I create custom underline styles for your text, from hand-drawn squiggles to soft highlight markers. You pick the style and color, and I render a live preview of your text with that underline. You can copy the result as an image or download it as a PNG. Everything runs right in this tab using the Canvas API.',
+    icon: 'pen-tool',
+    intents: [
+      'fancy underline generator',
+      'hand drawn underline',
+      'highlight underline style',
+      'underline text generator',
+      'custom underline css',
+      'sketch underline effect',
+      'marker highlight text',
+      'wavy underline generator',
+    ],
+    features: [
+      'Five underline styles: solid, squiggle, wavy, dashed, and highlight',
+      'Live preview as you type',
+      'Color picker for underline and highlight colors',
+      'Thickness slider for precise control',
+      'Copy result as PNG image to clipboard',
+      'Download result as a PNG file',
+    ],
+    howItWorks: [
+      'Type your text in the input field and pick a style, color, and thickness.',
+      'A live preview updates instantly on the canvas below.',
+      'Use Copy or Download to save your styled text as an image.',
+    ],
+    deviceNote: 'Runs entirely in this tab with the Canvas API. Your text never leaves your device.',
+  },
+  {
     id: 'unit-volume',
     name: 'Volume Converter',
     category: 'converters',
