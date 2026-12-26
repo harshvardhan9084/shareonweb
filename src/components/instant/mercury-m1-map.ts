@@ -5,6 +5,7 @@ import type React from 'react'
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'paint-area': PaintAreaTool,
   'palindrome-checker': PalindromeCheckerTool,
+  'passphrase-generator': PassphraseGeneratorTool,
   'pattern-tile-maker': PatternTileMakerTool,
   'pdf-booklet': PdfBookletTool,
   'pdf-grayscale': PdfGrayscaleTool,
