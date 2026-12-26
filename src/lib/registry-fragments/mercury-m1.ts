@@ -4,6 +4,41 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'outline-builder',
+    name: 'Outline Builder',
+    category: 'documents',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Build numbered document outlines with keyboard-only moves and live depth control.',
+    description: 'I help you structure any document — a report, an essay, a presentation — by letting you type entries and arrange them into a numbered hierarchy. You can indent, outdent, and reorder entries with keyboard shortcuts only, no dragging needed. The live preview updates instantly, and you can copy the finished outline as plain text or download it as a .txt file. Everything runs in this tab, so your outline never leaves your device.',
+    icon: 'list-todo',
+    intents: [
+      'outline builder',
+      'numbered outline generator',
+      'create document outline',
+      'hierarchical list tool',
+      'keyboard outline editor',
+      'indent and outdent list',
+      'reorder outline items',
+      'copy outline as text',
+      'download outline txt',
+    ],
+    features: [
+      'Keyboard-only moves: up/down to reorder, Tab/Shift+Tab to indent/outdent',
+      'Live numbered preview that reflects current hierarchy instantly',
+      'Copy the finished outline as plain text with one click',
+      'Download the outline as a .txt file',
+      'Add and delete entries with dedicated controls',
+      'Sensible defaults: starts with one empty entry, auto-focus',
+    ],
+    howItWorks: [
+      'Type your outline entries into the list; use the buttons or keyboard to add more.',
+      'Select an entry and use the move, indent, and outdent controls to shape the hierarchy.',
+      'Copy or download the numbered result when it looks right.',
+    ],
+    deviceNote: 'Runs entirely on this device in your browser tab. Nothing is uploaded or shared.',
+  },
+  {
     id: 'paint-area',
     name: 'Paint Area Calculator',
     category: 'calculators',
