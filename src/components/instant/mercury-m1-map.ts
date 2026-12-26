@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'markdown-to-csv': MarkdownToCsvTool,
+  'meeting-minutes': MeetingMinutesTool,
   'menu-rotator': MenuRotatorTool,
   'mind-map-text': MindMapTextTool,
   'mnemonics-maker': MnemonicsMakerTool,
