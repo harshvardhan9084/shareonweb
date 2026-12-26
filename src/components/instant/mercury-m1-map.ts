@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'shade-generator': ShadeGeneratorTool,
+  'shoe-size-convert': ShoeSizeConvertTool,
   'sleep-cycle-calc': SleepCycleCalcTool,
   'slugify': SlugifyTool,
   'spacing-scale-gen': SpacingScaleGenTool,
