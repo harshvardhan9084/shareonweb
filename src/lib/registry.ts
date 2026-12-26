@@ -85,6 +85,7 @@ import { Q26_LEND_BORROW_APPS } from '@/lib/registry-fragments/q26-lend-borrow'
 import { Q26_DEBT_PAYOFF_APPS } from '@/lib/registry-fragments/q26-debt-payoff'
 import { Q26_TEST_RUNS_APPS } from '@/lib/registry-fragments/q26-test-runs'
 import { Q27_APPS } from '@/lib/registry-fragments/q27'
+import { M1_APPS } from '@/lib/registry-fragments/mercury-m1'
 
 // R29: search lives in @/lib/search-engine (TF-IDF cosine). This is a real
 // import cycle — search-engine reads APPS/getCategory back from here — which
@@ -5464,6 +5465,7 @@ export const APPS: AppDef[] = [
   // the batch fragments so each build batch stays its own reviewable file.
   // ---- The batch quarters, spread in ship order (Q2, Q5, Q6) ----
   // Each line is one category file under registry-fragments/.
+  ...M1_APPS,
   ...VIDEO_APPS,
   ...DATA_APPS,
   ...IMAGE_TOOLS_APPS,
