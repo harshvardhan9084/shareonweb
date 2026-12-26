@@ -17,6 +17,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-thumbnail-grid': PdfThumbnailGridTool,
   'pem-inspector': PemInspectorTool,
   'percentage-calc': PercentageCalcTool,
+  'pet-log': PetLogTool,
   'phone-extractor': PhoneExtractorTool,
   'pixel-art-scaler': PixelArtScalerTool,
   'pixelate-image': PixelateImageTool,
