@@ -138,6 +138,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-pad-square': ImagePadSquareTool,
   'image-quote-card': ImageQuoteCardTool,
   'image-resize-batch': ImageResizeBatchTool,
+  'image-rounded-corners': ImageRoundedCornersTool,
   'image-sharpen': ImageSharpenTool,
   'image-soften-blur': ImageSoftenBlurTool,
   'image-split-grid': ImageSplitGridTool,
