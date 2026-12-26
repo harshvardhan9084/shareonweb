@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'pem-inspector',
+    name: 'PEM Inspector',
+    category: 'security',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Paste a PEM certificate to see its subject, validity, and SANs instantly.',
+    description: 'I decode PEM certificate text right in this tab so you can inspect subject, issuer, validity dates, and subject alternative names without sending your certificate anywhere. Paste any PEM-formatted certificate (BEGIN CERTIFICATE) and I\'ll parse it with the browser\'s built-in crypto APIs. I show the key fields in a clean summary and let you copy or download the decoded details. Everything happens locally on this device — no certificate data leaves your browser.',
+    icon: 'file-search',
+    intents: [
+      'inspect pem certificate',
+      'decode certificate details',
+      'view certificate subject and validity',
+      'check certificate san list',
+      'parse x509 certificate pem',
+      'read certificate expiration date',
+      'certificate inspector tool',
+      'decode ssl certificate text',
+      'view certificate issuer and subject',
+      'pem file analyzer',
+    ],
+    features: [
+      'Paste any PEM certificate text',
+      'Shows subject, issuer, and serial number',
+      'Displays validity dates with timezone clarity',
+      'Lists all Subject Alternative Names (SANs)',
+      'Copy decoded details to clipboard',
+      'Download as a text file',
+      'Runs entirely on this device',
+    ],
+    howItWorks: [
+      'Paste your PEM certificate into the text area.',
+      'I parse it with the browser\'s Web Crypto API and show the decoded fields.',
+      'Copy or download the result — all locally.',
+    ],
+    deviceNote: 'This tool runs 100% on your device using the browser\'s built-in crypto. No certificate data is ever transmitted.',
+  },
+  {
     id: 'percentage-calc',
     name: 'Percentage Calculator',
     category: 'calculators',
