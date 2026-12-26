@@ -132,6 +132,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-border': ImageBorderTool,
   'image-caption-add': ImageCaptionAddTool,
   'image-collage': ImageCollageTool,
+  'image-color-picker': ImageColorPickerTool,
   'image-color-replace': ImageColorReplaceTool,
   'image-colorize-bw': ImageColorizeBwTool,
   'image-compress': ImageCompressTool,
