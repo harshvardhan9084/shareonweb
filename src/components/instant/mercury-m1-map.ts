@@ -10,6 +10,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'list-to-json': ListToJsonTool,
   'log-to-json': LogToJsonTool,
   'lorem-code': LoremCodeTool,
+  'lottery-odds': LotteryOddsTool,
   'luhn-validator': LuhnValidatorTool,
   'markdown-link-checker': MarkdownLinkCheckerTool,
   'markdown-to-csv': MarkdownToCsvTool,
