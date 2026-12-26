@@ -3,7 +3,9 @@ import type React from 'react'
 // Mercury batch m1 component map — spread into instant-tool-map.ts.
 
 import { XmlToJsonTool } from '@/components/instant/xml-to-json-tool'
+import { ZalgoTextTool } from '@/components/instant/zalgo-text-tool'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'xml-to-json': XmlToJsonTool,
+  'zalgo-text': ZalgoTextTool,
 }
