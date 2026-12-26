@@ -137,6 +137,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'n-gram-extract': NGramExtractTool,
   'nginx-log-parse': NginxLogParseTool,
   'noise-texture-maker': NoiseTextureMakerTool,
+  'note-frequency': NoteFrequencyTool,
   'number-extractor': NumberExtractorTool,
   'number-words': NumberWordsTool,
   'obj-viewer': ObjViewerTool,
