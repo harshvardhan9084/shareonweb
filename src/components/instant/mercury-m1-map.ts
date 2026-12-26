@@ -38,6 +38,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'csp-builder': CspBuilderTool,
   'csv-cleaner': CsvCleanerTool,
   'csv-dedupe': CsvDedupeTool,
+  'csv-to-html-table': CsvToHtmlTableTool,
   'csv-to-jsonl': CsvToJsonlTool,
   'csv-to-sql': CsvToSqlTool,
   'csv-viewer': CsvViewerTool,
