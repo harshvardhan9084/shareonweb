@@ -62,6 +62,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'robots-txt-generator': RobotsTxtGeneratorTool,
   'rot13': Rot13Tool,
   'rotate-image': RotateImageTool,
+  'rsvp-tracker': RsvpTrackerTool,
   'safe-area-preview': SafeAreaPreviewTool,
   'saturation-tune': SaturationTuneTool,
   'screen-dpi': ScreenDpiTool,
