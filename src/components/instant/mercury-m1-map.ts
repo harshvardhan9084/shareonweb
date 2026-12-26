@@ -26,6 +26,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'churn-calc': ChurnCalcTool,
   'clothes-size-convert': ClothesSizeConvertTool,
   'color-blind-simulate': ColorBlindSimulateTool,
+  'color-harmonies': ColorHarmoniesTool,
   'color-mixer': ColorMixerTool,
   'column-extractor': ColumnExtractorTool,
   'column-reorderer': ColumnReordererTool,
