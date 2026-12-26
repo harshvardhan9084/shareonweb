@@ -22,6 +22,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-page-size-info': PdfPageSizeInfoTool,
   'pdf-split-every-n': PdfSplitEveryNTool,
   'pdf-thumbnail-grid': PdfThumbnailGridTool,
+  'pdf-watermark-text': PdfWatermarkTextTool,
   'pem-inspector': PemInspectorTool,
   'percentage-calc': PercentageCalcTool,
   'pet-log': PetLogTool,
