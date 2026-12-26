@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'sql-formatter',
+    name: 'SQL Formatter',
+    category: 'developer',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Pretty-print SQL with keyword casing and indentation, live as you type.',
+    description: 'I format SQL queries with consistent keyword casing and clean indentation. I handle SELECT, INSERT, UPDATE, DELETE, JOINs, subqueries, and common expressions. You can toggle keyword casing between UPPER and lower, and choose between 2 or 4 space indentation. Everything runs entirely in this tab — your SQL never leaves your device. Paste your query, see the formatted result instantly, and copy or download it.',
+    icon: 'database',
+    intents: [
+      'sql formatter',
+      'format sql query',
+      'pretty print sql',
+      'sql beautifier',
+      'format sql online',
+      'sql indentation tool',
+      'uppercase sql keywords',
+      'sql pretty printer',
+      'format mysql query',
+      'format postgres sql',
+    ],
+    features: [
+      'Live formatting as you type',
+      'Keyword casing toggle: UPPER or lower',
+      'Indentation width: 2 or 4 spaces',
+      'Copy formatted SQL with one click',
+      'Download result as .sql file',
+      'Clear input with a two-step confirm',
+    ],
+    howItWorks: [
+      'Paste or type your SQL query into the input area.',
+      'Adjust keyword casing and indentation to your preference.',
+      'Copy the formatted result or download it as a .sql file.',
+    ],
+    deviceNote: 'This tool runs 100% on your device in this tab. No SQL is ever sent to a server.',
+  },
+  {
     id: 'srt-shift',
     name: 'Subtitle Shifter',
     category: 'converters',
