@@ -6,6 +6,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'shade-generator': ShadeGeneratorTool,
   'sleep-cycle-calc': SleepCycleCalcTool,
   'slugify': SlugifyTool,
+  'spacing-scale-gen': SpacingScaleGenTool,
   'spectrogram-view': SpectrogramViewTool,
   'split-bill': SplitBillTool,
   'sql-formatter': SqlFormatterTool,
