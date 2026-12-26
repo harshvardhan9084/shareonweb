@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'delay-time-calc',
+    name: 'Delay Time Calculator',
+    category: 'audio',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Convert BPM and note divisions into exact delay and reverb times, live.',
+    description: 'I turn your tempo and note value into the precise millisecond delay or reverb time you need. Just enter your BPM, pick a note division like dotted eighth or triplet, and I show the result instantly along with a 1/4 note reference. Everything is computed right here in your browser, so no audio or tempo data ever leaves this device. You can copy the number or download it as a text file for your session notes.',
+    icon: 'timer',
+    intents: [
+      'delay time calculator',
+      'delay time from bpm',
+      'reverb time calculator',
+      'bpm to milliseconds',
+      'dotted eighth note delay time',
+      'triplet delay time calculator',
+      'sync delay to tempo',
+      'beats per minute to ms',
+      'delay time for 120 bpm',
+      'reverb pre-delay calculator',
+    ],
+    features: [
+      'Live BPM input',
+      'Six note divisions including dotted and triplet',
+      'Instant ms result',
+      '1/4 note reference display',
+      'Copy result button',
+      'Download result as .txt',
+    ],
+    howItWorks: [
+      'Enter your BPM and pick a note division.',
+      'The tool calculates the delay time in milliseconds instantly.',
+      'Copy or download the number for your plugin or pedal.',
+    ],
+    deviceNote: 'Runs entirely in this tab using plain math. Nothing is uploaded or sent to any server.',
+  },
+  {
     id: 'dotenv-template',
     name: 'Env Template Maker',
     category: 'developer',
