@@ -4,6 +4,40 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'keybindings-cheatsheet',
+    name: 'Keybinding Cheat Maker',
+    category: 'developer',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Turn your editor shortcuts into a printable markdown cheat sheet.',
+    description: 'I help you turn your editor shortcuts into a clean, printable markdown cheat sheet. You give me a title and a list of shortcut descriptions, and I format them into a nicely structured markdown table. Everything runs entirely in this tab, so your shortcuts never leave your device. I also let you copy the result or download it as a .md file. No servers, no uploads, just instant formatting.',
+    icon: 'keyboard',
+    intents: [
+      'keybinding cheat sheet',
+      'shortcut cheat sheet generator',
+      'markdown shortcut table',
+      'editor shortcuts printable',
+      'keyboard shortcuts list',
+      'format shortcuts as markdown',
+      'shortcut reference table',
+      'make a cheat sheet',
+    ],
+    features: [
+      'Live markdown preview',
+      'Copy formatted output',
+      'Download as .md file',
+      'Add shortcuts one by one',
+      'Clear all shortcuts with confirmation',
+      'Works entirely on-device',
+    ],
+    howItWorks: [
+      'Enter a title for your cheat sheet.',
+      'Add your shortcuts as key and description pairs.',
+      'Preview the markdown, then copy or download it.',
+    ],
+    deviceNote: 'This tool runs 100% in your browser tab. Your shortcuts are never sent anywhere.',
+  },
+  {
     id: 'letter-formatter',
     name: 'Letter Formatter',
     category: 'documents',
