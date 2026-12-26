@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'letter-formatter',
+    name: 'Letter Formatter',
+    category: 'documents',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Format a formal letter into a clean block layout with sender, date, and recipient fields.',
+    description: 'I help you turn plain letter text into a properly formatted formal letter with a standard block layout. You provide the sender details, date, recipient, and body content, and I arrange everything into a clean, professional structure. The result appears instantly in a preview you can copy or download. Everything happens right in this tab — no data leaves your device.',
+    icon: 'file-text',
+    intents: [
+      'format formal letter',
+      'letter block layout',
+      'business letter formatter',
+      'professional letter template',
+      'cover letter format',
+      'official letter editor',
+      'letter writer tool',
+      'block style letter',
+      'formal correspondence formatter',
+      'letter layout generator',
+    ],
+    features: [
+      'Sender and recipient fields',
+      'Date picker with default today',
+      'Subject line input',
+      'Live formatted preview',
+      'Copy to clipboard',
+      'Download as .txt file',
+    ],
+    howItWorks: [
+      'Fill in your sender details, recipient, date, and letter body.',
+      'Review the live formatted preview as you type.',
+      'Copy the result or download it as a text file.',
+    ],
+    deviceNote: 'Runs entirely on this device. Your letter text never leaves your browser.',
+  },
+  {
     id: 'line-stats',
     name: 'Line Stats',
     category: 'data',
