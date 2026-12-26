@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'srt-to-vtt',
+    name: 'SRT to VTT',
+    category: 'converters',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Convert subtitle files between SRT and WebVTT, right in this tab.',
+    description: 'I convert subtitle files between SRT and WebVTT formats. You paste your subtitle text or drop a file, and I\'ll detect the format and convert it to the other one in real time. The output updates live as you type or paste, and you can copy it to your clipboard or download it as a file. Everything runs entirely on this device — your subtitle text never leaves this tab.',
+    icon: 'captions',
+    intents: [
+      'srt to vtt',
+      'vtt to srt',
+      'convert subtitle format',
+      'srt converter',
+      'webvtt converter',
+      'subtitle file converter',
+      'srt to webvtt online',
+      'vtt to srt online',
+      'convert captions format',
+      'subtitle format converter',
+    ],
+    features: [
+      'Auto-detects SRT or WebVTT input',
+      'Converts in both directions',
+      'Live output as you type or paste',
+      'Copy result to clipboard with one click',
+      'Download output as a .vtt or .srt file',
+      'Works with pasted text or dropped files',
+      'Runs 100% on this device',
+    ],
+    howItWorks: [
+      'Paste subtitle text or drop a .srt or .vtt file.',
+      'I detect the format and convert it to the other one live.',
+      'Copy the result or download it as a file.',
+    ],
+    deviceNote: 'This tool runs entirely on your device. No subtitle text is ever sent anywhere.',
+  },
+  {
     id: 'string-escaper',
     name: 'String Escaper',
     category: 'text',
