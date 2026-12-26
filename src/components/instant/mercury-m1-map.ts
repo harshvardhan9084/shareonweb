@@ -12,6 +12,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'before-after-joiner': BeforeAfterJoinerTool,
   'binary-converter': BinaryConverterTool,
   'bitrate-calc': BitrateCalcTool,
+  'blank-line-remover': BlankLineRemoverTool,
   'blob-bg-gen': BlobBgGenTool,
   'border-generator': BorderGeneratorTool,
   'bracket-checker': BracketCheckerTool,
