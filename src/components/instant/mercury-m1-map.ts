@@ -129,6 +129,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'meme-maker': MemeMakerTool,
   'menu-rotator': MenuRotatorTool,
   'metronome': MetronomeTool,
+  'mileage-calc': MileageCalcTool,
   'mind-map-text': MindMapTextTool,
   'mnemonics-maker': MnemonicsMakerTool,
   'morse-audio': MorseAudioTool,
