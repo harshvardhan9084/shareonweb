@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'fd-calc': FdCalcTool,
+  'file-entropy-view': FileEntropyViewTool,
   'flashcards-maker': FlashcardsMakerTool,
   'flip-image': FlipImageTool,
   'fps-compare': FpsCompareTool,
