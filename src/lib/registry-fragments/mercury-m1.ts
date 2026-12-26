@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'opacity-scale-gen',
+    name: 'Opacity Scale Generator',
+    category: 'design',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Turn one brand color into a full scale of alpha steps as ready-to-use CSS variables.',
+    description: 'I take a single hex color and emit a scale of alpha steps as CSS variables, from a barely-there 5% to full opacity. You choose the step count and the variable prefix, and I generate the code instantly. The preview swatches update live so you can see exactly what each step looks like before you copy. Everything runs in this tab with plain browser APIs — your color never leaves your device.',
+    icon: 'layers',
+    intents: [
+      'opacity scale generator',
+      'alpha step css variables',
+      'color transparency scale tool',
+      'rgba shade generator',
+      'css variable opacity steps',
+      'brand color alpha scale',
+      'transparent color palette generator',
+      'opacity levels css generator',
+      'hex color alpha steps',
+      'color fade scale css',
+    ],
+    features: [
+      'Live preview swatches for every alpha step',
+      'Adjustable step count from 5 to 20',
+      'Custom CSS variable prefix',
+      'Copy full CSS output with one click',
+      'Download as .css file',
+      'Runs entirely on-device',
+    ],
+    howItWorks: [
+      'Enter your brand color as a hex value.',
+      'Choose the number of steps and your variable prefix.',
+      'Copy or download the generated CSS variable scale.',
+    ],
+    deviceNote: '100% on-device — your color is processed locally in this tab and never uploaded.',
+  },
+  {
     id: 'otp-checker',
     name: 'TOTP Code Generator',
     category: 'security',
