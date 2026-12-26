@@ -3,6 +3,7 @@ import type React from 'react'
 // Mercury batch m1 component map — spread into instant-tool-map.ts.
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
+  'home-maintenance': HomeMaintenanceTool,
   'ics-viewer': IcsViewerTool,
   'image-auto-levels': ImageAutoLevelsTool,
   'image-border': ImageBorderTool,

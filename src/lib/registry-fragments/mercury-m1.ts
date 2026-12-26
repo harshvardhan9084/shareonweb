@@ -4,6 +4,40 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'home-maintenance',
+    name: 'Home Maintenance Schedule',
+    category: 'everyday',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Track seasonal home tasks with last-done dates so nothing rusts, clogs, or gets forgotten.',
+    description: 'I built this tool to help me remember when I last did seasonal home chores like cleaning gutters, flushing the water heater, or rotating the mattress. You pick a task, record the date you did it, and I show you when it\'s due again based on a sensible interval. Everything is stored in your browser\'s local storage, so your history stays on this device. No account, no cloud, no server — just your home schedule in this tab.',
+    icon: 'house',
+    intents: [
+      'home maintenance schedule',
+      'seasonal home chores tracker',
+      'when to clean gutters',
+      'home task due dates',
+      'household maintenance calendar',
+      'last done home maintenance',
+      'weekly monthly home tasks',
+      'home upkeep reminders',
+    ],
+    features: [
+      'Preset tasks with smart intervals (monthly, quarterly, yearly)',
+      'Record a last-done date for any task with one tap',
+      'Live status badges: Due now, Due soon, or On track',
+      'Add your own custom tasks with a custom interval',
+      'Overdue tasks sort to the top automatically',
+      'Everything persists in your browser\'s local storage',
+    ],
+    howItWorks: [
+      'Pick a task from the list or add your own with an interval.',
+      'Tap \'Mark done\' to set today as the last-done date.',
+      'See at a glance which chores are due, due soon, or on track.',
+    ],
+    deviceNote: 'Runs entirely on this device using your browser\'s local storage. Nothing is uploaded anywhere.',
+  },
+  {
     id: 'ics-viewer',
     name: 'ICS Calendar Viewer',
     category: 'viewers',
