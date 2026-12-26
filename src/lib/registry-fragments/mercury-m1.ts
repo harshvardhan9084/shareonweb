@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'xml-formatter',
+    name: 'XML Formatter',
+    category: 'data',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Pretty-print or minify XML with clean indentation, right in your browser.',
+    description: 'I format XML for you — either pretty-printed with readable indentation or minified into a single line. I parse your XML on this device and rebuild it with a configurable indent size, so you get consistent, valid output every time. If the input is empty or malformed, I\'ll tell you exactly what went wrong. Everything runs locally in this tab — nothing is uploaded, and no server is involved.',
+    icon: 'file-code',
+    intents: [
+      'format xml',
+      'xml pretty print',
+      'beautify xml',
+      'xml indentation tool',
+      'minify xml',
+      'xml formatter online',
+      'prettify xml code',
+      'xml indent 2 spaces',
+      'format xml file',
+      'xml tidy',
+    ],
+    features: [
+      'Pretty-print with adjustable indent width (2, 4, or 8 spaces)',
+      'Minify to a single compact line',
+      'Live formatting with a single click',
+      'Copy result to clipboard with one tap',
+      'Download result as a .xml file',
+      'Clear error messages for empty or invalid input',
+    ],
+    howItWorks: [
+      'Paste or type your XML into the input box.',
+      'Pick a mode (pretty or minify) and choose your indent size.',
+      'Click Format — then copy or download the result.',
+    ],
+    deviceNote: 'Runs entirely on this device. Your XML never leaves this tab.',
+  },
+  {
     id: 'xml-to-json',
     name: 'XML to JSON',
     category: 'data',
@@ -182,6 +218,7 @@ export const M1_APPS: AppDef[] = [
 ]
 
 export const M1_SEO_TITLES: Record<string, string> = {
+  'xml-formatter': 'XML Formatter — pretty-print or minify XML in your browser',
   'xml-to-json': 'XML to JSON — convert XML to JSON with attributes in your browser',
   'xor-cipher': 'XOR Cipher — encrypt text with a repeating key in your browser',
   'xss-escape': 'XSS Escaper — escape text for HTML, attribute & JS contexts',
@@ -190,6 +227,7 @@ export const M1_SEO_TITLES: Record<string, string> = {
 }
 
 export const M1_SEO_DESCRIPTIONS: Record<string, string> = {
+  'xml-formatter': 'Format XML instantly with adjustable indentation or minify it to one line. Runs entirely in this tab — no upload, no server, no account.',
   'xml-to-json': 'I turn XML into clean JSON with attribute handling, live preview, copy, and download. Runs entirely in this tab — no upload, no account.',
   'xor-cipher': 'Encrypt text to hex or decrypt hex back to plain text with XOR and a repeating key. Runs entirely in this tab — no upload, no account.',
   'xss-escape': 'Paste untrusted text and get a safe escaped version for HTML, attribute, or JavaScript contexts. Runs entirely in your browser — no upload, no account.',
@@ -198,6 +236,12 @@ export const M1_SEO_DESCRIPTIONS: Record<string, string> = {
 }
 
 export const M1_SEO_FAQS: Record<string, { q: string; a: string }[]> = {
+  'xml-formatter': [
+    { q: 'Does my XML get uploaded anywhere?', a: 'No. Your XML is parsed and formatted entirely in this tab using the browser\'s built-in DOMParser. Nothing ever leaves your device, and no server is involved.' },
+    { q: 'Can I choose the indentation width?', a: 'Yes. In pretty-print mode, you can pick 2, 4, or 8 spaces for indentation. The default is 2 spaces, and the setting is remembered for your next visit.' },
+    { q: 'What happens if my XML is invalid?', a: 'If the input is empty or contains syntax errors, the tool will show a clear error message and a toast notification. No partial or incorrect output is produced — you always get valid, parseable XML.' },
+    { q: 'Can I download the formatted XML?', a: 'Yes. After formatting, you can click the Download button to save the result as a .xml file. You can also copy the formatted XML to your clipboard with one click.' },
+  ],
   'xml-to-json': [
     { q: 'Does my XML get uploaded to a server?', a: 'No. The conversion happens entirely in your browser using the built-in DOMParser. Your XML never leaves your device, so you can safely convert sensitive documents.' },
     { q: 'How are XML attributes converted to JSON?', a: 'Attributes become keys prefixed with an @ symbol. For example, <book id="5"> becomes {"@id": "5"} inside the book object. This keeps attributes clearly separate from child elements.' },
