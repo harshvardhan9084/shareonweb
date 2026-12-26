@@ -12,6 +12,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'spacing-scale-gen': SpacingScaleGenTool,
   'spectrogram-view': SpectrogramViewTool,
   'split-bill': SplitBillTool,
+  'sql-escape': SqlEscapeTool,
   'sql-formatter': SqlFormatterTool,
   'sql-minifier': SqlMinifierTool,
   'srt-shift': SrtShiftTool,
