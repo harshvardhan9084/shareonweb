@@ -5,6 +5,7 @@ import type React from 'react'
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'timestamp-to-date': TimestampToDateTool,
   'title-case': TitleCaseTool,
+  'toml-converter': TomlConverterTool,
   'travel-checklist': TravelChecklistTool,
   'tuning-fork': TuningForkTool,
   'tv-size-compare': TvSizeCompareTool,
