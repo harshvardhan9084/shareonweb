@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'home-maintenance': HomeMaintenanceTool,
+  'hue-rotate': HueRotateTool,
   'ics-viewer': IcsViewerTool,
   'image-auto-levels': ImageAutoLevelsTool,
   'image-border': ImageBorderTool,
