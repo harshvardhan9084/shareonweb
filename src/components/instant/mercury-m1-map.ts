@@ -42,6 +42,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tone-generator': ToneGeneratorTool,
   'transparent-png-maker': TransparentPngMakerTool,
   'travel-checklist': TravelChecklistTool,
+  'tsv-converter': TsvConverterTool,
   'tuning-fork': TuningForkTool,
   'tv-size-compare': TvSizeCompareTool,
   'tweet-splitter': TweetSplitterTool,
