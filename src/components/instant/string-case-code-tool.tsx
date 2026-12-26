@@ -10,7 +10,8 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip, TwoStepClear } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type CaseTarget = 'snake' | 'camel' | 'constant'
@@ -37,7 +38,7 @@ function toCase(words: string[], target: CaseTarget): string {
 export function StringCaseCodeTool() {
   const [value, setValue] = useState('')
   const [target, setTarget] = useState<CaseTarget>('snake')
-  const settings = useToolSettings('sow-string-case-code-settings-v1', { defaultTarget: 'snake' as CaseTarget })
+  const [settings, setSettings] = useToolSettings('string-case-code', { defaultTarget: 'snake' as CaseTarget })
 
   const words = useMemo(() => splitWords(value), [value])
   const result = useMemo(() => toCase(words, target), [words, target])

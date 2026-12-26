@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function SqlMinifierTool() {
   const [input, setInput] = useState('')
-  const settings = useToolSettings('sow-sql-minifier-settings-v1', { removeComments: true })
+  const [settings, setSettings] = useToolSettings('sql-minifier', { removeComments: true })
 
   const minify = useCallback((sql: string, removeComments: boolean): string => {
     if (!sql.trim()) return ''

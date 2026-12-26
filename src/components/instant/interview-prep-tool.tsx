@@ -29,7 +29,7 @@ export function InterviewPrepTool() {
   const [questions, setQuestions] = useState<string[]>([''])
   const [companyNotes, setCompanyNotes] = useState('')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('interview-prep-settings-v1', { title: 'My Interview Prep' })
+  const [settings, setSettings] = useToolSettings('interview-prep', { title: 'My Interview Prep' })
 
   const updateStar = useCallback((i: number, field: keyof StarStory, value: string) => {
     setStars((prev) => prev.map((s, idx) => (idx === i ? { ...s, [field]: value } : s)))
@@ -120,7 +120,7 @@ export function InterviewPrepTool() {
         <Input
           id="sheet-title"
           value={settings.title}
-          onChange={(e) => settings.set(e.title)} e.target.value)}
+          onChange={(e) => setSettings({ title: e.target.value })}
           className="min-h-11"
           placeholder="My Interview Prep"
         />

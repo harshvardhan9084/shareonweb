@@ -22,7 +22,7 @@ import { DropZone, downloadBlob, safeFilename, PrivacyStrip, useFilePick } from 
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function ImageBorderTool() {
-  const settings = useToolSettings('sow-image-border-settings-v1', {
+  const [settings, setSettings] = useToolSettings('image-border', {
     style: 'solid',
     width: 24,
     color1: '#ffffff',
@@ -122,7 +122,7 @@ export function ImageBorderTool() {
               <Label>Border style</Label>
               <Tabs
                 value={settings.style}
-                onValueChange={(v) => settings.set({ style: v })}
+                onValueChange={(v) => setSettings({ style: v })}
               >
                 <TabsList className="grid w-full grid-cols-2">
                   <TabsTrigger value="solid" className="min-h-11">Solid</TabsTrigger>
@@ -139,7 +139,7 @@ export function ImageBorderTool() {
                 max={200}
                 step={1}
                 value={[settings.width]}
-                onValueChange={(v) => settings.set({ width: v[0] })}
+                onValueChange={(v) => setSettings({ width: v[0] })}
                 className="py-3"
               />
             </div>
@@ -155,7 +155,7 @@ export function ImageBorderTool() {
                   id="color1"
                   type="color"
                   value={settings.color1}
-                  onChange={(e) => settings.set({ color1: e.target.value })}
+                  onChange={(e) => setSettings({ color1: e.target.value })}
                   className="h-11 w-16 p-1"
                 />
                 <code className="rounded-md border bg-background px-2 py-1 text-xs">
@@ -172,7 +172,7 @@ export function ImageBorderTool() {
                     id="color2"
                     type="color"
                     value={settings.color2}
-                    onChange={(e) => settings.set({ color2: e.target.value })}
+                    onChange={(e) => setSettings({ color2: e.target.value })}
                     className="h-11 w-16 p-1"
                   />
                   <code className="rounded-md border bg-background px-2 py-1 text-xs">

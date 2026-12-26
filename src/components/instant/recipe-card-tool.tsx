@@ -17,7 +17,7 @@ export function RecipeCardTool() {
   const [title, setTitle] = useState('Classic Pancakes')
   const [ingredients, setIngredients] = useState('2 cups flour\n2 tbsp sugar\n1 tbsp baking powder\n1/2 tsp salt\n1 3/4 cups milk\n2 eggs\n3 tbsp melted butter')
   const [steps, setSteps] = useState('Whisk dry ingredients.\nAdd wet ingredients and stir until just combined.\nCook on a hot griddle until golden on both sides.')
-  const settings = useToolSettings('recipe-card-settings-v1', { defaultServings: 4 })
+  const [settings, setSettings] = useToolSettings('recipe-card', { defaultServings: 4 })
   const [servings, setServings] = useState(settings.defaultServings)
 
   const parseIngredient = useCallback((line: string): number => {

@@ -14,7 +14,7 @@ import { DropZone, PrivacyStrip, downloadBlob, safeFilename } from '@/components
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function TransparentPngMakerTool() {
-  const settings = useToolSettings('sow-transparent-png-maker-settings-v1', { tolerance: 40 })
+  const [settings, setSettings] = useToolSettings('transparent-png-maker', { tolerance: 40 })
   const [tolerance, setTolerance] = useState(settings.tolerance)
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const [fileName, setFileName] = useState('')

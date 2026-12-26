@@ -118,7 +118,7 @@ function parseId3v2(bytes: Uint8Array): Mp3Tags {
 export function Mp3TagsViewTool() {
   const [tags, setTags] = useState<Mp3Tags | null>(null)
   const [fileName, setFileName] = useState('')
-  const settings = useToolSettings('mp3-tags-view-settings-v1', { showRaw: false })
+  const [settings, setSettings] = useToolSettings('mp3-tags-view', { showRaw: false })
 
   const parseFile = useCallback(async (file: File) => {
     if (!file || !file.name.toLowerCase().endsWith('.mp3')) {

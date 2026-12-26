@@ -43,7 +43,7 @@ function countSyllables(word: string): number {
 
 export function SyllableCounterTool() {
   const [text, setText] = useState('')
-  const settings = useToolSettings('syllable-counter-settings-v1', { showPerWord: true })
+  const [settings, setSettings] = useToolSettings('syllable-counter', { showPerWord: true })
 
   const result = useMemo(() => {
     if (!text.trim()) return null

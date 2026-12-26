@@ -19,7 +19,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function KeywordDensityTool() {
   const [text, setText] = useState('')
   const [keyword, setKeyword] = useState('')
-  const settings = useToolSettings('sow-keyword-density-settings-v1', { autoTop: true })
+  const [settings, setSettings] = useToolSettings('keyword-density', { autoTop: true })
 
   const words = useMemo(() => {
     const matches = text.toLowerCase().match(/[a-z0-9']+/g)
@@ -107,7 +107,7 @@ export function KeywordDensityTool() {
             <Switch
               id="kd-auto"
               checked={settings.autoTop}
-              onCheckedChange={v => settings.set('autoTop', v)}
+              onCheckedChange={v => setSettings('autoTop', v)}
             />
             <Label htmlFor="kd-auto" className="text-sm">Top words</Label>
           </div>

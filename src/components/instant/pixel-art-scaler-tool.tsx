@@ -18,7 +18,7 @@ export function PixelArtScalerTool() {
   const [scale, setScale] = useState(4)
   const [previewUrl, setPreviewUrl] = useState('')
 
-  const settings = useToolSettings('pixel-art-scaler-settings-v1', { scale: 4 })
+  const [settings, setSettings] = useToolSettings('pixel-art-scaler', { scale: 4 })
 
   useEffect(() => {
     if (settings.scale) setScale(settings.scale)

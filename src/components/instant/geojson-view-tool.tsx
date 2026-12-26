@@ -28,7 +28,7 @@ interface GeoJSONCollection {
 export function GeojsonViewTool() {
   const [value, setValue] = useState('')
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const settings = useToolSettings('geojson-view-settings-v1', { pointRadius: 5, lineWidth: 2 })
+  const [settings, setSettings] = useToolSettings('geojson-view', { pointRadius: 5, lineWidth: 2 })
 
   const drawMap = useCallback((geojson: GeoJSONCollection) => {
     const canvas = canvasRef.current

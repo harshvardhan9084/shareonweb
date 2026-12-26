@@ -20,7 +20,7 @@ export function MnemonicsMakerTool() {
   const [text, setText] = useState('')
   const [style, setStyle] = useState<Style>('acronym')
   const [doubleLetters, setDoubleLetters] = useState(false)
-  const settings = useToolSettings('sow-mnemonics-maker-settings-v1', {
+  const [settings, setSettings] = useToolSettings('mnemonics-maker', {
     style: 'acronym' as Style,
     doubleLetters: false,
   })

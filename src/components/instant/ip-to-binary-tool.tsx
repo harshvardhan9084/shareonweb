@@ -16,7 +16,7 @@ export function IpToBinaryTool() {
   const [ip, setIp] = useState('')
   const [result, setResult] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('sow-ip-to-binary-settings-v1', { showDecimal: true, showHex: true, showBinary: true })
+  const [settings, setSettings] = useToolSettings('ip-to-binary', { showDecimal: true, showHex: true, showBinary: true })
 
   const convert = useCallback(() => {
     const trimmed = ip.trim()

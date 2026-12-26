@@ -73,7 +73,7 @@ export function PackageJsonCleanerTool() {
   const [input, setInput] = useState('')
   const [output, setOutput] = useState('')
   const [hasRun, setHasRun] = useState(false)
-  const settings = useToolSettings('sow-package-json-cleaner-settings-v1', {
+  const [settings, setSettings] = useToolSettings('package-json-cleaner', {
     sortEnabled: true,
     dedupeEnabled: true,
   })
@@ -137,7 +137,7 @@ export function PackageJsonCleanerTool() {
           <Switch
             id="sort-toggle"
             checked={settings.sortEnabled}
-            onCheckedChange={(v) => settings.set({ ...settings, sortEnabled: v })}
+            onCheckedChange={(v) => setSettings({ ...settings, sortEnabled: v })}
           />
           <Label htmlFor="sort-toggle">Sort alphabetically</Label>
         </div>
@@ -145,7 +145,7 @@ export function PackageJsonCleanerTool() {
           <Switch
             id="dedupe-toggle"
             checked={settings.dedupeEnabled}
-            onCheckedChange={(v) => settings.set({ ...settings, dedupeEnabled: v })}
+            onCheckedChange={(v) => setSettings({ ...settings, dedupeEnabled: v })}
           />
           <Label htmlFor="dedupe-toggle">Dedupe (keep highest version)</Label>
         </div>

@@ -21,7 +21,7 @@ export function ListToJsonTool() {
   const [template, setTemplate] = useState('{value}')
   const [copied, setCopied] = useState(false)
 
-  const settings = useToolSettings('list-to-json-settings-v1', {
+  const [settings, setSettings] = useToolSettings('list-to-json', {
     mode: 'array',
     template: '{value}',
   })

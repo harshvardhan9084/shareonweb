@@ -74,7 +74,7 @@ export function NumberWordsTool() {
   const [result, setResult] = useState('')
   const [copied, setCopied] = useState(false)
   const [showClear, setShowClear] = useState(false)
-  const settings = useToolSettings('number-words-settings-v1', { indian: false })
+  const [settings, setSettings] = useToolSettings('number-words', { indian: false })
 
   const convert = useCallback(() => {
     const trimmed = value.trim()
@@ -154,7 +154,7 @@ export function NumberWordsTool() {
           <Switch
             id="indian-toggle"
             checked={settings.indian}
-            onCheckedChange={(v) => settings.set({ indian: v })}
+            onCheckedChange={(v) => setSettings({ indian: v })}
           />
           <Label htmlFor="indian-toggle">Indian numbering (lakh, crore)</Label>
         </div>

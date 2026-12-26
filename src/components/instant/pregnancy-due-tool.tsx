@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function PregnancyDueTool() {
   const [lmp, setLmp] = useState('')
-  const settings = useToolSettings('pregnancy-due-settings-v1', { weekStart: 'sunday' })
+  const [settings, setSettings] = useToolSettings('pregnancy-due', { weekStart: 'sunday' })
 
   const result = useMemo(() => {
     if (!lmp) return null

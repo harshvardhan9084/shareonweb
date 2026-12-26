@@ -21,7 +21,7 @@ export function DateAddTool() {
   const [days, setDays] = useState('')
   const [months, setMonths] = useState('')
   const [years, setYears] = useState('')
-  const settings = useToolSettings('sow-date-add-settings-v1', { format: 'iso' })
+  const [settings, setSettings] = useToolSettings('date-add', { format: 'iso' })
 
   const result = useMemo(() => {
     if (!startDate) return null

@@ -17,7 +17,7 @@ export function PdfBookletTool() {
   const [file, setFile] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
   const [preview, setPreview] = useState<string>('')
-  const settings = useToolSettings('sow-pdf-booklet-settings-v1', {
+  const [settings, setSettings] = useToolSettings('pdf-booklet', {
     sheet: 'a4',
     perSheet: 2,
   })
@@ -86,7 +86,7 @@ export function PdfBookletTool() {
         <Select
           id="sheet-size"
           value={settings.sheet}
-          onValueChange={(v) => settings.set({ sheet: v })}
+          onValueChange={(v) => setSettings({ sheet: v })}
           className="min-h-11"
         >
           <option value="a4">A4 — 210 × 297 mm</option>
@@ -99,7 +99,7 @@ export function PdfBookletTool() {
         <Select
           id="per-sheet"
           value={String(settings.perSheet)}
-          onValueChange={(v) => settings.set({ perSheet: Number(v) })}
+          onValueChange={(v) => setSettings({ perSheet: Number(v) })}
           className="min-h-11"
         >
           <option value="2">2 (fold once)</option>

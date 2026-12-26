@@ -14,7 +14,7 @@ import { DropZone, PrivacyStrip, downloadBlob, safeFilename } from '@/components
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function ImageColorReplaceTool() {
-  const settings = useToolSettings('image-color-replace-settings-v1', {
+  const [settings, setSettings] = useToolSettings('image-color-replace', {
     tolerance: 30,
     source: '#ff0000',
     target: '#0000ff',

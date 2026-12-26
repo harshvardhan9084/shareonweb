@@ -48,7 +48,7 @@ export function UnitAngleTool() {
   const [unit, setUnit] = useState<Unit>('degrees')
   const [copied, setCopied] = useState<Unit | null>(null)
 
-  const settings = useToolSettings('unit-angle-settings-v1', {
+  const [settings, setSettings] = useToolSettings('unit-angle', {
     defaultUnit: 'degrees' as Unit,
   })
 

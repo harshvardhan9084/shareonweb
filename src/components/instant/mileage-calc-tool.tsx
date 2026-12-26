@@ -23,7 +23,7 @@ interface FillRecord {
 }
 
 export function MileageCalcTool() {
-  const settings = useToolSettings('sow-mileage-calc-settings-v1', {
+  const [settings, setSettings] = useToolSettings('mileage-calc', {
     unit: 'mpg',
     records: [] as FillRecord[],
     nextId: 1,
@@ -62,7 +62,7 @@ export function MileageCalcTool() {
     }
 
     const newRecord: FillRecord = { id: nextId, odometer: odo, fuel: fuelVal, cost: costVal }
-    settings.set({ ...settings, records: [...records, newRecord], nextId: nextId + 1 })
+    setSettings({ ...settings, records: [...records, newRecord], nextId: nextId + 1 })
     setOdometer('')
     setFuel('')
     setCost('')
@@ -70,11 +70,11 @@ export function MileageCalcTool() {
   }, [odometer, fuel, cost, records, nextId, settings])
 
   const removeRecord = useCallback((id: number) => {
-    settings.set({ ...settings, records: records.filter(r => r.id !== id) })
+    setSettings({ ...settings, records: records.filter(r => r.id !== id) })
   }, [records, settings])
 
   const clearAll = useCallback(() => {
-    settings.set({ ...settings, records: [], nextId: 1 })
+    setSettings({ ...settings, records: [], nextId: 1 })
     toast.success('All records cleared.')
   }, [settings])
 

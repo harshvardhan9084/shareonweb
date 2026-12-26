@@ -85,7 +85,7 @@ export function ColumnReordererTool() {
   const [order, setOrder] = useState<number[]>([])
   const [names, setNames] = useState<string[]>([])
   const [fileName, setFileName] = useState('')
-  const settings = useToolSettings('sow-column-reorderer-settings-v1', {})
+  const [settings, setSettings] = useToolSettings('column-reorderer', {})
 
   const handleFile = useCallback((file: File) => {
     const reader = new FileReader()

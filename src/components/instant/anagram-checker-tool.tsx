@@ -18,7 +18,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function AnagramCheckerTool() {
   const [first, setFirst] = useState('')
   const [second, setSecond] = useState('')
-  const settings = useToolSettings('anagram-checker-settings-v1', {
+  const [settings, setSettings] = useToolSettings('anagram-checker', {
     ignoreCase: true,
     ignorePunctuation: true,
   })

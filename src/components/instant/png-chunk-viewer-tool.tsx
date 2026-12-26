@@ -43,7 +43,7 @@ const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 
 export function PngChunkViewerTool() {
   const [result, setResult] = useState<ParsedPng | null>(null)
-  const settings = useToolSettings('png-chunk-viewer-settings-v1', { showEmpty: false })
+  const [settings, setSettings] = useToolSettings('png-chunk-viewer', { showEmpty: false })
 
   const parsePng = useCallback(
     async (file: File) => {

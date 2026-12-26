@@ -139,7 +139,7 @@ export function SubsStatsTool() {
   const [cues, setCues] = useState<Cue[]>([])
   const [stats, setStats] = useState<Stats | null>(null)
   const [report, setReport] = useState('')
-  const settings = useToolSettings('subs-stats-settings-v1', { threshold: 21 })
+  const [settings, setSettings] = useToolSettings('subs-stats', { threshold: 21 })
 
   const pickFile = useFilePick((file) => {
     const reader = new FileReader()

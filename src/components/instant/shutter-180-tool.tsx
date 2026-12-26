@@ -17,7 +17,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function Shutter180Tool() {
   const [fps, setFps] = useState('24')
   const [angle, setAngle] = useState(180)
-  const settings = useToolSettings('shutter-180-settings-v1', { angle: 180 })
+  const [settings, setSettings] = useToolSettings('shutter-180', { angle: 180 })
 
   const fpsNum = parseFloat(fps)
   const valid = Number.isFinite(fpsNum) && fpsNum > 0

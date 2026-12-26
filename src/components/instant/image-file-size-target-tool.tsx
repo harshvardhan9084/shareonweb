@@ -20,7 +20,7 @@ export function ImageFileSizeTargetTool() {
   const [resultBlob, setResultBlob] = useState<Blob | null>(null)
   const [resultSize, setResultSize] = useState(0)
   const [processing, setProcessing] = useState(false)
-  const settings = useToolSettings('image-file-size-target-settings-v1', {
+  const [settings, setSettings] = useToolSettings('image-file-size-target', {
     targetKB: 200,
     quality: 80,
   })
@@ -166,7 +166,7 @@ export function ImageFileSizeTargetTool() {
           max={5000}
           step={10}
           value={[settings.targetKB]}
-          onValueChange={([v]) => settings.set('targetKB', v)}
+          onValueChange={([v]) => setSettings('targetKB', v)}
           className="min-h-11"
         />
       </div>
@@ -182,7 +182,7 @@ export function ImageFileSizeTargetTool() {
           max={95}
           step={5}
           value={[settings.quality]}
-          onValueChange={([v]) => settings.set('quality', v)}
+          onValueChange={([v]) => setSettings('quality', v)}
           className="min-h-11"
         />
       </div>

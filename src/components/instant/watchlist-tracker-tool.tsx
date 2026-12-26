@@ -23,7 +23,7 @@ export function WatchlistTrackerTool() {
   const [platform, setPlatform] = useState('Streaming')
   const [status, setStatus] = useState('To Watch')
   const [list, setList] = useState<Item[]>([])
-  const settings = useToolSettings('sow-watchlist-settings-v1', { statuses: ['To Watch', 'Watching', 'Finished'] })
+  const [settings, setSettings] = useToolSettings('watchlist', { statuses: ['To Watch', 'Watching', 'Finished'] })
 
   const addItem = useCallback(() => {
     const trimmed = title.trim()

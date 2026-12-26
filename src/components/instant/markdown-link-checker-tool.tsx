@@ -17,7 +17,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function MarkdownLinkCheckerTool() {
   const [value, setValue] = useState('')
   const [showAll, setShowAll] = useState(false)
-  const settings = useToolSettings('sow-markdown-link-checker-settings-v1', {
+  const [settings, setSettings] = useToolSettings('markdown-link-checker', {
     checkExternal: true,
   })
 

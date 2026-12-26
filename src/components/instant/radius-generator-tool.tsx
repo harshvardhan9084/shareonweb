@@ -12,7 +12,7 @@ import { copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function RadiusGeneratorTool() {
-  const settings = useToolSettings('radius-generator-settings-v1', {
+  const [settings, setSettings] = useToolSettings('radius-generator', {
     tl: 24,
     tr: 24,
     br: 24,

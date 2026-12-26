@@ -112,7 +112,7 @@ export function PdfPageExtractTool() {
             min={1}
             max={pageCount || 1}
             value={settings.startPage}
-            onChange={(e) => settings.set({ startPage: e.target.value })}
+            onChange={(e) => setSettings({ startPage: e.target.value })}
             className="min-h-11"
           />
         </div>
@@ -124,7 +124,7 @@ export function PdfPageExtractTool() {
             min={1}
             max={pageCount || 1}
             value={settings.endPage}
-            onChange={(e) => settings.set({ endPage: e.target.value })}
+            onChange={(e) => setSettings({ endPage: e.target.value })}
             className="min-h-11"
           />
         </div>

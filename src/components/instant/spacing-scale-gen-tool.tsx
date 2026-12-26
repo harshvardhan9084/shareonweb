@@ -15,7 +15,7 @@ import { copyWithFeedback, downloadBlob, PrivacyStrip, safeFilename } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function SpacingScaleGenTool() {
-  const settings = useToolSettings('spacing-scale-gen-settings-v1', {
+  const [settings, setSettings] = useToolSettings('spacing-scale-gen', {
     base: '4',
     factor: '1.5',
     steps: '8',

@@ -26,7 +26,7 @@ export function ChoreChartTool() {
   const [people, setPeople] = useState([''])
   const [chores, setChores] = useState([''])
   const [week, setWeek] = useState(1)
-  const settings = useToolSettings('chore-chart-settings-v1', { rotation: 'rotate' })
+  const [settings, setSettings] = useToolSettings('chore-chart', { rotation: 'rotate' })
 
   const updatePerson = useCallback((i: number, v: string) => {
     setPeople((p) => p.map((x, idx) => (idx === i ? v : x)))
@@ -172,7 +172,7 @@ export function ChoreChartTool() {
             <Select
               id="rotation"
               value={settings.rotation}
-              onValueChange={(v) => settings.set({ rotation: v })}
+              onValueChange={(v) => setSettings({ rotation: v })}
             >
               {ROTATIONS.map((r) => (
                 <option key={r.value} value={r.value}>

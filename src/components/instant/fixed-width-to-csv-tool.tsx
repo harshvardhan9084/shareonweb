@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function FixedWidthToCsvTool() {
   const [input, setInput] = useState('')
   const [widthsText, setWidthsText] = useState('')
-  const settings = useToolSettings('sow-fixed-width-to-csv-settings-v1', { trim: true })
+  const [settings, setSettings] = useToolSettings('fixed-width-to-csv', { trim: true })
 
   const widths = useMemo(() => {
     return widthsText

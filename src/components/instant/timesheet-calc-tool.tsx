@@ -32,7 +32,7 @@ function fmtMinutes(min: number): string {
 }
 
 export function TimesheetCalcTool() {
-  const settings = useToolSettings('timesheet-calc-settings-v1', { overtimeThreshold: 40 })
+  const [settings, setSettings] = useToolSettings('timesheet-calc', { overtimeThreshold: 40 })
   const [inTimes, setInTimes] = useState<string[]>(Array(7).fill(''))
   const [outTimes, setOutTimes] = useState<string[]>(Array(7).fill(''))
   const [breakMins, setBreakMins] = useState<string[]>(Array(7).fill(''))

@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip, TwoStepClear } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type CaseStyle = 'camel' | 'snake' | 'kebab' | 'const'
@@ -56,7 +57,7 @@ export function VarNameSwitcherTool() {
   const [input, setInput] = useState('')
   const [style, setStyle] = useState<CaseStyle>('camel')
 
-  const settings = useToolSettings('var-name-switcher-settings-v1', {
+  const [settings, setSettings] = useToolSettings('var-name-switcher', {
     style: 'camel' as CaseStyle,
   })
 

@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function MenuRotatorTool() {
   const [mealsText, setMealsText] = useState('')
   const [result, setResult] = useState<string[]>([])
-  const settings = useToolSettings('menu-rotator-settings-v1', { mealsPerWeek: 7, weeks: 4 })
+  const [settings, setSettings] = useToolSettings('menu-rotator', { mealsPerWeek: 7, weeks: 4 })
 
   const meals = useMemo(() => {
     return mealsText
@@ -106,7 +106,7 @@ export function MenuRotatorTool() {
             max={14}
             step={1}
             value={[perWeek]}
-            onValueChange={(v) => settings.set({ mealsPerWeek: v[0] })}
+            onValueChange={(v) => setSettings({ mealsPerWeek: v[0] })}
           />
         </div>
         <div className="space-y-2">
@@ -117,7 +117,7 @@ export function MenuRotatorTool() {
             max={52}
             step={1}
             value={[weeks]}
-            onValueChange={(v) => settings.set({ weeks: v[0] })}
+            onValueChange={(v) => setSettings({ weeks: v[0] })}
           />
         </div>
       </div>

@@ -26,7 +26,7 @@ const MORSE: Record<string, string> = {
 export function MorseAudioTool() {
   const [text, setText] = useState('')
   const [playing, setPlaying] = useState(false)
-  const settings = useToolSettings('morse-audio-settings-v1', { wpm: 20 })
+  const [settings, setSettings] = useToolSettings('morse-audio', { wpm: 20 })
   const audioCtxRef = useRef<AudioContext | null>(null)
   const timerRef = useRef<number | null>(null)
 

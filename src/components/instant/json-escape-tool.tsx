@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function JsonEscapeTool() {
   const [input, setInput] = useState('')
   const [output, setOutput] = useState('')
-  const settings = useToolSettings('json-escape-settings-v1', { unescape: false })
+  const [settings, setSettings] = useToolSettings('json-escape', { unescape: false })
 
   const run = useCallback(() => {
     if (!input) {
@@ -41,7 +41,7 @@ export function JsonEscapeTool() {
   }, [run])
 
   const toggleMode = useCallback(() => {
-    settings.set({ unescape: !settings.unescape })
+    setSettings({ unescape: !settings.unescape })
     setOutput('')
   }, [settings])
 

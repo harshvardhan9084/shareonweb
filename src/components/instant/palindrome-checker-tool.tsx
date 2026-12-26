@@ -15,7 +15,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function PalindromeCheckerTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('palindrome-checker-settings-v1', { live: true })
+  const [settings, setSettings] = useToolSettings('palindrome-checker', { live: true })
 
   const normalize = useCallback((text: string) => {
     return text.toLowerCase().replace(/[^a-z0-9]/g, '')

@@ -57,7 +57,7 @@ export function LoanCompareTool() {
   const [rateA, setRateA] = useState(6.5)
   const [rateB, setRateB] = useState(7.2)
 
-  const settings = useToolSettings('loan-compare-settings-v1', {
+  const [settings, setSettings] = useToolSettings('loan-compare', {
     principal: 25000,
     years: 5,
     rateA: 6.5,

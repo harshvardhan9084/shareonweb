@@ -15,7 +15,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function EanCheckTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('sow-ean-check-settings-v1', { autoCheck: true })
+  const [settings, setSettings] = useToolSettings('ean-check', { autoCheck: true })
 
   const computeChecksum = useCallback((digits: string): number | null => {
     if (!/^\d+$/.test(digits)) return null

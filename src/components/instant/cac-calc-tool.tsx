@@ -13,7 +13,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function CacCalcTool() {
-  const settings = useToolSettings('cac-calc-settings-v1', {})
+  const [settings, setSettings] = useToolSettings('cac-calc', {})
   const [spend, setSpend] = useState('')
   const [signups, setSignups] = useState('')
   const [cac, setCac] = useState<number | null>(null)

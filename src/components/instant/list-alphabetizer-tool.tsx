@@ -17,7 +17,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function ListAlphabetizerTool() {
   const [input, setInput] = useState('')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('sow-list-alphabetizer-settings-v1', {
+  const [settings, setSettings] = useToolSettings('list-alphabetizer', {
     descending: false,
     natural: true,
   })
@@ -80,7 +80,7 @@ export function ListAlphabetizerTool() {
           <Switch
             id="descending-switch"
             checked={settings.descending}
-            onCheckedChange={(v) => settings.set('descending', v)}
+            onCheckedChange={(v) => setSettings('descending', v)}
           />
           <Label htmlFor="descending-switch" className="text-sm">
             {settings.descending ? 'Z → A' : 'A → Z'}
@@ -90,7 +90,7 @@ export function ListAlphabetizerTool() {
           <Switch
             id="natural-switch"
             checked={settings.natural}
-            onCheckedChange={(v) => settings.set('natural', v)}
+            onCheckedChange={(v) => setSettings('natural', v)}
           />
           <Label htmlFor="natural-switch" className="text-sm">Natural numbers</Label>
         </div>

@@ -14,7 +14,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function NeumorphismGenTool() {
-  const settings = useToolSettings('neumorphism-gen-settings-v1', {
+  const [settings, setSettings] = useToolSettings('neumorphism-gen', {
     base: '#e8e8e8',
     blur: 20,
     distance: 8,
@@ -28,13 +28,12 @@ export function NeumorphismGenTool() {
 
   const updateSetting = useCallback(
     (key: string, value: string | number) => {
-      if (key === 'base') setBase(value as string)
-      else if (key === 'blur') setBlur(value as number)
-      else if (key === 'distance') setDistance(value as number)
-      else if (key === 'intensity') setIntensity(value as number)
-      settings.set(key, value)
+      if (key === 'base') { setBase(value as string); setSettings({ base: value as string }) }
+      else if (key === 'blur') { setBlur(value as number); setSettings({ blur: value as number }) }
+      else if (key === 'distance') { setDistance(value as number); setSettings({ distance: value as number }) }
+      else { setIntensity(value as number); setSettings({ intensity: value as number }) }
     },
-    [settings]
+    [setSettings]
   )
 
   const hexToRgb = useCallback((hex: string): [number, number, number] => {

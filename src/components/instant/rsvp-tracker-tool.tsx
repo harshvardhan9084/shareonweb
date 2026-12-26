@@ -37,7 +37,7 @@ export function RsvpTrackerTool() {
   const [guests, setGuests] = useState<Guest[]>([])
   const [name, setName] = useState('')
   const [status, setStatus] = useState<Guest['status']>('pending')
-  const settings = useToolSettings('rsvp-tracker-settings-v1', {
+  const [settings, setSettings] = useToolSettings('rsvp-tracker', {
     defaultStatus: 'pending' as Guest['status'],
   })
 

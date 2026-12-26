@@ -108,7 +108,7 @@ export function SrtToVttTool() {
   const [value, setValue] = useState('')
   const [result, setResult] = useState('')
   const [isSrt, setIsSrt] = useState(true)
-  const settings = useToolSettings('srt-to-vtt-settings-v1', { autoDetect: true })
+  const [settings, setSettings] = useToolSettings('srt-to-vtt', { autoDetect: true })
 
   const detectFormat = useCallback((text: string): 'srt' | 'vtt' => {
     if (!settings.autoDetect) return isSrt ? 'srt' : 'vtt'

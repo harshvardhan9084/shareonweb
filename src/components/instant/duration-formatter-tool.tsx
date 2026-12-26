@@ -15,7 +15,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function DurationFormatterTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('duration-formatter-settings-v1', {
+  const [settings, setSettings] = useToolSettings('duration-formatter', {
     compact: true,
   })
 
@@ -156,7 +156,7 @@ export function DurationFormatterTool() {
           id="compact-mode"
           type="checkbox"
           checked={settings.compact}
-          onChange={(e) => settings.set({ compact: e.target.checked })}
+          onChange={(e) => setSettings({ compact: e.target.checked })}
           className="h-4 w-4"
         />
         <Label htmlFor="compact-mode" className="text-sm font-normal">

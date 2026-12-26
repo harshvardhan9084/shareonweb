@@ -18,7 +18,7 @@ export function JsonSizeReduceTool() {
   const [result, setResult] = useState('')
   const [originalSize, setOriginalSize] = useState(0)
   const [reducedSize, setReducedSize] = useState(0)
-  const settings = useToolSettings('json-size-reduce-settings-v1', { pruneArrays: true })
+  const [settings, setSettings] = useToolSettings('json-size-reduce', { pruneArrays: true })
 
   const isEmptyValue = (v: unknown): boolean => {
     if (v === null || v === undefined) return true
@@ -101,7 +101,7 @@ export function JsonSizeReduceTool() {
         <Switch
           id="prune-arrays"
           checked={settings.pruneArrays}
-          onCheckedChange={(checked) => settings.set({ pruneArrays: checked })}
+          onCheckedChange={(checked) => setSettings({ pruneArrays: checked })}
         />
         <Label htmlFor="prune-arrays" className="cursor-pointer">Prune empty array items</Label>
       </div>

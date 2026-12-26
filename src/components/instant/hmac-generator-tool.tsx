@@ -17,7 +17,7 @@ type Algorithm = 'SHA-256' | 'SHA-384' | 'SHA-512'
 type OutputFormat = 'hex' | 'base64'
 
 export function HmacGeneratorTool() {
-  const settings = useToolSettings('sow-hmac-generator-settings-v1', {
+  const [settings, setSettings] = useToolSettings('hmac-generator', {
     algorithm: 'SHA-256' as Algorithm,
     format: 'hex' as OutputFormat,
   })
@@ -119,7 +119,7 @@ export function HmacGeneratorTool() {
           <Select
             id="hmac-algorithm"
             value={settings.algorithm}
-            onValueChange={(v) => settings.set('algorithm', v as Algorithm)}
+            onValueChange={(v) => setSettings('algorithm', v as Algorithm)}
           >
             <option value="SHA-256">SHA-256</option>
             <option value="SHA-384">SHA-384</option>
@@ -131,7 +131,7 @@ export function HmacGeneratorTool() {
           <Select
             id="hmac-format"
             value={settings.format}
-            onValueChange={(v) => settings.set('format', v as OutputFormat)}
+            onValueChange={(v) => setSettings('format', v as OutputFormat)}
           >
             <option value="hex">Hex</option>
             <option value="base64">Base64</option>

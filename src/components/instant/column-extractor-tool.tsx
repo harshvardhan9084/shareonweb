@@ -15,7 +15,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function ColumnExtractorTool() {
-  const settings = useToolSettings('column-extractor-settings-v1', {
+  const [settings, setSettings] = useToolSettings('column-extractor', {
     delimiter: ',',
     customDelimiter: '',
     column: '1',
@@ -69,7 +69,7 @@ export function ColumnExtractorTool() {
           <Label htmlFor="delimiter">Delimiter</Label>
           <Select
             value={settings.delimiter}
-            onValueChange={(v) => settings.set({ delimiter: v })}
+            onValueChange={(v) => setSettings({ delimiter: v })}
           >
             <SelectTrigger id="delimiter" className="min-h-11">
               <SelectValue />
@@ -90,7 +90,7 @@ export function ColumnExtractorTool() {
             <Input
               id="custom-delimiter"
               value={settings.customDelimiter}
-              onChange={(e) => settings.set({ customDelimiter: e.target.value })}
+              onChange={(e) => setSettings({ customDelimiter: e.target.value })}
               placeholder="e.g. :: or |"
               className="min-h-11"
             />
@@ -105,7 +105,7 @@ export function ColumnExtractorTool() {
             min={1}
             step={1}
             value={settings.column}
-            onChange={(e) => settings.set({ column: e.target.value })}
+            onChange={(e) => setSettings({ column: e.target.value })}
             className="min-h-11"
           />
         </div>

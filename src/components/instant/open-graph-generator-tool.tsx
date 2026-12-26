@@ -15,7 +15,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function OpenGraphGeneratorTool() {
-  const settings = useToolSettings('sow-og-settings-v1', {
+  const [settings, setSettings] = useToolSettings('og', {
     siteName: 'My Site',
     twitterHandle: '',
     defaultImage: '',

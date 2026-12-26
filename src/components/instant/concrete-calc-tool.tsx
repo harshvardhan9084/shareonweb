@@ -19,7 +19,7 @@ export function ConcreteCalcTool() {
   const [width, setWidth] = useState('10')
   const [height, setHeight] = useState('4')
   const [diameter, setDiameter] = useState('12')
-  const settings = useToolSettings('concrete-calc-settings-v1', { shape: 'slab' })
+  const [settings, setSettings] = useToolSettings('concrete-calc', { shape: 'slab' })
 
   const parse = (v: string) => {
     const n = parseFloat(v)

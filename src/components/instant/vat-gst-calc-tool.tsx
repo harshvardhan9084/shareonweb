@@ -37,7 +37,7 @@ const SLABS = [
 ]
 
 export function VatGstCalcTool() {
-  const settings = useToolSettings('vat-gst-calc-settings-v1', {
+  const [settings, setSettings] = useToolSettings('vat-gst-calc', {
     mode: 'add',
     slab: '18',
     customRate: '18',
@@ -121,7 +121,7 @@ export function VatGstCalcTool() {
         <Label>Mode</Label>
         <RadioGroup
           value={settings.mode}
-          onValueChange={(v) => settings.set({ mode: v as 'add' | 'extract' })}
+          onValueChange={(v) => setSettings({ mode: v as 'add' | 'extract' })}
           className="flex flex-col gap-2 sm:flex-row sm:gap-4"
         >
           <div className="flex items-center gap-2">
@@ -139,7 +139,7 @@ export function VatGstCalcTool() {
         <Label htmlFor="gst-slab">Rate</Label>
         <Select
           value={settings.slab}
-          onValueChange={(v) => settings.set({ slab: v })}
+          onValueChange={(v) => setSettings({ slab: v })}
         >
           <SelectTrigger id="gst-slab" className="min-h-11 w-full">
             <SelectValue placeholder="Select slab" />
@@ -160,7 +160,7 @@ export function VatGstCalcTool() {
               max="100"
               step="0.01"
               value={settings.customRate}
-              onChange={(e) => settings.set({ customRate: e.target.value })}
+              onChange={(e) => setSettings({ customRate: e.target.value })}
               className="min-h-11"
             />
           </div>

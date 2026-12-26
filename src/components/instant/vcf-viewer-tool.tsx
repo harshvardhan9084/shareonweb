@@ -100,7 +100,7 @@ export function VcfViewerTool() {
   const [fileName, setFileName] = useState('')
   const [copied, setCopied] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const settings = useToolSettings('vcf-viewer-settings-v1', { showNotes: true })
+  const [settings, setSettings] = useToolSettings('vcf-viewer', { showNotes: true })
 
   const runParse = useCallback((input: string, fname = '') => {
     if (!input.trim()) {

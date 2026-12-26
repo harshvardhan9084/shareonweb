@@ -106,7 +106,7 @@ function drawQr(canvas: HTMLCanvasElement, data: string) {
 }
 
 export function WifiCardTool() {
-  const settings = useToolSettings('wifi-card-settings-v1', { ssid: '', password: '', security: 'WPA' })
+  const [settings, setSettings] = useToolSettings('wifi-card', { ssid: '', password: '', security: 'WPA' })
   const [ssid, setSsid] = useState(settings.ssid)
   const [password, setPassword] = useState(settings.password)
   const [security, setSecurity] = useState(settings.security)

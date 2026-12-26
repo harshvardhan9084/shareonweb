@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 type Mode = 'even' | 'items' | 'percent'
 
 export function SplitBillTool() {
-  const settings = useToolSettings('split-bill-settings-v1', { mode: 'even' as Mode, people: 2 })
+  const [settings, setSettings] = useToolSettings('split-bill', { mode: 'even' as Mode, people: 2 })
   const [mode, setMode] = useState<Mode>(settings.mode)
   const [people, setPeople] = useState(settings.people)
   const [total, setTotal] = useState('')

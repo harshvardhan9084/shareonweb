@@ -17,7 +17,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 type Shape = 'circle' | 'square' | 'diamond'
 
 export function PatternTileMakerTool() {
-  const settings = useToolSettings('pattern-tile-maker-settings-v1', {
+  const [settings, setSettings] = useToolSettings('pattern-tile-maker', {
     shape: 'circle' as Shape,
     tileSize: 256,
     bgColor: '#f0f0f0',
@@ -109,7 +109,7 @@ export function PatternTileMakerTool() {
           <Label htmlFor="shape-select">Shape</Label>
           <Select
             value={settings.shape}
-            onValueChange={(v) => settings.set({ shape: v as Shape })}
+            onValueChange={(v) => setSettings({ shape: v as Shape })}
           >
             <SelectTrigger id="shape-select" className="min-h-11 w-full">
               <SelectValue placeholder="Choose a shape" />
@@ -130,7 +130,7 @@ export function PatternTileMakerTool() {
             max={1024}
             step={32}
             value={[settings.tileSize]}
-            onValueChange={([v]) => settings.set({ tileSize: v })}
+            onValueChange={([v]) => setSettings({ tileSize: v })}
             className="py-3"
           />
         </div>
@@ -142,7 +142,7 @@ export function PatternTileMakerTool() {
               id="bg-color"
               type="color"
               value={settings.bgColor}
-              onChange={(e) => settings.set({ bgColor: e.target.value })}
+              onChange={(e) => setSettings({ bgColor: e.target.value })}
               className="min-h-11 w-16 p-1"
             />
             <code className="rounded border bg-background px-2 py-1 text-xs">{settings.bgColor}</code>
@@ -156,7 +156,7 @@ export function PatternTileMakerTool() {
               id="shape-color"
               type="color"
               value={settings.shapeColor}
-              onChange={(e) => settings.set({ shapeColor: e.target.value })}
+              onChange={(e) => setSettings({ shapeColor: e.target.value })}
               className="min-h-11 w-16 p-1"
             />
             <code className="rounded border bg-background px-2 py-1 text-xs">{settings.shapeColor}</code>
@@ -171,7 +171,7 @@ export function PatternTileMakerTool() {
             max={settings.tileSize / 2}
             step={4}
             value={[settings.shapeSize]}
-            onValueChange={([v]) => settings.set({ shapeSize: v })}
+            onValueChange={([v]) => setSettings({ shapeSize: v })}
             className="py-3"
           />
         </div>
@@ -184,7 +184,7 @@ export function PatternTileMakerTool() {
             max={360}
             step={5}
             value={[settings.rotation]}
-            onValueChange={([v]) => settings.set({ rotation: v })}
+            onValueChange={([v]) => setSettings({ rotation: v })}
             className="py-3"
           />
         </div>

@@ -23,7 +23,7 @@ export function DecibelMeterTool() {
   const streamRef = useRef<MediaStream | null>(null)
   const rafRef = useRef<number | null>(null)
   const peakRef = useRef(-Infinity)
-  const settings = useToolSettings('decibel-meter-settings-v1', { smooth: true })
+  const [settings, setSettings] = useToolSettings('decibel-meter', { smooth: true })
 
   const computeDb = useCallback(() => {
     if (!analyserRef.current) return -Infinity

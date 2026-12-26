@@ -19,7 +19,7 @@ export function DataTransferTimeTool() {
   const [speed, setSpeed] = useState('')
   const [speedUnit, setSpeedUnit] = useState('Mbps')
 
-  const settings = useToolSettings('data-transfer-time-settings-v1', {
+  const [settings, setSettings] = useToolSettings('data-transfer-time', {
     sizeUnit: 'MB',
     speedUnit: 'Mbps',
   })
@@ -63,12 +63,12 @@ export function DataTransferTimeTool() {
 
   const handleSizeUnitChange = (v: string) => {
     setSizeUnit(v)
-    settings.set({ ...settings, sizeUnit: v })
+    setSettings({ ...settings, sizeUnit: v })
   }
 
   const handleSpeedUnitChange = (v: string) => {
     setSpeedUnit(v)
-    settings.set({ ...settings, speedUnit: v })
+    setSettings({ ...settings, speedUnit: v })
   }
 
   const handleCopy = () => {

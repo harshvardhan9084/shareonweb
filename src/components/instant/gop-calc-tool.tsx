@@ -16,7 +16,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function GopCalcTool() {
-  const settings = useToolSettings('gop-calc-settings-v1', {
+  const [settings, setSettings] = useToolSettings('gop-calc', {
     fps: '30',
     interval: '2',
   })
@@ -59,7 +59,7 @@ export function GopCalcTool() {
       toast.error('Values out of reasonable range.')
       return
     }
-    settings.set({ fps, interval })
+    setSettings({ fps, interval })
   }, [fps, interval, fpsNum, intervalNum, settings])
 
   const resultText = useMemo(() => {

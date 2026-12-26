@@ -145,7 +145,7 @@ function formatDuration(sec: number): string {
 export function VideoMetadataViewTool() {
   const [info, setInfo] = useState<VideoInfo | null>(null)
   const [fileName, setFileName] = useState('')
-  const settings = useToolSettings('sow-video-metadata-view-settings-v1', { showFrameRate: true })
+  const [settings, setSettings] = useToolSettings('video-metadata-view', { showFrameRate: true })
 
   const handleFile = useCallback(async (file: File) => {
     if (!file) return

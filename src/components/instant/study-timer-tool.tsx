@@ -33,7 +33,7 @@ function formatDuration(totalSeconds: number): string {
 }
 
 export function StudyTimerTool() {
-  const settings = useToolSettings('sow-study-timer-settings-v1', {
+  const [settings, setSettings] = useToolSettings('study-timer', {
     subject: SUBJECTS[0],
     customSubject: '',
   })

@@ -23,7 +23,7 @@ export function FindReplaceTool() {
   const [count, setCount] = useState(0)
   const [copied, setCopied] = useState(false)
 
-  const settings = useToolSettings('sow-find-replace-settings-v1', {
+  const [settings, setSettings] = useToolSettings('find-replace', {
     useRegex: false,
     caseSensitive: false,
   })
@@ -136,7 +136,7 @@ export function FindReplaceTool() {
           <Switch
             id="fr-regex"
             checked={settings.useRegex}
-            onCheckedChange={(v) => settings.set('useRegex', v)}
+            onCheckedChange={(v) => setSettings('useRegex', v)}
           />
           <Label htmlFor="fr-regex" className="cursor-pointer">Regex mode</Label>
         </div>
@@ -144,7 +144,7 @@ export function FindReplaceTool() {
           <Switch
             id="fr-case"
             checked={settings.caseSensitive}
-            onCheckedChange={(v) => settings.set('caseSensitive', v)}
+            onCheckedChange={(v) => setSettings('caseSensitive', v)}
           />
           <Label htmlFor="fr-case" className="cursor-pointer">Case sensitive</Label>
         </div>

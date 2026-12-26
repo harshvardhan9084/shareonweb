@@ -29,7 +29,7 @@ export function PaletteExtractTool() {
   const [imgSrc, setImgSrc] = useState('')
   const [busy, setBusy] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const settings = useToolSettings('palette-extract-settings-v1', { size: 5 })
+  const [settings, setSettings] = useToolSettings('palette-extract', { size: 5 })
   const { pickFile } = useFilePick()
 
   const extractPalette = useCallback(
@@ -155,7 +155,7 @@ export function PaletteExtractTool() {
               id="size-select"
               className="min-h-11 rounded-md border border-border bg-background px-3 text-sm"
               value={settings.size}
-              onChange={(e) => settings.set({ size: Number(e.target.value) })}
+              onChange={(e) => setSettings({ size: Number(e.target.value) })}
             >
               {[3, 4, 5, 6, 8, 10].map((n) => (
                 <option key={n} value={n}>

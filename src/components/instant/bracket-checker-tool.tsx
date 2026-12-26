@@ -142,7 +142,7 @@ function analyze(text: string): { balanced: boolean; mismatch?: Mismatch; pairs:
 
 export function BracketCheckerTool() {
   const [text, setText] = useState('')
-  const settings = useToolSettings('bracket-checker-settings-v1', { includePairs: true })
+  const [settings, setSettings] = useToolSettings('bracket-checker', { includePairs: true })
 
   const result = useMemo(() => analyze(text), [text])
 

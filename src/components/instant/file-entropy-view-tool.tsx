@@ -65,7 +65,7 @@ function computeEntropy(buffer: ArrayBuffer): EntropyResult {
 export function FileEntropyViewTool() {
   const [file, setFile] = useState<File | null>(null)
   const [result, setResult] = useState<EntropyResult | null>(null)
-  const settings = useToolSettings('file-entropy-view-settings-v1', {
+  const [settings, setSettings] = useToolSettings('file-entropy-view', {
     showHint: true,
   })
 

@@ -18,7 +18,7 @@ type Step = { label: string; detail: string }
 
 export function IsbnCheckTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('isbn-check-settings-v1', { autoRun: true })
+  const [settings, setSettings] = useToolSettings('isbn-check', { autoRun: true })
 
   const result = useMemo(() => {
     const raw = value.replace(/[^\dXx]/g, '')

@@ -17,7 +17,7 @@ export function JsonFlattenTool() {
   const [input, setInput] = useState('')
   const [output, setOutput] = useState('')
   const [mode, setMode] = useState<'flatten' | 'unflatten'>('flatten')
-  const settings = useToolSettings('json-flatten-settings-v1', { separator: '.' })
+  const [settings, setSettings] = useToolSettings('json-flatten', { separator: '.' })
 
   const flatten = useCallback((obj: unknown, prefix = '', rows: string[][] = []): string[][] => {
     if (obj !== null && typeof obj === 'object') {
@@ -103,7 +103,7 @@ export function JsonFlattenTool() {
         </div>
         <div className="space-y-2 sm:w-48">
           <Label htmlFor="separator">Separator</Label>
-          <Select value={settings.separator} onValueChange={(v) => settings.set(v)}>
+          <Select value={settings.separator} onValueChange={(v) => setSettings(v)}>
             <SelectTrigger id="separator" className="min-h-11"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value=".">Dot</SelectItem>

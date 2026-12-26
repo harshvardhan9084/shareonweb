@@ -246,7 +246,7 @@ export function TomlConverterTool() {
   const [value, setValue] = useState('')
   const [target, setTarget] = useState<Format>('json')
   const [source, setSource] = useState<Format | 'auto'>('auto')
-  const settings = useToolSettings('toml-converter-settings-v1', { autoDetect: true })
+  const [settings, setSettings] = useToolSettings('toml-converter', { autoDetect: true })
 
   const detected = useMemo(() => (value.trim() ? detectFormat(value) : 'json'), [value])
   const result = useMemo(() => {

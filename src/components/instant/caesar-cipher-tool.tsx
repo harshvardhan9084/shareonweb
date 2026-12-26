@@ -37,7 +37,7 @@ export function CaesarCipherTool() {
   const [text, setText] = useState('')
   const [shift, setShift] = useState(3)
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null)
-  const settings = useToolSettings('caesar-cipher-settings-v1', { preserveCase: true })
+  const [settings, setSettings] = useToolSettings('caesar-cipher', { preserveCase: true })
 
   const result = useMemo(() => shiftText(text, shift), [text, shift])
 

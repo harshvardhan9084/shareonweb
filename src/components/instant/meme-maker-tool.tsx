@@ -17,7 +17,7 @@ export function MemeMakerTool() {
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const [topText, setTopText] = useState('')
   const [bottomText, setBottomText] = useState('')
-  const settings = useToolSettings('sow-meme-maker-settings-v1', { fontSize: 48, strokeWidth: 4 })
+  const [settings, setSettings] = useToolSettings('meme-maker', { fontSize: 48, strokeWidth: 4 })
 
   const loadImage = useCallback((file: File) => {
     const reader = new FileReader()
@@ -121,11 +121,11 @@ export function MemeMakerTool() {
       </div>
       <div className="space-y-2">
         <Label htmlFor="font-size">Font size: {settings.fontSize}px</Label>
-        <Slider id="font-size" min={16} max={120} step={2} value={[settings.fontSize]} onValueChange={(v) => settings.set({ fontSize: v[0] })} className="min-h-11" />
+        <Slider id="font-size" min={16} max={120} step={2} value={[settings.fontSize]} onValueChange={(v) => setSettings({ fontSize: v[0] })} className="min-h-11" />
       </div>
       <div className="space-y-2">
         <Label htmlFor="stroke-width">Stroke width: {settings.strokeWidth}px</Label>
-        <Slider id="stroke-width" min={0} max={12} step={1} value={[settings.strokeWidth]} onValueChange={(v) => settings.set({ strokeWidth: v[0] })} className="min-h-11" />
+        <Slider id="stroke-width" min={0} max={12} step={1} value={[settings.strokeWidth]} onValueChange={(v) => setSettings({ strokeWidth: v[0] })} className="min-h-11" />
       </div>
       {image && (
         <div className="rounded-md border bg-muted p-2">

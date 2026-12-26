@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function ColumnMergerTool() {
   const [left, setLeft] = useState('')
   const [right, setRight] = useState('')
-  const settings = useToolSettings('column-merger-settings-v1', {
+  const [settings, setSettings] = useToolSettings('column-merger', {
     separator: ', ',
   })
   const [copied, setCopied] = useState(false)

@@ -26,7 +26,7 @@ const RATIOS = [
 ]
 
 export function TypeScaleGenTool() {
-  const settings = useToolSettings('type-scale-gen-settings-v1', {
+  const [settings, setSettings] = useToolSettings('type-scale-gen', {
     base: 16,
     ratio: 1.25,
     stepsUp: 4,

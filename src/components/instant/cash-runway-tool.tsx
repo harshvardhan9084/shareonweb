@@ -19,7 +19,7 @@ export function CashRunwayTool() {
   const [balance, setBalance] = useState('')
   const [burn, setBurn] = useState('')
   const [income, setIncome] = useState('')
-  const settings = useToolSettings('cash-runway-settings-v1', { includeIncome: false })
+  const [settings, setSettings] = useToolSettings('cash-runway', { includeIncome: false })
 
   const runway = useMemo(() => {
     const bal = parseFloat(balance)
@@ -96,7 +96,7 @@ export function CashRunwayTool() {
         <Switch
           id="include-income"
           checked={settings.includeIncome}
-          onCheckedChange={(val) => settings.set(val)}
+          onCheckedChange={(val) => setSettings(val)}
         />
         <Label htmlFor="include-income" className="cursor-pointer">Add monthly income</Label>
       </div>

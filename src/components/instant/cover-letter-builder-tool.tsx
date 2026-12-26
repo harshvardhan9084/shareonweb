@@ -32,7 +32,7 @@ export function CoverLetterBuilderTool() {
   const [jobTitle, setJobTitle] = useState('')
   const [company, setCompany] = useState('')
   const [paragraphs, setParagraphs] = useState<Paragraph[]>(DEFAULT_PARAGRAPHS)
-  const settings = useToolSettings('sow-cover-letter-builder-settings-v1', {
+  const [settings, setSettings] = useToolSettings('cover-letter-builder', {
     includeGreeting: true,
     includeClosing: true,
   })
@@ -162,14 +162,14 @@ export function CoverLetterBuilderTool() {
         <label className="flex items-center gap-2 text-sm">
           <Checkbox
             checked={settings.includeGreeting}
-            onCheckedChange={(v) => settings.set({ ...settings, includeGreeting: !!v })}
+            onCheckedChange={(v) => setSettings({ ...settings, includeGreeting: !!v })}
           />
           Include greeting
         </label>
         <label className="flex items-center gap-2 text-sm">
           <Checkbox
             checked={settings.includeClosing}
-            onCheckedChange={(v) => settings.set({ ...settings, includeClosing: !!v })}
+            onCheckedChange={(v) => setSettings({ ...settings, includeClosing: !!v })}
           />
           Include closing
         </label>

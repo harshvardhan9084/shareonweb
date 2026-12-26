@@ -11,7 +11,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
-import { copyWithFeedback, PrivacyStrip, TwoStepClear } from '@/components/instant/instant-kit'
+import { copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 interface HashCandidate {
@@ -64,7 +65,7 @@ function detectCharset(s: string): 'hex' | 'base64' | 'mixed' | 'unknown' {
 
 export function HashIdentifierTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('hash-identifier-settings-v1', { live: true })
+  const [settings, setSettings] = useToolSettings('hash-identifier', { live: true })
 
   const results = useMemo(() => {
     const input = value.trim()

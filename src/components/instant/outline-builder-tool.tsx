@@ -37,7 +37,7 @@ function buildNumberedOutline(entries: OutlineEntry[]): string {
 }
 
 export function OutlineBuilderTool() {
-  const settings = useToolSettings('sow-outline-builder-settings-v1', { maxDepth: 5 })
+  const [settings, setSettings] = useToolSettings('outline-builder', { maxDepth: 5 })
   const [entries, setEntries] = useState<OutlineEntry[]>([{ id: 0, text: '', depth: 0 }])
   const [activeIndex, setActiveIndex] = useState(0)
   const inputRefs = useRef<(HTMLInputElement | null)[]>([])

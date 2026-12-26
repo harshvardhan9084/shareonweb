@@ -26,7 +26,7 @@ const PRESETS = [
 type Mode = 'total' | 'partA'
 
 export function MixRatioTool() {
-  const settings = useToolSettings('sow-mix-ratio-settings-v1', {
+  const [settings, setSettings] = useToolSettings('mix-ratio', {
     presetIndex: 0,
     mode: 'total' as Mode,
     partAName: 'Gas / Resin',
@@ -45,7 +45,7 @@ export function MixRatioTool() {
   const [ratioB, setRatioB] = useState('1')
 
   const saveSettings = useCallback(() => {
-    settings.set({ presetIndex, mode, partAName, partBName, unit })
+    setSettings({ presetIndex, mode, partAName, partBName, unit })
   }, [settings, presetIndex, mode, partAName, partBName, unit])
 
   const applyPreset = useCallback(

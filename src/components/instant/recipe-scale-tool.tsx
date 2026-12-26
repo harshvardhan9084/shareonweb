@@ -20,7 +20,7 @@ export function RecipeScaleTool() {
   const [targetServings, setTargetServings] = useState('8')
   const [factor, setFactor] = useState('2')
   const [mode, setMode] = useState<'servings' | 'factor'>('servings')
-  const settings = useToolSettings('recipe-scale-settings-v1', { mode: 'servings' as 'servings' | 'factor' })
+  const [settings, setSettings] = useToolSettings('recipe-scale', { mode: 'servings' as 'servings' | 'factor' })
 
   const currentMode = settings.mode
 
@@ -126,7 +126,7 @@ export function RecipeScaleTool() {
   const handleModeChange = useCallback((v: string) => {
     const next = v as 'servings' | 'factor'
     setMode(next)
-    settings.set({ mode: next })
+    setSettings({ mode: next })
   }, [settings])
 
   return (

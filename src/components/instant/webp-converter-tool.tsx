@@ -14,7 +14,7 @@ import { DropZone, PrivacyStrip, downloadBlob, safeFilename, formatBytes } from 
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function WebpConverterTool() {
-  const settings = useToolSettings('webp-converter-settings-v1', {
+  const [settings, setSettings] = useToolSettings('webp-converter', {
     format: 'webp',
     quality: 80,
   })
@@ -130,7 +130,7 @@ export function WebpConverterTool() {
             <Label htmlFor="target-format">Output format</Label>
             <Select
               value={settings.format}
-              onValueChange={(v) => settings.set('format', v)}
+              onValueChange={(v) => setSettings('format', v)}
             >
               <SelectTrigger id="target-format" className="min-h-11 w-full">
                 <SelectValue placeholder="Choose format" />
@@ -155,7 +155,7 @@ export function WebpConverterTool() {
                 max={100}
                 step={1}
                 value={[settings.quality]}
-                onValueChange={(v) => settings.set('quality', v[0])}
+                onValueChange={(v) => setSettings('quality', v[0])}
                 className="py-2"
               />
             </div>

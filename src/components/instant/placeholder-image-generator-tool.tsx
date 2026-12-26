@@ -13,7 +13,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function PlaceholderImageGeneratorTool() {
-  const settings = useToolSettings('placeholder-image-generator-settings-v1', {
+  const [settings, setSettings] = useToolSettings('placeholder-image-generator', {
     width: 800,
     height: 600,
     text: '800 × 600',
@@ -77,7 +77,7 @@ export function PlaceholderImageGeneratorTool() {
   const handleWidth = (e: React.ChangeEvent<HTMLInputElement>) => {
     const v = Number(e.target.value)
     setWidth(v)
-    settings.set({ width: v })
+    setSettings({ width: v })
     if (!v || v < 1) toast.error('Width must be at least 1px.')
     if (v > 4000) toast.error('Width is capped at 4000px.')
   }
@@ -85,14 +85,14 @@ export function PlaceholderImageGeneratorTool() {
   const handleHeight = (e: React.ChangeEvent<HTMLInputElement>) => {
     const v = Number(e.target.value)
     setHeight(v)
-    settings.set({ height: v })
+    setSettings({ height: v })
     if (!v || v < 1) toast.error('Height must be at least 1px.')
     if (v > 4000) toast.error('Height is capped at 4000px.')
   }
 
   const handleText = (e: React.ChangeEvent<HTMLInputElement>) => {
     setText(e.target.value)
-    settings.set({ text: e.target.value })
+    setSettings({ text: e.target.value })
   }
 
   return (

@@ -22,7 +22,7 @@ export function ImageVignetteTool() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const imageRef = useRef<HTMLImageElement | null>(null)
 
-  const settings = useToolSettings('image-vignette-settings-v1', {
+  const [settings, setSettings] = useToolSettings('image-vignette', {
     intensity: 50,
     color: '#000000',
     useColor: false,
@@ -161,7 +161,7 @@ export function ImageVignetteTool() {
                 min={0}
                 max={100}
                 value={[settings.intensity]}
-                onValueChange={(v) => settings.set({ intensity: v[0] })}
+                onValueChange={(v) => setSettings({ intensity: v[0] })}
                 className="min-h-11"
               />
             </div>
@@ -171,7 +171,7 @@ export function ImageVignetteTool() {
               <Switch
                 id="vignette-color-switch"
                 checked={settings.useColor}
-                onCheckedChange={(v) => settings.set({ useColor: v })}
+                onCheckedChange={(v) => setSettings({ useColor: v })}
               />
             </div>
 
@@ -183,7 +183,7 @@ export function ImageVignetteTool() {
                     id="vignette-color"
                     type="color"
                     value={settings.color}
-                    onChange={(e) => settings.set({ color: e.target.value })}
+                    onChange={(e) => setSettings({ color: e.target.value })}
                     className="h-11 w-20 p-1"
                   />
                   <span className="text-sm text-muted-foreground">{settings.color}</span>

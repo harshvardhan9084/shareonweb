@@ -22,7 +22,7 @@ export function PaintAreaTool() {
   const [windows, setWindows] = useState('')
   const [result, setResult] = useState<{ area: number; liters: number; cans: number } | null>(null)
 
-  const settings = useToolSettings('paint-area-settings-v1', { coats: '2' })
+  const [settings, setSettings] = useToolSettings('paint-area', { coats: '2' })
 
   const run = useCallback(() => {
     const l = parseFloat(length)
@@ -99,7 +99,7 @@ export function PaintAreaTool() {
       </div>
       <div className="space-y-2">
         <Label htmlFor="coats">Coats</Label>
-        <Select id="coats" value={settings.coats} onValueChange={(v) => settings.set(v)} className="min-h-11">
+        <Select id="coats" value={settings.coats} onValueChange={(v) => setSettings(v)} className="min-h-11">
           <option value="1">1 coat</option>
           <option value="2">2 coats</option>
           <option value="3">3 coats</option>

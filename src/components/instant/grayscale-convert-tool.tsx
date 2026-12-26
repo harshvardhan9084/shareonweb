@@ -24,7 +24,7 @@ const PRESETS: Record<Exclude<Preset, 'custom'>, [number, number, number]> = {
 }
 
 export function GrayscaleConvertTool() {
-  const settings = useToolSettings('grayscale-convert-settings-v1', {
+  const [settings, setSettings] = useToolSettings('grayscale-convert', {
     preset: 'bt601' as Preset,
     weights: [0.299, 0.587, 0.114],
   })
@@ -88,7 +88,7 @@ export function GrayscaleConvertTool() {
 
   const handlePresetChange = useCallback((value: string) => {
     const preset = value as Preset
-    settings.set({ ...settings, preset })
+    setSettings({ ...settings, preset })
     if (src) {
       const img = new Image()
       img.onload = () => applyGrayscale(img)
@@ -99,7 +99,7 @@ export function GrayscaleConvertTool() {
   const handleWeightChange = useCallback((index: number, value: number[]) => {
     const weights = [...settings.weights]
     weights[index] = value[0]
-    settings.set({ ...settings, preset: 'custom', weights })
+    setSettings({ ...settings, preset: 'custom', weights })
     if (src) {
       const img = new Image()
       img.onload = () => applyGrayscale(img)

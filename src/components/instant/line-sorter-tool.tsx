@@ -21,7 +21,7 @@ export function LineSorterTool() {
   const [mode, setMode] = useState<SortMode>('alpha')
   const [reverse, setReverse] = useState(false)
   const [shuffleSeed, setShuffleSeed] = useState(0)
-  const settings = useToolSettings('sow-line-sorter-settings-v1', {
+  const [settings, setSettings] = useToolSettings('line-sorter', {
     mode: 'alpha' as SortMode,
     reverse: false,
   })

@@ -13,7 +13,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function DiscountCalcTool() {
-  const settings = useToolSettings('discount-calc-settings-v1', { price: '', d1: '', d2: '', d3: '' })
+  const [settings, setSettings] = useToolSettings('discount-calc', { price: '', d1: '', d2: '', d3: '' })
   const [price, setPrice] = useState(settings.price)
   const [d1, setD1] = useState(settings.d1)
   const [d2, setD2] = useState(settings.d2)

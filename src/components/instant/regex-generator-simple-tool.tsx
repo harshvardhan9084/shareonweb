@@ -26,7 +26,7 @@ export function RegexGeneratorSimpleTool() {
   const [exact, setExact] = useState(true)
   const [caseInsensitive, setCaseInsensitive] = useState(false)
 
-  const settings = useToolSettings('regex-generator-simple-settings-v1', {
+  const [settings, setSettings] = useToolSettings('regex-generator-simple', {
     type: 'email' as PatternType,
     exact: true,
     caseInsensitive: false,
@@ -51,7 +51,7 @@ export function RegexGeneratorSimpleTool() {
     (value: string) => {
       const next = value as PatternType
       setType(next)
-      settings.set({ type: next })
+      setSettings({ type: next })
     },
     [settings]
   )
@@ -59,7 +59,7 @@ export function RegexGeneratorSimpleTool() {
   const handleExactChange = useCallback(
     (checked: boolean) => {
       setExact(checked)
-      settings.set({ exact: checked })
+      setSettings({ exact: checked })
     },
     [settings]
   )
@@ -67,7 +67,7 @@ export function RegexGeneratorSimpleTool() {
   const handleCaseChange = useCallback(
     (checked: boolean) => {
       setCaseInsensitive(checked)
-      settings.set({ caseInsensitive: checked })
+      setSettings({ caseInsensitive: checked })
     },
     [settings]
   )

@@ -14,7 +14,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip, todayYMD } 
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function LetterFormatterTool() {
-  const settings = useToolSettings('letter-formatter-settings-v1', {
+  const [settings, setSettings] = useToolSettings('letter-formatter', {
     sender: '',
     recipient: '',
     date: todayYMD(),

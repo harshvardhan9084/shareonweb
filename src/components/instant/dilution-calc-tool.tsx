@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip, TwoStepClear } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type SolveFor = 'v2' | 'v1' | 'c2' | 'c1'
@@ -29,7 +30,7 @@ export function DilutionCalcTool() {
   const [c2, setC2] = useState('')
   const [v2, setV2] = useState('')
   const [solveFor, setSolveFor] = useState<SolveFor>('v2')
-  const settings = useToolSettings('sow-dilution-settings-v1', { decimals: 4 })
+  const [settings, setSettings] = useToolSettings('dilution', { decimals: 4 })
 
   const compute = useCallback((): { value: number; steps: string[] } | null => {
     const c1n = parseNum(c1)

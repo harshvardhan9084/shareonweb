@@ -28,7 +28,7 @@ function encodeParam(key: string, value: string): string {
 export function UrlParamsBuilderTool() {
   const [baseUrl, setBaseUrl] = useState('')
   const [rows, setRows] = useState<ParamRow[]>([emptyRow()])
-  const settings = useToolSettings('sow-url-params-builder-v1', { autoEncode: true })
+  const [settings, setSettings] = useToolSettings('url-params-builder-v1', { autoEncode: true })
 
   const updateRow = useCallback((index: number, patch: Partial<ParamRow>) => {
     setRows((prev) => prev.map((row, i) => (i === index ? { ...row, ...patch } : row)))
@@ -163,7 +163,7 @@ export function UrlParamsBuilderTool() {
               <Switch
                 id="auto-encode"
                 checked={settings.autoEncode}
-                onCheckedChange={(checked) => settings.set('autoEncode', checked)}
+                onCheckedChange={(checked) => setSettings('autoEncode', checked)}
                 aria-label="Auto encode"
               />
               <Label htmlFor="auto-encode" className="text-xs text-muted-foreground">Auto encode</Label>

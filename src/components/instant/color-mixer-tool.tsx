@@ -41,7 +41,7 @@ function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: n
 }
 
 export function ColorMixerTool() {
-  const settings = useToolSettings('color-mixer-settings-v1', { colorA: '#2563eb', colorB: '#f59e0b', ratio: 50 })
+  const [settings, setSettings] = useToolSettings('color-mixer', { colorA: '#2563eb', colorB: '#f59e0b', ratio: 50 })
   const [colorA, setColorA] = useState(settings.colorA)
   const [colorB, setColorB] = useState(settings.colorB)
   const [ratio, setRatio] = useState(settings.ratio)

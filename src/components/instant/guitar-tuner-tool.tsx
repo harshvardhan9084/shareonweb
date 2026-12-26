@@ -37,7 +37,7 @@ export function GuitarTunerTool() {
   const [cents, setCents] = useState(0)
   const [closestString, setClosestString] = useState('')
   const [history, setHistory] = useState<{ note: string; cents: number }[]>([])
-  const settings = useToolSettings('guitar-tuner-settings-v1', {
+  const [settings, setSettings] = useToolSettings('guitar-tuner', {
     tuning: 'standard',
     reference: 440,
   })
@@ -160,7 +160,7 @@ export function GuitarTunerTool() {
           <Select
             id="tuning"
             value={settings.tuning}
-            onValueChange={(v) => settings.set({ tuning: v })}
+            onValueChange={(v) => setSettings({ tuning: v })}
             className="min-h-11"
           >
             <option value="standard">Standard (EADGBE)</option>
@@ -175,7 +175,7 @@ export function GuitarTunerTool() {
             max={450}
             step={1}
             value={[settings.reference]}
-            onValueChange={([v]) => settings.set({ reference: v })}
+            onValueChange={([v]) => setSettings({ reference: v })}
             className="min-h-11"
           />
         </div>

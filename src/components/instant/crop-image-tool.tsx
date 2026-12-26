@@ -27,7 +27,7 @@ const RATIOS: Record<string, number | null> = {
 }
 
 export function CropImageTool() {
-  const settings = useToolSettings('crop-image-settings-v1', { ratio: 'free' })
+  const [settings, setSettings] = useToolSettings('crop-image', { ratio: 'free' })
   const [img, setImg] = useState<HTMLImageElement | null>(null)
   const [rect, setRect] = useState<CropRect | null>(null)
   const [dragging, setDragging] = useState(false)

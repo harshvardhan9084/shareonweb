@@ -31,7 +31,7 @@ export function LineNumbererTool() {
   const [start, setStart] = useState(1)
   const [padding, setPadding] = useState(0)
 
-  const settings = useToolSettings('sow-line-numberer-settings-v1', {
+  const [settings, setSettings] = useToolSettings('line-numberer', {
     mode: 'add' as 'add' | 'remove',
     format: 'dot' as FormatKey,
     start: 1,

@@ -71,7 +71,7 @@ function parseUserAgent(ua: string): ParsedUA {
 export function UserAgentParserTool() {
   const [value, setValue] = useState('')
   const [result, setResult] = useState<ParsedUA | null>(null)
-  const settings = useToolSettings('user-agent-parser-settings-v1', { autoParse: false })
+  const [settings, setSettings] = useToolSettings('user-agent-parser', { autoParse: false })
 
   const run = useCallback(() => {
     const trimmed = value.trim()

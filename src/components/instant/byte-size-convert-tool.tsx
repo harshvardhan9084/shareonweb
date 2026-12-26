@@ -42,7 +42,7 @@ export function ByteSizeConvertTool() {
   const [value, setValue] = useState('')
   const [fromUnit, setFromUnit] = useState<Unit>('KB')
   const [toUnit, setToUnit] = useState<Unit>('MB')
-  const settings = useToolSettings('byte-size-convert-settings-v1', { binary: false })
+  const [settings, setSettings] = useToolSettings('byte-size-convert', { binary: false })
 
   const result = useMemo(() => {
     const num = Number(value)
@@ -122,7 +122,7 @@ export function ByteSizeConvertTool() {
         <Switch
           id="binary-toggle"
           checked={settings.binary}
-          onCheckedChange={(v) => settings.set(v)}
+          onCheckedChange={(v) => setSettings(v)}
           className="min-h-11 min-w-11"
         />
       </div>

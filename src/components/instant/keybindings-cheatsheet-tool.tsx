@@ -15,7 +15,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function KeybindingsCheatsheetTool() {
   const [title, setTitle] = useState('My Keybindings')
   const [shortcuts, setShortcuts] = useState([{ key: '', desc: '' }])
-  const settings = useToolSettings('keybindings-cheatsheet-settings-v1', { lastTitle: 'My Keybindings' })
+  const [settings, setSettings] = useToolSettings('keybindings-cheatsheet', { lastTitle: 'My Keybindings' })
 
   const updateShortcut = useCallback((idx: number, field: 'key' | 'desc', value: string) => {
     setShortcuts((prev) => prev.map((s, i) => (i === idx ? { ...s, [field]: value } : s)))
@@ -51,7 +51,7 @@ export function KeybindingsCheatsheetTool() {
     const md = buildMarkdown()
     if (md) {
       setResult(md)
-      settings.set({ lastTitle: title })
+      setSettings({ lastTitle: title })
     }
   }, [buildMarkdown, title, settings])
 

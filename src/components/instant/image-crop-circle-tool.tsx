@@ -20,7 +20,7 @@ export function ImageCropCircleTool() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [imageUrl, setImageUrl] = useState('')
 
-  const settings = useToolSettings('sow-image-crop-circle-settings-v1', {
+  const [settings, setSettings] = useToolSettings('image-crop-circle', {
     ringMode: false,
     thickness: 20,
     background: 'transparent',
@@ -110,17 +110,17 @@ export function ImageCropCircleTool() {
             <div className="w-full space-y-4 sm:max-w-xs">
               <div className="flex items-center justify-between">
                 <Label htmlFor="ring-mode">Ring mode</Label>
-                <Switch id="ring-mode" checked={settings.ringMode} onCheckedChange={(v) => settings.set('ringMode', v)} />
+                <Switch id="ring-mode" checked={settings.ringMode} onCheckedChange={(v) => setSettings('ringMode', v)} />
               </div>
               {settings.ringMode && (
                 <div className="space-y-2">
                   <Label htmlFor="thickness">Thickness: {settings.thickness}px</Label>
-                  <Slider id="thickness" min={5} max={100} step={1} value={[settings.thickness]} onValueChange={([v]) => settings.set('thickness', v)} />
+                  <Slider id="thickness" min={5} max={100} step={1} value={[settings.thickness]} onValueChange={([v]) => setSettings('thickness', v)} />
                 </div>
               )}
               <div className="space-y-2">
                 <Label htmlFor="background">Background</Label>
-                <select id="background" value={settings.background} onChange={(e) => settings.set('background', e.target.value)} className="min-h-11 w-full rounded-md border border-border bg-background px-3 text-sm">
+                <select id="background" value={settings.background} onChange={(e) => setSettings('background', e.target.value)} className="min-h-11 w-full rounded-md border border-border bg-background px-3 text-sm">
                   <option value="transparent">Transparent</option>
                   <option value="#ffffff">White</option>
                   <option value="#000000">Black</option>

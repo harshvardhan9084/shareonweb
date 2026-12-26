@@ -27,7 +27,7 @@ interface YearRow {
 }
 
 export function CompoundInterestTool() {
-  const settings = useToolSettings('sow-compound-interest-settings-v1', {
+  const [settings, setSettings] = useToolSettings('compound-interest', {
     principal: '10000',
     monthly: '500',
     rate: '7',

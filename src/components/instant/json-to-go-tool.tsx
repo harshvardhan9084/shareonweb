@@ -88,7 +88,7 @@ export function JsonToGoTool() {
   const [input, setInput] = useState('')
   const [output, setOutput] = useState('')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('json-to-go-settings-v1', { autoRun: true })
+  const [settings, setSettings] = useToolSettings('json-to-go', { autoRun: true })
 
   const run = useCallback(() => {
     const trimmed = input.trim()

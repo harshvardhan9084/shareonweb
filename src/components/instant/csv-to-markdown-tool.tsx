@@ -20,7 +20,7 @@ export function CsvToMarkdownTool() {
   const [file, setFile] = useState<File | null>(null)
   const [alignments, setAlignments] = useState<Align[]>([])
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('csv-to-markdown-settings-v1', { align: 'left' as Align })
+  const [settings, setSettings] = useToolSettings('csv-to-markdown', { align: 'left' as Align })
 
   const parseCSV = useCallback((text: string): string[][] => {
     const rows: string[][] = []

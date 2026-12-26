@@ -48,7 +48,7 @@ function byteLength(str: string): number {
 
 export function TextWidthCounterTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('sow-text-width-counter-settings-v1', {})
+  const [settings, setSettings] = useToolSettings('text-width-counter', {})
 
   const width = visibleWidth(value)
   const bytes = byteLength(value)

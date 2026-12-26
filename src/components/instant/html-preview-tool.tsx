@@ -10,13 +10,14 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { copyWithFeedback, downloadBlob, safeFilename, TwoStepClear, PrivacyStrip } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function HtmlPreviewTool() {
   const [html, setHtml] = useState('')
   const [live, setLive] = useState(true)
-  const settings = useToolSettings('html-preview-settings-v1', { live: true })
+  const [settings, setSettings] = useToolSettings('html-preview', { live: true })
 
   const run = useCallback(() => {
     if (!html.trim()) {

@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function AgeCalcTool() {
   const [birthDate, setBirthDate] = useState('')
-  const settings = useToolSettings('age-calc-settings-v1', { showDays: true })
+  const [settings, setSettings] = useToolSettings('age-calc', { showDays: true })
 
   const result = useMemo(() => {
     if (!birthDate) return null

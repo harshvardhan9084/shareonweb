@@ -13,7 +13,7 @@ export function TempoTapperTool() {
   const [taps, setTaps] = useState<number[]>([])
   const [copied, setCopied] = useState(false)
   const lastTapRef = useRef<number | null>(null)
-  const settings = useToolSettings('tempo-tapper-settings-v1', { maxTaps: 40 })
+  const [settings, setSettings] = useToolSettings('tempo-tapper', { maxTaps: 40 })
 
   const handleTap = useCallback(() => {
     const now = performance.now()

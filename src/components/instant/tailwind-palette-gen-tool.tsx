@@ -65,7 +65,7 @@ function paletteToTailwindConfig(shades: Shade[], name: string): string {
 export function TailwindPaletteGenTool() {
   const [hex, setHex] = useState('#6366f1')
   const [name, setName] = useState('brand')
-  const settings = useToolSettings('sow-tailwind-palette-settings-v1', { autoGenerate: true })
+  const [settings, setSettings] = useToolSettings('tailwind-palette', { autoGenerate: true })
 
   const shades = generatePalette(hex)
 

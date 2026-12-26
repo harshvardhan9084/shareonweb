@@ -144,7 +144,7 @@ export function IcsViewerTool() {
   const [input, setInput] = useState('')
   const [events, setEvents] = useState<IcsEvent[]>([])
   const [parsed, setParsed] = useState(false)
-  const settings = useToolSettings('sow-ics-viewer-settings-v1', { showDescription: true })
+  const [settings, setSettings] = useToolSettings('ics-viewer', { showDescription: true })
 
   const run = useCallback(() => {
     const trimmed = input.trim()

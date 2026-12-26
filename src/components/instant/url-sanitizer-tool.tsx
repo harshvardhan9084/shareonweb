@@ -112,7 +112,7 @@ export function UrlSanitizerTool() {
   const [value, setValue] = useState('')
   const [flags, setFlags] = useState<Flag[]>([])
   const [safeUrl, setSafeUrl] = useState('')
-  const settings = useToolSettings('url-sanitizer-settings-v1', { autoRun: true })
+  const [settings, setSettings] = useToolSettings('url-sanitizer', { autoRun: true })
 
   const run = useCallback(() => {
     const { flags: f, safeUrl: s } = analyze(value)

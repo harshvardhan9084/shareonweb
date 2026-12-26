@@ -15,7 +15,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function CssMinifierTool() {
   const [value, setValue] = useState('')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('css-minifier-settings-v1', { removeLastSemicolon: false })
+  const [settings, setSettings] = useToolSettings('css-minifier', { removeLastSemicolon: false })
 
   const minify = useCallback((css: string): string => {
     if (!css.trim()) return ''

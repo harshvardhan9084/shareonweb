@@ -19,7 +19,7 @@ export function PdfSplitEveryNTool() {
   const [file, setFile] = useState<File | null>(null)
   const [pageCount, setPageCount] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
-  const settings = useToolSettings('pdf-split-every-n-settings-v1', {
+  const [settings, setSettings] = useToolSettings('pdf-split-every-n', {
     pagesPerChunk: 5,
     baseName: 'split',
   })
@@ -116,7 +116,7 @@ export function PdfSplitEveryNTool() {
             max={100}
             step={1}
             value={[settings.pagesPerChunk]}
-            onValueChange={(v) => settings.set({ pagesPerChunk: v[0] })}
+            onValueChange={(v) => setSettings({ pagesPerChunk: v[0] })}
             className="min-h-11"
           />
         </div>
@@ -126,7 +126,7 @@ export function PdfSplitEveryNTool() {
           <Input
             id="base-name"
             value={settings.baseName}
-            onChange={(e) => settings.set({ baseName: e.target.value })}
+            onChange={(e) => setSettings({ baseName: e.target.value })}
             placeholder="split"
             className="min-h-11"
           />

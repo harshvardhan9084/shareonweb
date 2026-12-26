@@ -29,7 +29,7 @@ const defaultFeatures: Feature[] = [
 ]
 
 export function PricingTierMakerTool() {
-  const settings = useToolSettings('pricing-tier-maker-settings-v1', {
+  const [settings, setSettings] = useToolSettings('pricing-tier-maker', {
     tiers: defaultTiers,
     features: defaultFeatures,
   })

@@ -64,7 +64,7 @@ function estimateEntropy(wordCount: number, addNumber: boolean): number {
 }
 
 export function PassphraseGeneratorTool() {
-  const settings = useToolSettings('passphrase-generator-settings-v1', {
+  const [settings, setSettings] = useToolSettings('passphrase-generator', {
     wordCount: 4,
     separator: '-',
     addNumber: false,
@@ -107,7 +107,7 @@ export function PassphraseGeneratorTool() {
           max={8}
           step={1}
           value={[settings.wordCount]}
-          onValueChange={(value) => settings.set({ wordCount: value[0] })}
+          onValueChange={(value) => setSettings({ wordCount: value[0] })}
           className="min-h-11"
         />
       </div>
@@ -116,7 +116,7 @@ export function PassphraseGeneratorTool() {
         <Label htmlFor="separator">Separator</Label>
         <Select
           value={settings.separator}
-          onValueChange={(value) => settings.set({ separator: value })}
+          onValueChange={(value) => setSettings({ separator: value })}
         >
           <SelectTrigger id="separator" className="min-h-11 w-full sm:w-48">
             <SelectValue placeholder="Pick a separator" />
@@ -137,7 +137,7 @@ export function PassphraseGeneratorTool() {
           <Switch
             id="add-number"
             checked={settings.addNumber}
-            onCheckedChange={(checked) => settings.set({ addNumber: checked })}
+            onCheckedChange={(checked) => setSettings({ addNumber: checked })}
           />
         </div>
         <div className="flex items-center justify-between gap-3">
@@ -145,7 +145,7 @@ export function PassphraseGeneratorTool() {
           <Switch
             id="title-case"
             checked={settings.titleCase}
-            onCheckedChange={(checked) => settings.set({ titleCase: checked })}
+            onCheckedChange={(checked) => setSettings({ titleCase: checked })}
           />
         </div>
       </div>

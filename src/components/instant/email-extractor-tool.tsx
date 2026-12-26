@@ -22,7 +22,7 @@ export function EmailExtractorTool() {
   const [text, setText] = useState('')
   const [results, setResults] = useState<string[]>([])
   const fileRef = useRef<HTMLInputElement>(null)
-  const settings = useToolSettings('sow-email-extractor-settings-v1', {
+  const [settings, setSettings] = useToolSettings('email-extractor', {
     caseSensitive: false,
   })
 

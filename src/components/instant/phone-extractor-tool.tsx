@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function PhoneExtractorTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('phone-extractor-settings-v1', { international: true })
+  const [settings, setSettings] = useToolSettings('phone-extractor', { international: true })
 
   // Match phone numbers: optional +, optional country code, then 7-15 digits
   // with optional separators (space, dash, dot, parentheses).

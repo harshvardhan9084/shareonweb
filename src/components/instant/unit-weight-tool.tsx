@@ -28,7 +28,7 @@ export function UnitWeightTool() {
   const [value, setValue] = useState('1')
   const [fromUnit, setFromUnit] = useState('kg')
   const [toUnit, setToUnit] = useState('lb')
-  const settings = useToolSettings('unit-weight-settings-v1', { precision: 4 })
+  const [settings, setSettings] = useToolSettings('unit-weight', { precision: 4 })
 
   const parsed = useMemo(() => {
     const trimmed = value.trim()

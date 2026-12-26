@@ -16,7 +16,7 @@ export function MeetingMinutesTool() {
   const [notes, setNotes] = useState('')
   const [result, setResult] = useState('')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('sow-meeting-minutes-settings-v1', { title: 'Meeting Minutes' })
+  const [settings, setSettings] = useToolSettings('meeting-minutes', { title: 'Meeting Minutes' })
 
   const formatMinutes = useCallback(() => {
     const text = notes.trim()

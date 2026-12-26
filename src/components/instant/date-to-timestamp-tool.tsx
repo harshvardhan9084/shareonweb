@@ -19,7 +19,7 @@ export function DateToTimestampTool() {
   const [timezone, setTimezone] = useState('local')
   const [seconds, setSeconds] = useState<string | null>(null)
   const [millis, setMillis] = useState<string | null>(null)
-  const settings = useToolSettings('sow-date-to-timestamp-settings-v1', { timezone: 'local' })
+  const [settings, setSettings] = useToolSettings('date-to-timestamp', { timezone: 'local' })
 
   const compute = useCallback(() => {
     if (!date) {

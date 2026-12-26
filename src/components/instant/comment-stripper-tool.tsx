@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function CommentStripperTool() {
   const [input, setInput] = useState('')
   const [output, setOutput] = useState('')
-  const settings = useToolSettings('comment-stripper-settings-v1', { preserveShebang: true })
+  const [settings, setSettings] = useToolSettings('comment-stripper', { preserveShebang: true })
 
   const stripComments = useCallback((code: string): string => {
     let result = ''
@@ -141,7 +141,7 @@ export function CommentStripperTool() {
             id="code-input"
             value={input}
             onChange={(e) => handleInput(e.target.value)}
-            placeholder={'// Paste your code here...\nfunction hello() {\n  // a line comment\n  /* a block comment */\n  return 'hello'\n}'}
+            placeholder={'// Paste your code here...\nfunction hello() {\n  // a line comment\n  /* a block comment */\n  return \'hello\'\n}'}
             className="min-h-48 font-mono text-sm"
           />
         </div>

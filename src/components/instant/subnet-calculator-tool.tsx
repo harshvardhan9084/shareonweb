@@ -17,7 +17,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function SubnetCalculatorTool() {
   const [ip, setIp] = useState('192.168.1.0')
   const [prefix, setPrefix] = useState(24)
-  const settings = useToolSettings('sow-subnet-calculator-settings-v1', {})
+  const [settings, setSettings] = useToolSettings('subnet-calculator', {})
 
   const parseIP = useCallback((value: string): number[] | null => {
     const parts = value.trim().split('.')

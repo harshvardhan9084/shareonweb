@@ -19,7 +19,7 @@ export function ImageTiltShiftTool() {
   const [blur, setBlur] = useState(12)
   const [height, setHeight] = useState(30)
   const [position, setPosition] = useState(50)
-  const settings = useToolSettings('sow-image-tilt-shift-settings-v1', { blur: 12, height: 30, position: 50 })
+  const [settings, setSettings] = useToolSettings('image-tilt-shift', { blur: 12, height: 30, position: 50 })
 
   const render = useCallback((image: HTMLImageElement, b: number, h: number, p: number) => {
     const canvas = canvasRef.current

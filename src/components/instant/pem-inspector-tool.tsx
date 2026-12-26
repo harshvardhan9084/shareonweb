@@ -25,7 +25,7 @@ export function PemInspectorTool() {
     notAfter: string
     sans: string[]
   } | null>(null)
-  const settings = useToolSettings('sow-pem-inspector-settings-v1', { includeIssuer: true })
+  const [settings, setSettings] = useToolSettings('pem-inspector', { includeIssuer: true })
 
   const decodeDER = useCallback((der: Uint8Array) => {
     const textDecoder = new TextDecoder('utf-8')

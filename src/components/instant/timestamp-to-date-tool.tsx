@@ -36,7 +36,7 @@ const TIMEZONES = [
 
 export function TimestampToDateTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('timestamp-to-date-settings-v1', {
+  const [settings, setSettings] = useToolSettings('timestamp-to-date', {
     timezone: 'UTC',
   })
 

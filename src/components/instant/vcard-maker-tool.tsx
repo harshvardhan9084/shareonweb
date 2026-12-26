@@ -24,7 +24,7 @@ export function VcardMakerTool() {
     notes: '',
   })
 
-  const settings = useToolSettings('vcard-maker-settings-v1', { includeNotes: true })
+  const [settings, setSettings] = useToolSettings('vcard-maker', { includeNotes: true })
 
   const set = useCallback((key: keyof typeof form, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }))

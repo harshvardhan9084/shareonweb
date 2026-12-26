@@ -15,7 +15,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function InflationCalcTool() {
-  const settings = useToolSettings('inflation-calc-settings-v1', {
+  const [settings, setSettings] = useToolSettings('inflation-calc', {
     startYear: 2000,
     endYear: 2025,
     rate: 3,

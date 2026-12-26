@@ -64,7 +64,7 @@ export function ColorHarmoniesTool() {
   const [hex, setHex] = useState('#3498db')
   const [harmonies, setHarmonies] = useState<Harmony[]>([])
   const [copied, setCopied] = useState<string | null>(null)
-  const settings = useToolSettings('sow-color-harmonies-settings-v1', {})
+  const [settings, setSettings] = useToolSettings('color-harmonies', {})
 
   const compute = useCallback(() => {
     const hsl = hexToHsl(hex)

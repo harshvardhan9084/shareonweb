@@ -28,7 +28,7 @@ export function RotateImageTool() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const imgRef = useRef<HTMLImageElement | null>(null)
 
-  const settings = useToolSettings('sow-rotate-image-settings-v1', {
+  const [settings, setSettings] = useToolSettings('rotate-image', {
     bg: 'checker',
     color: '#ffffff',
   })

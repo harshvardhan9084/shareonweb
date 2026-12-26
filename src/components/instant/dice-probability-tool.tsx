@@ -27,7 +27,7 @@ function countWays(dice: number, target: number): number {
 }
 
 export function DiceProbabilityTool() {
-  const settings = useToolSettings('sow-dice-probability-settings-v1', {
+  const [settings, setSettings] = useToolSettings('dice-probability', {
     dice: 2,
     target: 7,
     repeatTarget: 6,

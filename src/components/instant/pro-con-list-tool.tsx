@@ -24,7 +24,7 @@ export function ProConListTool() {
   const [conText, setConText] = useState('')
   const [proWeight, setProWeight] = useState(3)
   const [conWeight, setConWeight] = useState(3)
-  const settings = useToolSettings('pro-con-list-settings-v1', { title: 'My Decision' })
+  const [settings, setSettings] = useToolSettings('pro-con-list', { title: 'My Decision' })
 
   const addItem = useCallback((list: 'pro' | 'con') => {
     const text = list === 'pro' ? proText.trim() : conText.trim()
@@ -171,7 +171,7 @@ export function ProConListTool() {
         <Input
           id="title"
           value={settings.title}
-          onChange={e => settings.set('title', e.target.value)}
+          onChange={e => setSettings('title', e.target.value)}
           className="min-h-11"
         />
       </div>

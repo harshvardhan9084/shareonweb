@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip, TwoStepClear } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type EscapeMode = 'html' | 'attribute' | 'js'
@@ -75,7 +76,7 @@ export function XssEscapeTool() {
     (value: string) => {
       const next = value as EscapeMode
       setMode(next)
-      settings.set({ mode: next })
+      setSettings({ mode: next })
     },
     [settings],
   )

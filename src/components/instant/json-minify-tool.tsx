@@ -20,7 +20,7 @@ export function JsonMinifyTool() {
   const [minifiedSize, setMinifiedSize] = useState(0)
   const [copied, setCopied] = useState(false)
 
-  const settings = useToolSettings('json-minify-settings-v1', {
+  const [settings, setSettings] = useToolSettings('json-minify', {
     autoRun: true,
   })
 

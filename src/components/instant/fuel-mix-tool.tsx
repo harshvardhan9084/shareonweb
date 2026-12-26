@@ -21,7 +21,7 @@ const PRESETS = [
 ]
 
 export function FuelMixTool() {
-  const settings = useToolSettings('fuel-mix-settings-v1', {
+  const [settings, setSettings] = useToolSettings('fuel-mix', {
     unit: 'L',
     preset: '50',
     customRatio: '',

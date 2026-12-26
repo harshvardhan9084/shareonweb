@@ -15,7 +15,7 @@ import { PrivacyStrip } from '@/components/instant/instant-kit'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function ToneGeneratorTool() {
-  const settings = useToolSettings('tone-generator-settings-v1', {
+  const [settings, setSettings] = useToolSettings('tone-generator', {
     waveform: 'sine',
     frequency: 440,
     volume: 0.5,
@@ -93,24 +93,24 @@ export function ToneGeneratorTool() {
   }, [stopTone])
 
   const handleWaveformChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    settings.set({ waveform: e.target.value })
+    setSettings({ waveform: e.target.value })
   }
 
   const handleFrequencyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = Number(e.target.value)
     if (Number.isFinite(value) && value >= 20 && value <= 20000) {
-      settings.set({ frequency: value })
+      setSettings({ frequency: value })
     }
   }
 
   const handleVolumeChange = (value: number[]) => {
-    settings.set({ volume: value[0] })
+    setSettings({ volume: value[0] })
   }
 
   const handleDurationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = Number(e.target.value)
     if (Number.isFinite(value) && value >= 0) {
-      settings.set({ duration: value })
+      setSettings({ duration: value })
     }
   }
 
@@ -149,7 +149,7 @@ export function ToneGeneratorTool() {
           min={20}
           max={20000}
           step={1}
-          onValueChange={(v) => settings.set({ frequency: v[0] })}
+          onValueChange={(v) => setSettings({ frequency: v[0] })}
           className="mt-2"
         />
       </div>

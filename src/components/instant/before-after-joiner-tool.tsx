@@ -30,7 +30,7 @@ export function BeforeAfterJoinerTool() {
   const [resultUrl, setResultUrl] = useState<string | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
-  const settings = useToolSettings('sow-before-after-joiner-settings-v1', {
+  const [settings, setSettings] = useToolSettings('before-after-joiner', {
     dividerStyle: 'labeled' as DividerStyle,
     dividerWidth: 4,
   })

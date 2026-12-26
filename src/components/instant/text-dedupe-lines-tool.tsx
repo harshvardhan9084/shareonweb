@@ -23,7 +23,7 @@ export function TextDedupeLinesTool() {
   const [value, setValue] = useState('')
   const [copied, setCopied] = useState(false)
 
-  const settings = useToolSettings('sow-text-dedupe-lines-settings-v1', {
+  const [settings, setSettings] = useToolSettings('text-dedupe-lines', {
     caseInsensitive: false,
     trimAware: false,
   })
@@ -106,7 +106,7 @@ export function TextDedupeLinesTool() {
             id="case-sensitive-toggle"
             checked={settings.caseInsensitive}
             onCheckedChange={(checked) =>
-              settings.set({ ...settings, caseInsensitive: checked })
+              setSettings({ ...settings, caseInsensitive: checked })
             }
           />
           <Label htmlFor="case-sensitive-toggle" className="text-sm">
@@ -118,7 +118,7 @@ export function TextDedupeLinesTool() {
             id="trim-toggle"
             checked={settings.trimAware}
             onCheckedChange={(checked) =>
-              settings.set({ ...settings, trimAware: checked })
+              setSettings({ ...settings, trimAware: checked })
             }
           />
           <Label htmlFor="trim-toggle" className="text-sm">

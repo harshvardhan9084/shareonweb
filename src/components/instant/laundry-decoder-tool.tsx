@@ -65,7 +65,7 @@ const CATEGORIES: { key: CategoryKey; label: string; symbols: SymbolDef[] }[] = 
 ]
 
 export function LaundryDecoderTool() {
-  const settings = useToolSettings('sow-laundry-decoder-settings-v1', { activeTab: 'wash' as CategoryKey })
+  const [settings, setSettings] = useToolSettings('laundry-decoder', { activeTab: 'wash' as CategoryKey })
   const [selected, setSelected] = useState<Record<string, boolean>>({})
   const [tab, setTab] = useState<CategoryKey>(settings.activeTab)
 

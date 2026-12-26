@@ -14,7 +14,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function UrlExtractorTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('sow-url-extractor-settings-v1', { lowercase: false })
+  const [settings, setSettings] = useToolSettings('url-extractor', { lowercase: false })
 
   const extractUrls = useCallback((input: string): string[] => {
     const pattern = /(?:https?:\/\/|www\.)[^\s<>"'(){}|\\^`\[\]]+/gi

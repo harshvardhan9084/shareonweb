@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function UpiValidatorTool() {
   const [upiId, setUpiId] = useState('')
-  const settings = useToolSettings('upi-validator-settings-v1', { liveValidate: true })
+  const [settings, setSettings] = useToolSettings('upi-validator', { liveValidate: true })
 
   const validateUpi = useCallback((id: string): { valid: boolean; reason: string } => {
     const trimmed = id.trim()

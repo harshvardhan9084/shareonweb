@@ -18,7 +18,7 @@ export function DotenvTemplateTool() {
   const [output, setOutput] = useState('')
   const [copied, setCopied] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
-  const settings = useToolSettings('dotenv-template-settings-v1', { keepComments: true })
+  const [settings, setSettings] = useToolSettings('dotenv-template', { keepComments: true })
 
   const blankValues = useCallback((text: string) => {
     const lines = text.split(/\r?\n/)

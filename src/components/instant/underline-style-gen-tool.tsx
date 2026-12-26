@@ -15,7 +15,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function UnderlineStyleGenTool() {
-  const settings = useToolSettings('underline-style-gen-settings-v1', {
+  const [settings, setSettings] = useToolSettings('underline-style-gen', {
     text: 'Your text here',
     style: 'squiggle',
     color: '#f59e0b',

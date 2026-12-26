@@ -20,7 +20,7 @@ export function TextToBinaryTool() {
   const [mode, setMode] = useState<Mode>('encode')
   const [output, setOutput] = useState('')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('text-to-binary-settings-v1', { autoRun: true })
+  const [settings, setSettings] = useToolSettings('text-to-binary', { autoRun: true })
 
   const encode = useCallback((text: string): string => {
     const bytes = new TextEncoder().encode(text)

@@ -10,18 +10,13 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
-import {
-  copyWithFeedback,
-  downloadBlob,
-  safeFilename,
-  PrivacyStrip,
-  TwoStepClear,
-} from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function MindMapTextTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('sow-mind-map-text-settings-v1', {
+  const [settings, setSettings] = useToolSettings('mind-map-text', {
     indentType: 'spaces',
     indentWidth: 2,
   })
@@ -78,7 +73,7 @@ export function MindMapTextTool() {
             <Select
               id="indent-type"
               value={settings.indentType}
-              onValueChange={(v) => settings.set({ indentType: v })}
+              onValueChange={(v) => setSettings({ indentType: v })}
               className="min-h-11 w-32"
             >
               <option value="spaces">Spaces</option>
@@ -93,7 +88,7 @@ export function MindMapTextTool() {
               max={8}
               step={1}
               value={[settings.indentWidth]}
-              onValueChange={([v]) => settings.set({ indentWidth: v })}
+              onValueChange={([v]) => setSettings({ indentWidth: v })}
               className="w-40"
             />
           </div>

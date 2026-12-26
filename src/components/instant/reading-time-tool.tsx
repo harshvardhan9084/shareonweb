@@ -17,7 +17,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function ReadingTimeTool() {
   const [text, setText] = useState('')
-  const settings = useToolSettings('sow-reading-time-settings-v1', {
+  const [settings, setSettings] = useToolSettings('reading-time', {
     readWpm: 238,
     speakWpm: 150,
     speedPreset: 'normal',
@@ -52,7 +52,7 @@ export function ReadingTimeTool() {
     (preset: string) => {
       const speeds = presetSpeeds[preset]
       if (!speeds) return
-      settings.set({
+      setSettings({
         speedPreset: preset,
         readWpm: speeds.read,
         speakWpm: speeds.speak,
@@ -113,7 +113,7 @@ export function ReadingTimeTool() {
             step={5}
             value={[settings.readWpm]}
             onValueChange={(v) =>
-              settings.set({
+              setSettings({
                 readWpm: v[0],
                 speedPreset: 'custom',
               })
@@ -130,7 +130,7 @@ export function ReadingTimeTool() {
             step={5}
             value={[settings.speakWpm]}
             onValueChange={(v) =>
-              settings.set({
+              setSettings({
                 speakWpm: v[0],
                 speedPreset: 'custom',
               })

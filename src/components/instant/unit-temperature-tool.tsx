@@ -44,7 +44,7 @@ export function UnitTemperatureTool() {
   const [value, setValue] = useState('')
   const [from, setFrom] = useState<Scale>('C')
   const [to, setTo] = useState<Scale>('F')
-  const settings = useToolSettings('unit-temperature-settings-v1', {})
+  const [settings, setSettings] = useToolSettings('unit-temperature', {})
 
   const result = useMemo(() => {
     const trimmed = value.trim()

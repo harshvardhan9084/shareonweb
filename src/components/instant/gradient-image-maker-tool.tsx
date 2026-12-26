@@ -24,7 +24,7 @@ export function GradientImageMakerTool() {
   const [width, setWidth] = useState(800)
   const [height, setHeight] = useState(600)
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('gradient-image-maker-settings-v1', {
+  const [settings, setSettings] = useToolSettings('gradient-image-maker', {
     style: 'linear' as 'linear' | 'radial',
     colorA: '#6366f1',
     colorB: '#ec4899',

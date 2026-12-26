@@ -24,7 +24,7 @@ export function RingtoneMakerTool() {
   const audioBufferRef = useRef<AudioBuffer | null>(null)
   const audioCtxRef = useRef<AudioContext | null>(null)
   const sourceRef = useRef<AudioBufferSourceNode | null>(null)
-  const settings = useToolSettings('ringtone-maker-settings-v1', { fadeIn: 0.05, fadeOut: 0.05 })
+  const [settings, setSettings] = useToolSettings('ringtone-maker', { fadeIn: 0.05, fadeOut: 0.05 })
 
   const loadAudio = useCallback(async (f: File) => {
     try {

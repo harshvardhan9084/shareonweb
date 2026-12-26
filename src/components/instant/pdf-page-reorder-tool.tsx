@@ -18,7 +18,7 @@ export function PdfPageReorderTool() {
   const [fileName, setFileName] = useState('')
   const [orderInput, setOrderInput] = useState('')
   const [dragIndex, setDragIndex] = useState<number | null>(null)
-  const settings = useToolSettings('pdf-page-reorder-settings-v1', { orderType: 'drag' })
+  const [settings, setSettings] = useToolSettings('pdf-page-reorder', { orderType: 'drag' })
 
   const handleFile = useCallback(async (file: File) => {
     try {

@@ -9,14 +9,15 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip, TwoStepClear } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function StandupNotesTool() {
   const [yesterday, setYesterday] = useState('')
   const [today, setToday] = useState('')
   const [blocks, setBlocks] = useState('')
-  const settings = useToolSettings('standup-notes-settings-v1', { lastDate: '' })
+  const [settings, setSettings] = useToolSettings('standup-notes', { lastDate: '' })
 
   const note = useMemo(() => {
     const lines: string[] = []

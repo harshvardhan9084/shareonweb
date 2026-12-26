@@ -18,7 +18,7 @@ export function CsvToSqlTool() {
   const [tableName, setTableName] = useState('my_table')
   const [sql, setSql] = useState('')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('csv-to-sql-settings-v1', { quoteStrings: true })
+  const [settings, setSettings] = useToolSettings('csv-to-sql', { quoteStrings: true })
 
   const parseCSV = useCallback((text: string): string[][] => {
     const rows: string[][] = []

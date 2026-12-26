@@ -15,7 +15,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function WaterIntakeTool() {
   const [weight, setWeight] = useState('70')
-  const settings = useToolSettings('water-intake-settings-v1', {
+  const [settings, setSettings] = useToolSettings('water-intake', {
     unit: 'kg',
     activity: 'moderate',
     climate: 'temperate',
@@ -59,21 +59,21 @@ export function WaterIntakeTool() {
 
   const handleUnitChange = useCallback(
     (next: string) => {
-      settings.set({ ...settings, unit: next })
+      setSettings({ ...settings, unit: next })
     },
     [settings],
   )
 
   const handleActivityChange = useCallback(
     (next: string) => {
-      settings.set({ ...settings, activity: next })
+      setSettings({ ...settings, activity: next })
     },
     [settings],
   )
 
   const handleClimateChange = useCallback(
     (next: string) => {
-      settings.set({ ...settings, climate: next })
+      setSettings({ ...settings, climate: next })
     },
     [settings],
   )

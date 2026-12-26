@@ -17,7 +17,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function TextTruncateTool() {
   const [value, setValue] = useState('')
   const [maxLen, setMaxLen] = useState(80)
-  const settings = useToolSettings('sow-text-truncate-settings-v1', {
+  const [settings, setSettings] = useToolSettings('text-truncate', {
     wordBoundary: true,
     ellipsis: true,
   })
@@ -95,7 +95,7 @@ export function TextTruncateTool() {
             <Switch
               id="word-boundary"
               checked={settings.wordBoundary}
-              onCheckedChange={(c) => settings.set('wordBoundary', c)}
+              onCheckedChange={(c) => setSettings('wordBoundary', c)}
             />
           </div>
           <div className="flex items-center justify-between gap-4">
@@ -103,7 +103,7 @@ export function TextTruncateTool() {
             <Switch
               id="ellipsis"
               checked={settings.ellipsis}
-              onCheckedChange={(c) => settings.set('ellipsis', c)}
+              onCheckedChange={(c) => setSettings('ellipsis', c)}
             />
           </div>
         </div>

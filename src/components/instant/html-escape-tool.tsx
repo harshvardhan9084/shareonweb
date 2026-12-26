@@ -56,7 +56,7 @@ function unescapeHtml(input: string): string {
 export function HtmlEscapeTool() {
   const [input, setInput] = useState('')
   const [mode, setMode] = useState<'escape' | 'unescape'>('escape')
-  const settings = useToolSettings('sow-html-escape-settings-v1', { mode: 'escape' as 'escape' | 'unescape' })
+  const [settings, setSettings] = useToolSettings('html-escape', { mode: 'escape' as 'escape' | 'unescape' })
 
   const output = useMemo(() => {
     if (!input) return ''

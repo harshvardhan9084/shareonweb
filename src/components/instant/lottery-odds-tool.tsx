@@ -25,7 +25,7 @@ function comb(n: number, k: number): number {
 }
 
 export function LotteryOddsTool() {
-  const settings = useToolSettings('sow-lottery-odds-settings-v1', {
+  const [settings, setSettings] = useToolSettings('lottery-odds', {
     totalWhite: 69,
     pickWhite: 5,
     totalBonus: 26,

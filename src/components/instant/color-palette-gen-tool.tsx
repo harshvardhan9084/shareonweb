@@ -65,7 +65,7 @@ function buildPalette(baseHex: string, style: string): string[] {
 }
 
 export function ColorPaletteGenTool() {
-  const settings = useToolSettings('color-palette-gen-settings-v1', {
+  const [settings, setSettings] = useToolSettings('color-palette-gen', {
     base: '#4F46E5',
     style: 'complementary',
   })
@@ -82,12 +82,12 @@ export function ColorPaletteGenTool() {
   const handleBaseChange = useCallback((value: string) => {
     setBase(value)
     const clean = value.replace('#', '')
-    if (HEX_RE.test(clean)) settings.set({ base: value, style })
+    if (HEX_RE.test(clean)) setSettings({ base: value, style })
   }, [settings, style])
 
   const handleStyleChange = useCallback((value: string) => {
     setStyle(value)
-    settings.set({ base, style: value })
+    setSettings({ base, style: value })
   }, [settings, base])
 
   const copySwatch = useCallback(async (hex: string, idx: number) => {

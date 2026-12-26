@@ -15,7 +15,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function UpcCheckTool() {
   const [value, setValue] = useState('')
   const [checked, setChecked] = useState(false)
-  const settings = useToolSettings('upc-check-settings-v1', { autoValidate: true })
+  const [settings, setSettings] = useToolSettings('upc-check', { autoValidate: true })
 
   const clean = useMemo(() => value.replace(/[^0-9]/g, '').slice(0, 12), [value])
 

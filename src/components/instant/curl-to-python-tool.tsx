@@ -15,7 +15,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function CurlToPythonTool() {
   const [input, setInput] = useState('')
   const [output, setOutput] = useState('')
-  const settings = useToolSettings('curl-to-python-settings-v1', { includeSession: true })
+  const [settings, setSettings] = useToolSettings('curl-to-python', { includeSession: true })
 
   const parseCurl = useCallback((curl: string): string => {
     if (!curl.trim()) {
@@ -152,7 +152,7 @@ export function CurlToPythonTool() {
         <Label htmlFor="curl-input">cURL command</Label>
         <Textarea
           id="curl-input"
-          placeholder="curl -X POST https://api.example.com/data -H 'Content-Type: application/json' -d '{"key":"value"}'"
+          placeholder={'curl -X POST https://api.example.com/data -H \'Content-Type: application/json\' -d \'{"key":"value"}\''}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           className="min-h-32 font-mono text-sm"

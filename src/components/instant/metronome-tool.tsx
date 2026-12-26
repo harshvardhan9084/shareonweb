@@ -33,7 +33,7 @@ export function MetronomeTool() {
   const timerRef = useRef<number | null>(null)
   const beatRef = useRef(0)
 
-  const settings = useToolSettings('sow-metronome-settings-v1', {
+  const [settings, setSettings] = useToolSettings('metronome', {
     bpm: 100,
     signature: '4/4' as SignatureKey,
   })

@@ -28,7 +28,7 @@ export function InsuranceListTool() {
   const [type, setType] = useState('')
   const [premium, setPremium] = useState('')
   const [renewal, setRenewal] = useState('')
-  const settings = useToolSettings(STORAGE_KEY, { policies: [] as Policy[] })
+  const [settings, setSettings] = useToolSettings(STORAGE_KEY, { policies: [] as Policy[] })
 
   const daysUntil = useCallback((dateStr: string) => {
     const today = new Date()
@@ -52,7 +52,7 @@ export function InsuranceListTool() {
     }
     const updated = [...policies, newPolicy]
     setPolicies(updated)
-    settings.set({ policies: updated })
+    setSettings({ policies: updated })
     setName('')
     setType('')
     setPremium('')
@@ -63,7 +63,7 @@ export function InsuranceListTool() {
   const removePolicy = useCallback((id: string) => {
     const updated = policies.filter((p) => p.id !== id)
     setPolicies(updated)
-    settings.set({ policies: updated })
+    setSettings({ policies: updated })
     toast.success('Policy removed.')
   }, [policies, settings])
 

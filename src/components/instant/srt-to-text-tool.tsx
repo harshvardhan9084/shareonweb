@@ -14,7 +14,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function SrtToTextTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('srt-to-text-settings-v1', { mergeLines: true })
+  const [settings, setSettings] = useToolSettings('srt-to-text', { mergeLines: true })
   const { pick } = useFilePick()
 
   const parseSrt = useCallback((input: string): string => {

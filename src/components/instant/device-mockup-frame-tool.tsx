@@ -18,7 +18,7 @@ const FRAME_TYPES = { phone: 'Phone', laptop: 'Laptop' }
 export function DeviceMockupFrameTool() {
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const settings = useToolSettings('sow-device-mockup-frame-settings-v1', {
+  const [settings, setSettings] = useToolSettings('device-mockup-frame', {
     frameType: 'phone' as 'phone' | 'laptop',
     frameColor: '#1e293b',
     scale: 0.8,
@@ -131,7 +131,7 @@ export function DeviceMockupFrameTool() {
           <Select
             id="frame-type"
             value={settings.frameType}
-            onValueChange={(v) => settings.set({ frameType: v as 'phone' | 'laptop' })}
+            onValueChange={(v) => setSettings({ frameType: v as 'phone' | 'laptop' })}
             className="min-h-11"
           >
             {Object.entries(FRAME_TYPES).map(([value, label]) => (
@@ -145,7 +145,7 @@ export function DeviceMockupFrameTool() {
             id="frame-color"
             type="color"
             value={settings.frameColor}
-            onChange={(e) => settings.set({ frameColor: e.target.value })}
+            onChange={(e) => setSettings({ frameColor: e.target.value })}
             className="h-11 w-full cursor-pointer rounded-md border border-border bg-background"
           />
         </div>
@@ -159,7 +159,7 @@ export function DeviceMockupFrameTool() {
           max={1}
           step={0.05}
           value={[settings.scale]}
-          onValueChange={(v) => settings.set({ scale: v[0] })}
+          onValueChange={(v) => setSettings({ scale: v[0] })}
         />
       </div>
 

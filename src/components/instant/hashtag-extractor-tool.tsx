@@ -15,7 +15,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function HashtagExtractorTool() {
   const [text, setText] = useState('')
-  const settings = useToolSettings('hashtag-extractor-settings-v1', { includePrefix: true })
+  const [settings, setSettings] = useToolSettings('hashtag-extractor', { includePrefix: true })
 
   const extract = useMemo(() => {
     const hashtags: string[] = []
@@ -86,7 +86,7 @@ export function HashtagExtractorTool() {
         <Switch
           id="prefix-toggle"
           checked={settings.includePrefix}
-          onCheckedChange={(v) => settings.set({ includePrefix: v })}
+          onCheckedChange={(v) => setSettings({ includePrefix: v })}
         />
         <Label htmlFor="prefix-toggle">Keep # / @ prefix</Label>
       </div>

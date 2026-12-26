@@ -43,7 +43,7 @@ function formatIban(iban: string): string {
 
 export function IbanValidatorTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('sow-iban-validator-settings-v1', { liveCheck: true })
+  const [settings, setSettings] = useToolSettings('iban-validator', { liveCheck: true })
 
   const cleanValue = useMemo(() => value.replace(/\s+/g, '').toUpperCase(), [value])
 

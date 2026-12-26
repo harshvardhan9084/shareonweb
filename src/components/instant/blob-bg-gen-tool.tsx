@@ -14,7 +14,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function BlobBgGenTool() {
-  const settings = useToolSettings('blob-bg-gen-settings-v1', {
+  const [settings, setSettings] = useToolSettings('blob-bg-gen', {
     seed: 42,
     points: 8,
     smoothness: 0.5,

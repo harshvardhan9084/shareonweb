@@ -59,7 +59,7 @@ function wavHeader(sampleRate: number, channels: number, samples: Float32Array[]
 export function WavJoinerTool() {
   const [files, setFiles] = useState<PendingFile[]>([])
   const [result, setResult] = useState<{ blob: Blob; name: string; duration: number; size: number } | null>(null)
-  const settings = useToolSettings('wav-joiner-settings-v1', { sampleRate: 44100 })
+  const [settings, setSettings] = useToolSettings('wav-joiner', { sampleRate: 44100 })
 
   const addFiles = useCallback((list: FileList | null) => {
     if (!list || list.length === 0) return

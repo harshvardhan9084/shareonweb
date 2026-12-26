@@ -23,7 +23,7 @@ const WAVE_PRESETS = [
 ]
 
 export function WaveBgGenTool() {
-  const settings = useToolSettings('sow-wave-bg-gen-settings-v1', {
+  const [settings, setSettings] = useToolSettings('wave-bg-gen', {
     layers: 3,
     opacity: 0.8,
     presetIndex: 0,

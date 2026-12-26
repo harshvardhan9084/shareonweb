@@ -19,7 +19,7 @@ export function UploadTimeTool() {
   const [result, setResult] = useState<string | null>(null)
   const [fileName, setFileName] = useState('')
 
-  const settings = useToolSettings('upload-time-settings-v1', {
+  const [settings, setSettings] = useToolSettings('upload-time', {
     speedPreset: '25',
     customSpeed: '',
   })
@@ -44,7 +44,7 @@ export function UploadTimeTool() {
 
   const handleSpeedChange = useCallback((value: string) => {
     setSpeedMbps(value)
-    settings.set('speedPreset', value)
+    setSettings('speedPreset', value)
   }, [settings])
 
   const calculate = useCallback(() => {
@@ -132,7 +132,7 @@ export function UploadTimeTool() {
             step="0.1"
             placeholder="e.g. 37.5"
             value={settings.customSpeed}
-            onChange={(e) => settings.set('customSpeed', e.target.value)}
+            onChange={(e) => setSettings('customSpeed', e.target.value)}
             className="min-h-11"
           />
         </div>

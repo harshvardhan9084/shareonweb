@@ -16,7 +16,7 @@ import { copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function TipCalculatorTool() {
-  const settings = useToolSettings('tip-calculator-settings-v1', { tipPercent: 15, roundUp: false })
+  const [settings, setSettings] = useToolSettings('tip-calculator', { tipPercent: 15, roundUp: false })
   const [bill, setBill] = useState('')
   const [tipPercent, setTipPercent] = useState(settings.tipPercent)
   const [customTip, setCustomTip] = useState('')

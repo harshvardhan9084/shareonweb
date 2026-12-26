@@ -14,7 +14,7 @@ import { copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function ProjectorThrowTool() {
-  const settings = useToolSettings('projector-throw-settings-v1', {
+  const [settings, setSettings] = useToolSettings('projector-throw', {
     mode: 'distance',
     ratio: '1.5',
     screen: '100',

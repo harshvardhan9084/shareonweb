@@ -56,7 +56,7 @@ function formatRaceTime(seconds: number): string {
 }
 
 export function PaceConverterTool() {
-  const settings = useToolSettings('sow-pace-converter-settings-v1', { unit: 'km' })
+  const [settings, setSettings] = useToolSettings('pace-converter', { unit: 'km' })
   const [paceInput, setPaceInput] = useState('')
   const [raceTimeInput, setRaceTimeInput] = useState('')
   const [raceDistance, setRaceDistance] = useState('5000')

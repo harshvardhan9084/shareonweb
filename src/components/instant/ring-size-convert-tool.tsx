@@ -137,7 +137,7 @@ export function RingSizeConvertTool() {
   const [input, setInput] = useState('')
   const [std, setStd] = useState<Standard>('US')
   const [results, setResults] = useState<Record<Standard, string> | null>(null)
-  const settings = useToolSettings('ring-size-convert-settings-v1', {
+  const [settings, setSettings] = useToolSettings('ring-size-convert', {
     inputMode: 'circumference' as 'circumference' | 'size',
   })
 
@@ -196,7 +196,7 @@ export function RingSizeConvertTool() {
         <Label htmlFor="ring-mode">Input mode</Label>
         <Select
           value={settings.inputMode}
-          onValueChange={(v) => settings.set({ inputMode: v as 'circumference' | 'size' })}
+          onValueChange={(v) => setSettings({ inputMode: v as 'circumference' | 'size' })}
         >
           <SelectTrigger id="ring-mode" className="min-h-11 w-full">
             <SelectValue placeholder="Select mode" />

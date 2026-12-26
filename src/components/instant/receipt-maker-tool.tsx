@@ -20,7 +20,7 @@ function fmt(n: number): string {
 }
 
 export function ReceiptMakerTool() {
-  const settings = useToolSettings('sow-receipt-maker-settings-v1', {
+  const [settings, setSettings] = useToolSettings('receipt-maker', {
     businessName: 'My Business',
     taxPct: '8',
     discount: '0',
@@ -91,7 +91,7 @@ export function ReceiptMakerTool() {
         <div className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="biz">Business name</Label>
-            <Input id="biz" value={settings.businessName} onChange={e => settings.set({ businessName: e.target.value })} className="min-h-11" />
+            <Input id="biz" value={settings.businessName} onChange={e => setSettings({ businessName: e.target.value })} className="min-h-11" />
           </div>
           <div className="space-y-2">
             <Label>Line items</Label>
@@ -134,16 +134,16 @@ export function ReceiptMakerTool() {
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label htmlFor="tax">Tax %</Label>
-              <Input id="tax" type="number" inputMode="decimal" value={settings.taxPct} onChange={e => settings.set({ taxPct: e.target.value })} className="min-h-11" />
+              <Input id="tax" type="number" inputMode="decimal" value={settings.taxPct} onChange={e => setSettings({ taxPct: e.target.value })} className="min-h-11" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="disc">Discount $</Label>
-              <Input id="disc" type="number" inputMode="decimal" value={settings.discount} onChange={e => settings.set({ discount: e.target.value })} className="min-h-11" />
+              <Input id="disc" type="number" inputMode="decimal" value={settings.discount} onChange={e => setSettings({ discount: e.target.value })} className="min-h-11" />
             </div>
           </div>
           <div className="space-y-2">
             <Label htmlFor="foot">Footer note</Label>
-            <Textarea id="foot" value={settings.footer} onChange={e => settings.set({ footer: e.target.value })} className="min-h-11" rows={2} />
+            <Textarea id="foot" value={settings.footer} onChange={e => setSettings({ footer: e.target.value })} className="min-h-11" rows={2} />
           </div>
         </div>
         <div className="space-y-3">

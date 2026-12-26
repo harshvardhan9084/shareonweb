@@ -15,7 +15,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function NoiseCssGenTool() {
-  const settings = useToolSettings('sow-noise-css-gen-settings-v1', {
+  const [settings, setSettings] = useToolSettings('noise-css-gen', {
     opacity: 0.05,
     size: 128,
     seed: 'shareonweb',

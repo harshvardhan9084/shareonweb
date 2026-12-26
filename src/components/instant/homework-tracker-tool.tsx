@@ -26,7 +26,7 @@ export function HomeworkTrackerTool() {
   const [title, setTitle] = useState('')
   const [due, setDue] = useState('')
   const [filter, setFilter] = useState<'all' | 'active' | 'done'>('all')
-  const settings = useToolSettings('homework-tracker-settings-v1', {
+  const [settings, setSettings] = useToolSettings('homework-tracker', {
     assignments: [] as Assignment[],
   })
 
@@ -49,7 +49,7 @@ export function HomeworkTrackerTool() {
       due,
       done: false,
     }
-    settings.set({ assignments: [...assignments, next] })
+    setSettings({ assignments: [...assignments, next] })
     setTitle('')
     setDue('')
     toast.success('Assignment added.')
@@ -57,7 +57,7 @@ export function HomeworkTrackerTool() {
 
   const toggleDone = useCallback(
     (id: string) => {
-      settings.set({
+      setSettings({
         assignments: assignments.map((a) =>
           a.id === id ? { ...a, done: !a.done } : a,
         ),
@@ -68,7 +68,7 @@ export function HomeworkTrackerTool() {
 
   const removeAssignment = useCallback(
     (id: string) => {
-      settings.set({
+      setSettings({
         assignments: assignments.filter((a) => a.id !== id),
       })
     },
@@ -76,7 +76,7 @@ export function HomeworkTrackerTool() {
   )
 
   const clearDone = useCallback(() => {
-    settings.set({
+    setSettings({
       assignments: assignments.filter((a) => !a.done),
     })
     toast.success('Completed assignments cleared.')

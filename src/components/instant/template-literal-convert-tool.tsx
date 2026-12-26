@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function TemplateLiteralConvertTool() {
   const [value, setValue] = useState('')
   const [result, setResult] = useState('')
-  const settings = useToolSettings('template-literal-convert-settings-v1', {
+  const [settings, setSettings] = useToolSettings('template-literal-convert', {
     toTemplate: true,
     keepExpressions: true,
   })
@@ -76,7 +76,7 @@ export function TemplateLiteralConvertTool() {
           <Switch
             id="tlc-direction"
             checked={settings.toTemplate}
-            onCheckedChange={(checked) => settings.set({ toTemplate: checked })}
+            onCheckedChange={(checked) => setSettings({ toTemplate: checked })}
           />
           <Label htmlFor="tlc-direction" className="cursor-pointer">
             {settings.toTemplate ? 'String → Template literal' : 'Template literal → String'}
@@ -86,10 +86,10 @@ export function TemplateLiteralConvertTool() {
           <Switch
             id="tlc-expressions"
             checked={settings.keepExpressions}
-            onCheckedChange={(checked) => settings.set({ keepExpressions: checked })}
+            onCheckedChange={(checked) => setSettings({ keepExpressions: checked })}
           />
           <Label htmlFor="tlc-expressions" className="cursor-pointer">
-            Keep ${...} expressions
+            Keep {'${...}'} expressions
           </Label>
         </div>
       </div>

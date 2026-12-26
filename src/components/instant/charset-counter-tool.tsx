@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function CharsetCounterTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('charset-counter-settings-v1', { showScripts: true })
+  const [settings, setSettings] = useToolSettings('charset-counter', { showScripts: true })
 
   const getScriptName = useCallback((code: number): string => {
     if (code >= 0x4e00 && code <= 0x9fff) return 'CJK'

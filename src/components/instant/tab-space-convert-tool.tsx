@@ -15,7 +15,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function TabSpaceConvertTool() {
   const [input, setInput] = useState('')
-  const settings = useToolSettings('tab-space-convert-settings-v1', { direction: 'tabs-to-spaces', width: 4 })
+  const [settings, setSettings] = useToolSettings('tab-space-convert', { direction: 'tabs-to-spaces', width: 4 })
 
   const direction = settings.direction as 'tabs-to-spaces' | 'spaces-to-tabs'
   const width = Math.max(1, Math.min(8, Number(settings.width) || 4))
@@ -64,7 +64,7 @@ export function TabSpaceConvertTool() {
           <Select
             id="direction"
             value={direction}
-            onValueChange={(v) => settings.set({ direction: v })}
+            onValueChange={(v) => setSettings({ direction: v })}
           >
             <option value="tabs-to-spaces">Tabs to Spaces</option>
             <option value="spaces-to-tabs">Spaces to Tabs</option>
@@ -76,7 +76,7 @@ export function TabSpaceConvertTool() {
           <Select
             id="width"
             value={String(width)}
-            onValueChange={(v) => settings.set({ width: Number(v) })}
+            onValueChange={(v) => setSettings({ width: Number(v) })}
           >
             {[1, 2, 3, 4, 5, 6, 7, 8].map((w) => (
               <option key={w} value={w}>{w}</option>

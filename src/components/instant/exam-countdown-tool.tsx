@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
-import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip, TwoStepClear } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 interface Exam {
@@ -24,14 +25,14 @@ interface Exam {
 const SUBJECT_COLORS = ['bg-blue-100 text-blue-800', 'bg-green-100 text-green-800', 'bg-purple-100 text-purple-800', 'bg-amber-100 text-amber-800', 'bg-pink-100 text-pink-800', 'bg-cyan-100 text-cyan-800']
 
 export function ExamCountdownTool() {
-  const settings = useToolSettings('exam-countdown-settings-v1', { exams: [] as Exam[] })
+  const [settings, setSettings] = useToolSettings('exam-countdown', { exams: [] as Exam[] })
   const [subject, setSubject] = useState('')
   const [date, setDate] = useState('')
   const [exams, setExams] = useState<Exam[]>(settings.exams)
 
   const persist = useCallback((next: Exam[]) => {
     setExams(next)
-    settings.set({ exams: next })
+    setSettings({ exams: next })
   }, [settings])
 
   const daysLeft = useCallback((dateStr: string) => {

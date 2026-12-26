@@ -19,7 +19,7 @@ export function AspectRatioCalcTool() {
   const [ratioA, setRatioA] = useState('16')
   const [ratioB, setRatioB] = useState('9')
   const [mode, setMode] = useState<'width' | 'height'>('height')
-  const settings = useToolSettings('sow-aspect-ratio-calc-settings-v1', {
+  const [settings, setSettings] = useToolSettings('aspect-ratio-calc', {
     preset: '16:9',
   })
 

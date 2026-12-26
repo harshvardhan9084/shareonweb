@@ -14,7 +14,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 const MAX_STAGES = 8
 
 export function FunnelConvTool() {
-  const settings = useToolSettings('funnel-conv-settings-v1', { stages: 3 })
+  const [settings, setSettings] = useToolSettings('funnel-conv', { stages: 3 })
   const [values, setValues] = useState<number[]>([1000, 400, 120])
 
   const setStage = useCallback((idx: number, raw: string) => {

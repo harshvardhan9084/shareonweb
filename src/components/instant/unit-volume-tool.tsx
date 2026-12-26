@@ -43,7 +43,7 @@ function formatResult(ml: number): string {
 export function UnitVolumeTool() {
   const [value, setValue] = useState('')
   const [fromUnit, setFromUnit] = useState<UnitKey>('cup')
-  const settings = useToolSettings('unit-volume-settings-v1', { defaultUnit: 'cup' as UnitKey })
+  const [settings, setSettings] = useToolSettings('unit-volume', { defaultUnit: 'cup' as UnitKey })
 
   const handleFromUnitChange = useCallback((next: string) => {
     setFromUnit(next as UnitKey)

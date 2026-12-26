@@ -50,7 +50,7 @@ function buildScale(hex: string): { step: string; hex: string }[] {
 export function ShadeGeneratorTool() {
   const [color, setColor] = useState('#3b82f6')
   const [copied, setCopied] = useState<string | null>(null)
-  const settings = useToolSettings('sow-shade-generator-settings-v1', { step: '500' })
+  const [settings, setSettings] = useToolSettings('shade-generator', { step: '500' })
 
   const scale = useMemo(() => buildScale(color), [color])
 

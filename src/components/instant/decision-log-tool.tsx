@@ -31,7 +31,7 @@ export function DecisionLogTool() {
   const [draft, setDraft] = useState(emptyDraft)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editText, setEditText] = useState(emptyDraft)
-  const settings = useToolSettings('decision-log-settings-v1', { sortNewest: true })
+  const [settings, setSettings] = useToolSettings('decision-log', { sortNewest: true })
 
   const saveEntries = useCallback((next: DecisionEntry[]) => {
     setEntries(next)

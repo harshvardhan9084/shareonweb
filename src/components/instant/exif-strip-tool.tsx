@@ -16,7 +16,7 @@ export function ExifStripTool() {
   const [originalSize, setOriginalSize] = useState<number | null>(null)
   const [cleanedSize, setCleanedSize] = useState<number | null>(null)
   const [processing, setProcessing] = useState(false)
-  const settings = useToolSettings('exif-strip-settings-v1', { quality: 0.92 })
+  const [settings, setSettings] = useToolSettings('exif-strip', { quality: 0.92 })
 
   const stripMetadata = useCallback(async (input: File) => {
     setProcessing(true)

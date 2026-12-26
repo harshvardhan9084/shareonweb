@@ -35,7 +35,7 @@ const buildCss = (layers: ShadowLayer[]) =>
 
 export function ShadowGeneratorTool() {
   const [layers, setLayers] = useState<ShadowLayer[]>(defaultLayers)
-  const settings = useToolSettings('sow-shadow-generator-settings-v1', { previewBg: '#ffffff' })
+  const [settings, setSettings] = useToolSettings('shadow-generator', { previewBg: '#ffffff' })
 
   const updateLayer = useCallback((index: number, patch: Partial<ShadowLayer>) => {
     setLayers(prev => prev.map((l, i) => (i === index ? { ...l, ...patch } : l)))
@@ -91,7 +91,7 @@ export function ShadowGeneratorTool() {
             id="preview-bg"
             type="color"
             value={settings.previewBg}
-            onChange={(e) => settings.set('previewBg', e.target.value)}
+            onChange={(e) => setSettings('previewBg', e.target.value)}
             className="h-11 w-16 cursor-pointer p-1"
           />
         </div>

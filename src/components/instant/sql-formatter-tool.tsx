@@ -10,14 +10,15 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select } from '@/components/ui/select'
-import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip, TwoStepClear } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function SqlFormatterTool() {
   const [sql, setSql] = useState('')
   const [result, setResult] = useState('')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('sow-sql-formatter-settings-v1', {
+  const [settings, setSettings] = useToolSettings('sql-formatter', {
     upper: true,
     indent: '2',
   })
@@ -179,7 +180,7 @@ export function SqlFormatterTool() {
           <Select
             id="keyword-case"
             value={settings.upper ? 'upper' : 'lower'}
-            onValueChange={(v) => settings.set({ upper: v === 'upper' })}
+            onValueChange={(v) => setSettings({ upper: v === 'upper' })}
           >
             <option value="upper">UPPERCASE</option>
             <option value="lower">lowercase</option>
@@ -190,7 +191,7 @@ export function SqlFormatterTool() {
           <Select
             id="indent-width"
             value={settings.indent}
-            onValueChange={(v) => settings.set({ indent: v })}
+            onValueChange={(v) => setSettings({ indent: v })}
           >
             <option value="2">2 spaces</option>
             <option value="4">4 spaces</option>

@@ -60,7 +60,7 @@ export function TextTransliterateTool() {
   const [value, setValue] = useState('')
   const [result, setResult] = useState('')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('text-transliterate-settings-v1', { live: true })
+  const [settings, setSettings] = useToolSettings('text-transliterate', { live: true })
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const v = e.target.value

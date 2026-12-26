@@ -29,7 +29,7 @@ const fmtDate = (d: Date) =>
   d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
 
 export function QuoteMakerTool() {
-  const settings = useToolSettings('sow-quote-maker-settings-v1', {
+  const [settings, setSettings] = useToolSettings('quote-maker', {
     business: '',
     client: '',
     quoteNum: 'Q-1001',
@@ -129,7 +129,7 @@ export function QuoteMakerTool() {
           <Input
             id="business"
             value={settings.business}
-            onChange={(e) => settings.set({ business: e.target.value })}
+            onChange={(e) => setSettings({ business: e.target.value })}
             placeholder="Acme Widgets"
             className="min-h-11"
           />
@@ -139,7 +139,7 @@ export function QuoteMakerTool() {
           <Input
             id="client"
             value={settings.client}
-            onChange={(e) => settings.set({ client: e.target.value })}
+            onChange={(e) => setSettings({ client: e.target.value })}
             placeholder="Jane Doe"
             className="min-h-11"
           />
@@ -152,7 +152,7 @@ export function QuoteMakerTool() {
           <Input
             id="quoteNum"
             value={settings.quoteNum}
-            onChange={(e) => settings.set({ quoteNum: e.target.value })}
+            onChange={(e) => setSettings({ quoteNum: e.target.value })}
             className="min-h-11"
           />
         </div>
@@ -161,7 +161,7 @@ export function QuoteMakerTool() {
           <Select
             id="validity"
             value={settings.validity}
-            onValueChange={(v) => settings.set({ validity: v })}
+            onValueChange={(v) => setSettings({ validity: v })}
             className="min-h-11"
           >
             <option value="15 days">15 days</option>
@@ -178,7 +178,7 @@ export function QuoteMakerTool() {
             min="0"
             max="100"
             value={settings.taxRate}
-            onChange={(e) => settings.set({ taxRate: e.target.value })}
+            onChange={(e) => setSettings({ taxRate: e.target.value })}
             className="min-h-11"
           />
         </div>
@@ -243,7 +243,7 @@ export function QuoteMakerTool() {
         <Textarea
           id="terms"
           value={settings.terms}
-          onChange={(e) => settings.set({ terms: e.target.value })}
+          onChange={(e) => setSettings({ terms: e.target.value })}
           rows={2}
           className="min-h-11"
         />

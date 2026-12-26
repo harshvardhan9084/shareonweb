@@ -51,7 +51,7 @@ const WORD_LIST = [
 ]
 
 export function DicewareGeneratorTool() {
-  const settings = useToolSettings('sow-diceware-generator-settings-v1', {
+  const [settings, setSettings] = useToolSettings('diceware-generator', {
     words: 6,
     separator: 'space',
     addNumber: false,
@@ -128,7 +128,7 @@ export function DicewareGeneratorTool() {
           <Select
             id="word-count"
             value={String(settings.words)}
-            onValueChange={(v) => settings.set({ words: Number(v) })}
+            onValueChange={(v) => setSettings({ words: Number(v) })}
             className="min-h-11"
           >
             {[3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
@@ -142,7 +142,7 @@ export function DicewareGeneratorTool() {
           <Select
             id="separator"
             value={settings.separator}
-            onValueChange={(v) => settings.set({ separator: v })}
+            onValueChange={(v) => setSettings({ separator: v })}
             className="min-h-11"
           >
             <option value="space">Space</option>
@@ -160,7 +160,7 @@ export function DicewareGeneratorTool() {
         <Switch
           id="add-number"
           checked={settings.addNumber}
-          onCheckedChange={(v) => settings.set({ addNumber: v })}
+          onCheckedChange={(v) => setSettings({ addNumber: v })}
         />
       </div>
 

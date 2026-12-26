@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function ConsoleLogCleanerTool() {
   const [source, setSource] = useState('')
-  const settings = useToolSettings('sow-console-log-cleaner-settings-v1', { removePrint: false })
+  const [settings, setSettings] = useToolSettings('console-log-cleaner', { removePrint: false })
 
   const clean = useCallback((code: string, removePrint: boolean) => {
     if (!code.trim()) return ''
@@ -71,7 +71,7 @@ export function ConsoleLogCleanerTool() {
           <Switch
             id="remove-print"
             checked={settings.removePrint}
-            onCheckedChange={(v) => settings.set('removePrint', v)}
+            onCheckedChange={(v) => setSettings('removePrint', v)}
           />
           <Label htmlFor="remove-print" className="text-sm">Also remove print() lines</Label>
         </div>

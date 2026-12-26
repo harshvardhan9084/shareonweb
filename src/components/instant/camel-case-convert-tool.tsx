@@ -52,7 +52,7 @@ export function CamelCaseConvertTool() {
   const [input, setInput] = useState('')
   const [mode, setMode] = useState<CaseMode>('camel')
   const [copiedLine, setCopiedLine] = useState<number | null>(null)
-  const settings = useToolSettings('camel-case-convert-settings-v1', { mode: 'camel' as CaseMode })
+  const [settings, setSettings] = useToolSettings('camel-case-convert', { mode: 'camel' as CaseMode })
 
   const activeMode = mode
 
@@ -68,7 +68,7 @@ export function CamelCaseConvertTool() {
     (value: string) => {
       const next = value as CaseMode
       setMode(next)
-      settings.set({ mode: next })
+      setSettings({ mode: next })
     },
     [settings],
   )

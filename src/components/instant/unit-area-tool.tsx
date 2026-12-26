@@ -30,7 +30,7 @@ const UNITS = [
 export function UnitAreaTool() {
   const [value, setValue] = useState('')
   const [source, setSource] = useState('sqm')
-  const settings = useToolSettings('sow-unit-area-settings-v1', { source: 'sqm' })
+  const [settings, setSettings] = useToolSettings('unit-area', { source: 'sqm' })
 
   const sourceUnit = useMemo(
     () => UNITS.find((u) => u.key === source) ?? UNITS[0],
@@ -81,7 +81,7 @@ export function UnitAreaTool() {
   const handleSourceChange = useCallback(
     (next: string) => {
       setSource(next)
-      settings.set({ source: next })
+      setSettings({ source: next })
     },
     [settings]
   )

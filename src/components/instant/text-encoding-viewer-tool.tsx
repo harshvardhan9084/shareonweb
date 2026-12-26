@@ -42,7 +42,7 @@ export function TextEncodingViewerTool() {
   const [bytes, setBytes] = useState<Uint8Array | null>(null)
   const [rawText, setRawText] = useState('')
   const [fileName, setFileName] = useState('')
-  const settings = useToolSettings('sow-text-encoding-viewer-settings-v1', {
+  const [settings, setSettings] = useToolSettings('text-encoding-viewer', {
     encoding: 'utf-8',
   })
 
@@ -99,7 +99,7 @@ export function TextEncodingViewerTool() {
 
       <div className="space-y-2">
         <Label htmlFor="encoding-select">Decode with</Label>
-        <Select value={settings.encoding} onValueChange={(v) => settings.set(v)}>
+        <Select value={settings.encoding} onValueChange={(v) => setSettings(v)}>
           <SelectTrigger id="encoding-select" className="min-h-11 w-full sm:w-72">
             <SelectValue placeholder="Pick an encoding" />
           </SelectTrigger>

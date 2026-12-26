@@ -21,7 +21,7 @@ export function GpxViewerTool() {
   const [stats, setStats] = useState<{ distance: number; gain: number; loss: number; min: number; max: number } | null>(null)
   const [fileName, setFileName] = useState('')
   const [fileSize, setFileSize] = useState(0)
-  const settings = useToolSettings('gpx-viewer-settings-v1', { unit: 'km' })
+  const [settings, setSettings] = useToolSettings('gpx-viewer', { unit: 'km' })
 
   const haversine = useCallback((a: TrackPoint, b: TrackPoint) => {
     const R = 6371
@@ -258,7 +258,7 @@ export function GpxViewerTool() {
               id="unit-toggle"
               className="min-h-11 rounded-md border border-border bg-background px-3 text-sm"
               value={settings.unit}
-              onChange={(e) => settings.set('unit', e.target.value)}
+              onChange={(e) => setSettings('unit', e.target.value)}
             >
               <option value="km">km / m</option>
               <option value="mi">mi / ft</option>

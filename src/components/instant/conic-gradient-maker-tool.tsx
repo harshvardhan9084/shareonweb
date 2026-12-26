@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 type Stop = { color: string; angle: number }
 
 export function ConicGradientMakerTool() {
-  const settings = useToolSettings('conic-gradient-maker-settings-v1', {
+  const [settings, setSettings] = useToolSettings('conic-gradient-maker', {
     style: 'pie' as 'pie' | 'sweep',
     stops: [
       { color: '#ef4444', angle: 0 },

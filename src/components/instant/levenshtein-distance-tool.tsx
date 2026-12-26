@@ -11,7 +11,8 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
-import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip, TwoStepClear } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type EditStats = {
@@ -76,7 +77,7 @@ function levenshtein(a: string, b: string): EditStats {
 export function LevenshteinDistanceTool() {
   const [textA, setTextA] = useState('')
   const [textB, setTextB] = useState('')
-  const settings = useToolSettings('sow-text-distance-settings-v1', { showBreakdown: true })
+  const [settings, setSettings] = useToolSettings('text-distance', { showBreakdown: true })
 
   const stats = useMemo(() => levenshtein(textA, textB), [textA, textB])
 

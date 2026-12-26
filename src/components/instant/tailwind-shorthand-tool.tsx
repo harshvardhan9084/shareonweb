@@ -68,7 +68,7 @@ function sortClasses(classes: string[]): string {
 export function TailwindShorthandTool() {
   const [input, setInput] = useState('')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('tailwind-shorthand-settings-v1', { live: true })
+  const [settings, setSettings] = useToolSettings('tailwind-shorthand', { live: true })
 
   const result = useMemo(() => {
     if (!input.trim()) return ''

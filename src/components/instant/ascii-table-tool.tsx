@@ -50,7 +50,7 @@ export function AsciiTableTool() {
   const [lookup, setLookup] = useState('')
   const [search, setSearch] = useState('')
   const [copied, setCopied] = useState<string | null>(null)
-  const settings = useToolSettings('sow-ascii-table-settings-v1', { liveUpdate: true })
+  const [settings, setSettings] = useToolSettings('ascii-table', { liveUpdate: true })
 
   const liveCodes = useMemo(() => {
     if (!lookup) return null

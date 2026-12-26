@@ -46,7 +46,7 @@ function printSizeInches(pixels: number, dpi: number): string {
 export function ImageDimensionsInfoTool() {
   const [info, setInfo] = useState<ImageInfo | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const settings = useToolSettings('image-dimensions-info-settings-v1', {})
+  const [settings, setSettings] = useToolSettings('image-dimensions-info', {})
 
   const processImage = useCallback((file: File) => {
     if (!file.type.startsWith('image/')) {

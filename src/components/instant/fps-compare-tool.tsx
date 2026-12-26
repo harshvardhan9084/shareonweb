@@ -70,7 +70,7 @@ export function FpsCompareTool() {
   const rafId = useRef<number | null>(null)
   const lastTime = useRef<number>(0)
   const clipFrames = useRef<number[]>([0, 0, 0])
-  const settings = useToolSettings('fps-compare-settings-v1', { speed: 1 })
+  const [settings, setSettings] = useToolSettings('fps-compare', { speed: 1 })
 
   useEffect(() => {
     setSpeed(settings.speed)

@@ -18,7 +18,7 @@ export function JsonPathQueryTool() {
   const [path, setPath] = useState('')
   const [results, setResults] = useState<{ path: string; value: string }[]>([])
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('json-path-query-settings-v1', { limit: 100 })
+  const [settings, setSettings] = useToolSettings('json-path-query', { limit: 100 })
 
   const parseAndQuery = useCallback(() => {
     if (!jsonText.trim()) {

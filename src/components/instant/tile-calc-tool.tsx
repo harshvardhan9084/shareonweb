@@ -17,7 +17,7 @@ export function TileCalcTool() {
   const [length, setLength] = useState('')
   const [width, setWidth] = useState('')
   const [tileSize, setTileSize] = useState('')
-  const settings = useToolSettings('tile-calc-settings-v1', { wastage: 10 })
+  const [settings, setSettings] = useToolSettings('tile-calc', { wastage: 10 })
 
   const parseNum = (v: string) => {
     const n = parseFloat(v)
@@ -124,7 +124,7 @@ export function TileCalcTool() {
           max={30}
           step={1}
           value={[settings.wastage]}
-          onValueChange={(v) => settings.set({ wastage: v[0] })}
+          onValueChange={(v) => setSettings({ wastage: v[0] })}
           className="py-2"
         />
       </div>

@@ -42,7 +42,7 @@ function phpEncode(value: unknown, indent: number, depth: number): string {
 export function JsonToPhpArrayTool() {
   const [input, setInput] = useState('')
   const [indent, setIndent] = useState('4')
-  const settings = useToolSettings('json-to-php-array-settings-v1', { indent: '4' })
+  const [settings, setSettings] = useToolSettings('json-to-php-array', { indent: '4' })
 
   const result = useMemo(() => {
     const trimmed = input.trim()
@@ -102,7 +102,7 @@ export function JsonToPhpArrayTool() {
       </div>
       <div className="space-y-2">
         <Label htmlFor="indent-select">Indentation</Label>
-        <Select value={settings.indent} onValueChange={(v) => settings.set(v)}>
+        <Select value={settings.indent} onValueChange={(v) => setSettings(v)}>
           <option value="2">2 spaces</option>
           <option value="4">4 spaces</option>
           <option value="tab">Tab</option>

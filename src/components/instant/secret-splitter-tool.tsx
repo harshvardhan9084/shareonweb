@@ -56,7 +56,7 @@ export function SecretSplitterTool() {
   const [restoreInput, setRestoreInput] = useState('')
   const [restored, setRestored] = useState('')
 
-  const settings = useToolSettings('sow-secret-splitter-settings-v1', {})
+  const [settings, setSettings] = useToolSettings('secret-splitter', {})
 
   const split = useCallback(() => {
     const trimmed = secret.trim()

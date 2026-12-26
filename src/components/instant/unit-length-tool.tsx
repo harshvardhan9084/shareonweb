@@ -33,7 +33,7 @@ export function UnitLengthTool() {
   const [value, setValue] = useState('')
   const [fromUnit, setFromUnit] = useState('m')
   const [toUnit, setToUnit] = useState('ft')
-  const settings = useToolSettings('unit-length-settings-v1', { precision: 4 })
+  const [settings, setSettings] = useToolSettings('unit-length', { precision: 4 })
 
   const result = useMemo(() => {
     const trimmed = value.trim()
@@ -92,7 +92,7 @@ export function UnitLengthTool() {
             max={6}
             step={1}
             value={[settings.precision]}
-            onValueChange={([p]) => settings.set({ precision: p })}
+            onValueChange={([p]) => setSettings({ precision: p })}
             className="mt-3"
           />
         </div>

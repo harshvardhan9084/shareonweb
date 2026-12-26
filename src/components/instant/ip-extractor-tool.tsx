@@ -20,7 +20,7 @@ const IPV6_RE = /\b(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b|\b(?:[0-9a-fA-F]{1
 export function IpExtractorTool() {
   const [input, setInput] = useState('')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('ip-extractor-settings-v1', { showType: true })
+  const [settings, setSettings] = useToolSettings('ip-extractor', { showType: true })
 
   const results = useMemo(() => {
     if (!input.trim()) return []

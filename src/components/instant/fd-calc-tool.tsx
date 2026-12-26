@@ -15,7 +15,7 @@ import { copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function FdCalcTool() {
-  const settings = useToolSettings('fd-calc-settings-v1', {
+  const [settings, setSettings] = useToolSettings('fd-calc', {
     principal: '100000',
     rate: '6.5',
     years: '5',
@@ -49,7 +49,7 @@ export function FdCalcTool() {
     }
     const interest = amount - p
     setResult(`Maturity: ₹${amount.toFixed(2)} | Interest: ₹${interest.toFixed(2)}`)
-    settings.set({ principal, rate, years, frequency })
+    setSettings({ principal, rate, years, frequency })
   }, [principal, rate, years, frequency, settings])
 
   const handleCopy = useCallback(() => {

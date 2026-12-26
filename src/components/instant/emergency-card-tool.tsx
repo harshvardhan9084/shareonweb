@@ -18,7 +18,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 type Contact = { name: string; phone: string }
 
 export function EmergencyCardTool() {
-  const settings = useToolSettings('emergency-card-settings-v1', {
+  const [settings, setSettings] = useToolSettings('emergency-card', {
     blood: '',
     allergies: '',
     contacts: [{ name: '', phone: '' }, { name: '', phone: '' }, { name: '', phone: '' }] as Contact[],

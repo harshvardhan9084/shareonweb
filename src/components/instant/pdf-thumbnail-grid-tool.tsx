@@ -18,7 +18,7 @@ export function PdfThumbnailGridTool() {
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string>('')
   const [loading, setLoading] = useState(false)
-  const settings = useToolSettings('pdf-thumbnail-grid-settings-v1', { columns: 3, size: 200 })
+  const [settings, setSettings] = useToolSettings('pdf-thumbnail-grid', { columns: 3, size: 200 })
 
   const generate = useCallback(async () => {
     if (!file) {
@@ -131,7 +131,7 @@ export function PdfThumbnailGridTool() {
             max={6}
             step={1}
             value={[settings.columns]}
-            onValueChange={(v) => settings.set({ columns: v[0] })}
+            onValueChange={(v) => setSettings({ columns: v[0] })}
             className="min-h-11"
           />
         </div>
@@ -143,7 +143,7 @@ export function PdfThumbnailGridTool() {
             max={400}
             step={20}
             value={[settings.size]}
-            onValueChange={(v) => settings.set({ size: v[0] })}
+            onValueChange={(v) => setSettings({ size: v[0] })}
             className="min-h-11"
           />
         </div>

@@ -44,7 +44,7 @@ const FROM_PASCAL: Record<Unit, number> = {
 export function UnitPressureTool() {
   const [value, setValue] = useState('')
   const [unit, setUnit] = useState<Unit>('bar')
-  const settings = useToolSettings('sow-unit-pressure-settings-v1', { unit: 'bar' as Unit })
+  const [settings, setSettings] = useToolSettings('unit-pressure', { unit: 'bar' as Unit })
 
   const numberValue = useMemo(() => {
     const trimmed = value.trim()

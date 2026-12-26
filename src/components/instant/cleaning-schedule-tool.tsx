@@ -18,7 +18,7 @@ const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 const DEFAULT_ROOMS = ['Living room', 'Kitchen', 'Bathroom', 'Bedroom']
 
 export function CleaningScheduleTool() {
-  const settings = useToolSettings('sow-cleaning-schedule-settings-v1', {
+  const [settings, setSettings] = useToolSettings('cleaning-schedule', {
     rooms: DEFAULT_ROOMS,
     days: [0, 1, 2, 3, 4],
   })

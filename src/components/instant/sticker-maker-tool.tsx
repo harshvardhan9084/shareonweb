@@ -13,7 +13,7 @@ import { PrivacyStrip, safeFilename, useFilePick } from '@/components/instant/in
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function StickerMakerTool() {
-  const settings = useToolSettings('sow-sticker-maker-settings-v1', { threshold: 32, border: 12 })
+  const [settings, setSettings] = useToolSettings('sticker-maker', { threshold: 32, border: 12 })
   const [src, setSrc] = useState<string | null>(null)
   const [outUrl, setOutUrl] = useState<string | null>(null)
   const [threshold, setThreshold] = useState(settings.threshold)

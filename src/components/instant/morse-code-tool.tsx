@@ -44,7 +44,7 @@ export function MorseCodeTool() {
   const [input, setInput] = useState('')
   const [mode, setMode] = useState<'encode' | 'decode'>('encode')
   const [playing, setPlaying] = useState(false)
-  const settings = useToolSettings('sow-morse-code-settings-v1', { speed: 1 })
+  const [settings, setSettings] = useToolSettings('morse-code', { speed: 1 })
 
   const encode = useCallback((text: string) => {
     return text
@@ -200,7 +200,7 @@ export function MorseCodeTool() {
           max={3}
           step={0.25}
           value={[settings.speed]}
-          onValueChange={(v) => settings.set({ speed: v[0] })}
+          onValueChange={(v) => setSettings({ speed: v[0] })}
           className="py-2"
         />
       </div>

@@ -20,7 +20,7 @@ interface Rule {
 }
 
 export function RobotsTxtGeneratorTool() {
-  const settings = useToolSettings('robots-txt-generator-settings-v1', { sitemap: '' })
+  const [settings, setSettings] = useToolSettings('robots-txt-generator', { sitemap: '' })
   const [rules, setRules] = useState<Rule[]>([
     { id: 1, agent: '*', allow: '', disallow: '/admin' },
   ])

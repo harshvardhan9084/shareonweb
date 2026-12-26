@@ -22,7 +22,7 @@ export function PixelateImageTool() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
 
-  const settings = useToolSettings('sow-pixelate-image-settings-v1', { blockSize: 10 })
+  const [settings, setSettings] = useToolSettings('pixelate-image', { blockSize: 10 })
 
   const pickFile = useFilePick((file) => {
     if (!file.type.startsWith('image/')) {

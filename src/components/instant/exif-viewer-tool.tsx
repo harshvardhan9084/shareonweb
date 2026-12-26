@@ -18,7 +18,7 @@ type ExifEntry = {
 export function ExifViewerTool() {
   const [entries, setEntries] = useState<ExifEntry[]>([])
   const [fileName, setFileName] = useState('')
-  const settings = useToolSettings('sow-exif-viewer-settings-v1', { includeAll: true })
+  const [settings, setSettings] = useToolSettings('exif-viewer', { includeAll: true })
 
   const parseExif = useCallback((buffer: ArrayBuffer) => {
     const view = new DataView(buffer)

@@ -55,7 +55,7 @@ const INVISIBLE_MAP: Record<string, { name: string }> = {
 
 export function InvisibleCharsRevealTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('invisible-chars-reveal-settings-v1', { removeAll: false })
+  const [settings, setSettings] = useToolSettings('invisible-chars-reveal', { removeAll: false })
 
   const matches = useMemo<InvisibleChar[]>(() => {
     const found: InvisibleChar[] = []
@@ -126,7 +126,7 @@ export function InvisibleCharsRevealTool() {
           <Switch
             id="remove-all"
             checked={settings.removeAll}
-            onCheckedChange={(checked) => settings.set({ removeAll: checked })}
+            onCheckedChange={(checked) => setSettings({ removeAll: checked })}
           />
           <Label htmlFor="remove-all" className="text-sm">Remove invisible characters in output</Label>
         </div>

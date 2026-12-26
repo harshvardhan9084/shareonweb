@@ -63,7 +63,7 @@ export function CsvViewerTool() {
   const [rows, setRows] = useState<Row[]>([])
   const [query, setQuery] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const settings = useToolSettings('csv-viewer-settings-v1', { delimiter: ',' })
+  const [settings, setSettings] = useToolSettings('csv-viewer', { delimiter: ',' })
 
   const loadFile = useCallback((file: File) => {
     const reader = new FileReader()

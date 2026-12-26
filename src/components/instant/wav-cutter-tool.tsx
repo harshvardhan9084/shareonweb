@@ -29,7 +29,7 @@ export function WavCutterTool() {
   const dataOffsetRef = useRef(0)
   const dataLengthRef = useRef(0)
 
-  const settings = useToolSettings('sow-wav-cutter-settings-v1', {})
+  const [settings, setSettings] = useToolSettings('wav-cutter', {})
 
   const loadFile = useCallback(async (f: File) => {
     try {

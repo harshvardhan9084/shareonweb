@@ -24,7 +24,7 @@ export function PdfCropMarginsTool() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const fileRef = useRef<File | null>(null)
 
-  const settings = useToolSettings('pdf-crop-margins-settings-v1', { tolerance: 90 })
+  const [settings, setSettings] = useToolSettings('pdf-crop-margins', { tolerance: 90 })
 
   useEffect(() => {
     fileRef.current = file

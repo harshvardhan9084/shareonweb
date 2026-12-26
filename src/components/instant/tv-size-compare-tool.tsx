@@ -44,7 +44,7 @@ export function TvSizeCompareTool() {
   const [aspectIdx, setAspectIdx] = useState(0)
   const [resIdx, setResIdx] = useState(0)
   const [result, setResult] = useState('')
-  const settings = useToolSettings('tv-size-compare-settings-v1', { mode: 'size' as 'size' | 'distance', aspectIdx: 0, resIdx: 0 })
+  const [settings, setSettings] = useToolSettings('tv-size-compare', { mode: 'size' as 'size' | 'distance', aspectIdx: 0, resIdx: 0 })
 
   const run = useCallback(() => {
     const value = parseFloat(input)

@@ -25,7 +25,7 @@ export function ArraySamplerTool() {
   const [replace, setReplace] = useState(false)
   const [result, setResult] = useState<string[]>([])
 
-  const settings = useToolSettings('array-sampler-settings-v1', {
+  const [settings, setSettings] = useToolSettings('array-sampler', {
     sampleSize: 5,
     replace: false,
   })

@@ -22,7 +22,7 @@ interface ChecklistItem {
 export function ChecklistMakerTool() {
   const [draft, setDraft] = useState('')
   const [items, setItems] = useState<ChecklistItem[]>([])
-  const settings = useToolSettings('sow-checklist-maker-settings-v1', { items: [] as ChecklistItem[] })
+  const [settings, setSettings] = useToolSettings('checklist-maker', { items: [] as ChecklistItem[] })
 
   const addItem = useCallback(() => {
     const text = draft.trim()
@@ -36,32 +36,32 @@ export function ChecklistMakerTool() {
     }
     const next = [...items, { id: Date.now(), text, done: false }]
     setItems(next)
-    settings.set({ items: next })
+    setSettings({ items: next })
     setDraft('')
   }, [draft, items, settings])
 
   const toggleItem = useCallback((id: number) => {
     const next = items.map((i) => (i.id === id ? { ...i, done: !i.done } : i))
     setItems(next)
-    settings.set({ items: next })
+    setSettings({ items: next })
   }, [items, settings])
 
   const removeItem = useCallback((id: number) => {
     const next = items.filter((i) => i.id !== id)
     setItems(next)
-    settings.set({ items: next })
+    setSettings({ items: next })
   }, [items, settings])
 
   const resetAll = useCallback(() => {
     const next = items.map((i) => ({ ...i, done: false }))
     setItems(next)
-    settings.set({ items: next })
+    setSettings({ items: next })
     toast.success('Checklist reset.')
   }, [items, settings])
 
   const clearAll = useCallback(() => {
     setItems([])
-    settings.set({ items: [] })
+    setSettings({ items: [] })
     toast.success('Checklist cleared.')
   }, [settings])
 

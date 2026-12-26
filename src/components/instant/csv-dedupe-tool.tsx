@@ -72,7 +72,7 @@ export function CsvDedupeTool() {
   const [input, setInput] = useState('')
   const [wholeRow, setWholeRow] = useState(true)
   const [selectedCols, setSelectedCols] = useState<number[]>([])
-  const settings = useToolSettings('csv-dedupe-settings-v1', { wholeRow: true, selectedCols: [] as number[] })
+  const [settings, setSettings] = useToolSettings('csv-dedupe', { wholeRow: true, selectedCols: [] as number[] })
 
   const parsed = useMemo(() => parseCSV(input), [input])
   const header = useMemo(() => (parsed.length > 0 ? parsed[0] : []), [parsed])

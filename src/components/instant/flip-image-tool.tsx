@@ -54,7 +54,7 @@ export function FlipImageTool() {
   const handleDirectionChange = useCallback(
     (value: string) => {
       const direction = value as FlipDirection
-      settings.set(direction)
+      setSettings(direction)
       if (sourceUrl) {
         const img = new Image()
         img.onload = () => {

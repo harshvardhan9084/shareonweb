@@ -50,7 +50,7 @@ function convertText(text: string, offset: number): string {
 
 export function FancyTextGeneratorTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('fancy-text-generator-settings-v1', {
+  const [settings, setSettings] = useToolSettings('fancy-text-generator', {
     bold: true,
     italic: true,
     boldItalic: true,

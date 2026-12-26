@@ -20,7 +20,7 @@ export function ImageCaptionAddTool() {
   const [result, setResult] = useState<string | null>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
-  const settings = useToolSettings('image-caption-add-settings-v1', {
+  const [settings, setSettings] = useToolSettings('image-caption-add', {
     position: 'below',
     fontSize: 28,
     barColor: '#000000',
@@ -159,7 +159,7 @@ export function ImageCaptionAddTool() {
           <Label htmlFor="position">Position</Label>
           <Select
             value={settings.position}
-            onValueChange={(v) => settings.set({ position: v as 'below' | 'over' })}
+            onValueChange={(v) => setSettings({ position: v as 'below' | 'over' })}
           >
             <SelectTrigger id="position" className="min-h-11">
               <SelectValue placeholder="Position" />
@@ -179,7 +179,7 @@ export function ImageCaptionAddTool() {
             max={64}
             step={2}
             value={[settings.fontSize]}
-            onValueChange={([v]) => settings.set({ fontSize: v })}
+            onValueChange={([v]) => setSettings({ fontSize: v })}
             className="py-3"
           />
         </div>
@@ -190,7 +190,7 @@ export function ImageCaptionAddTool() {
             id="bar-color"
             type="color"
             value={settings.barColor}
-            onChange={(e) => settings.set({ barColor: e.target.value })}
+            onChange={(e) => setSettings({ barColor: e.target.value })}
             className="min-h-11 h-11 p-1"
           />
         </div>
@@ -201,7 +201,7 @@ export function ImageCaptionAddTool() {
             id="text-color"
             type="color"
             value={settings.textColor}
-            onChange={(e) => settings.set({ textColor: e.target.value })}
+            onChange={(e) => setSettings({ textColor: e.target.value })}
             className="min-h-11 h-11 p-1"
           />
         </div>
@@ -216,7 +216,7 @@ export function ImageCaptionAddTool() {
             max={200}
             step={8}
             value={[settings.barHeight]}
-            onValueChange={([v]) => settings.set({ barHeight: v })}
+            onValueChange={([v]) => setSettings({ barHeight: v })}
             className="py-3"
           />
         </div>

@@ -29,7 +29,7 @@ export function LineEndingsConvertTool() {
   const [value, setValue] = useState('')
   const [result, setResult] = useState('')
   const [fileName, setFileName] = useState('')
-  const settings = useToolSettings('line-endings-convert-settings-v1', {
+  const [settings, setSettings] = useToolSettings('line-endings-convert', {
     target: 'lf' as LineEnding,
   })
 
@@ -123,7 +123,7 @@ export function LineEndingsConvertTool() {
           <Label htmlFor="target">Convert to</Label>
           <Select
             value={settings.target}
-            onValueChange={(v) => settings.set({ target: v as LineEnding })}
+            onValueChange={(v) => setSettings({ target: v as LineEnding })}
           >
             <SelectTrigger id="target" className="min-h-11">
               <SelectValue placeholder="Choose target line ending" />

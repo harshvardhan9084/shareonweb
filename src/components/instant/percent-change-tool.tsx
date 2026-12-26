@@ -9,7 +9,8 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { copyWithFeedback, PrivacyStrip, TwoStepClear } from '@/components/instant/instant-kit'
+import { copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 interface PercentResult {
@@ -37,7 +38,7 @@ export function PercentChangeTool() {
   const [next, setNext] = useState('')
   const [result, setResult] = useState<PercentResult | null>(null)
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('sow-percent-change-settings-v1', {
+  const [settings, setSettings] = useToolSettings('percent-change', {
     decimals: 2,
   })
 

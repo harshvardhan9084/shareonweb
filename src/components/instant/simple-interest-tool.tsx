@@ -21,7 +21,7 @@ export function SimpleInterestTool() {
   const [months, setMonths] = useState('0')
   const [days, setDays] = useState('0')
 
-  const settings = useToolSettings('simple-interest-settings-v1', { decimals: 2 })
+  const [settings, setSettings] = useToolSettings('simple-interest', { decimals: 2 })
 
   const parsed = useMemo(() => {
     const p = parseFloat(principal)

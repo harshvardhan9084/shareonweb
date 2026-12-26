@@ -47,7 +47,7 @@ function formatGlossary(entries: GlossaryEntry[]): string {
 
 export function GlossaryBuilderTool() {
   const [notes, setNotes] = useState('')
-  const settings = useToolSettings('glossary-builder-settings-v1', { separator: 'colon' })
+  const [settings, setSettings] = useToolSettings('glossary-builder', { separator: 'colon' })
 
   const entries = useMemo(() => parseGlossary(notes, settings.separator), [notes, settings.separator])
   const result = useMemo(() => formatGlossary(entries), [entries])

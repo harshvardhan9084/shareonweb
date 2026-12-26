@@ -87,7 +87,7 @@ export function JsonToTypescriptTool() {
   const [rootName, setRootName] = useState('Root')
   const [result, setResult] = useState('')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('json-to-typescript-settings-v1', { rootName: 'Root' })
+  const [settings, setSettings] = useToolSettings('json-to-typescript', { rootName: 'Root' })
 
   const run = useCallback(() => {
     if (!value.trim()) {

@@ -10,13 +10,14 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
-import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip, TwoStepClear } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function TextWrapTool() {
   const [input, setInput] = useState('')
   const [result, setResult] = useState('')
-  const settings = useToolSettings('sow-text-wrap-settings-v1', { width: 72 })
+  const [settings, setSettings] = useToolSettings('text-wrap', { width: 72 })
 
   const wrapText = useCallback((text: string, width: number) => {
     if (!text.trim()) return ''
@@ -37,7 +38,7 @@ export function TextWrapTool() {
             remaining = remaining.slice(width)
           }
           line = remaining
-        } else if ((line ? line + ' ' : '') + word).length <= width) {
+        } else if (((line ? line + ' ' : '') + word).length <= width) {
           line = line ? line + ' ' + word : word
         } else {
           lines.push(line)
@@ -95,7 +96,7 @@ export function TextWrapTool() {
           max={120}
           step={1}
           value={[settings.width]}
-          onValueChange={(v) => settings.set({ width: v[0] ?? 72 })}
+          onValueChange={(v) => setSettings({ width: v[0] ?? 72 })}
           className="min-h-11"
         />
       </div>

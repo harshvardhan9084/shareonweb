@@ -17,16 +17,16 @@ export function FaviconSnippetTool() {
   const [siteName, setSiteName] = useState('My Website')
   const [emoji, setEmoji] = useState('🚀')
   const [useEmoji, setUseEmoji] = useState(true)
-  const settings = useToolSettings('favicon-snippet-settings-v1', { useEmoji: true, emoji: '🚀' })
+  const [settings, setSettings] = useToolSettings('favicon-snippet', { useEmoji: true, emoji: '🚀' })
 
   const handleEmojiChange = useCallback((value: string) => {
     setEmoji(value)
-    settings.set('emoji', value)
+    setSettings('emoji', value)
   }, [settings])
 
   const handleUseEmojiChange = useCallback((checked: boolean) => {
     setUseEmoji(checked)
-    settings.set('useEmoji', checked)
+    setSettings('useEmoji', checked)
   }, [settings])
 
   const svgDataUri = useMemo(() => {

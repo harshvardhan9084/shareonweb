@@ -29,7 +29,7 @@ type Unit = 'kmpl' | 'mpg' | 'l100km'
 export function UnitFuelTool() {
   const [value, setValue] = useState('')
   const [unit, setUnit] = useState<Unit>('kmpl')
-  const settings = useToolSettings('unit-fuel-settings-v1', { decimals: 2 })
+  const [settings, setSettings] = useToolSettings('unit-fuel', { decimals: 2 })
 
   const parseInput = useCallback((): number | null => {
     const n = Number(value)

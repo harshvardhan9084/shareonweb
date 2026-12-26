@@ -19,7 +19,7 @@ export function PdfMetadataEditTool() {
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [subject, setSubject] = useState('')
-  const settings = useToolSettings('sow-pdf-metadata-edit-settings-v1', {
+  const [settings, setSettings] = useToolSettings('pdf-metadata-edit', {
     keepOriginalName: true,
   })
 

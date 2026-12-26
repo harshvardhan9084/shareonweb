@@ -27,7 +27,7 @@ const FORMAT_LABELS: Record<Format, string> = {
 const MAX_DIMENSION = 8192
 
 export function ImageFormatConvertTool() {
-  const settings = useToolSettings('sow-image-format-convert-settings-v1', {
+  const [settings, setSettings] = useToolSettings('image-format-convert', {
     format: 'image/webp' as Format,
     quality: 0.85,
     whiteBackground: false,
@@ -138,7 +138,7 @@ export function ImageFormatConvertTool() {
 
   const handleFormatChange = useCallback(
     (value: string) => {
-      settings.set('format', value as Format)
+      setSettings('format', value as Format)
       if (source) convert(source)
     },
     [settings, source, convert]
@@ -146,7 +146,7 @@ export function ImageFormatConvertTool() {
 
   const handleQualityChange = useCallback(
     (value: number[]) => {
-      settings.set('quality', value[0])
+      setSettings('quality', value[0])
       if (source && settings.format !== 'image/png') convert(source)
     },
     [settings, source, convert]
@@ -154,7 +154,7 @@ export function ImageFormatConvertTool() {
 
   const handleWhiteToggle = useCallback(
     (checked: boolean) => {
-      settings.set('whiteBackground', checked)
+      setSettings('whiteBackground', checked)
       if (source && settings.format === 'image/jpeg') convert(source)
     },
     [settings, source, convert]

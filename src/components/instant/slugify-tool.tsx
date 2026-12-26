@@ -21,7 +21,7 @@ const STOP_WORDS = new Set([
 
 export function SlugifyTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('slugify-settings-v1', { trimStopWords: false })
+  const [settings, setSettings] = useToolSettings('slugify', { trimStopWords: false })
 
   const slugify = useCallback((input: string, trimStopWords: boolean) => {
     const normalized = input
@@ -78,7 +78,7 @@ export function SlugifyTool() {
         <Switch
           id="stop-words"
           checked={settings.trimStopWords}
-          onCheckedChange={(checked) => settings.set({ trimStopWords: checked })}
+          onCheckedChange={(checked) => setSettings({ trimStopWords: checked })}
         />
       </div>
       <div className="space-y-2">

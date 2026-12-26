@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function UnixPathConvertTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('unix-path-convert-settings-v1', {
+  const [settings, setSettings] = useToolSettings('unix-path-convert', {
     target: 'auto',
     normalize: false,
   })
@@ -97,7 +97,7 @@ export function UnixPathConvertTool() {
         <Select
           id="target-style"
           value={settings.target}
-          onValueChange={(v: string) => settings.set({ target: v })}
+          onValueChange={(v: string) => setSettings({ target: v })}
         >
           <option value="auto">Auto-detect</option>
           <option value="unix">Unix (forward slashes)</option>
@@ -109,7 +109,7 @@ export function UnixPathConvertTool() {
         <Switch
           id="normalize-switch"
           checked={settings.normalize}
-          onCheckedChange={(v: boolean) => settings.set({ normalize: v })}
+          onCheckedChange={(v: boolean) => setSettings({ normalize: v })}
         />
       </div>
       <div className="flex flex-wrap gap-2">

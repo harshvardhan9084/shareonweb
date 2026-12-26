@@ -49,7 +49,7 @@ export function ChurnCalcTool() {
   const [month1, setMonth1] = useState<MonthInput>(emptyMonth)
   const [month2, setMonth2] = useState<MonthInput>(emptyMonth)
   const [activeTab, setActiveTab] = useState('single')
-  const settings = useToolSettings('churn-calc-settings-v1', { showCompare: false })
+  const [settings, setSettings] = useToolSettings('churn-calc', { showCompare: false })
 
   const setField = useCallback((setter: (m: MonthInput) => void, field: keyof MonthInput, value: string) => {
     setter({ ...month1, [field]: value })

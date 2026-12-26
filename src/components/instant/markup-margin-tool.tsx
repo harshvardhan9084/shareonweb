@@ -14,7 +14,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function MarkupMarginTool() {
-  const settings = useToolSettings('markup-margin-settings-v1', { mode: 'markup-to-margin' })
+  const [settings, setSettings] = useToolSettings('markup-margin', { mode: 'markup-to-margin' })
   const [cost, setCost] = useState('')
   const [price, setPrice] = useState('')
   const [percent, setPercent] = useState('')

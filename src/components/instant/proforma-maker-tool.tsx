@@ -30,7 +30,7 @@ export function ProformaMakerTool() {
   const [depositPct, setDepositPct] = useState('50')
   const [note, setNote] = useState('')
 
-  const settings = useToolSettings('proforma-maker-settings-v1', {
+  const [settings, setSettings] = useToolSettings('proforma-maker', {
     business: '',
     client: '',
     invoiceNo: '',

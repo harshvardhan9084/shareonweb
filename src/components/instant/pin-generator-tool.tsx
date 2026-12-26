@@ -21,7 +21,7 @@ export function PinGeneratorTool() {
   const [pin, setPin] = useState('')
   const [batch, setBatch] = useState<string[]>([])
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('pin-generator-settings-v1', {
+  const [settings, setSettings] = useToolSettings('pin-generator', {
     length: 6,
     allowLeadingZero: false,
   })

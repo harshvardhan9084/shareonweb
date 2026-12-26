@@ -37,7 +37,7 @@ function minifyHtml(html: string): string {
 export function HtmlMinifierTool() {
   const [input, setInput] = useState('')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('html-minifier-settings-v1', { removeComments: true })
+  const [settings, setSettings] = useToolSettings('html-minifier', { removeComments: true })
 
   const result = useMemo(() => {
     if (!input.trim()) return ''

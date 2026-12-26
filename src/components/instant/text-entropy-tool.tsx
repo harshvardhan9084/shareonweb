@@ -17,7 +17,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function TextEntropyTool() {
   const [text, setText] = useState('')
-  const settings = useToolSettings('text-entropy-settings-v1', { includeSpaces: true })
+  const [settings, setSettings] = useToolSettings('text-entropy', { includeSpaces: true })
 
   const analysis = useMemo(() => {
     if (!text) return null
@@ -102,7 +102,7 @@ export function TextEntropyTool() {
           <input
             type="checkbox"
             checked={settings.includeSpaces}
-            onChange={(e) => settings.set({ includeSpaces: e.target.checked })}
+            onChange={(e) => setSettings({ includeSpaces: e.target.checked })}
             className="h-4 w-4"
           />
           Include spaces

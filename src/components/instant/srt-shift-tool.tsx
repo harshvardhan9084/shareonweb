@@ -71,7 +71,7 @@ export function SrtShiftTool() {
   const [input, setInput] = useState('')
   const [shiftMs, setShiftMs] = useState(0)
   const [speed, setSpeed] = useState(1)
-  const settings = useToolSettings('srt-shift-settings-v1', { shiftMs: 0, speed: 1 })
+  const [settings, setSettings] = useToolSettings('srt-shift', { shiftMs: 0, speed: 1 })
 
   const cues = useMemo(() => parseSrt(input), [input])
 

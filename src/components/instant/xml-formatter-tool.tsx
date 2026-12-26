@@ -17,7 +17,7 @@ export function XmlFormatterTool() {
   const [input, setInput] = useState('')
   const [output, setOutput] = useState('')
   const [error, setError] = useState('')
-  const settings = useToolSettings('sow-xml-formatter-settings-v1', { mode: 'pretty' })
+  const [settings, setSettings] = useToolSettings('xml-formatter', { mode: 'pretty' })
 
   const formatXml = useCallback((xml: string, mode: string): string => {
     const trimmed = xml.trim()
@@ -78,7 +78,7 @@ export function XmlFormatterTool() {
   }, [input, settings.mode, formatXml])
 
   const handleModeChange = useCallback((value: string) => {
-    settings.set(value === 'minify' ? { mode: 'minify' } : { mode: 'pretty' })
+    setSettings(value === 'minify' ? { mode: 'minify' } : { mode: 'pretty' })
     if (input) {
       try {
         setOutput(formatXml(input, value))

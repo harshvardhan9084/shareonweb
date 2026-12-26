@@ -23,7 +23,7 @@ export function RegexTesterTool() {
   const [multiline, setMultiline] = useState(false)
   const [dotAll, setDotAll] = useState(false)
   const [unicode, setUnicode] = useState(false)
-  const settings = useToolSettings('sow-regex-tester-settings-v1', { lastPattern: '' })
+  const [settings, setSettings] = useToolSettings('regex-tester', { lastPattern: '' })
 
   const toggleFlag = useCallback((flag: string, enabled: boolean) => {
     setFlags((prev) => {

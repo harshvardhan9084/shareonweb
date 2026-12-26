@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function CsvCleanerTool() {
   const [input, setInput] = useState('')
   const [result, setResult] = useState('')
-  const settings = useToolSettings('csv-cleaner-settings-v1', { removeBlankRows: true })
+  const [settings, setSettings] = useToolSettings('csv-cleaner', { removeBlankRows: true })
 
   const cleanCsv = useCallback((raw: string): string => {
     if (!raw.trim()) return ''

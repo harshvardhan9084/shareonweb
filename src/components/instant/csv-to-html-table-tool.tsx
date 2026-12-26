@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function CsvToHtmlTableTool() {
   const [csv, setCsv] = useState('')
-  const settings = useToolSettings('csv-to-html-table-settings-v1', {
+  const [settings, setSettings] = useToolSettings('csv-to-html-table', {
     delimiter: ',',
     hasHeader: true,
   })

@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip, TwoStepClear } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type Topic = {
@@ -22,7 +23,7 @@ type Topic = {
 }
 
 export function MeetingAgendaTool() {
-  const settings = useToolSettings('sow-meeting-agenda-settings-v1', {
+  const [settings, setSettings] = useToolSettings('meeting-agenda', {
     meetingTitle: 'Weekly Team Sync',
     topics: [
       { id: 1, title: 'Project updates', minutes: 10, owner: 'Team', preread: '' },

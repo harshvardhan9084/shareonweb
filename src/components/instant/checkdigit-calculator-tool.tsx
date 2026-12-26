@@ -70,7 +70,7 @@ function computeCheckDigit(input: string, scheme: SchemeInfo): string | null {
 }
 
 export function CheckdigitCalculatorTool() {
-  const settings = useToolSettings('checkdigit-calculator-settings-v1', { scheme: 'gtin13' as Scheme })
+  const [settings, setSettings] = useToolSettings('checkdigit-calculator', { scheme: 'gtin13' as Scheme })
   const [scheme, setScheme] = useState<Scheme>(settings.scheme)
   const [input, setInput] = useState('')
 

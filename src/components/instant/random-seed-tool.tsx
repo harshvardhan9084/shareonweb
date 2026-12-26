@@ -15,7 +15,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function RandomSeedTool() {
-  const settings = useToolSettings('sow-random-seed-settings-v1', {
+  const [settings, setSettings] = useToolSettings('random-seed', {
     format: 'hex',
     bytes: 32,
   })

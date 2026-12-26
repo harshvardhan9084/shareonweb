@@ -19,7 +19,7 @@ export function FencingCostTool() {
   const [material, setMaterial] = useState('wood')
   const [gates, setGates] = useState('1')
   const [gateWidth, setGateWidth] = useState('4')
-  const settings = useToolSettings('fencing-cost-settings-v1', {
+  const [settings, setSettings] = useToolSettings('fencing-cost', {
     woodPanel: 45,
     woodPost: 12,
     vinylPanel: 60,

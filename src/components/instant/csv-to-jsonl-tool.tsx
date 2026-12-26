@@ -12,7 +12,8 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
-import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip, TwoStepClear } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type Delimiter = ',' | '\t' | ';' | '|'
@@ -71,7 +72,7 @@ export function CsvToJsonlTool() {
   const [hasHeader, setHasHeader] = useState(true)
   const [emptyAsNull, setEmptyAsNull] = useState(true)
 
-  const settings = useToolSettings('csv-to-jsonl-settings-v1', {
+  const [settings, setSettings] = useToolSettings('csv-to-jsonl', {
     delimiter: ',' as Delimiter,
     hasHeader: true,
     emptyAsNull: true,

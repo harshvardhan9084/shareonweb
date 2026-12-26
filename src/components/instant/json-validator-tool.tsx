@@ -24,7 +24,7 @@ export function JsonValidatorTool() {
   const [isValid, setIsValid] = useState<boolean | null>(null)
   const [error, setError] = useState<{ message: string; line: number; column: number } | null>(null)
   const [summary, setSummary] = useState<{ depth: number; keys: number; chars: number } | null>(null)
-  const settings = useToolSettings('json-validator-settings-v1', { live: true })
+  const [settings, setSettings] = useToolSettings('json-validator', { live: true })
 
   const validate = useCallback((text: string) => {
     if (!text.trim()) {

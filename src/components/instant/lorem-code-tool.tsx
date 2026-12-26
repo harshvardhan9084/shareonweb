@@ -66,7 +66,7 @@ export function LoremCodeTool() {
   const [format, setFormat] = useState<OutputFormat>('json')
   const [result, setResult] = useState('')
 
-  const settings = useToolSettings('lorem-code-settings-v1', { recordType: 'user' as RecordType, count: 10, format: 'json' as OutputFormat })
+  const [settings, setSettings] = useToolSettings('lorem-code', { recordType: 'user' as RecordType, count: 10, format: 'json' as OutputFormat })
 
   const generate = useCallback(() => {
     const parsedCount = Number(count)

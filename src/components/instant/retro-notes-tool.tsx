@@ -27,7 +27,7 @@ const COLUMNS = [
 type ColumnKey = (typeof COLUMNS)[number]['key']
 
 export function RetroNotesTool() {
-  const settings = useToolSettings('sow-retro-notes-settings-v1', {
+  const [settings, setSettings] = useToolSettings('retro-notes', {
     keep: [] as RetroItem[],
     change: [] as RetroItem[],
     try: [] as RetroItem[],
@@ -42,7 +42,7 @@ export function RetroNotesTool() {
   const [nextId, setNextId] = useState(settings.nextId)
 
   const persist = useCallback((next: Record<ColumnKey, RetroItem[]>, id: number) => {
-    settings.set({ keep: next.keep, change: next.change, try: next.try, nextId: id })
+    setSettings({ keep: next.keep, change: next.change, try: next.try, nextId: id })
   }, [settings])
 
   const addItem = useCallback((col: ColumnKey) => {

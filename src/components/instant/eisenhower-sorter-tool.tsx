@@ -29,7 +29,7 @@ export function EisenhowerSorterTool() {
   const [newTask, setNewTask] = useState('')
   const [newUrgent, setNewUrgent] = useState(false)
   const [newImportant, setNewImportant] = useState(false)
-  const settings = useToolSettings('eisenhower-sorter-settings-v1', { lastExport: '' })
+  const [settings, setSettings] = useToolSettings('eisenhower-sorter', { lastExport: '' })
   const [idCounter, setIdCounter] = useState(1)
 
   const quadrantOf = useCallback((t: Task): Quadrant => {

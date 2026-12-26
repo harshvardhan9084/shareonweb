@@ -15,7 +15,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function ConventionalCommitTool() {
-  const settings = useToolSettings('sow-conventional-commit-settings-v1', {
+  const [settings, setSettings] = useToolSettings('conventional-commit', {
     type: 'feat',
     scope: '',
     subject: '',

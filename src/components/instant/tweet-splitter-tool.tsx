@@ -10,18 +10,13 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Slider } from '@/components/ui/slider'
-import {
-  copyWithFeedback,
-  downloadBlob,
-  safeFilename,
-  PrivacyStrip,
-  TwoStepClear,
-} from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function TweetSplitterTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('sow-tweet-splitter-settings-v1', {
+  const [settings, setSettings] = useToolSettings('tweet-splitter', {
     chunkSize: 280,
   })
 
@@ -107,7 +102,7 @@ export function TweetSplitterTool() {
           max={500}
           step={10}
           value={[settings.chunkSize]}
-          onValueChange={([v]) => settings.set({ chunkSize: v })}
+          onValueChange={([v]) => setSettings({ chunkSize: v })}
           className="min-h-11"
         />
       </div>

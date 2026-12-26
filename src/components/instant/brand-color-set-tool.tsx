@@ -73,7 +73,7 @@ function buildSet(hex: string): ColorSet {
 export function BrandColorSetTool() {
   const [input, setInput] = useState('#4f46e5')
   const [set, setSet] = useState<ColorSet>(() => buildSet('#4f46e5'))
-  const settings = useToolSettings('brand-color-set-settings-v1', { hoverAmount: 15, activeAmount: 20 })
+  const [settings, setSettings] = useToolSettings('brand-color-set', { hoverAmount: 15, activeAmount: 20 })
 
   const apply = useCallback((hex: string) => {
     const rgb = hexToRgb(hex)

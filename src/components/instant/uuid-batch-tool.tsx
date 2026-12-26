@@ -81,7 +81,7 @@ export function UuidBatchTool() {
   const [length, setLength] = useState(21)
   const [alphabet, setAlphabet] = useState(DEFAULT_CHARS)
   const [result, setResult] = useState('')
-  const settings = useToolSettings('uuid-batch-settings-v1', { type: 'uuid4', count: 10, length: 21, alphabet: DEFAULT_CHARS })
+  const [settings, setSettings] = useToolSettings('uuid-batch', { type: 'uuid4', count: 10, length: 21, alphabet: DEFAULT_CHARS })
 
   const generate = useCallback(() => {
     if (Number.isNaN(count) || count < 1 || count > 1000) {

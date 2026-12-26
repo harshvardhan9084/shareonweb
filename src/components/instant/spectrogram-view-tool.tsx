@@ -11,7 +11,7 @@ import { PrivacyStrip, DropZone, downloadBlob, formatBytes } from '@/components/
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function SpectrogramViewTool() {
-  const settings = useToolSettings('spectrogram-view-settings-v1', { fftSize: 2048 })
+  const [settings, setSettings] = useToolSettings('spectrogram-view', { fftSize: 2048 })
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const audioCtxRef = useRef<AudioContext | null>(null)
   const analyserRef = useRef<AnalyserNode | null>(null)

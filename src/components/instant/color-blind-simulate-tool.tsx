@@ -63,7 +63,7 @@ export function ColorBlindSimulateTool() {
   const [showOriginal, setShowOriginal] = useState(false)
   const originalRef = useRef<HTMLCanvasElement>(null)
   const simulatedRef = useRef<HTMLCanvasElement>(null)
-  const settings = useToolSettings('color-blind-simulate-settings-v1', { mode: 'protanopia' as ModeId })
+  const [settings, setSettings] = useToolSettings('color-blind-simulate', { mode: 'protanopia' as ModeId })
 
   const pickFile = useFilePick({ accept: 'image/*', multiple: false })
 

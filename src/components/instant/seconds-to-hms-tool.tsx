@@ -15,7 +15,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function SecondsToHmsTool() {
   const [seconds, setSeconds] = useState('')
   const [hms, setHms] = useState('')
-  const settings = useToolSettings('seconds-to-hms-settings-v1', { autoCopy: false })
+  const [settings, setSettings] = useToolSettings('seconds-to-hms', { autoCopy: false })
 
   const secondsToHms = useCallback((raw: string) => {
     const trimmed = raw.trim()

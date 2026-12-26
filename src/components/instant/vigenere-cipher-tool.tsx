@@ -21,7 +21,7 @@ export function VigenereCipherTool() {
   const [result, setResult] = useState('')
   const [copied, setCopied] = useState(false)
 
-  const settings = useToolSettings('vigenere-cipher-settings-v1', { mode: 'encode' as 'encode' | 'decode' })
+  const [settings, setSettings] = useToolSettings('vigenere-cipher', { mode: 'encode' as 'encode' | 'decode' })
 
   const cleanKeyword = useMemo(() => keyword.toUpperCase().replace(/[^A-Z]/g, ''), [keyword])
 

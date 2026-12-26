@@ -18,7 +18,7 @@ export function PdfPageDeleteTool() {
   const [busy, setBusy] = useState(false)
   const [fileName, setFileName] = useState('')
   const fileRef = useRef<File | null>(null)
-  const settings = useToolSettings('pdf-page-delete-settings-v1', { autoPreview: true })
+  const [settings, setSettings] = useToolSettings('pdf-page-delete', { autoPreview: true })
 
   const pickFile = useFilePick(async (file: File) => {
     if (!file.name.toLowerCase().endsWith('.pdf')) {

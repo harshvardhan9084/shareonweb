@@ -50,7 +50,7 @@ export function SafeAreaPreviewTool() {
   const [scale, setScale] = useState(1)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
-  const settings = useToolSettings('sow-safe-area-preview-settings-v1', {
+  const [settings, setSettings] = useToolSettings('safe-area-preview', {
     preset: PRESETS[0].name,
     showNotch: true,
     showStatusBar: true,

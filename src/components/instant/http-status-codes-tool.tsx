@@ -56,7 +56,7 @@ const CATEGORY_COLORS: Record<StatusEntry['category'], string> = {
 
 export function HttpStatusCodesTool() {
   const [query, setQuery] = useState('')
-  const settings = useToolSettings('http-status-codes-settings-v1', { showCategory: true })
+  const [settings, setSettings] = useToolSettings('http-status-codes', { showCategory: true })
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()

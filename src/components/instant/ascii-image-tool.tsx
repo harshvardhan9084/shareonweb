@@ -54,7 +54,7 @@ export function AsciiImageTool() {
   const [fileName, setFileName] = useState('image')
   const imgRef = useRef<HTMLImageElement | null>(null)
 
-  const settings = useToolSettings('sow-ascii-image-settings-v1', {
+  const [settings, setSettings] = useToolSettings('ascii-image', {
     width: 80,
     invert: false,
     charset: 'fine' as CharsetKey,
@@ -142,13 +142,13 @@ export function AsciiImageTool() {
             max={200}
             step={10}
             value={[settings.width]}
-            onValueChange={([v]) => settings.set('width', v)}
+            onValueChange={([v]) => setSettings('width', v)}
             className="py-2"
           />
         </div>
         <div className="space-y-2">
           <Label htmlFor="charset">Character set</Label>
-          <Select value={settings.charset} onValueChange={(v) => settings.set('charset', v as CharsetKey)}>
+          <Select value={settings.charset} onValueChange={(v) => setSettings('charset', v as CharsetKey)}>
             <SelectTrigger id="charset" className="min-h-11 w-full">
               <SelectValue />
             </SelectTrigger>
@@ -167,7 +167,7 @@ export function AsciiImageTool() {
           <Invert className="h-4 w-4 text-muted-foreground" />
           <Label htmlFor="invert" className="text-sm font-medium">Invert brightness</Label>
         </div>
-        <Switch id="invert" checked={settings.invert} onCheckedChange={(v) => settings.set('invert', v)} />
+        <Switch id="invert" checked={settings.invert} onCheckedChange={(v) => setSettings('invert', v)} />
       </div>
 
       <div className="flex flex-wrap gap-2">

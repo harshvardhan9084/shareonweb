@@ -15,7 +15,7 @@ import { DropZone, PrivacyStrip, downloadBlob, safeFilename, formatBytes } from 
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function ImageDitherTool() {
-  const settings = useToolSettings('sow-image-dither-settings-v1', {
+  const [settings, setSettings] = useToolSettings('image-dither', {
     algorithm: 'floyd',
     levels: 4,
     strength: 100,
@@ -146,11 +146,11 @@ export function ImageDitherTool() {
   const handleSliderChange = useCallback((key: 'levels' | 'strength', value: number[]) => {
     const v = value[0]
     if (v === undefined) return
-    settings.set({ [key]: v })
+    setSettings({ [key]: v })
   }, [settings])
 
   const handleAlgorithmChange = useCallback((v: string) => {
-    settings.set({ algorithm: v })
+    setSettings({ algorithm: v })
   }, [settings])
 
   return (

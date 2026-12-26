@@ -49,7 +49,7 @@ function parseTar(buffer: ArrayBuffer): TarEntry[] {
 export function TarViewerTool() {
   const [entries, setEntries] = useState<TarEntry[]>([])
   const [fileName, setFileName] = useState('')
-  const settings = useToolSettings('sow-tar-viewer-settings-v1', {})
+  const [settings, setSettings] = useToolSettings('tar-viewer', {})
 
   const handleFile = useCallback((file: File) => {
     if (!file.name.toLowerCase().endsWith('.tar')) {

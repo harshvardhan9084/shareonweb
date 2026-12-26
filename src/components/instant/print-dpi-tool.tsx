@@ -10,11 +10,12 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { PrivacyStrip, copyWithFeedback, TwoStepClear } from '@/components/instant/instant-kit'
+import { PrivacyStrip, copyWithFeedback } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function PrintDpiTool() {
-  const settings = useToolSettings('print-dpi-settings-v1', { dpi: 300 })
+  const [settings, setSettings] = useToolSettings('print-dpi', { dpi: 300 })
   const [width, setWidth] = useState('')
   const [height, setHeight] = useState('')
   const [dpi, setDpi] = useState(String(settings.dpi))

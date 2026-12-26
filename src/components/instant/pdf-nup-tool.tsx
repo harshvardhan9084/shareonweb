@@ -14,7 +14,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 import { PDFDocument } from 'pdf-lib'
 
 export function PdfNupTool() {
-  const settings = useToolSettings('pdf-nup-settings-v1', { layout: '2' })
+  const [settings, setSettings] = useToolSettings('pdf-nup', { layout: '2' })
   const [file, setFile] = useState<File | null>(null)
   const [sourcePages, setSourcePages] = useState(0)
   const [outputPages, setOutputPages] = useState(0)
@@ -113,7 +113,7 @@ export function PdfNupTool() {
         <Label>Pages per sheet</Label>
         <RadioGroup
           value={settings.layout}
-          onValueChange={(v) => settings.set(v)}
+          onValueChange={(v) => setSettings(v)}
           className="flex gap-4"
         >
           <div className="flex items-center space-x-2">

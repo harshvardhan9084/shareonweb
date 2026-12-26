@@ -20,7 +20,7 @@ interface Envelope {
 }
 
 export function EnvelopeBudgetTool() {
-  const settings = useToolSettings('sow-envelope-budget-settings-v1', { income: '' })
+  const [settings, setSettings] = useToolSettings('envelope-budget', { income: '' })
   const [income, setIncome] = useState(settings.income)
   const [envelopes, setEnvelopes] = useState<Envelope[]>([
     { id: 'env-1', name: 'Groceries', amount: 400, spent: 0 },

@@ -17,7 +17,7 @@ export function SepiaFilterTool() {
   const [source, setSource] = useState<string | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [fileName, setFileName] = useState('')
-  const settings = useToolSettings('sepia-filter-settings-v1', { strength: 70 })
+  const [settings, setSettings] = useToolSettings('sepia-filter', { strength: 70 })
 
   const applySepia = useCallback((img: HTMLImageElement, strength: number): string => {
     const canvas = document.createElement('canvas')
@@ -63,7 +63,7 @@ export function SepiaFilterTool() {
 
   const handleStrength = useCallback((value: number[]) => {
     const strength = value[0]
-    settings.set({ strength })
+    setSettings({ strength })
     if (source) {
       const img = new Image()
       img.onload = () => setPreview(applySepia(img, strength))

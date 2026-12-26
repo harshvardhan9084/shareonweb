@@ -32,7 +32,7 @@ const defaultSettings = {
 }
 
 export function TextShadowGenTool() {
-  const [settings, setSettings] = useToolSettings('text-shadow-gen-settings-v1', defaultSettings)
+  const [settings, setSettings] = useToolSettings('text-shadow-gen', defaultSettings)
   const [layers, setLayers] = useState<ShadowLayer[]>(settings.layers)
 
   const updateLayer = useCallback((index: number, patch: Partial<ShadowLayer>) => {

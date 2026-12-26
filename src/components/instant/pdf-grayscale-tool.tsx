@@ -29,7 +29,7 @@ export function PdfGrayscaleTool() {
   const [resultUrl, setResultUrl] = useState('')
   const [resultName, setResultName] = useState('')
   const [previewUrl, setPreviewUrl] = useState('')
-  const settings = useToolSettings('pdf-grayscale-settings-v1', { mode: 'luminance', strength: 100 })
+  const [settings, setSettings] = useToolSettings('pdf-grayscale', { mode: 'luminance', strength: 100 })
 
   const pickFile = useFilePick({ accept: 'application/pdf', onPick: (f) => { setFile(f); setResultUrl(''); setPreviewUrl('') } })
 

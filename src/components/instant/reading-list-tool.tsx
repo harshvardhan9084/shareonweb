@@ -26,7 +26,7 @@ type Book = {
 type Filter = 'all' | 'toread' | 'finished'
 
 export function ReadingListTool() {
-  const settings = useToolSettings('sow-reading-list-settings-v1', {
+  const [settings, setSettings] = useToolSettings('reading-list', {
     books: [] as Book[],
   })
 
@@ -42,7 +42,7 @@ export function ReadingListTool() {
   const persist = useCallback(
     (next: Book[]) => {
       setBooks(next)
-      settings.set({ books: next })
+      setSettings({ books: next })
     },
     [settings],
   )

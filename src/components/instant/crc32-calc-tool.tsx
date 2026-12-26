@@ -10,14 +10,8 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import {
-  PrivacyStrip,
-  copyWithFeedback,
-  downloadBlob,
-  safeFilename,
-  formatBytes,
-  TwoStepClear,
-} from '@/components/instant/instant-kit'
+import { PrivacyStrip, copyWithFeedback, downloadBlob, safeFilename, formatBytes } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function Crc32CalcTool() {
@@ -28,7 +22,7 @@ export function Crc32CalcTool() {
   const [fileSize, setFileSize] = useState('')
   const [copied, setCopied] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const settings = useToolSettings('sow-crc32-calc-settings-v1', {})
+  const [settings, setSettings] = useToolSettings('crc32-calc', {})
 
   const crc32 = useCallback((data: Uint8Array): string => {
     let crc = 0xFFFFFFFF

@@ -15,7 +15,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function TextToBulletTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('text-to-bullet-settings-v1', { smartSplit: true })
+  const [settings, setSettings] = useToolSettings('text-to-bullet', { smartSplit: true })
 
   const result = useMemo(() => {
     const trimmed = value.trim()
@@ -76,7 +76,7 @@ export function TextToBulletTool() {
         <Switch
           id="smart-split"
           checked={settings.smartSplit}
-          onCheckedChange={(v) => settings.set({ smartSplit: v })}
+          onCheckedChange={(v) => setSettings({ smartSplit: v })}
         />
       </div>
       <div className="flex flex-wrap gap-2">

@@ -38,7 +38,7 @@ const fileSizeMB = (bitrateMbps: number, seconds: number) => {
 }
 
 export function BitrateCalcTool() {
-  const settings = useToolSettings('sow-bitrate-calc-settings-v1', {
+  const [settings, setSettings] = useToolSettings('bitrate-calc', {
     resolutionIndex: 2,
     fps: 30,
     qualityIndex: 2,
@@ -71,15 +71,15 @@ export function BitrateCalcTool() {
   }, [resolution, fps, qualityIndex, formattedMbps, formattedKbps, formattedSize])
 
   const handleResolutionChange = (value: string) => {
-    settings.set({ ...settings, resolutionIndex: Number(value) })
+    setSettings({ ...settings, resolutionIndex: Number(value) })
   }
 
   const handleFpsChange = (value: string) => {
-    settings.set({ ...settings, fps: Number(value) })
+    setSettings({ ...settings, fps: Number(value) })
   }
 
   const handleQualityChange = (value: number[]) => {
-    settings.set({ ...settings, qualityIndex: value[0] })
+    setSettings({ ...settings, qualityIndex: value[0] })
   }
 
   return (

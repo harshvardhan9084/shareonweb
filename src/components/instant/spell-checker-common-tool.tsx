@@ -193,7 +193,7 @@ interface Finding {
 
 export function SpellCheckerCommonTool() {
   const [text, setText] = useState('')
-  const settings = useToolSettings('spell-checker-common-settings-v1', {
+  const [settings, setSettings] = useToolSettings('spell-checker-common', {
     checkRepeats: true,
     checkTypos: true,
   })
@@ -268,7 +268,7 @@ export function SpellCheckerCommonTool() {
           <input
             type="checkbox"
             checked={settings.checkTypos}
-            onChange={(e) => settings.set({ checkTypos: e.target.checked })}
+            onChange={(e) => setSettings({ checkTypos: e.target.checked })}
             className="h-4 w-4"
           />
           Common typos
@@ -277,7 +277,7 @@ export function SpellCheckerCommonTool() {
           <input
             type="checkbox"
             checked={settings.checkRepeats}
-            onChange={(e) => settings.set({ checkRepeats: e.target.checked })}
+            onChange={(e) => setSettings({ checkRepeats: e.target.checked })}
             className="h-4 w-4"
           />
           Repeated words

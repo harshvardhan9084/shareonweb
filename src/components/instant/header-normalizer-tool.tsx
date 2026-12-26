@@ -29,7 +29,7 @@ export function HeaderNormalizerTool() {
   const [fileName, setFileName] = useState('')
   const [hasRun, setHasRun] = useState(false)
 
-  const settings = useToolSettings('header-normalizer-settings-v1', {
+  const [settings, setSettings] = useToolSettings('header-normalizer', {
     style: 'snake' as 'snake' | 'camel' | 'title',
   })
 
@@ -172,7 +172,7 @@ export function HeaderNormalizerTool() {
         <Label htmlFor="style-select">Case style</Label>
         <Select
           value={settings.style}
-          onValueChange={(v: string) => settings.set(v as 'snake' | 'camel' | 'title')}
+          onValueChange={(v: string) => setSettings(v as 'snake' | 'camel' | 'title')}
         >
           <SelectTrigger id="style-select" className="min-h-11 w-full sm:w-56">
             <SelectValue placeholder="Select style" />

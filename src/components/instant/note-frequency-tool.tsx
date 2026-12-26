@@ -45,7 +45,7 @@ function toCsv(rows: NoteRow[]): string {
 export function NoteFrequencyTool() {
   const [refPitch, setRefPitch] = useState(440)
   const [cents, setCents] = useState(0)
-  const settings = useToolSettings('sow-note-frequency-settings-v1', { refPitch: 440, cents: 0 })
+  const [settings, setSettings] = useToolSettings('note-frequency', { refPitch: 440, cents: 0 })
 
   const rows = useMemo(() => buildTable(refPitch, cents), [refPitch, cents])
 

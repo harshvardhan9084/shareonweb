@@ -34,7 +34,7 @@ export function BaseConvertTool() {
   const [input, setInput] = useState('')
   const [fromBase, setFromBase] = useState('10')
   const [toBase, setToBase] = useState('16')
-  const settings = useToolSettings('base-convert-settings-v1', { preserveCase: true })
+  const [settings, setSettings] = useToolSettings('base-convert', { preserveCase: true })
 
   const result = useMemo(() => {
     if (!input.trim()) return ''

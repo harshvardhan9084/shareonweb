@@ -30,7 +30,7 @@ const STANDARDS = [
 ]
 
 export function TuningForkTool() {
-  const settings = useToolSettings('sow-tuning-fork-settings-v1', {
+  const [settings, setSettings] = useToolSettings('tuning-fork', {
     standard: '440',
     volume: 0.5,
     note: 'A4',
@@ -137,7 +137,7 @@ export function TuningForkTool() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="note-select">Note</Label>
-          <Select value={settings.note} onValueChange={(v) => settings.set({ note: v })}>
+          <Select value={settings.note} onValueChange={(v) => setSettings({ note: v })}>
             <SelectTrigger id="note-select" className="min-h-11">
               <SelectValue />
             </SelectTrigger>
@@ -150,7 +150,7 @@ export function TuningForkTool() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="standard-select">Concert pitch</Label>
-          <Select value={settings.standard} onValueChange={(v) => settings.set({ standard: v })}>
+          <Select value={settings.standard} onValueChange={(v) => setSettings({ standard: v })}>
             <SelectTrigger id="standard-select" className="min-h-11">
               <SelectValue />
             </SelectTrigger>
@@ -170,7 +170,7 @@ export function TuningForkTool() {
           max={1}
           step={0.05}
           value={[settings.volume]}
-          onValueChange={([v]) => settings.set({ volume: v })}
+          onValueChange={([v]) => setSettings({ volume: v })}
           className="min-h-11"
         />
         <p className="text-sm text-muted-foreground">{Math.round(settings.volume * 100)}%</p>

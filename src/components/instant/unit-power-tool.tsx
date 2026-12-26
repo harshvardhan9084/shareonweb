@@ -40,7 +40,7 @@ const FACTORS: Record<UnitKey, number> = {
 export function UnitPowerTool() {
   const [value, setValue] = useState('')
   const [unit, setUnit] = useState<UnitKey>('W')
-  const settings = useToolSettings('sow-unit-power-settings-v1', { unit: 'W' as UnitKey })
+  const [settings, setSettings] = useToolSettings('unit-power', { unit: 'W' as UnitKey })
 
   const parsed = useMemo(() => {
     const trimmed = value.trim()
@@ -80,7 +80,7 @@ export function UnitPowerTool() {
       toast.error('Value is too large.')
       return
     }
-    settings.set({ unit })
+    setSettings({ unit })
   }, [parsed, unit, settings])
 
   const copyResult = useCallback((key: UnitKey) => {

@@ -15,7 +15,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function DividerStyleGenTool() {
-  const settings = useToolSettings('divider-style-gen-settings-v1', {
+  const [settings, setSettings] = useToolSettings('divider-style-gen', {
     style: 'wave',
     color: '#6366f1',
     width: 800,

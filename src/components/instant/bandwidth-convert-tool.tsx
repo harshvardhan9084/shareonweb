@@ -18,7 +18,7 @@ export function BandwidthConvertTool() {
   const [speedUnit, setSpeedUnit] = useState<'mbps' | 'mbs'>('mbps')
   const [fileSize, setFileSize] = useState('')
   const [fileUnit, setFileUnit] = useState<'MB' | 'GB'>('GB')
-  const settings = useToolSettings('bandwidth-convert-settings-v1', { autoCompute: true })
+  const [settings, setSettings] = useToolSettings('bandwidth-convert', { autoCompute: true })
 
   const parsePositive = (s: string): number | null => {
     const n = Number(s)

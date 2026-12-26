@@ -21,7 +21,7 @@ function fmt(n: number): string {
 }
 
 export function PoMakerTool() {
-  const settings = useToolSettings('po-maker-settings-v1', {
+  const [settings, setSettings] = useToolSettings('po-maker', {
     company: 'Acme Inc.',
     poNumber: 'PO-1001',
     vendor: 'Vendor Name',

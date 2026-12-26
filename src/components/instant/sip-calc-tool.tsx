@@ -16,7 +16,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function SipCalcTool() {
-  const settings = useToolSettings('sip-calc-settings-v1', {
+  const [settings, setSettings] = useToolSettings('sip-calc', {
     amount: '5000',
     rate: 12,
     years: 10,

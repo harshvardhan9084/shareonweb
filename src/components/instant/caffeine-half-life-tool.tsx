@@ -43,7 +43,7 @@ function minutesToLabel(minutes: number): string {
 }
 
 export function CaffeineHalfLifeTool() {
-  const settings = useToolSettings('caffeine-half-life-settings-v1', {
+  const [settings, setSettings] = useToolSettings('caffeine-half-life', {
     drinks: [] as Drink[],
   })
 
@@ -70,7 +70,7 @@ export function CaffeineHalfLifeTool() {
     }
     const updated = [...drinks, newDrink]
     setDrinks(updated)
-    settings.set({ drinks: updated })
+    setSettings({ drinks: updated })
     setName('')
     setCaffeineMg('')
     setTime('')
@@ -80,7 +80,7 @@ export function CaffeineHalfLifeTool() {
   const removeDrink = useCallback((id: string) => {
     const updated = drinks.filter(d => d.id !== id)
     setDrinks(updated)
-    settings.set({ drinks: updated })
+    setSettings({ drinks: updated })
   }, [drinks, settings])
 
   const { totalCaffeine, remainingCaffeine, percentRemaining, timeToNegligible } = useMemo(() => {

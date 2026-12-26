@@ -23,7 +23,7 @@ export function PdfPageRotateTool() {
   const [pageCount, setPageCount] = useState(0)
   const [busy, setBusy] = useState(false)
 
-  const settings = useToolSettings('sow-pdf-page-rotate-settings-v1', { angle: '90' })
+  const [settings, setSettings] = useToolSettings('pdf-page-rotate', { angle: '90' })
 
   const handleFile = useCallback(async (f: File) => {
     if (!f.type.includes('pdf') && !f.name.toLowerCase().endsWith('.pdf')) {

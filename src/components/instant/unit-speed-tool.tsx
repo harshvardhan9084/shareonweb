@@ -21,7 +21,7 @@ const UNITS = [
 
 export function UnitSpeedTool() {
   const [values, setValues] = useState<Record<string, string>>({ kmh: '100', mph: '', ms: '', knots: '' })
-  const settings = useToolSettings('unit-speed-settings-v1', { precision: 2 })
+  const [settings, setSettings] = useToolSettings('unit-speed', { precision: 2 })
 
   const handleChange = useCallback((key: string, raw: string) => {
     const clean = raw.replace(',', '.').replace(/[^0-9.\-]/g, '')

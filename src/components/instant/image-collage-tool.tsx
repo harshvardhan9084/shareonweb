@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function ImageCollageTool() {
   const [images, setImages] = useState<HTMLImageElement[]>([])
   const [preview, setPreview] = useState<string>('')
-  const settings = useToolSettings('sow-image-collage-settings-v1', {
+  const [settings, setSettings] = useToolSettings('image-collage', {
     columns: 3,
     spacing: 12,
     borderWidth: 4,

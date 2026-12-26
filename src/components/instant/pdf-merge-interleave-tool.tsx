@@ -21,7 +21,7 @@ export function PdfMergeInterleaveTool() {
   const [pageCountB, setPageCountB] = useState(0)
   const [merging, setMerging] = useState(false)
   const [orderPreview, setOrderPreview] = useState<string>('')
-  const settings = useToolSettings('pdf-merge-interleave-settings-v1', { reverseB: false })
+  const [settings, setSettings] = useToolSettings('pdf-merge-interleave', { reverseB: false })
 
   const pickA = useFilePick('application/pdf', (f) => {
     setFileA(f)
@@ -120,7 +120,7 @@ export function PdfMergeInterleaveTool() {
         <Switch
           id="reverse-b"
           checked={settings.reverseB}
-          onCheckedChange={(v) => settings.set({ reverseB: v })}
+          onCheckedChange={(v) => setSettings({ reverseB: v })}
         />
       </div>
       {orderPreview && (

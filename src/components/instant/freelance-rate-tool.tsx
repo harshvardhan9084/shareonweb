@@ -14,7 +14,7 @@ import { copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function FreelanceRateTool() {
-  const settings = useToolSettings('freelance-rate-settings-v1', {
+  const [settings, setSettings] = useToolSettings('freelance-rate', {
     targetIncome: '80000',
     hoursPerWeek: 35,
     weeksPerYear: 46,

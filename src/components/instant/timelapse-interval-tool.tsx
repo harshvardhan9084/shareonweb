@@ -19,7 +19,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 type Unit = 'sec' | 'min' | 'hr'
 
 export function TimelapseIntervalTool() {
-  const settings = useToolSettings('timelapse-interval-settings-v1', {
+  const [settings, setSettings] = useToolSettings('timelapse-interval', {
     videoLen: '10',
     videoUnit: 'sec' as Unit,
     fps: '24',

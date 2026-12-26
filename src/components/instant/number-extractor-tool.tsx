@@ -15,7 +15,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function NumberExtractorTool() {
   const [text, setText] = useState('')
-  const settings = useToolSettings('number-extractor-settings-v1', { captureUnits: false })
+  const [settings, setSettings] = useToolSettings('number-extractor', { captureUnits: false })
 
   const results = useMemo(() => {
     if (!text.trim()) return []
@@ -60,7 +60,7 @@ export function NumberExtractorTool() {
           <Switch
             id="units"
             checked={settings.captureUnits}
-            onCheckedChange={(v) => settings.set({ captureUnits: v })}
+            onCheckedChange={(v) => setSettings({ captureUnits: v })}
           />
           <Label htmlFor="units">Capture units</Label>
         </div>

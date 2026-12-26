@@ -67,7 +67,7 @@ export function HomeMaintenanceTool() {
   const [newName, setNewName] = useState('')
   const [newInterval, setNewInterval] = useState('90')
   const [showCustom, setShowCustom] = useState(false)
-  const settings = useToolSettings('sow-home-maintenance-settings-v1', { sortByDue: true })
+  const [settings, setSettings] = useToolSettings('home-maintenance', { sortByDue: true })
 
   const persist = useCallback((next: Task[]) => {
     setTasks(next)

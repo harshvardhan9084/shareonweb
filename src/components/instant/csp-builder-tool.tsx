@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 type DirectiveKey = 'default-src' | 'script-src' | 'style-src' | 'img-src' | 'connect-src' | 'font-src' | 'object-src' | 'frame-ancestors'
 
 export function CspBuilderTool() {
-  const settings = useToolSettings('csp-builder-settings-v1', {
+  const [settings, setSettings] = useToolSettings('csp-builder', {
     defaultSrc: "'self'",
     scriptSrc: "'self'",
     styleSrc: "'self'",

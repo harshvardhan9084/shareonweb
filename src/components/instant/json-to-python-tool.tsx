@@ -50,7 +50,7 @@ export function JsonToPythonTool() {
   const [input, setInput] = useState('')
   const [result, setResult] = useState('')
   const [hasError, setHasError] = useState(false)
-  const settings = useToolSettings('sow-json-to-python-settings-v1', { indent: 4 })
+  const [settings, setSettings] = useToolSettings('json-to-python', { indent: 4 })
 
   const convert = useCallback(() => {
     const trimmed = input.trim()

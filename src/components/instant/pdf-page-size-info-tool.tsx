@@ -14,7 +14,7 @@ import { PDFDocument } from 'pdf-lib'
 export function PdfPageSizeInfoTool() {
   const [fileName, setFileName] = useState('')
   const [rows, setRows] = useState<Array<{ page: number; widthPt: number; heightPt: number; orientation: string }>>([])
-  const settings = useToolSettings('pdf-page-size-info-settings-v1', { unit: 'inches' as 'inches' | 'points' })
+  const [settings, setSettings] = useToolSettings('pdf-page-size-info', { unit: 'inches' as 'inches' | 'points' })
 
   const handleFile = useCallback(async (file: File) => {
     if (!file) return

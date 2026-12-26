@@ -26,7 +26,7 @@ const pert = (o: number, p: number) => (o + 4 * ((o + p) / 2) + p) / 6
 export function ProjectEstimateTool() {
   const [tasks, setTasks] = useState<Task[]>([{ id: 1, name: '', optimistic: '', pessimistic: '' }])
   const [buffer, setBuffer] = useState(15)
-  const settings = useToolSettings('project-estimate-settings-v1', { lastBuffer: 15 })
+  const [settings, setSettings] = useToolSettings('project-estimate', { lastBuffer: 15 })
 
   const updateTask = useCallback((id: number, key: keyof Task, value: string) => {
     setTasks(prev => prev.map(t => t.id === id ? { ...t, [key]: value } : t))

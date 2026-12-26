@@ -20,7 +20,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function GoldenRatioCalcTool() {
   const [base, setBase] = useState('100')
   const [mode, setMode] = useState<'multiply' | 'divide'>('multiply')
-  const settings = useToolSettings('sow-golden-ratio-settings-v1', {
+  const [settings, setSettings] = useToolSettings('golden-ratio', {
     decimals: 3,
   })
 

@@ -24,7 +24,7 @@ const PRESETS = [
 ]
 
 export function CropSafeZonesTool() {
-  const settings = useToolSettings('crop-safe-zones-settings-v1', {
+  const [settings, setSettings] = useToolSettings('crop-safe-zones', {
     width: 1920,
     height: 1080,
     titleSafe: 80,

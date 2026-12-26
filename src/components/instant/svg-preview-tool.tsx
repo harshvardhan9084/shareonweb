@@ -18,7 +18,7 @@ export function SvgPreviewTool() {
   const [zoom, setZoom] = useState(1)
   const [error, setError] = useState('')
   const previewRef = useRef<HTMLDivElement>(null)
-  const settings = useToolSettings('svg-preview-settings-v1', { fitOnLoad: true })
+  const [settings, setSettings] = useToolSettings('svg-preview', { fitOnLoad: true })
 
   const validateSvg = useCallback((code: string): boolean => {
     const trimmed = code.trim()

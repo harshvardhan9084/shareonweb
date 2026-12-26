@@ -44,7 +44,7 @@ const DRESS_SIZES = [
 ]
 
 export function ClothesSizeConvertTool() {
-  const settings = useToolSettings('clothes-size-convert-settings-v1', {
+  const [settings, setSettings] = useToolSettings('clothes-size-convert', {
     garment: 'top',
     standard: 'us',
     size: '',

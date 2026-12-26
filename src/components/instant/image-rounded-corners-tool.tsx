@@ -17,7 +17,7 @@ export function ImageRoundedCornersTool() {
   const [source, setSource] = useState<string | null>(null)
   const [radius, setRadius] = useState(20)
   const [preview, setPreview] = useState<string | null>(null)
-  const settings = useToolSettings('image-rounded-corners-settings-v1', { radius: 20 })
+  const [settings, setSettings] = useToolSettings('image-rounded-corners', { radius: 20 })
 
   useEffect(() => {
     setRadius(settings.radius)
@@ -64,7 +64,7 @@ export function ImageRoundedCornersTool() {
       const url = canvas.toDataURL('image/png')
       setPreview(url)
       const blob = await (await fetch(url)).blob()
-      settings.set({ radius })
+      setSettings({ radius })
       downloadBlob(blob, safeFilename('rounded-corners.png'))
     }
     img.onerror = () => toast.error('That image could not be loaded.')

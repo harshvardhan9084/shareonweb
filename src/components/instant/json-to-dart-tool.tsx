@@ -114,7 +114,7 @@ function renderDart(classes: ClassDef[]): string {
     lines.push('  });')
     lines.push('')
     lines.push(`  factory ${cls.name}.fromJson(Map<String, dynamic> json) {`)
-    lines.push('    return 'cls.name}(')
+    lines.push(`    return ${cls.name}(`)
     for (const f of cls.fields) {
       if (f.isList) {
         const item = f.itemType ?? 'dynamic'
@@ -160,7 +160,7 @@ export function JsonToDartTool() {
   const [json, setJson] = useState('')
   const [rootName, setRootName] = useState('MyModel')
   const [result, setResult] = useState('')
-  const settings = useToolSettings('json-to-dart-settings-v1', { rootClass: 'MyModel' })
+  const [settings, setSettings] = useToolSettings('json-to-dart', { rootClass: 'MyModel' })
 
   const run = useCallback(() => {
     if (!json.trim()) {

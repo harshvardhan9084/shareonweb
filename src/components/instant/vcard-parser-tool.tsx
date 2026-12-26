@@ -88,7 +88,7 @@ function contactsToCSV(rows: ContactRow[]): string {
 export function VcardParserTool() {
   const [rows, setRows] = useState<ContactRow[]>([])
   const [fileName, setFileName] = useState('')
-  const settings = useToolSettings('vcard-parser-settings-v1', { lastFileName: '' })
+  const [settings, setSettings] = useToolSettings('vcard-parser', { lastFileName: '' })
 
   const handleFile = useCallback((file: File) => {
     if (!file.name.toLowerCase().endsWith('.vcf')) {

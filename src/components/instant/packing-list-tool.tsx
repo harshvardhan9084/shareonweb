@@ -44,7 +44,7 @@ export function PackingListTool() {
   const [customItem, setCustomItem] = useState('')
   const [items, setItems] = useState<string[]>(() => buildBaseList('weekend', 3))
   const [checked, setChecked] = useState<Set<number>>(new Set())
-  const settings = useToolSettings('packing-list-settings-v1', { lastType: 'weekend', lastDays: 3 })
+  const [settings, setSettings] = useToolSettings('packing-list', { lastType: 'weekend', lastDays: 3 })
 
   const regenerate = useCallback((type: string, d: number) => {
     const list = buildBaseList(type, d)

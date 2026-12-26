@@ -16,7 +16,7 @@ import { PrivacyStrip } from '@/components/instant/instant-kit'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function PomodoroTimerTool() {
-  const [settings, setSettings] = useToolSettings('pomodoro-timer-settings-v1', {
+  const [settings, setSettings] = useToolSettings('pomodoro-timer', {
     focusMin: 25,
     breakMin: 5,
   })

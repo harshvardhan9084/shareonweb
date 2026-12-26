@@ -20,7 +20,7 @@ export function TextRandomPickerTool() {
   const [count, setCount] = useState(1)
   const [result, setResult] = useState<string[]>([])
 
-  const settings = useToolSettings('text-random-picker-settings-v1', {
+  const [settings, setSettings] = useToolSettings('text-random-picker', {
     count: 1,
   })
 

@@ -17,7 +17,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 type Entry = { id: number; word: string; meaning: string; example: string }
 
 export function VocabListTool() {
-  const settings = useToolSettings('vocab-list-settings-v1', { entries: [] as Entry[] })
+  const [settings, setSettings] = useToolSettings('vocab-list', { entries: [] as Entry[] })
   const entries: Entry[] = settings.entries
   const [word, setWord] = useState('')
   const [meaning, setMeaning] = useState('')
@@ -28,7 +28,7 @@ export function VocabListTool() {
   const [editExample, setEditExample] = useState('')
 
   const persist = useCallback((next: Entry[]) => {
-    settings.set({ entries: next })
+    setSettings({ entries: next })
   }, [settings])
 
   const addEntry = useCallback(() => {

@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip, TwoStepClear } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type Lang = 'js' | 'json' | 'python' | 'sql'
@@ -58,14 +59,14 @@ export function StringEscaperTool() {
   const [value, setValue] = useState('')
   const [lang, setLang] = useState<Lang>('js')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('sow-string-escaper-settings-v1', { lastLang: 'js' as Lang })
+  const [settings, setSettings] = useToolSettings('string-escaper', { lastLang: 'js' as Lang })
 
   const result = useMemo(() => escapeForLang(value, lang), [value, lang])
 
   const handleLangChange = useCallback((next: string) => {
     const l = next as Lang
     setLang(l)
-    settings.set({ lastLang: l })
+    setSettings({ lastLang: l })
   }, [settings])
 
   const handleCopy = useCallback(async () => {

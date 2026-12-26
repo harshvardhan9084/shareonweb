@@ -20,7 +20,7 @@ export function SaturationTuneTool() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const originalRef = useRef<HTMLImageElement | null>(null)
   const { pick } = useFilePick()
-  const settings = useToolSettings('saturation-tune-settings-v1', { amount: 0 })
+  const [settings, setSettings] = useToolSettings('saturation-tune', { amount: 0 })
   const [amount, setAmount] = useState(settings.amount)
 
   const process = useCallback((img: HTMLImageElement, saturation: number) => {
@@ -89,7 +89,7 @@ export function SaturationTuneTool() {
   const handleSlider = useCallback((value: number[]) => {
     const v = value[0] ?? 0
     setAmount(v)
-    settings.set({ amount: v })
+    setSettings({ amount: v })
     if (originalRef.current) process(originalRef.current, v)
   }, [process, settings])
 

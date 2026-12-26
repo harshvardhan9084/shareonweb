@@ -14,7 +14,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function OtpUrlBuilderTool() {
-  const settings = useToolSettings('otp-url-builder-settings-v1', {
+  const [settings, setSettings] = useToolSettings('otp-url-builder', {
     issuer: 'Example Corp',
     account: 'user@example.com',
     secret: 'JBSWY3DPEHPK3PXP',
@@ -48,7 +48,7 @@ export function OtpUrlBuilderTool() {
   }, [issuer, account, secret, algorithm, digits, period])
 
   const persist = useCallback(() => {
-    settings.set({ issuer, account, secret, algorithm, digits, period })
+    setSettings({ issuer, account, secret, algorithm, digits, period })
   }, [settings, issuer, account, secret, algorithm, digits, period])
 
   const handleCopy = useCallback(() => {

@@ -17,7 +17,7 @@ export function SleepCycleCalcTool() {
   const [wakeTime, setWakeTime] = useState('07:00')
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null)
 
-  const settings = useToolSettings('sleep-cycle-calc-settings-v1', {
+  const [settings, setSettings] = useToolSettings('sleep-cycle-calc', {
     fallAsleep: 15,
     cycles: 5,
   })
@@ -91,7 +91,7 @@ export function SleepCycleCalcTool() {
             max={60}
             step={5}
             value={settings.fallAsleep}
-            onChange={(e) => settings.set({ fallAsleep: Number(e.target.value) })}
+            onChange={(e) => setSettings({ fallAsleep: Number(e.target.value) })}
             className="min-h-11 flex-1"
           />
           <span className="w-12 text-right text-sm tabular-nums">{settings.fallAsleep}m</span>
@@ -103,7 +103,7 @@ export function SleepCycleCalcTool() {
         <Select
           id="cycles"
           value={String(settings.cycles)}
-          onValueChange={(v) => settings.set({ cycles: Number(v) })}
+          onValueChange={(v) => setSettings({ cycles: Number(v) })}
           className="min-h-11"
         >
           <option value="4">4 cycles (6 hrs)</option>

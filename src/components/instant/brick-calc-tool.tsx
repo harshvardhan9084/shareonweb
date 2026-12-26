@@ -37,7 +37,7 @@ export function BrickCalcTool() {
   const [openingCount, setOpeningCount] = useState('0')
   const [wastage, setWastage] = useState(10)
 
-  const settings = useToolSettings('brick-calc-settings-v1', { preset: '0', joint: '0.01', wastage: 10 })
+  const [settings, setSettings] = useToolSettings('brick-calc', { preset: '0', joint: '0.01', wastage: 10 })
 
   const brick = useMemo(() => {
     const idx = Number(brickPreset)

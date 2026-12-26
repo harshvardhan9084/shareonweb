@@ -14,7 +14,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function TextCleanerTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('text-cleaner-settings-v1', {
+  const [settings, setSettings] = useToolSettings('text-cleaner', {
     fixLines: true,
     extraSpaces: true,
     dashes: true,
@@ -106,27 +106,27 @@ export function TextCleanerTool() {
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex items-center justify-between gap-2">
           <Label htmlFor="fix-lines" className="cursor-pointer">Fix broken lines</Label>
-          <Switch id="fix-lines" checked={settings.fixLines} onCheckedChange={(v) => settings.set({ fixLines: v })} />
+          <Switch id="fix-lines" checked={settings.fixLines} onCheckedChange={(v) => setSettings({ fixLines: v })} />
         </div>
         <div className="flex items-center justify-between gap-2">
           <Label htmlFor="extra-spaces" className="cursor-pointer">Collapse extra spaces</Label>
-          <Switch id="extra-spaces" checked={settings.extraSpaces} onCheckedChange={(v) => settings.set({ extraSpaces: v })} />
+          <Switch id="extra-spaces" checked={settings.extraSpaces} onCheckedChange={(v) => setSettings({ extraSpaces: v })} />
         </div>
         <div className="flex items-center justify-between gap-2">
           <Label htmlFor="dashes" className="cursor-pointer">Normalize dashes</Label>
-          <Switch id="dashes" checked={settings.dashes} onCheckedChange={(v) => settings.set({ dashes: v })} />
+          <Switch id="dashes" checked={settings.dashes} onCheckedChange={(v) => setSettings({ dashes: v })} />
         </div>
         <div className="flex items-center justify-between gap-2">
           <Label htmlFor="quotes" className="cursor-pointer">Straighten quotes</Label>
-          <Switch id="quotes" checked={settings.quotes} onCheckedChange={(v) => settings.set({ quotes: v })} />
+          <Switch id="quotes" checked={settings.quotes} onCheckedChange={(v) => setSettings({ quotes: v })} />
         </div>
         <div className="flex items-center justify-between gap-2">
           <Label htmlFor="invisible" className="cursor-pointer">Strip invisible junk</Label>
-          <Switch id="invisible" checked={settings.invisible} onCheckedChange={(v) => settings.set({ invisible: v })} />
+          <Switch id="invisible" checked={settings.invisible} onCheckedChange={(v) => setSettings({ invisible: v })} />
         </div>
         <div className="flex items-center justify-between gap-2">
           <Label htmlFor="trim-lines" className="cursor-pointer">Trim blank lines</Label>
-          <Switch id="trim-lines" checked={settings.trimLines} onCheckedChange={(v) => settings.set({ trimLines: v })} />
+          <Switch id="trim-lines" checked={settings.trimLines} onCheckedChange={(v) => setSettings({ trimLines: v })} />
         </div>
       </div>
 

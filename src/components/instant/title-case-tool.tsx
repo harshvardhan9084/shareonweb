@@ -85,7 +85,7 @@ export function TitleCaseTool() {
   const [fileName, setFileName] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
 
-  const settings = useToolSettings('sow-title-case-settings-v1', {
+  const [settings, setSettings] = useToolSettings('title-case', {
     preserveAllCaps: true,
   })
 

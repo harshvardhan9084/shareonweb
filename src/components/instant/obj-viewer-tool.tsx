@@ -57,7 +57,7 @@ export function ObjViewerTool() {
   const [text, setText] = useState('')
   const [speed, setSpeed] = useState(1)
   const [paused, setPaused] = useState(false)
-  const settings = useToolSettings('sow-obj-viewer-settings-v1', { speed: 1 })
+  const [settings, setSettings] = useToolSettings('obj-viewer', { speed: 1 })
 
   const draw = useCallback(() => {
     const canvas = canvasRef.current

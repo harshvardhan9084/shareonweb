@@ -47,7 +47,7 @@ function parseDimension(value: string): number {
 }
 
 export function ResolutionCompareTool() {
-  const settings = useToolSettings('sow-resolution-compare-settings-v1', {
+  const [settings, setSettings] = useToolSettings('resolution-compare', {
     presetA: '1080p',
     presetB: '4K UHD',
     customA: false,

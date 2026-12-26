@@ -26,7 +26,7 @@ const DIVISIONS = [
 export function DelayTimeCalcTool() {
   const [bpm, setBpm] = useState('120')
   const [division, setDivision] = useState('0.5')
-  const settings = useToolSettings('delay-time-calc-settings-v1', { noteDiv: '0.5' })
+  const [settings, setSettings] = useToolSettings('delay-time-calc', { noteDiv: '0.5' })
 
   const bpmNum = parseFloat(bpm)
   const isValid = Number.isFinite(bpmNum) && bpmNum > 0 && bpmNum < 400
@@ -50,7 +50,7 @@ export function DelayTimeCalcTool() {
 
   const handleDivisionChange = useCallback((value: string) => {
     setDivision(value)
-    settings.set({ noteDiv: value })
+    setSettings({ noteDiv: value })
   }, [settings])
 
   const handleCopy = useCallback(() => {

@@ -27,7 +27,7 @@ export function ScreenSizePreviewTool() {
   const [customWidth, setCustomWidth] = useState(390)
   const [customHeight, setCustomHeight] = useState(844)
   const [scale, setScale] = useState(0.5)
-  const settings = useToolSettings('screen-size-preview-settings-v1', { lastPreset: PRESESETS[0].name })
+  const [settings, setSettings] = useToolSettings('screen-size-preview', { lastPreset: PRESESETS[0].name })
 
   const activePreset = useMemo(() => PRESETS.find((p) => p.name === preset) || PRESETS[0], [preset])
   const width = preset === 'Custom' ? Math.max(1, customWidth) : activePreset.width

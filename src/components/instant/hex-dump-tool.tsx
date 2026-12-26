@@ -21,7 +21,7 @@ export function HexDumpTool() {
   const [copied, setCopied] = useState(false)
   const [runId, setRunId] = useState(0)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const settings = useToolSettings('hex-dump-settings-v1', { uppercase: false })
+  const [settings, setSettings] = useToolSettings('hex-dump', { uppercase: false })
 
   const buildDump = useCallback((bytes: Uint8Array) => {
     const lines: string[] = []

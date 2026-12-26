@@ -22,7 +22,7 @@ function parseMac(raw: string): string[] | null {
 
 export function MacFormatterTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('mac-formatter-settings-v1', { upper: false })
+  const [settings, setSettings] = useToolSettings('mac-formatter', { upper: false })
 
   const octets = useMemo(() => parseMac(value), [value])
 
@@ -87,7 +87,7 @@ export function MacFormatterTool() {
         <Switch
           id="upper-toggle"
           checked={settings.upper}
-          onCheckedChange={(v) => settings.set({ upper: v })}
+          onCheckedChange={(v) => setSettings({ upper: v })}
         />
         <Label htmlFor="upper-toggle" className="text-sm">Uppercase output</Label>
       </div>

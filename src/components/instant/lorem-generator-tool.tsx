@@ -57,7 +57,7 @@ function listCount(n: number): string {
 }
 
 export function LoremGeneratorTool() {
-  const settings = useToolSettings('lorem-generator-settings-v1', {
+  const [settings, setSettings] = useToolSettings('lorem-generator', {
     type: 'paragraphs',
     count: 3,
   })

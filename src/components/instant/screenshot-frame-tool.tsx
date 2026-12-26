@@ -26,7 +26,7 @@ export function ScreenshotFrameTool() {
   const [fileName, setFileName] = useState('')
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
-  const settings = useToolSettings('screenshot-frame-settings-v1', {
+  const [settings, setSettings] = useToolSettings('screenshot-frame', {
     style: 'browser' as FrameStyle,
     color: '#1e293b',
     padding: 40,
@@ -162,7 +162,7 @@ export function ScreenshotFrameTool() {
           <Button
             variant={settings.style === 'browser' ? 'default' : 'outline'}
             className="min-h-11 flex-1 sm:flex-none"
-            onClick={() => settings.set('style', 'browser')}
+            onClick={() => setSettings('style', 'browser')}
           >
             <Monitor className="mr-2 h-4 w-4" />
             Browser
@@ -170,7 +170,7 @@ export function ScreenshotFrameTool() {
           <Button
             variant={settings.style === 'phone' ? 'default' : 'outline'}
             className="min-h-11 flex-1 sm:flex-none"
-            onClick={() => settings.set('style', 'phone')}
+            onClick={() => setSettings('style', 'phone')}
           >
             <Smartphone className="mr-2 h-4 w-4" />
             Phone
@@ -185,7 +185,7 @@ export function ScreenshotFrameTool() {
             id="frame-color"
             type="color"
             value={settings.color}
-            onChange={(e) => settings.set('color', e.target.value)}
+            onChange={(e) => setSettings('color', e.target.value)}
             className="min-h-11 h-11 p-1"
           />
         </div>
@@ -195,7 +195,7 @@ export function ScreenshotFrameTool() {
             id="bg-color"
             type="color"
             value={settings.background}
-            onChange={(e) => settings.set('background', e.target.value)}
+            onChange={(e) => setSettings('background', e.target.value)}
             className="min-h-11 h-11 p-1"
           />
         </div>
@@ -210,7 +210,7 @@ export function ScreenshotFrameTool() {
           max="120"
           step="4"
           value={settings.padding}
-          onChange={(e) => settings.set('padding', Number(e.target.value))}
+          onChange={(e) => setSettings('padding', Number(e.target.value))}
           className="min-h-11"
         />
       </div>

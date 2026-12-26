@@ -13,7 +13,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function FileSizeEstimateTool() {
-  const settings = useToolSettings('sow-file-size-estimate-settings-v1', {
+  const [settings, setSettings] = useToolSettings('file-size-estimate', {
     bitrate: '10',
     minutes: '5',
     seconds: '0',

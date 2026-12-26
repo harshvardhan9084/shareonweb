@@ -20,7 +20,7 @@ interface FaqItem {
 }
 
 export function FaqBuilderTool() {
-  const settings = useToolSettings('faq-builder-settings-v1', {
+  const [settings, setSettings] = useToolSettings('faq-builder', {
     headingStyle: 'h2',
   })
 
@@ -111,7 +111,7 @@ export function FaqBuilderTool() {
         </Button>
         <Select
           value={settings.headingStyle}
-          onValueChange={(v: string) => settings.set({ headingStyle: v })}
+          onValueChange={(v: string) => setSettings({ headingStyle: v })}
         >
           <SelectTrigger className="min-h-11 sm:w-44">
             <SelectValue placeholder="Heading style" />

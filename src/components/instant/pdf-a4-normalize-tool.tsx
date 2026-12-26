@@ -16,7 +16,7 @@ import { PDFDocument } from 'pdf-lib'
 export function PdfA4NormalizeTool() {
   const [file, setFile] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
-  const settings = useToolSettings('pdf-a4-normalize-settings-v1', { forceAll: false })
+  const [settings, setSettings] = useToolSettings('pdf-a4-normalize', { forceAll: false })
 
   const A4 = { width: 595.28, height: 841.89 }
 
@@ -108,7 +108,7 @@ export function PdfA4NormalizeTool() {
         <Switch
           id="force-all"
           checked={settings.forceAll}
-          onCheckedChange={(v) => settings.set(v)}
+          onCheckedChange={(v) => setSettings(v)}
           className="min-h-11 min-w-11"
         />
       </div>

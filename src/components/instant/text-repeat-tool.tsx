@@ -23,7 +23,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function TextRepeatTool() {
   const [text, setText] = useState('')
   const [count, setCount] = useState(5)
-  const settings = useToolSettings('text-repeat-settings-v1', {
+  const [settings, setSettings] = useToolSettings('text-repeat', {
     numbered: true,
     startAtZero: false,
   })
@@ -99,7 +99,7 @@ export function TextRepeatTool() {
           <div className="flex items-center gap-2 pt-1">
             <Switch
               checked={settings.numbered}
-              onCheckedChange={(v) => settings.set({ numbered: v })}
+              onCheckedChange={(v) => setSettings({ numbered: v })}
               aria-label="Toggle line numbering"
             />
             <span className="text-sm text-muted-foreground">Add numbers</span>
@@ -110,7 +110,7 @@ export function TextRepeatTool() {
           <Label htmlFor="start-at">Start at</Label>
           <Select
             value={settings.startAtZero ? '0' : '1'}
-            onValueChange={(v) => settings.set({ startAtZero: v === '0' })}
+            onValueChange={(v) => setSettings({ startAtZero: v === '0' })}
           >
             <SelectTrigger id="start-at" className="min-h-11">
               <SelectValue />

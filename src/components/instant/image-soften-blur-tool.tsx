@@ -25,7 +25,7 @@ export function ImageSoftenBlurTool() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const originalImageRef = useRef<HTMLImageElement | null>(null)
 
-  const settings = useToolSettings('sow-image-soften-blur-settings-v1', {
+  const [settings, setSettings] = useToolSettings('image-soften-blur', {
     radius: 6,
     format: 'png',
   })

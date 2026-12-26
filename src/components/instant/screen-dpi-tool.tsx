@@ -38,7 +38,7 @@ export function ScreenDpiTool() {
   const [height, setHeight] = useState('1080')
   const [diagonal, setDiagonal] = useState('27')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('screen-dpi-settings-v1', { decimals: 2 })
+  const [settings, setSettings] = useToolSettings('screen-dpi', { decimals: 2 })
 
   const widthNum = Number(width)
   const heightNum = Number(height)

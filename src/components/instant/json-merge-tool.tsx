@@ -49,7 +49,7 @@ export function JsonMergeTool() {
   const [left, setLeft] = useState('')
   const [right, setRight] = useState('')
   const [result, setResult] = useState('')
-  const settings = useToolSettings('sow-json-merge-settings-v1', { strategy: 'second' as MergeStrategy })
+  const [settings, setSettings] = useToolSettings('json-merge', { strategy: 'second' as MergeStrategy })
 
   const run = useCallback(() => {
     try {
@@ -66,7 +66,7 @@ export function JsonMergeTool() {
   }, [left, right, settings.strategy])
 
   const handleStrategyChange = useCallback((v: string) => {
-    settings.set({ strategy: v as MergeStrategy })
+    setSettings({ strategy: v as MergeStrategy })
     if (left && right) run()
   }, [settings, left, right, run])
 

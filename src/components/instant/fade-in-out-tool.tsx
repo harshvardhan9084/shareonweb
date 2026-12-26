@@ -17,7 +17,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function FadeInOutTool() {
   const [audioBuffer, setAudioBuffer] = useState<AudioBuffer | null>(null)
   const [fileName, setFileName] = useState('')
-  const settings = useToolSettings('sow-fade-in-out-settings-v1', { fadeIn: 1.0, fadeOut: 1.5 })
+  const [settings, setSettings] = useToolSettings('fade-in-out', { fadeIn: 1.0, fadeOut: 1.5 })
 
   const handleFile = useCallback(async (file: File) => {
     try {
@@ -174,7 +174,7 @@ export function FadeInOutTool() {
                 max={5}
                 step={0.1}
                 value={[settings.fadeIn]}
-                onValueChange={(v) => settings.set({ fadeIn: v[0] })}
+                onValueChange={(v) => setSettings({ fadeIn: v[0] })}
                 className="min-h-11"
               />
             </div>
@@ -186,7 +186,7 @@ export function FadeInOutTool() {
                 max={5}
                 step={0.1}
                 value={[settings.fadeOut]}
-                onValueChange={(v) => settings.set({ fadeOut: v[0] })}
+                onValueChange={(v) => setSettings({ fadeOut: v[0] })}
                 className="min-h-11"
               />
             </div>

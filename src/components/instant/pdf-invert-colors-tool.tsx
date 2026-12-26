@@ -17,7 +17,7 @@ export function PdfInvertColorsTool() {
   const [file, setFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const settings = useToolSettings('pdf-invert-colors-settings-v1', { quality: 'medium' })
+  const [settings, setSettings] = useToolSettings('pdf-invert-colors', { quality: 'medium' })
 
   const handleFile = useCallback((f: File) => {
     if (!f.name.toLowerCase().endsWith('.pdf')) {
@@ -88,7 +88,7 @@ export function PdfInvertColorsTool() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2">
             <Label htmlFor="quality">Quality</Label>
-            <Select value={settings.quality} onValueChange={(v) => settings.set({ quality: v })}>
+            <Select value={settings.quality} onValueChange={(v) => setSettings({ quality: v })}>
               <SelectTrigger id="quality" className="min-h-11 w-full sm:w-40">
                 <SelectValue placeholder="Quality" />
               </SelectTrigger>

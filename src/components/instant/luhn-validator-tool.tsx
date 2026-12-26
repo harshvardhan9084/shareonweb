@@ -15,7 +15,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function LuhnValidatorTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('sow-luhn-validator-settings-v1', { live: true })
+  const [settings, setSettings] = useToolSettings('luhn-validator', { live: true })
 
   const luhnCheck = useCallback((raw: string): { valid: boolean; sum: number; checkDigit: number } => {
     const digits = raw.replace(/[\s-]/g, '')

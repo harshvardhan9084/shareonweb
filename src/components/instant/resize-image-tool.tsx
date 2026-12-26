@@ -32,7 +32,7 @@ export function ResizeImageTool() {
   const [resultSize, setResultSize] = useState(0)
   const [resultDims, setResultDims] = useState({ w: 0, h: 0 })
 
-  const settings = useToolSettings('resize-image-settings-v1', {
+  const [settings, setSettings] = useToolSettings('resize-image', {
     lockRatio: true,
     format: 'image/jpeg' as 'image/jpeg' | 'image/png',
   })
@@ -219,12 +219,12 @@ export function ResizeImageTool() {
               <Switch
                 id="lock"
                 checked={settings.lockRatio}
-                onCheckedChange={(v) => settings.set({ lockRatio: v })}
+                onCheckedChange={(v) => setSettings({ lockRatio: v })}
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="format">Output format</Label>
-              <Select value={settings.format} onValueChange={(v) => settings.set({ format: v as 'image/jpeg' | 'image/png' })}>
+              <Select value={settings.format} onValueChange={(v) => setSettings({ format: v as 'image/jpeg' | 'image/png' })}>
                 <SelectTrigger id="format" className="min-h-11">
                   <SelectValue />
                 </SelectTrigger>

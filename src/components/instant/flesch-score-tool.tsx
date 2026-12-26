@@ -50,7 +50,7 @@ function interpretScore(score: number): string {
 
 export function FleschScoreTool() {
   const [text, setText] = useState('')
-  const settings = useToolSettings('flesch-score-settings-v1', { live: true })
+  const [settings, setSettings] = useToolSettings('flesch-score', { live: true })
 
   const result = useMemo(() => analyzeText(text), [text])
   const hasText = text.trim().length > 0

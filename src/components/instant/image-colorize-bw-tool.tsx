@@ -27,7 +27,7 @@ export function ImageColorizeBwTool() {
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const [layers, setLayers] = useState<ColorLayer[]>(defaultLayers)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const settings = useToolSettings('sow-image-colorize-bw-settings-v1', { layers: defaultLayers() })
+  const [settings, setSettings] = useToolSettings('image-colorize-bw', { layers: defaultLayers() })
 
   const applyLayers = useCallback((img: HTMLImageElement, layerSet: ColorLayer[]) => {
     const canvas = canvasRef.current

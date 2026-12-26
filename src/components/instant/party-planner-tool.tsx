@@ -19,7 +19,7 @@ interface FoodItem { id: number; name: string; qty: number; cost: number }
 interface Task { id: number; title: string; done: boolean }
 
 export function PartyPlannerTool() {
-  const settings = useToolSettings('party-planner-settings-v1', { eventName: 'My Party' })
+  const [settings, setSettings] = useToolSettings('party-planner', { eventName: 'My Party' })
   const [guests, setGuests] = useState<Guest[]>([])
   const [guestName, setGuestName] = useState('')
   const [budget, setBudget] = useState<BudgetItem[]>([])
@@ -110,7 +110,7 @@ export function PartyPlannerTool() {
       <PrivacyStrip detail="Everything runs in this tab. Nothing is sent anywhere." />
       <div className="space-y-2">
         <Label htmlFor="event-name">Event name</Label>
-        <Input id="event-name" value={settings.eventName} onChange={(e) => settings.set({ eventName: e.target.value })} className="min-h-11" />
+        <Input id="event-name" value={settings.eventName} onChange={(e) => setSettings({ eventName: e.target.value })} className="min-h-11" />
       </div>
       <div className="flex flex-wrap gap-2">
         {tabs.map((t) => (

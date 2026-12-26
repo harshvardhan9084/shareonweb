@@ -29,7 +29,7 @@ interface LineStatsResult {
 export function LineStatsTool() {
   const [text, setText] = useState('')
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
-  const settings = useToolSettings('line-stats-settings-v1', {
+  const [settings, setSettings] = useToolSettings('line-stats', {
     includeEmpty: true,
   })
 

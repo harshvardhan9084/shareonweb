@@ -66,7 +66,7 @@ export function EnvFileEditorTool() {
   const [input, setInput] = useState('')
   const [compare, setCompare] = useState('')
   const [result, setResult] = useState('')
-  const settings = useToolSettings('env-file-editor-settings-v1', { align: true, mask: true })
+  const [settings, setSettings] = useToolSettings('env-file-editor', { align: true, mask: true })
 
   const run = useCallback(() => {
     const lines = parseEnv(input)
@@ -138,11 +138,11 @@ export function EnvFileEditorTool() {
       </Tabs>
       <div className="flex flex-wrap items-center gap-4">
         <label className="flex items-center gap-2 text-sm">
-          <Switch checked={settings.align} onCheckedChange={(v) => settings.set('align', v)} />
+          <Switch checked={settings.align} onCheckedChange={(v) => setSettings('align', v)} />
           Align equals signs
         </label>
         <label className="flex items-center gap-2 text-sm">
-          <Switch checked={settings.mask} onCheckedChange={(v) => settings.set('mask', v)} />
+          <Switch checked={settings.mask} onCheckedChange={(v) => setSettings('mask', v)} />
           Mask values in preview
         </label>
       </div>

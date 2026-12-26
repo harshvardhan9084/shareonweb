@@ -19,7 +19,7 @@ export function BarcodeGeneratorTool() {
   const [value, setValue] = useState('')
   const [format, setFormat] = useState('code128')
   const [canvasRef, setCanvasRef] = useState<HTMLCanvasElement | null>(null)
-  const settings = useToolSettings('sow-barcode-generator-settings-v1', { height: 80, showText: true })
+  const [settings, setSettings] = useToolSettings('barcode-generator', { height: 80, showText: true })
 
   const drawCode128 = useCallback((ctx: CanvasRenderingContext2D, text: string, height: number) => {
     const patterns: Record<string, string> = {

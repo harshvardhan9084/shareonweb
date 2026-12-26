@@ -25,7 +25,7 @@ export function StereoTestTool() {
   const panTimerRef = useRef<number | null>(null)
   const panPosRef = useRef(-1)
 
-  const settings = useToolSettings('sow-stereo-test-settings-v1', { volume: 50 })
+  const [settings, setSettings] = useToolSettings('stereo-test', { volume: 50 })
 
   const stop = useCallback(() => {
     if (panTimerRef.current !== null) {

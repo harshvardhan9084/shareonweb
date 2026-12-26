@@ -68,7 +68,7 @@ function zalgofy(input: string, above: number, below: number, inside: number): s
 export function ZalgoTextTool() {
   const [value, setValue] = useState('')
   const [result, setResult] = useState('')
-  const settings = useToolSettings('zalgo-text-settings-v1', { above: 5, below: 5, inside: 2 })
+  const [settings, setSettings] = useToolSettings('zalgo-text', { above: 5, below: 5, inside: 2 })
 
   const handleGenerate = useCallback(() => {
     if (!value.trim()) {
@@ -124,7 +124,7 @@ export function ZalgoTextTool() {
             max={12}
             step={1}
             value={[settings.above]}
-            onValueChange={(v) => settings.set({ ...settings, above: v[0] })}
+            onValueChange={(v) => setSettings({ ...settings, above: v[0] })}
             className="min-h-11"
           />
         </div>
@@ -136,7 +136,7 @@ export function ZalgoTextTool() {
             max={12}
             step={1}
             value={[settings.below]}
-            onValueChange={(v) => settings.set({ ...settings, below: v[0] })}
+            onValueChange={(v) => setSettings({ ...settings, below: v[0] })}
             className="min-h-11"
           />
         </div>
@@ -148,7 +148,7 @@ export function ZalgoTextTool() {
             max={6}
             step={1}
             value={[settings.inside]}
-            onValueChange={(v) => settings.set({ ...settings, inside: v[0] })}
+            onValueChange={(v) => setSettings({ ...settings, inside: v[0] })}
             className="min-h-11"
           />
         </div>

@@ -29,7 +29,7 @@ type Photo = {
 export function MosaicPhotoGridTool() {
   const [photos, setPhotos] = useState<Photo[]>([])
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const settings = useToolSettings('mosaic-photo-grid-settings-v1', {
+  const [settings, setSettings] = useToolSettings('mosaic-photo-grid', {
     columns: 4,
     gap: 4,
   })
@@ -160,7 +160,7 @@ export function MosaicPhotoGridTool() {
             min={2}
             max={12}
             step={1}
-            onValueChange={(v) => settings.set({ columns: v[0] })}
+            onValueChange={(v) => setSettings({ columns: v[0] })}
             className="min-h-11"
           />
           <div className="flex items-center justify-between">
@@ -171,7 +171,7 @@ export function MosaicPhotoGridTool() {
             min={0}
             max={20}
             step={1}
-            onValueChange={(v) => settings.set({ gap: v[0] })}
+            onValueChange={(v) => setSettings({ gap: v[0] })}
             className="min-h-11"
           />
         </div>

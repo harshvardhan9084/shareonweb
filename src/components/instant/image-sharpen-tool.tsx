@@ -17,7 +17,7 @@ export function ImageSharpenTool() {
   const srcRef = useRef<HTMLCanvasElement | null>(null)
   const [hasImage, setHasImage] = useState(false)
   const [fileName, setFileName] = useState('')
-  const settings = useToolSettings('image-sharpen-settings-v1', { strength: 40 })
+  const [settings, setSettings] = useToolSettings('image-sharpen', { strength: 40 })
 
   const pickFile = useFilePick(async (file: File) => {
     const img = new Image()
@@ -71,7 +71,7 @@ export function ImageSharpenTool() {
 
   const onStrengthChange = useCallback((value: number[]) => {
     const strength = value[0] ?? 0
-    settings.set({ strength })
+    setSettings({ strength })
     if (srcRef.current) applySharpen(srcRef.current, strength)
   }, [settings, applySharpen])
 

@@ -19,7 +19,7 @@ export function PolaroidFrameTool() {
   const [bgColor, setBgColor] = useState('#ffffff')
   const [previewUrl, setPreviewUrl] = useState('')
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const settings = useToolSettings('polaroid-frame-settings-v1', { bgColor: '#ffffff' })
+  const [settings, setSettings] = useToolSettings('polaroid-frame', { bgColor: '#ffffff' })
 
   const drawPolaroid = useCallback((img: HTMLImageElement, cap: string, bg: string) => {
     const canvas = canvasRef.current

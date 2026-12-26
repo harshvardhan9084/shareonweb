@@ -28,7 +28,7 @@ const NGNX_PATTERN = /^(\S+) \S+ \S+ \[([^\]]+)\] "(?:GET|POST|PUT|DELETE|HEAD|O
 export function NginxLogParseTool() {
   const [logs, setLogs] = useState('')
   const [fileContent, setFileContent] = useState('')
-  const settings = useToolSettings('nginx-log-parse-settings-v1', { topN: 10 })
+  const [settings, setSettings] = useToolSettings('nginx-log-parse', { topN: 10 })
 
   const parseLogs = useCallback((text: string): LogStats => {
     const stats: LogStats = { total: 0, statuses: {}, paths: {}, ips: {}, times: [] }

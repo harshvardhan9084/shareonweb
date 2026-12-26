@@ -18,7 +18,7 @@ export function HistogramViewerTool() {
   const [imageName, setImageName] = useState('')
   const [stats, setStats] = useState<{ pixels: number; range: number } | null>(null)
   const [histData, setHistData] = useState<{ r: number[]; g: number[]; b: number[]; l: number[] } | null>(null)
-  const settings = useToolSettings('histogram-viewer-settings-v1', { bins: 256 })
+  const [settings, setSettings] = useToolSettings('histogram-viewer', { bins: 256 })
 
   const drawHistograms = useCallback((img: HTMLImageElement) => {
     const canvas = canvasRef.current

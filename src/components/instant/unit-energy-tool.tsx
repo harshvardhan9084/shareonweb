@@ -38,7 +38,7 @@ function formatValue(v: number): string {
 export function UnitEnergyTool() {
   const [value, setValue] = useState('')
   const [fromUnit, setFromUnit] = useState<UnitId>('j')
-  const settings = useToolSettings('sow-unit-energy-settings-v1', {
+  const [settings, setSettings] = useToolSettings('unit-energy', {
     fromUnit: 'j' as UnitId,
   })
 
@@ -61,7 +61,7 @@ export function UnitEnergyTool() {
     (next: string) => {
       const id = next as UnitId
       setFromUnit(id)
-      settings.set({ ...settings, fromUnit: id })
+      setSettings({ ...settings, fromUnit: id })
     },
     [settings],
   )

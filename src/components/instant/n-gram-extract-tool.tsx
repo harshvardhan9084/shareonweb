@@ -25,7 +25,7 @@ export function NGramExtractTool() {
   const [filterStop, setFilterStop] = useState(true)
   const [result, setResult] = useState<{ phrase: string; count: number }[]>([])
 
-  const settings = useToolSettings('n-gram-extract-settings-v1', {
+  const [settings, setSettings] = useToolSettings('n-gram-extract', {
     minN: 1,
     maxN: 4,
     minCount: 2,

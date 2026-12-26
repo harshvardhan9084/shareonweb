@@ -10,11 +10,12 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip, TwoStepClear } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function SwotBuilderTool() {
-  const settings = useToolSettings('swot-builder-settings-v1', {
+  const [settings, setSettings] = useToolSettings('swot-builder', {
     strengths: 'Fast delivery\nStrong customer support',
     weaknesses: 'Small team\nLimited budget',
     opportunities: 'Growing market\nNew partnerships',

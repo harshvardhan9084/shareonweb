@@ -81,7 +81,7 @@ function gradeFor(score: number): Grade {
 
 export function SecurityHeadersGraderTool() {
   const [input, setInput] = useState('')
-  const settings = useToolSettings('sow-security-headers-v1', { strict: true })
+  const [settings, setSettings] = useToolSettings('security-headers-v1', { strict: true })
 
   const { grade, missing, present, score } = useMemo(() => {
     if (!input.trim()) {

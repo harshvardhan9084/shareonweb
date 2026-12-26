@@ -25,7 +25,7 @@ export function ImageWatermarkTool() {
   const srcImgRef = useRef<HTMLImageElement | null>(null)
   const logoImgRef = useRef<HTMLImageElement | null>(null)
 
-  const settings = useToolSettings('image-watermark-settings-v1', {
+  const [settings, setSettings] = useToolSettings('image-watermark', {
     position: 'bottom-right',
     size: 24,
     opacity: 70,
@@ -139,7 +139,7 @@ export function ImageWatermarkTool() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="wm-type">Watermark type</Label>
-              <Select value={settings.useText ? 'text' : 'logo'} onValueChange={(v) => settings.set({ useText: v === 'text' })}>
+              <Select value={settings.useText ? 'text' : 'logo'} onValueChange={(v) => setSettings({ useText: v === 'text' })}>
                 <SelectTrigger id="wm-type" className="min-h-11"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="text"><Type className="mr-2 h-4 w-4 inline" />Text</SelectItem>
@@ -149,7 +149,7 @@ export function ImageWatermarkTool() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="wm-pos">Position</Label>
-              <Select value={settings.position} onValueChange={(v) => settings.set({ position: v })}>
+              <Select value={settings.position} onValueChange={(v) => setSettings({ position: v })}>
                 <SelectTrigger id="wm-pos" className="min-h-11"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {POSITIONS.map((p) => (
@@ -167,15 +167,15 @@ export function ImageWatermarkTool() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="wm-size">Size: {settings.size}px</Label>
-                    <Slider id="wm-size" min={10} max={80} step={1} value={[settings.size]} onValueChange={([v]) => settings.set({ size: v })} />
+                    <Slider id="wm-size" min={10} max={80} step={1} value={[settings.size]} onValueChange={([v]) => setSettings({ size: v })} />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="wm-opacity">Opacity: {settings.opacity}%</Label>
-                    <Slider id="wm-opacity" min={1} max={100} step={1} value={[settings.opacity]} onValueChange={([v]) => settings.set({ opacity: v })} />
+                    <Slider id="wm-opacity" min={1} max={100} step={1} value={[settings.opacity]} onValueChange={([v]) => setSettings({ opacity: v })} />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="wm-color">Color</Label>
-                    <Input id="wm-color" type="color" value={settings.color} onChange={(e) => settings.set({ color: e.target.value })} className="h-11 w-20" />
+                    <Input id="wm-color" type="color" value={settings.color} onChange={(e) => setSettings({ color: e.target.value })} className="h-11 w-20" />
                   </div>
                 </div>
               )}
@@ -194,11 +194,11 @@ export function ImageWatermarkTool() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="wm-logo-w">Width: {settings.logoWidth}px</Label>
-                    <Slider id="wm-logo-w" min={30} max={400} step={5} value={[settings.logoWidth]} onValueChange={([v]) => settings.set({ logoWidth: v })} />
+                    <Slider id="wm-logo-w" min={30} max={400} step={5} value={[settings.logoWidth]} onValueChange={([v]) => setSettings({ logoWidth: v })} />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="wm-logo-op">Opacity: {settings.logoOpacity}%</Label>
-                    <Slider id="wm-logo-op" min={1} max={100} step={1} value={[settings.logoOpacity]} onValueChange={([v]) => settings.set({ logoOpacity: v })} />
+                    <Slider id="wm-logo-op" min={1} max={100} step={1} value={[settings.logoOpacity]} onValueChange={([v]) => setSettings({ logoOpacity: v })} />
                   </div>
                 </div>
               )}

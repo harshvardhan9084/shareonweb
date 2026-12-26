@@ -24,7 +24,7 @@ interface ParsedURL {
 
 export function UrlQueryParserTool() {
   const [input, setInput] = useState('')
-  const settings = useToolSettings('sow-url-query-parser-settings-v1', { live: true })
+  const [settings, setSettings] = useToolSettings('url-query-parser', { live: true })
 
   const parsed = useMemo<ParsedURL | null>(() => {
     const trimmed = input.trim()

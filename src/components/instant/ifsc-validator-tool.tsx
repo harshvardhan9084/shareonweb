@@ -105,7 +105,7 @@ function validateIfsc(code: string): IfscValidation {
 
 export function IfscValidatorTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('ifsc-validator-settings-v1', { liveCheck: true })
+  const [settings, setSettings] = useToolSettings('ifsc-validator', { liveCheck: true })
 
   const validation = useMemo(() => validateIfsc(value), [value])
 

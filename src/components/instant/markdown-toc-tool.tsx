@@ -71,7 +71,7 @@ function buildToc(markdown: string, minLevel: number, nested: boolean): string {
 
 export function MarkdownTocTool() {
   const [markdown, setMarkdown] = useState('')
-  const settings = useToolSettings('sow-markdown-toc-settings-v1', {
+  const [settings, setSettings] = useToolSettings('markdown-toc', {
     minLevel: 1,
     nested: true,
   })
@@ -119,7 +119,7 @@ export function MarkdownTocTool() {
           <Label htmlFor="min-level">Start at heading level</Label>
           <Select
             value={String(settings.minLevel)}
-            onValueChange={(v) => settings.set({ minLevel: Number(v) })}
+            onValueChange={(v) => setSettings({ minLevel: Number(v) })}
           >
             <SelectTrigger id="min-level" className="min-h-11 w-full sm:w-40">
               <SelectValue />
@@ -138,7 +138,7 @@ export function MarkdownTocTool() {
           <Checkbox
             id="nested"
             checked={settings.nested}
-            onCheckedChange={(v) => settings.set({ nested: v === true })}
+            onCheckedChange={(v) => setSettings({ nested: v === true })}
           />
           <Label htmlFor="nested" className="text-sm font-normal">Nested outline</Label>
         </div>

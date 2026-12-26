@@ -44,7 +44,7 @@ export function RdCalcTool() {
   const [monthly, setMonthly] = useState('5000')
   const [rate, setRate] = useState(6.5)
   const [months, setMonths] = useState(24)
-  const settings = useToolSettings('rd-calc-settings-v1', { rate: 6.5, months: 24 })
+  const [settings, setSettings] = useToolSettings('rd-calc', { rate: 6.5, months: 24 })
 
   const monthlyNum = useMemo(() => parseFloat(monthly), [monthly])
   const schedule = useMemo(() => {

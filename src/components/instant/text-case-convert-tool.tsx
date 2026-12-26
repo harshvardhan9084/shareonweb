@@ -15,7 +15,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function TextCaseConvertTool() {
   const [text, setText] = useState('')
-  const settings = useToolSettings('text-case-convert-settings-v1', {
+  const [settings, setSettings] = useToolSettings('text-case-convert', {
     mode: 'sentence'
   })
 
@@ -75,7 +75,7 @@ export function TextCaseConvertTool() {
         <Label htmlFor="case-mode">Case style</Label>
         <Select
           value={settings.mode}
-          onValueChange={(v) => settings.set({ mode: v })}
+          onValueChange={(v) => setSettings({ mode: v })}
         >
           <SelectTrigger id="case-mode" className="min-h-11 w-full sm:w-64">
             <SelectValue placeholder="Choose a case" />

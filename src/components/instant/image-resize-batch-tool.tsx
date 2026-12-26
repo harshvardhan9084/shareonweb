@@ -18,7 +18,7 @@ import { downloadBlob, safeFilename } from '@/components/instant/instant-kit'
 import JSZip from 'jszip'
 
 export function ImageResizeBatchTool() {
-  const settings = useToolSettings('sow-image-resize-batch-settings-v1', {
+  const [settings, setSettings] = useToolSettings('image-resize-batch', {
     width: 1920,
     height: 1080,
     format: 'image/jpeg',

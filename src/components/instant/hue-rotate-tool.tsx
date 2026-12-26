@@ -17,7 +17,7 @@ export function HueRotateTool() {
   const [src, setSrc] = useState<string | null>(null)
   const [output, setOutput] = useState<string | null>(null)
   const fileRef = useRef<File | null>(null)
-  const { settings, update } = useToolSettings('hue-rotate-settings-v1', { angle: 180 })
+  const { settings, update } = useToolSettings('hue-rotate', { angle: 180 })
 
   const processImage = useCallback((file: File) => {
     const url = URL.createObjectURL(file)

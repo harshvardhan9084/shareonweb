@@ -26,7 +26,7 @@ export function TableMarkdownTool() {
   const [input, setInput] = useState('')
   const [result, setResult] = useState('')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('table-markdown-settings-v1', {
+  const [settings, setSettings] = useToolSettings('table-markdown', {
     delimiter: 'auto',
     hasHeader: true
   })
@@ -157,7 +157,7 @@ export function TableMarkdownTool() {
           <Select
             id="delimiter"
             value={settings.delimiter}
-            onValueChange={(v) => settings.set({ delimiter: v })}
+            onValueChange={(v) => setSettings({ delimiter: v })}
           >
             {DELIMITERS.map((d) => (
               <option key={d.value} value={d.value}>
@@ -172,7 +172,7 @@ export function TableMarkdownTool() {
             <Switch
               id="hasHeader"
               checked={settings.hasHeader}
-              onCheckedChange={(v) => settings.set({ hasHeader: v })}
+              onCheckedChange={(v) => setSettings({ hasHeader: v })}
             />
             <Label htmlFor="hasHeader">First row is header</Label>
           </div>

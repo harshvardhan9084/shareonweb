@@ -67,7 +67,7 @@ export function StlViewerTool() {
   const [fileSize, setFileSize] = useState(0)
   const [slice, setSlice] = useState(0.5)
   const [bounds, setBounds] = useState<{ minX: number; minY: number; minZ: number; maxX: number; maxY: number; maxZ: number } | null>(null)
-  const settings = useToolSettings('sow-stl-viewer-settings-v1', { wireframe: true })
+  const [settings, setSettings] = useToolSettings('stl-viewer', { wireframe: true })
   const rotRef = useRef({ x: -0.6, y: 0.8 })
   const zoomRef = useRef(1)
   const panRef = useRef({ x: 0, y: 0 })

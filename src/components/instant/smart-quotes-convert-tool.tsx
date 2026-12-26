@@ -19,7 +19,7 @@ export function SmartQuotesConvertTool() {
   const [value, setValue] = useState('')
   const [result, setResult] = useState('')
   const [hasConverted, setHasConverted] = useState(false)
-  const settings = useToolSettings('smart-quotes-convert-settings-v1', {
+  const [settings, setSettings] = useToolSettings('smart-quotes-convert', {
     direction: 'toCurly' as Direction,
   })
 
@@ -110,7 +110,7 @@ export function SmartQuotesConvertTool() {
         <Label htmlFor="sq-direction">Direction</Label>
         <Select
           value={settings.direction}
-          onValueChange={(v: Direction) => settings.set(v)}
+          onValueChange={(v: Direction) => setSettings(v)}
         >
           <SelectTrigger id="sq-direction" className="min-h-11 w-full sm:w-64">
             <SelectValue placeholder="Choose direction" />

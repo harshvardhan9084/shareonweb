@@ -68,7 +68,7 @@ function tuneBullet(raw: string): string {
 export function ResumeBulletsTool() {
   const [input, setInput] = useState('')
   const [result, setResult] = useState('')
-  const settings = useToolSettings('resume-bullets-settings-v1', { capitalize: true })
+  const [settings, setSettings] = useToolSettings('resume-bullets', { capitalize: true })
 
   const bullets = useMemo(() => input.split('\n').map(s => s.trim()).filter(Boolean), [input])
 

@@ -11,7 +11,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useToolSettings } from '@/hooks/use-tool-settings'
-import { PrivacyStrip, downloadBlob, safeFilename, TwoStepClear } from '@/components/instant/instant-kit'
+import { PrivacyStrip, downloadBlob, safeFilename } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { cn } from '@/lib/utils'
 
 type Bill = {
@@ -28,7 +29,7 @@ export function BillReminderTool() {
   const [amount, setAmount] = useState('')
   const [dueDay, setDueDay] = useState('1')
   const [cycle, setCycle] = useState<'monthly' | 'yearly'>('monthly')
-  const persisted = useToolSettings('bill-reminder-settings-v1', { bills: [] })
+  const persisted = useToolSettings('bill-reminder', { bills: [] })
   const settingsBills = (persisted.get() as { bills?: Bill[] }).bills ?? []
   const [loaded, setLoaded] = useState(false)
 

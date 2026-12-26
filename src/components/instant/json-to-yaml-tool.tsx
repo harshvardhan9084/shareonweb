@@ -22,7 +22,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function JsonToYamlTool() {
   const [input, setInput] = useState('')
   const [output, setOutput] = useState('')
-  const settings = useToolSettings('json-to-yaml-settings-v1', { direction: 'json-to-yaml' })
+  const [settings, setSettings] = useToolSettings('json-to-yaml', { direction: 'json-to-yaml' })
 
   const direction = settings.direction
 
@@ -60,7 +60,7 @@ export function JsonToYamlTool() {
         <Label htmlFor="direction">Direction</Label>
         <Select
           value={direction}
-          onValueChange={(v) => settings.set({ ...settings, direction: v })}
+          onValueChange={(v) => setSettings({ ...settings, direction: v })}
         >
           <SelectTrigger id="direction" className="min-h-11">
             <SelectValue placeholder="Choose direction" />

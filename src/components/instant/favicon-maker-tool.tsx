@@ -15,7 +15,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 export function FaviconMakerTool() {
-  const settings = useToolSettings('favicon-maker-settings-v1', {
+  const [settings, setSettings] = useToolSettings('favicon-maker', {
     size: 256,
     transparent: true,
     bg: '#ffffff',
@@ -186,7 +186,7 @@ export function FaviconMakerTool() {
               <Switch
                 id="transparent"
                 checked={settings.transparent}
-                onCheckedChange={(v) => settings.set({ transparent: v })}
+                onCheckedChange={(v) => setSettings({ transparent: v })}
               />
             </div>
             {!settings.transparent && (
@@ -196,7 +196,7 @@ export function FaviconMakerTool() {
                   id="bg"
                   type="color"
                   value={settings.bg}
-                  onChange={(e) => settings.set({ bg: e.target.value })}
+                  onChange={(e) => setSettings({ bg: e.target.value })}
                   className="h-11 w-full"
                 />
               </div>
@@ -209,7 +209,7 @@ export function FaviconMakerTool() {
                 min={0}
                 max={50}
                 value={settings.padding}
-                onChange={(e) => settings.set({ padding: Number(e.target.value) })}
+                onChange={(e) => setSettings({ padding: Number(e.target.value) })}
                 className="w-full"
               />
             </div>

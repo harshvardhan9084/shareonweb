@@ -60,7 +60,7 @@ export function PdfMetadataViewTool() {
   const [file, setFile] = useState<File | null>(null)
   const [meta, setMeta] = useState<PdfMeta>(EMPTY_META)
   const [loading, setLoading] = useState(false)
-  const settings = useToolSettings('pdf-metadata-view-settings-v1', { autoRun: true })
+  const [settings, setSettings] = useToolSettings('pdf-metadata-view', { autoRun: true })
 
   const parsePdf = useCallback(async (pdfFile: File) => {
     setLoading(true)

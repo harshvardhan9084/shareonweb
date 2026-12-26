@@ -72,7 +72,7 @@ export function IniParserTool() {
   const [input, setInput] = useState('')
   const [mode, setMode] = useState<'json' | 'ini'>('json')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('ini-parser-settings-v1', { mode: 'json' as 'json' | 'ini' })
+  const [settings, setSettings] = useToolSettings('ini-parser', { mode: 'json' as 'json' | 'ini' })
 
   const parsed = useMemo(() => {
     if (!input.trim()) return null

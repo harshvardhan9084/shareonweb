@@ -16,7 +16,7 @@ export function ContactSheetMakerTool() {
   const [images, setImages] = useState<{ url: string; name: string; w: number; h: number }[]>([])
   const [preview, setPreview] = useState('')
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const settings = useToolSettings('contact-sheet-maker-settings-v1', { columns: 4, labelSize: 14 })
+  const [settings, setSettings] = useToolSettings('contact-sheet-maker', { columns: 4, labelSize: 14 })
 
   const drawSheet = useCallback(
     (src: { url: string; name: string; w: number; h: number }[]) => {
@@ -113,7 +113,7 @@ export function ContactSheetMakerTool() {
                 max={8}
                 step={1}
                 value={[settings.columns]}
-                onValueChange={(v) => settings.set({ columns: v[0] })}
+                onValueChange={(v) => setSettings({ columns: v[0] })}
                 className="min-h-11"
               />
             </div>
@@ -125,7 +125,7 @@ export function ContactSheetMakerTool() {
                 max={24}
                 step={1}
                 value={[settings.labelSize]}
-                onValueChange={(v) => settings.set({ labelSize: v[0] })}
+                onValueChange={(v) => setSettings({ labelSize: v[0] })}
                 className="min-h-11"
               />
             </div>

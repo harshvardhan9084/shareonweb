@@ -17,14 +17,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip, TwoStepClear } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function BinaryConverterTool() {
   const [input, setInput] = useState('')
   const [mode, setMode] = useState<'text' | 'number'>('text')
   const [direction, setDirection] = useState<'encode' | 'decode'>('encode')
-  const settings = useToolSettings('binary-converter-settings-v1', {})
+  const [settings, setSettings] = useToolSettings('binary-converter', {})
 
   const encodeText = useCallback((text: string) => {
     const bytes = new TextEncoder().encode(text)

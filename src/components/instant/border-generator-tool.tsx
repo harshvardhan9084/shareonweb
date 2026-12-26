@@ -15,7 +15,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function BorderGeneratorTool() {
-  const settings = useToolSettings('sow-border-generator-settings-v1', {
+  const [settings, setSettings] = useToolSettings('border-generator', {
     style: 'dashed',
     width: 4,
     color: '#3b82f6',

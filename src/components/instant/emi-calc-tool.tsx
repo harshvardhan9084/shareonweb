@@ -23,7 +23,7 @@ export function EmiCalcTool() {
   const [amount, setAmount] = useState('250000')
   const [rate, setRate] = useState('8.5')
   const [months, setMonths] = useState('60')
-  const settings = useToolSettings('sow-emi-calc-settings-v1', {
+  const [settings, setSettings] = useToolSettings('emi-calc', {
     rate: '8.5',
     months: '60',
   })

@@ -42,7 +42,7 @@ export function FlashcardsMakerTool() {
   const [cards, setCards] = useState<Card[]>([])
   const [q, setQ] = useState('')
   const [a, setA] = useState('')
-  const settings = useToolSettings('flashcards-maker-settings-v1', { autoSplit: true })
+  const [settings, setSettings] = useToolSettings('flashcards-maker', { autoSplit: true })
 
   const splitNotes = useCallback(() => {
     if (!notes.trim()) {

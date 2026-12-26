@@ -24,7 +24,7 @@ export function PdfWatermarkTextTool() {
   const [processing, setProcessing] = useState(false)
   const [progress, setProgress] = useState(0)
 
-  const settings = useToolSettings('pdf-watermark-text-settings-v1', {
+  const [settings, setSettings] = useToolSettings('pdf-watermark-text', {
     angle: 45,
     opacity: 0.3,
     fontSize: 48,
@@ -186,7 +186,7 @@ export function PdfWatermarkTextTool() {
             max={360}
             step={1}
             value={[settings.angle]}
-            onValueChange={(v) => settings.set({ angle: v[0] })}
+            onValueChange={(v) => setSettings({ angle: v[0] })}
             className="min-h-11"
           />
         </div>
@@ -198,7 +198,7 @@ export function PdfWatermarkTextTool() {
             max={0.9}
             step={0.01}
             value={[settings.opacity]}
-            onValueChange={(v) => settings.set({ opacity: v[0] })}
+            onValueChange={(v) => setSettings({ opacity: v[0] })}
             className="min-h-11"
           />
         </div>
@@ -212,7 +212,7 @@ export function PdfWatermarkTextTool() {
           max={96}
           step={1}
           value={[settings.fontSize]}
-          onValueChange={(v) => settings.set({ fontSize: v[0] })}
+          onValueChange={(v) => setSettings({ fontSize: v[0] })}
           className="min-h-11"
         />
       </div>

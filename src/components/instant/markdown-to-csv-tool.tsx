@@ -15,7 +15,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function MarkdownToCsvTool() {
   const [input, setInput] = useState('')
   const [csv, setCsv] = useState('')
-  const settings = useToolSettings('sow-markdown-to-csv-settings-v1', { delimiter: ',' })
+  const [settings, setSettings] = useToolSettings('markdown-to-csv', { delimiter: ',' })
 
   const parseMarkdownTable = useCallback((text: string): string => {
     if (!text.trim()) return ''

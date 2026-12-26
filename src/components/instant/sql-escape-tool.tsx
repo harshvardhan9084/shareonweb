@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip, TwoStepClear } from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type Dialect = 'mysql' | 'postgres' | 'sqlserver' | 'sqlite'
@@ -44,7 +45,7 @@ function escapeSql(input: string, dialect: Dialect): string {
 export function SqlEscapeTool() {
   const [value, setValue] = useState('')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('sow-sql-escape-settings-v1', { dialect: 'mysql' as Dialect })
+  const [settings, setSettings] = useToolSettings('sql-escape', { dialect: 'mysql' as Dialect })
 
   const dialect = settings.dialect
 
@@ -52,7 +53,7 @@ export function SqlEscapeTool() {
 
   const handleDialectChange = useCallback(
     (next: string) => {
-      settings.set({ dialect: next as Dialect })
+      setSettings({ dialect: next as Dialect })
     },
     [settings],
   )
@@ -92,7 +93,7 @@ export function SqlEscapeTool() {
           id="sql-input"
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder="e.g. O'Reilly's \"rock\" song"
+          placeholder={'e.g. O\'Reilly\'s "rock" song'}
           className="min-h-11 font-mono"
         />
       </div>

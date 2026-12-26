@@ -43,7 +43,7 @@ const DEFAULT_BANDS_5 = ['brown', 'black', 'black', 'red', 'gold']
 export function ResistorColorTool() {
   const [bandCount, setBandCount] = useState<'4' | '5'>('4')
   const [bands, setBands] = useState<string[]>(DEFAULT_BANDS)
-  const settings = useToolSettings('sow-resistor-color-settings-v1', { bandCount: '4' as '4' | '5' })
+  const [settings, setSettings] = useToolSettings('resistor-color', { bandCount: '4' as '4' | '5' })
 
   const setBand = useCallback(
     (index: number, color: string) => {

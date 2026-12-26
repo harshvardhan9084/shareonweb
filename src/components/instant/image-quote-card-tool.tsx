@@ -30,7 +30,7 @@ export function ImageQuoteCardTool() {
   const [cardHeight, setCardHeight] = useState(1080)
   const [previewUrl, setPreviewUrl] = useState('')
 
-  const settings = useToolSettings('sow-image-quote-card-settings-v1', {
+  const [settings, setSettings] = useToolSettings('image-quote-card', {
     gradientKey: 'sunset',
     textColor: '#FFFFFF',
     cardWidth: 1080,

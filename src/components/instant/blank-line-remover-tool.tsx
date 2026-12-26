@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 export function BlankLineRemoverTool() {
   const [input, setInput] = useState('')
   const [result, setResult] = useState('')
-  const settings = useToolSettings('blank-line-remover-settings-v1', {
+  const [settings, setSettings] = useToolSettings('blank-line-remover', {
     mode: 'strip',
   })
 
@@ -77,7 +77,7 @@ export function BlankLineRemoverTool() {
         <Label>Mode</Label>
         <RadioGroup
           value={settings.mode}
-          onValueChange={(value) => settings.set('mode', value)}
+          onValueChange={(value) => setSettings('mode', value)}
           className="flex flex-col gap-2 sm:flex-row sm:gap-4"
         >
           <div className="flex items-center gap-2">

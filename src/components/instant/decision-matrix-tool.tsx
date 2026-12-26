@@ -13,7 +13,7 @@ import { downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/i
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function DecisionMatrixTool() {
-  const settings = useToolSettings('sow-decision-matrix-settings-v1', { criteria: [{ id: 'c1', name: 'Cost', weight: 5 }], options: [{ id: 'o1', name: 'Option A' }, { id: 'o2', name: 'Option B' }] })
+  const [settings, setSettings] = useToolSettings('decision-matrix', { criteria: [{ id: 'c1', name: 'Cost', weight: 5 }], options: [{ id: 'o1', name: 'Option A' }, { id: 'o2', name: 'Option B' }] })
 
   const [criteria, setCriteria] = useState(settings.criteria)
   const [options, setOptions] = useState(settings.options)

@@ -21,7 +21,7 @@ export function SunClockTool() {
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
   const [result, setResult] = useState<{ sunrise: string; sunset: string; noon: string; daylight: string } | null>(null)
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('sun-clock-settings-v1', { useLon: true })
+  const [settings, setSettings] = useToolSettings('sun-clock', { useLon: true })
 
   const computeSunTimes = useCallback((latDeg: number, lonDeg: number, dateStr: string) => {
     const dateObj = new Date(dateStr + 'T12:00:00Z')

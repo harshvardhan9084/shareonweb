@@ -18,7 +18,7 @@ export function Rot13Tool() {
   const [input, setInput] = useState('')
   const [mode, setMode] = useState<'rot13' | 'custom'>('rot13')
   const [shift, setShift] = useState(13)
-  const settings = useToolSettings('rot13-settings-v1', { mode: 'rot13' as 'rot13' | 'custom', shift: 13 })
+  const [settings, setSettings] = useToolSettings('rot13', { mode: 'rot13' as 'rot13' | 'custom', shift: 13 })
 
   const effectiveShift = mode === 'rot13' ? 13 : shift
 

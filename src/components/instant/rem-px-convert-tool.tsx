@@ -39,7 +39,7 @@ export function RemPxConvertTool() {
   const [value, setValue] = useState('')
   const [unit, setUnit] = useState<Unit>('px')
   const [copied, setCopied] = useState<Unit | null>(null)
-  const settings = useToolSettings('rem-px-convert-settings-v1', { root: '16' })
+  const [settings, setSettings] = useToolSettings('rem-px-convert', { root: '16' })
 
   const root = useMemo(() => {
     const n = parseFloat(settings.root)
@@ -122,7 +122,7 @@ export function RemPxConvertTool() {
           inputMode="decimal"
           min="1"
           value={settings.root}
-          onChange={(e) => settings.set({ root: e.target.value })}
+          onChange={(e) => setSettings({ root: e.target.value })}
           className="min-h-11 max-w-xs"
         />
         <p className="text-xs text-muted-foreground">Browser default is 16px. Used for rem and em conversions.</p>

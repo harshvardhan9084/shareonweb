@@ -63,7 +63,7 @@ export function OtpCheckerTool() {
   const [code, setCode] = useState('')
   const [timeLeft, setTimeLeft] = useState(30)
   const [step, setStep] = useState(30)
-  const settings = useToolSettings('otp-checker-settings-v1', { step: 30 })
+  const [settings, setSettings] = useToolSettings('otp-checker', { step: 30 })
 
   const updateCode = useCallback(async () => {
     if (!secret.trim()) {

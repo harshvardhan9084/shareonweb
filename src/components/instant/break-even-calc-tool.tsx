@@ -17,7 +17,7 @@ export function BreakEvenCalcTool() {
   const [price, setPrice] = useState('50')
   const [varCost, setVarCost] = useState('30')
   const [result, setResult] = useState<{ units: number; revenue: number; margin: number } | null>(null)
-  const settings = useToolSettings('break-even-calc-settings-v1', { decimalPlaces: 0 })
+  const [settings, setSettings] = useToolSettings('break-even-calc', { decimalPlaces: 0 })
 
   const run = useCallback(() => {
     const f = parseFloat(fixedCost)

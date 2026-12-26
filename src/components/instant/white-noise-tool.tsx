@@ -14,7 +14,7 @@ import { PrivacyStrip, downloadBlob, safeFilename } from '@/components/instant/i
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function WhiteNoiseTool() {
-  const settings = useToolSettings('sow-white-noise-settings-v1', {
+  const [settings, setSettings] = useToolSettings('white-noise', {
     noiseType: 'white',
     volume: 0.5,
     duration: 30,

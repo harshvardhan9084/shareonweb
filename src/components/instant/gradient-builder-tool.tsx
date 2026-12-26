@@ -26,7 +26,7 @@ function newStop(color: string, position: number): Stop {
 }
 
 export function GradientBuilderTool() {
-  const settings = useToolSettings('gradient-builder-settings-v1', {
+  const [settings, setSettings] = useToolSettings('gradient-builder', {
     type: 'linear' as 'linear' | 'radial',
     angle: 90,
     shape: 'circle' as 'circle' | 'ellipse',
@@ -108,7 +108,7 @@ export function GradientBuilderTool() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label>Type</Label>
-          <Select value={settings.type} onValueChange={(v: 'linear' | 'radial') => settings.set({ type: v })}>
+          <Select value={settings.type} onValueChange={(v: 'linear' | 'radial') => setSettings({ type: v })}>
             <SelectTrigger className="min-h-11" aria-label="Gradient type"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="linear">Linear</SelectItem>
@@ -126,14 +126,14 @@ export function GradientBuilderTool() {
               max={360}
               step={1}
               value={[settings.angle]}
-              onValueChange={([v]) => settings.set({ angle: v })}
+              onValueChange={([v]) => setSettings({ angle: v })}
               className="min-h-11"
             />
           </div>
         ) : (
           <div className="space-y-2">
             <Label htmlFor="shape">Shape</Label>
-            <Select value={settings.shape} onValueChange={(v: 'circle' | 'ellipse') => settings.set({ shape: v })}>
+            <Select value={settings.shape} onValueChange={(v: 'circle' | 'ellipse') => setSettings({ shape: v })}>
               <SelectTrigger id="shape" className="min-h-11" aria-label="Gradient shape"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="circle">Circle</SelectItem>
@@ -148,7 +148,7 @@ export function GradientBuilderTool() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="size">Size</Label>
-            <Select value={settings.size} onValueChange={(v: string) => settings.set({ size: v })}>
+            <Select value={settings.size} onValueChange={(v: string) => setSettings({ size: v })}>
               <SelectTrigger id="size" className="min-h-11" aria-label="Gradient size"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="closest-side">Closest side</SelectItem>
@@ -160,7 +160,7 @@ export function GradientBuilderTool() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="position">Position</Label>
-            <Select value={settings.position} onValueChange={(v: string) => settings.set({ position: v })}>
+            <Select value={settings.position} onValueChange={(v: string) => setSettings({ position: v })}>
               <SelectTrigger id="position" className="min-h-11" aria-label="Gradient position"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="center">Center</SelectItem>

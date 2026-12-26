@@ -26,7 +26,7 @@ interface CompressedImage {
 }
 
 export function ImageCompressTool() {
-  const settings = useToolSettings('image-compress-settings-v1', {
+  const [settings, setSettings] = useToolSettings('image-compress', {
     quality: 80,
     targetSize: 200,
     useTarget: false,
@@ -167,7 +167,7 @@ export function ImageCompressTool() {
             <Switch
               id="target-mode"
               checked={settings.useTarget}
-              onCheckedChange={(v) => settings.set({ useTarget: v })}
+              onCheckedChange={(v) => setSettings({ useTarget: v })}
             />
           </div>
 
@@ -180,7 +180,7 @@ export function ImageCompressTool() {
                 min={10}
                 max={10000}
                 value={settings.targetSize}
-                onChange={(e) => settings.set({ targetSize: Number(e.target.value) || 200 })}
+                onChange={(e) => setSettings({ targetSize: Number(e.target.value) || 200 })}
                 className="min-h-11"
               />
             </div>
@@ -196,7 +196,7 @@ export function ImageCompressTool() {
                 max={100}
                 step={1}
                 value={[settings.quality]}
-                onValueChange={(v) => settings.set({ quality: v[0] })}
+                onValueChange={(v) => setSettings({ quality: v[0] })}
               />
             </div>
           )}

@@ -154,7 +154,7 @@ export function TsvConverterTool() {
   const [result, setResult] = useState('')
   const [from, setFrom] = useState<Format>('tsv')
   const [to, setTo] = useState<Format>('csv')
-  const settings = useToolSettings('sow-tsv-converter-settings-v1', { autoRun: true })
+  const [settings, setSettings] = useToolSettings('tsv-converter', { autoRun: true })
 
   const run = useCallback(() => {
     try {

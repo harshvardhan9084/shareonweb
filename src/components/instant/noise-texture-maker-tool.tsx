@@ -16,7 +16,7 @@ import { downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/i
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function NoiseTextureMakerTool() {
-  const settings = useToolSettings('noise-texture-maker-settings-v1', {
+  const [settings, setSettings] = useToolSettings('noise-texture-maker', {
     grainSize: 4,
     intensity: 30,
     mode: 'mono',
@@ -118,7 +118,7 @@ export function NoiseTextureMakerTool() {
                 max={12}
                 step={1}
                 value={[settings.grainSize]}
-                onValueChange={(v) => settings.set({ grainSize: v[0] })}
+                onValueChange={(v) => setSettings({ grainSize: v[0] })}
                 className="min-h-11"
               />
             </div>
@@ -134,14 +134,14 @@ export function NoiseTextureMakerTool() {
                 max={100}
                 step={5}
                 value={[settings.intensity]}
-                onValueChange={(v) => settings.set({ intensity: v[0] })}
+                onValueChange={(v) => setSettings({ intensity: v[0] })}
                 className="min-h-11"
               />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="mode">Color mode</Label>
-              <Select value={settings.mode} onValueChange={(v) => settings.set({ mode: v })}>
+              <Select value={settings.mode} onValueChange={(v) => setSettings({ mode: v })}>
                 <SelectTrigger id="mode" className="min-h-11 w-full">
                   <SelectValue placeholder="Select mode" />
                 </SelectTrigger>
@@ -160,7 +160,7 @@ export function NoiseTextureMakerTool() {
                   id="tint"
                   type="color"
                   value={settings.tint}
-                  onChange={(e) => settings.set({ tint: e.target.value })}
+                  onChange={(e) => setSettings({ tint: e.target.value })}
                   className="h-11 w-full cursor-pointer rounded-md border border-border bg-background"
                 />
               </div>

@@ -170,7 +170,7 @@ function convertElement(el: Element, depth: number): string {
 export function HtmlToJsxTool() {
   const [html, setHtml] = useState('')
   const [copied, setCopied] = useState(false)
-  const settings = useToolSettings('html-to-jsx-settings-v1', { pretty: true })
+  const [settings, setSettings] = useToolSettings('html-to-jsx', { pretty: true })
 
   const result = useMemo(() => {
     if (!html.trim()) return ''
@@ -222,7 +222,7 @@ export function HtmlToJsxTool() {
           <Switch
             id="pretty-format"
             checked={settings.pretty}
-            onCheckedChange={(v) => settings.set('pretty', v)}
+            onCheckedChange={(v) => setSettings('pretty', v)}
           />
           <Label htmlFor="pretty-format">Pretty format</Label>
         </div>

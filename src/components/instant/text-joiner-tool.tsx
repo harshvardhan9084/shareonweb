@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function TextJoinerTool() {
   const [value, setValue] = useState('')
-  const settings = useToolSettings('text-joiner-settings-v1', {
+  const [settings, setSettings] = useToolSettings('text-joiner', {
     delimiter: 'comma',
     customDelimiter: '',
   })
@@ -77,7 +77,7 @@ export function TextJoinerTool() {
           <Label htmlFor="joiner-delimiter">Delimiter</Label>
           <Select
             value={settings.delimiter}
-            onValueChange={(v) => settings.set({ delimiter: v })}
+            onValueChange={(v) => setSettings({ delimiter: v })}
           >
             <SelectTrigger id="joiner-delimiter" className="min-h-11 w-full">
               <SelectValue placeholder="Choose a delimiter" />
@@ -97,7 +97,7 @@ export function TextJoinerTool() {
             <Input
               id="joiner-custom"
               value={settings.customDelimiter}
-              onChange={(e) => settings.set({ customDelimiter: e.target.value })}
+              onChange={(e) => setSettings({ customDelimiter: e.target.value })}
               placeholder="e.g. ---"
               className="min-h-11 font-mono"
             />

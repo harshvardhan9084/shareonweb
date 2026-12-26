@@ -14,7 +14,7 @@ import { DropZone, PrivacyStrip, downloadBlob, safeFilename } from '@/components
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function ImageToIcoTool() {
-  const settings = useToolSettings('sow-image-to-ico-settings-v1', { resize: true, baseSize: 256 })
+  const [settings, setSettings] = useToolSettings('image-to-ico', { resize: true, baseSize: 256 })
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string>('')
   const [busy, setBusy] = useState(false)
@@ -135,7 +135,7 @@ export function ImageToIcoTool() {
         <Switch
           id="resize-switch"
           checked={settings.resize}
-          onCheckedChange={(v) => settings.set({ resize: v })}
+          onCheckedChange={(v) => setSettings({ resize: v })}
           className="min-h-11"
         />
       </div>

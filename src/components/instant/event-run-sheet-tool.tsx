@@ -40,7 +40,7 @@ export function EventRunSheetTool() {
   ])
   const [nextId, setNextId] = useState(3)
 
-  const settings = useToolSettings('sow-event-run-sheet-settings-v1', {
+  const [settings, setSettings] = useToolSettings('event-run-sheet', {
     includeNotes: true,
   })
 

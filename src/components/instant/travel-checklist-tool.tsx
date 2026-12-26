@@ -22,7 +22,7 @@ export function TravelChecklistTool() {
   const [checked, setChecked] = useState<Record<string, boolean>>({})
   const [newItem, setNewItem] = useState('')
 
-  const settings = useToolSettings('travel-checklist-settings-v1', {
+  const [settings, setSettings] = useToolSettings('travel-checklist', {
     lastCountry: 'Japan',
     lastPurpose: 'city',
   })
@@ -89,7 +89,7 @@ export function TravelChecklistTool() {
     const unique = Array.from(new Set(base))
     setItems(unique)
     setChecked({})
-    settings.set({ lastCountry: country, lastPurpose: purpose })
+    setSettings({ lastCountry: country, lastPurpose: purpose })
     toast.success(`Checklist ready for ${country} — ${days} day${days > 1 ? 's' : ''}.`)
   }, [country, startDate, endDate, purpose, climate, purposeItems, settings])
 

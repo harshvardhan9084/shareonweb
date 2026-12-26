@@ -31,7 +31,7 @@ export function JpegQualityTuneTool() {
   const [copied, setCopied] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
-  const settings = useToolSettings('sow-jpeg-quality-tune-settings-v1', { quality: 82 })
+  const [settings, setSettings] = useToolSettings('jpeg-quality-tune', { quality: 82 })
 
   useEffect(() => {
     setQuality(settings.quality)

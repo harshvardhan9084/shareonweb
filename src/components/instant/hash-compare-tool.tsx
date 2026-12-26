@@ -21,7 +21,7 @@ import { copyWithFeedback, PrivacyStrip } from '@/components/instant/instant-kit
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function HashCompareTool() {
-  const settings = useToolSettings('sow-hash-compare-settings-v1', {
+  const [settings, setSettings] = useToolSettings('hash-compare', {
     algorithm: 'SHA-256',
   })
   const [inputA, setInputA] = useState('')
@@ -114,7 +114,7 @@ export function HashCompareTool() {
         <Label htmlFor="hash-algo">Hash algorithm</Label>
         <Select
           value={settings.algorithm}
-          onValueChange={(v) => settings.set({ algorithm: v })}
+          onValueChange={(v) => setSettings({ algorithm: v })}
         >
           <SelectTrigger id="hash-algo" className="min-h-11 w-full sm:w-56">
             <SelectValue placeholder="Choose algorithm" />

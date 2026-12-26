@@ -204,7 +204,7 @@ export function PdfOutlineViewTool() {
   const [items, setItems] = useState<OutlineItem[]>([])
   const [fileName, setFileName] = useState('')
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
-  const settings = useToolSettings('pdf-outline-view-settings-v1', { autoRun: true })
+  const [settings, setSettings] = useToolSettings('pdf-outline-view', { autoRun: true })
 
   const handleFile = useCallback(async (file: File) => {
     if (!file.name.toLowerCase().endsWith('.pdf')) {

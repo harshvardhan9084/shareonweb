@@ -44,7 +44,7 @@ export function PetLogTool() {
   const [date, setDate] = useState(todayYMD())
   const [time, setTime] = useState('')
   const [note, setNote] = useState('')
-  const settings = useToolSettings('pet-log-settings-v1', { petName: 'My pet' })
+  const [settings, setSettings] = useToolSettings('pet-log', { petName: 'My pet' })
 
   const persist = useCallback((next: LogEntry[]) => {
     setEntries(next)

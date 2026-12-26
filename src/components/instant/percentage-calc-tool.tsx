@@ -17,7 +17,7 @@ export function PercentageCalcTool() {
   const [mode, setMode] = useState('of')
   const [valA, setValA] = useState('')
   const [valB, setValB] = useState('')
-  const settings = useToolSettings('percentage-calc-settings-v1', { mode: 'of' })
+  const [settings, setSettings] = useToolSettings('percentage-calc', { mode: 'of' })
 
   const handleModeChange = (value: string) => {
     setMode(value)

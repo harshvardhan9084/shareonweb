@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 const HEX_RE = /^#?([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/
 
 export function OpacityScaleGenTool() {
-  const settings = useToolSettings('opacity-scale-gen-settings-v1', {
+  const [settings, setSettings] = useToolSettings('opacity-scale-gen', {
     color: '#4F46E5',
     steps: 10,
     prefix: 'brand',

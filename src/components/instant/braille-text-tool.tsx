@@ -58,7 +58,7 @@ function brailleToText(input: string): string {
 export function BrailleTextTool() {
   const [input, setInput] = useState('')
   const [toBraille, setToBraille] = useState(true)
-  const settings = useToolSettings('braille-text-settings-v1', { defaultMode: 'toBraille' })
+  const [settings, setSettings] = useToolSettings('braille-text', { defaultMode: 'toBraille' })
 
   const result = useMemo(() => {
     if (!input) return ''

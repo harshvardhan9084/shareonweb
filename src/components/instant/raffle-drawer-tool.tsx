@@ -20,7 +20,7 @@ export function RaffleDrawerTool() {
   const [winners, setWinners] = useState<string[]>([])
   const [pool, setPool] = useState<string[]>([])
 
-  const settings = useToolSettings('raffle-drawer-settings-v1', { removeWinners: true })
+  const [settings, setSettings] = useToolSettings('raffle-drawer', { removeWinners: true })
 
   const parsedNames = useMemo(() => {
     return names
@@ -90,7 +90,7 @@ export function RaffleDrawerTool() {
           <Switch
             id="remove"
             checked={settings.removeWinners}
-            onCheckedChange={(v) => settings.set(v)}
+            onCheckedChange={(v) => setSettings(v)}
           />
           <Label htmlFor="remove" className="text-sm">Remove winners from pool</Label>
         </div>

@@ -19,7 +19,7 @@ type Mode = 'chars' | 'words' | 'lines'
 export function TextReverseTool() {
   const [value, setValue] = useState('')
   const [mode, setMode] = useState<Mode>('chars')
-  const settings = useToolSettings('sow-text-reverse-settings-v1', { mode: 'chars' as Mode })
+  const [settings, setSettings] = useToolSettings('text-reverse', { mode: 'chars' as Mode })
 
   const reverse = useCallback((input: string, m: Mode): string => {
     if (!input) return ''
@@ -35,7 +35,7 @@ export function TextReverseTool() {
 
   const handleModeChange = useCallback((next: Mode) => {
     setMode(next)
-    settings.set({ mode: next })
+    setSettings({ mode: next })
   }, [settings])
 
   const handleCopy = useCallback(() => {

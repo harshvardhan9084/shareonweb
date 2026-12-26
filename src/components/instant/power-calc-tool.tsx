@@ -40,7 +40,7 @@ interface Result {
 }
 
 export function PowerCalcTool() {
-  const settings = useToolSettings('sow-power-calc-settings-v1', {
+  const [settings, setSettings] = useToolSettings('power-calc', {
     rate: DEFAULT_RATE,
     hours: DEFAULT_HOURS,
     preset: 'LED TV (55 in)',

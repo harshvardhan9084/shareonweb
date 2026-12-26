@@ -14,7 +14,7 @@ import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/co
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function SignatureBlockTool() {
-  const settings = useToolSettings('signature-block-settings-v1', {
+  const [settings, setSettings] = useToolSettings('signature-block', {
     name: '',
     title: '',
     company: '',

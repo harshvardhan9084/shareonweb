@@ -17,7 +17,7 @@ export function ImagePadSquareTool() {
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const [fileName, setFileName] = useState('')
   const [preview, setPreview] = useState('')
-  const settings = useToolSettings('image-pad-square-settings-v1', {
+  const [settings, setSettings] = useToolSettings('image-pad-square', {
     mode: 'blur',
     color: '#000000',
   })
@@ -95,7 +95,7 @@ export function ImagePadSquareTool() {
             <Label>Background fill</Label>
             <RadioGroup
               value={settings.mode}
-              onValueChange={(v) => settings.set({ mode: v as 'blur' | 'solid' })}
+              onValueChange={(v) => setSettings({ mode: v as 'blur' | 'solid' })}
             >
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="blur" id="blur" />
@@ -114,7 +114,7 @@ export function ImagePadSquareTool() {
                 id="color"
                 type="color"
                 value={settings.color}
-                onChange={(e) => settings.set({ color: e.target.value })}
+                onChange={(e) => setSettings({ color: e.target.value })}
                 className="min-h-11 w-24"
               />
             </div>

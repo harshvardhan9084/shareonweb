@@ -90,7 +90,7 @@ function formatSize(value: number): string {
 }
 
 export function ShoeSizeConvertTool() {
-  const settings = useToolSettings('shoe-size-convert-settings-v1', {
+  const [settings, setSettings] = useToolSettings('shoe-size-convert', {
     category: 'men' as Category,
     system: 'US' as System,
   })
@@ -147,7 +147,7 @@ export function ShoeSizeConvertTool() {
         <Label>Category</Label>
         <Select
           value={settings.category}
-          onValueChange={(v) => settings.set({ category: v as Category })}
+          onValueChange={(v) => setSettings({ category: v as Category })}
         >
           <SelectTrigger className="min-h-11 w-full">
             <SelectValue />
@@ -167,7 +167,7 @@ export function ShoeSizeConvertTool() {
           <Label>System</Label>
           <Select
             value={settings.system}
-            onValueChange={(v) => settings.set({ system: v as System })}
+            onValueChange={(v) => setSettings({ system: v as System })}
           >
             <SelectTrigger className="min-h-11 w-full">
               <SelectValue />

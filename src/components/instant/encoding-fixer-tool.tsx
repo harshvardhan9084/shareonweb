@@ -50,7 +50,7 @@ export function EncodingFixerTool() {
   const [wrongEncoding, setWrongEncoding] = useState('latin1')
   const [output, setOutput] = useState('')
 
-  const settings = useToolSettings('encoding-fixer-settings-v1', {
+  const [settings, setSettings] = useToolSettings('encoding-fixer', {
     wrongEncoding: 'latin1',
     autoFix: true,
   })

@@ -19,7 +19,7 @@ export function CharCodeConvertTool() {
   const [output, setOutput] = useState('')
   const [base, setBase] = useState('10')
   const [toCode, setToCode] = useState(true)
-  const settings = useToolSettings('char-code-convert-settings-v1', { separator: ' ' })
+  const [settings, setSettings] = useToolSettings('char-code-convert', { separator: ' ' })
 
   const convert = useCallback(() => {
     if (!input.trim()) {

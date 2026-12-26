@@ -17,13 +17,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  copyWithFeedback,
-  downloadBlob,
-  safeFilename,
-  PrivacyStrip,
-  TwoStepClear,
-} from '@/components/instant/instant-kit'
+import { copyWithFeedback, downloadBlob, safeFilename, PrivacyStrip } from '@/components/instant/instant-kit'
+import { TwoStepClear } from '@/components/instant/two-step-clear'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 type LogFormat = 'auto' | 'apache' | 'kv' | 'json'
@@ -112,7 +107,7 @@ export function LogToJsonTool() {
   const [value, setValue] = useState('')
   const [format, setFormat] = useState<LogFormat>('auto')
   const [preview, setPreview] = useState('')
-  const settings = useToolSettings('sow-log-to-json-settings-v1', {
+  const [settings, setSettings] = useToolSettings('log-to-json', {
     format: 'auto' as LogFormat,
   })
 

@@ -16,7 +16,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 import { PDFDocument } from 'pdf-lib'
 
 export function PdfStampImageTool() {
-  const settings = useToolSettings('pdf-stamp-image-settings-v1', {
+  const [settings, setSettings] = useToolSettings('pdf-stamp-image', {
     pages: 'all',
     pageNumber: 1,
     size: 20,
@@ -168,7 +168,7 @@ export function PdfStampImageTool() {
         <Label>Pages to stamp</Label>
         <RadioGroup
           value={settings.pages}
-          onValueChange={(v) => settings.set({ pages: v })}
+          onValueChange={(v) => setSettings({ pages: v })}
           className="flex flex-wrap gap-4"
         >
           <div className="flex items-center gap-2">
@@ -192,7 +192,7 @@ export function PdfStampImageTool() {
               type="number"
               min={1}
               value={settings.pageNumber}
-              onChange={(e) => settings.set({ pageNumber: Math.max(1, Math.floor(Number(e.target.value) || 1)) })}
+              onChange={(e) => setSettings({ pageNumber: Math.max(1, Math.floor(Number(e.target.value) || 1)) })}
               className="min-h-11 w-24"
             />
           </div>
@@ -206,7 +206,7 @@ export function PdfStampImageTool() {
           min={5}
           max={80}
           step={1}
-          onValueChange={(v) => settings.set({ size: v[0] })}
+          onValueChange={(v) => setSettings({ size: v[0] })}
           className="py-2"
         />
       </div>

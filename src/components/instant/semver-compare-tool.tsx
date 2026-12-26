@@ -70,7 +70,7 @@ function bumpType(a: ParsedVersion, b: ParsedVersion): string {
 export function SemverCompareTool() {
   const [v1, setV1] = useState('1.2.3')
   const [v2, setV2] = useState('2.0.0')
-  const settings = useToolSettings('semver-compare-settings-v1', { uppercase: false })
+  const [settings, setSettings] = useToolSettings('semver-compare', { uppercase: false })
 
   const result = useMemo(() => {
     const a = parseVersion(v1)

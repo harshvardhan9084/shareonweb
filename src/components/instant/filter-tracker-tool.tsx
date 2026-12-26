@@ -30,7 +30,7 @@ export function FilterTrackerTool() {
   const [type, setType] = useState<FilterType>('ac')
   const [lastChange, setLastChange] = useState(todayYMD())
   const [intervalDays, setIntervalDays] = useState('90')
-  const settings = useToolSettings('filter-tracker-settings-v1', {})
+  const [settings, setSettings] = useToolSettings('filter-tracker', {})
 
   const addFilter = useCallback(() => {
     const trimmed = name.trim().slice(0, 100)

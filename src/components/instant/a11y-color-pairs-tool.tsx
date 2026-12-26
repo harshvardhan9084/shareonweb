@@ -58,7 +58,7 @@ interface Suggestion {
 }
 
 export function A11yColorPairsTool() {
-  const settings = useToolSettings('a11y-color-pairs-settings-v1', { background: '#f4f4f5' })
+  const [settings, setSettings] = useToolSettings('a11y-color-pairs', { background: '#f4f4f5' })
   const [bg, setBg] = useState(settings.background)
   const [copied, setCopied] = useState<string | null>(null)
 

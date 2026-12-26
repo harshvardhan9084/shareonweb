@@ -25,7 +25,7 @@ import JSZip from 'jszip'
 const GRID_OPTIONS = [2, 3, 4, 5, 6, 7, 8]
 
 export function ImageSplitGridTool() {
-  const settings = useToolSettings('image-split-grid-settings-v1', { cols: 3, rows: 3 })
+  const [settings, setSettings] = useToolSettings('image-split-grid', { cols: 3, rows: 3 })
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const [fileName, setFileName] = useState('')
   const [fileSize, setFileSize] = useState('')

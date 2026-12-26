@@ -19,7 +19,7 @@ export function ImageAutoLevelsTool() {
   const [resultUrl, setResultUrl] = useState<string | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const imageRef = useRef<HTMLImageElement | null>(null)
-  const settings = useToolSettings('image-auto-levels-settings-v1', {
+  const [settings, setSettings] = useToolSettings('image-auto-levels', {
     black: 0,
     white: 255,
     auto: true,
@@ -109,7 +109,7 @@ export function ImageAutoLevelsTool() {
 
   const applySettings = useCallback((next: { black?: number; white?: number; auto?: boolean }) => {
     const merged = { ...settings, ...next }
-    settings.set(merged)
+    setSettings(merged)
     if (imageRef.current) {
       processImage(imageRef.current)
     }

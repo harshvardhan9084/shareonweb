@@ -101,7 +101,7 @@ export function SilenceTrimmerTool() {
   const [processing, setProcessing] = useState(false)
   const filePickRef = useRef<() => void>(() => {})
 
-  const settings = useToolSettings('silence-trimmer-settings-v1', {
+  const [settings, setSettings] = useToolSettings('silence-trimmer', {
     threshold: 0.02,
     maxSilence: 0.5,
   })
@@ -297,7 +297,7 @@ export function SilenceTrimmerTool() {
                 max={15}
                 step={1}
                 value={[Math.round(settings.threshold * 100)]}
-                onValueChange={(v) => settings.set({ threshold: v[0] / 100 })}
+                onValueChange={(v) => setSettings({ threshold: v[0] / 100 })}
                 className="py-2"
               />
               <p className="text-xs text-muted-foreground">Lower = only very quiet parts count as silence.</p>
@@ -314,7 +314,7 @@ export function SilenceTrimmerTool() {
                 max={2}
                 step={0.05}
                 value={[settings.maxSilence]}
-                onValueChange={(v) => settings.set({ maxSilence: v[0] })}
+                onValueChange={(v) => setSettings({ maxSilence: v[0] })}
                 className="py-2"
               />
               <p className="text-xs text-muted-foreground">Silences longer than this get shortened to this length.</p>

@@ -15,7 +15,7 @@ import { PrivacyStrip } from '@/components/instant/instant-kit'
 import { useToolSettings } from '@/hooks/use-tool-settings'
 
 export function HearingRangeTestTool() {
-  const settings = useToolSettings('hearing-range-test-settings-v1', {
+  const [settings, setSettings] = useToolSettings('hearing-range-test', {
     volume: 50,
     duration: 10,
     startFreq: 20,

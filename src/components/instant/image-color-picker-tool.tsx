@@ -17,7 +17,7 @@ import { useToolSettings } from '@/hooks/use-tool-settings'
 import { cn } from '@/lib/utils'
 
 export function ImageColorPickerTool() {
-  const settings = useToolSettings('image-color-picker-settings-v1', {
+  const [settings, setSettings] = useToolSettings('image-color-picker', {
     format: 'hex',
     zoom: 8,
   })
@@ -240,7 +240,7 @@ export function ImageColorPickerTool() {
                   <Label htmlFor="format-select">Copy format</Label>
                   <Select
                     value={settings.format}
-                    onValueChange={(v) => settings.set('format', v)}
+                    onValueChange={(v) => setSettings('format', v)}
                   >
                     <SelectTrigger id="format-select" className="min-h-11">
                       <SelectValue />
@@ -256,7 +256,7 @@ export function ImageColorPickerTool() {
                   <Label htmlFor="zoom-select">Magnifier zoom</Label>
                   <Select
                     value={String(settings.zoom)}
-                    onValueChange={(v) => settings.set('zoom', Number(v))}
+                    onValueChange={(v) => setSettings('zoom', Number(v))}
                   >
                     <SelectTrigger id="zoom-select" className="min-h-11">
                       <SelectValue />
