@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'sleep-cycle-calc': SleepCycleCalcTool,
+  'slugify': SlugifyTool,
   'spectrogram-view': SpectrogramViewTool,
   'sql-formatter': SqlFormatterTool,
   'sql-minifier': SqlMinifierTool,
