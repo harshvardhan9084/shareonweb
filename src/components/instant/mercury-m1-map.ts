@@ -16,6 +16,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'webp-converter': WebpConverterTool,
   'week-number': WeekNumberTool,
   'whitespace-normalizer': WhitespaceNormalizerTool,
+  'wifi-card': WifiCardTool,
   'word-counter': WordCounterTool,
   'words-to-number': WordsToNumberTool,
   'xml-to-json': XmlToJsonTool,
