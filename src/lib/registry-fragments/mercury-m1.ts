@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'csp-builder',
+    name: 'CSP Builder',
+    category: 'security',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Assemble Content-Security-Policy headers from directives with live preview and one-click copy.',
+    description: 'I build Content-Security-Policy header strings from a set of common directives. You toggle which directives you need, pick sensible defaults, and I assemble the final header live as you work. Everything runs entirely in this tab — no server, no network calls, just your browser\'s own logic. You can copy the finished header or download it as a file for your deployment pipeline. It\'s a quick, honest way to craft a baseline CSP without leaving this page.',
+    icon: 'zap',
+    intents: [
+      'csp builder',
+      'content security policy generator',
+      'csp header generator',
+      'content security policy tool',
+      'csp directives builder',
+      'security headers csp',
+      'make csp header',
+      'csp policy creator',
+      'csp header string',
+      'csp generator online',
+    ],
+    features: [
+      'Toggle common directives on/off',
+      'Live header preview updates instantly',
+      'Copy with one click or download as file',
+      'Sensible defaults for a solid baseline',
+      'Keyboard accessible and screen-reader friendly',
+      'Runs entirely in your browser',
+    ],
+    howItWorks: [
+      'Choose which directives to include from the checklist.',
+      'Adjust the values for each directive with the inputs provided.',
+      'Copy the generated header or download it as a .txt file.',
+    ],
+    deviceNote: 'This tool runs 100% in your browser. Nothing is sent to any server.',
+  },
+  {
     id: 'csv-dedupe',
     name: 'CSV Dedupe',
     category: 'data',
