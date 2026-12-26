@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'gop-calc',
+    name: 'GOP Calculator',
+    category: 'video',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Compute keyframe intervals and GOP size for your streaming encoder settings.',
+    description: 'I help you calculate the Group of Pictures (GOP) size for your video streaming configuration. You give me your frame rate and the keyframe interval you want in seconds, and I\'ll tell you the exact number of frames per GOP. I also show you the total number of keyframes per minute and the recommended interval for common streaming platforms. Everything runs entirely in this tab on your device — no footage is uploaded or processed anywhere else.',
+    icon: 'film',
+    intents: [
+      'gop calculator',
+      'keyframe interval calculator',
+      'gop size for streaming',
+      'calculate gop frames',
+      'keyframe every 2 seconds',
+      'streaming gop settings',
+      'ffmpeg gop interval',
+      'gop length calculator',
+      'keyframe frequency calculator',
+      'video gop math',
+    ],
+    features: [
+      'Frame rate input with common presets',
+      'Keyframe interval in seconds',
+      'Live GOP size in frames',
+      'Keyframes per minute readout',
+      'Suggested intervals for YouTube, Twitch, and OBS',
+      'One-click copy of results',
+    ],
+    howItWorks: [
+      'Enter your video frame rate (e.g. 30 or 60).',
+      'Enter the keyframe interval in seconds (e.g. 2 for streaming).',
+      'I calculate the GOP size in frames and keyframes per minute instantly.',
+    ],
+    deviceNote: 'Runs entirely on this device. No video data or settings ever leave your browser.',
+  },
+  {
     id: 'gradient-builder',
     name: 'CSS Gradient Builder',
     category: 'design',
