@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'secret-splitter',
+    name: 'Secret Splitter',
+    category: 'security',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Split a secret into N shares; any K reassemble it exactly (XOR)',
+    description: 'I split your secret into N shares using XOR-based secret sharing. You choose how many shares to create (N) and how many are needed to recover the secret (K). Any K shares combine to restore the original message exactly; fewer than K reveal nothing. This runs entirely on your device in this tab — your secret and shares never leave your browser. I generate random padding for each share so partial information leaks nothing.',
+    icon: 'key-round',
+    intents: [
+      'split secret into shares',
+      'xor secret sharing',
+      'shamir alternative',
+      'split password into parts',
+      'threshold secret sharing',
+      'k of n secret split',
+      'split encryption key',
+      'divide secret into pieces',
+      'recover secret from shares',
+      'secure secret distribution',
+    ],
+    features: [
+      'Choose N shares and K threshold',
+      'XOR-based with random padding',
+      'Paste any text secret',
+      'View all shares with copy buttons',
+      'Download all shares as a text file',
+      'Restore secret from K shares',
+    ],
+    howItWorks: [
+      'Enter your secret, pick N and K.',
+      'Generate shares — each is random, any K combine to recover the secret.',
+      'Paste K shares into the restore area to get the original back.',
+    ],
+    deviceNote: 'Runs 100% in this tab with plain browser crypto. No data is sent anywhere.',
+  },
+  {
     id: 'semver-compare',
     name: 'Semver Compare',
     category: 'developer',
