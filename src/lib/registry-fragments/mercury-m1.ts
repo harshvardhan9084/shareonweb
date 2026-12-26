@@ -4,6 +4,40 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'image-border',
+    name: 'Image Border',
+    category: 'images',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Add a solid or gradient border of any width and color around your image.',
+    description: 'I add a border around your image. You can choose a solid color or a gradient, set the width, and pick the colors. The result is rendered live on screen and you can download it as a PNG. Everything runs right here in your browser using the Canvas API. No image is uploaded or processed on any server.',
+    icon: 'frame',
+    intents: [
+      'add border to image',
+      'image border maker',
+      'photo frame border',
+      'gradient border around image',
+      'solid color border image',
+      'add padding border to photo',
+      'custom border width image',
+      'online image border tool',
+    ],
+    features: [
+      'Solid or gradient border styles',
+      'Adjustable border width slider',
+      'Two color pickers for gradient stops',
+      'Live preview of the result',
+      'Download as PNG with one click',
+      '100% on-device processing',
+    ],
+    howItWorks: [
+      'Drop or pick an image',
+      'Choose border style, width, and colors',
+      'Download the bordered image as PNG',
+    ],
+    deviceNote: 'Runs entirely on this device with the Canvas API. Your image never leaves your browser.',
+  },
+  {
     id: 'image-collage',
     name: 'Photo Collage',
     category: 'images',
