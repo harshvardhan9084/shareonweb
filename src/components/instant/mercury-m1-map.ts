@@ -8,6 +8,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pattern-tile-maker': PatternTileMakerTool,
   'pdf-booklet': PdfBookletTool,
   'pdf-grayscale': PdfGrayscaleTool,
+  'pdf-metadata-edit': PdfMetadataEditTool,
   'pdf-metadata-view': PdfMetadataViewTool,
   'pdf-outline-view': PdfOutlineViewTool,
   'pdf-page-extract': PdfPageExtractTool,
