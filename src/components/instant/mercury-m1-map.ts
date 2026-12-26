@@ -136,6 +136,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'mosaic-photo-grid': MosaicPhotoGridTool,
   'mp3-tags-view': Mp3TagsViewTool,
   'n-gram-extract': NGramExtractTool,
+  'neumorphism-gen': NeumorphismGenTool,
   'nginx-log-parse': NginxLogParseTool,
   'noise-texture-maker': NoiseTextureMakerTool,
   'note-frequency': NoteFrequencyTool,
