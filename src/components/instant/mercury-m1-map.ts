@@ -8,6 +8,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'favicon-maker': FaviconMakerTool,
   'fd-calc': FdCalcTool,
   'file-entropy-view': FileEntropyViewTool,
+  'find-replace': FindReplaceTool,
   'flashcards-maker': FlashcardsMakerTool,
   'flip-image': FlipImageTool,
   'fps-compare': FpsCompareTool,
