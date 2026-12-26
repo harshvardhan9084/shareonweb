@@ -7,6 +7,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'markdown-to-csv': MarkdownToCsvTool,
   'meeting-minutes': MeetingMinutesTool,
   'menu-rotator': MenuRotatorTool,
+  'metronome': MetronomeTool,
   'mind-map-text': MindMapTextTool,
   'mnemonics-maker': MnemonicsMakerTool,
   'morse-code': MorseCodeTool,
