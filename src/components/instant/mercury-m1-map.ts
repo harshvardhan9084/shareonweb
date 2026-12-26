@@ -5,6 +5,7 @@ import type React from 'react'
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'water-intake': WaterIntakeTool,
   'wav-info': WavInfoTool,
+  'wav-joiner': WavJoinerTool,
   'wav-normalize': WavNormalizeTool,
   'waveform-view': WaveformViewTool,
   'week-number': WeekNumberTool,
