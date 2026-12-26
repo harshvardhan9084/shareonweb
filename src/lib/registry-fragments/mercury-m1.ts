@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'binary-converter',
+    name: 'Binary Converter',
+    category: 'data',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Convert text or numbers to binary and back, instantly, in your browser.',
+    description: 'I turn text or numbers into binary and decode binary back into readable content. You can type or paste anything and see the live result as you go. I handle both UTF-8 text and plain numbers, so you can switch between the two modes freely. Everything runs right here in this tab using the browser\'s built-in TextEncoder and bitwise operations. Nothing is uploaded or sent anywhere — it\'s all on this device.',
+    icon: 'binary',
+    intents: [
+      'text to binary',
+      'binary to text',
+      'convert to binary',
+      'binary converter',
+      'encode text as binary',
+      'decode binary',
+      'number to binary',
+      'binary translator',
+      'ascii to binary',
+      'binary code converter',
+      'text to binary code',
+    ],
+    features: [
+      'Live conversion as you type',
+      'Text and number modes',
+      'Copy result with one click',
+      'Download result as a text file',
+      'Clear input with a two-step confirm',
+      'Runs fully offline on this device',
+    ],
+    howItWorks: [
+      'Type or paste your input into the box.',
+      'Pick Text or Number mode and choose your direction.',
+      'Copy or download the result instantly.',
+    ],
+    deviceNote: 'Runs entirely on this device using the browser\'s TextEncoder and bitwise operations. No data leaves your tab.',
+  },
+  {
     id: 'bitrate-calc',
     name: 'Bitrate Calculator',
     category: 'video',
