@@ -73,6 +73,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'wifi-card': WifiCardTool,
   'word-counter': WordCounterTool,
   'words-to-number': WordsToNumberTool,
+  'xml-formatter': XmlFormatterTool,
   'xml-to-json': XmlToJsonTool,
   'xor-cipher': XorCipherTool,
   'xss-escape': XssEscapeTool,
