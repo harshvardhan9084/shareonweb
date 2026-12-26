@@ -18,6 +18,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'percentage-calc': PercentageCalcTool,
   'phone-extractor': PhoneExtractorTool,
   'pixel-art-scaler': PixelArtScalerTool,
+  'pixelate-image': PixelateImageTool,
   'placeholder-image-generator': PlaceholderImageGeneratorTool,
   'png-chunk-viewer': PngChunkViewerTool,
   'po-maker': PoMakerTool,
