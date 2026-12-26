@@ -5,6 +5,7 @@ import type React from 'react'
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'bitrate-calc': BitrateCalcTool,
   'brand-color-set': BrandColorSetTool,
+  'brick-calc': BrickCalcTool,
   'byte-size-convert': ByteSizeConvertTool,
   'caesar-cipher': CaesarCipherTool,
   'camel-case-convert': CamelCaseConvertTool,
