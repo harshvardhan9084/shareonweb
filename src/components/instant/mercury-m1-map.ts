@@ -14,6 +14,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'grayscale-convert': GrayscaleConvertTool,
   'guitar-tuner': GuitarTunerTool,
   'hash-identifier': HashIdentifierTool,
+  'header-normalizer': HeaderNormalizerTool,
   'hex-dump': HexDumpTool,
   'histogram-viewer': HistogramViewerTool,
   'home-maintenance': HomeMaintenanceTool,
