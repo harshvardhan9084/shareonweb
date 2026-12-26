@@ -8,6 +8,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-cleaner': TextCleanerTool,
   'text-joiner': TextJoinerTool,
   'text-repeat': TextRepeatTool,
+  'text-reverse': TextReverseTool,
   'text-shadow-gen': TextShadowGenTool,
   'text-to-binary': TextToBinaryTool,
   'text-to-bullet': TextToBulletTool,
