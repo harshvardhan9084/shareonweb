@@ -9,6 +9,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'csv-dedupe': CsvDedupeTool,
   'csv-to-jsonl': CsvToJsonlTool,
   'csv-to-sql': CsvToSqlTool,
+  'curl-to-python': CurlToPythonTool,
   'data-transfer-time': DataTransferTimeTool,
   'date-to-timestamp': DateToTimestampTool,
   'decision-log': DecisionLogTool,
