@@ -43,6 +43,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'seconds-to-hms': SecondsToHmsTool,
   'secret-splitter': SecretSplitterTool,
   'semver-compare': SemverCompareTool,
+  'sepia-filter': SepiaFilterTool,
   'shade-generator': ShadeGeneratorTool,
   'shadow-generator': ShadowGeneratorTool,
   'shoe-size-convert': ShoeSizeConvertTool,
