@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'png-chunk-viewer': PngChunkViewerTool,
+  'power-calc': PowerCalcTool,
   'pro-con-list': ProConListTool,
   'project-estimate': ProjectEstimateTool,
   'quote-maker': QuoteMakerTool,
