@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'gitignore-generator': GitignoreGeneratorTool,
+  'glossary-builder': GlossaryBuilderTool,
   'gop-calc': GopCalcTool,
   'gradient-builder': GradientBuilderTool,
   'grayscale-convert': GrayscaleConvertTool,
