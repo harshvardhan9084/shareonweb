@@ -7,6 +7,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'histogram-viewer': HistogramViewerTool,
   'home-maintenance': HomeMaintenanceTool,
   'html-preview': HtmlPreviewTool,
+  'html-to-jsx': HtmlToJsxTool,
   'hue-rotate': HueRotateTool,
   'ics-viewer': IcsViewerTool,
   'image-auto-levels': ImageAutoLevelsTool,
