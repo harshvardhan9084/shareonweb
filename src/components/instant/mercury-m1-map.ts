@@ -5,6 +5,7 @@ import type React from 'react'
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'semver-compare': SemverCompareTool,
   'shade-generator': ShadeGeneratorTool,
+  'shadow-generator': ShadowGeneratorTool,
   'shoe-size-convert': ShoeSizeConvertTool,
   'signature-block': SignatureBlockTool,
   'simple-interest': SimpleInterestTool,
