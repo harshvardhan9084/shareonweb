@@ -12,6 +12,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'otp-url-builder': OtpUrlBuilderTool,
   'outline-builder': OutlineBuilderTool,
   'package-json-cleaner': PackageJsonCleanerTool,
+  'packing-list': PackingListTool,
   'paint-area': PaintAreaTool,
   'palette-extract': PaletteExtractTool,
   'palindrome-checker': PalindromeCheckerTool,
