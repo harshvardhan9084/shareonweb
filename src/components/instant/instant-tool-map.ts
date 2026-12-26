@@ -242,6 +242,7 @@ import { BlurRegionTool } from '@/components/instant/blur-region-tool'
 import { ImageBlendTool } from '@/components/instant/image-blend-tool'
 import { StickerSheetTool } from '@/components/instant/sticker-sheet-tool'
 import { AltTextTool } from '@/components/instant/alt-text-tool'
+import { M1_TOOL_MAP } from '@/components/instant/mercury-m1-map'
 // Q3 — the camera-first scanner tools. These three stay lazy on purpose:
 // the map is a client-graph list and a cold boot of this catalog must not
 // pay for the OCR engine chunk until a scanner page actually opens.
@@ -659,5 +660,5 @@ export const INSTANT_TOOLS: Record<string, React.ComponentType> = {
   calorie: CalorieTool,
   'passport-photo': PassportPhotoTool,
   'word-to-pdf': WordToPdfTool,
+  ...M1_TOOL_MAP,
 }
-

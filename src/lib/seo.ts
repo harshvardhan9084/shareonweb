@@ -12,6 +12,7 @@ import {
   CODES_SEO_TITLES,
   CODES_SEO_DESCRIPTIONS,
 } from '@/lib/registry-fragments/codes'
+import { M1_SEO_TITLES, M1_SEO_DESCRIPTIONS, M1_SEO_FAQS } from '@/lib/registry-fragments/mercury-m1'
 import {
   CONVERTERS_SEO_TITLES,
   CONVERTERS_SEO_DESCRIPTIONS,
@@ -528,6 +529,7 @@ const SEO_TITLES: Record<string, string> = {
 
   // Q27 — the everyday five, same fragment discipline.
   ...Q27_SEO_TITLES,
+  ...M1_SEO_TITLES,
 }
 
 /** Hand-tuned meta descriptions (the snippet) — honest, specific, ~150 chars. */
@@ -1021,6 +1023,7 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
 
   // Q27 — the everyday five, same fragment discipline.
   ...Q27_SEO_DESCRIPTIONS,
+  ...M1_SEO_DESCRIPTIONS,
 }
 
 /**
@@ -6399,6 +6402,7 @@ export const APP_FAQS: Record<string, Faq[]> = {
       a: 'No. The legacy binary .doc predates the format this tool reads; open the file in Word or a free office suite, save it as .docx, and the conversion works.',
     },
   ],
+  ...M1_SEO_FAQS,
 }
 
 /** Home-page FAQs: the questions a first-time visitor asks. */
