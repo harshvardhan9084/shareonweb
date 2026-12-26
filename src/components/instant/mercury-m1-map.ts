@@ -55,6 +55,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'smart-quotes-convert': SmartQuotesConvertTool,
   'spacing-scale-gen': SpacingScaleGenTool,
   'spectrogram-view': SpectrogramViewTool,
+  'spell-checker-common': SpellCheckerCommonTool,
   'split-bill': SplitBillTool,
   'sql-escape': SqlEscapeTool,
   'sql-formatter': SqlFormatterTool,
