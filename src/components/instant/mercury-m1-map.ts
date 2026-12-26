@@ -724,6 +724,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pixel-art-scaler': PixelArtScalerTool,
   'pixelate-image': PixelateImageTool,
   'placeholder-image-generator': PlaceholderImageGeneratorTool,
+  'plant-watering': PlantWateringTool,
   'png-chunk-viewer': PngChunkViewerTool,
   'po-maker': PoMakerTool,
   'polaroid-frame': PolaroidFrameTool,
