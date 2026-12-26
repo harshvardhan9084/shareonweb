@@ -30,6 +30,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'brand-color-set': BrandColorSetTool,
   'break-even-calc': BreakEvenCalcTool,
   'brick-calc': BrickCalcTool,
+  'brightness-contrast': BrightnessContrastTool,
   'byte-size-convert': ByteSizeConvertTool,
   'cac-calc': CacCalcTool,
   'caesar-cipher': CaesarCipherTool,
