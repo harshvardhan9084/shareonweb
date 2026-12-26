@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'json-to-go': JsonToGoTool,
+  'json-to-typescript': JsonToTypescriptTool,
   'json-validator': JsonValidatorTool,
   'keybindings-cheatsheet': KeybindingsCheatsheetTool,
   'letter-formatter': LetterFormatterTool,
