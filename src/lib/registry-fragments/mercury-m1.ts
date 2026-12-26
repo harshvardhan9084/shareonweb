@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'barcode-generator',
+    name: 'Barcode Generator',
+    category: 'codes',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Create printable Code128 and EAN barcodes right in your browser.',
+    description: 'I generate Code128 and EAN-13 barcodes as crisp canvas images you can print or save. You type in the value, pick the format, and I draw the barcode live on this page. Everything is rendered on your device using the Canvas API, so your data never leaves this tab. I also validate inputs and let you download the result as a PNG for labels, packaging, or inventory.',
+    icon: 'barcode',
+    intents: [
+      'barcode generator',
+      'create code128 barcode',
+      'ean 13 barcode maker',
+      'print barcode online',
+      'generate barcode png',
+      'barcode for product label',
+      'code128 barcode tool',
+      'ean barcode generator',
+      'barcode maker free',
+      'barcode image download',
+    ],
+    features: [
+      'Code128 and EAN-13 formats',
+      'Live canvas preview as you type',
+      'Automatic input validation with error toasts',
+      'Download high-resolution PNG output',
+      'Quiet zone and label text included',
+      'Works fully offline in this tab',
+    ],
+    howItWorks: [
+      'Type or paste the data you want encoded.',
+      'Pick Code128 or EAN-13; I validate and draw it live.',
+      'Download the PNG and print it on labels or packaging.',
+    ],
+    deviceNote: 'This runs entirely in your browser using the Canvas API. No data is sent to any server.',
+  },
+  {
     id: 'binary-converter',
     name: 'Binary Converter',
     category: 'data',
