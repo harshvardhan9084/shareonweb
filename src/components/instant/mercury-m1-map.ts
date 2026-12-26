@@ -104,6 +104,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'fd-calc': FdCalcTool,
   'fencing-cost': FencingCostTool,
   'file-entropy-view': FileEntropyViewTool,
+  'file-hex-viewer': FileHexViewerTool,
   'file-size-estimate': FileSizeEstimateTool,
   'filter-tracker': FilterTrackerTool,
   'find-replace': FindReplaceTool,
