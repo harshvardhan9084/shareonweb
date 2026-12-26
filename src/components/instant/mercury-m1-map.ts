@@ -6,6 +6,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'otp-checker': OtpCheckerTool,
   'outline-builder': OutlineBuilderTool,
   'paint-area': PaintAreaTool,
+  'palette-extract': PaletteExtractTool,
   'palindrome-checker': PalindromeCheckerTool,
   'passphrase-generator': PassphraseGeneratorTool,
   'paste-unifier': PasteUnifierTool,
