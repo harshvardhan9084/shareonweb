@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'aspect-ratio-calc',
+    name: 'Aspect Ratio Calculator',
+    category: 'design',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Find missing width or height for any aspect ratio in seconds.',
+    description: 'I built this tool to solve missing dimensions for any aspect ratio. Give me two known values — like width and aspect ratio, or height and aspect ratio — and I\'ll compute the missing one instantly. You can also flip between landscape and portrait orientation, and copy the result with one click. Everything runs in this tab; nothing is sent anywhere.',
+    icon: 'calculator',
+    intents: [
+      'aspect ratio calculator',
+      'calculate missing dimension from ratio',
+      'find width from aspect ratio',
+      'find height from aspect ratio',
+      '16:9 resolution calculator',
+      '4:3 size calculator',
+      'aspect ratio dimension solver',
+      'compute width height ratio',
+      'aspect ratio missing value',
+      'design ratio calculator',
+    ],
+    features: [
+      'Solve width from height and ratio',
+      'Solve height from width and ratio',
+      'Preset ratios: 16:9, 4:3, 1:1, 21:9, 3:2',
+      'Landscape and portrait toggle',
+      'Copy result with one click',
+      'Instant calculation as you type',
+    ],
+    howItWorks: [
+      'Enter the two values you know — width or height plus the aspect ratio.',
+      'I calculate the missing dimension instantly and display it.',
+      'Copy the result or adjust the ratio presets to explore options.',
+    ],
+    deviceNote: 'All math happens locally in your browser. No data leaves this device.',
+  },
+  {
     id: 'barcode-generator',
     name: 'Barcode Generator',
     category: 'codes',
