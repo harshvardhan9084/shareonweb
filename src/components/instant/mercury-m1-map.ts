@@ -4,6 +4,7 @@ import type React from 'react'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'rd-calc': RdCalcTool,
+  'reading-time': ReadingTimeTool,
   'recipe-card': RecipeCardTool,
   'regex-generator-simple': RegexGeneratorSimpleTool,
   'resume-bullets': ResumeBulletsTool,
