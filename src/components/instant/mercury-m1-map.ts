@@ -7,6 +7,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'invoice-maker': InvoiceMakerTool,
   'ip-to-binary': IpToBinaryTool,
   'jpeg-quality-tune': JpegQualityTuneTool,
+  'json-escape': JsonEscapeTool,
   'json-merge': JsonMergeTool,
   'json-path-query': JsonPathQueryTool,
   'json-to-dart': JsonToDartTool,
