@@ -4,6 +4,40 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'luhn-validator',
+    name: 'Luhn Validator',
+    category: 'security',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Check if a card, IMEI, or ID number passes the Luhn checksum.',
+    description: 'I validate numbers against the Luhn algorithm, the checksum used by most credit cards, IMEI codes, and many ID numbers. Paste in a number and I\'ll instantly tell you whether it\'s structurally valid. This runs entirely on your device in this tab — your numbers never leave your browser. I also show you the computed check digit and the sum so you can see how the math works.',
+    icon: 'credit-card',
+    intents: [
+      'luhn validator',
+      'luhn checksum',
+      'credit card number check',
+      'imei validation',
+      'validate card number',
+      'id number checksum',
+      'luhn algorithm',
+      'check digit calculator',
+    ],
+    features: [
+      'Instant validation on paste or typing',
+      'Supports card, IMEI, and ID formats',
+      'Shows computed check digit and Luhn sum',
+      'Copy the result to your clipboard',
+      'Clear input with one tap',
+      'Works offline, nothing leaves your device',
+    ],
+    howItWorks: [
+      'Enter a number in the input field.',
+      'I compute the Luhn checksum on the fly.',
+      'The result updates live with pass or fail status.',
+    ],
+    deviceNote: 'Runs 100% in your browser tab. No data is sent to any server — your numbers stay with you.',
+  },
+  {
     id: 'markdown-to-csv',
     name: 'Markdown Table to CSV',
     category: 'data',

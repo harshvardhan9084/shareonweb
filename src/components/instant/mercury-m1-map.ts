@@ -3,6 +3,7 @@ import type React from 'react'
 // Mercury batch m1 component map — spread into instant-tool-map.ts.
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
+  'luhn-validator': LuhnValidatorTool,
   'markdown-to-csv': MarkdownToCsvTool,
   'meeting-minutes': MeetingMinutesTool,
   'menu-rotator': MenuRotatorTool,
