@@ -150,6 +150,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'interview-prep': InterviewPrepTool,
   'invisible-chars-reveal': InvisibleCharsRevealTool,
   'invoice-maker': InvoiceMakerTool,
+  'ip-extractor': IpExtractorTool,
   'ip-to-binary': IpToBinaryTool,
   'isbn-check': IsbnCheckTool,
   'jpeg-quality-tune': JpegQualityTuneTool,
