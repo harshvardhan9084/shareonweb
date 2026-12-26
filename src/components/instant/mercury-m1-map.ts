@@ -76,6 +76,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'decision-log': DecisionLogTool,
   'decision-matrix': DecisionMatrixTool,
   'delay-time-calc': DelayTimeCalcTool,
+  'delivery-note': DeliveryNoteTool,
   'device-mockup-frame': DeviceMockupFrameTool,
   'dice-probability': DiceProbabilityTool,
   'diceware-generator': DicewareGeneratorTool,
