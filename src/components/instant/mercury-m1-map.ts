@@ -45,6 +45,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'csv-viewer': CsvViewerTool,
   'curl-to-python': CurlToPythonTool,
   'data-transfer-time': DataTransferTimeTool,
+  'date-add': DateAddTool,
   'date-to-timestamp': DateToTimestampTool,
   'decision-log': DecisionLogTool,
   'decision-matrix': DecisionMatrixTool,
