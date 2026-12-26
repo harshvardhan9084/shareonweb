@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'water-intake',
+    name: 'Water Intake Calculator',
+    category: 'calculators',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Find your daily hydration target from weight, activity, and climate.',
+    description: 'I calculate your daily water intake target using your weight, activity level, and the climate you live in. I apply a well-established baseline formula and adjust for exercise and heat. Everything happens right here in your browser — no data leaves this device. You can copy or download your result as a simple text file. This is a helpful estimate, not medical advice; your needs may vary.',
+    icon: 'waves',
+    intents: [
+      'water intake calculator',
+      'daily water needs',
+      'hydration calculator',
+      'how much water should i drink',
+      'water intake by weight',
+      'hydration goal calculator',
+      'daily water target',
+      'water per day calculator',
+      'water needs activity climate',
+      'hydration formula',
+    ],
+    features: [
+      'Weight input in kg or lb',
+      'Activity level selector with sensible multipliers',
+      'Climate option: temperate, hot, or humid',
+      'Live result updates as you type',
+      'Copy result to clipboard',
+      'Download result as a text file',
+      'Settings persist on this device',
+    ],
+    howItWorks: [
+      'Enter your weight and pick your activity level and climate.',
+      'I calculate your baseline plus adjustments for exercise and heat.',
+      'Copy or download your daily water target.',
+    ],
+    deviceNote: 'Runs entirely on this device. No data is sent anywhere.',
+  },
+  {
     id: 'wav-info',
     name: 'WAV File Info',
     category: 'viewers',
