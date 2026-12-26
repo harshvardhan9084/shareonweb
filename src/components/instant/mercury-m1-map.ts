@@ -12,6 +12,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-metadata-edit': PdfMetadataEditTool,
   'pdf-metadata-view': PdfMetadataViewTool,
   'pdf-outline-view': PdfOutlineViewTool,
+  'pdf-page-delete': PdfPageDeleteTool,
   'pdf-page-extract': PdfPageExtractTool,
   'pdf-page-rotate': PdfPageRotateTool,
   'pdf-page-size-info': PdfPageSizeInfoTool,
