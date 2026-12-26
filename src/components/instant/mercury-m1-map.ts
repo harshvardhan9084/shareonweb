@@ -58,6 +58,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'exif-strip': ExifStripTool,
   'fade-in-out': FadeInOutTool,
   'fancy-text-generator': FancyTextGeneratorTool,
+  'faq-builder': FaqBuilderTool,
   'favicon-maker': FaviconMakerTool,
   'fd-calc': FdCalcTool,
   'fencing-cost': FencingCostTool,
