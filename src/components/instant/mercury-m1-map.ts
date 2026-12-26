@@ -130,6 +130,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'metronome': MetronomeTool,
   'mind-map-text': MindMapTextTool,
   'mnemonics-maker': MnemonicsMakerTool,
+  'morse-audio': MorseAudioTool,
   'morse-code': MorseCodeTool,
   'mosaic-photo-grid': MosaicPhotoGridTool,
   'mp3-tags-view': Mp3TagsViewTool,
