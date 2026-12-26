@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'ip-to-binary',
+    name: 'IP to Binary',
+    category: 'developer',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Convert an IPv4 address into binary, hex, and decimal parts instantly.',
+    description: 'I turn any IPv4 address into its binary, hexadecimal, and decimal components. You type an address like 192.168.1.1 and I show each octet in all three formats, plus a full binary string. Everything runs right here in your browser — no data leaves your device. I validate the input and let you copy the result with one click.',
+    icon: 'binary',
+    intents: [
+      'ip to binary',
+      'convert ip address to binary',
+      'ipv4 to binary converter',
+      'ip to hex',
+      'ip address binary format',
+      'convert ip to decimal',
+      'ipv4 binary calculator',
+      'ip to binary online',
+      'ip address converter',
+      'binary ip address',
+      'ip to binary tool',
+    ],
+    features: [
+      'Live conversion as you type',
+      'Binary, hex, and decimal for each octet',
+      'Full 32-bit binary string',
+      'Copy result with one click',
+      'Input validation with error toast',
+      'Runs entirely on this device',
+    ],
+    howItWorks: [
+      'Enter an IPv4 address in the input field.',
+      'I split it into octets and convert each to binary, hex, and decimal.',
+      'Copy the formatted result or the raw binary string.',
+    ],
+    deviceNote: 'This tool runs 100% in your browser using plain JavaScript. Nothing is sent to any server.',
+  },
+  {
     id: 'json-merge',
     name: 'JSON Merger',
     category: 'data',
