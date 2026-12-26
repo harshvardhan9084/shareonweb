@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'sun-clock',
+    name: 'Sun Times Reference',
+    category: 'everyday',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Compute sunrise and sunset for any latitude and date, right in your browser.',
+    description: 'I calculate sunrise and sunset times for any latitude and date using standard solar position math. Just enter a latitude (and optionally a longitude for timezone-aware output) and pick a date — I\'ll show you the sun\'s rise, set, and solar noon times. The math runs entirely on this device, so your coordinates never leave your browser. Use it to plan outdoor shoots, gardening, or just to know when the day starts and ends wherever you are.',
+    icon: 'sunrise',
+    intents: [
+      'sunrise sunset calculator',
+      'sun times for latitude',
+      'solar noon calculator',
+      'daylight hours for date',
+      'sunrise time today',
+      'sunset time calculator',
+      'solar position math',
+      'when does the sun rise',
+      'daylight length calculator',
+      'sun times reference',
+    ],
+    features: [
+      'Latitude input with decimal support',
+      'Optional longitude for timezone-aware results',
+      'Date picker with today\'s default',
+      'Live sunrise, sunset, and solar noon times',
+      'Daylight duration display',
+      'Copy results to clipboard with one click',
+    ],
+    howItWorks: [
+      'Enter a latitude (e.g., 40.7128) and optionally a longitude for timezone-aware output.',
+      'Pick any date — defaults to today.',
+      'I compute sunrise, sunset, and solar noon using the NOAA solar position algorithm, all in your browser.',
+    ],
+    deviceNote: 'This runs entirely on this device. No coordinates or dates are sent anywhere.',
+  },
+  {
     id: 'swot-builder',
     name: 'SWOT Builder',
     category: 'business',
