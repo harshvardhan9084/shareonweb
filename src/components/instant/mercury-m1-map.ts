@@ -24,6 +24,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-dedupe-lines': TextDedupeLinesTool,
   'text-entropy': TextEntropyTool,
   'text-joiner': TextJoinerTool,
+  'text-random-picker': TextRandomPickerTool,
   'text-repeat': TextRepeatTool,
   'text-reverse': TextReverseTool,
   'text-shadow-gen': TextShadowGenTool,
