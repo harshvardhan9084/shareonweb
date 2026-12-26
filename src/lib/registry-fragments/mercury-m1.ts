@@ -4,6 +4,43 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'text-to-bullet',
+    name: 'Text To Bullets',
+    category: 'text',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Turn loose sentences into a clean bulleted list in one click.',
+    description: 'I take your messy text and break it into a tidy bulleted list. Each line or sentence becomes its own bullet point, so you can quickly turn notes into something scannable. You can paste in a paragraph, a list, or a mix of both. I also offer a smart mode that splits on sentence boundaries when lines are too long. Everything happens right here in your browser tab, so no text ever leaves your device.',
+    icon: 'list-checks',
+    intents: [
+      'convert text to bullets',
+      'text to bullet list',
+      'make bullet points from text',
+      'turn sentences into bullets',
+      'paragraph to bullet points',
+      'format text as bullets',
+      'create bulleted list from text',
+      'text to bullet points online',
+      'loose text to bullets',
+      'sentences to bullet list',
+    ],
+    features: [
+      'Smart sentence splitting',
+      'Live conversion as you type',
+      'Copy result with one click',
+      'Download as .txt file',
+      'Preserves existing line breaks',
+      'Clean, scannable output',
+      'Works fully offline',
+    ],
+    howItWorks: [
+      'Paste or type your loose text into the box.',
+      'Optionally toggle Smart Split to break long sentences into separate bullets.',
+      'Your bulleted list appears instantly — copy it or download it as a text file.',
+    ],
+    deviceNote: 'This tool runs entirely on your device. Nothing is uploaded or processed on a server.',
+  },
+  {
     id: 'timestamp-to-date',
     name: 'Timestamp Converter',
     category: 'converters',
