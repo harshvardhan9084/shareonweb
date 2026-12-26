@@ -4,6 +4,42 @@ import type { AppDef } from '@/lib/registry'
 
 export const M1_APPS: AppDef[] = [
   {
+    id: 'srt-shift',
+    name: 'Subtitle Shifter',
+    category: 'converters',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Shift or scale SRT subtitle timings to resync with your video.',
+    description: 'I help you fix out-of-sync subtitles by shifting or scaling their timestamps. Paste your SRT file, choose a shift in milliseconds or a speed factor, and I\'ll produce corrected timings instantly. I also offer a live preview of the first few lines so you can verify the change before exporting. Everything runs entirely in this tab — your subtitle file never leaves your device.',
+    icon: 'captions',
+    intents: [
+      'shift srt subtitles',
+      'resync subtitles',
+      'srt timing offset',
+      'subtitle speed adjust',
+      'fix out of sync subtitles',
+      'srt time shift tool',
+      'adjust subtitle timestamps',
+      'srt delay correction',
+      'subtitle sync tool',
+      'srt time scale',
+    ],
+    features: [
+      'Shift all timings by a millisecond offset',
+      'Scale timings with a speed factor',
+      'Live preview of first 5 lines after adjustment',
+      'Download corrected SRT file',
+      'Copy corrected output to clipboard',
+      'Handles common SRT timestamp formats',
+    ],
+    howItWorks: [
+      'Paste your SRT subtitle content into the text area.',
+      'Set a shift in milliseconds and/or a speed factor.',
+      'Preview the first few adjusted lines, then download or copy the full result.',
+    ],
+    deviceNote: 'Runs 100% on this device using plain browser APIs. No server, no upload — your subtitles stay private.',
+  },
+  {
     id: 'srt-to-vtt',
     name: 'SRT to VTT',
     category: 'converters',
