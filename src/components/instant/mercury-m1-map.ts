@@ -446,6 +446,7 @@ import { PatternTileMakerTool } from '@/components/instant/pattern-tile-maker-to
 import { PcbTraceCurrentCapacityTool } from '@/components/instant/pcb-trace-current-capacity-tool'
 import { PdfA4NormalizeTool } from '@/components/instant/pdf-a4-normalize-tool'
 import { PdfBookletTool } from '@/components/instant/pdf-booklet-tool'
+import { PdfComicPanelCropTool } from '@/components/instant/pdf-comic-panel-crop-tool'
 import { PdfCropMarginsTool } from '@/components/instant/pdf-crop-margins-tool'
 import { PdfGrayscaleTool } from '@/components/instant/pdf-grayscale-tool'
 import { PdfInvertColorsTool } from '@/components/instant/pdf-invert-colors-tool'
@@ -1169,6 +1170,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pcb-trace-current-capacity': PcbTraceCurrentCapacityTool,
   'pdf-a4-normalize': PdfA4NormalizeTool,
   'pdf-booklet': PdfBookletTool,
+  'pdf-comic-panel-crop': PdfComicPanelCropTool,
   'pdf-crop-margins': PdfCropMarginsTool,
   'pdf-grayscale': PdfGrayscaleTool,
   'pdf-invert-colors': PdfInvertColorsTool,
