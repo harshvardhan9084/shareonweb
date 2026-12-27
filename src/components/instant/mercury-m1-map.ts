@@ -179,6 +179,7 @@ import { ClassicCarSaeMetricBoltMapperTool } from '@/components/instant/classic-
 import { ClassicCarStarterCurrentDrawTool } from '@/components/instant/classic-car-starter-current-draw-tool'
 import { CleaningScheduleTool } from '@/components/instant/cleaning-schedule-tool'
 import { CleaningSuppliesInventoryTool } from '@/components/instant/cleaning-supplies-inventory-tool'
+import { ClientIntakeFormGeneratorTool } from '@/components/instant/client-intake-form-generator-tool'
 import { ClosetCapsulePlannerTool } from '@/components/instant/closet-capsule-planner-tool'
 import { ClosetOdorEliminatorTimerTool } from '@/components/instant/closet-odor-eliminator-timer-tool'
 import { ClothesSizeConvertTool } from '@/components/instant/clothes-size-convert-tool'
@@ -1365,6 +1366,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'classic-car-starter-current-draw': ClassicCarStarterCurrentDrawTool,
   'cleaning-schedule': CleaningScheduleTool,
   'cleaning-supplies-inventory': CleaningSuppliesInventoryTool,
+  'client-intake-form-generator': ClientIntakeFormGeneratorTool,
   'closet-capsule-planner': ClosetCapsulePlannerTool,
   'closet-odor-eliminator-timer': ClosetOdorEliminatorTimerTool,
   'clothes-size-convert': ClothesSizeConvertTool,
