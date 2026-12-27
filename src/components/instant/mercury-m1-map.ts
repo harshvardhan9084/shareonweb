@@ -59,6 +59,7 @@ import { BoardGameTileSetBuilderTool } from '@/components/instant/board-game-til
 import { BoardGameTokenColoredTool } from '@/components/instant/board-game-token-colored-tool'
 import { BoardLayoutGeneratorTool } from '@/components/instant/board-layout-generator-tool'
 import { BoardStateSnapshotViewerTool } from '@/components/instant/board-state-snapshot-viewer-tool'
+import { BookTitleCaseTunerTool } from '@/components/instant/book-title-case-tuner-tool'
 import { BorderGeneratorTool } from '@/components/instant/border-generator-tool'
 import { BoxLabelBuilderTool } from '@/components/instant/box-label-builder-tool'
 import { BoxTapeEstimatorTool } from '@/components/instant/box-tape-estimator-tool'
@@ -839,6 +840,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'board-game-token-colored': BoardGameTokenColoredTool,
   'board-layout-generator': BoardLayoutGeneratorTool,
   'board-state-snapshot-viewer': BoardStateSnapshotViewerTool,
+  'book-title-case-tuner': BookTitleCaseTunerTool,
   'border-generator': BorderGeneratorTool,
   'box-label-builder': BoxLabelBuilderTool,
   'box-tape-estimator': BoxTapeEstimatorTool,
