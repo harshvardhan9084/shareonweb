@@ -366,6 +366,7 @@ import { RingSizeConvertTool } from '@/components/instant/ring-size-convert-tool
 import { RingtoneMakerTool } from '@/components/instant/ringtone-maker-tool'
 import { RobotsTxtGeneratorTool } from '@/components/instant/robots-txt-generator-tool'
 import { RomanNumeralExamConverterTool } from '@/components/instant/roman-numeral-exam-converter-tool'
+import { RoomDimensionPlannerTool } from '@/components/instant/room-dimension-planner-tool'
 import { Rot13Tool } from '@/components/instant/rot13-tool'
 import { RotateImageTool } from '@/components/instant/rotate-image-tool'
 import { RsvpTrackerTool } from '@/components/instant/rsvp-tracker-tool'
@@ -871,6 +872,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'ringtone-maker': RingtoneMakerTool,
   'robots-txt-generator': RobotsTxtGeneratorTool,
   'roman-numeral-exam-converter': RomanNumeralExamConverterTool,
+  'room-dimension-planner': RoomDimensionPlannerTool,
   'rot13': Rot13Tool,
   'rotate-image': RotateImageTool,
   'rsvp-tracker': RsvpTrackerTool,
