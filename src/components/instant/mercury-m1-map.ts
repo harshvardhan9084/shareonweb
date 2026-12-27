@@ -16,6 +16,7 @@ import { BrainstormGridTool } from '@/components/instant/brainstorm-grid-tool'
 import { BreakEvenCalcTool } from '@/components/instant/break-even-calc-tool'
 import { BrightnessContrastTool } from '@/components/instant/brightness-contrast-tool'
 import { CaesarCipherTool } from '@/components/instant/caesar-cipher-tool'
+import { CaffeineHalfLifeTool } from '@/components/instant/caffeine-half-life-tool'
 import { CamelCaseConvertTool } from '@/components/instant/camel-case-convert-tool'
 import { CardDeckSimulatorTool } from '@/components/instant/card-deck-simulator-tool'
 import { CashRunwayTool } from '@/components/instant/cash-runway-tool'
@@ -399,6 +400,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'break-even-calc': BreakEvenCalcTool,
   'brightness-contrast': BrightnessContrastTool,
   'caesar-cipher': CaesarCipherTool,
+  'caffeine-half-life': CaffeineHalfLifeTool,
   'camel-case-convert': CamelCaseConvertTool,
   'card-deck-simulator': CardDeckSimulatorTool,
   'cash-runway': CashRunwayTool,
