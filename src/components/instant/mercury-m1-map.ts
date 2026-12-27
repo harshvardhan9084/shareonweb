@@ -139,6 +139,7 @@ import { CleaningScheduleTool } from '@/components/instant/cleaning-schedule-too
 import { ClosetCapsulePlannerTool } from '@/components/instant/closet-capsule-planner-tool'
 import { ClothesSizeConvertTool } from '@/components/instant/clothes-size-convert-tool'
 import { ClubMemberInterestSurveyTool } from '@/components/instant/club-member-interest-survey-tool'
+import { Code128EncoderDecoderTool } from '@/components/instant/code128-encoder-decoder-tool'
 import { Code39GeneratorTool } from '@/components/instant/code39-generator-tool'
 import { CoffeeShopShiftSignupTool } from '@/components/instant/coffee-shop-shift-signup-tool'
 import { CoinCollectionValueListTool } from '@/components/instant/coin-collection-value-list-tool'
@@ -1094,6 +1095,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'closet-capsule-planner': ClosetCapsulePlannerTool,
   'clothes-size-convert': ClothesSizeConvertTool,
   'club-member-interest-survey': ClubMemberInterestSurveyTool,
+  'code128-encoder-decoder': Code128EncoderDecoderTool,
   'code39-generator': Code39GeneratorTool,
   'coffee-shop-shift-signup': CoffeeShopShiftSignupTool,
   'coin-collection-value-list': CoinCollectionValueListTool,
