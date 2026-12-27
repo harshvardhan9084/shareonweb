@@ -194,6 +194,7 @@ import { EnergyCostTool } from '@/components/instant/energy-cost-tool'
 import { EnvFileEditorTool } from '@/components/instant/env-file-editor-tool'
 import { EnvelopeBudgetTool } from '@/components/instant/envelope-budget-tool'
 import { EventRunSheetTool } from '@/components/instant/event-run-sheet-tool'
+import { EvictionTimelinePlannerTool } from '@/components/instant/eviction-timeline-planner-tool'
 import { ExamAnswerSheetScorerTool } from '@/components/instant/exam-answer-sheet-scorer-tool'
 import { ExamCheatSheetGeneratorTool } from '@/components/instant/exam-cheat-sheet-generator-tool'
 import { ExamCountdownTool } from '@/components/instant/exam-countdown-tool'
@@ -938,6 +939,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'env-file-editor': EnvFileEditorTool,
   'envelope-budget': EnvelopeBudgetTool,
   'event-run-sheet': EventRunSheetTool,
+  'eviction-timeline-planner': EvictionTimelinePlannerTool,
   'exam-answer-sheet-scorer': ExamAnswerSheetScorerTool,
   'exam-cheat-sheet-generator': ExamCheatSheetGeneratorTool,
   'exam-countdown': ExamCountdownTool,
