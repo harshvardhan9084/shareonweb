@@ -236,6 +236,7 @@ import { CsvChunkSplitterTool } from '@/components/instant/csv-chunk-splitter-to
 import { CsvCleanerTool } from '@/components/instant/csv-cleaner-tool'
 import { CsvColumnStatsTool } from '@/components/instant/csv-column-stats-tool'
 import { CsvDataProfileSummaryTool } from '@/components/instant/csv-data-profile-summary-tool'
+import { CsvDatasetSummaryViewerTool } from '@/components/instant/csv-dataset-summary-viewer-tool'
 import { CsvDedupeTool } from '@/components/instant/csv-dedupe-tool'
 import { CsvNumberFormatNormalizerTool } from '@/components/instant/csv-number-format-normalizer-tool'
 import { CsvSchemaInferrerTool } from '@/components/instant/csv-schema-inferrer-tool'
@@ -1442,6 +1443,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'csv-cleaner': CsvCleanerTool,
   'csv-column-stats': CsvColumnStatsTool,
   'csv-data-profile-summary': CsvDataProfileSummaryTool,
+  'csv-dataset-summary-viewer': CsvDatasetSummaryViewerTool,
   'csv-dedupe': CsvDedupeTool,
   'csv-number-format-normalizer': CsvNumberFormatNormalizerTool,
   'csv-schema-inferrer': CsvSchemaInferrerTool,
