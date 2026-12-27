@@ -689,6 +689,7 @@ import { StreamChatWordCloudTool } from '@/components/instant/stream-chat-word-c
 import { StreamCommandCheatSheetTool } from '@/components/instant/stream-command-cheat-sheet-tool'
 import { StreamDuckingMixerTool } from '@/components/instant/stream-ducking-mixer-tool'
 import { StreamGoalProgressCardTool } from '@/components/instant/stream-goal-progress-card-tool'
+import { StreamLiveMixerTool } from '@/components/instant/stream-live-mixer-tool'
 import { StreamMultiOutputDashboardTool } from '@/components/instant/stream-multi-output-dashboard-tool'
 import { StreamOverlayWidgetBuilderTool } from '@/components/instant/stream-overlay-widget-builder-tool'
 import { StreamPitchCorrectorTool } from '@/components/instant/stream-pitch-corrector-tool'
@@ -1531,6 +1532,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'stream-command-cheat-sheet': StreamCommandCheatSheetTool,
   'stream-ducking-mixer': StreamDuckingMixerTool,
   'stream-goal-progress-card': StreamGoalProgressCardTool,
+  'stream-live-mixer': StreamLiveMixerTool,
   'stream-multi-output-dashboard': StreamMultiOutputDashboardTool,
   'stream-overlay-widget-builder': StreamOverlayWidgetBuilderTool,
   'stream-pitch-corrector': StreamPitchCorrectorTool,
