@@ -507,6 +507,7 @@ import { RoomDimensionPlannerTool } from '@/components/instant/room-dimension-pl
 import { Rot13Tool } from '@/components/instant/rot13-tool'
 import { RotateImageTool } from '@/components/instant/rotate-image-tool'
 import { RsvpTrackerTool } from '@/components/instant/rsvp-tracker-tool'
+import { RulebookPointSpotterTool } from '@/components/instant/rulebook-point-spotter-tool'
 import { SafeAreaPreviewTool } from '@/components/instant/safe-area-preview-tool'
 import { SaturationTuneTool } from '@/components/instant/saturation-tune-tool'
 import { ScreenDpiTool } from '@/components/instant/screen-dpi-tool'
@@ -1196,6 +1197,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'rot13': Rot13Tool,
   'rotate-image': RotateImageTool,
   'rsvp-tracker': RsvpTrackerTool,
+  'rulebook-point-spotter': RulebookPointSpotterTool,
   'safe-area-preview': SafeAreaPreviewTool,
   'saturation-tune': SaturationTuneTool,
   'screen-dpi': ScreenDpiTool,
