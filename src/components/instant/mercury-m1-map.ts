@@ -174,6 +174,7 @@ import { ColorGradingLutPreviewTool } from '@/components/instant/color-grading-l
 import { ColorHarmoniesTool } from '@/components/instant/color-harmonies-tool'
 import { ColorMixerTool } from '@/components/instant/color-mixer-tool'
 import { ColorPaletteGenTool } from '@/components/instant/color-palette-gen-tool'
+import { ColorfastnessTestTimerTool } from '@/components/instant/colorfastness-test-timer-tool'
 import { ColumnExtractorTool } from '@/components/instant/column-extractor-tool'
 import { ColumnMergerTool } from '@/components/instant/column-merger-tool'
 import { ColumnReordererTool } from '@/components/instant/column-reorderer-tool'
@@ -1304,6 +1305,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'color-harmonies': ColorHarmoniesTool,
   'color-mixer': ColorMixerTool,
   'color-palette-gen': ColorPaletteGenTool,
+  'colorfastness-test-timer': ColorfastnessTestTimerTool,
   'column-extractor': ColumnExtractorTool,
   'column-merger': ColumnMergerTool,
   'column-reorderer': ColumnReordererTool,
