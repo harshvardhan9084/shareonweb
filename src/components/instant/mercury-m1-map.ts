@@ -268,6 +268,7 @@ import { JsonEscapeTool } from '@/components/instant/json-escape-tool'
 import { JsonFlattenTool } from '@/components/instant/json-flatten-tool'
 import { JsonMergeTool } from '@/components/instant/json-merge-tool'
 import { JsonMinifyTool } from '@/components/instant/json-minify-tool'
+import { JsonObjectCounterTool } from '@/components/instant/json-object-counter-tool'
 import { JsonPathQueryTool } from '@/components/instant/json-path-query-tool'
 import { JsonSizeReduceTool } from '@/components/instant/json-size-reduce-tool'
 import { JsonToDartTool } from '@/components/instant/json-to-dart-tool'
@@ -879,6 +880,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'json-flatten': JsonFlattenTool,
   'json-merge': JsonMergeTool,
   'json-minify': JsonMinifyTool,
+  'json-object-counter': JsonObjectCounterTool,
   'json-path-query': JsonPathQueryTool,
   'json-size-reduce': JsonSizeReduceTool,
   'json-to-dart': JsonToDartTool,
