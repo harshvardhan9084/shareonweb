@@ -187,6 +187,7 @@ import { DesignCardGridTilerTool } from '@/components/instant/design-card-grid-t
 import { DesignMotionPathBooleanTool } from '@/components/instant/design-motion-path-boolean-tool'
 import { DesignSpotlightFocusFrameTool } from '@/components/instant/design-spotlight-focus-frame-tool'
 import { DeviceMockupFrameTool } from '@/components/instant/device-mockup-frame-tool'
+import { DiaperBudgetCalculatorTool } from '@/components/instant/diaper-budget-calculator-tool'
 import { DiceOddsSimulatorTool } from '@/components/instant/dice-odds-simulator-tool'
 import { DicePipsOcrViewerTool } from '@/components/instant/dice-pips-ocr-viewer-tool'
 import { DiceProbabilityTool } from '@/components/instant/dice-probability-tool'
@@ -1020,6 +1021,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'design-motion-path-boolean': DesignMotionPathBooleanTool,
   'design-spotlight-focus-frame': DesignSpotlightFocusFrameTool,
   'device-mockup-frame': DeviceMockupFrameTool,
+  'diaper-budget-calculator': DiaperBudgetCalculatorTool,
   'dice-odds-simulator': DiceOddsSimulatorTool,
   'dice-pips-ocr-viewer': DicePipsOcrViewerTool,
   'dice-probability': DiceProbabilityTool,
