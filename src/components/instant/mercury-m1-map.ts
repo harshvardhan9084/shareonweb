@@ -102,6 +102,7 @@ import { CssMinifierTool } from '@/components/instant/css-minifier-tool'
 import { CsvCleanerTool } from '@/components/instant/csv-cleaner-tool'
 import { CsvColumnStatsTool } from '@/components/instant/csv-column-stats-tool'
 import { CsvDedupeTool } from '@/components/instant/csv-dedupe-tool'
+import { CsvSchemaInferrerTool } from '@/components/instant/csv-schema-inferrer-tool'
 import { CsvToHtmlTableTool } from '@/components/instant/csv-to-html-table-tool'
 import { CsvToJsonlTool } from '@/components/instant/csv-to-jsonl-tool'
 import { CsvToMarkdownTool } from '@/components/instant/csv-to-markdown-tool'
@@ -714,6 +715,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'csv-cleaner': CsvCleanerTool,
   'csv-column-stats': CsvColumnStatsTool,
   'csv-dedupe': CsvDedupeTool,
+  'csv-schema-inferrer': CsvSchemaInferrerTool,
   'csv-to-html-table': CsvToHtmlTableTool,
   'csv-to-jsonl': CsvToJsonlTool,
   'csv-to-markdown': CsvToMarkdownTool,
