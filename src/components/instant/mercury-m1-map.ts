@@ -268,6 +268,7 @@ import { JsonToTypescriptTool } from '@/components/instant/json-to-typescript-to
 import { JsonToYamlTool } from '@/components/instant/json-to-yaml-tool'
 import { JsonlToCsvTool } from '@/components/instant/jsonl-to-csv-tool'
 import { KeybindingsCheatsheetTool } from '@/components/instant/keybindings-cheatsheet-tool'
+import { KeyboardPressScorerTool } from '@/components/instant/keyboard-press-scorer-tool'
 import { KeyframeMotionPathTool } from '@/components/instant/keyframe-motion-path-tool'
 import { KeywordDensityTool } from '@/components/instant/keyword-density-tool'
 import { KidsScreenTimeTool } from '@/components/instant/kids-screen-time-tool'
@@ -842,6 +843,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'json-to-yaml': JsonToYamlTool,
   'jsonl-to-csv': JsonlToCsvTool,
   'keybindings-cheatsheet': KeybindingsCheatsheetTool,
+  'keyboard-press-scorer': KeyboardPressScorerTool,
   'keyframe-motion-path': KeyframeMotionPathTool,
   'keyword-density': KeywordDensityTool,
   'kids-screen-time': KidsScreenTimeTool,
