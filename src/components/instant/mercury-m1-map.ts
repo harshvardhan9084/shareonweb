@@ -197,6 +197,7 @@ import { EventRunSheetTool } from '@/components/instant/event-run-sheet-tool'
 import { ExamAnswerSheetScorerTool } from '@/components/instant/exam-answer-sheet-scorer-tool'
 import { ExamCheatSheetGeneratorTool } from '@/components/instant/exam-cheat-sheet-generator-tool'
 import { ExamCountdownTool } from '@/components/instant/exam-countdown-tool'
+import { ExamErrorLogAnalyzerTool } from '@/components/instant/exam-error-log-analyzer-tool'
 import { ExamGradeBoundaryCalculatorTool } from '@/components/instant/exam-grade-boundary-calculator-tool'
 import { ExamPaperTimerTool } from '@/components/instant/exam-paper-timer-tool'
 import { ExamQuestionTimerTool } from '@/components/instant/exam-question-timer-tool'
@@ -930,6 +931,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'exam-answer-sheet-scorer': ExamAnswerSheetScorerTool,
   'exam-cheat-sheet-generator': ExamCheatSheetGeneratorTool,
   'exam-countdown': ExamCountdownTool,
+  'exam-error-log-analyzer': ExamErrorLogAnalyzerTool,
   'exam-grade-boundary-calculator': ExamGradeBoundaryCalculatorTool,
   'exam-paper-timer': ExamPaperTimerTool,
   'exam-question-timer': ExamQuestionTimerTool,
