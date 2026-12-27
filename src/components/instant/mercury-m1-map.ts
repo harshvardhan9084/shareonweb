@@ -135,6 +135,7 @@ import { ClassicCarMsdTimingAdvanceTool } from '@/components/instant/classic-car
 import { ClassicCarSaeMetricBoltMapperTool } from '@/components/instant/classic-car-sae-metric-bolt-mapper-tool'
 import { ClassicCarStarterCurrentDrawTool } from '@/components/instant/classic-car-starter-current-draw-tool'
 import { CleaningScheduleTool } from '@/components/instant/cleaning-schedule-tool'
+import { ClosetCapsulePlannerTool } from '@/components/instant/closet-capsule-planner-tool'
 import { ClothesSizeConvertTool } from '@/components/instant/clothes-size-convert-tool'
 import { ClubMemberInterestSurveyTool } from '@/components/instant/club-member-interest-survey-tool'
 import { Code39GeneratorTool } from '@/components/instant/code39-generator-tool'
@@ -1046,6 +1047,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'classic-car-sae-metric-bolt-mapper': ClassicCarSaeMetricBoltMapperTool,
   'classic-car-starter-current-draw': ClassicCarStarterCurrentDrawTool,
   'cleaning-schedule': CleaningScheduleTool,
+  'closet-capsule-planner': ClosetCapsulePlannerTool,
   'clothes-size-convert': ClothesSizeConvertTool,
   'club-member-interest-survey': ClubMemberInterestSurveyTool,
   'code39-generator': Code39GeneratorTool,
