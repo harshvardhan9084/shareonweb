@@ -406,6 +406,7 @@ import { FuelInjectorTestTimerTool } from '@/components/instant/fuel-injector-te
 import { FuelMixTool } from '@/components/instant/fuel-mix-tool'
 import { FurnitureFitCheckerTool } from '@/components/instant/furniture-fit-checker-tool'
 import { GameBoxInventoryViewerTool } from '@/components/instant/game-box-inventory-viewer-tool'
+import { GameSessionPlayBookTool } from '@/components/instant/game-session-play-book-tool'
 import { GameTimerBundleTool } from '@/components/instant/game-timer-bundle-tool'
 import { GardenFrostShrubZoneTool } from '@/components/instant/garden-frost-shrub-zone-tool'
 import { GardenHarvestYieldEstimatorTool } from '@/components/instant/garden-harvest-yield-estimator-tool'
@@ -1640,6 +1641,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'fuel-mix': FuelMixTool,
   'furniture-fit-checker': FurnitureFitCheckerTool,
   'game-box-inventory-viewer': GameBoxInventoryViewerTool,
+  'game-session-play-book': GameSessionPlayBookTool,
   'game-timer-bundle': GameTimerBundleTool,
   'garden-frost-shrub-zone': GardenFrostShrubZoneTool,
   'garden-harvest-yield-estimator': GardenHarvestYieldEstimatorTool,
