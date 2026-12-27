@@ -616,6 +616,7 @@ import { PdfPageSizeUniformerTool } from '@/components/instant/pdf-page-size-uni
 import { PdfPaperTypeGuideTool } from '@/components/instant/pdf-paper-type-guide-tool'
 import { PdfPrintInspectorTool } from '@/components/instant/pdf-print-inspector-tool'
 import { PdfPrintReadyBleedTool } from '@/components/instant/pdf-print-ready-bleed-tool'
+import { PdfRulerOverlayTool } from '@/components/instant/pdf-ruler-overlay-tool'
 import { PdfScannedOcrSearchTool } from '@/components/instant/pdf-scanned-ocr-search-tool'
 import { PdfSignaturePadTool } from '@/components/instant/pdf-signature-pad-tool'
 import { PdfSplitEveryNTool } from '@/components/instant/pdf-split-every-n-tool'
@@ -1581,6 +1582,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-paper-type-guide': PdfPaperTypeGuideTool,
   'pdf-print-inspector': PdfPrintInspectorTool,
   'pdf-print-ready-bleed': PdfPrintReadyBleedTool,
+  'pdf-ruler-overlay': PdfRulerOverlayTool,
   'pdf-scanned-ocr-search': PdfScannedOcrSearchTool,
   'pdf-signature-pad': PdfSignaturePadTool,
   'pdf-split-every-n': PdfSplitEveryNTool,
