@@ -433,6 +433,7 @@ import { ImageCropCircleTool } from '@/components/instant/image-crop-circle-tool
 import { ImageDimensionsInfoTool } from '@/components/instant/image-dimensions-info-tool'
 import { ImageDitherTool } from '@/components/instant/image-dither-tool'
 import { ImageDuotoneMapTool } from '@/components/instant/image-duotone-map-tool'
+import { ImageExifAuditTool } from '@/components/instant/image-exif-audit-tool'
 import { ImageFileSizeTargetTool } from '@/components/instant/image-file-size-target-tool'
 import { ImageFormatConvertTool } from '@/components/instant/image-format-convert-tool'
 import { ImageHistogramMatchingTool } from '@/components/instant/image-histogram-matching-tool'
@@ -1517,6 +1518,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-dimensions-info': ImageDimensionsInfoTool,
   'image-dither': ImageDitherTool,
   'image-duotone-map': ImageDuotoneMapTool,
+  'image-exif-audit': ImageExifAuditTool,
   'image-file-size-target': ImageFileSizeTargetTool,
   'image-format-convert': ImageFormatConvertTool,
   'image-histogram-matching': ImageHistogramMatchingTool,
