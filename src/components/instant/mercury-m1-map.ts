@@ -444,6 +444,7 @@ import { MarkupMarginTool } from '@/components/instant/markup-margin-tool'
 import { McqOptionDistributionTool } from '@/components/instant/mcq-option-distribution-tool'
 import { MeeplesCountPhotoTool } from '@/components/instant/meeples-count-photo-tool'
 import { MeetingAgendaTool } from '@/components/instant/meeting-agenda-tool'
+import { MeetingAgendaPricingTool } from '@/components/instant/meeting-agenda-pricing-tool'
 import { MeetingMinutesTool } from '@/components/instant/meeting-minutes-tool'
 import { MemeMakerTool } from '@/components/instant/meme-maker-tool'
 import { MenuRotatorTool } from '@/components/instant/menu-rotator-tool'
@@ -1295,6 +1296,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'mcq-option-distribution': McqOptionDistributionTool,
   'meeples-count-photo': MeeplesCountPhotoTool,
   'meeting-agenda': MeetingAgendaTool,
+  'meeting-agenda-pricing': MeetingAgendaPricingTool,
   'meeting-minutes': MeetingMinutesTool,
   'meme-maker': MemeMakerTool,
   'menu-rotator': MenuRotatorTool,
