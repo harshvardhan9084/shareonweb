@@ -793,6 +793,7 @@ import { SecretSplitterTool } from '@/components/instant/secret-splitter-tool'
 import { SecurityDepositDeductionLogTool } from '@/components/instant/security-deposit-deduction-log-tool'
 import { SecurityHeadersGraderTool } from '@/components/instant/security-headers-grader-tool'
 import { SeedStartingSchedulePlannerTool } from '@/components/instant/seed-starting-schedule-planner-tool'
+import { SeedViabilityTrackerTool } from '@/components/instant/seed-viability-tracker-tool'
 import { SelfEmployedTaxSetasideTool } from '@/components/instant/self-employed-tax-setaside-tool'
 import { SemverCompareTool } from '@/components/instant/semver-compare-tool'
 import { SentenceLengthAnalyzerTool } from '@/components/instant/sentence-length-analyzer-tool'
@@ -1823,6 +1824,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'security-deposit-deduction-log': SecurityDepositDeductionLogTool,
   'security-headers-grader': SecurityHeadersGraderTool,
   'seed-starting-schedule-planner': SeedStartingSchedulePlannerTool,
+  'seed-viability-tracker': SeedViabilityTrackerTool,
   'self-employed-tax-setaside': SelfEmployedTaxSetasideTool,
   'semver-compare': SemverCompareTool,
   'sentence-length-analyzer': SentenceLengthAnalyzerTool,
