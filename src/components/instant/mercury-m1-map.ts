@@ -95,6 +95,7 @@ import { CropRotationPlannerTool } from '@/components/instant/crop-rotation-plan
 import { CropSafeZonesTool } from '@/components/instant/crop-safe-zones-tool'
 import { CropYieldEstimatorTool } from '@/components/instant/crop-yield-estimator-tool'
 import { CspBuilderTool } from '@/components/instant/csp-builder-tool'
+import { CssGridPainterTool } from '@/components/instant/css-grid-painter-tool'
 import { CssMinifierTool } from '@/components/instant/css-minifier-tool'
 import { CsvCleanerTool } from '@/components/instant/csv-cleaner-tool'
 import { CsvColumnStatsTool } from '@/components/instant/csv-column-stats-tool'
@@ -698,6 +699,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'crop-safe-zones': CropSafeZonesTool,
   'crop-yield-estimator': CropYieldEstimatorTool,
   'csp-builder': CspBuilderTool,
+  'css-grid-painter': CssGridPainterTool,
   'css-minifier': CssMinifierTool,
   'csv-cleaner': CsvCleanerTool,
   'csv-column-stats': CsvColumnStatsTool,
