@@ -54,6 +54,7 @@ import { CleaningScheduleTool } from '@/components/instant/cleaning-schedule-too
 import { ClothesSizeConvertTool } from '@/components/instant/clothes-size-convert-tool'
 import { Code39GeneratorTool } from '@/components/instant/code39-generator-tool'
 import { ColorBlindSimulateTool } from '@/components/instant/color-blind-simulate-tool'
+import { ColorGradingLutPreviewTool } from '@/components/instant/color-grading-lut-preview-tool'
 import { ColorHarmoniesTool } from '@/components/instant/color-harmonies-tool'
 import { ColorMixerTool } from '@/components/instant/color-mixer-tool'
 import { ColorPaletteGenTool } from '@/components/instant/color-palette-gen-tool'
@@ -578,6 +579,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'clothes-size-convert': ClothesSizeConvertTool,
   'code39-generator': Code39GeneratorTool,
   'color-blind-simulate': ColorBlindSimulateTool,
+  'color-grading-lut-preview': ColorGradingLutPreviewTool,
   'color-harmonies': ColorHarmoniesTool,
   'color-mixer': ColorMixerTool,
   'color-palette-gen': ColorPaletteGenTool,
