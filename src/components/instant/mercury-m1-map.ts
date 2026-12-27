@@ -110,6 +110,7 @@ import { ByteSizeConvertTool } from '@/components/instant/byte-size-convert-tool
 import { CacCalcTool } from '@/components/instant/cac-calc-tool'
 import { CaesarCipherTool } from '@/components/instant/caesar-cipher-tool'
 import { CafeMenuCostMarginTool } from '@/components/instant/cafe-menu-cost-margin-tool'
+import { CafeOrderReceiptGeneratorTool } from '@/components/instant/cafe-order-receipt-generator-tool'
 import { CafePlaylistTempoSorterTool } from '@/components/instant/cafe-playlist-tempo-sorter-tool'
 import { CafeVolumeTrafficTrackerTool } from '@/components/instant/cafe-volume-traffic-tracker-tool'
 import { CaffeineHalfLifeTool } from '@/components/instant/caffeine-half-life-tool'
@@ -1246,6 +1247,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'cac-calc': CacCalcTool,
   'caesar-cipher': CaesarCipherTool,
   'cafe-menu-cost-margin': CafeMenuCostMarginTool,
+  'cafe-order-receipt-generator': CafeOrderReceiptGeneratorTool,
   'cafe-playlist-tempo-sorter': CafePlaylistTempoSorterTool,
   'cafe-volume-traffic-tracker': CafeVolumeTrafficTrackerTool,
   'caffeine-half-life': CaffeineHalfLifeTool,
