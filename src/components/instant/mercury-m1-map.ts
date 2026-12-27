@@ -613,6 +613,7 @@ import { PdfTableExtractorTool } from '@/components/instant/pdf-table-extractor-
 import { PdfThumbnailGridTool } from '@/components/instant/pdf-thumbnail-grid-tool'
 import { PdfWatermarkTextTool } from '@/components/instant/pdf-watermark-text-tool'
 import { PdfZoomPanReaderTool } from '@/components/instant/pdf-zoom-pan-reader-tool'
+import { Pdf417BarcodeGeneratorTool } from '@/components/instant/pdf417-barcode-generator-tool'
 import { PemInspectorTool } from '@/components/instant/pem-inspector-tool'
 import { PercentChangeTool } from '@/components/instant/percent-change-tool'
 import { PercentageCalcTool } from '@/components/instant/percentage-calc-tool'
@@ -1565,6 +1566,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-thumbnail-grid': PdfThumbnailGridTool,
   'pdf-watermark-text': PdfWatermarkTextTool,
   'pdf-zoom-pan-reader': PdfZoomPanReaderTool,
+  'pdf417-barcode-generator': Pdf417BarcodeGeneratorTool,
   'pem-inspector': PemInspectorTool,
   'percent-change': PercentChangeTool,
   'percentage-calc': PercentageCalcTool,
