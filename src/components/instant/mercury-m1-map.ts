@@ -28,6 +28,7 @@ import { CharSwapperTool } from '@/components/instant/char-swapper-tool'
 import { CharsetCounterTool } from '@/components/instant/charset-counter-tool'
 import { CleaningScheduleTool } from '@/components/instant/cleaning-schedule-tool'
 import { ClothesSizeConvertTool } from '@/components/instant/clothes-size-convert-tool'
+import { Code39GeneratorTool } from '@/components/instant/code39-generator-tool'
 import { ColorBlindSimulateTool } from '@/components/instant/color-blind-simulate-tool'
 import { ColorHarmoniesTool } from '@/components/instant/color-harmonies-tool'
 import { ColorMixerTool } from '@/components/instant/color-mixer-tool'
@@ -454,6 +455,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'charset-counter': CharsetCounterTool,
   'cleaning-schedule': CleaningScheduleTool,
   'clothes-size-convert': ClothesSizeConvertTool,
+  'code39-generator': Code39GeneratorTool,
   'color-blind-simulate': ColorBlindSimulateTool,
   'color-harmonies': ColorHarmoniesTool,
   'color-mixer': ColorMixerTool,
