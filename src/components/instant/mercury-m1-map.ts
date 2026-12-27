@@ -255,6 +255,7 @@ import { DotenvFileSorterTool } from '@/components/instant/dotenv-file-sorter-to
 import { DotenvTemplateTool } from '@/components/instant/dotenv-template-tool'
 import { DpiPrintSizeCalculatorTool } from '@/components/instant/dpi-print-size-calculator-tool'
 import { DriveBeltLengthCalcTool } from '@/components/instant/drive-belt-length-calc-tool'
+import { DryCleanOnlyDecoderTool } from '@/components/instant/dry-clean-only-decoder-tool'
 import { DtmfGeneratorTool } from '@/components/instant/dtmf-generator-tool'
 import { DuplicateColorFinderTool } from '@/components/instant/duplicate-color-finder-tool'
 import { DuplicateKeyFinderTool } from '@/components/instant/duplicate-key-finder-tool'
@@ -1381,6 +1382,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'dotenv-template': DotenvTemplateTool,
   'dpi-print-size-calculator': DpiPrintSizeCalculatorTool,
   'drive-belt-length-calc': DriveBeltLengthCalcTool,
+  'dry-clean-only-decoder': DryCleanOnlyDecoderTool,
   'dtmf-generator': DtmfGeneratorTool,
   'duplicate-color-finder': DuplicateColorFinderTool,
   'duplicate-key-finder': DuplicateKeyFinderTool,
