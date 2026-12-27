@@ -212,6 +212,7 @@ import { DotenvTemplateTool } from '@/components/instant/dotenv-template-tool'
 import { DtmfGeneratorTool } from '@/components/instant/dtmf-generator-tool'
 import { DuplicateColorFinderTool } from '@/components/instant/duplicate-color-finder-tool'
 import { DuplicateKeyFinderTool } from '@/components/instant/duplicate-key-finder-tool'
+import { DuplicateParagraphRemoverTool } from '@/components/instant/duplicate-paragraph-remover-tool'
 import { DurationFormatterTool } from '@/components/instant/duration-formatter-tool'
 import { DynamicPricingUiTool } from '@/components/instant/dynamic-pricing-ui-tool'
 import { Ean13GeneratorTool } from '@/components/instant/ean-13-generator-tool'
@@ -1129,6 +1130,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'dtmf-generator': DtmfGeneratorTool,
   'duplicate-color-finder': DuplicateColorFinderTool,
   'duplicate-key-finder': DuplicateKeyFinderTool,
+  'duplicate-paragraph-remover': DuplicateParagraphRemoverTool,
   'duration-formatter': DurationFormatterTool,
   'dynamic-pricing-ui': DynamicPricingUiTool,
   'ean-13-generator': Ean13GeneratorTool,
