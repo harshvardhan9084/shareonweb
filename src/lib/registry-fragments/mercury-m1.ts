@@ -19198,6 +19198,43 @@ export const M1_APPS: AppDef[] = [
     ],
     deviceNote: 'Runs entirely in this tab. Your text is processed locally and never sent anywhere.',
   },
+  {
+    id: 'zipper-length-guide',
+    name: 'Zipper Length Guide',
+    category: 'calculators',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Find the closest standard zipper length for your garment opening with a fitting ratio.',
+    description: 'I take your side seam or opening measurement and recommend the best standard zipper length from 15cm to 40cm. I show how well the zipper fits your opening and flag when the opening falls between standard sizes so you know to adjust the seam. If your opening is under 15cm, I suggest an invisible zipper method. Everything runs entirely on this device with plain browser math — nothing leaves your tab.',
+    icon: 'ruler',
+    intents: [
+      'zipper length guide',
+      'what size zipper do i need',
+      'zipper size calculator',
+      'standard zipper lengths cm',
+      'how to choose zipper length',
+      'zipper for side seam',
+      'garment opening zipper size',
+      'zipper fitting ratio',
+      'zipper seam allowance',
+      'invisible zipper method',
+    ],
+    features: [
+      'Standard sizes from 15cm to 40cm',
+      'Recommendation with fitting ratio',
+      'Adjustment note when opening falls between sizes',
+      'Invisible zipper suggestion under 15cm',
+      'Clear diagram showing placement and seam allowance',
+      'Copy result to clipboard with one tap',
+      'Live result updates as you type',
+    ],
+    howItWorks: [
+      'Measure the side seam or opening of your garment',
+      'Enter the measurement in centimeters and see the closest standard zipper size',
+      'Review the fitting ratio and adjustment note, then copy or download the result',
+    ],
+    deviceNote: 'This tool runs entirely in your browser — your measurement never leaves this device.',
+  },
 ]
 
 export const M1_SEO_TITLES: Record<string, string> = {
@@ -19731,6 +19768,7 @@ export const M1_SEO_TITLES: Record<string, string> = {
   'xss-escape': 'XSS Escaper — escape text for HTML, attribute & JS contexts',
   'yaml-formatter': 'YAML Formatter — validate and fix indentation in your browser',
   'zalgo-text': 'Zalgo Text Generator — make creepy glitch text in your browser',
+  'zipper-length-guide': 'Zipper Length Guide — find the right size for your garment',
 }
 
 export const M1_SEO_DESCRIPTIONS: Record<string, string> = {
@@ -20264,6 +20302,7 @@ export const M1_SEO_DESCRIPTIONS: Record<string, string> = {
   'xss-escape': 'Paste untrusted text and get a safe escaped version for HTML, attribute, or JavaScript contexts. Runs entirely in your browser — no upload, no account.',
   'yaml-formatter': 'I validate your YAML, fix indentation, and let you copy or download clean output. Runs entirely in this tab — no upload, no account.',
   'zalgo-text': 'Turn plain text into Zalgo text with an intensity slider, live preview, copy and download. Runs entirely on this device — no upload.',
+  'zipper-length-guide': 'Enter your garment opening measurement and get the closest standard zipper length with a fitting ratio and adjustment note. Runs entirely in your browser.',
 }
 
 export const M1_SEO_FAQS: Record<string, { q: string; a: string }[]> = {
@@ -23446,5 +23485,11 @@ export const M1_SEO_FAQS: Record<string, { q: string; a: string }[]> = {
     { q: 'Does my text get uploaded to a server?', a: 'No. The text you type is processed entirely in your browser using JavaScript. Nothing is ever sent to a server, and there is no account or network request involved. You can even use it offline.' },
     { q: 'Can I control how intense the effect is?', a: 'Yes. The intensity slider goes from 1 (subtle marks) to 10 (heavily corrupted text). The result updates live as you drag the slider, so you can find the exact level of chaos you want.' },
     { q: 'Can I copy or download the generated text?', a: 'Yes. The \'Copy result\' button copies the Zalgo text to your clipboard, and the \'Download .txt\' button saves it as a plain text file on your device. Both actions work entirely locally.' },
+  ],
+  'zipper-length-guide': [
+    { q: 'How do I measure for a zipper?', a: 'Measure the side seam or opening where the zipper will go, from the top edge to where you want the zipper to end. Enter that measurement in centimeters or inches, and this tool recommends the closest standard zipper size from 15cm to 40cm.' },
+    { q: 'What if my opening is between two standard zipper sizes?', a: 'The tool picks the closest standard size and shows a fitting ratio. It also tells you whether to take in or let out the seam to make the zipper fit properly. The adjustment note explains exactly what to do.' },
+    { q: 'What zipper should I use for an opening under 15cm?', a: 'If your opening is under 15cm, the tool recommends an invisible zipper method. Invisible zippers work well for small openings like pencil skirts or fitted dresses where a standard zipper would be too long.' },
+    { q: 'Does this tool send my measurements anywhere?', a: 'No. Everything runs entirely in your browser using simple math. Your measurement never leaves your device, and there is no upload or account needed.' },
   ],
 }
