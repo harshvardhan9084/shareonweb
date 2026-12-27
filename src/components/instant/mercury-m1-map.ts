@@ -605,6 +605,7 @@ import { StringEscaperTool } from '@/components/instant/string-escaper-tool'
 import { StudentProgressViewerTool } from '@/components/instant/student-progress-viewer-tool'
 import { StudyBreakSchedulerTool } from '@/components/instant/study-break-scheduler-tool'
 import { StudyNotesCompressorTool } from '@/components/instant/study-notes-compressor-tool'
+import { StudySessionTimestampLogTool } from '@/components/instant/study-session-timestamp-log-tool'
 import { StudyTimerTool } from '@/components/instant/study-timer-tool'
 import { SubnetCalculatorTool } from '@/components/instant/subnet-calculator-tool'
 import { SubsStatsTool } from '@/components/instant/subs-stats-tool'
@@ -1336,6 +1337,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'student-progress-viewer': StudentProgressViewerTool,
   'study-break-scheduler': StudyBreakSchedulerTool,
   'study-notes-compressor': StudyNotesCompressorTool,
+  'study-session-timestamp-log': StudySessionTimestampLogTool,
   'study-timer': StudyTimerTool,
   'subnet-calculator': SubnetCalculatorTool,
   'subs-stats': SubsStatsTool,
