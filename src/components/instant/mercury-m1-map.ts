@@ -630,6 +630,7 @@ import { ParagraphSnippetSummarizerTool } from '@/components/instant/paragraph-s
 import { ParentalLeaveSplitterTool } from '@/components/instant/parental-leave-splitter-tool'
 import { PartyPlannerTool } from '@/components/instant/party-planner-tool'
 import { PassphraseGeneratorTool } from '@/components/instant/passphrase-generator-tool'
+import { PasswordBreachDatabaseTool } from '@/components/instant/password-breach-database-tool'
 import { PasswordStrengthAuditorTool } from '@/components/instant/password-strength-auditor-tool'
 import { PasswordTimingEstimatorTool } from '@/components/instant/password-timing-estimator-tool'
 import { PasteUnifierTool } from '@/components/instant/paste-unifier-tool'
@@ -1711,6 +1712,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'parental-leave-splitter': ParentalLeaveSplitterTool,
   'party-planner': PartyPlannerTool,
   'passphrase-generator': PassphraseGeneratorTool,
+  'password-breach-database': PasswordBreachDatabaseTool,
   'password-strength-auditor': PasswordStrengthAuditorTool,
   'password-timing-estimator': PasswordTimingEstimatorTool,
   'paste-unifier': PasteUnifierTool,
