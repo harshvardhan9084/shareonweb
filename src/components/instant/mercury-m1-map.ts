@@ -523,6 +523,7 @@ import { RsvpTrackerTool } from '@/components/instant/rsvp-tracker-tool'
 import { RubberStampGeneratorTool } from '@/components/instant/rubber-stamp-generator-tool'
 import { RulebookPointSpotterTool } from '@/components/instant/rulebook-point-spotter-tool'
 import { SafeAreaPreviewTool } from '@/components/instant/safe-area-preview-tool'
+import { SalaryPaycheckBreakdownTool } from '@/components/instant/salary-paycheck-breakdown-tool'
 import { SaturationTuneTool } from '@/components/instant/saturation-tune-tool'
 import { ScorecardPhotoScorerTool } from '@/components/instant/scorecard-photo-scorer-tool'
 import { ScreenDpiTool } from '@/components/instant/screen-dpi-tool'
@@ -1232,6 +1233,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'rubber-stamp-generator': RubberStampGeneratorTool,
   'rulebook-point-spotter': RulebookPointSpotterTool,
   'safe-area-preview': SafeAreaPreviewTool,
+  'salary-paycheck-breakdown': SalaryPaycheckBreakdownTool,
   'saturation-tune': SaturationTuneTool,
   'scorecard-photo-scorer': ScorecardPhotoScorerTool,
   'screen-dpi': ScreenDpiTool,
