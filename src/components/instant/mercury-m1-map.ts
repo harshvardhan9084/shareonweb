@@ -299,6 +299,7 @@ import { UnderlineStyleGenTool } from '@/components/instant/underline-style-gen-
 import { UnitAngleTool } from '@/components/instant/unit-angle-tool'
 import { UnitAreaTool } from '@/components/instant/unit-area-tool'
 import { UnitEnergyTool } from '@/components/instant/unit-energy-tool'
+import { UnitLengthTool } from '@/components/instant/unit-length-tool'
 import { UnitPowerTool } from '@/components/instant/unit-power-tool'
 import { UnitPressureTool } from '@/components/instant/unit-pressure-tool'
 import { UnitSpeedTool } from '@/components/instant/unit-speed-tool'
@@ -638,6 +639,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'unit-angle': UnitAngleTool,
   'unit-area': UnitAreaTool,
   'unit-energy': UnitEnergyTool,
+  'unit-length': UnitLengthTool,
   'unit-power': UnitPowerTool,
   'unit-pressure': UnitPressureTool,
   'unit-speed': UnitSpeedTool,
