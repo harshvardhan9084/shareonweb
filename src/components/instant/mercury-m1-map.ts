@@ -214,6 +214,7 @@ import { ScreenDpiTool } from '@/components/instant/screen-dpi-tool'
 import { ScreenSizePreviewTool } from '@/components/instant/screen-size-preview-tool'
 import { ScreenshotFrameTool } from '@/components/instant/screenshot-frame-tool'
 import { SecondsToHmsTool } from '@/components/instant/seconds-to-hms-tool'
+import { SecretSplitterTool } from '@/components/instant/secret-splitter-tool'
 import { SecurityHeadersGraderTool } from '@/components/instant/security-headers-grader-tool'
 import { SepiaFilterTool } from '@/components/instant/sepia-filter-tool'
 import { ShadeGeneratorTool } from '@/components/instant/shade-generator-tool'
@@ -523,6 +524,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'screen-size-preview': ScreenSizePreviewTool,
   'screenshot-frame': ScreenshotFrameTool,
   'seconds-to-hms': SecondsToHmsTool,
+  'secret-splitter': SecretSplitterTool,
   'security-headers-grader': SecurityHeadersGraderTool,
   'sepia-filter': SepiaFilterTool,
   'shade-generator': ShadeGeneratorTool,
