@@ -191,6 +191,7 @@ import { FlashcardsMakerTool } from '@/components/instant/flashcards-maker-tool'
 import { FleschScoreTool } from '@/components/instant/flesch-score-tool'
 import { FlipImageTool } from '@/components/instant/flip-image-tool'
 import { FontViewerTool } from '@/components/instant/font-viewer-tool'
+import { FormulaUnitConverterTool } from '@/components/instant/formula-unit-converter-tool'
 import { FpsCompareTool } from '@/components/instant/fps-compare-tool'
 import { FragileBoxTagTool } from '@/components/instant/fragile-box-tag-tool'
 import { FreelanceRateTool } from '@/components/instant/freelance-rate-tool'
@@ -829,6 +830,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'flesch-score': FleschScoreTool,
   'flip-image': FlipImageTool,
   'font-viewer': FontViewerTool,
+  'formula-unit-converter': FormulaUnitConverterTool,
   'fps-compare': FpsCompareTool,
   'fragile-box-tag': FragileBoxTagTool,
   'freelance-rate': FreelanceRateTool,
