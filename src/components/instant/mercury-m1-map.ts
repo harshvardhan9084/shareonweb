@@ -612,6 +612,7 @@ import { ReferenceRequestEmailTool } from '@/components/instant/reference-reques
 import { RegexGeneratorHarvesterTool } from '@/components/instant/regex-generator-harvester-tool'
 import { RegexGeneratorSimpleTool } from '@/components/instant/regex-generator-simple-tool'
 import { RegexTesterTool } from '@/components/instant/regex-tester-tool'
+import { RegexVisualizeMatchTool } from '@/components/instant/regex-visualize-match-tool'
 import { ReimbursementSplitterTool } from '@/components/instant/reimbursement-splitter-tool'
 import { RemPxConvertTool } from '@/components/instant/rem-px-convert-tool'
 import { RentEscrowCalculatorTool } from '@/components/instant/rent-escrow-calculator-tool'
@@ -1481,6 +1482,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'regex-generator-harvester': RegexGeneratorHarvesterTool,
   'regex-generator-simple': RegexGeneratorSimpleTool,
   'regex-tester': RegexTesterTool,
+  'regex-visualize-match': RegexVisualizeMatchTool,
   'reimbursement-splitter': ReimbursementSplitterTool,
   'rem-px-convert': RemPxConvertTool,
   'rent-escrow-calculator': RentEscrowCalculatorTool,
