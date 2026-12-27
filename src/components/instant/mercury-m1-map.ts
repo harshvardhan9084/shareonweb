@@ -244,6 +244,7 @@ import { TempoTapperTool } from '@/components/instant/tempo-tapper-tool'
 import { TextCaseConvertTool } from '@/components/instant/text-case-convert-tool'
 import { TextDedupeLinesTool } from '@/components/instant/text-dedupe-lines-tool'
 import { TextEncodingViewerTool } from '@/components/instant/text-encoding-viewer-tool'
+import { TextEntropyTool } from '@/components/instant/text-entropy-tool'
 import { TextJoinerTool } from '@/components/instant/text-joiner-tool'
 import { TextRandomPickerTool } from '@/components/instant/text-random-picker-tool'
 import { TextRepeatTool } from '@/components/instant/text-repeat-tool'
@@ -545,6 +546,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-case-convert': TextCaseConvertTool,
   'text-dedupe-lines': TextDedupeLinesTool,
   'text-encoding-viewer': TextEncodingViewerTool,
+  'text-entropy': TextEntropyTool,
   'text-joiner': TextJoinerTool,
   'text-random-picker': TextRandomPickerTool,
   'text-repeat': TextRepeatTool,
