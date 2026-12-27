@@ -1038,6 +1038,7 @@ import { VigenereCipherTool } from '@/components/instant/vigenere-cipher-tool'
 import { VinylRecordSleeveSizeTool } from '@/components/instant/vinyl-record-sleeve-size-tool'
 import { VisaRequirementsChecklistTool } from '@/components/instant/visa-requirements-checklist-tool'
 import { VocabListTool } from '@/components/instant/vocab-list-tool'
+import { VocalWarmupPatternBuilderTool } from '@/components/instant/vocal-warmup-pattern-builder-tool'
 import { VoiceoverScriptTimerTool } from '@/components/instant/voiceover-script-timer-tool'
 import { WarrantyTrackerTool } from '@/components/instant/warranty-tracker-tool'
 import { WatchlistTrackerTool } from '@/components/instant/watchlist-tracker-tool'
@@ -2112,6 +2113,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'vinyl-record-sleeve-size': VinylRecordSleeveSizeTool,
   'visa-requirements-checklist': VisaRequirementsChecklistTool,
   'vocab-list': VocabListTool,
+  'vocal-warmup-pattern-builder': VocalWarmupPatternBuilderTool,
   'voiceover-script-timer': VoiceoverScriptTimerTool,
   'warranty-tracker': WarrantyTrackerTool,
   'watchlist-tracker': WatchlistTrackerTool,
