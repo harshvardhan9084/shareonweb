@@ -218,6 +218,7 @@ import { DecisionLogTool } from '@/components/instant/decision-log-tool'
 import { DecisionMatrixTool } from '@/components/instant/decision-matrix-tool'
 import { DelayTimeCalcTool } from '@/components/instant/delay-time-calc-tool'
 import { DeliveryNoteTool } from '@/components/instant/delivery-note-tool'
+import { DeliveryRouteLogTool } from '@/components/instant/delivery-route-log-tool'
 import { DepositSplitPlannerTool } from '@/components/instant/deposit-split-planner-tool'
 import { DesignCardGridTilerTool } from '@/components/instant/design-card-grid-tiler-tool'
 import { DesignMotionPathBooleanTool } from '@/components/instant/design-motion-path-boolean-tool'
@@ -1242,6 +1243,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'decision-matrix': DecisionMatrixTool,
   'delay-time-calc': DelayTimeCalcTool,
   'delivery-note': DeliveryNoteTool,
+  'delivery-route-log': DeliveryRouteLogTool,
   'deposit-split-planner': DepositSplitPlannerTool,
   'design-card-grid-tiler': DesignCardGridTilerTool,
   'design-motion-path-boolean': DesignMotionPathBooleanTool,
