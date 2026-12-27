@@ -1095,6 +1095,7 @@ import { TextToBinaryTool } from '@/components/instant/text-to-binary-tool'
 import { TextToBulletTool } from '@/components/instant/text-to-bullet-tool'
 import { TextTransliterateTool } from '@/components/instant/text-transliterate-tool'
 import { TextTruncateTool } from '@/components/instant/text-truncate-tool'
+import { TextUnderlineStylerTool } from '@/components/instant/text-underline-styler-tool'
 import { TextWidthCounterTool } from '@/components/instant/text-width-counter-tool'
 import { TextWrapTool } from '@/components/instant/text-wrap-tool'
 import { ThreadColorMatchTool } from '@/components/instant/thread-color-match-tool'
@@ -2339,6 +2340,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-to-bullet': TextToBulletTool,
   'text-transliterate': TextTransliterateTool,
   'text-truncate': TextTruncateTool,
+  'text-underline-styler': TextUnderlineStylerTool,
   'text-width-counter': TextWidthCounterTool,
   'text-wrap': TextWrapTool,
   'thread-color-match': ThreadColorMatchTool,
