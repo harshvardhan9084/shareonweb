@@ -939,6 +939,7 @@ import { SharedWifiQrExportTool } from '@/components/instant/shared-wifi-qr-expo
 import { ShelfSpineColorExtractorTool } from '@/components/instant/shelf-spine-color-extractor-tool'
 import { ShoeSizeConvertTool } from '@/components/instant/shoe-size-convert-tool'
 import { ShotListGeneratorVideoTool } from '@/components/instant/shot-list-generator-video-tool'
+import { ShpGeodataViewerTool } from '@/components/instant/shp-geodata-viewer-tool'
 import { Shutter180Tool } from '@/components/instant/shutter-180-tool'
 import { SilenceTrimmerTool } from '@/components/instant/silence-trimmer-tool'
 import { SimpleInterestTool } from '@/components/instant/simple-interest-tool'
@@ -2147,6 +2148,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'shelf-spine-color-extractor': ShelfSpineColorExtractorTool,
   'shoe-size-convert': ShoeSizeConvertTool,
   'shot-list-generator-video': ShotListGeneratorVideoTool,
+  'shp-geodata-viewer': ShpGeodataViewerTool,
   'shutter-180': Shutter180Tool,
   'silence-trimmer': SilenceTrimmerTool,
   'simple-interest': SimpleInterestTool,
