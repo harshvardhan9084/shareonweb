@@ -658,6 +658,7 @@ import { ReceiptMakerTool } from '@/components/instant/receipt-maker-tool'
 import { ReceiptReceiptMapperTool } from '@/components/instant/receipt-receipt-mapper-tool'
 import { RecipeCardTool } from '@/components/instant/recipe-card-tool'
 import { RecipeScaleTool } from '@/components/instant/recipe-scale-tool'
+import { RecordCollectionValueCheckTool } from '@/components/instant/record-collection-value-check-tool'
 import { ReferenceRequestEmailTool } from '@/components/instant/reference-request-email-tool'
 import { RegexGeneratorHarvesterTool } from '@/components/instant/regex-generator-harvester-tool'
 import { RegexGeneratorSimpleTool } from '@/components/instant/regex-generator-simple-tool'
@@ -1587,6 +1588,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'receipt-receipt-mapper': ReceiptReceiptMapperTool,
   'recipe-card': RecipeCardTool,
   'recipe-scale': RecipeScaleTool,
+  'record-collection-value-check': RecordCollectionValueCheckTool,
   'reference-request-email': ReferenceRequestEmailTool,
   'regex-generator-harvester': RegexGeneratorHarvesterTool,
   'regex-generator-simple': RegexGeneratorSimpleTool,
