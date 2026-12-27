@@ -324,6 +324,7 @@ import { VatGstCalcTool } from '@/components/instant/vat-gst-calc-tool'
 import { VcardMakerTool } from '@/components/instant/vcard-maker-tool'
 import { VcardParserTool } from '@/components/instant/vcard-parser-tool'
 import { VcfViewerTool } from '@/components/instant/vcf-viewer-tool'
+import { VideoMetadataViewTool } from '@/components/instant/video-metadata-view-tool'
 import { VigenereCipherTool } from '@/components/instant/vigenere-cipher-tool'
 import { WatchlistTrackerTool } from '@/components/instant/watchlist-tracker-tool'
 import { WaterIntakeTool } from '@/components/instant/water-intake-tool'
@@ -670,6 +671,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'vcard-maker': VcardMakerTool,
   'vcard-parser': VcardParserTool,
   'vcf-viewer': VcfViewerTool,
+  'video-metadata-view': VideoMetadataViewTool,
   'vigenere-cipher': VigenereCipherTool,
   'watchlist-tracker': WatchlistTrackerTool,
   'water-intake': WaterIntakeTool,
