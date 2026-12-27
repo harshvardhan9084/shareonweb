@@ -1071,6 +1071,7 @@ import { VisaRequirementsChecklistTool } from '@/components/instant/visa-require
 import { VocabListTool } from '@/components/instant/vocab-list-tool'
 import { VocalWarmupPatternBuilderTool } from '@/components/instant/vocal-warmup-pattern-builder-tool'
 import { VoiceoverScriptTimerTool } from '@/components/instant/voiceover-script-timer-tool'
+import { VolunteerRoleRotatorTool } from '@/components/instant/volunteer-role-rotator-tool'
 import { WarrantyTrackerTool } from '@/components/instant/warranty-tracker-tool'
 import { WatchlistTrackerTool } from '@/components/instant/watchlist-tracker-tool'
 import { WaterIntakeTool } from '@/components/instant/water-intake-tool'
@@ -2178,6 +2179,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'vocab-list': VocabListTool,
   'vocal-warmup-pattern-builder': VocalWarmupPatternBuilderTool,
   'voiceover-script-timer': VoiceoverScriptTimerTool,
+  'volunteer-role-rotator': VolunteerRoleRotatorTool,
   'warranty-tracker': WarrantyTrackerTool,
   'watchlist-tracker': WatchlistTrackerTool,
   'water-intake': WaterIntakeTool,
