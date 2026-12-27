@@ -714,6 +714,7 @@ import { PleatFoldMathTool } from '@/components/instant/pleat-fold-math-tool'
 import { PngChunkViewerTool } from '@/components/instant/png-chunk-viewer-tool'
 import { PoMakerTool } from '@/components/instant/po-maker-tool'
 import { PodcastAudienceSizeEstimatorTool } from '@/components/instant/podcast-audience-size-estimator-tool'
+import { PodcastBumperMusicLoopTool } from '@/components/instant/podcast-bumper-music-loop-tool'
 import { PodcastChapterMarkerTool } from '@/components/instant/podcast-chapter-marker-tool'
 import { PodcastSoundEffectTaggerTool } from '@/components/instant/podcast-sound-effect-tagger-tool'
 import { PolaroidFrameTool } from '@/components/instant/polaroid-frame-tool'
@@ -1773,6 +1774,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'png-chunk-viewer': PngChunkViewerTool,
   'po-maker': PoMakerTool,
   'podcast-audience-size-estimator': PodcastAudienceSizeEstimatorTool,
+  'podcast-bumper-music-loop': PodcastBumperMusicLoopTool,
   'podcast-chapter-marker': PodcastChapterMarkerTool,
   'podcast-sound-effect-tagger': PodcastSoundEffectTaggerTool,
   'polaroid-frame': PolaroidFrameTool,
