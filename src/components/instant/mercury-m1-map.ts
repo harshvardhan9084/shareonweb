@@ -715,6 +715,7 @@ import { PngChunkViewerTool } from '@/components/instant/png-chunk-viewer-tool'
 import { PoMakerTool } from '@/components/instant/po-maker-tool'
 import { PodcastAudienceSizeEstimatorTool } from '@/components/instant/podcast-audience-size-estimator-tool'
 import { PodcastChapterMarkerTool } from '@/components/instant/podcast-chapter-marker-tool'
+import { PodcastSoundEffectTaggerTool } from '@/components/instant/podcast-sound-effect-tagger-tool'
 import { PolaroidFrameTool } from '@/components/instant/polaroid-frame-tool'
 import { PolyhedronNetBuilderTool } from '@/components/instant/polyhedron-net-builder-tool'
 import { PomodoroTimerTool } from '@/components/instant/pomodoro-timer-tool'
@@ -1773,6 +1774,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'po-maker': PoMakerTool,
   'podcast-audience-size-estimator': PodcastAudienceSizeEstimatorTool,
   'podcast-chapter-marker': PodcastChapterMarkerTool,
+  'podcast-sound-effect-tagger': PodcastSoundEffectTaggerTool,
   'polaroid-frame': PolaroidFrameTool,
   'polyhedron-net-builder': PolyhedronNetBuilderTool,
   'pomodoro-timer': PomodoroTimerTool,
