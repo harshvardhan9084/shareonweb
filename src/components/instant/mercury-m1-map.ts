@@ -346,6 +346,7 @@ import { PixelateImageTool } from '@/components/instant/pixelate-image-tool'
 import { PlaceholderImageGeneratorTool } from '@/components/instant/placeholder-image-generator-tool'
 import { PlantWateringTool } from '@/components/instant/plant-watering-tool'
 import { PlantingDepthGuideTool } from '@/components/instant/planting-depth-guide-tool'
+import { PleatFoldMathTool } from '@/components/instant/pleat-fold-math-tool'
 import { PngChunkViewerTool } from '@/components/instant/png-chunk-viewer-tool'
 import { PoMakerTool } from '@/components/instant/po-maker-tool'
 import { PolaroidFrameTool } from '@/components/instant/polaroid-frame-tool'
@@ -875,6 +876,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'placeholder-image-generator': PlaceholderImageGeneratorTool,
   'plant-watering': PlantWateringTool,
   'planting-depth-guide': PlantingDepthGuideTool,
+  'pleat-fold-math': PleatFoldMathTool,
   'png-chunk-viewer': PngChunkViewerTool,
   'po-maker': PoMakerTool,
   'polaroid-frame': PolaroidFrameTool,
