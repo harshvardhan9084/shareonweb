@@ -197,6 +197,7 @@ import { JsonToGoTool } from '@/components/instant/json-to-go-tool'
 import { JsonToPhpArrayTool } from '@/components/instant/json-to-php-array-tool'
 import { JsonToPythonTool } from '@/components/instant/json-to-python-tool'
 import { JsonToSqlTool } from '@/components/instant/json-to-sql-tool'
+import { JsonToTypescriptTool } from '@/components/instant/json-to-typescript-tool'
 import { JsonToYamlTool } from '@/components/instant/json-to-yaml-tool'
 import { JsonlToCsvTool } from '@/components/instant/jsonl-to-csv-tool'
 import { KeybindingsCheatsheetTool } from '@/components/instant/keybindings-cheatsheet-tool'
@@ -649,6 +650,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'json-to-php-array': JsonToPhpArrayTool,
   'json-to-python': JsonToPythonTool,
   'json-to-sql': JsonToSqlTool,
+  'json-to-typescript': JsonToTypescriptTool,
   'json-to-yaml': JsonToYamlTool,
   'jsonl-to-csv': JsonlToCsvTool,
   'keybindings-cheatsheet': KeybindingsCheatsheetTool,
