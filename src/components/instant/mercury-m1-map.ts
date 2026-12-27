@@ -92,6 +92,7 @@ import { EmiCalcTool } from '@/components/instant/emi-calc-tool'
 import { EncodingFixerTool } from '@/components/instant/encoding-fixer-tool'
 import { EnergyCostTool } from '@/components/instant/energy-cost-tool'
 import { EnvFileEditorTool } from '@/components/instant/env-file-editor-tool'
+import { ExamCountdownTool } from '@/components/instant/exam-countdown-tool'
 import { ExifStripTool } from '@/components/instant/exif-strip-tool'
 import { FadeInOutTool } from '@/components/instant/fade-in-out-tool'
 import { FakeDataGeneratorTool } from '@/components/instant/fake-data-generator-tool'
@@ -538,6 +539,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'encoding-fixer': EncodingFixerTool,
   'energy-cost': EnergyCostTool,
   'env-file-editor': EnvFileEditorTool,
+  'exam-countdown': ExamCountdownTool,
   'exif-strip': ExifStripTool,
   'fade-in-out': FadeInOutTool,
   'fake-data-generator': FakeDataGeneratorTool,
