@@ -607,6 +607,7 @@ import { WifiCardTool } from '@/components/instant/wifi-card-tool'
 import { WifiPassphraseAnalyzerTool } from '@/components/instant/wifi-passphrase-analyzer-tool'
 import { WordCounterTool } from '@/components/instant/word-counter-tool'
 import { WordsToNumberTool } from '@/components/instant/words-to-number-tool'
+import { X509CertificateParserTool } from '@/components/instant/x509-certificate-parser-tool'
 import { X509ChainVisualizerTool } from '@/components/instant/x509-chain-visualizer-tool'
 import { XmlFormatterTool } from '@/components/instant/xml-formatter-tool'
 import { XmlToJsonTool } from '@/components/instant/xml-to-json-tool'
@@ -1223,6 +1224,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'wifi-passphrase-analyzer': WifiPassphraseAnalyzerTool,
   'word-counter': WordCounterTool,
   'words-to-number': WordsToNumberTool,
+  'x509-certificate-parser': X509CertificateParserTool,
   'x509-chain-visualizer': X509ChainVisualizerTool,
   'xml-formatter': XmlFormatterTool,
   'xml-to-json': XmlToJsonTool,
