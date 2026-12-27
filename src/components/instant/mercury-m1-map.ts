@@ -30,6 +30,7 @@ import { BearBagHangTool } from '@/components/instant/bear-bag-hang-tool'
 import { BeautyCoveraConverterTool } from '@/components/instant/beauty-covera-converter-tool'
 import { BeforeAfterJoinerTool } from '@/components/instant/before-after-joiner-tool'
 import { BiasBindingCalcTool } from '@/components/instant/bias-binding-calc-tool'
+import { BikeCassetteGearRatioTool } from '@/components/instant/bike-cassette-gear-ratio-tool'
 import { BikeRotorSizeMatchTool } from '@/components/instant/bike-rotor-size-match-tool'
 import { BikeSuspensionSagSetupTool } from '@/components/instant/bike-suspension-sag-setup-tool'
 import { BillReminderTool } from '@/components/instant/bill-reminder-tool'
@@ -688,6 +689,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'beauty-covera-converter': BeautyCoveraConverterTool,
   'before-after-joiner': BeforeAfterJoinerTool,
   'bias-binding-calc': BiasBindingCalcTool,
+  'bike-cassette-gear-ratio': BikeCassetteGearRatioTool,
   'bike-rotor-size-match': BikeRotorSizeMatchTool,
   'bike-suspension-sag-setup': BikeSuspensionSagSetupTool,
   'bill-reminder': BillReminderTool,
