@@ -140,6 +140,7 @@ import { IpToBinaryTool } from '@/components/instant/ip-to-binary-tool'
 import { IsbnCheckTool } from '@/components/instant/isbn-check-tool'
 import { JpegQualityTuneTool } from '@/components/instant/jpeg-quality-tune-tool'
 import { JsonDiffKeysTool } from '@/components/instant/json-diff-keys-tool'
+import { JsonEscapeTool } from '@/components/instant/json-escape-tool'
 import { JsonFlattenTool } from '@/components/instant/json-flatten-tool'
 import { JsonMergeTool } from '@/components/instant/json-merge-tool'
 import { JsonMinifyTool } from '@/components/instant/json-minify-tool'
@@ -544,6 +545,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'isbn-check': IsbnCheckTool,
   'jpeg-quality-tune': JpegQualityTuneTool,
   'json-diff-keys': JsonDiffKeysTool,
+  'json-escape': JsonEscapeTool,
   'json-flatten': JsonFlattenTool,
   'json-merge': JsonMergeTool,
   'json-minify': JsonMinifyTool,
