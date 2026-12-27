@@ -689,6 +689,7 @@ import { StreamCommandCheatSheetTool } from '@/components/instant/stream-command
 import { StreamGoalProgressCardTool } from '@/components/instant/stream-goal-progress-card-tool'
 import { StreamMultiOutputDashboardTool } from '@/components/instant/stream-multi-output-dashboard-tool'
 import { StreamOverlayWidgetBuilderTool } from '@/components/instant/stream-overlay-widget-builder-tool'
+import { StreamPitchCorrectorTool } from '@/components/instant/stream-pitch-corrector-tool'
 import { StreamSceneTransitionGeneratorTool } from '@/components/instant/stream-scene-transition-generator-tool'
 import { StreamUptimeTrackerTool } from '@/components/instant/stream-uptime-tracker-tool'
 import { StringCaseCodeTool } from '@/components/instant/string-case-code-tool'
@@ -1526,6 +1527,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'stream-goal-progress-card': StreamGoalProgressCardTool,
   'stream-multi-output-dashboard': StreamMultiOutputDashboardTool,
   'stream-overlay-widget-builder': StreamOverlayWidgetBuilderTool,
+  'stream-pitch-corrector': StreamPitchCorrectorTool,
   'stream-scene-transition-generator': StreamSceneTransitionGeneratorTool,
   'stream-uptime-tracker': StreamUptimeTrackerTool,
   'string-case-code': StringCaseCodeTool,
