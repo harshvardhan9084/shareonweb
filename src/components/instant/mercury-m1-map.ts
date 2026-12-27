@@ -242,6 +242,7 @@ import { SyllableCounterTool } from '@/components/instant/syllable-counter-tool'
 import { TabSpaceConvertTool } from '@/components/instant/tab-space-convert-tool'
 import { TableMarkdownTool } from '@/components/instant/table-markdown-tool'
 import { TailwindPaletteGenTool } from '@/components/instant/tailwind-palette-gen-tool'
+import { TailwindShorthandTool } from '@/components/instant/tailwind-shorthand-tool'
 import { TempoTapperTool } from '@/components/instant/tempo-tapper-tool'
 import { TextCaseConvertTool } from '@/components/instant/text-case-convert-tool'
 import { TextDedupeLinesTool } from '@/components/instant/text-dedupe-lines-tool'
@@ -549,6 +550,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tab-space-convert': TabSpaceConvertTool,
   'table-markdown': TableMarkdownTool,
   'tailwind-palette-gen': TailwindPaletteGenTool,
+  'tailwind-shorthand': TailwindShorthandTool,
   'tempo-tapper': TempoTapperTool,
   'text-case-convert': TextCaseConvertTool,
   'text-dedupe-lines': TextDedupeLinesTool,
