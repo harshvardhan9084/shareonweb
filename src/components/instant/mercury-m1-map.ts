@@ -125,6 +125,7 @@ import { DtmfGeneratorTool } from '@/components/instant/dtmf-generator-tool'
 import { DurationFormatterTool } from '@/components/instant/duration-formatter-tool'
 import { EanCheckTool } from '@/components/instant/ean-check-tool'
 import { EisenhowerSorterTool } from '@/components/instant/eisenhower-sorter-tool'
+import { EmSizePxConvertTool } from '@/components/instant/em-size-px-convert-tool'
 import { EmailExtractorTool } from '@/components/instant/email-extractor-tool'
 import { EmbroideryStitchCountTool } from '@/components/instant/embroidery-stitch-count-tool'
 import { EmiCalcTool } from '@/components/instant/emi-calc-tool'
@@ -711,6 +712,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'duration-formatter': DurationFormatterTool,
   'ean-check': EanCheckTool,
   'eisenhower-sorter': EisenhowerSorterTool,
+  'em-size-px-convert': EmSizePxConvertTool,
   'email-extractor': EmailExtractorTool,
   'embroidery-stitch-count': EmbroideryStitchCountTool,
   'emi-calc': EmiCalcTool,
