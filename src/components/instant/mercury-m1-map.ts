@@ -594,6 +594,7 @@ import { RevisionTimetablePlannerTool } from '@/components/instant/revision-time
 import { RiemannSumPlotterTool } from '@/components/instant/riemann-sum-plotter-tool'
 import { RingSizeConvertTool } from '@/components/instant/ring-size-convert-tool'
 import { RingtoneMakerTool } from '@/components/instant/ringtone-maker-tool'
+import { RoadTripMileageMapperTool } from '@/components/instant/road-trip-mileage-mapper-tool'
 import { RobotsTxtGeneratorTool } from '@/components/instant/robots-txt-generator-tool'
 import { RomanNumeralExamConverterTool } from '@/components/instant/roman-numeral-exam-converter-tool'
 import { RoomDimensionPlannerTool } from '@/components/instant/room-dimension-planner-tool'
@@ -1403,6 +1404,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'riemann-sum-plotter': RiemannSumPlotterTool,
   'ring-size-convert': RingSizeConvertTool,
   'ringtone-maker': RingtoneMakerTool,
+  'road-trip-mileage-mapper': RoadTripMileageMapperTool,
   'robots-txt-generator': RobotsTxtGeneratorTool,
   'roman-numeral-exam-converter': RomanNumeralExamConverterTool,
   'room-dimension-planner': RoomDimensionPlannerTool,
