@@ -12,6 +12,7 @@ import { BaseConvertTool } from '@/components/instant/base-convert-tool'
 import { BinaryConverterTool } from '@/components/instant/binary-converter-tool'
 import { BinauralGeneratorTool } from '@/components/instant/binaural-generator-tool'
 import { BitrateCalcTool } from '@/components/instant/bitrate-calc-tool'
+import { BlobBgGenTool } from '@/components/instant/blob-bg-gen-tool'
 import { BmrCalcTool } from '@/components/instant/bmr-calc-tool'
 import { BoardGameScorekeeperTool } from '@/components/instant/board-game-scorekeeper-tool'
 import { BoardLayoutGeneratorTool } from '@/components/instant/board-layout-generator-tool'
@@ -445,6 +446,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'binary-converter': BinaryConverterTool,
   'binaural-generator': BinauralGeneratorTool,
   'bitrate-calc': BitrateCalcTool,
+  'blob-bg-gen': BlobBgGenTool,
   'bmr-calc': BmrCalcTool,
   'board-game-scorekeeper': BoardGameScorekeeperTool,
   'board-layout-generator': BoardLayoutGeneratorTool,
