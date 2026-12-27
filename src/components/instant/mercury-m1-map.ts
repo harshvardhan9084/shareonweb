@@ -292,6 +292,7 @@ import { FragileBoxTagTool } from '@/components/instant/fragile-box-tag-tool'
 import { FreelanceContractRenewalDateTrackerTool } from '@/components/instant/freelance-contract-renewal-date-tracker-tool'
 import { FreelanceDayRateConverterTool } from '@/components/instant/freelance-day-rate-converter-tool'
 import { FreelanceExperienceAdderTool } from '@/components/instant/freelance-experience-adder-tool'
+import { FreelanceInterviewQuestionPrepperTool } from '@/components/instant/freelance-interview-question-prepper-tool'
 import { FreelanceRateTool } from '@/components/instant/freelance-rate-tool'
 import { FreelanceRetainerRenewalEmailTool } from '@/components/instant/freelance-retainer-renewal-email-tool'
 import { FreelanceScopeCreepLoggerTool } from '@/components/instant/freelance-scope-creep-logger-tool'
@@ -1199,6 +1200,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'freelance-contract-renewal-date-tracker': FreelanceContractRenewalDateTrackerTool,
   'freelance-day-rate-converter': FreelanceDayRateConverterTool,
   'freelance-experience-adder': FreelanceExperienceAdderTool,
+  'freelance-interview-question-prepper': FreelanceInterviewQuestionPrepperTool,
   'freelance-rate': FreelanceRateTool,
   'freelance-retainer-renewal-email': FreelanceRetainerRenewalEmailTool,
   'freelance-scope-creep-logger': FreelanceScopeCreepLoggerTool,
