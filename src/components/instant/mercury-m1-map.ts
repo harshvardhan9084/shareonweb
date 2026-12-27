@@ -515,6 +515,7 @@ import { NurseLabsResultsNormalizerTool } from '@/components/instant/nurse-labs-
 import { NurseMedDoseCalcTool } from '@/components/instant/nurse-med-dose-calc-tool'
 import { NurseOvertimeCalculatorTool } from '@/components/instant/nurse-overtime-calculator-tool'
 import { NurseOvertimeHoursTrackerTool } from '@/components/instant/nurse-overtime-hours-tracker-tool'
+import { NursePatientHandoffMatrixTool } from '@/components/instant/nurse-patient-handoff-matrix-tool'
 import { NursePaycheckEstimatorTool } from '@/components/instant/nurse-paycheck-estimator-tool'
 import { NursePriorityTaskTriagerTool } from '@/components/instant/nurse-priority-task-triager-tool'
 import { NurseReportCardGeneratorTool } from '@/components/instant/nurse-report-card-generator-tool'
@@ -1439,6 +1440,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'nurse-med-dose-calc': NurseMedDoseCalcTool,
   'nurse-overtime-calculator': NurseOvertimeCalculatorTool,
   'nurse-overtime-hours-tracker': NurseOvertimeHoursTrackerTool,
+  'nurse-patient-handoff-matrix': NursePatientHandoffMatrixTool,
   'nurse-paycheck-estimator': NursePaycheckEstimatorTool,
   'nurse-priority-task-triager': NursePriorityTaskTriagerTool,
   'nurse-report-card-generator': NurseReportCardGeneratorTool,
