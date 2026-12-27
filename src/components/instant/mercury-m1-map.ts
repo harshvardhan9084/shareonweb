@@ -10,6 +10,7 @@ import { BarcodeGeneratorTool } from '@/components/instant/barcode-generator-too
 import { BinaryConverterTool } from '@/components/instant/binary-converter-tool'
 import { BinauralGeneratorTool } from '@/components/instant/binaural-generator-tool'
 import { BitrateCalcTool } from '@/components/instant/bitrate-calc-tool'
+import { BoardGameScorekeeperTool } from '@/components/instant/board-game-scorekeeper-tool'
 import { BoardLayoutGeneratorTool } from '@/components/instant/board-layout-generator-tool'
 import { BrainstormGridTool } from '@/components/instant/brainstorm-grid-tool'
 import { BreakEvenCalcTool } from '@/components/instant/break-even-calc-tool'
@@ -346,6 +347,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'binary-converter': BinaryConverterTool,
   'binaural-generator': BinauralGeneratorTool,
   'bitrate-calc': BitrateCalcTool,
+  'board-game-scorekeeper': BoardGameScorekeeperTool,
   'board-layout-generator': BoardLayoutGeneratorTool,
   'brainstorm-grid': BrainstormGridTool,
   'break-even-calc': BreakEvenCalcTool,
