@@ -46,6 +46,7 @@ import { DividerStyleGenTool } from '@/components/instant/divider-style-gen-tool
 import { EisenhowerSorterTool } from '@/components/instant/eisenhower-sorter-tool'
 import { ExifStripTool } from '@/components/instant/exif-strip-tool'
 import { FadeInOutTool } from '@/components/instant/fade-in-out-tool'
+import { FaviconMakerTool } from '@/components/instant/favicon-maker-tool'
 import { FaviconSnippetTool } from '@/components/instant/favicon-snippet-tool'
 import { FencingCostTool } from '@/components/instant/fencing-cost-tool'
 import { FileHexViewerTool } from '@/components/instant/file-hex-viewer-tool'
@@ -413,6 +414,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'eisenhower-sorter': EisenhowerSorterTool,
   'exif-strip': ExifStripTool,
   'fade-in-out': FadeInOutTool,
+  'favicon-maker': FaviconMakerTool,
   'favicon-snippet': FaviconSnippetTool,
   'fencing-cost': FencingCostTool,
   'file-hex-viewer': FileHexViewerTool,
