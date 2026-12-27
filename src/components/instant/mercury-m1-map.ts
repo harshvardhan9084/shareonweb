@@ -6,6 +6,7 @@ import { A11yColorPairsTool } from '@/components/instant/a11y-color-pairs-tool'
 import { AllowanceLedgerTool } from '@/components/instant/allowance-ledger-tool'
 import { ArraySamplerTool } from '@/components/instant/array-sampler-tool'
 import { AsciiImageTool } from '@/components/instant/ascii-image-tool'
+import { AsciiTableTool } from '@/components/instant/ascii-table-tool'
 import { AspectRatioCalcTool } from '@/components/instant/aspect-ratio-calc-tool'
 import { BandwidthConvertTool } from '@/components/instant/bandwidth-convert-tool'
 import { BarcodeGeneratorTool } from '@/components/instant/barcode-generator-tool'
@@ -443,6 +444,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'allowance-ledger': AllowanceLedgerTool,
   'array-sampler': ArraySamplerTool,
   'ascii-image': AsciiImageTool,
+  'ascii-table': AsciiTableTool,
   'aspect-ratio-calc': AspectRatioCalcTool,
   'bandwidth-convert': BandwidthConvertTool,
   'barcode-generator': BarcodeGeneratorTool,
