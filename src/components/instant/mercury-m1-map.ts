@@ -313,6 +313,7 @@ import { RdCalcTool } from '@/components/instant/rd-calc-tool'
 import { ReadingListTool } from '@/components/instant/reading-list-tool'
 import { ReadingTimeTool } from '@/components/instant/reading-time-tool'
 import { ReceiptMakerTool } from '@/components/instant/receipt-maker-tool'
+import { RecipeCardTool } from '@/components/instant/recipe-card-tool'
 import { RecipeScaleTool } from '@/components/instant/recipe-scale-tool'
 import { RegexGeneratorSimpleTool } from '@/components/instant/regex-generator-simple-tool'
 import { RegexTesterTool } from '@/components/instant/regex-tester-tool'
@@ -769,6 +770,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'reading-list': ReadingListTool,
   'reading-time': ReadingTimeTool,
   'receipt-maker': ReceiptMakerTool,
+  'recipe-card': RecipeCardTool,
   'recipe-scale': RecipeScaleTool,
   'regex-generator-simple': RegexGeneratorSimpleTool,
   'regex-tester': RegexTesterTool,
