@@ -700,6 +700,7 @@ import { SecurityHeadersGraderTool } from '@/components/instant/security-headers
 import { SeedStartingSchedulePlannerTool } from '@/components/instant/seed-starting-schedule-planner-tool'
 import { SelfEmployedTaxSetasideTool } from '@/components/instant/self-employed-tax-setaside-tool'
 import { SemverCompareTool } from '@/components/instant/semver-compare-tool'
+import { SentenceLengthAnalyzerTool } from '@/components/instant/sentence-length-analyzer-tool'
 import { SepiaFilterTool } from '@/components/instant/sepia-filter-tool'
 import { ServiceStationRotationTool } from '@/components/instant/service-station-rotation-tool'
 import { SewOrderQuoteBuilderTool } from '@/components/instant/sew-order-quote-builder-tool'
@@ -1612,6 +1613,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'seed-starting-schedule-planner': SeedStartingSchedulePlannerTool,
   'self-employed-tax-setaside': SelfEmployedTaxSetasideTool,
   'semver-compare': SemverCompareTool,
+  'sentence-length-analyzer': SentenceLengthAnalyzerTool,
   'sepia-filter': SepiaFilterTool,
   'service-station-rotation': ServiceStationRotationTool,
   'sew-order-quote-builder': SewOrderQuoteBuilderTool,
