@@ -114,6 +114,7 @@ import { JsonToSqlTool } from '@/components/instant/json-to-sql-tool'
 import { JsonToYamlTool } from '@/components/instant/json-to-yaml-tool'
 import { JsonlToCsvTool } from '@/components/instant/jsonl-to-csv-tool'
 import { KeywordDensityTool } from '@/components/instant/keyword-density-tool'
+import { KidsScreenTimeTool } from '@/components/instant/kids-screen-time-tool'
 import { LaundryDecoderTool } from '@/components/instant/laundry-decoder-tool'
 import { LetterFormatterTool } from '@/components/instant/letter-formatter-tool'
 import { LevenshteinDistanceTool } from '@/components/instant/levenshtein-distance-tool'
@@ -434,6 +435,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'json-to-yaml': JsonToYamlTool,
   'jsonl-to-csv': JsonlToCsvTool,
   'keyword-density': KeywordDensityTool,
+  'kids-screen-time': KidsScreenTimeTool,
   'laundry-decoder': LaundryDecoderTool,
   'letter-formatter': LetterFormatterTool,
   'levenshtein-distance': LevenshteinDistanceTool,
