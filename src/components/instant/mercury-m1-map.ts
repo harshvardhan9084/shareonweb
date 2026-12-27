@@ -949,6 +949,7 @@ import { SewingNeedleSizeMatchTool } from '@/components/instant/sewing-needle-si
 import { SewingVideoTutorialCaptionsTool } from '@/components/instant/sewing-video-tutorial-captions-tool'
 import { ShadeGeneratorTool } from '@/components/instant/shade-generator-tool'
 import { ShadowGeneratorTool } from '@/components/instant/shadow-generator-tool'
+import { SharedFridgeSpacePlannerTool } from '@/components/instant/shared-fridge-space-planner-tool'
 import { SharedGroceryReceiptSplitterTool } from '@/components/instant/shared-grocery-receipt-splitter-tool'
 import { SharedGroceryTallyTool } from '@/components/instant/shared-grocery-tally-tool'
 import { SharedMailboxLabelMakerTool } from '@/components/instant/shared-mailbox-label-maker-tool'
@@ -2179,6 +2180,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'sewing-video-tutorial-captions': SewingVideoTutorialCaptionsTool,
   'shade-generator': ShadeGeneratorTool,
   'shadow-generator': ShadowGeneratorTool,
+  'shared-fridge-space-planner': SharedFridgeSpacePlannerTool,
   'shared-grocery-receipt-splitter': SharedGroceryReceiptSplitterTool,
   'shared-grocery-tally': SharedGroceryTallyTool,
   'shared-mailbox-label-maker': SharedMailboxLabelMakerTool,
