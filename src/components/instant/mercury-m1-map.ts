@@ -451,6 +451,7 @@ import { SrtShiftTool } from '@/components/instant/srt-shift-tool'
 import { SrtToTextTool } from '@/components/instant/srt-to-text-tool'
 import { SrtToVttTool } from '@/components/instant/srt-to-vtt-tool'
 import { StandupNotesTool } from '@/components/instant/standup-notes-tool'
+import { StereoFieldAnalyzerTool } from '@/components/instant/stereo-field-analyzer-tool'
 import { StereoTestTool } from '@/components/instant/stereo-test-tool'
 import { StickerMakerTool } from '@/components/instant/sticker-maker-tool'
 import { StitchGaugeRulerTool } from '@/components/instant/stitch-gauge-ruler-tool'
@@ -1020,6 +1021,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'srt-to-text': SrtToTextTool,
   'srt-to-vtt': SrtToVttTool,
   'standup-notes': StandupNotesTool,
+  'stereo-field-analyzer': StereoFieldAnalyzerTool,
   'stereo-test': StereoTestTool,
   'sticker-maker': StickerMakerTool,
   'stitch-gauge-ruler': StitchGaugeRulerTool,
