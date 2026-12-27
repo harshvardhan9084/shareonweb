@@ -1083,6 +1083,7 @@ import { VideoFrameGrabEmailTool } from '@/components/instant/video-frame-grab-e
 import { VideoLoopOneshotTool } from '@/components/instant/video-loop-oneshot-tool'
 import { VideoMetadataViewTool } from '@/components/instant/video-metadata-view-tool'
 import { VideoMotioBlurTrailTool } from '@/components/instant/video-motio-blur-trail-tool'
+import { VideoMotionTrailScrubberTool } from '@/components/instant/video-motion-trail-scrubber-tool'
 import { VideoNoiseGrainMixerTool } from '@/components/instant/video-noise-grain-mixer-tool'
 import { VideoNoiseReductionMetadataTool } from '@/components/instant/video-noise-reduction-metadata-tool'
 import { VideoPatternLoopDetectTool } from '@/components/instant/video-pattern-loop-detect-tool'
@@ -2226,6 +2227,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'video-loop-oneshot': VideoLoopOneshotTool,
   'video-metadata-view': VideoMetadataViewTool,
   'video-motio-blur-trail': VideoMotioBlurTrailTool,
+  'video-motion-trail-scrubber': VideoMotionTrailScrubberTool,
   'video-noise-grain-mixer': VideoNoiseGrainMixerTool,
   'video-noise-reduction-metadata': VideoNoiseReductionMetadataTool,
   'video-pattern-loop-detect': VideoPatternLoopDetectTool,
