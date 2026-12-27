@@ -665,6 +665,7 @@ import { PageCountReaderEstimatorTool } from '@/components/instant/page-count-re
 import { PaintAreaTool } from '@/components/instant/paint-area-tool'
 import { PaletteExtractTool } from '@/components/instant/palette-extract-tool'
 import { PalindromeCheckerTool } from '@/components/instant/palindrome-checker-tool'
+import { PaperKraftWeightGuideTool } from '@/components/instant/paper-kraft-weight-guide-tool'
 import { ParagraphSnippetSummarizerTool } from '@/components/instant/paragraph-snippet-summarizer-tool'
 import { ParentalLeaveSplitterTool } from '@/components/instant/parental-leave-splitter-tool'
 import { PartyPlannerTool } from '@/components/instant/party-planner-tool'
@@ -1822,6 +1823,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'paint-area': PaintAreaTool,
   'palette-extract': PaletteExtractTool,
   'palindrome-checker': PalindromeCheckerTool,
+  'paper-kraft-weight-guide': PaperKraftWeightGuideTool,
   'paragraph-snippet-summarizer': ParagraphSnippetSummarizerTool,
   'parental-leave-splitter': ParentalLeaveSplitterTool,
   'party-planner': PartyPlannerTool,
