@@ -513,6 +513,7 @@ import { NurseHandoffEmailDraftTool } from '@/components/instant/nurse-handoff-e
 import { NurseHuddleBoardGeneratorTool } from '@/components/instant/nurse-huddle-board-generator-tool'
 import { NurseLabsResultsNormalizerTool } from '@/components/instant/nurse-labs-results-normalizer-tool'
 import { NurseMedDoseCalcTool } from '@/components/instant/nurse-med-dose-calc-tool'
+import { NurseMedicationCardBuilderTool } from '@/components/instant/nurse-medication-card-builder-tool'
 import { NurseOvertimeCalculatorTool } from '@/components/instant/nurse-overtime-calculator-tool'
 import { NurseOvertimeHoursTrackerTool } from '@/components/instant/nurse-overtime-hours-tracker-tool'
 import { NursePatientHandoffMatrixTool } from '@/components/instant/nurse-patient-handoff-matrix-tool'
@@ -1439,6 +1440,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'nurse-huddle-board-generator': NurseHuddleBoardGeneratorTool,
   'nurse-labs-results-normalizer': NurseLabsResultsNormalizerTool,
   'nurse-med-dose-calc': NurseMedDoseCalcTool,
+  'nurse-medication-card-builder': NurseMedicationCardBuilderTool,
   'nurse-overtime-calculator': NurseOvertimeCalculatorTool,
   'nurse-overtime-hours-tracker': NurseOvertimeHoursTrackerTool,
   'nurse-patient-handoff-matrix': NursePatientHandoffMatrixTool,
