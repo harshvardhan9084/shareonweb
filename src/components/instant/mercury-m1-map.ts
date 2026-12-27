@@ -73,6 +73,7 @@ import { ClassicCarCollarBatteryShelfLifeTool } from '@/components/instant/class
 import { ClassicCarCompressionTestAnalyzerTool } from '@/components/instant/classic-car-compression-test-analyzer-tool'
 import { ClassicCarEngineVacuumDecoderTool } from '@/components/instant/classic-car-engine-vacuum-decoder-tool'
 import { ClassicCarGapVernierEyeballTool } from '@/components/instant/classic-car-gap-vernier-eyeball-tool'
+import { ClassicCarMsdTimingAdvanceTool } from '@/components/instant/classic-car-msd-timing-advance-tool'
 import { ClassicCarSaeMetricBoltMapperTool } from '@/components/instant/classic-car-sae-metric-bolt-mapper-tool'
 import { CleaningScheduleTool } from '@/components/instant/cleaning-schedule-tool'
 import { ClothesSizeConvertTool } from '@/components/instant/clothes-size-convert-tool'
@@ -696,6 +697,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'classic-car-compression-test-analyzer': ClassicCarCompressionTestAnalyzerTool,
   'classic-car-engine-vacuum-decoder': ClassicCarEngineVacuumDecoderTool,
   'classic-car-gap-vernier-eyeball': ClassicCarGapVernierEyeballTool,
+  'classic-car-msd-timing-advance': ClassicCarMsdTimingAdvanceTool,
   'classic-car-sae-metric-bolt-mapper': ClassicCarSaeMetricBoltMapperTool,
   'cleaning-schedule': CleaningScheduleTool,
   'clothes-size-convert': ClothesSizeConvertTool,
