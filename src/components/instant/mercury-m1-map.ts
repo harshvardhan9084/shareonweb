@@ -1117,6 +1117,7 @@ import { UserAgentParserTool } from '@/components/instant/user-agent-parser-tool
 import { UtilityBillAllocatorTool } from '@/components/instant/utility-bill-allocator-tool'
 import { UuidBatchTool } from '@/components/instant/uuid-batch-tool'
 import { ValveShimThicknessTool } from '@/components/instant/valve-shim-thickness-tool'
+import { ValveTrainTickTimerTool } from '@/components/instant/valve-train-tick-timer-tool'
 import { VarNameSwitcherTool } from '@/components/instant/var-name-switcher-tool'
 import { VatGstCalcTool } from '@/components/instant/vat-gst-calc-tool'
 import { VcardMakerTool } from '@/components/instant/vcard-maker-tool'
@@ -2310,6 +2311,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'utility-bill-allocator': UtilityBillAllocatorTool,
   'uuid-batch': UuidBatchTool,
   'valve-shim-thickness': ValveShimThicknessTool,
+  'valve-train-tick-timer': ValveTrainTickTimerTool,
   'var-name-switcher': VarNameSwitcherTool,
   'vat-gst-calc': VatGstCalcTool,
   'vcard-maker': VcardMakerTool,
