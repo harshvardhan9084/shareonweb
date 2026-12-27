@@ -102,6 +102,7 @@ import { ImageSharpenTool } from '@/components/instant/image-sharpen-tool'
 import { ImageSoftenBlurTool } from '@/components/instant/image-soften-blur-tool'
 import { ImageThumbnailSetTool } from '@/components/instant/image-thumbnail-set-tool'
 import { ImageTiltShiftTool } from '@/components/instant/image-tilt-shift-tool'
+import { ImageToIcoTool } from '@/components/instant/image-to-ico-tool'
 import { ImageVignetteTool } from '@/components/instant/image-vignette-tool'
 import { ImageWatermarkTool } from '@/components/instant/image-watermark-tool'
 import { InflationCalcTool } from '@/components/instant/inflation-calc-tool'
@@ -463,6 +464,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-soften-blur': ImageSoftenBlurTool,
   'image-thumbnail-set': ImageThumbnailSetTool,
   'image-tilt-shift': ImageTiltShiftTool,
+  'image-to-ico': ImageToIcoTool,
   'image-vignette': ImageVignetteTool,
   'image-watermark': ImageWatermarkTool,
   'inflation-calc': InflationCalcTool,
