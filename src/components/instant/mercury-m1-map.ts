@@ -477,6 +477,7 @@ import { PrintDpiTool } from '@/components/instant/print-dpi-tool'
 import { ProConListTool } from '@/components/instant/pro-con-list-tool'
 import { ProformaMakerTool } from '@/components/instant/proforma-maker-tool'
 import { ProjectEstimateTool } from '@/components/instant/project-estimate-tool'
+import { ProjectQuoteBuilderTool } from '@/components/instant/project-quote-builder-tool'
 import { ProjectorThrowTool } from '@/components/instant/projector-throw-tool'
 import { QrVersionDecoderTool } from '@/components/instant/qr-version-decoder-tool'
 import { QuizTimerTool } from '@/components/instant/quiz-timer-tool'
@@ -1180,6 +1181,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pro-con-list': ProConListTool,
   'proforma-maker': ProformaMakerTool,
   'project-estimate': ProjectEstimateTool,
+  'project-quote-builder': ProjectQuoteBuilderTool,
   'projector-throw': ProjectorThrowTool,
   'qr-version-decoder': QrVersionDecoderTool,
   'quiz-timer': QuizTimerTool,
