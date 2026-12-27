@@ -133,6 +133,7 @@ import { MemeMakerTool } from '@/components/instant/meme-maker-tool'
 import { MenuRotatorTool } from '@/components/instant/menu-rotator-tool'
 import { MetaTagsGeneratorTool } from '@/components/instant/meta-tags-generator-tool'
 import { MetronomeTool } from '@/components/instant/metronome-tool'
+import { MiniatureScaleConverterTool } from '@/components/instant/miniature-scale-converter-tool'
 import { MorseAudioTool } from '@/components/instant/morse-audio-tool'
 import { MosaicPhotoGridTool } from '@/components/instant/mosaic-photo-grid-tool'
 import { NGramExtractTool } from '@/components/instant/n-gram-extract-tool'
@@ -435,6 +436,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'menu-rotator': MenuRotatorTool,
   'meta-tags-generator': MetaTagsGeneratorTool,
   'metronome': MetronomeTool,
+  'miniature-scale-converter': MiniatureScaleConverterTool,
   'morse-audio': MorseAudioTool,
   'mosaic-photo-grid': MosaicPhotoGridTool,
   'n-gram-extract': NGramExtractTool,
