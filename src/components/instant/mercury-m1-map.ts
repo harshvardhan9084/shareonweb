@@ -472,6 +472,7 @@ import { StlViewerTool } from '@/components/instant/stl-viewer-tool'
 import { StreamBitCurrencyEstimatorTool } from '@/components/instant/stream-bit-currency-estimator-tool'
 import { StreamChatWordCloudTool } from '@/components/instant/stream-chat-word-cloud-tool'
 import { StreamCommandCheatSheetTool } from '@/components/instant/stream-command-cheat-sheet-tool'
+import { StreamGoalProgressCardTool } from '@/components/instant/stream-goal-progress-card-tool'
 import { StreamUptimeTrackerTool } from '@/components/instant/stream-uptime-tracker-tool'
 import { StringCaseCodeTool } from '@/components/instant/string-case-code-tool'
 import { StringEscaperTool } from '@/components/instant/string-escaper-tool'
@@ -1063,6 +1064,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'stream-bit-currency-estimator': StreamBitCurrencyEstimatorTool,
   'stream-chat-word-cloud': StreamChatWordCloudTool,
   'stream-command-cheat-sheet': StreamCommandCheatSheetTool,
+  'stream-goal-progress-card': StreamGoalProgressCardTool,
   'stream-uptime-tracker': StreamUptimeTrackerTool,
   'string-case-code': StringCaseCodeTool,
   'string-escaper': StringEscaperTool,
