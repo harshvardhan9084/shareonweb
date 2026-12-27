@@ -317,6 +317,7 @@ import { PalindromeCheckerTool } from '@/components/instant/palindrome-checker-t
 import { PartyPlannerTool } from '@/components/instant/party-planner-tool'
 import { PassphraseGeneratorTool } from '@/components/instant/passphrase-generator-tool'
 import { PasteUnifierTool } from '@/components/instant/paste-unifier-tool'
+import { PatternSizeGraderTool } from '@/components/instant/pattern-size-grader-tool'
 import { PatternTileMakerTool } from '@/components/instant/pattern-tile-maker-tool'
 import { PdfA4NormalizeTool } from '@/components/instant/pdf-a4-normalize-tool'
 import { PdfBookletTool } from '@/components/instant/pdf-booklet-tool'
@@ -851,6 +852,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'party-planner': PartyPlannerTool,
   'passphrase-generator': PassphraseGeneratorTool,
   'paste-unifier': PasteUnifierTool,
+  'pattern-size-grader': PatternSizeGraderTool,
   'pattern-tile-maker': PatternTileMakerTool,
   'pdf-a4-normalize': PdfA4NormalizeTool,
   'pdf-booklet': PdfBookletTool,
