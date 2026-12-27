@@ -952,6 +952,7 @@ import { ShadowGeneratorTool } from '@/components/instant/shadow-generator-tool'
 import { SharedGroceryReceiptSplitterTool } from '@/components/instant/shared-grocery-receipt-splitter-tool'
 import { SharedGroceryTallyTool } from '@/components/instant/shared-grocery-tally-tool'
 import { SharedMailboxLabelMakerTool } from '@/components/instant/shared-mailbox-label-maker-tool'
+import { SharedPantryExpiryRadarTool } from '@/components/instant/shared-pantry-expiry-radar-tool'
 import { SharedWifiQrExportTool } from '@/components/instant/shared-wifi-qr-export-tool'
 import { ShelfSpineColorExtractorTool } from '@/components/instant/shelf-spine-color-extractor-tool'
 import { ShoeSizeConvertTool } from '@/components/instant/shoe-size-convert-tool'
@@ -2181,6 +2182,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'shared-grocery-receipt-splitter': SharedGroceryReceiptSplitterTool,
   'shared-grocery-tally': SharedGroceryTallyTool,
   'shared-mailbox-label-maker': SharedMailboxLabelMakerTool,
+  'shared-pantry-expiry-radar': SharedPantryExpiryRadarTool,
   'shared-wifi-qr-export': SharedWifiQrExportTool,
   'shelf-spine-color-extractor': ShelfSpineColorExtractorTool,
   'shoe-size-convert': ShoeSizeConvertTool,
