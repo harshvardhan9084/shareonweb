@@ -842,6 +842,7 @@ import { SelfEmployedTaxSetasideTool } from '@/components/instant/self-employed-
 import { SemverCompareTool } from '@/components/instant/semver-compare-tool'
 import { SentenceLengthAnalyzerTool } from '@/components/instant/sentence-length-analyzer-tool'
 import { SepiaFilterTool } from '@/components/instant/sepia-filter-tool'
+import { SergerThreadTensionViewerTool } from '@/components/instant/serger-thread-tension-viewer-tool'
 import { ServiceStationRotationTool } from '@/components/instant/service-station-rotation-tool'
 import { SewOrderQuoteBuilderTool } from '@/components/instant/sew-order-quote-builder-tool'
 import { SewingVideoTutorialCaptionsTool } from '@/components/instant/sewing-video-tutorial-captions-tool'
@@ -1938,6 +1939,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'semver-compare': SemverCompareTool,
   'sentence-length-analyzer': SentenceLengthAnalyzerTool,
   'sepia-filter': SepiaFilterTool,
+  'serger-thread-tension-viewer': SergerThreadTensionViewerTool,
   'service-station-rotation': ServiceStationRotationTool,
   'sew-order-quote-builder': SewOrderQuoteBuilderTool,
   'sewing-video-tutorial-captions': SewingVideoTutorialCaptionsTool,
