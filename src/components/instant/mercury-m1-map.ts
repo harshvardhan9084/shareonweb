@@ -384,6 +384,7 @@ import { ImageDitherTool } from '@/components/instant/image-dither-tool'
 import { ImageDuotoneMapTool } from '@/components/instant/image-duotone-map-tool'
 import { ImageFileSizeTargetTool } from '@/components/instant/image-file-size-target-tool'
 import { ImageFormatConvertTool } from '@/components/instant/image-format-convert-tool'
+import { ImageHistogramMatchingTool } from '@/components/instant/image-histogram-matching-tool'
 import { ImageInvertTool } from '@/components/instant/image-invert-tool'
 import { ImagePadSquareTool } from '@/components/instant/image-pad-square-tool'
 import { ImagePixelArtCreatorTool } from '@/components/instant/image-pixel-art-creator-tool'
@@ -1323,6 +1324,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-duotone-map': ImageDuotoneMapTool,
   'image-file-size-target': ImageFileSizeTargetTool,
   'image-format-convert': ImageFormatConvertTool,
+  'image-histogram-matching': ImageHistogramMatchingTool,
   'image-invert': ImageInvertTool,
   'image-pad-square': ImagePadSquareTool,
   'image-pixel-art-creator': ImagePixelArtCreatorTool,
