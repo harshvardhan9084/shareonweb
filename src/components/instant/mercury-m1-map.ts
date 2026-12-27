@@ -399,6 +399,7 @@ import { StickerMakerTool } from '@/components/instant/sticker-maker-tool'
 import { StlViewerTool } from '@/components/instant/stl-viewer-tool'
 import { StringCaseCodeTool } from '@/components/instant/string-case-code-tool'
 import { StringEscaperTool } from '@/components/instant/string-escaper-tool'
+import { StudyBreakSchedulerTool } from '@/components/instant/study-break-scheduler-tool'
 import { StudyTimerTool } from '@/components/instant/study-timer-tool'
 import { SubnetCalculatorTool } from '@/components/instant/subnet-calculator-tool'
 import { SubsStatsTool } from '@/components/instant/subs-stats-tool'
@@ -897,6 +898,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'stl-viewer': StlViewerTool,
   'string-case-code': StringCaseCodeTool,
   'string-escaper': StringEscaperTool,
+  'study-break-scheduler': StudyBreakSchedulerTool,
   'study-timer': StudyTimerTool,
   'subnet-calculator': SubnetCalculatorTool,
   'subs-stats': SubsStatsTool,
