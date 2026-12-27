@@ -130,6 +130,7 @@ import { MarkdownLinkCheckerTool } from '@/components/instant/markdown-link-chec
 import { MarkdownPreviewTool } from '@/components/instant/markdown-preview-tool'
 import { MarkdownToCsvTool } from '@/components/instant/markdown-to-csv-tool'
 import { MarkdownTocTool } from '@/components/instant/markdown-toc-tool'
+import { MeetingMinutesTool } from '@/components/instant/meeting-minutes-tool'
 import { MemeMakerTool } from '@/components/instant/meme-maker-tool'
 import { MenuRotatorTool } from '@/components/instant/menu-rotator-tool'
 import { MetaTagsGeneratorTool } from '@/components/instant/meta-tags-generator-tool'
@@ -447,6 +448,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'markdown-preview': MarkdownPreviewTool,
   'markdown-to-csv': MarkdownToCsvTool,
   'markdown-toc': MarkdownTocTool,
+  'meeting-minutes': MeetingMinutesTool,
   'meme-maker': MemeMakerTool,
   'menu-rotator': MenuRotatorTool,
   'meta-tags-generator': MetaTagsGeneratorTool,
