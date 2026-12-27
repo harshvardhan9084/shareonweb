@@ -149,6 +149,7 @@ import { ColorPaletteGenTool } from '@/components/instant/color-palette-gen-tool
 import { ColumnExtractorTool } from '@/components/instant/column-extractor-tool'
 import { ColumnMergerTool } from '@/components/instant/column-merger-tool'
 import { ColumnReordererTool } from '@/components/instant/column-reorderer-tool'
+import { ComicIssueGraderTool } from '@/components/instant/comic-issue-grader-tool'
 import { CommaSplitterTool } from '@/components/instant/comma-splitter-tool'
 import { CommentStripperTool } from '@/components/instant/comment-stripper-tool'
 import { CompanionPlantingMatrixTool } from '@/components/instant/companion-planting-matrix-tool'
@@ -1082,6 +1083,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'column-extractor': ColumnExtractorTool,
   'column-merger': ColumnMergerTool,
   'column-reorderer': ColumnReordererTool,
+  'comic-issue-grader': ComicIssueGraderTool,
   'comma-splitter': CommaSplitterTool,
   'comment-stripper': CommentStripperTool,
   'companion-planting-matrix': CompanionPlantingMatrixTool,
