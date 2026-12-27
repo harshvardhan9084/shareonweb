@@ -65,6 +65,7 @@ import { EisenhowerSorterTool } from '@/components/instant/eisenhower-sorter-too
 import { EnergyCostTool } from '@/components/instant/energy-cost-tool'
 import { ExifStripTool } from '@/components/instant/exif-strip-tool'
 import { FadeInOutTool } from '@/components/instant/fade-in-out-tool'
+import { FakeDataGeneratorTool } from '@/components/instant/fake-data-generator-tool'
 import { FancyTextGeneratorTool } from '@/components/instant/fancy-text-generator-tool'
 import { FaviconMakerTool } from '@/components/instant/favicon-maker-tool'
 import { FaviconSnippetTool } from '@/components/instant/favicon-snippet-tool'
@@ -479,6 +480,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'energy-cost': EnergyCostTool,
   'exif-strip': ExifStripTool,
   'fade-in-out': FadeInOutTool,
+  'fake-data-generator': FakeDataGeneratorTool,
   'fancy-text-generator': FancyTextGeneratorTool,
   'favicon-maker': FaviconMakerTool,
   'favicon-snippet': FaviconSnippetTool,
