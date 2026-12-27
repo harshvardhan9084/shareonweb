@@ -289,6 +289,7 @@ import { DuplicateColorFinderTool } from '@/components/instant/duplicate-color-f
 import { DuplicateKeyFinderTool } from '@/components/instant/duplicate-key-finder-tool'
 import { DuplicateParagraphRemoverTool } from '@/components/instant/duplicate-paragraph-remover-tool'
 import { DurationFormatterTool } from '@/components/instant/duration-formatter-tool'
+import { DwellAngleAudioMeterTool } from '@/components/instant/dwell-angle-audio-meter-tool'
 import { DynamicPricingUiTool } from '@/components/instant/dynamic-pricing-ui-tool'
 import { Ean13GeneratorTool } from '@/components/instant/ean-13-generator-tool'
 import { EanCheckTool } from '@/components/instant/ean-check-tool'
@@ -1483,6 +1484,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'duplicate-key-finder': DuplicateKeyFinderTool,
   'duplicate-paragraph-remover': DuplicateParagraphRemoverTool,
   'duration-formatter': DurationFormatterTool,
+  'dwell-angle-audio-meter': DwellAngleAudioMeterTool,
   'dynamic-pricing-ui': DynamicPricingUiTool,
   'ean-13-generator': Ean13GeneratorTool,
   'ean-check': EanCheckTool,
