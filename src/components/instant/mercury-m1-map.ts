@@ -502,6 +502,7 @@ import { MenuRotatorTool } from '@/components/instant/menu-rotator-tool'
 import { MetaTagsGeneratorTool } from '@/components/instant/meta-tags-generator-tool'
 import { MetronomeTool } from '@/components/instant/metronome-tool'
 import { MicroInteractionPreviewTool } from '@/components/instant/micro-interaction-preview-tool'
+import { MidiNoteHeatmapTool } from '@/components/instant/midi-note-heatmap-tool'
 import { MileageCalcTool } from '@/components/instant/mileage-calc-tool'
 import { MindMapTextTool } from '@/components/instant/mind-map-text-tool'
 import { MiniatureScaleConverterTool } from '@/components/instant/miniature-scale-converter-tool'
@@ -1464,6 +1465,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'meta-tags-generator': MetaTagsGeneratorTool,
   'metronome': MetronomeTool,
   'micro-interaction-preview': MicroInteractionPreviewTool,
+  'midi-note-heatmap': MidiNoteHeatmapTool,
   'mileage-calc': MileageCalcTool,
   'mind-map-text': MindMapTextTool,
   'miniature-scale-converter': MiniatureScaleConverterTool,
