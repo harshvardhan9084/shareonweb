@@ -63,6 +63,7 @@ import { DurationFormatterTool } from '@/components/instant/duration-formatter-t
 import { EanCheckTool } from '@/components/instant/ean-check-tool'
 import { EisenhowerSorterTool } from '@/components/instant/eisenhower-sorter-tool'
 import { EnergyCostTool } from '@/components/instant/energy-cost-tool'
+import { EnvFileEditorTool } from '@/components/instant/env-file-editor-tool'
 import { ExifStripTool } from '@/components/instant/exif-strip-tool'
 import { FadeInOutTool } from '@/components/instant/fade-in-out-tool'
 import { FakeDataGeneratorTool } from '@/components/instant/fake-data-generator-tool'
@@ -478,6 +479,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'ean-check': EanCheckTool,
   'eisenhower-sorter': EisenhowerSorterTool,
   'energy-cost': EnergyCostTool,
+  'env-file-editor': EnvFileEditorTool,
   'exif-strip': ExifStripTool,
   'fade-in-out': FadeInOutTool,
   'fake-data-generator': FakeDataGeneratorTool,
