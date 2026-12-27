@@ -37,6 +37,7 @@ import { DataTransferTimeTool } from '@/components/instant/data-transfer-time-to
 import { DecibelMeterTool } from '@/components/instant/decibel-meter-tool'
 import { DeviceMockupFrameTool } from '@/components/instant/device-mockup-frame-tool'
 import { DiceProbabilityTool } from '@/components/instant/dice-probability-tool'
+import { DiceRollerHistoryTool } from '@/components/instant/dice-roller-history-tool'
 import { DilutionCalcTool } from '@/components/instant/dilution-calc-tool'
 import { DividerStyleGenTool } from '@/components/instant/divider-style-gen-tool'
 import { EisenhowerSorterTool } from '@/components/instant/eisenhower-sorter-tool'
@@ -340,6 +341,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'decibel-meter': DecibelMeterTool,
   'device-mockup-frame': DeviceMockupFrameTool,
   'dice-probability': DiceProbabilityTool,
+  'dice-roller-history': DiceRollerHistoryTool,
   'dilution-calc': DilutionCalcTool,
   'divider-style-gen': DividerStyleGenTool,
   'eisenhower-sorter': EisenhowerSorterTool,
