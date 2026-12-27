@@ -476,6 +476,7 @@ import { StreamChatWordCloudTool } from '@/components/instant/stream-chat-word-c
 import { StreamCommandCheatSheetTool } from '@/components/instant/stream-command-cheat-sheet-tool'
 import { StreamGoalProgressCardTool } from '@/components/instant/stream-goal-progress-card-tool'
 import { StreamMultiOutputDashboardTool } from '@/components/instant/stream-multi-output-dashboard-tool'
+import { StreamSceneTransitionGeneratorTool } from '@/components/instant/stream-scene-transition-generator-tool'
 import { StreamUptimeTrackerTool } from '@/components/instant/stream-uptime-tracker-tool'
 import { StringCaseCodeTool } from '@/components/instant/string-case-code-tool'
 import { StringEscaperTool } from '@/components/instant/string-escaper-tool'
@@ -1071,6 +1072,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'stream-command-cheat-sheet': StreamCommandCheatSheetTool,
   'stream-goal-progress-card': StreamGoalProgressCardTool,
   'stream-multi-output-dashboard': StreamMultiOutputDashboardTool,
+  'stream-scene-transition-generator': StreamSceneTransitionGeneratorTool,
   'stream-uptime-tracker': StreamUptimeTrackerTool,
   'string-case-code': StringCaseCodeTool,
   'string-escaper': StringEscaperTool,
