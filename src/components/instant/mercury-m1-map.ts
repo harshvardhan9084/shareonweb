@@ -297,6 +297,7 @@ import { FaviconSnippetTool } from '@/components/instant/favicon-snippet-tool'
 import { FdCalcTool } from '@/components/instant/fd-calc-tool'
 import { FenceWireTensionerTool } from '@/components/instant/fence-wire-tensioner-tool'
 import { FencingCostTool } from '@/components/instant/fencing-cost-tool'
+import { FieldRotationPlannerTool } from '@/components/instant/field-rotation-planner-tool'
 import { FileEntropyViewTool } from '@/components/instant/file-entropy-view-tool'
 import { FileHexViewerTool } from '@/components/instant/file-hex-viewer-tool'
 import { FileIntegritySnapshotTool } from '@/components/instant/file-integrity-snapshot-tool'
@@ -1329,6 +1330,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'fd-calc': FdCalcTool,
   'fence-wire-tensioner': FenceWireTensionerTool,
   'fencing-cost': FencingCostTool,
+  'field-rotation-planner': FieldRotationPlannerTool,
   'file-entropy-view': FileEntropyViewTool,
   'file-hex-viewer': FileHexViewerTool,
   'file-integrity-snapshot': FileIntegritySnapshotTool,
