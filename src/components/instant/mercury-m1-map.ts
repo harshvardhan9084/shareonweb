@@ -452,6 +452,7 @@ import { TextTransliterateTool } from '@/components/instant/text-transliterate-t
 import { TextTruncateTool } from '@/components/instant/text-truncate-tool'
 import { TextWidthCounterTool } from '@/components/instant/text-width-counter-tool'
 import { TextWrapTool } from '@/components/instant/text-wrap-tool'
+import { ThumbnailClickthroughGeneratorTool } from '@/components/instant/thumbnail-clickthrough-generator-tool'
 import { TileCalcTool } from '@/components/instant/tile-calc-tool'
 import { TimelapseIntervalTool } from '@/components/instant/timelapse-interval-tool'
 import { TimesheetCalcTool } from '@/components/instant/timesheet-calc-tool'
@@ -973,6 +974,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-truncate': TextTruncateTool,
   'text-width-counter': TextWidthCounterTool,
   'text-wrap': TextWrapTool,
+  'thumbnail-clickthrough-generator': ThumbnailClickthroughGeneratorTool,
   'tile-calc': TileCalcTool,
   'timelapse-interval': TimelapseIntervalTool,
   'timesheet-calc': TimesheetCalcTool,
