@@ -293,6 +293,7 @@ import { TomlConverterTool } from '@/components/instant/toml-converter-tool'
 import { ToneGeneratorTool } from '@/components/instant/tone-generator-tool'
 import { TransparentPngMakerTool } from '@/components/instant/transparent-png-maker-tool'
 import { TravelChecklistTool } from '@/components/instant/travel-checklist-tool'
+import { TsvConverterTool } from '@/components/instant/tsv-converter-tool'
 import { TuningForkTool } from '@/components/instant/tuning-fork-tool'
 import { TvSizeCompareTool } from '@/components/instant/tv-size-compare-tool'
 import { TypeScaleGenTool } from '@/components/instant/type-scale-gen-tool'
@@ -635,6 +636,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tone-generator': ToneGeneratorTool,
   'transparent-png-maker': TransparentPngMakerTool,
   'travel-checklist': TravelChecklistTool,
+  'tsv-converter': TsvConverterTool,
   'tuning-fork': TuningForkTool,
   'tv-size-compare': TvSizeCompareTool,
   'type-scale-gen': TypeScaleGenTool,
