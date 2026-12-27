@@ -900,6 +900,7 @@ import { RomanNumeralExamConverterTool } from '@/components/instant/roman-numera
 import { RoomDimensionPlannerTool } from '@/components/instant/room-dimension-planner-tool'
 import { RoomShufflePickerTool } from '@/components/instant/room-shuffle-picker-tool'
 import { RoomShuffleSchedulerTool } from '@/components/instant/room-shuffle-scheduler-tool'
+import { RoommateChorePointShufflerTool } from '@/components/instant/roommate-chore-point-shuffler-tool'
 import { RoommateExpenseDividerTool } from '@/components/instant/roommate-expense-divider-tool'
 import { RoommateMoveOutChecklistTool } from '@/components/instant/roommate-move-out-checklist-tool'
 import { RoommateNoiseMeterSignTool } from '@/components/instant/roommate-noise-meter-sign-tool'
@@ -2125,6 +2126,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'room-dimension-planner': RoomDimensionPlannerTool,
   'room-shuffle-picker': RoomShufflePickerTool,
   'room-shuffle-scheduler': RoomShuffleSchedulerTool,
+  'roommate-chore-point-shuffler': RoommateChorePointShufflerTool,
   'roommate-expense-divider': RoommateExpenseDividerTool,
   'roommate-move-out-checklist': RoommateMoveOutChecklistTool,
   'roommate-noise-meter-sign': RoommateNoiseMeterSignTool,
