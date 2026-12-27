@@ -1082,6 +1082,7 @@ import { TextDiffHighlighterTool } from '@/components/instant/text-diff-highligh
 import { TextEncodingViewerTool } from '@/components/instant/text-encoding-viewer-tool'
 import { TextEntropyTool } from '@/components/instant/text-entropy-tool'
 import { TextFillerAdderTool } from '@/components/instant/text-filler-adder-tool'
+import { TextFirstLineIndentTool } from '@/components/instant/text-first-line-indent-tool'
 import { TextJoinerTool } from '@/components/instant/text-joiner-tool'
 import { TextRandomPickerTool } from '@/components/instant/text-random-picker-tool'
 import { TextRepeatTool } from '@/components/instant/text-repeat-tool'
@@ -2322,6 +2323,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-encoding-viewer': TextEncodingViewerTool,
   'text-entropy': TextEntropyTool,
   'text-filler-adder': TextFillerAdderTool,
+  'text-first-line-indent': TextFirstLineIndentTool,
   'text-joiner': TextJoinerTool,
   'text-random-picker': TextRandomPickerTool,
   'text-repeat': TextRepeatTool,
