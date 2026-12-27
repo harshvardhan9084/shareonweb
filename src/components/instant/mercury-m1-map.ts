@@ -749,6 +749,7 @@ import { SportsCardAutographVerifierTool } from '@/components/instant/sports-car
 import { SqlEscapeTool } from '@/components/instant/sql-escape-tool'
 import { SqlFormatterTool } from '@/components/instant/sql-formatter-tool'
 import { SqlMinifierTool } from '@/components/instant/sql-minifier-tool'
+import { SqlToCsvQueryBuilderTool } from '@/components/instant/sql-to-csv-query-builder-tool'
 import { SrtShiftTool } from '@/components/instant/srt-shift-tool'
 import { SrtToTextTool } from '@/components/instant/srt-to-text-tool'
 import { SrtToVttTool } from '@/components/instant/srt-to-vtt-tool'
@@ -1686,6 +1687,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'sql-escape': SqlEscapeTool,
   'sql-formatter': SqlFormatterTool,
   'sql-minifier': SqlMinifierTool,
+  'sql-to-csv-query-builder': SqlToCsvQueryBuilderTool,
   'srt-shift': SrtShiftTool,
   'srt-to-text': SrtToTextTool,
   'srt-to-vtt': SrtToVttTool,
