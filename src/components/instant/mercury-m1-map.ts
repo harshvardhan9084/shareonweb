@@ -21,6 +21,7 @@ import { AttendanceTrackerTool } from '@/components/instant/attendance-tracker-t
 import { AudioBeatSlicerTool } from '@/components/instant/audio-beat-slicer-tool'
 import { AudioClipPacketBuilderTool } from '@/components/instant/audio-clip-packet-builder-tool'
 import { AudioReverbSimulatorTool } from '@/components/instant/audio-reverb-simulator-tool'
+import { AudioRoomSoundSimulatorTool } from '@/components/instant/audio-room-sound-simulator-tool'
 import { AudioSampleRateConvertTool } from '@/components/instant/audio-sample-rate-convert-tool'
 import { AudioTextureSynthTool } from '@/components/instant/audio-texture-synth-tool'
 import { AudioVinylRippleTransformTool } from '@/components/instant/audio-vinyl-ripple-transform-tool'
@@ -1058,6 +1059,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'audio-beat-slicer': AudioBeatSlicerTool,
   'audio-clip-packet-builder': AudioClipPacketBuilderTool,
   'audio-reverb-simulator': AudioReverbSimulatorTool,
+  'audio-room-sound-simulator': AudioRoomSoundSimulatorTool,
   'audio-sample-rate-convert': AudioSampleRateConvertTool,
   'audio-texture-synth': AudioTextureSynthTool,
   'audio-vinyl-ripple-transform': AudioVinylRippleTransformTool,
