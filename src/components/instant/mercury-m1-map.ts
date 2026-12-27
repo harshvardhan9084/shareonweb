@@ -3,6 +3,7 @@ import type React from 'react'
 // Mercury batch m1 component map — spread into instant-tool-map.ts.
 
 import { A11yColorPairsTool } from '@/components/instant/a11y-color-pairs-tool'
+import { AccentColorPickerTool } from '@/components/instant/accent-color-picker-tool'
 import { AgeCalcTool } from '@/components/instant/age-calc-tool'
 import { AllowanceLedgerTool } from '@/components/instant/allowance-ledger-tool'
 import { ArraySamplerTool } from '@/components/instant/array-sampler-tool'
@@ -603,6 +604,7 @@ import { ZipperLengthGuideTool } from '@/components/instant/zipper-length-guide-
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'a11y-color-pairs': A11yColorPairsTool,
+  'accent-color-picker': AccentColorPickerTool,
   'age-calc': AgeCalcTool,
   'allowance-ledger': AllowanceLedgerTool,
   'array-sampler': ArraySamplerTool,

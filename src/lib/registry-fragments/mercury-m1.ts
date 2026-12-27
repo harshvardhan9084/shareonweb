@@ -38,6 +38,43 @@ export const M1_APPS: AppDef[] = [
     deviceNote: 'Runs entirely on this device. Your colors never leave your browser.',
   },
   {
+    id: 'accent-color-picker',
+    name: 'Accent Color Picker',
+    category: 'design',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Enter a primary hex color and get a harmonious, accessible accent palette with contrast ratios.',
+    description: 'I help you pick a primary color and instantly derive a set of accent colors that work together. The tool builds complementary, analogous, and triadic palettes from your input, and shows the text-on-background contrast ratio for each color so you can be sure your choices are readable. You can adjust the hue and tint with a slider, copy any color in hex, RGB, or HSL, and download the whole palette as a PNG swatch strip. Everything runs right in this tab on your device — no uploads, no servers.',
+    icon: 'palette',
+    intents: [
+      'accent color picker',
+      'accent palette generator',
+      'complementary color palette',
+      'triadic color scheme',
+      'analogous color palette',
+      'accessible color contrast checker',
+      'hex to rgb hsl converter',
+      'color palette png download',
+      'ui accent color generator',
+      'brand accent colors',
+    ],
+    features: [
+      'Live palette from any hex color',
+      'Complementary, analogous, and triadic schemes',
+      'Text-on-background contrast ratios for each accent',
+      'Hue and tint slider for fine-tuning',
+      'Copy hex, RGB, or HSL values',
+      'Download combined palette as a PNG swatch strip',
+      'Inline validation for invalid hex input',
+    ],
+    howItWorks: [
+      'Type or paste your primary hex color into the input.',
+      'Adjust the hue and tint slider to fine-tune the base color.',
+      'Review the generated accents and contrast ratios, then copy or download the palette.',
+    ],
+    deviceNote: 'This tool runs entirely in your browser on this device. Your colors and palettes never leave your computer.',
+  },
+  {
     id: 'age-calc',
     name: 'Age Calculator',
     category: 'calculators',
@@ -21669,6 +21706,7 @@ export const M1_APPS: AppDef[] = [
 
 export const M1_SEO_TITLES: Record<string, string> = {
   'a11y-color-pairs': 'A11y Color Pairs — find accessible text colors for any background',
+  'accent-color-picker': 'Accent Color Picker — accessible palettes from any hex',
   'age-calc': 'Age Calculator — exact age and next birthday countdown',
   'allowance-ledger': 'Pocket Money Ledger — track allowance & chores for kids',
   'array-sampler': 'List Sampler — pick random items from a list in your browser',
@@ -22270,6 +22308,7 @@ export const M1_SEO_TITLES: Record<string, string> = {
 
 export const M1_SEO_DESCRIPTIONS: Record<string, string> = {
   'a11y-color-pairs': 'Enter your brand background and instantly see text colors that pass WCAG AA or AAA contrast. Runs entirely in your browser — no uploads.',
+  'accent-color-picker': 'I turn your primary hex color into complementary, analogous, and triadic accents with contrast ratios. Runs entirely in your browser.',
   'age-calc': 'Find your exact age in years, months, and days with a live countdown to your next birthday. Runs entirely in your browser — no uploads, no account.',
   'allowance-ledger': 'Log allowance, chores, and spending for each child with live balances. Runs entirely in your browser — no account, no upload.',
   'array-sampler': 'Paste any list, choose how many to sample, and get instant random picks with or without replacement. Runs entirely in this tab — no upload.',
@@ -22875,6 +22914,12 @@ export const M1_SEO_FAQS: Record<string, { q: string; a: string }[]> = {
     { q: 'What do the AA and AAA badges mean?', a: 'AA means the text passes the 4.5:1 contrast requirement for normal text. AAA means it passes the stricter 7:1 threshold. Colors that fail both show a Fail badge so you can pick a better pair.' },
     { q: 'Can I use my own brand colors?', a: 'Yes. Type a hex code or use the color picker next to the input. The suggestions update instantly to show which text colors work on your exact background.' },
     { q: 'Does this work offline?', a: 'Yes. The entire tool runs in your browser tab using plain JavaScript and the Canvas API. There are no server calls, so you can use it even without an internet connection.' },
+  ],
+  'accent-color-picker': [
+    { q: 'Does my color data get uploaded anywhere?', a: 'No. The color math, contrast calculations, and PNG export all run in this tab using your browser\'s built-in APIs. Your hex input and generated palette never leave your device.' },
+    { q: 'How do I know if my accent colors are accessible?', a: 'For every accent color, the tool shows its contrast ratio against both white and dark backgrounds. A ratio of 4.5:1 or higher is generally considered accessible for normal text, and 3:1 for large text.' },
+    { q: 'Can I adjust the generated palette?', a: 'Yes. A hue shift slider controls how far apart the analogous colors are from your primary color. You can also copy each color in hex, RGB, or HSL format, or download the whole palette as a PNG swatch strip.' },
+    { q: 'What happens if I type an invalid hex color?', a: 'The input shows an inline error message and the tool keeps your last valid color and its palette on screen. You can keep typing until the hex value is valid again.' },
   ],
   'age-calc': [
     { q: 'Does my birth date get sent to a server?', a: 'No. Your birth date is processed entirely in your browser using JavaScript\'s built-in date functions. Nothing is uploaded, stored, or transmitted anywhere.' },
