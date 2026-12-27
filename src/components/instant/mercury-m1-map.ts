@@ -558,6 +558,7 @@ import { ScreenshotFrameTool } from '@/components/instant/screenshot-frame-tool'
 import { SeamAllowanceConverterTool } from '@/components/instant/seam-allowance-converter-tool'
 import { SecondsToHmsTool } from '@/components/instant/seconds-to-hms-tool'
 import { SecretSplitterTool } from '@/components/instant/secret-splitter-tool'
+import { SecurityDepositDeductionLogTool } from '@/components/instant/security-deposit-deduction-log-tool'
 import { SecurityHeadersGraderTool } from '@/components/instant/security-headers-grader-tool'
 import { SelfEmployedTaxSetasideTool } from '@/components/instant/self-employed-tax-setaside-tool'
 import { SemverCompareTool } from '@/components/instant/semver-compare-tool'
@@ -1297,6 +1298,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'seam-allowance-converter': SeamAllowanceConverterTool,
   'seconds-to-hms': SecondsToHmsTool,
   'secret-splitter': SecretSplitterTool,
+  'security-deposit-deduction-log': SecurityDepositDeductionLogTool,
   'security-headers-grader': SecurityHeadersGraderTool,
   'self-employed-tax-setaside': SelfEmployedTaxSetasideTool,
   'semver-compare': SemverCompareTool,
