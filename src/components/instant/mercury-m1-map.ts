@@ -8,6 +8,7 @@ import { AllowanceLedgerTool } from '@/components/instant/allowance-ledger-tool'
 import { ArraySamplerTool } from '@/components/instant/array-sampler-tool'
 import { AsciiImageTool } from '@/components/instant/ascii-image-tool'
 import { AsciiTableTool } from '@/components/instant/ascii-table-tool'
+import { AsmrAudioMixerTool } from '@/components/instant/asmr-audio-mixer-tool'
 import { AspectCropCalcTool } from '@/components/instant/aspect-crop-calc-tool'
 import { AspectRatioCalcTool } from '@/components/instant/aspect-ratio-calc-tool'
 import { AspectRatioCropGuideTool } from '@/components/instant/aspect-ratio-crop-guide-tool'
@@ -578,6 +579,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'array-sampler': ArraySamplerTool,
   'ascii-image': AsciiImageTool,
   'ascii-table': AsciiTableTool,
+  'asmr-audio-mixer': AsmrAudioMixerTool,
   'aspect-crop-calc': AspectCropCalcTool,
   'aspect-ratio-calc': AspectRatioCalcTool,
   'aspect-ratio-crop-guide': AspectRatioCropGuideTool,
