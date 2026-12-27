@@ -68,6 +68,7 @@ import { CheckdigitCalculatorTool } from '@/components/instant/checkdigit-calcul
 import { ChecklistMakerTool } from '@/components/instant/checklist-maker-tool'
 import { ChoreChartTool } from '@/components/instant/chore-chart-tool'
 import { ChurnCalcTool } from '@/components/instant/churn-calc-tool'
+import { ClassicCarCompressionTestAnalyzerTool } from '@/components/instant/classic-car-compression-test-analyzer-tool'
 import { CleaningScheduleTool } from '@/components/instant/cleaning-schedule-tool'
 import { ClothesSizeConvertTool } from '@/components/instant/clothes-size-convert-tool'
 import { Code39GeneratorTool } from '@/components/instant/code39-generator-tool'
@@ -685,6 +686,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'checklist-maker': ChecklistMakerTool,
   'chore-chart': ChoreChartTool,
   'churn-calc': ChurnCalcTool,
+  'classic-car-compression-test-analyzer': ClassicCarCompressionTestAnalyzerTool,
   'cleaning-schedule': CleaningScheduleTool,
   'clothes-size-convert': ClothesSizeConvertTool,
   'code39-generator': Code39GeneratorTool,
