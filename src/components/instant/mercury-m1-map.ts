@@ -245,6 +245,7 @@ import { ImageWatermarkTool } from '@/components/instant/image-watermark-tool'
 import { IncomeIrregularBucketTool } from '@/components/instant/income-irregular-bucket-tool'
 import { InflationCalcTool } from '@/components/instant/inflation-calc-tool'
 import { IniParserTool } from '@/components/instant/ini-parser-tool'
+import { IntegerRomanConverterTool } from '@/components/instant/integer-roman-converter-tool'
 import { IntervalTrainerTool } from '@/components/instant/interval-trainer-tool'
 import { InterviewPrepTool } from '@/components/instant/interview-prep-tool'
 import { InvisibleCharsRevealTool } from '@/components/instant/invisible-chars-reveal-tool'
@@ -827,6 +828,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'income-irregular-bucket': IncomeIrregularBucketTool,
   'inflation-calc': InflationCalcTool,
   'ini-parser': IniParserTool,
+  'integer-roman-converter': IntegerRomanConverterTool,
   'interval-trainer': IntervalTrainerTool,
   'interview-prep': InterviewPrepTool,
   'invisible-chars-reveal': InvisibleCharsRevealTool,
