@@ -567,6 +567,7 @@ import { WhitespaceNormalizerTool } from '@/components/instant/whitespace-normal
 import { WifiCardTool } from '@/components/instant/wifi-card-tool'
 import { WordCounterTool } from '@/components/instant/word-counter-tool'
 import { WordsToNumberTool } from '@/components/instant/words-to-number-tool'
+import { X509ChainVisualizerTool } from '@/components/instant/x509-chain-visualizer-tool'
 import { XmlFormatterTool } from '@/components/instant/xml-formatter-tool'
 import { XmlToJsonTool } from '@/components/instant/xml-to-json-tool'
 import { XorCipherTool } from '@/components/instant/xor-cipher-tool'
@@ -1142,6 +1143,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'wifi-card': WifiCardTool,
   'word-counter': WordCounterTool,
   'words-to-number': WordsToNumberTool,
+  'x509-chain-visualizer': X509ChainVisualizerTool,
   'xml-formatter': XmlFormatterTool,
   'xml-to-json': XmlToJsonTool,
   'xor-cipher': XorCipherTool,
