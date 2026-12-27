@@ -415,6 +415,7 @@ import { HomeworkTrackerTool } from '@/components/instant/homework-tracker-tool'
 import { HtmlEscapeTool } from '@/components/instant/html-escape-tool'
 import { HtmlMinifierTool } from '@/components/instant/html-minifier-tool'
 import { HtmlPreviewTool } from '@/components/instant/html-preview-tool'
+import { HtmlSourceTreeViewerTool } from '@/components/instant/html-source-tree-viewer-tool'
 import { HtmlTableToCsvTool } from '@/components/instant/html-table-to-csv-tool'
 import { HtmlToJsxTool } from '@/components/instant/html-to-jsx-tool'
 import { HttpCookieParserTool } from '@/components/instant/http-cookie-parser-tool'
@@ -1519,6 +1520,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'html-escape': HtmlEscapeTool,
   'html-minifier': HtmlMinifierTool,
   'html-preview': HtmlPreviewTool,
+  'html-source-tree-viewer': HtmlSourceTreeViewerTool,
   'html-table-to-csv': HtmlTableToCsvTool,
   'html-to-jsx': HtmlToJsxTool,
   'http-cookie-parser': HttpCookieParserTool,
