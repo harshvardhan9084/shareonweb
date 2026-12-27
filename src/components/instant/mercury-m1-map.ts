@@ -17,6 +17,7 @@ import { AspectRatioCropGuideTool } from '@/components/instant/aspect-ratio-crop
 import { AudioSampleRateConvertTool } from '@/components/instant/audio-sample-rate-convert-tool'
 import { AudioTextureSynthTool } from '@/components/instant/audio-texture-synth-tool'
 import { BandwidthConvertTool } from '@/components/instant/bandwidth-convert-tool'
+import { BarBackStockCheckTool } from '@/components/instant/bar-back-stock-check-tool'
 import { BarcodeGeneratorTool } from '@/components/instant/barcode-generator-tool'
 import { BarcodeSymbologyScanTool } from '@/components/instant/barcode-symbology-scan-tool'
 import { BaseConvertTool } from '@/components/instant/base-convert-tool'
@@ -648,6 +649,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'audio-sample-rate-convert': AudioSampleRateConvertTool,
   'audio-texture-synth': AudioTextureSynthTool,
   'bandwidth-convert': BandwidthConvertTool,
+  'bar-back-stock-check': BarBackStockCheckTool,
   'barcode-generator': BarcodeGeneratorTool,
   'barcode-symbology-scan': BarcodeSymbologyScanTool,
   'base-convert': BaseConvertTool,
