@@ -252,6 +252,7 @@ import { FlashcardReviewQueueTool } from '@/components/instant/flashcard-review-
 import { FlashcardReviewSchedulerTool } from '@/components/instant/flashcard-review-scheduler-tool'
 import { FlashcardsMakerTool } from '@/components/instant/flashcards-maker-tool'
 import { FleschScoreTool } from '@/components/instant/flesch-score-tool'
+import { FlightConnectionBufferTool } from '@/components/instant/flight-connection-buffer-tool'
 import { FlipImageTool } from '@/components/instant/flip-image-tool'
 import { FontPairScorerTool } from '@/components/instant/font-pair-scorer-tool'
 import { FontViewerTool } from '@/components/instant/font-viewer-tool'
@@ -1062,6 +1063,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'flashcard-review-scheduler': FlashcardReviewSchedulerTool,
   'flashcards-maker': FlashcardsMakerTool,
   'flesch-score': FleschScoreTool,
+  'flight-connection-buffer': FlightConnectionBufferTool,
   'flip-image': FlipImageTool,
   'font-pair-scorer': FontPairScorerTool,
   'font-viewer': FontViewerTool,
