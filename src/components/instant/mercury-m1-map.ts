@@ -694,6 +694,7 @@ import { StreamOverlayWidgetBuilderTool } from '@/components/instant/stream-over
 import { StreamPitchCorrectorTool } from '@/components/instant/stream-pitch-corrector-tool'
 import { StreamSceneTransitionGeneratorTool } from '@/components/instant/stream-scene-transition-generator-tool'
 import { StreamUptimeTrackerTool } from '@/components/instant/stream-uptime-tracker-tool'
+import { StreamVoiceEqualizerTool } from '@/components/instant/stream-voice-equalizer-tool'
 import { StringCaseCodeTool } from '@/components/instant/string-case-code-tool'
 import { StringEscaperTool } from '@/components/instant/string-escaper-tool'
 import { StudentProgressViewerTool } from '@/components/instant/student-progress-viewer-tool'
@@ -1534,6 +1535,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'stream-pitch-corrector': StreamPitchCorrectorTool,
   'stream-scene-transition-generator': StreamSceneTransitionGeneratorTool,
   'stream-uptime-tracker': StreamUptimeTrackerTool,
+  'stream-voice-equalizer': StreamVoiceEqualizerTool,
   'string-case-code': StringCaseCodeTool,
   'string-escaper': StringEscaperTool,
   'student-progress-viewer': StudentProgressViewerTool,
