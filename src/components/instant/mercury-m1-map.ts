@@ -144,6 +144,7 @@ import { CashEnvelopeBudgeterTool } from '@/components/instant/cash-envelope-bud
 import { CashFlowForecastTool } from '@/components/instant/cash-flow-forecast-tool'
 import { CashRegisterCountTool } from '@/components/instant/cash-register-count-tool'
 import { CashRunwayTool } from '@/components/instant/cash-runway-tool'
+import { ChainSlackMeasurementLogTool } from '@/components/instant/chain-slack-measurement-log-tool'
 import { CharCodeConvertTool } from '@/components/instant/char-code-convert-tool'
 import { CharSwapperTool } from '@/components/instant/char-swapper-tool'
 import { CharsetCounterTool } from '@/components/instant/charset-counter-tool'
@@ -1327,6 +1328,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'cash-flow-forecast': CashFlowForecastTool,
   'cash-register-count': CashRegisterCountTool,
   'cash-runway': CashRunwayTool,
+  'chain-slack-measurement-log': ChainSlackMeasurementLogTool,
   'char-code-convert': CharCodeConvertTool,
   'char-swapper': CharSwapperTool,
   'charset-counter': CharsetCounterTool,
