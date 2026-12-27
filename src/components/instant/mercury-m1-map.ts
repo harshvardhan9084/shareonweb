@@ -200,6 +200,7 @@ import { ExifStripTool } from '@/components/instant/exif-strip-tool'
 import { ExifViewerTool } from '@/components/instant/exif-viewer-tool'
 import { ExpenseAllocatorTool } from '@/components/instant/expense-allocator-tool'
 import { ExpenseRatioCheckerTool } from '@/components/instant/expense-ratio-checker-tool'
+import { ExpenseTrendOutlierDetectorTool } from '@/components/instant/expense-trend-outlier-detector-tool'
 import { ExpiryDateTrackerTool } from '@/components/instant/expiry-date-tracker-tool'
 import { FabricShrinkageCalcTool } from '@/components/instant/fabric-shrinkage-calc-tool'
 import { FadeInOutTool } from '@/components/instant/fade-in-out-tool'
@@ -910,6 +911,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'exif-viewer': ExifViewerTool,
   'expense-allocator': ExpenseAllocatorTool,
   'expense-ratio-checker': ExpenseRatioCheckerTool,
+  'expense-trend-outlier-detector': ExpenseTrendOutlierDetectorTool,
   'expiry-date-tracker': ExpiryDateTrackerTool,
   'fabric-shrinkage-calc': FabricShrinkageCalcTool,
   'fade-in-out': FadeInOutTool,
