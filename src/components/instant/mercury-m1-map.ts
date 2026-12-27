@@ -454,6 +454,7 @@ import { IrrigationSchedulePlannerTool } from '@/components/instant/irrigation-s
 import { IsbnCheckTool } from '@/components/instant/isbn-check-tool'
 import { ItineraryWeatherWindowTool } from '@/components/instant/itinerary-weather-window-tool'
 import { IvDripRateConverterTool } from '@/components/instant/iv-drip-rate-converter-tool'
+import { JobCostEstimatorTool } from '@/components/instant/job-cost-estimator-tool'
 import { JobOfferCompareTool } from '@/components/instant/job-offer-compare-tool'
 import { JpegQualityTuneTool } from '@/components/instant/jpeg-quality-tune-tool'
 import { JsonDiffKeysTool } from '@/components/instant/json-diff-keys-tool'
@@ -1479,6 +1480,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'isbn-check': IsbnCheckTool,
   'itinerary-weather-window': ItineraryWeatherWindowTool,
   'iv-drip-rate-converter': IvDripRateConverterTool,
+  'job-cost-estimator': JobCostEstimatorTool,
   'job-offer-compare': JobOfferCompareTool,
   'jpeg-quality-tune': JpegQualityTuneTool,
   'json-diff-keys': JsonDiffKeysTool,
