@@ -73,6 +73,7 @@ import { ClassicCarChokeTuneSimulatorTool } from '@/components/instant/classic-c
 import { ClassicCarCollarBatteryShelfLifeTool } from '@/components/instant/classic-car-collar-battery-shelf-life-tool'
 import { ClassicCarCompressionTestAnalyzerTool } from '@/components/instant/classic-car-compression-test-analyzer-tool'
 import { ClassicCarEngineVacuumDecoderTool } from '@/components/instant/classic-car-engine-vacuum-decoder-tool'
+import { ClassicCarFloatLevelMeasureTool } from '@/components/instant/classic-car-float-level-measure-tool'
 import { ClassicCarGapVernierEyeballTool } from '@/components/instant/classic-car-gap-vernier-eyeball-tool'
 import { ClassicCarMsdTimingAdvanceTool } from '@/components/instant/classic-car-msd-timing-advance-tool'
 import { ClassicCarSaeMetricBoltMapperTool } from '@/components/instant/classic-car-sae-metric-bolt-mapper-tool'
@@ -698,6 +699,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'classic-car-collar-battery-shelf-life': ClassicCarCollarBatteryShelfLifeTool,
   'classic-car-compression-test-analyzer': ClassicCarCompressionTestAnalyzerTool,
   'classic-car-engine-vacuum-decoder': ClassicCarEngineVacuumDecoderTool,
+  'classic-car-float-level-measure': ClassicCarFloatLevelMeasureTool,
   'classic-car-gap-vernier-eyeball': ClassicCarGapVernierEyeballTool,
   'classic-car-msd-timing-advance': ClassicCarMsdTimingAdvanceTool,
   'classic-car-sae-metric-bolt-mapper': ClassicCarSaeMetricBoltMapperTool,
