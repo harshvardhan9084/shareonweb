@@ -307,6 +307,7 @@ import { UploadTimeTool } from '@/components/instant/upload-time-tool'
 import { UrlExtractorTool } from '@/components/instant/url-extractor-tool'
 import { UrlParamsBuilderTool } from '@/components/instant/url-params-builder-tool'
 import { UrlSanitizerTool } from '@/components/instant/url-sanitizer-tool'
+import { UserAgentParserTool } from '@/components/instant/user-agent-parser-tool'
 import { UuidBatchTool } from '@/components/instant/uuid-batch-tool'
 import { VarNameSwitcherTool } from '@/components/instant/var-name-switcher-tool'
 import { VatGstCalcTool } from '@/components/instant/vat-gst-calc-tool'
@@ -642,6 +643,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'url-extractor': UrlExtractorTool,
   'url-params-builder': UrlParamsBuilderTool,
   'url-sanitizer': UrlSanitizerTool,
+  'user-agent-parser': UserAgentParserTool,
   'uuid-batch': UuidBatchTool,
   'var-name-switcher': VarNameSwitcherTool,
   'vat-gst-calc': VatGstCalcTool,
