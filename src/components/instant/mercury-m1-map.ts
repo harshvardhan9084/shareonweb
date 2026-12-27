@@ -313,6 +313,7 @@ import { IntegerRomanConverterTool } from '@/components/instant/integer-roman-co
 import { IntervalTrainerTool } from '@/components/instant/interval-trainer-tool'
 import { InterviewPrepTool } from '@/components/instant/interview-prep-tool'
 import { InvisibleCharsRevealTool } from '@/components/instant/invisible-chars-reveal-tool'
+import { InvoiceDueDateTrackerTool } from '@/components/instant/invoice-due-date-tracker-tool'
 import { InvoiceMakerTool } from '@/components/instant/invoice-maker-tool'
 import { IpExtractorTool } from '@/components/instant/ip-extractor-tool'
 import { IpToBinaryTool } from '@/components/instant/ip-to-binary-tool'
@@ -1017,6 +1018,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'interval-trainer': IntervalTrainerTool,
   'interview-prep': InterviewPrepTool,
   'invisible-chars-reveal': InvisibleCharsRevealTool,
+  'invoice-due-date-tracker': InvoiceDueDateTrackerTool,
   'invoice-maker': InvoiceMakerTool,
   'ip-extractor': IpExtractorTool,
   'ip-to-binary': IpToBinaryTool,
