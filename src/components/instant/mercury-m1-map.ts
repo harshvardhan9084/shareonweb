@@ -1121,6 +1121,7 @@ import { UrlScreenshotMockGeneratorTool } from '@/components/instant/url-screens
 import { UserAgentParserTool } from '@/components/instant/user-agent-parser-tool'
 import { UtilityBillAllocatorTool } from '@/components/instant/utility-bill-allocator-tool'
 import { UuidBatchTool } from '@/components/instant/uuid-batch-tool'
+import { VacuumGaugeInterpreterTool } from '@/components/instant/vacuum-gauge-interpreter-tool'
 import { ValveShimThicknessTool } from '@/components/instant/valve-shim-thickness-tool'
 import { ValveTrainTickTimerTool } from '@/components/instant/valve-train-tick-timer-tool'
 import { VarNameSwitcherTool } from '@/components/instant/var-name-switcher-tool'
@@ -2320,6 +2321,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'user-agent-parser': UserAgentParserTool,
   'utility-bill-allocator': UtilityBillAllocatorTool,
   'uuid-batch': UuidBatchTool,
+  'vacuum-gauge-interpreter': VacuumGaugeInterpreterTool,
   'valve-shim-thickness': ValveShimThicknessTool,
   'valve-train-tick-timer': ValveTrainTickTimerTool,
   'var-name-switcher': VarNameSwitcherTool,
