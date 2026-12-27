@@ -163,6 +163,7 @@ import { PdfGrayscaleTool } from '@/components/instant/pdf-grayscale-tool'
 import { PdfInvertColorsTool } from '@/components/instant/pdf-invert-colors-tool'
 import { PdfMergeInterleaveTool } from '@/components/instant/pdf-merge-interleave-tool'
 import { PdfMetadataEditTool } from '@/components/instant/pdf-metadata-edit-tool'
+import { PdfMetadataViewTool } from '@/components/instant/pdf-metadata-view-tool'
 import { PdfNupTool } from '@/components/instant/pdf-nup-tool'
 import { PdfPageDeleteTool } from '@/components/instant/pdf-page-delete-tool'
 import { PdfPageReorderTool } from '@/components/instant/pdf-page-reorder-tool'
@@ -478,6 +479,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-invert-colors': PdfInvertColorsTool,
   'pdf-merge-interleave': PdfMergeInterleaveTool,
   'pdf-metadata-edit': PdfMetadataEditTool,
+  'pdf-metadata-view': PdfMetadataViewTool,
   'pdf-nup': PdfNupTool,
   'pdf-page-delete': PdfPageDeleteTool,
   'pdf-page-reorder': PdfPageReorderTool,
