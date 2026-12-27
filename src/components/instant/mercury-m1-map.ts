@@ -308,6 +308,7 @@ import { UrlExtractorTool } from '@/components/instant/url-extractor-tool'
 import { UrlParamsBuilderTool } from '@/components/instant/url-params-builder-tool'
 import { UrlSanitizerTool } from '@/components/instant/url-sanitizer-tool'
 import { UuidBatchTool } from '@/components/instant/uuid-batch-tool'
+import { VarNameSwitcherTool } from '@/components/instant/var-name-switcher-tool'
 import { VatGstCalcTool } from '@/components/instant/vat-gst-calc-tool'
 import { VcardMakerTool } from '@/components/instant/vcard-maker-tool'
 import { VcardParserTool } from '@/components/instant/vcard-parser-tool'
@@ -642,6 +643,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'url-params-builder': UrlParamsBuilderTool,
   'url-sanitizer': UrlSanitizerTool,
   'uuid-batch': UuidBatchTool,
+  'var-name-switcher': VarNameSwitcherTool,
   'vat-gst-calc': VatGstCalcTool,
   'vcard-maker': VcardMakerTool,
   'vcard-parser': VcardParserTool,
