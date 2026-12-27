@@ -540,6 +540,7 @@ import { TsvConverterTool } from '@/components/instant/tsv-converter-tool'
 import { TuningForkTool } from '@/components/instant/tuning-fork-tool'
 import { TvSizeCompareTool } from '@/components/instant/tv-size-compare-tool'
 import { TweetSplitterTool } from '@/components/instant/tweet-splitter-tool'
+import { TypePairingMatcherTool } from '@/components/instant/type-pairing-matcher-tool'
 import { TypeScaleGenTool } from '@/components/instant/type-scale-gen-tool'
 import { UnderlineStyleGenTool } from '@/components/instant/underline-style-gen-tool'
 import { UnicodeNormalizerTool } from '@/components/instant/unicode-normalizer-tool'
@@ -1141,6 +1142,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tuning-fork': TuningForkTool,
   'tv-size-compare': TvSizeCompareTool,
   'tweet-splitter': TweetSplitterTool,
+  'type-pairing-matcher': TypePairingMatcherTool,
   'type-scale-gen': TypeScaleGenTool,
   'underline-style-gen': UnderlineStyleGenTool,
   'unicode-normalizer': UnicodeNormalizerTool,
