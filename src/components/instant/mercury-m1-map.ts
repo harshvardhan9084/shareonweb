@@ -233,6 +233,7 @@ import { ExpenseReceiptSplitterTool } from '@/components/instant/expense-receipt
 import { ExpenseTrendOutlierDetectorTool } from '@/components/instant/expense-trend-outlier-detector-tool'
 import { ExpiryDateTrackerTool } from '@/components/instant/expiry-date-tracker-tool'
 import { FabricShrinkageCalcTool } from '@/components/instant/fabric-shrinkage-calc-tool'
+import { FabricYardageEstimatorTool } from '@/components/instant/fabric-yardage-estimator-tool'
 import { FadeInOutTool } from '@/components/instant/fade-in-out-tool'
 import { FakeDataGeneratorTool } from '@/components/instant/fake-data-generator-tool'
 import { FancyTextGeneratorTool } from '@/components/instant/fancy-text-generator-tool'
@@ -1058,6 +1059,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'expense-trend-outlier-detector': ExpenseTrendOutlierDetectorTool,
   'expiry-date-tracker': ExpiryDateTrackerTool,
   'fabric-shrinkage-calc': FabricShrinkageCalcTool,
+  'fabric-yardage-estimator': FabricYardageEstimatorTool,
   'fade-in-out': FadeInOutTool,
   'fake-data-generator': FakeDataGeneratorTool,
   'fancy-text-generator': FancyTextGeneratorTool,
