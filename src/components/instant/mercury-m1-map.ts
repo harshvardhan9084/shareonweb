@@ -253,6 +253,7 @@ import { TextRepeatTool } from '@/components/instant/text-repeat-tool'
 import { TextReverseTool } from '@/components/instant/text-reverse-tool'
 import { TextToBinaryTool } from '@/components/instant/text-to-binary-tool'
 import { TextToBulletTool } from '@/components/instant/text-to-bullet-tool'
+import { TextTransliterateTool } from '@/components/instant/text-transliterate-tool'
 import { TextWidthCounterTool } from '@/components/instant/text-width-counter-tool'
 import { TextWrapTool } from '@/components/instant/text-wrap-tool'
 import { TileCalcTool } from '@/components/instant/tile-calc-tool'
@@ -557,6 +558,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-reverse': TextReverseTool,
   'text-to-binary': TextToBinaryTool,
   'text-to-bullet': TextToBulletTool,
+  'text-transliterate': TextTransliterateTool,
   'text-width-counter': TextWidthCounterTool,
   'text-wrap': TextWrapTool,
   'tile-calc': TileCalcTool,
