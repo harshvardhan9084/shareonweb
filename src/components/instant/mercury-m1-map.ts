@@ -447,6 +447,7 @@ import { MemeMakerTool } from '@/components/instant/meme-maker-tool'
 import { MenuRotatorTool } from '@/components/instant/menu-rotator-tool'
 import { MetaTagsGeneratorTool } from '@/components/instant/meta-tags-generator-tool'
 import { MetronomeTool } from '@/components/instant/metronome-tool'
+import { MicroInteractionPreviewTool } from '@/components/instant/micro-interaction-preview-tool'
 import { MileageCalcTool } from '@/components/instant/mileage-calc-tool'
 import { MindMapTextTool } from '@/components/instant/mind-map-text-tool'
 import { MiniatureScaleConverterTool } from '@/components/instant/miniature-scale-converter-tool'
@@ -1295,6 +1296,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'menu-rotator': MenuRotatorTool,
   'meta-tags-generator': MetaTagsGeneratorTool,
   'metronome': MetronomeTool,
+  'micro-interaction-preview': MicroInteractionPreviewTool,
   'mileage-calc': MileageCalcTool,
   'mind-map-text': MindMapTextTool,
   'miniature-scale-converter': MiniatureScaleConverterTool,
