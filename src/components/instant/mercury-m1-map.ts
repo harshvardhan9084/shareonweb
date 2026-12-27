@@ -1095,6 +1095,7 @@ import { VideoNoiseReductionMetadataTool } from '@/components/instant/video-nois
 import { VideoPatternLoopDetectTool } from '@/components/instant/video-pattern-loop-detect-tool'
 import { VideoSceneEditMarkerTool } from '@/components/instant/video-scene-edit-marker-tool'
 import { VideoSlowMoRemoverTool } from '@/components/instant/video-slow-mo-remover-tool'
+import { VideoSubtitleWordPulseTool } from '@/components/instant/video-subtitle-word-pulse-tool'
 import { VideoTimelineScriptTool } from '@/components/instant/video-timeline-script-tool'
 import { VideoTitleCardFactoryTool } from '@/components/instant/video-title-card-factory-tool'
 import { VideoTitleThumbnailFitterTool } from '@/components/instant/video-title-thumbnail-fitter-tool'
@@ -2245,6 +2246,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'video-pattern-loop-detect': VideoPatternLoopDetectTool,
   'video-scene-edit-marker': VideoSceneEditMarkerTool,
   'video-slow-mo-remover': VideoSlowMoRemoverTool,
+  'video-subtitle-word-pulse': VideoSubtitleWordPulseTool,
   'video-timeline-script': VideoTimelineScriptTool,
   'video-title-card-factory': VideoTitleCardFactoryTool,
   'video-title-thumbnail-fitter': VideoTitleThumbnailFitterTool,
