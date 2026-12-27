@@ -18,6 +18,7 @@ import { BoardLayoutGeneratorTool } from '@/components/instant/board-layout-gene
 import { BrainstormGridTool } from '@/components/instant/brainstorm-grid-tool'
 import { BrandColorSetTool } from '@/components/instant/brand-color-set-tool'
 import { BreakEvenCalcTool } from '@/components/instant/break-even-calc-tool'
+import { BrickCalcTool } from '@/components/instant/brick-calc-tool'
 import { BrightnessContrastTool } from '@/components/instant/brightness-contrast-tool'
 import { ByteSizeConvertTool } from '@/components/instant/byte-size-convert-tool'
 import { CacCalcTool } from '@/components/instant/cac-calc-tool'
@@ -449,6 +450,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'brainstorm-grid': BrainstormGridTool,
   'brand-color-set': BrandColorSetTool,
   'break-even-calc': BreakEvenCalcTool,
+  'brick-calc': BrickCalcTool,
   'brightness-contrast': BrightnessContrastTool,
   'byte-size-convert': ByteSizeConvertTool,
   'cac-calc': CacCalcTool,
