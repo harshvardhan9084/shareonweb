@@ -291,6 +291,7 @@ import { FpsCompareTool } from '@/components/instant/fps-compare-tool'
 import { FragileBoxTagTool } from '@/components/instant/fragile-box-tag-tool'
 import { FreelanceExperienceAdderTool } from '@/components/instant/freelance-experience-adder-tool'
 import { FreelanceRateTool } from '@/components/instant/freelance-rate-tool'
+import { FreelanceWeeklyTimesheetBuilderTool } from '@/components/instant/freelance-weekly-timesheet-builder-tool'
 import { FrostDateCountdownWidgetTool } from '@/components/instant/frost-date-countdown-widget-tool'
 import { FuelMixTool } from '@/components/instant/fuel-mix-tool'
 import { FurnitureFitCheckerTool } from '@/components/instant/furniture-fit-checker-tool'
@@ -1193,6 +1194,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'fragile-box-tag': FragileBoxTagTool,
   'freelance-experience-adder': FreelanceExperienceAdderTool,
   'freelance-rate': FreelanceRateTool,
+  'freelance-weekly-timesheet-builder': FreelanceWeeklyTimesheetBuilderTool,
   'frost-date-countdown-widget': FrostDateCountdownWidgetTool,
   'fuel-mix': FuelMixTool,
   'furniture-fit-checker': FurnitureFitCheckerTool,
