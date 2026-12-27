@@ -461,6 +461,7 @@ import { PdfBookletTool } from '@/components/instant/pdf-booklet-tool'
 import { PdfComicPanelCropTool } from '@/components/instant/pdf-comic-panel-crop-tool'
 import { PdfCropMarginsTool } from '@/components/instant/pdf-crop-margins-tool'
 import { PdfFlattenFormsTool } from '@/components/instant/pdf-flatten-forms-tool'
+import { PdfFontSizeScannerTool } from '@/components/instant/pdf-font-size-scanner-tool'
 import { PdfGrayscaleTool } from '@/components/instant/pdf-grayscale-tool'
 import { PdfInvertColorsTool } from '@/components/instant/pdf-invert-colors-tool'
 import { PdfMergeInterleaveTool } from '@/components/instant/pdf-merge-interleave-tool'
@@ -1209,6 +1210,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-comic-panel-crop': PdfComicPanelCropTool,
   'pdf-crop-margins': PdfCropMarginsTool,
   'pdf-flatten-forms': PdfFlattenFormsTool,
+  'pdf-font-size-scanner': PdfFontSizeScannerTool,
   'pdf-grayscale': PdfGrayscaleTool,
   'pdf-invert-colors': PdfInvertColorsTool,
   'pdf-merge-interleave': PdfMergeInterleaveTool,
