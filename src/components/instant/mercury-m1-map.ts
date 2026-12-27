@@ -19,6 +19,7 @@ import { CaesarCipherTool } from '@/components/instant/caesar-cipher-tool'
 import { CamelCaseConvertTool } from '@/components/instant/camel-case-convert-tool'
 import { CardDeckSimulatorTool } from '@/components/instant/card-deck-simulator-tool'
 import { CashRunwayTool } from '@/components/instant/cash-runway-tool'
+import { CharSwapperTool } from '@/components/instant/char-swapper-tool'
 import { CharsetCounterTool } from '@/components/instant/charset-counter-tool'
 import { CleaningScheduleTool } from '@/components/instant/cleaning-schedule-tool'
 import { ClothesSizeConvertTool } from '@/components/instant/clothes-size-convert-tool'
@@ -401,6 +402,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'camel-case-convert': CamelCaseConvertTool,
   'card-deck-simulator': CardDeckSimulatorTool,
   'cash-runway': CashRunwayTool,
+  'char-swapper': CharSwapperTool,
   'charset-counter': CharsetCounterTool,
   'cleaning-schedule': CleaningScheduleTool,
   'clothes-size-convert': ClothesSizeConvertTool,
