@@ -149,6 +149,7 @@ import { CarTimingBeltScheduleTool } from '@/components/instant/car-timing-belt-
 import { CarTireSizeUpgradeTool } from '@/components/instant/car-tire-size-upgrade-tool'
 import { CarburetorJetSizingWheelTool } from '@/components/instant/carburetor-jet-sizing-wheel-tool'
 import { CardDeckSimulatorTool } from '@/components/instant/card-deck-simulator-tool'
+import { CardSleeveCountEstimatorTool } from '@/components/instant/card-sleeve-count-estimator-tool'
 import { CardSleeveSizeChartTool } from '@/components/instant/card-sleeve-size-chart-tool'
 import { CashEnvelopeBudgeterTool } from '@/components/instant/cash-envelope-budgeter-tool'
 import { CashFlowForecastTool } from '@/components/instant/cash-flow-forecast-tool'
@@ -1384,6 +1385,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'car-tire-size-upgrade': CarTireSizeUpgradeTool,
   'carburetor-jet-sizing-wheel': CarburetorJetSizingWheelTool,
   'card-deck-simulator': CardDeckSimulatorTool,
+  'card-sleeve-count-estimator': CardSleeveCountEstimatorTool,
   'card-sleeve-size-chart': CardSleeveSizeChartTool,
   'cash-envelope-budgeter': CashEnvelopeBudgeterTool,
   'cash-flow-forecast': CashFlowForecastTool,
