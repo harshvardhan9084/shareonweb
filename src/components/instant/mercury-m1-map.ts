@@ -292,6 +292,7 @@ import { FragileBoxTagTool } from '@/components/instant/fragile-box-tag-tool'
 import { FreelanceExperienceAdderTool } from '@/components/instant/freelance-experience-adder-tool'
 import { FreelanceRateTool } from '@/components/instant/freelance-rate-tool'
 import { FreelanceRetainerRenewalEmailTool } from '@/components/instant/freelance-retainer-renewal-email-tool'
+import { FreelanceScopeCreepLoggerTool } from '@/components/instant/freelance-scope-creep-logger-tool'
 import { FreelanceWeeklyTimesheetBuilderTool } from '@/components/instant/freelance-weekly-timesheet-builder-tool'
 import { FrostDateCountdownWidgetTool } from '@/components/instant/frost-date-countdown-widget-tool'
 import { FuelMixTool } from '@/components/instant/fuel-mix-tool'
@@ -1196,6 +1197,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'freelance-experience-adder': FreelanceExperienceAdderTool,
   'freelance-rate': FreelanceRateTool,
   'freelance-retainer-renewal-email': FreelanceRetainerRenewalEmailTool,
+  'freelance-scope-creep-logger': FreelanceScopeCreepLoggerTool,
   'freelance-weekly-timesheet-builder': FreelanceWeeklyTimesheetBuilderTool,
   'frost-date-countdown-widget': FrostDateCountdownWidgetTool,
   'fuel-mix': FuelMixTool,
