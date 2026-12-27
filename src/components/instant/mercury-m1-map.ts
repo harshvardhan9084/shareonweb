@@ -737,6 +737,7 @@ import { ResistorColorTool } from '@/components/instant/resistor-color-tool'
 import { ResistorSeriesParallelCombinerTool } from '@/components/instant/resistor-series-parallel-combiner-tool'
 import { ResizeImageTool } from '@/components/instant/resize-image-tool'
 import { ResolutionCompareTool } from '@/components/instant/resolution-compare-tool'
+import { RestDayNutritionCheckerTool } from '@/components/instant/rest-day-nutrition-checker-tool'
 import { RestaurantNoiseMeterTool } from '@/components/instant/restaurant-noise-meter-tool'
 import { RestaurantPrepTimelineTool } from '@/components/instant/restaurant-prep-timeline-tool'
 import { ResumeAtsScoreTool } from '@/components/instant/resume-ats-score-tool'
@@ -1749,6 +1750,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'resistor-series-parallel-combiner': ResistorSeriesParallelCombinerTool,
   'resize-image': ResizeImageTool,
   'resolution-compare': ResolutionCompareTool,
+  'rest-day-nutrition-checker': RestDayNutritionCheckerTool,
   'restaurant-noise-meter': RestaurantNoiseMeterTool,
   'restaurant-prep-timeline': RestaurantPrepTimelineTool,
   'resume-ats-score': ResumeAtsScoreTool,
