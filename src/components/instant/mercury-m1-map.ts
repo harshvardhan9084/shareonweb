@@ -44,6 +44,7 @@ import { CaesarCipherTool } from '@/components/instant/caesar-cipher-tool'
 import { CaffeineHalfLifeTool } from '@/components/instant/caffeine-half-life-tool'
 import { CamelCaseConvertTool } from '@/components/instant/camel-case-convert-tool'
 import { CapacitorChargeDischargePlotTool } from '@/components/instant/capacitor-charge-discharge-plot-tool'
+import { CapacitorMarkingDecoderTool } from '@/components/instant/capacitor-marking-decoder-tool'
 import { CardDeckSimulatorTool } from '@/components/instant/card-deck-simulator-tool'
 import { CashFlowForecastTool } from '@/components/instant/cash-flow-forecast-tool'
 import { CashRunwayTool } from '@/components/instant/cash-runway-tool'
@@ -590,6 +591,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'caffeine-half-life': CaffeineHalfLifeTool,
   'camel-case-convert': CamelCaseConvertTool,
   'capacitor-charge-discharge-plot': CapacitorChargeDischargePlotTool,
+  'capacitor-marking-decoder': CapacitorMarkingDecoderTool,
   'card-deck-simulator': CardDeckSimulatorTool,
   'cash-flow-forecast': CashFlowForecastTool,
   'cash-runway': CashRunwayTool,
