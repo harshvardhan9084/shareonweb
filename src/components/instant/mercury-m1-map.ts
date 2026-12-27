@@ -436,6 +436,7 @@ import { VcardParserTool } from '@/components/instant/vcard-parser-tool'
 import { VcfViewerTool } from '@/components/instant/vcf-viewer-tool'
 import { VideoMetadataViewTool } from '@/components/instant/video-metadata-view-tool'
 import { VigenereCipherTool } from '@/components/instant/vigenere-cipher-tool'
+import { VocabListTool } from '@/components/instant/vocab-list-tool'
 import { WarrantyTrackerTool } from '@/components/instant/warranty-tracker-tool'
 import { WatchlistTrackerTool } from '@/components/instant/watchlist-tracker-tool'
 import { WaterIntakeTool } from '@/components/instant/water-intake-tool'
@@ -894,6 +895,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'vcf-viewer': VcfViewerTool,
   'video-metadata-view': VideoMetadataViewTool,
   'vigenere-cipher': VigenereCipherTool,
+  'vocab-list': VocabListTool,
   'warranty-tracker': WarrantyTrackerTool,
   'watchlist-tracker': WatchlistTrackerTool,
   'water-intake': WaterIntakeTool,
