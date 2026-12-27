@@ -716,6 +716,7 @@ import { PoMakerTool } from '@/components/instant/po-maker-tool'
 import { PodcastAudienceSizeEstimatorTool } from '@/components/instant/podcast-audience-size-estimator-tool'
 import { PodcastBumperMusicLoopTool } from '@/components/instant/podcast-bumper-music-loop-tool'
 import { PodcastChapterMarkerTool } from '@/components/instant/podcast-chapter-marker-tool'
+import { PodcastEpisodeMetaTool } from '@/components/instant/podcast-episode-meta-tool'
 import { PodcastIntroOutroBuilderTool } from '@/components/instant/podcast-intro-outro-builder-tool'
 import { PodcastMicCheckTool } from '@/components/instant/podcast-mic-check-tool'
 import { PodcastSoundEffectTaggerTool } from '@/components/instant/podcast-sound-effect-tagger-tool'
@@ -1779,6 +1780,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'podcast-audience-size-estimator': PodcastAudienceSizeEstimatorTool,
   'podcast-bumper-music-loop': PodcastBumperMusicLoopTool,
   'podcast-chapter-marker': PodcastChapterMarkerTool,
+  'podcast-episode-meta': PodcastEpisodeMetaTool,
   'podcast-intro-outro-builder': PodcastIntroOutroBuilderTool,
   'podcast-mic-check': PodcastMicCheckTool,
   'podcast-sound-effect-tagger': PodcastSoundEffectTaggerTool,
