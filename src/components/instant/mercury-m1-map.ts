@@ -808,6 +808,7 @@ import { PolaroidFrameTool } from '@/components/instant/polaroid-frame-tool'
 import { PolyhedronNetBuilderTool } from '@/components/instant/polyhedron-net-builder-tool'
 import { PomodoroTimerTool } from '@/components/instant/pomodoro-timer-tool'
 import { PortfolioCaseStudyCondenserTool } from '@/components/instant/portfolio-case-study-condenser-tool'
+import { PosReceiptTaxAnalyzerTool } from '@/components/instant/pos-receipt-tax-analyzer-tool'
 import { PostMoveAddressListTool } from '@/components/instant/post-move-address-list-tool'
 import { PowerCalcTool } from '@/components/instant/power-calc-tool'
 import { PracticeLogVisualizerTool } from '@/components/instant/practice-log-visualizer-tool'
@@ -2010,6 +2011,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'polyhedron-net-builder': PolyhedronNetBuilderTool,
   'pomodoro-timer': PomodoroTimerTool,
   'portfolio-case-study-condenser': PortfolioCaseStudyCondenserTool,
+  'pos-receipt-tax-analyzer': PosReceiptTaxAnalyzerTool,
   'post-move-address-list': PostMoveAddressListTool,
   'power-calc': PowerCalcTool,
   'practice-log-visualizer': PracticeLogVisualizerTool,
