@@ -587,6 +587,7 @@ import { PackageJsonCleanerTool } from '@/components/instant/package-json-cleane
 import { PackingListTool } from '@/components/instant/packing-list-tool'
 import { PackingListDensityPlotTool } from '@/components/instant/packing-list-density-plot-tool'
 import { PackingWeatherWardrobeTool } from '@/components/instant/packing-weather-wardrobe-tool'
+import { PageCountReaderEstimatorTool } from '@/components/instant/page-count-reader-estimator-tool'
 import { PaintAreaTool } from '@/components/instant/paint-area-tool'
 import { PaletteExtractTool } from '@/components/instant/palette-extract-tool'
 import { PalindromeCheckerTool } from '@/components/instant/palindrome-checker-tool'
@@ -1591,6 +1592,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'packing-list': PackingListTool,
   'packing-list-density-plot': PackingListDensityPlotTool,
   'packing-weather-wardrobe': PackingWeatherWardrobeTool,
+  'page-count-reader-estimator': PageCountReaderEstimatorTool,
   'paint-area': PaintAreaTool,
   'palette-extract': PaletteExtractTool,
   'palindrome-checker': PalindromeCheckerTool,
