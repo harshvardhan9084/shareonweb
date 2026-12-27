@@ -36,6 +36,7 @@ import { CsvColumnStatsTool } from '@/components/instant/csv-column-stats-tool'
 import { CsvDedupeTool } from '@/components/instant/csv-dedupe-tool'
 import { DataAnonymizerTool } from '@/components/instant/data-anonymizer-tool'
 import { DataTransferTimeTool } from '@/components/instant/data-transfer-time-tool'
+import { DateAddTool } from '@/components/instant/date-add-tool'
 import { DecibelMeterTool } from '@/components/instant/decibel-meter-tool'
 import { DeliveryNoteTool } from '@/components/instant/delivery-note-tool'
 import { DeviceMockupFrameTool } from '@/components/instant/device-mockup-frame-tool'
@@ -409,6 +410,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'csv-dedupe': CsvDedupeTool,
   'data-anonymizer': DataAnonymizerTool,
   'data-transfer-time': DataTransferTimeTool,
+  'date-add': DateAddTool,
   'decibel-meter': DecibelMeterTool,
   'delivery-note': DeliveryNoteTool,
   'device-mockup-frame': DeviceMockupFrameTool,
