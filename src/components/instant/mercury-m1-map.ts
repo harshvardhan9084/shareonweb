@@ -485,6 +485,7 @@ import { PemInspectorTool } from '@/components/instant/pem-inspector-tool'
 import { PercentChangeTool } from '@/components/instant/percent-change-tool'
 import { PercentageCalcTool } from '@/components/instant/percentage-calc-tool'
 import { PetLogTool } from '@/components/instant/pet-log-tool'
+import { PhoneContrastReadingCheckTool } from '@/components/instant/phone-contrast-reading-check-tool'
 import { PhoneExtractorTool } from '@/components/instant/phone-extractor-tool'
 import { PhoneNumberNormalizerTool } from '@/components/instant/phone-number-normalizer-tool'
 import { PinGeneratorTool } from '@/components/instant/pin-generator-tool'
@@ -1230,6 +1231,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'percent-change': PercentChangeTool,
   'percentage-calc': PercentageCalcTool,
   'pet-log': PetLogTool,
+  'phone-contrast-reading-check': PhoneContrastReadingCheckTool,
   'phone-extractor': PhoneExtractorTool,
   'phone-number-normalizer': PhoneNumberNormalizerTool,
   'pin-generator': PinGeneratorTool,
