@@ -603,6 +603,7 @@ import { SleepCycleCalcTool } from '@/components/instant/sleep-cycle-calc-tool'
 import { SlugifyTool } from '@/components/instant/slugify-tool'
 import { SmartQuotesConvertTool } from '@/components/instant/smart-quotes-convert-tool'
 import { SocialCardTemplateTool } from '@/components/instant/social-card-template-tool'
+import { SoilAmendmentRatioMixerTool } from '@/components/instant/soil-amendment-ratio-mixer-tool'
 import { SousVideTempGuideTool } from '@/components/instant/sous-vide-temp-guide-tool'
 import { SpacingLayoutComposerTool } from '@/components/instant/spacing-layout-composer-tool'
 import { SpacingScaleGenTool } from '@/components/instant/spacing-scale-gen-tool'
@@ -1369,6 +1370,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'slugify': SlugifyTool,
   'smart-quotes-convert': SmartQuotesConvertTool,
   'social-card-template': SocialCardTemplateTool,
+  'soil-amendment-ratio-mixer': SoilAmendmentRatioMixerTool,
   'sous-vide-temp-guide': SousVideTempGuideTool,
   'spacing-layout-composer': SpacingLayoutComposerTool,
   'spacing-scale-gen': SpacingScaleGenTool,
