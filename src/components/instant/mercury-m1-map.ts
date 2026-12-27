@@ -471,6 +471,7 @@ import { StitchGaugeRulerTool } from '@/components/instant/stitch-gauge-ruler-to
 import { StlViewerTool } from '@/components/instant/stl-viewer-tool'
 import { StreamAlertSoundBuilderTool } from '@/components/instant/stream-alert-sound-builder-tool'
 import { StreamBitCurrencyEstimatorTool } from '@/components/instant/stream-bit-currency-estimator-tool'
+import { StreamBrbTimerCardTool } from '@/components/instant/stream-brb-timer-card-tool'
 import { StreamChatWordCloudTool } from '@/components/instant/stream-chat-word-cloud-tool'
 import { StreamCommandCheatSheetTool } from '@/components/instant/stream-command-cheat-sheet-tool'
 import { StreamGoalProgressCardTool } from '@/components/instant/stream-goal-progress-card-tool'
@@ -1064,6 +1065,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'stl-viewer': StlViewerTool,
   'stream-alert-sound-builder': StreamAlertSoundBuilderTool,
   'stream-bit-currency-estimator': StreamBitCurrencyEstimatorTool,
+  'stream-brb-timer-card': StreamBrbTimerCardTool,
   'stream-chat-word-cloud': StreamChatWordCloudTool,
   'stream-command-cheat-sheet': StreamCommandCheatSheetTool,
   'stream-goal-progress-card': StreamGoalProgressCardTool,
