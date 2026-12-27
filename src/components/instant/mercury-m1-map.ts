@@ -206,6 +206,7 @@ import { EncodingFixerTool } from '@/components/instant/encoding-fixer-tool'
 import { EnergyCostTool } from '@/components/instant/energy-cost-tool'
 import { EnvFileEditorTool } from '@/components/instant/env-file-editor-tool'
 import { EnvelopeBudgetTool } from '@/components/instant/envelope-budget-tool'
+import { EventBannerGeneratorTool } from '@/components/instant/event-banner-generator-tool'
 import { EventRunSheetTool } from '@/components/instant/event-run-sheet-tool'
 import { EventSignupSheetGeneratorTool } from '@/components/instant/event-signup-sheet-generator-tool'
 import { EvictionTimelinePlannerTool } from '@/components/instant/eviction-timeline-planner-tool'
@@ -1024,6 +1025,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'energy-cost': EnergyCostTool,
   'env-file-editor': EnvFileEditorTool,
   'envelope-budget': EnvelopeBudgetTool,
+  'event-banner-generator': EventBannerGeneratorTool,
   'event-run-sheet': EventRunSheetTool,
   'event-signup-sheet-generator': EventSignupSheetGeneratorTool,
   'eviction-timeline-planner': EvictionTimelinePlannerTool,
