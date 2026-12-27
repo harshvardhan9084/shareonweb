@@ -223,6 +223,7 @@ import { ShadowGeneratorTool } from '@/components/instant/shadow-generator-tool'
 import { Shutter180Tool } from '@/components/instant/shutter-180-tool'
 import { SilenceTrimmerTool } from '@/components/instant/silence-trimmer-tool'
 import { SipCalcTool } from '@/components/instant/sip-calc-tool'
+import { SleepCycleCalcTool } from '@/components/instant/sleep-cycle-calc-tool'
 import { SlugifyTool } from '@/components/instant/slugify-tool'
 import { SmartQuotesConvertTool } from '@/components/instant/smart-quotes-convert-tool'
 import { SpacingScaleGenTool } from '@/components/instant/spacing-scale-gen-tool'
@@ -535,6 +536,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'shutter-180': Shutter180Tool,
   'silence-trimmer': SilenceTrimmerTool,
   'sip-calc': SipCalcTool,
+  'sleep-cycle-calc': SleepCycleCalcTool,
   'slugify': SlugifyTool,
   'smart-quotes-convert': SmartQuotesConvertTool,
   'spacing-scale-gen': SpacingScaleGenTool,
