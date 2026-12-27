@@ -23,6 +23,7 @@ import { BandwidthConvertTool } from '@/components/instant/bandwidth-convert-too
 import { BarBackStockCheckTool } from '@/components/instant/bar-back-stock-check-tool'
 import { BarcodeGeneratorTool } from '@/components/instant/barcode-generator-tool'
 import { BarcodeSymbologyScanTool } from '@/components/instant/barcode-symbology-scan-tool'
+import { BarcodeTextMixerTool } from '@/components/instant/barcode-text-mixer-tool'
 import { BaseConvertTool } from '@/components/instant/base-convert-tool'
 import { Base64ValidatorTool } from '@/components/instant/base64-validator-tool'
 import { BatteryPack18650CalculatorTool } from '@/components/instant/battery-pack-18650-calculator-tool'
@@ -721,6 +722,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'bar-back-stock-check': BarBackStockCheckTool,
   'barcode-generator': BarcodeGeneratorTool,
   'barcode-symbology-scan': BarcodeSymbologyScanTool,
+  'barcode-text-mixer': BarcodeTextMixerTool,
   'base-convert': BaseConvertTool,
   'base64-validator': Base64ValidatorTool,
   'battery-pack-18650-calculator': BatteryPack18650CalculatorTool,
