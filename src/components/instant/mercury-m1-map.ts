@@ -370,6 +370,7 @@ import { Gs1DatamatrixGeneratorTool } from '@/components/instant/gs1-datamatrix-
 import { Gs1LogisticsLabelBuilderTool } from '@/components/instant/gs1-logistics-label-builder-tool'
 import { Gs1SsccValidatorTool } from '@/components/instant/gs1-sscc-validator-tool'
 import { GuitarTunerTool } from '@/components/instant/guitar-tuner-tool'
+import { GymEquipmentPlannerTool } from '@/components/instant/gym-equipment-planner-tool'
 import { HarmonicaTunerTool } from '@/components/instant/harmonica-tuner-tool'
 import { HarvestLossCalculatorTool } from '@/components/instant/harvest-loss-calculator-tool'
 import { HashIdentifierTool } from '@/components/instant/hash-identifier-tool'
@@ -1383,6 +1384,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'gs1-logistics-label-builder': Gs1LogisticsLabelBuilderTool,
   'gs1-sscc-validator': Gs1SsccValidatorTool,
   'guitar-tuner': GuitarTunerTool,
+  'gym-equipment-planner': GymEquipmentPlannerTool,
   'harmonica-tuner': HarmonicaTunerTool,
   'harvest-loss-calculator': HarvestLossCalculatorTool,
   'hash-identifier': HashIdentifierTool,
