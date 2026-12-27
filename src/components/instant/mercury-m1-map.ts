@@ -200,6 +200,7 @@ import { DilutionCalcTool } from '@/components/instant/dilution-calc-tool'
 import { DiscardPileAnalyzerTool } from '@/components/instant/discard-pile-analyzer-tool'
 import { DiscountCalcTool } from '@/components/instant/discount-calc-tool'
 import { DividerStyleGenTool } from '@/components/instant/divider-style-gen-tool'
+import { DockerComposeValidatorTool } from '@/components/instant/docker-compose-validator-tool'
 import { DotenvTemplateTool } from '@/components/instant/dotenv-template-tool'
 import { DtmfGeneratorTool } from '@/components/instant/dtmf-generator-tool'
 import { DuplicateColorFinderTool } from '@/components/instant/duplicate-color-finder-tool'
@@ -1071,6 +1072,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'discard-pile-analyzer': DiscardPileAnalyzerTool,
   'discount-calc': DiscountCalcTool,
   'divider-style-gen': DividerStyleGenTool,
+  'docker-compose-validator': DockerComposeValidatorTool,
   'dotenv-template': DotenvTemplateTool,
   'dtmf-generator': DtmfGeneratorTool,
   'duplicate-color-finder': DuplicateColorFinderTool,
