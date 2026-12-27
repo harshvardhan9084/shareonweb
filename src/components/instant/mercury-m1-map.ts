@@ -535,6 +535,7 @@ import { LayoverItineraryBuilderTool } from '@/components/instant/layover-itiner
 import { LeaseBreakEvenAnalyzerTool } from '@/components/instant/lease-break-even-analyzer-tool'
 import { LeaseInventoryCheckTool } from '@/components/instant/lease-inventory-check-tool'
 import { LeaseRenewalCompareTool } from '@/components/instant/lease-renewal-compare-tool'
+import { LeaseRenewalLetterTool } from '@/components/instant/lease-renewal-letter-tool'
 import { LeaseRenewalNoticeGeneratorTool } from '@/components/instant/lease-renewal-notice-generator-tool'
 import { LeaveNoTraceScoreTool } from '@/components/instant/leave-no-trace-score-tool'
 import { LedCurrentLimitingCalculatorTool } from '@/components/instant/led-current-limiting-calculator-tool'
@@ -1686,6 +1687,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'lease-break-even-analyzer': LeaseBreakEvenAnalyzerTool,
   'lease-inventory-check': LeaseInventoryCheckTool,
   'lease-renewal-compare': LeaseRenewalCompareTool,
+  'lease-renewal-letter': LeaseRenewalLetterTool,
   'lease-renewal-notice-generator': LeaseRenewalNoticeGeneratorTool,
   'leave-no-trace-score': LeaveNoTraceScoreTool,
   'led-current-limiting-calculator': LedCurrentLimitingCalculatorTool,
