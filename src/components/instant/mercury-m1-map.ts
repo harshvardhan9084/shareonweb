@@ -15,6 +15,7 @@ import { BandwidthConvertTool } from '@/components/instant/bandwidth-convert-too
 import { BarcodeGeneratorTool } from '@/components/instant/barcode-generator-tool'
 import { BaseConvertTool } from '@/components/instant/base-convert-tool'
 import { BeforeAfterJoinerTool } from '@/components/instant/before-after-joiner-tool'
+import { BiasBindingCalcTool } from '@/components/instant/bias-binding-calc-tool'
 import { BillReminderTool } from '@/components/instant/bill-reminder-tool'
 import { BinaryConverterTool } from '@/components/instant/binary-converter-tool'
 import { BinauralGeneratorTool } from '@/components/instant/binaural-generator-tool'
@@ -545,6 +546,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'barcode-generator': BarcodeGeneratorTool,
   'base-convert': BaseConvertTool,
   'before-after-joiner': BeforeAfterJoinerTool,
+  'bias-binding-calc': BiasBindingCalcTool,
   'bill-reminder': BillReminderTool,
   'binary-converter': BinaryConverterTool,
   'binaural-generator': BinauralGeneratorTool,
