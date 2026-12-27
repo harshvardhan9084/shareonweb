@@ -278,6 +278,7 @@ import { TextJoinerTool } from '@/components/instant/text-joiner-tool'
 import { TextRandomPickerTool } from '@/components/instant/text-random-picker-tool'
 import { TextRepeatTool } from '@/components/instant/text-repeat-tool'
 import { TextReverseTool } from '@/components/instant/text-reverse-tool'
+import { TextShadowGenTool } from '@/components/instant/text-shadow-gen-tool'
 import { TextToBinaryTool } from '@/components/instant/text-to-binary-tool'
 import { TextToBulletTool } from '@/components/instant/text-to-bullet-tool'
 import { TextTransliterateTool } from '@/components/instant/text-transliterate-tool'
@@ -622,6 +623,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-random-picker': TextRandomPickerTool,
   'text-repeat': TextRepeatTool,
   'text-reverse': TextReverseTool,
+  'text-shadow-gen': TextShadowGenTool,
   'text-to-binary': TextToBinaryTool,
   'text-to-bullet': TextToBulletTool,
   'text-transliterate': TextTransliterateTool,
