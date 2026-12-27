@@ -802,6 +802,7 @@ import { RentIncreaseNoticeGeneratorTool } from '@/components/instant/rent-incre
 import { RentPaymentSplittingTool } from '@/components/instant/rent-payment-splitting-tool'
 import { ResistorBandSolverTool } from '@/components/instant/resistor-band-solver-tool'
 import { ResistorColorTool } from '@/components/instant/resistor-color-tool'
+import { ResistorColorBandPainterTool } from '@/components/instant/resistor-color-band-painter-tool'
 import { ResistorSeriesParallelCombinerTool } from '@/components/instant/resistor-series-parallel-combiner-tool'
 import { ResizeImageTool } from '@/components/instant/resize-image-tool'
 import { ResolutionCompareTool } from '@/components/instant/resolution-compare-tool'
@@ -1924,6 +1925,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'rent-payment-splitting': RentPaymentSplittingTool,
   'resistor-band-solver': ResistorBandSolverTool,
   'resistor-color': ResistorColorTool,
+  'resistor-color-band-painter': ResistorColorBandPainterTool,
   'resistor-series-parallel-combiner': ResistorSeriesParallelCombinerTool,
   'resize-image': ResizeImageTool,
   'resolution-compare': ResolutionCompareTool,
