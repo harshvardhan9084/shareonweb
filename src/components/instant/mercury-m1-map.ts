@@ -32,6 +32,7 @@ import { CompoundInterestTool } from '@/components/instant/compound-interest-too
 import { ConcreteCalcTool } from '@/components/instant/concrete-calc-tool'
 import { ConicGradientMakerTool } from '@/components/instant/conic-gradient-maker-tool'
 import { CountdownCalcTool } from '@/components/instant/countdown-calc-tool'
+import { CspBuilderTool } from '@/components/instant/csp-builder-tool'
 import { CsvColumnStatsTool } from '@/components/instant/csv-column-stats-tool'
 import { CsvDedupeTool } from '@/components/instant/csv-dedupe-tool'
 import { CsvToMarkdownTool } from '@/components/instant/csv-to-markdown-tool'
@@ -408,6 +409,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'concrete-calc': ConcreteCalcTool,
   'conic-gradient-maker': ConicGradientMakerTool,
   'countdown-calc': CountdownCalcTool,
+  'csp-builder': CspBuilderTool,
   'csv-column-stats': CsvColumnStatsTool,
   'csv-dedupe': CsvDedupeTool,
   'csv-to-markdown': CsvToMarkdownTool,
