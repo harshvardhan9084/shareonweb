@@ -289,6 +289,7 @@ import { ForexLotSizeCalcTool } from '@/components/instant/forex-lot-size-calc-t
 import { FormulaUnitConverterTool } from '@/components/instant/formula-unit-converter-tool'
 import { FpsCompareTool } from '@/components/instant/fps-compare-tool'
 import { FragileBoxTagTool } from '@/components/instant/fragile-box-tag-tool'
+import { FreelanceDayRateConverterTool } from '@/components/instant/freelance-day-rate-converter-tool'
 import { FreelanceExperienceAdderTool } from '@/components/instant/freelance-experience-adder-tool'
 import { FreelanceRateTool } from '@/components/instant/freelance-rate-tool'
 import { FreelanceRetainerRenewalEmailTool } from '@/components/instant/freelance-retainer-renewal-email-tool'
@@ -1194,6 +1195,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'formula-unit-converter': FormulaUnitConverterTool,
   'fps-compare': FpsCompareTool,
   'fragile-box-tag': FragileBoxTagTool,
+  'freelance-day-rate-converter': FreelanceDayRateConverterTool,
   'freelance-experience-adder': FreelanceExperienceAdderTool,
   'freelance-rate': FreelanceRateTool,
   'freelance-retainer-renewal-email': FreelanceRetainerRenewalEmailTool,
