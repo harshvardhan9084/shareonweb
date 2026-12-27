@@ -213,6 +213,7 @@ import { DiscountCalcTool } from '@/components/instant/discount-calc-tool'
 import { DividerStyleGenTool } from '@/components/instant/divider-style-gen-tool'
 import { DockerComposeValidatorTool } from '@/components/instant/docker-compose-validator-tool'
 import { DotenvTemplateTool } from '@/components/instant/dotenv-template-tool'
+import { DpiPrintSizeCalculatorTool } from '@/components/instant/dpi-print-size-calculator-tool'
 import { DtmfGeneratorTool } from '@/components/instant/dtmf-generator-tool'
 import { DuplicateColorFinderTool } from '@/components/instant/duplicate-color-finder-tool'
 import { DuplicateKeyFinderTool } from '@/components/instant/duplicate-key-finder-tool'
@@ -1153,6 +1154,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'divider-style-gen': DividerStyleGenTool,
   'docker-compose-validator': DockerComposeValidatorTool,
   'dotenv-template': DotenvTemplateTool,
+  'dpi-print-size-calculator': DpiPrintSizeCalculatorTool,
   'dtmf-generator': DtmfGeneratorTool,
   'duplicate-color-finder': DuplicateColorFinderTool,
   'duplicate-key-finder': DuplicateKeyFinderTool,
