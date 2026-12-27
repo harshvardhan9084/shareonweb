@@ -30,6 +30,7 @@ import { AttendanceTrackerTool } from '@/components/instant/attendance-tracker-t
 import { AudioBeatSlicerTool } from '@/components/instant/audio-beat-slicer-tool'
 import { AudioClipPacketBuilderTool } from '@/components/instant/audio-clip-packet-builder-tool'
 import { AudioFaderAutomationDrawerTool } from '@/components/instant/audio-fader-automation-drawer-tool'
+import { AudioKaraokeVolumeMixerTool } from '@/components/instant/audio-karaoke-volume-mixer-tool'
 import { AudioMidiNoteRouteTool } from '@/components/instant/audio-midi-note-route-tool'
 import { AudioPitchShiftPresetsTool } from '@/components/instant/audio-pitch-shift-presets-tool'
 import { AudioReverbSimulatorTool } from '@/components/instant/audio-reverb-simulator-tool'
@@ -1247,6 +1248,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'audio-beat-slicer': AudioBeatSlicerTool,
   'audio-clip-packet-builder': AudioClipPacketBuilderTool,
   'audio-fader-automation-drawer': AudioFaderAutomationDrawerTool,
+  'audio-karaoke-volume-mixer': AudioKaraokeVolumeMixerTool,
   'audio-midi-note-route': AudioMidiNoteRouteTool,
   'audio-pitch-shift-presets': AudioPitchShiftPresetsTool,
   'audio-reverb-simulator': AudioReverbSimulatorTool,
