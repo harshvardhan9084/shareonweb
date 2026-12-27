@@ -755,6 +755,7 @@ import { TentPitchGuideTool } from '@/components/instant/tent-pitch-guide-tool'
 import { TextCaseConvertTool } from '@/components/instant/text-case-convert-tool'
 import { TextCleanerTool } from '@/components/instant/text-cleaner-tool'
 import { TextDedupeLinesTool } from '@/components/instant/text-dedupe-lines-tool'
+import { TextDiffHighlighterTool } from '@/components/instant/text-diff-highlighter-tool'
 import { TextEncodingViewerTool } from '@/components/instant/text-encoding-viewer-tool'
 import { TextEntropyTool } from '@/components/instant/text-entropy-tool'
 import { TextJoinerTool } from '@/components/instant/text-joiner-tool'
@@ -1622,6 +1623,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-case-convert': TextCaseConvertTool,
   'text-cleaner': TextCleanerTool,
   'text-dedupe-lines': TextDedupeLinesTool,
+  'text-diff-highlighter': TextDiffHighlighterTool,
   'text-encoding-viewer': TextEncodingViewerTool,
   'text-entropy': TextEntropyTool,
   'text-joiner': TextJoinerTool,
