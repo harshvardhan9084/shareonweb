@@ -238,6 +238,7 @@ import { StringCaseCodeTool } from '@/components/instant/string-case-code-tool'
 import { StringEscaperTool } from '@/components/instant/string-escaper-tool'
 import { SubnetCalculatorTool } from '@/components/instant/subnet-calculator-tool'
 import { SubsStatsTool } from '@/components/instant/subs-stats-tool'
+import { SunClockTool } from '@/components/instant/sun-clock-tool'
 import { SvgPreviewTool } from '@/components/instant/svg-preview-tool'
 import { SyllableCounterTool } from '@/components/instant/syllable-counter-tool'
 import { TabSpaceConvertTool } from '@/components/instant/tab-space-convert-tool'
@@ -548,6 +549,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'string-escaper': StringEscaperTool,
   'subnet-calculator': SubnetCalculatorTool,
   'subs-stats': SubsStatsTool,
+  'sun-clock': SunClockTool,
   'svg-preview': SvgPreviewTool,
   'syllable-counter': SyllableCounterTool,
   'tab-space-convert': TabSpaceConvertTool,
