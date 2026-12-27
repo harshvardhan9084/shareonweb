@@ -85,6 +85,7 @@ import { CarOilViscosityGuideTool } from '@/components/instant/car-oil-viscosity
 import { CarTimingBeltScheduleTool } from '@/components/instant/car-timing-belt-schedule-tool'
 import { CarTireSizeUpgradeTool } from '@/components/instant/car-tire-size-upgrade-tool'
 import { CardDeckSimulatorTool } from '@/components/instant/card-deck-simulator-tool'
+import { CardSleeveSizeChartTool } from '@/components/instant/card-sleeve-size-chart-tool'
 import { CashFlowForecastTool } from '@/components/instant/cash-flow-forecast-tool'
 import { CashRunwayTool } from '@/components/instant/cash-runway-tool'
 import { CharCodeConvertTool } from '@/components/instant/char-code-convert-tool'
@@ -769,6 +770,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'car-timing-belt-schedule': CarTimingBeltScheduleTool,
   'car-tire-size-upgrade': CarTireSizeUpgradeTool,
   'card-deck-simulator': CardDeckSimulatorTool,
+  'card-sleeve-size-chart': CardSleeveSizeChartTool,
   'cash-flow-forecast': CashFlowForecastTool,
   'cash-runway': CashRunwayTool,
   'char-code-convert': CharCodeConvertTool,
