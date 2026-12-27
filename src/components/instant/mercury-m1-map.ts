@@ -38,6 +38,7 @@ import { CaffeineHalfLifeTool } from '@/components/instant/caffeine-half-life-to
 import { CamelCaseConvertTool } from '@/components/instant/camel-case-convert-tool'
 import { CardDeckSimulatorTool } from '@/components/instant/card-deck-simulator-tool'
 import { CashRunwayTool } from '@/components/instant/cash-runway-tool'
+import { CharCodeConvertTool } from '@/components/instant/char-code-convert-tool'
 import { CharSwapperTool } from '@/components/instant/char-swapper-tool'
 import { CharsetCounterTool } from '@/components/instant/charset-counter-tool'
 import { ChoreChartTool } from '@/components/instant/chore-chart-tool'
@@ -501,6 +502,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'camel-case-convert': CamelCaseConvertTool,
   'card-deck-simulator': CardDeckSimulatorTool,
   'cash-runway': CashRunwayTool,
+  'char-code-convert': CharCodeConvertTool,
   'char-swapper': CharSwapperTool,
   'charset-counter': CharsetCounterTool,
   'chore-chart': ChoreChartTool,
