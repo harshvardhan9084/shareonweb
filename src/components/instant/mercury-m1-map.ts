@@ -286,6 +286,7 @@ import { TextWidthCounterTool } from '@/components/instant/text-width-counter-to
 import { TextWrapTool } from '@/components/instant/text-wrap-tool'
 import { TileCalcTool } from '@/components/instant/tile-calc-tool'
 import { TimelapseIntervalTool } from '@/components/instant/timelapse-interval-tool'
+import { TimesheetCalcTool } from '@/components/instant/timesheet-calc-tool'
 import { TimestampToDateTool } from '@/components/instant/timestamp-to-date-tool'
 import { TipCalculatorTool } from '@/components/instant/tip-calculator-tool'
 import { TitleCaseTool } from '@/components/instant/title-case-tool'
@@ -629,6 +630,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-wrap': TextWrapTool,
   'tile-calc': TileCalcTool,
   'timelapse-interval': TimelapseIntervalTool,
+  'timesheet-calc': TimesheetCalcTool,
   'timestamp-to-date': TimestampToDateTool,
   'tip-calculator': TipCalculatorTool,
   'title-case': TitleCaseTool,
