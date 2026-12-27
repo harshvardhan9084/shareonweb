@@ -134,6 +134,7 @@ import { ImageWatermarkTool } from '@/components/instant/image-watermark-tool'
 import { InflationCalcTool } from '@/components/instant/inflation-calc-tool'
 import { IniParserTool } from '@/components/instant/ini-parser-tool'
 import { IntervalTrainerTool } from '@/components/instant/interval-trainer-tool'
+import { InvisibleCharsRevealTool } from '@/components/instant/invisible-chars-reveal-tool'
 import { InvoiceMakerTool } from '@/components/instant/invoice-maker-tool'
 import { IpExtractorTool } from '@/components/instant/ip-extractor-tool'
 import { IpToBinaryTool } from '@/components/instant/ip-to-binary-tool'
@@ -539,6 +540,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'inflation-calc': InflationCalcTool,
   'ini-parser': IniParserTool,
   'interval-trainer': IntervalTrainerTool,
+  'invisible-chars-reveal': InvisibleCharsRevealTool,
   'invoice-maker': InvoiceMakerTool,
   'ip-extractor': IpExtractorTool,
   'ip-to-binary': IpToBinaryTool,
