@@ -879,6 +879,7 @@ import { SsnPhonePiiScrubberTool } from '@/components/instant/ssn-phone-pii-scru
 import { StampPerforationCounterTool } from '@/components/instant/stamp-perforation-counter-tool'
 import { StandupNotesTool } from '@/components/instant/standup-notes-tool'
 import { StarterBoltPatternTool } from '@/components/instant/starter-bolt-pattern-tool'
+import { SteganographyEmbedExtractTool } from '@/components/instant/steganography-embed-extract-tool'
 import { StereoFieldAnalyzerTool } from '@/components/instant/stereo-field-analyzer-tool'
 import { StereoTestTool } from '@/components/instant/stereo-test-tool'
 import { StickerMakerTool } from '@/components/instant/sticker-maker-tool'
@@ -1961,6 +1962,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'stamp-perforation-counter': StampPerforationCounterTool,
   'standup-notes': StandupNotesTool,
   'starter-bolt-pattern': StarterBoltPatternTool,
+  'steganography-embed-extract': SteganographyEmbedExtractTool,
   'stereo-field-analyzer': StereoFieldAnalyzerTool,
   'stereo-test': StereoTestTool,
   'sticker-maker': StickerMakerTool,
