@@ -590,6 +590,7 @@ import { RomanNumeralExamConverterTool } from '@/components/instant/roman-numera
 import { RoomDimensionPlannerTool } from '@/components/instant/room-dimension-planner-tool'
 import { Rot13Tool } from '@/components/instant/rot13-tool'
 import { RotateImageTool } from '@/components/instant/rotate-image-tool'
+import { RouteProfileElevationTool } from '@/components/instant/route-profile-elevation-tool'
 import { RsvpTrackerTool } from '@/components/instant/rsvp-tracker-tool'
 import { RubberStampGeneratorTool } from '@/components/instant/rubber-stamp-generator-tool'
 import { RulebookPointSpotterTool } from '@/components/instant/rulebook-point-spotter-tool'
@@ -1383,6 +1384,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'room-dimension-planner': RoomDimensionPlannerTool,
   'rot13': Rot13Tool,
   'rotate-image': RotateImageTool,
+  'route-profile-elevation': RouteProfileElevationTool,
   'rsvp-tracker': RsvpTrackerTool,
   'rubber-stamp-generator': RubberStampGeneratorTool,
   'rulebook-point-spotter': RulebookPointSpotterTool,
