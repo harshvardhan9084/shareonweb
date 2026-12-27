@@ -224,6 +224,7 @@ import { PdfSplitEveryNTool } from '@/components/instant/pdf-split-every-n-tool'
 import { PdfStampImageTool } from '@/components/instant/pdf-stamp-image-tool'
 import { PdfWatermarkTextTool } from '@/components/instant/pdf-watermark-text-tool'
 import { PemInspectorTool } from '@/components/instant/pem-inspector-tool'
+import { PercentageCalcTool } from '@/components/instant/percentage-calc-tool'
 import { PhoneExtractorTool } from '@/components/instant/phone-extractor-tool'
 import { PinGeneratorTool } from '@/components/instant/pin-generator-tool'
 import { PixelArtScalerTool } from '@/components/instant/pixel-art-scaler-tool'
@@ -616,6 +617,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-stamp-image': PdfStampImageTool,
   'pdf-watermark-text': PdfWatermarkTextTool,
   'pem-inspector': PemInspectorTool,
+  'percentage-calc': PercentageCalcTool,
   'phone-extractor': PhoneExtractorTool,
   'pin-generator': PinGeneratorTool,
   'pixel-art-scaler': PixelArtScalerTool,
