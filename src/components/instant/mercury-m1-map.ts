@@ -184,6 +184,7 @@ import { MileageCalcTool } from '@/components/instant/mileage-calc-tool'
 import { MiniatureScaleConverterTool } from '@/components/instant/miniature-scale-converter-tool'
 import { MnemonicsMakerTool } from '@/components/instant/mnemonics-maker-tool'
 import { MorseAudioTool } from '@/components/instant/morse-audio-tool'
+import { MorseCodeTool } from '@/components/instant/morse-code-tool'
 import { MosaicPhotoGridTool } from '@/components/instant/mosaic-photo-grid-tool'
 import { NGramExtractTool } from '@/components/instant/n-gram-extract-tool'
 import { NeumorphismGenTool } from '@/components/instant/neumorphism-gen-tool'
@@ -581,6 +582,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'miniature-scale-converter': MiniatureScaleConverterTool,
   'mnemonics-maker': MnemonicsMakerTool,
   'morse-audio': MorseAudioTool,
+  'morse-code': MorseCodeTool,
   'mosaic-photo-grid': MosaicPhotoGridTool,
   'n-gram-extract': NGramExtractTool,
   'neumorphism-gen': NeumorphismGenTool,
