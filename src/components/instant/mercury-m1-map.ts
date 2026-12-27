@@ -222,6 +222,7 @@ import { FlashcardReviewQueueTool } from '@/components/instant/flashcard-review-
 import { FlashcardsMakerTool } from '@/components/instant/flashcards-maker-tool'
 import { FleschScoreTool } from '@/components/instant/flesch-score-tool'
 import { FlipImageTool } from '@/components/instant/flip-image-tool'
+import { FontPairScorerTool } from '@/components/instant/font-pair-scorer-tool'
 import { FontViewerTool } from '@/components/instant/font-viewer-tool'
 import { FormulaUnitConverterTool } from '@/components/instant/formula-unit-converter-tool'
 import { FpsCompareTool } from '@/components/instant/fps-compare-tool'
@@ -916,6 +917,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'flashcards-maker': FlashcardsMakerTool,
   'flesch-score': FleschScoreTool,
   'flip-image': FlipImageTool,
+  'font-pair-scorer': FontPairScorerTool,
   'font-viewer': FontViewerTool,
   'formula-unit-converter': FormulaUnitConverterTool,
   'fps-compare': FpsCompareTool,
