@@ -140,6 +140,7 @@ import { ClothesSizeConvertTool } from '@/components/instant/clothes-size-conver
 import { ClubMemberInterestSurveyTool } from '@/components/instant/club-member-interest-survey-tool'
 import { Code39GeneratorTool } from '@/components/instant/code39-generator-tool'
 import { CoffeeShopShiftSignupTool } from '@/components/instant/coffee-shop-shift-signup-tool'
+import { CoinCollectionValueListTool } from '@/components/instant/coin-collection-value-list-tool'
 import { ColorBlindFilterMatrixTool } from '@/components/instant/color-blind-filter-matrix-tool'
 import { ColorBlindSimulateTool } from '@/components/instant/color-blind-simulate-tool'
 import { ColorGradingLutPreviewTool } from '@/components/instant/color-grading-lut-preview-tool'
@@ -1074,6 +1075,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'club-member-interest-survey': ClubMemberInterestSurveyTool,
   'code39-generator': Code39GeneratorTool,
   'coffee-shop-shift-signup': CoffeeShopShiftSignupTool,
+  'coin-collection-value-list': CoinCollectionValueListTool,
   'color-blind-filter-matrix': ColorBlindFilterMatrixTool,
   'color-blind-simulate': ColorBlindSimulateTool,
   'color-grading-lut-preview': ColorGradingLutPreviewTool,
