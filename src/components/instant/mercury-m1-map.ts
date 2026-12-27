@@ -1040,6 +1040,7 @@ import { VideoMetadataViewTool } from '@/components/instant/video-metadata-view-
 import { VideoMotioBlurTrailTool } from '@/components/instant/video-motio-blur-trail-tool'
 import { VideoNoiseGrainMixerTool } from '@/components/instant/video-noise-grain-mixer-tool'
 import { VideoNoiseReductionMetadataTool } from '@/components/instant/video-noise-reduction-metadata-tool'
+import { VideoPatternLoopDetectTool } from '@/components/instant/video-pattern-loop-detect-tool'
 import { VideoSceneEditMarkerTool } from '@/components/instant/video-scene-edit-marker-tool'
 import { VideoSlowMoRemoverTool } from '@/components/instant/video-slow-mo-remover-tool'
 import { VideoTimelineScriptTool } from '@/components/instant/video-timeline-script-tool'
@@ -2130,6 +2131,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'video-motio-blur-trail': VideoMotioBlurTrailTool,
   'video-noise-grain-mixer': VideoNoiseGrainMixerTool,
   'video-noise-reduction-metadata': VideoNoiseReductionMetadataTool,
+  'video-pattern-loop-detect': VideoPatternLoopDetectTool,
   'video-scene-edit-marker': VideoSceneEditMarkerTool,
   'video-slow-mo-remover': VideoSlowMoRemoverTool,
   'video-timeline-script': VideoTimelineScriptTool,
