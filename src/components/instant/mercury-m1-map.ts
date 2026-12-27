@@ -297,6 +297,7 @@ import { ExpenseRatioCheckerTool } from '@/components/instant/expense-ratio-chec
 import { ExpenseReceiptSplitterTool } from '@/components/instant/expense-receipt-splitter-tool'
 import { ExpenseTrendOutlierDetectorTool } from '@/components/instant/expense-trend-outlier-detector-tool'
 import { ExpiryDateTrackerTool } from '@/components/instant/expiry-date-tracker-tool'
+import { FabricPlyCuttingSimulatorTool } from '@/components/instant/fabric-ply-cutting-simulator-tool'
 import { FabricShrinkageCalcTool } from '@/components/instant/fabric-shrinkage-calc-tool'
 import { FabricYardageEstimatorTool } from '@/components/instant/fabric-yardage-estimator-tool'
 import { FadeInOutTool } from '@/components/instant/fade-in-out-tool'
@@ -1389,6 +1390,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'expense-receipt-splitter': ExpenseReceiptSplitterTool,
   'expense-trend-outlier-detector': ExpenseTrendOutlierDetectorTool,
   'expiry-date-tracker': ExpiryDateTrackerTool,
+  'fabric-ply-cutting-simulator': FabricPlyCuttingSimulatorTool,
   'fabric-shrinkage-calc': FabricShrinkageCalcTool,
   'fabric-yardage-estimator': FabricYardageEstimatorTool,
   'fade-in-out': FadeInOutTool,
