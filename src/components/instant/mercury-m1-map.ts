@@ -626,6 +626,7 @@ import { TransparentPngMakerTool } from '@/components/instant/transparent-png-ma
 import { TravelChecklistTool } from '@/components/instant/travel-checklist-tool'
 import { TsvConverterTool } from '@/components/instant/tsv-converter-tool'
 import { TuningForkTool } from '@/components/instant/tuning-fork-tool'
+import { TurnTrackerWheelTool } from '@/components/instant/turn-tracker-wheel-tool'
 import { TvSizeCompareTool } from '@/components/instant/tv-size-compare-tool'
 import { TweetSplitterTool } from '@/components/instant/tweet-splitter-tool'
 import { TypePairingMatcherTool } from '@/components/instant/type-pairing-matcher-tool'
@@ -1318,6 +1319,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'travel-checklist': TravelChecklistTool,
   'tsv-converter': TsvConverterTool,
   'tuning-fork': TuningForkTool,
+  'turn-tracker-wheel': TurnTrackerWheelTool,
   'tv-size-compare': TvSizeCompareTool,
   'tweet-splitter': TweetSplitterTool,
   'type-pairing-matcher': TypePairingMatcherTool,
