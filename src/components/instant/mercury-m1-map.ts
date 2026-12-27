@@ -121,6 +121,7 @@ import { ButtonStatesDesignerTool } from '@/components/instant/button-states-des
 import { ByteSizeConvertTool } from '@/components/instant/byte-size-convert-tool'
 import { CacCalcTool } from '@/components/instant/cac-calc-tool'
 import { CaesarCipherTool } from '@/components/instant/caesar-cipher-tool'
+import { CafeBeverageCostMatrixTool } from '@/components/instant/cafe-beverage-cost-matrix-tool'
 import { CafeMenuCostMarginTool } from '@/components/instant/cafe-menu-cost-margin-tool'
 import { CafeOrderReceiptGeneratorTool } from '@/components/instant/cafe-order-receipt-generator-tool'
 import { CafePlaylistTempoSorterTool } from '@/components/instant/cafe-playlist-tempo-sorter-tool'
@@ -1322,6 +1323,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'byte-size-convert': ByteSizeConvertTool,
   'cac-calc': CacCalcTool,
   'caesar-cipher': CaesarCipherTool,
+  'cafe-beverage-cost-matrix': CafeBeverageCostMatrixTool,
   'cafe-menu-cost-margin': CafeMenuCostMarginTool,
   'cafe-order-receipt-generator': CafeOrderReceiptGeneratorTool,
   'cafe-playlist-tempo-sorter': CafePlaylistTempoSorterTool,
