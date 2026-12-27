@@ -59,6 +59,7 @@ import { DiceProbabilityTool } from '@/components/instant/dice-probability-tool'
 import { DiceRollerHistoryTool } from '@/components/instant/dice-roller-history-tool'
 import { DilutionCalcTool } from '@/components/instant/dilution-calc-tool'
 import { DividerStyleGenTool } from '@/components/instant/divider-style-gen-tool'
+import { DotenvTemplateTool } from '@/components/instant/dotenv-template-tool'
 import { DtmfGeneratorTool } from '@/components/instant/dtmf-generator-tool'
 import { DurationFormatterTool } from '@/components/instant/duration-formatter-tool'
 import { EanCheckTool } from '@/components/instant/ean-check-tool'
@@ -477,6 +478,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'dice-roller-history': DiceRollerHistoryTool,
   'dilution-calc': DilutionCalcTool,
   'divider-style-gen': DividerStyleGenTool,
+  'dotenv-template': DotenvTemplateTool,
   'dtmf-generator': DtmfGeneratorTool,
   'duration-formatter': DurationFormatterTool,
   'ean-check': EanCheckTool,
