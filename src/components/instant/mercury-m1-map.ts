@@ -392,6 +392,7 @@ import { HarmonyVoiceLeadingAnalyzerTool } from '@/components/instant/harmony-vo
 import { HarvestCrewPayrollTool } from '@/components/instant/harvest-crew-payroll-tool'
 import { HarvestLossCalculatorTool } from '@/components/instant/harvest-loss-calculator-tool'
 import { HashIdentifierTool } from '@/components/instant/hash-identifier-tool'
+import { HashImageFingerprintTool } from '@/components/instant/hash-image-fingerprint-tool'
 import { HashtagExtractorTool } from '@/components/instant/hashtag-extractor-tool'
 import { HeaderNormalizerTool } from '@/components/instant/header-normalizer-tool'
 import { HearingRangeTestTool } from '@/components/instant/hearing-range-test-tool'
@@ -1477,6 +1478,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'harvest-crew-payroll': HarvestCrewPayrollTool,
   'harvest-loss-calculator': HarvestLossCalculatorTool,
   'hash-identifier': HashIdentifierTool,
+  'hash-image-fingerprint': HashImageFingerprintTool,
   'hashtag-extractor': HashtagExtractorTool,
   'header-normalizer': HeaderNormalizerTool,
   'hearing-range-test': HearingRangeTestTool,
