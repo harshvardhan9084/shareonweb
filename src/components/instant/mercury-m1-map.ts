@@ -513,6 +513,7 @@ import { InventoryRollAllocatorTool } from '@/components/instant/inventory-roll-
 import { InvisibleCharsRevealTool } from '@/components/instant/invisible-chars-reveal-tool'
 import { InvoiceDueDateTrackerTool } from '@/components/instant/invoice-due-date-tracker-tool'
 import { InvoiceMakerTool } from '@/components/instant/invoice-maker-tool'
+import { InvoicePaymentReminderSchedulerTool } from '@/components/instant/invoice-payment-reminder-scheduler-tool'
 import { IpExtractorTool } from '@/components/instant/ip-extractor-tool'
 import { IpToBinaryTool } from '@/components/instant/ip-to-binary-tool'
 import { IronTemperatureChartTool } from '@/components/instant/iron-temperature-chart-tool'
@@ -1700,6 +1701,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'invisible-chars-reveal': InvisibleCharsRevealTool,
   'invoice-due-date-tracker': InvoiceDueDateTrackerTool,
   'invoice-maker': InvoiceMakerTool,
+  'invoice-payment-reminder-scheduler': InvoicePaymentReminderSchedulerTool,
   'ip-extractor': IpExtractorTool,
   'ip-to-binary': IpToBinaryTool,
   'iron-temperature-chart': IronTemperatureChartTool,
