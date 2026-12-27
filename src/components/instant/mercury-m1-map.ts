@@ -581,6 +581,7 @@ import { MosaicPhotoGridTool } from '@/components/instant/mosaic-photo-grid-tool
 import { MovingChecklistTool } from '@/components/instant/moving-checklist-tool'
 import { MovingTruckPackingListTool } from '@/components/instant/moving-truck-packing-list-tool'
 import { Mp3TagsViewTool } from '@/components/instant/mp3-tags-view-tool'
+import { MultimeterReadingAnalyzerTool } from '@/components/instant/multimeter-reading-analyzer-tool'
 import { MultimeterReadingDecoderTool } from '@/components/instant/multimeter-reading-decoder-tool'
 import { MutualExclusionCheckerTool } from '@/components/instant/mutual-exclusion-checker-tool'
 import { NGramExtractTool } from '@/components/instant/n-gram-extract-tool'
@@ -1702,6 +1703,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'moving-checklist': MovingChecklistTool,
   'moving-truck-packing-list': MovingTruckPackingListTool,
   'mp3-tags-view': Mp3TagsViewTool,
+  'multimeter-reading-analyzer': MultimeterReadingAnalyzerTool,
   'multimeter-reading-decoder': MultimeterReadingDecoderTool,
   'mutual-exclusion-checker': MutualExclusionCheckerTool,
   'n-gram-extract': NGramExtractTool,
