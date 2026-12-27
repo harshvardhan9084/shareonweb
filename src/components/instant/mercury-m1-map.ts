@@ -201,6 +201,7 @@ import { InvisibleCharsRevealTool } from '@/components/instant/invisible-chars-r
 import { InvoiceMakerTool } from '@/components/instant/invoice-maker-tool'
 import { IpExtractorTool } from '@/components/instant/ip-extractor-tool'
 import { IpToBinaryTool } from '@/components/instant/ip-to-binary-tool'
+import { IrrigationSchedulePlannerTool } from '@/components/instant/irrigation-schedule-planner-tool'
 import { IsbnCheckTool } from '@/components/instant/isbn-check-tool'
 import { JpegQualityTuneTool } from '@/components/instant/jpeg-quality-tune-tool'
 import { JsonDiffKeysTool } from '@/components/instant/json-diff-keys-tool'
@@ -689,6 +690,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'invoice-maker': InvoiceMakerTool,
   'ip-extractor': IpExtractorTool,
   'ip-to-binary': IpToBinaryTool,
+  'irrigation-schedule-planner': IrrigationSchedulePlannerTool,
   'isbn-check': IsbnCheckTool,
   'jpeg-quality-tune': JpegQualityTuneTool,
   'json-diff-keys': JsonDiffKeysTool,
