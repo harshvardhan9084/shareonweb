@@ -613,6 +613,7 @@ import { PdfPageSizeInfoTool } from '@/components/instant/pdf-page-size-info-too
 import { PdfPageSizePickerTool } from '@/components/instant/pdf-page-size-picker-tool'
 import { PdfPageSizeUniformerTool } from '@/components/instant/pdf-page-size-uniformer-tool'
 import { PdfPaperTypeGuideTool } from '@/components/instant/pdf-paper-type-guide-tool'
+import { PdfPrintInspectorTool } from '@/components/instant/pdf-print-inspector-tool'
 import { PdfPrintReadyBleedTool } from '@/components/instant/pdf-print-ready-bleed-tool'
 import { PdfScannedOcrSearchTool } from '@/components/instant/pdf-scanned-ocr-search-tool'
 import { PdfSignaturePadTool } from '@/components/instant/pdf-signature-pad-tool'
@@ -1576,6 +1577,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-page-size-picker': PdfPageSizePickerTool,
   'pdf-page-size-uniformer': PdfPageSizeUniformerTool,
   'pdf-paper-type-guide': PdfPaperTypeGuideTool,
+  'pdf-print-inspector': PdfPrintInspectorTool,
   'pdf-print-ready-bleed': PdfPrintReadyBleedTool,
   'pdf-scanned-ocr-search': PdfScannedOcrSearchTool,
   'pdf-signature-pad': PdfSignaturePadTool,
