@@ -14,6 +14,7 @@ import { AquariumCo2BubbleTool } from '@/components/instant/aquarium-co2-bubble-
 import { AquariumFishCompatibilityTool } from '@/components/instant/aquarium-fish-compatibility-tool'
 import { AquariumGallonageTool } from '@/components/instant/aquarium-gallonage-tool'
 import { AquariumLightParTool } from '@/components/instant/aquarium-light-par-tool'
+import { AquariumQuarantineTimerTool } from '@/components/instant/aquarium-quarantine-timer-tool'
 import { AquariumSaltMixTool } from '@/components/instant/aquarium-salt-mix-tool'
 import { AquariumStockLevelTool } from '@/components/instant/aquarium-stock-level-tool'
 import { AquariumSubstrateDepthTool } from '@/components/instant/aquarium-substrate-depth-tool'
@@ -1191,6 +1192,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'aquarium-fish-compatibility': AquariumFishCompatibilityTool,
   'aquarium-gallonage': AquariumGallonageTool,
   'aquarium-light-par': AquariumLightParTool,
+  'aquarium-quarantine-timer': AquariumQuarantineTimerTool,
   'aquarium-salt-mix': AquariumSaltMixTool,
   'aquarium-stock-level': AquariumStockLevelTool,
   'aquarium-substrate-depth': AquariumSubstrateDepthTool,
