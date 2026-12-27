@@ -112,6 +112,7 @@ import { EventRunSheetTool } from '@/components/instant/event-run-sheet-tool'
 import { ExamAnswerSheetScorerTool } from '@/components/instant/exam-answer-sheet-scorer-tool'
 import { ExamCheatSheetGeneratorTool } from '@/components/instant/exam-cheat-sheet-generator-tool'
 import { ExamCountdownTool } from '@/components/instant/exam-countdown-tool'
+import { ExamScoreDistributionPlotTool } from '@/components/instant/exam-score-distribution-plot-tool'
 import { ExifStripTool } from '@/components/instant/exif-strip-tool'
 import { ExifViewerTool } from '@/components/instant/exif-viewer-tool'
 import { FadeInOutTool } from '@/components/instant/fade-in-out-tool'
@@ -613,6 +614,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'exam-answer-sheet-scorer': ExamAnswerSheetScorerTool,
   'exam-cheat-sheet-generator': ExamCheatSheetGeneratorTool,
   'exam-countdown': ExamCountdownTool,
+  'exam-score-distribution-plot': ExamScoreDistributionPlotTool,
   'exif-strip': ExifStripTool,
   'exif-viewer': ExifViewerTool,
   'fade-in-out': FadeInOutTool,
