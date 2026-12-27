@@ -338,6 +338,7 @@ import { HueRotateTool } from '@/components/instant/hue-rotate-tool'
 import { IbanValidatorTool } from '@/components/instant/iban-validator-tool'
 import { IconGridLayoutTool } from '@/components/instant/icon-grid-layout-tool'
 import { IcsViewerTool } from '@/components/instant/ics-viewer-tool'
+import { IframeEmbedGeneratorTool } from '@/components/instant/iframe-embed-generator-tool'
 import { IfscValidatorTool } from '@/components/instant/ifsc-validator-tool'
 import { ImageAutoLevelsTool } from '@/components/instant/image-auto-levels-tool'
 import { ImageBackgroundColorTool } from '@/components/instant/image-background-color-tool'
@@ -1213,6 +1214,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'iban-validator': IbanValidatorTool,
   'icon-grid-layout': IconGridLayoutTool,
   'ics-viewer': IcsViewerTool,
+  'iframe-embed-generator': IframeEmbedGeneratorTool,
   'ifsc-validator': IfscValidatorTool,
   'image-auto-levels': ImageAutoLevelsTool,
   'image-background-color': ImageBackgroundColorTool,
