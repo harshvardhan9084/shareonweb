@@ -93,6 +93,7 @@ import { ImageResizeBatchTool } from '@/components/instant/image-resize-batch-to
 import { ImageRoundedCornersTool } from '@/components/instant/image-rounded-corners-tool'
 import { ImageSharpenTool } from '@/components/instant/image-sharpen-tool'
 import { ImageSoftenBlurTool } from '@/components/instant/image-soften-blur-tool'
+import { ImageThumbnailSetTool } from '@/components/instant/image-thumbnail-set-tool'
 import { ImageTiltShiftTool } from '@/components/instant/image-tilt-shift-tool'
 import { ImageVignetteTool } from '@/components/instant/image-vignette-tool'
 import { InflationCalcTool } from '@/components/instant/inflation-calc-tool'
@@ -416,6 +417,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-rounded-corners': ImageRoundedCornersTool,
   'image-sharpen': ImageSharpenTool,
   'image-soften-blur': ImageSoftenBlurTool,
+  'image-thumbnail-set': ImageThumbnailSetTool,
   'image-tilt-shift': ImageTiltShiftTool,
   'image-vignette': ImageVignetteTool,
   'inflation-calc': InflationCalcTool,
