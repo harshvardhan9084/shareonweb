@@ -800,6 +800,7 @@ import { PodcastIntroOutroBuilderTool } from '@/components/instant/podcast-intro
 import { PodcastMicCheckTool } from '@/components/instant/podcast-mic-check-tool'
 import { PodcastSoundEffectTaggerTool } from '@/components/instant/podcast-sound-effect-tagger-tool'
 import { PodcastTranscriptToTimestampsTool } from '@/components/instant/podcast-transcript-to-timestamps-tool'
+import { PointsDwellMeterTool } from '@/components/instant/points-dwell-meter-tool'
 import { PolaroidFrameTool } from '@/components/instant/polaroid-frame-tool'
 import { PolyhedronNetBuilderTool } from '@/components/instant/polyhedron-net-builder-tool'
 import { PomodoroTimerTool } from '@/components/instant/pomodoro-timer-tool'
@@ -1995,6 +1996,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'podcast-mic-check': PodcastMicCheckTool,
   'podcast-sound-effect-tagger': PodcastSoundEffectTaggerTool,
   'podcast-transcript-to-timestamps': PodcastTranscriptToTimestampsTool,
+  'points-dwell-meter': PointsDwellMeterTool,
   'polaroid-frame': PolaroidFrameTool,
   'polyhedron-net-builder': PolyhedronNetBuilderTool,
   'pomodoro-timer': PomodoroTimerTool,
