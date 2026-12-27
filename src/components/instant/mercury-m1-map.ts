@@ -243,6 +243,7 @@ import { TabSpaceConvertTool } from '@/components/instant/tab-space-convert-tool
 import { TableMarkdownTool } from '@/components/instant/table-markdown-tool'
 import { TailwindPaletteGenTool } from '@/components/instant/tailwind-palette-gen-tool'
 import { TailwindShorthandTool } from '@/components/instant/tailwind-shorthand-tool'
+import { TarViewerTool } from '@/components/instant/tar-viewer-tool'
 import { TempoTapperTool } from '@/components/instant/tempo-tapper-tool'
 import { TextCaseConvertTool } from '@/components/instant/text-case-convert-tool'
 import { TextDedupeLinesTool } from '@/components/instant/text-dedupe-lines-tool'
@@ -551,6 +552,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'table-markdown': TableMarkdownTool,
   'tailwind-palette-gen': TailwindPaletteGenTool,
   'tailwind-shorthand': TailwindShorthandTool,
+  'tar-viewer': TarViewerTool,
   'tempo-tapper': TempoTapperTool,
   'text-case-convert': TextCaseConvertTool,
   'text-dedupe-lines': TextDedupeLinesTool,
