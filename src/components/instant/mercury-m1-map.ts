@@ -11,6 +11,7 @@ import { AsciiTableTool } from '@/components/instant/ascii-table-tool'
 import { AspectCropCalcTool } from '@/components/instant/aspect-crop-calc-tool'
 import { AspectRatioCalcTool } from '@/components/instant/aspect-ratio-calc-tool'
 import { AspectRatioCropGuideTool } from '@/components/instant/aspect-ratio-crop-guide-tool'
+import { AudioTextureSynthTool } from '@/components/instant/audio-texture-synth-tool'
 import { BandwidthConvertTool } from '@/components/instant/bandwidth-convert-tool'
 import { BarcodeGeneratorTool } from '@/components/instant/barcode-generator-tool'
 import { BarcodeSymbologyScanTool } from '@/components/instant/barcode-symbology-scan-tool'
@@ -579,6 +580,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'aspect-crop-calc': AspectCropCalcTool,
   'aspect-ratio-calc': AspectRatioCalcTool,
   'aspect-ratio-crop-guide': AspectRatioCropGuideTool,
+  'audio-texture-synth': AudioTextureSynthTool,
   'bandwidth-convert': BandwidthConvertTool,
   'barcode-generator': BarcodeGeneratorTool,
   'barcode-symbology-scan': BarcodeSymbologyScanTool,
