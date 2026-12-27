@@ -272,6 +272,7 @@ import { FirewoodCalculatorTool } from '@/components/instant/firewood-calculator
 import { FirstAidSaKitTool } from '@/components/instant/first-aid-sa-kit-tool'
 import { FixedWidthToCsvTool } from '@/components/instant/fixed-width-to-csv-tool'
 import { FlashbulbLightingTool } from '@/components/instant/flashbulb-lighting-tool'
+import { FlashcardCsvExporterTool } from '@/components/instant/flashcard-csv-exporter-tool'
 import { FlashcardOptimizerTool } from '@/components/instant/flashcard-optimizer-tool'
 import { FlashcardReviewQueueTool } from '@/components/instant/flashcard-review-queue-tool'
 import { FlashcardReviewSchedulerTool } from '@/components/instant/flashcard-review-scheduler-tool'
@@ -1170,6 +1171,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'first-aid-sa-kit': FirstAidSaKitTool,
   'fixed-width-to-csv': FixedWidthToCsvTool,
   'flashbulb-lighting': FlashbulbLightingTool,
+  'flashcard-csv-exporter': FlashcardCsvExporterTool,
   'flashcard-optimizer': FlashcardOptimizerTool,
   'flashcard-review-queue': FlashcardReviewQueueTool,
   'flashcard-review-scheduler': FlashcardReviewSchedulerTool,
