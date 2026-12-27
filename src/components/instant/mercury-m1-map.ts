@@ -188,6 +188,7 @@ import { PdfPageExtractTool } from '@/components/instant/pdf-page-extract-tool'
 import { PdfPageReorderTool } from '@/components/instant/pdf-page-reorder-tool'
 import { PdfPageRotateTool } from '@/components/instant/pdf-page-rotate-tool'
 import { PdfPageSizeInfoTool } from '@/components/instant/pdf-page-size-info-tool'
+import { PdfSplitEveryNTool } from '@/components/instant/pdf-split-every-n-tool'
 import { PdfStampImageTool } from '@/components/instant/pdf-stamp-image-tool'
 import { PdfWatermarkTextTool } from '@/components/instant/pdf-watermark-text-tool'
 import { PemInspectorTool } from '@/components/instant/pem-inspector-tool'
@@ -543,6 +544,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-page-reorder': PdfPageReorderTool,
   'pdf-page-rotate': PdfPageRotateTool,
   'pdf-page-size-info': PdfPageSizeInfoTool,
+  'pdf-split-every-n': PdfSplitEveryNTool,
   'pdf-stamp-image': PdfStampImageTool,
   'pdf-watermark-text': PdfWatermarkTextTool,
   'pem-inspector': PemInspectorTool,
