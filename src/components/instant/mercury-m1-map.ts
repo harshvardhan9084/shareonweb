@@ -199,6 +199,7 @@ import { OpenGraphGeneratorTool } from '@/components/instant/open-graph-generato
 import { OtpUrlBuilderTool } from '@/components/instant/otp-url-builder-tool'
 import { PaceConverterTool } from '@/components/instant/pace-converter-tool'
 import { PackageJsonCleanerTool } from '@/components/instant/package-json-cleaner-tool'
+import { PackingListTool } from '@/components/instant/packing-list-tool'
 import { PaintAreaTool } from '@/components/instant/paint-area-tool'
 import { PaletteExtractTool } from '@/components/instant/palette-extract-tool'
 import { PalindromeCheckerTool } from '@/components/instant/palindrome-checker-tool'
@@ -593,6 +594,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'otp-url-builder': OtpUrlBuilderTool,
   'pace-converter': PaceConverterTool,
   'package-json-cleaner': PackageJsonCleanerTool,
+  'packing-list': PackingListTool,
   'paint-area': PaintAreaTool,
   'palette-extract': PaletteExtractTool,
   'palindrome-checker': PalindromeCheckerTool,
