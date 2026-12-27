@@ -377,6 +377,7 @@ import { HashIdentifierTool } from '@/components/instant/hash-identifier-tool'
 import { HashtagExtractorTool } from '@/components/instant/hashtag-extractor-tool'
 import { HeaderNormalizerTool } from '@/components/instant/header-normalizer-tool'
 import { HearingRangeTestTool } from '@/components/instant/hearing-range-test-tool'
+import { HeartRateZoneTimerTool } from '@/components/instant/heart-rate-zone-timer-tool'
 import { HemStitchGuideTool } from '@/components/instant/hem-stitch-guide-tool'
 import { HexDumpTool } from '@/components/instant/hex-dump-tool'
 import { HexToRgbTool } from '@/components/instant/hex-to-rgb-tool'
@@ -1394,6 +1395,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'hashtag-extractor': HashtagExtractorTool,
   'header-normalizer': HeaderNormalizerTool,
   'hearing-range-test': HearingRangeTestTool,
+  'heart-rate-zone-timer': HeartRateZoneTimerTool,
   'hem-stitch-guide': HemStitchGuideTool,
   'hex-dump': HexDumpTool,
   'hex-to-rgb': HexToRgbTool,
