@@ -137,6 +137,7 @@ import { ChessFenBuilderTool } from '@/components/instant/chess-fen-builder-tool
 import { ChessOpeningExplorerTool } from '@/components/instant/chess-opening-explorer-tool'
 import { ChildCareHourlyCostCalcTool } from '@/components/instant/child-care-hourly-cost-calc-tool'
 import { ChildTaxCreditEstimatorTool } from '@/components/instant/child-tax-credit-estimator-tool'
+import { ChordVoicingCompressorTool } from '@/components/instant/chord-voicing-compressor-tool'
 import { ChoreChartTool } from '@/components/instant/chore-chart-tool'
 import { ChoreWheelRandomizerTool } from '@/components/instant/chore-wheel-randomizer-tool'
 import { ChurnCalcTool } from '@/components/instant/churn-calc-tool'
@@ -1212,6 +1213,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'chess-opening-explorer': ChessOpeningExplorerTool,
   'child-care-hourly-cost-calc': ChildCareHourlyCostCalcTool,
   'child-tax-credit-estimator': ChildTaxCreditEstimatorTool,
+  'chord-voicing-compressor': ChordVoicingCompressorTool,
   'chore-chart': ChoreChartTool,
   'chore-wheel-randomizer': ChoreWheelRandomizerTool,
   'churn-calc': ChurnCalcTool,
