@@ -1090,6 +1090,7 @@ import { VocalWarmupPatternBuilderTool } from '@/components/instant/vocal-warmup
 import { VoiceoverScriptTimerTool } from '@/components/instant/voiceover-script-timer-tool'
 import { VolunteerRoleRotatorTool } from '@/components/instant/volunteer-role-rotator-tool'
 import { WarrantyTrackerTool } from '@/components/instant/warranty-tracker-tool'
+import { WashingMachineLoadSizeEstimatorTool } from '@/components/instant/washing-machine-load-size-estimator-tool'
 import { WatchlistTrackerTool } from '@/components/instant/watchlist-tracker-tool'
 import { WaterIntakeTool } from '@/components/instant/water-intake-tool'
 import { WavCutterTool } from '@/components/instant/wav-cutter-tool'
@@ -2215,6 +2216,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'voiceover-script-timer': VoiceoverScriptTimerTool,
   'volunteer-role-rotator': VolunteerRoleRotatorTool,
   'warranty-tracker': WarrantyTrackerTool,
+  'washing-machine-load-size-estimator': WashingMachineLoadSizeEstimatorTool,
   'watchlist-tracker': WatchlistTrackerTool,
   'water-intake': WaterIntakeTool,
   'wav-cutter': WavCutterTool,
