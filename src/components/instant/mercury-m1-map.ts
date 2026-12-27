@@ -27,6 +27,7 @@ import { AspectCropCalcTool } from '@/components/instant/aspect-crop-calc-tool'
 import { AspectRatioCalcTool } from '@/components/instant/aspect-ratio-calc-tool'
 import { AspectRatioCropGuideTool } from '@/components/instant/aspect-ratio-crop-guide-tool'
 import { AttendanceTrackerTool } from '@/components/instant/attendance-tracker-tool'
+import { AudioAcousticEchoTunerTool } from '@/components/instant/audio-acoustic-echo-tuner-tool'
 import { AudioBeatSlicerTool } from '@/components/instant/audio-beat-slicer-tool'
 import { AudioClipPacketBuilderTool } from '@/components/instant/audio-clip-packet-builder-tool'
 import { AudioFaderAutomationDrawerTool } from '@/components/instant/audio-fader-automation-drawer-tool'
@@ -1249,6 +1250,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'aspect-ratio-calc': AspectRatioCalcTool,
   'aspect-ratio-crop-guide': AspectRatioCropGuideTool,
   'attendance-tracker': AttendanceTrackerTool,
+  'audio-acoustic-echo-tuner': AudioAcousticEchoTunerTool,
   'audio-beat-slicer': AudioBeatSlicerTool,
   'audio-clip-packet-builder': AudioClipPacketBuilderTool,
   'audio-fader-automation-drawer': AudioFaderAutomationDrawerTool,
