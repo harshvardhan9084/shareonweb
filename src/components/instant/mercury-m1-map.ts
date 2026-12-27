@@ -461,6 +461,7 @@ import { MutualExclusionCheckerTool } from '@/components/instant/mutual-exclusio
 import { NGramExtractTool } from '@/components/instant/n-gram-extract-tool'
 import { NarrationPacingScriptTool } from '@/components/instant/narration-pacing-script-tool'
 import { NeumorphismGenTool } from '@/components/instant/neumorphism-gen-tool'
+import { NewbornFeedTrackingTool } from '@/components/instant/newborn-feed-tracking-tool'
 import { NginxLogParseTool } from '@/components/instant/nginx-log-parse-tool'
 import { NoiseCssGenTool } from '@/components/instant/noise-css-gen-tool'
 import { NoiseTextureMakerTool } from '@/components/instant/noise-texture-maker-tool'
@@ -1297,6 +1298,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'n-gram-extract': NGramExtractTool,
   'narration-pacing-script': NarrationPacingScriptTool,
   'neumorphism-gen': NeumorphismGenTool,
+  'newborn-feed-tracking': NewbornFeedTrackingTool,
   'nginx-log-parse': NginxLogParseTool,
   'noise-css-gen': NoiseCssGenTool,
   'noise-texture-maker': NoiseTextureMakerTool,
