@@ -171,6 +171,7 @@ import { DiscountCalcTool } from '@/components/instant/discount-calc-tool'
 import { DividerStyleGenTool } from '@/components/instant/divider-style-gen-tool'
 import { DotenvTemplateTool } from '@/components/instant/dotenv-template-tool'
 import { DtmfGeneratorTool } from '@/components/instant/dtmf-generator-tool'
+import { DuplicateColorFinderTool } from '@/components/instant/duplicate-color-finder-tool'
 import { DuplicateKeyFinderTool } from '@/components/instant/duplicate-key-finder-tool'
 import { DurationFormatterTool } from '@/components/instant/duration-formatter-tool'
 import { EanCheckTool } from '@/components/instant/ean-check-tool'
@@ -868,6 +869,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'divider-style-gen': DividerStyleGenTool,
   'dotenv-template': DotenvTemplateTool,
   'dtmf-generator': DtmfGeneratorTool,
+  'duplicate-color-finder': DuplicateColorFinderTool,
   'duplicate-key-finder': DuplicateKeyFinderTool,
   'duration-formatter': DurationFormatterTool,
   'ean-check': EanCheckTool,
