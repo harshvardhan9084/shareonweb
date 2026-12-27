@@ -1148,6 +1148,7 @@ import { VcardParserTool } from '@/components/instant/vcard-parser-tool'
 import { VcfViewerTool } from '@/components/instant/vcf-viewer-tool'
 import { VideoColorGradingLiftGammaGainTool } from '@/components/instant/video-color-grading-lift-gamma-gain-tool'
 import { VideoColorSpaceHistogramTool } from '@/components/instant/video-color-space-histogram-tool'
+import { VideoFaceBlurTrackerTool } from '@/components/instant/video-face-blur-tracker-tool'
 import { VideoFrameBlendInterpolatorTool } from '@/components/instant/video-frame-blend-interpolator-tool'
 import { VideoFrameFreezeFrameTool } from '@/components/instant/video-frame-freeze-frame-tool'
 import { VideoFrameGrabEmailTool } from '@/components/instant/video-frame-grab-email-tool'
@@ -2367,6 +2368,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'vcf-viewer': VcfViewerTool,
   'video-color-grading-lift-gamma-gain': VideoColorGradingLiftGammaGainTool,
   'video-color-space-histogram': VideoColorSpaceHistogramTool,
+  'video-face-blur-tracker': VideoFaceBlurTrackerTool,
   'video-frame-blend-interpolator': VideoFrameBlendInterpolatorTool,
   'video-frame-freeze-frame': VideoFrameFreezeFrameTool,
   'video-frame-grab-email': VideoFrameGrabEmailTool,
