@@ -67,6 +67,7 @@ import { HashtagExtractorTool } from '@/components/instant/hashtag-extractor-too
 import { HeaderNormalizerTool } from '@/components/instant/header-normalizer-tool'
 import { HearingRangeTestTool } from '@/components/instant/hearing-range-test-tool'
 import { HexDumpTool } from '@/components/instant/hex-dump-tool'
+import { HistogramViewerTool } from '@/components/instant/histogram-viewer-tool'
 import { HtmlMinifierTool } from '@/components/instant/html-minifier-tool'
 import { HtmlPreviewTool } from '@/components/instant/html-preview-tool'
 import { HtmlTableToCsvTool } from '@/components/instant/html-table-to-csv-tool'
@@ -396,6 +397,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'header-normalizer': HeaderNormalizerTool,
   'hearing-range-test': HearingRangeTestTool,
   'hex-dump': HexDumpTool,
+  'histogram-viewer': HistogramViewerTool,
   'html-minifier': HtmlMinifierTool,
   'html-preview': HtmlPreviewTool,
   'html-table-to-csv': HtmlTableToCsvTool,
