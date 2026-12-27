@@ -844,6 +844,7 @@ import { ToddlerMilestoneBingoTool } from '@/components/instant/toddler-mileston
 import { TomlConverterTool } from '@/components/instant/toml-converter-tool'
 import { ToneGeneratorTool } from '@/components/instant/tone-generator-tool'
 import { TractorWheelSlipCalcTool } from '@/components/instant/tractor-wheel-slip-calc-tool'
+import { TradingCardSleeveFitTool } from '@/components/instant/trading-card-sleeve-fit-tool'
 import { TransistorGainCalculatorTool } from '@/components/instant/transistor-gain-calculator-tool'
 import { TransparentPngMakerTool } from '@/components/instant/transparent-png-maker-tool'
 import { TravelChecklistTool } from '@/components/instant/travel-checklist-tool'
@@ -1775,6 +1776,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'toml-converter': TomlConverterTool,
   'tone-generator': ToneGeneratorTool,
   'tractor-wheel-slip-calc': TractorWheelSlipCalcTool,
+  'trading-card-sleeve-fit': TradingCardSleeveFitTool,
   'transistor-gain-calculator': TransistorGainCalculatorTool,
   'transparent-png-maker': TransparentPngMakerTool,
   'travel-checklist': TravelChecklistTool,
