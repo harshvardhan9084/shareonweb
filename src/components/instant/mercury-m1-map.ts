@@ -41,6 +41,7 @@ import { BaseConvertTool } from '@/components/instant/base-convert-tool'
 import { Base64ValidatorTool } from '@/components/instant/base64-validator-tool'
 import { BathroomShowerSchedulePlannerTool } from '@/components/instant/bathroom-shower-schedule-planner-tool'
 import { BatteryPack18650CalculatorTool } from '@/components/instant/battery-pack-18650-calculator-tool'
+import { BeadingCordLengthConverterTool } from '@/components/instant/beading-cord-length-converter-tool'
 import { BearBagHangTool } from '@/components/instant/bear-bag-hang-tool'
 import { BeautyCoveraConverterTool } from '@/components/instant/beauty-covera-converter-tool'
 import { BeforeAfterJoinerTool } from '@/components/instant/before-after-joiner-tool'
@@ -1199,6 +1200,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'base64-validator': Base64ValidatorTool,
   'bathroom-shower-schedule-planner': BathroomShowerSchedulePlannerTool,
   'battery-pack-18650-calculator': BatteryPack18650CalculatorTool,
+  'beading-cord-length-converter': BeadingCordLengthConverterTool,
   'bear-bag-hang': BearBagHangTool,
   'beauty-covera-converter': BeautyCoveraConverterTool,
   'before-after-joiner': BeforeAfterJoinerTool,
