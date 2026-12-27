@@ -190,6 +190,7 @@ import { ProjectEstimateTool } from '@/components/instant/project-estimate-tool'
 import { ProjectorThrowTool } from '@/components/instant/projector-throw-tool'
 import { QuoteMakerTool } from '@/components/instant/quote-maker-tool'
 import { RadiusGeneratorTool } from '@/components/instant/radius-generator-tool'
+import { RaffleDrawerTool } from '@/components/instant/raffle-drawer-tool'
 import { RdCalcTool } from '@/components/instant/rd-calc-tool'
 import { ReadingListTool } from '@/components/instant/reading-list-tool'
 import { ReadingTimeTool } from '@/components/instant/reading-time-tool'
@@ -501,6 +502,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'projector-throw': ProjectorThrowTool,
   'quote-maker': QuoteMakerTool,
   'radius-generator': RadiusGeneratorTool,
+  'raffle-drawer': RaffleDrawerTool,
   'rd-calc': RdCalcTool,
   'reading-list': ReadingListTool,
   'reading-time': ReadingTimeTool,
