@@ -839,6 +839,7 @@ import { SmartQuotesConvertTool } from '@/components/instant/smart-quotes-conver
 import { SmdCodeDatabaseTool } from '@/components/instant/smd-code-database-tool'
 import { SocialCardTemplateTool } from '@/components/instant/social-card-template-tool'
 import { SoilAmendmentRatioMixerTool } from '@/components/instant/soil-amendment-ratio-mixer-tool'
+import { SolderJointInspectorTool } from '@/components/instant/solder-joint-inspector-tool'
 import { SousVideTempGuideTool } from '@/components/instant/sous-vide-temp-guide-tool'
 import { SpacedRepetitionSchedulerTool } from '@/components/instant/spaced-repetition-scheduler-tool'
 import { SpacingLayoutComposerTool } from '@/components/instant/spacing-layout-composer-tool'
@@ -1893,6 +1894,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'smd-code-database': SmdCodeDatabaseTool,
   'social-card-template': SocialCardTemplateTool,
   'soil-amendment-ratio-mixer': SoilAmendmentRatioMixerTool,
+  'solder-joint-inspector': SolderJointInspectorTool,
   'sous-vide-temp-guide': SousVideTempGuideTool,
   'spaced-repetition-scheduler': SpacedRepetitionSchedulerTool,
   'spacing-layout-composer': SpacingLayoutComposerTool,
