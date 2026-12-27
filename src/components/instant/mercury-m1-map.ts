@@ -44,6 +44,7 @@ import { BlobBgGenTool } from '@/components/instant/blob-bg-gen-tool'
 import { BmrCalcTool } from '@/components/instant/bmr-calc-tool'
 import { BoardGameBoxArtRemixTool } from '@/components/instant/board-game-box-art-remix-tool'
 import { BoardGameIconScavengerTool } from '@/components/instant/board-game-icon-scavenger-tool'
+import { BoardGameInsertMeasureTool } from '@/components/instant/board-game-insert-measure-tool'
 import { BoardGameMapZoomTool } from '@/components/instant/board-game-map-zoom-tool'
 import { BoardGamePawnPathDrawerTool } from '@/components/instant/board-game-pawn-path-drawer-tool'
 import { BoardGameRandomMapGeneratorTool } from '@/components/instant/board-game-random-map-generator-tool'
@@ -726,6 +727,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'bmr-calc': BmrCalcTool,
   'board-game-box-art-remix': BoardGameBoxArtRemixTool,
   'board-game-icon-scavenger': BoardGameIconScavengerTool,
+  'board-game-insert-measure': BoardGameInsertMeasureTool,
   'board-game-map-zoom': BoardGameMapZoomTool,
   'board-game-pawn-path-drawer': BoardGamePawnPathDrawerTool,
   'board-game-random-map-generator': BoardGameRandomMapGeneratorTool,
