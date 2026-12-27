@@ -69,6 +69,7 @@ import { CampsiteOccupancyTool } from '@/components/instant/campsite-occupancy-t
 import { CapacitorChargeDischargePlotTool } from '@/components/instant/capacitor-charge-discharge-plot-tool'
 import { CapacitorMarkingDecoderTool } from '@/components/instant/capacitor-marking-decoder-tool'
 import { CarBatteryGroupSizeTool } from '@/components/instant/car-battery-group-size-tool'
+import { CarOilViscosityGuideTool } from '@/components/instant/car-oil-viscosity-guide-tool'
 import { CardDeckSimulatorTool } from '@/components/instant/card-deck-simulator-tool'
 import { CashFlowForecastTool } from '@/components/instant/cash-flow-forecast-tool'
 import { CashRunwayTool } from '@/components/instant/cash-runway-tool'
@@ -729,6 +730,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'capacitor-charge-discharge-plot': CapacitorChargeDischargePlotTool,
   'capacitor-marking-decoder': CapacitorMarkingDecoderTool,
   'car-battery-group-size': CarBatteryGroupSizeTool,
+  'car-oil-viscosity-guide': CarOilViscosityGuideTool,
   'card-deck-simulator': CardDeckSimulatorTool,
   'cash-flow-forecast': CashFlowForecastTool,
   'cash-runway': CashRunwayTool,
