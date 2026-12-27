@@ -552,6 +552,7 @@ import { PdfPageDeleteTool } from '@/components/instant/pdf-page-delete-tool'
 import { PdfPageExtractTool } from '@/components/instant/pdf-page-extract-tool'
 import { PdfPageLabelsTool } from '@/components/instant/pdf-page-labels-tool'
 import { PdfPageNumberStamperTool } from '@/components/instant/pdf-page-number-stamper-tool'
+import { PdfPagePairerTool } from '@/components/instant/pdf-page-pairer-tool'
 import { PdfPageReorderTool } from '@/components/instant/pdf-page-reorder-tool'
 import { PdfPageRotateTool } from '@/components/instant/pdf-page-rotate-tool'
 import { PdfPageSizeInfoTool } from '@/components/instant/pdf-page-size-info-tool'
@@ -1440,6 +1441,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-page-extract': PdfPageExtractTool,
   'pdf-page-labels': PdfPageLabelsTool,
   'pdf-page-number-stamper': PdfPageNumberStamperTool,
+  'pdf-page-pairer': PdfPagePairerTool,
   'pdf-page-reorder': PdfPageReorderTool,
   'pdf-page-rotate': PdfPageRotateTool,
   'pdf-page-size-info': PdfPageSizeInfoTool,
