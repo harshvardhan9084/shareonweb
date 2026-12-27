@@ -51,6 +51,7 @@ import { ButtonStatesDesignerTool } from '@/components/instant/button-states-des
 import { ByteSizeConvertTool } from '@/components/instant/byte-size-convert-tool'
 import { CacCalcTool } from '@/components/instant/cac-calc-tool'
 import { CaesarCipherTool } from '@/components/instant/caesar-cipher-tool'
+import { CafePlaylistTempoSorterTool } from '@/components/instant/cafe-playlist-tempo-sorter-tool'
 import { CaffeineHalfLifeTool } from '@/components/instant/caffeine-half-life-tool'
 import { CamelCaseConvertTool } from '@/components/instant/camel-case-convert-tool'
 import { CampMenuPlannerTool } from '@/components/instant/camp-menu-planner-tool'
@@ -679,6 +680,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'byte-size-convert': ByteSizeConvertTool,
   'cac-calc': CacCalcTool,
   'caesar-cipher': CaesarCipherTool,
+  'cafe-playlist-tempo-sorter': CafePlaylistTempoSorterTool,
   'caffeine-half-life': CaffeineHalfLifeTool,
   'camel-case-convert': CamelCaseConvertTool,
   'camp-menu-planner': CampMenuPlannerTool,
