@@ -272,6 +272,7 @@ import { TailwindShorthandTool } from '@/components/instant/tailwind-shorthand-t
 import { TarViewerTool } from '@/components/instant/tar-viewer-tool'
 import { TempoTapperTool } from '@/components/instant/tempo-tapper-tool'
 import { TextCaseConvertTool } from '@/components/instant/text-case-convert-tool'
+import { TextCleanerTool } from '@/components/instant/text-cleaner-tool'
 import { TextDedupeLinesTool } from '@/components/instant/text-dedupe-lines-tool'
 import { TextEncodingViewerTool } from '@/components/instant/text-encoding-viewer-tool'
 import { TextEntropyTool } from '@/components/instant/text-entropy-tool'
@@ -621,6 +622,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tar-viewer': TarViewerTool,
   'tempo-tapper': TempoTapperTool,
   'text-case-convert': TextCaseConvertTool,
+  'text-cleaner': TextCleanerTool,
   'text-dedupe-lines': TextDedupeLinesTool,
   'text-encoding-viewer': TextEncodingViewerTool,
   'text-entropy': TextEntropyTool,
