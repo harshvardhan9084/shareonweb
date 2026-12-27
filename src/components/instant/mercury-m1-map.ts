@@ -588,6 +588,7 @@ import { PdfBarcodeStickerizerTool } from '@/components/instant/pdf-barcode-stic
 import { PdfBookletTool } from '@/components/instant/pdf-booklet-tool'
 import { PdfComicPanelCropTool } from '@/components/instant/pdf-comic-panel-crop-tool'
 import { PdfCropMarginsTool } from '@/components/instant/pdf-crop-margins-tool'
+import { PdfDuplicatePageDetectorTool } from '@/components/instant/pdf-duplicate-page-detector-tool'
 import { PdfFlattenFormsTool } from '@/components/instant/pdf-flatten-forms-tool'
 import { PdfFontSizeScannerTool } from '@/components/instant/pdf-font-size-scanner-tool'
 import { PdfFormFillerTool } from '@/components/instant/pdf-form-filler-tool'
@@ -1548,6 +1549,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-booklet': PdfBookletTool,
   'pdf-comic-panel-crop': PdfComicPanelCropTool,
   'pdf-crop-margins': PdfCropMarginsTool,
+  'pdf-duplicate-page-detector': PdfDuplicatePageDetectorTool,
   'pdf-flatten-forms': PdfFlattenFormsTool,
   'pdf-font-size-scanner': PdfFontSizeScannerTool,
   'pdf-form-filler': PdfFormFillerTool,
