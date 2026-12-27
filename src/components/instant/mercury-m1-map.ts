@@ -777,6 +777,7 @@ import { ShadeGeneratorTool } from '@/components/instant/shade-generator-tool'
 import { ShadowGeneratorTool } from '@/components/instant/shadow-generator-tool'
 import { SharedGroceryReceiptSplitterTool } from '@/components/instant/shared-grocery-receipt-splitter-tool'
 import { SharedGroceryTallyTool } from '@/components/instant/shared-grocery-tally-tool'
+import { SharedMailboxLabelMakerTool } from '@/components/instant/shared-mailbox-label-maker-tool'
 import { ShoeSizeConvertTool } from '@/components/instant/shoe-size-convert-tool'
 import { Shutter180Tool } from '@/components/instant/shutter-180-tool'
 import { SilenceTrimmerTool } from '@/components/instant/silence-trimmer-tool'
@@ -1775,6 +1776,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'shadow-generator': ShadowGeneratorTool,
   'shared-grocery-receipt-splitter': SharedGroceryReceiptSplitterTool,
   'shared-grocery-tally': SharedGroceryTallyTool,
+  'shared-mailbox-label-maker': SharedMailboxLabelMakerTool,
   'shoe-size-convert': ShoeSizeConvertTool,
   'shutter-180': Shutter180Tool,
   'silence-trimmer': SilenceTrimmerTool,
