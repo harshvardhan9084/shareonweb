@@ -736,6 +736,7 @@ import { PdfTextSearchHighlighterTool } from '@/components/instant/pdf-text-sear
 import { PdfThumbnailGridTool } from '@/components/instant/pdf-thumbnail-grid-tool'
 import { PdfTileBleedCheckerTool } from '@/components/instant/pdf-tile-bleed-checker-tool'
 import { PdfWatermarkTextTool } from '@/components/instant/pdf-watermark-text-tool'
+import { PdfWordFrequencyTool } from '@/components/instant/pdf-word-frequency-tool'
 import { PdfZoomPanReaderTool } from '@/components/instant/pdf-zoom-pan-reader-tool'
 import { Pdf417BarcodeGeneratorTool } from '@/components/instant/pdf417-barcode-generator-tool'
 import { PemInspectorTool } from '@/components/instant/pem-inspector-tool'
@@ -1901,6 +1902,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-thumbnail-grid': PdfThumbnailGridTool,
   'pdf-tile-bleed-checker': PdfTileBleedCheckerTool,
   'pdf-watermark-text': PdfWatermarkTextTool,
+  'pdf-word-frequency': PdfWordFrequencyTool,
   'pdf-zoom-pan-reader': PdfZoomPanReaderTool,
   'pdf417-barcode-generator': Pdf417BarcodeGeneratorTool,
   'pem-inspector': PemInspectorTool,
