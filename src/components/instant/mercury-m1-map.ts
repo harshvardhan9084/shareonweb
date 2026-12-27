@@ -378,6 +378,7 @@ import { NoiseTextureMakerTool } from '@/components/instant/noise-texture-maker-
 import { NoteFrequencyTool } from '@/components/instant/note-frequency-tool'
 import { NumberExtractorTool } from '@/components/instant/number-extractor-tool'
 import { NumberWordsTool } from '@/components/instant/number-words-tool'
+import { NurseOvertimeHoursTrackerTool } from '@/components/instant/nurse-overtime-hours-tracker-tool'
 import { NursingAcuityPatientLoadCalcTool } from '@/components/instant/nursing-acuity-patient-load-calc-tool'
 import { NursingShiftPayBreakdownTool } from '@/components/instant/nursing-shift-pay-breakdown-tool'
 import { NursingUnitCensusTrackerTool } from '@/components/instant/nursing-unit-census-tracker-tool'
@@ -1046,6 +1047,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'note-frequency': NoteFrequencyTool,
   'number-extractor': NumberExtractorTool,
   'number-words': NumberWordsTool,
+  'nurse-overtime-hours-tracker': NurseOvertimeHoursTrackerTool,
   'nursing-acuity-patient-load-calc': NursingAcuityPatientLoadCalcTool,
   'nursing-shift-pay-breakdown': NursingShiftPayBreakdownTool,
   'nursing-unit-census-tracker': NursingUnitCensusTrackerTool,
