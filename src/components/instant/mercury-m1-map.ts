@@ -713,6 +713,7 @@ import { PlantingDepthGuideTool } from '@/components/instant/planting-depth-guid
 import { PleatFoldMathTool } from '@/components/instant/pleat-fold-math-tool'
 import { PngChunkViewerTool } from '@/components/instant/png-chunk-viewer-tool'
 import { PoMakerTool } from '@/components/instant/po-maker-tool'
+import { PodcastAudienceSizeEstimatorTool } from '@/components/instant/podcast-audience-size-estimator-tool'
 import { PodcastChapterMarkerTool } from '@/components/instant/podcast-chapter-marker-tool'
 import { PolaroidFrameTool } from '@/components/instant/polaroid-frame-tool'
 import { PolyhedronNetBuilderTool } from '@/components/instant/polyhedron-net-builder-tool'
@@ -1770,6 +1771,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pleat-fold-math': PleatFoldMathTool,
   'png-chunk-viewer': PngChunkViewerTool,
   'po-maker': PoMakerTool,
+  'podcast-audience-size-estimator': PodcastAudienceSizeEstimatorTool,
   'podcast-chapter-marker': PodcastChapterMarkerTool,
   'polaroid-frame': PolaroidFrameTool,
   'polyhedron-net-builder': PolyhedronNetBuilderTool,
