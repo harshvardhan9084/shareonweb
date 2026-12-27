@@ -10,6 +10,7 @@ import { AgeCalcTool } from '@/components/instant/age-calc-tool'
 import { AllowanceLedgerTool } from '@/components/instant/allowance-ledger-tool'
 import { AngularScalperTool } from '@/components/instant/angular-scalper-tool'
 import { AnkiToSpacedCsvTool } from '@/components/instant/anki-to-spaced-csv-tool'
+import { AquariumLightParTool } from '@/components/instant/aquarium-light-par-tool'
 import { AquariumSubstrateDepthTool } from '@/components/instant/aquarium-substrate-depth-tool'
 import { ArraySamplerTool } from '@/components/instant/array-sampler-tool'
 import { AsciiImageTool } from '@/components/instant/ascii-image-tool'
@@ -1181,6 +1182,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'allowance-ledger': AllowanceLedgerTool,
   'angular-scalper': AngularScalperTool,
   'anki-to-spaced-csv': AnkiToSpacedCsvTool,
+  'aquarium-light-par': AquariumLightParTool,
   'aquarium-substrate-depth': AquariumSubstrateDepthTool,
   'array-sampler': ArraySamplerTool,
   'ascii-image': AsciiImageTool,
