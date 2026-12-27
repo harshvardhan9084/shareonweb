@@ -456,6 +456,7 @@ import { SleepCycleCalcTool } from '@/components/instant/sleep-cycle-calc-tool'
 import { SlugifyTool } from '@/components/instant/slugify-tool'
 import { SmartQuotesConvertTool } from '@/components/instant/smart-quotes-convert-tool'
 import { SocialCardTemplateTool } from '@/components/instant/social-card-template-tool'
+import { SpacingLayoutComposerTool } from '@/components/instant/spacing-layout-composer-tool'
 import { SpacingScaleGenTool } from '@/components/instant/spacing-scale-gen-tool'
 import { SpectrogramViewTool } from '@/components/instant/spectrogram-view-tool'
 import { SpellCheckerCommonTool } from '@/components/instant/spell-checker-common-tool'
@@ -1060,6 +1061,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'slugify': SlugifyTool,
   'smart-quotes-convert': SmartQuotesConvertTool,
   'social-card-template': SocialCardTemplateTool,
+  'spacing-layout-composer': SpacingLayoutComposerTool,
   'spacing-scale-gen': SpacingScaleGenTool,
   'spectrogram-view': SpectrogramViewTool,
   'spell-checker-common': SpellCheckerCommonTool,
