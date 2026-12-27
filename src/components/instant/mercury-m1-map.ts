@@ -438,6 +438,7 @@ import { ImageFormatConvertTool } from '@/components/instant/image-format-conver
 import { ImageHistogramMatchingTool } from '@/components/instant/image-histogram-matching-tool'
 import { ImageInvertTool } from '@/components/instant/image-invert-tool'
 import { ImagePadSquareTool } from '@/components/instant/image-pad-square-tool'
+import { ImagePaletteAssistantTool } from '@/components/instant/image-palette-assistant-tool'
 import { ImagePixelArtCreatorTool } from '@/components/instant/image-pixel-art-creator-tool'
 import { ImageQuoteCardTool } from '@/components/instant/image-quote-card-tool'
 import { ImageResizeBatchTool } from '@/components/instant/image-resize-batch-tool'
@@ -1521,6 +1522,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-histogram-matching': ImageHistogramMatchingTool,
   'image-invert': ImageInvertTool,
   'image-pad-square': ImagePadSquareTool,
+  'image-palette-assistant': ImagePaletteAssistantTool,
   'image-pixel-art-creator': ImagePixelArtCreatorTool,
   'image-quote-card': ImageQuoteCardTool,
   'image-resize-batch': ImageResizeBatchTool,
