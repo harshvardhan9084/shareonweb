@@ -97,6 +97,7 @@ import { ImageSoftenBlurTool } from '@/components/instant/image-soften-blur-tool
 import { ImageThumbnailSetTool } from '@/components/instant/image-thumbnail-set-tool'
 import { ImageTiltShiftTool } from '@/components/instant/image-tilt-shift-tool'
 import { ImageVignetteTool } from '@/components/instant/image-vignette-tool'
+import { ImageWatermarkTool } from '@/components/instant/image-watermark-tool'
 import { InflationCalcTool } from '@/components/instant/inflation-calc-tool'
 import { IniParserTool } from '@/components/instant/ini-parser-tool'
 import { IntervalTrainerTool } from '@/components/instant/interval-trainer-tool'
@@ -425,6 +426,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-thumbnail-set': ImageThumbnailSetTool,
   'image-tilt-shift': ImageTiltShiftTool,
   'image-vignette': ImageVignetteTool,
+  'image-watermark': ImageWatermarkTool,
   'inflation-calc': InflationCalcTool,
   'ini-parser': IniParserTool,
   'interval-trainer': IntervalTrainerTool,
