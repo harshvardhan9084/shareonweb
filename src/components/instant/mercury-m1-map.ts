@@ -684,6 +684,7 @@ import { StlViewerTool } from '@/components/instant/stl-viewer-tool'
 import { StreamAlertSoundBuilderTool } from '@/components/instant/stream-alert-sound-builder-tool'
 import { StreamBitCurrencyEstimatorTool } from '@/components/instant/stream-bit-currency-estimator-tool'
 import { StreamBrbTimerCardTool } from '@/components/instant/stream-brb-timer-card-tool'
+import { StreamCallFaderTool } from '@/components/instant/stream-call-fader-tool'
 import { StreamChatWordCloudTool } from '@/components/instant/stream-chat-word-cloud-tool'
 import { StreamCommandCheatSheetTool } from '@/components/instant/stream-command-cheat-sheet-tool'
 import { StreamGoalProgressCardTool } from '@/components/instant/stream-goal-progress-card-tool'
@@ -1522,6 +1523,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'stream-alert-sound-builder': StreamAlertSoundBuilderTool,
   'stream-bit-currency-estimator': StreamBitCurrencyEstimatorTool,
   'stream-brb-timer-card': StreamBrbTimerCardTool,
+  'stream-call-fader': StreamCallFaderTool,
   'stream-chat-word-cloud': StreamChatWordCloudTool,
   'stream-command-cheat-sheet': StreamCommandCheatSheetTool,
   'stream-goal-progress-card': StreamGoalProgressCardTool,
