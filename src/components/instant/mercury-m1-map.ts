@@ -472,6 +472,7 @@ import { Mp3TagsViewTool } from '@/components/instant/mp3-tags-view-tool'
 import { MutualExclusionCheckerTool } from '@/components/instant/mutual-exclusion-checker-tool'
 import { NGramExtractTool } from '@/components/instant/n-gram-extract-tool'
 import { NarrationPacingScriptTool } from '@/components/instant/narration-pacing-script-tool'
+import { NatoTextReaderTool } from '@/components/instant/nato-text-reader-tool'
 import { NeumorphismGenTool } from '@/components/instant/neumorphism-gen-tool'
 import { NewbornFeedTrackingTool } from '@/components/instant/newborn-feed-tracking-tool'
 import { NginxLogParseTool } from '@/components/instant/nginx-log-parse-tool'
@@ -1346,6 +1347,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'mutual-exclusion-checker': MutualExclusionCheckerTool,
   'n-gram-extract': NGramExtractTool,
   'narration-pacing-script': NarrationPacingScriptTool,
+  'nato-text-reader': NatoTextReaderTool,
   'neumorphism-gen': NeumorphismGenTool,
   'newborn-feed-tracking': NewbornFeedTrackingTool,
   'nginx-log-parse': NginxLogParseTool,
