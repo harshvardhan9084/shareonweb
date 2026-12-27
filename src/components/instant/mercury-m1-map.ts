@@ -183,6 +183,7 @@ import { PolaroidFrameTool } from '@/components/instant/polaroid-frame-tool'
 import { PolyhedronNetBuilderTool } from '@/components/instant/polyhedron-net-builder-tool'
 import { PomodoroTimerTool } from '@/components/instant/pomodoro-timer-tool'
 import { PowerCalcTool } from '@/components/instant/power-calc-tool'
+import { PregnancyDueTool } from '@/components/instant/pregnancy-due-tool'
 import { PrintDpiTool } from '@/components/instant/print-dpi-tool'
 import { ProConListTool } from '@/components/instant/pro-con-list-tool'
 import { ProformaMakerTool } from '@/components/instant/proforma-maker-tool'
@@ -496,6 +497,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'polyhedron-net-builder': PolyhedronNetBuilderTool,
   'pomodoro-timer': PomodoroTimerTool,
   'power-calc': PowerCalcTool,
+  'pregnancy-due': PregnancyDueTool,
   'print-dpi': PrintDpiTool,
   'pro-con-list': ProConListTool,
   'proforma-maker': ProformaMakerTool,
