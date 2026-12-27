@@ -436,6 +436,7 @@ import { NurseMedDoseCalcTool } from '@/components/instant/nurse-med-dose-calc-t
 import { NurseOvertimeHoursTrackerTool } from '@/components/instant/nurse-overtime-hours-tracker-tool'
 import { NurseSalaryShiftDiffCalcTool } from '@/components/instant/nurse-salary-shift-diff-calc-tool'
 import { NurseSchedulePatternGeneratorTool } from '@/components/instant/nurse-schedule-pattern-generator-tool'
+import { NurseShiftHandoffCardTool } from '@/components/instant/nurse-shift-handoff-card-tool'
 import { NurseVitalTrendChartTool } from '@/components/instant/nurse-vital-trend-chart-tool'
 import { NursingAcuityPatientLoadCalcTool } from '@/components/instant/nursing-acuity-patient-load-calc-tool'
 import { NursingNclexQuestionTimerTool } from '@/components/instant/nursing-nclex-question-timer-tool'
@@ -1201,6 +1202,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'nurse-overtime-hours-tracker': NurseOvertimeHoursTrackerTool,
   'nurse-salary-shift-diff-calc': NurseSalaryShiftDiffCalcTool,
   'nurse-schedule-pattern-generator': NurseSchedulePatternGeneratorTool,
+  'nurse-shift-handoff-card': NurseShiftHandoffCardTool,
   'nurse-vital-trend-chart': NurseVitalTrendChartTool,
   'nursing-acuity-patient-load-calc': NursingAcuityPatientLoadCalcTool,
   'nursing-nclex-question-timer': NursingNclexQuestionTimerTool,
