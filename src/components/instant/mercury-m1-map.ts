@@ -43,6 +43,7 @@ import { BearBagHangTool } from '@/components/instant/bear-bag-hang-tool'
 import { BeautyCoveraConverterTool } from '@/components/instant/beauty-covera-converter-tool'
 import { BeforeAfterJoinerTool } from '@/components/instant/before-after-joiner-tool'
 import { BiasBindingCalcTool } from '@/components/instant/bias-binding-calc-tool'
+import { BiasGrainAnglePlotterTool } from '@/components/instant/bias-grain-angle-plotter-tool'
 import { BikeCassetteGearRatioTool } from '@/components/instant/bike-cassette-gear-ratio-tool'
 import { BikeChainWearCheckerTool } from '@/components/instant/bike-chain-wear-checker-tool'
 import { BikeReachStackFitterTool } from '@/components/instant/bike-reach-stack-fitter-tool'
@@ -1132,6 +1133,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'beauty-covera-converter': BeautyCoveraConverterTool,
   'before-after-joiner': BeforeAfterJoinerTool,
   'bias-binding-calc': BiasBindingCalcTool,
+  'bias-grain-angle-plotter': BiasGrainAnglePlotterTool,
   'bike-cassette-gear-ratio': BikeCassetteGearRatioTool,
   'bike-chain-wear-checker': BikeChainWearCheckerTool,
   'bike-reach-stack-fitter': BikeReachStackFitterTool,
