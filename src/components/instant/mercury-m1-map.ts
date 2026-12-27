@@ -530,6 +530,7 @@ import { SeamAllowanceConverterTool } from '@/components/instant/seam-allowance-
 import { SecondsToHmsTool } from '@/components/instant/seconds-to-hms-tool'
 import { SecretSplitterTool } from '@/components/instant/secret-splitter-tool'
 import { SecurityHeadersGraderTool } from '@/components/instant/security-headers-grader-tool'
+import { SelfEmployedTaxSetasideTool } from '@/components/instant/self-employed-tax-setaside-tool'
 import { SemverCompareTool } from '@/components/instant/semver-compare-tool'
 import { SepiaFilterTool } from '@/components/instant/sepia-filter-tool'
 import { ServiceStationRotationTool } from '@/components/instant/service-station-rotation-tool'
@@ -1236,6 +1237,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'seconds-to-hms': SecondsToHmsTool,
   'secret-splitter': SecretSplitterTool,
   'security-headers-grader': SecurityHeadersGraderTool,
+  'self-employed-tax-setaside': SelfEmployedTaxSetasideTool,
   'semver-compare': SemverCompareTool,
   'sepia-filter': SepiaFilterTool,
   'service-station-rotation': ServiceStationRotationTool,
