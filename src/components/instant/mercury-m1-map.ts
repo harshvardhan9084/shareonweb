@@ -501,6 +501,7 @@ import { VcfViewerTool } from '@/components/instant/vcf-viewer-tool'
 import { VideoMetadataViewTool } from '@/components/instant/video-metadata-view-tool'
 import { VigenereCipherTool } from '@/components/instant/vigenere-cipher-tool'
 import { VocabListTool } from '@/components/instant/vocab-list-tool'
+import { VoiceoverScriptTimerTool } from '@/components/instant/voiceover-script-timer-tool'
 import { WarrantyTrackerTool } from '@/components/instant/warranty-tracker-tool'
 import { WatchlistTrackerTool } from '@/components/instant/watchlist-tracker-tool'
 import { WaterIntakeTool } from '@/components/instant/water-intake-tool'
@@ -1024,6 +1025,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'video-metadata-view': VideoMetadataViewTool,
   'vigenere-cipher': VigenereCipherTool,
   'vocab-list': VocabListTool,
+  'voiceover-script-timer': VoiceoverScriptTimerTool,
   'warranty-tracker': WarrantyTrackerTool,
   'watchlist-tracker': WatchlistTrackerTool,
   'water-intake': WaterIntakeTool,
