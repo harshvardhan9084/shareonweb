@@ -43,6 +43,7 @@ import { DiceProbabilityTool } from '@/components/instant/dice-probability-tool'
 import { DiceRollerHistoryTool } from '@/components/instant/dice-roller-history-tool'
 import { DilutionCalcTool } from '@/components/instant/dilution-calc-tool'
 import { DividerStyleGenTool } from '@/components/instant/divider-style-gen-tool'
+import { EanCheckTool } from '@/components/instant/ean-check-tool'
 import { EisenhowerSorterTool } from '@/components/instant/eisenhower-sorter-tool'
 import { EnergyCostTool } from '@/components/instant/energy-cost-tool'
 import { ExifStripTool } from '@/components/instant/exif-strip-tool'
@@ -413,6 +414,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'dice-roller-history': DiceRollerHistoryTool,
   'dilution-calc': DilutionCalcTool,
   'divider-style-gen': DividerStyleGenTool,
+  'ean-check': EanCheckTool,
   'eisenhower-sorter': EisenhowerSorterTool,
   'energy-cost': EnergyCostTool,
   'exif-strip': ExifStripTool,
