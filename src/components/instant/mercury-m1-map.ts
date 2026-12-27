@@ -2,7 +2,299 @@ import type React from 'react'
 
 // Mercury batch m1 component map — spread into instant-tool-map.ts.
 
+import { A11yColorPairsTool } from '@/components/instant/a11y-color-pairs-tool'
+import { AllowanceLedgerTool } from '@/components/instant/allowance-ledger-tool'
+import { ArraySamplerTool } from '@/components/instant/array-sampler-tool'
+import { AsciiImageTool } from '@/components/instant/ascii-image-tool'
+import { BarcodeGeneratorTool } from '@/components/instant/barcode-generator-tool'
+import { BinaryConverterTool } from '@/components/instant/binary-converter-tool'
+import { BinauralGeneratorTool } from '@/components/instant/binaural-generator-tool'
+import { BitrateCalcTool } from '@/components/instant/bitrate-calc-tool'
+import { BoardLayoutGeneratorTool } from '@/components/instant/board-layout-generator-tool'
+import { BrainstormGridTool } from '@/components/instant/brainstorm-grid-tool'
+import { BreakEvenCalcTool } from '@/components/instant/break-even-calc-tool'
+import { BrightnessContrastTool } from '@/components/instant/brightness-contrast-tool'
+import { CaesarCipherTool } from '@/components/instant/caesar-cipher-tool'
+import { CamelCaseConvertTool } from '@/components/instant/camel-case-convert-tool'
+import { CardDeckSimulatorTool } from '@/components/instant/card-deck-simulator-tool'
+import { CashRunwayTool } from '@/components/instant/cash-runway-tool'
+import { CharsetCounterTool } from '@/components/instant/charset-counter-tool'
+import { CleaningScheduleTool } from '@/components/instant/cleaning-schedule-tool'
+import { ClothesSizeConvertTool } from '@/components/instant/clothes-size-convert-tool'
+import { ColorBlindSimulateTool } from '@/components/instant/color-blind-simulate-tool'
+import { ColorHarmoniesTool } from '@/components/instant/color-harmonies-tool'
+import { ColorMixerTool } from '@/components/instant/color-mixer-tool'
+import { ColorPaletteGenTool } from '@/components/instant/color-palette-gen-tool'
+import { ColumnExtractorTool } from '@/components/instant/column-extractor-tool'
+import { ColumnMergerTool } from '@/components/instant/column-merger-tool'
+import { CompoundInterestTool } from '@/components/instant/compound-interest-tool'
+import { ConicGradientMakerTool } from '@/components/instant/conic-gradient-maker-tool'
+import { CountdownCalcTool } from '@/components/instant/countdown-calc-tool'
+import { CsvColumnStatsTool } from '@/components/instant/csv-column-stats-tool'
+import { CsvDedupeTool } from '@/components/instant/csv-dedupe-tool'
+import { DataAnonymizerTool } from '@/components/instant/data-anonymizer-tool'
+import { DataTransferTimeTool } from '@/components/instant/data-transfer-time-tool'
+import { DecibelMeterTool } from '@/components/instant/decibel-meter-tool'
+import { DeviceMockupFrameTool } from '@/components/instant/device-mockup-frame-tool'
+import { DiceProbabilityTool } from '@/components/instant/dice-probability-tool'
+import { DilutionCalcTool } from '@/components/instant/dilution-calc-tool'
+import { DividerStyleGenTool } from '@/components/instant/divider-style-gen-tool'
+import { EisenhowerSorterTool } from '@/components/instant/eisenhower-sorter-tool'
+import { ExifStripTool } from '@/components/instant/exif-strip-tool'
+import { FadeInOutTool } from '@/components/instant/fade-in-out-tool'
+import { FaviconSnippetTool } from '@/components/instant/favicon-snippet-tool'
+import { FencingCostTool } from '@/components/instant/fencing-cost-tool'
+import { FileHexViewerTool } from '@/components/instant/file-hex-viewer-tool'
+import { FileSizeEstimateTool } from '@/components/instant/file-size-estimate-tool'
+import { FindReplaceTool } from '@/components/instant/find-replace-tool'
+import { FixedWidthToCsvTool } from '@/components/instant/fixed-width-to-csv-tool'
+import { FleschScoreTool } from '@/components/instant/flesch-score-tool'
+import { FlipImageTool } from '@/components/instant/flip-image-tool'
+import { FontViewerTool } from '@/components/instant/font-viewer-tool'
+import { FpsCompareTool } from '@/components/instant/fps-compare-tool'
+import { FreelanceRateTool } from '@/components/instant/freelance-rate-tool'
+import { FuelMixTool } from '@/components/instant/fuel-mix-tool'
+import { GiftTrackerTool } from '@/components/instant/gift-tracker-tool'
+import { GoldenRatioCalcTool } from '@/components/instant/golden-ratio-calc-tool'
+import { GpxViewerTool } from '@/components/instant/gpx-viewer-tool'
+import { GradientBuilderTool } from '@/components/instant/gradient-builder-tool'
+import { GrayscaleConvertTool } from '@/components/instant/grayscale-convert-tool'
+import { GroceryListTool } from '@/components/instant/grocery-list-tool'
+import { GuitarTunerTool } from '@/components/instant/guitar-tuner-tool'
+import { HashIdentifierTool } from '@/components/instant/hash-identifier-tool'
+import { HashtagExtractorTool } from '@/components/instant/hashtag-extractor-tool'
+import { HeaderNormalizerTool } from '@/components/instant/header-normalizer-tool'
+import { HearingRangeTestTool } from '@/components/instant/hearing-range-test-tool'
+import { HexDumpTool } from '@/components/instant/hex-dump-tool'
+import { HtmlMinifierTool } from '@/components/instant/html-minifier-tool'
+import { HtmlPreviewTool } from '@/components/instant/html-preview-tool'
+import { HtmlTableToCsvTool } from '@/components/instant/html-table-to-csv-tool'
+import { HtmlToJsxTool } from '@/components/instant/html-to-jsx-tool'
+import { HttpStatusCodesTool } from '@/components/instant/http-status-codes-tool'
+import { IfscValidatorTool } from '@/components/instant/ifsc-validator-tool'
+import { ImageAutoLevelsTool } from '@/components/instant/image-auto-levels-tool'
+import { ImageBackgroundColorTool } from '@/components/instant/image-background-color-tool'
+import { ImageBorderTool } from '@/components/instant/image-border-tool'
+import { ImageCaptionAddTool } from '@/components/instant/image-caption-add-tool'
+import { ImageCollageTool } from '@/components/instant/image-collage-tool'
+import { ImageColorPickerTool } from '@/components/instant/image-color-picker-tool'
+import { ImageCompressTool } from '@/components/instant/image-compress-tool'
+import { ImageCountColorsTool } from '@/components/instant/image-count-colors-tool'
+import { ImageCropCircleTool } from '@/components/instant/image-crop-circle-tool'
+import { ImageDimensionsInfoTool } from '@/components/instant/image-dimensions-info-tool'
+import { ImageDitherTool } from '@/components/instant/image-dither-tool'
+import { ImageFileSizeTargetTool } from '@/components/instant/image-file-size-target-tool'
+import { ImageFormatConvertTool } from '@/components/instant/image-format-convert-tool'
+import { ImageInvertTool } from '@/components/instant/image-invert-tool'
+import { ImagePadSquareTool } from '@/components/instant/image-pad-square-tool'
+import { ImageQuoteCardTool } from '@/components/instant/image-quote-card-tool'
+import { ImageResizeBatchTool } from '@/components/instant/image-resize-batch-tool'
+import { ImageRoundedCornersTool } from '@/components/instant/image-rounded-corners-tool'
+import { ImageSharpenTool } from '@/components/instant/image-sharpen-tool'
+import { ImageSoftenBlurTool } from '@/components/instant/image-soften-blur-tool'
+import { ImageTiltShiftTool } from '@/components/instant/image-tilt-shift-tool'
+import { ImageVignetteTool } from '@/components/instant/image-vignette-tool'
+import { InflationCalcTool } from '@/components/instant/inflation-calc-tool'
+import { IniParserTool } from '@/components/instant/ini-parser-tool'
+import { IntervalTrainerTool } from '@/components/instant/interval-trainer-tool'
+import { InvoiceMakerTool } from '@/components/instant/invoice-maker-tool'
+import { IpExtractorTool } from '@/components/instant/ip-extractor-tool'
+import { IsbnCheckTool } from '@/components/instant/isbn-check-tool'
+import { JpegQualityTuneTool } from '@/components/instant/jpeg-quality-tune-tool'
+import { JsonDiffKeysTool } from '@/components/instant/json-diff-keys-tool'
+import { JsonFlattenTool } from '@/components/instant/json-flatten-tool'
+import { JsonMergeTool } from '@/components/instant/json-merge-tool'
+import { JsonMinifyTool } from '@/components/instant/json-minify-tool'
+import { JsonPathQueryTool } from '@/components/instant/json-path-query-tool'
+import { JsonToGoTool } from '@/components/instant/json-to-go-tool'
+import { JsonToPhpArrayTool } from '@/components/instant/json-to-php-array-tool'
+import { JsonToPythonTool } from '@/components/instant/json-to-python-tool'
+import { JsonToSqlTool } from '@/components/instant/json-to-sql-tool'
+import { JsonToYamlTool } from '@/components/instant/json-to-yaml-tool'
+import { JsonlToCsvTool } from '@/components/instant/jsonl-to-csv-tool'
+import { KeywordDensityTool } from '@/components/instant/keyword-density-tool'
+import { LaundryDecoderTool } from '@/components/instant/laundry-decoder-tool'
+import { LetterFormatterTool } from '@/components/instant/letter-formatter-tool'
+import { LevenshteinDistanceTool } from '@/components/instant/levenshtein-distance-tool'
+import { LineHeightCalcTool } from '@/components/instant/line-height-calc-tool'
+import { LineNumbererTool } from '@/components/instant/line-numberer-tool'
+import { LineSorterTool } from '@/components/instant/line-sorter-tool'
+import { LineStatsTool } from '@/components/instant/line-stats-tool'
+import { ListToJsonTool } from '@/components/instant/list-to-json-tool'
+import { LogToJsonTool } from '@/components/instant/log-to-json-tool'
+import { LogViewerTool } from '@/components/instant/log-viewer-tool'
+import { LotteryOddsTool } from '@/components/instant/lottery-odds-tool'
+import { LtvCalcTool } from '@/components/instant/ltv-calc-tool'
+import { MarkdownLinkCheckerTool } from '@/components/instant/markdown-link-checker-tool'
+import { MarkdownPreviewTool } from '@/components/instant/markdown-preview-tool'
+import { MarkdownToCsvTool } from '@/components/instant/markdown-to-csv-tool'
+import { MarkdownTocTool } from '@/components/instant/markdown-toc-tool'
+import { MemeMakerTool } from '@/components/instant/meme-maker-tool'
+import { MenuRotatorTool } from '@/components/instant/menu-rotator-tool'
+import { MetaTagsGeneratorTool } from '@/components/instant/meta-tags-generator-tool'
+import { MetronomeTool } from '@/components/instant/metronome-tool'
+import { MorseAudioTool } from '@/components/instant/morse-audio-tool'
+import { MosaicPhotoGridTool } from '@/components/instant/mosaic-photo-grid-tool'
+import { NGramExtractTool } from '@/components/instant/n-gram-extract-tool'
+import { NeumorphismGenTool } from '@/components/instant/neumorphism-gen-tool'
+import { NoiseCssGenTool } from '@/components/instant/noise-css-gen-tool'
+import { NoiseTextureMakerTool } from '@/components/instant/noise-texture-maker-tool'
+import { NoteFrequencyTool } from '@/components/instant/note-frequency-tool'
+import { NumberExtractorTool } from '@/components/instant/number-extractor-tool'
+import { NumberWordsTool } from '@/components/instant/number-words-tool'
+import { ObjViewerTool } from '@/components/instant/obj-viewer-tool'
+import { OpacityScaleGenTool } from '@/components/instant/opacity-scale-gen-tool'
+import { OpenGraphGeneratorTool } from '@/components/instant/open-graph-generator-tool'
+import { OtpUrlBuilderTool } from '@/components/instant/otp-url-builder-tool'
+import { PaceConverterTool } from '@/components/instant/pace-converter-tool'
+import { PackageJsonCleanerTool } from '@/components/instant/package-json-cleaner-tool'
+import { PaintAreaTool } from '@/components/instant/paint-area-tool'
+import { PaletteExtractTool } from '@/components/instant/palette-extract-tool'
+import { PalindromeCheckerTool } from '@/components/instant/palindrome-checker-tool'
+import { PassphraseGeneratorTool } from '@/components/instant/passphrase-generator-tool'
+import { PasteUnifierTool } from '@/components/instant/paste-unifier-tool'
+import { PatternTileMakerTool } from '@/components/instant/pattern-tile-maker-tool'
+import { PdfA4NormalizeTool } from '@/components/instant/pdf-a4-normalize-tool'
+import { PdfBookletTool } from '@/components/instant/pdf-booklet-tool'
+import { PdfCropMarginsTool } from '@/components/instant/pdf-crop-margins-tool'
+import { PdfGrayscaleTool } from '@/components/instant/pdf-grayscale-tool'
+import { PdfInvertColorsTool } from '@/components/instant/pdf-invert-colors-tool'
+import { PdfMergeInterleaveTool } from '@/components/instant/pdf-merge-interleave-tool'
+import { PdfMetadataEditTool } from '@/components/instant/pdf-metadata-edit-tool'
+import { PdfNupTool } from '@/components/instant/pdf-nup-tool'
+import { PdfPageDeleteTool } from '@/components/instant/pdf-page-delete-tool'
+import { PdfPageReorderTool } from '@/components/instant/pdf-page-reorder-tool'
+import { PdfPageRotateTool } from '@/components/instant/pdf-page-rotate-tool'
+import { PdfPageSizeInfoTool } from '@/components/instant/pdf-page-size-info-tool'
+import { PdfStampImageTool } from '@/components/instant/pdf-stamp-image-tool'
+import { PdfWatermarkTextTool } from '@/components/instant/pdf-watermark-text-tool'
+import { PemInspectorTool } from '@/components/instant/pem-inspector-tool'
+import { PhoneExtractorTool } from '@/components/instant/phone-extractor-tool'
+import { PinGeneratorTool } from '@/components/instant/pin-generator-tool'
+import { PixelArtScalerTool } from '@/components/instant/pixel-art-scaler-tool'
+import { PixelateImageTool } from '@/components/instant/pixelate-image-tool'
+import { PlaceholderImageGeneratorTool } from '@/components/instant/placeholder-image-generator-tool'
+import { PlantWateringTool } from '@/components/instant/plant-watering-tool'
+import { PngChunkViewerTool } from '@/components/instant/png-chunk-viewer-tool'
+import { PoMakerTool } from '@/components/instant/po-maker-tool'
+import { PolaroidFrameTool } from '@/components/instant/polaroid-frame-tool'
+import { PolyhedronNetBuilderTool } from '@/components/instant/polyhedron-net-builder-tool'
+import { PomodoroTimerTool } from '@/components/instant/pomodoro-timer-tool'
+import { PowerCalcTool } from '@/components/instant/power-calc-tool'
+import { PrintDpiTool } from '@/components/instant/print-dpi-tool'
+import { ProConListTool } from '@/components/instant/pro-con-list-tool'
+import { ProformaMakerTool } from '@/components/instant/proforma-maker-tool'
+import { ProjectEstimateTool } from '@/components/instant/project-estimate-tool'
+import { ProjectorThrowTool } from '@/components/instant/projector-throw-tool'
+import { QuoteMakerTool } from '@/components/instant/quote-maker-tool'
+import { RadiusGeneratorTool } from '@/components/instant/radius-generator-tool'
+import { RdCalcTool } from '@/components/instant/rd-calc-tool'
+import { ReadingListTool } from '@/components/instant/reading-list-tool'
+import { ReadingTimeTool } from '@/components/instant/reading-time-tool'
+import { ReceiptMakerTool } from '@/components/instant/receipt-maker-tool'
+import { RecipeScaleTool } from '@/components/instant/recipe-scale-tool'
+import { RegexGeneratorSimpleTool } from '@/components/instant/regex-generator-simple-tool'
+import { RegexTesterTool } from '@/components/instant/regex-tester-tool'
+import { RemPxConvertTool } from '@/components/instant/rem-px-convert-tool'
+import { ResistorColorTool } from '@/components/instant/resistor-color-tool'
+import { ResizeImageTool } from '@/components/instant/resize-image-tool'
+import { ResolutionCompareTool } from '@/components/instant/resolution-compare-tool'
+import { ResumeBulletsTool } from '@/components/instant/resume-bullets-tool'
+import { RetroNotesTool } from '@/components/instant/retro-notes-tool'
+import { RingSizeConvertTool } from '@/components/instant/ring-size-convert-tool'
+import { RingtoneMakerTool } from '@/components/instant/ringtone-maker-tool'
+import { RobotsTxtGeneratorTool } from '@/components/instant/robots-txt-generator-tool'
+import { Rot13Tool } from '@/components/instant/rot13-tool'
+import { RotateImageTool } from '@/components/instant/rotate-image-tool'
+import { SafeAreaPreviewTool } from '@/components/instant/safe-area-preview-tool'
+import { SaturationTuneTool } from '@/components/instant/saturation-tune-tool'
+import { ScreenDpiTool } from '@/components/instant/screen-dpi-tool'
+import { ScreenSizePreviewTool } from '@/components/instant/screen-size-preview-tool'
+import { ScreenshotFrameTool } from '@/components/instant/screenshot-frame-tool'
+import { SecondsToHmsTool } from '@/components/instant/seconds-to-hms-tool'
+import { SecurityHeadersGraderTool } from '@/components/instant/security-headers-grader-tool'
+import { SepiaFilterTool } from '@/components/instant/sepia-filter-tool'
+import { ShadeGeneratorTool } from '@/components/instant/shade-generator-tool'
+import { ShadowGeneratorTool } from '@/components/instant/shadow-generator-tool'
+import { Shutter180Tool } from '@/components/instant/shutter-180-tool'
+import { SilenceTrimmerTool } from '@/components/instant/silence-trimmer-tool'
+import { SipCalcTool } from '@/components/instant/sip-calc-tool'
+import { SlugifyTool } from '@/components/instant/slugify-tool'
+import { SmartQuotesConvertTool } from '@/components/instant/smart-quotes-convert-tool'
+import { SpacingScaleGenTool } from '@/components/instant/spacing-scale-gen-tool'
+import { SplitBillTool } from '@/components/instant/split-bill-tool'
+import { SqlEscapeTool } from '@/components/instant/sql-escape-tool'
+import { SqlFormatterTool } from '@/components/instant/sql-formatter-tool'
+import { SqlMinifierTool } from '@/components/instant/sql-minifier-tool'
+import { SrtShiftTool } from '@/components/instant/srt-shift-tool'
+import { SrtToTextTool } from '@/components/instant/srt-to-text-tool'
+import { StereoTestTool } from '@/components/instant/stereo-test-tool'
+import { StickerMakerTool } from '@/components/instant/sticker-maker-tool'
+import { StlViewerTool } from '@/components/instant/stl-viewer-tool'
+import { StringCaseCodeTool } from '@/components/instant/string-case-code-tool'
+import { StringEscaperTool } from '@/components/instant/string-escaper-tool'
+import { SubnetCalculatorTool } from '@/components/instant/subnet-calculator-tool'
+import { SubsStatsTool } from '@/components/instant/subs-stats-tool'
+import { SvgPreviewTool } from '@/components/instant/svg-preview-tool'
+import { SyllableCounterTool } from '@/components/instant/syllable-counter-tool'
+import { TabSpaceConvertTool } from '@/components/instant/tab-space-convert-tool'
+import { TableMarkdownTool } from '@/components/instant/table-markdown-tool'
+import { TailwindPaletteGenTool } from '@/components/instant/tailwind-palette-gen-tool'
+import { TempoTapperTool } from '@/components/instant/tempo-tapper-tool'
+import { TextCaseConvertTool } from '@/components/instant/text-case-convert-tool'
+import { TextDedupeLinesTool } from '@/components/instant/text-dedupe-lines-tool'
+import { TextEncodingViewerTool } from '@/components/instant/text-encoding-viewer-tool'
+import { TextJoinerTool } from '@/components/instant/text-joiner-tool'
+import { TextRandomPickerTool } from '@/components/instant/text-random-picker-tool'
+import { TextRepeatTool } from '@/components/instant/text-repeat-tool'
+import { TextReverseTool } from '@/components/instant/text-reverse-tool'
+import { TextToBinaryTool } from '@/components/instant/text-to-binary-tool'
+import { TextToBulletTool } from '@/components/instant/text-to-bullet-tool'
+import { TextWidthCounterTool } from '@/components/instant/text-width-counter-tool'
+import { TextWrapTool } from '@/components/instant/text-wrap-tool'
+import { TileCalcTool } from '@/components/instant/tile-calc-tool'
+import { TimelapseIntervalTool } from '@/components/instant/timelapse-interval-tool'
+import { TimestampToDateTool } from '@/components/instant/timestamp-to-date-tool'
+import { TipCalculatorTool } from '@/components/instant/tip-calculator-tool'
+import { TitleCaseTool } from '@/components/instant/title-case-tool'
+import { TomlConverterTool } from '@/components/instant/toml-converter-tool'
+import { ToneGeneratorTool } from '@/components/instant/tone-generator-tool'
+import { TransparentPngMakerTool } from '@/components/instant/transparent-png-maker-tool'
+import { TravelChecklistTool } from '@/components/instant/travel-checklist-tool'
+import { TuningForkTool } from '@/components/instant/tuning-fork-tool'
+import { TypeScaleGenTool } from '@/components/instant/type-scale-gen-tool'
+import { UnderlineStyleGenTool } from '@/components/instant/underline-style-gen-tool'
+import { UnitAngleTool } from '@/components/instant/unit-angle-tool'
+import { UnitAreaTool } from '@/components/instant/unit-area-tool'
+import { UnitEnergyTool } from '@/components/instant/unit-energy-tool'
+import { UnitPowerTool } from '@/components/instant/unit-power-tool'
+import { UnitSpeedTool } from '@/components/instant/unit-speed-tool'
+import { UnitWeightTool } from '@/components/instant/unit-weight-tool'
+import { UnixPathConvertTool } from '@/components/instant/unix-path-convert-tool'
+import { UpcCheckTool } from '@/components/instant/upc-check-tool'
+import { UrlExtractorTool } from '@/components/instant/url-extractor-tool'
+import { UrlParamsBuilderTool } from '@/components/instant/url-params-builder-tool'
+import { UrlSanitizerTool } from '@/components/instant/url-sanitizer-tool'
+import { UuidBatchTool } from '@/components/instant/uuid-batch-tool'
+import { VatGstCalcTool } from '@/components/instant/vat-gst-calc-tool'
+import { VcardMakerTool } from '@/components/instant/vcard-maker-tool'
+import { VcardParserTool } from '@/components/instant/vcard-parser-tool'
+import { VcfViewerTool } from '@/components/instant/vcf-viewer-tool'
+import { VigenereCipherTool } from '@/components/instant/vigenere-cipher-tool'
+import { WatchlistTrackerTool } from '@/components/instant/watchlist-tracker-tool'
+import { WaterIntakeTool } from '@/components/instant/water-intake-tool'
+import { WavCutterTool } from '@/components/instant/wav-cutter-tool'
+import { WavInfoTool } from '@/components/instant/wav-info-tool'
+import { WavJoinerTool } from '@/components/instant/wav-joiner-tool'
+import { WavNormalizeTool } from '@/components/instant/wav-normalize-tool'
+import { WaveBgGenTool } from '@/components/instant/wave-bg-gen-tool'
+import { WaveformViewTool } from '@/components/instant/waveform-view-tool'
+import { WebpConverterTool } from '@/components/instant/webp-converter-tool'
+import { WeekNumberTool } from '@/components/instant/week-number-tool'
+import { WhiteNoiseTool } from '@/components/instant/white-noise-tool'
+import { WhitespaceNormalizerTool } from '@/components/instant/whitespace-normalizer-tool'
 import { WifiCardTool } from '@/components/instant/wifi-card-tool'
+import { WordsToNumberTool } from '@/components/instant/words-to-number-tool'
 import { XmlFormatterTool } from '@/components/instant/xml-formatter-tool'
 import { XmlToJsonTool } from '@/components/instant/xml-to-json-tool'
 import { XorCipherTool } from '@/components/instant/xor-cipher-tool'
@@ -11,7 +303,299 @@ import { YamlFormatterTool } from '@/components/instant/yaml-formatter-tool'
 import { ZalgoTextTool } from '@/components/instant/zalgo-text-tool'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
+  'a11y-color-pairs': A11yColorPairsTool,
+  'allowance-ledger': AllowanceLedgerTool,
+  'array-sampler': ArraySamplerTool,
+  'ascii-image': AsciiImageTool,
+  'barcode-generator': BarcodeGeneratorTool,
+  'binary-converter': BinaryConverterTool,
+  'binaural-generator': BinauralGeneratorTool,
+  'bitrate-calc': BitrateCalcTool,
+  'board-layout-generator': BoardLayoutGeneratorTool,
+  'brainstorm-grid': BrainstormGridTool,
+  'break-even-calc': BreakEvenCalcTool,
+  'brightness-contrast': BrightnessContrastTool,
+  'caesar-cipher': CaesarCipherTool,
+  'camel-case-convert': CamelCaseConvertTool,
+  'card-deck-simulator': CardDeckSimulatorTool,
+  'cash-runway': CashRunwayTool,
+  'charset-counter': CharsetCounterTool,
+  'cleaning-schedule': CleaningScheduleTool,
+  'clothes-size-convert': ClothesSizeConvertTool,
+  'color-blind-simulate': ColorBlindSimulateTool,
+  'color-harmonies': ColorHarmoniesTool,
+  'color-mixer': ColorMixerTool,
+  'color-palette-gen': ColorPaletteGenTool,
+  'column-extractor': ColumnExtractorTool,
+  'column-merger': ColumnMergerTool,
+  'compound-interest': CompoundInterestTool,
+  'conic-gradient-maker': ConicGradientMakerTool,
+  'countdown-calc': CountdownCalcTool,
+  'csv-column-stats': CsvColumnStatsTool,
+  'csv-dedupe': CsvDedupeTool,
+  'data-anonymizer': DataAnonymizerTool,
+  'data-transfer-time': DataTransferTimeTool,
+  'decibel-meter': DecibelMeterTool,
+  'device-mockup-frame': DeviceMockupFrameTool,
+  'dice-probability': DiceProbabilityTool,
+  'dilution-calc': DilutionCalcTool,
+  'divider-style-gen': DividerStyleGenTool,
+  'eisenhower-sorter': EisenhowerSorterTool,
+  'exif-strip': ExifStripTool,
+  'fade-in-out': FadeInOutTool,
+  'favicon-snippet': FaviconSnippetTool,
+  'fencing-cost': FencingCostTool,
+  'file-hex-viewer': FileHexViewerTool,
+  'file-size-estimate': FileSizeEstimateTool,
+  'find-replace': FindReplaceTool,
+  'fixed-width-to-csv': FixedWidthToCsvTool,
+  'flesch-score': FleschScoreTool,
+  'flip-image': FlipImageTool,
+  'font-viewer': FontViewerTool,
+  'fps-compare': FpsCompareTool,
+  'freelance-rate': FreelanceRateTool,
+  'fuel-mix': FuelMixTool,
+  'gift-tracker': GiftTrackerTool,
+  'golden-ratio-calc': GoldenRatioCalcTool,
+  'gpx-viewer': GpxViewerTool,
+  'gradient-builder': GradientBuilderTool,
+  'grayscale-convert': GrayscaleConvertTool,
+  'grocery-list': GroceryListTool,
+  'guitar-tuner': GuitarTunerTool,
+  'hash-identifier': HashIdentifierTool,
+  'hashtag-extractor': HashtagExtractorTool,
+  'header-normalizer': HeaderNormalizerTool,
+  'hearing-range-test': HearingRangeTestTool,
+  'hex-dump': HexDumpTool,
+  'html-minifier': HtmlMinifierTool,
+  'html-preview': HtmlPreviewTool,
+  'html-table-to-csv': HtmlTableToCsvTool,
+  'html-to-jsx': HtmlToJsxTool,
+  'http-status-codes': HttpStatusCodesTool,
+  'ifsc-validator': IfscValidatorTool,
+  'image-auto-levels': ImageAutoLevelsTool,
+  'image-background-color': ImageBackgroundColorTool,
+  'image-border': ImageBorderTool,
+  'image-caption-add': ImageCaptionAddTool,
+  'image-collage': ImageCollageTool,
+  'image-color-picker': ImageColorPickerTool,
+  'image-compress': ImageCompressTool,
+  'image-count-colors': ImageCountColorsTool,
+  'image-crop-circle': ImageCropCircleTool,
+  'image-dimensions-info': ImageDimensionsInfoTool,
+  'image-dither': ImageDitherTool,
+  'image-file-size-target': ImageFileSizeTargetTool,
+  'image-format-convert': ImageFormatConvertTool,
+  'image-invert': ImageInvertTool,
+  'image-pad-square': ImagePadSquareTool,
+  'image-quote-card': ImageQuoteCardTool,
+  'image-resize-batch': ImageResizeBatchTool,
+  'image-rounded-corners': ImageRoundedCornersTool,
+  'image-sharpen': ImageSharpenTool,
+  'image-soften-blur': ImageSoftenBlurTool,
+  'image-tilt-shift': ImageTiltShiftTool,
+  'image-vignette': ImageVignetteTool,
+  'inflation-calc': InflationCalcTool,
+  'ini-parser': IniParserTool,
+  'interval-trainer': IntervalTrainerTool,
+  'invoice-maker': InvoiceMakerTool,
+  'ip-extractor': IpExtractorTool,
+  'isbn-check': IsbnCheckTool,
+  'jpeg-quality-tune': JpegQualityTuneTool,
+  'json-diff-keys': JsonDiffKeysTool,
+  'json-flatten': JsonFlattenTool,
+  'json-merge': JsonMergeTool,
+  'json-minify': JsonMinifyTool,
+  'json-path-query': JsonPathQueryTool,
+  'json-to-go': JsonToGoTool,
+  'json-to-php-array': JsonToPhpArrayTool,
+  'json-to-python': JsonToPythonTool,
+  'json-to-sql': JsonToSqlTool,
+  'json-to-yaml': JsonToYamlTool,
+  'jsonl-to-csv': JsonlToCsvTool,
+  'keyword-density': KeywordDensityTool,
+  'laundry-decoder': LaundryDecoderTool,
+  'letter-formatter': LetterFormatterTool,
+  'levenshtein-distance': LevenshteinDistanceTool,
+  'line-height-calc': LineHeightCalcTool,
+  'line-numberer': LineNumbererTool,
+  'line-sorter': LineSorterTool,
+  'line-stats': LineStatsTool,
+  'list-to-json': ListToJsonTool,
+  'log-to-json': LogToJsonTool,
+  'log-viewer': LogViewerTool,
+  'lottery-odds': LotteryOddsTool,
+  'ltv-calc': LtvCalcTool,
+  'markdown-link-checker': MarkdownLinkCheckerTool,
+  'markdown-preview': MarkdownPreviewTool,
+  'markdown-to-csv': MarkdownToCsvTool,
+  'markdown-toc': MarkdownTocTool,
+  'meme-maker': MemeMakerTool,
+  'menu-rotator': MenuRotatorTool,
+  'meta-tags-generator': MetaTagsGeneratorTool,
+  'metronome': MetronomeTool,
+  'morse-audio': MorseAudioTool,
+  'mosaic-photo-grid': MosaicPhotoGridTool,
+  'n-gram-extract': NGramExtractTool,
+  'neumorphism-gen': NeumorphismGenTool,
+  'noise-css-gen': NoiseCssGenTool,
+  'noise-texture-maker': NoiseTextureMakerTool,
+  'note-frequency': NoteFrequencyTool,
+  'number-extractor': NumberExtractorTool,
+  'number-words': NumberWordsTool,
+  'obj-viewer': ObjViewerTool,
+  'opacity-scale-gen': OpacityScaleGenTool,
+  'open-graph-generator': OpenGraphGeneratorTool,
+  'otp-url-builder': OtpUrlBuilderTool,
+  'pace-converter': PaceConverterTool,
+  'package-json-cleaner': PackageJsonCleanerTool,
+  'paint-area': PaintAreaTool,
+  'palette-extract': PaletteExtractTool,
+  'palindrome-checker': PalindromeCheckerTool,
+  'passphrase-generator': PassphraseGeneratorTool,
+  'paste-unifier': PasteUnifierTool,
+  'pattern-tile-maker': PatternTileMakerTool,
+  'pdf-a4-normalize': PdfA4NormalizeTool,
+  'pdf-booklet': PdfBookletTool,
+  'pdf-crop-margins': PdfCropMarginsTool,
+  'pdf-grayscale': PdfGrayscaleTool,
+  'pdf-invert-colors': PdfInvertColorsTool,
+  'pdf-merge-interleave': PdfMergeInterleaveTool,
+  'pdf-metadata-edit': PdfMetadataEditTool,
+  'pdf-nup': PdfNupTool,
+  'pdf-page-delete': PdfPageDeleteTool,
+  'pdf-page-reorder': PdfPageReorderTool,
+  'pdf-page-rotate': PdfPageRotateTool,
+  'pdf-page-size-info': PdfPageSizeInfoTool,
+  'pdf-stamp-image': PdfStampImageTool,
+  'pdf-watermark-text': PdfWatermarkTextTool,
+  'pem-inspector': PemInspectorTool,
+  'phone-extractor': PhoneExtractorTool,
+  'pin-generator': PinGeneratorTool,
+  'pixel-art-scaler': PixelArtScalerTool,
+  'pixelate-image': PixelateImageTool,
+  'placeholder-image-generator': PlaceholderImageGeneratorTool,
+  'plant-watering': PlantWateringTool,
+  'png-chunk-viewer': PngChunkViewerTool,
+  'po-maker': PoMakerTool,
+  'polaroid-frame': PolaroidFrameTool,
+  'polyhedron-net-builder': PolyhedronNetBuilderTool,
+  'pomodoro-timer': PomodoroTimerTool,
+  'power-calc': PowerCalcTool,
+  'print-dpi': PrintDpiTool,
+  'pro-con-list': ProConListTool,
+  'proforma-maker': ProformaMakerTool,
+  'project-estimate': ProjectEstimateTool,
+  'projector-throw': ProjectorThrowTool,
+  'quote-maker': QuoteMakerTool,
+  'radius-generator': RadiusGeneratorTool,
+  'rd-calc': RdCalcTool,
+  'reading-list': ReadingListTool,
+  'reading-time': ReadingTimeTool,
+  'receipt-maker': ReceiptMakerTool,
+  'recipe-scale': RecipeScaleTool,
+  'regex-generator-simple': RegexGeneratorSimpleTool,
+  'regex-tester': RegexTesterTool,
+  'rem-px-convert': RemPxConvertTool,
+  'resistor-color': ResistorColorTool,
+  'resize-image': ResizeImageTool,
+  'resolution-compare': ResolutionCompareTool,
+  'resume-bullets': ResumeBulletsTool,
+  'retro-notes': RetroNotesTool,
+  'ring-size-convert': RingSizeConvertTool,
+  'ringtone-maker': RingtoneMakerTool,
+  'robots-txt-generator': RobotsTxtGeneratorTool,
+  'rot13': Rot13Tool,
+  'rotate-image': RotateImageTool,
+  'safe-area-preview': SafeAreaPreviewTool,
+  'saturation-tune': SaturationTuneTool,
+  'screen-dpi': ScreenDpiTool,
+  'screen-size-preview': ScreenSizePreviewTool,
+  'screenshot-frame': ScreenshotFrameTool,
+  'seconds-to-hms': SecondsToHmsTool,
+  'security-headers-grader': SecurityHeadersGraderTool,
+  'sepia-filter': SepiaFilterTool,
+  'shade-generator': ShadeGeneratorTool,
+  'shadow-generator': ShadowGeneratorTool,
+  'shutter-180': Shutter180Tool,
+  'silence-trimmer': SilenceTrimmerTool,
+  'sip-calc': SipCalcTool,
+  'slugify': SlugifyTool,
+  'smart-quotes-convert': SmartQuotesConvertTool,
+  'spacing-scale-gen': SpacingScaleGenTool,
+  'split-bill': SplitBillTool,
+  'sql-escape': SqlEscapeTool,
+  'sql-formatter': SqlFormatterTool,
+  'sql-minifier': SqlMinifierTool,
+  'srt-shift': SrtShiftTool,
+  'srt-to-text': SrtToTextTool,
+  'stereo-test': StereoTestTool,
+  'sticker-maker': StickerMakerTool,
+  'stl-viewer': StlViewerTool,
+  'string-case-code': StringCaseCodeTool,
+  'string-escaper': StringEscaperTool,
+  'subnet-calculator': SubnetCalculatorTool,
+  'subs-stats': SubsStatsTool,
+  'svg-preview': SvgPreviewTool,
+  'syllable-counter': SyllableCounterTool,
+  'tab-space-convert': TabSpaceConvertTool,
+  'table-markdown': TableMarkdownTool,
+  'tailwind-palette-gen': TailwindPaletteGenTool,
+  'tempo-tapper': TempoTapperTool,
+  'text-case-convert': TextCaseConvertTool,
+  'text-dedupe-lines': TextDedupeLinesTool,
+  'text-encoding-viewer': TextEncodingViewerTool,
+  'text-joiner': TextJoinerTool,
+  'text-random-picker': TextRandomPickerTool,
+  'text-repeat': TextRepeatTool,
+  'text-reverse': TextReverseTool,
+  'text-to-binary': TextToBinaryTool,
+  'text-to-bullet': TextToBulletTool,
+  'text-width-counter': TextWidthCounterTool,
+  'text-wrap': TextWrapTool,
+  'tile-calc': TileCalcTool,
+  'timelapse-interval': TimelapseIntervalTool,
+  'timestamp-to-date': TimestampToDateTool,
+  'tip-calculator': TipCalculatorTool,
+  'title-case': TitleCaseTool,
+  'toml-converter': TomlConverterTool,
+  'tone-generator': ToneGeneratorTool,
+  'transparent-png-maker': TransparentPngMakerTool,
+  'travel-checklist': TravelChecklistTool,
+  'tuning-fork': TuningForkTool,
+  'type-scale-gen': TypeScaleGenTool,
+  'underline-style-gen': UnderlineStyleGenTool,
+  'unit-angle': UnitAngleTool,
+  'unit-area': UnitAreaTool,
+  'unit-energy': UnitEnergyTool,
+  'unit-power': UnitPowerTool,
+  'unit-speed': UnitSpeedTool,
+  'unit-weight': UnitWeightTool,
+  'unix-path-convert': UnixPathConvertTool,
+  'upc-check': UpcCheckTool,
+  'url-extractor': UrlExtractorTool,
+  'url-params-builder': UrlParamsBuilderTool,
+  'url-sanitizer': UrlSanitizerTool,
+  'uuid-batch': UuidBatchTool,
+  'vat-gst-calc': VatGstCalcTool,
+  'vcard-maker': VcardMakerTool,
+  'vcard-parser': VcardParserTool,
+  'vcf-viewer': VcfViewerTool,
+  'vigenere-cipher': VigenereCipherTool,
+  'watchlist-tracker': WatchlistTrackerTool,
+  'water-intake': WaterIntakeTool,
+  'wav-cutter': WavCutterTool,
+  'wav-info': WavInfoTool,
+  'wav-joiner': WavJoinerTool,
+  'wav-normalize': WavNormalizeTool,
+  'wave-bg-gen': WaveBgGenTool,
+  'waveform-view': WaveformViewTool,
+  'webp-converter': WebpConverterTool,
+  'week-number': WeekNumberTool,
+  'white-noise': WhiteNoiseTool,
+  'whitespace-normalizer': WhitespaceNormalizerTool,
   'wifi-card': WifiCardTool,
+  'words-to-number': WordsToNumberTool,
   'xml-formatter': XmlFormatterTool,
   'xml-to-json': XmlToJsonTool,
   'xor-cipher': XorCipherTool,
