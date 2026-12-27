@@ -122,6 +122,7 @@ import { LineNumbererTool } from '@/components/instant/line-numberer-tool'
 import { LineSorterTool } from '@/components/instant/line-sorter-tool'
 import { LineStatsTool } from '@/components/instant/line-stats-tool'
 import { ListToJsonTool } from '@/components/instant/list-to-json-tool'
+import { LoanCompareTool } from '@/components/instant/loan-compare-tool'
 import { LogToJsonTool } from '@/components/instant/log-to-json-tool'
 import { LogViewerTool } from '@/components/instant/log-viewer-tool'
 import { LotteryOddsTool } from '@/components/instant/lottery-odds-tool'
@@ -441,6 +442,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'line-sorter': LineSorterTool,
   'line-stats': LineStatsTool,
   'list-to-json': ListToJsonTool,
+  'loan-compare': LoanCompareTool,
   'log-to-json': LogToJsonTool,
   'log-viewer': LogViewerTool,
   'lottery-odds': LotteryOddsTool,
