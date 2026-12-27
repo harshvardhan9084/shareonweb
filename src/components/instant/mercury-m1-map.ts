@@ -580,6 +580,7 @@ import { SunExposureRecommenderTool } from '@/components/instant/sun-exposure-re
 import { SvgPreviewTool } from '@/components/instant/svg-preview-tool'
 import { SwotBuilderTool } from '@/components/instant/swot-builder-tool'
 import { SyllableCounterTool } from '@/components/instant/syllable-counter-tool'
+import { TShirtMockupMakerTool } from '@/components/instant/t-shirt-mockup-maker-tool'
 import { TabSpaceConvertTool } from '@/components/instant/tab-space-convert-tool'
 import { TableMarkdownTool } from '@/components/instant/table-markdown-tool'
 import { TableStyleThemerTool } from '@/components/instant/table-style-themer-tool'
@@ -1273,6 +1274,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'svg-preview': SvgPreviewTool,
   'swot-builder': SwotBuilderTool,
   'syllable-counter': SyllableCounterTool,
+  't-shirt-mockup-maker': TShirtMockupMakerTool,
   'tab-space-convert': TabSpaceConvertTool,
   'table-markdown': TableMarkdownTool,
   'table-style-themer': TableStyleThemerTool,
