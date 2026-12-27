@@ -9,6 +9,7 @@ import { AsciiImageTool } from '@/components/instant/ascii-image-tool'
 import { AspectRatioCalcTool } from '@/components/instant/aspect-ratio-calc-tool'
 import { BarcodeGeneratorTool } from '@/components/instant/barcode-generator-tool'
 import { BaseConvertTool } from '@/components/instant/base-convert-tool'
+import { BeforeAfterJoinerTool } from '@/components/instant/before-after-joiner-tool'
 import { BinaryConverterTool } from '@/components/instant/binary-converter-tool'
 import { BinauralGeneratorTool } from '@/components/instant/binaural-generator-tool'
 import { BitrateCalcTool } from '@/components/instant/bitrate-calc-tool'
@@ -444,6 +445,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'aspect-ratio-calc': AspectRatioCalcTool,
   'barcode-generator': BarcodeGeneratorTool,
   'base-convert': BaseConvertTool,
+  'before-after-joiner': BeforeAfterJoinerTool,
   'binary-converter': BinaryConverterTool,
   'binaural-generator': BinauralGeneratorTool,
   'bitrate-calc': BitrateCalcTool,
