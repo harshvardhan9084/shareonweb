@@ -111,6 +111,7 @@ import { DurationFormatterTool } from '@/components/instant/duration-formatter-t
 import { EanCheckTool } from '@/components/instant/ean-check-tool'
 import { EisenhowerSorterTool } from '@/components/instant/eisenhower-sorter-tool'
 import { EmailExtractorTool } from '@/components/instant/email-extractor-tool'
+import { EmbroideryStitchCountTool } from '@/components/instant/embroidery-stitch-count-tool'
 import { EmiCalcTool } from '@/components/instant/emi-calc-tool'
 import { EncodingFixerTool } from '@/components/instant/encoding-fixer-tool'
 import { EnergyCostTool } from '@/components/instant/energy-cost-tool'
@@ -639,6 +640,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'ean-check': EanCheckTool,
   'eisenhower-sorter': EisenhowerSorterTool,
   'email-extractor': EmailExtractorTool,
+  'embroidery-stitch-count': EmbroideryStitchCountTool,
   'emi-calc': EmiCalcTool,
   'encoding-fixer': EncodingFixerTool,
   'energy-cost': EnergyCostTool,
