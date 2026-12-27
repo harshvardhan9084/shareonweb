@@ -285,6 +285,7 @@ import { PdfWatermarkTextTool } from '@/components/instant/pdf-watermark-text-to
 import { PemInspectorTool } from '@/components/instant/pem-inspector-tool'
 import { PercentChangeTool } from '@/components/instant/percent-change-tool'
 import { PercentageCalcTool } from '@/components/instant/percentage-calc-tool'
+import { PetLogTool } from '@/components/instant/pet-log-tool'
 import { PhoneExtractorTool } from '@/components/instant/phone-extractor-tool'
 import { PinGeneratorTool } from '@/components/instant/pin-generator-tool'
 import { PixelArtScalerTool } from '@/components/instant/pixel-art-scaler-tool'
@@ -740,6 +741,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pem-inspector': PemInspectorTool,
   'percent-change': PercentChangeTool,
   'percentage-calc': PercentageCalcTool,
+  'pet-log': PetLogTool,
   'phone-extractor': PhoneExtractorTool,
   'pin-generator': PinGeneratorTool,
   'pixel-art-scaler': PixelArtScalerTool,
