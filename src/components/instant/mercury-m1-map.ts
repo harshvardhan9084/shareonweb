@@ -1007,6 +1007,7 @@ import { WavNormalizeTool } from '@/components/instant/wav-normalize-tool'
 import { WavPeakMeterTool } from '@/components/instant/wav-peak-meter-tool'
 import { WaveBgGenTool } from '@/components/instant/wave-bg-gen-tool'
 import { WaveformViewTool } from '@/components/instant/waveform-view-tool'
+import { WeatherGapHistogramTool } from '@/components/instant/weather-gap-histogram-tool'
 import { WebArchiveToMarkdownTool } from '@/components/instant/web-archive-to-markdown-tool'
 import { WebpConverterTool } from '@/components/instant/webp-converter-tool'
 import { WeekNumberTool } from '@/components/instant/week-number-tool'
@@ -2038,6 +2039,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'wav-peak-meter': WavPeakMeterTool,
   'wave-bg-gen': WaveBgGenTool,
   'waveform-view': WaveformViewTool,
+  'weather-gap-histogram': WeatherGapHistogramTool,
   'web-archive-to-markdown': WebArchiveToMarkdownTool,
   'webp-converter': WebpConverterTool,
   'week-number': WeekNumberTool,
