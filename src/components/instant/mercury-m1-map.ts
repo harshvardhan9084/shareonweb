@@ -910,6 +910,7 @@ import { SilenceTrimmerTool } from '@/components/instant/silence-trimmer-tool'
 import { SimpleInterestTool } from '@/components/instant/simple-interest-tool'
 import { SinkingFundSchedulerTool } from '@/components/instant/sinking-fund-scheduler-tool'
 import { SipCalcTool } from '@/components/instant/sip-calc-tool'
+import { SkincareDosageSchedulerTool } from '@/components/instant/skincare-dosage-scheduler-tool'
 import { SkincarePatchTestGuideTool } from '@/components/instant/skincare-patch-test-guide-tool'
 import { SkincareRoutineSchedulerTool } from '@/components/instant/skincare-routine-scheduler-tool'
 import { SleepCycleCalcTool } from '@/components/instant/sleep-cycle-calc-tool'
@@ -2078,6 +2079,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'simple-interest': SimpleInterestTool,
   'sinking-fund-scheduler': SinkingFundSchedulerTool,
   'sip-calc': SipCalcTool,
+  'skincare-dosage-scheduler': SkincareDosageSchedulerTool,
   'skincare-patch-test-guide': SkincarePatchTestGuideTool,
   'skincare-routine-scheduler': SkincareRoutineSchedulerTool,
   'sleep-cycle-calc': SleepCycleCalcTool,
