@@ -289,6 +289,7 @@ import { SqlFormatterTool } from '@/components/instant/sql-formatter-tool'
 import { SqlMinifierTool } from '@/components/instant/sql-minifier-tool'
 import { SrtShiftTool } from '@/components/instant/srt-shift-tool'
 import { SrtToTextTool } from '@/components/instant/srt-to-text-tool'
+import { SrtToVttTool } from '@/components/instant/srt-to-vtt-tool'
 import { StandupNotesTool } from '@/components/instant/standup-notes-tool'
 import { StereoTestTool } from '@/components/instant/stereo-test-tool'
 import { StickerMakerTool } from '@/components/instant/sticker-maker-tool'
@@ -678,6 +679,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'sql-minifier': SqlMinifierTool,
   'srt-shift': SrtShiftTool,
   'srt-to-text': SrtToTextTool,
+  'srt-to-vtt': SrtToVttTool,
   'standup-notes': StandupNotesTool,
   'stereo-test': StereoTestTool,
   'sticker-maker': StickerMakerTool,
