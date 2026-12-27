@@ -599,6 +599,7 @@ import { ProjectQuoteBuilderTool } from '@/components/instant/project-quote-buil
 import { ProjectorThrowTool } from '@/components/instant/projector-throw-tool'
 import { PropertyTaxProrationCalcTool } from '@/components/instant/property-tax-proration-calc-tool'
 import { PuzzleChessPuzzleRankerTool } from '@/components/instant/puzzle-chess-puzzle-ranker-tool'
+import { PuzzleSlidingBlockSolverTool } from '@/components/instant/puzzle-sliding-block-solver-tool'
 import { QifBuilderTool } from '@/components/instant/qif-builder-tool'
 import { QrSafetyScannerTool } from '@/components/instant/qr-safety-scanner-tool'
 import { QrVersionDecoderTool } from '@/components/instant/qr-version-decoder-tool'
@@ -1476,6 +1477,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'projector-throw': ProjectorThrowTool,
   'property-tax-proration-calc': PropertyTaxProrationCalcTool,
   'puzzle-chess-puzzle-ranker': PuzzleChessPuzzleRankerTool,
+  'puzzle-sliding-block-solver': PuzzleSlidingBlockSolverTool,
   'qif-builder': QifBuilderTool,
   'qr-safety-scanner': QrSafetyScannerTool,
   'qr-version-decoder': QrVersionDecoderTool,
