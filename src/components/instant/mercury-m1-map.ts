@@ -441,6 +441,7 @@ import { IntegerRomanConverterTool } from '@/components/instant/integer-roman-co
 import { IntervalTrainerTool } from '@/components/instant/interval-trainer-tool'
 import { InterviewPrepTool } from '@/components/instant/interview-prep-tool'
 import { InterviewQuestionTimerTool } from '@/components/instant/interview-question-timer-tool'
+import { InventoryCountSheetTool } from '@/components/instant/inventory-count-sheet-tool'
 import { InventoryRollAllocatorTool } from '@/components/instant/inventory-roll-allocator-tool'
 import { InvisibleCharsRevealTool } from '@/components/instant/invisible-chars-reveal-tool'
 import { InvoiceDueDateTrackerTool } from '@/components/instant/invoice-due-date-tracker-tool'
@@ -1463,6 +1464,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'interval-trainer': IntervalTrainerTool,
   'interview-prep': InterviewPrepTool,
   'interview-question-timer': InterviewQuestionTimerTool,
+  'inventory-count-sheet': InventoryCountSheetTool,
   'inventory-roll-allocator': InventoryRollAllocatorTool,
   'invisible-chars-reveal': InvisibleCharsRevealTool,
   'invoice-due-date-tracker': InvoiceDueDateTrackerTool,
