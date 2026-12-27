@@ -276,6 +276,7 @@ import { UnitSpeedTool } from '@/components/instant/unit-speed-tool'
 import { UnitWeightTool } from '@/components/instant/unit-weight-tool'
 import { UnixPathConvertTool } from '@/components/instant/unix-path-convert-tool'
 import { UpcCheckTool } from '@/components/instant/upc-check-tool'
+import { UploadTimeTool } from '@/components/instant/upload-time-tool'
 import { UrlExtractorTool } from '@/components/instant/url-extractor-tool'
 import { UrlParamsBuilderTool } from '@/components/instant/url-params-builder-tool'
 import { UrlSanitizerTool } from '@/components/instant/url-sanitizer-tool'
@@ -581,6 +582,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'unit-weight': UnitWeightTool,
   'unix-path-convert': UnixPathConvertTool,
   'upc-check': UpcCheckTool,
+  'upload-time': UploadTimeTool,
   'url-extractor': UrlExtractorTool,
   'url-params-builder': UrlParamsBuilderTool,
   'url-sanitizer': UrlSanitizerTool,
