@@ -263,6 +263,7 @@ import { SubnetCalculatorTool } from '@/components/instant/subnet-calculator-too
 import { SubsStatsTool } from '@/components/instant/subs-stats-tool'
 import { SunClockTool } from '@/components/instant/sun-clock-tool'
 import { SvgPreviewTool } from '@/components/instant/svg-preview-tool'
+import { SwotBuilderTool } from '@/components/instant/swot-builder-tool'
 import { SyllableCounterTool } from '@/components/instant/syllable-counter-tool'
 import { TabSpaceConvertTool } from '@/components/instant/tab-space-convert-tool'
 import { TableMarkdownTool } from '@/components/instant/table-markdown-tool'
@@ -613,6 +614,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'subs-stats': SubsStatsTool,
   'sun-clock': SunClockTool,
   'svg-preview': SvgPreviewTool,
+  'swot-builder': SwotBuilderTool,
   'syllable-counter': SyllableCounterTool,
   'tab-space-convert': TabSpaceConvertTool,
   'table-markdown': TableMarkdownTool,
