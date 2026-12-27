@@ -19,6 +19,7 @@ import { BrainstormGridTool } from '@/components/instant/brainstorm-grid-tool'
 import { BrandColorSetTool } from '@/components/instant/brand-color-set-tool'
 import { BreakEvenCalcTool } from '@/components/instant/break-even-calc-tool'
 import { BrightnessContrastTool } from '@/components/instant/brightness-contrast-tool'
+import { CacCalcTool } from '@/components/instant/cac-calc-tool'
 import { CaesarCipherTool } from '@/components/instant/caesar-cipher-tool'
 import { CaffeineHalfLifeTool } from '@/components/instant/caffeine-half-life-tool'
 import { CamelCaseConvertTool } from '@/components/instant/camel-case-convert-tool'
@@ -448,6 +449,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'brand-color-set': BrandColorSetTool,
   'break-even-calc': BreakEvenCalcTool,
   'brightness-contrast': BrightnessContrastTool,
+  'cac-calc': CacCalcTool,
   'caesar-cipher': CaesarCipherTool,
   'caffeine-half-life': CaffeineHalfLifeTool,
   'camel-case-convert': CamelCaseConvertTool,
