@@ -245,6 +245,7 @@ import { ExamScoreDistributionPlotTool } from '@/components/instant/exam-score-d
 import { ExamTimetableConflictCheckerTool } from '@/components/instant/exam-timetable-conflict-checker-tool'
 import { ExamTimetableOptimizerTool } from '@/components/instant/exam-timetable-optimizer-tool'
 import { ExamTimetablePlannerTool } from '@/components/instant/exam-timetable-planner-tool'
+import { ExamVocabGeneratorTool } from '@/components/instant/exam-vocab-generator-tool'
 import { ExifStripTool } from '@/components/instant/exif-strip-tool'
 import { ExifViewerTool } from '@/components/instant/exif-viewer-tool'
 import { ExitInterviewPrepperTool } from '@/components/instant/exit-interview-prepper-tool'
@@ -1146,6 +1147,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'exam-timetable-conflict-checker': ExamTimetableConflictCheckerTool,
   'exam-timetable-optimizer': ExamTimetableOptimizerTool,
   'exam-timetable-planner': ExamTimetablePlannerTool,
+  'exam-vocab-generator': ExamVocabGeneratorTool,
   'exif-strip': ExifStripTool,
   'exif-viewer': ExifViewerTool,
   'exit-interview-prepper': ExitInterviewPrepperTool,
