@@ -732,6 +732,7 @@ import { PomodoroTimerTool } from '@/components/instant/pomodoro-timer-tool'
 import { PortfolioCaseStudyCondenserTool } from '@/components/instant/portfolio-case-study-condenser-tool'
 import { PostMoveAddressListTool } from '@/components/instant/post-move-address-list-tool'
 import { PowerCalcTool } from '@/components/instant/power-calc-tool'
+import { PracticeLogVisualizerTool } from '@/components/instant/practice-log-visualizer-tool'
 import { PregnancyDueTool } from '@/components/instant/pregnancy-due-tool'
 import { PricingMarkupConverterTool } from '@/components/instant/pricing-markup-converter-tool'
 import { PricingTierMakerTool } from '@/components/instant/pricing-tier-maker-tool'
@@ -1812,6 +1813,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'portfolio-case-study-condenser': PortfolioCaseStudyCondenserTool,
   'post-move-address-list': PostMoveAddressListTool,
   'power-calc': PowerCalcTool,
+  'practice-log-visualizer': PracticeLogVisualizerTool,
   'pregnancy-due': PregnancyDueTool,
   'pricing-markup-converter': PricingMarkupConverterTool,
   'pricing-tier-maker': PricingTierMakerTool,
