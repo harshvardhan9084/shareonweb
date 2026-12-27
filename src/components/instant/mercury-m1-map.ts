@@ -332,6 +332,7 @@ import { OpAmpGainCalculatorTool } from '@/components/instant/op-amp-gain-calcul
 import { OpacityScaleGenTool } from '@/components/instant/opacity-scale-gen-tool'
 import { OpenGraphGeneratorTool } from '@/components/instant/open-graph-generator-tool'
 import { OtpCheckerTool } from '@/components/instant/otp-checker-tool'
+import { OtpQrDecoderTool } from '@/components/instant/otp-qr-decoder-tool'
 import { OtpUrlBuilderTool } from '@/components/instant/otp-url-builder-tool'
 import { OutlineBuilderTool } from '@/components/instant/outline-builder-tool'
 import { PaceConverterTool } from '@/components/instant/pace-converter-tool'
@@ -910,6 +911,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'opacity-scale-gen': OpacityScaleGenTool,
   'open-graph-generator': OpenGraphGeneratorTool,
   'otp-checker': OtpCheckerTool,
+  'otp-qr-decoder': OtpQrDecoderTool,
   'otp-url-builder': OtpUrlBuilderTool,
   'outline-builder': OutlineBuilderTool,
   'pace-converter': PaceConverterTool,
