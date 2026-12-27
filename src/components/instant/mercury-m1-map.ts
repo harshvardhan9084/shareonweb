@@ -102,6 +102,7 @@ import { FaqBuilderTool } from '@/components/instant/faq-builder-tool'
 import { FaviconMakerTool } from '@/components/instant/favicon-maker-tool'
 import { FaviconSnippetTool } from '@/components/instant/favicon-snippet-tool'
 import { FencingCostTool } from '@/components/instant/fencing-cost-tool'
+import { FileEntropyViewTool } from '@/components/instant/file-entropy-view-tool'
 import { FileHexViewerTool } from '@/components/instant/file-hex-viewer-tool'
 import { FileSizeEstimateTool } from '@/components/instant/file-size-estimate-tool'
 import { FindReplaceTool } from '@/components/instant/find-replace-tool'
@@ -551,6 +552,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'favicon-maker': FaviconMakerTool,
   'favicon-snippet': FaviconSnippetTool,
   'fencing-cost': FencingCostTool,
+  'file-entropy-view': FileEntropyViewTool,
   'file-hex-viewer': FileHexViewerTool,
   'file-size-estimate': FileSizeEstimateTool,
   'find-replace': FindReplaceTool,
