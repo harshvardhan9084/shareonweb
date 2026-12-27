@@ -885,6 +885,7 @@ import { SlugifyTool } from '@/components/instant/slugify-tool'
 import { SmallGroupFinderTool } from '@/components/instant/small-group-finder-tool'
 import { SmartQuotesConvertTool } from '@/components/instant/smart-quotes-convert-tool'
 import { SmdCodeDatabaseTool } from '@/components/instant/smd-code-database-tool'
+import { SmdResistorValueDecoderTool } from '@/components/instant/smd-resistor-value-decoder-tool'
 import { SocialCardTemplateTool } from '@/components/instant/social-card-template-tool'
 import { SoilAmendmentRatioMixerTool } from '@/components/instant/soil-amendment-ratio-mixer-tool'
 import { SolderJointInspectorTool } from '@/components/instant/solder-joint-inspector-tool'
@@ -2005,6 +2006,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'small-group-finder': SmallGroupFinderTool,
   'smart-quotes-convert': SmartQuotesConvertTool,
   'smd-code-database': SmdCodeDatabaseTool,
+  'smd-resistor-value-decoder': SmdResistorValueDecoderTool,
   'social-card-template': SocialCardTemplateTool,
   'soil-amendment-ratio-mixer': SoilAmendmentRatioMixerTool,
   'solder-joint-inspector': SolderJointInspectorTool,
