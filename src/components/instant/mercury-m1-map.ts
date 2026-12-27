@@ -620,6 +620,7 @@ import { ScorecardPhotoScorerTool } from '@/components/instant/scorecard-photo-s
 import { ScreenDpiTool } from '@/components/instant/screen-dpi-tool'
 import { ScreenSizePreviewTool } from '@/components/instant/screen-size-preview-tool'
 import { ScreenshotFrameTool } from '@/components/instant/screenshot-frame-tool'
+import { SeamAllowanceCalcTool } from '@/components/instant/seam-allowance-calc-tool'
 import { SeamAllowanceConverterTool } from '@/components/instant/seam-allowance-converter-tool'
 import { SecondsToHmsTool } from '@/components/instant/seconds-to-hms-tool'
 import { SecretSplitterTool } from '@/components/instant/secret-splitter-tool'
@@ -1440,6 +1441,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'screen-dpi': ScreenDpiTool,
   'screen-size-preview': ScreenSizePreviewTool,
   'screenshot-frame': ScreenshotFrameTool,
+  'seam-allowance-calc': SeamAllowanceCalcTool,
   'seam-allowance-converter': SeamAllowanceConverterTool,
   'seconds-to-hms': SecondsToHmsTool,
   'secret-splitter': SecretSplitterTool,
