@@ -98,6 +98,7 @@ import { ExifViewerTool } from '@/components/instant/exif-viewer-tool'
 import { FadeInOutTool } from '@/components/instant/fade-in-out-tool'
 import { FakeDataGeneratorTool } from '@/components/instant/fake-data-generator-tool'
 import { FancyTextGeneratorTool } from '@/components/instant/fancy-text-generator-tool'
+import { FaqBuilderTool } from '@/components/instant/faq-builder-tool'
 import { FaviconMakerTool } from '@/components/instant/favicon-maker-tool'
 import { FaviconSnippetTool } from '@/components/instant/favicon-snippet-tool'
 import { FencingCostTool } from '@/components/instant/fencing-cost-tool'
@@ -546,6 +547,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'fade-in-out': FadeInOutTool,
   'fake-data-generator': FakeDataGeneratorTool,
   'fancy-text-generator': FancyTextGeneratorTool,
+  'faq-builder': FaqBuilderTool,
   'favicon-maker': FaviconMakerTool,
   'favicon-snippet': FaviconSnippetTool,
   'fencing-cost': FencingCostTool,
