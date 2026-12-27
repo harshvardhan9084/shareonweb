@@ -177,6 +177,7 @@ import { ClassicCarGapVernierEyeballTool } from '@/components/instant/classic-ca
 import { ClassicCarMsdTimingAdvanceTool } from '@/components/instant/classic-car-msd-timing-advance-tool'
 import { ClassicCarSaeMetricBoltMapperTool } from '@/components/instant/classic-car-sae-metric-bolt-mapper-tool'
 import { ClassicCarStarterCurrentDrawTool } from '@/components/instant/classic-car-starter-current-draw-tool'
+import { ClassicExhaustPopSyncTool } from '@/components/instant/classic-exhaust-pop-sync-tool'
 import { CleaningScheduleTool } from '@/components/instant/cleaning-schedule-tool'
 import { CleaningSuppliesInventoryTool } from '@/components/instant/cleaning-supplies-inventory-tool'
 import { ClientFeedbackThemeClusterTool } from '@/components/instant/client-feedback-theme-cluster-tool'
@@ -1374,6 +1375,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'classic-car-msd-timing-advance': ClassicCarMsdTimingAdvanceTool,
   'classic-car-sae-metric-bolt-mapper': ClassicCarSaeMetricBoltMapperTool,
   'classic-car-starter-current-draw': ClassicCarStarterCurrentDrawTool,
+  'classic-exhaust-pop-sync': ClassicExhaustPopSyncTool,
   'cleaning-schedule': CleaningScheduleTool,
   'cleaning-supplies-inventory': CleaningSuppliesInventoryTool,
   'client-feedback-theme-cluster': ClientFeedbackThemeClusterTool,
