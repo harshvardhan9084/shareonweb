@@ -745,6 +745,7 @@ import { RoomDimensionPlannerTool } from '@/components/instant/room-dimension-pl
 import { RoomShufflePickerTool } from '@/components/instant/room-shuffle-picker-tool'
 import { RoommateExpenseDividerTool } from '@/components/instant/roommate-expense-divider-tool'
 import { RoommateMoveOutChecklistTool } from '@/components/instant/roommate-move-out-checklist-tool'
+import { RoommateNoiseMeterSignTool } from '@/components/instant/roommate-noise-meter-sign-tool'
 import { RoommateRentSplitCalcTool } from '@/components/instant/roommate-rent-split-calc-tool'
 import { Rot13Tool } from '@/components/instant/rot13-tool'
 import { RotateImageTool } from '@/components/instant/rotate-image-tool'
@@ -1745,6 +1746,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'room-shuffle-picker': RoomShufflePickerTool,
   'roommate-expense-divider': RoommateExpenseDividerTool,
   'roommate-move-out-checklist': RoommateMoveOutChecklistTool,
+  'roommate-noise-meter-sign': RoommateNoiseMeterSignTool,
   'roommate-rent-split-calc': RoommateRentSplitCalcTool,
   'rot13': Rot13Tool,
   'rotate-image': RotateImageTool,
