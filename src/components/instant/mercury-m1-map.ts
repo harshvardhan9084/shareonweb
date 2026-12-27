@@ -766,6 +766,7 @@ import { VcardParserTool } from '@/components/instant/vcard-parser-tool'
 import { VcfViewerTool } from '@/components/instant/vcf-viewer-tool'
 import { VideoMetadataViewTool } from '@/components/instant/video-metadata-view-tool'
 import { VideoNoiseGrainMixerTool } from '@/components/instant/video-noise-grain-mixer-tool'
+import { VideoTitleThumbnailFitterTool } from '@/components/instant/video-title-thumbnail-fitter-tool'
 import { VideoTransitionPreviewerTool } from '@/components/instant/video-transition-previewer-tool'
 import { VigenereCipherTool } from '@/components/instant/vigenere-cipher-tool'
 import { VocabListTool } from '@/components/instant/vocab-list-tool'
@@ -1564,6 +1565,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'vcf-viewer': VcfViewerTool,
   'video-metadata-view': VideoMetadataViewTool,
   'video-noise-grain-mixer': VideoNoiseGrainMixerTool,
+  'video-title-thumbnail-fitter': VideoTitleThumbnailFitterTool,
   'video-transition-previewer': VideoTransitionPreviewerTool,
   'vigenere-cipher': VigenereCipherTool,
   'vocab-list': VocabListTool,
