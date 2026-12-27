@@ -34,6 +34,7 @@ import { ConicGradientMakerTool } from '@/components/instant/conic-gradient-make
 import { CountdownCalcTool } from '@/components/instant/countdown-calc-tool'
 import { CsvColumnStatsTool } from '@/components/instant/csv-column-stats-tool'
 import { CsvDedupeTool } from '@/components/instant/csv-dedupe-tool'
+import { CsvViewerTool } from '@/components/instant/csv-viewer-tool'
 import { DataAnonymizerTool } from '@/components/instant/data-anonymizer-tool'
 import { DataTransferTimeTool } from '@/components/instant/data-transfer-time-tool'
 import { DateAddTool } from '@/components/instant/date-add-tool'
@@ -408,6 +409,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'countdown-calc': CountdownCalcTool,
   'csv-column-stats': CsvColumnStatsTool,
   'csv-dedupe': CsvDedupeTool,
+  'csv-viewer': CsvViewerTool,
   'data-anonymizer': DataAnonymizerTool,
   'data-transfer-time': DataTransferTimeTool,
   'date-add': DateAddTool,
