@@ -523,6 +523,7 @@ import { NurseSalaryShiftDiffCalcTool } from '@/components/instant/nurse-salary-
 import { NurseSchedulePatternGeneratorTool } from '@/components/instant/nurse-schedule-pattern-generator-tool'
 import { NurseShiftHandoffCardTool } from '@/components/instant/nurse-shift-handoff-card-tool'
 import { NurseShiftHandoffPhotoFlaggerTool } from '@/components/instant/nurse-shift-handoff-photo-flagger-tool'
+import { NurseShiftScheduleVisualizerTool } from '@/components/instant/nurse-shift-schedule-visualizer-tool'
 import { NurseShiftSwapSchedulerTool } from '@/components/instant/nurse-shift-swap-scheduler-tool'
 import { NurseTaskPrioritizerTool } from '@/components/instant/nurse-task-prioritizer-tool'
 import { NurseVitalTrendChartTool } from '@/components/instant/nurse-vital-trend-chart-tool'
@@ -1448,6 +1449,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'nurse-schedule-pattern-generator': NurseSchedulePatternGeneratorTool,
   'nurse-shift-handoff-card': NurseShiftHandoffCardTool,
   'nurse-shift-handoff-photo-flagger': NurseShiftHandoffPhotoFlaggerTool,
+  'nurse-shift-schedule-visualizer': NurseShiftScheduleVisualizerTool,
   'nurse-shift-swap-scheduler': NurseShiftSwapSchedulerTool,
   'nurse-task-prioritizer': NurseTaskPrioritizerTool,
   'nurse-vital-trend-chart': NurseVitalTrendChartTool,
