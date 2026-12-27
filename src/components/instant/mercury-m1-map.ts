@@ -166,6 +166,7 @@ import { PdfMetadataEditTool } from '@/components/instant/pdf-metadata-edit-tool
 import { PdfMetadataViewTool } from '@/components/instant/pdf-metadata-view-tool'
 import { PdfNupTool } from '@/components/instant/pdf-nup-tool'
 import { PdfPageDeleteTool } from '@/components/instant/pdf-page-delete-tool'
+import { PdfPageExtractTool } from '@/components/instant/pdf-page-extract-tool'
 import { PdfPageReorderTool } from '@/components/instant/pdf-page-reorder-tool'
 import { PdfPageRotateTool } from '@/components/instant/pdf-page-rotate-tool'
 import { PdfPageSizeInfoTool } from '@/components/instant/pdf-page-size-info-tool'
@@ -482,6 +483,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-metadata-view': PdfMetadataViewTool,
   'pdf-nup': PdfNupTool,
   'pdf-page-delete': PdfPageDeleteTool,
+  'pdf-page-extract': PdfPageExtractTool,
   'pdf-page-reorder': PdfPageReorderTool,
   'pdf-page-rotate': PdfPageRotateTool,
   'pdf-page-size-info': PdfPageSizeInfoTool,
