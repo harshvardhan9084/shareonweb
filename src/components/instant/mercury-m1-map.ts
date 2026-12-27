@@ -421,6 +421,7 @@ import { StudyBreakSchedulerTool } from '@/components/instant/study-break-schedu
 import { StudyTimerTool } from '@/components/instant/study-timer-tool'
 import { SubnetCalculatorTool } from '@/components/instant/subnet-calculator-tool'
 import { SubsStatsTool } from '@/components/instant/subs-stats-tool'
+import { SubscriptionRenewalCalendarTool } from '@/components/instant/subscription-renewal-calendar-tool'
 import { SunClockTool } from '@/components/instant/sun-clock-tool'
 import { SvgPreviewTool } from '@/components/instant/svg-preview-tool'
 import { SwotBuilderTool } from '@/components/instant/swot-builder-tool'
@@ -938,6 +939,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'study-timer': StudyTimerTool,
   'subnet-calculator': SubnetCalculatorTool,
   'subs-stats': SubsStatsTool,
+  'subscription-renewal-calendar': SubscriptionRenewalCalendarTool,
   'sun-clock': SunClockTool,
   'svg-preview': SvgPreviewTool,
   'swot-builder': SwotBuilderTool,
