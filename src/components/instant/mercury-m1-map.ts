@@ -33,6 +33,7 @@ import { BrandColorSetTool } from '@/components/instant/brand-color-set-tool'
 import { BreakEvenCalcTool } from '@/components/instant/break-even-calc-tool'
 import { BrickCalcTool } from '@/components/instant/brick-calc-tool'
 import { BrightnessContrastTool } from '@/components/instant/brightness-contrast-tool'
+import { BudgetVarianceReportTool } from '@/components/instant/budget-variance-report-tool'
 import { ByteSizeConvertTool } from '@/components/instant/byte-size-convert-tool'
 import { CacCalcTool } from '@/components/instant/cac-calc-tool'
 import { CaesarCipherTool } from '@/components/instant/caesar-cipher-tool'
@@ -544,6 +545,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'break-even-calc': BreakEvenCalcTool,
   'brick-calc': BrickCalcTool,
   'brightness-contrast': BrightnessContrastTool,
+  'budget-variance-report': BudgetVarianceReportTool,
   'byte-size-convert': ByteSizeConvertTool,
   'cac-calc': CacCalcTool,
   'caesar-cipher': CaesarCipherTool,
