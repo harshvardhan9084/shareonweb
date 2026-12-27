@@ -360,6 +360,7 @@ import { OhmsLawTool } from '@/components/instant/ohms-law-tool'
 import { OpAmpGainCalculatorTool } from '@/components/instant/op-amp-gain-calculator-tool'
 import { OpacityScaleGenTool } from '@/components/instant/opacity-scale-gen-tool'
 import { OpenGraphGeneratorTool } from '@/components/instant/open-graph-generator-tool'
+import { OrderTicketJumbleUntanglerTool } from '@/components/instant/order-ticket-jumble-untangler-tool'
 import { OtpCheckerTool } from '@/components/instant/otp-checker-tool'
 import { OtpQrDecoderTool } from '@/components/instant/otp-qr-decoder-tool'
 import { OtpUrlBuilderTool } from '@/components/instant/otp-url-builder-tool'
@@ -996,6 +997,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'op-amp-gain-calculator': OpAmpGainCalculatorTool,
   'opacity-scale-gen': OpacityScaleGenTool,
   'open-graph-generator': OpenGraphGeneratorTool,
+  'order-ticket-jumble-untangler': OrderTicketJumbleUntanglerTool,
   'otp-checker': OtpCheckerTool,
   'otp-qr-decoder': OtpQrDecoderTool,
   'otp-url-builder': OtpUrlBuilderTool,
