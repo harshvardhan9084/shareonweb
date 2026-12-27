@@ -166,6 +166,7 @@ import { DecisionLogTool } from '@/components/instant/decision-log-tool'
 import { DecisionMatrixTool } from '@/components/instant/decision-matrix-tool'
 import { DelayTimeCalcTool } from '@/components/instant/delay-time-calc-tool'
 import { DeliveryNoteTool } from '@/components/instant/delivery-note-tool'
+import { DesignSpotlightFocusFrameTool } from '@/components/instant/design-spotlight-focus-frame-tool'
 import { DeviceMockupFrameTool } from '@/components/instant/device-mockup-frame-tool'
 import { DiceOddsSimulatorTool } from '@/components/instant/dice-odds-simulator-tool'
 import { DicePipsOcrViewerTool } from '@/components/instant/dice-pips-ocr-viewer-tool'
@@ -885,6 +886,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'decision-matrix': DecisionMatrixTool,
   'delay-time-calc': DelayTimeCalcTool,
   'delivery-note': DeliveryNoteTool,
+  'design-spotlight-focus-frame': DesignSpotlightFocusFrameTool,
   'device-mockup-frame': DeviceMockupFrameTool,
   'dice-odds-simulator': DiceOddsSimulatorTool,
   'dice-pips-ocr-viewer': DicePipsOcrViewerTool,
