@@ -652,6 +652,7 @@ import { PdfOutlineViewTool } from '@/components/instant/pdf-outline-view-tool'
 import { PdfPageBatchRenameTool } from '@/components/instant/pdf-page-batch-rename-tool'
 import { PdfPageBindingMarginCheckTool } from '@/components/instant/pdf-page-binding-margin-check-tool'
 import { PdfPageBlankDetectorTool } from '@/components/instant/pdf-page-blank-detector-tool'
+import { PdfPageBleedGuideTool } from '@/components/instant/pdf-page-bleed-guide-tool'
 import { PdfPageCountEstimatorTool } from '@/components/instant/pdf-page-count-estimator-tool'
 import { PdfPageDeleteTool } from '@/components/instant/pdf-page-delete-tool'
 import { PdfPageExtractTool } from '@/components/instant/pdf-page-extract-tool'
@@ -1697,6 +1698,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-page-batch-rename': PdfPageBatchRenameTool,
   'pdf-page-binding-margin-check': PdfPageBindingMarginCheckTool,
   'pdf-page-blank-detector': PdfPageBlankDetectorTool,
+  'pdf-page-bleed-guide': PdfPageBleedGuideTool,
   'pdf-page-count-estimator': PdfPageCountEstimatorTool,
   'pdf-page-delete': PdfPageDeleteTool,
   'pdf-page-extract': PdfPageExtractTool,
