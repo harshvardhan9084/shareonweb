@@ -361,6 +361,7 @@ import { IpExtractorTool } from '@/components/instant/ip-extractor-tool'
 import { IpToBinaryTool } from '@/components/instant/ip-to-binary-tool'
 import { IrrigationSchedulePlannerTool } from '@/components/instant/irrigation-schedule-planner-tool'
 import { IsbnCheckTool } from '@/components/instant/isbn-check-tool'
+import { ItineraryWeatherWindowTool } from '@/components/instant/itinerary-weather-window-tool'
 import { IvDripRateConverterTool } from '@/components/instant/iv-drip-rate-converter-tool'
 import { JobOfferCompareTool } from '@/components/instant/job-offer-compare-tool'
 import { JpegQualityTuneTool } from '@/components/instant/jpeg-quality-tune-tool'
@@ -1176,6 +1177,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'ip-to-binary': IpToBinaryTool,
   'irrigation-schedule-planner': IrrigationSchedulePlannerTool,
   'isbn-check': IsbnCheckTool,
+  'itinerary-weather-window': ItineraryWeatherWindowTool,
   'iv-drip-rate-converter': IvDripRateConverterTool,
   'job-offer-compare': JobOfferCompareTool,
   'jpeg-quality-tune': JpegQualityTuneTool,
