@@ -384,6 +384,7 @@ import { HistogramViewerTool } from '@/components/instant/histogram-viewer-tool'
 import { HmacGeneratorTool } from '@/components/instant/hmac-generator-tool'
 import { HomeBinderIndexTool } from '@/components/instant/home-binder-index-tool'
 import { HomeMaintenanceTool } from '@/components/instant/home-maintenance-tool'
+import { HomeWorkoutSpacePlannerTool } from '@/components/instant/home-workout-space-planner-tool'
 import { HomeworkTrackerTool } from '@/components/instant/homework-tracker-tool'
 import { HtmlEscapeTool } from '@/components/instant/html-escape-tool'
 import { HtmlMinifierTool } from '@/components/instant/html-minifier-tool'
@@ -1394,6 +1395,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'hmac-generator': HmacGeneratorTool,
   'home-binder-index': HomeBinderIndexTool,
   'home-maintenance': HomeMaintenanceTool,
+  'home-workout-space-planner': HomeWorkoutSpacePlannerTool,
   'homework-tracker': HomeworkTrackerTool,
   'html-escape': HtmlEscapeTool,
   'html-minifier': HtmlMinifierTool,
