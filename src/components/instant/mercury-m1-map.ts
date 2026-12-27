@@ -343,6 +343,7 @@ import { GrayscaleConvertTool } from '@/components/instant/grayscale-convert-too
 import { GreenhouseTempVentilatorTool } from '@/components/instant/greenhouse-temp-ventilator-tool'
 import { GroceryListTool } from '@/components/instant/grocery-list-tool'
 import { GroceryUnitPriceCompareTool } from '@/components/instant/grocery-unit-price-compare-tool'
+import { Gs1AiDataMatrixBuilderTool } from '@/components/instant/gs1-ai-data-matrix-builder-tool'
 import { Gs1DatamatrixGeneratorTool } from '@/components/instant/gs1-datamatrix-generator-tool'
 import { Gs1LogisticsLabelBuilderTool } from '@/components/instant/gs1-logistics-label-builder-tool'
 import { Gs1SsccValidatorTool } from '@/components/instant/gs1-sscc-validator-tool'
@@ -1297,6 +1298,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'greenhouse-temp-ventilator': GreenhouseTempVentilatorTool,
   'grocery-list': GroceryListTool,
   'grocery-unit-price-compare': GroceryUnitPriceCompareTool,
+  'gs1-ai-data-matrix-builder': Gs1AiDataMatrixBuilderTool,
   'gs1-datamatrix-generator': Gs1DatamatrixGeneratorTool,
   'gs1-logistics-label-builder': Gs1LogisticsLabelBuilderTool,
   'gs1-sscc-validator': Gs1SsccValidatorTool,
