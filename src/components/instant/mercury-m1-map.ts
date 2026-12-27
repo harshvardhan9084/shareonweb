@@ -50,6 +50,7 @@ import { BoardGameRandomMapGeneratorTool } from '@/components/instant/board-game
 import { BoardGameRoundTrackerTool } from '@/components/instant/board-game-round-tracker-tool'
 import { BoardGameScorekeeperTool } from '@/components/instant/board-game-scorekeeper-tool'
 import { BoardGameTileSetBuilderTool } from '@/components/instant/board-game-tile-set-builder-tool'
+import { BoardGameTokenColoredTool } from '@/components/instant/board-game-token-colored-tool'
 import { BoardLayoutGeneratorTool } from '@/components/instant/board-layout-generator-tool'
 import { BorderGeneratorTool } from '@/components/instant/border-generator-tool'
 import { BoxLabelBuilderTool } from '@/components/instant/box-label-builder-tool'
@@ -730,6 +731,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'board-game-round-tracker': BoardGameRoundTrackerTool,
   'board-game-scorekeeper': BoardGameScorekeeperTool,
   'board-game-tile-set-builder': BoardGameTileSetBuilderTool,
+  'board-game-token-colored': BoardGameTokenColoredTool,
   'board-layout-generator': BoardLayoutGeneratorTool,
   'border-generator': BorderGeneratorTool,
   'box-label-builder': BoxLabelBuilderTool,
