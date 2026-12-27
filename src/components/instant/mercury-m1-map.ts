@@ -828,6 +828,7 @@ import { ScreenSizePreviewTool } from '@/components/instant/screen-size-preview-
 import { ScreenshotFrameTool } from '@/components/instant/screenshot-frame-tool'
 import { SeamAllowanceCalcTool } from '@/components/instant/seam-allowance-calc-tool'
 import { SeamAllowanceConverterTool } from '@/components/instant/seam-allowance-converter-tool'
+import { SeamStressPlotterTool } from '@/components/instant/seam-stress-plotter-tool'
 import { SecondsToHmsTool } from '@/components/instant/seconds-to-hms-tool'
 import { SecretSplitterTool } from '@/components/instant/secret-splitter-tool'
 import { SecurityDepositDeductionLogTool } from '@/components/instant/security-deposit-deduction-log-tool'
@@ -1919,6 +1920,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'screenshot-frame': ScreenshotFrameTool,
   'seam-allowance-calc': SeamAllowanceCalcTool,
   'seam-allowance-converter': SeamAllowanceConverterTool,
+  'seam-stress-plotter': SeamStressPlotterTool,
   'seconds-to-hms': SecondsToHmsTool,
   'secret-splitter': SecretSplitterTool,
   'security-deposit-deduction-log': SecurityDepositDeductionLogTool,
