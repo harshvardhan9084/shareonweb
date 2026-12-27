@@ -532,6 +532,7 @@ import { NeumorphismGenTool } from '@/components/instant/neumorphism-gen-tool'
 import { NewbornFeedTrackingTool } from '@/components/instant/newborn-feed-tracking-tool'
 import { NginxLogParseTool } from '@/components/instant/nginx-log-parse-tool'
 import { NoiseCssGenTool } from '@/components/instant/noise-css-gen-tool'
+import { NoiseHoursRuleSignTool } from '@/components/instant/noise-hours-rule-sign-tool'
 import { NoiseTextureMakerTool } from '@/components/instant/noise-texture-maker-tool'
 import { NoteFrequencyTool } from '@/components/instant/note-frequency-tool'
 import { NumberExtractorTool } from '@/components/instant/number-extractor-tool'
@@ -1516,6 +1517,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'newborn-feed-tracking': NewbornFeedTrackingTool,
   'nginx-log-parse': NginxLogParseTool,
   'noise-css-gen': NoiseCssGenTool,
+  'noise-hours-rule-sign': NoiseHoursRuleSignTool,
   'noise-texture-maker': NoiseTextureMakerTool,
   'note-frequency': NoteFrequencyTool,
   'number-extractor': NumberExtractorTool,
