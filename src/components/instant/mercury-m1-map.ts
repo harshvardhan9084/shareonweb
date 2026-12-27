@@ -736,6 +736,7 @@ import { RoadTripMileageMapperTool } from '@/components/instant/road-trip-mileag
 import { RobotsTxtGeneratorTool } from '@/components/instant/robots-txt-generator-tool'
 import { RomanNumeralExamConverterTool } from '@/components/instant/roman-numeral-exam-converter-tool'
 import { RoomDimensionPlannerTool } from '@/components/instant/room-dimension-planner-tool'
+import { RoommateExpenseDividerTool } from '@/components/instant/roommate-expense-divider-tool'
 import { RoommateMoveOutChecklistTool } from '@/components/instant/roommate-move-out-checklist-tool'
 import { Rot13Tool } from '@/components/instant/rot13-tool'
 import { RotateImageTool } from '@/components/instant/rotate-image-tool'
@@ -1725,6 +1726,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'robots-txt-generator': RobotsTxtGeneratorTool,
   'roman-numeral-exam-converter': RomanNumeralExamConverterTool,
   'room-dimension-planner': RoomDimensionPlannerTool,
+  'roommate-expense-divider': RoommateExpenseDividerTool,
   'roommate-move-out-checklist': RoommateMoveOutChecklistTool,
   'rot13': Rot13Tool,
   'rotate-image': RotateImageTool,
