@@ -273,6 +273,7 @@ import { EventBannerGeneratorTool } from '@/components/instant/event-banner-gene
 import { EventBudgetAllocatorTool } from '@/components/instant/event-budget-allocator-tool'
 import { EventRunSheetTool } from '@/components/instant/event-run-sheet-tool'
 import { EventSignupSheetGeneratorTool } from '@/components/instant/event-signup-sheet-generator-tool'
+import { EventVolunteerSignupTool } from '@/components/instant/event-volunteer-signup-tool'
 import { EvictionTimelinePlannerTool } from '@/components/instant/eviction-timeline-planner-tool'
 import { ExamAnswerSheetScorerTool } from '@/components/instant/exam-answer-sheet-scorer-tool'
 import { ExamCheatSheetGeneratorTool } from '@/components/instant/exam-cheat-sheet-generator-tool'
@@ -1378,6 +1379,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'event-budget-allocator': EventBudgetAllocatorTool,
   'event-run-sheet': EventRunSheetTool,
   'event-signup-sheet-generator': EventSignupSheetGeneratorTool,
+  'event-volunteer-signup': EventVolunteerSignupTool,
   'eviction-timeline-planner': EvictionTimelinePlannerTool,
   'exam-answer-sheet-scorer': ExamAnswerSheetScorerTool,
   'exam-cheat-sheet-generator': ExamCheatSheetGeneratorTool,
