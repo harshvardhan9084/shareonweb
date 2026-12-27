@@ -75,6 +75,7 @@ import { BoxTapeEstimatorTool } from '@/components/instant/box-tape-estimator-to
 import { BracketCheckerTool } from '@/components/instant/bracket-checker-tool'
 import { BrailleTextTool } from '@/components/instant/braille-text-tool'
 import { BrainstormGridTool } from '@/components/instant/brainstorm-grid-tool'
+import { BrandAssetLockupTool } from '@/components/instant/brand-asset-lockup-tool'
 import { BrandColorSetTool } from '@/components/instant/brand-color-set-tool'
 import { BreakEvenCalcTool } from '@/components/instant/break-even-calc-tool'
 import { BrickCalcTool } from '@/components/instant/brick-calc-tool'
@@ -927,6 +928,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'bracket-checker': BracketCheckerTool,
   'braille-text': BrailleTextTool,
   'brainstorm-grid': BrainstormGridTool,
+  'brand-asset-lockup': BrandAssetLockupTool,
   'brand-color-set': BrandColorSetTool,
   'break-even-calc': BreakEvenCalcTool,
   'brick-calc': BrickCalcTool,
