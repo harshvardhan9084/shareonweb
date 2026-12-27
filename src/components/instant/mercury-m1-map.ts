@@ -94,6 +94,7 @@ import { EnergyCostTool } from '@/components/instant/energy-cost-tool'
 import { EnvFileEditorTool } from '@/components/instant/env-file-editor-tool'
 import { ExamCountdownTool } from '@/components/instant/exam-countdown-tool'
 import { ExifStripTool } from '@/components/instant/exif-strip-tool'
+import { ExifViewerTool } from '@/components/instant/exif-viewer-tool'
 import { FadeInOutTool } from '@/components/instant/fade-in-out-tool'
 import { FakeDataGeneratorTool } from '@/components/instant/fake-data-generator-tool'
 import { FancyTextGeneratorTool } from '@/components/instant/fancy-text-generator-tool'
@@ -541,6 +542,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'env-file-editor': EnvFileEditorTool,
   'exam-countdown': ExamCountdownTool,
   'exif-strip': ExifStripTool,
+  'exif-viewer': ExifViewerTool,
   'fade-in-out': FadeInOutTool,
   'fake-data-generator': FakeDataGeneratorTool,
   'fancy-text-generator': FancyTextGeneratorTool,
