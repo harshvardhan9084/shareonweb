@@ -19,6 +19,7 @@ import { AspectRatioCropGuideTool } from '@/components/instant/aspect-ratio-crop
 import { AttendanceTrackerTool } from '@/components/instant/attendance-tracker-tool'
 import { AudioBeatSlicerTool } from '@/components/instant/audio-beat-slicer-tool'
 import { AudioClipPacketBuilderTool } from '@/components/instant/audio-clip-packet-builder-tool'
+import { AudioReverbSimulatorTool } from '@/components/instant/audio-reverb-simulator-tool'
 import { AudioSampleRateConvertTool } from '@/components/instant/audio-sample-rate-convert-tool'
 import { AudioTextureSynthTool } from '@/components/instant/audio-texture-synth-tool'
 import { BabysitterRateNegotiatorTool } from '@/components/instant/babysitter-rate-negotiator-tool'
@@ -910,6 +911,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'attendance-tracker': AttendanceTrackerTool,
   'audio-beat-slicer': AudioBeatSlicerTool,
   'audio-clip-packet-builder': AudioClipPacketBuilderTool,
+  'audio-reverb-simulator': AudioReverbSimulatorTool,
   'audio-sample-rate-convert': AudioSampleRateConvertTool,
   'audio-texture-synth': AudioTextureSynthTool,
   'babysitter-rate-negotiator': BabysitterRateNegotiatorTool,
