@@ -483,6 +483,7 @@ import { UnixPathConvertTool } from '@/components/instant/unix-path-convert-tool
 import { UpcCheckTool } from '@/components/instant/upc-check-tool'
 import { UpiValidatorTool } from '@/components/instant/upi-validator-tool'
 import { UploadTimeTool } from '@/components/instant/upload-time-tool'
+import { UrgentFundGoalTool } from '@/components/instant/urgent-fund-goal-tool'
 import { UrlExtractorTool } from '@/components/instant/url-extractor-tool'
 import { UrlParamsBuilderTool } from '@/components/instant/url-params-builder-tool'
 import { UrlQueryParserTool } from '@/components/instant/url-query-parser-tool'
@@ -1002,6 +1003,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'upc-check': UpcCheckTool,
   'upi-validator': UpiValidatorTool,
   'upload-time': UploadTimeTool,
+  'urgent-fund-goal': UrgentFundGoalTool,
   'url-extractor': UrlExtractorTool,
   'url-params-builder': UrlParamsBuilderTool,
   'url-query-parser': UrlQueryParserTool,
