@@ -141,6 +141,7 @@ import { ChildTaxCreditEstimatorTool } from '@/components/instant/child-tax-cred
 import { ChordVoicingCompressorTool } from '@/components/instant/chord-voicing-compressor-tool'
 import { ChoreChartTool } from '@/components/instant/chore-chart-tool'
 import { ChoreWheelRandomizerTool } from '@/components/instant/chore-wheel-randomizer-tool'
+import { ChurchAnnouncementDesignerTool } from '@/components/instant/church-announcement-designer-tool'
 import { ChurchBudgetLineItemsTool } from '@/components/instant/church-budget-line-items-tool'
 import { ChurchEmailSignatureTool } from '@/components/instant/church-email-signature-tool'
 import { ChurnCalcTool } from '@/components/instant/churn-calc-tool'
@@ -1256,6 +1257,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'chord-voicing-compressor': ChordVoicingCompressorTool,
   'chore-chart': ChoreChartTool,
   'chore-wheel-randomizer': ChoreWheelRandomizerTool,
+  'church-announcement-designer': ChurchAnnouncementDesignerTool,
   'church-budget-line-items': ChurchBudgetLineItemsTool,
   'church-email-signature': ChurchEmailSignatureTool,
   'churn-calc': ChurnCalcTool,
