@@ -1159,6 +1159,7 @@ import { VideoNoiseGrainMixerTool } from '@/components/instant/video-noise-grain
 import { VideoNoiseReductionMetadataTool } from '@/components/instant/video-noise-reduction-metadata-tool'
 import { VideoPatternLoopDetectTool } from '@/components/instant/video-pattern-loop-detect-tool'
 import { VideoSceneEditMarkerTool } from '@/components/instant/video-scene-edit-marker-tool'
+import { VideoSegmentDuplicatorTool } from '@/components/instant/video-segment-duplicator-tool'
 import { VideoSlowMoRemoverTool } from '@/components/instant/video-slow-mo-remover-tool'
 import { VideoSubtitleWordPulseTool } from '@/components/instant/video-subtitle-word-pulse-tool'
 import { VideoTimelineScriptTool } from '@/components/instant/video-timeline-script-tool'
@@ -2377,6 +2378,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'video-noise-reduction-metadata': VideoNoiseReductionMetadataTool,
   'video-pattern-loop-detect': VideoPatternLoopDetectTool,
   'video-scene-edit-marker': VideoSceneEditMarkerTool,
+  'video-segment-duplicator': VideoSegmentDuplicatorTool,
   'video-slow-mo-remover': VideoSlowMoRemoverTool,
   'video-subtitle-word-pulse': VideoSubtitleWordPulseTool,
   'video-timeline-script': VideoTimelineScriptTool,
