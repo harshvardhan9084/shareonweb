@@ -481,6 +481,7 @@ import { NurseMedDoseCalcTool } from '@/components/instant/nurse-med-dose-calc-t
 import { NurseOvertimeCalculatorTool } from '@/components/instant/nurse-overtime-calculator-tool'
 import { NurseOvertimeHoursTrackerTool } from '@/components/instant/nurse-overtime-hours-tracker-tool'
 import { NursePaycheckEstimatorTool } from '@/components/instant/nurse-paycheck-estimator-tool'
+import { NursePriorityTaskTriagerTool } from '@/components/instant/nurse-priority-task-triager-tool'
 import { NurseSalaryShiftDiffCalcTool } from '@/components/instant/nurse-salary-shift-diff-calc-tool'
 import { NurseSchedulePatternGeneratorTool } from '@/components/instant/nurse-schedule-pattern-generator-tool'
 import { NurseShiftHandoffCardTool } from '@/components/instant/nurse-shift-handoff-card-tool'
@@ -1338,6 +1339,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'nurse-overtime-calculator': NurseOvertimeCalculatorTool,
   'nurse-overtime-hours-tracker': NurseOvertimeHoursTrackerTool,
   'nurse-paycheck-estimator': NursePaycheckEstimatorTool,
+  'nurse-priority-task-triager': NursePriorityTaskTriagerTool,
   'nurse-salary-shift-diff-calc': NurseSalaryShiftDiffCalcTool,
   'nurse-schedule-pattern-generator': NurseSchedulePatternGeneratorTool,
   'nurse-shift-handoff-card': NurseShiftHandoffCardTool,
