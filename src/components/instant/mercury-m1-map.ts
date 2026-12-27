@@ -937,6 +937,7 @@ import { WavCutterTool } from '@/components/instant/wav-cutter-tool'
 import { WavInfoTool } from '@/components/instant/wav-info-tool'
 import { WavJoinerTool } from '@/components/instant/wav-joiner-tool'
 import { WavNormalizeTool } from '@/components/instant/wav-normalize-tool'
+import { WavPeakMeterTool } from '@/components/instant/wav-peak-meter-tool'
 import { WaveBgGenTool } from '@/components/instant/wave-bg-gen-tool'
 import { WaveformViewTool } from '@/components/instant/waveform-view-tool'
 import { WebArchiveToMarkdownTool } from '@/components/instant/web-archive-to-markdown-tool'
@@ -1898,6 +1899,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'wav-info': WavInfoTool,
   'wav-joiner': WavJoinerTool,
   'wav-normalize': WavNormalizeTool,
+  'wav-peak-meter': WavPeakMeterTool,
   'wave-bg-gen': WaveBgGenTool,
   'waveform-view': WaveformViewTool,
   'web-archive-to-markdown': WebArchiveToMarkdownTool,
