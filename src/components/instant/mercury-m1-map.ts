@@ -13,6 +13,7 @@ import { BitrateCalcTool } from '@/components/instant/bitrate-calc-tool'
 import { BoardGameScorekeeperTool } from '@/components/instant/board-game-scorekeeper-tool'
 import { BoardLayoutGeneratorTool } from '@/components/instant/board-layout-generator-tool'
 import { BrainstormGridTool } from '@/components/instant/brainstorm-grid-tool'
+import { BrandColorSetTool } from '@/components/instant/brand-color-set-tool'
 import { BreakEvenCalcTool } from '@/components/instant/break-even-calc-tool'
 import { BrightnessContrastTool } from '@/components/instant/brightness-contrast-tool'
 import { CaesarCipherTool } from '@/components/instant/caesar-cipher-tool'
@@ -397,6 +398,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'board-game-scorekeeper': BoardGameScorekeeperTool,
   'board-layout-generator': BoardLayoutGeneratorTool,
   'brainstorm-grid': BrainstormGridTool,
+  'brand-color-set': BrandColorSetTool,
   'break-even-calc': BreakEvenCalcTool,
   'brightness-contrast': BrightnessContrastTool,
   'caesar-cipher': CaesarCipherTool,
