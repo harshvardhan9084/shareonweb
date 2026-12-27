@@ -299,6 +299,7 @@ import { TravelChecklistTool } from '@/components/instant/travel-checklist-tool'
 import { TsvConverterTool } from '@/components/instant/tsv-converter-tool'
 import { TuningForkTool } from '@/components/instant/tuning-fork-tool'
 import { TvSizeCompareTool } from '@/components/instant/tv-size-compare-tool'
+import { TweetSplitterTool } from '@/components/instant/tweet-splitter-tool'
 import { TypeScaleGenTool } from '@/components/instant/type-scale-gen-tool'
 import { UnderlineStyleGenTool } from '@/components/instant/underline-style-gen-tool'
 import { UnitAngleTool } from '@/components/instant/unit-angle-tool'
@@ -647,6 +648,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tsv-converter': TsvConverterTool,
   'tuning-fork': TuningForkTool,
   'tv-size-compare': TvSizeCompareTool,
+  'tweet-splitter': TweetSplitterTool,
   'type-scale-gen': TypeScaleGenTool,
   'underline-style-gen': UnderlineStyleGenTool,
   'unit-angle': UnitAngleTool,
