@@ -233,6 +233,7 @@ import { FixedWidthToCsvTool } from '@/components/instant/fixed-width-to-csv-too
 import { FlashbulbLightingTool } from '@/components/instant/flashbulb-lighting-tool'
 import { FlashcardOptimizerTool } from '@/components/instant/flashcard-optimizer-tool'
 import { FlashcardReviewQueueTool } from '@/components/instant/flashcard-review-queue-tool'
+import { FlashcardReviewSchedulerTool } from '@/components/instant/flashcard-review-scheduler-tool'
 import { FlashcardsMakerTool } from '@/components/instant/flashcards-maker-tool'
 import { FleschScoreTool } from '@/components/instant/flesch-score-tool'
 import { FlipImageTool } from '@/components/instant/flip-image-tool'
@@ -965,6 +966,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'flashbulb-lighting': FlashbulbLightingTool,
   'flashcard-optimizer': FlashcardOptimizerTool,
   'flashcard-review-queue': FlashcardReviewQueueTool,
+  'flashcard-review-scheduler': FlashcardReviewSchedulerTool,
   'flashcards-maker': FlashcardsMakerTool,
   'flesch-score': FleschScoreTool,
   'flip-image': FlipImageTool,
