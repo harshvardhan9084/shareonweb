@@ -379,6 +379,7 @@ import { KidsScreenTimeTool } from '@/components/instant/kids-screen-time-tool'
 import { LaundryDecoderTool } from '@/components/instant/laundry-decoder-tool'
 import { LayoutGridGuidesTool } from '@/components/instant/layout-grid-guides-tool'
 import { LeaseBreakEvenAnalyzerTool } from '@/components/instant/lease-break-even-analyzer-tool'
+import { LeaseRenewalCompareTool } from '@/components/instant/lease-renewal-compare-tool'
 import { LeaseRenewalNoticeGeneratorTool } from '@/components/instant/lease-renewal-notice-generator-tool'
 import { LeaveNoTraceScoreTool } from '@/components/instant/leave-no-trace-score-tool'
 import { LedCurrentLimitingCalculatorTool } from '@/components/instant/led-current-limiting-calculator-tool'
@@ -1164,6 +1165,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'laundry-decoder': LaundryDecoderTool,
   'layout-grid-guides': LayoutGridGuidesTool,
   'lease-break-even-analyzer': LeaseBreakEvenAnalyzerTool,
+  'lease-renewal-compare': LeaseRenewalCompareTool,
   'lease-renewal-notice-generator': LeaseRenewalNoticeGeneratorTool,
   'leave-no-trace-score': LeaveNoTraceScoreTool,
   'led-current-limiting-calculator': LedCurrentLimitingCalculatorTool,
