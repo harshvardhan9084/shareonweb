@@ -468,6 +468,7 @@ import { PoMakerTool } from '@/components/instant/po-maker-tool'
 import { PolaroidFrameTool } from '@/components/instant/polaroid-frame-tool'
 import { PolyhedronNetBuilderTool } from '@/components/instant/polyhedron-net-builder-tool'
 import { PomodoroTimerTool } from '@/components/instant/pomodoro-timer-tool'
+import { PortfolioCaseStudyCondenserTool } from '@/components/instant/portfolio-case-study-condenser-tool'
 import { PostMoveAddressListTool } from '@/components/instant/post-move-address-list-tool'
 import { PowerCalcTool } from '@/components/instant/power-calc-tool'
 import { PregnancyDueTool } from '@/components/instant/pregnancy-due-tool'
@@ -1169,6 +1170,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'polaroid-frame': PolaroidFrameTool,
   'polyhedron-net-builder': PolyhedronNetBuilderTool,
   'pomodoro-timer': PomodoroTimerTool,
+  'portfolio-case-study-condenser': PortfolioCaseStudyCondenserTool,
   'post-move-address-list': PostMoveAddressListTool,
   'power-calc': PowerCalcTool,
   'pregnancy-due': PregnancyDueTool,
