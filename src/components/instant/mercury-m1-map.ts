@@ -202,6 +202,7 @@ import { DtmfGeneratorTool } from '@/components/instant/dtmf-generator-tool'
 import { DuplicateColorFinderTool } from '@/components/instant/duplicate-color-finder-tool'
 import { DuplicateKeyFinderTool } from '@/components/instant/duplicate-key-finder-tool'
 import { DurationFormatterTool } from '@/components/instant/duration-formatter-tool'
+import { DynamicPricingUiTool } from '@/components/instant/dynamic-pricing-ui-tool'
 import { EanCheckTool } from '@/components/instant/ean-check-tool'
 import { EisenhowerSorterTool } from '@/components/instant/eisenhower-sorter-tool'
 import { EmSizePxConvertTool } from '@/components/instant/em-size-px-convert-tool'
@@ -1048,6 +1049,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'duplicate-color-finder': DuplicateColorFinderTool,
   'duplicate-key-finder': DuplicateKeyFinderTool,
   'duration-formatter': DurationFormatterTool,
+  'dynamic-pricing-ui': DynamicPricingUiTool,
   'ean-check': EanCheckTool,
   'eisenhower-sorter': EisenhowerSorterTool,
   'em-size-px-convert': EmSizePxConvertTool,
