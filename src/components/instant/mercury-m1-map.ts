@@ -459,6 +459,7 @@ import { PdfPageExtractTool } from '@/components/instant/pdf-page-extract-tool'
 import { PdfPageReorderTool } from '@/components/instant/pdf-page-reorder-tool'
 import { PdfPageRotateTool } from '@/components/instant/pdf-page-rotate-tool'
 import { PdfPageSizeInfoTool } from '@/components/instant/pdf-page-size-info-tool'
+import { PdfPrintReadyBleedTool } from '@/components/instant/pdf-print-ready-bleed-tool'
 import { PdfSignaturePadTool } from '@/components/instant/pdf-signature-pad-tool'
 import { PdfSplitEveryNTool } from '@/components/instant/pdf-split-every-n-tool'
 import { PdfStampImageTool } from '@/components/instant/pdf-stamp-image-tool'
@@ -1181,6 +1182,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-page-reorder': PdfPageReorderTool,
   'pdf-page-rotate': PdfPageRotateTool,
   'pdf-page-size-info': PdfPageSizeInfoTool,
+  'pdf-print-ready-bleed': PdfPrintReadyBleedTool,
   'pdf-signature-pad': PdfSignaturePadTool,
   'pdf-split-every-n': PdfSplitEveryNTool,
   'pdf-stamp-image': PdfStampImageTool,
