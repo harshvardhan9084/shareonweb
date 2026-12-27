@@ -586,6 +586,7 @@ import { SecondsToHmsTool } from '@/components/instant/seconds-to-hms-tool'
 import { SecretSplitterTool } from '@/components/instant/secret-splitter-tool'
 import { SecurityDepositDeductionLogTool } from '@/components/instant/security-deposit-deduction-log-tool'
 import { SecurityHeadersGraderTool } from '@/components/instant/security-headers-grader-tool'
+import { SeedStartingSchedulePlannerTool } from '@/components/instant/seed-starting-schedule-planner-tool'
 import { SelfEmployedTaxSetasideTool } from '@/components/instant/self-employed-tax-setaside-tool'
 import { SemverCompareTool } from '@/components/instant/semver-compare-tool'
 import { SepiaFilterTool } from '@/components/instant/sepia-filter-tool'
@@ -1354,6 +1355,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'secret-splitter': SecretSplitterTool,
   'security-deposit-deduction-log': SecurityDepositDeductionLogTool,
   'security-headers-grader': SecurityHeadersGraderTool,
+  'seed-starting-schedule-planner': SeedStartingSchedulePlannerTool,
   'self-employed-tax-setaside': SelfEmployedTaxSetasideTool,
   'semver-compare': SemverCompareTool,
   'sepia-filter': SepiaFilterTool,
