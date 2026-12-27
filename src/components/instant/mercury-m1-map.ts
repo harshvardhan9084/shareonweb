@@ -752,6 +752,7 @@ import { StudentProgressViewerTool } from '@/components/instant/student-progress
 import { StudyBreakSchedulerTool } from '@/components/instant/study-break-scheduler-tool'
 import { StudyNotesCompressorTool } from '@/components/instant/study-notes-compressor-tool'
 import { StudySessionTimestampLogTool } from '@/components/instant/study-session-timestamp-log-tool'
+import { StudyTimeEquationTool } from '@/components/instant/study-time-equation-tool'
 import { StudyTimerTool } from '@/components/instant/study-timer-tool'
 import { SubnetCalculatorTool } from '@/components/instant/subnet-calculator-tool'
 import { SubsStatsTool } from '@/components/instant/subs-stats-tool'
@@ -1648,6 +1649,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'study-break-scheduler': StudyBreakSchedulerTool,
   'study-notes-compressor': StudyNotesCompressorTool,
   'study-session-timestamp-log': StudySessionTimestampLogTool,
+  'study-time-equation': StudyTimeEquationTool,
   'study-timer': StudyTimerTool,
   'subnet-calculator': SubnetCalculatorTool,
   'subs-stats': SubsStatsTool,
