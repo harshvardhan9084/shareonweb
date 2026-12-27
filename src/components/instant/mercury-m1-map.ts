@@ -730,6 +730,7 @@ import { PdfPrintReadyBleedTool } from '@/components/instant/pdf-print-ready-ble
 import { PdfRulerOverlayTool } from '@/components/instant/pdf-ruler-overlay-tool'
 import { PdfScannedOcrSearchTool } from '@/components/instant/pdf-scanned-ocr-search-tool'
 import { PdfSignaturePadTool } from '@/components/instant/pdf-signature-pad-tool'
+import { PdfSplitByMarkerTool } from '@/components/instant/pdf-split-by-marker-tool'
 import { PdfSplitEveryNTool } from '@/components/instant/pdf-split-every-n-tool'
 import { PdfStampImageTool } from '@/components/instant/pdf-stamp-image-tool'
 import { PdfStampSequenceTool } from '@/components/instant/pdf-stamp-sequence-tool'
@@ -1899,6 +1900,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-ruler-overlay': PdfRulerOverlayTool,
   'pdf-scanned-ocr-search': PdfScannedOcrSearchTool,
   'pdf-signature-pad': PdfSignaturePadTool,
+  'pdf-split-by-marker': PdfSplitByMarkerTool,
   'pdf-split-every-n': PdfSplitEveryNTool,
   'pdf-stamp-image': PdfStampImageTool,
   'pdf-stamp-sequence': PdfStampSequenceTool,
