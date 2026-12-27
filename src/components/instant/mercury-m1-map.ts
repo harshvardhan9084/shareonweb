@@ -127,6 +127,7 @@ import { ColumnMergerTool } from '@/components/instant/column-merger-tool'
 import { ColumnReordererTool } from '@/components/instant/column-reorderer-tool'
 import { CommaSplitterTool } from '@/components/instant/comma-splitter-tool'
 import { CommentStripperTool } from '@/components/instant/comment-stripper-tool'
+import { CompanionPlantingMatrixTool } from '@/components/instant/companion-planting-matrix-tool'
 import { CompostCarbonNitrogenMixerTool } from '@/components/instant/compost-carbon-nitrogen-mixer-tool'
 import { CompoundInterestTool } from '@/components/instant/compound-interest-tool'
 import { ConcreteCalcTool } from '@/components/instant/concrete-calc-tool'
@@ -902,6 +903,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'column-reorderer': ColumnReordererTool,
   'comma-splitter': CommaSplitterTool,
   'comment-stripper': CommentStripperTool,
+  'companion-planting-matrix': CompanionPlantingMatrixTool,
   'compost-carbon-nitrogen-mixer': CompostCarbonNitrogenMixerTool,
   'compound-interest': CompoundInterestTool,
   'concrete-calc': ConcreteCalcTool,
