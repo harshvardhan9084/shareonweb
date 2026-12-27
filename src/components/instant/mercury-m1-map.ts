@@ -549,6 +549,7 @@ import { TabletopCampaignTrackerTool } from '@/components/instant/tabletop-campa
 import { TailwindPaletteGenTool } from '@/components/instant/tailwind-palette-gen-tool'
 import { TailwindShorthandTool } from '@/components/instant/tailwind-shorthand-tool'
 import { TarViewerTool } from '@/components/instant/tar-viewer-tool'
+import { TeacherTimesheetTool } from '@/components/instant/teacher-timesheet-tool'
 import { TemplateLiteralConvertTool } from '@/components/instant/template-literal-convert-tool'
 import { TempoTapperTool } from '@/components/instant/tempo-tapper-tool'
 import { TentPitchGuideTool } from '@/components/instant/tent-pitch-guide-tool'
@@ -1201,6 +1202,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tailwind-palette-gen': TailwindPaletteGenTool,
   'tailwind-shorthand': TailwindShorthandTool,
   'tar-viewer': TarViewerTool,
+  'teacher-timesheet': TeacherTimesheetTool,
   'template-literal-convert': TemplateLiteralConvertTool,
   'tempo-tapper': TempoTapperTool,
   'tent-pitch-guide': TentPitchGuideTool,
