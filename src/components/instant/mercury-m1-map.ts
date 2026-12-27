@@ -58,6 +58,7 @@ import { BiasBindingCalcTool } from '@/components/instant/bias-binding-calc-tool
 import { BiasGrainAnglePlotterTool } from '@/components/instant/bias-grain-angle-plotter-tool'
 import { BikeCassetteGearRatioTool } from '@/components/instant/bike-cassette-gear-ratio-tool'
 import { BikeChainWearCheckerTool } from '@/components/instant/bike-chain-wear-checker-tool'
+import { BikeFittingReachCalculatorTool } from '@/components/instant/bike-fitting-reach-calculator-tool'
 import { BikeReachStackFitterTool } from '@/components/instant/bike-reach-stack-fitter-tool'
 import { BikeRotorSizeMatchTool } from '@/components/instant/bike-rotor-size-match-tool'
 import { BikeSuspensionSagSetupTool } from '@/components/instant/bike-suspension-sag-setup-tool'
@@ -1239,6 +1240,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'bias-grain-angle-plotter': BiasGrainAnglePlotterTool,
   'bike-cassette-gear-ratio': BikeCassetteGearRatioTool,
   'bike-chain-wear-checker': BikeChainWearCheckerTool,
+  'bike-fitting-reach-calculator': BikeFittingReachCalculatorTool,
   'bike-reach-stack-fitter': BikeReachStackFitterTool,
   'bike-rotor-size-match': BikeRotorSizeMatchTool,
   'bike-suspension-sag-setup': BikeSuspensionSagSetupTool,
