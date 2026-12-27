@@ -609,6 +609,7 @@ import { PdfPageBindingMarginCheckTool } from '@/components/instant/pdf-page-bin
 import { PdfPageBlankDetectorTool } from '@/components/instant/pdf-page-blank-detector-tool'
 import { PdfPageDeleteTool } from '@/components/instant/pdf-page-delete-tool'
 import { PdfPageExtractTool } from '@/components/instant/pdf-page-extract-tool'
+import { PdfPageExtractOddEvenTool } from '@/components/instant/pdf-page-extract-odd-even-tool'
 import { PdfPageLabelsTool } from '@/components/instant/pdf-page-labels-tool'
 import { PdfPageMarginMeasurerTool } from '@/components/instant/pdf-page-margin-measurer-tool'
 import { PdfPageNumberStamperTool } from '@/components/instant/pdf-page-number-stamper-tool'
@@ -1581,6 +1582,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-page-blank-detector': PdfPageBlankDetectorTool,
   'pdf-page-delete': PdfPageDeleteTool,
   'pdf-page-extract': PdfPageExtractTool,
+  'pdf-page-extract-odd-even': PdfPageExtractOddEvenTool,
   'pdf-page-labels': PdfPageLabelsTool,
   'pdf-page-margin-measurer': PdfPageMarginMeasurerTool,
   'pdf-page-number-stamper': PdfPageNumberStamperTool,
