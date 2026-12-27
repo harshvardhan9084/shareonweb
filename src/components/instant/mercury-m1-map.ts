@@ -479,6 +479,7 @@ import { NurseHandoffEmailDraftTool } from '@/components/instant/nurse-handoff-e
 import { NurseLabsResultsNormalizerTool } from '@/components/instant/nurse-labs-results-normalizer-tool'
 import { NurseMedDoseCalcTool } from '@/components/instant/nurse-med-dose-calc-tool'
 import { NurseOvertimeHoursTrackerTool } from '@/components/instant/nurse-overtime-hours-tracker-tool'
+import { NursePaycheckEstimatorTool } from '@/components/instant/nurse-paycheck-estimator-tool'
 import { NurseSalaryShiftDiffCalcTool } from '@/components/instant/nurse-salary-shift-diff-calc-tool'
 import { NurseSchedulePatternGeneratorTool } from '@/components/instant/nurse-schedule-pattern-generator-tool'
 import { NurseShiftHandoffCardTool } from '@/components/instant/nurse-shift-handoff-card-tool'
@@ -1333,6 +1334,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'nurse-labs-results-normalizer': NurseLabsResultsNormalizerTool,
   'nurse-med-dose-calc': NurseMedDoseCalcTool,
   'nurse-overtime-hours-tracker': NurseOvertimeHoursTrackerTool,
+  'nurse-paycheck-estimator': NursePaycheckEstimatorTool,
   'nurse-salary-shift-diff-calc': NurseSalaryShiftDiffCalcTool,
   'nurse-schedule-pattern-generator': NurseSchedulePatternGeneratorTool,
   'nurse-shift-handoff-card': NurseShiftHandoffCardTool,
