@@ -638,6 +638,7 @@ import { TarViewerTool } from '@/components/instant/tar-viewer-tool'
 import { TeacherTimesheetTool } from '@/components/instant/teacher-timesheet-tool'
 import { TemplateLiteralConvertTool } from '@/components/instant/template-literal-convert-tool'
 import { TempoTapperTool } from '@/components/instant/tempo-tapper-tool'
+import { TenantScreeningChecklistTool } from '@/components/instant/tenant-screening-checklist-tool'
 import { TentPitchGuideTool } from '@/components/instant/tent-pitch-guide-tool'
 import { TextCaseConvertTool } from '@/components/instant/text-case-convert-tool'
 import { TextCleanerTool } from '@/components/instant/text-cleaner-tool'
@@ -1379,6 +1380,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'teacher-timesheet': TeacherTimesheetTool,
   'template-literal-convert': TemplateLiteralConvertTool,
   'tempo-tapper': TempoTapperTool,
+  'tenant-screening-checklist': TenantScreeningChecklistTool,
   'tent-pitch-guide': TentPitchGuideTool,
   'text-case-convert': TextCaseConvertTool,
   'text-cleaner': TextCleanerTool,
