@@ -889,6 +889,7 @@ import { SermonVerseSplitterTool } from '@/components/instant/sermon-verse-split
 import { ServiceScriptCueSheetTool } from '@/components/instant/service-script-cue-sheet-tool'
 import { ServiceStationRotationTool } from '@/components/instant/service-station-rotation-tool'
 import { SewOrderQuoteBuilderTool } from '@/components/instant/sew-order-quote-builder-tool'
+import { SewingNeedleSizeMatchTool } from '@/components/instant/sewing-needle-size-match-tool'
 import { SewingVideoTutorialCaptionsTool } from '@/components/instant/sewing-video-tutorial-captions-tool'
 import { ShadeGeneratorTool } from '@/components/instant/shade-generator-tool'
 import { ShadowGeneratorTool } from '@/components/instant/shadow-generator-tool'
@@ -2048,6 +2049,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'service-script-cue-sheet': ServiceScriptCueSheetTool,
   'service-station-rotation': ServiceStationRotationTool,
   'sew-order-quote-builder': SewOrderQuoteBuilderTool,
+  'sewing-needle-size-match': SewingNeedleSizeMatchTool,
   'sewing-video-tutorial-captions': SewingVideoTutorialCaptionsTool,
   'shade-generator': ShadeGeneratorTool,
   'shadow-generator': ShadowGeneratorTool,
