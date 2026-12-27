@@ -718,6 +718,7 @@ import { PodcastBumperMusicLoopTool } from '@/components/instant/podcast-bumper-
 import { PodcastChapterMarkerTool } from '@/components/instant/podcast-chapter-marker-tool'
 import { PodcastIntroOutroBuilderTool } from '@/components/instant/podcast-intro-outro-builder-tool'
 import { PodcastSoundEffectTaggerTool } from '@/components/instant/podcast-sound-effect-tagger-tool'
+import { PodcastTranscriptToTimestampsTool } from '@/components/instant/podcast-transcript-to-timestamps-tool'
 import { PolaroidFrameTool } from '@/components/instant/polaroid-frame-tool'
 import { PolyhedronNetBuilderTool } from '@/components/instant/polyhedron-net-builder-tool'
 import { PomodoroTimerTool } from '@/components/instant/pomodoro-timer-tool'
@@ -1779,6 +1780,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'podcast-chapter-marker': PodcastChapterMarkerTool,
   'podcast-intro-outro-builder': PodcastIntroOutroBuilderTool,
   'podcast-sound-effect-tagger': PodcastSoundEffectTaggerTool,
+  'podcast-transcript-to-timestamps': PodcastTranscriptToTimestampsTool,
   'polaroid-frame': PolaroidFrameTool,
   'polyhedron-net-builder': PolyhedronNetBuilderTool,
   'pomodoro-timer': PomodoroTimerTool,
