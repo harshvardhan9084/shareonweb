@@ -234,6 +234,7 @@ import { DilutionCalcTool } from '@/components/instant/dilution-calc-tool'
 import { DiscardPileAnalyzerTool } from '@/components/instant/discard-pile-analyzer-tool'
 import { DiscountCalcTool } from '@/components/instant/discount-calc-tool'
 import { DividerStyleGenTool } from '@/components/instant/divider-style-gen-tool'
+import { DocTextExpanderTemplatesTool } from '@/components/instant/doc-text-expander-templates-tool'
 import { DockerComposeValidatorTool } from '@/components/instant/docker-compose-validator-tool'
 import { DotenvTemplateTool } from '@/components/instant/dotenv-template-tool'
 import { DpiPrintSizeCalculatorTool } from '@/components/instant/dpi-print-size-calculator-tool'
@@ -1269,6 +1270,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'discard-pile-analyzer': DiscardPileAnalyzerTool,
   'discount-calc': DiscountCalcTool,
   'divider-style-gen': DividerStyleGenTool,
+  'doc-text-expander-templates': DocTextExpanderTemplatesTool,
   'docker-compose-validator': DockerComposeValidatorTool,
   'dotenv-template': DotenvTemplateTool,
   'dpi-print-size-calculator': DpiPrintSizeCalculatorTool,
