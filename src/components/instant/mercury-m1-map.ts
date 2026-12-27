@@ -1116,6 +1116,7 @@ import { TravelVlogChaptererTool } from '@/components/instant/travel-vlog-chapte
 import { TripBudgetSplitterTool } from '@/components/instant/trip-budget-splitter-tool'
 import { TsvConverterTool } from '@/components/instant/tsv-converter-tool'
 import { TuningForkTool } from '@/components/instant/tuning-fork-tool'
+import { TurnOrderMarkerGeneratorTool } from '@/components/instant/turn-order-marker-generator-tool'
 import { TurnTrackerWheelTool } from '@/components/instant/turn-tracker-wheel-tool'
 import { TvSizeCompareTool } from '@/components/instant/tv-size-compare-tool'
 import { TweetSplitterTool } from '@/components/instant/tweet-splitter-tool'
@@ -2349,6 +2350,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'trip-budget-splitter': TripBudgetSplitterTool,
   'tsv-converter': TsvConverterTool,
   'tuning-fork': TuningForkTool,
+  'turn-order-marker-generator': TurnOrderMarkerGeneratorTool,
   'turn-tracker-wheel': TurnTrackerWheelTool,
   'tv-size-compare': TvSizeCompareTool,
   'tweet-splitter': TweetSplitterTool,
