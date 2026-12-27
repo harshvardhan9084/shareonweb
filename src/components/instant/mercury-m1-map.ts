@@ -1179,6 +1179,7 @@ import { WeatherGapHistogramTool } from '@/components/instant/weather-gap-histog
 import { WebArchiveToMarkdownTool } from '@/components/instant/web-archive-to-markdown-tool'
 import { WebAssemblyModuleInspectorTool } from '@/components/instant/web-assembly-module-inspector-tool'
 import { WebpConverterTool } from '@/components/instant/webp-converter-tool'
+import { WebpMetadataPreviewTool } from '@/components/instant/webp-metadata-preview-tool'
 import { WeddingBudgetAllocatorTool } from '@/components/instant/wedding-budget-allocator-tool'
 import { WeddingGuestRsvpTrackerTool } from '@/components/instant/wedding-guest-rsvp-tracker-tool'
 import { WeddingWebsiteContentPlannerTool } from '@/components/instant/wedding-website-content-planner-tool'
@@ -2384,6 +2385,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'web-archive-to-markdown': WebArchiveToMarkdownTool,
   'web-assembly-module-inspector': WebAssemblyModuleInspectorTool,
   'webp-converter': WebpConverterTool,
+  'webp-metadata-preview': WebpMetadataPreviewTool,
   'wedding-budget-allocator': WeddingBudgetAllocatorTool,
   'wedding-guest-rsvp-tracker': WeddingGuestRsvpTrackerTool,
   'wedding-website-content-planner': WeddingWebsiteContentPlannerTool,
