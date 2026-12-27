@@ -602,6 +602,7 @@ import { PropertyTaxProrationCalcTool } from '@/components/instant/property-tax-
 import { PuzzleChessPuzzleRankerTool } from '@/components/instant/puzzle-chess-puzzle-ranker-tool'
 import { PuzzleNonogramGeneratorTool } from '@/components/instant/puzzle-nonogram-generator-tool'
 import { PuzzleSlidingBlockSolverTool } from '@/components/instant/puzzle-sliding-block-solver-tool'
+import { PuzzleSudokuSolverTool } from '@/components/instant/puzzle-sudoku-solver-tool'
 import { QifBuilderTool } from '@/components/instant/qif-builder-tool'
 import { QrSafetyScannerTool } from '@/components/instant/qr-safety-scanner-tool'
 import { QrVersionDecoderTool } from '@/components/instant/qr-version-decoder-tool'
@@ -1482,6 +1483,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'puzzle-chess-puzzle-ranker': PuzzleChessPuzzleRankerTool,
   'puzzle-nonogram-generator': PuzzleNonogramGeneratorTool,
   'puzzle-sliding-block-solver': PuzzleSlidingBlockSolverTool,
+  'puzzle-sudoku-solver': PuzzleSudokuSolverTool,
   'qif-builder': QifBuilderTool,
   'qr-safety-scanner': QrSafetyScannerTool,
   'qr-version-decoder': QrVersionDecoderTool,
