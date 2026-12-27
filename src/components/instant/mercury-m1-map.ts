@@ -290,6 +290,7 @@ import { PdfMergeInterleaveTool } from '@/components/instant/pdf-merge-interleav
 import { PdfMetadataEditTool } from '@/components/instant/pdf-metadata-edit-tool'
 import { PdfMetadataViewTool } from '@/components/instant/pdf-metadata-view-tool'
 import { PdfNupTool } from '@/components/instant/pdf-nup-tool'
+import { PdfOutlineViewTool } from '@/components/instant/pdf-outline-view-tool'
 import { PdfPageDeleteTool } from '@/components/instant/pdf-page-delete-tool'
 import { PdfPageExtractTool } from '@/components/instant/pdf-page-extract-tool'
 import { PdfPageReorderTool } from '@/components/instant/pdf-page-reorder-tool'
@@ -766,6 +767,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-metadata-edit': PdfMetadataEditTool,
   'pdf-metadata-view': PdfMetadataViewTool,
   'pdf-nup': PdfNupTool,
+  'pdf-outline-view': PdfOutlineViewTool,
   'pdf-page-delete': PdfPageDeleteTool,
   'pdf-page-extract': PdfPageExtractTool,
   'pdf-page-reorder': PdfPageReorderTool,
