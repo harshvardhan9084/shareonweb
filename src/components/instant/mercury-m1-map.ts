@@ -52,6 +52,7 @@ import { DataAnonymizerTool } from '@/components/instant/data-anonymizer-tool'
 import { DataTransferTimeTool } from '@/components/instant/data-transfer-time-tool'
 import { DateAddTool } from '@/components/instant/date-add-tool'
 import { DecibelMeterTool } from '@/components/instant/decibel-meter-tool'
+import { DelayTimeCalcTool } from '@/components/instant/delay-time-calc-tool'
 import { DeliveryNoteTool } from '@/components/instant/delivery-note-tool'
 import { DeviceMockupFrameTool } from '@/components/instant/device-mockup-frame-tool'
 import { DiceOddsSimulatorTool } from '@/components/instant/dice-odds-simulator-tool'
@@ -472,6 +473,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'data-transfer-time': DataTransferTimeTool,
   'date-add': DateAddTool,
   'decibel-meter': DecibelMeterTool,
+  'delay-time-calc': DelayTimeCalcTool,
   'delivery-note': DeliveryNoteTool,
   'device-mockup-frame': DeviceMockupFrameTool,
   'dice-odds-simulator': DiceOddsSimulatorTool,
