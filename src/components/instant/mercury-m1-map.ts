@@ -469,6 +469,7 @@ import { StereoTestTool } from '@/components/instant/stereo-test-tool'
 import { StickerMakerTool } from '@/components/instant/sticker-maker-tool'
 import { StitchGaugeRulerTool } from '@/components/instant/stitch-gauge-ruler-tool'
 import { StlViewerTool } from '@/components/instant/stl-viewer-tool'
+import { StreamAlertSoundBuilderTool } from '@/components/instant/stream-alert-sound-builder-tool'
 import { StreamBitCurrencyEstimatorTool } from '@/components/instant/stream-bit-currency-estimator-tool'
 import { StreamChatWordCloudTool } from '@/components/instant/stream-chat-word-cloud-tool'
 import { StreamCommandCheatSheetTool } from '@/components/instant/stream-command-cheat-sheet-tool'
@@ -1061,6 +1062,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'sticker-maker': StickerMakerTool,
   'stitch-gauge-ruler': StitchGaugeRulerTool,
   'stl-viewer': StlViewerTool,
+  'stream-alert-sound-builder': StreamAlertSoundBuilderTool,
   'stream-bit-currency-estimator': StreamBitCurrencyEstimatorTool,
   'stream-chat-word-cloud': StreamChatWordCloudTool,
   'stream-command-cheat-sheet': StreamCommandCheatSheetTool,
