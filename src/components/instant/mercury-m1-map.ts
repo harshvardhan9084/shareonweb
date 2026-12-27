@@ -508,6 +508,7 @@ import { LtvCalcTool } from '@/components/instant/ltv-calc-tool'
 import { LugNutSizeMatrixTool } from '@/components/instant/lug-nut-size-matrix-tool'
 import { LuhnValidatorTool } from '@/components/instant/luhn-validator-tool'
 import { MacFormatterTool } from '@/components/instant/mac-formatter-tool'
+import { MacroSplitPlannerTool } from '@/components/instant/macro-split-planner-tool'
 import { MaintenanceRequestSorterTool } from '@/components/instant/maintenance-request-sorter-tool'
 import { MakeupSkincarePairingTool } from '@/components/instant/makeup-skincare-pairing-tool'
 import { MarkdownLinkCheckerTool } from '@/components/instant/markdown-link-checker-tool'
@@ -1524,6 +1525,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'lug-nut-size-matrix': LugNutSizeMatrixTool,
   'luhn-validator': LuhnValidatorTool,
   'mac-formatter': MacFormatterTool,
+  'macro-split-planner': MacroSplitPlannerTool,
   'maintenance-request-sorter': MaintenanceRequestSorterTool,
   'makeup-skincare-pairing': MakeupSkincarePairingTool,
   'markdown-link-checker': MarkdownLinkCheckerTool,
