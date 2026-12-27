@@ -327,6 +327,7 @@ import { GardenJournalDailyLogTool } from '@/components/instant/garden-journal-d
 import { GardenLayoutPlannerTool } from '@/components/instant/garden-layout-planner-tool'
 import { GardenSunlightShadowMapperTool } from '@/components/instant/garden-sunlight-shadow-mapper-tool'
 import { GardenTaskChecklistGeneratorTool } from '@/components/instant/garden-task-checklist-generator-tool'
+import { GearRatioCadenceTool } from '@/components/instant/gear-ratio-cadence-tool'
 import { GeojsonViewTool } from '@/components/instant/geojson-view-tool'
 import { GiftTrackerTool } from '@/components/instant/gift-tracker-tool'
 import { GitBlameStatisticsTool } from '@/components/instant/git-blame-statistics-tool'
@@ -1303,6 +1304,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'garden-layout-planner': GardenLayoutPlannerTool,
   'garden-sunlight-shadow-mapper': GardenSunlightShadowMapperTool,
   'garden-task-checklist-generator': GardenTaskChecklistGeneratorTool,
+  'gear-ratio-cadence': GearRatioCadenceTool,
   'geojson-view': GeojsonViewTool,
   'gift-tracker': GiftTrackerTool,
   'git-blame-statistics': GitBlameStatisticsTool,
