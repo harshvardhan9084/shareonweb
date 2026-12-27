@@ -527,6 +527,7 @@ import { TextWrapTool } from '@/components/instant/text-wrap-tool'
 import { ThreadColorMatchTool } from '@/components/instant/thread-color-match-tool'
 import { ThumbnailClickthroughGeneratorTool } from '@/components/instant/thumbnail-clickthrough-generator-tool'
 import { TileCalcTool } from '@/components/instant/tile-calc-tool'
+import { TilePatternMosaicTool } from '@/components/instant/tile-pattern-mosaic-tool'
 import { TimelapseIntervalTool } from '@/components/instant/timelapse-interval-tool'
 import { TimesheetCalcTool } from '@/components/instant/timesheet-calc-tool'
 import { TimestampToDateTool } from '@/components/instant/timestamp-to-date-tool'
@@ -1132,6 +1133,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'thread-color-match': ThreadColorMatchTool,
   'thumbnail-clickthrough-generator': ThumbnailClickthroughGeneratorTool,
   'tile-calc': TileCalcTool,
+  'tile-pattern-mosaic': TilePatternMosaicTool,
   'timelapse-interval': TimelapseIntervalTool,
   'timesheet-calc': TimesheetCalcTool,
   'timestamp-to-date': TimestampToDateTool,
