@@ -899,6 +899,7 @@ import { VideoTitleThumbnailFitterTool } from '@/components/instant/video-title-
 import { VideoTransitionPreviewerTool } from '@/components/instant/video-transition-previewer-tool'
 import { VideoZoomPanToolTool } from '@/components/instant/video-zoom-pan-tool-tool'
 import { VigenereCipherTool } from '@/components/instant/vigenere-cipher-tool'
+import { VinylRecordSleeveSizeTool } from '@/components/instant/vinyl-record-sleeve-size-tool'
 import { VisaRequirementsChecklistTool } from '@/components/instant/visa-requirements-checklist-tool'
 import { VocabListTool } from '@/components/instant/vocab-list-tool'
 import { VoiceoverScriptTimerTool } from '@/components/instant/voiceover-script-timer-tool'
@@ -1831,6 +1832,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'video-transition-previewer': VideoTransitionPreviewerTool,
   'video-zoom-pan-tool': VideoZoomPanToolTool,
   'vigenere-cipher': VigenereCipherTool,
+  'vinyl-record-sleeve-size': VinylRecordSleeveSizeTool,
   'visa-requirements-checklist': VisaRequirementsChecklistTool,
   'vocab-list': VocabListTool,
   'voiceover-script-timer': VoiceoverScriptTimerTool,
