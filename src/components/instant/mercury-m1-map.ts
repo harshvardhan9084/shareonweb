@@ -361,6 +361,7 @@ import { ImageFileSizeTargetTool } from '@/components/instant/image-file-size-ta
 import { ImageFormatConvertTool } from '@/components/instant/image-format-convert-tool'
 import { ImageInvertTool } from '@/components/instant/image-invert-tool'
 import { ImagePadSquareTool } from '@/components/instant/image-pad-square-tool'
+import { ImagePixelArtCreatorTool } from '@/components/instant/image-pixel-art-creator-tool'
 import { ImageQuoteCardTool } from '@/components/instant/image-quote-card-tool'
 import { ImageResizeBatchTool } from '@/components/instant/image-resize-batch-tool'
 import { ImageRoundedCornersTool } from '@/components/instant/image-rounded-corners-tool'
@@ -1246,6 +1247,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-format-convert': ImageFormatConvertTool,
   'image-invert': ImageInvertTool,
   'image-pad-square': ImagePadSquareTool,
+  'image-pixel-art-creator': ImagePixelArtCreatorTool,
   'image-quote-card': ImageQuoteCardTool,
   'image-resize-batch': ImageResizeBatchTool,
   'image-rounded-corners': ImageRoundedCornersTool,
