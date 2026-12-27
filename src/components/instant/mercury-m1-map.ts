@@ -229,6 +229,7 @@ import { FontViewerTool } from '@/components/instant/font-viewer-tool'
 import { FormulaUnitConverterTool } from '@/components/instant/formula-unit-converter-tool'
 import { FpsCompareTool } from '@/components/instant/fps-compare-tool'
 import { FragileBoxTagTool } from '@/components/instant/fragile-box-tag-tool'
+import { FreelanceExperienceAdderTool } from '@/components/instant/freelance-experience-adder-tool'
 import { FreelanceRateTool } from '@/components/instant/freelance-rate-tool'
 import { FuelMixTool } from '@/components/instant/fuel-mix-tool'
 import { FurnitureFitCheckerTool } from '@/components/instant/furniture-fit-checker-tool'
@@ -934,6 +935,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'formula-unit-converter': FormulaUnitConverterTool,
   'fps-compare': FpsCompareTool,
   'fragile-box-tag': FragileBoxTagTool,
+  'freelance-experience-adder': FreelanceExperienceAdderTool,
   'freelance-rate': FreelanceRateTool,
   'fuel-mix': FuelMixTool,
   'furniture-fit-checker': FurnitureFitCheckerTool,
