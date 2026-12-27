@@ -359,6 +359,7 @@ import { ImageCountColorsTool } from '@/components/instant/image-count-colors-to
 import { ImageCropCircleTool } from '@/components/instant/image-crop-circle-tool'
 import { ImageDimensionsInfoTool } from '@/components/instant/image-dimensions-info-tool'
 import { ImageDitherTool } from '@/components/instant/image-dither-tool'
+import { ImageDuotoneMapTool } from '@/components/instant/image-duotone-map-tool'
 import { ImageFileSizeTargetTool } from '@/components/instant/image-file-size-target-tool'
 import { ImageFormatConvertTool } from '@/components/instant/image-format-convert-tool'
 import { ImageInvertTool } from '@/components/instant/image-invert-tool'
@@ -1251,6 +1252,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-crop-circle': ImageCropCircleTool,
   'image-dimensions-info': ImageDimensionsInfoTool,
   'image-dither': ImageDitherTool,
+  'image-duotone-map': ImageDuotoneMapTool,
   'image-file-size-target': ImageFileSizeTargetTool,
   'image-format-convert': ImageFormatConvertTool,
   'image-invert': ImageInvertTool,
