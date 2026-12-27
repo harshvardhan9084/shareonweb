@@ -112,6 +112,7 @@ import { CaesarCipherTool } from '@/components/instant/caesar-cipher-tool'
 import { CafeMenuCostMarginTool } from '@/components/instant/cafe-menu-cost-margin-tool'
 import { CafeOrderReceiptGeneratorTool } from '@/components/instant/cafe-order-receipt-generator-tool'
 import { CafePlaylistTempoSorterTool } from '@/components/instant/cafe-playlist-tempo-sorter-tool'
+import { CafeShiftCoveragePlannerTool } from '@/components/instant/cafe-shift-coverage-planner-tool'
 import { CafeVolumeTrafficTrackerTool } from '@/components/instant/cafe-volume-traffic-tracker-tool'
 import { CaffeineHalfLifeTool } from '@/components/instant/caffeine-half-life-tool'
 import { CamelCaseConvertTool } from '@/components/instant/camel-case-convert-tool'
@@ -1249,6 +1250,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'cafe-menu-cost-margin': CafeMenuCostMarginTool,
   'cafe-order-receipt-generator': CafeOrderReceiptGeneratorTool,
   'cafe-playlist-tempo-sorter': CafePlaylistTempoSorterTool,
+  'cafe-shift-coverage-planner': CafeShiftCoveragePlannerTool,
   'cafe-volume-traffic-tracker': CafeVolumeTrafficTrackerTool,
   'caffeine-half-life': CaffeineHalfLifeTool,
   'camel-case-convert': CamelCaseConvertTool,
