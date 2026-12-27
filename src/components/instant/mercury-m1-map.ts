@@ -31,6 +31,7 @@ import { BeautyCoveraConverterTool } from '@/components/instant/beauty-covera-co
 import { BeforeAfterJoinerTool } from '@/components/instant/before-after-joiner-tool'
 import { BiasBindingCalcTool } from '@/components/instant/bias-binding-calc-tool'
 import { BikeRotorSizeMatchTool } from '@/components/instant/bike-rotor-size-match-tool'
+import { BikeSuspensionSagSetupTool } from '@/components/instant/bike-suspension-sag-setup-tool'
 import { BillReminderTool } from '@/components/instant/bill-reminder-tool'
 import { BinaryConverterTool } from '@/components/instant/binary-converter-tool'
 import { BinauralGeneratorTool } from '@/components/instant/binaural-generator-tool'
@@ -688,6 +689,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'before-after-joiner': BeforeAfterJoinerTool,
   'bias-binding-calc': BiasBindingCalcTool,
   'bike-rotor-size-match': BikeRotorSizeMatchTool,
+  'bike-suspension-sag-setup': BikeSuspensionSagSetupTool,
   'bill-reminder': BillReminderTool,
   'binary-converter': BinaryConverterTool,
   'binaural-generator': BinauralGeneratorTool,
