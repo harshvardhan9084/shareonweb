@@ -24,6 +24,7 @@ import { BmrCalcTool } from '@/components/instant/bmr-calc-tool'
 import { BoardGameScorekeeperTool } from '@/components/instant/board-game-scorekeeper-tool'
 import { BoardLayoutGeneratorTool } from '@/components/instant/board-layout-generator-tool'
 import { BorderGeneratorTool } from '@/components/instant/border-generator-tool'
+import { BoxTapeEstimatorTool } from '@/components/instant/box-tape-estimator-tool'
 import { BracketCheckerTool } from '@/components/instant/bracket-checker-tool'
 import { BrailleTextTool } from '@/components/instant/braille-text-tool'
 import { BrainstormGridTool } from '@/components/instant/brainstorm-grid-tool'
@@ -528,6 +529,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'board-game-scorekeeper': BoardGameScorekeeperTool,
   'board-layout-generator': BoardLayoutGeneratorTool,
   'border-generator': BorderGeneratorTool,
+  'box-tape-estimator': BoxTapeEstimatorTool,
   'bracket-checker': BracketCheckerTool,
   'braille-text': BrailleTextTool,
   'brainstorm-grid': BrainstormGridTool,
