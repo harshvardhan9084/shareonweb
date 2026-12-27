@@ -125,6 +125,7 @@ import { ChessOpeningExplorerTool } from '@/components/instant/chess-opening-exp
 import { ChildCareHourlyCostCalcTool } from '@/components/instant/child-care-hourly-cost-calc-tool'
 import { ChildTaxCreditEstimatorTool } from '@/components/instant/child-tax-credit-estimator-tool'
 import { ChoreChartTool } from '@/components/instant/chore-chart-tool'
+import { ChoreWheelRandomizerTool } from '@/components/instant/chore-wheel-randomizer-tool'
 import { ChurnCalcTool } from '@/components/instant/churn-calc-tool'
 import { CitationInlineFlaggerTool } from '@/components/instant/citation-inline-flagger-tool'
 import { ClassSeatingChartGeneratorTool } from '@/components/instant/class-seating-chart-generator-tool'
@@ -1113,6 +1114,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'child-care-hourly-cost-calc': ChildCareHourlyCostCalcTool,
   'child-tax-credit-estimator': ChildTaxCreditEstimatorTool,
   'chore-chart': ChoreChartTool,
+  'chore-wheel-randomizer': ChoreWheelRandomizerTool,
   'churn-calc': ChurnCalcTool,
   'citation-inline-flagger': CitationInlineFlaggerTool,
   'class-seating-chart-generator': ClassSeatingChartGeneratorTool,
