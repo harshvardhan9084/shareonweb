@@ -1075,6 +1075,7 @@ import { WaveBgGenTool } from '@/components/instant/wave-bg-gen-tool'
 import { WaveformViewTool } from '@/components/instant/waveform-view-tool'
 import { WeatherGapHistogramTool } from '@/components/instant/weather-gap-histogram-tool'
 import { WebArchiveToMarkdownTool } from '@/components/instant/web-archive-to-markdown-tool'
+import { WebAssemblyModuleInspectorTool } from '@/components/instant/web-assembly-module-inspector-tool'
 import { WebpConverterTool } from '@/components/instant/webp-converter-tool'
 import { WeekNumberTool } from '@/components/instant/week-number-tool'
 import { WhiteNoiseTool } from '@/components/instant/white-noise-tool'
@@ -2173,6 +2174,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'waveform-view': WaveformViewTool,
   'weather-gap-histogram': WeatherGapHistogramTool,
   'web-archive-to-markdown': WebArchiveToMarkdownTool,
+  'web-assembly-module-inspector': WebAssemblyModuleInspectorTool,
   'webp-converter': WebpConverterTool,
   'week-number': WeekNumberTool,
   'white-noise': WhiteNoiseTool,
