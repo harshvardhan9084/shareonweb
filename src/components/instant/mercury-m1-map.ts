@@ -69,6 +69,7 @@ import { ChecklistMakerTool } from '@/components/instant/checklist-maker-tool'
 import { ChoreChartTool } from '@/components/instant/chore-chart-tool'
 import { ChurnCalcTool } from '@/components/instant/churn-calc-tool'
 import { ClassicCarAlternatorRippleTesterTool } from '@/components/instant/classic-car-alternator-ripple-tester-tool'
+import { ClassicCarChokeTuneSimulatorTool } from '@/components/instant/classic-car-choke-tune-simulator-tool'
 import { ClassicCarCollarBatteryShelfLifeTool } from '@/components/instant/classic-car-collar-battery-shelf-life-tool'
 import { ClassicCarCompressionTestAnalyzerTool } from '@/components/instant/classic-car-compression-test-analyzer-tool'
 import { ClassicCarEngineVacuumDecoderTool } from '@/components/instant/classic-car-engine-vacuum-decoder-tool'
@@ -693,6 +694,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'chore-chart': ChoreChartTool,
   'churn-calc': ChurnCalcTool,
   'classic-car-alternator-ripple-tester': ClassicCarAlternatorRippleTesterTool,
+  'classic-car-choke-tune-simulator': ClassicCarChokeTuneSimulatorTool,
   'classic-car-collar-battery-shelf-life': ClassicCarCollarBatteryShelfLifeTool,
   'classic-car-compression-test-analyzer': ClassicCarCompressionTestAnalyzerTool,
   'classic-car-engine-vacuum-decoder': ClassicCarEngineVacuumDecoderTool,
