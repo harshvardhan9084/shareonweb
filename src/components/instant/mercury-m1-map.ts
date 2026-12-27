@@ -23,6 +23,7 @@ import { AudioClipPacketBuilderTool } from '@/components/instant/audio-clip-pack
 import { AudioReverbSimulatorTool } from '@/components/instant/audio-reverb-simulator-tool'
 import { AudioSampleRateConvertTool } from '@/components/instant/audio-sample-rate-convert-tool'
 import { AudioTextureSynthTool } from '@/components/instant/audio-texture-synth-tool'
+import { AudioVinylRippleTransformTool } from '@/components/instant/audio-vinyl-ripple-transform-tool'
 import { AztecGeneratorTool } from '@/components/instant/aztec-generator-tool'
 import { BabysitterRateNegotiatorTool } from '@/components/instant/babysitter-rate-negotiator-tool'
 import { BandwidthConvertTool } from '@/components/instant/bandwidth-convert-tool'
@@ -1059,6 +1060,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'audio-reverb-simulator': AudioReverbSimulatorTool,
   'audio-sample-rate-convert': AudioSampleRateConvertTool,
   'audio-texture-synth': AudioTextureSynthTool,
+  'audio-vinyl-ripple-transform': AudioVinylRippleTransformTool,
   'aztec-generator': AztecGeneratorTool,
   'babysitter-rate-negotiator': BabysitterRateNegotiatorTool,
   'bandwidth-convert': BandwidthConvertTool,
