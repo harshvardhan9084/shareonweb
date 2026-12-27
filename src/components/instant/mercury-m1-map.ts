@@ -748,6 +748,7 @@ import { SrtToTextTool } from '@/components/instant/srt-to-text-tool'
 import { SrtToVttTool } from '@/components/instant/srt-to-vtt-tool'
 import { SshKeyDiffCheckerTool } from '@/components/instant/ssh-key-diff-checker-tool'
 import { SsnPhonePiiScrubberTool } from '@/components/instant/ssn-phone-pii-scrubber-tool'
+import { StampPerforationCounterTool } from '@/components/instant/stamp-perforation-counter-tool'
 import { StandupNotesTool } from '@/components/instant/standup-notes-tool'
 import { StereoFieldAnalyzerTool } from '@/components/instant/stereo-field-analyzer-tool'
 import { StereoTestTool } from '@/components/instant/stereo-test-tool'
@@ -1676,6 +1677,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'srt-to-vtt': SrtToVttTool,
   'ssh-key-diff-checker': SshKeyDiffCheckerTool,
   'ssn-phone-pii-scrubber': SsnPhonePiiScrubberTool,
+  'stamp-perforation-counter': StampPerforationCounterTool,
   'standup-notes': StandupNotesTool,
   'stereo-field-analyzer': StereoFieldAnalyzerTool,
   'stereo-test': StereoTestTool,
