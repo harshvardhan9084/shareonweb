@@ -82,6 +82,7 @@ import { BoardGameEventBudgeterTool } from '@/components/instant/board-game-even
 import { BoardGameExpansionRoiTool } from '@/components/instant/board-game-expansion-roi-tool'
 import { BoardGameIconScavengerTool } from '@/components/instant/board-game-icon-scavenger-tool'
 import { BoardGameInsertMeasureTool } from '@/components/instant/board-game-insert-measure-tool'
+import { BoardGameMaintenanceSchedulerTool } from '@/components/instant/board-game-maintenance-scheduler-tool'
 import { BoardGameMapZoomTool } from '@/components/instant/board-game-map-zoom-tool'
 import { BoardGameMeasurePartyTool } from '@/components/instant/board-game-measure-party-tool'
 import { BoardGamePawnPathDrawerTool } from '@/components/instant/board-game-pawn-path-drawer-tool'
@@ -1319,6 +1320,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'board-game-expansion-roi': BoardGameExpansionRoiTool,
   'board-game-icon-scavenger': BoardGameIconScavengerTool,
   'board-game-insert-measure': BoardGameInsertMeasureTool,
+  'board-game-maintenance-scheduler': BoardGameMaintenanceSchedulerTool,
   'board-game-map-zoom': BoardGameMapZoomTool,
   'board-game-measure-party': BoardGameMeasurePartyTool,
   'board-game-pawn-path-drawer': BoardGamePawnPathDrawerTool,
