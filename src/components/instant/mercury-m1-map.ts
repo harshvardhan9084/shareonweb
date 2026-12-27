@@ -89,6 +89,7 @@ import { DataAnonymizerTool } from '@/components/instant/data-anonymizer-tool'
 import { DataTransferTimeTool } from '@/components/instant/data-transfer-time-tool'
 import { DateAddTool } from '@/components/instant/date-add-tool'
 import { DateToTimestampTool } from '@/components/instant/date-to-timestamp-tool'
+import { DebtAvalanchePlannerTool } from '@/components/instant/debt-avalanche-planner-tool'
 import { DecibelMeterTool } from '@/components/instant/decibel-meter-tool'
 import { DecisionLogTool } from '@/components/instant/decision-log-tool'
 import { DecisionMatrixTool } from '@/components/instant/decision-matrix-tool'
@@ -603,6 +604,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'data-transfer-time': DataTransferTimeTool,
   'date-add': DateAddTool,
   'date-to-timestamp': DateToTimestampTool,
+  'debt-avalanche-planner': DebtAvalanchePlannerTool,
   'decibel-meter': DecibelMeterTool,
   'decision-log': DecisionLogTool,
   'decision-matrix': DecisionMatrixTool,
