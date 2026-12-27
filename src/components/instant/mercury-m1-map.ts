@@ -504,6 +504,7 @@ import { NursingNclexQuestionTimerTool } from '@/components/instant/nursing-ncle
 import { NursingShiftPayBreakdownTool } from '@/components/instant/nursing-shift-pay-breakdown-tool'
 import { NursingUnitCensusTrackerTool } from '@/components/instant/nursing-unit-census-tracker-tool'
 import { ObjViewerTool } from '@/components/instant/obj-viewer-tool'
+import { OfficeDeskPhotoFrameTool } from '@/components/instant/office-desk-photo-frame-tool'
 import { OhmsLawTool } from '@/components/instant/ohms-law-tool'
 import { OpAmpGainCalculatorTool } from '@/components/instant/op-amp-gain-calculator-tool'
 import { OpacityScaleGenTool } from '@/components/instant/opacity-scale-gen-tool'
@@ -1390,6 +1391,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'nursing-shift-pay-breakdown': NursingShiftPayBreakdownTool,
   'nursing-unit-census-tracker': NursingUnitCensusTrackerTool,
   'obj-viewer': ObjViewerTool,
+  'office-desk-photo-frame': OfficeDeskPhotoFrameTool,
   'ohms-law': OhmsLawTool,
   'op-amp-gain-calculator': OpAmpGainCalculatorTool,
   'opacity-scale-gen': OpacityScaleGenTool,
