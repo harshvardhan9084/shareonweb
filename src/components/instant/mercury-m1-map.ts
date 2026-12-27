@@ -176,6 +176,7 @@ import { FreelanceRateTool } from '@/components/instant/freelance-rate-tool'
 import { FuelMixTool } from '@/components/instant/fuel-mix-tool'
 import { FurnitureFitCheckerTool } from '@/components/instant/furniture-fit-checker-tool'
 import { GameTimerBundleTool } from '@/components/instant/game-timer-bundle-tool'
+import { GardenLayoutPlannerTool } from '@/components/instant/garden-layout-planner-tool'
 import { GeojsonViewTool } from '@/components/instant/geojson-view-tool'
 import { GiftTrackerTool } from '@/components/instant/gift-tracker-tool'
 import { GitignoreGeneratorTool } from '@/components/instant/gitignore-generator-tool'
@@ -773,6 +774,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'fuel-mix': FuelMixTool,
   'furniture-fit-checker': FurnitureFitCheckerTool,
   'game-timer-bundle': GameTimerBundleTool,
+  'garden-layout-planner': GardenLayoutPlannerTool,
   'geojson-view': GeojsonViewTool,
   'gift-tracker': GiftTrackerTool,
   'gitignore-generator': GitignoreGeneratorTool,
