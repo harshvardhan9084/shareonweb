@@ -68,6 +68,7 @@ import { CountdownCalcTool } from '@/components/instant/countdown-calc-tool'
 import { CoverLetterBuilderTool } from '@/components/instant/cover-letter-builder-tool'
 import { Crc32CalcTool } from '@/components/instant/crc32-calc-tool'
 import { CropImageTool } from '@/components/instant/crop-image-tool'
+import { CropRotationPlannerTool } from '@/components/instant/crop-rotation-planner-tool'
 import { CropSafeZonesTool } from '@/components/instant/crop-safe-zones-tool'
 import { CropYieldEstimatorTool } from '@/components/instant/crop-yield-estimator-tool'
 import { CspBuilderTool } from '@/components/instant/csp-builder-tool'
@@ -561,6 +562,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'cover-letter-builder': CoverLetterBuilderTool,
   'crc32-calc': Crc32CalcTool,
   'crop-image': CropImageTool,
+  'crop-rotation-planner': CropRotationPlannerTool,
   'crop-safe-zones': CropSafeZonesTool,
   'crop-yield-estimator': CropYieldEstimatorTool,
   'csp-builder': CspBuilderTool,
