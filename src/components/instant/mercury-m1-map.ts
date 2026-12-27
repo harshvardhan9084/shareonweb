@@ -40,6 +40,7 @@ import { ConcreteCalcTool } from '@/components/instant/concrete-calc-tool'
 import { ConicGradientMakerTool } from '@/components/instant/conic-gradient-maker-tool'
 import { ConsoleLogCleanerTool } from '@/components/instant/console-log-cleaner-tool'
 import { ContactSheetMakerTool } from '@/components/instant/contact-sheet-maker-tool'
+import { ConventionalCommitTool } from '@/components/instant/conventional-commit-tool'
 import { CountdownCalcTool } from '@/components/instant/countdown-calc-tool'
 import { Crc32CalcTool } from '@/components/instant/crc32-calc-tool'
 import { CropImageTool } from '@/components/instant/crop-image-tool'
@@ -464,6 +465,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'conic-gradient-maker': ConicGradientMakerTool,
   'console-log-cleaner': ConsoleLogCleanerTool,
   'contact-sheet-maker': ContactSheetMakerTool,
+  'conventional-commit': ConventionalCommitTool,
   'countdown-calc': CountdownCalcTool,
   'crc32-calc': Crc32CalcTool,
   'crop-image': CropImageTool,
