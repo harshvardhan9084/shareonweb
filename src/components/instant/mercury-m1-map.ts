@@ -893,6 +893,7 @@ import { SteganographyEmbedExtractTool } from '@/components/instant/steganograph
 import { StereoFieldAnalyzerTool } from '@/components/instant/stereo-field-analyzer-tool'
 import { StereoTestTool } from '@/components/instant/stereo-test-tool'
 import { StickerMakerTool } from '@/components/instant/sticker-maker-tool'
+import { StitchDensityInspectorTool } from '@/components/instant/stitch-density-inspector-tool'
 import { StitchGaugeRulerTool } from '@/components/instant/stitch-gauge-ruler-tool'
 import { StlViewerTool } from '@/components/instant/stl-viewer-tool'
 import { StorefrontSignPlantTool } from '@/components/instant/storefront-sign-plant-tool'
@@ -1987,6 +1988,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'stereo-field-analyzer': StereoFieldAnalyzerTool,
   'stereo-test': StereoTestTool,
   'sticker-maker': StickerMakerTool,
+  'stitch-density-inspector': StitchDensityInspectorTool,
   'stitch-gauge-ruler': StitchGaugeRulerTool,
   'stl-viewer': StlViewerTool,
   'storefront-sign-plant': StorefrontSignPlantTool,
