@@ -603,6 +603,7 @@ import { ProjectQuoteBuilderTool } from '@/components/instant/project-quote-buil
 import { ProjectorThrowTool } from '@/components/instant/projector-throw-tool'
 import { PropertyTaxProrationCalcTool } from '@/components/instant/property-tax-proration-calc-tool'
 import { PuzzleChessPuzzleRankerTool } from '@/components/instant/puzzle-chess-puzzle-ranker-tool'
+import { PuzzleCrosswordGridTool } from '@/components/instant/puzzle-crossword-grid-tool'
 import { PuzzleNonogramGeneratorTool } from '@/components/instant/puzzle-nonogram-generator-tool'
 import { PuzzleSlidingBlockSolverTool } from '@/components/instant/puzzle-sliding-block-solver-tool'
 import { PuzzleSudokuSolverTool } from '@/components/instant/puzzle-sudoku-solver-tool'
@@ -1487,6 +1488,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'projector-throw': ProjectorThrowTool,
   'property-tax-proration-calc': PropertyTaxProrationCalcTool,
   'puzzle-chess-puzzle-ranker': PuzzleChessPuzzleRankerTool,
+  'puzzle-crossword-grid': PuzzleCrosswordGridTool,
   'puzzle-nonogram-generator': PuzzleNonogramGeneratorTool,
   'puzzle-sliding-block-solver': PuzzleSlidingBlockSolverTool,
   'puzzle-sudoku-solver': PuzzleSudokuSolverTool,
