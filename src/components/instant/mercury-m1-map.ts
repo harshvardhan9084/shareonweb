@@ -52,6 +52,7 @@ import { BoardGameIconScavengerTool } from '@/components/instant/board-game-icon
 import { BoardGameInsertMeasureTool } from '@/components/instant/board-game-insert-measure-tool'
 import { BoardGameMapZoomTool } from '@/components/instant/board-game-map-zoom-tool'
 import { BoardGamePawnPathDrawerTool } from '@/components/instant/board-game-pawn-path-drawer-tool'
+import { BoardGamePlayerSeatRotatorTool } from '@/components/instant/board-game-player-seat-rotator-tool'
 import { BoardGameRandomMapGeneratorTool } from '@/components/instant/board-game-random-map-generator-tool'
 import { BoardGameRoundTrackerTool } from '@/components/instant/board-game-round-tracker-tool'
 import { BoardGameRulesTableTool } from '@/components/instant/board-game-rules-table-tool'
@@ -855,6 +856,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'board-game-insert-measure': BoardGameInsertMeasureTool,
   'board-game-map-zoom': BoardGameMapZoomTool,
   'board-game-pawn-path-drawer': BoardGamePawnPathDrawerTool,
+  'board-game-player-seat-rotator': BoardGamePlayerSeatRotatorTool,
   'board-game-random-map-generator': BoardGameRandomMapGeneratorTool,
   'board-game-round-tracker': BoardGameRoundTrackerTool,
   'board-game-rules-table': BoardGameRulesTableTool,
