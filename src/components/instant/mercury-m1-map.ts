@@ -534,6 +534,7 @@ import { LayoutGridGuidesTool } from '@/components/instant/layout-grid-guides-to
 import { LayoverItineraryBuilderTool } from '@/components/instant/layover-itinerary-builder-tool'
 import { LeaseBreakEvenAnalyzerTool } from '@/components/instant/lease-break-even-analyzer-tool'
 import { LeaseInventoryCheckTool } from '@/components/instant/lease-inventory-check-tool'
+import { LeaseOptionTemplateTool } from '@/components/instant/lease-option-template-tool'
 import { LeaseRenewalCompareTool } from '@/components/instant/lease-renewal-compare-tool'
 import { LeaseRenewalLetterTool } from '@/components/instant/lease-renewal-letter-tool'
 import { LeaseRenewalNoticeGeneratorTool } from '@/components/instant/lease-renewal-notice-generator-tool'
@@ -1688,6 +1689,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'layover-itinerary-builder': LayoverItineraryBuilderTool,
   'lease-break-even-analyzer': LeaseBreakEvenAnalyzerTool,
   'lease-inventory-check': LeaseInventoryCheckTool,
+  'lease-option-template': LeaseOptionTemplateTool,
   'lease-renewal-compare': LeaseRenewalCompareTool,
   'lease-renewal-letter': LeaseRenewalLetterTool,
   'lease-renewal-notice-generator': LeaseRenewalNoticeGeneratorTool,
