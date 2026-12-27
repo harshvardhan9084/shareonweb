@@ -881,6 +881,7 @@ import { VideoMetadataViewTool } from '@/components/instant/video-metadata-view-
 import { VideoNoiseGrainMixerTool } from '@/components/instant/video-noise-grain-mixer-tool'
 import { VideoTitleThumbnailFitterTool } from '@/components/instant/video-title-thumbnail-fitter-tool'
 import { VideoTransitionPreviewerTool } from '@/components/instant/video-transition-previewer-tool'
+import { VideoZoomPanToolTool } from '@/components/instant/video-zoom-pan-tool-tool'
 import { VigenereCipherTool } from '@/components/instant/vigenere-cipher-tool'
 import { VisaRequirementsChecklistTool } from '@/components/instant/visa-requirements-checklist-tool'
 import { VocabListTool } from '@/components/instant/vocab-list-tool'
@@ -1796,6 +1797,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'video-noise-grain-mixer': VideoNoiseGrainMixerTool,
   'video-title-thumbnail-fitter': VideoTitleThumbnailFitterTool,
   'video-transition-previewer': VideoTransitionPreviewerTool,
+  'video-zoom-pan-tool': VideoZoomPanToolTool,
   'vigenere-cipher': VigenereCipherTool,
   'visa-requirements-checklist': VisaRequirementsChecklistTool,
   'vocab-list': VocabListTool,
