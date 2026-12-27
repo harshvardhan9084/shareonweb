@@ -409,6 +409,7 @@ import { ResizeImageTool } from '@/components/instant/resize-image-tool'
 import { ResolutionCompareTool } from '@/components/instant/resolution-compare-tool'
 import { ResumeBulletsTool } from '@/components/instant/resume-bullets-tool'
 import { RetroNotesTool } from '@/components/instant/retro-notes-tool'
+import { RiemannSumPlotterTool } from '@/components/instant/riemann-sum-plotter-tool'
 import { RingSizeConvertTool } from '@/components/instant/ring-size-convert-tool'
 import { RingtoneMakerTool } from '@/components/instant/ringtone-maker-tool'
 import { RobotsTxtGeneratorTool } from '@/components/instant/robots-txt-generator-tool'
@@ -980,6 +981,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'resolution-compare': ResolutionCompareTool,
   'resume-bullets': ResumeBulletsTool,
   'retro-notes': RetroNotesTool,
+  'riemann-sum-plotter': RiemannSumPlotterTool,
   'ring-size-convert': RingSizeConvertTool,
   'ringtone-maker': RingtoneMakerTool,
   'robots-txt-generator': RobotsTxtGeneratorTool,
