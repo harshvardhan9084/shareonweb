@@ -117,6 +117,7 @@ import { CardDeckSimulatorTool } from '@/components/instant/card-deck-simulator-
 import { CardSleeveSizeChartTool } from '@/components/instant/card-sleeve-size-chart-tool'
 import { CashEnvelopeBudgeterTool } from '@/components/instant/cash-envelope-budgeter-tool'
 import { CashFlowForecastTool } from '@/components/instant/cash-flow-forecast-tool'
+import { CashRegisterCountTool } from '@/components/instant/cash-register-count-tool'
 import { CashRunwayTool } from '@/components/instant/cash-runway-tool'
 import { CharCodeConvertTool } from '@/components/instant/char-code-convert-tool'
 import { CharSwapperTool } from '@/components/instant/char-swapper-tool'
@@ -1137,6 +1138,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'card-sleeve-size-chart': CardSleeveSizeChartTool,
   'cash-envelope-budgeter': CashEnvelopeBudgeterTool,
   'cash-flow-forecast': CashFlowForecastTool,
+  'cash-register-count': CashRegisterCountTool,
   'cash-runway': CashRunwayTool,
   'char-code-convert': CharCodeConvertTool,
   'char-swapper': CharSwapperTool,
