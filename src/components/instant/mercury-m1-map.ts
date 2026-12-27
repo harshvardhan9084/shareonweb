@@ -383,6 +383,7 @@ import { PercentChangeTool } from '@/components/instant/percent-change-tool'
 import { PercentageCalcTool } from '@/components/instant/percentage-calc-tool'
 import { PetLogTool } from '@/components/instant/pet-log-tool'
 import { PhoneExtractorTool } from '@/components/instant/phone-extractor-tool'
+import { PhoneNumberNormalizerTool } from '@/components/instant/phone-number-normalizer-tool'
 import { PinGeneratorTool } from '@/components/instant/pin-generator-tool'
 import { PixelArtScalerTool } from '@/components/instant/pixel-art-scaler-tool'
 import { PixelateImageTool } from '@/components/instant/pixelate-image-tool'
@@ -993,6 +994,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'percentage-calc': PercentageCalcTool,
   'pet-log': PetLogTool,
   'phone-extractor': PhoneExtractorTool,
+  'phone-number-normalizer': PhoneNumberNormalizerTool,
   'pin-generator': PinGeneratorTool,
   'pixel-art-scaler': PixelArtScalerTool,
   'pixelate-image': PixelateImageTool,
