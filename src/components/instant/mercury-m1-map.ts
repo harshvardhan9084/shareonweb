@@ -430,6 +430,7 @@ import { JsonMergeTool } from '@/components/instant/json-merge-tool'
 import { JsonMinifyTool } from '@/components/instant/json-minify-tool'
 import { JsonObjectCounterTool } from '@/components/instant/json-object-counter-tool'
 import { JsonPathQueryTool } from '@/components/instant/json-path-query-tool'
+import { JsonSchemaFromSampleTool } from '@/components/instant/json-schema-from-sample-tool'
 import { JsonSizeReduceTool } from '@/components/instant/json-size-reduce-tool'
 import { JsonToDartTool } from '@/components/instant/json-to-dart-tool'
 import { JsonToEnvTool } from '@/components/instant/json-to-env-tool'
@@ -1375,6 +1376,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'json-minify': JsonMinifyTool,
   'json-object-counter': JsonObjectCounterTool,
   'json-path-query': JsonPathQueryTool,
+  'json-schema-from-sample': JsonSchemaFromSampleTool,
   'json-size-reduce': JsonSizeReduceTool,
   'json-to-dart': JsonToDartTool,
   'json-to-env': JsonToEnvTool,
