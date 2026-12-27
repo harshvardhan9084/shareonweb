@@ -347,6 +347,7 @@ import { RingtoneMakerTool } from '@/components/instant/ringtone-maker-tool'
 import { RobotsTxtGeneratorTool } from '@/components/instant/robots-txt-generator-tool'
 import { Rot13Tool } from '@/components/instant/rot13-tool'
 import { RotateImageTool } from '@/components/instant/rotate-image-tool'
+import { RsvpTrackerTool } from '@/components/instant/rsvp-tracker-tool'
 import { SafeAreaPreviewTool } from '@/components/instant/safe-area-preview-tool'
 import { SaturationTuneTool } from '@/components/instant/saturation-tune-tool'
 import { ScreenDpiTool } from '@/components/instant/screen-dpi-tool'
@@ -828,6 +829,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'robots-txt-generator': RobotsTxtGeneratorTool,
   'rot13': Rot13Tool,
   'rotate-image': RotateImageTool,
+  'rsvp-tracker': RsvpTrackerTool,
   'safe-area-preview': SafeAreaPreviewTool,
   'saturation-tune': SaturationTuneTool,
   'screen-dpi': ScreenDpiTool,
