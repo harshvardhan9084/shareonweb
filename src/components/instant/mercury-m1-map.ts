@@ -469,6 +469,7 @@ import { IconGridLayoutTool } from '@/components/instant/icon-grid-layout-tool'
 import { IcsViewerTool } from '@/components/instant/ics-viewer-tool'
 import { IframeEmbedGeneratorTool } from '@/components/instant/iframe-embed-generator-tool'
 import { IfscValidatorTool } from '@/components/instant/ifsc-validator-tool'
+import { IgnitionAdvanceCalculatorTool } from '@/components/instant/ignition-advance-calculator-tool'
 import { ImageAutoLevelsTool } from '@/components/instant/image-auto-levels-tool'
 import { ImageBackgroundColorTool } from '@/components/instant/image-background-color-tool'
 import { ImageBorderTool } from '@/components/instant/image-border-tool'
@@ -1665,6 +1666,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'ics-viewer': IcsViewerTool,
   'iframe-embed-generator': IframeEmbedGeneratorTool,
   'ifsc-validator': IfscValidatorTool,
+  'ignition-advance-calculator': IgnitionAdvanceCalculatorTool,
   'image-auto-levels': ImageAutoLevelsTool,
   'image-background-color': ImageBackgroundColorTool,
   'image-border': ImageBorderTool,
