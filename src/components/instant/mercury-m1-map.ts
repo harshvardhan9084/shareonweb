@@ -731,6 +731,7 @@ import { PdfFontSizeScannerTool } from '@/components/instant/pdf-font-size-scann
 import { PdfFormFillerTool } from '@/components/instant/pdf-form-filler-tool'
 import { PdfGrayscaleTool } from '@/components/instant/pdf-grayscale-tool'
 import { PdfInvertColorsTool } from '@/components/instant/pdf-invert-colors-tool'
+import { PdfLayoutQcInspectorTool } from '@/components/instant/pdf-layout-qc-inspector-tool'
 import { PdfMergeInterleaveTool } from '@/components/instant/pdf-merge-interleave-tool'
 import { PdfMetadataEditTool } from '@/components/instant/pdf-metadata-edit-tool'
 import { PdfMetadataViewTool } from '@/components/instant/pdf-metadata-view-tool'
@@ -1943,6 +1944,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-form-filler': PdfFormFillerTool,
   'pdf-grayscale': PdfGrayscaleTool,
   'pdf-invert-colors': PdfInvertColorsTool,
+  'pdf-layout-qc-inspector': PdfLayoutQcInspectorTool,
   'pdf-merge-interleave': PdfMergeInterleaveTool,
   'pdf-metadata-edit': PdfMetadataEditTool,
   'pdf-metadata-view': PdfMetadataViewTool,
