@@ -654,6 +654,7 @@ import { SipCalcTool } from '@/components/instant/sip-calc-tool'
 import { SkincarePatchTestGuideTool } from '@/components/instant/skincare-patch-test-guide-tool'
 import { SkincareRoutineSchedulerTool } from '@/components/instant/skincare-routine-scheduler-tool'
 import { SleepCycleCalcTool } from '@/components/instant/sleep-cycle-calc-tool'
+import { SleepTrainScheduleBuilderTool } from '@/components/instant/sleep-train-schedule-builder-tool'
 import { SlugifyTool } from '@/components/instant/slugify-tool'
 import { SmartQuotesConvertTool } from '@/components/instant/smart-quotes-convert-tool'
 import { SocialCardTemplateTool } from '@/components/instant/social-card-template-tool'
@@ -1489,6 +1490,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'skincare-patch-test-guide': SkincarePatchTestGuideTool,
   'skincare-routine-scheduler': SkincareRoutineSchedulerTool,
   'sleep-cycle-calc': SleepCycleCalcTool,
+  'sleep-train-schedule-builder': SleepTrainScheduleBuilderTool,
   'slugify': SlugifyTool,
   'smart-quotes-convert': SmartQuotesConvertTool,
   'social-card-template': SocialCardTemplateTool,
