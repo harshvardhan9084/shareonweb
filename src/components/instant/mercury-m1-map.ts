@@ -489,6 +489,7 @@ import { PhoneAppUsageTimeBalancerTool } from '@/components/instant/phone-app-us
 import { PhoneContrastReadingCheckTool } from '@/components/instant/phone-contrast-reading-check-tool'
 import { PhoneExtractorTool } from '@/components/instant/phone-extractor-tool'
 import { PhoneNumberNormalizerTool } from '@/components/instant/phone-number-normalizer-tool'
+import { PhoneStoragePhotoSizeTool } from '@/components/instant/phone-storage-photo-size-tool'
 import { PinGeneratorTool } from '@/components/instant/pin-generator-tool'
 import { PixelArtScalerTool } from '@/components/instant/pixel-art-scaler-tool'
 import { PixelateImageTool } from '@/components/instant/pixelate-image-tool'
@@ -1236,6 +1237,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'phone-contrast-reading-check': PhoneContrastReadingCheckTool,
   'phone-extractor': PhoneExtractorTool,
   'phone-number-normalizer': PhoneNumberNormalizerTool,
+  'phone-storage-photo-size': PhoneStoragePhotoSizeTool,
   'pin-generator': PinGeneratorTool,
   'pixel-art-scaler': PixelArtScalerTool,
   'pixelate-image': PixelateImageTool,
