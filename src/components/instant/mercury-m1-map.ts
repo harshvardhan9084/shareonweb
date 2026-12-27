@@ -343,6 +343,7 @@ import { ShadowGeneratorTool } from '@/components/instant/shadow-generator-tool'
 import { ShoeSizeConvertTool } from '@/components/instant/shoe-size-convert-tool'
 import { Shutter180Tool } from '@/components/instant/shutter-180-tool'
 import { SilenceTrimmerTool } from '@/components/instant/silence-trimmer-tool'
+import { SimpleInterestTool } from '@/components/instant/simple-interest-tool'
 import { SipCalcTool } from '@/components/instant/sip-calc-tool'
 import { SleepCycleCalcTool } from '@/components/instant/sleep-cycle-calc-tool'
 import { SlugifyTool } from '@/components/instant/slugify-tool'
@@ -800,6 +801,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'shoe-size-convert': ShoeSizeConvertTool,
   'shutter-180': Shutter180Tool,
   'silence-trimmer': SilenceTrimmerTool,
+  'simple-interest': SimpleInterestTool,
   'sip-calc': SipCalcTool,
   'sleep-cycle-calc': SleepCycleCalcTool,
   'slugify': SlugifyTool,
