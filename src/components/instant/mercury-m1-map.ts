@@ -255,6 +255,7 @@ import { FurnitureFitCheckerTool } from '@/components/instant/furniture-fit-chec
 import { GameBoxInventoryViewerTool } from '@/components/instant/game-box-inventory-viewer-tool'
 import { GameTimerBundleTool } from '@/components/instant/game-timer-bundle-tool'
 import { GardenHarvestYieldEstimatorTool } from '@/components/instant/garden-harvest-yield-estimator-tool'
+import { GardenJournalDailyLogTool } from '@/components/instant/garden-journal-daily-log-tool'
 import { GardenLayoutPlannerTool } from '@/components/instant/garden-layout-planner-tool'
 import { GardenSunlightShadowMapperTool } from '@/components/instant/garden-sunlight-shadow-mapper-tool'
 import { GardenTaskChecklistGeneratorTool } from '@/components/instant/garden-task-checklist-generator-tool'
@@ -1028,6 +1029,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'game-box-inventory-viewer': GameBoxInventoryViewerTool,
   'game-timer-bundle': GameTimerBundleTool,
   'garden-harvest-yield-estimator': GardenHarvestYieldEstimatorTool,
+  'garden-journal-daily-log': GardenJournalDailyLogTool,
   'garden-layout-planner': GardenLayoutPlannerTool,
   'garden-sunlight-shadow-mapper': GardenSunlightShadowMapperTool,
   'garden-task-checklist-generator': GardenTaskChecklistGeneratorTool,
