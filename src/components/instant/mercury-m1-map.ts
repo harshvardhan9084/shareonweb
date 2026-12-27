@@ -144,6 +144,7 @@ import { GlassmorphismGenTool } from '@/components/instant/glassmorphism-gen-too
 import { GoldenRatioCalcTool } from '@/components/instant/golden-ratio-calc-tool'
 import { GopCalcTool } from '@/components/instant/gop-calc-tool'
 import { GpxViewerTool } from '@/components/instant/gpx-viewer-tool'
+import { GradePointCalculatorTool } from '@/components/instant/grade-point-calculator-tool'
 import { GradientBuilderTool } from '@/components/instant/gradient-builder-tool'
 import { GradientImageMakerTool } from '@/components/instant/gradient-image-maker-tool'
 import { GrayscaleConvertTool } from '@/components/instant/grayscale-convert-tool'
@@ -643,6 +644,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'golden-ratio-calc': GoldenRatioCalcTool,
   'gop-calc': GopCalcTool,
   'gpx-viewer': GpxViewerTool,
+  'grade-point-calculator': GradePointCalculatorTool,
   'gradient-builder': GradientBuilderTool,
   'gradient-image-maker': GradientImageMakerTool,
   'grayscale-convert': GrayscaleConvertTool,
