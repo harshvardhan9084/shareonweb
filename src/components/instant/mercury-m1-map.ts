@@ -309,6 +309,7 @@ import { UnitLengthTool } from '@/components/instant/unit-length-tool'
 import { UnitPowerTool } from '@/components/instant/unit-power-tool'
 import { UnitPressureTool } from '@/components/instant/unit-pressure-tool'
 import { UnitSpeedTool } from '@/components/instant/unit-speed-tool'
+import { UnitTemperatureTool } from '@/components/instant/unit-temperature-tool'
 import { UnitWeightTool } from '@/components/instant/unit-weight-tool'
 import { UnixPathConvertTool } from '@/components/instant/unix-path-convert-tool'
 import { UpcCheckTool } from '@/components/instant/upc-check-tool'
@@ -656,6 +657,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'unit-power': UnitPowerTool,
   'unit-pressure': UnitPressureTool,
   'unit-speed': UnitSpeedTool,
+  'unit-temperature': UnitTemperatureTool,
   'unit-weight': UnitWeightTool,
   'unix-path-convert': UnixPathConvertTool,
   'upc-check': UpcCheckTool,
