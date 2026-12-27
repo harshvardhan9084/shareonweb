@@ -224,6 +224,7 @@ import { DividerStyleGenTool } from '@/components/instant/divider-style-gen-tool
 import { DockerComposeValidatorTool } from '@/components/instant/docker-compose-validator-tool'
 import { DotenvTemplateTool } from '@/components/instant/dotenv-template-tool'
 import { DpiPrintSizeCalculatorTool } from '@/components/instant/dpi-print-size-calculator-tool'
+import { DriveBeltLengthCalcTool } from '@/components/instant/drive-belt-length-calc-tool'
 import { DtmfGeneratorTool } from '@/components/instant/dtmf-generator-tool'
 import { DuplicateColorFinderTool } from '@/components/instant/duplicate-color-finder-tool'
 import { DuplicateKeyFinderTool } from '@/components/instant/duplicate-key-finder-tool'
@@ -1206,6 +1207,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'docker-compose-validator': DockerComposeValidatorTool,
   'dotenv-template': DotenvTemplateTool,
   'dpi-print-size-calculator': DpiPrintSizeCalculatorTool,
+  'drive-belt-length-calc': DriveBeltLengthCalcTool,
   'dtmf-generator': DtmfGeneratorTool,
   'duplicate-color-finder': DuplicateColorFinderTool,
   'duplicate-key-finder': DuplicateKeyFinderTool,
