@@ -574,6 +574,7 @@ import { UploadTimeTool } from '@/components/instant/upload-time-tool'
 import { UrgentFundGoalTool } from '@/components/instant/urgent-fund-goal-tool'
 import { UrlExtractorTool } from '@/components/instant/url-extractor-tool'
 import { UrlParamsBuilderTool } from '@/components/instant/url-params-builder-tool'
+import { UrlPathTreeBuilderTool } from '@/components/instant/url-path-tree-builder-tool'
 import { UrlQueryParserTool } from '@/components/instant/url-query-parser-tool'
 import { UrlSanitizerTool } from '@/components/instant/url-sanitizer-tool'
 import { UserAgentParserTool } from '@/components/instant/user-agent-parser-tool'
@@ -1188,6 +1189,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'urgent-fund-goal': UrgentFundGoalTool,
   'url-extractor': UrlExtractorTool,
   'url-params-builder': UrlParamsBuilderTool,
+  'url-path-tree-builder': UrlPathTreeBuilderTool,
   'url-query-parser': UrlQueryParserTool,
   'url-sanitizer': UrlSanitizerTool,
   'user-agent-parser': UserAgentParserTool,
