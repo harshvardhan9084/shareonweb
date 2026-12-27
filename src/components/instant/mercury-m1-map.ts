@@ -30,6 +30,7 @@ import { BearBagHangTool } from '@/components/instant/bear-bag-hang-tool'
 import { BeautyCoveraConverterTool } from '@/components/instant/beauty-covera-converter-tool'
 import { BeforeAfterJoinerTool } from '@/components/instant/before-after-joiner-tool'
 import { BiasBindingCalcTool } from '@/components/instant/bias-binding-calc-tool'
+import { BikeRotorSizeMatchTool } from '@/components/instant/bike-rotor-size-match-tool'
 import { BillReminderTool } from '@/components/instant/bill-reminder-tool'
 import { BinaryConverterTool } from '@/components/instant/binary-converter-tool'
 import { BinauralGeneratorTool } from '@/components/instant/binaural-generator-tool'
@@ -686,6 +687,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'beauty-covera-converter': BeautyCoveraConverterTool,
   'before-after-joiner': BeforeAfterJoinerTool,
   'bias-binding-calc': BiasBindingCalcTool,
+  'bike-rotor-size-match': BikeRotorSizeMatchTool,
   'bill-reminder': BillReminderTool,
   'binary-converter': BinaryConverterTool,
   'binaural-generator': BinauralGeneratorTool,
