@@ -479,6 +479,7 @@ import { TitleCaseTool } from '@/components/instant/title-case-tool'
 import { TomlConverterTool } from '@/components/instant/toml-converter-tool'
 import { ToneGeneratorTool } from '@/components/instant/tone-generator-tool'
 import { TractorWheelSlipCalcTool } from '@/components/instant/tractor-wheel-slip-calc-tool'
+import { TransistorGainCalculatorTool } from '@/components/instant/transistor-gain-calculator-tool'
 import { TransparentPngMakerTool } from '@/components/instant/transparent-png-maker-tool'
 import { TravelChecklistTool } from '@/components/instant/travel-checklist-tool'
 import { TsvConverterTool } from '@/components/instant/tsv-converter-tool'
@@ -1022,6 +1023,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'toml-converter': TomlConverterTool,
   'tone-generator': ToneGeneratorTool,
   'tractor-wheel-slip-calc': TractorWheelSlipCalcTool,
+  'transistor-gain-calculator': TransistorGainCalculatorTool,
   'transparent-png-maker': TransparentPngMakerTool,
   'travel-checklist': TravelChecklistTool,
   'tsv-converter': TsvConverterTool,
