@@ -418,6 +418,7 @@ import { Shutter180Tool } from '@/components/instant/shutter-180-tool'
 import { SilenceTrimmerTool } from '@/components/instant/silence-trimmer-tool'
 import { SimpleInterestTool } from '@/components/instant/simple-interest-tool'
 import { SipCalcTool } from '@/components/instant/sip-calc-tool'
+import { SkincareRoutineSchedulerTool } from '@/components/instant/skincare-routine-scheduler-tool'
 import { SleepCycleCalcTool } from '@/components/instant/sleep-cycle-calc-tool'
 import { SlugifyTool } from '@/components/instant/slugify-tool'
 import { SmartQuotesConvertTool } from '@/components/instant/smart-quotes-convert-tool'
@@ -967,6 +968,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'silence-trimmer': SilenceTrimmerTool,
   'simple-interest': SimpleInterestTool,
   'sip-calc': SipCalcTool,
+  'skincare-routine-scheduler': SkincareRoutineSchedulerTool,
   'sleep-cycle-calc': SleepCycleCalcTool,
   'slugify': SlugifyTool,
   'smart-quotes-convert': SmartQuotesConvertTool,
