@@ -76,6 +76,7 @@ import { CsvDedupeTool } from '@/components/instant/csv-dedupe-tool'
 import { CsvToHtmlTableTool } from '@/components/instant/csv-to-html-table-tool'
 import { CsvToJsonlTool } from '@/components/instant/csv-to-jsonl-tool'
 import { CsvToMarkdownTool } from '@/components/instant/csv-to-markdown-tool'
+import { CsvToSqlTool } from '@/components/instant/csv-to-sql-tool'
 import { CsvViewerTool } from '@/components/instant/csv-viewer-tool'
 import { DataAnonymizerTool } from '@/components/instant/data-anonymizer-tool'
 import { DataTransferTimeTool } from '@/components/instant/data-transfer-time-tool'
@@ -560,6 +561,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'csv-to-html-table': CsvToHtmlTableTool,
   'csv-to-jsonl': CsvToJsonlTool,
   'csv-to-markdown': CsvToMarkdownTool,
+  'csv-to-sql': CsvToSqlTool,
   'csv-viewer': CsvViewerTool,
   'data-anonymizer': DataAnonymizerTool,
   'data-transfer-time': DataTransferTimeTool,
