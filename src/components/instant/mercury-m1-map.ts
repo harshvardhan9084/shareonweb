@@ -381,6 +381,7 @@ import { RegexTesterTool } from '@/components/instant/regex-tester-tool'
 import { ReimbursementSplitterTool } from '@/components/instant/reimbursement-splitter-tool'
 import { RemPxConvertTool } from '@/components/instant/rem-px-convert-tool'
 import { ResistorColorTool } from '@/components/instant/resistor-color-tool'
+import { ResistorSeriesParallelCombinerTool } from '@/components/instant/resistor-series-parallel-combiner-tool'
 import { ResizeImageTool } from '@/components/instant/resize-image-tool'
 import { ResolutionCompareTool } from '@/components/instant/resolution-compare-tool'
 import { ResumeBulletsTool } from '@/components/instant/resume-bullets-tool'
@@ -920,6 +921,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'reimbursement-splitter': ReimbursementSplitterTool,
   'rem-px-convert': RemPxConvertTool,
   'resistor-color': ResistorColorTool,
+  'resistor-series-parallel-combiner': ResistorSeriesParallelCombinerTool,
   'resize-image': ResizeImageTool,
   'resolution-compare': ResolutionCompareTool,
   'resume-bullets': ResumeBulletsTool,
