@@ -468,6 +468,7 @@ import { SecretSplitterTool } from '@/components/instant/secret-splitter-tool'
 import { SecurityHeadersGraderTool } from '@/components/instant/security-headers-grader-tool'
 import { SemverCompareTool } from '@/components/instant/semver-compare-tool'
 import { SepiaFilterTool } from '@/components/instant/sepia-filter-tool'
+import { ServiceStationRotationTool } from '@/components/instant/service-station-rotation-tool'
 import { ShadeGeneratorTool } from '@/components/instant/shade-generator-tool'
 import { ShadowGeneratorTool } from '@/components/instant/shadow-generator-tool'
 import { ShoeSizeConvertTool } from '@/components/instant/shoe-size-convert-tool'
@@ -1103,6 +1104,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'security-headers-grader': SecurityHeadersGraderTool,
   'semver-compare': SemverCompareTool,
   'sepia-filter': SepiaFilterTool,
+  'service-station-rotation': ServiceStationRotationTool,
   'shade-generator': ShadeGeneratorTool,
   'shadow-generator': ShadowGeneratorTool,
   'shoe-size-convert': ShoeSizeConvertTool,
