@@ -164,6 +164,7 @@ import { ContactSheetMakerTool } from '@/components/instant/contact-sheet-maker-
 import { ContractRateScalerTool } from '@/components/instant/contract-rate-scaler-tool'
 import { ContractRenewalScoreTool } from '@/components/instant/contract-renewal-score-tool'
 import { ConventionalCommitTool } from '@/components/instant/conventional-commit-tool'
+import { CookingBakerPercentageTool } from '@/components/instant/cooking-baker-percentage-tool'
 import { CosmeticExpiryDecoderTool } from '@/components/instant/cosmetic-expiry-decoder-tool'
 import { CountdownCalcTool } from '@/components/instant/countdown-calc-tool'
 import { CoverLetterBuilderTool } from '@/components/instant/cover-letter-builder-tool'
@@ -1108,6 +1109,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'contract-rate-scaler': ContractRateScalerTool,
   'contract-renewal-score': ContractRenewalScoreTool,
   'conventional-commit': ConventionalCommitTool,
+  'cooking-baker-percentage': CookingBakerPercentageTool,
   'cosmetic-expiry-decoder': CosmeticExpiryDecoderTool,
   'countdown-calc': CountdownCalcTool,
   'cover-letter-builder': CoverLetterBuilderTool,
