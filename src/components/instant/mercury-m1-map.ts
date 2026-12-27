@@ -321,6 +321,7 @@ import { PassphraseGeneratorTool } from '@/components/instant/passphrase-generat
 import { PasteUnifierTool } from '@/components/instant/paste-unifier-tool'
 import { PatternSizeGraderTool } from '@/components/instant/pattern-size-grader-tool'
 import { PatternTileMakerTool } from '@/components/instant/pattern-tile-maker-tool'
+import { PcbTraceCurrentCapacityTool } from '@/components/instant/pcb-trace-current-capacity-tool'
 import { PdfA4NormalizeTool } from '@/components/instant/pdf-a4-normalize-tool'
 import { PdfBookletTool } from '@/components/instant/pdf-booklet-tool'
 import { PdfCropMarginsTool } from '@/components/instant/pdf-crop-margins-tool'
@@ -861,6 +862,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'paste-unifier': PasteUnifierTool,
   'pattern-size-grader': PatternSizeGraderTool,
   'pattern-tile-maker': PatternTileMakerTool,
+  'pcb-trace-current-capacity': PcbTraceCurrentCapacityTool,
   'pdf-a4-normalize': PdfA4NormalizeTool,
   'pdf-booklet': PdfBookletTool,
   'pdf-crop-margins': PdfCropMarginsTool,
