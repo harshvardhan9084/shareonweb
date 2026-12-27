@@ -692,6 +692,7 @@ import { StreamGoalProgressCardTool } from '@/components/instant/stream-goal-pro
 import { StreamMultiOutputDashboardTool } from '@/components/instant/stream-multi-output-dashboard-tool'
 import { StreamOverlayWidgetBuilderTool } from '@/components/instant/stream-overlay-widget-builder-tool'
 import { StreamPitchCorrectorTool } from '@/components/instant/stream-pitch-corrector-tool'
+import { StreamPlosiveFilterTool } from '@/components/instant/stream-plosive-filter-tool'
 import { StreamSceneTransitionGeneratorTool } from '@/components/instant/stream-scene-transition-generator-tool'
 import { StreamUptimeTrackerTool } from '@/components/instant/stream-uptime-tracker-tool'
 import { StreamVoiceEqualizerTool } from '@/components/instant/stream-voice-equalizer-tool'
@@ -1533,6 +1534,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'stream-multi-output-dashboard': StreamMultiOutputDashboardTool,
   'stream-overlay-widget-builder': StreamOverlayWidgetBuilderTool,
   'stream-pitch-corrector': StreamPitchCorrectorTool,
+  'stream-plosive-filter': StreamPlosiveFilterTool,
   'stream-scene-transition-generator': StreamSceneTransitionGeneratorTool,
   'stream-uptime-tracker': StreamUptimeTrackerTool,
   'stream-voice-equalizer': StreamVoiceEqualizerTool,
