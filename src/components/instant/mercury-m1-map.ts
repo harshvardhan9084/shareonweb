@@ -381,6 +381,7 @@ import { LineHeightCalcTool } from '@/components/instant/line-height-calc-tool'
 import { LineNumbererTool } from '@/components/instant/line-numberer-tool'
 import { LineSorterTool } from '@/components/instant/line-sorter-tool'
 import { LineStatsTool } from '@/components/instant/line-stats-tool'
+import { LinkedinHeadlineOptimizerTool } from '@/components/instant/linkedin-headline-optimizer-tool'
 import { ListAlphabetizerTool } from '@/components/instant/list-alphabetizer-tool'
 import { ListToJsonTool } from '@/components/instant/list-to-json-tool'
 import { LivestockFeedMixerTool } from '@/components/instant/livestock-feed-mixer-tool'
@@ -1141,6 +1142,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'line-numberer': LineNumbererTool,
   'line-sorter': LineSorterTool,
   'line-stats': LineStatsTool,
+  'linkedin-headline-optimizer': LinkedinHeadlineOptimizerTool,
   'list-alphabetizer': ListAlphabetizerTool,
   'list-to-json': ListToJsonTool,
   'livestock-feed-mixer': LivestockFeedMixerTool,
