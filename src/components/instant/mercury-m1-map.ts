@@ -488,6 +488,7 @@ import { PercentageCalcTool } from '@/components/instant/percentage-calc-tool'
 import { PetLogTool } from '@/components/instant/pet-log-tool'
 import { PhoneAppUsageTimeBalancerTool } from '@/components/instant/phone-app-usage-time-balancer-tool'
 import { PhoneContrastReadingCheckTool } from '@/components/instant/phone-contrast-reading-check-tool'
+import { PhoneDarkModeCheckerTool } from '@/components/instant/phone-dark-mode-checker-tool'
 import { PhoneExtractorTool } from '@/components/instant/phone-extractor-tool'
 import { PhoneNotchRatioTesterTool } from '@/components/instant/phone-notch-ratio-tester-tool'
 import { PhoneNumberNormalizerTool } from '@/components/instant/phone-number-normalizer-tool'
@@ -1238,6 +1239,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pet-log': PetLogTool,
   'phone-app-usage-time-balancer': PhoneAppUsageTimeBalancerTool,
   'phone-contrast-reading-check': PhoneContrastReadingCheckTool,
+  'phone-dark-mode-checker': PhoneDarkModeCheckerTool,
   'phone-extractor': PhoneExtractorTool,
   'phone-notch-ratio-tester': PhoneNotchRatioTesterTool,
   'phone-number-normalizer': PhoneNumberNormalizerTool,
