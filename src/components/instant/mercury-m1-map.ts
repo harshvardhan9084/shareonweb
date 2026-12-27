@@ -388,6 +388,7 @@ import { KeywordDensityTool } from '@/components/instant/keyword-density-tool'
 import { KidsScreenTimeTool } from '@/components/instant/kids-screen-time-tool'
 import { LaundryDecoderTool } from '@/components/instant/laundry-decoder-tool'
 import { LayoutGridGuidesTool } from '@/components/instant/layout-grid-guides-tool'
+import { LayoverItineraryBuilderTool } from '@/components/instant/layover-itinerary-builder-tool'
 import { LeaseBreakEvenAnalyzerTool } from '@/components/instant/lease-break-even-analyzer-tool'
 import { LeaseInventoryCheckTool } from '@/components/instant/lease-inventory-check-tool'
 import { LeaseRenewalCompareTool } from '@/components/instant/lease-renewal-compare-tool'
@@ -1200,6 +1201,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'kids-screen-time': KidsScreenTimeTool,
   'laundry-decoder': LaundryDecoderTool,
   'layout-grid-guides': LayoutGridGuidesTool,
+  'layover-itinerary-builder': LayoverItineraryBuilderTool,
   'lease-break-even-analyzer': LeaseBreakEvenAnalyzerTool,
   'lease-inventory-check': LeaseInventoryCheckTool,
   'lease-renewal-compare': LeaseRenewalCompareTool,
