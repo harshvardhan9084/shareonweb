@@ -15,6 +15,7 @@ import { BandwidthConvertTool } from '@/components/instant/bandwidth-convert-too
 import { BarcodeGeneratorTool } from '@/components/instant/barcode-generator-tool'
 import { BaseConvertTool } from '@/components/instant/base-convert-tool'
 import { BatteryPack18650CalculatorTool } from '@/components/instant/battery-pack-18650-calculator-tool'
+import { BearBagHangTool } from '@/components/instant/bear-bag-hang-tool'
 import { BeautyCoveraConverterTool } from '@/components/instant/beauty-covera-converter-tool'
 import { BeforeAfterJoinerTool } from '@/components/instant/before-after-joiner-tool'
 import { BiasBindingCalcTool } from '@/components/instant/bias-binding-calc-tool'
@@ -574,6 +575,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'barcode-generator': BarcodeGeneratorTool,
   'base-convert': BaseConvertTool,
   'battery-pack-18650-calculator': BatteryPack18650CalculatorTool,
+  'bear-bag-hang': BearBagHangTool,
   'beauty-covera-converter': BeautyCoveraConverterTool,
   'before-after-joiner': BeforeAfterJoinerTool,
   'bias-binding-calc': BiasBindingCalcTool,
