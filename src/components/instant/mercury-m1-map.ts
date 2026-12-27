@@ -505,6 +505,7 @@ import { LineStatsTool } from '@/components/instant/line-stats-tool'
 import { LinkedinHeadlineOptimizerTool } from '@/components/instant/linkedin-headline-optimizer-tool'
 import { ListAlphabetizerTool } from '@/components/instant/list-alphabetizer-tool'
 import { ListToJsonTool } from '@/components/instant/list-to-json-tool'
+import { LivestockFeedBudgetTool } from '@/components/instant/livestock-feed-budget-tool'
 import { LivestockFeedMixerTool } from '@/components/instant/livestock-feed-mixer-tool'
 import { LoanCompareTool } from '@/components/instant/loan-compare-tool'
 import { LogToJsonTool } from '@/components/instant/log-to-json-tool'
@@ -1534,6 +1535,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'linkedin-headline-optimizer': LinkedinHeadlineOptimizerTool,
   'list-alphabetizer': ListAlphabetizerTool,
   'list-to-json': ListToJsonTool,
+  'livestock-feed-budget': LivestockFeedBudgetTool,
   'livestock-feed-mixer': LivestockFeedMixerTool,
   'loan-compare': LoanCompareTool,
   'log-to-json': LogToJsonTool,
