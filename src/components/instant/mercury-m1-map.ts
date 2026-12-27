@@ -623,6 +623,7 @@ import { PdfSignaturePadTool } from '@/components/instant/pdf-signature-pad-tool
 import { PdfSplitEveryNTool } from '@/components/instant/pdf-split-every-n-tool'
 import { PdfStampImageTool } from '@/components/instant/pdf-stamp-image-tool'
 import { PdfTableExtractorTool } from '@/components/instant/pdf-table-extractor-tool'
+import { PdfTextSearchHighlighterTool } from '@/components/instant/pdf-text-search-highlighter-tool'
 import { PdfThumbnailGridTool } from '@/components/instant/pdf-thumbnail-grid-tool'
 import { PdfWatermarkTextTool } from '@/components/instant/pdf-watermark-text-tool'
 import { PdfZoomPanReaderTool } from '@/components/instant/pdf-zoom-pan-reader-tool'
@@ -1590,6 +1591,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-split-every-n': PdfSplitEveryNTool,
   'pdf-stamp-image': PdfStampImageTool,
   'pdf-table-extractor': PdfTableExtractorTool,
+  'pdf-text-search-highlighter': PdfTextSearchHighlighterTool,
   'pdf-thumbnail-grid': PdfThumbnailGridTool,
   'pdf-watermark-text': PdfWatermarkTextTool,
   'pdf-zoom-pan-reader': PdfZoomPanReaderTool,
