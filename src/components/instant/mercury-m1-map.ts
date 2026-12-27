@@ -1023,6 +1023,7 @@ import { VideoMotioBlurTrailTool } from '@/components/instant/video-motio-blur-t
 import { VideoNoiseGrainMixerTool } from '@/components/instant/video-noise-grain-mixer-tool'
 import { VideoNoiseReductionMetadataTool } from '@/components/instant/video-noise-reduction-metadata-tool'
 import { VideoSceneEditMarkerTool } from '@/components/instant/video-scene-edit-marker-tool'
+import { VideoSlowMoRemoverTool } from '@/components/instant/video-slow-mo-remover-tool'
 import { VideoTimelineScriptTool } from '@/components/instant/video-timeline-script-tool'
 import { VideoTitleCardFactoryTool } from '@/components/instant/video-title-card-factory-tool'
 import { VideoTitleThumbnailFitterTool } from '@/components/instant/video-title-thumbnail-fitter-tool'
@@ -2093,6 +2094,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'video-noise-grain-mixer': VideoNoiseGrainMixerTool,
   'video-noise-reduction-metadata': VideoNoiseReductionMetadataTool,
   'video-scene-edit-marker': VideoSceneEditMarkerTool,
+  'video-slow-mo-remover': VideoSlowMoRemoverTool,
   'video-timeline-script': VideoTimelineScriptTool,
   'video-title-card-factory': VideoTitleCardFactoryTool,
   'video-title-thumbnail-fitter': VideoTitleThumbnailFitterTool,
