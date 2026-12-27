@@ -502,6 +502,7 @@ import { VcardMakerTool } from '@/components/instant/vcard-maker-tool'
 import { VcardParserTool } from '@/components/instant/vcard-parser-tool'
 import { VcfViewerTool } from '@/components/instant/vcf-viewer-tool'
 import { VideoMetadataViewTool } from '@/components/instant/video-metadata-view-tool'
+import { VideoTransitionPreviewerTool } from '@/components/instant/video-transition-previewer-tool'
 import { VigenereCipherTool } from '@/components/instant/vigenere-cipher-tool'
 import { VocabListTool } from '@/components/instant/vocab-list-tool'
 import { VoiceoverScriptTimerTool } from '@/components/instant/voiceover-script-timer-tool'
@@ -1029,6 +1030,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'vcard-parser': VcardParserTool,
   'vcf-viewer': VcfViewerTool,
   'video-metadata-view': VideoMetadataViewTool,
+  'video-transition-previewer': VideoTransitionPreviewerTool,
   'vigenere-cipher': VigenereCipherTool,
   'vocab-list': VocabListTool,
   'voiceover-script-timer': VoiceoverScriptTimerTool,
