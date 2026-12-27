@@ -7,6 +7,7 @@ import { AllowanceLedgerTool } from '@/components/instant/allowance-ledger-tool'
 import { ArraySamplerTool } from '@/components/instant/array-sampler-tool'
 import { AsciiImageTool } from '@/components/instant/ascii-image-tool'
 import { AspectRatioCalcTool } from '@/components/instant/aspect-ratio-calc-tool'
+import { BandwidthConvertTool } from '@/components/instant/bandwidth-convert-tool'
 import { BarcodeGeneratorTool } from '@/components/instant/barcode-generator-tool'
 import { BaseConvertTool } from '@/components/instant/base-convert-tool'
 import { BeforeAfterJoinerTool } from '@/components/instant/before-after-joiner-tool'
@@ -443,6 +444,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'array-sampler': ArraySamplerTool,
   'ascii-image': AsciiImageTool,
   'aspect-ratio-calc': AspectRatioCalcTool,
+  'bandwidth-convert': BandwidthConvertTool,
   'barcode-generator': BarcodeGeneratorTool,
   'base-convert': BaseConvertTool,
   'before-after-joiner': BeforeAfterJoinerTool,
