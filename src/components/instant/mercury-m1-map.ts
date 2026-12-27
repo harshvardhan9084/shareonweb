@@ -57,6 +57,7 @@ import { FreelanceRateTool } from '@/components/instant/freelance-rate-tool'
 import { FuelMixTool } from '@/components/instant/fuel-mix-tool'
 import { GiftTrackerTool } from '@/components/instant/gift-tracker-tool'
 import { GoldenRatioCalcTool } from '@/components/instant/golden-ratio-calc-tool'
+import { GopCalcTool } from '@/components/instant/gop-calc-tool'
 import { GpxViewerTool } from '@/components/instant/gpx-viewer-tool'
 import { GradientBuilderTool } from '@/components/instant/gradient-builder-tool'
 import { GrayscaleConvertTool } from '@/components/instant/grayscale-convert-tool'
@@ -387,6 +388,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'fuel-mix': FuelMixTool,
   'gift-tracker': GiftTrackerTool,
   'golden-ratio-calc': GoldenRatioCalcTool,
+  'gop-calc': GopCalcTool,
   'gpx-viewer': GpxViewerTool,
   'gradient-builder': GradientBuilderTool,
   'grayscale-convert': GrayscaleConvertTool,
