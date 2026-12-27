@@ -665,6 +665,7 @@ import { PackingListDensityPlotTool } from '@/components/instant/packing-list-de
 import { PackingWeatherWardrobeTool } from '@/components/instant/packing-weather-wardrobe-tool'
 import { PageCountReaderEstimatorTool } from '@/components/instant/page-count-reader-estimator-tool'
 import { PaintAreaTool } from '@/components/instant/paint-area-tool'
+import { PaintMixingRatioCalcTool } from '@/components/instant/paint-mixing-ratio-calc-tool'
 import { PaletteExtractTool } from '@/components/instant/palette-extract-tool'
 import { PalindromeCheckerTool } from '@/components/instant/palindrome-checker-tool'
 import { PaperKraftWeightGuideTool } from '@/components/instant/paper-kraft-weight-guide-tool'
@@ -1826,6 +1827,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'packing-weather-wardrobe': PackingWeatherWardrobeTool,
   'page-count-reader-estimator': PageCountReaderEstimatorTool,
   'paint-area': PaintAreaTool,
+  'paint-mixing-ratio-calc': PaintMixingRatioCalcTool,
   'palette-extract': PaletteExtractTool,
   'palindrome-checker': PalindromeCheckerTool,
   'paper-kraft-weight-guide': PaperKraftWeightGuideTool,
