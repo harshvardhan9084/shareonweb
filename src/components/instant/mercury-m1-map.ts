@@ -483,6 +483,7 @@ import { LessonPlannerTool } from '@/components/instant/lesson-planner-tool'
 import { LetterFormatterTool } from '@/components/instant/letter-formatter-tool'
 import { LevenshteinDistanceTool } from '@/components/instant/levenshtein-distance-tool'
 import { LibraryDeweyDecimalFinderTool } from '@/components/instant/library-dewey-decimal-finder-tool'
+import { LibraryFineCalculatorTool } from '@/components/instant/library-fine-calculator-tool'
 import { LineEndingsConvertTool } from '@/components/instant/line-endings-convert-tool'
 import { LineHeightCalcTool } from '@/components/instant/line-height-calc-tool'
 import { LineNumbererTool } from '@/components/instant/line-numberer-tool'
@@ -1488,6 +1489,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'letter-formatter': LetterFormatterTool,
   'levenshtein-distance': LevenshteinDistanceTool,
   'library-dewey-decimal-finder': LibraryDeweyDecimalFinderTool,
+  'library-fine-calculator': LibraryFineCalculatorTool,
   'line-endings-convert': LineEndingsConvertTool,
   'line-height-calc': LineHeightCalcTool,
   'line-numberer': LineNumbererTool,
