@@ -436,6 +436,7 @@ import { KeyboardPressScorerTool } from '@/components/instant/keyboard-press-sco
 import { KeyframeMotionPathTool } from '@/components/instant/keyframe-motion-path-tool'
 import { KeywordDensityTool } from '@/components/instant/keyword-density-tool'
 import { KidsScreenTimeTool } from '@/components/instant/kids-screen-time-tool'
+import { LabelShelfOrganizerTool } from '@/components/instant/label-shelf-organizer-tool'
 import { LaundryDecoderTool } from '@/components/instant/laundry-decoder-tool'
 import { LayoutGridGuidesTool } from '@/components/instant/layout-grid-guides-tool'
 import { LayoverItineraryBuilderTool } from '@/components/instant/layover-itinerary-builder-tool'
@@ -1354,6 +1355,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'keyframe-motion-path': KeyframeMotionPathTool,
   'keyword-density': KeywordDensityTool,
   'kids-screen-time': KidsScreenTimeTool,
+  'label-shelf-organizer': LabelShelfOrganizerTool,
   'laundry-decoder': LaundryDecoderTool,
   'layout-grid-guides': LayoutGridGuidesTool,
   'layover-itinerary-builder': LayoverItineraryBuilderTool,
