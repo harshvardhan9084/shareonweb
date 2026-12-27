@@ -212,6 +212,7 @@ import { GoldenRatioCalcTool } from '@/components/instant/golden-ratio-calc-tool
 import { GopCalcTool } from '@/components/instant/gop-calc-tool'
 import { GpxViewerTool } from '@/components/instant/gpx-viewer-tool'
 import { GradePointCalculatorTool } from '@/components/instant/grade-point-calculator-tool'
+import { GraderScorerTool } from '@/components/instant/grader-scorer-tool'
 import { GradientBuilderTool } from '@/components/instant/gradient-builder-tool'
 import { GradientImageMakerTool } from '@/components/instant/gradient-image-maker-tool'
 import { GrayscaleConvertTool } from '@/components/instant/grayscale-convert-tool'
@@ -859,6 +860,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'gop-calc': GopCalcTool,
   'gpx-viewer': GpxViewerTool,
   'grade-point-calculator': GradePointCalculatorTool,
+  'grader-scorer': GraderScorerTool,
   'gradient-builder': GradientBuilderTool,
   'gradient-image-maker': GradientImageMakerTool,
   'grayscale-convert': GrayscaleConvertTool,
