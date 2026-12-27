@@ -12,6 +12,7 @@ import { AsmrAudioMixerTool } from '@/components/instant/asmr-audio-mixer-tool'
 import { AspectCropCalcTool } from '@/components/instant/aspect-crop-calc-tool'
 import { AspectRatioCalcTool } from '@/components/instant/aspect-ratio-calc-tool'
 import { AspectRatioCropGuideTool } from '@/components/instant/aspect-ratio-crop-guide-tool'
+import { AudioSampleRateConvertTool } from '@/components/instant/audio-sample-rate-convert-tool'
 import { AudioTextureSynthTool } from '@/components/instant/audio-texture-synth-tool'
 import { BandwidthConvertTool } from '@/components/instant/bandwidth-convert-tool'
 import { BarcodeGeneratorTool } from '@/components/instant/barcode-generator-tool'
@@ -593,6 +594,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'aspect-crop-calc': AspectCropCalcTool,
   'aspect-ratio-calc': AspectRatioCalcTool,
   'aspect-ratio-crop-guide': AspectRatioCropGuideTool,
+  'audio-sample-rate-convert': AudioSampleRateConvertTool,
   'audio-texture-synth': AudioTextureSynthTool,
   'bandwidth-convert': BandwidthConvertTool,
   'barcode-generator': BarcodeGeneratorTool,
