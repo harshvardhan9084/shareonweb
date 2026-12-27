@@ -857,6 +857,7 @@ import { StreamPlosiveFilterTool } from '@/components/instant/stream-plosive-fil
 import { StreamSceneTransitionGeneratorTool } from '@/components/instant/stream-scene-transition-generator-tool'
 import { StreamUptimeTrackerTool } from '@/components/instant/stream-uptime-tracker-tool'
 import { StreamVoiceEqualizerTool } from '@/components/instant/stream-voice-equalizer-tool'
+import { StretchingRoutineBuilderTool } from '@/components/instant/stretching-routine-builder-tool'
 import { StringCaseCodeTool } from '@/components/instant/string-case-code-tool'
 import { StringEscaperTool } from '@/components/instant/string-escaper-tool'
 import { StudentProgressViewerTool } from '@/components/instant/student-progress-viewer-tool'
@@ -1875,6 +1876,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'stream-scene-transition-generator': StreamSceneTransitionGeneratorTool,
   'stream-uptime-tracker': StreamUptimeTrackerTool,
   'stream-voice-equalizer': StreamVoiceEqualizerTool,
+  'stretching-routine-builder': StretchingRoutineBuilderTool,
   'string-case-code': StringCaseCodeTool,
   'string-escaper': StringEscaperTool,
   'student-progress-viewer': StudentProgressViewerTool,
