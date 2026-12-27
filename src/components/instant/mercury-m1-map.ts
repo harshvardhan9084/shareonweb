@@ -76,6 +76,7 @@ import { BoardLayoutGeneratorTool } from '@/components/instant/board-layout-gene
 import { BoardStateSnapshotViewerTool } from '@/components/instant/board-state-snapshot-viewer-tool'
 import { BoltPitchGaugeTool } from '@/components/instant/bolt-pitch-gauge-tool'
 import { BookCoverColorPaletteTool } from '@/components/instant/book-cover-color-palette-tool'
+import { BookCoverMockupFrameTool } from '@/components/instant/book-cover-mockup-frame-tool'
 import { BookTitleCaseTunerTool } from '@/components/instant/book-title-case-tuner-tool'
 import { BorderGeneratorTool } from '@/components/instant/border-generator-tool'
 import { BoxLabelBuilderTool } from '@/components/instant/box-label-builder-tool'
@@ -1079,6 +1080,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'board-state-snapshot-viewer': BoardStateSnapshotViewerTool,
   'bolt-pitch-gauge': BoltPitchGaugeTool,
   'book-cover-color-palette': BookCoverColorPaletteTool,
+  'book-cover-mockup-frame': BookCoverMockupFrameTool,
   'book-title-case-tuner': BookTitleCaseTunerTool,
   'border-generator': BorderGeneratorTool,
   'box-label-builder': BoxLabelBuilderTool,
