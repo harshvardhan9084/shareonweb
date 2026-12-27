@@ -38,6 +38,42 @@ export const M1_APPS: AppDef[] = [
     deviceNote: 'Runs entirely on this device. Your colors never leave your browser.',
   },
   {
+    id: 'age-calc',
+    name: 'Age Calculator',
+    category: 'calculators',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Calculate your exact age in years, months, and days with a live countdown to your next birthday.',
+    description: 'I calculate your exact age down to the day — years, months, and days — and show you how long until your next birthday. Just pick your birth date and the result updates instantly as you type. Everything happens in this tab: your birth date never leaves your device, no account needed, no uploads. You can copy the result to your clipboard or download it as a text file.',
+    icon: 'calendar-check',
+    intents: [
+      'exact age calculator',
+      'age in years months days',
+      'next birthday countdown',
+      'calculate age from birthdate',
+      'how old am I exactly',
+      'age calculator online free',
+      'birthday countdown days',
+      'age difference calculator',
+      'my exact age today',
+      'age in days months years',
+    ],
+    features: [
+      'Live age calculation as you type',
+      'Shows years, months, and days',
+      'Next birthday countdown in days',
+      'Copy result to clipboard with one click',
+      'Download result as a text file',
+      'Clear button to reset the form',
+    ],
+    howItWorks: [
+      'Pick your birth date using the date input.',
+      'I calculate your exact age in years, months, and days, plus the days until your next birthday.',
+      'Copy the result or download it as a text file.',
+    ],
+    deviceNote: 'Runs entirely on this device using your browser\'s built-in date handling. Your birth date is never transmitted.',
+  },
+  {
     id: 'allowance-ledger',
     name: 'Pocket Money Ledger',
     category: 'everyday',
@@ -16565,6 +16601,7 @@ export const M1_APPS: AppDef[] = [
 
 export const M1_SEO_TITLES: Record<string, string> = {
   'a11y-color-pairs': 'A11y Color Pairs — find accessible text colors for any background',
+  'age-calc': 'Age Calculator — exact age and next birthday countdown',
   'allowance-ledger': 'Pocket Money Ledger — track allowance & chores for kids',
   'array-sampler': 'List Sampler — pick random items from a list in your browser',
   'ascii-image': 'ASCII Art Maker — turn any photo into text art in your browser',
@@ -17026,6 +17063,7 @@ export const M1_SEO_TITLES: Record<string, string> = {
 
 export const M1_SEO_DESCRIPTIONS: Record<string, string> = {
   'a11y-color-pairs': 'Enter your brand background and instantly see text colors that pass WCAG AA or AAA contrast. Runs entirely in your browser — no uploads.',
+  'age-calc': 'Find your exact age in years, months, and days with a live countdown to your next birthday. Runs entirely in your browser — no uploads, no account.',
   'allowance-ledger': 'Log allowance, chores, and spending for each child with live balances. Runs entirely in your browser — no account, no upload.',
   'array-sampler': 'Paste any list, choose how many to sample, and get instant random picks with or without replacement. Runs entirely in this tab — no upload.',
   'ascii-image': 'Convert photos into ASCII art with adjustable character sets, width, and invert. Copy or download as .txt. Runs entirely in this tab — no upload.',
@@ -17491,6 +17529,12 @@ export const M1_SEO_FAQS: Record<string, { q: string; a: string }[]> = {
     { q: 'What do the AA and AAA badges mean?', a: 'AA means the text passes the 4.5:1 contrast requirement for normal text. AAA means it passes the stricter 7:1 threshold. Colors that fail both show a Fail badge so you can pick a better pair.' },
     { q: 'Can I use my own brand colors?', a: 'Yes. Type a hex code or use the color picker next to the input. The suggestions update instantly to show which text colors work on your exact background.' },
     { q: 'Does this work offline?', a: 'Yes. The entire tool runs in your browser tab using plain JavaScript and the Canvas API. There are no server calls, so you can use it even without an internet connection.' },
+  ],
+  'age-calc': [
+    { q: 'Does my birth date get sent to a server?', a: 'No. Your birth date is processed entirely in your browser using JavaScript\'s built-in date functions. Nothing is uploaded, stored, or transmitted anywhere.' },
+    { q: 'How is my exact age calculated?', a: 'The tool compares your birth date to today\'s date and computes the difference in years, months, and days. It accounts for month lengths and leap years automatically.' },
+    { q: 'Can I copy or download the result?', a: 'Yes. After calculating, you can copy the result to your clipboard with one click, or download it as a plain text file for safekeeping.' },
+    { q: 'What happens if I pick a future date?', a: 'The tool shows an error message and won\'t calculate an age for a future birth date. You can simply pick a valid date and try again.' },
   ],
   'allowance-ledger': [
     { q: 'Does this send my family\'s data anywhere?', a: 'No. All ledger entries are stored locally in your browser and never leave your device. There are no servers involved.' },
