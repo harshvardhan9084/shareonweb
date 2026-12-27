@@ -416,6 +416,7 @@ import { ReceiptMakerTool } from '@/components/instant/receipt-maker-tool'
 import { ReceiptReceiptMapperTool } from '@/components/instant/receipt-receipt-mapper-tool'
 import { RecipeCardTool } from '@/components/instant/recipe-card-tool'
 import { RecipeScaleTool } from '@/components/instant/recipe-scale-tool'
+import { RegexGeneratorHarvesterTool } from '@/components/instant/regex-generator-harvester-tool'
 import { RegexGeneratorSimpleTool } from '@/components/instant/regex-generator-simple-tool'
 import { RegexTesterTool } from '@/components/instant/regex-tester-tool'
 import { ReimbursementSplitterTool } from '@/components/instant/reimbursement-splitter-tool'
@@ -1025,6 +1026,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'receipt-receipt-mapper': ReceiptReceiptMapperTool,
   'recipe-card': RecipeCardTool,
   'recipe-scale': RecipeScaleTool,
+  'regex-generator-harvester': RegexGeneratorHarvesterTool,
   'regex-generator-simple': RegexGeneratorSimpleTool,
   'regex-tester': RegexTesterTool,
   'reimbursement-splitter': ReimbursementSplitterTool,
