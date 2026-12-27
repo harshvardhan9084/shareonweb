@@ -160,6 +160,7 @@ import { FindReplaceTool } from '@/components/instant/find-replace-tool'
 import { FirewoodCalculatorTool } from '@/components/instant/firewood-calculator-tool'
 import { FirstAidSaKitTool } from '@/components/instant/first-aid-sa-kit-tool'
 import { FixedWidthToCsvTool } from '@/components/instant/fixed-width-to-csv-tool'
+import { FlashbulbLightingTool } from '@/components/instant/flashbulb-lighting-tool'
 import { FlashcardOptimizerTool } from '@/components/instant/flashcard-optimizer-tool'
 import { FlashcardsMakerTool } from '@/components/instant/flashcards-maker-tool'
 import { FleschScoreTool } from '@/components/instant/flesch-score-tool'
@@ -732,6 +733,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'firewood-calculator': FirewoodCalculatorTool,
   'first-aid-sa-kit': FirstAidSaKitTool,
   'fixed-width-to-csv': FixedWidthToCsvTool,
+  'flashbulb-lighting': FlashbulbLightingTool,
   'flashcard-optimizer': FlashcardOptimizerTool,
   'flashcards-maker': FlashcardsMakerTool,
   'flesch-score': FleschScoreTool,
