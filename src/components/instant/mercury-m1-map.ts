@@ -1034,6 +1034,7 @@ import { UrlParamsBuilderTool } from '@/components/instant/url-params-builder-to
 import { UrlPathTreeBuilderTool } from '@/components/instant/url-path-tree-builder-tool'
 import { UrlQueryParserTool } from '@/components/instant/url-query-parser-tool'
 import { UrlSanitizerTool } from '@/components/instant/url-sanitizer-tool'
+import { UrlScreenshotMockGeneratorTool } from '@/components/instant/url-screenshot-mock-generator-tool'
 import { UserAgentParserTool } from '@/components/instant/user-agent-parser-tool'
 import { UtilityBillAllocatorTool } from '@/components/instant/utility-bill-allocator-tool'
 import { UuidBatchTool } from '@/components/instant/uuid-batch-tool'
@@ -2136,6 +2137,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'url-path-tree-builder': UrlPathTreeBuilderTool,
   'url-query-parser': UrlQueryParserTool,
   'url-sanitizer': UrlSanitizerTool,
+  'url-screenshot-mock-generator': UrlScreenshotMockGeneratorTool,
   'user-agent-parser': UserAgentParserTool,
   'utility-bill-allocator': UtilityBillAllocatorTool,
   'uuid-batch': UuidBatchTool,
