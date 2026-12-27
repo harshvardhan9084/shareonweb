@@ -593,6 +593,7 @@ import { PdfMetadataEditTool } from '@/components/instant/pdf-metadata-edit-tool
 import { PdfMetadataViewTool } from '@/components/instant/pdf-metadata-view-tool'
 import { PdfNupTool } from '@/components/instant/pdf-nup-tool'
 import { PdfOutlineViewTool } from '@/components/instant/pdf-outline-view-tool'
+import { PdfPageBlankDetectorTool } from '@/components/instant/pdf-page-blank-detector-tool'
 import { PdfPageDeleteTool } from '@/components/instant/pdf-page-delete-tool'
 import { PdfPageExtractTool } from '@/components/instant/pdf-page-extract-tool'
 import { PdfPageLabelsTool } from '@/components/instant/pdf-page-labels-tool'
@@ -1543,6 +1544,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-metadata-view': PdfMetadataViewTool,
   'pdf-nup': PdfNupTool,
   'pdf-outline-view': PdfOutlineViewTool,
+  'pdf-page-blank-detector': PdfPageBlankDetectorTool,
   'pdf-page-delete': PdfPageDeleteTool,
   'pdf-page-extract': PdfPageExtractTool,
   'pdf-page-labels': PdfPageLabelsTool,
