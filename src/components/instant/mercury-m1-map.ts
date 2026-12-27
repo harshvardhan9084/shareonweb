@@ -906,6 +906,7 @@ import { RoommateExpenseDividerTool } from '@/components/instant/roommate-expens
 import { RoommateMoveOutChecklistTool } from '@/components/instant/roommate-move-out-checklist-tool'
 import { RoommateNoiseMeterSignTool } from '@/components/instant/roommate-noise-meter-sign-tool'
 import { RoommateRentSplitCalcTool } from '@/components/instant/roommate-rent-split-calc-tool'
+import { RoommateUtilityEscrowTool } from '@/components/instant/roommate-utility-escrow-tool'
 import { Rot13Tool } from '@/components/instant/rot13-tool'
 import { RotateImageTool } from '@/components/instant/rotate-image-tool'
 import { RouteProfileElevationTool } from '@/components/instant/route-profile-elevation-tool'
@@ -2133,6 +2134,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'roommate-move-out-checklist': RoommateMoveOutChecklistTool,
   'roommate-noise-meter-sign': RoommateNoiseMeterSignTool,
   'roommate-rent-split-calc': RoommateRentSplitCalcTool,
+  'roommate-utility-escrow': RoommateUtilityEscrowTool,
   'rot13': Rot13Tool,
   'rotate-image': RotateImageTool,
   'route-profile-elevation': RouteProfileElevationTool,
