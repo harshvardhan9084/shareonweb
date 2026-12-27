@@ -678,6 +678,7 @@ import { PinGeneratorTool } from '@/components/instant/pin-generator-tool'
 import { PixelArtScalerTool } from '@/components/instant/pixel-art-scaler-tool'
 import { PixelateImageTool } from '@/components/instant/pixelate-image-tool'
 import { PlaceholderImageGeneratorTool } from '@/components/instant/placeholder-image-generator-tool'
+import { PlankProgressionBuilderTool } from '@/components/instant/plank-progression-builder-tool'
 import { PlantGrowthStagePhotoAnalyzerTool } from '@/components/instant/plant-growth-stage-photo-analyzer-tool'
 import { PlantSpacingCalculatorGridTool } from '@/components/instant/plant-spacing-calculator-grid-tool'
 import { PlantWateringTool } from '@/components/instant/plant-watering-tool'
@@ -1692,6 +1693,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pixel-art-scaler': PixelArtScalerTool,
   'pixelate-image': PixelateImageTool,
   'placeholder-image-generator': PlaceholderImageGeneratorTool,
+  'plank-progression-builder': PlankProgressionBuilderTool,
   'plant-growth-stage-photo-analyzer': PlantGrowthStagePhotoAnalyzerTool,
   'plant-spacing-calculator-grid': PlantSpacingCalculatorGridTool,
   'plant-watering': PlantWateringTool,
