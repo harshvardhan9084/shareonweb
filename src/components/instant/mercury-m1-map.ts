@@ -139,6 +139,7 @@ import { FleschScoreTool } from '@/components/instant/flesch-score-tool'
 import { FlipImageTool } from '@/components/instant/flip-image-tool'
 import { FontViewerTool } from '@/components/instant/font-viewer-tool'
 import { FpsCompareTool } from '@/components/instant/fps-compare-tool'
+import { FragileBoxTagTool } from '@/components/instant/fragile-box-tag-tool'
 import { FreelanceRateTool } from '@/components/instant/freelance-rate-tool'
 import { FuelMixTool } from '@/components/instant/fuel-mix-tool'
 import { FurnitureFitCheckerTool } from '@/components/instant/furniture-fit-checker-tool'
@@ -646,6 +647,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'flip-image': FlipImageTool,
   'font-viewer': FontViewerTool,
   'fps-compare': FpsCompareTool,
+  'fragile-box-tag': FragileBoxTagTool,
   'freelance-rate': FreelanceRateTool,
   'fuel-mix': FuelMixTool,
   'furniture-fit-checker': FurnitureFitCheckerTool,
