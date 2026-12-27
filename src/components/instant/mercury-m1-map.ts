@@ -659,6 +659,7 @@ import { PatternGrainMatchTool } from '@/components/instant/pattern-grain-match-
 import { PatternNotchIdentifierTool } from '@/components/instant/pattern-notch-identifier-tool'
 import { PatternSizeGraderTool } from '@/components/instant/pattern-size-grader-tool'
 import { PatternTileMakerTool } from '@/components/instant/pattern-tile-maker-tool'
+import { PcbHoleSizeConverterTool } from '@/components/instant/pcb-hole-size-converter-tool'
 import { PcbTraceCurrentCapacityTool } from '@/components/instant/pcb-trace-current-capacity-tool'
 import { PdfA4NormalizeTool } from '@/components/instant/pdf-a4-normalize-tool'
 import { PdfBarcodeStickerizerTool } from '@/components/instant/pdf-barcode-stickerizer-tool'
@@ -1782,6 +1783,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pattern-notch-identifier': PatternNotchIdentifierTool,
   'pattern-size-grader': PatternSizeGraderTool,
   'pattern-tile-maker': PatternTileMakerTool,
+  'pcb-hole-size-converter': PcbHoleSizeConverterTool,
   'pcb-trace-current-capacity': PcbTraceCurrentCapacityTool,
   'pdf-a4-normalize': PdfA4NormalizeTool,
   'pdf-barcode-stickerizer': PdfBarcodeStickerizerTool,
