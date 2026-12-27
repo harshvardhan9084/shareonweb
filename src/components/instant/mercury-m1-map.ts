@@ -385,6 +385,7 @@ import { ProConListTool } from '@/components/instant/pro-con-list-tool'
 import { ProformaMakerTool } from '@/components/instant/proforma-maker-tool'
 import { ProjectEstimateTool } from '@/components/instant/project-estimate-tool'
 import { ProjectorThrowTool } from '@/components/instant/projector-throw-tool'
+import { QrVersionDecoderTool } from '@/components/instant/qr-version-decoder-tool'
 import { QuoteMakerTool } from '@/components/instant/quote-maker-tool'
 import { RadiusGeneratorTool } from '@/components/instant/radius-generator-tool'
 import { RaffleDrawerTool } from '@/components/instant/raffle-drawer-tool'
@@ -952,6 +953,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'proforma-maker': ProformaMakerTool,
   'project-estimate': ProjectEstimateTool,
   'projector-throw': ProjectorThrowTool,
+  'qr-version-decoder': QrVersionDecoderTool,
   'quote-maker': QuoteMakerTool,
   'radius-generator': RadiusGeneratorTool,
   'raffle-drawer': RaffleDrawerTool,
