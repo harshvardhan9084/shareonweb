@@ -288,6 +288,7 @@ import { FileEntropyViewTool } from '@/components/instant/file-entropy-view-tool
 import { FileHexViewerTool } from '@/components/instant/file-hex-viewer-tool'
 import { FileIntegritySnapshotTool } from '@/components/instant/file-integrity-snapshot-tool'
 import { FileSizeEstimateTool } from '@/components/instant/file-size-estimate-tool'
+import { FilterThreadIdentifierTool } from '@/components/instant/filter-thread-identifier-tool'
 import { FilterTrackerTool } from '@/components/instant/filter-tracker-tool'
 import { FindReplaceTool } from '@/components/instant/find-replace-tool'
 import { FirewoodCalculatorTool } from '@/components/instant/firewood-calculator-tool'
@@ -1271,6 +1272,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'file-hex-viewer': FileHexViewerTool,
   'file-integrity-snapshot': FileIntegritySnapshotTool,
   'file-size-estimate': FileSizeEstimateTool,
+  'filter-thread-identifier': FilterThreadIdentifierTool,
   'filter-tracker': FilterTrackerTool,
   'find-replace': FindReplaceTool,
   'firewood-calculator': FirewoodCalculatorTool,
