@@ -828,6 +828,7 @@ import { ScorecardPhotoScorerTool } from '@/components/instant/scorecard-photo-s
 import { ScreenDpiTool } from '@/components/instant/screen-dpi-tool'
 import { ScreenSizePreviewTool } from '@/components/instant/screen-size-preview-tool'
 import { ScreenshotFrameTool } from '@/components/instant/screenshot-frame-tool'
+import { SeamAllowance3dUnfolderTool } from '@/components/instant/seam-allowance-3d-unfolder-tool'
 import { SeamAllowanceCalcTool } from '@/components/instant/seam-allowance-calc-tool'
 import { SeamAllowanceConverterTool } from '@/components/instant/seam-allowance-converter-tool'
 import { SeamStressPlotterTool } from '@/components/instant/seam-stress-plotter-tool'
@@ -1923,6 +1924,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'screen-dpi': ScreenDpiTool,
   'screen-size-preview': ScreenSizePreviewTool,
   'screenshot-frame': ScreenshotFrameTool,
+  'seam-allowance-3d-unfolder': SeamAllowance3dUnfolderTool,
   'seam-allowance-calc': SeamAllowanceCalcTool,
   'seam-allowance-converter': SeamAllowanceConverterTool,
   'seam-stress-plotter': SeamStressPlotterTool,
