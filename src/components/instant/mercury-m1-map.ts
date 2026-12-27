@@ -764,6 +764,7 @@ import { ServiceStationRotationTool } from '@/components/instant/service-station
 import { SewOrderQuoteBuilderTool } from '@/components/instant/sew-order-quote-builder-tool'
 import { ShadeGeneratorTool } from '@/components/instant/shade-generator-tool'
 import { ShadowGeneratorTool } from '@/components/instant/shadow-generator-tool'
+import { SharedGroceryTallyTool } from '@/components/instant/shared-grocery-tally-tool'
 import { ShoeSizeConvertTool } from '@/components/instant/shoe-size-convert-tool'
 import { Shutter180Tool } from '@/components/instant/shutter-180-tool'
 import { SilenceTrimmerTool } from '@/components/instant/silence-trimmer-tool'
@@ -1749,6 +1750,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'sew-order-quote-builder': SewOrderQuoteBuilderTool,
   'shade-generator': ShadeGeneratorTool,
   'shadow-generator': ShadowGeneratorTool,
+  'shared-grocery-tally': SharedGroceryTallyTool,
   'shoe-size-convert': ShoeSizeConvertTool,
   'shutter-180': Shutter180Tool,
   'silence-trimmer': SilenceTrimmerTool,
