@@ -71,6 +71,7 @@ import { CapacitorChargeDischargePlotTool } from '@/components/instant/capacitor
 import { CapacitorMarkingDecoderTool } from '@/components/instant/capacitor-marking-decoder-tool'
 import { CarBatteryGroupSizeTool } from '@/components/instant/car-battery-group-size-tool'
 import { CarOilViscosityGuideTool } from '@/components/instant/car-oil-viscosity-guide-tool'
+import { CarTimingBeltScheduleTool } from '@/components/instant/car-timing-belt-schedule-tool'
 import { CardDeckSimulatorTool } from '@/components/instant/card-deck-simulator-tool'
 import { CashFlowForecastTool } from '@/components/instant/cash-flow-forecast-tool'
 import { CashRunwayTool } from '@/components/instant/cash-runway-tool'
@@ -733,6 +734,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'capacitor-marking-decoder': CapacitorMarkingDecoderTool,
   'car-battery-group-size': CarBatteryGroupSizeTool,
   'car-oil-viscosity-guide': CarOilViscosityGuideTool,
+  'car-timing-belt-schedule': CarTimingBeltScheduleTool,
   'card-deck-simulator': CardDeckSimulatorTool,
   'cash-flow-forecast': CashFlowForecastTool,
   'cash-runway': CashRunwayTool,
