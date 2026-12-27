@@ -81,6 +81,7 @@ import { BrightnessContrastTool } from '@/components/instant/brightness-contrast
 import { BudgetLumpSumTool } from '@/components/instant/budget-lump-sum-tool'
 import { BudgetVarianceReportTool } from '@/components/instant/budget-variance-report-tool'
 import { BudgetWaterfallChartTool } from '@/components/instant/budget-waterfall-chart-tool'
+import { ButtonSpacingGuideTool } from '@/components/instant/button-spacing-guide-tool'
 import { ButtonStatesDesignerTool } from '@/components/instant/button-states-designer-tool'
 import { ByteSizeConvertTool } from '@/components/instant/byte-size-convert-tool'
 import { CacCalcTool } from '@/components/instant/cac-calc-tool'
@@ -908,6 +909,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'budget-lump-sum': BudgetLumpSumTool,
   'budget-variance-report': BudgetVarianceReportTool,
   'budget-waterfall-chart': BudgetWaterfallChartTool,
+  'button-spacing-guide': ButtonSpacingGuideTool,
   'button-states-designer': ButtonStatesDesignerTool,
   'byte-size-convert': ByteSizeConvertTool,
   'cac-calc': CacCalcTool,
