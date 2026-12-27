@@ -70,6 +70,7 @@ import { CampsiteOccupancyTool } from '@/components/instant/campsite-occupancy-t
 import { CapacitorChargeDischargePlotTool } from '@/components/instant/capacitor-charge-discharge-plot-tool'
 import { CapacitorMarkingDecoderTool } from '@/components/instant/capacitor-marking-decoder-tool'
 import { CarBatteryGroupSizeTool } from '@/components/instant/car-battery-group-size-tool'
+import { CarBrakeBleedOrderTool } from '@/components/instant/car-brake-bleed-order-tool'
 import { CarOilViscosityGuideTool } from '@/components/instant/car-oil-viscosity-guide-tool'
 import { CarTimingBeltScheduleTool } from '@/components/instant/car-timing-belt-schedule-tool'
 import { CardDeckSimulatorTool } from '@/components/instant/card-deck-simulator-tool'
@@ -733,6 +734,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'capacitor-charge-discharge-plot': CapacitorChargeDischargePlotTool,
   'capacitor-marking-decoder': CapacitorMarkingDecoderTool,
   'car-battery-group-size': CarBatteryGroupSizeTool,
+  'car-brake-bleed-order': CarBrakeBleedOrderTool,
   'car-oil-viscosity-guide': CarOilViscosityGuideTool,
   'car-timing-belt-schedule': CarTimingBeltScheduleTool,
   'card-deck-simulator': CardDeckSimulatorTool,
