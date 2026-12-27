@@ -123,6 +123,7 @@ import { ExamScoreDistributionPlotTool } from '@/components/instant/exam-score-d
 import { ExamTimetablePlannerTool } from '@/components/instant/exam-timetable-planner-tool'
 import { ExifStripTool } from '@/components/instant/exif-strip-tool'
 import { ExifViewerTool } from '@/components/instant/exif-viewer-tool'
+import { ExpenseAllocatorTool } from '@/components/instant/expense-allocator-tool'
 import { ExpenseRatioCheckerTool } from '@/components/instant/expense-ratio-checker-tool'
 import { FadeInOutTool } from '@/components/instant/fade-in-out-tool'
 import { FakeDataGeneratorTool } from '@/components/instant/fake-data-generator-tool'
@@ -639,6 +640,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'exam-timetable-planner': ExamTimetablePlannerTool,
   'exif-strip': ExifStripTool,
   'exif-viewer': ExifViewerTool,
+  'expense-allocator': ExpenseAllocatorTool,
   'expense-ratio-checker': ExpenseRatioCheckerTool,
   'fade-in-out': FadeInOutTool,
   'fake-data-generator': FakeDataGeneratorTool,
