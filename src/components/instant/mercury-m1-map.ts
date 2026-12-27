@@ -341,6 +341,7 @@ import { KeyframeMotionPathTool } from '@/components/instant/keyframe-motion-pat
 import { KeywordDensityTool } from '@/components/instant/keyword-density-tool'
 import { KidsScreenTimeTool } from '@/components/instant/kids-screen-time-tool'
 import { LaundryDecoderTool } from '@/components/instant/laundry-decoder-tool'
+import { LayoutGridGuidesTool } from '@/components/instant/layout-grid-guides-tool'
 import { LeaveNoTraceScoreTool } from '@/components/instant/leave-no-trace-score-tool'
 import { LedCurrentLimitingCalculatorTool } from '@/components/instant/led-current-limiting-calculator-tool'
 import { LessonPlannerTool } from '@/components/instant/lesson-planner-tool'
@@ -1036,6 +1037,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'keyword-density': KeywordDensityTool,
   'kids-screen-time': KidsScreenTimeTool,
   'laundry-decoder': LaundryDecoderTool,
+  'layout-grid-guides': LayoutGridGuidesTool,
   'leave-no-trace-score': LeaveNoTraceScoreTool,
   'led-current-limiting-calculator': LedCurrentLimitingCalculatorTool,
   'lesson-planner': LessonPlannerTool,
