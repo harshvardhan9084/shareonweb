@@ -1019,6 +1019,7 @@ import { VcardParserTool } from '@/components/instant/vcard-parser-tool'
 import { VcfViewerTool } from '@/components/instant/vcf-viewer-tool'
 import { VideoFrameFreezeFrameTool } from '@/components/instant/video-frame-freeze-frame-tool'
 import { VideoFrameGrabEmailTool } from '@/components/instant/video-frame-grab-email-tool'
+import { VideoLoopOneshotTool } from '@/components/instant/video-loop-oneshot-tool'
 import { VideoMetadataViewTool } from '@/components/instant/video-metadata-view-tool'
 import { VideoMotioBlurTrailTool } from '@/components/instant/video-motio-blur-trail-tool'
 import { VideoNoiseGrainMixerTool } from '@/components/instant/video-noise-grain-mixer-tool'
@@ -2091,6 +2092,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'vcf-viewer': VcfViewerTool,
   'video-frame-freeze-frame': VideoFrameFreezeFrameTool,
   'video-frame-grab-email': VideoFrameGrabEmailTool,
+  'video-loop-oneshot': VideoLoopOneshotTool,
   'video-metadata-view': VideoMetadataViewTool,
   'video-motio-blur-trail': VideoMotioBlurTrailTool,
   'video-noise-grain-mixer': VideoNoiseGrainMixerTool,
