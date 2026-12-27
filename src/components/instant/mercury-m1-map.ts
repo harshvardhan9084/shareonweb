@@ -111,6 +111,7 @@ import { CharSwapperTool } from '@/components/instant/char-swapper-tool'
 import { CharsetCounterTool } from '@/components/instant/charset-counter-tool'
 import { CheckdigitCalculatorTool } from '@/components/instant/checkdigit-calculator-tool'
 import { ChecklistMakerTool } from '@/components/instant/checklist-maker-tool'
+import { ChildCareHourlyCostCalcTool } from '@/components/instant/child-care-hourly-cost-calc-tool'
 import { ChildTaxCreditEstimatorTool } from '@/components/instant/child-tax-credit-estimator-tool'
 import { ChoreChartTool } from '@/components/instant/chore-chart-tool'
 import { ChurnCalcTool } from '@/components/instant/churn-calc-tool'
@@ -945,6 +946,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'charset-counter': CharsetCounterTool,
   'checkdigit-calculator': CheckdigitCalculatorTool,
   'checklist-maker': ChecklistMakerTool,
+  'child-care-hourly-cost-calc': ChildCareHourlyCostCalcTool,
   'child-tax-credit-estimator': ChildTaxCreditEstimatorTool,
   'chore-chart': ChoreChartTool,
   'churn-calc': ChurnCalcTool,
