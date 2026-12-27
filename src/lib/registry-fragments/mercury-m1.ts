@@ -19493,6 +19493,42 @@ export const M1_APPS: AppDef[] = [
     deviceNote: 'Runs entirely in this tab. Your text is processed locally and never sent anywhere.',
   },
   {
+    id: 'zener-voltage-regulator-design',
+    name: 'Zener Regulator Design',
+    category: 'codes',
+    status: 'live',
+    kind: 'instant',
+    tagline: 'Design a zener shunt regulator: pick the series resistor and verify it meets specs.',
+    description: 'I calculate the series resistor for your zener shunt regulator from your input voltage range, zener voltage, load current range, and zener power rating. I show the load voltage across the full current range, plot the zener power dissipation curve, and run a 5% worst-case tolerance analysis. The tool also suggests the nearest standard resistor value and gives a pass/fail verdict. Everything runs in your browser with the Canvas API, so your numbers never leave this device.',
+    icon: 'zap',
+    intents: [
+      'zener regulator design',
+      'zener shunt resistor calculator',
+      'zener voltage regulator calculator',
+      'series resistor for zener',
+      'zener power dissipation calculator',
+      'zener regulator pass fail',
+      'zener resistor standard value',
+      'zener regulator load voltage',
+      'zener design tool',
+      'zener resistor calculator online',
+    ],
+    features: [
+      'Series resistor calculation from input and load ranges',
+      'Load voltage table: min, typical, max',
+      'Zener power dissipation curve plotted on canvas',
+      '5% worst-case tolerance analysis with pass/fail',
+      'Standard E12 resistor value suggestion',
+      'Copy results or download as text',
+    ],
+    howItWorks: [
+      'Enter your input voltage range, zener voltage, load current range, and zener power rating.',
+      'I compute the series resistor and simulate the circuit across the whole load range.',
+      'Review the plot, tolerance analysis, and pass/fail summary; copy or download the results.',
+    ],
+    deviceNote: 'Runs entirely on this device with the Canvas API. No input is sent anywhere.',
+  },
+  {
     id: 'zipper-length-guide',
     name: 'Zipper Length Guide',
     category: 'calculators',
@@ -20070,6 +20106,7 @@ export const M1_SEO_TITLES: Record<string, string> = {
   'xss-escape': 'XSS Escaper — escape text for HTML, attribute & JS contexts',
   'yaml-formatter': 'YAML Formatter — validate and fix indentation in your browser',
   'zalgo-text': 'Zalgo Text Generator — make creepy glitch text in your browser',
+  'zener-voltage-regulator-design': 'Zener Regulator Design — series resistor & pass/fail check',
   'zipper-length-guide': 'Zipper Length Guide — find the right size for your garment',
 }
 
@@ -20612,6 +20649,7 @@ export const M1_SEO_DESCRIPTIONS: Record<string, string> = {
   'xss-escape': 'Paste untrusted text and get a safe escaped version for HTML, attribute, or JavaScript contexts. Runs entirely in your browser — no upload, no account.',
   'yaml-formatter': 'I validate your YAML, fix indentation, and let you copy or download clean output. Runs entirely in this tab — no upload, no account.',
   'zalgo-text': 'Turn plain text into Zalgo text with an intensity slider, live preview, copy and download. Runs entirely on this device — no upload.',
+  'zener-voltage-regulator-design': 'I compute the series resistor, load voltage range, and zener power dissipation for your shunt regulator, with a 5% worst-case check. Runs in your browser.',
   'zipper-length-guide': 'Enter your garment opening measurement and get the closest standard zipper length with a fitting ratio and adjustment note. Runs entirely in your browser.',
 }
 
@@ -23843,6 +23881,12 @@ export const M1_SEO_FAQS: Record<string, { q: string; a: string }[]> = {
     { q: 'Does my text get uploaded to a server?', a: 'No. The text you type is processed entirely in your browser using JavaScript. Nothing is ever sent to a server, and there is no account or network request involved. You can even use it offline.' },
     { q: 'Can I control how intense the effect is?', a: 'Yes. The intensity slider goes from 1 (subtle marks) to 10 (heavily corrupted text). The result updates live as you drag the slider, so you can find the exact level of chaos you want.' },
     { q: 'Can I copy or download the generated text?', a: 'Yes. The \'Copy result\' button copies the Zalgo text to your clipboard, and the \'Download .txt\' button saves it as a plain text file on your device. Both actions work entirely locally.' },
+  ],
+  'zener-voltage-regulator-design': [
+    { q: 'Does this tool upload my circuit values to a server?', a: 'No. All calculations run locally in your browser using the Canvas API and plain math. Your input voltages, currents, and power ratings never leave your device.' },
+    { q: 'How is the series resistor value calculated?', a: 'The tool uses the worst-case condition: minimum input voltage and maximum load current. It computes the resistor needed to keep the zener in regulation and then suggests the nearest standard E12 value.' },
+    { q: 'What does the pass/fail summary tell me?', a: 'It checks whether the zener power dissipation stays under your maximum rating across the full load range, and separately verifies the design under a 5% resistor tolerance worst-case. If either fails, the badge shows Fail.' },
+    { q: 'Can I see how zener power changes with load current?', a: 'Yes. The tool plots the zener power dissipation curve against load current on a canvas, with a dashed line showing your maximum allowed power. This lets you see the margin at a glance.' },
   ],
   'zipper-length-guide': [
     { q: 'How do I measure for a zipper?', a: 'Measure the side seam or opening where the zipper will go, from the top edge to where you want the zipper to end. Enter that measurement in centimeters or inches, and this tool recommends the closest standard zipper size from 15cm to 40cm.' },

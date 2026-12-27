@@ -540,6 +540,7 @@ import { XorCipherTool } from '@/components/instant/xor-cipher-tool'
 import { XssEscapeTool } from '@/components/instant/xss-escape-tool'
 import { YamlFormatterTool } from '@/components/instant/yaml-formatter-tool'
 import { ZalgoTextTool } from '@/components/instant/zalgo-text-tool'
+import { ZenerVoltageRegulatorDesignTool } from '@/components/instant/zener-voltage-regulator-design-tool'
 import { ZipperLengthGuideTool } from '@/components/instant/zipper-length-guide-tool'
 
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
@@ -1081,5 +1082,6 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'xss-escape': XssEscapeTool,
   'yaml-formatter': YamlFormatterTool,
   'zalgo-text': ZalgoTextTool,
+  'zener-voltage-regulator-design': ZenerVoltageRegulatorDesignTool,
   'zipper-length-guide': ZipperLengthGuideTool,
 }
