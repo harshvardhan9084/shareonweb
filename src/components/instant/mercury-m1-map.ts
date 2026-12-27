@@ -455,6 +455,7 @@ import { SqlMinifierTool } from '@/components/instant/sql-minifier-tool'
 import { SrtShiftTool } from '@/components/instant/srt-shift-tool'
 import { SrtToTextTool } from '@/components/instant/srt-to-text-tool'
 import { SrtToVttTool } from '@/components/instant/srt-to-vtt-tool'
+import { SshKeyDiffCheckerTool } from '@/components/instant/ssh-key-diff-checker-tool'
 import { StandupNotesTool } from '@/components/instant/standup-notes-tool'
 import { StereoFieldAnalyzerTool } from '@/components/instant/stereo-field-analyzer-tool'
 import { StereoTestTool } from '@/components/instant/stereo-test-tool'
@@ -1031,6 +1032,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'srt-shift': SrtShiftTool,
   'srt-to-text': SrtToTextTool,
   'srt-to-vtt': SrtToVttTool,
+  'ssh-key-diff-checker': SshKeyDiffCheckerTool,
   'standup-notes': StandupNotesTool,
   'stereo-field-analyzer': StereoFieldAnalyzerTool,
   'stereo-test': StereoTestTool,
