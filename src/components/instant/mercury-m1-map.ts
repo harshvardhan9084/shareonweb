@@ -13,6 +13,7 @@ import { AnkiToSpacedCsvTool } from '@/components/instant/anki-to-spaced-csv-too
 import { AquariumCo2BubbleTool } from '@/components/instant/aquarium-co2-bubble-tool'
 import { AquariumFishCompatibilityTool } from '@/components/instant/aquarium-fish-compatibility-tool'
 import { AquariumGallonageTool } from '@/components/instant/aquarium-gallonage-tool'
+import { AquariumHeaterWattageTool } from '@/components/instant/aquarium-heater-wattage-tool'
 import { AquariumLightParTool } from '@/components/instant/aquarium-light-par-tool'
 import { AquariumQuarantineTimerTool } from '@/components/instant/aquarium-quarantine-timer-tool'
 import { AquariumSaltMixTool } from '@/components/instant/aquarium-salt-mix-tool'
@@ -1191,6 +1192,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'aquarium-co2-bubble': AquariumCo2BubbleTool,
   'aquarium-fish-compatibility': AquariumFishCompatibilityTool,
   'aquarium-gallonage': AquariumGallonageTool,
+  'aquarium-heater-wattage': AquariumHeaterWattageTool,
   'aquarium-light-par': AquariumLightParTool,
   'aquarium-quarantine-timer': AquariumQuarantineTimerTool,
   'aquarium-salt-mix': AquariumSaltMixTool,
