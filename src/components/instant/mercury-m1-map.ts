@@ -107,6 +107,7 @@ import { DateAddTool } from '@/components/instant/date-add-tool'
 import { DateToTimestampTool } from '@/components/instant/date-to-timestamp-tool'
 import { DebtAvalanchePlannerTool } from '@/components/instant/debt-avalanche-planner-tool'
 import { DecibelMeterTool } from '@/components/instant/decibel-meter-tool'
+import { DecimalFractionConvertTool } from '@/components/instant/decimal-fraction-convert-tool'
 import { DecisionLogTool } from '@/components/instant/decision-log-tool'
 import { DecisionMatrixTool } from '@/components/instant/decision-matrix-tool'
 import { DelayTimeCalcTool } from '@/components/instant/delay-time-calc-tool'
@@ -686,6 +687,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'date-to-timestamp': DateToTimestampTool,
   'debt-avalanche-planner': DebtAvalanchePlannerTool,
   'decibel-meter': DecibelMeterTool,
+  'decimal-fraction-convert': DecimalFractionConvertTool,
   'decision-log': DecisionLogTool,
   'decision-matrix': DecisionMatrixTool,
   'delay-time-calc': DelayTimeCalcTool,
