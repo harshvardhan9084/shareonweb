@@ -60,6 +60,7 @@ import { FreelanceRateTool } from '@/components/instant/freelance-rate-tool'
 import { FuelMixTool } from '@/components/instant/fuel-mix-tool'
 import { GameTimerBundleTool } from '@/components/instant/game-timer-bundle-tool'
 import { GiftTrackerTool } from '@/components/instant/gift-tracker-tool'
+import { GlassmorphismGenTool } from '@/components/instant/glassmorphism-gen-tool'
 import { GoldenRatioCalcTool } from '@/components/instant/golden-ratio-calc-tool'
 import { GopCalcTool } from '@/components/instant/gop-calc-tool'
 import { GpxViewerTool } from '@/components/instant/gpx-viewer-tool'
@@ -426,6 +427,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'fuel-mix': FuelMixTool,
   'game-timer-bundle': GameTimerBundleTool,
   'gift-tracker': GiftTrackerTool,
+  'glassmorphism-gen': GlassmorphismGenTool,
   'golden-ratio-calc': GoldenRatioCalcTool,
   'gop-calc': GopCalcTool,
   'gpx-viewer': GpxViewerTool,
