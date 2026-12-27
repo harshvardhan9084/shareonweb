@@ -42,6 +42,7 @@ import { BitrateCalcTool } from '@/components/instant/bitrate-calc-tool'
 import { BlankLineRemoverTool } from '@/components/instant/blank-line-remover-tool'
 import { BlobBgGenTool } from '@/components/instant/blob-bg-gen-tool'
 import { BmrCalcTool } from '@/components/instant/bmr-calc-tool'
+import { BoardGameRandomMapGeneratorTool } from '@/components/instant/board-game-random-map-generator-tool'
 import { BoardGameScorekeeperTool } from '@/components/instant/board-game-scorekeeper-tool'
 import { BoardLayoutGeneratorTool } from '@/components/instant/board-layout-generator-tool'
 import { BorderGeneratorTool } from '@/components/instant/border-generator-tool'
@@ -715,6 +716,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'blank-line-remover': BlankLineRemoverTool,
   'blob-bg-gen': BlobBgGenTool,
   'bmr-calc': BmrCalcTool,
+  'board-game-random-map-generator': BoardGameRandomMapGeneratorTool,
   'board-game-scorekeeper': BoardGameScorekeeperTool,
   'board-layout-generator': BoardLayoutGeneratorTool,
   'border-generator': BorderGeneratorTool,
