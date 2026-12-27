@@ -624,6 +624,7 @@ import { PhoneNotchRatioTesterTool } from '@/components/instant/phone-notch-rati
 import { PhoneNumberNormalizerTool } from '@/components/instant/phone-number-normalizer-tool'
 import { PhoneStoragePhotoSizeTool } from '@/components/instant/phone-storage-photo-size-tool'
 import { PhotoCaptionReflowTool } from '@/components/instant/photo-caption-reflow-tool'
+import { PhotoToEmbroideryTool } from '@/components/instant/photo-to-embroidery-tool'
 import { PinGeneratorTool } from '@/components/instant/pin-generator-tool'
 import { PixelArtScalerTool } from '@/components/instant/pixel-art-scaler-tool'
 import { PixelateImageTool } from '@/components/instant/pixelate-image-tool'
@@ -1572,6 +1573,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'phone-number-normalizer': PhoneNumberNormalizerTool,
   'phone-storage-photo-size': PhoneStoragePhotoSizeTool,
   'photo-caption-reflow': PhotoCaptionReflowTool,
+  'photo-to-embroidery': PhotoToEmbroideryTool,
   'pin-generator': PinGeneratorTool,
   'pixel-art-scaler': PixelArtScalerTool,
   'pixelate-image': PixelateImageTool,
