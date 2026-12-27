@@ -510,6 +510,7 @@ import { NoteFrequencyTool } from '@/components/instant/note-frequency-tool'
 import { NumberExtractorTool } from '@/components/instant/number-extractor-tool'
 import { NumberWordsTool } from '@/components/instant/number-words-tool'
 import { NurseHandoffEmailDraftTool } from '@/components/instant/nurse-handoff-email-draft-tool'
+import { NurseHuddleBoardGeneratorTool } from '@/components/instant/nurse-huddle-board-generator-tool'
 import { NurseLabsResultsNormalizerTool } from '@/components/instant/nurse-labs-results-normalizer-tool'
 import { NurseMedDoseCalcTool } from '@/components/instant/nurse-med-dose-calc-tool'
 import { NurseOvertimeCalculatorTool } from '@/components/instant/nurse-overtime-calculator-tool'
@@ -1429,6 +1430,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'number-extractor': NumberExtractorTool,
   'number-words': NumberWordsTool,
   'nurse-handoff-email-draft': NurseHandoffEmailDraftTool,
+  'nurse-huddle-board-generator': NurseHuddleBoardGeneratorTool,
   'nurse-labs-results-normalizer': NurseLabsResultsNormalizerTool,
   'nurse-med-dose-calc': NurseMedDoseCalcTool,
   'nurse-overtime-calculator': NurseOvertimeCalculatorTool,
