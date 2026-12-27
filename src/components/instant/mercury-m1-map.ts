@@ -770,6 +770,7 @@ import { PdfTableExtractorTool } from '@/components/instant/pdf-table-extractor-
 import { PdfTextSearchHighlighterTool } from '@/components/instant/pdf-text-search-highlighter-tool'
 import { PdfThumbnailGridTool } from '@/components/instant/pdf-thumbnail-grid-tool'
 import { PdfTileBleedCheckerTool } from '@/components/instant/pdf-tile-bleed-checker-tool'
+import { PdfTransparencyFlattenerTool } from '@/components/instant/pdf-transparency-flattener-tool'
 import { PdfWatermarkTextTool } from '@/components/instant/pdf-watermark-text-tool'
 import { PdfWordFrequencyTool } from '@/components/instant/pdf-word-frequency-tool'
 import { PdfWordsProfilerTool } from '@/components/instant/pdf-words-profiler-tool'
@@ -1983,6 +1984,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-text-search-highlighter': PdfTextSearchHighlighterTool,
   'pdf-thumbnail-grid': PdfThumbnailGridTool,
   'pdf-tile-bleed-checker': PdfTileBleedCheckerTool,
+  'pdf-transparency-flattener': PdfTransparencyFlattenerTool,
   'pdf-watermark-text': PdfWatermarkTextTool,
   'pdf-word-frequency': PdfWordFrequencyTool,
   'pdf-words-profiler': PdfWordsProfilerTool,
