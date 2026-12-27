@@ -670,6 +670,7 @@ import { NursingAcuityPatientLoadCalcTool } from '@/components/instant/nursing-a
 import { NursingNclexQuestionTimerTool } from '@/components/instant/nursing-nclex-question-timer-tool'
 import { NursingShiftPayBreakdownTool } from '@/components/instant/nursing-shift-pay-breakdown-tool'
 import { NursingUnitCensusTrackerTool } from '@/components/instant/nursing-unit-census-tracker-tool'
+import { ObjModelViewerTool } from '@/components/instant/obj-model-viewer-tool'
 import { ObjViewerTool } from '@/components/instant/obj-viewer-tool'
 import { OfficeDeskPhotoFrameTool } from '@/components/instant/office-desk-photo-frame-tool'
 import { OhmsLawTool } from '@/components/instant/ohms-law-tool'
@@ -1877,6 +1878,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'nursing-nclex-question-timer': NursingNclexQuestionTimerTool,
   'nursing-shift-pay-breakdown': NursingShiftPayBreakdownTool,
   'nursing-unit-census-tracker': NursingUnitCensusTrackerTool,
+  'obj-model-viewer': ObjModelViewerTool,
   'obj-viewer': ObjViewerTool,
   'office-desk-photo-frame': OfficeDeskPhotoFrameTool,
   'ohms-law': OhmsLawTool,
