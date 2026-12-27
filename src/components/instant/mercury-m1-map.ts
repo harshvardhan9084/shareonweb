@@ -33,6 +33,7 @@ import { BabysitterRateNegotiatorTool } from '@/components/instant/babysitter-ra
 import { BandwidthConvertTool } from '@/components/instant/bandwidth-convert-tool'
 import { BarBackStockCheckTool } from '@/components/instant/bar-back-stock-check-tool'
 import { BarRecipeCostCalculatorTool } from '@/components/instant/bar-recipe-cost-calculator-tool'
+import { BarStockSheetBuilderTool } from '@/components/instant/bar-stock-sheet-builder-tool'
 import { BarcodeGeneratorTool } from '@/components/instant/barcode-generator-tool'
 import { BarcodeSymbologyScanTool } from '@/components/instant/barcode-symbology-scan-tool'
 import { BarcodeTextMixerTool } from '@/components/instant/barcode-text-mixer-tool'
@@ -1168,6 +1169,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'bandwidth-convert': BandwidthConvertTool,
   'bar-back-stock-check': BarBackStockCheckTool,
   'bar-recipe-cost-calculator': BarRecipeCostCalculatorTool,
+  'bar-stock-sheet-builder': BarStockSheetBuilderTool,
   'barcode-generator': BarcodeGeneratorTool,
   'barcode-symbology-scan': BarcodeSymbologyScanTool,
   'barcode-text-mixer': BarcodeTextMixerTool,
