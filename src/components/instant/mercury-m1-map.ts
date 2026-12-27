@@ -656,6 +656,7 @@ import { NursingUnitCensusTrackerTool } from '@/components/instant/nursing-unit-
 import { ObjViewerTool } from '@/components/instant/obj-viewer-tool'
 import { OfficeDeskPhotoFrameTool } from '@/components/instant/office-desk-photo-frame-tool'
 import { OhmsLawTool } from '@/components/instant/ohms-law-tool'
+import { OilChangeMileageDashboardTool } from '@/components/instant/oil-change-mileage-dashboard-tool'
 import { OpAmpGainCalculatorTool } from '@/components/instant/op-amp-gain-calculator-tool'
 import { OpacityScaleGenTool } from '@/components/instant/opacity-scale-gen-tool'
 import { OpampBreadboardCheckerTool } from '@/components/instant/opamp-breadboard-checker-tool'
@@ -1836,6 +1837,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'obj-viewer': ObjViewerTool,
   'office-desk-photo-frame': OfficeDeskPhotoFrameTool,
   'ohms-law': OhmsLawTool,
+  'oil-change-mileage-dashboard': OilChangeMileageDashboardTool,
   'op-amp-gain-calculator': OpAmpGainCalculatorTool,
   'opacity-scale-gen': OpacityScaleGenTool,
   'opamp-breadboard-checker': OpampBreadboardCheckerTool,
