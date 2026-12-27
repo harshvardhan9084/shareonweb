@@ -77,6 +77,7 @@ import { ClassicCarFloatLevelMeasureTool } from '@/components/instant/classic-ca
 import { ClassicCarGapVernierEyeballTool } from '@/components/instant/classic-car-gap-vernier-eyeball-tool'
 import { ClassicCarMsdTimingAdvanceTool } from '@/components/instant/classic-car-msd-timing-advance-tool'
 import { ClassicCarSaeMetricBoltMapperTool } from '@/components/instant/classic-car-sae-metric-bolt-mapper-tool'
+import { ClassicCarStarterCurrentDrawTool } from '@/components/instant/classic-car-starter-current-draw-tool'
 import { CleaningScheduleTool } from '@/components/instant/cleaning-schedule-tool'
 import { ClothesSizeConvertTool } from '@/components/instant/clothes-size-convert-tool'
 import { Code39GeneratorTool } from '@/components/instant/code39-generator-tool'
@@ -703,6 +704,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'classic-car-gap-vernier-eyeball': ClassicCarGapVernierEyeballTool,
   'classic-car-msd-timing-advance': ClassicCarMsdTimingAdvanceTool,
   'classic-car-sae-metric-bolt-mapper': ClassicCarSaeMetricBoltMapperTool,
+  'classic-car-starter-current-draw': ClassicCarStarterCurrentDrawTool,
   'cleaning-schedule': CleaningScheduleTool,
   'clothes-size-convert': ClothesSizeConvertTool,
   'code39-generator': Code39GeneratorTool,
