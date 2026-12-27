@@ -114,6 +114,7 @@ import { FancyTextGeneratorTool } from '@/components/instant/fancy-text-generato
 import { FaqBuilderTool } from '@/components/instant/faq-builder-tool'
 import { FaviconMakerTool } from '@/components/instant/favicon-maker-tool'
 import { FaviconSnippetTool } from '@/components/instant/favicon-snippet-tool'
+import { FdCalcTool } from '@/components/instant/fd-calc-tool'
 import { FencingCostTool } from '@/components/instant/fencing-cost-tool'
 import { FileEntropyViewTool } from '@/components/instant/file-entropy-view-tool'
 import { FileHexViewerTool } from '@/components/instant/file-hex-viewer-tool'
@@ -597,6 +598,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'faq-builder': FaqBuilderTool,
   'favicon-maker': FaviconMakerTool,
   'favicon-snippet': FaviconSnippetTool,
+  'fd-calc': FdCalcTool,
   'fencing-cost': FencingCostTool,
   'file-entropy-view': FileEntropyViewTool,
   'file-hex-viewer': FileHexViewerTool,
