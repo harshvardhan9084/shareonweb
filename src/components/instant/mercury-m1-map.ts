@@ -873,6 +873,7 @@ import { SleepCycleCalcTool } from '@/components/instant/sleep-cycle-calc-tool'
 import { SleepTrainScheduleBuilderTool } from '@/components/instant/sleep-train-schedule-builder-tool'
 import { SlowMotionRetimerTool } from '@/components/instant/slow-motion-retimer-tool'
 import { SlugifyTool } from '@/components/instant/slugify-tool'
+import { SmallGroupFinderTool } from '@/components/instant/small-group-finder-tool'
 import { SmartQuotesConvertTool } from '@/components/instant/smart-quotes-convert-tool'
 import { SmdCodeDatabaseTool } from '@/components/instant/smd-code-database-tool'
 import { SocialCardTemplateTool } from '@/components/instant/social-card-template-tool'
@@ -1981,6 +1982,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'sleep-train-schedule-builder': SleepTrainScheduleBuilderTool,
   'slow-motion-retimer': SlowMotionRetimerTool,
   'slugify': SlugifyTool,
+  'small-group-finder': SmallGroupFinderTool,
   'smart-quotes-convert': SmartQuotesConvertTool,
   'smd-code-database': SmdCodeDatabaseTool,
   'social-card-template': SocialCardTemplateTool,
