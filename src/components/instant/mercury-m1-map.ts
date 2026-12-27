@@ -626,6 +626,7 @@ import { OhmsLawTool } from '@/components/instant/ohms-law-tool'
 import { OpAmpGainCalculatorTool } from '@/components/instant/op-amp-gain-calculator-tool'
 import { OpacityScaleGenTool } from '@/components/instant/opacity-scale-gen-tool'
 import { OpampBreadboardCheckerTool } from '@/components/instant/opamp-breadboard-checker-tool'
+import { OpampGainBuilderTool } from '@/components/instant/opamp-gain-builder-tool'
 import { OpenGraphGeneratorTool } from '@/components/instant/open-graph-generator-tool'
 import { OpenapiEndpointTesterTool } from '@/components/instant/openapi-endpoint-tester-tool'
 import { OrchardSprayCalculatorTool } from '@/components/instant/orchard-spray-calculator-tool'
@@ -1744,6 +1745,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'op-amp-gain-calculator': OpAmpGainCalculatorTool,
   'opacity-scale-gen': OpacityScaleGenTool,
   'opamp-breadboard-checker': OpampBreadboardCheckerTool,
+  'opamp-gain-builder': OpampGainBuilderTool,
   'open-graph-generator': OpenGraphGeneratorTool,
   'openapi-endpoint-tester': OpenapiEndpointTesterTool,
   'orchard-spray-calculator': OrchardSprayCalculatorTool,
