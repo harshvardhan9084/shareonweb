@@ -292,6 +292,7 @@ import { FleschScoreTool } from '@/components/instant/flesch-score-tool'
 import { FlightConnectionBufferTool } from '@/components/instant/flight-connection-buffer-tool'
 import { FlipImageTool } from '@/components/instant/flip-image-tool'
 import { FontPairScorerTool } from '@/components/instant/font-pair-scorer-tool'
+import { FontSubsetWoff2Tool } from '@/components/instant/font-subset-woff2-tool'
 import { FontViewerTool } from '@/components/instant/font-viewer-tool'
 import { ForexLotSizeCalcTool } from '@/components/instant/forex-lot-size-calc-tool'
 import { FormulaUnitConverterTool } from '@/components/instant/formula-unit-converter-tool'
@@ -1234,6 +1235,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'flight-connection-buffer': FlightConnectionBufferTool,
   'flip-image': FlipImageTool,
   'font-pair-scorer': FontPairScorerTool,
+  'font-subset-woff2': FontSubsetWoff2Tool,
   'font-viewer': FontViewerTool,
   'forex-lot-size-calc': ForexLotSizeCalcTool,
   'formula-unit-converter': FormulaUnitConverterTool,
