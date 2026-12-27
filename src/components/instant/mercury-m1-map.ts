@@ -33,6 +33,7 @@ import { AudioFaderAutomationDrawerTool } from '@/components/instant/audio-fader
 import { AudioKaraokeVolumeMixerTool } from '@/components/instant/audio-karaoke-volume-mixer-tool'
 import { AudioMidiNoteRouteTool } from '@/components/instant/audio-midi-note-route-tool'
 import { AudioPitchShiftPresetsTool } from '@/components/instant/audio-pitch-shift-presets-tool'
+import { AudioRadioVoiceProcessorTool } from '@/components/instant/audio-radio-voice-processor-tool'
 import { AudioReverbSimulatorTool } from '@/components/instant/audio-reverb-simulator-tool'
 import { AudioRoomSoundSimulatorTool } from '@/components/instant/audio-room-sound-simulator-tool'
 import { AudioSampleRateConvertTool } from '@/components/instant/audio-sample-rate-convert-tool'
@@ -1253,6 +1254,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'audio-karaoke-volume-mixer': AudioKaraokeVolumeMixerTool,
   'audio-midi-note-route': AudioMidiNoteRouteTool,
   'audio-pitch-shift-presets': AudioPitchShiftPresetsTool,
+  'audio-radio-voice-processor': AudioRadioVoiceProcessorTool,
   'audio-reverb-simulator': AudioReverbSimulatorTool,
   'audio-room-sound-simulator': AudioRoomSoundSimulatorTool,
   'audio-sample-rate-convert': AudioSampleRateConvertTool,
