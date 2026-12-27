@@ -620,6 +620,7 @@ import { OpAmpGainCalculatorTool } from '@/components/instant/op-amp-gain-calcul
 import { OpacityScaleGenTool } from '@/components/instant/opacity-scale-gen-tool'
 import { OpampBreadboardCheckerTool } from '@/components/instant/opamp-breadboard-checker-tool'
 import { OpenGraphGeneratorTool } from '@/components/instant/open-graph-generator-tool'
+import { OpenapiEndpointTesterTool } from '@/components/instant/openapi-endpoint-tester-tool'
 import { OrchardSprayCalculatorTool } from '@/components/instant/orchard-spray-calculator-tool'
 import { OrderTicketJumbleUntanglerTool } from '@/components/instant/order-ticket-jumble-untangler-tool'
 import { OtpCheckerTool } from '@/components/instant/otp-checker-tool'
@@ -1723,6 +1724,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'opacity-scale-gen': OpacityScaleGenTool,
   'opamp-breadboard-checker': OpampBreadboardCheckerTool,
   'open-graph-generator': OpenGraphGeneratorTool,
+  'openapi-endpoint-tester': OpenapiEndpointTesterTool,
   'orchard-spray-calculator': OrchardSprayCalculatorTool,
   'order-ticket-jumble-untangler': OrderTicketJumbleUntanglerTool,
   'otp-checker': OtpCheckerTool,
