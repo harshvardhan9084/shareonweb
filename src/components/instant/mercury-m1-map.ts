@@ -1004,6 +1004,7 @@ import { VideoMetadataViewTool } from '@/components/instant/video-metadata-view-
 import { VideoMotioBlurTrailTool } from '@/components/instant/video-motio-blur-trail-tool'
 import { VideoNoiseGrainMixerTool } from '@/components/instant/video-noise-grain-mixer-tool'
 import { VideoNoiseReductionMetadataTool } from '@/components/instant/video-noise-reduction-metadata-tool'
+import { VideoSceneEditMarkerTool } from '@/components/instant/video-scene-edit-marker-tool'
 import { VideoTitleThumbnailFitterTool } from '@/components/instant/video-title-thumbnail-fitter-tool'
 import { VideoTransitionPreviewerTool } from '@/components/instant/video-transition-previewer-tool'
 import { VideoZoomPanToolTool } from '@/components/instant/video-zoom-pan-tool-tool'
@@ -2051,6 +2052,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'video-motio-blur-trail': VideoMotioBlurTrailTool,
   'video-noise-grain-mixer': VideoNoiseGrainMixerTool,
   'video-noise-reduction-metadata': VideoNoiseReductionMetadataTool,
+  'video-scene-edit-marker': VideoSceneEditMarkerTool,
   'video-title-thumbnail-fitter': VideoTitleThumbnailFitterTool,
   'video-transition-previewer': VideoTransitionPreviewerTool,
   'video-zoom-pan-tool': VideoZoomPanToolTool,
