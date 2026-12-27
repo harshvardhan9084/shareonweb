@@ -26,6 +26,7 @@ import { CardDeckSimulatorTool } from '@/components/instant/card-deck-simulator-
 import { CashRunwayTool } from '@/components/instant/cash-runway-tool'
 import { CharSwapperTool } from '@/components/instant/char-swapper-tool'
 import { CharsetCounterTool } from '@/components/instant/charset-counter-tool'
+import { ChoreChartTool } from '@/components/instant/chore-chart-tool'
 import { ChurnCalcTool } from '@/components/instant/churn-calc-tool'
 import { CleaningScheduleTool } from '@/components/instant/cleaning-schedule-tool'
 import { ClothesSizeConvertTool } from '@/components/instant/clothes-size-convert-tool'
@@ -454,6 +455,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'cash-runway': CashRunwayTool,
   'char-swapper': CharSwapperTool,
   'charset-counter': CharsetCounterTool,
+  'chore-chart': ChoreChartTool,
   'churn-calc': ChurnCalcTool,
   'cleaning-schedule': CleaningScheduleTool,
   'clothes-size-convert': ClothesSizeConvertTool,
