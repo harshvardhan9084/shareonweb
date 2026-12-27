@@ -266,6 +266,7 @@ import { SvgPreviewTool } from '@/components/instant/svg-preview-tool'
 import { SyllableCounterTool } from '@/components/instant/syllable-counter-tool'
 import { TabSpaceConvertTool } from '@/components/instant/tab-space-convert-tool'
 import { TableMarkdownTool } from '@/components/instant/table-markdown-tool'
+import { TabletopCampaignTrackerTool } from '@/components/instant/tabletop-campaign-tracker-tool'
 import { TailwindPaletteGenTool } from '@/components/instant/tailwind-palette-gen-tool'
 import { TailwindShorthandTool } from '@/components/instant/tailwind-shorthand-tool'
 import { TarViewerTool } from '@/components/instant/tar-viewer-tool'
@@ -611,6 +612,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'syllable-counter': SyllableCounterTool,
   'tab-space-convert': TabSpaceConvertTool,
   'table-markdown': TableMarkdownTool,
+  'tabletop-campaign-tracker': TabletopCampaignTrackerTool,
   'tailwind-palette-gen': TailwindPaletteGenTool,
   'tailwind-shorthand': TailwindShorthandTool,
   'tar-viewer': TarViewerTool,
