@@ -453,6 +453,7 @@ import { PaletteExtractTool } from '@/components/instant/palette-extract-tool'
 import { PalindromeCheckerTool } from '@/components/instant/palindrome-checker-tool'
 import { PartyPlannerTool } from '@/components/instant/party-planner-tool'
 import { PassphraseGeneratorTool } from '@/components/instant/passphrase-generator-tool'
+import { PasswordStrengthAuditorTool } from '@/components/instant/password-strength-auditor-tool'
 import { PasteUnifierTool } from '@/components/instant/paste-unifier-tool'
 import { PathToCamelcaseKeysTool } from '@/components/instant/path-to-camelcase-keys-tool'
 import { PatternSizeGraderTool } from '@/components/instant/pattern-size-grader-tool'
@@ -1211,6 +1212,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'palindrome-checker': PalindromeCheckerTool,
   'party-planner': PartyPlannerTool,
   'passphrase-generator': PassphraseGeneratorTool,
+  'password-strength-auditor': PasswordStrengthAuditorTool,
   'paste-unifier': PasteUnifierTool,
   'path-to-camelcase-keys': PathToCamelcaseKeysTool,
   'pattern-size-grader': PatternSizeGraderTool,
