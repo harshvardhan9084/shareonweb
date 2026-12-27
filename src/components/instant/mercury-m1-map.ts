@@ -503,6 +503,7 @@ import { ResolutionCompareTool } from '@/components/instant/resolution-compare-t
 import { RestaurantNoiseMeterTool } from '@/components/instant/restaurant-noise-meter-tool'
 import { RestaurantPrepTimelineTool } from '@/components/instant/restaurant-prep-timeline-tool'
 import { ResumeBulletsTool } from '@/components/instant/resume-bullets-tool'
+import { RetainerRenewalDashboardTool } from '@/components/instant/retainer-renewal-dashboard-tool'
 import { RetroNotesTool } from '@/components/instant/retro-notes-tool'
 import { RevisionTimetablePlannerTool } from '@/components/instant/revision-timetable-planner-tool'
 import { RiemannSumPlotterTool } from '@/components/instant/riemann-sum-plotter-tool'
@@ -1205,6 +1206,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'restaurant-noise-meter': RestaurantNoiseMeterTool,
   'restaurant-prep-timeline': RestaurantPrepTimelineTool,
   'resume-bullets': ResumeBulletsTool,
+  'retainer-renewal-dashboard': RetainerRenewalDashboardTool,
   'retro-notes': RetroNotesTool,
   'revision-timetable-planner': RevisionTimetablePlannerTool,
   'riemann-sum-plotter': RiemannSumPlotterTool,
