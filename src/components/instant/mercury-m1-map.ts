@@ -37,6 +37,7 @@ import { BikeChainWearCheckerTool } from '@/components/instant/bike-chain-wear-c
 import { BikeReachStackFitterTool } from '@/components/instant/bike-reach-stack-fitter-tool'
 import { BikeRotorSizeMatchTool } from '@/components/instant/bike-rotor-size-match-tool'
 import { BikeSuspensionSagSetupTool } from '@/components/instant/bike-suspension-sag-setup-tool'
+import { BillPaycheckMapperTool } from '@/components/instant/bill-paycheck-mapper-tool'
 import { BillReminderTool } from '@/components/instant/bill-reminder-tool'
 import { BinaryConverterTool } from '@/components/instant/binary-converter-tool'
 import { BinauralGeneratorTool } from '@/components/instant/binaural-generator-tool'
@@ -755,6 +756,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'bike-reach-stack-fitter': BikeReachStackFitterTool,
   'bike-rotor-size-match': BikeRotorSizeMatchTool,
   'bike-suspension-sag-setup': BikeSuspensionSagSetupTool,
+  'bill-paycheck-mapper': BillPaycheckMapperTool,
   'bill-reminder': BillReminderTool,
   'binary-converter': BinaryConverterTool,
   'binaural-generator': BinauralGeneratorTool,
