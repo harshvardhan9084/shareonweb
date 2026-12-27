@@ -276,6 +276,7 @@ import { SemverCompareTool } from '@/components/instant/semver-compare-tool'
 import { SepiaFilterTool } from '@/components/instant/sepia-filter-tool'
 import { ShadeGeneratorTool } from '@/components/instant/shade-generator-tool'
 import { ShadowGeneratorTool } from '@/components/instant/shadow-generator-tool'
+import { ShoeSizeConvertTool } from '@/components/instant/shoe-size-convert-tool'
 import { Shutter180Tool } from '@/components/instant/shutter-180-tool'
 import { SilenceTrimmerTool } from '@/components/instant/silence-trimmer-tool'
 import { SipCalcTool } from '@/components/instant/sip-calc-tool'
@@ -666,6 +667,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'sepia-filter': SepiaFilterTool,
   'shade-generator': ShadeGeneratorTool,
   'shadow-generator': ShadowGeneratorTool,
+  'shoe-size-convert': ShoeSizeConvertTool,
   'shutter-180': Shutter180Tool,
   'silence-trimmer': SilenceTrimmerTool,
   'sip-calc': SipCalcTool,
