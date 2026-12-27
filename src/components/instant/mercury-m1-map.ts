@@ -73,6 +73,7 @@ import { FileHexViewerTool } from '@/components/instant/file-hex-viewer-tool'
 import { FileSizeEstimateTool } from '@/components/instant/file-size-estimate-tool'
 import { FindReplaceTool } from '@/components/instant/find-replace-tool'
 import { FixedWidthToCsvTool } from '@/components/instant/fixed-width-to-csv-tool'
+import { FlashcardsMakerTool } from '@/components/instant/flashcards-maker-tool'
 import { FleschScoreTool } from '@/components/instant/flesch-score-tool'
 import { FlipImageTool } from '@/components/instant/flip-image-tool'
 import { FontViewerTool } from '@/components/instant/font-viewer-tool'
@@ -486,6 +487,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'file-size-estimate': FileSizeEstimateTool,
   'find-replace': FindReplaceTool,
   'fixed-width-to-csv': FixedWidthToCsvTool,
+  'flashcards-maker': FlashcardsMakerTool,
   'flesch-score': FleschScoreTool,
   'flip-image': FlipImageTool,
   'font-viewer': FontViewerTool,
