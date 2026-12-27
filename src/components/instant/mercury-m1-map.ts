@@ -747,6 +747,7 @@ import { UrlPathTreeBuilderTool } from '@/components/instant/url-path-tree-build
 import { UrlQueryParserTool } from '@/components/instant/url-query-parser-tool'
 import { UrlSanitizerTool } from '@/components/instant/url-sanitizer-tool'
 import { UserAgentParserTool } from '@/components/instant/user-agent-parser-tool'
+import { UtilityBillAllocatorTool } from '@/components/instant/utility-bill-allocator-tool'
 import { UuidBatchTool } from '@/components/instant/uuid-batch-tool'
 import { VarNameSwitcherTool } from '@/components/instant/var-name-switcher-tool'
 import { VatGstCalcTool } from '@/components/instant/vat-gst-calc-tool'
@@ -1533,6 +1534,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'url-query-parser': UrlQueryParserTool,
   'url-sanitizer': UrlSanitizerTool,
   'user-agent-parser': UserAgentParserTool,
+  'utility-bill-allocator': UtilityBillAllocatorTool,
   'uuid-batch': UuidBatchTool,
   'var-name-switcher': VarNameSwitcherTool,
   'vat-gst-calc': VatGstCalcTool,
