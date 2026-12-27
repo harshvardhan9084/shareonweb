@@ -1081,6 +1081,7 @@ import { VatGstCalcTool } from '@/components/instant/vat-gst-calc-tool'
 import { VcardMakerTool } from '@/components/instant/vcard-maker-tool'
 import { VcardParserTool } from '@/components/instant/vcard-parser-tool'
 import { VcfViewerTool } from '@/components/instant/vcf-viewer-tool'
+import { VideoColorGradingLiftGammaGainTool } from '@/components/instant/video-color-grading-lift-gamma-gain-tool'
 import { VideoFrameBlendInterpolatorTool } from '@/components/instant/video-frame-blend-interpolator-tool'
 import { VideoFrameFreezeFrameTool } from '@/components/instant/video-frame-freeze-frame-tool'
 import { VideoFrameGrabEmailTool } from '@/components/instant/video-frame-grab-email-tool'
@@ -2229,6 +2230,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'vcard-maker': VcardMakerTool,
   'vcard-parser': VcardParserTool,
   'vcf-viewer': VcfViewerTool,
+  'video-color-grading-lift-gamma-gain': VideoColorGradingLiftGammaGainTool,
   'video-frame-blend-interpolator': VideoFrameBlendInterpolatorTool,
   'video-frame-freeze-frame': VideoFrameFreezeFrameTool,
   'video-frame-grab-email': VideoFrameGrabEmailTool,
