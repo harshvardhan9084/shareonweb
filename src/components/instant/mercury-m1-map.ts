@@ -440,6 +440,7 @@ import { ResistorColorTool } from '@/components/instant/resistor-color-tool'
 import { ResistorSeriesParallelCombinerTool } from '@/components/instant/resistor-series-parallel-combiner-tool'
 import { ResizeImageTool } from '@/components/instant/resize-image-tool'
 import { ResolutionCompareTool } from '@/components/instant/resolution-compare-tool'
+import { RestaurantPrepTimelineTool } from '@/components/instant/restaurant-prep-timeline-tool'
 import { ResumeBulletsTool } from '@/components/instant/resume-bullets-tool'
 import { RetroNotesTool } from '@/components/instant/retro-notes-tool'
 import { RiemannSumPlotterTool } from '@/components/instant/riemann-sum-plotter-tool'
@@ -1067,6 +1068,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'resistor-series-parallel-combiner': ResistorSeriesParallelCombinerTool,
   'resize-image': ResizeImageTool,
   'resolution-compare': ResolutionCompareTool,
+  'restaurant-prep-timeline': RestaurantPrepTimelineTool,
   'resume-bullets': ResumeBulletsTool,
   'retro-notes': RetroNotesTool,
   'riemann-sum-plotter': RiemannSumPlotterTool,
