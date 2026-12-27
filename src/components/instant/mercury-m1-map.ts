@@ -163,6 +163,7 @@ import { NoteFrequencyTool } from '@/components/instant/note-frequency-tool'
 import { NumberExtractorTool } from '@/components/instant/number-extractor-tool'
 import { NumberWordsTool } from '@/components/instant/number-words-tool'
 import { ObjViewerTool } from '@/components/instant/obj-viewer-tool'
+import { OhmsLawTool } from '@/components/instant/ohms-law-tool'
 import { OpacityScaleGenTool } from '@/components/instant/opacity-scale-gen-tool'
 import { OpenGraphGeneratorTool } from '@/components/instant/open-graph-generator-tool'
 import { OtpUrlBuilderTool } from '@/components/instant/otp-url-builder-tool'
@@ -520,6 +521,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'number-extractor': NumberExtractorTool,
   'number-words': NumberWordsTool,
   'obj-viewer': ObjViewerTool,
+  'ohms-law': OhmsLawTool,
   'opacity-scale-gen': OpacityScaleGenTool,
   'open-graph-generator': OpenGraphGeneratorTool,
   'otp-url-builder': OtpUrlBuilderTool,
