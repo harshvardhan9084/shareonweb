@@ -209,6 +209,7 @@ import { ExamTimetableConflictCheckerTool } from '@/components/instant/exam-time
 import { ExamTimetablePlannerTool } from '@/components/instant/exam-timetable-planner-tool'
 import { ExifStripTool } from '@/components/instant/exif-strip-tool'
 import { ExifViewerTool } from '@/components/instant/exif-viewer-tool'
+import { ExitInterviewPrepperTool } from '@/components/instant/exit-interview-prepper-tool'
 import { ExpenseAllocatorTool } from '@/components/instant/expense-allocator-tool'
 import { ExpenseRatioCheckerTool } from '@/components/instant/expense-ratio-checker-tool'
 import { ExpenseReceiptSplitterTool } from '@/components/instant/expense-receipt-splitter-tool'
@@ -963,6 +964,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'exam-timetable-planner': ExamTimetablePlannerTool,
   'exif-strip': ExifStripTool,
   'exif-viewer': ExifViewerTool,
+  'exit-interview-prepper': ExitInterviewPrepperTool,
   'expense-allocator': ExpenseAllocatorTool,
   'expense-ratio-checker': ExpenseRatioCheckerTool,
   'expense-receipt-splitter': ExpenseReceiptSplitterTool,
