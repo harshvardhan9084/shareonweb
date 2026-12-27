@@ -11,6 +11,7 @@ import { AllowanceLedgerTool } from '@/components/instant/allowance-ledger-tool'
 import { AngularScalperTool } from '@/components/instant/angular-scalper-tool'
 import { AnkiToSpacedCsvTool } from '@/components/instant/anki-to-spaced-csv-tool'
 import { AquariumCo2BubbleTool } from '@/components/instant/aquarium-co2-bubble-tool'
+import { AquariumFishCompatibilityTool } from '@/components/instant/aquarium-fish-compatibility-tool'
 import { AquariumLightParTool } from '@/components/instant/aquarium-light-par-tool'
 import { AquariumSubstrateDepthTool } from '@/components/instant/aquarium-substrate-depth-tool'
 import { ArraySamplerTool } from '@/components/instant/array-sampler-tool'
@@ -1184,6 +1185,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'angular-scalper': AngularScalperTool,
   'anki-to-spaced-csv': AnkiToSpacedCsvTool,
   'aquarium-co2-bubble': AquariumCo2BubbleTool,
+  'aquarium-fish-compatibility': AquariumFishCompatibilityTool,
   'aquarium-light-par': AquariumLightParTool,
   'aquarium-substrate-depth': AquariumSubstrateDepthTool,
   'array-sampler': ArraySamplerTool,
