@@ -739,6 +739,7 @@ import { TravelExpenseReceiptToastTool } from '@/components/instant/travel-expen
 import { TravelInsuranceCompareTool } from '@/components/instant/travel-insurance-compare-tool'
 import { TravelRouteGradientTool } from '@/components/instant/travel-route-gradient-tool'
 import { TravelVlogChaptererTool } from '@/components/instant/travel-vlog-chapterer-tool'
+import { TripBudgetSplitterTool } from '@/components/instant/trip-budget-splitter-tool'
 import { TsvConverterTool } from '@/components/instant/tsv-converter-tool'
 import { TuningForkTool } from '@/components/instant/tuning-fork-tool'
 import { TurnTrackerWheelTool } from '@/components/instant/turn-tracker-wheel-tool'
@@ -1552,6 +1553,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'travel-insurance-compare': TravelInsuranceCompareTool,
   'travel-route-gradient': TravelRouteGradientTool,
   'travel-vlog-chapterer': TravelVlogChaptererTool,
+  'trip-budget-splitter': TripBudgetSplitterTool,
   'tsv-converter': TsvConverterTool,
   'tuning-fork': TuningForkTool,
   'turn-tracker-wheel': TurnTrackerWheelTool,
