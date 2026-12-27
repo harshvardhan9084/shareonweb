@@ -491,6 +491,7 @@ import { MiniatureScaleConverterTool } from '@/components/instant/miniature-scal
 import { MixRatioTool } from '@/components/instant/mix-ratio-tool'
 import { MnemonicAcronymBuilderTool } from '@/components/instant/mnemonic-acronym-builder-tool'
 import { MnemonicsMakerTool } from '@/components/instant/mnemonics-maker-tool'
+import { ModelKitBoxScaleComparerTool } from '@/components/instant/model-kit-box-scale-comparer-tool'
 import { MorseAudioTool } from '@/components/instant/morse-audio-tool'
 import { MorseCodeTool } from '@/components/instant/morse-code-tool'
 import { MosaicPhotoGridTool } from '@/components/instant/mosaic-photo-grid-tool'
@@ -1421,6 +1422,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'mix-ratio': MixRatioTool,
   'mnemonic-acronym-builder': MnemonicAcronymBuilderTool,
   'mnemonics-maker': MnemonicsMakerTool,
+  'model-kit-box-scale-comparer': ModelKitBoxScaleComparerTool,
   'morse-audio': MorseAudioTool,
   'morse-code': MorseCodeTool,
   'mosaic-photo-grid': MosaicPhotoGridTool,
