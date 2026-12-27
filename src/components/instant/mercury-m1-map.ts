@@ -574,6 +574,7 @@ import { WeekNumberTool } from '@/components/instant/week-number-tool'
 import { WhiteNoiseTool } from '@/components/instant/white-noise-tool'
 import { WhitespaceNormalizerTool } from '@/components/instant/whitespace-normalizer-tool'
 import { WifiCardTool } from '@/components/instant/wifi-card-tool'
+import { WifiPassphraseAnalyzerTool } from '@/components/instant/wifi-passphrase-analyzer-tool'
 import { WordCounterTool } from '@/components/instant/word-counter-tool'
 import { WordsToNumberTool } from '@/components/instant/words-to-number-tool'
 import { X509ChainVisualizerTool } from '@/components/instant/x509-chain-visualizer-tool'
@@ -1159,6 +1160,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'white-noise': WhiteNoiseTool,
   'whitespace-normalizer': WhitespaceNormalizerTool,
   'wifi-card': WifiCardTool,
+  'wifi-passphrase-analyzer': WifiPassphraseAnalyzerTool,
   'word-counter': WordCounterTool,
   'words-to-number': WordsToNumberTool,
   'x509-chain-visualizer': X509ChainVisualizerTool,
