@@ -469,6 +469,7 @@ import { OutlineBuilderTool } from '@/components/instant/outline-builder-tool'
 import { PaceConverterTool } from '@/components/instant/pace-converter-tool'
 import { PackageJsonCleanerTool } from '@/components/instant/package-json-cleaner-tool'
 import { PackingListTool } from '@/components/instant/packing-list-tool'
+import { PackingListDensityPlotTool } from '@/components/instant/packing-list-density-plot-tool'
 import { PaintAreaTool } from '@/components/instant/paint-area-tool'
 import { PaletteExtractTool } from '@/components/instant/palette-extract-tool'
 import { PalindromeCheckerTool } from '@/components/instant/palindrome-checker-tool'
@@ -1264,6 +1265,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pace-converter': PaceConverterTool,
   'package-json-cleaner': PackageJsonCleanerTool,
   'packing-list': PackingListTool,
+  'packing-list-density-plot': PackingListDensityPlotTool,
   'paint-area': PaintAreaTool,
   'palette-extract': PaletteExtractTool,
   'palindrome-checker': PalindromeCheckerTool,
