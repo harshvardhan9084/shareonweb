@@ -688,6 +688,7 @@ import { PcbTraceCurrentCapacityTool } from '@/components/instant/pcb-trace-curr
 import { PdfA4NormalizeTool } from '@/components/instant/pdf-a4-normalize-tool'
 import { PdfBarcodeStickerizerTool } from '@/components/instant/pdf-barcode-stickerizer-tool'
 import { PdfBatchStampMarginTool } from '@/components/instant/pdf-batch-stamp-margin-tool'
+import { PdfBlackfillPageTool } from '@/components/instant/pdf-blackfill-page-tool'
 import { PdfBookletTool } from '@/components/instant/pdf-booklet-tool'
 import { PdfBookletFoldCheckTool } from '@/components/instant/pdf-booklet-fold-check-tool'
 import { PdfComicPanelCropTool } from '@/components/instant/pdf-comic-panel-crop-tool'
@@ -1855,6 +1856,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-a4-normalize': PdfA4NormalizeTool,
   'pdf-barcode-stickerizer': PdfBarcodeStickerizerTool,
   'pdf-batch-stamp-margin': PdfBatchStampMarginTool,
+  'pdf-blackfill-page': PdfBlackfillPageTool,
   'pdf-booklet': PdfBookletTool,
   'pdf-booklet-fold-check': PdfBookletFoldCheckTool,
   'pdf-comic-panel-crop': PdfComicPanelCropTool,
