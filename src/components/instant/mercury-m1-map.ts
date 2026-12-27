@@ -473,6 +473,7 @@ import { HymnChordChartTool } from '@/components/instant/hymn-chord-chart-tool'
 import { HymnTempoMapTool } from '@/components/instant/hymn-tempo-map-tool'
 import { IbanValidatorTool } from '@/components/instant/iban-validator-tool'
 import { IconGridLayoutTool } from '@/components/instant/icon-grid-layout-tool'
+import { IcsEventPropertiesViewerTool } from '@/components/instant/ics-event-properties-viewer-tool'
 import { IcsViewerTool } from '@/components/instant/ics-viewer-tool'
 import { IframeEmbedGeneratorTool } from '@/components/instant/iframe-embed-generator-tool'
 import { IfscValidatorTool } from '@/components/instant/ifsc-validator-tool'
@@ -1689,6 +1690,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'hymn-tempo-map': HymnTempoMapTool,
   'iban-validator': IbanValidatorTool,
   'icon-grid-layout': IconGridLayoutTool,
+  'ics-event-properties-viewer': IcsEventPropertiesViewerTool,
   'ics-viewer': IcsViewerTool,
   'iframe-embed-generator': IframeEmbedGeneratorTool,
   'ifsc-validator': IfscValidatorTool,
