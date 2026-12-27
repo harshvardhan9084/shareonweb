@@ -731,6 +731,7 @@ import { TextTruncateTool } from '@/components/instant/text-truncate-tool'
 import { TextWidthCounterTool } from '@/components/instant/text-width-counter-tool'
 import { TextWrapTool } from '@/components/instant/text-wrap-tool'
 import { ThreadColorMatchTool } from '@/components/instant/thread-color-match-tool'
+import { ThreadConsumptionEstimatorTool } from '@/components/instant/thread-consumption-estimator-tool'
 import { ThumbnailClickthroughGeneratorTool } from '@/components/instant/thumbnail-clickthrough-generator-tool'
 import { TileCalcTool } from '@/components/instant/tile-calc-tool'
 import { TilePatternMosaicTool } from '@/components/instant/tile-pattern-mosaic-tool'
@@ -1557,6 +1558,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'text-width-counter': TextWidthCounterTool,
   'text-wrap': TextWrapTool,
   'thread-color-match': ThreadColorMatchTool,
+  'thread-consumption-estimator': ThreadConsumptionEstimatorTool,
   'thumbnail-clickthrough-generator': ThumbnailClickthroughGeneratorTool,
   'tile-calc': TileCalcTool,
   'tile-pattern-mosaic': TilePatternMosaicTool,
