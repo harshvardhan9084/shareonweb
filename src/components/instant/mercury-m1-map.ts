@@ -928,6 +928,7 @@ import { TailwindShorthandTool } from '@/components/instant/tailwind-shorthand-t
 import { TarViewerTool } from '@/components/instant/tar-viewer-tool'
 import { TeacherTimesheetTool } from '@/components/instant/teacher-timesheet-tool'
 import { TemplateLiteralConvertTool } from '@/components/instant/template-literal-convert-tool'
+import { TempoMapVisualizerTool } from '@/components/instant/tempo-map-visualizer-tool'
 import { TempoTapperTool } from '@/components/instant/tempo-tapper-tool'
 import { TenantScreeningChecklistTool } from '@/components/instant/tenant-screening-checklist-tool'
 import { TenantScreeningScoreTool } from '@/components/instant/tenant-screening-score-tool'
@@ -2001,6 +2002,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tar-viewer': TarViewerTool,
   'teacher-timesheet': TeacherTimesheetTool,
   'template-literal-convert': TemplateLiteralConvertTool,
+  'tempo-map-visualizer': TempoMapVisualizerTool,
   'tempo-tapper': TempoTapperTool,
   'tenant-screening-checklist': TenantScreeningChecklistTool,
   'tenant-screening-score': TenantScreeningScoreTool,
