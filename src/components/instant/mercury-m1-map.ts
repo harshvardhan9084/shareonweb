@@ -57,6 +57,7 @@ import { ConsoleLogCleanerTool } from '@/components/instant/console-log-cleaner-
 import { ContactSheetMakerTool } from '@/components/instant/contact-sheet-maker-tool'
 import { ConventionalCommitTool } from '@/components/instant/conventional-commit-tool'
 import { CountdownCalcTool } from '@/components/instant/countdown-calc-tool'
+import { CoverLetterBuilderTool } from '@/components/instant/cover-letter-builder-tool'
 import { Crc32CalcTool } from '@/components/instant/crc32-calc-tool'
 import { CropImageTool } from '@/components/instant/crop-image-tool'
 import { CropSafeZonesTool } from '@/components/instant/crop-safe-zones-tool'
@@ -499,6 +500,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'contact-sheet-maker': ContactSheetMakerTool,
   'conventional-commit': ConventionalCommitTool,
   'countdown-calc': CountdownCalcTool,
+  'cover-letter-builder': CoverLetterBuilderTool,
   'crc32-calc': Crc32CalcTool,
   'crop-image': CropImageTool,
   'crop-safe-zones': CropSafeZonesTool,
