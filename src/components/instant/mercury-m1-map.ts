@@ -528,6 +528,7 @@ import { InvoiceMakerTool } from '@/components/instant/invoice-maker-tool'
 import { InvoicePaymentReminderSchedulerTool } from '@/components/instant/invoice-payment-reminder-scheduler-tool'
 import { IpExtractorTool } from '@/components/instant/ip-extractor-tool'
 import { IpToBinaryTool } from '@/components/instant/ip-to-binary-tool'
+import { IpynbNotebookDiffViewerTool } from '@/components/instant/ipynb-notebook-diff-viewer-tool'
 import { IronTemperatureChartTool } from '@/components/instant/iron-temperature-chart-tool'
 import { IrrigationRunCostTool } from '@/components/instant/irrigation-run-cost-tool'
 import { IrrigationSchedulePlannerTool } from '@/components/instant/irrigation-schedule-planner-tool'
@@ -1742,6 +1743,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'invoice-payment-reminder-scheduler': InvoicePaymentReminderSchedulerTool,
   'ip-extractor': IpExtractorTool,
   'ip-to-binary': IpToBinaryTool,
+  'ipynb-notebook-diff-viewer': IpynbNotebookDiffViewerTool,
   'iron-temperature-chart': IronTemperatureChartTool,
   'irrigation-run-cost': IrrigationRunCostTool,
   'irrigation-schedule-planner': IrrigationSchedulePlannerTool,
