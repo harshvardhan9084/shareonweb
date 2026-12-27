@@ -237,6 +237,7 @@ import { ExamGradeBoundaryCalculatorTool } from '@/components/instant/exam-grade
 import { ExamPaperScannerTool } from '@/components/instant/exam-paper-scanner-tool'
 import { ExamPaperStatsTool } from '@/components/instant/exam-paper-stats-tool'
 import { ExamPaperTimerTool } from '@/components/instant/exam-paper-timer-tool'
+import { ExamQuestionBankShufflerTool } from '@/components/instant/exam-question-bank-shuffler-tool'
 import { ExamQuestionTimerTool } from '@/components/instant/exam-question-timer-tool'
 import { ExamScoreAnalyzerTool } from '@/components/instant/exam-score-analyzer-tool'
 import { ExamScoreBandCalculatorTool } from '@/components/instant/exam-score-band-calculator-tool'
@@ -1136,6 +1137,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'exam-paper-scanner': ExamPaperScannerTool,
   'exam-paper-stats': ExamPaperStatsTool,
   'exam-paper-timer': ExamPaperTimerTool,
+  'exam-question-bank-shuffler': ExamQuestionBankShufflerTool,
   'exam-question-timer': ExamQuestionTimerTool,
   'exam-score-analyzer': ExamScoreAnalyzerTool,
   'exam-score-band-calculator': ExamScoreBandCalculatorTool,
