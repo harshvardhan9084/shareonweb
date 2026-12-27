@@ -1031,6 +1031,7 @@ import { TableTurnoverSimulatorTool } from '@/components/instant/table-turnover-
 import { TabletopCampaignTrackerTool } from '@/components/instant/tabletop-campaign-tracker-tool'
 import { TailwindPaletteGenTool } from '@/components/instant/tailwind-palette-gen-tool'
 import { TailwindShorthandTool } from '@/components/instant/tailwind-shorthand-tool'
+import { TappetNoiseAnalyzerTool } from '@/components/instant/tappet-noise-analyzer-tool'
 import { TarViewerTool } from '@/components/instant/tar-viewer-tool'
 import { TeacherTimesheetTool } from '@/components/instant/teacher-timesheet-tool'
 import { TemplateLiteralConvertTool } from '@/components/instant/template-literal-convert-tool'
@@ -2229,6 +2230,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tabletop-campaign-tracker': TabletopCampaignTrackerTool,
   'tailwind-palette-gen': TailwindPaletteGenTool,
   'tailwind-shorthand': TailwindShorthandTool,
+  'tappet-noise-analyzer': TappetNoiseAnalyzerTool,
   'tar-viewer': TarViewerTool,
   'teacher-timesheet': TeacherTimesheetTool,
   'template-literal-convert': TemplateLiteralConvertTool,
