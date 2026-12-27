@@ -71,6 +71,7 @@ import { ChurnCalcTool } from '@/components/instant/churn-calc-tool'
 import { ClassicCarAlternatorRippleTesterTool } from '@/components/instant/classic-car-alternator-ripple-tester-tool'
 import { ClassicCarCollarBatteryShelfLifeTool } from '@/components/instant/classic-car-collar-battery-shelf-life-tool'
 import { ClassicCarCompressionTestAnalyzerTool } from '@/components/instant/classic-car-compression-test-analyzer-tool'
+import { ClassicCarEngineVacuumDecoderTool } from '@/components/instant/classic-car-engine-vacuum-decoder-tool'
 import { CleaningScheduleTool } from '@/components/instant/cleaning-schedule-tool'
 import { ClothesSizeConvertTool } from '@/components/instant/clothes-size-convert-tool'
 import { Code39GeneratorTool } from '@/components/instant/code39-generator-tool'
@@ -691,6 +692,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'classic-car-alternator-ripple-tester': ClassicCarAlternatorRippleTesterTool,
   'classic-car-collar-battery-shelf-life': ClassicCarCollarBatteryShelfLifeTool,
   'classic-car-compression-test-analyzer': ClassicCarCompressionTestAnalyzerTool,
+  'classic-car-engine-vacuum-decoder': ClassicCarEngineVacuumDecoderTool,
   'cleaning-schedule': CleaningScheduleTool,
   'clothes-size-convert': ClothesSizeConvertTool,
   'code39-generator': Code39GeneratorTool,
