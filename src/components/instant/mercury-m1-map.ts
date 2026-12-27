@@ -96,6 +96,7 @@ import { HearingRangeTestTool } from '@/components/instant/hearing-range-test-to
 import { HexDumpTool } from '@/components/instant/hex-dump-tool'
 import { HexToRgbTool } from '@/components/instant/hex-to-rgb-tool'
 import { HistogramViewerTool } from '@/components/instant/histogram-viewer-tool'
+import { HtmlEscapeTool } from '@/components/instant/html-escape-tool'
 import { HtmlMinifierTool } from '@/components/instant/html-minifier-tool'
 import { HtmlPreviewTool } from '@/components/instant/html-preview-tool'
 import { HtmlTableToCsvTool } from '@/components/instant/html-table-to-csv-tool'
@@ -505,6 +506,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'hex-dump': HexDumpTool,
   'hex-to-rgb': HexToRgbTool,
   'histogram-viewer': HistogramViewerTool,
+  'html-escape': HtmlEscapeTool,
   'html-minifier': HtmlMinifierTool,
   'html-preview': HtmlPreviewTool,
   'html-table-to-csv': HtmlTableToCsvTool,
