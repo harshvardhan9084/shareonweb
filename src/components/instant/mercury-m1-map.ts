@@ -710,6 +710,7 @@ import { RadiusGeneratorTool } from '@/components/instant/radius-generator-tool'
 import { RaffleDrawerTool } from '@/components/instant/raffle-drawer-tool'
 import { RandomSeedTool } from '@/components/instant/random-seed-tool'
 import { RdCalcTool } from '@/components/instant/rd-calc-tool'
+import { ReadingGoalProgressTool } from '@/components/instant/reading-goal-progress-tool'
 import { ReadingListTool } from '@/components/instant/reading-list-tool'
 import { ReadingTimeTool } from '@/components/instant/reading-time-tool'
 import { ReceiptMakerTool } from '@/components/instant/receipt-maker-tool'
@@ -1717,6 +1718,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'raffle-drawer': RaffleDrawerTool,
   'random-seed': RandomSeedTool,
   'rd-calc': RdCalcTool,
+  'reading-goal-progress': ReadingGoalProgressTool,
   'reading-list': ReadingListTool,
   'reading-time': ReadingTimeTool,
   'receipt-maker': ReceiptMakerTool,
