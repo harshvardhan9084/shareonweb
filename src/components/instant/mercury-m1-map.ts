@@ -156,6 +156,7 @@ import { KidsScreenTimeTool } from '@/components/instant/kids-screen-time-tool'
 import { LaundryDecoderTool } from '@/components/instant/laundry-decoder-tool'
 import { LetterFormatterTool } from '@/components/instant/letter-formatter-tool'
 import { LevenshteinDistanceTool } from '@/components/instant/levenshtein-distance-tool'
+import { LineEndingsConvertTool } from '@/components/instant/line-endings-convert-tool'
 import { LineHeightCalcTool } from '@/components/instant/line-height-calc-tool'
 import { LineNumbererTool } from '@/components/instant/line-numberer-tool'
 import { LineSorterTool } from '@/components/instant/line-sorter-tool'
@@ -556,6 +557,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'laundry-decoder': LaundryDecoderTool,
   'letter-formatter': LetterFormatterTool,
   'levenshtein-distance': LevenshteinDistanceTool,
+  'line-endings-convert': LineEndingsConvertTool,
   'line-height-calc': LineHeightCalcTool,
   'line-numberer': LineNumbererTool,
   'line-sorter': LineSorterTool,
