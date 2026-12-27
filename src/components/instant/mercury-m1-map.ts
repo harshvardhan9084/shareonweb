@@ -496,6 +496,7 @@ import { PaintAreaTool } from '@/components/instant/paint-area-tool'
 import { PaletteExtractTool } from '@/components/instant/palette-extract-tool'
 import { PalindromeCheckerTool } from '@/components/instant/palindrome-checker-tool'
 import { ParagraphSnippetSummarizerTool } from '@/components/instant/paragraph-snippet-summarizer-tool'
+import { ParentalLeaveSplitterTool } from '@/components/instant/parental-leave-splitter-tool'
 import { PartyPlannerTool } from '@/components/instant/party-planner-tool'
 import { PassphraseGeneratorTool } from '@/components/instant/passphrase-generator-tool'
 import { PasswordStrengthAuditorTool } from '@/components/instant/password-strength-auditor-tool'
@@ -1328,6 +1329,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'palette-extract': PaletteExtractTool,
   'palindrome-checker': PalindromeCheckerTool,
   'paragraph-snippet-summarizer': ParagraphSnippetSummarizerTool,
+  'parental-leave-splitter': ParentalLeaveSplitterTool,
   'party-planner': PartyPlannerTool,
   'passphrase-generator': PassphraseGeneratorTool,
   'password-strength-auditor': PasswordStrengthAuditorTool,
