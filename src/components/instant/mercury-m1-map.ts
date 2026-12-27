@@ -392,6 +392,7 @@ import { MarkdownPreviewTool } from '@/components/instant/markdown-preview-tool'
 import { MarkdownToCsvTool } from '@/components/instant/markdown-to-csv-tool'
 import { MarkdownTocTool } from '@/components/instant/markdown-toc-tool'
 import { MarkupMarginTool } from '@/components/instant/markup-margin-tool'
+import { McqOptionDistributionTool } from '@/components/instant/mcq-option-distribution-tool'
 import { MeeplesCountPhotoTool } from '@/components/instant/meeples-count-photo-tool'
 import { MeetingAgendaTool } from '@/components/instant/meeting-agenda-tool'
 import { MeetingMinutesTool } from '@/components/instant/meeting-minutes-tool'
@@ -1127,6 +1128,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'markdown-to-csv': MarkdownToCsvTool,
   'markdown-toc': MarkdownTocTool,
   'markup-margin': MarkupMarginTool,
+  'mcq-option-distribution': McqOptionDistributionTool,
   'meeples-count-photo': MeeplesCountPhotoTool,
   'meeting-agenda': MeetingAgendaTool,
   'meeting-minutes': MeetingMinutesTool,
