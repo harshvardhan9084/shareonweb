@@ -485,6 +485,7 @@ import { ImageWatermarkTool } from '@/components/instant/image-watermark-tool'
 import { IncomeIrregularBucketTool } from '@/components/instant/income-irregular-bucket-tool'
 import { InflationCalcTool } from '@/components/instant/inflation-calc-tool'
 import { IniParserTool } from '@/components/instant/ini-parser-tool'
+import { InksPotLifeTimerTool } from '@/components/instant/inks-pot-life-timer-tool'
 import { InspectionPhotoTimelineTool } from '@/components/instant/inspection-photo-timeline-tool'
 import { InspectionReportBuilderTool } from '@/components/instant/inspection-report-builder-tool'
 import { IntegerRomanConverterTool } from '@/components/instant/integer-roman-converter-tool'
@@ -1645,6 +1646,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'income-irregular-bucket': IncomeIrregularBucketTool,
   'inflation-calc': InflationCalcTool,
   'ini-parser': IniParserTool,
+  'inks-pot-life-timer': InksPotLifeTimerTool,
   'inspection-photo-timeline': InspectionPhotoTimelineTool,
   'inspection-report-builder': InspectionReportBuilderTool,
   'integer-roman-converter': IntegerRomanConverterTool,
