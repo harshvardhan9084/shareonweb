@@ -597,6 +597,7 @@ import { PdfMergeInterleaveTool } from '@/components/instant/pdf-merge-interleav
 import { PdfMetadataEditTool } from '@/components/instant/pdf-metadata-edit-tool'
 import { PdfMetadataViewTool } from '@/components/instant/pdf-metadata-view-tool'
 import { PdfNupTool } from '@/components/instant/pdf-nup-tool'
+import { PdfOrientationCheckTool } from '@/components/instant/pdf-orientation-check-tool'
 import { PdfOutlineViewTool } from '@/components/instant/pdf-outline-view-tool'
 import { PdfPageBlankDetectorTool } from '@/components/instant/pdf-page-blank-detector-tool'
 import { PdfPageDeleteTool } from '@/components/instant/pdf-page-delete-tool'
@@ -1555,6 +1556,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-metadata-edit': PdfMetadataEditTool,
   'pdf-metadata-view': PdfMetadataViewTool,
   'pdf-nup': PdfNupTool,
+  'pdf-orientation-check': PdfOrientationCheckTool,
   'pdf-outline-view': PdfOutlineViewTool,
   'pdf-page-blank-detector': PdfPageBlankDetectorTool,
   'pdf-page-delete': PdfPageDeleteTool,
