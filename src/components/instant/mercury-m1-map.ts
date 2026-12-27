@@ -425,6 +425,7 @@ import { HttpRequestBuilderTool } from '@/components/instant/http-request-builde
 import { HttpStatusCodesTool } from '@/components/instant/http-status-codes-tool'
 import { HueRotateTool } from '@/components/instant/hue-rotate-tool'
 import { HymnChordChartTool } from '@/components/instant/hymn-chord-chart-tool'
+import { HymnTempoMapTool } from '@/components/instant/hymn-tempo-map-tool'
 import { IbanValidatorTool } from '@/components/instant/iban-validator-tool'
 import { IconGridLayoutTool } from '@/components/instant/icon-grid-layout-tool'
 import { IcsViewerTool } from '@/components/instant/ics-viewer-tool'
@@ -1538,6 +1539,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'http-status-codes': HttpStatusCodesTool,
   'hue-rotate': HueRotateTool,
   'hymn-chord-chart': HymnChordChartTool,
+  'hymn-tempo-map': HymnTempoMapTool,
   'iban-validator': IbanValidatorTool,
   'icon-grid-layout': IconGridLayoutTool,
   'ics-viewer': IcsViewerTool,
