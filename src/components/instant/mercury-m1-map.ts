@@ -510,6 +510,7 @@ import { RsvpTrackerTool } from '@/components/instant/rsvp-tracker-tool'
 import { RulebookPointSpotterTool } from '@/components/instant/rulebook-point-spotter-tool'
 import { SafeAreaPreviewTool } from '@/components/instant/safe-area-preview-tool'
 import { SaturationTuneTool } from '@/components/instant/saturation-tune-tool'
+import { ScorecardPhotoScorerTool } from '@/components/instant/scorecard-photo-scorer-tool'
 import { ScreenDpiTool } from '@/components/instant/screen-dpi-tool'
 import { ScreenSizePreviewTool } from '@/components/instant/screen-size-preview-tool'
 import { ScreenshotFrameTool } from '@/components/instant/screenshot-frame-tool'
@@ -1200,6 +1201,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'rulebook-point-spotter': RulebookPointSpotterTool,
   'safe-area-preview': SafeAreaPreviewTool,
   'saturation-tune': SaturationTuneTool,
+  'scorecard-photo-scorer': ScorecardPhotoScorerTool,
   'screen-dpi': ScreenDpiTool,
   'screen-size-preview': ScreenSizePreviewTool,
   'screenshot-frame': ScreenshotFrameTool,
