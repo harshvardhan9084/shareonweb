@@ -381,6 +381,7 @@ import { FreelanceWeeklyTimesheetBuilderTool } from '@/components/instant/freela
 import { FridgeExpiryDateCheckerTool } from '@/components/instant/fridge-expiry-date-checker-tool'
 import { FridgeInventoryDateCheckTool } from '@/components/instant/fridge-inventory-date-check-tool'
 import { FrostDateCountdownWidgetTool } from '@/components/instant/frost-date-countdown-widget-tool'
+import { FuelInjectorTestTimerTool } from '@/components/instant/fuel-injector-test-timer-tool'
 import { FuelMixTool } from '@/components/instant/fuel-mix-tool'
 import { FurnitureFitCheckerTool } from '@/components/instant/furniture-fit-checker-tool'
 import { GameBoxInventoryViewerTool } from '@/components/instant/game-box-inventory-viewer-tool'
@@ -1560,6 +1561,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'fridge-expiry-date-checker': FridgeExpiryDateCheckerTool,
   'fridge-inventory-date-check': FridgeInventoryDateCheckTool,
   'frost-date-countdown-widget': FrostDateCountdownWidgetTool,
+  'fuel-injector-test-timer': FuelInjectorTestTimerTool,
   'fuel-mix': FuelMixTool,
   'furniture-fit-checker': FurnitureFitCheckerTool,
   'game-box-inventory-viewer': GameBoxInventoryViewerTool,
