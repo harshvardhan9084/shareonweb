@@ -129,6 +129,7 @@ import { FileSizeEstimateTool } from '@/components/instant/file-size-estimate-to
 import { FilterTrackerTool } from '@/components/instant/filter-tracker-tool'
 import { FindReplaceTool } from '@/components/instant/find-replace-tool'
 import { FixedWidthToCsvTool } from '@/components/instant/fixed-width-to-csv-tool'
+import { FlashcardOptimizerTool } from '@/components/instant/flashcard-optimizer-tool'
 import { FlashcardsMakerTool } from '@/components/instant/flashcards-maker-tool'
 import { FleschScoreTool } from '@/components/instant/flesch-score-tool'
 import { FlipImageTool } from '@/components/instant/flip-image-tool'
@@ -629,6 +630,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'filter-tracker': FilterTrackerTool,
   'find-replace': FindReplaceTool,
   'fixed-width-to-csv': FixedWidthToCsvTool,
+  'flashcard-optimizer': FlashcardOptimizerTool,
   'flashcards-maker': FlashcardsMakerTool,
   'flesch-score': FleschScoreTool,
   'flip-image': FlipImageTool,
