@@ -573,6 +573,7 @@ import { PasswordStrengthAuditorTool } from '@/components/instant/password-stren
 import { PasswordTimingEstimatorTool } from '@/components/instant/password-timing-estimator-tool'
 import { PasteUnifierTool } from '@/components/instant/paste-unifier-tool'
 import { PathToCamelcaseKeysTool } from '@/components/instant/path-to-camelcase-keys-tool'
+import { PatternGrainMatchTool } from '@/components/instant/pattern-grain-match-tool'
 import { PatternSizeGraderTool } from '@/components/instant/pattern-size-grader-tool'
 import { PatternTileMakerTool } from '@/components/instant/pattern-tile-maker-tool'
 import { PcbTraceCurrentCapacityTool } from '@/components/instant/pcb-trace-current-capacity-tool'
@@ -1520,6 +1521,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'password-timing-estimator': PasswordTimingEstimatorTool,
   'paste-unifier': PasteUnifierTool,
   'path-to-camelcase-keys': PathToCamelcaseKeysTool,
+  'pattern-grain-match': PatternGrainMatchTool,
   'pattern-size-grader': PatternSizeGraderTool,
   'pattern-tile-maker': PatternTileMakerTool,
   'pcb-trace-current-capacity': PcbTraceCurrentCapacityTool,
