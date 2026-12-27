@@ -258,6 +258,7 @@ import { GradeDistributionChartTool } from '@/components/instant/grade-distribut
 import { GradePointCalculatorTool } from '@/components/instant/grade-point-calculator-tool'
 import { GradebookAverageCalculatorTool } from '@/components/instant/gradebook-average-calculator-tool'
 import { GraderScorerTool } from '@/components/instant/grader-scorer-tool'
+import { GradesToGpaViewerTool } from '@/components/instant/grades-to-gpa-viewer-tool'
 import { GradientBuilderTool } from '@/components/instant/gradient-builder-tool'
 import { GradientImageMakerTool } from '@/components/instant/gradient-image-maker-tool'
 import { GrayscaleConvertTool } from '@/components/instant/grayscale-convert-tool'
@@ -986,6 +987,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'grade-point-calculator': GradePointCalculatorTool,
   'gradebook-average-calculator': GradebookAverageCalculatorTool,
   'grader-scorer': GraderScorerTool,
+  'grades-to-gpa-viewer': GradesToGpaViewerTool,
   'gradient-builder': GradientBuilderTool,
   'gradient-image-maker': GradientImageMakerTool,
   'grayscale-convert': GrayscaleConvertTool,
