@@ -13,6 +13,7 @@ import { AnkiToSpacedCsvTool } from '@/components/instant/anki-to-spaced-csv-too
 import { AquariumCo2BubbleTool } from '@/components/instant/aquarium-co2-bubble-tool'
 import { AquariumFishCompatibilityTool } from '@/components/instant/aquarium-fish-compatibility-tool'
 import { AquariumLightParTool } from '@/components/instant/aquarium-light-par-tool'
+import { AquariumStockLevelTool } from '@/components/instant/aquarium-stock-level-tool'
 import { AquariumSubstrateDepthTool } from '@/components/instant/aquarium-substrate-depth-tool'
 import { ArraySamplerTool } from '@/components/instant/array-sampler-tool'
 import { AsciiImageTool } from '@/components/instant/ascii-image-tool'
@@ -1187,6 +1188,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'aquarium-co2-bubble': AquariumCo2BubbleTool,
   'aquarium-fish-compatibility': AquariumFishCompatibilityTool,
   'aquarium-light-par': AquariumLightParTool,
+  'aquarium-stock-level': AquariumStockLevelTool,
   'aquarium-substrate-depth': AquariumSubstrateDepthTool,
   'array-sampler': ArraySamplerTool,
   'ascii-image': AsciiImageTool,
