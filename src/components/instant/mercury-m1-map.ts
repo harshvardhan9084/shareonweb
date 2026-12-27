@@ -776,6 +776,7 @@ import { RecipeCardTool } from '@/components/instant/recipe-card-tool'
 import { RecipeScaleTool } from '@/components/instant/recipe-scale-tool'
 import { RecordCollectionValueCheckTool } from '@/components/instant/record-collection-value-check-tool'
 import { ReferenceRequestEmailTool } from '@/components/instant/reference-request-email-tool'
+import { RegexAstViewerTool } from '@/components/instant/regex-ast-viewer-tool'
 import { RegexGeneratorHarvesterTool } from '@/components/instant/regex-generator-harvester-tool'
 import { RegexGeneratorSimpleTool } from '@/components/instant/regex-generator-simple-tool'
 import { RegexTesterTool } from '@/components/instant/regex-tester-tool'
@@ -1875,6 +1876,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'recipe-scale': RecipeScaleTool,
   'record-collection-value-check': RecordCollectionValueCheckTool,
   'reference-request-email': ReferenceRequestEmailTool,
+  'regex-ast-viewer': RegexAstViewerTool,
   'regex-generator-harvester': RegexGeneratorHarvesterTool,
   'regex-generator-simple': RegexGeneratorSimpleTool,
   'regex-tester': RegexTesterTool,
