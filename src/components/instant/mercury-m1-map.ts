@@ -28,6 +28,7 @@ import { ColorMixerTool } from '@/components/instant/color-mixer-tool'
 import { ColorPaletteGenTool } from '@/components/instant/color-palette-gen-tool'
 import { ColumnExtractorTool } from '@/components/instant/column-extractor-tool'
 import { ColumnMergerTool } from '@/components/instant/column-merger-tool'
+import { CommaSplitterTool } from '@/components/instant/comma-splitter-tool'
 import { CompoundInterestTool } from '@/components/instant/compound-interest-tool'
 import { ConcreteCalcTool } from '@/components/instant/concrete-calc-tool'
 import { ConicGradientMakerTool } from '@/components/instant/conic-gradient-maker-tool'
@@ -409,6 +410,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'color-palette-gen': ColorPaletteGenTool,
   'column-extractor': ColumnExtractorTool,
   'column-merger': ColumnMergerTool,
+  'comma-splitter': CommaSplitterTool,
   'compound-interest': CompoundInterestTool,
   'concrete-calc': ConcreteCalcTool,
   'conic-gradient-maker': ConicGradientMakerTool,
