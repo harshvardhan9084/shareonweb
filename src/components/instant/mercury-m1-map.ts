@@ -546,6 +546,7 @@ import { ShoeSizeConvertTool } from '@/components/instant/shoe-size-convert-tool
 import { Shutter180Tool } from '@/components/instant/shutter-180-tool'
 import { SilenceTrimmerTool } from '@/components/instant/silence-trimmer-tool'
 import { SimpleInterestTool } from '@/components/instant/simple-interest-tool'
+import { SinkingFundSchedulerTool } from '@/components/instant/sinking-fund-scheduler-tool'
 import { SipCalcTool } from '@/components/instant/sip-calc-tool'
 import { SkincarePatchTestGuideTool } from '@/components/instant/skincare-patch-test-guide-tool'
 import { SkincareRoutineSchedulerTool } from '@/components/instant/skincare-routine-scheduler-tool'
@@ -1260,6 +1261,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'shutter-180': Shutter180Tool,
   'silence-trimmer': SilenceTrimmerTool,
   'simple-interest': SimpleInterestTool,
+  'sinking-fund-scheduler': SinkingFundSchedulerTool,
   'sip-calc': SipCalcTool,
   'skincare-patch-test-guide': SkincarePatchTestGuideTool,
   'skincare-routine-scheduler': SkincareRoutineSchedulerTool,
