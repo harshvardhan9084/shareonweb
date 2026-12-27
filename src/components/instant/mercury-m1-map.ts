@@ -1024,6 +1024,7 @@ import { VideoNoiseGrainMixerTool } from '@/components/instant/video-noise-grain
 import { VideoNoiseReductionMetadataTool } from '@/components/instant/video-noise-reduction-metadata-tool'
 import { VideoSceneEditMarkerTool } from '@/components/instant/video-scene-edit-marker-tool'
 import { VideoTimelineScriptTool } from '@/components/instant/video-timeline-script-tool'
+import { VideoTitleCardFactoryTool } from '@/components/instant/video-title-card-factory-tool'
 import { VideoTitleThumbnailFitterTool } from '@/components/instant/video-title-thumbnail-fitter-tool'
 import { VideoTransitionPreviewerTool } from '@/components/instant/video-transition-previewer-tool'
 import { VideoVhsChromaticAberrationTool } from '@/components/instant/video-vhs-chromatic-aberration-tool'
@@ -2093,6 +2094,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'video-noise-reduction-metadata': VideoNoiseReductionMetadataTool,
   'video-scene-edit-marker': VideoSceneEditMarkerTool,
   'video-timeline-script': VideoTimelineScriptTool,
+  'video-title-card-factory': VideoTitleCardFactoryTool,
   'video-title-thumbnail-fitter': VideoTitleThumbnailFitterTool,
   'video-transition-previewer': VideoTransitionPreviewerTool,
   'video-vhs-chromatic-aberration': VideoVhsChromaticAberrationTool,
