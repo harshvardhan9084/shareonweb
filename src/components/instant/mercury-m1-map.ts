@@ -74,6 +74,7 @@ import { CheckdigitCalculatorTool } from '@/components/instant/checkdigit-calcul
 import { ChecklistMakerTool } from '@/components/instant/checklist-maker-tool'
 import { ChoreChartTool } from '@/components/instant/chore-chart-tool'
 import { ChurnCalcTool } from '@/components/instant/churn-calc-tool'
+import { ClassSeatingChartGeneratorTool } from '@/components/instant/class-seating-chart-generator-tool'
 import { ClassicCarAlternatorRippleTesterTool } from '@/components/instant/classic-car-alternator-ripple-tester-tool'
 import { ClassicCarChokeTuneSimulatorTool } from '@/components/instant/classic-car-choke-tune-simulator-tool'
 import { ClassicCarCollarBatteryShelfLifeTool } from '@/components/instant/classic-car-collar-battery-shelf-life-tool'
@@ -723,6 +724,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'checklist-maker': ChecklistMakerTool,
   'chore-chart': ChoreChartTool,
   'churn-calc': ChurnCalcTool,
+  'class-seating-chart-generator': ClassSeatingChartGeneratorTool,
   'classic-car-alternator-ripple-tester': ClassicCarAlternatorRippleTesterTool,
   'classic-car-choke-tune-simulator': ClassicCarChokeTuneSimulatorTool,
   'classic-car-collar-battery-shelf-life': ClassicCarCollarBatteryShelfLifeTool,
