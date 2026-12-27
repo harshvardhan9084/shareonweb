@@ -378,6 +378,7 @@ import { NoiseTextureMakerTool } from '@/components/instant/noise-texture-maker-
 import { NoteFrequencyTool } from '@/components/instant/note-frequency-tool'
 import { NumberExtractorTool } from '@/components/instant/number-extractor-tool'
 import { NumberWordsTool } from '@/components/instant/number-words-tool'
+import { NursingUnitCensusTrackerTool } from '@/components/instant/nursing-unit-census-tracker-tool'
 import { ObjViewerTool } from '@/components/instant/obj-viewer-tool'
 import { OhmsLawTool } from '@/components/instant/ohms-law-tool'
 import { OpAmpGainCalculatorTool } from '@/components/instant/op-amp-gain-calculator-tool'
@@ -1043,6 +1044,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'note-frequency': NoteFrequencyTool,
   'number-extractor': NumberExtractorTool,
   'number-words': NumberWordsTool,
+  'nursing-unit-census-tracker': NursingUnitCensusTrackerTool,
   'obj-viewer': ObjViewerTool,
   'ohms-law': OhmsLawTool,
   'op-amp-gain-calculator': OpAmpGainCalculatorTool,
