@@ -166,6 +166,7 @@ import { DecisionLogTool } from '@/components/instant/decision-log-tool'
 import { DecisionMatrixTool } from '@/components/instant/decision-matrix-tool'
 import { DelayTimeCalcTool } from '@/components/instant/delay-time-calc-tool'
 import { DeliveryNoteTool } from '@/components/instant/delivery-note-tool'
+import { DesignMotionPathBooleanTool } from '@/components/instant/design-motion-path-boolean-tool'
 import { DesignSpotlightFocusFrameTool } from '@/components/instant/design-spotlight-focus-frame-tool'
 import { DeviceMockupFrameTool } from '@/components/instant/device-mockup-frame-tool'
 import { DiceOddsSimulatorTool } from '@/components/instant/dice-odds-simulator-tool'
@@ -886,6 +887,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'decision-matrix': DecisionMatrixTool,
   'delay-time-calc': DelayTimeCalcTool,
   'delivery-note': DeliveryNoteTool,
+  'design-motion-path-boolean': DesignMotionPathBooleanTool,
   'design-spotlight-focus-frame': DesignSpotlightFocusFrameTool,
   'device-mockup-frame': DeviceMockupFrameTool,
   'dice-odds-simulator': DiceOddsSimulatorTool,
