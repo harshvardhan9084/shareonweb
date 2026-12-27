@@ -341,6 +341,7 @@ import { MileageCalcTool } from '@/components/instant/mileage-calc-tool'
 import { MindMapTextTool } from '@/components/instant/mind-map-text-tool'
 import { MiniatureScaleConverterTool } from '@/components/instant/miniature-scale-converter-tool'
 import { MixRatioTool } from '@/components/instant/mix-ratio-tool'
+import { MnemonicAcronymBuilderTool } from '@/components/instant/mnemonic-acronym-builder-tool'
 import { MnemonicsMakerTool } from '@/components/instant/mnemonics-maker-tool'
 import { MorseAudioTool } from '@/components/instant/morse-audio-tool'
 import { MorseCodeTool } from '@/components/instant/morse-code-tool'
@@ -982,6 +983,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'mind-map-text': MindMapTextTool,
   'miniature-scale-converter': MiniatureScaleConverterTool,
   'mix-ratio': MixRatioTool,
+  'mnemonic-acronym-builder': MnemonicAcronymBuilderTool,
   'mnemonics-maker': MnemonicsMakerTool,
   'morse-audio': MorseAudioTool,
   'morse-code': MorseCodeTool,
