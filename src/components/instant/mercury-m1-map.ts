@@ -692,6 +692,7 @@ import { StreamEqCurveTool } from '@/components/instant/stream-eq-curve-tool'
 import { StreamGoalProgressCardTool } from '@/components/instant/stream-goal-progress-card-tool'
 import { StreamLiveMixerTool } from '@/components/instant/stream-live-mixer-tool'
 import { StreamMultiOutputDashboardTool } from '@/components/instant/stream-multi-output-dashboard-tool'
+import { StreamNoiseGateTool } from '@/components/instant/stream-noise-gate-tool'
 import { StreamOverlayWidgetBuilderTool } from '@/components/instant/stream-overlay-widget-builder-tool'
 import { StreamPanMixerTool } from '@/components/instant/stream-pan-mixer-tool'
 import { StreamPitchCorrectorTool } from '@/components/instant/stream-pitch-corrector-tool'
@@ -1537,6 +1538,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'stream-goal-progress-card': StreamGoalProgressCardTool,
   'stream-live-mixer': StreamLiveMixerTool,
   'stream-multi-output-dashboard': StreamMultiOutputDashboardTool,
+  'stream-noise-gate': StreamNoiseGateTool,
   'stream-overlay-widget-builder': StreamOverlayWidgetBuilderTool,
   'stream-pan-mixer': StreamPanMixerTool,
   'stream-pitch-corrector': StreamPitchCorrectorTool,
