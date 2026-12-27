@@ -7,6 +7,7 @@ import { AllowanceLedgerTool } from '@/components/instant/allowance-ledger-tool'
 import { ArraySamplerTool } from '@/components/instant/array-sampler-tool'
 import { AsciiImageTool } from '@/components/instant/ascii-image-tool'
 import { BarcodeGeneratorTool } from '@/components/instant/barcode-generator-tool'
+import { BaseConvertTool } from '@/components/instant/base-convert-tool'
 import { BinaryConverterTool } from '@/components/instant/binary-converter-tool'
 import { BinauralGeneratorTool } from '@/components/instant/binaural-generator-tool'
 import { BitrateCalcTool } from '@/components/instant/bitrate-calc-tool'
@@ -393,6 +394,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'array-sampler': ArraySamplerTool,
   'ascii-image': AsciiImageTool,
   'barcode-generator': BarcodeGeneratorTool,
+  'base-convert': BaseConvertTool,
   'binary-converter': BinaryConverterTool,
   'binaural-generator': BinauralGeneratorTool,
   'bitrate-calc': BitrateCalcTool,
