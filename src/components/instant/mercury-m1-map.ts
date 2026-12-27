@@ -159,6 +159,7 @@ import { DelayTimeCalcTool } from '@/components/instant/delay-time-calc-tool'
 import { DeliveryNoteTool } from '@/components/instant/delivery-note-tool'
 import { DeviceMockupFrameTool } from '@/components/instant/device-mockup-frame-tool'
 import { DiceOddsSimulatorTool } from '@/components/instant/dice-odds-simulator-tool'
+import { DicePipsOcrViewerTool } from '@/components/instant/dice-pips-ocr-viewer-tool'
 import { DiceProbabilityTool } from '@/components/instant/dice-probability-tool'
 import { DiceRollerHistoryTool } from '@/components/instant/dice-roller-history-tool'
 import { DilutionCalcTool } from '@/components/instant/dilution-calc-tool'
@@ -842,6 +843,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'delivery-note': DeliveryNoteTool,
   'device-mockup-frame': DeviceMockupFrameTool,
   'dice-odds-simulator': DiceOddsSimulatorTool,
+  'dice-pips-ocr-viewer': DicePipsOcrViewerTool,
   'dice-probability': DiceProbabilityTool,
   'dice-roller-history': DiceRollerHistoryTool,
   'dilution-calc': DilutionCalcTool,
