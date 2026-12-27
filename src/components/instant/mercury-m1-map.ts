@@ -483,6 +483,7 @@ import { InvoiceDueDateTrackerTool } from '@/components/instant/invoice-due-date
 import { InvoiceMakerTool } from '@/components/instant/invoice-maker-tool'
 import { IpExtractorTool } from '@/components/instant/ip-extractor-tool'
 import { IpToBinaryTool } from '@/components/instant/ip-to-binary-tool'
+import { IronTemperatureChartTool } from '@/components/instant/iron-temperature-chart-tool'
 import { IrrigationRunCostTool } from '@/components/instant/irrigation-run-cost-tool'
 import { IrrigationSchedulePlannerTool } from '@/components/instant/irrigation-schedule-planner-tool'
 import { IsbnCheckTool } from '@/components/instant/isbn-check-tool'
@@ -1612,6 +1613,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'invoice-maker': InvoiceMakerTool,
   'ip-extractor': IpExtractorTool,
   'ip-to-binary': IpToBinaryTool,
+  'iron-temperature-chart': IronTemperatureChartTool,
   'irrigation-run-cost': IrrigationRunCostTool,
   'irrigation-schedule-planner': IrrigationSchedulePlannerTool,
   'isbn-check': IsbnCheckTool,
