@@ -254,6 +254,7 @@ import { FurnitureFitCheckerTool } from '@/components/instant/furniture-fit-chec
 import { GameBoxInventoryViewerTool } from '@/components/instant/game-box-inventory-viewer-tool'
 import { GameTimerBundleTool } from '@/components/instant/game-timer-bundle-tool'
 import { GardenLayoutPlannerTool } from '@/components/instant/garden-layout-planner-tool'
+import { GardenSunlightShadowMapperTool } from '@/components/instant/garden-sunlight-shadow-mapper-tool'
 import { GeojsonViewTool } from '@/components/instant/geojson-view-tool'
 import { GiftTrackerTool } from '@/components/instant/gift-tracker-tool'
 import { GitignoreGeneratorTool } from '@/components/instant/gitignore-generator-tool'
@@ -1023,6 +1024,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'game-box-inventory-viewer': GameBoxInventoryViewerTool,
   'game-timer-bundle': GameTimerBundleTool,
   'garden-layout-planner': GardenLayoutPlannerTool,
+  'garden-sunlight-shadow-mapper': GardenSunlightShadowMapperTool,
   'geojson-view': GeojsonViewTool,
   'gift-tracker': GiftTrackerTool,
   'gitignore-generator': GitignoreGeneratorTool,
