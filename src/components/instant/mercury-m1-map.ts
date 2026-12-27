@@ -197,6 +197,7 @@ import { OhmsLawTool } from '@/components/instant/ohms-law-tool'
 import { OpacityScaleGenTool } from '@/components/instant/opacity-scale-gen-tool'
 import { OpenGraphGeneratorTool } from '@/components/instant/open-graph-generator-tool'
 import { OtpUrlBuilderTool } from '@/components/instant/otp-url-builder-tool'
+import { OutlineBuilderTool } from '@/components/instant/outline-builder-tool'
 import { PaceConverterTool } from '@/components/instant/pace-converter-tool'
 import { PackageJsonCleanerTool } from '@/components/instant/package-json-cleaner-tool'
 import { PackingListTool } from '@/components/instant/packing-list-tool'
@@ -592,6 +593,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'opacity-scale-gen': OpacityScaleGenTool,
   'open-graph-generator': OpenGraphGeneratorTool,
   'otp-url-builder': OtpUrlBuilderTool,
+  'outline-builder': OutlineBuilderTool,
   'pace-converter': PaceConverterTool,
   'package-json-cleaner': PackageJsonCleanerTool,
   'packing-list': PackingListTool,
