@@ -357,6 +357,7 @@ import { TabletopCampaignTrackerTool } from '@/components/instant/tabletop-campa
 import { TailwindPaletteGenTool } from '@/components/instant/tailwind-palette-gen-tool'
 import { TailwindShorthandTool } from '@/components/instant/tailwind-shorthand-tool'
 import { TarViewerTool } from '@/components/instant/tar-viewer-tool'
+import { TemplateLiteralConvertTool } from '@/components/instant/template-literal-convert-tool'
 import { TempoTapperTool } from '@/components/instant/tempo-tapper-tool'
 import { TextCaseConvertTool } from '@/components/instant/text-case-convert-tool'
 import { TextCleanerTool } from '@/components/instant/text-cleaner-tool'
@@ -795,6 +796,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tailwind-palette-gen': TailwindPaletteGenTool,
   'tailwind-shorthand': TailwindShorthandTool,
   'tar-viewer': TarViewerTool,
+  'template-literal-convert': TemplateLiteralConvertTool,
   'tempo-tapper': TempoTapperTool,
   'text-case-convert': TextCaseConvertTool,
   'text-cleaner': TextCleanerTool,
