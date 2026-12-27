@@ -796,6 +796,7 @@ import { SshKeyDiffCheckerTool } from '@/components/instant/ssh-key-diff-checker
 import { SsnPhonePiiScrubberTool } from '@/components/instant/ssn-phone-pii-scrubber-tool'
 import { StampPerforationCounterTool } from '@/components/instant/stamp-perforation-counter-tool'
 import { StandupNotesTool } from '@/components/instant/standup-notes-tool'
+import { StarterBoltPatternTool } from '@/components/instant/starter-bolt-pattern-tool'
 import { StereoFieldAnalyzerTool } from '@/components/instant/stereo-field-analyzer-tool'
 import { StereoTestTool } from '@/components/instant/stereo-test-tool'
 import { StickerMakerTool } from '@/components/instant/sticker-maker-tool'
@@ -1777,6 +1778,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'ssn-phone-pii-scrubber': SsnPhonePiiScrubberTool,
   'stamp-perforation-counter': StampPerforationCounterTool,
   'standup-notes': StandupNotesTool,
+  'starter-bolt-pattern': StarterBoltPatternTool,
   'stereo-field-analyzer': StereoFieldAnalyzerTool,
   'stereo-test': StereoTestTool,
   'sticker-maker': StickerMakerTool,
