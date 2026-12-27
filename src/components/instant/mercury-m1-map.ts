@@ -471,6 +471,7 @@ import { StitchGaugeRulerTool } from '@/components/instant/stitch-gauge-ruler-to
 import { StlViewerTool } from '@/components/instant/stl-viewer-tool'
 import { StreamBitCurrencyEstimatorTool } from '@/components/instant/stream-bit-currency-estimator-tool'
 import { StreamCommandCheatSheetTool } from '@/components/instant/stream-command-cheat-sheet-tool'
+import { StreamUptimeTrackerTool } from '@/components/instant/stream-uptime-tracker-tool'
 import { StringCaseCodeTool } from '@/components/instant/string-case-code-tool'
 import { StringEscaperTool } from '@/components/instant/string-escaper-tool'
 import { StudyBreakSchedulerTool } from '@/components/instant/study-break-scheduler-tool'
@@ -1060,6 +1061,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'stl-viewer': StlViewerTool,
   'stream-bit-currency-estimator': StreamBitCurrencyEstimatorTool,
   'stream-command-cheat-sheet': StreamCommandCheatSheetTool,
+  'stream-uptime-tracker': StreamUptimeTrackerTool,
   'string-case-code': StringCaseCodeTool,
   'string-escaper': StringEscaperTool,
   'study-break-scheduler': StudyBreakSchedulerTool,
