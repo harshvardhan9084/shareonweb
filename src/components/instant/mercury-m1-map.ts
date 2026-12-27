@@ -86,6 +86,7 @@ import { GoldenRatioCalcTool } from '@/components/instant/golden-ratio-calc-tool
 import { GopCalcTool } from '@/components/instant/gop-calc-tool'
 import { GpxViewerTool } from '@/components/instant/gpx-viewer-tool'
 import { GradientBuilderTool } from '@/components/instant/gradient-builder-tool'
+import { GradientImageMakerTool } from '@/components/instant/gradient-image-maker-tool'
 import { GrayscaleConvertTool } from '@/components/instant/grayscale-convert-tool'
 import { GroceryListTool } from '@/components/instant/grocery-list-tool'
 import { GuitarTunerTool } from '@/components/instant/guitar-tuner-tool'
@@ -496,6 +497,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'gop-calc': GopCalcTool,
   'gpx-viewer': GpxViewerTool,
   'gradient-builder': GradientBuilderTool,
+  'gradient-image-maker': GradientImageMakerTool,
   'grayscale-convert': GrayscaleConvertTool,
   'grocery-list': GroceryListTool,
   'guitar-tuner': GuitarTunerTool,
