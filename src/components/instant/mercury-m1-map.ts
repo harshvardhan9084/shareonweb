@@ -239,6 +239,7 @@ import { ExamPaperStatsTool } from '@/components/instant/exam-paper-stats-tool'
 import { ExamPaperTimerTool } from '@/components/instant/exam-paper-timer-tool'
 import { ExamQuestionTimerTool } from '@/components/instant/exam-question-timer-tool'
 import { ExamScoreAnalyzerTool } from '@/components/instant/exam-score-analyzer-tool'
+import { ExamScoreBandCalculatorTool } from '@/components/instant/exam-score-band-calculator-tool'
 import { ExamScoreDistributionPlotTool } from '@/components/instant/exam-score-distribution-plot-tool'
 import { ExamTimetableConflictCheckerTool } from '@/components/instant/exam-timetable-conflict-checker-tool'
 import { ExamTimetablePlannerTool } from '@/components/instant/exam-timetable-planner-tool'
@@ -1136,6 +1137,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'exam-paper-timer': ExamPaperTimerTool,
   'exam-question-timer': ExamQuestionTimerTool,
   'exam-score-analyzer': ExamScoreAnalyzerTool,
+  'exam-score-band-calculator': ExamScoreBandCalculatorTool,
   'exam-score-distribution-plot': ExamScoreDistributionPlotTool,
   'exam-timetable-conflict-checker': ExamTimetableConflictCheckerTool,
   'exam-timetable-planner': ExamTimetablePlannerTool,
