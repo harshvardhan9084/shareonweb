@@ -345,6 +345,7 @@ import { PalindromeCheckerTool } from '@/components/instant/palindrome-checker-t
 import { PartyPlannerTool } from '@/components/instant/party-planner-tool'
 import { PassphraseGeneratorTool } from '@/components/instant/passphrase-generator-tool'
 import { PasteUnifierTool } from '@/components/instant/paste-unifier-tool'
+import { PathToCamelcaseKeysTool } from '@/components/instant/path-to-camelcase-keys-tool'
 import { PatternSizeGraderTool } from '@/components/instant/pattern-size-grader-tool'
 import { PatternTileMakerTool } from '@/components/instant/pattern-tile-maker-tool'
 import { PcbTraceCurrentCapacityTool } from '@/components/instant/pcb-trace-current-capacity-tool'
@@ -925,6 +926,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'party-planner': PartyPlannerTool,
   'passphrase-generator': PassphraseGeneratorTool,
   'paste-unifier': PasteUnifierTool,
+  'path-to-camelcase-keys': PathToCamelcaseKeysTool,
   'pattern-size-grader': PatternSizeGraderTool,
   'pattern-tile-maker': PatternTileMakerTool,
   'pcb-trace-current-capacity': PcbTraceCurrentCapacityTool,
