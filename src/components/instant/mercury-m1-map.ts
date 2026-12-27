@@ -489,6 +489,7 @@ import { PetLogTool } from '@/components/instant/pet-log-tool'
 import { PhoneAppUsageTimeBalancerTool } from '@/components/instant/phone-app-usage-time-balancer-tool'
 import { PhoneContrastReadingCheckTool } from '@/components/instant/phone-contrast-reading-check-tool'
 import { PhoneExtractorTool } from '@/components/instant/phone-extractor-tool'
+import { PhoneNotchRatioTesterTool } from '@/components/instant/phone-notch-ratio-tester-tool'
 import { PhoneNumberNormalizerTool } from '@/components/instant/phone-number-normalizer-tool'
 import { PhoneStoragePhotoSizeTool } from '@/components/instant/phone-storage-photo-size-tool'
 import { PinGeneratorTool } from '@/components/instant/pin-generator-tool'
@@ -1238,6 +1239,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'phone-app-usage-time-balancer': PhoneAppUsageTimeBalancerTool,
   'phone-contrast-reading-check': PhoneContrastReadingCheckTool,
   'phone-extractor': PhoneExtractorTool,
+  'phone-notch-ratio-tester': PhoneNotchRatioTesterTool,
   'phone-number-normalizer': PhoneNumberNormalizerTool,
   'phone-storage-photo-size': PhoneStoragePhotoSizeTool,
   'pin-generator': PinGeneratorTool,
