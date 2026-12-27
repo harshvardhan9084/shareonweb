@@ -46,6 +46,7 @@ import { BlankLineRemoverTool } from '@/components/instant/blank-line-remover-to
 import { BlobBgGenTool } from '@/components/instant/blob-bg-gen-tool'
 import { BmrCalcTool } from '@/components/instant/bmr-calc-tool'
 import { BoardGameBoxArtRemixTool } from '@/components/instant/board-game-box-art-remix-tool'
+import { BoardGameEventBudgeterTool } from '@/components/instant/board-game-event-budgeter-tool'
 import { BoardGameExpansionRoiTool } from '@/components/instant/board-game-expansion-roi-tool'
 import { BoardGameIconScavengerTool } from '@/components/instant/board-game-icon-scavenger-tool'
 import { BoardGameInsertMeasureTool } from '@/components/instant/board-game-insert-measure-tool'
@@ -847,6 +848,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'blob-bg-gen': BlobBgGenTool,
   'bmr-calc': BmrCalcTool,
   'board-game-box-art-remix': BoardGameBoxArtRemixTool,
+  'board-game-event-budgeter': BoardGameEventBudgeterTool,
   'board-game-expansion-roi': BoardGameExpansionRoiTool,
   'board-game-icon-scavenger': BoardGameIconScavengerTool,
   'board-game-insert-measure': BoardGameInsertMeasureTool,
