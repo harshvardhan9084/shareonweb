@@ -426,6 +426,7 @@ import { SmartQuotesConvertTool } from '@/components/instant/smart-quotes-conver
 import { SpacingScaleGenTool } from '@/components/instant/spacing-scale-gen-tool'
 import { SpectrogramViewTool } from '@/components/instant/spectrogram-view-tool'
 import { SpellCheckerCommonTool } from '@/components/instant/spell-checker-common-tool'
+import { SpfUvIndexAdvisorTool } from '@/components/instant/spf-uv-index-advisor-tool'
 import { SplitBillTool } from '@/components/instant/split-bill-tool'
 import { SqlEscapeTool } from '@/components/instant/sql-escape-tool'
 import { SqlFormatterTool } from '@/components/instant/sql-formatter-tool'
@@ -977,6 +978,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'spacing-scale-gen': SpacingScaleGenTool,
   'spectrogram-view': SpectrogramViewTool,
   'spell-checker-common': SpellCheckerCommonTool,
+  'spf-uv-index-advisor': SpfUvIndexAdvisorTool,
   'split-bill': SplitBillTool,
   'sql-escape': SqlEscapeTool,
   'sql-formatter': SqlFormatterTool,
