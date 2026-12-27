@@ -58,6 +58,7 @@ import { DiceOddsSimulatorTool } from '@/components/instant/dice-odds-simulator-
 import { DiceProbabilityTool } from '@/components/instant/dice-probability-tool'
 import { DiceRollerHistoryTool } from '@/components/instant/dice-roller-history-tool'
 import { DilutionCalcTool } from '@/components/instant/dilution-calc-tool'
+import { DiscountCalcTool } from '@/components/instant/discount-calc-tool'
 import { DividerStyleGenTool } from '@/components/instant/divider-style-gen-tool'
 import { DotenvTemplateTool } from '@/components/instant/dotenv-template-tool'
 import { DtmfGeneratorTool } from '@/components/instant/dtmf-generator-tool'
@@ -477,6 +478,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'dice-probability': DiceProbabilityTool,
   'dice-roller-history': DiceRollerHistoryTool,
   'dilution-calc': DilutionCalcTool,
+  'discount-calc': DiscountCalcTool,
   'divider-style-gen': DividerStyleGenTool,
   'dotenv-template': DotenvTemplateTool,
   'dtmf-generator': DtmfGeneratorTool,
