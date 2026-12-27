@@ -444,6 +444,7 @@ import { SubsStatsTool } from '@/components/instant/subs-stats-tool'
 import { SubscriptionRenewalCalendarTool } from '@/components/instant/subscription-renewal-calendar-tool'
 import { SubtitleSyncAuditTool } from '@/components/instant/subtitle-sync-audit-tool'
 import { SunClockTool } from '@/components/instant/sun-clock-tool'
+import { SunExposureRecommenderTool } from '@/components/instant/sun-exposure-recommender-tool'
 import { SvgPreviewTool } from '@/components/instant/svg-preview-tool'
 import { SwotBuilderTool } from '@/components/instant/swot-builder-tool'
 import { SyllableCounterTool } from '@/components/instant/syllable-counter-tool'
@@ -991,6 +992,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'subscription-renewal-calendar': SubscriptionRenewalCalendarTool,
   'subtitle-sync-audit': SubtitleSyncAuditTool,
   'sun-clock': SunClockTool,
+  'sun-exposure-recommender': SunExposureRecommenderTool,
   'svg-preview': SvgPreviewTool,
   'swot-builder': SwotBuilderTool,
   'syllable-counter': SyllableCounterTool,
