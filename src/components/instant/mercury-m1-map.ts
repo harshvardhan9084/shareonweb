@@ -539,6 +539,7 @@ import { PdfPageLabelsTool } from '@/components/instant/pdf-page-labels-tool'
 import { PdfPageReorderTool } from '@/components/instant/pdf-page-reorder-tool'
 import { PdfPageRotateTool } from '@/components/instant/pdf-page-rotate-tool'
 import { PdfPageSizeInfoTool } from '@/components/instant/pdf-page-size-info-tool'
+import { PdfPageSizePickerTool } from '@/components/instant/pdf-page-size-picker-tool'
 import { PdfPageSizeUniformerTool } from '@/components/instant/pdf-page-size-uniformer-tool'
 import { PdfPaperTypeGuideTool } from '@/components/instant/pdf-paper-type-guide-tool'
 import { PdfPrintReadyBleedTool } from '@/components/instant/pdf-print-ready-bleed-tool'
@@ -1399,6 +1400,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-page-reorder': PdfPageReorderTool,
   'pdf-page-rotate': PdfPageRotateTool,
   'pdf-page-size-info': PdfPageSizeInfoTool,
+  'pdf-page-size-picker': PdfPageSizePickerTool,
   'pdf-page-size-uniformer': PdfPageSizeUniformerTool,
   'pdf-paper-type-guide': PdfPaperTypeGuideTool,
   'pdf-print-ready-bleed': PdfPrintReadyBleedTool,
