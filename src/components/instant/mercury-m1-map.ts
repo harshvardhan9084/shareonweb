@@ -102,6 +102,7 @@ import { EmiCalcTool } from '@/components/instant/emi-calc-tool'
 import { EncodingFixerTool } from '@/components/instant/encoding-fixer-tool'
 import { EnergyCostTool } from '@/components/instant/energy-cost-tool'
 import { EnvFileEditorTool } from '@/components/instant/env-file-editor-tool'
+import { EnvelopeBudgetTool } from '@/components/instant/envelope-budget-tool'
 import { EventRunSheetTool } from '@/components/instant/event-run-sheet-tool'
 import { ExamCountdownTool } from '@/components/instant/exam-countdown-tool'
 import { ExifStripTool } from '@/components/instant/exif-strip-tool'
@@ -581,6 +582,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'encoding-fixer': EncodingFixerTool,
   'energy-cost': EnergyCostTool,
   'env-file-editor': EnvFileEditorTool,
+  'envelope-budget': EnvelopeBudgetTool,
   'event-run-sheet': EventRunSheetTool,
   'exam-countdown': ExamCountdownTool,
   'exif-strip': ExifStripTool,
