@@ -217,6 +217,7 @@ import { HtmlToJsxTool } from '@/components/instant/html-to-jsx-tool'
 import { HttpStatusCodesTool } from '@/components/instant/http-status-codes-tool'
 import { HueRotateTool } from '@/components/instant/hue-rotate-tool'
 import { IbanValidatorTool } from '@/components/instant/iban-validator-tool'
+import { IconGridLayoutTool } from '@/components/instant/icon-grid-layout-tool'
 import { IcsViewerTool } from '@/components/instant/ics-viewer-tool'
 import { IfscValidatorTool } from '@/components/instant/ifsc-validator-tool'
 import { ImageAutoLevelsTool } from '@/components/instant/image-auto-levels-tool'
@@ -823,6 +824,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'http-status-codes': HttpStatusCodesTool,
   'hue-rotate': HueRotateTool,
   'iban-validator': IbanValidatorTool,
+  'icon-grid-layout': IconGridLayoutTool,
   'ics-viewer': IcsViewerTool,
   'ifsc-validator': IfscValidatorTool,
   'image-auto-levels': ImageAutoLevelsTool,
