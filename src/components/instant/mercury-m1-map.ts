@@ -6,6 +6,7 @@ import { A11yColorPairsTool } from '@/components/instant/a11y-color-pairs-tool'
 import { AccentColorPickerTool } from '@/components/instant/accent-color-picker-tool'
 import { AgeCalcTool } from '@/components/instant/age-calc-tool'
 import { AllowanceLedgerTool } from '@/components/instant/allowance-ledger-tool'
+import { AngularScalperTool } from '@/components/instant/angular-scalper-tool'
 import { ArraySamplerTool } from '@/components/instant/array-sampler-tool'
 import { AsciiImageTool } from '@/components/instant/ascii-image-tool'
 import { AsciiTableTool } from '@/components/instant/ascii-table-tool'
@@ -613,6 +614,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'accent-color-picker': AccentColorPickerTool,
   'age-calc': AgeCalcTool,
   'allowance-ledger': AllowanceLedgerTool,
+  'angular-scalper': AngularScalperTool,
   'array-sampler': ArraySamplerTool,
   'ascii-image': AsciiImageTool,
   'ascii-table': AsciiTableTool,
