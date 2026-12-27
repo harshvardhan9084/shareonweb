@@ -126,6 +126,7 @@ import { ListToJsonTool } from '@/components/instant/list-to-json-tool'
 import { LoanCompareTool } from '@/components/instant/loan-compare-tool'
 import { LogToJsonTool } from '@/components/instant/log-to-json-tool'
 import { LogViewerTool } from '@/components/instant/log-viewer-tool'
+import { LoremCodeTool } from '@/components/instant/lorem-code-tool'
 import { LotteryOddsTool } from '@/components/instant/lottery-odds-tool'
 import { LtvCalcTool } from '@/components/instant/ltv-calc-tool'
 import { LuhnValidatorTool } from '@/components/instant/luhn-validator-tool'
@@ -447,6 +448,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'loan-compare': LoanCompareTool,
   'log-to-json': LogToJsonTool,
   'log-viewer': LogViewerTool,
+  'lorem-code': LoremCodeTool,
   'lottery-odds': LotteryOddsTool,
   'ltv-calc': LtvCalcTool,
   'luhn-validator': LuhnValidatorTool,
