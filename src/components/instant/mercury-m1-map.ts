@@ -57,6 +57,7 @@ import { BoardGameRandomMapGeneratorTool } from '@/components/instant/board-game
 import { BoardGameRoundTrackerTool } from '@/components/instant/board-game-round-tracker-tool'
 import { BoardGameRulesTableTool } from '@/components/instant/board-game-rules-table-tool'
 import { BoardGameScorekeeperTool } from '@/components/instant/board-game-scorekeeper-tool'
+import { BoardGameSleeveProjectionTool } from '@/components/instant/board-game-sleeve-projection-tool'
 import { BoardGameTeardownTimerTool } from '@/components/instant/board-game-teardown-timer-tool'
 import { BoardGameTiebreakSequenceTool } from '@/components/instant/board-game-tiebreak-sequence-tool'
 import { BoardGameTileSetBuilderTool } from '@/components/instant/board-game-tile-set-builder-tool'
@@ -861,6 +862,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'board-game-round-tracker': BoardGameRoundTrackerTool,
   'board-game-rules-table': BoardGameRulesTableTool,
   'board-game-scorekeeper': BoardGameScorekeeperTool,
+  'board-game-sleeve-projection': BoardGameSleeveProjectionTool,
   'board-game-teardown-timer': BoardGameTeardownTimerTool,
   'board-game-tiebreak-sequence': BoardGameTiebreakSequenceTool,
   'board-game-tile-set-builder': BoardGameTileSetBuilderTool,
