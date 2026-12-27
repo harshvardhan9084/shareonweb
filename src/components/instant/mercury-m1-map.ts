@@ -243,6 +243,7 @@ import { ExamScoreAnalyzerTool } from '@/components/instant/exam-score-analyzer-
 import { ExamScoreBandCalculatorTool } from '@/components/instant/exam-score-band-calculator-tool'
 import { ExamScoreDistributionPlotTool } from '@/components/instant/exam-score-distribution-plot-tool'
 import { ExamTimetableConflictCheckerTool } from '@/components/instant/exam-timetable-conflict-checker-tool'
+import { ExamTimetableOptimizerTool } from '@/components/instant/exam-timetable-optimizer-tool'
 import { ExamTimetablePlannerTool } from '@/components/instant/exam-timetable-planner-tool'
 import { ExifStripTool } from '@/components/instant/exif-strip-tool'
 import { ExifViewerTool } from '@/components/instant/exif-viewer-tool'
@@ -1143,6 +1144,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'exam-score-band-calculator': ExamScoreBandCalculatorTool,
   'exam-score-distribution-plot': ExamScoreDistributionPlotTool,
   'exam-timetable-conflict-checker': ExamTimetableConflictCheckerTool,
+  'exam-timetable-optimizer': ExamTimetableOptimizerTool,
   'exam-timetable-planner': ExamTimetablePlannerTool,
   'exif-strip': ExifStripTool,
   'exif-viewer': ExifViewerTool,
