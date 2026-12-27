@@ -523,6 +523,7 @@ import { InksPotLifeTimerTool } from '@/components/instant/inks-pot-life-timer-t
 import { InspectionPhotoTimelineTool } from '@/components/instant/inspection-photo-timeline-tool'
 import { InspectionReportBuilderTool } from '@/components/instant/inspection-report-builder-tool'
 import { IntegerRomanConverterTool } from '@/components/instant/integer-roman-converter-tool'
+import { InternetBillPerDeviceSplitTool } from '@/components/instant/internet-bill-per-device-split-tool'
 import { IntervalTrainerTool } from '@/components/instant/interval-trainer-tool'
 import { InterviewPrepTool } from '@/components/instant/interview-prep-tool'
 import { InterviewQuestionTimerTool } from '@/components/instant/interview-question-timer-tool'
@@ -1751,6 +1752,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'inspection-photo-timeline': InspectionPhotoTimelineTool,
   'inspection-report-builder': InspectionReportBuilderTool,
   'integer-roman-converter': IntegerRomanConverterTool,
+  'internet-bill-per-device-split': InternetBillPerDeviceSplitTool,
   'interval-trainer': IntervalTrainerTool,
   'interview-prep': InterviewPrepTool,
   'interview-question-timer': InterviewQuestionTimerTool,
