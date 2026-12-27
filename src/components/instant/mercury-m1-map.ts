@@ -487,6 +487,7 @@ import { LoremCodeTool } from '@/components/instant/lorem-code-tool'
 import { LoremGeneratorTool } from '@/components/instant/lorem-generator-tool'
 import { LotteryOddsTool } from '@/components/instant/lottery-odds-tool'
 import { LtvCalcTool } from '@/components/instant/ltv-calc-tool'
+import { LugNutSizeMatrixTool } from '@/components/instant/lug-nut-size-matrix-tool'
 import { LuhnValidatorTool } from '@/components/instant/luhn-validator-tool'
 import { MacFormatterTool } from '@/components/instant/mac-formatter-tool'
 import { MaintenanceRequestSorterTool } from '@/components/instant/maintenance-request-sorter-tool'
@@ -1466,6 +1467,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'lorem-generator': LoremGeneratorTool,
   'lottery-odds': LotteryOddsTool,
   'ltv-calc': LtvCalcTool,
+  'lug-nut-size-matrix': LugNutSizeMatrixTool,
   'luhn-validator': LuhnValidatorTool,
   'mac-formatter': MacFormatterTool,
   'maintenance-request-sorter': MaintenanceRequestSorterTool,
