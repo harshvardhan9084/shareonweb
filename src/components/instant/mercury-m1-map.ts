@@ -101,6 +101,7 @@ import { HtmlPreviewTool } from '@/components/instant/html-preview-tool'
 import { HtmlTableToCsvTool } from '@/components/instant/html-table-to-csv-tool'
 import { HtmlToJsxTool } from '@/components/instant/html-to-jsx-tool'
 import { HttpStatusCodesTool } from '@/components/instant/http-status-codes-tool'
+import { HueRotateTool } from '@/components/instant/hue-rotate-tool'
 import { IbanValidatorTool } from '@/components/instant/iban-validator-tool'
 import { IcsViewerTool } from '@/components/instant/ics-viewer-tool'
 import { IfscValidatorTool } from '@/components/instant/ifsc-validator-tool'
@@ -509,6 +510,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'html-table-to-csv': HtmlTableToCsvTool,
   'html-to-jsx': HtmlToJsxTool,
   'http-status-codes': HttpStatusCodesTool,
+  'hue-rotate': HueRotateTool,
   'iban-validator': IbanValidatorTool,
   'ics-viewer': IcsViewerTool,
   'ifsc-validator': IfscValidatorTool,
