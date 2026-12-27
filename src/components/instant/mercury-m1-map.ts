@@ -54,6 +54,7 @@ import { ColorMixerTool } from '@/components/instant/color-mixer-tool'
 import { ColorPaletteGenTool } from '@/components/instant/color-palette-gen-tool'
 import { ColumnExtractorTool } from '@/components/instant/column-extractor-tool'
 import { ColumnMergerTool } from '@/components/instant/column-merger-tool'
+import { ColumnReordererTool } from '@/components/instant/column-reorderer-tool'
 import { CommaSplitterTool } from '@/components/instant/comma-splitter-tool'
 import { CommentStripperTool } from '@/components/instant/comment-stripper-tool'
 import { CompoundInterestTool } from '@/components/instant/compound-interest-tool'
@@ -520,6 +521,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'color-palette-gen': ColorPaletteGenTool,
   'column-extractor': ColumnExtractorTool,
   'column-merger': ColumnMergerTool,
+  'column-reorderer': ColumnReordererTool,
   'comma-splitter': CommaSplitterTool,
   'comment-stripper': CommentStripperTool,
   'compound-interest': CompoundInterestTool,
