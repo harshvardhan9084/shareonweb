@@ -254,6 +254,7 @@ import { MnemonicsMakerTool } from '@/components/instant/mnemonics-maker-tool'
 import { MorseAudioTool } from '@/components/instant/morse-audio-tool'
 import { MorseCodeTool } from '@/components/instant/morse-code-tool'
 import { MosaicPhotoGridTool } from '@/components/instant/mosaic-photo-grid-tool'
+import { MovingChecklistTool } from '@/components/instant/moving-checklist-tool'
 import { NGramExtractTool } from '@/components/instant/n-gram-extract-tool'
 import { NeumorphismGenTool } from '@/components/instant/neumorphism-gen-tool'
 import { NginxLogParseTool } from '@/components/instant/nginx-log-parse-tool'
@@ -728,6 +729,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'morse-audio': MorseAudioTool,
   'morse-code': MorseCodeTool,
   'mosaic-photo-grid': MosaicPhotoGridTool,
+  'moving-checklist': MovingChecklistTool,
   'n-gram-extract': NGramExtractTool,
   'neumorphism-gen': NeumorphismGenTool,
   'nginx-log-parse': NginxLogParseTool,
