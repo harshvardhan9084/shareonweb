@@ -110,6 +110,7 @@ import { ImageBorderTool } from '@/components/instant/image-border-tool'
 import { ImageCaptionAddTool } from '@/components/instant/image-caption-add-tool'
 import { ImageCollageTool } from '@/components/instant/image-collage-tool'
 import { ImageColorPickerTool } from '@/components/instant/image-color-picker-tool'
+import { ImageColorReplaceTool } from '@/components/instant/image-color-replace-tool'
 import { ImageColorizeBwTool } from '@/components/instant/image-colorize-bw-tool'
 import { ImageCompressTool } from '@/components/instant/image-compress-tool'
 import { ImageCountColorsTool } from '@/components/instant/image-count-colors-tool'
@@ -517,6 +518,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-caption-add': ImageCaptionAddTool,
   'image-collage': ImageCollageTool,
   'image-color-picker': ImageColorPickerTool,
+  'image-color-replace': ImageColorReplaceTool,
   'image-colorize-bw': ImageColorizeBwTool,
   'image-compress': ImageCompressTool,
   'image-count-colors': ImageCountColorsTool,
