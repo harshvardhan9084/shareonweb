@@ -213,6 +213,7 @@ import { GlassmorphismGenTool } from '@/components/instant/glassmorphism-gen-too
 import { GoldenRatioCalcTool } from '@/components/instant/golden-ratio-calc-tool'
 import { GopCalcTool } from '@/components/instant/gop-calc-tool'
 import { GpxViewerTool } from '@/components/instant/gpx-viewer-tool'
+import { GradeDistributionChartTool } from '@/components/instant/grade-distribution-chart-tool'
 import { GradePointCalculatorTool } from '@/components/instant/grade-point-calculator-tool'
 import { GradebookAverageCalculatorTool } from '@/components/instant/gradebook-average-calculator-tool'
 import { GraderScorerTool } from '@/components/instant/grader-scorer-tool'
@@ -867,6 +868,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'golden-ratio-calc': GoldenRatioCalcTool,
   'gop-calc': GopCalcTool,
   'gpx-viewer': GpxViewerTool,
+  'grade-distribution-chart': GradeDistributionChartTool,
   'grade-point-calculator': GradePointCalculatorTool,
   'gradebook-average-calculator': GradebookAverageCalculatorTool,
   'grader-scorer': GraderScorerTool,
