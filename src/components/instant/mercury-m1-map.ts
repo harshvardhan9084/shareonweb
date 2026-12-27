@@ -160,6 +160,7 @@ import { ClassicCarStarterCurrentDrawTool } from '@/components/instant/classic-c
 import { CleaningScheduleTool } from '@/components/instant/cleaning-schedule-tool'
 import { CleaningSuppliesInventoryTool } from '@/components/instant/cleaning-supplies-inventory-tool'
 import { ClosetCapsulePlannerTool } from '@/components/instant/closet-capsule-planner-tool'
+import { ClosetOdorEliminatorTimerTool } from '@/components/instant/closet-odor-eliminator-timer-tool'
 import { ClothesSizeConvertTool } from '@/components/instant/clothes-size-convert-tool'
 import { ClubMemberInterestSurveyTool } from '@/components/instant/club-member-interest-survey-tool'
 import { Code128EncoderDecoderTool } from '@/components/instant/code128-encoder-decoder-tool'
@@ -1284,6 +1285,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'cleaning-schedule': CleaningScheduleTool,
   'cleaning-supplies-inventory': CleaningSuppliesInventoryTool,
   'closet-capsule-planner': ClosetCapsulePlannerTool,
+  'closet-odor-eliminator-timer': ClosetOdorEliminatorTimerTool,
   'clothes-size-convert': ClothesSizeConvertTool,
   'club-member-interest-survey': ClubMemberInterestSurveyTool,
   'code128-encoder-decoder': Code128EncoderDecoderTool,
