@@ -396,6 +396,7 @@ import { SaturationTuneTool } from '@/components/instant/saturation-tune-tool'
 import { ScreenDpiTool } from '@/components/instant/screen-dpi-tool'
 import { ScreenSizePreviewTool } from '@/components/instant/screen-size-preview-tool'
 import { ScreenshotFrameTool } from '@/components/instant/screenshot-frame-tool'
+import { SeamAllowanceConverterTool } from '@/components/instant/seam-allowance-converter-tool'
 import { SecondsToHmsTool } from '@/components/instant/seconds-to-hms-tool'
 import { SecretSplitterTool } from '@/components/instant/secret-splitter-tool'
 import { SecurityHeadersGraderTool } from '@/components/instant/security-headers-grader-tool'
@@ -931,6 +932,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'screen-dpi': ScreenDpiTool,
   'screen-size-preview': ScreenSizePreviewTool,
   'screenshot-frame': ScreenshotFrameTool,
+  'seam-allowance-converter': SeamAllowanceConverterTool,
   'seconds-to-hms': SecondsToHmsTool,
   'secret-splitter': SecretSplitterTool,
   'security-headers-grader': SecurityHeadersGraderTool,
