@@ -323,6 +323,7 @@ import { FreelanceRetainerRenewalEmailTool } from '@/components/instant/freelanc
 import { FreelanceScopeCreepLoggerTool } from '@/components/instant/freelance-scope-creep-logger-tool'
 import { FreelanceTaxSetAsideCalculatorTool } from '@/components/instant/freelance-tax-set-aside-calculator-tool'
 import { FreelanceWeeklyTimesheetBuilderTool } from '@/components/instant/freelance-weekly-timesheet-builder-tool'
+import { FridgeInventoryDateCheckTool } from '@/components/instant/fridge-inventory-date-check-tool'
 import { FrostDateCountdownWidgetTool } from '@/components/instant/frost-date-countdown-widget-tool'
 import { FuelMixTool } from '@/components/instant/fuel-mix-tool'
 import { FurnitureFitCheckerTool } from '@/components/instant/furniture-fit-checker-tool'
@@ -1313,6 +1314,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'freelance-scope-creep-logger': FreelanceScopeCreepLoggerTool,
   'freelance-tax-set-aside-calculator': FreelanceTaxSetAsideCalculatorTool,
   'freelance-weekly-timesheet-builder': FreelanceWeeklyTimesheetBuilderTool,
+  'fridge-inventory-date-check': FridgeInventoryDateCheckTool,
   'frost-date-countdown-widget': FrostDateCountdownWidgetTool,
   'fuel-mix': FuelMixTool,
   'furniture-fit-checker': FurnitureFitCheckerTool,
