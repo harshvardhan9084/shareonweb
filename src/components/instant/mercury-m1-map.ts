@@ -388,6 +388,7 @@ import { Gs1SsccValidatorTool } from '@/components/instant/gs1-sscc-validator-to
 import { GuitarTunerTool } from '@/components/instant/guitar-tuner-tool'
 import { GymEquipmentPlannerTool } from '@/components/instant/gym-equipment-planner-tool'
 import { HarmonicaTunerTool } from '@/components/instant/harmonica-tuner-tool'
+import { HarmonyVoiceLeadingAnalyzerTool } from '@/components/instant/harmony-voice-leading-analyzer-tool'
 import { HarvestCrewPayrollTool } from '@/components/instant/harvest-crew-payroll-tool'
 import { HarvestLossCalculatorTool } from '@/components/instant/harvest-loss-calculator-tool'
 import { HashIdentifierTool } from '@/components/instant/hash-identifier-tool'
@@ -1466,6 +1467,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'guitar-tuner': GuitarTunerTool,
   'gym-equipment-planner': GymEquipmentPlannerTool,
   'harmonica-tuner': HarmonicaTunerTool,
+  'harmony-voice-leading-analyzer': HarmonyVoiceLeadingAnalyzerTool,
   'harvest-crew-payroll': HarvestCrewPayrollTool,
   'harvest-loss-calculator': HarvestLossCalculatorTool,
   'hash-identifier': HashIdentifierTool,
