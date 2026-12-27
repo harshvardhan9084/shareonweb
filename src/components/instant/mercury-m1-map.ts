@@ -537,6 +537,7 @@ import { ProjectEstimateTool } from '@/components/instant/project-estimate-tool'
 import { ProjectQuoteBuilderTool } from '@/components/instant/project-quote-builder-tool'
 import { ProjectorThrowTool } from '@/components/instant/projector-throw-tool'
 import { PropertyTaxProrationCalcTool } from '@/components/instant/property-tax-proration-calc-tool'
+import { QrSafetyScannerTool } from '@/components/instant/qr-safety-scanner-tool'
 import { QrVersionDecoderTool } from '@/components/instant/qr-version-decoder-tool'
 import { QuizTimerTool } from '@/components/instant/quiz-timer-tool'
 import { QuoteMakerTool } from '@/components/instant/quote-maker-tool'
@@ -1313,6 +1314,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'project-quote-builder': ProjectQuoteBuilderTool,
   'projector-throw': ProjectorThrowTool,
   'property-tax-proration-calc': PropertyTaxProrationCalcTool,
+  'qr-safety-scanner': QrSafetyScannerTool,
   'qr-version-decoder': QrVersionDecoderTool,
   'quiz-timer': QuizTimerTool,
   'quote-maker': QuoteMakerTool,
