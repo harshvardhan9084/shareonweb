@@ -623,6 +623,7 @@ import { SafeAreaPreviewTool } from '@/components/instant/safe-area-preview-tool
 import { SalaryNegotiatorScriptTool } from '@/components/instant/salary-negotiator-script-tool'
 import { SalaryPaycheckBreakdownTool } from '@/components/instant/salary-paycheck-breakdown-tool'
 import { SaturationTuneTool } from '@/components/instant/saturation-tune-tool'
+import { SchoolLunchCostTrackerTool } from '@/components/instant/school-lunch-cost-tracker-tool'
 import { ScorecardPhotoScorerTool } from '@/components/instant/scorecard-photo-scorer-tool'
 import { ScreenDpiTool } from '@/components/instant/screen-dpi-tool'
 import { ScreenSizePreviewTool } from '@/components/instant/screen-size-preview-tool'
@@ -1454,6 +1455,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'salary-negotiator-script': SalaryNegotiatorScriptTool,
   'salary-paycheck-breakdown': SalaryPaycheckBreakdownTool,
   'saturation-tune': SaturationTuneTool,
+  'school-lunch-cost-tracker': SchoolLunchCostTrackerTool,
   'scorecard-photo-scorer': ScorecardPhotoScorerTool,
   'screen-dpi': ScreenDpiTool,
   'screen-size-preview': ScreenSizePreviewTool,
