@@ -62,6 +62,7 @@ import { DividerStyleGenTool } from '@/components/instant/divider-style-gen-tool
 import { DurationFormatterTool } from '@/components/instant/duration-formatter-tool'
 import { EanCheckTool } from '@/components/instant/ean-check-tool'
 import { EisenhowerSorterTool } from '@/components/instant/eisenhower-sorter-tool'
+import { EncodingFixerTool } from '@/components/instant/encoding-fixer-tool'
 import { EnergyCostTool } from '@/components/instant/energy-cost-tool'
 import { EnvFileEditorTool } from '@/components/instant/env-file-editor-tool'
 import { ExifStripTool } from '@/components/instant/exif-strip-tool'
@@ -478,6 +479,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'duration-formatter': DurationFormatterTool,
   'ean-check': EanCheckTool,
   'eisenhower-sorter': EisenhowerSorterTool,
+  'encoding-fixer': EncodingFixerTool,
   'energy-cost': EnergyCostTool,
   'env-file-editor': EnvFileEditorTool,
   'exif-strip': ExifStripTool,
