@@ -84,6 +84,7 @@ import { ClassicCarStarterCurrentDrawTool } from '@/components/instant/classic-c
 import { CleaningScheduleTool } from '@/components/instant/cleaning-schedule-tool'
 import { ClothesSizeConvertTool } from '@/components/instant/clothes-size-convert-tool'
 import { Code39GeneratorTool } from '@/components/instant/code39-generator-tool'
+import { CoffeeShopShiftSignupTool } from '@/components/instant/coffee-shop-shift-signup-tool'
 import { ColorBlindSimulateTool } from '@/components/instant/color-blind-simulate-tool'
 import { ColorGradingLutPreviewTool } from '@/components/instant/color-grading-lut-preview-tool'
 import { ColorHarmoniesTool } from '@/components/instant/color-harmonies-tool'
@@ -718,6 +719,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'cleaning-schedule': CleaningScheduleTool,
   'clothes-size-convert': ClothesSizeConvertTool,
   'code39-generator': Code39GeneratorTool,
+  'coffee-shop-shift-signup': CoffeeShopShiftSignupTool,
   'color-blind-simulate': ColorBlindSimulateTool,
   'color-grading-lut-preview': ColorGradingLutPreviewTool,
   'color-harmonies': ColorHarmoniesTool,
