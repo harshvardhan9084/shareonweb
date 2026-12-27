@@ -380,6 +380,7 @@ import { NumberExtractorTool } from '@/components/instant/number-extractor-tool'
 import { NumberWordsTool } from '@/components/instant/number-words-tool'
 import { NurseOvertimeHoursTrackerTool } from '@/components/instant/nurse-overtime-hours-tracker-tool'
 import { NursingAcuityPatientLoadCalcTool } from '@/components/instant/nursing-acuity-patient-load-calc-tool'
+import { NursingNclexQuestionTimerTool } from '@/components/instant/nursing-nclex-question-timer-tool'
 import { NursingShiftPayBreakdownTool } from '@/components/instant/nursing-shift-pay-breakdown-tool'
 import { NursingUnitCensusTrackerTool } from '@/components/instant/nursing-unit-census-tracker-tool'
 import { ObjViewerTool } from '@/components/instant/obj-viewer-tool'
@@ -1049,6 +1050,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'number-words': NumberWordsTool,
   'nurse-overtime-hours-tracker': NurseOvertimeHoursTrackerTool,
   'nursing-acuity-patient-load-calc': NursingAcuityPatientLoadCalcTool,
+  'nursing-nclex-question-timer': NursingNclexQuestionTimerTool,
   'nursing-shift-pay-breakdown': NursingShiftPayBreakdownTool,
   'nursing-unit-census-tracker': NursingUnitCensusTrackerTool,
   'obj-viewer': ObjViewerTool,
