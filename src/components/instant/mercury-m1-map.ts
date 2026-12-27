@@ -307,6 +307,7 @@ import { UpcCheckTool } from '@/components/instant/upc-check-tool'
 import { UploadTimeTool } from '@/components/instant/upload-time-tool'
 import { UrlExtractorTool } from '@/components/instant/url-extractor-tool'
 import { UrlParamsBuilderTool } from '@/components/instant/url-params-builder-tool'
+import { UrlQueryParserTool } from '@/components/instant/url-query-parser-tool'
 import { UrlSanitizerTool } from '@/components/instant/url-sanitizer-tool'
 import { UserAgentParserTool } from '@/components/instant/user-agent-parser-tool'
 import { UuidBatchTool } from '@/components/instant/uuid-batch-tool'
@@ -644,6 +645,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'upload-time': UploadTimeTool,
   'url-extractor': UrlExtractorTool,
   'url-params-builder': UrlParamsBuilderTool,
+  'url-query-parser': UrlQueryParserTool,
   'url-sanitizer': UrlSanitizerTool,
   'user-agent-parser': UserAgentParserTool,
   'uuid-batch': UuidBatchTool,
