@@ -814,6 +814,7 @@ import { ProConListTool } from '@/components/instant/pro-con-list-tool'
 import { ProformaMakerTool } from '@/components/instant/proforma-maker-tool'
 import { ProjectEstimateTool } from '@/components/instant/project-estimate-tool'
 import { ProjectQuoteBuilderTool } from '@/components/instant/project-quote-builder-tool'
+import { ProjectScopeRequestFormTool } from '@/components/instant/project-scope-request-form-tool'
 import { ProjectorThrowTool } from '@/components/instant/projector-throw-tool'
 import { PropertyHandoverCheckTool } from '@/components/instant/property-handover-check-tool'
 import { PropertyTaxProrationCalcTool } from '@/components/instant/property-tax-proration-calc-tool'
@@ -2005,6 +2006,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'proforma-maker': ProformaMakerTool,
   'project-estimate': ProjectEstimateTool,
   'project-quote-builder': ProjectQuoteBuilderTool,
+  'project-scope-request-form': ProjectScopeRequestFormTool,
   'projector-throw': ProjectorThrowTool,
   'property-handover-check': PropertyHandoverCheckTool,
   'property-tax-proration-calc': PropertyTaxProrationCalcTool,
