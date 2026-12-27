@@ -526,6 +526,7 @@ import { TvSizeCompareTool } from '@/components/instant/tv-size-compare-tool'
 import { TweetSplitterTool } from '@/components/instant/tweet-splitter-tool'
 import { TypeScaleGenTool } from '@/components/instant/type-scale-gen-tool'
 import { UnderlineStyleGenTool } from '@/components/instant/underline-style-gen-tool'
+import { UnicodeNormalizerTool } from '@/components/instant/unicode-normalizer-tool'
 import { UnitAngleTool } from '@/components/instant/unit-angle-tool'
 import { UnitAreaTool } from '@/components/instant/unit-area-tool'
 import { UnitEnergyTool } from '@/components/instant/unit-energy-tool'
@@ -1109,6 +1110,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'tweet-splitter': TweetSplitterTool,
   'type-scale-gen': TypeScaleGenTool,
   'underline-style-gen': UnderlineStyleGenTool,
+  'unicode-normalizer': UnicodeNormalizerTool,
   'unit-angle': UnitAngleTool,
   'unit-area': UnitAreaTool,
   'unit-energy': UnitEnergyTool,
