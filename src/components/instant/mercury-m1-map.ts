@@ -516,6 +516,7 @@ import { StreamUptimeTrackerTool } from '@/components/instant/stream-uptime-trac
 import { StringCaseCodeTool } from '@/components/instant/string-case-code-tool'
 import { StringEscaperTool } from '@/components/instant/string-escaper-tool'
 import { StudyBreakSchedulerTool } from '@/components/instant/study-break-scheduler-tool'
+import { StudyNotesCompressorTool } from '@/components/instant/study-notes-compressor-tool'
 import { StudyTimerTool } from '@/components/instant/study-timer-tool'
 import { SubnetCalculatorTool } from '@/components/instant/subnet-calculator-tool'
 import { SubsStatsTool } from '@/components/instant/subs-stats-tool'
@@ -1153,6 +1154,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'string-case-code': StringCaseCodeTool,
   'string-escaper': StringEscaperTool,
   'study-break-scheduler': StudyBreakSchedulerTool,
+  'study-notes-compressor': StudyNotesCompressorTool,
   'study-timer': StudyTimerTool,
   'subnet-calculator': SubnetCalculatorTool,
   'subs-stats': SubsStatsTool,
