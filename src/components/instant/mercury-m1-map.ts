@@ -31,6 +31,7 @@ import { ColumnMergerTool } from '@/components/instant/column-merger-tool'
 import { CompoundInterestTool } from '@/components/instant/compound-interest-tool'
 import { ConcreteCalcTool } from '@/components/instant/concrete-calc-tool'
 import { ConicGradientMakerTool } from '@/components/instant/conic-gradient-maker-tool'
+import { ContactSheetMakerTool } from '@/components/instant/contact-sheet-maker-tool'
 import { CountdownCalcTool } from '@/components/instant/countdown-calc-tool'
 import { CropImageTool } from '@/components/instant/crop-image-tool'
 import { CropSafeZonesTool } from '@/components/instant/crop-safe-zones-tool'
@@ -410,6 +411,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'compound-interest': CompoundInterestTool,
   'concrete-calc': ConcreteCalcTool,
   'conic-gradient-maker': ConicGradientMakerTool,
+  'contact-sheet-maker': ContactSheetMakerTool,
   'countdown-calc': CountdownCalcTool,
   'crop-image': CropImageTool,
   'crop-safe-zones': CropSafeZonesTool,
