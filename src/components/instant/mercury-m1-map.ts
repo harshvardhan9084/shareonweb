@@ -1028,6 +1028,7 @@ import { TabSpaceConvertTool } from '@/components/instant/tab-space-convert-tool
 import { TableMarkdownTool } from '@/components/instant/table-markdown-tool'
 import { TableStyleThemerTool } from '@/components/instant/table-style-themer-tool'
 import { TableTurnoverSimulatorTool } from '@/components/instant/table-turnover-simulator-tool'
+import { TableWaitTimeEstimatorTool } from '@/components/instant/table-wait-time-estimator-tool'
 import { TabletopCampaignTrackerTool } from '@/components/instant/tabletop-campaign-tracker-tool'
 import { TailwindPaletteGenTool } from '@/components/instant/tailwind-palette-gen-tool'
 import { TailwindShorthandTool } from '@/components/instant/tailwind-shorthand-tool'
@@ -2228,6 +2229,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'table-markdown': TableMarkdownTool,
   'table-style-themer': TableStyleThemerTool,
   'table-turnover-simulator': TableTurnoverSimulatorTool,
+  'table-wait-time-estimator': TableWaitTimeEstimatorTool,
   'tabletop-campaign-tracker': TabletopCampaignTrackerTool,
   'tailwind-palette-gen': TailwindPaletteGenTool,
   'tailwind-shorthand': TailwindShorthandTool,
