@@ -922,6 +922,7 @@ import { WavJoinerTool } from '@/components/instant/wav-joiner-tool'
 import { WavNormalizeTool } from '@/components/instant/wav-normalize-tool'
 import { WaveBgGenTool } from '@/components/instant/wave-bg-gen-tool'
 import { WaveformViewTool } from '@/components/instant/waveform-view-tool'
+import { WebArchiveToMarkdownTool } from '@/components/instant/web-archive-to-markdown-tool'
 import { WebpConverterTool } from '@/components/instant/webp-converter-tool'
 import { WeekNumberTool } from '@/components/instant/week-number-tool'
 import { WhiteNoiseTool } from '@/components/instant/white-noise-tool'
@@ -1865,6 +1866,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'wav-normalize': WavNormalizeTool,
   'wave-bg-gen': WaveBgGenTool,
   'waveform-view': WaveformViewTool,
+  'web-archive-to-markdown': WebArchiveToMarkdownTool,
   'webp-converter': WebpConverterTool,
   'week-number': WeekNumberTool,
   'white-noise': WhiteNoiseTool,
