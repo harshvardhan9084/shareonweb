@@ -725,6 +725,7 @@ import { TransparentPngMakerTool } from '@/components/instant/transparent-png-ma
 import { TravelChecklistTool } from '@/components/instant/travel-checklist-tool'
 import { TravelExpenseReceiptToastTool } from '@/components/instant/travel-expense-receipt-toast-tool'
 import { TravelRouteGradientTool } from '@/components/instant/travel-route-gradient-tool'
+import { TravelVlogChaptererTool } from '@/components/instant/travel-vlog-chapterer-tool'
 import { TsvConverterTool } from '@/components/instant/tsv-converter-tool'
 import { TuningForkTool } from '@/components/instant/tuning-fork-tool'
 import { TurnTrackerWheelTool } from '@/components/instant/turn-tracker-wheel-tool'
@@ -1524,6 +1525,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'travel-checklist': TravelChecklistTool,
   'travel-expense-receipt-toast': TravelExpenseReceiptToastTool,
   'travel-route-gradient': TravelRouteGradientTool,
+  'travel-vlog-chapterer': TravelVlogChaptererTool,
   'tsv-converter': TsvConverterTool,
   'tuning-fork': TuningForkTool,
   'turn-tracker-wheel': TurnTrackerWheelTool,
