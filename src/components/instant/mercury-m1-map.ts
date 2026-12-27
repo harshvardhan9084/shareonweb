@@ -151,6 +151,7 @@ import { ConicGradientMakerTool } from '@/components/instant/conic-gradient-make
 import { ConsoleLogCleanerTool } from '@/components/instant/console-log-cleaner-tool'
 import { ContactSheetMakerTool } from '@/components/instant/contact-sheet-maker-tool'
 import { ContractRateScalerTool } from '@/components/instant/contract-rate-scaler-tool'
+import { ContractRenewalScoreTool } from '@/components/instant/contract-renewal-score-tool'
 import { ConventionalCommitTool } from '@/components/instant/conventional-commit-tool'
 import { CosmeticExpiryDecoderTool } from '@/components/instant/cosmetic-expiry-decoder-tool'
 import { CountdownCalcTool } from '@/components/instant/countdown-calc-tool'
@@ -1001,6 +1002,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'console-log-cleaner': ConsoleLogCleanerTool,
   'contact-sheet-maker': ContactSheetMakerTool,
   'contract-rate-scaler': ContractRateScalerTool,
+  'contract-renewal-score': ContractRenewalScoreTool,
   'conventional-commit': ConventionalCommitTool,
   'cosmetic-expiry-decoder': CosmeticExpiryDecoderTool,
   'countdown-calc': CountdownCalcTool,
