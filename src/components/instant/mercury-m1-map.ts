@@ -214,6 +214,7 @@ import { ImageTiltShiftTool } from '@/components/instant/image-tilt-shift-tool'
 import { ImageToIcoTool } from '@/components/instant/image-to-ico-tool'
 import { ImageVignetteTool } from '@/components/instant/image-vignette-tool'
 import { ImageWatermarkTool } from '@/components/instant/image-watermark-tool'
+import { IncomeIrregularBucketTool } from '@/components/instant/income-irregular-bucket-tool'
 import { InflationCalcTool } from '@/components/instant/inflation-calc-tool'
 import { IniParserTool } from '@/components/instant/ini-parser-tool'
 import { IntervalTrainerTool } from '@/components/instant/interval-trainer-tool'
@@ -734,6 +735,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-to-ico': ImageToIcoTool,
   'image-vignette': ImageVignetteTool,
   'image-watermark': ImageWatermarkTool,
+  'income-irregular-bucket': IncomeIrregularBucketTool,
   'inflation-calc': InflationCalcTool,
   'ini-parser': IniParserTool,
   'interval-trainer': IntervalTrainerTool,
