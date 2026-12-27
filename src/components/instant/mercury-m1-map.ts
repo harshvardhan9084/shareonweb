@@ -300,6 +300,7 @@ import { EmbroideryStitchCountTool } from '@/components/instant/embroidery-stitc
 import { EmiCalcTool } from '@/components/instant/emi-calc-tool'
 import { EncodingFixerTool } from '@/components/instant/encoding-fixer-tool'
 import { EnergyCostTool } from '@/components/instant/energy-cost-tool'
+import { EngineKnockDetectionTool } from '@/components/instant/engine-knock-detection-tool'
 import { EnvFileEditorTool } from '@/components/instant/env-file-editor-tool'
 import { EnvelopeBudgetTool } from '@/components/instant/envelope-budget-tool'
 import { EventBannerGeneratorTool } from '@/components/instant/event-banner-generator-tool'
@@ -1492,6 +1493,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'emi-calc': EmiCalcTool,
   'encoding-fixer': EncodingFixerTool,
   'energy-cost': EnergyCostTool,
+  'engine-knock-detection': EngineKnockDetectionTool,
   'env-file-editor': EnvFileEditorTool,
   'envelope-budget': EnvelopeBudgetTool,
   'event-banner-generator': EventBannerGeneratorTool,
