@@ -154,6 +154,7 @@ import { FileHexViewerTool } from '@/components/instant/file-hex-viewer-tool'
 import { FileSizeEstimateTool } from '@/components/instant/file-size-estimate-tool'
 import { FilterTrackerTool } from '@/components/instant/filter-tracker-tool'
 import { FindReplaceTool } from '@/components/instant/find-replace-tool'
+import { FirstAidSaKitTool } from '@/components/instant/first-aid-sa-kit-tool'
 import { FixedWidthToCsvTool } from '@/components/instant/fixed-width-to-csv-tool'
 import { FlashcardOptimizerTool } from '@/components/instant/flashcard-optimizer-tool'
 import { FlashcardsMakerTool } from '@/components/instant/flashcards-maker-tool'
@@ -716,6 +717,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'file-size-estimate': FileSizeEstimateTool,
   'filter-tracker': FilterTrackerTool,
   'find-replace': FindReplaceTool,
+  'first-aid-sa-kit': FirstAidSaKitTool,
   'fixed-width-to-csv': FixedWidthToCsvTool,
   'flashcard-optimizer': FlashcardOptimizerTool,
   'flashcards-maker': FlashcardsMakerTool,
