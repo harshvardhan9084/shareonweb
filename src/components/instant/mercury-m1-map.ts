@@ -129,6 +129,7 @@ import { ConcreteCalcTool } from '@/components/instant/concrete-calc-tool'
 import { ConicGradientMakerTool } from '@/components/instant/conic-gradient-maker-tool'
 import { ConsoleLogCleanerTool } from '@/components/instant/console-log-cleaner-tool'
 import { ContactSheetMakerTool } from '@/components/instant/contact-sheet-maker-tool'
+import { ContractRateScalerTool } from '@/components/instant/contract-rate-scaler-tool'
 import { ConventionalCommitTool } from '@/components/instant/conventional-commit-tool'
 import { CosmeticExpiryDecoderTool } from '@/components/instant/cosmetic-expiry-decoder-tool'
 import { CountdownCalcTool } from '@/components/instant/countdown-calc-tool'
@@ -836,6 +837,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'conic-gradient-maker': ConicGradientMakerTool,
   'console-log-cleaner': ConsoleLogCleanerTool,
   'contact-sheet-maker': ContactSheetMakerTool,
+  'contract-rate-scaler': ContractRateScalerTool,
   'conventional-commit': ConventionalCommitTool,
   'cosmetic-expiry-decoder': CosmeticExpiryDecoderTool,
   'countdown-calc': CountdownCalcTool,
