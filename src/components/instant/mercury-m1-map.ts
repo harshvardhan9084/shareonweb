@@ -783,6 +783,7 @@ import { ProformaMakerTool } from '@/components/instant/proforma-maker-tool'
 import { ProjectEstimateTool } from '@/components/instant/project-estimate-tool'
 import { ProjectQuoteBuilderTool } from '@/components/instant/project-quote-builder-tool'
 import { ProjectorThrowTool } from '@/components/instant/projector-throw-tool'
+import { PropertyHandoverCheckTool } from '@/components/instant/property-handover-check-tool'
 import { PropertyTaxProrationCalcTool } from '@/components/instant/property-tax-proration-calc-tool'
 import { PuzzleChessPuzzleRankerTool } from '@/components/instant/puzzle-chess-puzzle-ranker-tool'
 import { PuzzleCrosswordGridTool } from '@/components/instant/puzzle-crossword-grid-tool'
@@ -1935,6 +1936,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'project-estimate': ProjectEstimateTool,
   'project-quote-builder': ProjectQuoteBuilderTool,
   'projector-throw': ProjectorThrowTool,
+  'property-handover-check': PropertyHandoverCheckTool,
   'property-tax-proration-calc': PropertyTaxProrationCalcTool,
   'puzzle-chess-puzzle-ranker': PuzzleChessPuzzleRankerTool,
   'puzzle-crossword-grid': PuzzleCrosswordGridTool,
