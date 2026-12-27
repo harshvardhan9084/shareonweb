@@ -116,6 +116,7 @@ import { FencingCostTool } from '@/components/instant/fencing-cost-tool'
 import { FileEntropyViewTool } from '@/components/instant/file-entropy-view-tool'
 import { FileHexViewerTool } from '@/components/instant/file-hex-viewer-tool'
 import { FileSizeEstimateTool } from '@/components/instant/file-size-estimate-tool'
+import { FilterTrackerTool } from '@/components/instant/filter-tracker-tool'
 import { FindReplaceTool } from '@/components/instant/find-replace-tool'
 import { FixedWidthToCsvTool } from '@/components/instant/fixed-width-to-csv-tool'
 import { FlashcardsMakerTool } from '@/components/instant/flashcards-maker-tool'
@@ -587,6 +588,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'file-entropy-view': FileEntropyViewTool,
   'file-hex-viewer': FileHexViewerTool,
   'file-size-estimate': FileSizeEstimateTool,
+  'filter-tracker': FilterTrackerTool,
   'find-replace': FindReplaceTool,
   'fixed-width-to-csv': FixedWidthToCsvTool,
   'flashcards-maker': FlashcardsMakerTool,
