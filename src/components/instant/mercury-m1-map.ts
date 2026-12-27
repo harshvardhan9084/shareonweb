@@ -51,6 +51,7 @@ import { CsvViewerTool } from '@/components/instant/csv-viewer-tool'
 import { DataAnonymizerTool } from '@/components/instant/data-anonymizer-tool'
 import { DataTransferTimeTool } from '@/components/instant/data-transfer-time-tool'
 import { DateAddTool } from '@/components/instant/date-add-tool'
+import { DateToTimestampTool } from '@/components/instant/date-to-timestamp-tool'
 import { DecibelMeterTool } from '@/components/instant/decibel-meter-tool'
 import { DelayTimeCalcTool } from '@/components/instant/delay-time-calc-tool'
 import { DeliveryNoteTool } from '@/components/instant/delivery-note-tool'
@@ -472,6 +473,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'data-anonymizer': DataAnonymizerTool,
   'data-transfer-time': DataTransferTimeTool,
   'date-add': DateAddTool,
+  'date-to-timestamp': DateToTimestampTool,
   'decibel-meter': DecibelMeterTool,
   'delay-time-calc': DelayTimeCalcTool,
   'delivery-note': DeliveryNoteTool,
