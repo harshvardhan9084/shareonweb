@@ -523,6 +523,7 @@ import { StreamSceneTransitionGeneratorTool } from '@/components/instant/stream-
 import { StreamUptimeTrackerTool } from '@/components/instant/stream-uptime-tracker-tool'
 import { StringCaseCodeTool } from '@/components/instant/string-case-code-tool'
 import { StringEscaperTool } from '@/components/instant/string-escaper-tool'
+import { StudentProgressViewerTool } from '@/components/instant/student-progress-viewer-tool'
 import { StudyBreakSchedulerTool } from '@/components/instant/study-break-scheduler-tool'
 import { StudyNotesCompressorTool } from '@/components/instant/study-notes-compressor-tool'
 import { StudyTimerTool } from '@/components/instant/study-timer-tool'
@@ -1169,6 +1170,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'stream-uptime-tracker': StreamUptimeTrackerTool,
   'string-case-code': StringCaseCodeTool,
   'string-escaper': StringEscaperTool,
+  'student-progress-viewer': StudentProgressViewerTool,
   'study-break-scheduler': StudyBreakSchedulerTool,
   'study-notes-compressor': StudyNotesCompressorTool,
   'study-timer': StudyTimerTool,
