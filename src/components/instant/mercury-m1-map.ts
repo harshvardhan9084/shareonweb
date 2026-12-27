@@ -182,6 +182,7 @@ import { GradientImageMakerTool } from '@/components/instant/gradient-image-make
 import { GrayscaleConvertTool } from '@/components/instant/grayscale-convert-tool'
 import { GreenhouseTempVentilatorTool } from '@/components/instant/greenhouse-temp-ventilator-tool'
 import { GroceryListTool } from '@/components/instant/grocery-list-tool'
+import { Gs1SsccValidatorTool } from '@/components/instant/gs1-sscc-validator-tool'
 import { GuitarTunerTool } from '@/components/instant/guitar-tuner-tool'
 import { HarvestLossCalculatorTool } from '@/components/instant/harvest-loss-calculator-tool'
 import { HashIdentifierTool } from '@/components/instant/hash-identifier-tool'
@@ -748,6 +749,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'grayscale-convert': GrayscaleConvertTool,
   'greenhouse-temp-ventilator': GreenhouseTempVentilatorTool,
   'grocery-list': GroceryListTool,
+  'gs1-sscc-validator': Gs1SsccValidatorTool,
   'guitar-tuner': GuitarTunerTool,
   'harvest-loss-calculator': HarvestLossCalculatorTool,
   'hash-identifier': HashIdentifierTool,
