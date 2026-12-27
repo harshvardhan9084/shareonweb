@@ -81,6 +81,7 @@ import { BoardGameBoxArtRemixTool } from '@/components/instant/board-game-box-ar
 import { BoardGameEventBudgeterTool } from '@/components/instant/board-game-event-budgeter-tool'
 import { BoardGameExpansionRoiTool } from '@/components/instant/board-game-expansion-roi-tool'
 import { BoardGameIconScavengerTool } from '@/components/instant/board-game-icon-scavenger-tool'
+import { BoardGameInsertCutlistTool } from '@/components/instant/board-game-insert-cutlist-tool'
 import { BoardGameInsertMeasureTool } from '@/components/instant/board-game-insert-measure-tool'
 import { BoardGameMaintenanceSchedulerTool } from '@/components/instant/board-game-maintenance-scheduler-tool'
 import { BoardGameMapZoomTool } from '@/components/instant/board-game-map-zoom-tool'
@@ -1320,6 +1321,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'board-game-event-budgeter': BoardGameEventBudgeterTool,
   'board-game-expansion-roi': BoardGameExpansionRoiTool,
   'board-game-icon-scavenger': BoardGameIconScavengerTool,
+  'board-game-insert-cutlist': BoardGameInsertCutlistTool,
   'board-game-insert-measure': BoardGameInsertMeasureTool,
   'board-game-maintenance-scheduler': BoardGameMaintenanceSchedulerTool,
   'board-game-map-zoom': BoardGameMapZoomTool,
