@@ -835,6 +835,7 @@ import { SleepTrainScheduleBuilderTool } from '@/components/instant/sleep-train-
 import { SlowMotionRetimerTool } from '@/components/instant/slow-motion-retimer-tool'
 import { SlugifyTool } from '@/components/instant/slugify-tool'
 import { SmartQuotesConvertTool } from '@/components/instant/smart-quotes-convert-tool'
+import { SmdCodeDatabaseTool } from '@/components/instant/smd-code-database-tool'
 import { SocialCardTemplateTool } from '@/components/instant/social-card-template-tool'
 import { SoilAmendmentRatioMixerTool } from '@/components/instant/soil-amendment-ratio-mixer-tool'
 import { SousVideTempGuideTool } from '@/components/instant/sous-vide-temp-guide-tool'
@@ -1887,6 +1888,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'slow-motion-retimer': SlowMotionRetimerTool,
   'slugify': SlugifyTool,
   'smart-quotes-convert': SmartQuotesConvertTool,
+  'smd-code-database': SmdCodeDatabaseTool,
   'social-card-template': SocialCardTemplateTool,
   'soil-amendment-ratio-mixer': SoilAmendmentRatioMixerTool,
   'sous-vide-temp-guide': SousVideTempGuideTool,
