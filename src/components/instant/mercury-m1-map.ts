@@ -46,6 +46,7 @@ import { CaesarCipherTool } from '@/components/instant/caesar-cipher-tool'
 import { CaffeineHalfLifeTool } from '@/components/instant/caffeine-half-life-tool'
 import { CamelCaseConvertTool } from '@/components/instant/camel-case-convert-tool'
 import { CampMenuPlannerTool } from '@/components/instant/camp-menu-planner-tool'
+import { CampStoveBudgetTool } from '@/components/instant/camp-stove-budget-tool'
 import { CampsiteOccupancyTool } from '@/components/instant/campsite-occupancy-tool'
 import { CapacitorChargeDischargePlotTool } from '@/components/instant/capacitor-charge-discharge-plot-tool'
 import { CapacitorMarkingDecoderTool } from '@/components/instant/capacitor-marking-decoder-tool'
@@ -607,6 +608,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'caffeine-half-life': CaffeineHalfLifeTool,
   'camel-case-convert': CamelCaseConvertTool,
   'camp-menu-planner': CampMenuPlannerTool,
+  'camp-stove-budget': CampStoveBudgetTool,
   'campsite-occupancy': CampsiteOccupancyTool,
   'capacitor-charge-discharge-plot': CapacitorChargeDischargePlotTool,
   'capacitor-marking-decoder': CapacitorMarkingDecoderTool,
