@@ -168,6 +168,7 @@ import { CsvToMarkdownTool } from '@/components/instant/csv-to-markdown-tool'
 import { CsvToSqlTool } from '@/components/instant/csv-to-sql-tool'
 import { CsvViewerTool } from '@/components/instant/csv-viewer-tool'
 import { CurrencyTripWalletTool } from '@/components/instant/currency-trip-wallet-tool'
+import { DartTransferPlotterTool } from '@/components/instant/dart-transfer-plotter-tool'
 import { DataAnonymizerTool } from '@/components/instant/data-anonymizer-tool'
 import { DataTransferTimeTool } from '@/components/instant/data-transfer-time-tool'
 import { DateAddTool } from '@/components/instant/date-add-tool'
@@ -991,6 +992,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'csv-to-sql': CsvToSqlTool,
   'csv-viewer': CsvViewerTool,
   'currency-trip-wallet': CurrencyTripWalletTool,
+  'dart-transfer-plotter': DartTransferPlotterTool,
   'data-anonymizer': DataAnonymizerTool,
   'data-transfer-time': DataTransferTimeTool,
   'date-add': DateAddTool,
