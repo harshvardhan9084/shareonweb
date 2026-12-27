@@ -225,6 +225,7 @@ import { DurationFormatterTool } from '@/components/instant/duration-formatter-t
 import { DynamicPricingUiTool } from '@/components/instant/dynamic-pricing-ui-tool'
 import { Ean13GeneratorTool } from '@/components/instant/ean-13-generator-tool'
 import { EanCheckTool } from '@/components/instant/ean-check-tool'
+import { EanJanUpcCheckDigitCalcTool } from '@/components/instant/ean-jan-upc-check-digit-calc-tool'
 import { EisenhowerSorterTool } from '@/components/instant/eisenhower-sorter-tool'
 import { EmSizePxConvertTool } from '@/components/instant/em-size-px-convert-tool'
 import { EmailExtractorTool } from '@/components/instant/email-extractor-tool'
@@ -1174,6 +1175,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'dynamic-pricing-ui': DynamicPricingUiTool,
   'ean-13-generator': Ean13GeneratorTool,
   'ean-check': EanCheckTool,
+  'ean-jan-upc-check-digit-calc': EanJanUpcCheckDigitCalcTool,
   'eisenhower-sorter': EisenhowerSorterTool,
   'em-size-px-convert': EmSizePxConvertTool,
   'email-extractor': EmailExtractorTool,
