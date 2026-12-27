@@ -1147,6 +1147,7 @@ import { WhitespaceNormalizerTool } from '@/components/instant/whitespace-normal
 import { WifiCardTool } from '@/components/instant/wifi-card-tool'
 import { WifiPassphraseAnalyzerTool } from '@/components/instant/wifi-passphrase-analyzer-tool'
 import { WireframeBrowserChromeTool } from '@/components/instant/wireframe-browser-chrome-tool'
+import { WoodMakerMetricDowelCalcTool } from '@/components/instant/wood-maker-metric-dowel-calc-tool'
 import { WordCounterTool } from '@/components/instant/word-counter-tool'
 import { WordcloudPhraseExtractorTool } from '@/components/instant/wordcloud-phrase-extractor-tool'
 import { WordsToNumberTool } from '@/components/instant/words-to-number-tool'
@@ -2310,6 +2311,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'wifi-card': WifiCardTool,
   'wifi-passphrase-analyzer': WifiPassphraseAnalyzerTool,
   'wireframe-browser-chrome': WireframeBrowserChromeTool,
+  'wood-maker-metric-dowel-calc': WoodMakerMetricDowelCalcTool,
   'word-counter': WordCounterTool,
   'wordcloud-phrase-extractor': WordcloudPhraseExtractorTool,
   'words-to-number': WordsToNumberTool,
