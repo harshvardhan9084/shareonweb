@@ -858,6 +858,7 @@ import { SepiaFilterTool } from '@/components/instant/sepia-filter-tool'
 import { SergerThreadTensionViewerTool } from '@/components/instant/serger-thread-tension-viewer-tool'
 import { SermonTimerTool } from '@/components/instant/sermon-timer-tool'
 import { SermonVerseSplitterTool } from '@/components/instant/sermon-verse-splitter-tool'
+import { ServiceScriptCueSheetTool } from '@/components/instant/service-script-cue-sheet-tool'
 import { ServiceStationRotationTool } from '@/components/instant/service-station-rotation-tool'
 import { SewOrderQuoteBuilderTool } from '@/components/instant/sew-order-quote-builder-tool'
 import { SewingVideoTutorialCaptionsTool } from '@/components/instant/sewing-video-tutorial-captions-tool'
@@ -1975,6 +1976,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'serger-thread-tension-viewer': SergerThreadTensionViewerTool,
   'sermon-timer': SermonTimerTool,
   'sermon-verse-splitter': SermonVerseSplitterTool,
+  'service-script-cue-sheet': ServiceScriptCueSheetTool,
   'service-station-rotation': ServiceStationRotationTool,
   'sew-order-quote-builder': SewOrderQuoteBuilderTool,
   'sewing-video-tutorial-captions': SewingVideoTutorialCaptionsTool,
