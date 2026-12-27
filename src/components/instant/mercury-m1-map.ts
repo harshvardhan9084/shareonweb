@@ -283,6 +283,7 @@ import { DeveloperCronJobValidatorTool } from '@/components/instant/developer-cr
 import { DeveloperSpdxLicenseResolverTool } from '@/components/instant/developer-spdx-license-resolver-tool'
 import { DeviceMockupFrameTool } from '@/components/instant/device-mockup-frame-tool'
 import { DiaperBudgetCalculatorTool } from '@/components/instant/diaper-budget-calculator-tool'
+import { DiceBalanceTestLogTool } from '@/components/instant/dice-balance-test-log-tool'
 import { DiceOddsSimulatorTool } from '@/components/instant/dice-odds-simulator-tool'
 import { DicePipsOcrViewerTool } from '@/components/instant/dice-pips-ocr-viewer-tool'
 import { DiceProbabilityTool } from '@/components/instant/dice-probability-tool'
@@ -1521,6 +1522,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'developer-spdx-license-resolver': DeveloperSpdxLicenseResolverTool,
   'device-mockup-frame': DeviceMockupFrameTool,
   'diaper-budget-calculator': DiaperBudgetCalculatorTool,
+  'dice-balance-test-log': DiceBalanceTestLogTool,
   'dice-odds-simulator': DiceOddsSimulatorTool,
   'dice-pips-ocr-viewer': DicePipsOcrViewerTool,
   'dice-probability': DiceProbabilityTool,
