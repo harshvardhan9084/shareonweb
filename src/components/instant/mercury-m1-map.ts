@@ -69,6 +69,7 @@ import { CoverLetterBuilderTool } from '@/components/instant/cover-letter-builde
 import { Crc32CalcTool } from '@/components/instant/crc32-calc-tool'
 import { CropImageTool } from '@/components/instant/crop-image-tool'
 import { CropSafeZonesTool } from '@/components/instant/crop-safe-zones-tool'
+import { CropYieldEstimatorTool } from '@/components/instant/crop-yield-estimator-tool'
 import { CspBuilderTool } from '@/components/instant/csp-builder-tool'
 import { CssMinifierTool } from '@/components/instant/css-minifier-tool'
 import { CsvCleanerTool } from '@/components/instant/csv-cleaner-tool'
@@ -560,6 +561,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'crc32-calc': Crc32CalcTool,
   'crop-image': CropImageTool,
   'crop-safe-zones': CropSafeZonesTool,
+  'crop-yield-estimator': CropYieldEstimatorTool,
   'csp-builder': CspBuilderTool,
   'css-minifier': CssMinifierTool,
   'csv-cleaner': CsvCleanerTool,
