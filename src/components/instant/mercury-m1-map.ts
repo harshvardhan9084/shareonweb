@@ -687,6 +687,7 @@ import { StreamBrbTimerCardTool } from '@/components/instant/stream-brb-timer-ca
 import { StreamCallFaderTool } from '@/components/instant/stream-call-fader-tool'
 import { StreamChatWordCloudTool } from '@/components/instant/stream-chat-word-cloud-tool'
 import { StreamCommandCheatSheetTool } from '@/components/instant/stream-command-cheat-sheet-tool'
+import { StreamDuckingMixerTool } from '@/components/instant/stream-ducking-mixer-tool'
 import { StreamGoalProgressCardTool } from '@/components/instant/stream-goal-progress-card-tool'
 import { StreamMultiOutputDashboardTool } from '@/components/instant/stream-multi-output-dashboard-tool'
 import { StreamOverlayWidgetBuilderTool } from '@/components/instant/stream-overlay-widget-builder-tool'
@@ -1526,6 +1527,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'stream-call-fader': StreamCallFaderTool,
   'stream-chat-word-cloud': StreamChatWordCloudTool,
   'stream-command-cheat-sheet': StreamCommandCheatSheetTool,
+  'stream-ducking-mixer': StreamDuckingMixerTool,
   'stream-goal-progress-card': StreamGoalProgressCardTool,
   'stream-multi-output-dashboard': StreamMultiOutputDashboardTool,
   'stream-overlay-widget-builder': StreamOverlayWidgetBuilderTool,
