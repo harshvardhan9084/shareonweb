@@ -171,6 +171,7 @@ import { CookingBakerPercentageTool } from '@/components/instant/cooking-baker-p
 import { CosmeticExpiryDecoderTool } from '@/components/instant/cosmetic-expiry-decoder-tool'
 import { CountdownCalcTool } from '@/components/instant/countdown-calc-tool'
 import { CoverLetterBuilderTool } from '@/components/instant/cover-letter-builder-tool'
+import { CrankAngleTimingCalcTool } from '@/components/instant/crank-angle-timing-calc-tool'
 import { Crc32CalcTool } from '@/components/instant/crc32-calc-tool'
 import { CropImageTool } from '@/components/instant/crop-image-tool'
 import { CropRotationPlannerTool } from '@/components/instant/crop-rotation-planner-tool'
@@ -1149,6 +1150,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'cosmetic-expiry-decoder': CosmeticExpiryDecoderTool,
   'countdown-calc': CountdownCalcTool,
   'cover-letter-builder': CoverLetterBuilderTool,
+  'crank-angle-timing-calc': CrankAngleTimingCalcTool,
   'crc32-calc': Crc32CalcTool,
   'crop-image': CropImageTool,
   'crop-rotation-planner': CropRotationPlannerTool,
