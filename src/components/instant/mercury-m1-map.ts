@@ -317,6 +317,7 @@ import { HexToRgbTool } from '@/components/instant/hex-to-rgb-tool'
 import { HikeSunsetPlannerTool } from '@/components/instant/hike-sunset-planner-tool'
 import { HistogramViewerTool } from '@/components/instant/histogram-viewer-tool'
 import { HmacGeneratorTool } from '@/components/instant/hmac-generator-tool'
+import { HomeBinderIndexTool } from '@/components/instant/home-binder-index-tool'
 import { HomeMaintenanceTool } from '@/components/instant/home-maintenance-tool'
 import { HomeworkTrackerTool } from '@/components/instant/homework-tracker-tool'
 import { HtmlEscapeTool } from '@/components/instant/html-escape-tool'
@@ -1164,6 +1165,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'hike-sunset-planner': HikeSunsetPlannerTool,
   'histogram-viewer': HistogramViewerTool,
   'hmac-generator': HmacGeneratorTool,
+  'home-binder-index': HomeBinderIndexTool,
   'home-maintenance': HomeMaintenanceTool,
   'homework-tracker': HomeworkTrackerTool,
   'html-escape': HtmlEscapeTool,
