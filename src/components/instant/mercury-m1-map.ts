@@ -704,6 +704,7 @@ import { SmartQuotesConvertTool } from '@/components/instant/smart-quotes-conver
 import { SocialCardTemplateTool } from '@/components/instant/social-card-template-tool'
 import { SoilAmendmentRatioMixerTool } from '@/components/instant/soil-amendment-ratio-mixer-tool'
 import { SousVideTempGuideTool } from '@/components/instant/sous-vide-temp-guide-tool'
+import { SpacedRepetitionSchedulerTool } from '@/components/instant/spaced-repetition-scheduler-tool'
 import { SpacingLayoutComposerTool } from '@/components/instant/spacing-layout-composer-tool'
 import { SpacingScaleGenTool } from '@/components/instant/spacing-scale-gen-tool'
 import { SpectrogramViewTool } from '@/components/instant/spectrogram-view-tool'
@@ -1598,6 +1599,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'social-card-template': SocialCardTemplateTool,
   'soil-amendment-ratio-mixer': SoilAmendmentRatioMixerTool,
   'sous-vide-temp-guide': SousVideTempGuideTool,
+  'spaced-repetition-scheduler': SpacedRepetitionSchedulerTool,
   'spacing-layout-composer': SpacingLayoutComposerTool,
   'spacing-scale-gen': SpacingScaleGenTool,
   'spectrogram-view': SpectrogramViewTool,
