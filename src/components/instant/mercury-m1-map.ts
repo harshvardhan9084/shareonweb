@@ -528,6 +528,7 @@ import { RegexTesterTool } from '@/components/instant/regex-tester-tool'
 import { ReimbursementSplitterTool } from '@/components/instant/reimbursement-splitter-tool'
 import { RemPxConvertTool } from '@/components/instant/rem-px-convert-tool'
 import { RentEscrowCalculatorTool } from '@/components/instant/rent-escrow-calculator-tool'
+import { RentIncreaseNoticeGeneratorTool } from '@/components/instant/rent-increase-notice-generator-tool'
 import { ResistorColorTool } from '@/components/instant/resistor-color-tool'
 import { ResistorSeriesParallelCombinerTool } from '@/components/instant/resistor-series-parallel-combiner-tool'
 import { ResizeImageTool } from '@/components/instant/resize-image-tool'
@@ -1270,6 +1271,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'reimbursement-splitter': ReimbursementSplitterTool,
   'rem-px-convert': RemPxConvertTool,
   'rent-escrow-calculator': RentEscrowCalculatorTool,
+  'rent-increase-notice-generator': RentIncreaseNoticeGeneratorTool,
   'resistor-color': ResistorColorTool,
   'resistor-series-parallel-combiner': ResistorSeriesParallelCombinerTool,
   'resize-image': ResizeImageTool,
