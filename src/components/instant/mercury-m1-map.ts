@@ -44,6 +44,7 @@ import { CountdownCalcTool } from '@/components/instant/countdown-calc-tool'
 import { CropImageTool } from '@/components/instant/crop-image-tool'
 import { CropSafeZonesTool } from '@/components/instant/crop-safe-zones-tool'
 import { CspBuilderTool } from '@/components/instant/csp-builder-tool'
+import { CsvCleanerTool } from '@/components/instant/csv-cleaner-tool'
 import { CsvColumnStatsTool } from '@/components/instant/csv-column-stats-tool'
 import { CsvDedupeTool } from '@/components/instant/csv-dedupe-tool'
 import { CsvToMarkdownTool } from '@/components/instant/csv-to-markdown-tool'
@@ -466,6 +467,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'crop-image': CropImageTool,
   'crop-safe-zones': CropSafeZonesTool,
   'csp-builder': CspBuilderTool,
+  'csv-cleaner': CsvCleanerTool,
   'csv-column-stats': CsvColumnStatsTool,
   'csv-dedupe': CsvDedupeTool,
   'csv-to-markdown': CsvToMarkdownTool,
