@@ -42,6 +42,7 @@ import { CharCodeConvertTool } from '@/components/instant/char-code-convert-tool
 import { CharSwapperTool } from '@/components/instant/char-swapper-tool'
 import { CharsetCounterTool } from '@/components/instant/charset-counter-tool'
 import { CheckdigitCalculatorTool } from '@/components/instant/checkdigit-calculator-tool'
+import { ChecklistMakerTool } from '@/components/instant/checklist-maker-tool'
 import { ChoreChartTool } from '@/components/instant/chore-chart-tool'
 import { ChurnCalcTool } from '@/components/instant/churn-calc-tool'
 import { CleaningScheduleTool } from '@/components/instant/cleaning-schedule-tool'
@@ -507,6 +508,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'char-swapper': CharSwapperTool,
   'charset-counter': CharsetCounterTool,
   'checkdigit-calculator': CheckdigitCalculatorTool,
+  'checklist-maker': ChecklistMakerTool,
   'chore-chart': ChoreChartTool,
   'churn-calc': ChurnCalcTool,
   'cleaning-schedule': CleaningScheduleTool,
