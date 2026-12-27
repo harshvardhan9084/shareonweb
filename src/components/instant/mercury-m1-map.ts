@@ -20,6 +20,7 @@ import { AttendanceTrackerTool } from '@/components/instant/attendance-tracker-t
 import { AudioClipPacketBuilderTool } from '@/components/instant/audio-clip-packet-builder-tool'
 import { AudioSampleRateConvertTool } from '@/components/instant/audio-sample-rate-convert-tool'
 import { AudioTextureSynthTool } from '@/components/instant/audio-texture-synth-tool'
+import { BabysitterRateNegotiatorTool } from '@/components/instant/babysitter-rate-negotiator-tool'
 import { BandwidthConvertTool } from '@/components/instant/bandwidth-convert-tool'
 import { BarBackStockCheckTool } from '@/components/instant/bar-back-stock-check-tool'
 import { BarcodeGeneratorTool } from '@/components/instant/barcode-generator-tool'
@@ -850,6 +851,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'audio-clip-packet-builder': AudioClipPacketBuilderTool,
   'audio-sample-rate-convert': AudioSampleRateConvertTool,
   'audio-texture-synth': AudioTextureSynthTool,
+  'babysitter-rate-negotiator': BabysitterRateNegotiatorTool,
   'bandwidth-convert': BandwidthConvertTool,
   'bar-back-stock-check': BarBackStockCheckTool,
   'barcode-generator': BarcodeGeneratorTool,
