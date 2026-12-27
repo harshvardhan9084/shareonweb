@@ -314,6 +314,7 @@ import { KidsScreenTimeTool } from '@/components/instant/kids-screen-time-tool'
 import { LaundryDecoderTool } from '@/components/instant/laundry-decoder-tool'
 import { LeaveNoTraceScoreTool } from '@/components/instant/leave-no-trace-score-tool'
 import { LedCurrentLimitingCalculatorTool } from '@/components/instant/led-current-limiting-calculator-tool'
+import { LessonPlannerTool } from '@/components/instant/lesson-planner-tool'
 import { LetterFormatterTool } from '@/components/instant/letter-formatter-tool'
 import { LevenshteinDistanceTool } from '@/components/instant/levenshtein-distance-tool'
 import { LineEndingsConvertTool } from '@/components/instant/line-endings-convert-tool'
@@ -967,6 +968,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'laundry-decoder': LaundryDecoderTool,
   'leave-no-trace-score': LeaveNoTraceScoreTool,
   'led-current-limiting-calculator': LedCurrentLimitingCalculatorTool,
+  'lesson-planner': LessonPlannerTool,
   'letter-formatter': LetterFormatterTool,
   'levenshtein-distance': LevenshteinDistanceTool,
   'line-endings-convert': LineEndingsConvertTool,
