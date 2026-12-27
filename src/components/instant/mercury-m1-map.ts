@@ -1172,6 +1172,7 @@ import { VideoTitleThumbnailFitterTool } from '@/components/instant/video-title-
 import { VideoTransitionPreviewerTool } from '@/components/instant/video-transition-previewer-tool'
 import { VideoVhsChromaticAberrationTool } from '@/components/instant/video-vhs-chromatic-aberration-tool'
 import { VideoWebcamFlipPreviewTool } from '@/components/instant/video-webcam-flip-preview-tool'
+import { VideoYoutubeCardSplitterTool } from '@/components/instant/video-youtube-card-splitter-tool'
 import { VideoZoomPanToolTool } from '@/components/instant/video-zoom-pan-tool-tool'
 import { VigenereCipherTool } from '@/components/instant/vigenere-cipher-tool'
 import { VinylRecordSleeveSizeTool } from '@/components/instant/vinyl-record-sleeve-size-tool'
@@ -2395,6 +2396,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'video-transition-previewer': VideoTransitionPreviewerTool,
   'video-vhs-chromatic-aberration': VideoVhsChromaticAberrationTool,
   'video-webcam-flip-preview': VideoWebcamFlipPreviewTool,
+  'video-youtube-card-splitter': VideoYoutubeCardSplitterTool,
   'video-zoom-pan-tool': VideoZoomPanToolTool,
   'vigenere-cipher': VigenereCipherTool,
   'vinyl-record-sleeve-size': VinylRecordSleeveSizeTool,
