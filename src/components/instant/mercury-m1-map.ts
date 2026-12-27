@@ -786,6 +786,7 @@ import { ResumeBulletsTool } from '@/components/instant/resume-bullets-tool'
 import { RetainerRenewalDashboardTool } from '@/components/instant/retainer-renewal-dashboard-tool'
 import { RetroNotesTool } from '@/components/instant/retro-notes-tool'
 import { RevisionTimetablePlannerTool } from '@/components/instant/revision-timetable-planner-tool'
+import { RhythmSightReadingDrillTool } from '@/components/instant/rhythm-sight-reading-drill-tool'
 import { RiemannSumPlotterTool } from '@/components/instant/riemann-sum-plotter-tool'
 import { RingSizeConvertTool } from '@/components/instant/ring-size-convert-tool'
 import { RingtoneMakerTool } from '@/components/instant/ringtone-maker-tool'
@@ -1862,6 +1863,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'retainer-renewal-dashboard': RetainerRenewalDashboardTool,
   'retro-notes': RetroNotesTool,
   'revision-timetable-planner': RevisionTimetablePlannerTool,
+  'rhythm-sight-reading-drill': RhythmSightReadingDrillTool,
   'riemann-sum-plotter': RiemannSumPlotterTool,
   'ring-size-convert': RingSizeConvertTool,
   'ringtone-maker': RingtoneMakerTool,
