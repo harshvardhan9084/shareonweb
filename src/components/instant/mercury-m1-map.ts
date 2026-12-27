@@ -731,6 +731,7 @@ import { TransistorGainCalculatorTool } from '@/components/instant/transistor-ga
 import { TransparentPngMakerTool } from '@/components/instant/transparent-png-maker-tool'
 import { TravelChecklistTool } from '@/components/instant/travel-checklist-tool'
 import { TravelExpenseReceiptToastTool } from '@/components/instant/travel-expense-receipt-toast-tool'
+import { TravelInsuranceCompareTool } from '@/components/instant/travel-insurance-compare-tool'
 import { TravelRouteGradientTool } from '@/components/instant/travel-route-gradient-tool'
 import { TravelVlogChaptererTool } from '@/components/instant/travel-vlog-chapterer-tool'
 import { TsvConverterTool } from '@/components/instant/tsv-converter-tool'
@@ -1538,6 +1539,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'transparent-png-maker': TransparentPngMakerTool,
   'travel-checklist': TravelChecklistTool,
   'travel-expense-receipt-toast': TravelExpenseReceiptToastTool,
+  'travel-insurance-compare': TravelInsuranceCompareTool,
   'travel-route-gradient': TravelRouteGradientTool,
   'travel-vlog-chapterer': TravelVlogChaptererTool,
   'tsv-converter': TsvConverterTool,
