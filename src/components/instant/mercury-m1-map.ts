@@ -187,6 +187,7 @@ import { MorseAudioTool } from '@/components/instant/morse-audio-tool'
 import { MosaicPhotoGridTool } from '@/components/instant/mosaic-photo-grid-tool'
 import { NGramExtractTool } from '@/components/instant/n-gram-extract-tool'
 import { NeumorphismGenTool } from '@/components/instant/neumorphism-gen-tool'
+import { NginxLogParseTool } from '@/components/instant/nginx-log-parse-tool'
 import { NoiseCssGenTool } from '@/components/instant/noise-css-gen-tool'
 import { NoiseTextureMakerTool } from '@/components/instant/noise-texture-maker-tool'
 import { NoteFrequencyTool } from '@/components/instant/note-frequency-tool'
@@ -583,6 +584,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'mosaic-photo-grid': MosaicPhotoGridTool,
   'n-gram-extract': NGramExtractTool,
   'neumorphism-gen': NeumorphismGenTool,
+  'nginx-log-parse': NginxLogParseTool,
   'noise-css-gen': NoiseCssGenTool,
   'noise-texture-maker': NoiseTextureMakerTool,
   'note-frequency': NoteFrequencyTool,
