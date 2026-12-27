@@ -243,6 +243,7 @@ import { DeliveryRouteLogTool } from '@/components/instant/delivery-route-log-to
 import { DepositSplitPlannerTool } from '@/components/instant/deposit-split-planner-tool'
 import { DesignCardGridTilerTool } from '@/components/instant/design-card-grid-tiler-tool'
 import { DesignMotionPathBooleanTool } from '@/components/instant/design-motion-path-boolean-tool'
+import { DesignShapeMorphSimulatorTool } from '@/components/instant/design-shape-morph-simulator-tool'
 import { DesignSpotlightFocusFrameTool } from '@/components/instant/design-spotlight-focus-frame-tool'
 import { DeveloperCronJobValidatorTool } from '@/components/instant/developer-cron-job-validator-tool'
 import { DeveloperSpdxLicenseResolverTool } from '@/components/instant/developer-spdx-license-resolver-tool'
@@ -1387,6 +1388,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'deposit-split-planner': DepositSplitPlannerTool,
   'design-card-grid-tiler': DesignCardGridTilerTool,
   'design-motion-path-boolean': DesignMotionPathBooleanTool,
+  'design-shape-morph-simulator': DesignShapeMorphSimulatorTool,
   'design-spotlight-focus-frame': DesignSpotlightFocusFrameTool,
   'developer-cron-job-validator': DeveloperCronJobValidatorTool,
   'developer-spdx-license-resolver': DeveloperSpdxLicenseResolverTool,
