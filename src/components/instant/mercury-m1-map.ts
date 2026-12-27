@@ -290,6 +290,7 @@ import { GardenSunlightShadowMapperTool } from '@/components/instant/garden-sunl
 import { GardenTaskChecklistGeneratorTool } from '@/components/instant/garden-task-checklist-generator-tool'
 import { GeojsonViewTool } from '@/components/instant/geojson-view-tool'
 import { GiftTrackerTool } from '@/components/instant/gift-tracker-tool'
+import { GitBlameStatisticsTool } from '@/components/instant/git-blame-statistics-tool'
 import { GitignoreGeneratorTool } from '@/components/instant/gitignore-generator-tool'
 import { GlassmorphismGenTool } from '@/components/instant/glassmorphism-gen-tool'
 import { GoldenRatioCalcTool } from '@/components/instant/golden-ratio-calc-tool'
@@ -1160,6 +1161,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'garden-task-checklist-generator': GardenTaskChecklistGeneratorTool,
   'geojson-view': GeojsonViewTool,
   'gift-tracker': GiftTrackerTool,
+  'git-blame-statistics': GitBlameStatisticsTool,
   'gitignore-generator': GitignoreGeneratorTool,
   'glassmorphism-gen': GlassmorphismGenTool,
   'golden-ratio-calc': GoldenRatioCalcTool,
