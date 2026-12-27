@@ -37,6 +37,7 @@ import { AudioRadioVoiceProcessorTool } from '@/components/instant/audio-radio-v
 import { AudioReverbSimulatorTool } from '@/components/instant/audio-reverb-simulator-tool'
 import { AudioRoomSoundSimulatorTool } from '@/components/instant/audio-room-sound-simulator-tool'
 import { AudioSampleRateConvertTool } from '@/components/instant/audio-sample-rate-convert-tool'
+import { AudioSidechainHelperTool } from '@/components/instant/audio-sidechain-helper-tool'
 import { AudioTextureSynthTool } from '@/components/instant/audio-texture-synth-tool'
 import { AudioVinylRippleTransformTool } from '@/components/instant/audio-vinyl-ripple-transform-tool'
 import { AztecGeneratorTool } from '@/components/instant/aztec-generator-tool'
@@ -1258,6 +1259,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'audio-reverb-simulator': AudioReverbSimulatorTool,
   'audio-room-sound-simulator': AudioRoomSoundSimulatorTool,
   'audio-sample-rate-convert': AudioSampleRateConvertTool,
+  'audio-sidechain-helper': AudioSidechainHelperTool,
   'audio-texture-synth': AudioTextureSynthTool,
   'audio-vinyl-ripple-transform': AudioVinylRippleTransformTool,
   'aztec-generator': AztecGeneratorTool,
