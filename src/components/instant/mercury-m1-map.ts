@@ -41,6 +41,7 @@ import { ConicGradientMakerTool } from '@/components/instant/conic-gradient-make
 import { ConsoleLogCleanerTool } from '@/components/instant/console-log-cleaner-tool'
 import { ContactSheetMakerTool } from '@/components/instant/contact-sheet-maker-tool'
 import { CountdownCalcTool } from '@/components/instant/countdown-calc-tool'
+import { Crc32CalcTool } from '@/components/instant/crc32-calc-tool'
 import { CropImageTool } from '@/components/instant/crop-image-tool'
 import { CropSafeZonesTool } from '@/components/instant/crop-safe-zones-tool'
 import { CspBuilderTool } from '@/components/instant/csp-builder-tool'
@@ -464,6 +465,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'console-log-cleaner': ConsoleLogCleanerTool,
   'contact-sheet-maker': ContactSheetMakerTool,
   'countdown-calc': CountdownCalcTool,
+  'crc32-calc': Crc32CalcTool,
   'crop-image': CropImageTool,
   'crop-safe-zones': CropSafeZonesTool,
   'csp-builder': CspBuilderTool,
