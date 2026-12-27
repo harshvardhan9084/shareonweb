@@ -366,6 +366,7 @@ import { SleepCycleCalcTool } from '@/components/instant/sleep-cycle-calc-tool'
 import { SlugifyTool } from '@/components/instant/slugify-tool'
 import { SmartQuotesConvertTool } from '@/components/instant/smart-quotes-convert-tool'
 import { SpacingScaleGenTool } from '@/components/instant/spacing-scale-gen-tool'
+import { SpellCheckerCommonTool } from '@/components/instant/spell-checker-common-tool'
 import { SplitBillTool } from '@/components/instant/split-bill-tool'
 import { SqlEscapeTool } from '@/components/instant/sql-escape-tool'
 import { SqlFormatterTool } from '@/components/instant/sql-formatter-tool'
@@ -843,6 +844,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'slugify': SlugifyTool,
   'smart-quotes-convert': SmartQuotesConvertTool,
   'spacing-scale-gen': SpacingScaleGenTool,
+  'spell-checker-common': SpellCheckerCommonTool,
   'split-bill': SplitBillTool,
   'sql-escape': SqlEscapeTool,
   'sql-formatter': SqlFormatterTool,
