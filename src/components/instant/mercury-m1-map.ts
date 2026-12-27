@@ -187,6 +187,7 @@ import { GreenhouseTempVentilatorTool } from '@/components/instant/greenhouse-te
 import { GroceryListTool } from '@/components/instant/grocery-list-tool'
 import { Gs1SsccValidatorTool } from '@/components/instant/gs1-sscc-validator-tool'
 import { GuitarTunerTool } from '@/components/instant/guitar-tuner-tool'
+import { HarmonicaTunerTool } from '@/components/instant/harmonica-tuner-tool'
 import { HarvestLossCalculatorTool } from '@/components/instant/harvest-loss-calculator-tool'
 import { HashIdentifierTool } from '@/components/instant/hash-identifier-tool'
 import { HashtagExtractorTool } from '@/components/instant/hashtag-extractor-tool'
@@ -760,6 +761,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'grocery-list': GroceryListTool,
   'gs1-sscc-validator': Gs1SsccValidatorTool,
   'guitar-tuner': GuitarTunerTool,
+  'harmonica-tuner': HarmonicaTunerTool,
   'harvest-loss-calculator': HarvestLossCalculatorTool,
   'hash-identifier': HashIdentifierTool,
   'hashtag-extractor': HashtagExtractorTool,
