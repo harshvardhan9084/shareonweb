@@ -4,6 +4,7 @@ import type React from 'react'
 
 import { A11yColorPairsTool } from '@/components/instant/a11y-color-pairs-tool'
 import { AccentColorPickerTool } from '@/components/instant/accent-color-picker-tool'
+import { ActiveRecallQuizTool } from '@/components/instant/active-recall-quiz-tool'
 import { AgeCalcTool } from '@/components/instant/age-calc-tool'
 import { AllowanceLedgerTool } from '@/components/instant/allowance-ledger-tool'
 import { AngularScalperTool } from '@/components/instant/angular-scalper-tool'
@@ -648,6 +649,7 @@ import { ZipperLengthGuideTool } from '@/components/instant/zipper-length-guide-
 export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'a11y-color-pairs': A11yColorPairsTool,
   'accent-color-picker': AccentColorPickerTool,
+  'active-recall-quiz': ActiveRecallQuizTool,
   'age-calc': AgeCalcTool,
   'allowance-ledger': AllowanceLedgerTool,
   'angular-scalper': AngularScalperTool,
