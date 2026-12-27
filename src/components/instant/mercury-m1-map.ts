@@ -80,6 +80,7 @@ import { FpsCompareTool } from '@/components/instant/fps-compare-tool'
 import { FreelanceRateTool } from '@/components/instant/freelance-rate-tool'
 import { FuelMixTool } from '@/components/instant/fuel-mix-tool'
 import { GameTimerBundleTool } from '@/components/instant/game-timer-bundle-tool'
+import { GeojsonViewTool } from '@/components/instant/geojson-view-tool'
 import { GiftTrackerTool } from '@/components/instant/gift-tracker-tool'
 import { GitignoreGeneratorTool } from '@/components/instant/gitignore-generator-tool'
 import { GlassmorphismGenTool } from '@/components/instant/glassmorphism-gen-tool'
@@ -492,6 +493,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'freelance-rate': FreelanceRateTool,
   'fuel-mix': FuelMixTool,
   'game-timer-bundle': GameTimerBundleTool,
+  'geojson-view': GeojsonViewTool,
   'gift-tracker': GiftTrackerTool,
   'gitignore-generator': GitignoreGeneratorTool,
   'glassmorphism-gen': GlassmorphismGenTool,
