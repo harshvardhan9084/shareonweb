@@ -44,6 +44,7 @@ import { DiceRollerHistoryTool } from '@/components/instant/dice-roller-history-
 import { DilutionCalcTool } from '@/components/instant/dilution-calc-tool'
 import { DividerStyleGenTool } from '@/components/instant/divider-style-gen-tool'
 import { EisenhowerSorterTool } from '@/components/instant/eisenhower-sorter-tool'
+import { EnergyCostTool } from '@/components/instant/energy-cost-tool'
 import { ExifStripTool } from '@/components/instant/exif-strip-tool'
 import { FadeInOutTool } from '@/components/instant/fade-in-out-tool'
 import { FancyTextGeneratorTool } from '@/components/instant/fancy-text-generator-tool'
@@ -413,6 +414,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'dilution-calc': DilutionCalcTool,
   'divider-style-gen': DividerStyleGenTool,
   'eisenhower-sorter': EisenhowerSorterTool,
+  'energy-cost': EnergyCostTool,
   'exif-strip': ExifStripTool,
   'fade-in-out': FadeInOutTool,
   'fancy-text-generator': FancyTextGeneratorTool,
