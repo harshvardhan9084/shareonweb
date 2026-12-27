@@ -589,6 +589,7 @@ import { StudyNotesCompressorTool } from '@/components/instant/study-notes-compr
 import { StudyTimerTool } from '@/components/instant/study-timer-tool'
 import { SubnetCalculatorTool } from '@/components/instant/subnet-calculator-tool'
 import { SubsStatsTool } from '@/components/instant/subs-stats-tool'
+import { SubscriptionCostPerUseTool } from '@/components/instant/subscription-cost-per-use-tool'
 import { SubscriptionRenewalCalendarTool } from '@/components/instant/subscription-renewal-calendar-tool'
 import { SubtitleSyncAuditTool } from '@/components/instant/subtitle-sync-audit-tool'
 import { SunClockTool } from '@/components/instant/sun-clock-tool'
@@ -1300,6 +1301,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'study-timer': StudyTimerTool,
   'subnet-calculator': SubnetCalculatorTool,
   'subs-stats': SubsStatsTool,
+  'subscription-cost-per-use': SubscriptionCostPerUseTool,
   'subscription-renewal-calendar': SubscriptionRenewalCalendarTool,
   'subtitle-sync-audit': SubtitleSyncAuditTool,
   'sun-clock': SunClockTool,
