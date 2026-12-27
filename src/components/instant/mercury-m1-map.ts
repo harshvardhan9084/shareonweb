@@ -367,6 +367,7 @@ import { RecipeCardTool } from '@/components/instant/recipe-card-tool'
 import { RecipeScaleTool } from '@/components/instant/recipe-scale-tool'
 import { RegexGeneratorSimpleTool } from '@/components/instant/regex-generator-simple-tool'
 import { RegexTesterTool } from '@/components/instant/regex-tester-tool'
+import { ReimbursementSplitterTool } from '@/components/instant/reimbursement-splitter-tool'
 import { RemPxConvertTool } from '@/components/instant/rem-px-convert-tool'
 import { ResistorColorTool } from '@/components/instant/resistor-color-tool'
 import { ResizeImageTool } from '@/components/instant/resize-image-tool'
@@ -885,6 +886,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'recipe-scale': RecipeScaleTool,
   'regex-generator-simple': RegexGeneratorSimpleTool,
   'regex-tester': RegexTesterTool,
+  'reimbursement-splitter': ReimbursementSplitterTool,
   'rem-px-convert': RemPxConvertTool,
   'resistor-color': ResistorColorTool,
   'resize-image': ResizeImageTool,
