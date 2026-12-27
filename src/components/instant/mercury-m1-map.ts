@@ -126,6 +126,7 @@ import { LogToJsonTool } from '@/components/instant/log-to-json-tool'
 import { LogViewerTool } from '@/components/instant/log-viewer-tool'
 import { LotteryOddsTool } from '@/components/instant/lottery-odds-tool'
 import { LtvCalcTool } from '@/components/instant/ltv-calc-tool'
+import { LuhnValidatorTool } from '@/components/instant/luhn-validator-tool'
 import { MarkdownLinkCheckerTool } from '@/components/instant/markdown-link-checker-tool'
 import { MarkdownPreviewTool } from '@/components/instant/markdown-preview-tool'
 import { MarkdownToCsvTool } from '@/components/instant/markdown-to-csv-tool'
@@ -444,6 +445,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'log-viewer': LogViewerTool,
   'lottery-odds': LotteryOddsTool,
   'ltv-calc': LtvCalcTool,
+  'luhn-validator': LuhnValidatorTool,
   'markdown-link-checker': MarkdownLinkCheckerTool,
   'markdown-preview': MarkdownPreviewTool,
   'markdown-to-csv': MarkdownToCsvTool,
