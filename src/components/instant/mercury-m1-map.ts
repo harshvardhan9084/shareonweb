@@ -125,6 +125,7 @@ import { ClassicCarSaeMetricBoltMapperTool } from '@/components/instant/classic-
 import { ClassicCarStarterCurrentDrawTool } from '@/components/instant/classic-car-starter-current-draw-tool'
 import { CleaningScheduleTool } from '@/components/instant/cleaning-schedule-tool'
 import { ClothesSizeConvertTool } from '@/components/instant/clothes-size-convert-tool'
+import { ClubMemberInterestSurveyTool } from '@/components/instant/club-member-interest-survey-tool'
 import { Code39GeneratorTool } from '@/components/instant/code39-generator-tool'
 import { CoffeeShopShiftSignupTool } from '@/components/instant/coffee-shop-shift-signup-tool'
 import { ColorBlindSimulateTool } from '@/components/instant/color-blind-simulate-tool'
@@ -942,6 +943,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'classic-car-starter-current-draw': ClassicCarStarterCurrentDrawTool,
   'cleaning-schedule': CleaningScheduleTool,
   'clothes-size-convert': ClothesSizeConvertTool,
+  'club-member-interest-survey': ClubMemberInterestSurveyTool,
   'code39-generator': Code39GeneratorTool,
   'coffee-shop-shift-signup': CoffeeShopShiftSignupTool,
   'color-blind-simulate': ColorBlindSimulateTool,
