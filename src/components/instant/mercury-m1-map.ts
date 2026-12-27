@@ -242,6 +242,7 @@ import { DeliveryNoteTool } from '@/components/instant/delivery-note-tool'
 import { DeliveryRouteLogTool } from '@/components/instant/delivery-route-log-tool'
 import { DepositSplitPlannerTool } from '@/components/instant/deposit-split-planner-tool'
 import { DesignCardGridTilerTool } from '@/components/instant/design-card-grid-tiler-tool'
+import { DesignCheckerboardPatternBuilderTool } from '@/components/instant/design-checkerboard-pattern-builder-tool'
 import { DesignGridOverlayComposerTool } from '@/components/instant/design-grid-overlay-composer-tool'
 import { DesignMotionPathBooleanTool } from '@/components/instant/design-motion-path-boolean-tool'
 import { DesignShapeMorphSimulatorTool } from '@/components/instant/design-shape-morph-simulator-tool'
@@ -1389,6 +1390,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'delivery-route-log': DeliveryRouteLogTool,
   'deposit-split-planner': DepositSplitPlannerTool,
   'design-card-grid-tiler': DesignCardGridTilerTool,
+  'design-checkerboard-pattern-builder': DesignCheckerboardPatternBuilderTool,
   'design-grid-overlay-composer': DesignGridOverlayComposerTool,
   'design-motion-path-boolean': DesignMotionPathBooleanTool,
   'design-shape-morph-simulator': DesignShapeMorphSimulatorTool,
