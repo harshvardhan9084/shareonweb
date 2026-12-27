@@ -684,6 +684,7 @@ import { WhiteNoiseTool } from '@/components/instant/white-noise-tool'
 import { WhitespaceNormalizerTool } from '@/components/instant/whitespace-normalizer-tool'
 import { WifiCardTool } from '@/components/instant/wifi-card-tool'
 import { WifiPassphraseAnalyzerTool } from '@/components/instant/wifi-passphrase-analyzer-tool'
+import { WireframeBrowserChromeTool } from '@/components/instant/wireframe-browser-chrome-tool'
 import { WordCounterTool } from '@/components/instant/word-counter-tool'
 import { WordsToNumberTool } from '@/components/instant/words-to-number-tool'
 import { X509CertificateParserTool } from '@/components/instant/x509-certificate-parser-tool'
@@ -1380,6 +1381,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'whitespace-normalizer': WhitespaceNormalizerTool,
   'wifi-card': WifiCardTool,
   'wifi-passphrase-analyzer': WifiPassphraseAnalyzerTool,
+  'wireframe-browser-chrome': WireframeBrowserChromeTool,
   'word-counter': WordCounterTool,
   'words-to-number': WordsToNumberTool,
   'x509-certificate-parser': X509CertificateParserTool,
