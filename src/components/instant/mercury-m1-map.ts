@@ -150,6 +150,7 @@ import { ChurchAnnouncementDesignerTool } from '@/components/instant/church-anno
 import { ChurchBudgetLineItemsTool } from '@/components/instant/church-budget-line-items-tool'
 import { ChurchEmailSignatureTool } from '@/components/instant/church-email-signature-tool'
 import { ChurnCalcTool } from '@/components/instant/churn-calc-tool'
+import { CircuitSymbolViewerTool } from '@/components/instant/circuit-symbol-viewer-tool'
 import { CitationInlineFlaggerTool } from '@/components/instant/citation-inline-flagger-tool'
 import { ClassSeatingChartGeneratorTool } from '@/components/instant/class-seating-chart-generator-tool'
 import { ClassicCarAlternatorRippleTesterTool } from '@/components/instant/classic-car-alternator-ripple-tester-tool'
@@ -1306,6 +1307,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'church-budget-line-items': ChurchBudgetLineItemsTool,
   'church-email-signature': ChurchEmailSignatureTool,
   'churn-calc': ChurnCalcTool,
+  'circuit-symbol-viewer': CircuitSymbolViewerTool,
   'citation-inline-flagger': CitationInlineFlaggerTool,
   'class-seating-chart-generator': ClassSeatingChartGeneratorTool,
   'classic-car-alternator-ripple-tester': ClassicCarAlternatorRippleTesterTool,
