@@ -1076,6 +1076,7 @@ import { VideoZoomPanToolTool } from '@/components/instant/video-zoom-pan-tool-t
 import { VigenereCipherTool } from '@/components/instant/vigenere-cipher-tool'
 import { VinylRecordSleeveSizeTool } from '@/components/instant/vinyl-record-sleeve-size-tool'
 import { VisaRequirementsChecklistTool } from '@/components/instant/visa-requirements-checklist-tool'
+import { VisitorFollowupSchedulerTool } from '@/components/instant/visitor-followup-scheduler-tool'
 import { VocabListTool } from '@/components/instant/vocab-list-tool'
 import { VocalWarmupPatternBuilderTool } from '@/components/instant/vocal-warmup-pattern-builder-tool'
 import { VoiceoverScriptTimerTool } from '@/components/instant/voiceover-script-timer-tool'
@@ -2192,6 +2193,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'vigenere-cipher': VigenereCipherTool,
   'vinyl-record-sleeve-size': VinylRecordSleeveSizeTool,
   'visa-requirements-checklist': VisaRequirementsChecklistTool,
+  'visitor-followup-scheduler': VisitorFollowupSchedulerTool,
   'vocab-list': VocabListTool,
   'vocal-warmup-pattern-builder': VocalWarmupPatternBuilderTool,
   'voiceover-script-timer': VoiceoverScriptTimerTool,
