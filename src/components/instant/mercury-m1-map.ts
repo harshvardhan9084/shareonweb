@@ -451,6 +451,7 @@ import { RestaurantNoiseMeterTool } from '@/components/instant/restaurant-noise-
 import { RestaurantPrepTimelineTool } from '@/components/instant/restaurant-prep-timeline-tool'
 import { ResumeBulletsTool } from '@/components/instant/resume-bullets-tool'
 import { RetroNotesTool } from '@/components/instant/retro-notes-tool'
+import { RevisionTimetablePlannerTool } from '@/components/instant/revision-timetable-planner-tool'
 import { RiemannSumPlotterTool } from '@/components/instant/riemann-sum-plotter-tool'
 import { RingSizeConvertTool } from '@/components/instant/ring-size-convert-tool'
 import { RingtoneMakerTool } from '@/components/instant/ringtone-maker-tool'
@@ -1091,6 +1092,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'restaurant-prep-timeline': RestaurantPrepTimelineTool,
   'resume-bullets': ResumeBulletsTool,
   'retro-notes': RetroNotesTool,
+  'revision-timetable-planner': RevisionTimetablePlannerTool,
   'riemann-sum-plotter': RiemannSumPlotterTool,
   'ring-size-convert': RingSizeConvertTool,
   'ringtone-maker': RingtoneMakerTool,
