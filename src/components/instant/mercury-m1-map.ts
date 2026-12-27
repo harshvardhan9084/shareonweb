@@ -920,6 +920,7 @@ import { TimesheetCalcTool } from '@/components/instant/timesheet-calc-tool'
 import { TimestampToDateTool } from '@/components/instant/timestamp-to-date-tool'
 import { TimezoneAbbrResolverTool } from '@/components/instant/timezone-abbr-resolver-tool'
 import { TipCalculatorTool } from '@/components/instant/tip-calculator-tool'
+import { TipPoolCalculatorTool } from '@/components/instant/tip-pool-calculator-tool'
 import { TitleCaseTool } from '@/components/instant/title-case-tool'
 import { ToddlerMilestoneBingoTool } from '@/components/instant/toddler-milestone-bingo-tool'
 import { TomlConverterTool } from '@/components/instant/toml-converter-tool'
@@ -1939,6 +1940,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'timestamp-to-date': TimestampToDateTool,
   'timezone-abbr-resolver': TimezoneAbbrResolverTool,
   'tip-calculator': TipCalculatorTool,
+  'tip-pool-calculator': TipPoolCalculatorTool,
   'title-case': TitleCaseTool,
   'toddler-milestone-bingo': ToddlerMilestoneBingoTool,
   'toml-converter': TomlConverterTool,
