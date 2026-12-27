@@ -226,6 +226,7 @@ import { FragileBoxTagTool } from '@/components/instant/fragile-box-tag-tool'
 import { FreelanceRateTool } from '@/components/instant/freelance-rate-tool'
 import { FuelMixTool } from '@/components/instant/fuel-mix-tool'
 import { FurnitureFitCheckerTool } from '@/components/instant/furniture-fit-checker-tool'
+import { GameBoxInventoryViewerTool } from '@/components/instant/game-box-inventory-viewer-tool'
 import { GameTimerBundleTool } from '@/components/instant/game-timer-bundle-tool'
 import { GardenLayoutPlannerTool } from '@/components/instant/garden-layout-planner-tool'
 import { GeojsonViewTool } from '@/components/instant/geojson-view-tool'
@@ -911,6 +912,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'freelance-rate': FreelanceRateTool,
   'fuel-mix': FuelMixTool,
   'furniture-fit-checker': FurnitureFitCheckerTool,
+  'game-box-inventory-viewer': GameBoxInventoryViewerTool,
   'game-timer-bundle': GameTimerBundleTool,
   'garden-layout-planner': GardenLayoutPlannerTool,
   'geojson-view': GeojsonViewTool,
