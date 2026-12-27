@@ -558,6 +558,7 @@ import { PortfolioCaseStudyCondenserTool } from '@/components/instant/portfolio-
 import { PostMoveAddressListTool } from '@/components/instant/post-move-address-list-tool'
 import { PowerCalcTool } from '@/components/instant/power-calc-tool'
 import { PregnancyDueTool } from '@/components/instant/pregnancy-due-tool'
+import { PricingMarkupConverterTool } from '@/components/instant/pricing-markup-converter-tool'
 import { PricingTierMakerTool } from '@/components/instant/pricing-tier-maker-tool'
 import { PrintDpiTool } from '@/components/instant/print-dpi-tool'
 import { ProConListTool } from '@/components/instant/pro-con-list-tool'
@@ -1382,6 +1383,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'post-move-address-list': PostMoveAddressListTool,
   'power-calc': PowerCalcTool,
   'pregnancy-due': PregnancyDueTool,
+  'pricing-markup-converter': PricingMarkupConverterTool,
   'pricing-tier-maker': PricingTierMakerTool,
   'print-dpi': PrintDpiTool,
   'pro-con-list': ProConListTool,
