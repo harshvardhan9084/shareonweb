@@ -100,6 +100,7 @@ import { ImageResizeBatchTool } from '@/components/instant/image-resize-batch-to
 import { ImageRoundedCornersTool } from '@/components/instant/image-rounded-corners-tool'
 import { ImageSharpenTool } from '@/components/instant/image-sharpen-tool'
 import { ImageSoftenBlurTool } from '@/components/instant/image-soften-blur-tool'
+import { ImageSplitGridTool } from '@/components/instant/image-split-grid-tool'
 import { ImageThumbnailSetTool } from '@/components/instant/image-thumbnail-set-tool'
 import { ImageTiltShiftTool } from '@/components/instant/image-tilt-shift-tool'
 import { ImageToIcoTool } from '@/components/instant/image-to-ico-tool'
@@ -462,6 +463,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'image-rounded-corners': ImageRoundedCornersTool,
   'image-sharpen': ImageSharpenTool,
   'image-soften-blur': ImageSoftenBlurTool,
+  'image-split-grid': ImageSplitGridTool,
   'image-thumbnail-set': ImageThumbnailSetTool,
   'image-tilt-shift': ImageTiltShiftTool,
   'image-to-ico': ImageToIcoTool,
