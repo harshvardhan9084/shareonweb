@@ -82,6 +82,7 @@ import { DataTransferTimeTool } from '@/components/instant/data-transfer-time-to
 import { DateAddTool } from '@/components/instant/date-add-tool'
 import { DateToTimestampTool } from '@/components/instant/date-to-timestamp-tool'
 import { DecibelMeterTool } from '@/components/instant/decibel-meter-tool'
+import { DecisionLogTool } from '@/components/instant/decision-log-tool'
 import { DecisionMatrixTool } from '@/components/instant/decision-matrix-tool'
 import { DelayTimeCalcTool } from '@/components/instant/delay-time-calc-tool'
 import { DeliveryNoteTool } from '@/components/instant/delivery-note-tool'
@@ -564,6 +565,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'date-add': DateAddTool,
   'date-to-timestamp': DateToTimestampTool,
   'decibel-meter': DecibelMeterTool,
+  'decision-log': DecisionLogTool,
   'decision-matrix': DecisionMatrixTool,
   'delay-time-calc': DelayTimeCalcTool,
   'delivery-note': DeliveryNoteTool,
