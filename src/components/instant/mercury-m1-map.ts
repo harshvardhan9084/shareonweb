@@ -277,6 +277,7 @@ import { LotteryOddsTool } from '@/components/instant/lottery-odds-tool'
 import { LtvCalcTool } from '@/components/instant/ltv-calc-tool'
 import { LuhnValidatorTool } from '@/components/instant/luhn-validator-tool'
 import { MacFormatterTool } from '@/components/instant/mac-formatter-tool'
+import { MakeupSkincarePairingTool } from '@/components/instant/makeup-skincare-pairing-tool'
 import { MarkdownLinkCheckerTool } from '@/components/instant/markdown-link-checker-tool'
 import { MarkdownPreviewTool } from '@/components/instant/markdown-preview-tool'
 import { MarkdownToCsvTool } from '@/components/instant/markdown-to-csv-tool'
@@ -827,6 +828,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'ltv-calc': LtvCalcTool,
   'luhn-validator': LuhnValidatorTool,
   'mac-formatter': MacFormatterTool,
+  'makeup-skincare-pairing': MakeupSkincarePairingTool,
   'markdown-link-checker': MarkdownLinkCheckerTool,
   'markdown-preview': MarkdownPreviewTool,
   'markdown-to-csv': MarkdownToCsvTool,
