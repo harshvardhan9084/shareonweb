@@ -604,6 +604,7 @@ import { PdfMetadataViewTool } from '@/components/instant/pdf-metadata-view-tool
 import { PdfNupTool } from '@/components/instant/pdf-nup-tool'
 import { PdfOrientationCheckTool } from '@/components/instant/pdf-orientation-check-tool'
 import { PdfOutlineViewTool } from '@/components/instant/pdf-outline-view-tool'
+import { PdfPageBindingMarginCheckTool } from '@/components/instant/pdf-page-binding-margin-check-tool'
 import { PdfPageBlankDetectorTool } from '@/components/instant/pdf-page-blank-detector-tool'
 import { PdfPageDeleteTool } from '@/components/instant/pdf-page-delete-tool'
 import { PdfPageExtractTool } from '@/components/instant/pdf-page-extract-tool'
@@ -1573,6 +1574,7 @@ export const M1_TOOL_MAP: Record<string, React.ComponentType> = {
   'pdf-nup': PdfNupTool,
   'pdf-orientation-check': PdfOrientationCheckTool,
   'pdf-outline-view': PdfOutlineViewTool,
+  'pdf-page-binding-margin-check': PdfPageBindingMarginCheckTool,
   'pdf-page-blank-detector': PdfPageBlankDetectorTool,
   'pdf-page-delete': PdfPageDeleteTool,
   'pdf-page-extract': PdfPageExtractTool,
